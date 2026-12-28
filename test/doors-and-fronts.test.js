@@ -1,0 +1,94 @@
+/** Doors of today, glazed fronts and letters: where the leaves hang and swing, where the panes are, and that a row of letters keeps to its lines. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Matrix4, Vector3 } from 'three';
+import { GB } from '../geometry/builder/builder.js';
+import { glazedFront, planGlazedFront } from '../geometry/props/glazed-front.js';
+import { doorCase, hungLeaf } from '../geometry/props/hung-doors.js';
+import { letterRow, strokesOf } from '../geometry/props/stroke-letters.js';
+
+const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} is not ${b}`);
+const placeOf = ({ at }) => new Vector3().setFromMatrixPosition(at);
+const boundsOf = make => {
+  const into = new GB(),
+    joints = make(into),
+    { position } = into.parts(false),
+    of = axis => position.filter((_, i) => i % 3 === axis);
+  return { joints, low: [0, 1, 2].map(axis => Math.min(...of(axis))), high: [0, 1, 2].map(axis => Math.max(...of(axis))) };
+};
+
+test('the leaves of a doorway fill it from jamb to jamb, hinged at its sides, and meet without touching', () => {
+  for (const leaves of [1, 2, 4]) {
+    const { leaves: hung } = doorCase(new GB(), { wide: 2, high: 2.3, leaves, jamb: 0.05 }),
+      spans = hung
+        .map(fits => {
+          const { low, high } = boundsOf(into => hungLeaf(into, { at: fits.at, fits, handle: 'none' }));
+          assert.ok(low[1] > 0 && high[1] < 2.25);
+          return [low[0], high[0]];
+        })
+        .sort((a, b) => a[0] - b[0]);
+    near(spans[0][0], -0.95, 0.01);
+    near(spans.at(-1)[1], 0.95, 0.01);
+    for (let i = 1; i < spans.length; i++) assert.ok(spans[i][0] > spans[i - 1][1] && spans[i][0] - spans[i - 1][1] < 0.012);
+  }
+});
+
+test('a leaf turns about its hinge towards +z, whichever hand it is', () => {
+  for (const hand of [1, -1]) {
+    const shut = hungLeaf(new GB(), { wide: 0.9, hand }),
+      open = hungLeaf(new GB(), { wide: 0.9, hand, open: Math.PI / 2 }),
+      [a, b] = [placeOf(shut.latch), placeOf(open.latch)];
+    near(a.x, 0.9 * hand);
+    near(b.x, 0);
+    near(b.z, 0.9);
+    // and whoever swings it by its joint has the same
+    const swung = hungLeaf(new GB(), { at: new Matrix4().makeRotationY((-Math.PI / 2) * hand), wide: 0.9, hand });
+    assert.ok(placeOf(swung.latch).distanceTo(b) < 1e-6);
+  }
+});
+
+test('panes and doors cover a front once: none behind a leaf, no sliver over one', () => {
+  const front = { wide: 6, high: 3.4, across: [1, 2, 2, 1], up: [0.8, 1.45, 1.15], doors: [{ column: 1, high: 2.2, leaves: 1 }] },
+    { panes, doors, columns, rows } = planGlazedFront(front),
+    area = ({ u0, u1, v0, v1 }) => (u1 - u0) * (v1 - v0);
+  assert.deepEqual([columns, rows.map(v => +v.toFixed(3))], [[0, 1, 3, 5, 6], [0, 0.8, 2.25, 3.4]]); // prettier-ignore
+  near(doors[0].v1, 2.25); // it reaches to the rail over it
+  near(
+    [...panes, ...doors].reduce((sum, each) => sum + area(each), 0),
+    6 * 3.4,
+    1e-9,
+  );
+  assert.ok(panes.every(({ u0, u1, v0 }) => u1 <= 1 || u0 >= 3 || v0 >= 2.25));
+  assert.throws(() => planGlazedFront({ wide: 4, high: 3, doors: [{ column: 3, columns: 2 }] }), /not in a front of 4/);
+});
+
+test('a bent front keeps to its round, and its doors stand in it', () => {
+  const radius = 5,
+    { leaves, panes } = glazedFront(new GB(), {
+      wide: 8,
+      high: 3,
+      across: 10,
+      up: 1,
+      radius,
+      doors: [{ column: 4, columns: 2, leaves: 2 }],
+    }),
+    off = joint => Math.hypot(placeOf(joint).x, placeOf(joint).z + radius);
+  assert.equal(leaves.length, 2);
+  for (const each of [...panes, ...leaves]) assert.ok(off(each) > radius * 0.98 && off(each) < radius * 1.001);
+  const back = glazedFront(new GB(), { wide: 8, high: 3, across: 10, up: 1, radius: -radius });
+  assert.ok(placeOf(back.panes[0]).z > 0 && placeOf(panes[0]).z < 0, 'the ends of one go back, of the other come forward');
+});
+
+test('a row of letters stands on its line, as high as told, no longer than it may be', () => {
+  for (const out of [0, 0.03]) {
+    const { low, high } = boundsOf(into => letterRow(into, { text: 'MAHKEME 40', high: 0.5, out }));
+    near(low[1], 0, 0.004);
+    near(high[1], 0.5, 0.004);
+    near(low[0], -high[0], 0.03);
+    if (out) near(high[2], out);
+  }
+  const { low, high } = boundsOf(into => letterRow(into, { text: 'LONGER THAN ITS PLATE', high: 0.5, fit: 1 }));
+  assert.ok(high[0] - low[0] <= 1.001 && high[0] - low[0] > 0.9);
+  assert.ok(strokesOf('Çİğş').strokes.length > strokesOf('CIGS').strokes.length, 'accents are strokes of their own');
+  assert.throws(() => strokesOf('A§'), /no letter "§"/);
+});

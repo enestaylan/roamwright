@@ -34,7 +34,7 @@ const scene = new THREE.Scene(),
   materials = Object.fromEntries(
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
-materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.6, 1.6, 1.6) }); // a light has its own colour
+materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }); // as a room's: its hue in its vertices, over white
 scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(
   createSkyPanorama(undefined, { width: 1024, height: 512 }),
 ).texture;

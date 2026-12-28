@@ -19,12 +19,14 @@ export const WORKROOM = {
   till: { title: 'Till with a screen', recipe: { till: { part: till } } },
   hoopLamp: {
     title: 'Hoop of light',
+    hangs: true,
     bars: false,
     flame: { size: 0.02, light: 1.6, tint: [1, 0.86, 0.66] },
     recipe: { hoop: { part: hangingHoop } },
   },
   candleHoop: {
     title: 'Hoop with candles',
+    hangs: true,
     bars: false,
     flame: { size: 0.05, light: 0.5 },
     usual: { wide: 1.4, color: 0x4a3524 },
