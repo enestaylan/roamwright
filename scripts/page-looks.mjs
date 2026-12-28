@@ -32,7 +32,7 @@ mkdirSync(out, { recursive: true });
 const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   cwd: root,
   env: { ...process.env, SERVE_CERTIFICATE: '' },
-  stdio: ['ignore', 'pipe', 'inherit'],
+  stdio: ['ignore', 'pipe', 'ignore'], // it tells of every request
 });
 let browser;
 try {
