@@ -2,6 +2,7 @@
 // long the whole takes, and that the feet stand while the body goes over them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { postureUnderWay } from '../motion/people/posture-change.js';
 import { DT, LOOK, people, pipeline, play, world } from './figure-stage.js';
 
 const person = people();
@@ -132,4 +133,13 @@ test('going down on the haunches, the feet step there one after the other and ne
 test('the feet of someone sitting on the ground rest on it', () => {
   const { feet } = change('idle', 'rest', 4).at(-1);
   for (const foot of feet) assert.ok(foot.y > 0.03 && foot.y < 0.16, `${foot.y}`);
+});
+
+test('the forecast has whoever rises where the figure is, until they are back at their place', () => {
+  for (const from of ['crouch', 'kneel', 'rest'])
+    for (const { t, ahead } of change(from, 'idle', 9)) {
+      if (t < 1.2) continue;
+      const told = postureUnderWay(from, 'up', t).ahead;
+      assert.ok(Math.abs(told - ahead) < 0.08, `${from}, ${t} s: ${told} for ${ahead}`);
+    }
 });

@@ -1,9 +1,9 @@
 /**
  * Getting up from a seat, from a knee, from the haunches and from the ground, and going down to a seat, a knee and the haunches:
- * which part of the body moves when. Nobody rises straight up. The feet are drawn in under the knees and the trunk goes forward while the seat still has the
- * weight; the hips leave it only when the body is over the feet, and the trunk straightens as they rise. Sitting down is that
- * the other way round. So whoever has risen stands where their feet are, a step before the seat, and not inside it. Someone on
- * their haunches has their feet under them already: they rise over them where they stand.
+ * which part of the body moves when. Nobody rises straight up. The feet are drawn in under the knees and the trunk goes forward
+ * while the seat still has the weight; the hips leave it only when the body is over the feet, and the trunk straightens as they
+ * rise. Sitting down is that the other way round. So whoever has risen stands where their feet are, a step before the seat, and
+ * not inside it. Someone on their haunches has their feet under them already: they rise over them where they stand.
  *
  * Rising takes 1.21 s (0.17) and the hips leave the seat at 43 % of it; sitting down takes 1.43 s (0.23) (Krafft and others
  * 2022, Frontiers in Bioengineering and Biotechnology 10, 806614). The trunk leans to some 40 degrees from upright (Sibella
@@ -23,12 +23,13 @@ import { FIGURE_POSES, POSE_HIPS, LEGS_FREE, POSE_LIE, POSE_THIGH_L, POSE_THIGH_
 
 const LOW = { sit: 'sit', sittalk: 'sit', kneel: 'kneel', rest: 'rest', crouch: 'crouch' };
 // Times in seconds from the change, each [from, to]; lengths in figure units; angles in radians. `holds`: how long the old
-// posture is kept while the trunk goes forward. The times of single parts are estimates within the measured whole.
+// posture is kept while the trunk goes forward. `homeward`: how quickly the forecast has them back at their place, a second (measured
+// on the figure, whose feet step there). The times of single parts are estimates within the measured whole.
 const UP = {
   sit: { holds: 0.5, lean: 0.6, leans: [0, 0.56], straightens: [0.6, 1.65], hips: [0.28, 1.35], left: [0.02, 0.3], right: [0.14, 0.44], ahead: 0.32 }, // prettier-ignore
-  kneel: { holds: 0.45, lean: 0.4, leans: [0, 0.5], straightens: [0.5, 1.45], hips: [0.28, 1.25], left: [0.02, 0.32], right: [0.45, 0.85], ahead: 0.32 }, // prettier-ignore
-  rest: { holds: 0.5, lean: 0.75, leans: [0, 0.6], straightens: [0.7, 1.8], hips: [0.25, 1.5], left: [0, 0.3], right: [0.2, 0.52], ahead: 0.32 }, // prettier-ignore
-  crouch: { holds: 0.12, lean: 0.3, leans: [0, 0.45], straightens: [0.4, 1.2], hips: [0.05, 1.05], walks: 0.8 }, // over the feet as they are
+  kneel: { holds: 0.45, lean: 0.4, leans: [0, 0.5], straightens: [0.5, 1.45], hips: [0.28, 1.25], left: [0.02, 0.32], right: [0.45, 0.85], ahead: 0.32, homeward: 0.5 }, // prettier-ignore
+  rest: { holds: 0.5, lean: 0.75, leans: [0, 0.6], straightens: [0.7, 1.8], hips: [0.25, 1.5], left: [0, 0.3], right: [0.2, 0.52], ahead: 0.32, homeward: 0.5 }, // prettier-ignore
+  crouch: { holds: 0.12, lean: 0.3, leans: [0, 0.45], straightens: [0.4, 1.2], hips: [0.05, 1.05], walks: 0.8, homeward: 1.1 }, // over the feet as they are
 };
 const DOWN = {
   sit: { lean: 0.52, leans: [0, 0.62], straightens: [0.62, 1.4], hips: [0, 0.85], left: [0.04, 0.38], right: [0.34, 0.7] },
@@ -46,7 +47,6 @@ const OVER = { up: 1.85, down: 1.5 }, // seconds after which a change is over
   ON_THE_LEGS = 0.35, // from when the seat is left until the legs have the body,
   LETS_GO = 0.25, // and once they are in them are left to the legs that stand on them
   BACK_HOME = 1.1, // a second, how quickly someone who has risen, with no seat behind them, goes back to their own place
-  SETTLES = 0.58, // the share of the way before their place at which they come to stand
   WALKED_OFF = 4, // and walking
   APART = 0.03;
 const RISEN_AFTER = 1; // seconds after which someone getting up may walk off, where the way up names no other (`walks`)
@@ -230,8 +230,8 @@ export function postureUnderWay(from, to, seconds, table = false) {
     rate = lerp(RATES[0], RATES[rises ? 1 : 2], 0.8),
     share = sprung(rate, Math.max(0, seconds - (rises ? rises.holds : 0)));
   if (!way) return { share, lean: 0, ahead: 0 };
-  // without a seat behind them they shift back toward their place, as far as the feet they stand on let them
-  const stays = lerp(SETTLES, 1, Math.exp(-BACK_HOME * 1.5 * Math.max(0, seconds - OVER.up - 0.3)));
+  // without a seat behind them they shift and step back to their place
+  const stays = Math.exp(-(rises?.homeward ?? 0) * Math.max(0, seconds - OVER.up - 0.3));
   return {
     share,
     lean: way.lean * eased(way.leans, seconds) * (1 - eased(way.straightens, seconds)),
