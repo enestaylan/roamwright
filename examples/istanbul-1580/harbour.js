@@ -1,6 +1,5 @@
 /** The Golden Horn's ships: galleys under oars, traders at anchor off the wall, coasters under sail and the skiffs that cross all day. */
-import { createHash } from 'roamwright/math/numbers/noise.js';
-import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { course } from 'roamwright/math/plane/ways.js';
 import { createShipKit } from 'roamwright/geometry/ships/ship-kit.js';
 import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';

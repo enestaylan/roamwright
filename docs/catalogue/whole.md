@@ -554,6 +554,24 @@ scene.add(cog.group);
 
 **Gives back:** buildShip(spec, options) a ship now, her `spec` the name of a kind, a row, or a kind with other words beside it (`Ship`, geometry/ships/ship-kinds.js); orderShip(spec, options) the promise of her, built by the pool; shipOf(spec, options, parts) one from her arrays; raiseOars(parent, spec, lines) her oars to pull. A ship is `{ group, set, setOther, furl, yard, stow, half, lines, ridingLight, deckAt? }`: her canvas set either way or furled (meshes, null where none), a lateen yard's two poses (groups), half(z) half her breadth, deckAt(x, z) a decked ship's deck height. Options: `far` (the light hull, which casts no shadow), `moving` (oars left out, to be rowed), `tacks` (lateen sails set on both sides), `yardApart` (the lateen yard built apart, hoisted or stowed), `riding` (the riding light, a group to take in when she puts out). `splitMast` builds a square mast above its break as `mast`, with a pivoted group and hull-connected stays that can be hidden. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
 
+## A small mosque with its porch and minaret, a domed church, a bathhouse or a tomb
+
+`domedHall` of `geometry/towns/domed-hall.js`. A hall under one dome, as people have built it for a dozen faiths and uses: four walls of rubble, a drum pierced by windows, a dome of lead sheets, and where it has them a porch of arches under small domes and a slender tower with a gallery. It is a recipe of public parts (`DOMED_HALL`): with other words it is a small mosque, a church of a village by the sea, a bathhouse lit by the holes of its dome, or a tomb. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  into = houses.site(houses.kitNew(), { seed: 4 });
+domedHall(into, { wide: 10, porch: 3, tower: 19 }); // a small mosque
+domedHall(into, { aside: 30, wide: 9, deep: 14, drumHigh: 3.4, ends: 'cross', tower: 0, wall: 0xd8cdb8 }); // a church
+domedHall(into, { aside: 60, wide: 13, high: 4, drumHigh: 0, lights: 40, tower: 0, ends: 'none', parts: { walls: { windowWide: 0.3, windowHigh: 0.4 } } }); // a bathhouse
+```
+
+**Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A spear, an axe or a staff left standing against a wall or lying about, in a house's or a yard's own recipe
 
 `placedTool` of `geometry/towns/placed-tool.js`. Any tool or weapon by its kind's name (a spear, a broom, an axe, one of the world's own) as a part of a larger recipe: leaning on a wall, laid on a table, hung over a hearth. What is hung on the pegs of a rack is `hungTool` (geometry/props/hung-tools.js). Worker-safe.
@@ -650,7 +668,7 @@ buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' }
 const table = into.build();
 ```
 
-**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A thing built from a few recipes, in a page that is not to load all of them
 

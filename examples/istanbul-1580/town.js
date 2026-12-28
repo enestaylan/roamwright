@@ -4,15 +4,20 @@ import { createHouseKit, createUnitShapes } from 'roamwright';
 import { standingGround } from 'roamwright/geometry/ground/standing-ground.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
 import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
+import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
+import { roomOf } from 'roamwright/geometry/props/spread.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
 import { greatTower } from 'roamwright/geometry/towns/great-tower.js';
 import { openGraves } from 'roamwright/geometry/towns/open-graves.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
+import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { isInTown } from './ground.js';
-import { DITCH, GATES, GRAVES, LANES, seed, WALL } from './place.js';
+import { ABOUT, DITCH, FOUNTAINS, GATES, GRAVES, HALLS, LANES, seed, WALL } from './place.js';
 
 const CELL = 70, // metres of the town drawn or left out together
   NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
@@ -140,9 +145,33 @@ export function raiseTown(world) {
   }
   openGraves(siteAt(0, -90), { ...GRAVES, seed });
 
+  for (const {
+    name: _,
+    at: [x, z, turn],
+    ...words
+  } of HALLS)
+    stand(domedHall(siteAt(x, z), { at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z), seed, ...words }));
+
+  for (const {
+    name: _,
+    at: [x, z, turn],
+    ...words
+  } of FOUNTAINS)
+    stand(wallFountain(siteAt(x, z), { at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z), seed, ...words }));
+  for (const [thing, x, z, yaw, words] of ABOUT) {
+    standOnGround(siteAt(x, z), thing, { x, y: ground(x, z), z, yaw, ...words });
+    const { wide, deep } = roomOf(THINGS[thing], words ?? {});
+    solids.push({ x, z, halfWide: wide / 2, halfDeep: deep / 2, turn: yaw });
+  }
+
   const chance = mulberry32(seed),
     fromTower = (x, z) => Math.hypot(x - TOWER.x, z - TOWER.z),
-    keepOff = [{ x: TOWER.x, z: TOWER.z, reach: 15 }, ...GATES.map(({ at: [x, z] }) => ({ x, z, reach: 9 }))],
+    keepOff = [
+      { x: TOWER.x, z: TOWER.z, reach: 15 },
+      ...GATES.map(({ at: [x, z] }) => ({ x, z, reach: 9 })),
+      ...FOUNTAINS.map(({ at: [x, z] }) => ({ x, z, reach: 3 })),
+      ...HALLS.map(({ at: [x, z], wide, deep = wide }) => ({ x, z, reach: Math.hypot(wide, deep) / 2 + 2.5 })),
+    ],
     plots = planCloseRows({ lanes: LANES, within: isInTown, keepOff, empty: (x, z) => (fromTower(x, z) < 90 ? 0.3 : 0.12), seed });
   for (const { x, z, wide, deep, turn } of plots) {
     const isNear = fromTower(x, z) < NEAR,

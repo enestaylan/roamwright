@@ -40,6 +40,29 @@ export const GRAVES = Object.freeze({
   count: 230,
   facing: 0.55,
 });
+/** Houses of prayer, `[x, z, the way their doors look]` with the words of a domed hall. The little one by the tower is a guess; the others are known. */
+export const HALLS = Object.freeze([
+  { name: 'The mosque on the steps', at: [40, 48, -1.2], wide: 8.5, porch: 3, tower: 16, wall: 0xb8ac98 },
+  { name: 'A church of the Franks', at: [-52, 74, 0.6], wide: 8, deep: 15, high: 7, drumHigh: 2.6, ends: 'cross', wall: 0xcbbda0 },
+  { name: 'The mosque of the governor', at: [118, 236, 2.4], wide: 13, high: 7, porch: 5, tower: 24, wall: 0xc4b9a6 },
+  { name: 'The baths', at: [-128, 214, 0.2], wide: 12, high: 4.2, drumHigh: 0, lights: 36, ends: 'none' },
+  { name: 'The mosque of the harbour', at: [30, 330, 1.9], wide: 11, high: 6.4, porch: 3, tower: 21, wall: 0xbdb19c },
+]);
+/** Fountains in walls, with the words of each. The hill has little water of its own. */
+export const FOUNTAINS = Object.freeze([
+  { name: 'The fountain of the yard', at: [-19.5, -4, 1.45], wide: 2.7, tablet: true, eaves: 0.55 },
+  { name: 'The fountain on the lane', at: [27.5, 24, -0.8], wide: 2.2, high: 2.3, tablet: true },
+]);
+
+/** What stands about: `[thing, x, z, the way it faces, its words]`. */
+export const ABOUT = Object.freeze([
+  ['stall', 17, 9, -1.9], ['stall', 19.5, 4.4, -1.7], ['basket', 15.4, 10.6, 0], ['openSack', 17.6, 11.2, 0.4], ['openSack', 18.2, 11.6, 1.2], ['jars', 20.4, 6.8, -1.2],
+  ['barrel', -13.4, -16.4, 0], ['barrel', -12.6, -16.9, 0], ['crate', -14.4, -15.7, 0.3], ['bench', -10.6, -14.6, 0.6], ['brazier', -13.2, -13.4, 0],
+  ['woodpile', -21, 9, 1.4], ['choppingBlock', -19.4, 10.6, 0], ['ladder', -20.6, 0.4, 1.4], ['strawBale', -17, -11, 0.5], ['strawBale', -17.6, -9.9, 0.7],
+  ['bundle', -16.2, 3.2, 0.2], ['bundle', -15.6, 4, 1.1], ['ropeCoil', 9, 18.6, 0], ['ropeCoil', 9.8, 18.9, 0], ['netHeap', 10.8, 19.4, 0.4], ['amphora', 21.6, 14.4, 0], ['amphora', 21.9, 14.9, 0],
+  ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
+]); // prettier-ignore
+
 /** Trodden ways outside the wall. */
 export const TRACKS = Object.freeze([
   // prettier-ignore
