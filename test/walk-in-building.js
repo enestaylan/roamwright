@@ -1,6 +1,9 @@
-// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court`. Arrow keys walk. Without
+// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate`; the gate house is
+// seen `from=gate|sky|round|arches|bay|bridge|over`. Arrow keys walk. Without
 // `from` a visitor goes in by the revolving door by themselves, which is the test.
 import * as THREE from 'three';
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 import { createSpaces } from 'roamwright/motion/solids/spaces.js';
@@ -8,7 +11,7 @@ import { createPlayer } from 'roamwright/motion/visitor/player.js';
 import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
 import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
-import { FORMS } from './walk-in-plan.js';
+import { FORMS, TWIN_HOUSE } from './walk-in-plan.js';
 
 const PLACES = {
   street: [[27, 1.7, 26], [10, 3.4, 8]],
@@ -23,6 +26,13 @@ const PLACES = {
   court: [[7.5, 1.7, 18.6], [13, 2.2, 4]],
   above: [[44, 13, 34], [12, 3, 10]],
   canteen: [[16.2, 1.7, 14.8], [27, 1.2, 4]],
+  gate: [[21, 1.6, 27], [11, 2.8, 12]],
+  sky: [[8.4, 1.7, 13.2], [13, 4.4, 4]],
+  round: [[14, 1.7, 5.2], [10, 1.7, 2.2]],
+  arches: [[8, 1.7, 11.5], [17, 1.6, 6.5]],
+  bay: [[6.4, 1.7, 12.6], [-1, 1, 6.5]],
+  bridge: [[23, 2.2, -14], [12, 3.6, -2]],
+  over: [[8, 5.3, 1.2], [15, 4.6, 8]],
 }; // prettier-ignore
 
 const asked = new URLSearchParams(location.search),
@@ -52,19 +62,24 @@ const mirrored = new THREE.DataTexture(new Uint8Array([...zenith.clone().multipl
 mirrored.needsUpdate = true;
 const kit = createWalkInKit({ mirrored }),
   box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], // prettier-ignore
+  hasRound = Boolean(plan.around),
+  { areas, flights, grades } = groundAround(plan, plan.around ?? {}),
+  square = { points: box(-6, 12, 30, 24), y: 0, surface: 'flags', colour: 0xa39c8f, edge: { width: 0.2, rise: 0, colour: 0x8b857a } },
   ground = layGround({
     rect: { x0: -48, z0: -48, x1: 72, z1: 72 },
-    heightAt: () => -0.02,
+    heightAt: workedHeights({ heightAt: () => (hasRound ? -0.64 : -0.02), grades }),
     base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
-    areas: [{ points: box(-6, 12, 30, 24), y: 0, surface: 'flags', colour: 0xa39c8f, edge: { width: 0.2, rise: 0, colour: 0x8b857a } }],
-    holes: [groundUnder(plan)],
+    areas: hasRound ? areas : [square],
+    flights,
+    holes: [plan, ...(hasRound ? [TWIN_HOUSE] : [])].map(groundUnder),
   }),
-  spaces = createSpaces({ id: 'land', bound: 200, ground: () => 0, ceiling: () => 60, waterLevel: -90 });
+  spaces = createSpaces({ id: 'land', bound: 200, ground: hasRound ? ground.heightAt : () => 0, ceiling: () => 60, waterLevel: -90 });
 for (const { faces } of ground.tiles()) scene.add(cityMesh(faces, kit.outside));
 if (isNight) kit.uniforms.uNight.value = 1;
 
 const began = performance.now(),
   building = createWalkInBuilding({ plan, kit, parent: scene, spaces }),
+  twin = hasRound ? createWalkInBuilding({ plan: TWIN_HOUSE, kit, parent: scene, spaces }) : null,
   stoodAfter = performance.now() - began,
   sky = {
     ...{ day: isNight ? 0 : 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, horizon, zenith, sunColor: sun.color, time: 0 },
@@ -110,6 +125,7 @@ function step(dt) {
   kit.update(dt, sky);
   const before = performance.now();
   building.update(dt, { camera, bodies: [body], visitor: body });
+  twin?.update(dt, { camera, bodies: [body] });
   slowest = Math.max(slowest, performance.now() - before);
   if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
 }

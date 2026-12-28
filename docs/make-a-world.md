@@ -320,7 +320,7 @@ await createWorld({
 });
 ```
 
-**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point.
+**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and neither title nor buttons. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point.
 
 ```js
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
@@ -472,6 +472,39 @@ await createWorld({
 ```
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
+
+**A town of today** takes its light from the world's own sky by `createCityAir`: when its lamps burn, which windows are alight, how bright a room by a window is, how wet the streets are, and the sky with its clouds in every pane and car. Nothing else sets its hours.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+
+const quarter = planQuarter({ seed: 7 }),
+  uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null);
+let view, air;
+await createWorld({
+  name: 'The quarter',
+  ...{ houses: false, people: false },
+  land: { size: 1600, heightAt: () => -0.3 },
+  build({ worldGroup: group, renderer, camera, sky }) {
+    view = createCityQuarterView({ group, quarter, uniforms, glassUniforms, Batch: createPieceBatch({ renderer, camera }) });
+    lightStreets(uniforms, { items: quarter.fittings.items, houses: quarter.houses });
+    air = createCityAir({ sky, uniforms: glassUniforms });
+  },
+  onFrame(seconds, { camera }) {
+    air.update();
+    view.update(camera.position);
+  },
+});
+```
+
+Another town has other habits and other walls: `createCityAir({ sky, uniforms: glassUniforms, awake: (hour, out) => out.fill(0.8) })` never sleeps, and `light: { front: [0.82, 0.8, 0.74] }` with `lampsBurn: dark => (dark > 0.9 ? 1 : 0)` is a town of white lime whose lamps wait for the night. One without windows or cars, a harbour wall or a ruin of concrete, gives its `cityUniforms` alone. `air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(air.water)`.
 
 ## 6. Leave a part out, or make it yourself
 

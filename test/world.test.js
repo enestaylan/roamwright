@@ -161,6 +161,22 @@ test('a page that is all picture: its views, its keys, its map, and what a thing
   world.dispose();
 });
 
+test('on a phone a page that is all picture tells what a finger does, and one with a panel of controls leaves it to that', async t => {
+  globalThis.matchMedia = query => ({ matches: /pointer: coarse/.test(query), addEventListener() {}, removeEventListener() {} });
+  t.after(() => delete globalThis.matchMedia);
+  const bare = await createWorld({ ...small, ...BARE_PAGE }),
+    told = bare.guide.element.textContent;
+  for (const line of [/Left thumb/, /Tap.*what a thing is/, /Small map/]) assert.match(told, line);
+  assert.doesNotMatch(told, /WASD/);
+  bare.dispose();
+  const still = await createWorld({ ...small, ...BARE_PAGE, map: false, tells: false });
+  assert.doesNotMatch(still.guide.element.textContent, /Tap|map/, 'only what there is');
+  still.dispose();
+  const whole = await createWorld(small);
+  assert.equal(whole.guide, null);
+  whole.dispose();
+});
+
 test('the author adds what is the world’s own, and is told of each frame', async () => {
   const seen = [];
   const world = await createWorld({
