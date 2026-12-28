@@ -303,6 +303,8 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
         (low < 1.9 && deep - back > 0.13 && [...ways, ...aisles].some(way => meets(near, way)))
       )
         return false;
+      // and room to go by between it and the wall across from it
+      if (lies && at === 'wall' && ![-wide / 2, wide / 2].every(u => within.some(part => insidePolygon(part, x + u * cos + (deep - back + PAST - HAIR) * sin, z - u * sin + (deep - back + PAST - HAIR) * cos)))) return false; // prettier-ignore
       full.push(area);
       if (before) aisles.push(before);
       const own = Object.fromEntries(Object.entries(varies).map(([word, [from, to]]) => [word, from + (to - from) * chance()]));

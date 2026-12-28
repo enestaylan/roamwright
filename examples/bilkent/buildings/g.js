@@ -7,7 +7,7 @@
  *
  * @module
  */
-import { DRESSED, board, hose, picture, pots, seated, seats } from '../dress.js';
+import { DRESSED, board, hose, lounge, picture, porter, pots, seated, seats } from '../dress.js';
 import { coffeeHouse, forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TEACHING } from '../notices.js';
@@ -29,7 +29,9 @@ const room = (name, use, corridor, more) => ({
     ...(use === 'classroom' && { towards: '-x' }),
     ...more,
   }),
-  hallFloor = { floor: { surface: 'granite', colour: 0xb9b2a4, wear: 0.2 } };
+  // the halls under the doors: warm ochre over a brown band that a thousand bags have rubbed
+  HALL_WALL = { surface: 'paint', colour: 0xe3c48d, wear: 0.3, dado: { high: 1.15, surface: 'paint', colour: 0x8c5a3c } },
+  hallFloor = { floor: { surface: 'granite', colour: 0xb9b2a4, wear: 0.4 } };
 
 // One floor: `floor` stands before the numbers of its rooms; `doors` are its ways out.
 const storey = (floor, height, doors = {}, more) => {
@@ -52,7 +54,14 @@ const storey = (floor, height, doors = {}, more) => {
                   ...{ cut: 'x', at: [5.6, 13.4, 22.8, 31.8, 40.8, 49.85, 58.9, 68] },
                   parts: [
                     ...rooms([office, office], 'corridorNorth'),
-                    { name: 'hallNorth', ...hallFloor, things: doors.hallNorth, sides: { corridorNorth: 'open' }, doors: doors.north },
+                    {
+                      name: 'hallNorth',
+                      ...hallFloor,
+                      things: doors.hallNorth,
+                      wall: HALL_WALL,
+                      sides: { corridorNorth: 'open' },
+                      doors: doors.north,
+                    },
                     ...rooms([classroom, classroom, classroom, office, office, office], 'corridorNorth'),
                   ],
                 },
@@ -103,7 +112,7 @@ const storey = (floor, height, doors = {}, more) => {
                     },
                   ],
                 },
-                { name: 'hallEast', ...hallFloor, sides: { corridorSouth: 'open' }, ...doors.hallEast },
+                { name: 'hallEast', wall: HALL_WALL, ...hallFloor, sides: { corridorSouth: 'open' }, ...doors.hallEast },
               ],
             },
           ],
@@ -123,7 +132,7 @@ const storey = (floor, height, doors = {}, more) => {
               cut: 'z',
               at: [9.6, 20.2],
               parts: [
-                { name: 'lobbyEast', ...hallFloor, sides: { corridorAvenue: 'open' }, ...doors.lobby },
+                { name: 'lobbyEast', wall: HALL_WALL, ...hallFloor, sides: { corridorAvenue: 'open' }, ...doors.lobby },
                 doors.cafe ?? next(classroom, 'corridorAvenue'),
                 next(classroom, 'corridorAvenue'),
               ],
@@ -173,12 +182,17 @@ const leaves = { wide: 1.7, high: 2.3, leaves: 2, look: { panes: true, color: DA
     north: [{ at: [18.1, -31.25], wide: 1.7, high: 2.3, leaves: 2, name: 'north main', glazed: { wide: 7, high: 3, across: 5, up: [0.8, 0.8, 0.8], frame: DARK } }], // prettier-ignore
     west: [{ ...leaves, at: [15.4, -12.55], name: 'west' }],
     hallNorth: [
-      board(TEACHING, [13.5, -27, Math.PI / 2]),
+      ...porter([15.6, -26.1, Math.PI], { color: 0x8a5c38, wide: 2.6 }),
+      board(TEACHING, [22.69, -28.4, -Math.PI / 2]),
       hose([22.7, -25.4, -Math.PI / 2]),
       seats([22.4, -28.4, -Math.PI / 2]),
-      pots([14, -30.6], [22.2, -30.6]),
-      { thing: 'standingNotices', places: [[15.4, -25.4, 0.5]] },
+      pots([14, -30.6], [22.2, -30.6], [14, -24.6], [22.2, -26.5]),
+      { thing: 'standingNotices', places: [[20.9, -24.7, 0.35]] },
       { thing: 'doormat', wide: 3, deep: 1.6, places: [[18.1, -30, 0]] },
+      ...lounge(ORANGE, [15.1, -29]),
+      picture([13.43, -28.2, Math.PI / 2], [13.43, -29.6, Math.PI / 2]),
+      { thing: 'displayScreen', y: 1.6, places: [[13.42, -26.2, Math.PI / 2]] },
+      { thing: 'sortingBins', places: [[19.6, -30.9, 0]] },
     ],
     court: {
       doors: [{ ...leaves, at: [68.15, 6], name: 'court' }],
@@ -195,7 +209,7 @@ const leaves = { wide: 1.7, high: 2.3, leaves: 2, look: { panes: true, color: DA
       doors: [{ ...leaves, at: [95.65, -7], name: 'east' }],
       things: [{ thing: 'beamSeats', count: 4, places: [[80.6, -2, Math.PI]] }, { thing: 'standingNotices', places: [[88, -8, Math.PI / 2]] }, board(TEACHING, [89.4, -14.89]), pots([94.8, -3], [94.8, -12.6])], // prettier-ignore
     },
-    lobby: { doors: [{ at: [101.2, 3], wide: 1.8, high: 2.4, leaves: 2, name: 'avenue', glazed: { wide: 5, high: 2.9, across: 5, up: [2.4, 0.5], frame: DARK } }], things: [{ thing: 'doormat', wide: 3, deep: 1.6, places: [[100, 3, Math.PI / 2]] }, pots([100.6, -0.7], [100.8, 8.9]), board(TEACHING, [94, 9.49, Math.PI]), { thing: 'standingNotices', places: [[96.6, 0.2, 0]] }, picture([91, -1.4])] }, // prettier-ignore
+    lobby: { doors: [{ at: [101.2, 3], wide: 1.8, high: 2.4, leaves: 2, name: 'avenue', glazed: { wide: 5, high: 2.9, across: 5, up: [2.4, 0.5], frame: DARK } }], things: [{ thing: 'doormat', wide: 3, deep: 1.6, places: [[100, 3, Math.PI / 2]] }, pots([100.6, -0.7], [100.8, 8.9]), board(TEACHING, [94, 9.49, Math.PI]), { thing: 'standingNotices', places: [[96.6, 0.2, 0]] }, ...porter([93.2, 7.4, Math.PI], { color: 0x8a5c38 }), ...lounge(ORANGE, [90.4, 1.6], [98.4, 7])] }, // prettier-ignore
   };
 
 /** The house as `readBuilding` takes it: a basement and three storeys, whole inside. */
@@ -204,7 +218,7 @@ export default {
   ...{ at: [13.5, 63], y: 2.9, turn: -0.05 },
   cellars: 1,
   outline: [
-    ...[[22.8, -33.2], [49.8, -33.6], [49.9, -27.7], [83.5, -27.9], [87.3, -30.6], [94.9, -29.2], [95.7, -4.8], [101, -5.1], [101.9, 27.9], [99.5, 30.3]], // prettier-ignore
+    ...[[22.8, -33.2], [49.85, -33.6], [49.85, -27.7], [83.5, -27.9], [87.3, -30.6], [94.9, -29.2], [95.7, -4.8], [101, -5.1], [101.9, 27.9], [99.5, 30.3]], // prettier-ignore
     ...[[90.1, 30.5], [90.2, 32.8], [78.1, 33.2], [73.7, 27.8], [71.9, 28.9], [67.6, 23.5], [67.4, 20.1], [73.5, 13.5], [68.1, 8.3], [68.2, 3.7]], // prettier-ignore
     ...[[74.2, -1.5], [77.3, -1.5], [77.4, -4.8], [75.4, -6.3], [72.8, -3.8], [54.2, -2.9], [47.3, -9.7], [47.3, -4.9], [43.8, -1.7], [25.5, -1.7]], // prettier-ignore
     ...[[18.2, -7.9], [18.1, -12.55], [13.4, -12.55], [13.5, -9.6], [7.3, -9.7], [1.4, -14], [1.4, -21.3], [-1.5, -21.4], [-1.2, -31], [6.9, -31.2]], // prettier-ignore
@@ -418,7 +432,7 @@ export const around = {
       steps: 12,
       surface: 'stone',
       colour: 0xcdbfa4,
-      rail: { at: [0, 1] },
+      rail: { at: [0, 0.5, 1] },
     },
     {
       from: [107.4, 3],
@@ -448,6 +462,8 @@ export const people = [
   { use: 'computerPlace', does: 'type', share: 0.5, hours: [...DAY, ...EVENING] },
   { rooms: ['hallCourt', 'cafe'], use: 'shellChair', does: 'sit', with: ['coffee', 'phone', 'laptop'], share: 0.5, hours: DAY },
   { rooms: ['hallCourt', 'cafe'], use: 'coffeeCounter', does: 'serve', many: 1, hours: DAY },
+  { rooms: ['hallNorth', 'lobbyEast'], use: 'receptionDesk', does: 'write', many: 1, hours: [...DAY, ...EVENING] },
+  { rooms: ['hallNorth', 'lobbyEast'], use: 'tubChair', does: 'sit', with: ['phone', 'coffee'], share: 0.5, hours: DAY },
   { rooms: ['hallNorth', 'lobbyEast'], does: 'talk', many: 5, hours: CHANGES },
   { rooms: ['around'], use: 'steps', does: 'sit', with: ['coffee', 'phone'], many: 6, hours: DAY },
 ];
@@ -461,5 +477,5 @@ export const views = [
   { name: 'corridor', eye: [5, 1.7, -22.8], look: [50, 1.4, -22.8] },
   { name: 'cafe', eye: [83.6, 1.7, 0], look: [74, 1.1, 6.8], fov: 68 },
   { name: 'lobby', eye: [87, 1.7, 8.8], look: [101, 1.5, 2], fov: 68 },
-  { name: 'classroom', eye: [31.2, 1.7, -24.8], look: [24.6, 1.2, -30.4], fov: 68 },
+  { name: 'classroom', eye: [26, 1.7, -24.8], look: [24.6, 1.2, -30.4], fov: 68 },
 ];

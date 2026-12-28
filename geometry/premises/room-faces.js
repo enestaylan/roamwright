@@ -41,8 +41,25 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
+const FAR_MET = 1; // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
+const FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
 const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+// Where the faces of two walls meet that follow each other round a room, each `offset` within its line `a` to `b`: one point, or a step from `before` to `after`.
+function facesMeet(p, q, point = Infinity) {
+  const [wayP, wayQ] = [p, q].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
+    moved = ({ a, b, offset }, point) => {
+      const long = farFrom(a, b);
+      return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
+    },
+    met = lineCrossing(moved(p, p.a), wayP, moved(q, q.a), wayQ),
+    isAlong = wayP[0] * wayQ[0] + wayP[1] * wayQ[1] > 0;
+  // two in one line that stand differently far in are joined by a step, and so are two that all but are in one: their faces would meet far out of the house
+  return met && farFrom(met, p.b) < (isAlong ? FAR_MET : point)
+    ? { before: met, after: met }
+    : { before: moved(p, p.b), after: moved(q, q.a) };
+}
 
 /**
  * The walls of a room as it sees them from within, corner to corner.
@@ -78,19 +95,19 @@ export function innerWalls({ walls }, room) {
         })
         .sort((p, q) => p.u0 - q.u0);
     });
-    return pieces.map((piece, i) => {
-      const meet = (p, q) => {
-        const [wayP, wayQ] = [p, q].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
-          moved = ({ a, b, offset }, point) => {
-            const long = farFrom(a, b);
-            return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
-          };
-        // two in one line that stand differently far in are joined by a step
-        return lineCrossing(moved(p, p.a), wayP, moved(q, q.a), wayQ) ?? { before: moved(p, p.b), after: moved(q, q.a) };
-      };
-      const [start, end] = [meet(pieces.at(i - 1), piece), meet(piece, pieces[(i + 1) % pieces.length])];
-      return { ...piece, inner: [start.after ?? start, end.before ?? end] };
-    });
+    // where the plan narrows to a point, a wall lies whole within the thickness of the next, and its face would run backwards: that one goes, and those beside it meet
+    for (;;) {
+      const facesTo = point =>
+          pieces.map((piece, i) => ({
+            ...piece,
+            inner: [facesMeet(pieces.at(i - 1), piece, point).after, facesMeet(piece, pieces[(i + 1) % pieces.length], point).before],
+          })),
+        runsBack = ({ a, b, inner: [from, to] }) => (b[0] - a[0]) * (to[0] - from[0]) + (b[1] - a[1]) * (to[1] - from[1]) < 0,
+        long = facesTo(Infinity).map(face => (runsBack(face) ? farFrom(face.a, face.b) : Infinity)),
+        least = Math.min(...long); // of the two sides of a narrow place the shorter
+      if (least === Infinity || pieces.length < 4) return facesTo(FAR_POINT);
+      pieces.splice(long.indexOf(least), 1);
+    }
   });
 }
 

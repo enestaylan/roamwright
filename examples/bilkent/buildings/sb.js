@@ -246,5 +246,5 @@ export const views = [
   { name: 'curve', eye: [8, 2.2, 46], look: [-20, 6, 18] },
   { name: 'hall', eye: [-1.1, 1.7, 6.8], look: [-6.4, 1.3, -6], fov: 68 },
   { name: 'corridor', eye: [-10.4, 1.7, 0.9], look: [-34, 1.3, 1.4] },
-  { name: 'classroom', eye: [-25.8, 1.7, -0.9], look: [-32, 1.2, -8.5], fov: 68 },
+  { name: 'classroom', eye: [-26.4, 1.7, -1.1], look: [-32, 1.2, -8.5], fov: 68 },
 ];

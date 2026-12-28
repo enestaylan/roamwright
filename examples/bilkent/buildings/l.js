@@ -1,8 +1,8 @@
 /**
  * L: three low blocks of two storeys, LA, LB and LC, side by side and joined by a bar with one corridor through all three.
  *
- * The plan lies along the house's own walls. Its outline is from OpenStreetMap (© OpenStreetMap contributors, ODbL). Known: the outline, the one door with its
- * ramp in the inner corner, the panels in two colours. All rooms and both stairs are a guess.
+ * The plan lies along the house's own walls. Its outline is from OpenStreetMap (© OpenStreetMap contributors, ODbL), the
+ * sides of its blocks drawn straight by less than 0.4 m. Known: the outline, the one door with its ramp in the inner corner, the panels in two colours. All rooms and both stairs are a guess.
  *
  * @module
  */
@@ -35,7 +35,7 @@ const NICHE = [
     { thing: 'highTable', wide: 0.7, places: [[24, -2.9]] },
     { thing: 'sortingBins', places: [[27, -2.2, Math.PI]] },
   ],
-  LINES = [-12.9, -10.7, -5, 4.8, 11.1, 13.3, 19.65, 28.4, 35, 37.2],
+  LINES = [-12.9, -10.7, -5.6, 4.8, 11.1, 13.3, 19.65, 28.4, 35, 37.2],
   SOUTH_LINES = [-12.9, -10.7, -4.25, 5.35, 11.1, 13.3, 19.65, 28.3, 35, 37.2];
 
 const storey = (height, floor, lobby, more) => {
@@ -80,9 +80,9 @@ export default {
   name: 'L Binası',
   ...{ at: [59, -19], y: -0.9, turn: -0.05 },
   outline: [
-    ...[[-11.3, 22.5], [-4.1, 22.4], [-4.5, 0], [5.3, -0.2], [5.6, 17.8], [13, 17.8], [13.1, 21.2], [20, 21], [19.5, -1.6], [28.1, -1.8]], // prettier-ignore
-    ...[[28.5, 17.2], [35.9, 17.1], [36, 20.5], [44, 20.3], [43.1, -25.1], [35.5, -25], [35.5, -21.6], [28.3, -21.4], [28.4, -10.4], [19.7, -10.2]], // prettier-ignore
-    ...[[19.5, -25.1], [12.2, -24.9], [12.2, -20.8], [4.7, -20.8], [4.8, -9.5], [-5.5, -9.2], [-5.7, -23.8], [-11.5, -23.8], [-11.5, -19.6], [-19.2, -19.6]], // prettier-ignore
+    ...[[-11.3, 22.5], [-4.25, 22.4], [-4.25, 0], [5.35, -0.2], [5.35, 17.8], [13, 17.8], [13.1, 21.2], [19.65, 21], [19.65, -1.6], [28.3, -1.8]], // prettier-ignore
+    ...[[28.3, 17.2], [35.9, 17.1], [36, 20.5], [44, 20.3], [43.1, -25.1], [35.5, -25], [35.5, -21.6], [28.4, -21.4], [28.4, -10.4], [19.65, -10.2]], // prettier-ignore
+    ...[[19.65, -25.1], [12.2, -24.9], [12.2, -20.8], [4.8, -20.8], [4.8, -9.5], [-5.6, -9.2], [-5.6, -23.8], [-11.5, -23.8], [-11.5, -19.6], [-19.2, -19.6]], // prettier-ignore
     ...[[-18.5, 18.6], [-11.4, 18.5]], // prettier-ignore
   ],
   style: {
@@ -169,5 +169,5 @@ export const views = [
   { name: 'door', eye: [2.6, 2.4, 13], look: [0.2, 1.8, 0] },
   { name: 'corridor', eye: [-17.4, 1.7, -4.9], look: [20, 1.4, -4.9] },
   { name: 'lobby', eye: [4.4, 1.7, -3.2], look: [-3.4, 1.4, -1.2], fov: 72 },
-  { name: 'classroom', eye: [-13.6, 1.7, -3], look: [-18, 1.2, 2.4], fov: 68 },
+  { name: 'classroom', eye: [-17.7, 1.7, -0.6], look: [-18, 1.2, 2.4], fov: 68 },
 ];

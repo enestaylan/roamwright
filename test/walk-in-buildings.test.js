@@ -259,3 +259,23 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   assert.equal(cellarWindows(SMALL_HOUSE).length, 0);
   assert.ok(cellarWindows({ ...SMALL_HOUSE, storeys: [{ ...cellar, front: { windows: {} } }, ...above] }).length > 8);
 });
+
+test('the floor of a room stays in the room where walls of two thicknesses all but lie in one line, or its plan narrows to a point', () => {
+  const plan = {
+      ...{ name: 'askew', at: [0, 0], y: 0 },
+      outline: [[0, 0], [0, 9], [4.96, 9], [5.04, 6], [10, 6], [10, 0]], // prettier-ignore
+      storeys: [
+        { height: 3, rooms: { cut: 'x', at: [5], parts: [{ name: 'long', doors: [{ to: 'short' }, { at: [0, 4] }] }, { name: 'short' }] } },
+      ],
+    },
+    building = readBuilding(plan);
+  for (const cell of building.cells) {
+    const { floors } = buildCell(building, cell);
+    for (const room of cell.rooms)
+      for (const axis of [0, 1]) {
+        const own = room.parts.flat().map(point => point[axis]);
+        for (const point of floors.get(room.id).flat())
+          assert.ok(point[axis] > Math.min(...own) - 0.05 && point[axis] < Math.max(...own) + 0.05, `${room.name} reaches to ${point}`);
+      }
+  }
+});

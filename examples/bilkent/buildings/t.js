@@ -509,7 +509,7 @@ export const views = [
   { name: 'snack', eye: [-19.6, 1.7, -39.1], look: [-25, 1.1, -47], fov: 68 },
   { name: 'amfi', eye: [-18, 1.7, -52.4], look: [-8, 2.6, -68], fov: 68 },
   { name: 'corridor', eye: [-20.7, 1.7, -51.8], look: [-20.7, 1.5, -72] },
-  { name: 'reception', eye: [-26.5, -1.3, -71.2], look: [-20, -2.1, -61], fov: 68 },
+  { name: 'reception', eye: [-26.7, -1.3, -71.1], look: [-20, -2.1, -61], fov: 68 },
   { name: 'ward', eye: [-22.8, -1.3, -60], look: [-23.8, -2.2, -53], fov: 72 },
   { name: 'cafe', eye: [-23.9, -1.3, -39.6], look: [-13, -2, -49], fov: 68 },
 ];
