@@ -13,7 +13,7 @@
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { definePart } from '../builder/assemble.js';
-import { linenCase } from './bedding.js';
+import { FIRM_PAD, linenCase } from './bedding.js';
 import { C } from '../builder/primitives.js';
 import { BEHIND, BESIDE, FACES, joinersBench, OVER, standAt, UNDER, within } from './craft.js';
 import { GAP, WOODEN } from './plank-top.js';
@@ -310,15 +310,26 @@ export const cushion = definePart(
     deep: [null, 0.05, 4, 'm'],
     thick: [0.07, 0.01, 0.6, 'm'],
     upright: [false], // stuffed against a back in place of lying on a seat
+    firm: [false], // a pad made for its seat, to its edges, in place of one laid on it
     cloth: [0x6a3a2c],
   },
   (into, own) => {
-    const { fits, thick, upright, cloth, detail } = own,
-      wide = own.wide ?? (fits?.wide ?? 0.5) - 0.06,
-      deep = own.deep ?? (upright ? (fits?.high ?? 0.5) - 0.1 : (fits?.deep ?? 0.45) - 0.07),
+    const { fits, thick, upright, firm, cloth, detail } = own,
+      wide = own.wide ?? (fits?.wide ?? 0.5) - (firm ? 0.012 : 0.06),
+      deep = own.deep ?? (upright ? (fits?.high ?? 0.5) - (firm ? 0.03 : 0.1) : (fits?.deep ?? 0.45) - (firm ? 0.03 : 0.07)),
       lying = upright ? { ...own, at: standAt(own, [0, deep / 2 + 0.03, 0]).at.multiply(TIPPED) } : own;
     within(into, 'cloth', lying, builder =>
-      linenCase(builder, { x: 0, y: -0.004, z: 0, width: wide, height: thick, length: deep, tone: C(cloth), detail: detail && 2 }),
+      linenCase(builder, {
+        x: 0,
+        y: -0.004,
+        z: 0,
+        width: wide,
+        height: thick,
+        length: deep,
+        tone: C(cloth),
+        detail: detail && 2,
+        ...(firm && { profile: FIRM_PAD }),
+      }),
     );
     return upright ? { rest: standAt(own, [0, deep / 2, thick]) } : { top: standAt(own, [0, thick, 0], wide, deep) };
   },

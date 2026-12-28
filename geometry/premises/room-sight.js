@@ -3,8 +3,12 @@
  * what is left of the picture; from out of doors through the windows and doors near enough. Pure arithmetic.
  *
  * ```js
- * const sight = createRoomSight(building);
- * sight.look({ eye: [4, 1.7, 3], matrix: camera's projection times view, reach: 40 }); // Set of the numbers of the cells that are seen
+ * const sight = createRoomSight(readBuilding({
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * }));
+ * sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
  * ```
  *
  * @level part
@@ -39,7 +43,7 @@ export function openingsOf({ walls, rooms, stairs }) {
         openings.push({ a: a.cell, b, court, n: [-az, 0, ax], door, corners: [[p[0], v0, p[1]], [q[0], v0, q[1]], [q[0], v1, q[1]], [p[0], v1, p[1]]] }); // prettier-ignore
       };
     if (b === a.cell) continue;
-    if (kind === 'open' || kind === 'glass') add({ u0: 0, u1: length, v0: y, v1: y + height });
+    if (kind === 'open' || kind === 'glass' || kind === 'arches') add({ u0: 0, u1: length, v0: y, v1: y + height });
     else holes.forEach(add);
   }
   for (const { room, above, hole } of stairs) {
@@ -53,6 +57,14 @@ export function openingsOf({ walls, rooms, stairs }) {
       door: null,
       corners: hole.map(([x, z]) => [x, y, z]),
     });
+  }
+  // by the hole in a roof one sees in from above
+  for (const room of rooms) {
+    if (!room.isOpenAbove) continue;
+    const [xs, zs] = [0, 1].map(axis => room.parts.flat().map(point => point[axis])),
+      y = room.y + room.height,
+      [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    openings.push({ a: room.cell, b: null, court: null, n: [0, 1, 0], door: null, corners: [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]] }); // prettier-ignore
   }
   return openings;
 }
@@ -180,7 +192,7 @@ export function createRoomSight(building) {
       const { middle, half } = opening;
       if (Math.hypot(eye[0] - middle[0], eye[1] - middle[1], eye[2] - middle[2]) > reach + half || (opening.door && shut?.(opening.door)))
         continue;
-      const off = (eye[0] - middle[0]) * opening.n[0] + (eye[2] - middle[2]) * opening.n[2];
+      const off = (eye[0] - middle[0]) * opening.n[0] + (eye[1] - middle[1]) * opening.n[1] + (eye[2] - middle[2]) * opening.n[2];
       if (off < -AT_IT) continue;
       if (off > 0.02 && !boxOf(opening.corners, rects[0], rects[1])) continue;
       if (off <= 0.02) rects[1].set(rects[0]);

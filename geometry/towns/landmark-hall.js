@@ -13,7 +13,7 @@
 
 import { CityFaces, ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
-import { pierceWall } from './city-facade-windows.js';
+import { pierceWall } from './city-walling.js';
 import { C } from '../builder/primitives.js';
 
 const STONE = C(0xb9ae98),

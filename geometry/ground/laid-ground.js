@@ -26,6 +26,7 @@ import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { layFlight } from './outdoor-flight.js';
+import { layRamp } from './outdoor-ramp.js';
 
 const FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
@@ -41,8 +42,10 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: another pattern, lanes on a road
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows
   'turn?': 'number', // radians its pattern is turned by
+  'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
+  'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
@@ -68,6 +71,22 @@ const inConvex = (part, x, z) => {
 
 const keyOf = (i, j) => i * 8192 + j;
 
+// Where a point lies in its stuff's pattern, metres; `near` is a corner of the same piece, for a pattern that runs round a place to count its turns from.
+function patternOf({ turn = 0, about }, lies, near) {
+  if (about) {
+    const [x0, z0, reach] = about,
+      first = Math.atan2(near[1] - z0, near[0] - x0);
+    return (x, z) => {
+      const past = Math.atan2(z - z0, x - x0) - first;
+      return [(first + Math.atan2(Math.sin(past), Math.cos(past))) * reach, Math.hypot(x - x0, z - z0)];
+    };
+  }
+  const [sin, cos] = [Math.sin(lies?.turn ?? turn), Math.cos(lies?.turn ?? turn)],
+    [x0, z0] = lies?.at ?? [0, 0],
+    along = lies?.along ?? 0;
+  return (x, z) => [(x - x0) * cos + (z - z0) * sin, along + (z - z0) * cos - (x - x0) * sin];
+}
+
 /**
  * @typedef {object} GroundHole
  * @property {number[][]} points Its outline.
@@ -83,7 +102,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
- * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there.
+ * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
@@ -150,18 +169,20 @@ export function layGround({
 
   // ── What is laid ──
   for (const area of areas) {
-    const { parts, sides } = area.points ? { parts: convexParts(area.points), sides: null } : wayGround(area.line, area.width),
+    const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
     lines.set(area, [
       ...(sides ? sides.map(line => ({ line, closed: false })) : [{ line: cleanOutline(area.points), closed: true }]),
       ...cuts.map(hole => ({ line: [...hole].reverse(), closed: true })),
     ]);
     const by = cuts.flatMap(convexParts);
-    for (const part of parts)
-      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, { area });
+    parts.forEach((part, i) => {
+      const row = { area, lies: area.follows && lies ? lies[i] : null };
+      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, row);
+    });
   }
   const stairs = flights.map(flight =>
-    layFlight({
+    (flight.isRamp ? layRamp : layFlight)({
       ...flight,
       y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
       y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
@@ -246,10 +267,10 @@ export function layGround({
       long = Math.hypot(dx, 1, dz);
     return [-dx / long, 1 / long, -dz / long];
   }
-  function layPiece(faces, part, area) {
-    const { surface, colour, wear = 0.4, seed = 0, turn = 0 } = area ?? base,
-      [sin, cos] = [Math.sin(turn), Math.cos(turn)],
-      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), [x * cos + z * sin, z * cos - x * sin]]);
+  function layPiece(faces, part, area, lies) {
+    const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
+      placed = patternOf(area ?? base, lies, part[0]),
+      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z)]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
     // two triangles at a time, round its first corner
     for (let i = 1; i + 1 < corners.length; i += 2) {
@@ -272,10 +293,10 @@ export function layGround({
   function laySquare(faces, x, z) {
     let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
     for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
-    for (const { part, area } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
+    for (const { part, area, lies } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
-        if (inside && !area.isBare && !area.stepAt) layPiece(faces, inside, area);
+        if (inside && !area.isBare && !area.stepAt) layPiece(faces, inside, area, lies);
         return outside;
       });
       if (!left.length) return;

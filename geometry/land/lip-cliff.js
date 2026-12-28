@@ -4,14 +4,17 @@
  * lie is formulas; a land's own cliffs are `createLandCliffs`.
  *
  * ```js
+ * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
  * import { raiseLipCliff } from 'roamwright/geometry/land/lip-cliff.js';
+ * import { createNoise } from 'roamwright/math/numbers/noise.js';
  *
+ * const rock = new GeometryBuilder(), turf = new GeometryBuilder(); // its face, and the ground behind its lip
  * raiseLipCliff({ rock, turf }, { // two builders of vertex colours
  *   reach: 1100,
  *   lipAt: x => 5 + 12 * Math.sin(x / 90),
  *   topAt: () => 58,
  *   groundAt: () => 3,
- *   noise: { fbm, ridged }, // of `createNoise`
+ *   noise: createNoise(7),
  * });
  * ```
  *

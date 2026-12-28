@@ -37,12 +37,12 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
 /**
  * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one.
  *
- * @param {import('../../geometry/builder/city-surface.js').CityFaces} faces The faces.
+ * @param {import('../../geometry/builder/city-surface.js').CityFaces | object} faces The faces, or what `parts()` made of them, as the makers of landmarks give it.
  * @param {THREE.Material} material One of the town's own (`createCityMaterial`).
  * @returns {THREE.Mesh} The mesh.
  */
 export function cityMesh(faces, material) {
-  const parts = faces.parts(),
+  const parts = typeof faces.parts === 'function' ? faces.parts() : faces,
     index = new Uint32Array(parts.faces * 6),
     geometry = cityGeometry(parts);
   fillQuadIndices(index, 0, parts.faces);

@@ -3,6 +3,11 @@
  * (`createPrismField`, motion/solids/prism-field.js), with nothing in its doorways. Worker-safe.
  *
  * ```js
+ * const plan = {
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
  * const field = createPrismField(buildingSolids(readBuilding(plan)));
  * spaces.addOverhead(field); // walkers
  * spaces.solids.add(field); // flyers
@@ -14,11 +19,13 @@
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { SLAB } from './building-plan.js';
+import { archesIn } from './plan-walls.js';
 import { drumWalls } from '../props/revolving-parts.js';
 
 const RAIL_THICK = 0.07,
   SOFFIT = 0.3, // metres of stuff under a stair's steps
   PARAPET = 0.9,
+  AT_GATE = 0.5, // metres from a rail within which a stair arrives at it
   ROOF_STEP = 0.35; // metres of height between two layers of a pitched roof
 
 const offset = ({ from, to, length }, u, out) => {
@@ -49,14 +56,12 @@ export function railsOf(building) {
   for (const stair of stairs) {
     const room = rooms[stair.above];
     if (room.over || !stair.rail) continue;
-    const { hole, arrives } = stair;
+    const { hole } = stair;
     // round the hole with it to the right
     [...hole].reverse().forEach((from, i, round) => {
       const to = round[(i + 1) % round.length],
         length = Math.hypot(to[0] - from[0], to[1] - from[1]),
-        middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2],
-        onIt = Math.abs((to[0] - from[0]) * (arrives[1] - from[1]) - (to[1] - from[1]) * (arrives[0] - from[0])) / length < 0.05;
-      if (onIt) return;
+        middle = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
       // a side along a wall needs none
       const atWall = room.round.some(round2 =>
         round2.some((a, k) => {
@@ -70,7 +75,23 @@ export function railsOf(building) {
       if (!atWall) rails.push({ from, to, length, y: room.y, room: room.id });
     });
   }
-  return rails;
+  // where one arrives by a stair the way is free: over the whole side of its hole, or by its own breadth at a gallery's edge
+  const gates = stairs.map(({ above, gate, mouth }) => ({ y: rooms[above].y, ends: rooms[above].over ? gate : mouth }));
+  return rails.flatMap(rail =>
+    gates.reduce((left, { y, ends }) => (y === rail.y ? left.flatMap(each => withoutGate(each, ends)) : left), [rail]),
+  );
+}
+
+// What is left of a rail beside a way through it.
+function withoutGate(rail, ends) {
+  const { from, to, length } = rail,
+    [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
+    [a, b] = ends.map(([x, z]) => ({ u: (x - from[0]) * ax + (z - from[1]) * az, off: Math.abs((z - from[1]) * ax - (x - from[0]) * az) }));
+  if (a.off > AT_GATE || b.off > AT_GATE) return [rail];
+  const [low, high] = [Math.min(a.u, b.u), Math.max(a.u, b.u)];
+  if (high < 0.05 || low > length - 0.05) return [rail];
+  const at = u => [from[0] + ax * u, from[1] + az * u];
+  return [[0, low], [high, length]].filter(([u0, u1]) => u1 - u0 > 0.15).map(([u0, u1]) => ({ ...rail, from: at(u0), to: at(u1), length: u1 - u0 })); // prettier-ignore
 }
 
 /**
@@ -81,8 +102,27 @@ export function railsOf(building) {
  * @param {number[][][]} [holes] In place of those of its floor.
  * @returns {number[][][]}
  */
-export const floorOf = (room, parts = room.parts, holes = room.holes.map(({ hole }) => hole)) =>
+export const floorOf = (room, parts = room.parts, holes = room.holes.flatMap(({ pieces }) => pieces)) =>
   holes.reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), parts);
+
+// A wall of arches: its piers, and what stands under and over its openings.
+function piersOf(wall, add) {
+  const { y, height, thick, length } = wall,
+    put = (u0, u1, v0, v1) =>
+      v1 - v0 > 0.05 && u1 - u0 > 0.01 && add({ points: strip(wall, u0, u1, -thick / 2, thick / 2), y0: y + v0, y1: y + v1 });
+  let left = 0;
+  for (const { u0, u1, tiers } of archesIn(wall)) {
+    put(left, u0, 0, height);
+    let low = 0;
+    for (const { v0, v1 } of tiers) {
+      put(u0, u1, low, v0);
+      low = v1;
+    }
+    put(u0, u1, low, height);
+    left = u1;
+  }
+  put(left, length, 0, height);
+}
 
 // The steps of a flight, each a prism to stand on, and its rails.
 function flightSolids(flight, add) {
@@ -144,6 +184,10 @@ export function buildingSolids(building) {
   for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
   for (const wall of walls) {
     if (wall.kind === 'open') continue;
+    if (wall.kind === 'arches') {
+      piersOf(wall, add);
+      continue;
+    }
     const [inner, outer] = wall.kind === 'outer' ? [-wall.thick, 0] : [-wall.thick / 2, wall.thick / 2],
       end = wall.kind === 'outer' ? 0 : wall.thick / 2, // it reaches into the walls it meets
       doorways = wall.doors
@@ -174,7 +218,14 @@ export function buildingSolids(building) {
       add({ points: strip(line, 0, line.length, -0.03, 0.03), y0: door.y, y1: door.y + door.high + 0.35 });
     }
   }
-  for (const { flights, landing, rail } of stairs) {
+  for (const { flights, landing, rail, round, treads = [], strings = [], storey } of stairs) {
+    if (round) {
+      const { steps, high, waist = 0.16, parapet = 0.72 } = round,
+        foot = storeys[storey].y,
+        topOf = i => foot + (high * ((i % steps) + 1)) / steps;
+      treads.forEach((points, i) => add({ points, y0: Math.max(foot - SLAB, topOf(i) - waist - high / steps), y1: topOf(i), floor: true }));
+      strings.forEach((points, i) => add({ points, y0: Math.max(foot, topOf(i) - waist - high / steps), y1: topOf(i) + parapet }));
+    }
     for (const flight of flights) flightSolids({ ...flight, rail }, add);
     if (landing) add({ points: landing.points, y0: landing.y - SOFFIT, y1: landing.y, floor: true });
   }
@@ -186,10 +237,10 @@ export function buildingSolids(building) {
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
       isPitched = roof.kind === 'pitched' && !over;
-    if (isPitched)
-      for (const part of roof.parts ?? [storey.outline])
-        for (const piece of convexParts(part)) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
-    else for (const points of openTop(storey, over)) add({ points, y0: top - SLAB, y1: top, floor: true });
+    const pitches = isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
+    for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
+      add({ points, y0: top - SLAB, y1: top, floor: true });
   }
   for (const front of fronts) {
     const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
@@ -201,7 +252,7 @@ export function buildingSolids(building) {
 }
 
 /**
- * What of a storey's rooms nothing is built over, as convex pieces.
+ * What of a storey's rooms nothing is built over, as convex pieces: where its flat roof lies. A room that says its ceiling is open has none.
  *
  * @param {object} storey @param {object} [over] The next one, if there is one.
  * @returns {number[][][]}
@@ -209,7 +260,7 @@ export function buildingSolids(building) {
 export function openTop(storey, over) {
   const cover = over ? over.rooms.flatMap(room => room.parts) : [];
   return storey.rooms
-    .filter(room => !room.isSky)
+    .filter(room => !room.isSky && !room.isOpenAbove)
     .flatMap(room => cover.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), room.parts));
 }
 

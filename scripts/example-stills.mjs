@@ -15,7 +15,7 @@ mkdirSync(docsDir, { recursive: true });
 
 /**
  * Ordered list of example pages and output JPEG filenames under docs/. A world that begins with its title is entered, and seen from `eye`
- * towards `aim`, without what stands over it.
+ * towards `aim`, without what stands over it; one that opens by itself, `drawn`, is waited for until its houses stand.
  */
 export const STILLS = [
   { file: 'small-place.jpg', path: '/examples/small-place/index.html', enter: 'Enter', eye: [-22, 1.9, 1], aim: [20, 1.6, 0] },
@@ -24,6 +24,8 @@ export const STILLS = [
   { file: 'camps-and-villages.jpg', path: '/examples/camps-and-villages.html' },
   { file: 'scenes.jpg', path: '/examples/scenes.html' },
   { file: 'modern-town.jpg', path: '/examples/modern-town.html' },
+  { file: 'istanbul-today.jpg', path: '/examples/istanbul-today/index.html', drawn: true },
+  { file: 'times-square.jpg', path: '/examples/times-square/index.html', drawn: true },
 ];
 
 const MAX_BYTES = 200 * 1024;
@@ -83,6 +85,8 @@ try {
       }, item);
       await page.waitForTimeout(1500);
     }
+    if (item.drawn)
+      await page.waitForFunction(() => document.querySelector('canvas')?.dataset.settled === 'true', null, { timeout: 60000 });
     await page.waitForFunction(() => (document.querySelector('canvas')?.width ?? 0) >= 600, { timeout: 15000 });
     await page.waitForTimeout(500);
     const target = docsDir + item.file;

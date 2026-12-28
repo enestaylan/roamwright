@@ -21,7 +21,7 @@ export const SURFACE = Object.freeze({
   metal: 5,
   asphalt: 6,
   flags: 7,
-  setts: 8,
+  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3
   granite: 9,
   marking: 10,
   felt: 11,
@@ -37,6 +37,7 @@ export const SURFACE = Object.freeze({
   cloth: 21,
   tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
+  pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
 });
 
 /** What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. */

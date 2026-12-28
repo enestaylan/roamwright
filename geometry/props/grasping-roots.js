@@ -3,12 +3,13 @@
  * grasp; and the burnt, twisted body of one who was caught by fire, his limbs drawn up and embers still in his cracks.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { GeometryBuilder } from 'roamwright';
  * import { burntRemains, graspingRoots } from 'roamwright/geometry/props/grasping-roots.js';
  *
  * const wood = new GeometryBuilder(), char = new GeometryBuilder(), flame = new GeometryBuilder();
  * graspingRoots({ wood }, { reach: 12, count: 5 }); // from the origin along +z
- * burntRemains({ cloth: char, flame }, { at: { x: 0, y: 0, z: 12 } }); // in their grasp
+ * burntRemains({ cloth: char, flame }, { at: new THREE.Matrix4().makeTranslation(0, 0, 12) }); // in their grasp: `at`, the frame it lies in
  * ```
  *
  * @level part

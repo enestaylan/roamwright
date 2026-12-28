@@ -6,8 +6,10 @@
  * @module
  */
 
+import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
+import { buildHippedRoof } from './city-roof-hipped.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
 
@@ -27,9 +29,20 @@ const ROOF_VIEW = { gap: 30, rise: 0 };
  * @property {boolean} highest Whether it is the topmost part, where the plant stands.
  */
 
-// Faces that fill an outline that bulges outward everywhere, at one height.
-function fillOutline(walls, outline, height, frame) {
+const bulges = outline =>
+  outline.every((b, i) => {
+    const a = outline.at(i - 1),
+      c = outline[(i + 1) % outline.length];
+    return (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > -1e-6;
+  });
+
+// Faces that fill an outline at one height, a hollow one in convex parts.
+function fillOutline(walls, whole, height, frame) {
   walls.place(frame, ROOF_VIEW);
+  for (const part of bulges(whole) ? [whole] : convexParts(whole)) fillConvex(walls, part, height, frame);
+}
+
+function fillConvex(walls, outline, height, frame) {
   const local = outline.map(([x, z]) => {
     const [dx, dz] = [x - frame.x, z - frame.z];
     return [dx * frame.ax + dz * frame.az, height, dx * frame.nx + dz * frame.nz];
@@ -224,7 +237,11 @@ function gableRoof(work, plan) {
   }
 }
 
-const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof };
+function hipRoof(work, plan) {
+  if (!buildHippedRoof(work, plan)) flatRoof(work, plan);
+}
+
+const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof, hip: hipRoof };
 
 /**
  * Builds the roof of a house or of a part of it that steps back.
@@ -234,6 +251,6 @@ const ROOFS = { flat: flatRoof, mansard: mansardRoof, gable: gableRoof };
  */
 export function buildRoof(work, plan) {
   work.walls.shade = 1;
-  if (plan.highest) ROOFS[work.style.roof](work, plan);
+  if (plan.highest) ROOFS[work.dress.roofForm](work, plan);
   else flatRoof(work, plan);
 }

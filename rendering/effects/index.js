@@ -3,7 +3,7 @@
 export { DEFAULT_PARTICLE_LOOK, createParticleNoiseTexture, createParticleSystem } from './particles.js';
 export { applyFireDamage, createDistrictFire } from './district-fire.js';
 export { createEffectsFrame, syncEffectsUniforms } from './effects-frame.js';
-export { createRippleRingMaterial, createWaterRises } from './effects-water-rises.js';
+export { createWaterRises } from './effects-water-rises.js';
 export { CALM_DOME_DEFAULTS, createCalmDome } from './calm-dome.js';
 export { FALLING_FIRE_DEFAULTS, createFallingFire } from './falling-fire.js';
 export { createSkyImpact } from './sky-impact.js';

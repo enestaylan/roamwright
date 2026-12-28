@@ -4,7 +4,7 @@
  *
  * ```js
  * const kit = createWalkInKit({ mirrored: skyTexture });
- * kit.update(dt, sky); // once a frame, `sky` as `updateRoomLight` takes it
+ * kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
  * ```
  *
  * @level place

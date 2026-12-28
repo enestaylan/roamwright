@@ -45,8 +45,9 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | Doors that stand by themselves            | `revolvingDoor`, `wideRevolvingDoor` (three wings, a motor), `turnstile` (of bars, as high as a man); to turn, see [A door that revolves](#a-door-that-revolves)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | To serve many from                        | `warmCounter`, `coldCounter`, `plainCounter`, `cutleryStand`, `trayPile`, `mealTray`, `usedTray`, `trayTrolley`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | In a large kitchen                        | `stove`, `busyStove`, `steelTable`, `steelSink`, `extractHood` (it hangs `under` metres up), `wireShelves`, `refrigerator`, `glassRefrigerator`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Where guests are received and people meet | `meetingTable`, `paddedBench`, `receptionDesk`, `till`, and over them `hoopLamp`, `candleHoop` (both hang from the ceiling they are set at)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Where guests are received and people meet | `meetingTable`, `paddedChair`, `paddedBench`, `receptionDesk`, `till`, and over them `hoopLamp`, `candleHoop` (both hang from the ceiling they are set at)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | In a laboratory and a studio              | `oscilloscope`, `powerSupply`, `equipmentRack`, `mixingDesk`, `microphone`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| In a washroom                             | `washbasins`, `washbasin`, `closet`, `squatCloset`, `cubicles` (a closet in each), `towelBox`, `soapBox`, `handDryer`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | In a laboratory                           | `labBench`, `labIsland` (one works at both its sides), `labSink`, `fumeCupboard` (`cabinet: { open }` its pane, from 0 to 1), `opticalTable`, `opticMount` (`mount: { holds }` a `'lens'`, `'mirror'`, `'laser'` or `'stage'`), `microscope` (`eyes`, `objectives`), `tubeRack`, `conicalFlask`, `roundFlask`, `beaker`, `measuringGlass`, `reagentBottle`, `drenchShower`                                                                                                                                                                                                                                                                            |
 | In a sickroom                             | `examCouch` and `hospitalBed` (`pads: { raised }` the head), `bedCurtain` (it hangs from the ceiling; `cloth: { drawn }`), `bodyScales`, `dripStand`, `medicineCabinet`, `trolley`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | In a hall of many storeys                 | `piercedWall`, `tallWindow`, `barrelSkylight`, `galleryEdge`, `roundStair`: see [A hall of many storeys](#a-hall-of-many-storeys)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -628,7 +629,7 @@ const { flames } = furnishRoom(room, 'tavern', {
 });
 ```
 
-The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
+The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`, and of today `office`, `computerRoom`, `classroom`, `seminarRoom`, `laboratory`, `waitingRoom` and `examinationRoom` (`geometry/rooms/workplace-uses.js`), whose back wall has the board and whose front the door, and `refectory`, `servery`, `kitchen`, `meetingRoom`, `electronicsLab`, `soundStudio` and `washroom` (`geometry/rooms/premises-uses.js`). What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
 
 ## A hall whose seats rise, and its door
 
@@ -696,6 +697,7 @@ Their parts, for things of your own:
 | `geometry/props/court-lines.js`    | `courtLines`                                                                               |
 | `geometry/props/sport-parts.js`    | `ballHoop`, `courtNet`, `wallBars`, `playTable`, `weightRack`, `pressBench`, `runningBelt` |
 | `geometry/props/washroom-parts.js` | `lockers`, `changingBench`, `tapRow`, `showerRow`, `shoeRack`                              |
+| `geometry/props/restroom-parts.js` | `basinRow`, `closet`, `cubicles`, `wallDispenser`                                          |
 | `geometry/props/goods-shelves.js`  | `shelfGoods`, `displayShelves`                                                             |
 | `geometry/props/shop-parts.js`     | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine`          |
 | `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                |
@@ -708,18 +710,20 @@ What a tall hall under a glass roof is put together from: the entrance of a scho
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { Matrix4 } from 'three';
 import { stepOfRoundStair } from 'roamwright/geometry/props/round-stair.js';
 
 const hall = new GeometryBuilder(),
+  on = (...place) => new Matrix4().makeTranslation(...place),
   stair = { high: 4, well: 0.6, wide: 1.2, turn: 4.7 },
   tiers = [
     { foot: 0, high: 3.1 }, // arches one goes through
     { foot: 4.4, high: 2.6 },
   ];
 buildThing(hall, 'piercedWall', { wide: 16, high: 8, across: 4, ribs: 0.4, tiers });
-buildThing(hall, 'galleryEdge', { at: [0, 4, 2], line: [[-8, 0, 0], [8, 0, 0], [8, 0, 6]] }); // round a corner
-buildThing(hall, 'barrelSkylight', { at: [0, 8, 6], wide: 6, long: 12 });
-buildThing(hall, 'roundStair', { at: [4, 0, 6], ...stair });
+buildThing(hall, 'galleryEdge', { at: on(0, 4, 2), line: [[-8, 0, 0], [8, 0, 0], [8, 0, 6]] }); // round a corner
+buildThing(hall, 'barrelSkylight', { at: on(0, 8, 6), wide: 6, long: 12 });
+buildThing(hall, 'roundStair', { at: on(4, 0, 6), ...stair });
 stepOfRoundStair(stair, 0.2, 1.1); // how high whoever climbs it stands there, or null
 ```
 
@@ -764,7 +768,7 @@ furnishRoom(room, teaRoom, { wide: 5, deep: 4, style: { wood: 0x2c1c16, cloth: 0
 buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // and one alone, outside
 ```
 
-Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them) and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
+Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) and `bears` (what stands on its top, as shares of its half breadth and depth). `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
 
 ## The parts
 

@@ -10,8 +10,10 @@
 import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
 
 import { hangOnBlank, hangOnFront } from './city-wall-things.js';
+import { wallFoot } from './city-footing.js';
 import { LEVEL, addPane, buildWindow } from './city-window.js';
-import { pierceWall, useWall, useTrim, roomAt, windowsInWall } from './city-facade-windows.js';
+import { windowsInWall } from './city-facade-windows.js';
+import { pierceWall, roomAt, useTrim, useWall } from './city-walling.js';
 
 /** How high each way of ending a wall is, metres: what stands over the last storey's ceiling. */
 export const CROWN_HEIGHT = Object.freeze({ heavy: 1.25, plain: 0.8, coping: 1.05, cap: 0.7 });
@@ -26,8 +28,9 @@ const DARK = [0.03, 0.03, 0.032];
  * @property {number} foot The height it begins at over the house's foot; more than 0 where the house steps back.
  * @property {number} top The height it ends at.
  * @property {{ gap: number, rise: number }} view What stands opposite (`skyShare`).
- * @property {'street' | 'court' | 'party'} role What it looks at.
+ * @property {'street' | 'court' | 'party' | 'blind'} role What it looks at; `blind` is a street's with no windows over its lowest storey.
  * @property {number} side Its number among the house's walls.
+ * @property {number[]} [falls] How high the ground lies along it over the house's foot, evenly spread from left to right; level if not given.
  */
 
 /**
@@ -246,7 +249,7 @@ function buildCrown(work, wall, plan) {
 // A wall nobody was to see: bare, but for a pipe or two and what was mended.
 function blankWall(work, wall) {
   useWall(work);
-  work.walls.panel(0, wall.foot, wall.length, wall.top);
+  work.walls.panel(0, wall.foot || wallFoot(wall), wall.length, wall.top);
   hangOnBlank(work, wall);
 }
 
@@ -266,6 +269,12 @@ export function buildFront(work, wall) {
   glass.place(wall.frame, wall.view);
   if (wall.role === 'party') {
     blankWall(work, wall);
+    return plan;
+  }
+  if (wall.role === 'blind') {
+    useWall(work);
+    walls.panel(0, plan.floors[0], wall.length, plan.crown);
+    buildCrown(work, wall, plan);
     return plan;
   }
   const { floors, crown } = plan;

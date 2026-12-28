@@ -25,7 +25,7 @@ export const WORLD_PARTS = Object.freeze({
     'rotationOrder',
     'enabledLayers',
   ),
-  workers: row('createWorldWorkers', 'maxWorkers'),
+  workers: row('createWorldWorkers', 'maxWorkers', 'script', 'createWorker'),
   land: row(
     'createWorldLand',
     'size',
@@ -58,7 +58,7 @@ export const WORLD_PARTS = Object.freeze({
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
   films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
   title: row('createTitlePage', 'title', 'over', 'sub', 'links', 'backdrop', 'onChoose', 'onFail', 'fadeMs', 'mount'),
-  map: row('createWorldMap', 'colours', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'read', 'hasArticle', 'travel'), // prettier-ignore
+  map: row('createWorldMap', 'colours', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'credits', 'read', 'hasArticle', 'travel'), // prettier-ignore
   search: row(
     'createWorldSearch',
     'entries',

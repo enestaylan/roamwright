@@ -18,25 +18,14 @@
 import { Matrix4 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { linenCase } from './bedding.js';
+import { FIRM_PAD, linenCase } from './bedding.js';
 import { FACES, OVER, standAt, UNDER, within } from './craft.js';
 import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
 import { flatPiece } from './timber.js';
 
 const WOOD = 0x7a4a30,
   LEATHER = 0x2b2523,
-  SCREEN = 0x1a2226,
-  // a firm pad from its seam to its middle, as `linenCase` takes an outline: square at its edges, a little crowned
-  PAD = [
-    [0, 0],
-    [0.94, 0],
-    [0.985, 0.12],
-    [1, 0.45],
-    [0.985, 0.8],
-    [0.93, 0.93],
-    [0.6, 0.98],
-    [0, 1],
-  ];
+  SCREEN = 0x1a2226;
 
 // Half the depth of a long table at a share `u` of its half length, from its middle to its end.
 const depthAt = (u, half, belly, ends, wide) => {
@@ -150,7 +139,7 @@ export const longBench = definePart(
       if (back) plate([0, high - pad, -z + behind - pad - 0.012], [0, back, -z + 0.012], wide, 0.024, { against: UNDER });
     });
     within(into, 'cloth', own, builder => {
-      for (const x of middles) linenCase(builder, { x, y: high - pad, z: deep / 2 - seatDeep / 2, width: each - 0.006, height: pad, length: seatDeep, tone: C(cloth), profile: PAD, detail: detail && 2 }); // prettier-ignore
+      for (const x of middles) linenCase(builder, { x, y: high - pad, z: deep / 2 - seatDeep / 2, width: each - 0.006, height: pad, length: seatDeep, tone: C(cloth), profile: FIRM_PAD, detail: detail && 2 }); // prettier-ignore
     });
     if (back) {
       const tall = (back - high) / Math.cos(lean) - 0.04;
@@ -165,7 +154,7 @@ export const longBench = definePart(
             height: pad,
             length: tall,
             tone: C(cloth),
-            profile: PAD,
+            profile: FIRM_PAD,
             detail: detail && 2,
           }),
         );

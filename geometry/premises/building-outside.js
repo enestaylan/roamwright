@@ -3,6 +3,11 @@
  * and where its panes are, with the rooms that lie behind each. Worker-safe.
  *
  * ```js
+ * const plan = {
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
  * const { faces, panes } = buildOutside(readBuilding(plan));
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
  * ```
@@ -15,33 +20,20 @@ import { CityFaces, OPEN_SKY, ROOM, SURFACE, wallFrame } from '../builder/city-s
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { insetPolygon } from '../../math/plane/polygon.js';
+import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { SLAB } from './building-plan.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
+import { lay } from './level-faces.js';
 
-const FAR_ROOM = 3.2, // metres a painted room is broad at the least
+const FELT = 0x77736b,
+  FOOTING = 1.5, // metres its walls go down under its lowest floor: the land beside may lie lower
+  FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
+  EDGE = 0.16, // metres the edge of a pitched roof is high
   UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
 
-const use = (faces, { surface = 'felt', colour, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
-
-// A convex piece laid as faces, its height told by the place; `looks` up or down.
-function lay(faces, piece, heightAt, looks = 1) {
-  const corners = (looks > 0 ? piece : [...piece].reverse()).map(([x, z]) => [x, heightAt(x, z), z]),
-    [a, b, c] = corners,
-    [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-    [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
-    normal = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx],
-    long = Math.hypot(...normal) || 1,
-    unit = normal.map(value => value / long);
-  for (let i = 1; i + 1 < corners.length; i += 2) {
-    const start = faces.claim();
-    [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach((point, k) =>
-      faces.corner(start + k, point, unit, [point[0], point[2]], [0, 1]),
-    );
-  }
-}
+const use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
 
 // What of a convex piece lies where a linear measure of the place is under nought.
 function under(points, measure) {
@@ -56,12 +48,17 @@ function under(points, measure) {
 }
 
 // A roof that slopes in from every side of a convex outline.
-function pitch(faces, outline, { top, roof }) {
+function pitch(faces, outline, { top, roof, within }) {
   const { slope, eave } = roof,
-    out = insetPolygon(outline, -eave),
+    // no eave where it meets another roof of the same house
+    isEave = outline.map((from, i) => {
+      const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
+      return !insidePolygon(within, from[0] + (frame.ax * length) / 2 + frame.nx * 0.1, from[1] + (frame.az * length) / 2 + frame.nz * 0.1);
+    }),
+    out = insetPolygon(outline, isEave.map(is => (is ? -eave : 0))), // prettier-ignore
     low = top - slope * eave,
-    offs = out.map(([x, z], i) => {
-      const [nextX, nextZ] = out[(i + 1) % out.length],
+    offs = outline.map(([x, z], i) => {
+      const [nextX, nextZ] = outline[(i + 1) % outline.length],
         long = Math.hypot(nextX - x, nextZ - z);
       return (px, pz) => ((nextZ - z) * (px - x) - (nextX - x) * (pz - z)) / long;
     });
@@ -71,15 +68,16 @@ function pitch(faces, outline, { top, roof }) {
     offs.forEach((other, k) => {
       if (k !== i && piece) piece = under(piece, (x, z) => off(x, z) - other(x, z));
     });
-    if (piece) lay(faces, piece, (x, z) => low + slope * off(x, z));
+    if (piece) lay(faces, piece, (x, z) => top + slope * off(x, z));
   });
   // its edge, and what is seen from under it
   out.forEach((from, i) => {
+    if (!isEave[i]) return;
     const { frame, length } = wallFrame(from, out[(i + 1) % out.length], 0);
     faces.place(frame, OPEN_SKY);
-    faces.panel(0, low - 0.16, length, low);
+    faces.panel(0, low - EDGE, length, low);
   });
-  for (const piece of cutBy(out, outline).outside) lay(faces, piece, () => low - 0.16, -1);
+  for (const piece of cutBy(out, outline).outside) lay(faces, piece, () => low - EDGE, -1);
 }
 
 /**
@@ -100,8 +98,13 @@ export function buildOutside(building) {
   for (const front of fronts) {
     const first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
-      own = walls.filter(wall => wall.front === front);
-    buildFront(faces, front, { foot: (first ? storeys[first].y : base) - SLAB, crowned: !(isPitched && front.storeys.includes(last)) });
+      own = walls.filter(wall => wall.front === front),
+      isUnder = isPitched && front.storeys.includes(last);
+    buildFront(faces, front, {
+      foot: first ? storeys[first].y - SLAB : base - FOOTING,
+      crowned: !isUnder,
+      pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
+    });
     painted.place(frame, OPEN_SKY);
     for (const hole of front.holes) {
       if (hole.kind === 'way') continue;
@@ -130,12 +133,12 @@ export function buildOutside(building) {
   storeys.forEach((storey, i) => {
     const top = storey.y + storey.height,
       below = storeys[i - 1];
-    if (i === last && isPitched)
-      for (const part of roof.parts ?? [storey.outline]) for (const piece of convexParts(part)) pitch(faces, piece, { top, roof });
-    else {
-      use(faces, roof.kind === 'flat' ? roof : { surface: 'felt', colour: roof.colour });
-      for (const piece of openTop(storey, storeys[i + 1])) lay(faces, piece, () => top + 0.01);
-    }
+    const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    for (const piece of pitches) pitch(faces, piece, { top, roof, within: storey.outline });
+    // flat felt over the rest, but where a room says its ceiling is open
+    use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
+    for (const piece of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, storeys[i + 1])))
+      lay(faces, piece, () => top + 0.01);
     if (!below) return;
     // the underside of what stands out over the storey below
     const cover = below.rooms.filter(room => !room.isSky).flatMap(room => room.parts);
