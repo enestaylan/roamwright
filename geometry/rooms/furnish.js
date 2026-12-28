@@ -179,9 +179,10 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     (!on && (kindOf('thing', name, { builtIn: THINGS, list }).bars ?? (stands && !(y > 0 && barred(room, middle.x, middle.z)))))
   ) {
     const round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85;
-    if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2 });
-    else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22 });
-    else room.solid.push({ x: middle.x, z: middle.z, hx: wide / 2, hz: deep / 2, rot: turn });
+    const top = foot + high.y;
+    if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2, top });
+    else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22, top });
+    else room.solid.push({ x: middle.x, z: middle.z, hx: wide / 2, hz: deep / 2, rot: turn, top });
   }
   if (!on && high.y > STEPPED_OVER && broad > SLIM)
     for (const top of topsOf(joints, home)) {

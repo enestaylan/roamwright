@@ -29,6 +29,7 @@ import { layFlight } from './outdoor-flight.js';
 
 const FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
+  BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
   SLOPE = 0.5; // metres either side at which the lie of the ground is read
 
 /** What an area may say of itself. */
@@ -86,13 +87,22 @@ function patternOf({ turn = 0, about }, lies, near) {
 }
 
 /**
+ * @typedef {object} GroundHole
+ * @property {number[][]} points Its outline.
+ * @property {number} y How deep it is dug, metres: where a body would stand in it.
+ * @property {boolean} [open=false] Nothing is drawn in it: something stands there that closes it, as a house with its own floor (`groundUnder`). Else it is a pit with
+ *   sides and a floor, and nobody sees through the land.
+ * @property {string} [surface='gravel'] What its sides and its floor are of, a name of `SURFACE`. @property {number} [colour=0x75614a] sRGB. @property {number} [wear=0.6]
+ */
+
+/**
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there.
- * @param {{ points: number[][], y: number }[]} [options.holes=[]] Where nothing is laid, and how deep a body would stand there: under a house.
+ * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, to close the seam to a coarser ground round it.
@@ -181,7 +191,8 @@ export function layGround({
     file(pieces, flight.outline, { area: flight });
     for (const { outline, topAt } of flight.walls) file(rims, outline, { topAt });
   }
-  for (const { points, y } of holes) for (const part of convexParts(points)) file(pieces, part, { area: { y, isHole: true } });
+  for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
+    for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
   // ── What stands along the edges ──
   const groupOf = area => area?.group ?? area,
@@ -284,12 +295,48 @@ export function layGround({
     for (const { part, area, lies } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
-        if (inside && !area.isHole && !area.stepAt) layPiece(faces, inside, area, lies);
+        if (inside && !area.isBare && !area.stepAt) layPiece(faces, inside, area, lies);
         return outside;
       });
       if (!left.length) return;
     }
     for (const each of left) layPiece(faces, each, null);
+  }
+  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls.
+  function digSides(faces, box) {
+    for (const { points, y, open, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes) {
+      if (open) continue;
+      cleanOutline(points).forEach((to, i, outline) => {
+        const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
+          { frame, length } = wallFrame(from, to, 0),
+          topAt = u => heightAt(from[0] + frame.ax * u - frame.nx * BESIDE, from[1] + frame.az * u - frame.nz * BESIDE),
+          crossings = [0, 1].flatMap(axis => {
+            const [a, b] = [from[axis], to[axis]],
+              first = axis ? rect.z0 : rect.x0,
+              lines = [];
+            if (Math.abs(b - a) < 1e-6) return lines;
+            for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
+              lines.push(((first + k * cell - a) / (b - a)) * length);
+            return lines;
+          }),
+          stops = [0, ...crossings.filter(u => u > 0.01 && u < length - 0.01).sort((a, b) => a - b), length];
+        faces.place(frame, OPEN_SKY);
+        faces.use(SURFACE[surface], paint(faces, colour), wear);
+        const dig = (u0, u1) => {
+          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)];
+          if (Math.abs(a - b) > STANDS && u1 - u0 > 0.02) {
+            // it may step between them: found by halves
+            dig(u0, (u0 + u1) / 2);
+            dig((u0 + u1) / 2, u1);
+          } else if (Math.max(a, b) > y) faces.face([[u0, y, 0], [u1, y, 0], [u0, Math.max(y, a), 0], [u1, Math.max(y, b), 0]]); // prettier-ignore
+        };
+        for (let k = 0; k + 1 < stops.length; k++) {
+          const u = (stops[k] + stops[k + 1]) / 2,
+            [x, z] = [from[0] + frame.ax * u, from[1] + frame.az * u];
+          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1) dig(stops[k], stops[k + 1]);
+        }
+      });
+    }
   }
   // a hem down from the border, seen from outside
   function hang(faces, box) {
@@ -327,6 +374,7 @@ export function layGround({
           for (let z = z0; z < box.z1 - 1e-6; z += cell)
             for (let x = x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
           buildEdges(faces, box);
+          digSides(faces, box);
           for (const { middle, build } of stairs)
             if (middle.x >= x0 && middle.x < box.x1 && middle.z >= z0 && middle.z < box.z1) build(faces);
           if (skirt) hang(faces, box);

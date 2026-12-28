@@ -24,6 +24,23 @@ row(3.2 * seconds); // each frame: how far on the stroke is, radians
 
 **Gives back:** Moves him to where the stroke has come to, by the same phase and orders as the oars. It allocates three short lists a call.
 
+## A building one walks into through its own door, with rooms, stairs and furniture
+
+`createWalkInBuilding` of `rendering/premises/walk-in-building.js`. A building one walks into, out of a plan as data: its outside stands at once; its rooms are built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn. There is no loading and no other scene: a walker goes in at the door.
+
+```js
+import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const kit = createWalkInKit({ mirrored: skyTexture }),
+  building = createWalkInBuilding({ plan, kit, parent: scene, spaces });
+// each frame:
+kit.update(dt, sky);
+building.update(dt, { camera, bodies: [visitor] });
+```
+
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, and those whose walls had to be built in the frame that showed them. **Ends:** `dispose()`.
+
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
 `hutRanks` of `geometry/towns/hut-ranks.js`. Huts in ranks with lanes between them, as a camp of slaves, miners or soldiers is laid out by whoever orders it and built by whoever must live there: none quite in line, none quite the size of the next, and here and there one missing. Worker-safe: it needs no Three.js.
@@ -1032,7 +1049,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1956,6 +1973,23 @@ const jobs = crowdJobs({
 
 **Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
 
+## The city beyond a quarter: a skyline of towers on a grid, with the known ones in their places
+
+`planSkyline` of `geometry/towns/skyline.js`. The city round a quarter, seen over its roofs and at the end of its streets: blocks of towers on a grid, turned as the city's is, thinner the farther out they lie, with the known towers of its skyline each in its place. The houses are descriptions for `buildHouse`, which `createCityQuarterView` draws in their plainest form as its `beyond`. (`skylineHouses` in `city-skyline.js` is for a quarter with a quay: rows on the far bank.) Worker-safe.
+
+```js
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+// a dense grid of towers, with one far above the others
+const beyond = planSkyline({ seed: 4, turn: 0.5, block: [240, 60], streets: [28, 20], reach: 900, inner: 300, towers: [{ x: 380, z: -930, height: 470, wide: 30 }] });
+// a low old city of small blocks, one house in twenty a tower
+planSkyline({ seed: 4, block: [70, 45], streets: [12, 10], reach: 500, inner: 150, heights: [9, 22], tall: { share: 0.05, heights: [50, 80] } });
+// only the known towers, over a plain
+planSkyline({ reach: 0, towers: [{ x: -900, z: 200, height: 250, wide: 45, age: 8 }] });
+```
+
+**Gives back:** The houses, the known towers first. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+
 ## The coast of a land from a few points set down by hand
 
 `createCoast` of `geometry/land/coastline.js`. A coast from a few hand-placed points. A land's outline drawn by hand is a polygon: straight for a kilometre, then a corner. `createCoast` answers the signed distance to the shore that nature would have made of it: corners worn round, headlands where the rock is hard and curved bays between them, small coves in rocky shores and long gentle lines on low sandy ones, skerries off the points, sand spits along the beaches, and a widened mouth with its bars where a river comes out.
@@ -2037,6 +2071,20 @@ deep.motes.rotation.y = 0.1; // they drift as the world says
 ```
 
 **Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
+
+## The furniture of a room told in a plan
+
+`fitRoom` of `geometry/premises/room-fittings.js`. What stands in a room of a plan: its use (`furnishRoom`), things of its own, a hall's rising rows (`tieredHall`), built in the building's frame, with what of it stops a walker and what is walked on. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { fitRoom } from 'roamwright/geometry/premises/room-fittings.js';
+
+const { floors } = buildCell(building, building.cells[0]),
+  fitted = fitRoom(building, room, floors.get(room.id));
+```
+
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -2145,6 +2193,19 @@ const colors = new Uint8Array(9 * 3).fill(120),
   tones = { lush: [72, 94, 48], dry: [146, 134, 86], floor: [46, 60, 40], strength: 0.6 };
 colourOpenCountry({ sheet, tones, at: (x, z, out) => Object.assign(out, { wood: 0, lush: 1 }), own: () => 1 }); // a meadow, lush all over
 ```
+
+## The materials of buildings one walks into, lit by their windows and lamps
+
+`createWalkInKit` of `rendering/premises/walk-in-kit.js`. What all buildings that are walked into share: their materials out of doors and indoors, the glass, and the one light of their rooms by the hour. Made once for a page: each material is a shader of its own.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+
+const kit = createWalkInKit({ mirrored: skyTexture });
+kit.update(dt, sky); // once a frame, `sky` as `updateRoomLight` takes it
+```
+
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes. **Ends:** `dispose()`.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 

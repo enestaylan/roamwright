@@ -333,9 +333,12 @@ buildHouse({ footprint, sides, height: 20, style: { ...flats, bays: { windows: [
 buildHouse({ footprint, sides, height: 13, style: { ...flats, bays: { windows: [1], at: 'ends', timber: true } } });
 // on a street that falls by 1.2 m along the front and on round the corner
 buildHouse({ footprint, sides, height: 18, style: 'apartment', falls: [[0, -0.5, -1.2], [-1.2, -1.6], [-1.6, 0], [0, 0]] });
+// one of several masses: a broad foot with shops, a slab of glass on it that ends in a lower and a higher part
+const [slab, crown] = [[[1, -2], [9, -2], [9, -12], [1, -12]], [[1, -2], [5, -2], [5, -12], [1, -12]]];
+buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outline: slab, top: 60, style: 'glass' }, { outline: crown, top: 74, style: 'glass' }] });
 ```
 
-**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row.
+**Gives back:** Its faces as arrays, the panes apart from all else, and the name of its row. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## A kind of house of my own, from our walls and roofs
 

@@ -42,6 +42,7 @@ const FOOT = 0.4, // metres it goes down under its lowest step
  *   -1 for the left of who climbs, 1 for the right, both unless given.
  * @property {{ at?: number[], high?: number, every?: number, thick?: number, bars?: number, surface?: string, colour?: number }} [rail] Handrails, `at` shares of the width
  *   from the left (`[0, 1]`: one at each side), `high` over the steps, a post every so many metres, and so many bars under the hand's.
+ * @property {number} [thick] How thick the stuff under its steps is, metres, for a flight one may stand under; down to the ground unless given.
  * @property {string} [surface='granite'] A name of `SURFACE`. @property {number} [colour] sRGB. @property {number} [wear=0.5]
  */
 
@@ -63,6 +64,7 @@ export function layFlight(flight) {
       wear = 0.5,
       cheeks = null,
       rail = null,
+      thick = null,
       y0 = 0,
       y1 = 0,
     } = flight,
@@ -126,18 +128,26 @@ export function layFlight(flight) {
       for (let i = 0; i < steps; i++) {
         const y = foot + riser * (i + 1);
         faces.shade = 0.8;
-        faces.panel(-half, y - riser - (i ? 0 : FOOT), half, y - SLAB, -begins[i]);
+        faces.panel(-half, y - riser - (i || thick !== null ? 0 : FOOT), half, y - SLAB, -begins[i]);
         faces.shade = 1;
         faces.slab([-half, half], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
       }
       // its sides, where no wall hides them: up to every tread
+      const under = i => (thick === null ? foot - FOOT : Math.max(foot, foot + riser * i - thick)); // its underside where the tread `i` begins
       for (const side of [-1, 1].filter(each => !sides.includes(each)))
         for (let i = 0; i < steps; i++) {
           const y = foot + riser * (i + 1) - SLAB,
+            [near, far] = [under(i), under(i + 1)],
             [a, b] = side < 0 ? [-begins[i + 1], -begins[i]] : [-begins[i], -begins[i + 1]],
             u = half * side;
-          faces.face([[u, foot - FOOT, a], [u, foot - FOOT, b], [u, y, a], [u, y, b]]); // prettier-ignore
+          faces.face([[u, side < 0 ? far : near, a], [u, side < 0 ? near : far, b], [u, y, a], [u, y, b]]); // prettier-ignore
         }
+      if (thick !== null) {
+        faces.shade = 0.6;
+        for (let i = 0; i < steps; i++)
+          faces.face([[-half, under(i + 1), -begins[i + 1]], [half, under(i + 1), -begins[i + 1]], [-half, under(i), -begins[i]], [half, under(i), -begins[i]]]); // prettier-ignore
+        faces.shade = 1;
+      }
       const beam = (u0, u1, lift) => {
         for (let i = 0; i + 1 < line.length; i++) {
           const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]],
@@ -154,20 +164,20 @@ export function layFlight(flight) {
         for (const side of sides) beam(side < 0 ? -half - cheeks.width : half, side < 0 ? -half : half + cheeks.width, cheeks.rise);
       }
       if (!rail) return;
-      const { high = 0.95, every = 1.5, thick = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail;
+      const { high = 0.95, every = 1.5, thick: bar = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail;
       faces.use(SURFACE[metal], paint(faces, shade), 0.25);
       for (const u of rails) {
         for (let i = 0; i + 1 < line.length; i++) {
           const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]];
           for (let k = 0; k <= bars; k++) {
             const lift = high * (1 - k / (bars + 1));
-            faces.bar([u, h0 + lift, -a0], [u, h1 + lift, -a1], k ? thick * 0.3 : thick / 2);
+            faces.bar([u, h0 + lift, -a0], [u, h1 + lift, -a1], k ? bar * 0.3 : bar / 2);
           }
         }
         const count = Math.max(1, Math.round(run / every));
         for (let i = 0; i <= count; i++) {
           const along = Math.max(0.06, Math.min(run - 0.06, (run * i) / count));
-          faces.bar([u, levelOf(along) - 0.01, -along], [u, lineAt(along) + high, -along], thick * 0.4);
+          faces.bar([u, levelOf(along) - 0.01, -along], [u, lineAt(along) + high, -along], bar * 0.4);
         }
       }
     },

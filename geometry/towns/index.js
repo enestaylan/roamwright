@@ -195,6 +195,8 @@ export { LENS_RADIUS, signalLenses, lampLight, bicycleStands } from './street-fi
 export { CART_FORMS } from './cart-forms.js';
 export { FOOD_PICTURES, layFoodPicture } from './food-pictures.js';
 export { buildStreetCart } from './street-cart.js';
+export { SKYLINE_STYLES, planSkyline } from './skyline.js';
+export { STAND_SIDES, stepStand } from './step-stand.js';
 export { LEVEL } from './city-window.js';
 export { buildEmbankment } from './city-embankment.js';
 export { GOODS } from './shop-trades.js';
