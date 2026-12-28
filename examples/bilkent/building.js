@@ -19,6 +19,8 @@ const asked = new URLSearchParams(location.search),
     ...view,
     eye: put(view.eye),
     look: put(view.look),
+    level: 0, // its ground floor's, for a cellar lies in a pit of the land
+    fly: false,
   })),
   [{ eye, look }] = views;
 let premises;

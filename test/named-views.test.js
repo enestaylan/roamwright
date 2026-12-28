@@ -49,6 +49,12 @@ test('a world opens at the first view, or at the one its address names', () => {
   assert.equal(lost.views.now().name, 'square');
 });
 
+test('a view with a level of its own stands over that, whatever pit the land has there', () => {
+  const { views, camera } = around({ views: [{ name: 'cellar', eye: [0, -1.3, 4], look: [0, -1.3, 0], level: 5 }], groundAt: () => -40 });
+  views.open();
+  assert.deepEqual(camera.position.toArray(), [0, 3.7, 4]);
+});
+
 test('the camera drifts slowly and not far until the visitor takes it', () => {
   const { views, camera, told, heard } = around(),
     stood = new THREE.Vector3();

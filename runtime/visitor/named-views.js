@@ -21,11 +21,12 @@
 import { checkOptions } from '../kinds/check-options.js';
 import { checkWholeRows } from '../kinds/check-rows.js';
 
-/** What a view's row holds: where the eye is and what it looks at as `[x, up, z]`, metres, `up` over the ground there. */
+/** What a view's row holds: where the eye is and what it looks at as `[x, up, z]`, metres, `up` over the ground there, or over the view's own `level`. */
 export const VIEW_FIELDS = Object.freeze({
   name: 'text', // in the address
   eye: 'numbers',
   look: 'numbers',
+  'level?': 'number',
   'hour?': 'number',
   'rain?': 'number',
   'fov?': 'number',
@@ -70,7 +71,8 @@ export function checkViews(call, views) {
  * Lays the views out.
  *
  * @param {object} options
- * @param {object[]} options.views The views, rows of {@link VIEW_FIELDS}: the first nine have the keys 1 to 9. `hour` turns the day there, `rain`
+ * @param {object[]} options.views The views, rows of {@link VIEW_FIELDS}: the first nine have the keys 1 to 9. `level` is the height that `up` counts
+ *   from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain`
  *   (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it
  *   still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say.
  * @param {import('three').PerspectiveCamera} options.camera
@@ -111,7 +113,7 @@ export function createNamedViews({
   let now = null,
     clock = 0;
 
-  const lay = ([x, up, z], out) => Object.assign(out, { x, y: groundAt(x, z) + up, z });
+  const lay = ([x, up, z], level, out) => Object.assign(out, { x, y: (level ?? groundAt(x, z)) + up, z });
   function stand(aside, nearer, higher) {
     const [dx, dz] = [to.x - from.x, to.z - from.z],
       away = Math.hypot(dx, dz) || 1,
@@ -132,8 +134,8 @@ export function createNamedViews({
     visitor?.end();
     now = view;
     clock = 0;
-    lay(view.eye, from);
-    lay(view.look, to);
+    lay(view.eye, view.level, from);
+    lay(view.look, view.level, to);
     setAngle(view.fov ?? usual);
     stand(0, 0, 0);
     if (view.hour !== undefined) setHour(view.hour);

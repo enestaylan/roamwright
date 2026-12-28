@@ -6,27 +6,54 @@
  */
 import { COMMON } from './notices.js';
 
-/** A notice board with a house's own `texts` and those of any house, 0.11 m off the middle of its wall. */
+/**
+ * Hangs up notice boards with a house's own notices and those of any house. A board's middle is 0.11 m off the middle of its wall.
+ *
+ * @param {string[]} texts The house's own, their lines parted by `\n`.
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
 export const board = (texts, ...places) => ({ thing: 'noticeBoard', wide: 2.4, y: 0.95, texts: [...texts, ...COMMON], places });
-/** The cabinet with the fire hose, 0.11 m off the middle of its wall. */
+/**
+ * Hangs up cabinets with a fire hose, each 0.11 m off the middle of its wall.
+ *
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
 export const hose = (...places) => ({ thing: 'hoseCabinet', y: 0.7, places });
-/** Three seats on a beam, 0.34 m off the middle of their wall. */
+/**
+ * Sets benches of three seats on a beam, for who waits by a door, each 0.34 m off the middle of its wall.
+ *
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
 export const seats = (...places) => ({ thing: 'beamSeats', count: 3, places });
-/** Plants in pots. */
+/**
+ * Sets green plants, half a metre wide, into corners where nobody walks.
+ *
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
 export const pots = (...places) => ({ thing: 'pottedPlant', wide: 0.55, places });
-/** Tall framed pictures. */
+/**
+ * Hangs up tall framed pictures at the height of the eyes, each 0.03 m off its wall.
+ *
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
 export const picture = (...places) => ({ thing: 'framedPicture', wide: 0.9, high: 1.2, y: 1.7, places });
 
 /**
- * Chairs round the middle of a table, each facing it.
+ * Sets chairs round the middle of a table, each facing it.
  *
  * @param {string} thing The kind of chair.
- * @param {number[]} middle `[x, z]`
- * @param {number} many
- * @param {number} far Metres from the middle.
- * @param {object} [more] The chairs' own words.
+ * @param {number[]} middle `[x, z]`, metres.
+ * @param {number} many How many chairs.
+ * @param {number} far Metres from the middle to each.
+ * @param {object} [more={}] The chairs' own words, as `color`.
+ * @returns {object} A row for a room's `things`.
  */
-export const seated = (thing, [x, z], many, far, more) => ({
+export const seated = (thing, [x, z], many, far, more = {}) => ({
   ...{ thing, ...more },
   places: Array.from({ length: many }, (_, i) => {
     const turn = ((i + 0.5) * 2 * Math.PI) / many;
@@ -34,7 +61,13 @@ export const seated = (thing, [x, z], many, far, more) => ({
   }),
 });
 
-/** Where one works between two lectures: round tables, each with four chairs of a colour. */
+/**
+ * Furnishes a place to work between two lectures: round tables, each with four chairs.
+ *
+ * @param {number} color The chairs' colour.
+ * @param {...number[]} middles The tables' `[x, z]`, metres.
+ * @returns {object[]} Rows for a room's `things`.
+ */
 export const studied = (color, ...middles) => [
   { thing: 'roundTable', wide: 1.1, places: middles },
   ...middles.map(middle => seated('shellChair', middle, 4, 0.86, { color })),
