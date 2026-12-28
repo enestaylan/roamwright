@@ -47,8 +47,7 @@ export const WORKPLACES = {
     {
       thing: 'computerPlace',
       along: [0.5, 0.55],
-      rows: [6, 5],
-      yaw: Math.PI,
+      rows: [6, 5], // whoever sits there looks over the screen at the board
       beside: 0.02,
       aisle: 0.95,
       seats: 'swivelChair',

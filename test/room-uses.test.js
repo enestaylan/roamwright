@@ -40,6 +40,21 @@ test('rows of one thing: as many as go in, in ranks, all looking one way', () =>
   assert.ok([...large, ...small].every(({ yaw }) => yaw === Math.PI));
 });
 
+test('who sits in a class or at the computers faces the board', () => {
+  for (const [use, seat] of [
+    ['classroom', 'tabletChair'],
+    ['computerRoom', 'swivelChair'],
+  ]) {
+    const { placed } = furnishRoom(startRoom(use, { x: 0, z: 0 }), use, { wide: 9, deep: 8, doors: [[3.5, 4]] }),
+      seats = placed.filter(({ thing }) => thing === seat);
+    assert.ok(seats.length > 8 && placed.some(({ thing, z }) => thing === 'rollScreen' && z < -3.5));
+    assert.ok(
+      seats.every(({ yaw }) => Math.cos(yaw) < -0.99),
+      `${use}: every seat looks to the back wall`,
+    );
+  }
+});
+
 test('a use, a kind and a style of a world of its own', () => {
   const list = createKindList();
   defineKind('thing', 'couch', { ...THINGS.settle, title: 'Couch', usual: { wide: 1.8, deep: 0.7, high: 0.34 } }, { list });
