@@ -6,12 +6,19 @@ import { createOpenGroundMaterial } from 'roamwright/rendering/land/open-ground.
 import { createGalataGround } from '../galata-ground/ground.js';
 import { DITCH, WALL } from './place.js';
 
-export const SIZE = 900; // metres of the near land's side
+/** Metres of the near land's side: beyond it the ground is laid in broad cells. */
+export const SIZE = 900;
 const hill = createGalataGround({ keeps: () => false }),
   TOWN = [...WALL.line, [-352, 620], [352, 620]],
   FAR = { side: 6400, x: 650, z: 400, cells: 320, under: 6 };
 
-/** Metres from the wall's line, less than 0 inside the town. */
+/**
+ * How far a point is from the wall's line.
+ *
+ * @param {number} x Metres to the east.
+ * @param {number} z Metres to the south.
+ * @returns {number} Metres, less than 0 inside the town.
+ */
 export function outsideWall(x, z) {
   let least = Infinity;
   for (let i = 1; i < WALL.line.length; i++) {
@@ -23,10 +30,18 @@ export function outsideWall(x, z) {
   return insidePolygon(TOWN, x, z) ? -least : least;
 }
 
+/** Whether a house may stand at a point: inside the wall, and dry. @type {(x: number, z: number) => boolean} */
 export const isInTown = (x, z) => outsideWall(x, z) < -4 && hill.shoreAt(x, z) > 9;
+/** Metres from the water's edge, less than 0 in it. @type {(x: number, z: number) => number} */
 export const shoreAt = hill.shoreAt;
 
-/** The ground, metres over the sea. */
+/**
+ * The ground: the hill with the ditch dug into it.
+ *
+ * @param {number} x Metres to the east.
+ * @param {number} z Metres to the south.
+ * @returns {number} Metres over the sea.
+ */
 export function heightAt(x, z) {
   const { from, wide, deep } = DITCH,
     height = hill.heightAt(x, z);
@@ -35,7 +50,12 @@ export function heightAt(x, z) {
   return height - deep * sstep(from, from + 3, out) * (1 - sstep(from + wide - 4, from + wide, out));
 }
 
-/** What lies beyond the near land: Pera, the old city, and Asia in the haze. */
+/**
+ * Lays what lies beyond the near land: Pera, the old city, and Asia in the haze.
+ *
+ * @param {import('three').Object3D} parent
+ * @returns {import('three').Mesh}
+ */
 export function layFarLands(parent) {
   const reach = SIZE / 2 - 40,
     mesh = createHeightfieldMesh({

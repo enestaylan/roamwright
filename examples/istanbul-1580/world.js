@@ -1,32 +1,38 @@
 /** Istanbul 1580: the town of Galata under its tower, with the Golden Horn and the old city beyond. */
-import { createWorld } from 'roamwright';
+import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+import { CREDITS } from '../galata-ground/map.js';
 import { heightAt, layFarLands, outsideWall, shoreAt, SIZE } from './ground.js';
 import { raiseHarbour } from './harbour.js';
-import { LANES, name, seed, TRACKS, VIEWS } from './place.js';
+import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
+import { LANES, name, PLACES, seed, TRACKS, VIEWS } from './place.js';
 import { raiseTown } from './town.js';
 
-const first = VIEWS[0],
-  near = LANES.filter(({ line }) => line.some(([x, z]) => Math.hypot(x, z) < 130));
+const WALKED = 150, // metres from the tower as far as one can go
+  near = LANES.filter(({ line }) => line.some(([x, z]) => Math.hypot(x, z) < WALKED + 40));
 
 let sail = () => {};
 const world = await createWorld({
-  name,
-  seed,
-  title: false,
-  people: 0,
+  ...{ name, seed, places: PLACES, views: VIEWS },
+  ...BARE_PAGE,
+  roads: near.map(({ line, width }) => ({ line, width: Math.max(1.5, width - 1) })),
   land: {
     size: SIZE,
     heightAt,
     sea: 0,
     country: 'steppe',
-    bound: 90,
+    bound: WALKED,
     ways: [...TRACKS, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
     areas: [{ name: 'the yard of the tower', x: 2, z: 2, radius: 20, worn: 0.85 }],
   },
+  map: given => createWorldMap({ ...given, credits: CREDITS }),
   context: { far: 7000 },
   trees: { count: 420, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: (x, z) => outsideWall(x, z) > 24 && shoreAt(x, z) > 20 },
-  sky: { hour: 7.2, dayMinutes: 0 },
-  start: { x: first.x, z: first.z, up: first.up, look: first.look.filter((_, axis) => axis !== 1), fly: true },
+  ...{ houses: false, lamps: false },
+  workers: { script: new URL('./worker.js', import.meta.url) },
+  people: { list: STANDING, count: 46, clothes: DYES, createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }) },
+  sky: { hour: 6.9, dayMinutes: 48 },
   async build(made) {
     layFarLands(made.worldGroup);
     made.town = raiseTown(made);

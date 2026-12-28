@@ -79,6 +79,7 @@ export const rubbleStorey = placedPart(
     arched: [false],
     bars: [true], // of iron, before the lowest windows
     sides: [0.5, 0, 1], // the share of windows its sides and back have of what they have room for
+    bare: [false], // no curtain behind its windows
     lit: [0.35, 0, 1],
     door: [1.15, 0, 10, 'm'], // how wide; 0 for none
     doorHigh: [2.05, 0.5, 10, 'm'],
@@ -133,7 +134,7 @@ export const rubbleStorey = placedPart(
         ),
         sills = Array.from({ length: storeys }, (_, row) => row * high + own.sills);
       if (!count) continue;
-      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, sill: trim, lintel: trim ?? 0x8d8475 }); // prettier-ignore
+      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, sill: trim, lintel: trim ?? 0x8d8475 }); // prettier-ignore
       if (own.bars)
         inFrame(into, { at: face.at, bone }, () => {
           const iron = paint(into, own.iron);
@@ -174,6 +175,7 @@ export const overhungStorey = placedPart(
     windowWide: [0.75, 0.2, 6, 'm'],
     windowHigh: [1.45, 0.3, 8, 'm'],
     sills: [0.75, 0, 8, 'm'],
+    bare: [false], // windows without a curtain behind their glass, as before curtains were common
     lattice: [0.35, 0, 1], // the share of its windows behind one
     shutters: [null], // their colour; null for none
     sides: [0.45, 0, 1],
@@ -318,7 +320,7 @@ export const overhungStorey = placedPart(
               (name !== 'front' && chance() < own.sides),
           );
         if (!columns.length) continue;
-        windowRows(into, { at: face.at, bone, seed: seed + storey * 7 + name.length, columns, ahead: 0.02, sills: [own.sills], wide: own.windowWide, high: own.windowHigh, lit: own.lit, frame: told, wood: told, shutters: own.shutters }); // prettier-ignore
+        windowRows(into, { at: face.at, bone, seed: seed + storey * 7 + name.length, columns, ahead: 0.02, sills: [own.sills], wide: own.windowWide, high: own.windowHigh, lit: own.lit, frame: told, wood: told, shutters: own.shutters, bare: own.bare }); // prettier-ignore
         for (const column of columns) if (chance() < own.lattice) lattice(face, column);
       }
     }

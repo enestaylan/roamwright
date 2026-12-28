@@ -9,7 +9,12 @@ import { createTimberMaterial } from 'roamwright/rendering/materials/timber-mate
 import { createMooredFleet } from 'roamwright/rendering/ships/moored-fleet.js';
 import { HARBOUR, seed } from './place.js';
 
-/** Moors them and sets them on their courses; gives what moves them, once a frame. */
+/**
+ * Moors them and sets them on their courses.
+ *
+ * @param {object} world What `createWorld` gives `build`.
+ * @returns {Promise<(seconds: number) => void>} What moves them, once a frame.
+ */
 export async function raiseHarbour(world) {
   const { materials } = world.stuffs,
     chance = mulberry32(seed + 9),

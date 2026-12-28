@@ -15,9 +15,10 @@ import { isInTown } from './ground.js';
 import { DITCH, GATES, GRAVES, LANES, seed, WALL } from './place.js';
 
 const CELL = 70, // metres of the town drawn or left out together
-  NEAR = 105, // metres from the tower within which one can walk: houses are whole there, and plain beyond
+  NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
   BOARDS = [0x8a7f72, 0x7c6f60, 0x84493a, 0x6f655a, 0x94887a, 0x7a4a3c],
   RENDER = [0xcdbd9d, 0xbfa984, 0xd6cbb2],
+  WINDOWS = { bare: true, windowWide: 0.78, windowHigh: 1.15 },
   RUBBLE = [0xa39885, 0x958a78, 0xb0a590];
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */
@@ -64,7 +65,7 @@ function alongWall([x, z]) {
 function houseOf(chance, isNear) {
   const isStone = chance() < 0.34,
     plaster = chance() < 0.25,
-    ground = { wall: pickR(chance, RUBBLE), lit: 0.5 };
+    ground = { wall: pickR(chance, RUBBLE), lit: 0.15, bare: true };
   if (isStone) return { kind: 'tallStone', parts: { ground: { ...ground, storeys: chance() < 0.4 ? 3 : 2, arched: chance() < 0.6 } } };
   if (chance() < 0.1) return { kind: 'lowStone', parts: { ground } };
   return {
@@ -77,7 +78,8 @@ function houseOf(chance, isNear) {
         clad: plaster ? 'plaster' : chance() < 0.7 ? 'boards' : 'upright',
         wall: pickR(chance, plaster ? RENDER : BOARDS),
         struts: pickR(chance, ['curved', 'straight', 'beams']),
-        lattice: 0.5,
+        lattice: 0.7,
+        ...WINDOWS,
         ...(isNear && chance() < 0.4 && { bay: { wide: 2.4 + chance(), out: 0.5 } }),
       },
       roof: { hipped: chance() < 0.7 ? 1 : 0, over: 0.6 + chance() * 0.4 },
@@ -85,7 +87,12 @@ function houseOf(chance, isNear) {
   };
 }
 
-/** Builds it all into the world and gives what stops a walker. */
+/**
+ * Builds it all into the world, with what stops a walker.
+ *
+ * @param {object} world What `createWorld` gives `build`.
+ * @returns {object}
+ */
 export function raiseTown(world) {
   const houses = createHouseKit({ shapes: createUnitShapes() }),
     kits = new Map(),

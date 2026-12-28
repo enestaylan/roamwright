@@ -48,7 +48,7 @@ export const TRACKS = Object.freeze([
   { name: 'The way to the small gate', line: [[47, 2], [52, -22], [30, -52], [-6, -70]], width: 1.7 }, // prettier-ignore
 ]);
 
-const NOT_YET = /Hendek|Hendeği|Galip Dede|Şahkapısı|Meşrutiyet|Belediye|Kamondo/, // the ditch, the graves, and what was cut through later
+const NOT_YET = /Fırçacı|Serdar|Hendek|Hendeği|Galip Dede|Şahkapısı|Meşrutiyet|Belediye|Kamondo/, // the ditch, the graves and all beyond, and what was cut through later
   MOST = 4.2; // metres: no lane of the old town was broader
 
 /** Its lanes: the streets of today that may be as old, as narrow as they were. */
@@ -79,8 +79,24 @@ export const HARBOUR = Object.freeze({
   ],
 });
 
-/** From where it is seen, by the names a link has: where one stands, how high over the ground, and what one looks at, with its height over the sea. */
+/** From where it is seen: `[x, up, z]`, metres over the ground there. The first is where the page opens. */
 export const VIEWS = Object.freeze([
-  { name: 'hill', title: 'The walled hill', x: -66, z: -128, up: 52, look: [30, 62, 60] },
-  { name: 'gate', title: 'Over the ditch to the gate', x: -22, z: -56, up: 1.7, look: [-2, 58, -16] },
+  { name: 'hill', eye: [-78, 46, -122], look: [22, 21, 44], hour: 6.9, fov: 46, fly: true },
+  { name: 'gate', eye: [-23, 1.7, -55], look: [-1, 13, -14], hour: 7.4, fov: 58 },
+  { name: 'yard', eye: [-22, 1.7, 14], look: [2, 9, -4], hour: 8.2, fov: 62 },
+  { name: 'lane', eye: [21, 1.7, 55], look: [12, 14, 8], hour: 16.8, fov: 58 },
+  { name: 'steps', eye: [60, 3.2, 14], look: [63, -14, 210], hour: 17.4, fov: 52 },
+  { name: 'crown', eye: [-5, 46, -6], look: [-120, -6, 260], hour: 18.1, fov: 56, fly: true },
+  { name: 'horn', eye: [40, 14, 640], look: [10, 34, 60], hour: 17.8, fov: 40, fly: true },
 ]);
+
+/** What has a name, for the map and for whoever looks at it. */
+export const PLACES = Object.freeze([
+  { name: 'The tower of Galata', x: 3.6, z: -0.5, reach: 10, desc: 'Built by the Genoese in 1348. The earthquake of 1509 threw down its head, and it was raised again. Captives are held in it now.' },
+  { name: 'The great gate of the tower', x: -9, z: -26, reach: 6, desc: 'It opens after the dawn prayer and shuts at dark. Outside there are only graves and gardens.' },
+  { name: 'The small gate of the tower', x: 47, z: 2.6, reach: 5, desc: 'The stepped street begins behind it and does not stop before the harbour.' },
+  { name: 'The ditch', x: -28, z: -38, reach: 8, desc: 'Fifteen metres broad and dry. No water would stand on this hill.' },
+  { name: 'The graves', x: -10, z: -100, reach: 34, desc: 'Nobody has put a fence about them. Sheep keep the grass down.' },
+  { name: 'The stepped street', x: 63, z: 70, reach: 6, desc: 'Porters climb it from the harbour with everything the hill eats.' },
+  { name: 'The Golden Horn', x: 20, z: 620, desc: 'There is no bridge over it. One crosses in a skiff, for a small coin.' },
+].map(Object.freeze)); // prettier-ignore
