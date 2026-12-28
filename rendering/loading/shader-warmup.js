@@ -15,8 +15,13 @@ import * as THREE from 'three';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';
 import { setAsShadowPass, shadowDepthFor } from '../materials/shadow-depth.js';
 
-// WebGLPrograms also selects variants by object and geometry, independently of material identity.
-function meshKind(object) {
+/**
+ * How an object is drawn, by name: `WebGLPrograms` chooses a program by the object and its geometry too, not by the material alone.
+ *
+ * @param {THREE.Object3D} object A mesh, points, a line or a sprite.
+ * @returns {string} The same for two objects that one material draws with one program.
+ */
+export function meshKind(object) {
   const { morphAttributes: morph = {}, attributes = {} } = object.geometry ?? {};
   let key = '';
   if (object.isSkinnedMesh) key += ':skin';

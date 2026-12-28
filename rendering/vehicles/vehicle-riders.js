@@ -20,7 +20,8 @@ const LOOKS = RIDERS / 2, // different drivers, and as many passengers
  * @param {object} options
  * @param {THREE.Object3D} options.group Where they are added.
  * @param {object} options.uniforms What the town's surfaces share (`cityUniforms`).
- * @param {Array<ReturnType<typeof vehicleRider>>} [options.seated] Those of them who are made already, on workers (geometry/vehicles/vehicle-jobs.js).
+ * @param {?Array<ReturnType<typeof vehicleRider>>} [options.seated] Those of them who are made already, on workers (geometry/vehicles/vehicle-jobs.js); null where
+ *   nobody is to sit in any.
  * @param {number} [options.capacity=24] The most of one person seen at once.
  * @returns {{ made: THREE.InstancedMesh[], make: () => boolean, begin: () => void, put: (frame: Float32Array, at: number, seat: number[], drives: boolean, number: number) => void,
  *   end: () => void, dispose: () => void }} `make` makes one more, and is true once all are there; each frame `begin`, then `put` for each who sits: the
@@ -33,7 +34,7 @@ export function createVehicleRiders({ group, uniforms, seated = [], capacity = 2
   material.color.setScalar(UNDER_A_ROOF);
 
   function make() {
-    if (made.length === RIDERS) return true;
+    if (!seated || made.length === RIDERS) return true;
     const { position, normal, color, index } = seated[made.length] ?? vehicleRider(made.length),
       geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));

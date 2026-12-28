@@ -1,6 +1,6 @@
 /** The streets of the square as those who drive and those who walk know them: lanes, lights, and the ways along the kerbs. @module */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { footWays, mapCrossings } from 'roamwright/geometry/towns/foot-ways.js';
 import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
 import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
@@ -33,7 +33,7 @@ const driven = STREETS.filter(({ name }) => name === 'Seventh Avenue' || name in
 
 defineCityVehicles(vehicles);
 
-const grounds = [...BLOCKS, ...PLAZAS].map(readMapLine),
+const groundAt = createOutlineField([...BLOCKS, ...PLAZAS].map(readMapLine)),
   crossings = CROSSINGS.map(readMapLine);
 
 /** What `planStreets` makes of the avenue, the streets over it and Broadway: legs, corners and lights. */
@@ -58,7 +58,7 @@ const OVER = [
 ];
 
 /** @param {number} x Metres. @param {number} z @returns {boolean} Whether it is a pavement or a plaza, not a road. */
-export const isOnFoot = (x, z) => grounds.some(ground => insidePolygon(ground, x, z));
+export const isOnFoot = (x, z) => groundAt(x, z) >= 0;
 
 /** Where one walks. */
 export const ways = [
