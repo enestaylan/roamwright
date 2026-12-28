@@ -1,7 +1,7 @@
 // Props of a scene that change while they are seen: parts that go by rows of data, leaves that settle, light without a lamp.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Box3, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
+import { Box3, Group, Matrix4, MeshBasicMaterial, Vector3 } from 'three';
 import { createStageProps } from 'roamwright/geometry/props/stage-props.js';
 import { createGlowCloud } from 'roamwright/rendering/light/glow-cloud.js';
 import { createLightPatches, restless } from 'roamwright/rendering/light/light-patches.js';
@@ -45,6 +45,9 @@ test('a part let go falls to what stops it, and is seen only between its seconds
   assert.equal(ramp.visible, false);
   assert.ok(leanAt(1.4) < 0 && ramp.visible);
   assert.ok(Math.abs(leanAt(8) + 0.8) < 0.05, `it lies at ${leanAt(8)}`);
+  const [alone, pushed] = [0, 2].map(push => createMovingProp([{ build: new Group(), drops: { after: 0, high: 2, to: 0.8, push } }]));
+  for (const each of [alone, pushed]) each.update(0.3);
+  assert.ok(pushed.parts[0].rotation.x > alone.parts[0].rotation.x + 0.3, 'what is pushed goes over sooner');
 });
 
 test('leaves lift, fly out and lie flat on the floor within their reach', () => {
