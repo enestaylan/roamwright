@@ -99,3 +99,10 @@ test('a town has habits, lamps and colours of its own, and one without windows i
   assert.equal(walls.uNight.value, 1);
   assert.deepEqual(sky.asked, [], 'and nobody paints a sky that nothing mirrors');
 });
+
+test('a town that does not sleep has rooms alight at four in the morning, and by day no more than another', () => {
+  const alight = (hour, late) => townUnder({ ...NIGHT, hour }, { late }).uniforms.uAwake.value;
+  assert.ok(Math.max(...alight(4, 0)) < 0.2);
+  assert.ok(Math.min(...alight(4, 0.42)) >= 0.42);
+  assert.deepEqual([...alight(12, 0.42)], [...alight(12, 0)]);
+});

@@ -1,0 +1,195 @@
+/**
+ * What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+ *
+ * ```js
+ * import { GeometryBuilder } from 'roamwright';
+ * import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+ *
+ * wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
+ * wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+ * clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
+ * pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
+ * ```
+ *
+ * @level part
+ * @need a signpost or direction board, a wall clock, a scoreboard
+ * @module
+ */
+import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { standAt, within } from './craft.js';
+import { paintedLine } from './painted-line.js';
+import { metalBench } from './sheet-metal.js';
+import { letterRow } from './stroke-letters.js';
+
+const TAU = Math.PI * 2;
+
+/** Boards one under the other, each with a place and an arrow (`<` or `>` in its words), on posts, or on a wall for `posts: 0`. Joint: `top`. */
+export const wayBoard = definePart(
+  'wayBoard',
+  {
+    rows: [['PLACE >']],
+    wide: [1.8, 0.2, 12, 'm'],
+    each: [0.32, 0.05, 3, 'm'], // how high one board is
+    gap: [0.02, 0, 1, 'm'],
+    high: [2.6, 0.1, 12, 'm'], // the upper edge over the ground
+    posts: [2, 0, 6],
+    post: [0.07, 0.02, 0.5, 'm'],
+    founded: [0, 0, 5, 'm'], // how far they go into the ground
+    of: ['iron'],
+    color: [0x1f4f9a],
+    ink: [0xf2f3f0],
+    metal: [0x9ba0a2],
+  },
+  (into, own) => {
+    const { rows, wide, each, gap, high, posts, post, founded, of, color, ink, metal, detail } = own,
+      face = posts ? post / 2 + 0.025 : 0.025;
+    within(into, 'iron', own, builder => {
+      const { tube } = metalBench(builder, own, metal);
+      for (let i = 0; i < posts; i++) {
+        const x = posts > 1 ? (i / (posts - 1) - 0.5) * wide * 0.72 : 0;
+        tube([[x, -founded, 0], [x, high, 0]], { thick: post }); // prettier-ignore
+      }
+    });
+    within(into, of, own, builder => {
+      const { casing } = metalBench(builder, own, color);
+      rows.forEach((_, i) => casing([-wide / 2, high - (i + 1) * each - i * gap, face - 0.025], [wide / 2, high - i * (each + gap), face]));
+    });
+    if (detail < 2)
+      rows.forEach((text, i) => {
+        const align = text.startsWith('<') ? 'left' : text.endsWith('>') ? 'right' : 'middle',
+          x = { left: -1, middle: 0, right: 1 }[align] * (wide / 2 - each * 0.3),
+          y = high - (i + 1) * each - i * gap + each * 0.31;
+        letterRow(into, {
+          at: standAt(own, [x, y, face]).at,
+          bone: own.bone,
+          text,
+          align,
+          high: each * 0.38,
+          fit: wide - each * 0.6,
+          color: ink,
+          detail,
+        });
+      });
+    return { top: standAt(own, [0, high, 0], wide, post) };
+  },
+);
+
+/** A clock on a wall, round or square, with strokes for its hours. Its joint is in the wall behind its middle. Joint: `face`. */
+export const clockFace = definePart(
+  'clockFace',
+  {
+    wide: [0.34, 0.04, 8, 'm'],
+    square: [false],
+    deep: [0.05, 0.005, 1, 'm'],
+    hour: [10.15, 0, 24], // of the clock, with its minutes as a share: 10.5 is half past ten
+    numbers: [false],
+    of: ['iron'],
+    color: [0x2b2d2f],
+    dial: [0xefeee8],
+    ink: [0x1c1d1e],
+  },
+  (into, own) => {
+    const { wide, square, deep, hour, numbers, of, color, dial, ink, detail } = own,
+      half = wide / 2,
+      rim = wide * 0.05,
+      sides = square ? 4 : [32, 16, 10][detail],
+      around = radius =>
+        Array.from({ length: sides }, (_, i) => {
+          const angle = ((i + 0.5) / sides) * TAU,
+            far = square ? radius * Math.SQRT2 : radius;
+          return [Math.cos(angle) * far, Math.sin(angle) * far];
+        }),
+      disc = (builder, radius, z, tone) => {
+        const edge = around(radius);
+        edge.forEach((a, i) => {
+          const b = edge[(i + 1) % sides];
+          for (const [x, y] of [[0, 0], a, b]) builder.raw(x, y, z, 0, 0, 1, ...tone);
+        });
+      };
+    within(into, of, own, builder => {
+      const tone = C(color);
+      paintedLine(builder, around(half - rim / 2), { wide: rim, closed: true, over: deep, solid: true }, tone);
+    });
+    within(into, 'cloth', own, builder => {
+      const z = deep * 0.7,
+        black = C(ink),
+        hand = (turns, far, thick, over) => {
+          const [x, y] = [Math.sin(turns * TAU), Math.cos(turns * TAU)];
+          paintedLine(builder, [[-x * far * 0.18, -y * far * 0.18], [x * far, y * far]], { wide: thick, over: z + over }, black); // prettier-ignore
+        };
+      disc(builder, half - rim, z, C(dial));
+      hand(hour / 12, half * 0.5, wide * 0.045, 0.004);
+      hand(hour % 1, half * 0.74, wide * 0.03, 0.006);
+      if (detail > 1) return;
+      for (let i = 0; i < 12; i++) {
+        if (numbers && i % 3 === 0) continue;
+        const [x, y] = [Math.sin((i / 12) * TAU), Math.cos((i / 12) * TAU)];
+        paintedLine(builder, [[x * half * 0.72, y * half * 0.72], [x * half * 0.84, y * half * 0.84]], { wide: wide * (i % 3 ? 0.016 : 0.032), over: z + 0.002 }, black); // prettier-ignore
+      }
+    });
+    if (numbers && detail < 2)
+      [12, 3, 6, 9].forEach((text, i) => {
+        const [x, y] = [Math.sin((i / 4) * TAU), Math.cos((i / 4) * TAU)].map(way => way * half * 0.72);
+        letterRow(into, {
+          at: standAt(own, [x, y - wide * 0.05, deep * 0.7]).at,
+          bone: own.bone,
+          text: String(text),
+          high: wide * 0.1,
+          color: ink,
+          detail,
+        });
+      });
+    return { face: standAt(own, [0, 0, deep], wide, deep) };
+  },
+);
+
+/** The points of a game in figures that shine, with the time left between them. Its joint is in the wall under its middle. Joint: `face`. */
+export const pointsBoard = definePart(
+  'pointsBoard',
+  {
+    wide: [2.4, 0.3, 30, 'm'],
+    high: [1.1, 0.15, 15, 'm'],
+    deep: [0.1, 0.01, 1, 'm'],
+    home: [0, 0, 999],
+    away: [0, 0, 999],
+    left: ['10:00'], // the time, or null
+    names: [['EV', 'KONUK']],
+    lamps: [0xff5a2a],
+    clock: [0xffc23a],
+    color: [0x17191b],
+    ink: [0xe8e8e2],
+  },
+  (into, own) => {
+    const { wide, high, deep, home, away, left, names, lamps, clock, color, ink, detail } = own,
+      frame = Math.min(wide, high) * 0.03;
+    within(into, 'iron', own, builder => {
+      const { casing } = metalBench(builder, own, color);
+      casing([-wide / 2, 0, 0], [wide / 2, high, deep]);
+    });
+    within(into, 'cloth', own, builder => {
+      const edge = [[-1, 0], [-1, 1], [1, 1], [1, 0]].map(([x, y]) => [x * (wide / 2 - frame * 1.5), frame * 1.5 + y * (high - frame * 3)]); // prettier-ignore
+      if (detail < 2) paintedLine(builder, edge, { wide: frame * 0.5, closed: true, over: deep + 0.002 }, C(ink));
+    });
+    const told = (text, x, y, size, tone, of) =>
+      letterRow(into, {
+        at: standAt(own, [x, y, deep]).at,
+        bone: own.bone,
+        text,
+        of,
+        color: tone,
+        detail,
+        high: size,
+        fit: wide * 0.3,
+        stroke: 0.17,
+        over: 0.004,
+      });
+    [home, away].forEach((points, i) => {
+      const x = (i ? 1 : -1) * wide * 0.3;
+      told(String(points).padStart(2, '0'), x, high * 0.16, high * 0.42, lamps, 'glow');
+      if (names[i]) told(names[i], x, high * 0.74, high * 0.12, ink, 'cloth');
+    });
+    if (left) told(left, 0, high * 0.5, high * 0.2, clock, 'glow');
+    return { face: standAt(own, [0, high / 2, deep], wide, deep) };
+  },
+);

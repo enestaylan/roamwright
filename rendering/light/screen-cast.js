@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CAST_SHEET } from './screen-cast-sheet.js';
+import { nextFrame } from '../../runtime/frames/frame-yield.js';
 import { disposeFullScreen, fullScreen, quadCamera } from '../picture/post-quad.js';
 
 const ROOM = CAST_SHEET.columns * CAST_SHEET.rows,
@@ -132,38 +133,59 @@ export function createScreenCast({ faces = [], figures = [], things = [] }, { pi
     renderer.setRenderTarget(sheet);
     renderer.render(quad, lens);
   }
+  // The renderer as a film needs it, and again as it was.
+  const before = { target: null, alpha: 1, clears: true, inHeadset: false };
+  function beginFilming(renderer) {
+    before.target = renderer.getRenderTarget();
+    before.alpha = renderer.getClearAlpha();
+    before.clears = renderer.autoClear;
+    before.inHeadset = renderer.xr.enabled;
+    renderer.getClearColor(was);
+    renderer.xr.enabled = false;
+    renderer.autoClear = false;
+    renderer.setClearColor(0x000000, 0);
+  }
+  function endFilming(renderer) {
+    renderer.setClearColor(was, before.alpha);
+    renderer.autoClear = before.clears;
+    renderer.xr.enabled = before.inHeadset;
+    renderer.setRenderTarget(before.target);
+  }
   return {
     texture: sheet.texture,
     counts: [faces.length, figures.length, things.length],
     async ready(renderer) {
       const homes = [...new Set(takes.map(({ object }) => object))].map(object => [object, object.parent]);
       homes.forEach(([object]) => scene.add(object));
-      const made = renderer.compileAsync(scene, camera);
+      // a program for a picture of its own is another than one for the page
+      const into = (target, root, eye) => {
+          renderer.setRenderTarget(target);
+          return renderer.compileAsync(root, eye);
+        },
+        shown = renderer.getRenderTarget(),
+        made = [into(film, scene, camera), into(sheet, quad, lens)];
+      renderer.setRenderTarget(shown);
       homes.forEach(([object, home]) => (home ? home.add(object) : scene.remove(object)));
-      await made;
+      await Promise.all(made);
+      // each is filmed once, one a frame: their shapes and pictures go to the card as they are first drawn
+      for (let i = 0; i < takes.length; i++) {
+        await nextFrame();
+        beginFilming(renderer);
+        shoot(renderer, i, 0);
+        endFilming(renderer);
+      }
+      begun = true;
     },
     update(renderer, seconds) {
       if (!takes.length) return;
-      const before = {
-        target: renderer.getRenderTarget(),
-        alpha: renderer.getClearAlpha(),
-        clears: renderer.autoClear,
-        inHeadset: renderer.xr.enabled,
-      };
-      renderer.getClearColor(was);
-      renderer.xr.enabled = false;
-      renderer.autoClear = false;
-      renderer.setClearColor(0x000000, 0);
+      beginFilming(renderer);
       for (let k = begun ? Math.min(each, takes.length) : takes.length; k > 0; k--) {
         sheet.texture.generateMipmaps = k === 1; // the smaller copies are made once, at the last
         shoot(renderer, takeOf(next), seconds);
         next = (next + 1) % turns;
       }
+      endFilming(renderer);
       begun = true;
-      renderer.setClearColor(was, before.alpha);
-      renderer.autoClear = before.clears;
-      renderer.xr.enabled = before.inHeadset;
-      renderer.setRenderTarget(before.target);
     },
     dispose() {
       film.dispose();

@@ -33,7 +33,7 @@ import { createVehicleFleet } from './vehicle-fleet.js';
 export function screenVehicle(kind, { uniforms, forms, paint = 0xa01822, turns = 0.35 }) {
   const group = new THREE.Group(),
     camera = new THREE.PerspectiveCamera(),
-    fleet = createVehicleFleet({ group, uniforms, kinds: { [kind]: true }, forms: { [kind]: forms[kind] }, capacity: 1 }),
+    fleet = createVehicleFleet({ group, uniforms, kinds: { [kind]: true }, forms: { [kind]: forms[kind] }, seated: null, capacity: 1 }),
     { length } = fleet.shapeOf(kind),
     away = length * 3.4;
   const { r, g, b } = new THREE.Color(paint),
