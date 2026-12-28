@@ -18,6 +18,7 @@ const UP = new THREE.Vector3(0.3, 0.9, 0.3).normalize(), // where the light come
 export function worldSteps(world, { page, onFrame = () => {} }) {
   const moment = { hour: NOON, breeze: null }; // what the machines are told of it
   return [
+    () => world.newcomers?.step(),
     function moveTheEye(seconds) {
       if (world.films?.update(seconds) || world.views?.update(seconds)) world.visitor?.bird?.hide?.();
       else world.visitor?.update(seconds);

@@ -39,6 +39,7 @@ import { createVisitorBird } from '../animals/visitor-bird.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { growGrass } from '../plants/grass-about.js';
+import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
@@ -447,11 +448,14 @@ export async function createWorld(options = {}) {
       { useProgram } = createFirstUse({ renderer }),
       warmup = makes.warm({ renderer, scene, camera, useProgram, ...(picture && { postMaterials: picture.materials }) });
     undo.push(warmup.dispose);
-    await Promise.all([
-      warmup.compiledPaced(scene, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
-      picture && warmup.warmPostPasses(),
-      warmup.warmShadowPass(scene),
-    ]);
+    const link = those =>
+      Promise.all([
+        warmup.compiledPaced(those, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
+        warmup.warmShadowPass(those),
+      ]);
+    world.newcomers = createNewcomers({ root: scene, link });
+    undo.push(world.newcomers.dispose);
+    await Promise.all([link(scene), picture && warmup.warmPostPasses()]);
   }
 
   // ── Who is there, and the page ──

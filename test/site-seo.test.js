@@ -245,7 +245,8 @@ test('every example has a card on the landing page or words of its own, and the 
   }
   const rest = readdirSync('examples', { recursive: true })
     .map(file => `examples/${file.split(path.sep).join('/')}`)
-    .filter(file => file.endsWith('.html') && !cards.has(file));
+    .filter(file => file.endsWith('.html') && !cards.has(file))
+    .filter(file => !readFileSync(file, 'utf8').includes('content="noindex"')); // a workshop's page, which is not published
   for (const file of rest) put(site, file, readFileSync(file)); // the old address of the landing page, and what it only links to
   const shell = (heading, body) =>
     `<html><head><meta charset="utf-8"/><title>x | API</title><meta name="description" content="Documentation"/></head><body><div class="col-content">${heading}${body}<div class="col-sidebar"></div></body></html>`;

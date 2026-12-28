@@ -1457,6 +1457,20 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
+## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
+
+`createOutlineField` of `math/plane/outline-field.js`. Which of many outlines a place lies in: the houses of a town, the blocks and squares of a map. Asked of each outline in turn, a town of two hundred houses takes a crowd's planning most of a second; here only those near by are asked.
+
+```js
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+
+const over = createOutlineField([[[0, 0], [10, 0], [10, 10], [0, 10]]]);
+over(5, 5); // 0: the first of them
+over(20, 5); // -1: none
+```
+
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js`. Tells a page what kind of device it is on, once and in one shape. Everything that behaves differently on a phone takes this description as an option in place of testing the screen for itself.

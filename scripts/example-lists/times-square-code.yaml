@@ -2,4 +2,3 @@
 # scripts/world-code.mjs). Written by the check, never by hand: a count may only fall. `--lower` takes in what has fallen.
 actors.js: whole 17
 crowd.js: whole 38
-life.js: whole 42

@@ -6,6 +6,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { LINKED } from './newcomers.js';
 import { createShaderWarmup } from './shader-warmup.js';
 
 const FRAMES = 3;
@@ -27,6 +28,7 @@ export function createUnseenDraws(parent) {
     if (tinted) mesh.setColorAt(0, new THREE.Color(1, 1, 1));
     Object.assign(mesh, { customDepthMaterial, customDistanceMaterial, castShadow, receiveShadow, frustumCulled: false });
     mesh.name = 'unseen';
+    mesh.userData[LINKED] = true; // it is drawn for the drawing's sake, now
     parent.add(mesh);
     return new Promise(done => waiting.add({ mesh, done, left: FRAMES }));
   }
