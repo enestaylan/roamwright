@@ -162,4 +162,4 @@ export function ontoBody(build) {
   };
 }
 
-export { BODY_SKIN, HEAD_AT, OPEN };
+export { BODY_SKIN, OPEN };

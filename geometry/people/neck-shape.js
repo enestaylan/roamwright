@@ -2,7 +2,7 @@
  * Gives the sculpted body and what is worn on it a person's own neck (neck-form.js): how much further out than the middling one's the skin of theirs lies, asked
  * for along lines that run out from the middle of the neck and rise to the sides, so that they cross the slopes to the shoulders and do not run along them.
  *
- * @level matter
+ * @level part
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

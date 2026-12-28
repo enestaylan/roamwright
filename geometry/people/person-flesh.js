@@ -22,7 +22,8 @@ import { chartCode, handKind, handLines, narrowedArm, placedHand, wristOf } from
 import { handColour, nailColour } from './limb-colour.js';
 import { divided } from '../meshes/mesh-divide.js';
 import { neckFollow } from './neck-follow.js';
-import { BODY_SKIN, HEAD_AT, OPEN, low } from './neck-join.js';
+import { HEAD_AT } from './head-form.js';
+import { BODY_SKIN, OPEN, low } from './neck-join.js';
 import { skinColour } from './person-skin-colour.js';
 import { addArmBands, addFingerRings, addWristBands } from './worn-bands.js';
 

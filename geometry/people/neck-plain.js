@@ -116,7 +116,8 @@ function faceAlike(body, trunkAt, first, lies) {
 /**
  * Builds the neck of a plain head. A look's `bandage` winds a band of cloth round it: true for linen, or its colour.
  *
- * @param {object} fig The figure being built (figure-body.js): its look, its builder, its trunk and `neckAt`.
+ * @param {object} fig The figure being built (figure-body.js): `body` its builder, `skin` the colour of its skin, `neckAt` how far out that is at a height and an angle (neck-shape.js),
+ *   `trunk` (figure-trunk.js) and `L` its look.
  */
 export function plainNeck(fig) {
   const { body, skin, neckAt, trunk, L: look } = fig,
