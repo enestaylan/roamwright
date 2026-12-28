@@ -28,16 +28,28 @@
  * @need the streets of a town of today full of life, people and traffic together, by one call
  * @module
  */
+import { todayJobs } from '../../geometry/people/crowd-today-jobs.js';
+import { vehicleJobs } from '../../geometry/vehicles/vehicle-jobs.js';
 import { createOutlineField } from '../../math/plane/outline-field.js';
 import { createOpenWalkers } from '../../motion/towns/open-walkers.js';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';
+import { createPool } from '../../runtime/workers/pool.js';
+import { herdWork } from '../animals/animal-herd-cast.js';
 import { createCityTraffic } from './city-traffic.js';
 import { createStreetLife } from '../towns/street-life.js';
 import { paintStreetPeople } from '../towns/street-people.js';
 
+// What stands in for the workers of a world that has none: the page does each job itself.
+function pageAlone() {
+  const jobs = { ...todayJobs(), ...vehicleJobs(), 'herd poses': input => herdWork(input) },
+    pool = createPool();
+  pool.doOnPage(Object.fromEntries(Object.keys(jobs).map(job => [job, async () => ({ jobs })])));
+  return pool;
+}
+
 /**
  * @param {object} o
- * @param {object} o.world What `createWorld` hands to `build`.
+ * @param {object} o.world What `createWorld` hands to `build`. Without `workers` the page makes them all itself, which holds it for some seconds.
  * @param {ReturnType<typeof import('../towns/city-in-world.js').standCityQuarter>} o.city The town as it stands.
  * @param {object} o.quarter What it was made of: `plan`, `heightAt`, `houses`, `fittings`.
  * @param {object} [o.traffic] More for `createCityTraffic`: how many drive, trams, buses, which streets have cars at their kerbs.
@@ -48,7 +60,8 @@ import { paintStreetPeople } from '../towns/street-people.js';
  *   `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then.
  */
 export function fillCityStreets({ world, city, quarter, traffic: driving = {}, walkers: open, people = {} }) {
-  const { worldGroup: group, renderer, scene, camera, workers: pool, sky, seed } = world,
+  const { worldGroup: group, renderer, scene, camera, workers, sky, seed } = world,
+    pool = workers ?? pageAlone(),
     { plan, heightAt, houses, fittings } = quarter,
     { uniforms, glassUniforms, air } = city,
     drawn = { group, renderer, scene, camera, uniforms, pool, seed },
