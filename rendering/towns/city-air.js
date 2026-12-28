@@ -42,6 +42,14 @@ const ROAD = 0.18, // the share of the sun's light a street throws back
   SUN_ON_WATER = 0.3, // of its strength
   NOON = 12; // the count of a night's hours goes on past midnight, to where no window's light is seen
 
+const EVENING = [6, 17]; // before the first hour and after the second it is night to those who stay up
+// Who is up as everywhere, but for those who are always up by night.
+const awakeWith = late => (hour, out) => {
+  awakeAt(hour, out);
+  if (hour < EVENING[0] || hour > EVENING[1]) for (let i = 0; i < out.length; i++) out[i] = Math.max(out[i], late);
+  return out;
+};
+
 /**
  * Joins a town to its sky.
  *
@@ -49,6 +57,7 @@ const ROAD = 0.18, // the share of the sun's light a street throws back
  * @param {ReturnType<typeof import('../world/world-sky.js').createWorldSky>} options.sky The world's sky.
  * @param {object} options.uniforms What its windows share (`cityGlassUniforms`), which holds what its walls and streets do; for a town
  *   without windows or cars, `cityUniforms` alone.
+ * @param {number} [options.late=0] The share of its rooms, 0 to 1, that is alight all night at the least: a town that does not sleep.
  * @param {(hour: number, out: number[]) => number[]} [options.awake] The share of homes and of offices alight at an hour, 0 to 24, as
  *   {@link rendering/towns/city-glass!awakeAt | awakeAt} gives it: a town that never sleeps, or one that goes to bed with the sun, says so here.
  * @param {(darkness: number) => number} [options.lampsBurn] How brightly the lamps burn, 0 to 1, when it is so dark, 0 by day to 1.
@@ -57,7 +66,7 @@ const ROAD = 0.18, // the share of the sun's light a street throws back
  * @returns {{ update: () => void, isDark: () => boolean, water: { sun: object, colour: object, horizon: number[], zenith: number[], rain: number } }}
  *   `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place.
  */
-export function createCityAir({ sky, uniforms, awake = awakeAt, lampsBurn = lampsAt, light = {}, mirrored = 512 }) {
+export function createCityAir({ sky, uniforms, late = 0, awake = awakeWith(late), lampsBurn = lampsAt, light = {}, mirrored = 512 }) {
   const { front, open, inside, shut, lamps, shade, dull } = { ...CITY_AIR, ...light },
     { env, sun } = sky,
     { uNight, uWet, uDaylight, uFacing, uHour, uAwake, uSkyMap, uLampColour } = uniforms,

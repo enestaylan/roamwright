@@ -208,7 +208,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
@@ -350,7 +350,7 @@ const uniforms = cityUniforms(),
 mirror.draw(0, true, 0); // before each frame: the road's height, whether it is wet, and the frame's number
 ```
 
-**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`.
 
 ## A world's slow work done by workers
 
@@ -711,7 +711,7 @@ const uniforms = cityUniforms(),
 air.update(); // each frame, after the sky's own
 ```
 
-**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen
 
 ## The light of the sky on everything, without a stall as the hours pass
 
@@ -867,6 +867,38 @@ cues.nextIndex; // 0, the first step
 ```
 
 **Gives back:** `cues`: the cursor over the film's steps. `playback`: `ev` (the film's record, null when none plays), `preparing`, `ready`, `paused`, `held` (its player holds the world still: paused, or seeking behind its curtain), `ending`, `replay`; `A` (where it is set, metres), `t` (seconds into it), `si` (its next step), `cap` (the caption showing, -1 for none), `spaceState` (the space's own state before a step raised another); `rig`, `p` and `l` (its camera, that one's place and what it looks at), `drawn` (metres it stands back on a narrow window, -1 before the first shot), `cut`, `blend`, `fromPos` and `fromQuat` (the visitor's own view, blended from), `back` (where they go back to) and `away` (who was sent off for it).
+
+## The streets of a town of today full of life, people and traffic together, by one call
+
+`fillCityStreets` of `rendering/vehicles/city-streets.js`. The life in the streets of a town of today, as one call: what drives and who walks, minding each other at the lights and the crossings. Workers make them, and they come once the town itself has been seen.
+
+```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { quarterLand } from 'roamwright/geometry/towns/quarter-land.js';
+import { standCityQuarter } from 'roamwright/rendering/towns/city-in-world.js';
+import { fillCityStreets } from 'roamwright/rendering/vehicles/city-streets.js';
+import { createWorld } from 'roamwright/rendering/world/world.js';
+
+const quarter = planQuarter({ seed: 7 });
+let city = null,
+  streets = null;
+await createWorld({
+  name: 'The quarter',
+  land: () => quarterLand({ quarter, river: null }),
+  workers: { script: new URL('./worker.js', import.meta.url) }, // it does `todayJobs()` and `vehicleJobs()` besides a world's own
+  ...{ houses: false, people: false },
+  build(world) {
+    city = standCityQuarter({ world, quarter });
+    streets = fillCityStreets({ world, city, quarter, traffic: { count: 60 }, people: { count: 300, city: 'american', season: 'cool' } });
+  },
+  onFrame(seconds) {
+    city?.update();
+    streets?.update(seconds);
+  },
+});
+```
+
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 
