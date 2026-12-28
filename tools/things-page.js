@@ -4,12 +4,12 @@
  * @module
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GB } from 'roamwright/geometry/builder/builder.js';
 import { standing } from 'roamwright/geometry/props/craft.js';
 import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+import { createSkyPanorama } from 'roamwright/rendering/sky/daylight-sky.js';
 
 const STUFFS = {
   wood: { roughness: 0.62 },
@@ -18,7 +18,6 @@ const STUFFS = {
   stone: { roughness: 0.85 },
   polished: { roughness: 0.22, metalness: 0.05 },
   clear: { roughness: 0.06, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false },
-  flame: { emissive: 0xffffff, emissiveIntensity: 0.9 },
 };
 const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(innerWidth, innerHeight, false);
@@ -35,7 +34,10 @@ const scene = new THREE.Scene(),
   materials = Object.fromEntries(
     Object.entries(STUFFS).map(([stuff, look]) => [stuff, new THREE.MeshStandardMaterial({ vertexColors: true, ...look })]),
   );
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+materials.flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.6, 1.6, 1.6) }); // a light has its own colour
+scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(
+  createSkyPanorama(undefined, { width: 1024, height: 512 }),
+).texture;
 floor.receiveShadow = wall.receiveShadow = sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.02;
@@ -48,7 +50,7 @@ window.stand = ({ rows }) => {
   shown?.removeFromParent();
   shown = new THREE.Group();
   scene.add(shown);
-  const into = Object.fromEntries(Object.keys(STUFFS).map(stuff => [stuff, new GB()])),
+  const into = Object.fromEntries(Object.keys(materials).map(stuff => [stuff, new GB()])),
     drawn = () => Object.values(into).reduce((sum, builder) => sum + builder.drawn, 0) / 3,
     told = rows.map(({ thing, hall, x = 0, y = 0, z = 0, yaw = 0, ...words }) => {
       const before = drawn();
@@ -79,7 +81,7 @@ function draw(
   if (eye) camera.position.set(...eye);
   else {
     const narrow = Math.min(1, camera.aspect),
-      off = (ball.radius * 0.64) / Math.sin((fov * Math.PI) / 360) / narrow;
+      off = (ball.radius * 0.84) / Math.sin((fov * Math.PI) / 360) / narrow;
     camera.position.set(Math.sin(turn), up, Math.cos(turn)).normalize().multiplyScalar(off).add(at);
   }
   camera.lookAt(at);

@@ -1,0 +1,48 @@
+/**
+ * The recipes of what rooms for work and for guests have beside their chairs: a table to meet at, a padded bench, a desk where one is received,
+ * a till, hoops of light, and the instruments of a laboratory and a studio.
+ *
+ * @level whole
+ * @module
+ */
+import { FITTED } from './craft.js';
+import { hangingHoop } from './hoop-parts.js';
+import { armMicrophone, equipmentFrame, instrumentCase, rackUnit, sliderDesk } from './instrument-parts.js';
+import { longBench, receptionFront, shapedTable, till } from './meeting-parts.js';
+import { candle } from './small-parts.js';
+
+/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+export const WORKROOM = {
+  meetingTable: { title: 'Table to meet at', recipe: { table: { part: shapedTable } } },
+  paddedBench: { title: 'Padded bench along a wall', recipe: { bench: { part: longBench } } },
+  receptionDesk: { title: 'Desk where one is received', recipe: { desk: { part: receptionFront } } },
+  till: { title: 'Till with a screen', recipe: { till: { part: till } } },
+  hoopLamp: {
+    title: 'Hoop of light',
+    bars: false,
+    flame: { size: 0.02, light: 1.6, tint: [1, 0.86, 0.66] },
+    recipe: { hoop: { part: hangingHoop } },
+  },
+  candleHoop: {
+    title: 'Hoop with candles',
+    bars: false,
+    flame: { size: 0.05, light: 0.5 },
+    usual: { wide: 1.4, color: 0x4a3524 },
+    recipe: {
+      hoop: { part: hangingHoop, strips: 1, strip: 0.09, thick: 0.08, loose: 0, seats: 8, cords: 4, cord: 0.014, lit: false },
+      candles: { part: candle, on: 'hoop.seats', high: 0.14, thick: 0.034 },
+    },
+  },
+  oscilloscope: { title: 'Oscilloscope', recipe: { case: { part: instrumentCase } } },
+  powerSupply: {
+    title: 'Power supply',
+    usual: { wide: 0.26, high: 0.16, deep: 0.3 },
+    recipe: { case: { part: instrumentCase, shows: 'figures', screen: 0.45, knobs: [2, 2], sockets: 3 } },
+  },
+  equipmentRack: {
+    title: 'Rack of machines',
+    recipe: { frame: { part: equipmentFrame }, machines: { part: rackUnit, on: 'frame.bays', ...FITTED, high: null, color: null } },
+  },
+  mixingDesk: { title: 'Desk of sliders', recipe: { desk: { part: sliderDesk } } },
+  microphone: { title: 'Microphone on an arm', recipe: { arm: { part: armMicrophone } } },
+};
