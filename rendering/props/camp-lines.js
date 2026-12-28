@@ -8,6 +8,7 @@
  * // the props are a world's own kinds, by name, as its camp part puts them; and what draws the bank, its posts and its stakes
  * const lines = createCampLines({ cookfire: 'cookfire', woodpile: 'woodpile', earth: material, timber: material, stakes: (part, stakes) => part.stakes.push(...stakes) });
  * const folk = lines.layCamp({ at: { x0: 0, z0: 0, Y: groundAt, ry: 0, world: (x, z) => [x, z] }, open: () => true }, { part, looks: 4, farFire: 900, farEvery: 6, rows: 5 }); // `part`, the camp's
+ * await part.raise(async () => {}); // its props made into its group, a few between two frames
  * ```
  *
  * @level place

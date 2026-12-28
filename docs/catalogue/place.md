@@ -630,11 +630,10 @@ wisps.step(7); // in every frame, the seconds since they first showed
 ```js
 import { pitchRidgeTent } from 'roamwright/geometry/rooms/room-ridge-tent.js';
 import { furnish } from 'roamwright/geometry/rooms/furnish.js';
-import { finishRoom } from 'roamwright/rendering/rooms/room-space.js';
 
 const shell = pitchRidgeTent(room, { wide: 7.2, long: 6, eaves: 1.9, peak: 3.1, door: { at: 2, wide: 1.2, high: 1.8 } }); // `room`, just started
 furnish(room, 'cot', { x: -2.4, z: -1 });
-finishRoom(room, { ...shell, name: 'A tent' });
+// then the page finishes it as any room: `finishRoom(room, { ...shell, name: 'A tent' }, world)`
 ```
 
 **Gives back:** `half` its width and length, `doorway` the middle of its door, and what `finishRoom` takes of a shell: `ceiling` is the canvas overhead, in the room's frame.
@@ -860,6 +859,7 @@ import { createCampLines } from 'roamwright/rendering/props/camp-lines.js';
 // the props are a world's own kinds, by name, as its camp part puts them; and what draws the bank, its posts and its stakes
 const lines = createCampLines({ cookfire: 'cookfire', woodpile: 'woodpile', earth: material, timber: material, stakes: (part, stakes) => part.stakes.push(...stakes) });
 const folk = lines.layCamp({ at: { x0: 0, z0: 0, Y: groundAt, ry: 0, world: (x, z) => [x, z] }, open: () => true }, { part, looks: 4, farFire: 900, farEvery: 6, rows: 5 }); // `part`, the camp's
+await part.raise(async () => {}); // its props made into its group, a few between two frames
 ```
 
 ## Beasts grazing in pens and about a village
