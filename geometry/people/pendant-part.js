@@ -138,7 +138,7 @@ export const pendant = definePart(
   (into, own) => {
     if (!own.strokes && !(own.form in FORMS)) throw new Error(`No pendant is a "${own.form}". There are ${PENDANT_FORMS.join(', ')}.`);
     const strokes = own.strokes ?? FORMS[own.form](),
-      { x, y, tall } = boxOf(strokes),
+      { y, tall } = boxOf(strokes),
       size = own.high / (y[1] - y[0]),
       side = own.looks === 'left' ? -1 : 1,
       // the loop stands on the picture's highest place
