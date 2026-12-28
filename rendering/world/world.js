@@ -439,6 +439,7 @@ export async function createWorld(options = {}) {
         ...(visitor && canTurnDay() ? [['N', say.day]] : []),
         ...keys,
       ],
+      touches: options.tells ? [['Tap', say.tells]] : [],
     });
     for (const each of PAGE_PARTS) world[each] = world.page[each];
   }

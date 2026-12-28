@@ -1,10 +1,12 @@
 /**
- * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. It brings
- * its own style, themed through `--kg-*` custom properties, takes no clicks, and is not shown where there is only a finger.
+ * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is
+ * only a finger it tells what a finger does (`touches`), or is not shown. It brings its own style, themed through `--kg-*` custom
+ * properties, and takes no clicks.
  *
  * ```js
  * createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
  * createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
+ * createKeyGuide({ touches: WALK_AND_FLY_TOUCHES }); // the same corner on a phone tells of the thumb and of dragging
  * const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
  * controls.open();
  * ```
@@ -13,6 +15,7 @@
  * @need a corner that tells the keys, or a panel that explains the controls
  * @module
  */
+import { hasOnlyFingers } from '../device/device.js';
 import { checkRows } from '../kinds/check-rows.js';
 import { addPageStyle, pageElement, themed } from './page-theme.js';
 import { createPanelFrame } from './panel-frame.js';
@@ -24,6 +27,13 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
   ['F · Space twice', 'fly or walk'],
   ['Space · Q', 'rise or jump · sink'],
   ['Esc · double click', 'free the mouse'],
+]);
+
+/** What a finger does there, in as few words as the keys, for the `touches` of {@link createKeyGuide}. */
+export const WALK_AND_FLY_TOUCHES = Object.freeze([
+  ['Left thumb', 'walk or fly'],
+  ['Drag', 'look round'],
+  ['Arrows, right', 'take off, rise · sink, land'],
 ]);
 
 /** What a finger does in a world walked by `createWalkAndFly`, for {@link createControlsPanel}. */
@@ -66,7 +76,7 @@ export const KEY_GUIDE_CSS = `
   white-space: nowrap;
 }
 @media (hover: none) and (pointer: coarse) {
-  .kg-keys {
+  .kg-keys:not(.kg-touches) {
     display: none;
   }
 }
@@ -77,24 +87,30 @@ export const KEY_GUIDE_CSS = `
  *
  * @param {object} [options]
  * @param {ReadonlyArray<readonly [string, string]>} [options.keys] The keys and what they do, line by line.
+ * @param {ReadonlyArray<readonly [string, string]> | null} [options.touches=null] What is told in their place where there is only a finger:
+ *   the gestures and what they do. Without them the guide is not shown there.
  * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
  * @param {boolean | 'bottom left' | 'bottom right'} [options.corner=true] Which corner of `root` it stands in, the bottom left for `true`; with
  *   `false` it flows with what is there.
  * @param {string} [options.label='Controls'] Its name for a screen reader.
  * @param {Document} [options.doc]
+ * @param {object} [options.host=globalThis] The browser's window, asked whether there is only a finger.
  * @returns {{ element: HTMLElement, tell: (keys: ReadonlyArray<readonly [string, string]>) => void, dispose: () => void }} `tell`
  *   puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`.
  */
 export function createKeyGuide({
   keys = WALK_AND_FLY_KEYS,
+  touches = null,
+  host = globalThis,
   doc = globalThis.document,
   root = doc.body,
   corner = true,
   label = 'Controls',
 } = {}) {
   addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
-  const element = doc.createElement('div');
-  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}`;
+  const element = doc.createElement('div'),
+    isTouched = !!touches && hasOnlyFingers(host);
+  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}${isTouched ? ' kg-touches' : ''}`;
   element.setAttribute('role', 'note');
   element.setAttribute('aria-label', label);
   function tell(lines) {
@@ -106,7 +122,7 @@ export function createKeyGuide({
         element.append(cell);
       });
   }
-  tell(keys);
+  tell(isTouched ? touches : keys);
   root.append(element);
   return { element, tell, dispose: () => element.remove() };
 }
@@ -158,7 +174,7 @@ export function createControlsPanel({
   mount = host.document.body,
 } = {}) {
   const doc = host.document;
-  controls ??= host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ? TOUCH_CONTROLS : WALK_AND_FLY_KEYS;
+  controls ??= hasOnlyFingers(host) ? TOUCH_CONTROLS : WALK_AND_FLY_KEYS;
   checkRows(
     'createControlsPanel',
     'controls',
