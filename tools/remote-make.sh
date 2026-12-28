@@ -29,6 +29,8 @@
 #                          folder's; the newest shell in its browsers folder), for tools that load a driver when they start
 #   REMOTE_MAKE_PATH       folders put first on PATH there (default: /opt/homebrew/bin:/usr/local/bin)
 #   REMOTE_MAKE_TURN_WAIT  seconds the make waits for a turn there (default: 1800)
+#   RUNNER_FLOOR_...       that Mac's memory, asked for the kinds make, suite and small (turns.sh FLOOR_TAKE); RUNNER_FLOOR_WAIT: a make that
+#                          found no room there in so many seconds ends with exit code 75, and may be made elsewhere
 #   REMOTE_MAKE_SUITE      non-empty: a build, checks or tests that open no browser take a suite's place, none of the three turns (turns.sh)
 #   REMOTE_MAKE_NO_TURN    non-empty: a make of seconds, which takes no turn there and gives way to a gate's (turns.sh GATE_RENICE)
 set -u
@@ -58,6 +60,9 @@ BUILDS=$WORK_DIR/build
 DIR=$BUILDS/$SLOT
 RUNNER_WORK_DIR=$WORK_DIR RUNNER_NAME=$NAME RUNNER_LANE=${RUNNER_LANE:-${TREE##*/}} RUNNER_TURN_TRIES=$((${REMOTE_MAKE_TURN_WAIT:-1800} / 2))
 RUNNER_TURN_WHAT=make
+RUNNER_FLOOR_KIND=make
+[ -z "${REMOTE_MAKE_SUITE:-}" ] || [ -n "${RUNNER_PRIORITY:-}" ] || RUNNER_FLOOR_KIND=suite
+[ -z "${REMOTE_MAKE_NO_TURN:-}" ] || RUNNER_FLOOR_KIND=small
 . "$TOOLS_DIR/turns.sh"
 [ -z "${REMOTE_MAKE_SUITE:-}" ] || [ -n "${RUNNER_PRIORITY:-}" ] || TAKE_TURN=$TAKE_SUITE
 if [ -n "${REMOTE_MAKE_NO_TURN:-}" ]; then
@@ -214,6 +219,7 @@ ssh "$HOST" "
   $WATCH_PARENT
   _rw_queued=\$(date +%s)
   $TAKE_TURN
+  $FLOOR_TAKE
   echo \"$NAME: queued \$((\$(date +%s) - _rw_queued)) s for turn \${TURN:-none} there\"
   find ~/$BUILDS/passed -type f -mtime +$PASSED_DAYS -delete 2>/dev/null
   cd ~/$DIR || exit 1
