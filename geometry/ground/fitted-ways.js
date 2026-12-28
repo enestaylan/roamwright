@@ -185,3 +185,81 @@ export const landingsOf = (flights, { long = 0.8, spare = 0.3, blend = 2.5, cell
       { line: [[from[0], y0, from[1]], [to[0], y1, to[1]]], width, blend }, // prettier-ignore
     ];
   });
+
+const downhill = flight => (flight.y1 > flight.y0 ? { ...flight, from: flight.to, to: flight.from, y0: flight.y1, y1: flight.y0 } : flight);
+
+/**
+ * Flights that follow one another share one fall: from the foot of each the ground goes on, level or nearly, to the head of the next. By themselves, each set at the height of
+ * the land it lies on, they would have it climb again between them. Each keeps its own rise; the row lies as near the land as it can.
+ *
+ * @param {{ from: number[], to: number[], width: number, y0: number, y1: number }[]} flights As `layGround` takes them.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The land.
+ * @param {number} [o.far=24] Metres from a foot to the next head, at most. @param {number} [o.fall=0.012] Metres that the ground between falls to the metre.
+ * @returns {object[]} The flights in their order; those of a row at their new heights.
+ */
+export function inOneFall(flights, { heightAt, far = 24, fall = 0.012 }) {
+  const rows = flights.map(downhill),
+    nextOf = rows.map(({ from, to, width }, i) => {
+      const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
+        [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run];
+      let best = null;
+      rows.forEach((other, j) => {
+        if (j === i) return;
+        const [dx, dz] = [other.from[0] - to[0], other.from[1] - to[1]],
+          on = dx * ux + dz * uz,
+          aside = Math.abs(dx * uz - dz * ux),
+          long = Math.hypot(other.to[0] - other.from[0], other.to[1] - other.from[1]) || 1,
+          turns = ((other.to[0] - other.from[0]) * ux + (other.to[1] - other.from[1]) * uz) / long;
+        if (on > 0.2 && on < far && turns > 0.8 && aside < (width + other.width) * 0.3 && (!best || on < best.on)) best = { j, on };
+      });
+      return best;
+    }),
+    follows = new Set(nextOf.filter(Boolean).map(({ j }) => j)),
+    done = new Set();
+  rows.forEach((_, i) => {
+    if (follows.has(i) || !nextOf[i]) return;
+    // down the row from its first head, taken as nought
+    const chain = [];
+    for (let k = i, y = 0; k !== undefined && !done.has(k); ) {
+      const row = rows[k],
+        next = nextOf[k];
+      done.add(k);
+      chain.push([row, y]);
+      y -= row.y0 - row.y1 + (next ? next.on * fall : 0);
+      k = next?.j;
+    }
+    const strays = chain.flatMap(([{ from, to, y0, y1 }, y]) => [heightAt(...from) - y, heightAt(...to) - (y - (y0 - y1))]),
+      shift = strays.reduce((sum, one) => sum + one, 0) / strays.length;
+    for (const [row, y] of chain) {
+      const rise = row.y0 - row.y1;
+      row.y0 = y + shift;
+      row.y1 = row.y0 - rise;
+    }
+  });
+  return flights.map((flight, i) =>
+    done.has(i)
+      ? { ...flight, y0: flight.y1 > flight.y0 ? rows[i].y1 : rows[i].y0, y1: flight.y1 > flight.y0 ? rows[i].y0 : rows[i].y1 }
+      : flight,
+  );
+}
+
+/**
+ * A smooth ground through known heights: a paving between the steps, the kerbs and the doors it has to meet, without the land's own bumps.
+ *
+ * @param {number[][]} known `[x, z, y]` each, metres.
+ * @param {{ soft?: number }} [o] How many metres round a known place its height is felt most: small ones make terraces, large ones a plain.
+ * @returns {(x: number, z: number) => number} The height, for a grade's `y`.
+ */
+export const groundThrough =
+  (known, { soft = 3 } = {}) =>
+  (x, z) => {
+    let sum = 0,
+      weight = 0;
+    for (const [kx, kz, y] of known) {
+      const near = 1 / ((x - kx) ** 2 + (z - kz) ** 2 + soft * soft) ** 2;
+      sum += y * near;
+      weight += near;
+    }
+    return sum / weight;
+  };

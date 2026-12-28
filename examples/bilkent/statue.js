@@ -30,7 +30,7 @@ export const founder = {
     { at: [0.1, 0.05, 0.2], r: 0.1 },
   ],
   ...{ stuff: 'bronze', tall: 2.8, offset: [0.12, 0], age: 0.55, seed: 4 },
-  baseColour: 0x7d5c54,
+  baseColour: 0x8a675d,
   base: {
     foot: { wide: 1.65, top: 1.25, high: 0.65, ledge: 0.55 },
     shaft: { wide: 1.25, high: 0.85, neck: 0.1 },

@@ -552,6 +552,8 @@ const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow
 const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
 ```
 
+**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+
 ## Arrays that never stand twice in memory
 
 `roomier` of `math/numbers/array-room.js`. Typed arrays that grow and end without waiting for the collector. An array that outgrew its room, or whose work is over, stays in memory until the browser next collects, and a browser counts such arrays late: a builder that doubles its room holds two and three times what it needs, and a phone ends a page for it. These hand the memory back at once.
@@ -617,6 +619,17 @@ const stride = 65,
 ```
 
 **Gives back:** For each point 1 at the face down to 0 where no stone reaches.
+
+## Bronze, marble or granite of a statue that has stood in the rain for years
+
+`createMonumentMaterial` of `rendering/materials/monument-material.js`. What monuments are made of, as years in the open leave it: bronze that has gone green where rain runs down it and shines where hands touch it, copper that is green all over, marble and limestone with grey under every fold, polished or rough granite, gilding. The weather finds its own places: it lies on what faces the sky, runs down what is upright, keeps in hollows and leaves edges bright. For anything that stands still.
+
+```js
+import { createMonumentMaterial } from 'roamwright/rendering/materials/monument-material.js';
+
+const lion = new THREE.Mesh(geometry, createMonumentMaterial('marble', { age: 0.8 }));
+const bull = new THREE.Mesh(geometry, createMonumentMaterial('bronze', { touched: [{ x: 0, y: 1.1, z: 2.2, r: 0.3 }] })); // its nose, in the world
+```
 
 ## Brown water where a river runs into the sea
 
@@ -712,6 +725,8 @@ const heightAt = workedHeights({
   ],
 });
 ```
+
+**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Hills that throw their shadow over a wide land when the sun is low
 
@@ -1131,7 +1146,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
 ## The faces of a town of today as a mesh of their own
 

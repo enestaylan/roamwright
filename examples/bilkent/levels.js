@@ -3,7 +3,7 @@
  * known to be level hold, and the slopes between them share out what is left.
  * @module
  */
-import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+import { fillGap, inOneFall, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -143,12 +143,15 @@ export function gradeCampus({ own = [], feet = [] } = {}) {
       .filter(({ isDoors }) => isDoors)
       .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width }))),
     isSteep = ({ line: [[ax, ay, az], [bx, by, bz]] }) => Math.abs(by - ay) / Math.hypot(bx - ax, bz - az) > STEEP,
-    steepLegs = legs.filter(isSteep);
+    steepLegs = legs.filter(isSteep),
+    // the map has steps where none are
+    flights = [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05),
+    isInPaving = ({ from, to }) => isPaved(middleOf(from, to));
   return {
     roads: graded.filter(({ isRoad }) => isRoad),
     paths: [...graded.filter(({ isRoad, isFlight, isDoors }) => !isRoad && !isFlight && !isDoors), ...legs.filter(leg => !isSteep(leg))],
     steps: [...steps, ...steepLegs],
-    flights: [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05), // the map has steps where none are
+    flights: [...flights.filter(flight => !isInPaving(flight)), ...inOneFall(flights.filter(isInPaving), { heightAt: bareLand })],
   };
 }
 

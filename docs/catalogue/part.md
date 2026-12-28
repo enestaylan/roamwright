@@ -230,6 +230,19 @@ const { flame } = coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.09, count: 
 coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false }); // some have burnt out
 ```
 
+## A bed of flowers at a tree's foot, in a park, a square or a front garden
+
+`flowerBed` of `geometry/plants/flower-bed.js`. Bedding flowers: low plants set close over a piece of ground, each a tuft of leaves with its blossoms over it, for the foot of a tree, a bed or a tub.
+
+```js
+import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
+
+// a ring of red ones round a trunk
+const { position, normal, color, index } = flowerBed({ points: roundOutline(0, 0, 1), hollow: { x: 0, z: 0, r: 0.3 }, groundAt: () => 0, blossoms: [0xb3202a] });
+```
+
+**Gives back:** One mesh, seen from both sides, its colours linear; `count` plants. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## A bed of planks on an axle, with sides, to make a cart of my own
 
 `axle` of `geometry/vehicles/cart-frame.js`. What a cart or a wagon stands and is loaded on: its axles, the frame that holds them together, the bed of planks, and the sides round it. Worker-safe.
@@ -1591,6 +1604,19 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 ```
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
+
+## A drain across a square, a gully's cover or a manhole in paving
+
+`slotDrain` of `geometry/ground/drains.js`. What lies flush in paving: a drain with its slot along pale slabs, a round or a square cover of iron. Areas for `layGround`, laid over what is there.
+
+```js
+import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect });
+```
+
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
@@ -3587,6 +3613,26 @@ prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
 
+## A path from every door to the next way, and steps as broad as the place between two lawns
+
+`leadToWays` of `geometry/ground/fitted-ways.js`. Ways fitted to what stands round them: from the foot of a door's steps to the next way there is, past the houses between; and steps, a gate or a bridge as broad as the gap they stand in. A map draws the lines of paths and knows neither. Worker-safe.
+
+```js
+import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+
+const { paths, ways } = leadToWays({
+  doors: [{ x: 6, z: 8, nx: 0, nz: 1, width: 2 }], // where, and the way out of it
+  ways: [{ line: [[-20, 20], [40, 20]], width: 3 }],
+  houses: [[[0, 0], [0, 8], [12, 8], [12, 0]]],
+});
+paths[0].line; // [[6, 8], [6, 11], [6, 20]]; `ways[0].line` has that last point too, so that `gradeWays` joins the two
+
+const beds = [[[-9, 0], [-9, 9], [-4, 9], [-4, 0]], [[5, 0], [5, 9], [9, 9], [9, 0]]];
+fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[0.5, 3], [0.5, 5]], width: 9 }
+```
+
+**Gives back:** The new paths, each with the numbers of its door and of the way it comes to; and the ways as they were, with a point where a path meets them. A door that stands on a way already, or finds none, has no path. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## A pedal cab, a rickshaw or a carrier's tricycle
 
 `cabBench` of `geometry/vehicles/pedal-cab.js`. What a cab that is pedalled is made of, as parts on the `inside` of a `chassis` with one wheel ahead and two behind: `pedalFrame`, the tubes, fork, bars, saddle and cranks its driver sits on, and `cabBench`, a bench for two with its mudguards and, over it, a folding hood. With a box for goods in the bench's place it is a carrier's tricycle. Worker-safe.
@@ -3876,7 +3922,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -6943,6 +6989,23 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
+## Fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+
+`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+
+```js
+import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
+
+const { things, films } = strewPaving({
+  groundAt: () => 0,
+  leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
+  kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+  trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
+});
+```
+
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
+
 ## Far fields, some green and some ripe, as the colours of a plain
 
 `fieldPatchwork` of `geometry/land/field-patchwork.js`. The colours of a plain of fields seen from a height or from afar, where no crop stands on the ground: plots green or ripe, each its own, with the furrows faintly across them.
@@ -9704,6 +9767,23 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 
 **Gives back:** With places, normals and colours.
 
+## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
+
+`statueJobs` of `rendering/people/statue-shape.js`. The shape of a statue before it is cast: a person in their clothes, or any figure, at rest, with what stands beside it, as one still shape. A dressed person takes seconds to make, so a page has it made on a worker.
+
+```js
+import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+// in the world's worker, by names of your own
+attachWorker({ port: self, jobs: { ...worldJobs(), ...statueJobs({ poet }) } });
+// on the page: its base stands at once, and he stands on it as soon as he is made
+const statue = createStatue({ ...poet, shape: workers.run('statue shape', { name: 'poet' }) });
+await statue.ready;
+```
+
+**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
 ## The skeleton of a great beast or a dragon, standing
 
 `standingBones` of `geometry/props/standing-bones.js`. The bones of a great beast that went on two legs like a bird, stood up again as it walked: thigh, shin and long foot, toes with their talons, the hips, a spine with its ribs and a tail that goes where there is room for it. For a hall of learning, a hunter's gate, a dragon's grave.
@@ -10307,6 +10387,19 @@ surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between th
 ```
 
 **Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
+
+## What a statue, a column, a cross or a trophy stands on: steps, a spreading foot, a shaft
+
+`spreadFoot` of `geometry/props/monument-parts.js`. What a monument stands on, block by block: steps all round, a foot that spreads in a hollow curve, a shaft with its edges taken off, square, of many sides or round, and the words cut into it (`letterRow`). Each has the joint `top`, where the next one stands.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { spreadFoot } from 'roamwright/geometry/props/monument-parts.js';
+
+spreadFoot(new GeometryBuilder(), { wide: 3, top: 2.2, high: 0.8, sides: 8 }); // under a column with eight sides
+buildThing(new GeometryBuilder(), 'monumentBase', { steps: { count: 3 }, name: { text: 'LIBERTY' }, words: null });
+```
 
 ## What grows on each square of a wide farmland, in a byte or two
 

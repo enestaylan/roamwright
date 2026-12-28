@@ -149,3 +149,10 @@ export function strewnThere() {
     seed: 11,
   };
 }
+
+/** @returns {object} What floats in the pool, as `strewPaving` takes it: leaves the wind has driven to its rims. */
+export const floatingThere = () => ({
+  kerbs: [{ line: readMapLine(WATERS.square), each: 3.5, reach: 1.6, colours: [...REDS, ...BROWNS] }],
+  leaves: [{ x: -36, z: 34, reach: 7, count: 40, colours: REDS }],
+  seed: 5,
+});

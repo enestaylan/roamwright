@@ -679,6 +679,41 @@ placedTool(into, { kind: 'spear', tip: -0.1, row: 5, gap: 0.28 }); // five in a 
 placedTool(into, { kind: 'knife', up: 0.8, ahead: 1, lies: true, told: { leather: 0x3a2a1c } }); // on a table
 ```
 
+## A square, a pavement or a yard that is used: leaves, gum, scraps and stains on its paving
+
+`createStrewnPaving` of `rendering/land/strewn-paving.js`. Draws what lies on paving people use (`strewPaving`): leaves, gum, cigarette ends and scraps as they lie, stains as films that darken the stone under them.
+
+```js
+import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
+
+const strewn = createStrewnPaving({ groundAt: () => 0, leaves: [{ x: 0, z: 0, reach: 4, count: 150 }] });
+scene.add(strewn.group);
+```
+
+**Gives back:** `count` is how many things lie there. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
+## A statue of somebody or of a beast, in bronze, marble or stone, on its base with words
+
+`createStatue` of `rendering/people/statue.js`. A statue: a person of `createPerson` in their clothes, or any figure of yours, a beast, a group, cast in bronze or hewn in stone, at any height, with what stands beside it, on a base of its own parts with words cut into it. The years are on it: rain, green, dirt in its folds, places that hands have rubbed bright.
+
+```js
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+const poet = createStatue({
+  person: { age: 70, hairStyle: 'short', wears: ['shoes', 'trousers', 'buttoned shirt', 'blazer'].map(cut => ({ cut })) },
+  people: { kinds: todaysGarments() }, // from geometry/people/wardrobe-today.js
+  move: ['reach', { to: [0.42, 0.9, 0.12], hand: 'right' }],
+  beside: [{ thing: 'stonePillar', at: [0.45, 0, 0.12], high: 0.85 }], // under that hand
+  tall: 2.6,
+  base: { steps: { count: 2, wide: 3 }, name: { text: 'THE POET' } },
+});
+scene.add(poet.group);
+
+const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
+```
+
+**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## A stepped tower with a mast in a town of today
 
 `buildSteppedTower` of `geometry/towns/landmark-tower.js`. A tower of the first age of tall houses for a town of today: it steps back as it rises, ribs of stone run up between its windows from the street to each step, and a crown of smaller steps carries a mast. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -1075,7 +1110,7 @@ smith.move('walk');
 // each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
 ```
 
-**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [scenes.js](../../examples/scenes.js).
 
 ## One person, of any build, face and dress, as a body on bones
 

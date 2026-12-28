@@ -26,7 +26,7 @@ import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { founder } from './statue.js';
-import { buildThings, flowersAt, strewnThere } from './things.js';
+import { buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
   ground = campusGround(plans),
@@ -75,6 +75,16 @@ function build(world) {
   group.add(cityMesh(faces, kit.outside));
   standFlowers(group, land.groundAt);
   group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  // the pool's leaves lie on its water
+  const pool = ground.basins[0],
+    inPool = readMapLine(WATERS.square);
+  group.add(
+    createStrewnPaving({
+      ...floatingThere(),
+      groundAt: () => pool.y + pool.rise - pool.depth * (1 - pool.full),
+      isOpen: (x, z) => insidePolygon(inPool, x, z) && land.surfaceAt(x, z) === 'concrete',
+    }).group,
+  );
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });

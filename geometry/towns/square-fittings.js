@@ -2,20 +2,7 @@
  * What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights, bare
  * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls. `buildFitting` (street-fittings.js) makes each by its name.
  *
- * ```js
- * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
- *
- * import { SQUARE_FITTINGS } from 'roamwright/geometry/towns/square-fittings.js';
- *
- * const faces = new CityFaces();
- * SQUARE_FITTINGS.globe(faces, { globes: 2, up: 3.6 }); // in the frame the faces stand in
- * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
- * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
- * ```
- *
  * @level part
- * @need a globe lamp, a bin on a post, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a square, a park or a campus
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

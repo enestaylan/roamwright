@@ -3,7 +3,17 @@
  * hydrants, letter boxes, cabinets and stands for bicycles. {@link planFittings} says what stands where, {@link buildFitting} makes it
  * of faces. Worker-safe.
  *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ *
+ * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
+ * ```
+ *
  * @level place
+ * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
  * @module
  */
 
