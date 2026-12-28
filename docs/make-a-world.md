@@ -156,6 +156,34 @@ await createWorld({
 
 `gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them.
 
+**The streets of a town** need no areas of your own: `pavedWays` lays each along its line with what belongs to its make, `street`, `lane`, `alley`, `road`, `path` or `steps`: setts or slabs that follow every bend, gutters, kerbs, pavements, a stair that climbs as the hill does. `pavedSquare` rings a square's middle with bands of another stone. `round` lays the country beyond in broad squares, and `sea` draws the water at `seaLevel`.
+
+```js
+import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+
+const hill = (x, z) => 24 - z * 0.08;
+const { areas, flights } = pavedWays({
+  heightAt: hill,
+  ways: [
+    { line: [[-60, -4], [-16, 0]], width: 9, make: 'street' }, // prettier-ignore
+    { line: [[16, 0], [40, 8], [60, 30]], width: 3.5, make: 'lane', colour: 0x7a6f66 }, // prettier-ignore
+    { line: [[0, 16], [4, 44]], width: 4, make: 'steps', rail: { at: [0.5] } }, // prettier-ignore
+  ],
+});
+const points = [[-16, -16], [-16, 16], [16, 16], [16, -16]]; // prettier-ignore
+
+await createWorld({
+  ...place,
+  land: given =>
+    createLaidLand({
+      ...{ ...given, flights, size: 128, heightAt: hill, seaLevel: 0, sea: {} },
+      areas: [...pavedSquare({ points, rings: [5, 11], rays: 8 }), ...areas],
+      round: { size: 2048 },
+    }),
+});
+```
+
 On such ground stands **a true square of a town of today**: `roadMarks` (`geometry/ground/road-marks.js`) paints its lines and crossings, `stepStand` (`geometry/towns/step-stand.js`) builds a flight of steps to sit on, `buildHouse` (`geometry/towns/city-building.js`) raises each house from its own plan, in one mass or in `tiers`, and `planSkyline` (`geometry/towns/skyline.js`) lays the city beyond. [`examples/times-square/`](https://github.com/enestaylan/roamwright/tree/main/examples/times-square) is one, small enough to read. Where the numbers are open data, `map: { credits: [{ text, url }] }` names whose they are at the foot of the open map.
 
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).

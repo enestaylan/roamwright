@@ -84,7 +84,9 @@ export const withoutCard = (options, { onDraw, onCrowd } = {}) => {
     context: () => contextOf(onDraw),
     sky: sky === false || typeof sky === 'function' ? sky : () => skyOf(sky),
     ...{ picture: false, warm: false, workers: false },
-    ...(people !== false && { people: { ...(isRows(people) ? { [rowsAs(people)]: people } : people), createCrowds: crowdsOf(onCrowd) } }),
+    ...((people ?? options.roads?.length) && {
+      people: { ...(isRows(people) ? { [rowsAs(people)]: people } : people), createCrowds: crowdsOf(onCrowd) },
+    }),
   };
 };
 const isRows = people => typeof people === 'number' || Array.isArray(people),

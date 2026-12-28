@@ -16,6 +16,7 @@
 import { ROOM } from '../../geometry/builder/city-surface.js';
 import { shopGoods } from './city-shop-shader.js';
 import { cityVertex } from './city-surface-shader.js';
+import { streetHeightFragment } from './street-heights.js';
 import { mappedRoom } from '../materials/interior-mapping.js';
 import { createProjectedMaterial, projectedVaryings } from '../materials/surface-projection.js';
 
@@ -25,7 +26,8 @@ const is = name => `kind == ${ROOM[name]}`;
 const declarations = /* glsl */ `
 uniform sampler2D uDetail, uSkyMap;
 uniform vec3 uDaylight, uFacing;
-uniform float uSkyLevel, uWet, uNight, uHour, uStreet, uPlain;
+uniform float uSkyLevel, uWet, uNight, uHour, uPlain;
+${streetHeightFragment}
 uniform vec2 uAwake;
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float paneHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -155,8 +157,8 @@ vec3 mirrored(vec3 ray, vec3 normal, vec3 plain) {
   vec3 r = reflect(ray, normal); float turn = atan(r.z, r.x), over = 1.0 - vSeen.y;
   vec3 sky = textureLod(uSkyMap, vec2(turn / 6.2831853 + 0.5, asin(clamp(abs(r.y), 0.0, 1.0)) / 3.14159265 + 0.5), 0.0).rgb * uSkyLevel;
   float away = 19.0 / max(dot(r, plain), 0.3), pixel = (length(vL - cameraPosition) + away) * 0.0012; vec3 q = vL + r * away;
-  float along = dot(q, vec3(plain.z, 0.0, -plain.x)), block = floor(along / 13.0), one = paneHash(vec2(block, 3.0)), up = q.y - uStreet;
-  float tall = 9.0 + 34.0 * one * one; if (over > 0.05) tall = max(tall, vL.y - uStreet + 19.0 * over / sqrt(max(1.0 - over * over, 0.05)) * (0.6 + 0.4 * one));
+  float along = dot(q, vec3(plain.z, 0.0, -plain.x)), block = floor(along / 13.0), one = paneHash(vec2(block, 3.0)), up = q.y - vStreet;
+  float tall = 9.0 + 34.0 * one * one; if (over > 0.05) tall = max(tall, vL.y - vStreet + 19.0 * over / sqrt(max(1.0 - over * over, 0.05)) * (0.6 + 0.4 * one));
   float house = 1.0 - smoothstep(tall - pixel, tall + pixel, up), soft = clamp(pixel * 0.8, 0.0, 1.0);
   vec2 grid = vec2(along / (2.3 + one), up / 3.4), at = fract(grid);
   float window = mix(boxAt(at, vec2(0.28, 0.25), vec2(0.72, 0.8)), 0.24, max(soft, 0.55 * smoothstep(12.0, 40.0, up)));
@@ -167,10 +169,10 @@ vec3 mirrored(vec3 ray, vec3 normal, vec3 plain) {
   float far = 0.1 + 0.2 * paneHash(vec2(floor(turn * 7.0), 4.0)) + 0.1 * paneHash(vec2(floor(turn * 23.0), 9.0)), behind = 1.0 - smoothstep(far - 0.01, far + 0.01, r.y);
   sky = mix(sky, mix(uFacing * (0.75 + 0.4 * paneHash(vec2(floor(turn * 23.0), 2.0))), sky, 0.22 + 0.5 * clamp(r.y * 3.0, 0.0, 1.0)), behind);
   vec3 seen = mix(sky, wall, house);
-  if (vL.y - uStreet < 13.0) {
+  if (vL.y - vStreet < 13.0) {
     // the trees along the kerb
     vec3 t = vL + r * (3.4 / max(dot(r, plain), 0.09)); float s = dot(t, vec3(plain.z, 0.0, -plain.x)) / 9.0, id = floor(s), size = paneHash(vec2(id, 12.0));
-    vec2 l = vec2((fract(s) - 0.5) * 9.0, t.y - uStreet - 6.2) / vec2(2.9, 2.6); vec4 leaves = texture2D(uDetail, vec2(l.x * 0.31 + id * 0.37, l.y * 0.29));
+    vec2 l = vec2((fract(s) - 0.5) * 9.0, t.y - vStreet - 6.2) / vec2(2.9, 2.6); vec4 leaves = texture2D(uDetail, vec2(l.x * 0.31 + id * 0.37, l.y * 0.29));
     float crown = smoothstep(1.0, 0.86, length(l) + (leaves.r - 0.5) * 0.9 + (leaves.g - 0.5) * 0.35) * step(0.3, size), trunk = step(abs(l.x), 0.05) * step(l.y, 0.0) * step(0.3, size);
     seen = mix(seen, uFacing * mix(vec3(0.16, 0.22, 0.07), vec3(0.6, 0.78, 0.24), smoothstep(0.35, 0.8, leaves.g * 0.6 + leaves.b * 0.4) * (0.6 + 0.4 * l.y)), crown); seen = mix(seen, uFacing * 0.4, trunk * (1.0 - crown));
   }

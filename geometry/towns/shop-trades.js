@@ -10,7 +10,7 @@
 export const GOODS = Object.freeze({ clothes: 0, grocer: 1, books: 2, bottles: 3, crockery: 4, bread: 5, flowers: 6, shoes: 7, lamps: 8 });
 
 /**
- * A trade: what is sold, and the words that may stand for it on a sign, in capitals from A to Z.
+ * A trade: what is sold, and the words that may stand for it on a sign, in Latin capitals (`sign-letters.js`).
  * @typedef {{ goods: keyof typeof GOODS, words: readonly string[] }} ShopTrade
  */
 

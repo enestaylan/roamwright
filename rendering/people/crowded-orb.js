@@ -4,17 +4,20 @@
  * draw, and the skin two.
  *
  * ```js
+ * import * as THREE from 'three';
  * import { crowdedOrb } from 'roamwright/rendering/people/crowded-orb.js';
  * import { createLitRimStone } from 'roamwright/rendering/materials/lit-rim-stone.js';
  *
+ * const atRest = new THREE.CapsuleGeometry(0.25, 1.3, 4, 8), // one body in two attitudes, as for the stirring figures
+ *   strained = atRest.clone().rotateX(0.6);
  * const orb = crowdedOrb(scene, {
  *   at: [0, 30, 0],
  *   radius: 18,
- *   attitudes: [reaching, curled], // one body in two attitudes, as for the stirring figures
+ *   attitudes: [atRest, strained],
  *   material: createLitRimStone(),
  *   skin: createLitRimStone({ opacity: 0.4 }),
  *   wall: 0x184830,
- *   clock, // { value: seconds }, wound on by the world
+ *   clock: { value: 0 }, // seconds, wound on by the world
  * });
  * ```
  *

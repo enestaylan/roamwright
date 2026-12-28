@@ -3,10 +3,15 @@
  * windows one sees them by, and only those that can be seen are drawn. There is no loading and no other scene: a walker goes in at the door.
  *
  * ```js
+ * const plan = {
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
  * const kit = createWalkInKit({ mirrored: skyTexture }),
  *   building = createWalkInBuilding({ plan, kit, parent: scene, spaces });
  * // each frame:
- * kit.update(dt, sky);
+ * kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
  * building.update(dt, { camera, bodies: [visitor] });
  * ```
  *

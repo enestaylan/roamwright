@@ -3,10 +3,12 @@
  * keeps its lines for whatever is cut into it.
  *
  * ```js
+ * import { createHouseKit, createUnitShapes } from 'roamwright';
  * import { needle } from 'roamwright/geometry/towns/needle-parts.js';
  * import { signRows } from 'roamwright/geometry/towns/wall-marks.js';
  *
- * // `into` is a house site (`raiseHouses`)
+ * const houses = createHouseKit({ shapes: createUnitShapes() });
+ * const into = houses.site(houses.kitNew(), { seed: 4 });
  * const { face } = needle(into, { wide: 2.6, head: 0.5, high: 9.5, withered: 0.5 });
  * signRows(into, { at: face.at, up: 1.4, columns: 8, rows: 11, line: 0.6, narrows: 0.6 });
  * ```

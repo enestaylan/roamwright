@@ -3,6 +3,11 @@
  * and where its panes are, with the rooms that lie behind each. Worker-safe.
  *
  * ```js
+ * const plan = {
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
  * const { faces, panes } = buildOutside(readBuilding(plan));
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
  * ```

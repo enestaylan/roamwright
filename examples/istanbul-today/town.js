@@ -1,0 +1,45 @@
+/**
+ * The town of today on the hill of Galata: its houses on their own outlines, on the ground both Galatas share. The page and the worker
+ * plan it alike.
+ * @module
+ */
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { SQUARE } from '../galata-ground/map.js';
+import { FRONTS } from './fronts.js';
+import { things, trees } from './square.js';
+import { OUTLINES } from './outlines.js';
+import { TRADES } from './words.js';
+
+const SEED = 7;
+
+// What the map does not say of a house: how such houses are here.
+const KINDS = [
+  { weight: 9, use: 'home', style: 'apartment', ages: [90, 145], storeys: [4, 6] },
+  { weight: 2, use: 'home', style: { like: 'apartment', roof: 'hip', walling: { over: ['none'] }, extras: { balconies: 0.3, awnings: 0.4 } }, ages: [70, 120], storeys: [3, 4] }, // prettier-ignore
+  { weight: 1, use: 'home', style: 'infill', ages: [5, 30], storeys: [4, 6] },
+  { weight: 1, use: 'home', style: 'slab', ages: [40, 60], storeys: [4, 6] },
+];
+
+const told = line => {
+  const [storeys, outline] = line.includes('|') ? line.split('|') : [0, line];
+  return { outline: readMapLine(outline), ...(Number(storeys) > 1 && { storeys: Number(storeys) }) };
+};
+
+/**
+ * Plans the houses.
+ * @param {{ heightAt: (x: number, z: number) => number, map: { streets: object[] } }} ground - The ground they stand on (`createGalataGround`).
+ * @returns {ReturnType<typeof planMappedQuarter>} The quarter, for the view that draws it.
+ */
+export function planTown({ heightAt, map }) {
+  return planMappedQuarter({
+    houses: [...FRONTS.map(front => ({ ...front, outline: readMapLine(front.outline) })), ...OUTLINES.map(told)],
+    streets: map.streets.map(({ line, width = 5 }) => ({ line, width })),
+    squares: [readMapLine(SQUARE)],
+    heightAt,
+    seed: SEED,
+    defaults: { kinds: KINDS },
+    ...{ things, trees, lanterns: { every: 16 } },
+    trade: { trades: TRADES, places: [] },
+  });
+}

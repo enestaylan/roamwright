@@ -182,9 +182,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldWorkers` of `rendering/world/world-workers.js`.
 
-| Option       | What it is                |
-| ------------ | ------------------------- |
-| `maxWorkers` | As `createPool` takes it. |
+| Option         | What it is                                                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxWorkers`   | As `createPool` takes it.                                                                                                                                                                                 |
+| `script`       | The world's own worker in place of the engine's, with `worldJobs` and what else it has to do. Where a bundler writes the page, give `createWorker` instead, for it finds a worker only where one is made. |
+| `createWorker` | Starts one.                                                                                                                                                                                               |
 
 ### land
 
