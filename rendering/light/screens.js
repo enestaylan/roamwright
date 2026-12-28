@@ -38,7 +38,7 @@ const linear = hex => new THREE.Color().setHex(hex);
 // The table of what each panel shows, a row of texels to each.
 function tableOf(panels, words, palettes) {
   const data = new Float32Array(panels.length * TEXELS * 4);
-  panels.forEach(({ row: { show = {}, holes }, cell, width, height, flat = [0, width], stages, times = 1 }, i) => {
+  panels.forEach(({ row: { show = {}, holes, cells: [columns] = [1] }, cell, width, height, flat = [0, width], stages, times = 1 }, i) => {
     const seed = sineHashOfThree(show.seed ?? i * 7 + 3, cell, 11),
       kinds = (show.shots ?? SCREEN_SHOTS).map(kind => {
         const at = SCREEN_SHOTS.indexOf(kind);
@@ -50,6 +50,7 @@ function tableOf(panels, words, palettes) {
       [first, many] = show.words ?? [(i * NAME_STEP) % words, 3],
       room = show.room ? show.room.map(share => share * width) : flat,
       wide = room[1] - room[0],
+      half = (i - cell + (cell % columns) + Math.floor(cell / columns)) % 2, // as on a chessboard
       sides = !show.room && stages ? stages : [{ from: room[0], to: room[1], until: width }],
       colours = show.colours === undefined ? (show.run ? 6 : -1) : show.colours % palettes;
     data.set(
@@ -59,8 +60,8 @@ function tableOf(panels, words, palettes) {
         hold * (0.8 + 0.4 * sineHash(i, 5)), 100 * seed, show.bright ?? 1, show.run ?? 0,
         colours, first, Math.max(1, many), show.run ? 1 : 0,
         show.pitch ?? 0.01, holes?.size ?? 0, ...(holes?.apart ?? [1, 1]),
-        // the middle and the breadth of what is seen from one place, and after how many metres it comes again
-        (room[0] + room[1]) / 2, wide, times > 1 && !show.room ? width / times : 0, 0,
+        // the middle and the breadth of what is seen from one place, after how many metres it comes again, and from which half of those filmed it takes
+        (room[0] + room[1]) / 2, wide, times > 1 && !show.room ? width / times : 0, half,
         // the same of each of its sides, where that ends, and whether it goes without a name
         ...sides.flatMap(({ from, to, until, bent }) => [until, (from + to) / 2, to - from, bent && sides.length > 1 ? 1 : 0]),
       ],

@@ -83,9 +83,20 @@ float shotWord(float which, vec2 at, float high, float grain) {
 }
 // how high a name is set so that it is whole within a room, and no higher than told
 float shotFits(float which, float room, float highest) { return min(highest, room * 0.25 / uScreenBreadths[int(mod(which, ${float(WORD_SHEET.columns * WORD_SHEET.rows)}))]); }
+float shotLight(vec3 colour) { return dot(colour, vec3(0.2126, 0.7152, 0.0722)); }
+// a name's colour on a ground: the one wished for if it is read there (3 to 1), else the dark one, as deep as reading asks (4.5 to 1)
+vec3 shotInk(vec3 wished, vec3 dark, vec3 ground) {
+  float g = shotLight(ground) + 0.05, w = shotLight(wished) + 0.05;
+  return max(g, w) / min(g, w) >= 3.0 ? wished : g < 0.23 ? vec3(1.0) : dark * min(1.0, max(g / 4.5 - 0.05, 0.004) / max(shotLight(dark), 0.001));
+}
+// whom a picture shows: the next at each cut, and beside it another. Neighbours take theirs from two halves of the row, every other one, so that they never show the same
+float shotTurn, shotHalf;
+float shotWho(float k, float many) {
+  if (many < 1.5) return 0.0;
+  float own = floor((many + 1.0 - shotHalf) * 0.5);
+  return k < own ? 2.0 * mod(shotTurn + k, own) + shotHalf : mod(2.0 * (k - own) + 1.0 - shotHalf, many);
+}
 // one of those filmed, cut out: at is its place in its picture, 0 to 1, grain a point's size there
-// whom a picture shows: the next in the row at each cut, and beside it another
-float shotTurn; float shotWho(float k, float many) { return mod(shotTurn + k, max(many, 1.0)); }
 vec4 shotCast(float which, vec2 at, float grain) {
   if (at.x < 0.004 || at.x > 0.996 || at.y < 0.004 || at.y > 0.996) return vec4(0.0);
   vec2 cell = vec2(mod(which, ${float(CAST_SHEET.columns)}), floor(which / ${float(CAST_SHEET.columns)})), sheet = vec2(${float(CAST_SHEET.columns)}, ${float(CAST_SHEET.rows)});
@@ -245,7 +256,7 @@ vec3 shotWalk(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float
   float foot = beside || over ? -0.4 * size.y : -0.5 * size.y + 0.08 + high, up = q.y - foot, large = beside ? 0.95 : over ? min(0.9 * size.y - 1.1 * high - 0.05, 1.8) : (0.47 * size.y - foot) / 0.87;
   vec3 light = mix(mix(c, a, 0.28), vec3(0.82, 0.8, 0.77), 0.45), seen = light * (0.72 + 0.34 * smoothstep(0.9, 0.0, length(q - vec2(0.0, 0.1))));
   if (up < 0.0) seen = light * (0.62 + 0.9 * (up + 0.12));
-  vec2 stands = beside ? vec2(-0.24 * size.x, 0.05) : over ? vec2(0.0, foot + large + 0.02 + 0.6 * high) : vec2(0.0, -0.5 * size.y + 0.04 + 0.5 * high); if (beside || over) seen = mix(seen, mix(a, b, 0.5), 0.92 * shotWord(name, q - stands, high, grain));
+  vec2 stands = beside ? vec2(-0.24 * size.x, 0.05) : over ? vec2(0.0, foot + large + 0.02 + 0.6 * high) : vec2(0.0, -0.5 * size.y + 0.04 + 0.5 * high); if (beside || over) seen = mix(seen, shotInk(mix(a, b, 0.5), b, light * 0.8), 0.92 * shotWord(name, q - stands, high, grain));
   float many = size.x > 2.9 ? 3.0 : size.x > 2.0 ? 2.0 : 1.0;
   for (int i = 0; i < int(many); i++) {
     float k = float(i), who = shotWho(k, uScreenCastCounts.y), x = (beside ? 0.27 * size.x : 0.0) + (k - 0.5 * (many - 1.0)) * 0.48 + 0.05 * sin(t * 0.12 + s * 6.0);
@@ -254,7 +265,7 @@ vec3 shotWalk(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float
     if (up < 0.0) { vec4 mirrored = shotCast(uScreenCastCounts.x + who, vec2(at.x, 0.04 - at.y), grain * 3.0); seen = shotOver(seen, mirrored * 0.22 * smoothstep(-0.1, 0.0, up)); }
     seen = shotOver(seen, shotCast(uScreenCastCounts.x + who, at, grain / large));
   }
-  if (!beside && !over) { float off = (q.y - stands.y) / (high * 1.2); seen = mix(seen * (1.0 - 0.3 * exp(-off * off)), mix(a, b, 0.7) * 0.6, shotWord(name, q - stands, high, grain)); }
+  if (!beside && !over) { float off = (q.y - stands.y) / (high * 1.2); seen = mix(seen * (1.0 - 0.3 * exp(-off * off)), shotInk(mix(a, b, 0.7) * 0.6, b, light * 0.8), shotWord(name, q - stands, high, grain)); }
   return seen;
 }
 // a thing for sale on a dark mirror
@@ -276,7 +287,7 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
     float x = at.x * one.x / one.y + seconds * two.w / one.y; vec3 ink = uScreenPalettes[int(three_.x) * 3 + 2]; float lit = shotLine(x + one.z * 50.0, at.y, grain / one.y);
     return uScreenPalettes[int(three_.x) * 3 + 1] * 0.12 + ink * lit * 1.1;
   }
-  float spent = seconds + two.y, shot = two.x > 0.0 ? floor(spent / two.x) : 0.0, t = two.x > 0.0 ? spent - shot * two.x : 0.0, s = shotHash(one.z * 57.0 + shot * 1.37), slow = two.x > 0.0 ? t : 3.0; shotTurn = shot + float(panel);
+  float spent = seconds + two.y, shot = two.x > 0.0 ? floor(spent / two.x) : 0.0, t = two.x > 0.0 ? spent - shot * two.x : 0.0, s = shotHash(one.z * 57.0 + shot * 1.37), slow = two.x > 0.0 ? t : 3.0; shotTurn = shot + float(panel / 2); shotHalf = five.w;
   int set = three_.x < 0.0 ? int(shotHash(s * 77.0) * ${float(PALETTES - 0.001)}) : int(three_.x);
   vec3 a = uScreenPalettes[set * 3], b = uScreenPalettes[set * 3 + 1], c = uScreenPalettes[set * 3 + 2];
   // which of the kinds it may show: the so-manieth that is among them
@@ -292,9 +303,9 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   vec3 seen;
   if (kind == 0) seen = shotSilk(q, slow, s, a, b, c);
   else if (kind == 1) {
-    vec3 ground = s < 0.5 ? mix(a, b, 0.5 + 0.5 * sin(q.x * 1.5 + slow * 0.4)) : a; float high = shotFits(name, 0.88 * wide, 0.8) * (0.94 + 0.007 * min(slow, 9.0));
-    if (size.y > 1.15) { seen = ground; for (int i = 0; i < 4; i++) seen = mix(seen, i == int(mod(slow * 1.5, 4.0)) ? c : mix(ground, c, 0.35), shotWord(name, q - vec2(0.0, (1.5 - float(i)) * min(high * 1.5, 0.22 * size.y)), high, grain)); }
-    else { seen = mix(ground, c, shotWord(name, q - vec2(0.0, 0.04), high, grain)); }
+    vec3 ground = s < 0.5 ? mix(a, b, 0.5 + 0.5 * sin(q.x * 1.5 + slow * 0.4)) : a, ink = shotInk(c, b, ground); float high = shotFits(name, 0.88 * wide, 0.8) * (0.94 + 0.007 * min(slow, 9.0));
+    if (size.y > 1.15) { seen = ground; for (int i = 0; i < 4; i++) seen = mix(seen, i == int(mod(slow * 1.5, 4.0)) ? ink : mix(ground, ink, 0.35), shotWord(name, q - vec2(0.0, (1.5 - float(i)) * min(high * 1.5, 0.22 * size.y)), high, grain)); }
+    else { seen = mix(ground, ink, shotWord(name, q - vec2(0.0, 0.04), high, grain)); }
   }
   else if (kind == 2) seen = shotLand(q, slow, s, a, b, c);
   else if (kind == 3) seen = shotBottle(q - vec2(wide > 1.6 ? 0.26 * wide : 0.0, 0.0), slow, s, a, b, c, name, grain);

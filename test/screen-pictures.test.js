@@ -6,6 +6,7 @@ import { screenActorJobs } from '../geometry/people/screen-actor-jobs.js';
 import { createScreenCast } from '../rendering/light/screen-cast.js';
 import { CAST_SHEET } from '../rendering/light/screen-cast-sheet.js';
 import { SCREEN_SHOTS, SCREEN_SIDES, screenPictures } from '../rendering/light/screen-pictures.js';
+import { createScreens } from '../rendering/light/screens.js';
 
 const take = (name, filmed) => ({
   ...{ object: new THREE.Group(), from: [0, 1, 4], at: [0, 1, 0], high: 2 },
@@ -79,6 +80,34 @@ test('every picture has a name of its own, a place among the bits of the table a
     true,
   );
   assert.ok(screenPictures.includes(`i < ${SCREEN_SIDES}`));
+});
+
+test('screens beside or over each other never show the same person', () => {
+  // the shader's own words, read as a script
+  const [, body] = /float shotWho\(float k, float many\) \{([^}]*)\}/.exec(screenPictures),
+    who = new Function('k', 'many', 'shotTurn', 'shotHalf', 'mod', 'floor', body.replace('float own', 'const own')),
+    shown = (k, many, turn, half) => who(k, many, turn, half, (a, b) => a - b * Math.floor(a / b), Math.floor);
+  for (const many of [2, 3, 5, 6]) {
+    const [left, right] = [0, 1].map(half => new Set(Array.from({ length: 12 }, (_, turn) => shown(0, many, turn, half))));
+    assert.equal(left.size + right.size, new Set([...left, ...right]).size, `${many}: one is in both halves`);
+    assert.equal(left.size + right.size, many, `${many}: somebody is never seen`);
+    for (const half of [0, 1]) assert.equal(new Set([0, 1, 2].map(k => shown(k, many, 4, half))).size, Math.min(3, many));
+  }
+  assert.equal(shown(0, 1, 7, 1), 0);
+
+  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 300 }) : () => {}), set: () => true }),
+    before = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
+  try {
+    const rows = [{ line: [[0, 0], [20, 0]], up: [4, 12], cells: [3, 2] }, { line: [[20, 0], [40, 0]], up: [4, 12] }], // prettier-ignore
+      screens = createScreens(rows, { words: ['Quay'] }),
+      { data, width } = screens.uniforms.uScreens.value.image,
+      halves = screens.panels.map((_, i) => data[(i * width + 4) * 4 + 3]);
+    assert.deepEqual(halves, [0, 1, 0, 1, 0, 1, 0]);
+    screens.dispose();
+  } finally {
+    globalThis.document = before;
+  }
 });
 
 test('workers build a person and a horse for a screen, each near by and from afar', () => {
