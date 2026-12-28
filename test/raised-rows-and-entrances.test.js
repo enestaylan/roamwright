@@ -1,0 +1,181 @@
+/** Rows that rise with their seats, the hall made of them, and what stands at a public door: canopies and notice boards. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Vector3 } from 'three';
+import { GB } from '../geometry/builder/builder.js';
+import { alongRow, rowDesk, tipSeats } from '../geometry/props/hall-seat-parts.js';
+import { SHEET_SHOWS, drawnSheet } from '../geometry/props/drawn-sheet.js';
+import { noticeBoard } from '../geometry/props/notice-parts.js';
+import { raisedRows, rowsPlan } from '../geometry/props/raised-rows.js';
+import { buildThing } from '../geometry/props/thing-kinds.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
+import { tieredHall } from '../geometry/rooms/tiered-hall.js';
+import { arcOf, paintedLine } from '../geometry/props/painted-line.js';
+import { entranceCanopy } from '../geometry/props/canopy-parts.js';
+
+const at = joint => new Vector3().setFromMatrixPosition(joint.at),
+  boundsOf = into => {
+    const { position } = into.parts(false),
+      low = [Infinity, Infinity, Infinity],
+      high = [-Infinity, -Infinity, -Infinity];
+    position.forEach((value, i) => {
+      low[i % 3] = Math.min(low[i % 3], value);
+      high[i % 3] = Math.max(high[i % 3], value);
+    });
+    return { low, high };
+  };
+
+for (const [form, told] of Object.entries({
+  'a lecture hall': {
+    wide: 12,
+    rows: 11,
+    rise: 0.3,
+    aisles: [
+      [-1, 2.2],
+      [1, 2.2],
+    ],
+  },
+  'a theatre round its stage': {
+    wide: 14,
+    rows: 9,
+    deep: 1,
+    rise: 0.25,
+    radius: 11,
+    aisles: [
+      [-0.4, 1.2],
+      [0.4, 1.2],
+    ],
+  },
+  'a stand of boards by a field': { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05 },
+}))
+  test(`${form}: whoever walks there stands on what is drawn`, () => {
+    const into = new GB(),
+      { rows, behind } = raisedRows(into, told),
+      plan = rowsPlan(told);
+    assert.equal(rows.length, told.rows * ((told.aisles?.length ?? 0) === 2 && told.radius ? 3 : 1));
+    for (const row of rows) {
+      const place = at(row);
+      assert.ok(Math.abs(plan.heightAt(place.x, place.z) - place.y) < 1e-6, `row ${row.row}`);
+      assert.ok(Math.abs(place.y - ((told.base ?? 0) + row.row * told.rise)) < 1e-6);
+    }
+    assert.ok(Math.abs(at(behind).z + told.rows * (told.deep ?? 0.95)) < 1e-6);
+    assert.equal(plan.heightAt(0, 1), 0, 'before the first row is the floor');
+    const { high } = boundsOf(into);
+    assert.ok(Math.abs(high[1] - ((told.base ?? 0) + (told.rows - 1) * told.rise)) < 1e-6);
+  });
+
+test('an aisle goes up by half steps, and a row does not', () => {
+  const plan = rowsPlan({ wide: 10, rows: 6, deep: 1, rise: 0.4, aisles: [[0, 1.2]], steps: 2 });
+  assert.deepEqual(
+    [-1.25, -1.75, -2.25].map(z => +plan.heightAt(0, z).toFixed(3)),
+    [0.4, 0.6, 0.8],
+  );
+  assert.equal(plan.heightAt(3, -1.75), 0.4);
+});
+
+test('seats and desks run along the row they stand on, straight or bent', () => {
+  const { x, z, turn } = alongRow(10, 5);
+  assert.ok(x > 4.7 && x < 5 && z > 1.2 && z < 1.3 && turn === -0.5, 'the ends come forward and turn to the middle');
+  const into = new GB(),
+    { rows } = raisedRows(into, { wide: 9, rows: 2, radius: 9 }),
+    { seats } = tipSeats(into, { at: rows[1].at, fits: rows[1], tipped: 0 }),
+    { places } = rowDesk(into, { at: rows[1].at, fits: rows[1] }),
+    middle = new Vector3(0, 0, 9);
+  assert.ok(seats.length >= 16 && seats.every(seat => !seat.tipped));
+  const off = seats.map(seat => Math.hypot(at(seat).x - middle.x, at(seat).z - middle.z));
+  assert.ok(Math.max(...off) - Math.min(...off) < 0.01, 'every seat is as far from the middle');
+  assert.ok(
+    places.every(place => Math.hypot(at(place).x, at(place).z - 9) < Math.min(...off)),
+    'the desk is before them',
+  );
+});
+
+test('a hall tells where people sit and speak, and bars its rows', () => {
+  const room = startRoom('hall', { x: 100, z: 50 }),
+    { seats, speaker, heightAt, stage } = tieredHall(room, { wide: 8, rows: 5 });
+  assert.ok(seats.length > 40);
+  for (const seat of seats) assert.ok(Math.abs(seat.y - heightAt(seat.x, seat.z) - 0.44) < 0.01 && Math.abs(seat.yaw) < 1e-6);
+  assert.equal(speaker.y, stage.high);
+  assert.ok(Math.abs(Math.abs(speaker.yaw) - Math.PI) < 1e-6, 'who speaks looks at them');
+  assert.ok(room.solid.length >= 5 && room.solid.every(({ x, z }) => Math.abs(x - 100) < 5 && Math.abs(z - 50) < 9));
+  const theatre = tieredHall(startRoom('theatre', { x: 0, z: 0 }), {
+    kind: 'auditorium',
+    rows: 6,
+    radius: 12,
+    stage: { high: 0.9, deep: 5 },
+    boards: null,
+  });
+  assert.ok(theatre.seats.length > 60 && theatre.stage.high === 0.9);
+});
+
+test('the rows of a kind are as many, as broad and as bent as the whole is told', () => {
+  const { floor, seats } = buildThing(new GB(), 'auditorium', { rows: 4, wide: 6, radius: 7, aisles: [] });
+  assert.equal(floor.rows.length, 4);
+  assert.ok(floor.rows.every(row => row.radius >= 7 && row.wide >= 6));
+  assert.equal([seats].flat().length, 4);
+  assert.equal(tieredHall(startRoom('bare', { x: 0, z: 0 }), { rows: 3, seats: null, boards: null, stage: null }).seats.length, 0);
+});
+
+test('a canopy stands at the height it is told in every shape, and refuses one that is none', () => {
+  for (const shape of ['flat', 'sloped', 'folded', 'arched', 'awning'])
+    for (const glazed of [false, true]) {
+      const into = new GB(),
+        { posts, face, lamps } = entranceCanopy(into, { shape, glazed, wide: 5, deep: 2, high: 3, posts: 2, lamps: 3 }),
+        { low, high } = boundsOf(into);
+      assert.ok(low[1] > -1e-6 && low[1] < 0.02 && high[1] > 3, `${shape} from ${low[1]} to ${high[1]}`);
+      assert.ok(Math.abs(high[0] - 2.5) < 0.06 && high[2] < 2.1);
+      assert.equal(posts.length, 2);
+      assert.equal(lamps.length, 3);
+      assert.ok(at(face).z === 2);
+    }
+  assert.throws(() => entranceCanopy(new GB(), { shape: 'onion' }), /A canopy is flat/);
+});
+
+test('the papers of a notice board stay within its frame, and more of them hang on a full one', () => {
+  const sheetsOf = told => noticeBoard(new GB(), { wide: 2.4, high: 1.2, seed: 4, ...told }).sheets,
+    full = sheetsOf({ full: 1 });
+  assert.ok(full.length > sheetsOf({ full: 0.3 }).length);
+  assert.equal(sheetsOf({ full: 0 }).length, 0);
+  for (const sheet of full) {
+    const { x, y } = at(sheet);
+    assert.ok(Math.abs(x) + sheet.wide / 2 < 1.24 && y - sheet.high / 2 > 0 && y + sheet.high / 2 < 1.2);
+  }
+});
+
+test('each kind of sheet draws something, none past its paper', () => {
+  for (const shows of SHEET_SHOWS)
+    for (const seed of [1, 2, 3]) {
+      const into = new GB();
+      drawnSheet(into, { shows, seed, wide: 0.6, high: 0.8 });
+      const { low, high } = boundsOf(into);
+      assert.ok(low[0] > -0.31 && high[0] < 0.31 && low[1] > -0.01 && high[1] < 0.81, `${shows}: ${low} to ${high}`);
+    }
+  assert.throws(() => drawnSheet(new GB(), { shows: 'music' }), /A sheet shows plan/);
+});
+
+test('a painted line is as broad as told, and a rectangle has whole corners', () => {
+  const into = new GB();
+  paintedLine(
+    into,
+    [
+      [-1, -2],
+      [1, -2],
+      [1, 2],
+      [-1, 2],
+    ],
+    { wide: 0.1, closed: true, lies: true },
+    [1, 1, 1],
+  );
+  const { low, high } = boundsOf(into);
+  assert.ok(Math.abs(high[0] - 1.05) < 1e-5 && Math.abs(low[2] + 2.05) < 1e-5 && high[1] === low[1]);
+  assert.equal(arcOf(2).length, 26);
+});
+
+test('the rows of a kind are made coarser from afar', () => {
+  const drawnAt = detail => {
+    const into = new GB();
+    buildThing(into, 'lectureRows', { detail });
+    return into.drawn;
+  };
+  assert.ok(drawnAt(1) < drawnAt(0) * 0.6 && drawnAt(2) <= drawnAt(1));
+});

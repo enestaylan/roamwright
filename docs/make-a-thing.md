@@ -24,6 +24,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | What for                  | Names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | To sit and to eat         | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| In a hall and at its door | `lectureRows`, `auditorium`, `deskRow`, `foldingSeats`, `whiteboard`, `slidingBoards`, `standingBoard`, `blackboard`, `noticeBoard`, `standingNotices`, `doorCanopy`, `foldedCanopy`, `glassCanopy`, `domeAwning`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | To keep things in         | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | To sleep in               | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes), `travois` (two poles and a load, for a beast or a man to draw)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | To eat and to pour from   | `jar`, `amphora`, `jug`, `bottle`, `flask`, `decanter`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -555,6 +556,30 @@ const { flames } = furnishRoom(room, 'tavern', {
 
 The uses are `study`, `bedchamber`, `diningHall`, `tavern`, `store` and `barracks`. What finds no room is left out, the least needed first. `style` is told to every thing that takes the word, and a kind's name in it changes that kind alone. `flames` are the places where candles burn, for your lamps.
 
+## A hall whose seats rise, and its door
+
+`tieredHall` lays a whole hall in a room: rows that climb away from a stage, their seats and desks, the boards behind whoever speaks. It is a lecture hall with nothing told, and a theatre, a cinema or a chapter house by its words.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { tieredHall } from 'roamwright/geometry/rooms/tiered-hall.js';
+import { furnish } from 'roamwright/geometry/rooms/furnish.js';
+
+const room = startRoom('hall', { x: 0, z: 0 });
+const { heightAt, seats, speaker } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3, boards: { across: 3 } });
+const theatre = startRoom('theatre', { x: 40, z: 0 });
+tieredHall(theatre, { kind: 'auditorium', wide: 14, rows: 9, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null, seats: { cloth: 0x2f4a6a } });
+const corridor = startRoom('corridor', { x: 0, z: 40 });
+furnish(corridor, 'noticeBoard', { y: 0.95, wide: 2.4, full: 0.9 }); // hung with the wall at its back
+furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, shape: 'folded', soffit: 'plain', lamps: 4 });
+```
+
+- `seats` are where people sit, with the way they look; `speaker` is where one stands before them; `heightAt(x, z)` is the floor for whoever goes up an aisle. The rows bar the way, the aisles do not.
+- `radius` bends the rows round their front, 0 leaves them straight. `aisles` are `[share of half the breadth, metres broad]`: `[[-1, 2.2], [1, 2.2]]` is a way of 1.1 m up each side.
+- The rows by themselves are `raisedRows`; whatever takes `wide` and `radius` stands on its joint `rows`: `tipSeats`, `rowDesk`, pews of your own. `open: true` makes them boards on frames, for a stand out of doors.
+- A canopy is `flat`, `sloped`, `folded`, `arched` or an `awning`; `glazed` makes it of panes on ribs; `posts`, `held: 'rods'` or `'brackets'` say what carries it, and `soffit` is `plain`, of `slats` or of `coffers`. Its joint `face` is for the letters of a name.
+- What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed.
+
 ## A style and a kind of your own
 
 A thing is a _recipe_: its parts by name, each with the joint it stands on. A kind of your own is one of the engine's recipes with a part changed (`null` for one left out), or a new one, and its name then works wherever a thing is named. A use of your own is a list of what stands where.
@@ -598,6 +623,12 @@ Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `
 | Module                               | Parts                                                                                                                                          |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `geometry/props/furniture-parts.js`  | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                          |
+| `geometry/props/raised-rows.js`      | `raisedRows` (`rowsPlan` tells its heights without drawing it)                                                                                 |
+| `geometry/props/hall-seat-parts.js`  | `tipSeats`, `rowDesk`                                                                                                                          |
+| `geometry/props/writing-board.js`    | `writingBoard`                                                                                                                                 |
+| `geometry/props/notice-parts.js`     | `noticeBoard`                                                                                                                                  |
+| `geometry/props/drawn-sheet.js`      | `drawnSheet`                                                                                                                                   |
+| `geometry/props/canopy-parts.js`     | `entranceCanopy`                                                                                                                               |
 | `geometry/props/plank-top.js`        | `plankTop`                                                                                                                                     |
 | `geometry/props/box-parts.js`        | `boardBox`, `lid`, `lidHandle`, `ironBands`                                                                                                    |
 | `geometry/props/door-leaf.js`        | `plankLeaf`                                                                                                                                    |
@@ -704,4 +735,4 @@ A kind may say two things more of itself: `flame`, how large its flame is, how b
 
 Each part's own table of parameters says what it takes, with its default, its least and its most: `plankTop.takes`.
 
-To make a part of your own, write it with the same tools: `timber` and `flatPiece` (`geometry/props/timber.js`) for sawn wood with worn edges, `turned`, `staved` and `bentRod` (`geometry/props/turned.js`) for what is round, `limb` and `bentLine` (`geometry/props/limb.js`) for what grows, and `within` and `standAt` (`geometry/props/craft.js`) for the frame it stands in and the joints it gives back.
+To make a part of your own, write it with the same tools: `timber` and `flatPiece` (`geometry/props/timber.js`) for sawn wood with worn edges, `turned`, `staved` and `bentRod` (`geometry/props/turned.js`) for what is round, `limb` and `bentLine` (`geometry/props/limb.js`) for what grows, `paintedLine` (`geometry/props/painted-line.js`) for lines on a floor, a board or a page, and `within` and `standAt` (`geometry/props/craft.js`) for the frame it stands in and the joints it gives back.
