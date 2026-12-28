@@ -13,6 +13,7 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { C } from '../builder/primitives.js';
 
@@ -42,7 +43,7 @@ export function flowerBed({
 }) {
   const random = mulberry32(seed * 71 + 5),
     [position, normal, color, index] = [[], [], [], []],
-    { sin, cos, PI, min, max, hypot, floor } = Math,
+    { sin, cos, min, max, hypot, floor } = Math,
     put = ([x, y, z], [nx, ny, nz], tone) => {
       const long = hypot(nx, ny, nz) || 1;
       position.push(x, y, z);
@@ -62,25 +63,33 @@ export function flowerBed({
         lit = 0.7 + 0.5 * random();
       count++;
       for (let i = 0; i < LEAVES; i++) {
-        const turn = (i / LEAVES + random() * 0.1) * 2 * PI,
+        const turn = (i / LEAVES + random() * 0.1) * TAU,
           reach = apart * (0.55 + 0.35 * random()),
           up = tall * (0.35 + 0.4 * random()),
-          [c, s] = [cos(turn), sin(turn)],
+          [east, south] = [cos(turn), sin(turn)],
           wide = reach * 0.3,
           tone = green.map(value => value * lit * (0.8 + 0.4 * random())),
           foot = put(
             [x, y, z],
-            [c * 0.3, 1, s * 0.3],
+            [east * 0.3, 1, south * 0.3],
             tone.map(value => value * 0.35),
           ),
-          left = put([x + c * reach * 0.6 - s * wide, y + up, z + s * reach * 0.6 + c * wide], [c * 0.3, 1, s * 0.3], tone),
-          right = put([x + c * reach * 0.6 + s * wide, y + up, z + s * reach * 0.6 - c * wide], [c * 0.3, 1, s * 0.3], tone),
-          tip = put([x + c * reach, y + up * 0.85, z + s * reach], [c * 0.6, 0.8, s * 0.6], tone);
+          left = put(
+            [x + east * reach * 0.6 - south * wide, y + up, z + south * reach * 0.6 + east * wide],
+            [east * 0.3, 1, south * 0.3],
+            tone,
+          ),
+          right = put(
+            [x + east * reach * 0.6 + south * wide, y + up, z + south * reach * 0.6 - east * wide],
+            [east * 0.3, 1, south * 0.3],
+            tone,
+          ),
+          tip = put([x + east * reach, y + up * 0.85, z + south * reach], [east * 0.6, 0.8, south * 0.6], tone);
         index.push(foot, left, right, right, left, tip);
       }
       const own = C(blossoms[floor(random() * blossoms.length)]);
       for (let i = 0; i < each; i++) {
-        const turn = random() * 2 * PI,
+        const turn = random() * TAU,
           off = apart * 0.42 * random(),
           [bx, by, bz] = [x + cos(turn) * off, y + tall * (0.85 + 0.3 * random()), z + sin(turn) * off],
           round = head * (0.75 + 0.5 * random()),
@@ -91,7 +100,7 @@ export function flowerBed({
             tone.map(value => value * 0.5),
           ),
           ring = Array.from({ length: PETALS }, (_, k) => {
-            const way = (k / PETALS) * 2 * PI + turn;
+            const way = (k / PETALS) * TAU + turn;
             return put(
               [bx + cos(way) * round, by + (k % 2) * round * 0.25, bz + sin(way) * round],
               [cos(way) * 0.4, 1, sin(way) * 0.4],

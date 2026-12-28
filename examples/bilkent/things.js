@@ -100,7 +100,11 @@ export function thingsInPaving() {
   ];
 }
 
-/** @returns {object[]} The beds of flowers at the maples' feet, as `flowerBed` takes them. */
+/**
+ * The beds of flowers at the maples' feet.
+ * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
+ * @returns {object[]} As `flowerBed` takes them.
+ */
 export const flowersAt = groundAt =>
   readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 }));
 

@@ -18,6 +18,7 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { C } from '../builder/primitives.js';
 
@@ -64,16 +65,16 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
   const random = mulberry32(seed * 131 + 17),
     things = sheet(),
     films = sheet(),
-    { cos, sin, sqrt, log, max, min, PI, floor, hypot } = Math,
+    { cos, sin, sqrt, log, max, min, floor, hypot } = Math,
     pick = list => list[floor(random() * list.length)],
     // a bell's worth of straying, of one metre
-    stray = () => sqrt(-2 * log(max(1e-6, random()))) * cos(2 * PI * random());
+    stray = () => sqrt(-2 * log(max(1e-6, random()))) * cos(TAU * random());
   let count = 0;
   const leaf = (x, z, { colours = [0x7b5a2e, 0x8f6b33, 0x6e4a2a, 0xa8853c], long = 0.1, shape = 'lobed' }) => {
     if (!isOpen(x, z)) return;
     const half = SHAPES[shape],
-      turn = random() * 2 * PI,
-      [c, s] = [cos(turn), sin(turn)],
+      turn = random() * TAU,
+      [across, along] = [cos(turn), sin(turn)],
       size = long * (0.7 + 0.6 * random()),
       curl = (random() * 0.9 - 0.15) * size,
       tip = (random() - 0.4) * 0.5 * size,
@@ -81,9 +82,9 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
       own = C(pick(colours)),
       light = 0.65 + 0.6 * random(),
       put = (u, v) => [
-        x + (u * c + (v - 0.5) * s) * size,
+        x + (u * across + (v - 0.5) * along) * size,
         y + max(0, curl * u * u * 2 + tip * (v - 0.4) * (v - 0.4)),
-        z + ((v - 0.5) * c - u * s) * size,
+        z + ((v - 0.5) * across - u * along) * size,
       ],
       points = half.flatMap(([u, v]) => (u ? [put(-u, v), put(0, v), put(u, v)] : [put(0, v)])),
       tones = half.flatMap(([u]) => (u ? [0.94, 1.12, 0.94] : [1])).map(tone => own.map(value => value * light * tone)),
@@ -103,13 +104,13 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
   const blot = (x, z, reach, tone, dark, rough = 0.35) => {
     if (!isOpen(x, z)) return;
     const sides = reach > 0.1 ? 18 : 7,
-      own = Array.from({ length: 4 }, () => [random() * 2 * PI, rough * (0.3 + 0.7 * random())]),
-      rim = k => 1 + own.reduce((sum, [phase, much], i) => sum + (sin((k / sides) * 2 * PI * (i + 2) + phase) * much) / (i + 2), 0),
-      turn = random() * 2 * PI,
+      own = Array.from({ length: 4 }, () => [random() * TAU, rough * (0.3 + 0.7 * random())]),
+      rim = k => 1 + own.reduce((sum, [phase, much], i) => sum + (sin((k / sides) * TAU * (i + 2) + phase) * much) / (i + 2), 0),
+      turn = random() * TAU,
       long = 0.8 + 0.4 * random(),
       ring = share =>
         Array.from({ length: sides }, (_, k) => {
-          const way = (k / sides) * 2 * PI,
+          const way = (k / sides) * TAU,
             [u, w] = [cos(way) * reach * share * rim(k) * long, (sin(way) * reach * share * rim(k)) / long],
             [px, pz] = [x + u * cos(turn) - w * sin(turn), z + u * sin(turn) + w * cos(turn)];
           return [px, groundAt(px, pz) + LYING * 0.6, pz];
@@ -161,7 +162,7 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
     strewn(spots, (x, z) => blot(x, z, 0.12 + 0.75 * random() ** 3, C(random() < 0.75 ? 0x2f2c28 : 0x8f8a80), 0.1 + 0.22 * random()));
     strewn(gum, (x, z) => blot(x, z, 0.009 + 0.016 * random(), C(pick(GREYS)), 0.55 + 0.35 * random(), 0.2));
     strewn(ends, (x, z) => {
-      const turn = random() * PI,
+      const turn = (random() * TAU) / 2,
         [u, w] = [cos(turn), sin(turn)],
         y = groundAt(x, z) + LYING,
         at = (along, across, up) => [x + u * along - w * across, y + up, z + w * along + u * across],
@@ -172,7 +173,7 @@ export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs 
       count++;
     });
     strewn(papers, (x, z) => {
-      const turn = random() * 2 * PI,
+      const turn = random() * TAU,
         [wide, long] = [0.03 + 0.05 * random(), 0.05 + 0.07 * random()],
         tone = C(pick(PAPERS)),
         y = groundAt(x, z) + LYING,
