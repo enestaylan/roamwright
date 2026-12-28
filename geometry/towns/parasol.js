@@ -1,0 +1,149 @@
+/**
+ * The large parasols that stand over tables and stalls: a pole in a weighted foot, ribs, and cloth in as many breadths that sinks between
+ * them, round or square, wide or small, with a hem or none, a vent at its top or none, open or folded up. Worker-safe.
+ *
+ * ```js
+ * const faces = new CityFaces();
+ * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
+ * buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+ * buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
+ * ```
+ *
+ * @level part
+ * @need a parasol over a table or a stall
+ * @module
+ */
+
+import { SIDE, SURFACE } from '../builder/city-surface.js';
+
+const TIED = 0.09; // metres: how thick one is that is folded up
+const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal, [0.62, 0.62, 0.6]] };
+
+/**
+ * Builds one.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces What its faces are added to; its frame is changed.
+ * @param {object} o
+ * @param {number} o.x Where its foot stands, metres. @param {number} o.y @param {number} o.z
+ * @param {number} [o.turn=0] How it is turned, radians.
+ * @param {number} [o.reach=1.5] From its pole to a corner of the cloth, metres.
+ * @param {number} [o.sides=8] How many ribs it has: 4 for a square one.
+ * @param {number} [o.height=2.35] The height of its rim, metres.
+ * @param {number} [o.rise=0.55] How much higher its top is than its rim.
+ * @param {number} [o.hem=0.16] How far the cloth hangs down from the rim; 0 for none.
+ * @param {boolean} [o.vented=false] Whether a small second roof stands over a hole at its top, for the wind.
+ * @param {number[][]} [o.colours] The colours of its breadths by turns, linear.
+ * @param {'wood' | 'metal'} [o.pole='wood'] What its pole is of.
+ * @param {number} [o.lean=0] How far it is tipped towards its front, radians.
+ * @param {number} [o.open=1] 1 open, 0 folded up and tied.
+ * @param {number} [o.wear=0.35] 0 to 1.
+ * @param {boolean} [o.isPlain=false] Without foot, ribs and lining, for one far off.
+ */
+export function buildParasol(
+  faces,
+  {
+    x,
+    y,
+    z,
+    turn = 0,
+    reach = 1.5,
+    sides = 8,
+    height = 2.35,
+    rise = 0.55,
+    hem = 0.16,
+    vented = false,
+    colours = [[0.74, 0.7, 0.58]],
+    pole = 'wood',
+    lean = 0,
+    open = 1,
+    wear = 0.35,
+    isPlain = false,
+  },
+) {
+  const [ax, az] = [Math.cos(turn), Math.sin(turn)],
+    [cos, sin] = [Math.cos(lean), Math.sin(lean)],
+    top = height + rise,
+    bend = height * 0.62, // over this height it is tipped
+    tipped = ([u, v, out]) => (v <= bend ? [u, v, out] : [u, bend + (v - bend) * cos - out * sin, out * cos + (v - bend) * sin]);
+  faces.place({ x, y, z, ax, az, nx: -az, nz: ax }, { gap: 16, rise: 12 });
+  const bar = (from, to, half) => faces.bar(tipped(from), tipped(to), half),
+    face = (corners, along) => faces.face(corners.map(tipped), along);
+
+  faces.use(POLES[pole][0], POLES[pole][1], wear);
+  bar([0, 0, 0], [0, bend, 0], 0.024);
+  bar([0, bend, 0], [0, top + 0.1, 0], 0.02);
+  if (!isPlain) {
+    faces.use(SURFACE.concrete, [0.3, 0.3, 0.29], wear);
+    faces.slab([-0.27, 0.27], [0, 0.08], [-0.27, 0.27], SIDE.all);
+    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], 8);
+  }
+
+  const share = Math.max(0, Math.min(1, open)),
+    rim = TIED + (reach - TIED) * share,
+    // folded, the ribs hang down along the pole
+    low = height * share + (top - reach * 1.05) * (1 - share),
+    corner = (i, far, v) => {
+      const angle = ((i + 0.5) / sides) * Math.PI * 2;
+      return [Math.sin(angle) * far, v, Math.cos(angle) * far];
+    },
+    // half way out the cloth lies a little over the straight line between top and rim, and half way between two ribs under it
+    rows = share > 0.5 ? [0, 0.5, 1] : [0, 1],
+    heightOf = t => top - (top - low) * (share > 0.5 ? t ** 1.12 : t),
+    from = vented && share > 0.5 ? 0.16 : 0;
+
+  const breadth = (i, near, far, lift, colour) => {
+    faces.use(SURFACE.cloth, colour, wear, i);
+    for (let k = 0; k + 1 < rows.length; k++) {
+      const [t0, t1] = [near + (far - near) * rows[k], near + (far - near) * rows[k + 1]],
+        // a face looks out: its lower left is the corner to the right as seen from the pole
+        corners = [
+          corner(i - 1, rim * t1, heightOf(t1) + lift),
+          corner(i, rim * t1, heightOf(t1) + lift),
+          corner(i - 1, rim * t0, heightOf(t0) + lift),
+          corner(i, rim * t0, heightOf(t0) + lift),
+        ],
+        along = [
+          [0, t1 * reach],
+          [t1 * reach, t1 * reach],
+          [0, t0 * reach],
+          [t0 * reach, t0 * reach],
+        ];
+      face(corners, along);
+      if (isPlain) continue;
+      // from below, the day comes through it
+      faces.shade = 0.7;
+      face(
+        [1, 0, 3, 2].map(n => [corners[n][0], corners[n][1] - 0.008, corners[n][2]]),
+        [1, 0, 3, 2].map(n => along[n]),
+      );
+      faces.shade = 1;
+    }
+  };
+  for (let i = 0; i < sides; i++) {
+    const colour = colours[i % colours.length];
+    breadth(i, from, 1, 0, colour);
+    if (from) breadth(i, 0, from * 1.5, 0.06, colours[(i + 1) % colours.length]);
+    if (hem && share > 0.5) {
+      const [a, b] = [corner(i - 1, rim, low), corner(i, rim, low)],
+        lower = p => [p[0], p[1] - hem, p[2]],
+        front = [lower(a), lower(b), a, b];
+      faces.use(SURFACE.cloth, colours[(i + 1) % colours.length], wear, i);
+      face(front);
+      faces.shade = 0.7;
+      face([1, 0, 3, 2].map(n => front[n].map((value, axis) => (axis === 1 ? value : value * 0.997))));
+      faces.shade = 1;
+    }
+  }
+  if (isPlain) return;
+  if (share < 0.5) {
+    // the strap it is tied with
+    faces.use(SURFACE.cloth, [0.2, 0.18, 0.15], wear);
+    faces.drum([0, low + (top - low) * 0.35, 0], 0.05, [TIED * 0.75, TIED * 0.72], 8, false);
+    return;
+  }
+  faces.use(POLES[pole][0], POLES[pole][1], wear);
+  for (let i = 0; i < sides; i++) {
+    bar([0, top - 0.03, 0], corner(i, rim, low - 0.02), 0.009);
+    bar([0, height - 0.12, 0], corner(i, rim * 0.52, heightOf(0.52) - 0.03), 0.008);
+  }
+}

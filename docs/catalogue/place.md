@@ -60,6 +60,7 @@ const huts = hutRanks({ x: -40, z: -30, ranks: 6, columns: 9, apart: [9, 13] }, 
 
 ```js
 import { pitchCamp } from 'roamwright/geometry/props/camp.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 
 const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 ```
@@ -99,6 +100,7 @@ plantCopse((kind, x, z, size) => plants.push([kind, x, z, size]), { x: 300, z: 0
 `paintStreetPeople` of `rendering/towns/street-people.js`. The people of a town of today as one crowd: their looks (geometry/people/crowd-today.js), made on workers, the materials they are drawn with under the town's lamps, and for the few nearest the eye a head of their own (crowd-heads.js).
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createStreetPeople, paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 
@@ -110,7 +112,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -130,19 +132,49 @@ crowds.updateCrowds(); // once a frame
 
 **Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
-## A ferry that crosses the river of a town of today
+## A far shore or skyline of roofs, domes and towers
 
-`createCityFerry` of `rendering/towns/city-ferry.js`. The ferry of a town of today, which crosses its river and back, and the landings she lies at.
+`buildFarShore` of `geometry/towns/far-shore.js`. What stands far off round a town of today: a shore or a ridge of roofs over each other, great domed halls with half domes and slender towers, round or square towers that end as they like, and long rows of arches. Each thing is one plain row that says where it is, by a place on the map or by a bearing and a distance, and how large; what it needs of faces is what is seen of it from half a kilometre and more. Its windows are alight by night. For `createCityMaterial`. Worker-safe.
 
 ```js
+import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+
+const things = [
+  // a hall with a dome, two half domes, a court before it and four slender towers
+  { kind: 'domes', x: -870, z: 1040, size: 60, height: 53, halves: 2, court: true, spires: [76, 76, 56, 56] },
+  // a small one with a single tower beside it, by its bearing (0 north, 90 east) and how far off it is
+  { kind: 'domes', bearing: 190, distance: 940, size: 18, height: 15, spires: [31] },
+  { kind: 'tower', bearing: 215, distance: 1600, width: 11, height: 85, cap: 'dome', tiers: 3 }, // an old one of stone
+  { kind: 'tower', bearing: 350, distance: 6000, width: 42, height: 230, isGlass: true, tiers: 2, cap: 'mast' }, // a high one of glass
+  { kind: 'arches', x: -1596, z: 1052, length: 900, height: 27, turn: 0.6 },
+  { kind: 'roofs', outline: [[-600, 860], [100, 960], [400, 1900], [-1400, 1900]], heights: [9, 17], every: 15 },
+];
+const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
+```
+
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
+## A ferry that crosses the river of a town of today
+
+`createCityFerry` of `rendering/towns/city-ferry.js`. The ferries of a town of today, which cross its water and back, and the landings they lie at: over a straight river from bank to bank, or between any two places of a harbour, in any of the forms of `ferry.js`.
+
+```js
+import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
 import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
 const ferry = createCityFerry({ group: scene, uniforms: cityUniforms(), x: 20, river }); // `river` as `createCityRiver` gives it
 ferry.update(1 / 60, seconds, camera); // each frame
+// a harbour's steamer from one quay to another, already under way
+createCityFerry({
+  group: scene, uniforms, form: FERRY_FORMS.harbour, late: 90,
+  route: { from: { x: -60, z: 440 }, to: { x: 900, z: 1100 }, stream: [0.8, 0.6], level: 0 },
+});
 ```
 
-**Gives back:** `mesh`, `update`. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `at`: where she is now and how fast, metres and radians. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town.js](../../examples/modern-town.js).
 
 ## A few houses of a town set down one by one from a list, to be seen from near and from afar
 
@@ -395,7 +427,27 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
+
+## A quarter of a town of today on its real map, on a slope
+
+`planMappedQuarter` of `geometry/towns/mapped-quarter.js`. A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
+
+```js
+import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+
+const quarter = planMappedQuarter({
+  houses: [
+    { outline: [[0, 0], [12, 0], [12, -14], [0, -14]], storeys: 5, style: 'apartment' },
+    { outline: [[12, 0], [20, 0], [20, -14], [12, -14]] },
+  ],
+  streets: [{ line: [[-20, 5], [40, 5]], width: 8 }],
+  heightAt: (x, z) => -0.06 * x,
+});
+quarter.houses[0].falls[0]; // how the street falls along its front, metres over its foot
+```
+
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A quarter of a town on fire, seen from above it
 
@@ -485,7 +537,7 @@ const river = { line: [[0, -200], [0, -100], [0, 0], [0, 100]], width: 14, mouth
 
 **Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
 
-## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room
+## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory
 
 `furnishRoom` of `geometry/rooms/room-uses.js`. A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
 
@@ -1010,7 +1062,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1084,7 +1136,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [small-world-life.js](../../examples/small-world-life.js).
+**Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## Boats that put out from their berths, sail a lake or a bay, and come home
 
@@ -1295,6 +1347,7 @@ const { wood, lush } = wild.at(5200, -8100, {}); // anywhere, however far, with 
 `createMachines` of `rendering/machines/machines.js`. Machines that work by themselves where they stand: cranes, gates, bridges, lifts, engines of war, each by the hour, the wind or its own round (motion/machines/machine-work.js). All of one make are drawn together, each part of them once, so ten cranes cost the draws of one.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createMachines } from 'roamwright/rendering/machines/machines.js';
 
 const works = createMachines({
@@ -1353,6 +1406,7 @@ stand({ palms: new Float32Array(new Matrix4().makeTranslation(4, 0, 9).elements)
 `createWallCells` of `geometry/towns/wall-cells.js`. Puts field walls into the world square by square, their stones near the eye and a plain ridge far off.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createWallCells } from 'roamwright/geometry/towns/wall-cells.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
@@ -1450,6 +1504,7 @@ update(12.5); // each frame, the seconds that have passed
 `createTuftPatch` of `rendering/plants/plant-tuft-patch.js`. Small plants standing about the walker: grass and what grows in it, or a field's crop. The ground is a grid of cells, ring within ring (`SWARD_RINGS`), in each of which the caller's `place` stands a plant or none. The cells are filled and culled a tile at a time, so that what is behind the eye costs nothing, and all the tiles of a patch are one draw (`plant-batch.js`).
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { createTuftPatch } from 'roamwright/rendering/plants/plant-tuft-patch.js';
 
@@ -1706,6 +1761,7 @@ for (const { list, clothes, x, z, reach, kind, uniform } of people)
 `standWorldPeople` of `rendering/world/world-people.js`. The people of a small world in one call: who is about, some told one by one (`planPeople`) and as many more as are asked for (`planRoadWalkers`), drawn and moved by the engine's crowds, their bodies made by workers so that the page goes on meanwhile.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldPeople } from 'roamwright/rendering/world/world-people.js';
 
 const people = standWorldPeople({ parent: worldGroup, camera, renderer, spaces, groundAt, roads, homes, count: 20, workers });
@@ -1731,6 +1787,26 @@ console.log(near.length); // who stands within 40 metres of a point
 ```
 
 **Gives back:** Where their feet are, metres.
+
+## People on foot in lanes without cars, over a square, before a sight
+
+`createOpenWalkers` of `motion/towns/open-walkers.js`. People on foot where no cars drive: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and hold up a telephone. The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
+
+```js
+import { createOpenWalkers } from 'roamwright/motion/towns/open-walkers.js';
+
+const walkers = createOpenWalkers({
+  ways: [{ line: [[-40, 0], [0, 0]], width: 5 }, { line: [[0, 0], [30, 20]], width: 3 }],
+  sights: [{ x: 0, z: 0, up: 30, from: [12, 26] }], // a tower: seen from this ring round it
+  blocks: [{ x: 0, z: 0, r: 9 }],
+  heightAt: () => 0,
+  count: 60,
+  seed: 7,
+});
+walkers.update(0.1, 0); // once a frame
+```
+
+**Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## People walking up and down a street, thick along its market, and buyers standing at the stalls
 
@@ -1870,6 +1946,7 @@ createOpenPools({ parent: new THREE.Group(), pools: [{ x: 0, y: 0.05, z: -12, wi
 `standWorldLamps` of `rendering/world/world-lamps.js`. The street lamps of a small world: posts along its roads, or where its author wants them, that are lit at dusk and light the ground, the houses and the people about them. Their light lies in one small picture of the ground that all these read, so ten lamps cost what one does.
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldLamps } from 'roamwright/rendering/world/world-lamps.js';
 
 const lamps = standWorldLamps({ parent: worldGroup, camera, renderer, roads, groundAt, homes });
@@ -1878,6 +1955,29 @@ lamps.update(1 / 60, 1 - sky.env.day); // each frame
 ```
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
+
+## Streets with kerbs, gutters and pavements, sett lanes, stepped lanes and a banded square laid along their lines
+
+`pavedWays` of `geometry/ground/paved-ways.js`. Streets, lanes and squares as they are paved: a carriageway laid along every bend, gutters at its sides or down its middle, kerbs and pavements beside it, stairs where a street climbs in steps, and bands of another stone that ring a square's middle and run out from it. Rows for `layGround`. Worker-safe.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { pavedSquare, pavedWays } from 'roamwright/geometry/ground/paved-ways.js';
+
+const heightAt = (x, z) => z * 0.06,
+  { areas, flights } = pavedWays({
+    heightAt,
+    ways: [
+      { line: [[0, -60], [0, -14]], width: 7, make: 'street' },
+      { line: [[14, 4], [40, 12], [46, 40]], width: 3, make: 'lane' }, // setts in arcs, a gutter down its middle
+      { line: [[-14, 4], [-40, 9]], width: 2.4, make: 'steps' },
+    ],
+  }),
+  square = pavedSquare({ points: [[-14, -14], [-14, 14], [14, 14], [14, -14]], middle: [0, 0], rings: [5, 10], rays: 8 });
+layGround({ heightAt, rect: { x0: -64, z0: -64, x1: 64, z1: 64 }, areas: [...square, ...areas], flights });
+```
+
+**Gives back:** As `layGround` takes them. **Shown by:** [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
@@ -2146,7 +2246,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [modern-town.js](../../examples/modern-town.js), [times-square/world.js](../../examples/times-square/world.js).
+**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## The rest of a town of today, seen round its quarter and over its river
 
@@ -2257,7 +2357,7 @@ const { fittings } = planQuarter({ seed: 7 }),
 trees.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town.js](../../examples/modern-town.js).
 
 ## The water and the jets of a fountain, a basin or a pool of any outline
 
@@ -2361,6 +2461,7 @@ people.length; // for `addCrowd` of a crowd system
 `standWorldTrees` of `rendering/world/world-trees.js`. Trees over a small world's open ground in one call: in groves with single trees between them, off the roads and clear of the houses, each drawn by how far off it stands (`standPlaceTrees`).
 
 ```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 
 const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });

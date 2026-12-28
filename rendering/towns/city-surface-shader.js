@@ -7,6 +7,7 @@
  */
 
 import { SURFACE } from '../../geometry/builder/city-surface.js';
+import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 const is = name => `kind == ${SURFACE[name]}`;
 
@@ -20,7 +21,8 @@ uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
-uniform float uWet, uNight, uMirrorOn, uPolish, uStreet, uPlain;
+uniform float uWet, uNight, uMirrorOn, uPolish, uPlain;
+${streetHeightFragment}
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
 float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -37,8 +39,9 @@ float cityJoints(vec2 f, vec2 size, float halfWide, float pixel) {
 export const cityVertex = Object.freeze({
   declarations: /* glsl */ `
 attribute vec4 aPaint; attribute vec2 aAlong; attribute vec4 aKind;
-varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;`,
-  assign: 'vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = aKind.xy;',
+varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
+${streetHeightVertex}`,
+  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = aKind.xy; ${readStreetHeight('vL.xz')}`,
 });
 
 // The walls. Each sets \`tone\` (what the colour is multiplied by), \`relief\` (0 to 1) and the gloss.
@@ -84,7 +87,7 @@ const walls = /* glsl */ `
   } else if (${is('metal')}) {
     // painted iron rusts where the wet stands, along a seam or a ledge above and at its foot in the splash, and runs down from there; what
     // lies between has a few pits where the paint was knocked off. Only iron that nobody has painted for long goes brown all over
-    float splash = level ? 0.0 : 1.0 - smoothstep(0.0, 0.45, abs(vL.y - uStreet)), begins = max(vSeen.x, splash * 0.8);
+    float splash = level ? 0.0 : 1.0 - smoothstep(0.0, 0.45, abs(vL.y - vStreet)), begins = max(vSeen.x, splash * 0.8);
     float runs = 0.0, pits = smoothstep(0.84, 0.88, fine.r * 0.6 + mid.b * 0.4) * (1.0 - grey), all = (0.35 + 0.5 * streak.r + 0.15 * mid.r) * smoothstep(0.72, 0.95, wear);
     if (begins > 0.3) { float thin = texture2D(uDetail, vec2(q.x * 1.9, q.y * 0.09) + own).r; runs = smoothstep(0.74, 0.92, thin + 0.75 * (streak.r - 0.6)) * smoothstep(0.52, 0.82, begins + 0.28 * (thin - 0.8)); }
     float rust = wear * max(all, max(runs * 1.2, pits * 0.7));
@@ -101,6 +104,15 @@ const walls = /* glsl */ `
     tone *= mix(0.72 + 0.5 * cityHash(floor(c) + seed), 0.97, far) * (0.85 + 0.3 * mid.r) * (1.0 - 0.5 * joint) * (0.88 + 0.12 * mix(f.y, 0.5, far));
     body = mix(body, vec3(0.12, 0.14, 0.05), smoothstep(0.62, 0.8, broad.g) * wear * 0.6);
     relief = (1.0 - joint) * (1.0 - 0.6 * f.y); cityRough = 0.6; cityStands = 0.012;
+  } else if (${is('pantiles')}) {
+    // hollow tiles laid down the slope: each row a channel and a ridge, each course lapping the one below, some paler, some mossed
+    vec2 size = vec2(0.215, 0.36), c = q / size, id = floor(c), f = fract(c); float far = smoothstep(0.35, 1.3, pixel / size.x), h = cityHash(id + seed);
+    float hollow = 0.5 + 0.5 * cos((f.x - 0.5) * 6.2832), lap = smoothstep(0.0, 0.12, f.y);
+    tone *= mix(0.78 + 0.32 * h, 0.94, far) * mix(0.34 + 0.76 * hollow, 0.8, far) * mix(0.7 + 0.3 * lap, 0.97, far) * (0.76 + 0.48 * mid.r);
+    tone = mix(tone, tone * vec3(1.12, 1.1, 1.05), step(0.82, fract(h * 13.0)) * (1.0 - far));
+    body = mix(body, vec3(dot(body, vec3(0.4, 0.4, 0.2))) * vec3(1.05, 1.0, 0.9), 0.45 * smoothstep(0.4, 0.75, broad.g) * wear);
+    body = mix(body, vec3(0.09, 0.1, 0.04), smoothstep(0.6, 0.78, broad.r * 0.7 + mid.g * 0.3) * wear * 0.55);
+    relief = mix(hollow * (0.55 + 0.45 * (1.0 - f.y)), 0.5, far); cityRough = 0.88; cityStands = 0.035;
   } else if (${is('wood')}) {
     float c = q.x / 0.13, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 0.13, 0.004, pixel);
     vec4 grain = texture2D(uDetail, vec2(q.x * 2.9, q.y * 0.21) + own);
@@ -168,7 +180,14 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.28 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('setts')}) {
-    vec2 size = vec2(0.2, 0.11), c = q.xy / size; c.x += 0.5 * mod(floor(c.y), 2.0);
+    // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows
+    vec2 size = vec2(0.2, 0.11), c = q.xy / size;
+    if (seed == 2.0) {
+      float bay = q.x / 1.5, aside = (fract(bay) - 0.5) * 1.5, radius = 1.07; size = vec2(0.106);
+      c = vec2(asin(aside / radius) * radius, q.y - sqrt(radius * radius - aside * aside) + 0.05 * mod(floor(bay), 2.0)) / size + vec2(37.0 * floor(bay), 0.0);
+      c.y += 0.16 * (texture2D(uDetail, q * 0.31).r - 0.5);
+    } else if (seed == 3.0) size = vec2(0.1), c = q / size;
+    c.x += 0.5 * mod(floor(c.y), 2.0);
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.009, pixel), far = smoothstep(0.3, 1.1, pixel / size.y), h = cityHash(floor(c));
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
@@ -218,7 +237,7 @@ export const cityColour = /* glsl */ `
     if (!level && vLN.y > -0.5) {
       // soot in the lee, what the rain has washed off a ledge, runs under every sill, and what the street splashes up at the foot
       if (kind == ${SURFACE.paint}) wear *= 0.45; float runs = smoothstep(0.42, 0.82, streak.r) * (0.65 + 0.7 * mid.g), drips = vSeen.x * (0.35 + 1.1 * runs), grime = wear * (0.08 + 0.55 * smoothstep(0.38, 0.75, broad.g * 0.75 + streak.r * 0.25) + 0.25 * runs);
-      float low = vL.y - uStreet, foot = low < 4.0 && kind != ${SURFACE.quay} ? 1.0 - smoothstep(0.0, 0.3 + 0.8 * mid.r + 0.5 * streak.g, low - 0.1) : 0.0, hands = low < 3.0 && kind != ${SURFACE.quay} ? wear * (1.0 - smoothstep(1.2, 2.6, low)) * smoothstep(0.45, 0.7, broad.r) : 0.0;
+      float low = vL.y - vStreet, foot = low < 4.0 && kind != ${SURFACE.quay} ? 1.0 - smoothstep(0.0, 0.3 + 0.8 * mid.r + 0.5 * streak.g, low - 0.1) : 0.0, hands = low < 3.0 && kind != ${SURFACE.quay} ? wear * (1.0 - smoothstep(1.2, 2.6, low)) * smoothstep(0.45, 0.7, broad.r) : 0.0;
       if (kind == ${SURFACE.quay}) { drips *= 0.6; grime *= 0.4; }
       diffuseColor.rgb *= 1.0 - clamp(drips * 0.5, 0.0, 0.6);
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear), 0.0, 0.75));

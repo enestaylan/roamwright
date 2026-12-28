@@ -371,6 +371,20 @@ let near = false;
 near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes at forty metres, goes at forty-six
 ```
 
+## A town of today on a hill lit by its street lamps
+
+`laySlopingStreets` of `rendering/towns/street-heights.js`. How high the streets of a town lie, for all its materials: over a street the lamps hang, dirt splashes and houses are mirrored, and in a town on a hill each street has a height of its own. The vertex shaders read it from a map of the ground; a level town needs none, its one height stands in `uStreet`.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
+
+const uniforms = cityUniforms();
+laySlopingStreets(uniforms, { heightAt: (x, z) => 12 + x * 0.05, x: -200, z: -200, width: 400, depth: 400 });
+```
+
+**Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
 ## A town seen from far off, from a handful of numbers
 
 `createRoofCells` of `geometry/towns/roof-cells.js`. A town's outline for an onlooker far off: its roofs and walls reduced to the tallest thing in each square of a coarse grid, each in the nearest of a few colours, and its lit windows moved out onto the face of the block they would be buried in. What comes out is plain numbers, small enough to be packed with a world's data. Worker-safe.
@@ -502,7 +516,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang; `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`). **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [modern-town.js](../../examples/modern-town.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -638,7 +652,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
+**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1048,7 +1062,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [modern-town-traffic.js](../../examples/modern-town-traffic.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** The mesh. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town-traffic.js](../../examples/modern-town-traffic.js).
 
 ## The grain and the marks of skin, one image for everybody
 

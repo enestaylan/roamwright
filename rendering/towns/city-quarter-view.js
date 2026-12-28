@@ -47,7 +47,9 @@ const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has
  * @param {ReturnType<typeof import('./city-glass.js').cityGlassUniforms>} options.glassUniforms What its windows share.
  * @param {object[]} [options.beyond=[]] Houses always drawn in their plainest form, as a skyline round the quarter.
  * @param {(spec: object, level: number) => object | Promise<object>} [options.makeHouse] Makes a house's faces; `buildHouse` on the page if not
- *   given. One that asks a worker answers with a promise.
+ *   given. One that asks a worker answers with a promise (`orderCityHouses`).
+ * @param {object[]} [options.plain=[]] The plainest forms of the first of its houses, in their order, where a worker has made them beforehand: `buildHouse` at
+ *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
  * @param {() => number} [options.now] The clock, seconds, by which a house dissolves from one form into the next.
  * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number,
@@ -63,6 +65,7 @@ export function createCityQuarterView({
   glassUniforms,
   beyond = [],
   makeHouse = (spec, level) => buildHouse(spec, { level }),
+  plain: madePlain = [],
   reach = {},
   now = () => performance.now() / 1000,
 }) {
@@ -159,7 +162,7 @@ export function createCityQuarterView({
     formOf = (spec, level) => (spec.make ? spec.make(spec, { level }) : makeHouse(spec, level));
 
   const houses = [...standing, ...beyond].map((spec, i) => {
-    const parts = (spec.make ?? buildHouse)(spec, { level: LEVEL.far }),
+    const parts = madePlain[i] ?? (spec.make ?? buildHouse)(spec, { level: LEVEL.far }),
       [x, y, z, radius] = parts.walls.sphere,
       plain = keep(parts, LEVEL.far),
       wide = Math.max(...spec.footprint.map(([px, pz]) => Math.hypot(px - x, pz - z)));

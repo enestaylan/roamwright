@@ -1,5 +1,6 @@
 /**
- * Writing on signs: the Latin capitals drawn with one pen, as wide and as fine as a sign wants them. Worker-safe.
+ * Writing on signs: the Latin capitals drawn with one pen, as wide and as fine as a sign wants them, with the marks over and under them
+ * that many tongues write (Ç, Ğ, İ, Ö, É, Ñ, Å ...). Worker-safe.
  *
  * @level matter
  * @module
@@ -60,23 +61,43 @@ const LETTERS = [
   { wide: 0.56, strokes: [line([0, 1], [0.56, 1], [0, 0], [0.56, 0])] },
 ];
 
+// The marks that stand over or under a letter, by their sign in Unicode, drawn about the middle of the letter.
+const dot = (x, y) => line([x - 0.045, y], [x + 0.045, y]);
+const MARKS = {
+  '\u0300': [line([-0.14, 1.32], [0.06, 1.14])],
+  '\u0301': [line([0.14, 1.32], [-0.06, 1.14])],
+  '\u0302': [line([-0.17, 1.14], [0, 1.31], [0.17, 1.14])],
+  '\u0303': [line([-0.2, 1.16], [-0.09, 1.26], [0.09, 1.16], [0.2, 1.26])],
+  '\u0306': [bend(0, 1.3, 0.13, 0.5, 1, 0.17)],
+  '\u0307': [dot(0, 1.2)],
+  '\u0308': [dot(-0.15, 1.2), dot(0.15, 1.2)],
+  '\u030a': [bend(0, 1.24, 0.09, 0, 1)],
+  '\u030c': [line([-0.17, 1.31], [0, 1.14], [0.17, 1.31])],
+  '\u0327': [joined(line([0, -0.02], [0.02, -0.1]), bend(0.02, -0.2, 0.09, 0.25, -0.4))],
+};
+
+// A letter with its marks: "\u00c7" is C and a cedilla.
+function shapeOf(sign) {
+  const [letter, ...marks] = sign.normalize('NFD'),
+    shape = LETTERS[letter.charCodeAt(0) - 65];
+  if (!shape || marks.some(mark => !MARKS[mark]))
+    throw new RangeError(`No letter "${sign}": a sign is written in Latin capitals, with or without a mark`);
+  if (!marks.length) return shape;
+  const middle = shape.wide / 2,
+    laid = marks.flatMap(mark => MARKS[mark].map(stroke => steps => stroke(steps).map(([x, y]) => [x + middle, y])));
+  return { wide: shape.wide, strokes: [...shape.strokes, ...laid] };
+}
+
 const APART = 0.24; // between two letters, of their height
 const GAP = 0.6; // between two words
 
 // A text as its words, each the shapes of its letters.
-const shapesOf = text =>
-  text.split(' ').map(word =>
-    [...word].map(letter => {
-      const shape = LETTERS[letter.charCodeAt(0) - 65];
-      if (!shape) throw new RangeError(`No letter "${letter}": a sign is written in capitals from A to Z`);
-      return shape;
-    }),
-  );
+const shapesOf = text => text.split(' ').map(word => [...word.normalize('NFC')].map(shapeOf));
 
 /**
  * How broad a text is when written.
  *
- * @param {string} text Capitals from A to Z, a blank between two words.
+ * @param {string} text Latin capitals, a blank between two words.
  * @returns {number} In heights of a letter.
  */
 export const textWidth = text => {
@@ -87,7 +108,7 @@ export const textWidth = text => {
 /**
  * Writes a text as the lines a pen draws.
  *
- * @param {string} text Capitals from A to Z, a blank between two words.
+ * @param {string} text Latin capitals, a blank between two words.
  * @param {number} [steps=8] Straight pieces to half a circle: fewer for what is seen from afar.
  * @returns {number[][][]} The strokes, each a line of points `[x, y]` in heights of a letter, from the text's lower left.
  */
@@ -108,7 +129,7 @@ export function writeText(text, steps = 8) {
  * Lays a line of writing on a wall as flat strokes.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to, its frame and material set.
- * @param {string} text Capitals from A to Z, a blank between two words.
+ * @param {string} text Latin capitals, a blank between two words.
  * @param {object} o
  * @param {number} o.u Its left edge, metres along the wall.
  * @param {number} o.v Its foot, metres up.

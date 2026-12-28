@@ -34,7 +34,7 @@ const REACH = 27; // metres from the foot of a street lamp to where its light is
  */
 export function lightStreets(uniforms, { items, houses = [], more = [], reach = REACH }) {
   const lamps = items
-      .filter(({ kind }) => kind === 'lamp' || kind === 'lantern')
+      .filter(({ kind }) => ['lamp', 'lantern', 'bracket'].includes(kind))
       .map(item => {
         const { x, y, z } = lampLight(item);
         return { x, z, height: Math.max(2.4, (y - item.y) * SHADED), reach, strength: item.kind === 'lamp' ? 1 : 0.9 };
