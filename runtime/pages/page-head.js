@@ -20,8 +20,8 @@
 
 import { escapeHtml } from './html-text.js';
 
-// A search result shows about so many letters of a description, on a desk.
-const DESCRIPTION_LETTERS = 160;
+/** So many letters of a description a search result shows, about, on a desk. */
+export const DESCRIPTION_LETTERS = 160;
 // The least part of the room a whole sentence must fill to be kept without the cut one after it.
 const SENTENCE_FILLS = 0.45;
 
@@ -41,9 +41,12 @@ export function clipDescription(s, max = DESCRIPTION_LETTERS) {
   return s.slice(0, s.lastIndexOf(' ', max - 1)).replace(/[,;:.]$/, '') + '…';
 }
 
+const sentencesOf = text =>
+  [...text.matchAll(/\S.*?(?:[.!?][’”"')]*(?=\s|$)|$)/gs)].map(([sentence]) => sentence.replace(/\s+/g, ' ').trim());
+
 /**
  * A page's description: its own line, and where that is short the first sentences of its text: whole ones that still fit, or
- * the start of a long one where too little would be said without it.
+ * the start of a long one where too little would be said without it. No sentence is said twice, though line and text both have it.
  *
  * @param {string} line The page's own line.
  * @param {string} [text=''] The page's text.
@@ -51,11 +54,13 @@ export function clipDescription(s, max = DESCRIPTION_LETTERS) {
  * @returns {string}
  */
 export function describePage(line, text = '', max = DESCRIPTION_LETTERS) {
-  let said = clipDescription(line, max);
-  if (said !== line) return said;
-  const more = text.startsWith(line) ? text.slice(line.length) : text;
-  for (const [sentence] of more.matchAll(/\S.*?[.!?][’”"')]*(?=\s|$)/gs)) {
-    const joined = `${said}${/[.!?…][’”"')]*$/.test(said) || !said ? '' : '.'} ${sentence.replace(/\s+/g, ' ')}`.trim();
+  const own = [...new Set(sentencesOf(line))];
+  let said = clipDescription(own.join(' '), max);
+  if (said !== own.join(' ')) return said;
+  const told = new Set(own.map(sentence => sentence.replace(/[.!?]$/, '')));
+  for (const sentence of sentencesOf(text)) {
+    if (told.has(sentence.replace(/[.!?]$/, ''))) continue;
+    const joined = `${said}${/[.!?…][’”"')]*$/.test(said) || !said ? '' : '.'} ${sentence}`.trim();
     if (joined.length > max) return said.length < max * SENTENCE_FILLS ? clipDescription(joined, max) : said;
     said = joined;
   }
