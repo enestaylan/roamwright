@@ -63,7 +63,7 @@ const html = legendHtml([{ name: 'Nobles', color: '#a04030' }, { name: 'Traders'
 
 **Gives back:** '' for less than two: the drawing's own name says what one is.
 
-## A name with a sign like < or & in it put safely into a page
+## A name with brackets or an ampersand in it put safely into a page
 
 `escapeHtml` of `runtime/pages/html-text.js` ([Matter and motion](matter.md)). Text made safe to stand in HTML, for every page that is put together as a string (a wiki, a graph's card, a static page), so that a name with a sign in it neither breaks the page nor runs as code.
 

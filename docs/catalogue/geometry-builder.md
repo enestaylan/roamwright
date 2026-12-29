@@ -112,9 +112,10 @@ layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]
 
 ```js
 import { hoop, loftFaces } from 'roamwright/geometry/builder/city-loft.js';
-import { SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 
+const faces = new CityFaces();
 faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
 faces.use(SURFACE.paint, C(0x9fc4c0), 0.2);
 loftFaces(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6], wide: 0.16, high: 0.2 }, { at: [0.3, 0.5], wide: 0.1, high: 0.08 }]);

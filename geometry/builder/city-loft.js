@@ -3,6 +3,7 @@
  * boat's fender; and a ring of round section, for a tyre or a hoop. Shaded as one round surface. Worker-safe.
  *
  * ```js
+ * const faces = new CityFaces();
  * faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
  * faces.use(SURFACE.paint, C(0x9fc4c0), 0.2);
  * loftFaces(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6], wide: 0.16, high: 0.2 }, { at: [0.3, 0.5], wide: 0.1, high: 0.08 }]);

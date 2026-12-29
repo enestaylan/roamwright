@@ -7,7 +7,7 @@
  * ```
  *
  * @level matter
- * @need "did you mean ...?" for a word that was mistyped
+ * @need a mistyped word answered with the one that was meant
  * @module
  */
 

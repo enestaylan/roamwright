@@ -115,7 +115,6 @@ Each need leads to its smallest example. [By folder](#by-folder) stands every mo
 
 What everything is made of and moved by: skin, stone, cloth, wood, water, light; chance, a curve, a spring.
 
-- ["did you mean ...?" for a word that was mistyped](runtime-kinds.md#did-you-mean--for-a-word-that-was-mistyped): `nearestWord`
 - [a ball, a cone or a rod for an eye, a hoof or a horn of a beast I build](geometry-animals.md#a-ball-a-cone-or-a-rod-for-an-eye-a-hoof-or-a-horn-of-a-beast-i-build): `SHAPES`
 - [a barrel that rolls down to where I want it](motion-physics.md#a-barrel-that-rolls-down-to-where-i-want-it): `createPropRoll`
 - [a batch's buffers made small again after much was taken out of it](rendering-batches.md#a-batchs-buffers-made-small-again-after-much-was-taken-out-of-it): `packRoom`
@@ -189,9 +188,10 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a mesh of skin or hair to fill point by point](geometry-people-a-f.md#a-mesh-of-skin-or-hair-to-fill-point-by-point): `FleshMesh`
 - [a mesh of something that stands still, with its shadow, in one line](geometry-meshes.md#a-mesh-of-something-that-stands-still-with-its-shadow-in-one-line): `stillMesh`
 - [a mirror over a washbasin, on a wardrobe, behind a bar](rendering-materials.md#a-mirror-over-a-washbasin-on-a-wardrobe-behind-a-bar): `createRoomMirror`
+- [a mistyped word answered with the one that was meant](runtime-kinds.md#a-mistyped-word-answered-with-the-one-that-was-meant): `nearestWord`
 - [a model put together from coloured parts, as one mesh](geometry-builder.md#a-model-put-together-from-coloured-parts-as-one-mesh): `GeometryBuilder`
 - [a name that is read near by and fades far off](rendering-marks.md#a-name-that-is-read-near-by-and-fades-far-off): `createLabelRange`
-- [a name with a sign like < or & in it put safely into a page](runtime-pages.md#a-name-with-a-sign-like--or--in-it-put-safely-into-a-page): `escapeHtml`
+- [a name with brackets or an ampersand in it put safely into a page](runtime-pages.md#a-name-with-brackets-or-an-ampersand-in-it-put-safely-into-a-page): `escapeHtml`
 - [a near form that gives way to a far one without a jump](rendering-materials.md#a-near-form-that-gives-way-to-a-far-one-without-a-jump): `reachOf`
 - [a neck of my own on a person, slight or a wrestler's, smooth or corded, young or old](geometry-people-m-r.md#a-neck-of-my-own-on-a-person-slight-or-a-wrestlers-smooth-or-corded-young-or-old): `neckNumbers`
 - [a number or a colour of mine written into a shader's text](rendering-gpu.md#a-number-or-a-colour-of-mine-written-into-a-shaders-text): `glslFloat`
@@ -451,7 +451,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [things that each happen once, at their second: a bell, a line, a door](runtime-films.md#things-that-each-happen-once-at-their-second-a-bell-a-line-a-door): `CueCursor`
 - [thousands of still things whose places are worked out once](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
 - [to add, turn and cross points held as [x, y, z] without Three.js](math-numbers.md#to-add-turn-and-cross-points-held-as-x-y-z-without-threejs): `cross`
-- [to be told what is wrong in a film I wrote as data](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data): `checkFilm`
+- [to be told what is wrong in a film I wrote as data](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data): `filmLength`
 - [to find what stands near a place without looking at everything](math-plane.md#to-find-what-stands-near-a-place-without-looking-at-everything): `cellKey`
 - [to find where a coast or a field's edge runs dead straight and looks drawn by hand](geometry-ground.md#to-find-where-a-coast-or-a-fields-edge-runs-dead-straight-and-looks-drawn-by-hand): `traceZero`
 - [to free the memory of a place that the visitor has left](rendering-gpu.md#to-free-the-memory-of-a-place-that-the-visitor-has-left): `markSharedGeometry`

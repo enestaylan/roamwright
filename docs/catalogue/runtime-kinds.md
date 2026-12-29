@@ -8,7 +8,24 @@ title: runtime/kinds
 
 Every module of `runtime/kinds/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
-## "did you mean ...?" for a word that was mistyped
+## A function of my own that tells an author of an option it does not know
+
+`checkOptions` of `runtime/kinds/check-options.js` ([Matter and motion](matter.md)). The options of a call that makes much at once: tells an author of a name that is not there, and settles what each part of a whole is: the engine's own, the engine's own by other options, the author's instead, or none.
+
+```js
+import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
+import { checkOptions, partOf } from 'roamwright/runtime/kinds/check-options.js';
+
+const options = checkOptions('createMill', { sails: 4 }, ['sails', 'height']);
+// of { sail: 4 } it says: createMill: there is no option "sail" (did you mean "sails"?), only: sails, height
+
+const makeMap = partOf('createWorld', 'map', { key: 'KeyM' }, options => createWorldMap(options), ['key', 'mini']);
+// makeMap({ land, places }) makes the map; null where the part is `false`
+```
+
+**Gives back:** The options, all known.
+
+## A mistyped word answered with the one that was meant
 
 `nearestWord` of `runtime/kinds/nearest-word.js` ([Matter and motion](matter.md)). How far one word is from another, and which of many is the nearest: for a search that forgives a slip of the finger, and for an error that names what was meant.
 
@@ -19,23 +36,6 @@ const meant = nearestWord('sotne', ['stone', 'brick', 'plaster']);
 ```
 
 **Gives back:** The nearest; undefined if there are none.
-
-## A function of my own that tells an author of an option it does not know
-
-`checkOptions` of `runtime/kinds/check-options.js` ([Matter and motion](matter.md)). The options of a call that makes much at once: tells an author of a name that is not there, and settles what each part of a whole is: the engine's own, the engine's own by other options, the author's instead, or none.
-
-```js
-import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
-import { checkOptions, partOf } from 'roamwright/runtime/kinds/check-options.js';
-
-checkOptions('createWorld', { hous: [] }, ['houses', 'roads']);
-// createWorld: there is no option "hous" (did you mean "houses"?), only: houses, roads
-
-const makeMap = partOf('createWorld', 'map', { key: 'KeyM' }, options => createWorldMap(options), ['key', 'mini']);
-const map = makeMap?.({ land, places }); // null where the part is `false`
-```
-
-**Gives back:** The options, all known.
 
 ## Rows of data checked as they are given, so that a slip is named with its row
 

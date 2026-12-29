@@ -8,7 +8,7 @@
  * ```
  *
  * @level matter
- * @need a name with a sign like < or & in it put safely into a page
+ * @need a name with brackets or an ampersand in it put safely into a page
  */
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };

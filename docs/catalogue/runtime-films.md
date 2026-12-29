@@ -281,16 +281,19 @@ cues.advance([[1, 'bell'], [4, 'door']], seconds, ([at, what]) => {}); // each f
 
 ## To be told what is wrong in a film I wrote as data
 
-`checkFilm` of `runtime/films/film-rows.js` ([Matter and motion](matter.md)). What a film told as data must hold, checked as it is given: who is in it, what each does and when, in one line that names the film, the step and what is allowed there.
+`filmLength` of `runtime/films/film-rows.js` ([Matter and motion](matter.md)). What a film told as data must hold, checked as it is given: who is in it, what each does and when, in one line that names the film, the step and what is allowed there.
 
 ```js
-import { checkFilm } from 'roamwright/runtime/films/film-rows.js';
+import { checkFilm, filmLength, lineAt } from 'roamwright/runtime/films/film-rows.js';
 
-checkFilm('createFilmStage', { name: 'Bread', cast: { ann: { p: [0, 0] } }, steps: [[1, 'act', 'bob', 'wave']] }, { verbs: ['act'] });
-// TypeError: createFilmStage: the film "Bread", step 0 ([1,"act","bob","wave"]): "bob" is not one of its cast: ann
+const film = { name: 'Bread', cast: { ann: { p: [0, 0] } }, steps: [[1, 'act', 'ann', 'wave']], lines: [[1, 4, 'Good morning.']] };
+checkFilm('createFilmStage', film, { verbs: ['act'] });
+// of a step for 'bob' it says: the film "Bread", step 0 ([1,"act","bob","wave"]): "bob" is not one of its cast: ann
+const seconds = filmLength(film);
+const line = lineAt(film.lines, 2);
 ```
 
-**Gives back:** The film, all right.
+**Gives back:** Seconds.
 
 **Made of:**
 

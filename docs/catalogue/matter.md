@@ -10,10 +10,6 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
-## "did you mean ...?" for a word that was mistyped
-
-`nearestWord` of `runtime/kinds/nearest-word.js`: [its smallest example](runtime-kinds.md#did-you-mean--for-a-word-that-was-mistyped).
-
 ## A ball, a cone or a rod for an eye, a hoof or a horn of a beast I build
 
 `SHAPES` of `geometry/animals/animal-shapes.js`: [its smallest example](geometry-animals.md#a-ball-a-cone-or-a-rod-for-an-eye-a-hoof-or-a-horn-of-a-beast-i-build).
@@ -306,6 +302,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createRoomMirror` of `rendering/materials/room-mirror.js`: [its smallest example](rendering-materials.md#a-mirror-over-a-washbasin-on-a-wardrobe-behind-a-bar).
 
+## A mistyped word answered with the one that was meant
+
+`nearestWord` of `runtime/kinds/nearest-word.js`: [its smallest example](runtime-kinds.md#a-mistyped-word-answered-with-the-one-that-was-meant).
+
 ## A model put together from coloured parts, as one mesh
 
 `GeometryBuilder` of `geometry/builder/builder.js`: [its smallest example](geometry-builder.md#a-model-put-together-from-coloured-parts-as-one-mesh).
@@ -314,9 +314,9 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createLabelRange` of `rendering/marks/label-range.js`: [its smallest example](rendering-marks.md#a-name-that-is-read-near-by-and-fades-far-off).
 
-## A name with a sign like < or & in it put safely into a page
+## A name with brackets or an ampersand in it put safely into a page
 
-`escapeHtml` of `runtime/pages/html-text.js`: [its smallest example](runtime-pages.md#a-name-with-a-sign-like--or--in-it-put-safely-into-a-page).
+`escapeHtml` of `runtime/pages/html-text.js`: [its smallest example](runtime-pages.md#a-name-with-brackets-or-an-ampersand-in-it-put-safely-into-a-page).
 
 ## A near form that gives way to a far one without a jump
 
@@ -1356,7 +1356,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## To be told what is wrong in a film I wrote as data
 
-`checkFilm` of `runtime/films/film-rows.js`: [its smallest example](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data).
+`filmLength` of `runtime/films/film-rows.js`: [its smallest example](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data).
 
 ## To find what stands near a place without looking at everything
 
