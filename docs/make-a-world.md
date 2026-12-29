@@ -690,7 +690,7 @@ People, animals, tools, ships, carts and houses to add are in the [catalogue](ca
 
 For a narrow lot, `carPark({ points, aisles, parallel: true })` parks cars in line along each aisle. The optional `bay: [5.6, 2.4]` gives metres along the aisle and out from it. The returned `way` points along the parked car.
 
-A `nameBoard` in `buildFitting` stands on posts. For a sign over a door, set its `y` to the bottom of the sign and give it a `depth` out from the wall, as in `{ kind: 'nameBoard', depth: 0.5, wide: 2, lines: ['LIBRARY'], size: 0.18 }`. Several boards side by side can carry different colours and lettering.
+A `nameBoard` in `buildFitting` stands on posts. For a sign over a door, set its `y` to the bottom of the sign and give it a `depth` out from the wall, as in `{ kind: 'nameBoard', depth: 0.5, wide: 2, lines: ['LIBRARY'], size: 0.18 }`. Several boards side by side can carry different colours and lettering. `layWriting` and `textWidth` in `geometry/towns/sign-letters.js` keep mixed case and accents. For example, give a board `lines: ['Café', 'Giriş']`. The size is the height of a capital. Leave space below for tails.
 
 **A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
