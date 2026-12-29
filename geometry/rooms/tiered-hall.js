@@ -42,7 +42,8 @@ const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles',
  * @param {{ x: number, y: number, z: number }} wall The foot of that wall, as {@link tieredHall} tells it.
  * @param {object} [boards] Its `boards`.
  */
-export function hangBoards(room, { x, y, z }, { thing = 'slidingBoards', ...words } = {}) {
+export function hangBoards(room, { x, y, z }, boards = {}) {
+  const { thing = 'slidingBoards', ...words } = boards;
   furnish(room, thing, { x, y: y + BOARDS_UP, z, yaw: Math.PI, ...words });
 }
 

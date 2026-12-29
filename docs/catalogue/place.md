@@ -476,7 +476,7 @@ const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 });
 tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
 ```
 
-**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
 
 ## A net of streets, with its crossings and building plots
 

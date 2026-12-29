@@ -3865,6 +3865,17 @@ const leather = new GeometryBuilder();
 const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
 ```
 
+## A padded wall, an acoustic panel, an upholstered headboard or door
+
+`paddedPanel` of `geometry/props/padded-panel.js`. A panel stuffed and covered with cloth, its edges and corners round: on the walls of a hall so that no word echoes, at the head of a bed, on a door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { paddedPanel } from 'roamwright/geometry/props/padded-panel.js';
+
+paddedPanel(new GeometryBuilder(), { wide: 1.2, high: 0.6, thick: 0.05, cloth: 0x6b4238 }); // the wall behind it
+```
+
 ## A page with a player of its own that flies as a bird
 
 `createBirdReins` of `motion/visitor/bird-reins.js`. What a visitor's hands ask of the bird they are in flight, for a page with a player of its own: a key held looks about while the bird flies on, the wheel brings the eye nearer and takes it away. The bird may come later than the player, as when its feathers wait for the page's materials: until then all of this asks nobody.
@@ -6255,6 +6266,19 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 2 }); // with `groundAt(x, z)` its piles reach the bed
 boardwalk(into, { round: [22, 17], pieces: 36, tall: [5, 17, 27] }); // round a pond, three of its piles tall enough for a lamp
 boardwalk(into, { points: [[0, 30], [8, 34], [20, 34]], wide: 2 });
+```
+
+## A wall corner without a sharp edge, a worn edge of plaster
+
+`layBead` of `geometry/premises/soft-corners.js`. Where two walls meet and stand out into a room their edge is rounded, as plaster is by hand and by the years: a narrow bead shaded as one curve, and the same round the edge of a window's opening. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layBead } from 'roamwright/geometry/premises/soft-corners.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.paint, [0.8, 0.8, 0.76], 0.2, 0);
+layBead(faces, { at: [4, 2], looks: [[0, 1], [1, 0]], up: [0, 3] }); // of two walls that look along z and along x
 ```
 
 ## A wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers
