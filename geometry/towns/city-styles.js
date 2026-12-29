@@ -29,13 +29,16 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {Array<[string, number]>} grounds What the lowest storey is (`shop`, `home`, `lobby`, `dock`), each with how often.
  * @property {'heavy' | 'plain' | 'coping' | 'cap'} top How the wall ends.
  * @property {'flat' | 'mansard' | 'gable' | 'hip' | 'pyramid' | 'wedge' | 'lantern' | Array<[string, number]>} roof The roof, or several, each with how often.
+ * @property {{ eaves?: number, slope?: number, more?: number, most?: number, gabled?: number, stacks?: number }} [hipped] Of a roof that is hipped: how far its eaves hang out, metres; how much it rises to a metre in, and as much more by chance;
+ *   how high it may rise, over which it is flat; under what length of a side it ends in a `gabled` wall there, metres; how far apart small chimneys stand along its ridges (`stacks`), metres, none if not given.
+ *   The engine's own (`HIPPED`, city-roof-hipped.js) where not given.
  * @property {Array<[string, number[]]>} [roofs] What a flat roof is covered with, as `walls`; felt if not given.
  * @property {Array<[string, number]>} [onRoof] What those who live below keep on a flat roof, names of `ROOF_THINGS` (city-roof-things.js), each with how often: washing, a boiler of the sun's, a table under
  *   a cloth; no more than its machines if not given.
  * @property {number[]} [parapet] How high its walls rise over the topmost flat roof, metres, at least and at most: a screen round what stands there.
  * @property {number} [setbacks] How many times the house steps back on its way up, at most.
  * @property {import('./tower-masses.js').TowerMasses} [masses] How a tower's parts stand on each other, in place of `setbacks`.
- * @property {Object<string, number>} extras How often it has each of: `balconies`, `loggias`, `fireStair`, `awnings`, `oriels`, `tank`,
+ * @property {Object<string, number>} extras How often it has each of: `balconies`, `loggias`, `glazedStair` (a stair behind glass over all storeys), `fireStair`, `awnings`, `oriels`, `tank`,
  *   `coolers`, `pilasters`, 0 to 1.
  * @property {WallDress} [walling] What is laid on its fronts of stone or plaster; as plain as its make of window has it if not given.
  * @property {BayPlan} [bays] The bays that stand out of its fronts, where it has `oriels`; narrow ones from the first floor up if not given.
@@ -43,6 +46,7 @@ import { SURFACE } from '../builder/city-surface.js';
  *   them; bare ones of iron, one over the other, if not given.
  * @property {'window' | 'split'} [coolers='window'] Whether a cooler sits in a window or hangs under it, the fan of one in two halves.
  * @property {import('./city-awning.js').AwningForm} [awning] How its awnings are made; striped cloth on folding arms if not given.
+ * @property {number[]} [shutters] Colours of the shutters that stand open on either side of its windows, sRGB; none if not given.
  * @property {number[]} [doors] Colours of its doors, sRGB; `fascias`, `awnings`, `slates` those of its shops' boards, its canvas and its sloping
  *   roofs. The engine's own if not given.
  * @property {number} [neglect=1] How its years show, times what they do by themselves: 0.4 for a street that is painted every spring, 1.5 where nobody has for long.
@@ -69,8 +73,11 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {number} [from=0] The storey they begin at, 0 the first over the ground.
  * @property {number} [short=0] How many storeys they end under the top.
  * @property {'every' | 'middle' | 'ends'} [at='every'] Where they stand: here and there along the front, in its middle or at both ends.
- * @property {'brackets' | 'moulding'} [foot='moulding'] What carries them.
+ * @property {'brackets' | 'moulding' | 'ground'} [foot='moulding'] What carries them. One that stands on the `ground` is a shallow field of the wall in another colour, over all storeys, with the house's own windows.
  * @property {boolean} [timber=false] Whether they are of boards, in the colour of the window frames, or of the stuff of the trim.
+ * @property {Array<[string, number[]]>} [walls] A stuff of their own, as the style's `walls`.
+ * @property {number} [apart] How many windows are left free between two, where they stand at `every`; one or two if not given.
+ * @property {boolean} [gable=false] Whether a field that stands on the ground ends in a gable over the eaves.
  */
 
 const BRICKS = [0x8a4b37, 0x9a5a42, 0x7b4335, 0xa06a4c, 0x6e4a3d, 0xb08a68, 0x8f5f4c];
@@ -397,6 +404,107 @@ export const CITY_STYLES = Object.freeze({
     walling: { arch: 0, over: ['pediment', 'hood', 'surround'], quoins: 0.42, courses: 0.16 },
     bays: { windows: [1, 2, 3], depth: 0.85, short: 0, at: 'middle', foot: 'brackets' },
   },
+  // The estates of flats and houses that towns of dry countries built from the 1980s on: rendered, with tiled roofs, white balconies and fields of a second colour. All only by name.
+  estateSlab: {
+    asked: true,
+    uses: ['home'],
+    ages: [15, 45],
+    heights: [12, 36],
+    storey: 2.9,
+    ground: 3,
+    bay: [3, 3.5],
+    front: 'openings',
+    walls: [['render', [0xe3dbc6, 0xddd3ba]]],
+    trim: ['render', [0xefebe0, 0xe8e3d4]],
+    window: { kind: 'casement', share: [0.46, 0.52], height: 0.5, reveal: 0.12 },
+    frames: [0x4a3c33, 0x54463b],
+    grounds: [['home', 1]],
+    top: 'cap',
+    roof: 'hip',
+    hipped: { eaves: 0.5, slope: 0.4, more: 0.04, most: 3.4, stacks: 9 },
+    slates: [0xb06a4a, 0xa86347, 0xb87453],
+    extras: { balconies: 1, oriels: 1, coolers: 0.5 },
+    coolers: 'split',
+    balconies: { at: 'columns', every: 3, kinds: 'curved', depth: 1.45, afar: true, things: { plants: 0.25, washing: 0.12, cooler: 0.2 } },
+    walling: { over: ['surround'], courses: 0 },
+    bays: { windows: [1], depth: 0.45, at: 'every', apart: 2, foot: 'ground', gable: true, walls: [['render', [0x8f8a62, 0x857f58]]] },
+    neglect: 0.7,
+  },
+  // The low blocks with a flat roof between two of those: a stair behind blue glass, bowed balconies beside it.
+  estateLink: {
+    asked: true,
+    uses: ['home'],
+    ages: [15, 45],
+    heights: [9, 20],
+    storey: 3,
+    ground: 3,
+    bay: [3.2, 3.7],
+    front: 'openings',
+    walls: [['render', [0xe6dfcd, 0xe0d8c3]]],
+    trim: ['render', [0xefebe0]],
+    window: { kind: 'casement', share: [0.44, 0.5], height: 0.5, reveal: 0.12 },
+    frames: [0x3f4650, 0x4a3c33],
+    grounds: [['lobby', 1]],
+    top: 'cap',
+    roof: 'flat',
+    roofs: [['concrete', [0xa39c90, 0x968f83]]],
+    extras: { balconies: 1, glazedStair: 1, coolers: 0.4 },
+    coolers: 'split',
+    balconies: { at: 'columns', every: 2, kinds: 'curved', depth: 1.6, afar: true, things: { plants: 0.3, washing: 0.1 } },
+    walling: { over: ['none'], courses: 0.14 },
+    neglect: 0.7,
+  },
+  // A tower of flats that stands free on all sides, its balconies at the corners.
+  estatePoint: {
+    asked: true,
+    uses: ['home'],
+    ages: [15, 45],
+    heights: [30, 75],
+    storey: 2.85,
+    ground: 3.4,
+    bay: [2.7, 3.2],
+    front: 'openings',
+    walls: [['render', [0xcdbf9c, 0xc7b894]]],
+    trim: ['render', [0xddd3bb, 0xd6cbb0]],
+    window: { kind: 'casement', share: [0.62, 0.7], height: 0.48, reveal: 0.12 },
+    frames: [0xe6e2d6, 0x4a3c33],
+    grounds: [['lobby', 1]],
+    top: 'cap',
+    roof: 'hip',
+    hipped: { eaves: 0.35, slope: 0.34, more: 0.03, most: 2.6, stacks: 7 },
+    slates: [0xb57250, 0xad6a4a],
+    extras: { balconies: 1, oriels: 1, coolers: 0.35 },
+    coolers: 'split',
+    balconies: { at: 'columns', every: 2, kinds: 'solid', depth: 1.3, afar: true, things: { washing: 0.1, cooler: 0.2 } },
+    walling: { over: ['none'], courses: 0.1 },
+    bays: { windows: [1], depth: 0.3, at: 'middle', foot: 'ground', walls: [['render', [0x9c9372, 0xa79c78]]] },
+    neglect: 0.9,
+  },
+  // A house of two or three storeys of today, alone or one of a row: eaves all round, a balcony, white about its windows.
+  estateHouse: {
+    asked: true,
+    uses: ['home'],
+    ages: [10, 45],
+    heights: [5, 11],
+    storey: 2.9,
+    ground: 3.1,
+    bay: [3, 3.8],
+    front: 'openings',
+    walls: [['render', [0xe5dcc6, 0xdfd3b8, 0xe9e3d3]]],
+    trim: ['render', [0xf0ece2]],
+    window: { kind: 'casement', share: [0.44, 0.54], height: 0.5, reveal: 0.14 },
+    frames: [0x5b4332, 0xe9e6dd, 0x4a3c33],
+    grounds: [['home', 1]],
+    top: 'cap',
+    roof: 'hip',
+    hipped: { eaves: 0.7, slope: 0.46, more: 0.08, most: 4, stacks: 8 },
+    slates: [0xb06a4a, 0xa86347, 0x9a5540, 0xb87453],
+    extras: { balconies: 0.85, coolers: 0.45 },
+    coolers: 'split',
+    balconies: { at: [['columns', 2], ['middle', 1]], every: 3, kinds: [['iron', 2], ['solid', 2], ['curved', 1]], depth: 1.4, things: { plants: 0.5, washing: 0.15 } }, // prettier-ignore
+    walling: { over: ['surround'], courses: 0 },
+    neglect: 0.6,
+  },
 });
 
 const within = (value, [least, most]) => value >= least && value <= most;
@@ -488,5 +596,7 @@ export function dressHouse(style, age, random) {
     has,
     seed: Math.floor(random() * 256),
     share: least + (most - least) * random(),
+    ...(style.bays?.walls && { bay: coveringOf(style.bays.walls, random) }),
+    ...(style.shutters && { shutter: painted(style.shutters, 0.06) }),
   };
 }
