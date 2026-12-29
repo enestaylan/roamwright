@@ -1072,6 +1072,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a herd of a creature of my own kind](place.md#a-herd-of-a-creature-of-my-own-kind): `creatureHerd`
 - [a herd or a pack of any creature that has a name](place.md#a-herd-or-a-pack-of-any-creature-that-has-a-name): `createHerdSkins`
 - [a herd that goes down to the water and back, by the hour](place.md#a-herd-that-goes-down-to-the-water-and-back-by-the-hour): `driveToWater`
+- [a key that takes the visitor out of a building](place.md#a-key-that-takes-the-visitor-out-of-a-building): `createWayOut`
 - [a laid-out land with country round it, its tiles built in any order or by several workers](place.md#a-laid-out-land-with-country-round-it-its-tiles-built-in-any-order-or-by-several-workers): `layCountry`
 - [a land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own](place.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own): `bakeLandInOrder`
 - [a land's ground from two or three functions of your own](place.md#a-lands-ground-from-two-or-three-functions-of-your-own): `createLand`
