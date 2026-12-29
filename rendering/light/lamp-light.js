@@ -158,6 +158,54 @@ export function standUnderLamps(
 }
 
 /**
+ * Lets a tree's or a bush's material take the lamps' light by night: its foot, its trunk and the leaves about a lamp are lit by it, what is higher less and less, and
+ * a little comes up from the ground round it. Before it is first drawn; whatever the material does to its shader itself stays.
+ *
+ * @param {import('three').Material} material Of plants that stand upright, each with its origin at its foot.
+ * @param {Parameters<typeof standUnderLamps>[1]} uniforms As `standUnderLamps` takes them, with `uGlowColours`.
+ * @param {object} [o]
+ * @param {number} [o.high=4.5] How high the lamps hang over the ground, metres.
+ * @param {string} [o.world] As `standUnderLamps` takes it.
+ * @returns {import('three').Material} The same one.
+ */
+export function putPlantsUnderLamps(
+  material,
+  { uNight, uLampMap, uLampRect, uLampColour, uGlowColours, uSpill = { value: 0 } },
+  { high = 4.5, world = ANY_WORLD } = {},
+) {
+  const compile = material.onBeforeCompile,
+    key = Object.hasOwn(material, 'customProgramCacheKey') ? material.customProgramCacheKey : () => compile.toString();
+  material.onBeforeCompile = (shader, renderer) => {
+    compile.call(material, shader, renderer);
+    Object.assign(shader.uniforms, { uNight, uLampMap, uLampRect, uLampColour, uGlowColours, uSpill });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec4 vUnderLamps;').replace(
+      '#include <project_vertex>',
+      `/* glsl */\n#include <project_vertex>
+        vUnderLamps.xyz = (${world} * vec4(transformed, 1.0)).xyz;
+        vUnderLamps.w = vUnderLamps.y - (${world} * vec4(0.0, 0.0, 0.0, 1.0)).y;`,
+    );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying vec4 vUnderLamps; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour; uniform mat3 uGlowColours; uniform float uNight;\n${lampSpillRead}`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        /* glsl */ `#include <lights_fragment_end>
+        if (uNight > 0.0) {
+          // leaves hang every way: what falls on them is taken for the same on all sides, and dims with the way from the lamp
+          vec4 pool = texture2D(uLampMap, (vUnderLamps.xz - uLampRect.xy) * uLampRect.zw);
+          float off = max(0.0, vUnderLamps.w - ${high.toFixed(2)});
+          vec3 lampLit = uLampColour * pool.r * 0.36 / (1.0 + off * off * 0.12) + uGlowColours * pool.gba * 0.36 / (1.0 + vUnderLamps.w * vUnderLamps.w * 0.12);
+          reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * uNight * (lampLit + 0.55 * lampSpillAt(vUnderLamps.xyz, vUnderLamps.w, vec3(0.0)));
+        }`,
+      );
+  };
+  material.customProgramCacheKey = () => `${key.call(material)}:plants-under-lamps-${high}`;
+  return material;
+}
+
+/**
  * Lets a lit material of any make take the lamps' light by night, over whatever it does to its shader itself. Before it is first drawn.
  *
  * @param {import('three').Material} material
