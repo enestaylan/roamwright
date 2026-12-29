@@ -49,6 +49,7 @@ export const WORKPLACES = {
       along: [0.5, 0.55],
       rows: [6, 5], // whoever sits there looks over the screen at the board
       beside: 0.02,
+      way: 0.9,
       aisle: 0.95,
       seats: 'swivelChair',
       sides: 1,

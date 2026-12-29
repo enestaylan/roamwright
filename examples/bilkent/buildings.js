@@ -6,6 +6,7 @@
  */
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
+import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as marmara from './buildings/marmara.js';
 import * as rectorate from './buildings/rectorate-ea.js';
@@ -15,7 +16,18 @@ import * as sportsHall from './buildings/sports-hall.js';
 import * as v from './buildings/v.js';
 
 /** The files by their names: what makes a closed body give way to a building with rooms. */
-export const BUILDINGS = { eb, ee, 'food-court': foodCourt, marmara, 'rectorate-ea': rectorate, sa, saygun, 'sports-hall': sportsHall, v };
+export const BUILDINGS = {
+  eb,
+  ee,
+  ff,
+  'food-court': foodCourt,
+  marmara,
+  'rectorate-ea': rectorate,
+  sa,
+  saygun,
+  'sports-hall': sportsHall,
+  v,
+};
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>

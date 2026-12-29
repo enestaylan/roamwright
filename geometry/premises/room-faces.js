@@ -348,7 +348,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
       return;
     }
-    const { dado } = stuff,
+    // what rises through a floor has its band below, and none half way up
+    const dado = room.over ? null : stuff.dado,
       band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
     if (dado) {
       use(faces, { ...stuff, ...dado });

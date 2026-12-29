@@ -8321,6 +8321,25 @@ const post = new BoxGeometry(0.2, 2, 0.2),
 
 **Gives back:** A new geometry sharing no source arrays.
 
+## Several storeys with the same walls and other rooms in them, their doors numbered
+
+`roomsTold` of `geometry/premises/rooms-told.js`. One plan of walls for many storeys: the cuts of a storey told once, and for each storey what its rooms are, by their names. Worker-safe.
+
+```js
+import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+
+const WALLS = {
+  ...{ cut: 'z', at: [5] },
+  parts: [{ name: 'corridor' }, { cut: 'x', into: 2, parts: [{ name: 'west', doors: [{ to: 'corridor', sign: 1 }] }, { name: 'east', doors: [{ to: 'corridor', sign: 2 }] }] }],
+};
+export const storeys = [
+  { height: 3.4, rooms: roomsTold(WALLS, { west: { use: 'office' }, east: { use: 'classroom' } }, { signs: 'A-1' }) }, // A-101 and A-102
+  { height: 3.4, rooms: roomsTold(WALLS, { west: { use: 'store' }, east: { use: 'computerRoom' } }, { signs: 'A-2' }) },
+];
+```
+
+**Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
+
 ## Shaders all built behind the loading bar, and a few at a time after it
 
 `createCompilationSchedule` of `rendering/loading/compilation-schedule.js`. Decides when shaders are compiled: all at once behind a loading screen, and a few at a time once somebody walks about.

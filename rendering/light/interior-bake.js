@@ -290,8 +290,13 @@ function roomLightsChunk() {
 }
 
 // Under a roof only a share of the open sky's own light is left, more of it by a window than in a corner none looks into, and the sun comes in through glass.
-const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors * ( 0.3 + 1.4 * vInteriorSky.y / ( vInteriorSky.y + 0.4 ) );
+// What reaches a wall has met other walls on its way, and a ceiling has all of its day from the floor: the sky's blue is lost in both, most of all overhead.
+const SHELTERED = `  float intDown = max( -inverseTransformDirection( normal, viewMatrix ).y, 0.0 );
+  float intTurned = 0.5 + 0.45 * intDown;
+  intSky = mix( uWindowSky, vec3( dot( uWindowSky, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * vec3( 1.05, 1.0, 0.92 ), intTurned ) * ( 1.0 + 0.7 * intDown );
+  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors * ( 0.3 + 1.4 * vInteriorSky.y / ( vInteriorSky.y + 0.4 ) );
   reflectedLight.indirectDiffuse *= intOpen;
+  reflectedLight.indirectDiffuse = mix( reflectedLight.indirectDiffuse, vec3( dot( reflectedLight.indirectDiffuse, vec3( 0.2126, 0.7152, 0.0722 ) ) ) * material.diffuseContribution / max( dot( material.diffuseContribution, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.004 ), vInteriorSky.x < 0.01 ? 0.0 : intTurned );
   reflectedLight.indirectSpecular *= intOpen;
   float intThrough = vInteriorSky.x < 0.01 ? 1.0 : uThrough;
   reflectedLight.directDiffuse *= intThrough;
@@ -379,6 +384,7 @@ varying vec3 vInteriorLamp;${outdoors ? '\nuniform float uOutdoors, uThrough;' :
   // Unbaked meshes have default attribute aInteriorSky.x == 0.0 and fall back cleanly to ao = 1.0.
   float intAo = vInteriorSky.x < 0.01 ? 1.0 : vInteriorSky.x;
   reflectedLight.indirectDiffuse *= intAo;
+  vec3 intSky = uWindowSky;
 ${outdoors ? SHELTERED : ''}
   // Outward horizontal direction of the window(s) lighting this vertex (-inwardNormal.xz).
   float intSideLen = length( vInteriorSky.zw );
@@ -387,7 +393,7 @@ ${outdoors ? SHELTERED : ''}
   float intSunSide = dot( -vInteriorSky.zw, intSunHoriz ) / max( intSideLen, 1e-4 ) * smoothstep( 0.05, 0.3, intSideLen );
   float intSunUp = smoothstep( -0.05, 0.25, uSunDir.y );
   vec3 intWinIrradiance = (
-    uWindowSky * ( 0.80 + 0.30 * ( 0.5 + 0.5 * intSunSide ) ) +
+    intSky * ( 0.80 + 0.30 * ( 0.5 + 0.5 * intSunSide ) ) +
     uWindowSun * ( max( intSunSide, 0.0 ) * intSunUp )
   ) * vInteriorSky.y;
 

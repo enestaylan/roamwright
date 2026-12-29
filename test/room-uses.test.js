@@ -139,3 +139,36 @@ test('many tables as a day leaves them: out of line, some pushed together, some 
     'and the same every time',
   );
 });
+
+test('beside desks from wall to wall a way is kept to the rows behind', () => {
+  const laid = way =>
+      furnishRoom(startRoom('class', { x: 0, z: 0 }), [{ thing: 'footTable', rows: [9, 3], beside: 0.02, way }], { wide: 7, deep: 9 })
+        .placed,
+    right = placed => 3.5 - Math.max(...placed.map(({ x }) => x)) - 0.35;
+  assert.ok(right(laid(1.4)) >= 1.3, `${right(laid(1.4))} m are free`);
+  assert.ok(right(laid(0)) < 0.7);
+  assert.equal(new Set(laid(1.4).map(({ z }) => z.toFixed(2))).size, 3, 'as many rows as without it');
+});
+
+test('along a wall things come in turn, along the two longer walls of a passage, and none before a door', () => {
+  const list = [
+      {
+        ...{ against: 'long', every: 2 },
+        of: [
+          { thing: 'framedPicture', off: 0, up: 1.4 },
+          { thing: 'radiator', off: 0 },
+        ],
+      },
+    ],
+    laid = (size, more = {}) => furnishRoom(startRoom('passage', { x: 0, z: 0 }), list, { ...size, ...more }).placed,
+    walls = placed => new Set(placed.map(({ yaw }) => Math.round(yaw * 10)));
+  const down = laid({ wide: 2.6, deep: 14 }),
+    across = laid({ wide: 14, deep: 2.6 });
+  assert.equal(down.length, 14);
+  assert.equal(across.length, 14);
+  assert.deepEqual([...walls(down)].sort(), [-16, 16], 'they hang on the long walls');
+  assert.deepEqual([...walls(across)].sort(), [0, 31]);
+  assert.equal(down.filter(({ thing }) => thing === 'radiator').length, 6);
+  const beside = laid({ wide: 2.6, deep: 14 }, { doors: [[1.3, 0]] }).filter(({ x, z }) => x > 0 && Math.abs(z) < 0.7);
+  assert.equal(beside.length, 0, 'the door is free');
+});

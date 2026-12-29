@@ -363,6 +363,32 @@ export default {
                     ],
                   },
                   { thing: 'playBall', places: [[31, 39.8, 0]] },
+                  // the teams of other years over the desk, and the house's hours beside them
+                  {
+                    thing: 'framedPicture',
+                    shows: 'fields',
+                    wide: 3.6,
+                    high: 1.3,
+                    broad: 0.04,
+                    mount: 0,
+                    y: 1.75,
+                    places: [[33.4, 41.02, Math.PI]],
+                  },
+                  { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [37.9, 38.6].map(x => [x, 41.02, Math.PI]) },
+                  { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [27.4, 28.2, 29, 29.8].map(z => [29.32, z, LEFT]) },
+                  // low shelves with what is lent out, and plants, part off the corner one waits in
+                  { thing: 'bookDisplay', high: 1.1, shelves: 3, metal: 0xd9d9d4, edge: 0x2f5f9a, places: [[35.3, 33.2, LEFT]] },
+                  {
+                    thing: 'pottedPlant',
+                    wide: 0.5,
+                    places: [
+                      [35.3, 31.8, 0],
+                      [35.3, 34.7, 1],
+                    ],
+                  },
+                  { thing: 'rug', cloth: 0x3a4148, border: 0x2f5f9a, bands: [], fringe: 0, wide: 3.4, deep: 3, places: [[33, 34.6, 0]] },
+                  { thing: 'standingNotices', places: [[39.7, 31.4, 0.7]] },
+                  { thing: 'paddedBench', places: [[43.9, 27.4, RIGHT]] },
                   // the cups that were won
                   {
                     thing: 'showcase',

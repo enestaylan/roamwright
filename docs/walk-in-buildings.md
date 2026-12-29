@@ -251,6 +251,43 @@ const { areas, flights, grades } = groundAround(plan, around),
 - Two buildings wall to wall, or joined by a bridge, are two plans, each with a door in the same place; one of the two says `kind: 'open'`.
 - Wings that stand at different angles are one outline with slanting cuts, or two plans side by side.
 
+## Many storeys with the same walls
+
+`roomsTold` (`geometry/premises/rooms-told.js`) takes one plan of walls and says for each storey what its rooms are, by their names; a `sign` that is a number gets the storey's letters before it.
+
+```js
+import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+
+const walls = { cut: 'z', at: [3], parts: [{ name: 'corridor', use: 'studyCorridor' }, { name: 'south', doors: [{ to: 'corridor', sign: 7 }] }] };
+export const storeys = ['office', 'classroom', 'drawingStudio'].map((use, i) => ({
+  height: 3.6,
+  rooms: roomsTold(walls, { south: { use } }, { signs: `B-${i + 1}` }), // B-107, B-207, B-307
+}));
+```
+
+## A round loggia
+
+`roundLoggia` (`geometry/premises/round-loggia.js`) gives the `aprons`, `flights`, `porches` and `decks` of an `around` that goes round a point: a quarter in the corner of two wings, a half before a door, a whole one as a bandstand. `house`, the plan's own outline, cuts off what would lie in the building.
+
+```js
+import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
+
+const outline = [[0, 0], [0, 12], [-14, 12], [-14, 20], [20, 20], [20, 0]];
+const loggia = roundLoggia(
+  { at: [0, 12], from: Math.PI, sweep: Math.PI / 2, house: outline }, // radians: 0 is +x, a quarter of a turn on is +z
+  {
+    rings: [{ outer: 5, y: 0, surface: 'flags' }, { inner: 6.4, outer: 9, y: -0.75, surface: 'setts' }],
+    steps: [{ outer: 6.4, inner: 5, y0: -0.75, y1: 0, steps: 5, rail: { at: [0, 1] } }],
+    balcony: { inner: 4, outer: 6.5, y: 4, rail: {} },
+    roof: { inner: 4, outer: 9.4, under: 8 },
+    columns: [{ radius: 8.6, many: 6, foot: -0.75, broad: 0.4 }],
+  },
+);
+export const around = { ...loggia, flights: [...loggia.flights, { from: [24, 6], to: [20, 6], width: 2, steps: 5, y0: -0.75, y1: 0 }] };
+```
+
+Its parts serve alone: `roundPieces` for a ring as aprons, porches or decks, `bentSteps` for one flight, `roundPoint` for what stands along it.
+
 ## Light and shade
 
 By day a room is lit by what comes in at its windows: bright beside them, dimmer into the room, and darkest in a corner none looks into. The words for it are the kit's, one for all buildings of a world:
