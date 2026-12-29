@@ -9,6 +9,8 @@ import { cityUniforms } from '../rendering/towns/city-material.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createSignalLamps } from '../rendering/light/signal-lamps.js';
 import { createStillSunShadow } from '../rendering/shadows/still-sun-shadow.js';
+import { carsInBays, createStreetTrafficView } from '../rendering/vehicles/street-traffic-view.js';
+import { tyresOf } from '../rendering/vehicles/vehicle-ground.js';
 import { FLEET_REACH, createVehicleFleet } from '../rendering/vehicles/vehicle-fleet.js';
 
 const LOOK = { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll: 0, steer: 0, lights: 0, signals: 0 };
@@ -212,4 +214,34 @@ test('split approaches share a green while the crossing switches from standing t
     }
   }
   lamps.dispose();
+});
+
+test('a parked car and its shadow follow both the grade and crossfall at the tyres', () => {
+  const heightAt = (x, z) => -1 + 0.12 * x + 0.065 * z,
+    standing = carsInBays([{ x: 0, z: -10, yaw: 0.34 }], { heightAt, taken: 1 }),
+    [{ name }] = standing,
+    group = new THREE.Group(),
+    fleet = createVehicleFleet({
+      group,
+      uniforms: cityGlassUniforms(cityUniforms(), null),
+      capacity: 1,
+      kinds: { [name]: VEHICLE_KINDS[name] },
+    }),
+    view = createStreetTrafficView({ fleet, traffic: { vehicles: [] }, standing, heightAt });
+  view.update(viewer(), 1, false);
+  const matrix = new THREE.Matrix4(),
+    tyres = tyresOf(fleet.shapeOf(name)),
+    body = fleet.meshes.find(mesh => mesh.count),
+    shade = group.children.find(mesh => mesh.name === 'vehicles-ground');
+  for (const mesh of [body, shade]) {
+    assert.equal(mesh.count, 1);
+    mesh.getMatrixAt(0, matrix);
+    for (const axle of [0, 2])
+      for (const side of [-1, 1]) {
+        const { x, y, z } = new THREE.Vector3(side * tyres[axle], 0, tyres[axle + 1]).applyMatrix4(matrix);
+        const clearance = y - heightAt(x, z);
+        assert.ok(Math.abs(clearance - (mesh === body ? 0 : 0.02)) < 1e-5, `clearance ${clearance}`);
+      }
+  }
+  fleet.dispose();
 });
