@@ -44,13 +44,13 @@ export const OVERHUNG_HOUSES = Object.freeze({
   lowStone: {
     title: 'Low house of rubble',
     recipe: {
-      ground: { part: rubbleStorey, high: 2.7, storeys: 1, courses: null },
+      ground: { part: rubbleStorey, high: 3, storeys: 1, courses: null },
       roof: { part: ridgedRoof, on: 'ground.eaves', over: 0.4, hipped: 0, gable: 0x9a8f7f, sag: 0.18 },
     },
   },
 });
 
-/** One of them where you say. Its joints: `front`, before its door; `ridge`; and `solids`. */
+/** One of them where you say. Its joints: `front`, before its door; `ridge`; `flue`, its chimney's mouth, or null; and `solids`. */
 export const oldTownHouse = placedPart(
   'oldTownHouse',
   {
@@ -65,6 +65,11 @@ export const oldTownHouse = placedPart(
       throw new Error(`There is no old house "${kind}", only: ${Object.keys(OVERHUNG_HOUSES).join(', ')}`);
     const { ground, ...over } = OVERHUNG_HOUSES[kind].recipe,
       made = assemble(into, { ground: { ...ground, wide, deep }, ...over }, { at, bone, seed, detail, ...own.parts });
-    return { front: made.ground.front, ridge: made.roof?.ridge ?? made.ground.eaves, solids: made.ground.solids };
+    return {
+      front: made.ground.front,
+      ridge: made.roof?.ridge ?? made.ground.eaves,
+      flue: made.stack?.top ?? null,
+      solids: made.ground.solids,
+    };
   },
 );
