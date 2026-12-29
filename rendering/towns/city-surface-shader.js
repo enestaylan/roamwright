@@ -215,6 +215,16 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * seal; cityGloss += seal * 0.18;
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
+  } else if (${is('tactile')}) {
+    // A guiding strip has a whole tile across its centre. The ribs stop short of the mortar at either end.
+    vec2 c = q / 0.30 + vec2(0.5, 0.0), f = fract(c);
+    float joint = cityJoints(f, vec2(0.30), 0.0025, pixel), pitch = 0.30 / clamp(seed, 1.0, 8.0);
+    vec2 stud = (fract(5.0 * f) - 0.5) * 0.06;
+    vec2 rib = vec2((fract(f.x * seed) - 0.5) * pitch, max(0.0, abs(f.y - 0.5) * 0.30 - 0.128));
+    float edge = seed < 0.5 ? length(stud) - 0.012 : length(rib) - min(0.014, 0.32 * pitch);
+    float raised = (1.0 - smoothstep(-0.003 - pixel, 0.003 + pixel, edge)) * (1.0 - smoothstep(0.01, 0.035, pixel));
+    tone *= (0.94 + 0.12 * cityHash(floor(c))) * (0.89 + 0.2 * mid.r) * (1.0 - 0.36 * joint + 0.10 * raised);
+    relief = 0.38 * (1.0 - joint) + 0.62 * raised; cityRough = 0.83 - 0.22 * raised * wear; cityStands = 0.008;
   } else if (${is('flags')}) {
     vec2 size = seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);

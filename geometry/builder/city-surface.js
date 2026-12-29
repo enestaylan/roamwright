@@ -42,6 +42,7 @@ export const SURFACE = Object.freeze({
   precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
+  tactile: 31, // 30 cm paving with warning studs, or with seed many ribs running along the walk
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 
