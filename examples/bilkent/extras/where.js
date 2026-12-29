@@ -117,7 +117,7 @@ const SERVICES = [
 
 /** At the walls of the houses: the backs of these are where they stand. */
 const AT_WALLS = [
-  { kind: 'cashMachine', x: 114.27, z: -146.5, turn: -1.64, size: [0.95, 0.3, 2.15], name: 'ATM' },
+  { kind: 'cashMachine', x: 114.47, z: -149.49, turn: -1.64, size: [0.95, 0.3, 2.15], name: 'ATM' },
   { kind: 'returnBox', x: 50.6, z: -101.2, turn: -0.51, name: 'BOOK RETURN' },
   { kind: 'vendingMachine', x: -44.16, z: 279.82, turn: 1.52, sells: 'cans', name: 'DRINKS', colour: 0x8f1f1f, pick: 0.3 },
   { kind: 'vendingMachine', x: -44.1, z: 278.62, turn: 1.52, sells: 'snacks', pick: 0.6 },
