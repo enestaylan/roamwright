@@ -7,6 +7,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
+import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { LEVELS } from './levels.js';
 import { BOOMS, LOT_LAMPS } from './roads.js';
 import { STATUE } from './square.js';
@@ -42,7 +43,7 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
 const STANDING = [
   { kind: 'globe', colour: CAST, at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69 42,-84 64,-85 -45,428' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428' },
   { kind: 'bowl', round: 0.27, flutes: 10, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
@@ -83,6 +84,7 @@ const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, pos
 export const ROUNDED = [
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
+  ...GREEN_ROUNDED,
 ];
 
 /**
@@ -113,6 +115,7 @@ export function buildThings(faces, groundAt) {
   }
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, solids };
 }
 

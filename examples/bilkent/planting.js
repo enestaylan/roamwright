@@ -14,6 +14,7 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { treesAround } from './country.js';
+import { greenTrees, plantGreen } from './green/planting.js';
 import { LOT_TREES } from './roads.js';
 import { BEDS, WOODS } from './data/map.js';
 
@@ -42,15 +43,12 @@ const STANDS = [
   { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'linden', 'plane', 'ash'], apart: 7.8, size: [0.75, 1.05] },
 ];
 
-/** Single trees, `x,z` each: four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and lindens on the library's lawn. */
+/** Single trees, `x,z` each: four crimson maples behind the pool, purple plums along the planted walk, planes before A. */
 const SINGLES = {
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   plum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
-  poplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
   plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
-  maple: ['24,-88 60,-84 82,-81', 0.95],
-  linden: ['31,-91.5 70,-79 92,-84', 0.85],
-  blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
+  blueSpruce: ['-61,20 -60,29 52,-150', 0.95],
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
@@ -93,6 +91,7 @@ export function treePlaces(isOpen, seed) {
         set(pick() < 0.7 ? 'blackPine' : pick() < 0.5 ? 'ash' : pick() < 0.6 ? 'poplar' : 'cedar', x, z, 0.65 + 0.4 * pick());
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * pick()));
+  for (const { kind, x, z, size } of greenTrees()) set(kind, x, z, size);
   for (const { x, z } of LOT_TREES) set(pick() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * pick());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : pick() < 0.7 ? 'ash' : 'maple', x, z, size);
   return Float32Array.from(numbers);
@@ -104,7 +103,9 @@ export function treePlaces(isOpen, seed) {
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, sky, seed, followLevel }, isOpen) {
+export function plantCampus(world, isOpen) {
+  const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
+    sway = plantGreen(world);
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
@@ -133,6 +134,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, sky, se
     ready: stand(),
     update(seconds) {
       update(seconds);
+      sway(seconds);
       standing?.update();
     },
   };

@@ -14,6 +14,21 @@ import { sphereOf } from '../meshes/geometry-view.js';
 /** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
 export const GLOSS = 254;
 
+/** The seeds of `precast` that lay it as planks of granite (`plankSeed`): from the `first` on, with up to `most` bars in a hundred. */
+export const PLANKS = Object.freeze({ first: 100, most: 60 });
+
+/**
+ * The seed that lays `precast` as long thin planks of sawn granite, among them bars of dark basalt and of white stone, as the squares of new campuses have them. Metres along
+ * run across the planks, which are 0.3 m broad and about 1.2 m long.
+ *
+ * @param {object} [o]
+ * @param {number} [o.strewn=0.3] How much of it is bars, two thirds of them dark, 0 to 0.6.
+ * @param {boolean} [o.seams=false] Whether an open seam runs through all strips every 2.4 m; without, no two strips begin at one place.
+ * @returns {number} For `faces.use('precast', ...)` or the `seed` of an area laid (`GROUND_FIELDS`).
+ */
+export const plankSeed = ({ strewn = 0.3, seams = false } = {}) =>
+  PLANKS.first + Math.round(Math.min(PLANKS.most, Math.max(0, strewn * 100))) + (seams ? PLANKS.most + 1 : 0);
+
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
 export const SURFACE = Object.freeze({
   paint: 0,
@@ -42,7 +57,7 @@ export const SURFACE = Object.freeze({
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
   rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
-  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving
+  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving. With a seed of `plankSeed` planks of sawn granite with bars strewn in
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain

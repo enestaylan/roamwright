@@ -45,7 +45,7 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`); `precast` of `plankSeed` as planks of granite
   'turn?': 'number', // radians its pattern is turned by
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth

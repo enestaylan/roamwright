@@ -7,7 +7,7 @@
  */
 
 import { lampSpillRead } from '../light/lamp-light.js';
-import { GLOSS, SURFACE } from '../../geometry/builder/city-surface.js';
+import { GLOSS, PLANKS, SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 /** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
@@ -290,6 +290,19 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
+  } else if (${is('precast')} && seed > ${PLANKS.first - 0.5}) {
+    // granite sawn into planks: two make up a field, met at another place in each strip; the seed says how many in a hundred are bars of basalt or white stone (plankSeed)
+    float told = seed - ${PLANKS.first.toFixed(1)}, seamed = step(${(PLANKS.most + 0.5).toFixed(1)}, told), share = (told - seamed * ${(PLANKS.most + 1).toFixed(1)}) * 0.01;
+    float strip = floor(q.x / 0.305), begun = cityHash(vec2(strip, 5.0)), run = q.y / 2.4 + (1.0 - seamed) * begun * 7.0, field = floor(run), t = fract(run);
+    float cut = 0.33 + 0.34 * cityHash(vec2(field, strip + 0.5)), second = step(cut, t), h = cityHash(vec2(strip, 2.0 * field + second) + 17.0), far = smoothstep(0.4, 1.3, pixel / 0.305);
+    float toEnd = min(abs(t - cut), min(t, 1.0 - t)) * 2.4, toSide = min(fract(q.x / 0.305), 1.0 - fract(q.x / 0.305)) * 0.305, toSeam = min(t, 1.0 - t) * 2.4;
+    float joint = mix(max(cityJoint(toEnd, 0.0025, pixel), cityJoint(toSide, 0.0025, pixel)), 0.03, far), seam = seamed * cityJoint(toSeam, 0.02, pixel);
+    float bar = step(h, share), white = bar * step(0.68, fract(h * 97.0));
+    vec3 own = mix(vec3(0.93 + 0.14 * fract(h * 31.0)), mix(vec3(0.19, 0.195, 0.21), vec3(1.5, 1.45, 1.3), white), bar);
+    // crystals near by; over many metres what rain and feet have left, more of it on the pale stone than on the dark
+    tone *= mix(own, vec3(1.0 - 0.39 * share), far) * (0.84 + 0.3 * broad.r) * (0.9 + 0.2 * mid.r) * (0.76 + 0.48 * mix(fine.g, 0.5, smoothstep(0.003, 0.012, pixel)));
+    tone *= (1.0 - 0.5 * joint) * (1.0 - 0.55 * seam) * (1.0 - 0.16 * wear * smoothstep(0.5, 0.75, vast.b * 0.6 + broad.b * 0.4));
+    relief = (1.0 - max(joint, seam)) * (0.94 + 0.06 * fine.g); cityRough = mix(0.62, 0.46, bar * (1.0 - white)); cityStands = 0.004;
   } else if (${is('precast')}) {
     // strips beside one another, each begun at another place; two greys, and here and there a coin of steel, trodden dull
     float strip = floor(q.x / 0.305), begun = cityHash(vec2(strip, seed + 5.0));

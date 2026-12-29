@@ -11,8 +11,10 @@ import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { insidePolygon, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { GREEN_WAYS, greenAreas, greenTable, tableSlopes } from './green/ground.js';
+import { GREEN } from './green/layout.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -40,6 +42,9 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     asphalt: { surface: 'asphalt', colour: 0xa5a29a },
   };
+
+// what the map still has of beds where the plaza and its green were laid out anew
+const BEDS_LEFT = BEDS.filter(line => !insidePolygon(GREEN, ...polygonCentre(readMapLine(line))) && !line.startsWith('41.3,-95.3'));
 
 const flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));
@@ -117,7 +122,12 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
-    ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
+    ways: [
+      ...PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })).filter(
+        ({ line }) => !line.some(([x, z]) => insidePolygon(GREEN, x, z)),
+      ),
+      ...GREEN_WAYS,
+    ],
   });
 
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
@@ -207,10 +217,12 @@ export function campusGround(plans) {
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
+      ...greenAreas(),
       ...slabs.filter(isInSquare),
-      ...each(BEDS, BED),
+      ...each(BEDS_LEFT, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...asphalt, // and with it the roads, over all that is told before them
+      greenTable(),
       ...onRoads(),
       ...roadMarks(zebras()),
       ...squareAreas(),
@@ -218,7 +230,7 @@ export function campusGround(plans) {
       ...ofHouses.filter(({ line }) => !line),
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x9f9c96, seed: 0 } })),
-    flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
+    flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
     fans: [

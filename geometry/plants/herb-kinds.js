@@ -11,6 +11,30 @@ const GREEN = linear(0x5f7c35),
   DARK_GREEN = linear(0x4c6b34),
   leaves = (count, length, width, more = {}) => Object.freeze({ count, length, width, droop: 0.3, colour: GREEN, ...more });
 
+// Bedding petunias: low and full, their trumpets over the leaves. One kind for each colour, as a gardener buys them.
+const petunia = (petal, tip, throat) => ({
+  high: [0.13, 0.25],
+  stalks: 9,
+  lean: 0.62,
+  girth: 0.0013,
+  basal: leaves(9, 0.075, 0.017, { lift: 0.5, droop: 0.2 }),
+  up: leaves(5, 0.055, 0.015, { order: 2, from: 0.2, to: 0.85, taper: 0.7, lift: 0.4 }),
+  head: {
+    petals: 5,
+    length: 0.034,
+    width: 0.027,
+    cup: 0.32,
+    heart: 0.007,
+    colour: linear(petal),
+    tipColour: linear(tip),
+    heartColour: linear(throat),
+  },
+  buds: 0.15,
+  spent: 0.1,
+  clump: [1, 3, 8],
+  reach: 0.16,
+});
+
 /**
  * The kinds, by name. Sizes in metres; the poppy's from published measurements, all others estimates. To each:
  * - `high`: its height, from the lowest to the tallest; `stalks`: how many rise from one root; `lean`: how far they stand from
@@ -380,4 +404,20 @@ export const HERBS = Object.freeze({
     clump: [1, 3, 8],
     reach: 0.2,
   },
+  // a grey-green mound of needles, and over it many thin stalks, each with its blunt ear of violet
+  lavender: {
+    high: [0.4, 0.66],
+    stalks: 26,
+    lean: 0.42,
+    girth: 0.0009,
+    stem: linear(0x74866a),
+    basal: leaves(44, 0.3, 0.0034, { lift: 0.95, droop: 0.22, lengths: 2, colour: GREY_GREEN }),
+    up: leaves(4, 0.05, 0.002, { order: 2, from: 0.1, to: 0.45, taper: 0.6, lift: 0.9, colour: GREY_GREEN }),
+    head: { spike: 0.045, size: 0.0052, colour: linear(0x6f5a9c), heartColour: linear(0x8f7cbc) },
+    clump: [1, 2, 4],
+    reach: 0.34,
+  },
+  petunia: petunia(0x55206f, 0x6f3190, 0x2a1038),
+  pinkPetunia: petunia(0xb83a86, 0xcf62a2, 0x6a1c50),
+  whitePetunia: petunia(0xe9e6ea, 0xf3f1f0, 0xc9cf9a),
 });
