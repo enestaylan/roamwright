@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACES } from '../geometry/builder/city-surface.js';
 import { AWNING_KINDS, buildAwning } from '../geometry/towns/city-awning.js';
 import { buildParasol } from '../geometry/towns/parasol.js';
 
@@ -43,7 +43,7 @@ test('the cloth of an awning has the pattern asked for', () => {
     const { paint, kind } = awning(1, { pattern, edge: 'straight' }),
       count = {};
     for (let i = 0; i < kind.length; i += 16)
-      if (kind[i] === 21) count[paint[i] > 150 ? 'other' : 'own'] = (count[paint[i] > 150 ? 'other' : 'own'] ?? 0) + 1;
+      if (kind[i] % SURFACES === 21) count[paint[i] > 150 ? 'other' : 'own'] = (count[paint[i] > 150 ? 'other' : 'own'] ?? 0) + 1;
     return count;
   };
   assert.equal(colours('plain').other, undefined);

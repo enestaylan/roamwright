@@ -5,7 +5,7 @@ import { stairOf, buildEmbankment, buildQuay, postHeads } from '../geometry/town
 import { buildHouse, houseLook } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import {
   GOODS,
   GOODS_KINDS,
@@ -88,7 +88,7 @@ test('the badge of a hanging sign stands on both its sides at the same place', (
   for (let i = 0; i < walls.position.length / 3; i++) {
     const along = walls.normal[i * 4],
       out = walls.position[i * 3 + 2];
-    if (walls.kind[i * 4] === SURFACE.paint && Math.abs(along) > 120 && out > 0.25) outs[along > 0 ? 'right' : 'left'].push(out);
+    if (walls.kind[i * 4] % SURFACES === SURFACE.paint && Math.abs(along) > 120 && out > 0.25) outs[along > 0 ? 'right' : 'left'].push(out);
   }
   assert.ok(outs.left.length > 8);
   assert.equal(outs.left.length, outs.right.length);
@@ -104,7 +104,7 @@ test('a shop with words for its window has them there in lit tubes, behind the p
         { walls } = buildHouse({ ...house, look, trades: [Array(12).fill(deal)] }),
         places = [];
       for (let i = 0; i < walls.position.length / 3; i++)
-        if (walls.kind[i * 4] === SURFACE.signal) places.push(walls.position.slice(i * 3, i * 3 + 3));
+        if (walls.kind[i * 4] % SURFACES === SURFACE.signal) places.push(walls.position.slice(i * 3, i * 3 + 3));
       return places;
     },
     tubes = tubesOf('OPEN');
@@ -160,7 +160,7 @@ test('a stair leads from the street down to a landing over the water, and breaks
   let out = 0,
     treads = 0;
   for (let i = 0; i < position.length / 3; i++) {
-    if (kind[i * 4] === SURFACE.granite && position[i * 3 + 2] > 1.5) treads++;
+    if (kind[i * 4] % SURFACES === SURFACE.granite && position[i * 3 + 2] > 1.5) treads++;
     out = Math.max(out, position[i * 3 + 2]);
   }
   assert.ok(treads > steps * 4 && out > 1.6 && out < 2.4, `${treads}, ${out}`);

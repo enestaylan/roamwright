@@ -103,7 +103,7 @@ function pitch(faces, outline, { top, roof, within }) {
 export function buildOutside(building) {
   const { fronts, storeys, walls, rooms, roof, base } = building,
     faces = new CityFaces(),
-    painted = new CityFaces(),
+    painted = new CityFaces({ panes: true }),
     panes = [],
     last = storeys.length - 1,
     isPitched = roof.kind === 'pitched',

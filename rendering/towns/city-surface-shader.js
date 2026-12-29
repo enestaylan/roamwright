@@ -7,7 +7,7 @@
  */
 
 import { lampSpillRead } from '../light/lamp-light.js';
-import { SURFACE, SURFACES } from '../../geometry/builder/city-surface.js';
+import { SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
 import { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex } from '../materials/worn-edges.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
@@ -16,14 +16,7 @@ export const INDOOR_REACH = 5;
 
 const is = name => `kind == ${SURFACE[name]}`;
 
-// Metres that the edge of each surface is worn round by when it is neither new nor ruined; what is not named here has none, as a painted line or a lawn.
-const WORN_BY = Object.freeze({
-  paint: 0.004, brick: 0.007, stone: 0.014, concrete: 0.012, render: 0.013, metal: 0.003, flags: 0.012, setts: 0.014, granite: 0.016, slate: 0.005,
-  wood: 0.005, panel: 0.004, quay: 0.022, tile: 0.003, steel: 0.003, pantiles: 0.008, rubble: 0.026, precast: 0.01, chequer: 0.003,
-}); // prettier-ignore
-const wornTable = Array.from({ length: SURFACES }, (_, number) =>
-  (WORN_BY[Object.keys(SURFACE).find(name => SURFACE[name] === number)] ?? 0).toFixed(3),
-).join(', ');
+const wornTable = WORN_BY.map(metres => metres.toFixed(3)).join(', ');
 
 /**
  * What the fragment shader declares: the uniforms, what the vertex shader hands on, and the helpers. `cityJoint(e, half)` is how much of

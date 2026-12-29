@@ -51,6 +51,18 @@ export const SURFACE = Object.freeze({
 export const SURFACES = 32;
 
 /**
+ * Metres that the edge of each surface, by its number, is worn round by when it is neither new nor ruined; none where nothing has an edge to wear, as
+ * a painted line or a lawn.
+ */
+export const WORN_BY = Object.freeze(
+  Object.entries({
+    ...{ paint: 0.004, metal: 0.003, steel: 0.003, chequer: 0.003, panel: 0.004, tile: 0.003, wood: 0.005, slate: 0.005, cloth: 0.006 },
+    ...{ brick: 0.007, pantiles: 0.008, precast: 0.01, concrete: 0.012, flags: 0.012, render: 0.013, stone: 0.014, setts: 0.014 },
+    ...{ granite: 0.016, quay: 0.022, rubble: 0.026 },
+  }).reduce((all, [name, metres]) => all.with(SURFACE[name], metres), new Array(SURFACES).fill(0)),
+);
+
+/**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
  * museum's rooms or a restaurant's are. From `front` on it is no room but a whole front seen from afar, whose number tells how large its windows are
  * (`frontKind`, geometry/towns/city-far-front.js).
@@ -489,14 +501,15 @@ export class CityFaces {
   parts() {
     const corners = this.faces * CORNERS,
       position = this.position.slice(0, corners * 3),
+      normal = this.normal.slice(0, corners * 4),
       kind = this.kind.slice(0, corners * 4);
-    if (!this.panes)
-      wornSides(position, this.faces, { normal: this.normal.subarray(0, corners * 4) }).forEach(
-        (sides, corner) => (kind[corner * 4] += sides * SURFACES),
-      );
+    if (!this.panes) {
+      const sides = wornSides(position, this.faces, { normal, takes: face => WORN_BY[kind[face * CORNERS * 4]] > 0 });
+      sides.forEach((mark, corner) => (kind[corner * 4] += mark * SURFACES));
+    }
     return {
       position,
-      normal: this.normal.slice(0, corners * 4),
+      normal,
       paint: this.paint.slice(0, corners * 4),
       along: this.along.slice(0, corners * 2),
       kind,
