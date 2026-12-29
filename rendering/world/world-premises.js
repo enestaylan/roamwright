@@ -131,13 +131,14 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     corners += (wished - corners) * Math.min(1, seconds * 3);
     world.picture?.shade?.(corners);
     lightBy(world.sky);
+    const { lightDir = light.sunDir } = world.sky.env;
     kit.update(seconds, light);
     camera.updateMatrixWorld();
     lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !out.isIn() });
-    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies });
+    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies, lightDir });
     else {
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
-      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body });
+      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body, lightDir });
       // a door that turns takes them along
       if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
     }

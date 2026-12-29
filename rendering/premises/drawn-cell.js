@@ -14,6 +14,7 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
+import { createSunlitThings } from './sunlit-things.js';
 
 const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
 const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked out beforehand
@@ -27,6 +28,8 @@ function openTo(geometry) {
   for (let i = 0; i < count; i++) open[i * 4 + 1] = -1;
   return new THREE.BufferAttribute(open, 4);
 }
+
+const doorsOf = ({ doors, rooms }, { id }) => doors.filter(({ a, b }) => [a, b].some(room => room !== null && rooms[room].cell === id));
 
 // A court has no walls of its own: they are the building's outside.
 const courtOf = ({ rooms }) => ({
@@ -61,14 +64,16 @@ function lightEvenly(geometry) {
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame.
- * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, dispose: () => void }} `light` is what its baked light is worked out from.
+ * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, follow: (to: THREE.Vector3) => void, dispose: () => void }} `light` is what its baked light is worked out from; `follow` is told
+ *   where the sun or the moon stands, a unit in the building's frame: only what that reaches throws a shadow.
  */
 export function drawCell({ building, cell, materials, stock = null, frame, list, onSolids, yieldFrame = nextFrameOrTurn }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
     lit = [],
-    goods = []; // the rows of its shelves, a set to each frame they were told in
+    goods = [], // the rows of its shelves, a set to each frame they were told in
+    sunlit = cell.isSky ? null : createSunlitThings(windows, doorsOf(building, cell));
   let isGone = false;
   group.name = cell.rooms[0].name;
   const add = (mesh, casts = true) => {
@@ -130,7 +135,8 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
             } else lightEvenly(geometry);
             lit.push(cornersOf(geometry));
           }
-          add(new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]), isBaked);
+          const mesh = add(new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]), isBaked);
+          if (isBaked) sunlit?.add(mesh);
         }
     }
     await yieldFrame();
@@ -158,6 +164,7 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
     group,
     light,
     ready: goOn(),
+    follow: to => sunlit?.follow(to),
     dispose() {
       isGone = true;
       group.removeFromParent();

@@ -58,7 +58,7 @@ export const WALK_IN = Object.freeze({
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built.
  * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object }) => void,
  *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
- *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
+ *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, and as `lightDir` where the sun or the moon stands, a unit; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
  *   those whose walls had to be built in the frame that showed them, and whether the eye is in one of them.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
@@ -180,10 +180,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   const eye = new THREE.Vector3(),
     matrix = new THREE.Matrix4(),
     turned = { vx: 0, vz: 0 },
+    sun = new THREE.Vector3(),
     isShut = door => hung.get(door.id)?.isShut() ?? false,
     isClosed = door => hung.get(door.id)?.isClosed() ?? false,
     ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut, isClosed };
-  function update(dt, { camera, bodies = [], visitor = null }) {
+  function update(dt, { camera, bodies = [], visitor = null, lightDir = null }) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     const [ex, ez] = toPlan([eye.x, eye.z]),
       ey = eye.y - y,
@@ -228,7 +229,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       const missing = nextToBuild(seen, home, [ex, ey, ez]);
       if (missing !== null) buildRoom(missing);
     }
-    for (const [id, each] of built) each.group.visible = seen.has(id) || courts.includes(id);
+    if (lightDir) sun.set(lightDir.x * cos - lightDir.z * sin, lightDir.y, lightDir.x * sin + lightDir.z * cos);
+    for (const [id, each] of built) {
+      each.group.visible = seen.has(id) || courts.includes(id);
+      if (lightDir && each.group.visible) each.follow(sun);
+    }
     // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
     const isThere = id => built.has(id) || !seen.has(id);
     glaze(
