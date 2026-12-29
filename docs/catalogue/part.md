@@ -1268,6 +1268,7 @@ import { coatOver, hungCoat } from 'roamwright/geometry/props/coat-parts.js';
 
 hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg at the joint
 hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
+hungCoat(new GeometryBuilder(), { folded: true, broad: 0.38 }); // put down on a table
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
@@ -4054,6 +4055,7 @@ const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors 
 ```js
 import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
 
+noticeBoard(into, { wide: 2.4, high: 1.56, full: 1, sizes: [[0.594, 0.841], [0.42, 0.594]] }); // fill down to the smaller format
 noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
 noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
 noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
@@ -6038,6 +6040,8 @@ import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
 
 const { board } = draftingTable(into, { tilt: 0.35 }); // a `drawnSheet` lies on it by that joint
+draftingTable(into, { tilt: 0, rule: false, sideSpace: 0.48 }); // a place beside the drawing for a model
+buildThing(into, 'drawingPlace', { tilt: 0, rule: false, sideSpace: 0.52, lamp: null }); // file under the board
 frameEasel(into, { high: 2.2 });
 backdropSweep(into, { wide: 2.7, paper: 0xdedbd4 });
 cameraBody(into, { bodyWidth: 0.08, length: 0.05, finder: false, grip: false }); // compact camera
@@ -7286,10 +7290,12 @@ wonCup(into, { high: 0.42 });
 `plinth` of `geometry/props/exhibit-parts.js`. What an exhibition is hung on and stands on: a plinth, a glass case over it, a screen on feet with pictures on both sides, a frame round a picture, a rail under the ceiling with lamps that point where they are told.
 
 ```js
-import { displayScreen, framedPicture, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
+import { displayScreen, framedPicture, pictureSpace, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
 
 const { top } = plinth(into, { wide: 0.4, high: 1.05 });
 vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+pictureSpace({ ceiling: true, high: 0.8, wireDrop: 0.2 }); // includes the top half of the rail
+framedPicture(into, { ceiling: true, wireDrop: 0.2, broad: 0, mount: 0, shows: 'poster' }); // a banner at an exhibition
 framedPicture(into, { wireDrop: 0.6, shows: 'plan', broad: 0 }); // on wires from a picture rail
 framedPicture(into, { wireDrop: 1.2, wide: 2, high: 1, shows: 'land' });
 framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
@@ -11866,6 +11872,7 @@ import { armLamp, cuttingSheet, lightTable, paintKit, planChest, pencilPot, tool
 
 toolBoard(into, { wide: 1.6, high: 1 }); // on a wall, its lower edge at the joint
 const { top } = planChest(into, { drawers: 7 });
+planChest(into, { suspended: true, drawers: 1, foot: 0, open: 0 }); // fixed by its top
 cuttingSheet(into, { at: top.at, seed: 3 });
 pencilPot(into, { holds: 'brushes', count: 9 });
 ```

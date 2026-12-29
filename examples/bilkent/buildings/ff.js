@@ -5,21 +5,13 @@
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
 import { MEDIA_LAB, SCREENING, VIDEO } from '../data/ff-media.js';
 import { terrace } from '../around/ff-terrace.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS, STUDIO_PASSAGE } from '../dress.js';
-import {
-  NORTH_AUDITORIUM,
-  WEST_AUDITORIUM,
-  SOUTH_AUDITORIUM,
-  DRAWING,
-  GALLERY,
-  JURY_ROOM,
-  LARGE_CLASS,
-  LARGE_LAB,
-} from '../data/ff-teaching.js';
+import { NORTH_AUDITORIUM, WEST_AUDITORIUM, SOUTH_AUDITORIUM, GALLERY, JURY_ROOM, LARGE_CLASS, LARGE_LAB } from '../data/ff-teaching.js';
 
 const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
@@ -344,13 +336,13 @@ export default {
             },
             doors: [{ at: [15, 23.6], wide: 1.6, leaves: 2, look: { color: STEEL, panes: true }, name: 'terrace' }],
           },
-          studio1: DRAWING,
+          studio1: DISPLAY,
           studio2: DRAWING,
           studio3: { use: 'printShop' },
           south1: seminar,
           south2: DRAWING,
           south3: office,
-          west: DRAWING,
+          west: CLEARED,
           east1: office,
           east2: office,
           east3: seminar,

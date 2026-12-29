@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
@@ -89,8 +90,7 @@ const WALLS = {
 };
 const STOREY = { height: 3.7, stairs: STAIRS };
 
-const drawing = { use: 'drawingStudio' },
-  painting = { use: 'paintingStudio' },
+const painting = { use: 'paintingStudio' },
   office = { use: 'office' },
   seminar = { use: 'seminarRoom' },
   WASHROOM = {
@@ -288,14 +288,14 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: drawing,
-          southWest: drawing,
+          northWest: DISPLAY,
+          southWest: CLEARED,
           north1: { use: 'sculptureStudio' },
-          north2: drawing,
+          north2: DRAWING,
           middle1: { use: 'paintingStudio' },
           middle2: { use: 'paintingStudio' },
           south1: seminar,
-          south2: drawing,
+          south2: DRAWING,
           south3: { use: 'printShop' },
           hall: { things: [{ thing: 'hungScreen', places: [[60, 24, Math.PI / 2]] }] },
         },
@@ -308,14 +308,14 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: drawing,
+          northWest: DRAWING,
           southWest: painting,
           north1: { use: 'paintingStudio' },
           north2: seminar,
-          middle1: drawing,
+          middle1: DISPLAY,
           middle2: { use: 'computerRoom' },
           south1: seminar,
-          south2: drawing,
+          south2: DRAWING,
           south3: { use: 'photoStudio' },
           hall: { things: [{ thing: 'paddedBench', places: [[60, 19.2, 0]] }] },
         },
@@ -330,13 +330,13 @@ export default {
           ...OFFICES,
           northWest: painting,
           southWest: painting,
-          north1: drawing,
-          north2: drawing,
+          north1: DRAWING,
+          north2: DRAWING,
           middle1: painting,
-          middle2: drawing,
+          middle2: DRAWING,
           south1: office,
           south2: { use: 'classroom', towards: '+x' },
-          south3: drawing,
+          south3: CLEARED,
           hall: {
             things: [
               {

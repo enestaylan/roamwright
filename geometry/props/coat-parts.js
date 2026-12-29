@@ -7,6 +7,7 @@
  *
  * hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg at the joint
  * hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
+ * hungCoat(new GeometryBuilder(), { folded: true, broad: 0.38 }); // put down on a table
  * coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
  * ```
  *
@@ -51,7 +52,7 @@ function sleeve(builder, [x, y, z], { side, long, behind = 0, chance, detail, co
   });
 }
 
-/** A coat on a peg, its collar's loop at the joint. Joint: `hem`, the middle of its lower edge. */
+/** A coat on a peg, its collar's loop at the joint, or folded on a shelf. Joint: `hem`, the middle of its lower edge. */
 export const hungCoat = definePart(
   'hungCoat',
   {
@@ -60,6 +61,7 @@ export const hungCoat = definePart(
     deep: [0.13, 0.04, 0.5, 'm'],
     sleeve: [0.58, 0, 1.2, 'm'], // how long they are; 0 for a waistcoat
     hood: [true],
+    folded: [false], // doubled back at the waist and laid flat on the joint, sleeves across the front
     cloth: [0x39424e], // a colour, or a list of them of which its seed takes one
     there: [1, 0, 1], // the chance that one hangs there at all, for a rail of which some pegs are free
   },
@@ -80,6 +82,24 @@ export const hungCoat = definePart(
           Math.max(0.004, z + Math.sin(angle) * (deep / 2) * (0.35 + 0.55 * Math.min(1, v * 5)) * pleat),
         ];
       };
+    if (own.folded) {
+      const length = long * 0.48;
+      if (chance() < there)
+        within(into, 'cloth', own, builder => {
+          const around = [14, 9, 6][detail],
+            bundle = (foot, size, shade) => softBody(builder, foot, size, { around, chance, crease: 0.09, color: hue.map(v => v * shade) });
+          bundle([0, 0, 0], [broad, deep * 0.84, length], 1);
+          if (hood) bundle([0, deep * 0.55, -length * 0.31], [broad * 0.69, deep * 0.64, length * 0.4], 0.84);
+          if (sleeveLong)
+            for (const side of [-1, 1])
+              bundle(
+                [side * broad * 0.09, deep * 0.69, length * (0.14 + side * 0.14)],
+                [Math.min(broad * 0.8, sleeveLong), deep * 0.42, length * 0.27],
+                0.92,
+              );
+        });
+      return { hem: standAt(own, [0, deep * 0.42, length / 2], broad, deep) };
+    }
     if (chance() < there)
       within(into, 'cloth', own, builder => {
         clothSheet(builder, { across: shares([28, 12, 6][detail]), down: detail ? shares(5) : [0, 0.03, 0.05, 0.09, 0.13, 0.18, 0.24, 0.36, 0.5, 0.64, 0.78, 0.9, 1], at, color: () => hue, tone: (u, v) => 0.95 + 0.07 * Math.sin(-u * TAU * 7 + first) * v }); // prettier-ignore

@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { AUDIENCE, STUDIOS } from '../dress.js';
 
@@ -71,8 +72,7 @@ const walls = (washrooms, south) => ({
 const UPPER = walls(WASHROOMS, 'theatre');
 const STOREY = { height: 3.7, stairs: [STAIR] };
 
-const drawing = { use: 'drawingStudio' },
-  seminar = { use: 'seminarRoom' },
+const seminar = { use: 'seminarRoom' },
   painting = { use: 'paintingStudio' };
 // The two halves of the cinema share the same acoustic lining. Only the upper one has a lid.
 const CINEMA = {
@@ -331,11 +331,11 @@ export default {
         walls(WASHROOMS, 'film'),
         {
           north1: painting,
-          north2: drawing,
-          north3: drawing,
-          east1: drawing,
+          north2: DISPLAY,
+          north3: DRAWING,
+          east1: DRAWING,
           east2: painting,
-          east3: drawing,
+          east3: CLEARED,
           film: { ...CINEMA, over: 'film' },
           hall: {
             things: [
@@ -356,9 +356,9 @@ export default {
           north1: { use: 'photoStudio' },
           north2: seminar,
           north3: { use: 'darkroom' },
-          east1: drawing,
+          east1: DRAWING,
           east2: painting,
-          east3: drawing,
+          east3: DRAWING,
           theatre: LECTURE,
           hall: {
             things: [
@@ -378,10 +378,10 @@ export default {
         {
           north1: { use: 'classroom', towards: '+x' },
           north2: { use: 'computerRoom' },
-          north3: drawing,
-          east1: drawing,
+          north3: DRAWING,
+          east1: DRAWING,
           east2: painting,
-          east3: drawing,
+          east3: DRAWING,
           theatre: AUDITORIUM,
           hall: {
             things: [

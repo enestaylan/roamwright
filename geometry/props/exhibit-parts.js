@@ -3,10 +3,12 @@
  * a rail under the ceiling with lamps that point where they are told.
  *
  * ```js
- * import { displayScreen, framedPicture, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
+ * import { displayScreen, framedPicture, pictureSpace, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
  *
  * const { top } = plinth(into, { wide: 0.4, high: 1.05 });
  * vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+ * pictureSpace({ ceiling: true, high: 0.8, wireDrop: 0.2 }); // includes the top half of the rail
+ * framedPicture(into, { ceiling: true, wireDrop: 0.2, broad: 0, mount: 0, shows: 'poster' }); // a banner at an exhibition
  * framedPicture(into, { wireDrop: 0.6, shows: 'plan', broad: 0 }); // on wires from a picture rail
  * framedPicture(into, { wireDrop: 1.2, wide: 2, high: 1, shows: 'land' });
  * framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
@@ -117,7 +119,20 @@ const PALETTES = [
   [0x5d7f8c, 0xf0e6d0, 0xd06a4a, 0x26323a],
 ];
 
-/** A frame with its picture, mounted in a card or filled to the edge. Its joint is the middle of its back, on a wall. Joint: `face`. */
+const RAIL = 0.025; // metres from the lower edge of a picture rail to the ceiling
+
+/**
+ * Clearance for a framed picture, including its suspension and the prints on either face.
+ *
+ * @param {object} [options] The dimensions, `ceiling` and `wireDrop` of `framedPicture`.
+ * @returns {{wide: number, deep: number, high: number, back?: number}} Space in metres for `roomOf`.
+ */
+export function pictureSpace({ wide = 0.6, high = 0.8, thick = 0.03, wireDrop = 0, ceiling = false } = {}) {
+  const deep = Math.max(0.04, thick + 0.016);
+  return ceiling ? { wide, deep, high: high + wireDrop + (wireDrop ? RAIL / 2 : 0) } : { wide, deep: Math.max(0.04, thick), high, back: 0 };
+}
+
+/** A frame with its picture, mounted in a card or filled to the edge. Its joint is the middle of its back, on a wall, or the top of the rail on a ceiling. Joint: `face`. */
 export const framedPicture = definePart(
   'framedPicture',
   {
@@ -127,6 +142,7 @@ export const framedPicture = definePart(
     of: ['wood'], // its frame's stuff; 'iron'
     broad: [0.025, 0, 0.5, 'm'], // of the frame; 0 for a stretched canvas
     thick: [0.03, 0.004, 0.3, 'm'],
+    ceiling: [false], // hung from above and seen from both sides
     wireDrop: [0, 0, 10, 'm'], // from a rail down to the top of the frame
     wireColor: [0x88847f],
     mount: [0.07, 0, 0.5, 'm'], // the card round the picture
@@ -136,7 +152,11 @@ export const framedPicture = definePart(
     inks: [PALETTES], // the colours of one, or several lists of them of which its seed picks one
   },
   (into, own) => {
-    const { wide, high, frame, of, broad, thick, mount, shows, paper, inks, detail } = own;
+    const { wide, high, frame, of, broad, thick, mount, shows, paper, inks, detail, ceiling, wireDrop } = own;
+    if (ceiling) {
+      const drop = pictureSpace(own).high - high / 2;
+      own = { ...own, at: standAt(own, [0, -drop, -thick / 2]).at };
+    }
     within(
       into,
       'cloth',
@@ -157,12 +177,12 @@ export const framedPicture = definePart(
           );
         }
       });
-    if (own.wireDrop)
+    if (wireDrop)
       within(into, 'iron', own, builder => {
         const { plate, tube } = metalBench(builder, own, own.wireColor),
-          top = high / 2 + own.wireDrop,
+          top = high / 2 + wireDrop,
           out = thick / 2;
-        plate([-wide / 2, top, out], [wide / 2, top, out], 0.025, thick);
+        plate([-wide / 2, top, out], [wide / 2, top, out], RAIL, thick, ceiling ? { across: [0, 1, 0] } : undefined);
         for (const x of [-wide * 0.38, wide * 0.38])
           tube(
             [
@@ -174,18 +194,19 @@ export const framedPicture = definePart(
       });
     const inner = (broad + mount) * 2,
       sheet = { wide: Math.max(0.03, wide - inner), high: Math.max(0.03, high - inner) };
-    drawnSheet(into, {
-      artSeed: own.artSeed,
-      ...sheet,
-      at: standAt(own, [0, -sheet.high / 2, thick * 0.66]).at,
-      bone: own.bone,
-      shows,
-      paper,
-      inks,
-      curls: 0,
-      seed: own.seed,
-      detail,
-    });
+    for (const back of ceiling ? [false, true] : [false])
+      drawnSheet(into, {
+        artSeed: own.artSeed,
+        ...sheet,
+        at: standAt(own, [0, -sheet.high / 2, thick * (back ? 0.04 : 0.66)], undefined, undefined, { turn: back ? Math.PI : 0 }).at,
+        bone: own.bone,
+        shows,
+        paper,
+        inks,
+        curls: 0,
+        seed: own.seed + (back ? 1 : 0),
+        detail,
+      });
     return { face: standAt(own, [0, 0, thick], wide, undefined, { high }) };
   },
 );

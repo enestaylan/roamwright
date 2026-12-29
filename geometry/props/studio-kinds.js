@@ -6,12 +6,11 @@
  * @module
  */
 import { cardModel } from './card-models.js';
-import { displayScreen, framedPicture, plinth, spotRail, vitrine } from './exhibit-parts.js';
+import { displayScreen, framedPicture, pictureSpace, plinth, spotRail, vitrine } from './exhibit-parts.js';
 import { splayedLegs } from './fire-parts.js';
 import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from './studio-parts.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
-import { onWall } from './spread.js';
 
 // Warm earths, cool glazes and charcoal. The ground of an unfinished painting is still the paper.
 const PAINTS = [
@@ -153,7 +152,7 @@ export const STUDIO = {
     },
   },
   framedPicture: {
-    takesRoom: onWall(0.6, 0.04, 0.8),
+    takesRoom: pictureSpace,
     title: 'Framed picture',
     hangs: true,
     bars: false,

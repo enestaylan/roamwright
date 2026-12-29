@@ -6,16 +6,34 @@
  * @module
  */
 import { armLamp, cuttingSheet, lightTable, paintKit, pencilPot, planChest, toolBoard } from './atelier-parts.js';
+import { scroll } from './book-parts.js';
+import { hungCoat } from './coat-parts.js';
+import { openSatchel } from './satchel-part.js';
 import { cardModel } from './card-models.js';
 import { plinth } from './exhibit-parts.js';
 import { noticeBoard } from './notice-parts.js';
 import { plasterCast } from './plaster-parts.js';
 import { dryingRack, enlarger, etchingPress, laserCutter, screenTable, widePrinter } from './print-parts.js';
 import { draftingTable } from './studio-parts.js';
-import { onWall } from './spread.js';
+import { onWall, spread } from './spread.js';
 import { clothRolls, tailorsForm, floorLoom, sewingMachine, yarnCones } from './textile-parts.js';
 
 const SHEETS = [[0.594, 0.42], [0.42, 0.594], [0.594, 0.841], [0.42, 0.297], [0.297, 0.42], [0.21, 0.148], [0.148, 0.148]]; // prettier-ignore
+
+// Restrict the work to the back corner. Leave the front edge to the student's hands.
+const STUDIES = [
+  { recipe: { model: { part: cardModel, wide: 0.4, deep: 0.28, trees: 0 } } },
+  { recipe: { model: { part: cardModel, wide: 0.38, deep: 0.27, shows: 'quarter', trees: 2 } } },
+  { recipe: { roll: { part: scroll, long: 0.42, thick: 0.051 } } },
+  {
+    takesRoom: () => ({ wide: 0.42, deep: 0.31, high: 0.26 }),
+    recipe: { bag: { part: openSatchel, wide: 0.285, deep: 0.135, high: 0.24, strap: 0.021, leather: 0x473943 } },
+  },
+  {
+    takesRoom: () => ({ wide: 0.39, deep: 0.3, high: 0.14 }),
+    recipe: { jacket: { part: hungCoat, folded: true, broad: 0.33, long: 0.54, deep: 0.11, cloth: [0x3c4048, 0xaba290, 0x413132] } },
+  },
+];
 
 /** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
 export const ATELIER = {
@@ -52,6 +70,18 @@ export const ATELIER = {
     takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide, deep, high: high + 0.55 }),
     recipe: {
       table: { part: draftingTable, shows: ['plan', 'elevation', 'axonometric'] },
+      file: {
+        part: planChest,
+        on: 'table.under',
+        suspended: true,
+        drawers: 1,
+        tall: 0.075,
+        foot: 0,
+        open: 0,
+        metal: 0x322e30,
+        pull: 0x877772,
+      },
+      work: { part: spread, on: 'table.beside', things: STUDIES, mixed: true, count: 1, turned: 0.18, wide: null, deep: null },
       lamp: { part: armLamp, on: 'table.corner', reach: 0.5, high: 0.42 },
     },
   },

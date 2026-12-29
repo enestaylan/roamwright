@@ -146,9 +146,6 @@ export const JURY_ROOM = {
   style: { shellChair: { shell: 0x404147 } },
 };
 
-/** The white boards and red metal frames of the drawing studios. */
-export const DRAWING = { use: 'drawingStudio', style: { drawingPlace: { metal: 0x983e34, wood: 0xe8e4dc, tilt: 0.06 } } };
-
 const [desks, ...boards] = WORKPLACES.deskClassroom;
 const [stations, ...equipment] = WORKPLACES.computerRoom;
 

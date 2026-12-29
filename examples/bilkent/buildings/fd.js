@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { STUDIOS, STUDIO_PASSAGE } from '../dress.js';
@@ -116,8 +117,7 @@ const WALLS = {
 };
 const STOREY = { height: 3.7, stairs: STAIRS };
 
-const drawing = { use: 'drawingStudio' },
-  office = { use: 'office' },
+const office = { use: 'office' },
   seminar = { use: 'seminarRoom' },
   WASHROOM = {
     use: 'washroom',
@@ -251,7 +251,7 @@ export default {
           },
           south4: WASHROOM,
           far1: { use: 'cafe', floor: GREY, sides: { corridor: 'glass' } },
-          far2: drawing,
+          far2: DRAWING,
           farStairs: { things: underStairs([45.3, 56.5], Math.PI / 2) },
           far3: { use: 'supplyRoom' },
           corridor: { doors: [{ at: [35.2, 42.9], wide: 1.8, leaves: 2, look: STEEL, name: 'south-east' }] },
@@ -269,12 +269,12 @@ export default {
           north2: office,
           west: seminar,
           east1: seminar,
-          east2: drawing,
+          east2: DISPLAY,
           south1: { use: 'textileStudio' },
-          south2: drawing,
-          south3: drawing,
+          south2: DRAWING,
+          south3: CLEARED,
           south4: WASHROOM,
-          far1: drawing,
+          far1: DRAWING,
           far2: { use: 'textileStudio' },
           far3: office,
           cross: { doors: [{ at: [26, 30.7], wide: 1.6, leaves: 2, look: STEEL, name: 'upper north' }] },
@@ -292,13 +292,13 @@ export default {
           north2: office,
           west: seminar,
           east1: { use: 'printShop' },
-          east2: drawing,
+          east2: DRAWING,
           south1: { use: 'computerRoom' },
-          south2: drawing,
-          south3: drawing,
+          south2: DRAWING,
+          south3: DRAWING,
           south4: WASHROOM,
           far1: { use: 'textileStudio' },
-          far2: drawing,
+          far2: DRAWING,
           far3: office,
         },
         { signs: 'FD-2' },
@@ -312,14 +312,14 @@ export default {
           north1: office,
           north2: office,
           west: office,
-          east1: drawing,
-          east2: drawing,
+          east1: DRAWING,
+          east2: DRAWING,
           south1: { use: 'paintingStudio' },
           south2: { use: 'paintingStudio' },
-          south3: drawing,
+          south3: DRAWING,
           south4: WASHROOM,
           far1: { use: 'gallery' },
-          far2: drawing,
+          far2: DRAWING,
           far3: office,
         },
         { signs: 'FD-3' },

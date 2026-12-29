@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
@@ -80,8 +81,7 @@ const STOREY = { height: 3.7, stairs: [STAIR] };
 // Paired desks in the flat classrooms, with the board on the partition away from the windows.
 const EAST = { ...PAIRED_DESKS, towards: '+x' },
   WEST = { ...PAIRED_DESKS, towards: '-x' };
-const drawing = { use: 'drawingStudio' },
-  office = { use: 'office' },
+const office = { use: 'office' },
   seminar = { use: 'seminarRoom' },
   WASHROOM = {
     use: 'washroom',
@@ -225,13 +225,13 @@ export default {
         WALLS,
         {
           ...ROOMS,
-          north1: drawing,
-          north2: drawing,
+          north1: DRAWING,
+          north2: DRAWING,
           north3: { use: 'modelShop' },
           south1: seminar,
           south2: seminar,
-          large: drawing,
-          court: drawing,
+          large: DISPLAY,
+          court: CLEARED,
           hall: { ...COLUMNS, things: HUNG },
         },
         { signs: { south1: 'FC-109', north1: 'FC-111', north2: 'FC-113', large: 'FC-117', north3: 'FC-120', court: 'FC-123' } },
@@ -243,13 +243,13 @@ export default {
         WALLS,
         {
           ...ROOMS,
-          north1: drawing,
-          north2: drawing,
+          north1: DRAWING,
+          north2: DRAWING,
           north3: { use: 'photoStudio' },
           south1: EAST,
           south2: { use: 'computerRoom' },
-          large: drawing,
-          court: drawing,
+          large: DRAWING,
+          court: DRAWING,
           hall: { ...COLUMNS, things: HUNG },
         },
         { signs: { south1: 'FC-209', large: 'FC-217', north3: 'FC-220', court: 'FC-223' } },
@@ -263,11 +263,11 @@ export default {
           ...ROOMS,
           north1: { use: 'paintingStudio' },
           north2: { use: 'paintingStudio' },
-          north3: drawing,
+          north3: DRAWING,
           south1: office,
           south2: office,
           large: { use: 'gallery' },
-          court: drawing,
+          court: DRAWING,
           hall: { ...COLUMNS, things: HUNG },
         },
         { signs: {} },

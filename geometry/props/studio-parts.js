@@ -7,6 +7,8 @@
  * import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
  *
  * const { board } = draftingTable(into, { tilt: 0.35 }); // a `drawnSheet` lies on it by that joint
+ * draftingTable(into, { tilt: 0, rule: false, sideSpace: 0.48 }); // a place beside the drawing for a model
+ * buildThing(into, 'drawingPlace', { tilt: 0, rule: false, sideSpace: 0.52, lamp: null }); // file under the board
  * frameEasel(into, { high: 2.2 });
  * backdropSweep(into, { wide: 2.7, paper: 0xdedbd4 });
  * cameraBody(into, { bodyWidth: 0.08, length: 0.05, finder: false, grip: false }); // compact camera
@@ -24,6 +26,7 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
@@ -34,7 +37,7 @@ import { writeShared } from './shared-corners.js';
 import { turnedAt } from './turned.js';
 import { timber } from './timber.js';
 
-/** A table whose board tilts, a rule across it on its cords and a sheet pinned to it. One sits at +z. Joints: `board`, the board's face; `place`. */
+/** A table whose board tilts, a rule across it on its cords and a sheet pinned to it. One sits at +z. Joints: `board`, `top`, `corner`, `place`. A level board also has `under` for drawers and `beside` for work. */
 export const draftingTable = definePart(
   'draftingTable',
   {
@@ -43,8 +46,10 @@ export const draftingTable = definePart(
     high: [0.86, 0.3, 1.4, 'm'], // of the board's middle
     tilt: [0.28, 0, 1.4, 'radians'],
     rule: [true],
+    sideSpace: [0, 0, 3, 'm'], // reserve this much to the right of a drawing on a level table without a sliding rule
+    inUse: [1, 0, 1], // share of boards with work beside the sheet
     artSeed: drawnSheet.takes.artSeed,
-    shows: [['plan']], // what is drawn on its sheet, as `drawnSheet` takes it; null for none
+    shows: [['plan']], // what is drawn on its sheet, as `drawnSheet` takes it; false for none
     paper: [0xf4f2ea],
     of: ['iron'], // its frame's stuff; 'wood', trestles of the same shape
     metal: [0x3a3f43],
@@ -54,16 +59,28 @@ export const draftingTable = definePart(
   (into, own) => {
     const { wide, deep, high, tilt, rule, shows, paper, of, metal, wood, detail } = own,
       face = standAt(own, [0, high, 0]).at.multiply(new Matrix4().makeRotationX(tilt)),
-      on = { ...own, at: face };
+      on = { ...own, at: face },
+      free = tilt || rule || mulberry32(own.seed)() >= own.inUse ? 0 : Math.min(wide / 2, own.sideSpace),
+      fixed = !tilt && wide >= 0.7 && deep >= 0.55;
     within(into, 'wood', on, builder => {
       const { board } = joinersBench(builder, own, wood);
       board([-wide / 2, -0.0125, 0], [wide / 2, -0.0125, 0], deep, 0.025);
-      board([-wide / 2, 0.006, deep / 2 - 0.012], [wide / 2, 0.006, deep / 2 - 0.012], 0.022, 0.014); // the ledge that keeps a pencil
+      if (tilt) board([-wide / 2, 0.006, deep / 2 - 0.012], [wide / 2, 0.006, deep / 2 - 0.012], 0.022, 0.014); // the ledge that keeps a pencil
     });
     within(into, of, own, builder => {
       const { plate } = metalBench(builder, own, metal),
         x = wide * 0.4,
         under = high - 0.04;
+      if (fixed) {
+        // Four corner posts leave a clear span under the board for a shallow plan file.
+        for (const side of [-1, 1]) {
+          const u = side * (wide / 2 - 0.046),
+            v = deep / 2 - 0.046;
+          for (const z of [-v, v]) plate([u, 0, z], [u, high - 0.024, z], 0.028, 0.028);
+          plate([u, high * 0.19, -v], [u, high * 0.19, v], 0.022, 0.022);
+        }
+        return;
+      }
       for (const side of [-1, 1]) {
         plate([side * x, 0.02, -deep * 0.42], [side * x, 0.02, deep * 0.42], 0.05, 0.04);
         plate([side * x, 0.03, 0], [side * x, under, 0], 0.05, 0.07);
@@ -76,13 +93,14 @@ export const draftingTable = definePart(
       }
       plate([-x, high * 0.32, 0], [x, high * 0.32, 0], 0.05, 0.03);
     });
-    const sheet = { wide: Math.min(wide * 0.7, 0.9), high: Math.min(deep * 0.78, 0.62) };
+    const breadth = Math.min(wide * 0.7, 0.9, (wide - free) * 0.9),
+      sheet = { wide: breadth, high: Math.min(deep * 0.78, free ? breadth / Math.SQRT2 : 0.62) };
     if (shows)
       drawnSheet(into, {
         artSeed: own.artSeed,
         ...sheet,
         // it lies on the board: its foot towards whoever draws
-        at: face.clone().multiply(new Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, 0.001, sheet.high / 2 - 0.02)),
+        at: face.clone().multiply(new Matrix4().makeRotationX(-Math.PI / 2).setPosition(-free / 2, 0.001, sheet.high / 2 - 0.02)),
         bone: own.bone,
         shows,
         paper,
@@ -97,6 +115,8 @@ export const draftingTable = definePart(
       });
     return {
       board: { at: face, wide, deep, bone: own.bone },
+      under: fixed ? [standAt(own, [0, high - 0.025, 0], wide - 0.13, deep - 0.09)] : [],
+      beside: free > 0.06 && deep >= 0.65 ? [standAt(on, [(wide - free) / 2, 0, -deep * 0.18], free - 0.04, deep * 0.55)] : [],
       // level, where the hands of one who sits at it are
       top: standAt(own, [0, high - Math.sin(tilt) * deep * 0.22, deep * 0.22], wide, deep * 0.55),
       place: standAt(own, [0, 0, deep / 2 + 0.3], undefined, undefined, { turn: Math.PI }),

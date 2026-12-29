@@ -5,6 +5,7 @@
  * ```js
  * import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
  *
+ * noticeBoard(into, { wide: 2.4, high: 1.56, full: 1, sizes: [[0.594, 0.841], [0.42, 0.594]] }); // fill down to the smaller format
  * noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
  * noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
  * noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
@@ -30,19 +31,33 @@ const OVER = 0.0075, // metres one sheet hangs over the next, with all that is d
 // Where the sheets hang: columns filled from the top, each as wide as its widest sheet.
 function pinned(wide, high, full, sizes, chance) {
   const places = [],
-    gap = 0.03;
+    gap = 0.03,
+    formats =
+      full === 1 &&
+      sizes.flatMap(([w, h]) => [
+        [w, h],
+        [h, w],
+      ]);
   let x = gap;
   while (x < wide - 0.12) {
     let y = high - gap - 0.03 * chance(),
       broad = 0;
+    const fits = ([a, b]) => x + a <= wide - gap / 2 && y - b >= gap / 2;
     while (y > 0.16) {
       const [w, h] = sizes[Math.floor(chance() * sizes.length)],
-        lies = chance() < 0.2,
-        [across, tall] = lies ? [h, w] : [w, h];
-      if (x + across > wide - gap / 2 || y - tall < gap / 2) {
-        y -= 0.1;
-        continue;
+        lies = chance() < 0.2;
+      let paper = lies ? [h, w] : [w, h];
+      if (!fits(paper)) {
+        // Where every space is wanted, try the other formats before leaving the foot of a column bare.
+        if (full === 1) {
+          paper = formats.find(fits);
+          if (!paper) break;
+        } else {
+          y -= 0.1;
+          continue;
+        }
       }
+      const [across, tall] = paper;
       if (chance() < full) {
         places.push({ x: x + across / 2 - wide / 2, y: y - tall, wide: across, high: tall });
         broad = Math.max(broad, across);

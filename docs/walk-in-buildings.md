@@ -367,6 +367,23 @@ a `framedPicture`, on an `easelWithCanvas`, a `draftingTable` or a `drawingPlace
 The stands, pins and seats stay put. Give `shows` a subject such as `'figure'` or `'stillLife'`, or a list to choose from
 such as `['plan', 'elevation', 'axonometric']`. For a loose sheet, pass the same options to `drawnSheet`.
 
+A level `drawingPlace` (`tilt: 0`) has a file under its board. For a model workshop set
+`style: { drawingPlace: { tilt: 0, rule: false, sideSpace: 0.52, inUse: 0.7, lamp: null } }`.
+Seven tables in ten leave half a metre beside the drawing for a model, rolled plan, satchel or folded coat.
+The `work` row takes the options of `spread`, including your own `things`. Set `file: null` to leave the space under the board open.
+A drafting rule or tilted board keeps loose objects off. A `planChest` with `suspended: true` fits under a shelf by its top.
+A `hungCoat` with `folded: true` rests on a surface.
+
+For a row of prints read from both sides use a ceiling rule. The top of the rail touches the ceiling.
+`pictureSpace` includes the wires and rail in the space kept clear. Set the largest dimensions in `told` if they vary.
+
+```js
+const prints = {
+  thing: 'framedPicture', at: 'ceiling', every: 2.5,
+  told: { ceiling: true, wireDrop: 0.18, high: 0.85, wide: 0.5, broad: 0, mount: 0, shows: 'poster' },
+};
+```
+
 For a room lit by its fittings, set `lamps: null` and give the fitting its own light. A row in `things` such as
 `{ thing: 'spotRail', places: [[2, 3, Math.PI / 2]], y: 3, wide: 4, bakedLight: { power: 1.6, range: 7 } }`
 lights the room from each lamp on the track. `bakedLight` takes a joint name (`joint: 'lamps'` by default), a
