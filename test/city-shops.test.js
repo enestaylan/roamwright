@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { stairOf, buildEmbankment } from '../geometry/towns/city-embankment.js';
+import { stairOf, buildEmbankment, buildQuay, postHeads } from '../geometry/towns/city-embankment.js';
 import { buildHouse } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
@@ -161,4 +161,19 @@ test('head lamps are drawn round the viewer, and by day nothing is', () => {
   assert.deepEqual(drawn, [1]);
   assert.equal(uniforms.uBeamRect.value.z, 0);
   beams.dispose();
+});
+
+test('the heads of the mooring posts are where the quay sets them', () => {
+  const faces = new CityFaces(),
+    line = [[0, 0], [30, 0], [30, 25]], // prettier-ignore
+    heads = postHeads(line, { y: 1.5 });
+  buildQuay(faces, line, { level: -1.5, railed: false, bollards: 9, y: 1.5 });
+  const { position } = faces.parts();
+  assert.equal(heads.length, 5);
+  for (const { x, y, z } of heads) {
+    let near = Infinity;
+    for (let i = 0; i < position.length; i += 3)
+      near = Math.min(near, Math.hypot(position[i] - x, position[i + 1] - y, position[i + 2] - z));
+    assert.ok(near < 0.03, `${near} m off`);
+  }
 });

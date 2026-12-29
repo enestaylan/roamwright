@@ -6714,9 +6714,9 @@ quills(into, { count: 3, long: 0.3, feather: 0x1c1c24 }); // a crow's
 bookRow(into, { wide: 0.8 });
 ```
 
-## Bread, fruit, nuts, cans or bottles set out on a shelf in a street
+## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
-`layGoods` of `geometry/towns/cart-goods.js`. What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles. `layGoods` fills a shelf of any size with one of them. Worker-safe.
+`layGoods` of `geometry/towns/cart-goods.js`. What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles, flowers in buckets. `layGoods` fills a shelf of any size with one of them. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -9002,7 +9002,7 @@ scene.add(steam.mesh);
 onFrame(seconds => steam.update(seconds, 1)); // 1 by day, 0 by night
 ```
 
-**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 

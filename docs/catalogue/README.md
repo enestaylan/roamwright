@@ -602,7 +602,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [bones lying about over an open ground](part.md#bones-lying-about-over-an-open-ground): `strewBones`
 - [bones, splinters or spent arrows flying through the air](part.md#bones-splinters-or-spent-arrows-flying-through-the-air): `stickShower`
 - [books on a shelf of my own, a scroll, papers, a bunch of feathers](part.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers): `bookRow`
-- [bread, fruit, nuts, cans or bottles set out on a shelf in a street](part.md#bread-fruit-nuts-cans-or-bottles-set-out-on-a-shelf-in-a-street): `layGoods`
+- [bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street](part.md#bread-fruit-nuts-cans-bottles-or-cut-flowers-set-out-on-a-shelf-in-a-street): `layGoods`
 - [breakers over a reef or a bar at a river's mouth](part.md#breakers-over-a-reef-or-a-bar-at-a-rivers-mouth): `createReefSurf`
 - [broad or far things that cast a shadow at the high levels only](part.md#broad-or-far-things-that-cast-a-shadow-at-the-high-levels-only): `createCastSwitch`
 - [broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen](part.md#broken-pottery-lying-about-on-a-rubbish-heap-a-ruin-or-the-floor-of-a-kitchen): `potsherd`
@@ -890,6 +890,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it is, or vary it by its options.
 
 - [a beast bound to a cross or a rack, alive](whole.md#a-beast-bound-to-a-cross-or-a-rack-alive): `createBoundFigure`
+- [a boat at a quay that fries fish, or sells fruit or flowers, lit all evening](whole.md#a-boat-at-a-quay-that-fries-fish-or-sells-fruit-or-flowers-lit-all-evening): `sellingBoat`
 - [a car, a bus, a lorry, a tram of today or a vehicle of my own](whole.md#a-car-a-bus-a-lorry-a-tram-of-today-or-a-vehicle-of-my-own): `buildVehicle`
 - [a cart, a barrow or a wagon of one's own to sell from in a street](whole.md#a-cart-a-barrow-or-a-wagon-of-ones-own-to-sell-from-in-a-street): `cartForm`
 - [a cart, a wagon or a coach, of the engine or of my own parts](whole.md#a-cart-a-wagon-or-a-coach-of-the-engine-or-of-my-own-parts): `buildCart`

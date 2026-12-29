@@ -11,6 +11,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFarShore } from 'roamwright/geometry/towns/far-shore.js';
 import { bridgeGlows, buildRoadBridge } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+import { floodsRound } from 'roamwright/rendering/light/flood-light.js';
 import { RENDER_LAYERS } from 'roamwright/rendering/gpu/context.js';
 import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
 import { createCityWater } from 'roamwright/rendering/towns/city-water.js';
@@ -30,13 +31,13 @@ import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { CREDITS } from '../galata-ground/map.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
-import { FAR, lightsOf, shrinesOf } from './far.js';
+import { FAR, FLOODLIT, lightsOf, shrinesOf } from './far.js';
 import { bringLife } from './life.js';
 import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
 import { places, views } from './place.js';
-import { BRIDGE, LANDING, bridgeDecks, quayGarlands, roadwayAt } from './quay.js';
+import { BRIDGE, LANDING, bridgeDecks, cookGlows, quayGarlands, roadwayAt } from './quay.js';
 import { soundsOfTown } from './sounds.js';
 import { garlandsOf } from './square.js';
 import { queueRopes, raiseTower, towerFloods } from './tower.js';
@@ -111,13 +112,15 @@ async function build(world) {
       reach: { near: 130, over: 70 },
       matchTarget: () => world.picture?.post.sceneRT ?? null,
     }),
-    far = cityMesh(
-      buildFarShore({ things: [...FAR, ...shrinesOf(SHRINES, readMapLine)], heightAt: (x, z) => Math.max(0, hill.heightAt(x, z)), seed }),
-      solid,
-    );
+    overSea = (x, z) => Math.max(0, hill.heightAt(x, z)),
+    farOf = (things, stuff) => cityMesh(buildFarShore({ things, heightAt: overSea, seed }), stuff),
+    far = [
+      farOf([...FAR.filter(thing => !FLOODLIT.includes(thing)), ...shrinesOf(SHRINES, readMapLine)], solid),
+      farOf(FLOODLIT, createCityMaterial(uniforms, { floods: floodsRound(FLOODLIT, { heightAt: overSea }) })),
+    ];
   camera.layers.enable(RENDER_LAYERS.unmirrored);
-  far.castShadow = false;
-  group.add(far);
+  for (const mesh of far) mesh.castShadow = false;
+  group.add(...far);
   raiseBridge(group);
   const { decks } = createQuayside({ group, material: solid, glass: createCityGlass(glassUniforms), ...QUAYSIDE }),
     shores = createShoreLights({ group, uniforms, rows: lightsOf(hill.heightAt) });
@@ -135,7 +138,7 @@ async function build(world) {
   lightStreets(uniforms, {
     items: quarter.fittings.items,
     houses: quarter.houses,
-    more: [...lit, ...bridgeGlows(BRIDGE.spec, BRIDGE.form), ...lines.flatMap(line => garlandGlows(line, hill.heightAt))],
+    more: [...lit, ...bridgeGlows(BRIDGE.spec, BRIDGE.form), ...cookGlows, ...lines.flatMap(line => garlandGlows(line, hill.heightAt))],
   });
   addHouses(world.spaces, [
     ...quarter.houses.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 6, y1: y + height })),

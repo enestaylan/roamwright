@@ -27,6 +27,25 @@ scene.add(captive.group);
 
 **Gives back:** The figure: its `group`, `hi` and `lo`, its `height` and `kind`.
 
+## A boat at a quay that fries fish, or sells fruit or flowers, lit all evening
+
+`sellingBoat` of `geometry/vehicles/selling-boat.js`. Boats that lie at a quay and sell from their decks: a broad hull with a counter towards the land, a roof over it and strings of bulbs from bow to stern. One that fries fish, one heaped with fruit, one with flowers; any goods, colours and name. A row of `sellingBoat` is one of `createMooredBoats`.
+
+```js
+import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+
+const quay = [[0, 0], [60, 4]]; // its edge, the water to the right of it
+const boats = [
+  sellingBoat('fryer', { on: quay, at: 8, name: 'FISH & BREAD', hull: 0x20497a }),
+  sellingBoat('fruit', { on: quay, at: 24, name: 'ORANGES', paint: 0x2f6a3a }),
+  sellingBoat({ ...SELLING_BOATS.flowers, long: 6 }, { on: quay, at: 40, paint: 0x8a3a5a }),
+];
+const glows = boats.flatMap(boat => sellingGlows(boat)); // her light on the paving, for `lightStreets`
+const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells and who waits, for `createStreetLife`'s `stayers`
+```
+
+**Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
 ## A car, a bus, a lorry, a tram of today or a vehicle of my own
 
 `buildVehicle` of `geometry/vehicles/vehicle-build.js`. Builds a vehicle of today from the recipe of its kind (`vehicle-kinds.js`): its body, cut into panels, with all that is fixed to it and seen in it, at five levels of detail, ready to be drawn many times over; and tells its shape: where its axles and its seats are. Worker-safe.
@@ -244,7 +263,7 @@ buildStreetCart(faces, { base: 'barrow', paint: 0x2f5d3a, goods: [{ what: 'fruit
 smoke.length; // 1: where to let it rise
 ```
 
-**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`.
+**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A footbridge that hangs over a river
 
@@ -1038,6 +1057,7 @@ update(3.4); // seconds since it left; it goes along +z
 `boatsAlong` of `rendering/vehicles/moored-boats.js`. Boats that lie at a quay or at anchor and are rocked by the water, each in its own time: small ones quicker than large ones, all of them more in a wind. Any forms of `work-boat.js`, or any other faces built round a hull.
 
 ```js
+import { WORK_BOATS } from 'roamwright/geometry/vehicles/work-boat.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { boatsAlong, createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
 
@@ -1047,10 +1067,17 @@ const boats = createMooredBoats({
   boats: [
     { form: 'fishing', x: 0, z: 4, yaw: 1.57 },
     { form: 'dinghy', x: 6, z: 3.4, yaw: 1.5, colours: { hull: 0x2f6a5a }, line: [6, 1.4, 1] }, // made fast to a post on the quay
+    // one that sells from her deck, under strings of bulbs
+    {
+      ...{ form: { ...WORK_BOATS.launch, house: undefined, awning: undefined, deck: 0.7 }, x: 24, z: 6, yaw: 1.57 },
+      aboard: [{ form: { base: 'grill', wheels: { count: 0 }, clear: 0, name: 'FISH' }, y: 0.7, turn: Math.PI / 2 }],
+      strings: [{ from: [0, 3.4, -5], to: [0, 3.4, 5], posts: 2.7 }],
+    },
     ...boatsAlong([[10, 4], [60, 9]], { out: 2.4, forms: ['fishing', 'fishing', 'launch'], every: 13, seed: 3 }),
   ],
 });
 boats.update(seconds); // each frame
+boats.smoke; // [[x, y, z]]: over whose grills it rises, for `createSteam`
 ```
 
 **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).

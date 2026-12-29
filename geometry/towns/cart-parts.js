@@ -98,6 +98,7 @@ export function layWheels(faces, form, plain = false) {
     four = count > 2,
     middle = at <= 0.15,
     sides = plain ? 12 : spokes ? 32 : 26;
+  if (!count) return;
   for (const u of four ? [-half * at, half * at] : [half * at]) {
     for (const side of [-1, 1]) {
       tyre(faces, [u, radius, side * (back + (four ? -0.08 : 0.07))], { radius, spokes, sides });

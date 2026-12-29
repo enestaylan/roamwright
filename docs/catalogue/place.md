@@ -181,7 +181,7 @@ const things = [
 const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -2469,6 +2469,8 @@ buildEmbankment(faces, [0, 0], [60, 0], { level: -4, stairs: [20] }); // a river
 // a harbour's quay along its shore, low, with boats at it, and open where a bridge begins
 buildQuay(faces, [[0, 40], [70, 46], [110, 30]], { level: -1.5, railed: false, bollards: 9, tyres: 4.5, y: 1.5, open: [[30, 52]] });
 ```
+
+**Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
 ## The furniture of a room told in a plan
 
