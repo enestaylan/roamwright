@@ -7,7 +7,7 @@
  * flyerIn(world); // null: nobody flies
  * ```
  *
- * @level world
+ * @level page
  * @module
  */
 import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
