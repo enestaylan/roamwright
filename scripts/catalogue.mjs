@@ -235,6 +235,8 @@ export function readComponent(path, source) {
     );
   else if (!LEVELS[level]) wrong.push(`${path}: @level ${level || 'is empty'}: it is one of ${ORDER.join(', ')}`);
   if (need === null) return found;
+  // the need is the words of a link in the pages, which end at the first closing bracket
+  if (/[[\]]/.test(need)) wrong.push(`${path}: its need holds square brackets, which break the links that carry it: say it without`);
   const exampled = [...source.matchAll(/\/\*\*[\s\S]*?\*\//g)]
       .map(([comment]) => tagText(plain(comment).replaceAll('```js', ''), 'example'))
       .find(Boolean),
