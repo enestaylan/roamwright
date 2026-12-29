@@ -4,6 +4,8 @@
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { ironCover } from 'roamwright/geometry/ground/drains.js';
+import { segmentDistance } from 'roamwright/geometry/ground/path-field.js';
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { acrossRoad, crossingApron, roadBrightness, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
@@ -73,13 +75,29 @@ const ENGINEERING = [-17.2, -416.8],
  */
 export const hasPaintedRing = line => polygonArea(line) < 0 && [ENGINEERING, SPLITTER].some(point => insidePolygon(line, ...point));
 
+// the pieces of the avenue by where they lie, for some ten thousand points of kerbs ask: `r` as far as each reaches past its middle
+const pieces = new PointBuckets(
+  ROUND_ROADS.filter(({ isAvenue }) => isAvenue).flatMap(({ line, width }) =>
+    line.slice(1).map((to, i) => {
+      const from = line[i],
+        away = width / 2 + AT_KERB;
+      return {
+        ...{ from, to, away, x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2 },
+        r: Math.hypot(to[0] - from[0], to[1] - from[1]) / 2 + away,
+      };
+    }),
+  ),
+  16,
+  ({ r }) => r,
+);
+
 /**
  * @param {number[][]} line A closed kerb of the road sheet, in metres.
  * @returns {boolean} Whether it goes round a reservation or an island of the avenue, whose ground is told here and is grass where nothing is.
  */
 export function isReservation(line) {
   if (polygonArea(line) >= 0) return false;
-  const isAtKerb = point => ROUND_ROADS.some(road => road.isAvenue && nearestOnLine(road.line, ...point).away < road.width / 2 + AT_KERB);
+  const isAtKerb = ([x, z]) => pieces.some(x, z, 0, ({ from, to, away }) => segmentDistance(x, z, from, to) < away, true);
   return line.filter(isAtKerb).length > line.length / 2; // (the rest is where another road comes in, or its nose)
 }
 
