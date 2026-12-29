@@ -395,6 +395,19 @@ lateenYard(boat, { at: yard.at, fits: yard, sail: 0x9c3b2a });
 
 **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
 
+## A boiling kettle, a steam oven, a dishwasher, a tea urn, a juice dispenser, an air duct, a floor drain
+
+`steamOven` of `geometry/props/canteen-machine-parts.js`. The machines of a kitchen that feeds hundreds: a kettle that tilts, an oven of many trays, a washer with a hood that lifts, a tap for tea or for juice, the ducts under its ceiling and the drains in its floor. Each stands upright at its joint, x across and its front, where one works at it, to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { airDuct, steamOven } from 'roamwright/geometry/props/canteen-machine-parts.js';
+
+const into = new GeometryBuilder();
+steamOven(into, { high: 1.9, trays: 10 });
+airDuct(into, { long: 8, round: true, wide: 0.35 }); // it hangs under its joint, along x
+```
+
 ## A bone, a rib cage, a skeleton of my own
 
 `ribcage` of `geometry/props/skeleton-parts.js`. Bones: a long bone, one from a point to another, a cage of ribs on its spine, hips, the bones of an arm or a leg as they lie, a fish's barbed spine. All lie on the ground, along x, the head to +x, as what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
@@ -2009,6 +2022,19 @@ earth.at(3); // the water stands three metres high
 
 **Gives back:** `take`, `mesh`, `ridges`, `at`.
 
+## A floor in stripes of two colours
+
+`stripedFloor` of `geometry/premises/floor-stripes.js`. A floor laid in bands of two stuffs by turns, stone or boards: which of its parts are of the one, and which of the other. The bands are counted from the plan's own middle, so that they run on from room to room. Worker-safe.
+
+```js
+import { stripedFloor } from 'roamwright/geometry/premises/floor-stripes.js';
+
+const { own, other } = stripedFloor([[[0, 0], [0, 3], [4, 3], [4, 0]]], { wide: [0.9, 0.3], along: 'x' });
+other.length; // 2: bands 0.3 m broad that run along x, each after 0.9 m of the floor's own
+```
+
+**Gives back:** Convex parts again.
+
 ## A floor of mosaic in panels, each with its own picture, without end or for a hall; a picture of my own laid in small stones; a hole broken in a floor
 
 `createMosaicFloor` of `rendering/land/mosaic-floor.js`. A floor of mosaic that runs to the horizon: square panels of small coloured stones, each with a picture of its own inside a border, set in dark grout. The panels are drawn once on a sheet, and the card picks one of them for each place of the floor, so none repeats beside itself. One panel can be a picture of your own, laid in the same stones; and holes can open in the floor, which is an inch thick over nothing.
@@ -3152,6 +3178,17 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 fieldstoneWall(into, { round: 14, open: 3 }); // once round a yard, open to the front
 barredGate(into, { ahead: 14, wide: 2.8, ajar: 0.7 });
+```
+
+## A low wall or a screen between two parts of one room, a balustrade of masonry, a bed of plants that parts a hall
+
+`lowWall` of `geometry/props/room-divider-parts.js`. What parts a large room without shutting it: a low wall with a coping, which may hold earth for plants along its top, or a screen of glass. It stands upright at its joint, x along it, alike from both sides.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
+
+lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
 ```
 
 ## A lump of ice, or icicles under an eave
@@ -5826,6 +5863,19 @@ coneRoof(into, { at: eaves.at, fits: eaves, rise: 3, roof: 0x8c4c38 });
 
 **Shown by:** [small-world-mill.js](../../examples/small-world-mill.js).
 
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+
+`lidBin` of `geometry/props/cleaning-parts.js`. What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
+
+const into = new GeometryBuilder();
+lidBin(into, { round: true, wide: 0.5, high: 0.7, opened: 0 });
+mopBucket(into, { color: 0x2f6fb0 });
+```
+
 ## A waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty
 
 `waterskin` of `geometry/props/waterskin-part.js`. A skin for water or wine, lying where it was put down: the hide of a small beast sewn along its sides, a neck of horn with its stopper, and the cord it is carried by. The one a figure holds upright in its hand is the thing `heldWaterskin`.
@@ -7505,6 +7555,19 @@ const husk = createLitRimStone({ opacity: 0.4 }); // seen through, but for its r
 ```
 
 **Gives back:** Two of one look share their program.
+
+## Ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card
+
+`hookRail` of `geometry/props/cookware-parts.js`. What lies and hangs about where many are cooked for: a rail of ladles, a rack of knives, a board with something cut on it, dishes in a pile, glasses in a rack, a stand with salt and napkins, a card that tells a price. Each stands upright at its joint, x across and its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { dishPile, hookRail } from 'roamwright/geometry/props/cookware-parts.js';
+
+const into = new GeometryBuilder();
+dishPile(into, { count: 30, wide: 0.24 }); // plates
+hookRail(into, { wide: 0.8, tools: ['pan', 'pan', 'whisk'] }); // its joint is on the wall
+```
 
 ## Leaves on a tree or a shrub of my own, a dry palm frond on the ground
 
