@@ -126,9 +126,11 @@ export function plumageOf(kind, look = {}) {
   /** A flight feather, by its place in the wing (bird-frame.js), t along it and k from its near edge to its far one. */
   function quill(f, t, k, own) {
     let col = dim(flight, 0.94 + 0.12 * own);
-    if (f.kind === 'tertial') col = mixed(col, wing, 0.7);
-    else if (colours.bases)
-      col = mixed(col, colours.bases, (1 - sstep(0.46, 0.7, t)) * (0.8 + 0.2 * own) * (f.kind === 'primary' ? 1 : 0.6));
+    // towards the body the flight feathers take the wing's own colour, a little more with each
+    const inner = f.kind === 'tertial' ? 1 : f.kind === 'secondary' ? sstep(0.35, 1, f.at) : 0;
+    if (colours.bases && f.kind !== 'tertial')
+      col = mixed(col, colours.bases, (1 - sstep(0.46, 0.7, t)) * (0.8 + 0.2 * own) * (f.kind === 'primary' ? 1 : 0.6 * (1 - inner)));
+    if (inner) col = mixed(col, wing, 0.7 * inner);
     if (k < 0) col = dim(col, 0.92);
     if (k === 0) col = dim(col, 0.8); // the shaft
     if (tips && f.kind === 'primary') {

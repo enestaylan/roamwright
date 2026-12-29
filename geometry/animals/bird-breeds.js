@@ -214,7 +214,7 @@ export const BIRD_BREEDS = Object.freeze({
     title: 'eagle',
     breed: {
       ...{ like: 'hawk', mass: 4.3, span: 2.1, wing: 0.64, chord: 0.345, area: 0.6, fingers: 7, secondaries: 17 },
-      ...{ tail: 0.315, fork: -0.05, tailWide: 0.05, trunk: 0.3 },
+      ...{ tail: 0.315, fork: -0.16, tailWide: 0.05, trunk: 0.3 },
       ...{ head: [0.09, 0.0385, 0.0415], neck: 0.115, neckWide: 0.76, stout: 1.2, eye: 0.215, brow: 1, nape: 1 },
       ...{ bill: { length: 0.045, depth: 0.033, width: 0.0225, hook: 0.9, gonys: 0.04 } },
       ...{
