@@ -14,7 +14,9 @@
 import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
 
 /**
- * @param {object} world What `createWorld` makes: its `renderer`, and by the time a frame is drawn its `page`, `picture`, `quality` and `workers`.
+ * @param {{ renderer: object, page: { edges: { numbers: { isShown: () => boolean } }, readOut: (sample: object) => void }, picture?: object, quality?: object,
+ *   workers?: object }} world What `createWorld` makes, or as much of it: its `renderer`, and by the time a frame is drawn its `page` (whether the box is on
+ *   show, and what is told each reading), `picture`, `quality` and `workers`.
  * @param {{ timeCard: () => (() => void) | null, cardWork: () => number | null }} [card] The card's clock (`createGpuTiming`) where the page has one
  *   already; one is made as the numbers are first shown.
  * @returns {{ page: { measureMemory: () => object | null, workerCount: () => number }, loop: { timeCard: () => (() => void) | null, onReadout: (reading: object) => void } }}
