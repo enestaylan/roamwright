@@ -1,18 +1,23 @@
 /**
- * The divided road past the two gates, in the direction of travel. Keep the points at the side roads and the split before the lights, even on a straight stretch.
+ * The divided road past the two gates and the arms of its two sets of lights, in the direction of travel. Keep the points at the side roads and the split before the lights, even on a straight stretch.
  * Widths estimated from the lanes and the kerbs. Coordinates as in map.js.
  *
  * Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0).
  * Changed by joining consecutive ways, shortening branches and easing the lines apart where the map leaves no room for the planted median.
+ * The points of the map are kept and a curve is laid through them.
  * @module
  */
 
+import { curvedLine } from 'roamwright/math/plane/curve.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+
 const WEST = 'Prof. Dr. İlber Ortaylı Caddesi',
   EAST = 'İhsan Doğramacı Bulvarı',
-  GATE = '1600. Cadde';
+  GATE = '1600. Cadde',
+  NORTH = '1597. Cadde';
 
-/** From the west road above Engineering, past the main gate and the two sets of lights, then down to the east gate. */
-export const AVENUE = [
+/* From the west road above Engineering, past the main gate and the two sets of lights, then down to the east gate. */
+const WAYS = [
   {
     leg: 'out',
     name: WEST,
@@ -69,4 +74,94 @@ export const AVENUE = [
   },
   { leg: 'exit', name: GATE, width: 7, isOneWay: true, line: '1368.9,-2.4 1383.9,-1.4 1390.2,-1.4 1399.5,-1.5 1410.5,-0.9' },
   { name: EAST, width: 7, isOneWay: true, line: '1399.2,-16.8 1399.5,-1.5' },
+  // The lights by Park Sitesi: the arm from the north, its two free right turns, and the drives in and out opposite.
+  { name: NORTH, width: 8, line: '671.9,-1694.2 672.4,-1685.5 670.9,-1607.7' },
+  {
+    arm: 'lights in',
+    name: NORTH,
+    width: 7,
+    isOneWay: true,
+    line: '670.9,-1607.7 669.8,-1597 668.6,-1589.1 668.4,-1587.1 667.9,-1571.9 667.9,-1562.9 668.3,-1549.8 668.9,-1545.9 670.6,-1537.7 674.7,-1526.5 678.4,-1517.8 685.1,-1506.8 688.4,-1501.2 694.9,-1492.2 714.8,-1471.9 727.6,-1457.8 731,-1453.9 733.3,-1451.3 735.4,-1448.8 737.5,-1446.1 740.9,-1441.5 744.3,-1434.9 746,-1431.6',
+  },
+  {
+    arm: 'lights out',
+    name: NORTH,
+    width: 6.5,
+    isOneWay: true,
+    line: '754.9,-1436 749.4,-1444.5 745.2,-1450.6 738.1,-1458.6 727.7,-1469.4 721.2,-1475.4 718,-1478.4 695,-1499.8 690.9,-1506.1 684.6,-1516.2 682.5,-1520 680.5,-1524.4 677.8,-1531.8 674.1,-1539.3 672.8,-1546.6 672.4,-1549.7 672.8,-1555.9 673.2,-1566.7 673.7,-1583 673.8,-1586.5 673.2,-1596.1 670.9,-1607.7',
+  },
+  {
+    name: NORTH,
+    width: 8,
+    line: '493.3,-1339.9 510.3,-1346.8 533.2,-1357.3 551.1,-1366.7 571.8,-1378.9 592.8,-1394.9 608.7,-1407.3 634.2,-1429.6 639.4,-1434.5 646.6,-1440.6',
+  },
+  {
+    name: NORTH,
+    width: 6,
+    isOneWay: true,
+    line: '646.6,-1440.6 660.7,-1448.4 685.6,-1469.9 688.1,-1471.4 692,-1473.1 696.8,-1473.8 703.2,-1473.8 709.3,-1473.1 714.8,-1471.9',
+  },
+  { name: NORTH, width: 5, isOneWay: true, line: '694.9,-1492.2 675.4,-1470.8 655.8,-1452.3 646.6,-1440.6' },
+  {
+    arm: 'lights from east',
+    width: 4.8,
+    isOneWay: true,
+    line: '791.4,-1454.1 779,-1451.1 771.7,-1449.9 767.1,-1449.9 762,-1450.4 753.6,-1452.6 746.7,-1455.1 738.1,-1458.6',
+  },
+  {
+    arm: 'lights to west',
+    width: 5,
+    isOneWay: true,
+    line: '727.6,-1457.8 729,-1451.4 729.4,-1446.4 729.2,-1443.2 728.5,-1439.6 727.1,-1434.8 725.5,-1430.4 722.9,-1425.9 720.8,-1422.6 717.7,-1418.5',
+  },
+  { arm: 'park in', width: 5, isOneWay: true, line: '727.7,-1411.1 741.5,-1397.9 751.4,-1389.2 760.1,-1379.9 768,-1357.8 776.6,-1330.4' },
+  {
+    arm: 'park out',
+    width: 5.5,
+    isOneWay: true,
+    line: '820.2,-1380.1 807.4,-1376.2 784.8,-1377.2 771.6,-1381.9 760.9,-1393.3 757,-1405.4 756.4,-1413 757.6,-1420.4 760.3,-1427.3',
+  },
+  { width: 6, line: '875.3,-1441.4 865.3,-1432.1 848.8,-1414 820.2,-1380.1 776.6,-1330.4 754.9,-1296.1' },
+  { width: 6, line: '776.6,-1330.4 789.1,-1317.3 814,-1295.5 833.7,-1279.4 840.8,-1263.7' },
+  // The great junction in the north: 1597. Cadde again, the boulevard going on to the north-east, and the free right turns.
+  { name: NORTH, width: 11, line: '853.3,-1756.9 867.2,-1757.3 886.9,-1756.3 908.5,-1752.8 928.7,-1744.7 944.8,-1737.3 966,-1725.5' },
+  { arm: 'west in', name: NORTH, width: 6.5, isOneWay: true, line: '964.6,-1723 984.5,-1709.9 1007.6,-1692 1015.6,-1684.5' },
+  { arm: 'west out', name: NORTH, width: 6.5, isOneWay: true, line: '1024.7,-1697 992.1,-1716 967.4,-1728' },
+  {
+    arm: 'west right',
+    width: 5,
+    isOneWay: true,
+    line: '984.5,-1709.9 990.1,-1701.1 994.5,-1692.4 997.1,-1683.8 998.7,-1675.3 998,-1664.7 993.1,-1655.2',
+  },
+  {
+    arm: 'north out',
+    name: EAST,
+    width: 8,
+    isOneWay: true,
+    line: '1036.8,-1688.5 1071.2,-1726.9 1087.5,-1744.4 1103.4,-1761.6 1111.3,-1770 1120.6,-1778.5 1136.9,-1789.7 1162.3,-1803.8 1180.8,-1813.1 1198,-1820.9 1234.1,-1838.4 1260.8,-1853.4 1275.1,-1862.1 1289.8,-1873.1 1299.3,-1881.6 1307.8,-1891.4 1320.7,-1908.2 1336,-1930.5',
+  },
+  {
+    arm: 'north in',
+    name: EAST,
+    width: 10,
+    lanes: 3,
+    isOneWay: true,
+    line: '1322.7,-1931.5 1310.2,-1912.2 1297.5,-1896.4 1287,-1886.2 1275.8,-1877.2 1266.2,-1870.9 1241.9,-1856.4 1204.5,-1839.6 1165.1,-1822.3 1127.2,-1804 1116.3,-1797.4 1106.5,-1790.4 1094.5,-1781.3 1084.1,-1771.7 1056.9,-1738.7 1030.1,-1704.4 1024.7,-1697',
+  },
+  { arm: 'south right', width: 5, isOneWay: true, line: '1061.2,-1646.4 1057,-1683.8 1060.5,-1700.5 1064.8,-1712.1 1071.2,-1726.9' },
+  { arm: 'north right', width: 5, isOneWay: true, line: '1056.9,-1738.7 1038.1,-1727.6 1022.7,-1720.1 1013.5,-1717.4 992.1,-1716' },
 ];
+
+const curved = line =>
+  curvedLine(readMapLine(line))
+    .map(point => point.map(v => +v.toFixed(2)).join())
+    .join(' ');
+
+/** Each carriageway, slip lane and arm: a `leg` of the divided road, an `arm` of one of the two junctions with lights, or a link between them. */
+export const AVENUE = WAYS.map(way => ({ ...way, line: curved(way.line) }));
+
+/** The open middle of the two junctions with lights: `[x, z]` and metres across. */
+export const MIDDLES = [
+  { line: [[752, -1429]], width: 17 },
+  { line: [[1025, -1686]], width: 25 },
+]; // prettier-ignore

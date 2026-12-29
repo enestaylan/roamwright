@@ -12,6 +12,7 @@ import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { avenueCorners, avenuePaint, avenueWalks } from './center/avenue.js';
+import { junctionAreas } from './center/junctions.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
@@ -105,7 +106,10 @@ export function campusGround(plans) {
       line: flat(line),
       width,
     })),
-    avenue = roads.flatMap(({ isAvenue, leg, width }, i) => (isAvenue ? [{ leg, width, line: streets[i].line }] : [])),
+    avenue = roads.flatMap(({ isAvenue, isOneWay, leg, arm, name, lanes, width }, i) =>
+      isAvenue ? [{ isOneWay, leg, arm, name, lanes, width, line: streets[i].line }] : [],
+    ),
+    junctions = junctionAreas(avenue, boulevard),
     crossings = roadMarks(zebras());
   return {
     ...{ size: 2 * HALF, cell: CELL, bound: 2050, heightAt: bareLand },
@@ -147,9 +151,11 @@ export function campusGround(plans) {
       areas: [
         ...walks.filter(outside),
         ...avenueWalks(avenue),
+        ...junctions.islands,
         ...avenueCorners(avenue, boulevard),
+        ...junctions.corners,
         ...streets.filter(outside),
-        ...avenuePaint(avenue, boulevard),
+        ...avenuePaint(avenue, boulevard, junctions.sweeps),
       ],
     },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({

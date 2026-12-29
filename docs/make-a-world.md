@@ -256,6 +256,8 @@ On asphalt, `wear` sets how far cracks and their tar repairs have spread. Try `{
 
 On pale asphalt give the markings the road’s own sRGB colour as `roadColour`, for example `roadMarks([{ line: [[0, 0], [0, 20]], roadColour: 0xa4a5a3, wear: 0.2 }])`. Where paint wears through, the exposed grey matches the road’s brightness. The default is dark asphalt.
 
+Where roads meet, `junctionKerbs(roads, { x0, z0, size })` (`geometry/ground/junction-kerbs.js`) gives each corner the sweep of a kerb. `corner` is its radius on open land and `nose` the radius at the tips of islands and medians. Lay the `points` in the asphalt and `group` of the road, and paint the edge line beside the `kerb` of each. `trafficIslands` finds the land that slip lanes enclose, to be paved before the roads are laid. Pass the lines of a map through `curvedLine` (`math/plane/curve.js`) first, so that no bend has a corner: every point stays, so roads that met still do.
+
 For a transverse line, import `acrossRoad` with `roadMarks`. Given `const place = nearestOnLine([[0, 0], [0, 40]], 1, 18)` from `math/plane/along-line.js`, paint a stop bar before the crossing with `roadMarks([{ line: acrossRoad(place, 6, -3), width: 0.35 }])`. The ends are three metres either side of the road centre, on a parallel three metres back.
 
 Leave a crossing clear with `roadMarks([{ line: [[0, 0], [0, 40]], at: [-3, 0, 3], dash: [3, 5], gaps: [[15, 21]] }])`. The gaps are measured along the centre line. The stripes on both sides stop together even after a bend. Overlapping gaps join and the next dash starts where the road is clear.
