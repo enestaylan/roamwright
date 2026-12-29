@@ -4,6 +4,8 @@ import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { avenueCrossings, gateHump } from '../examples/bilkent/center/avenue.js';
+import { hillTrees } from '../examples/bilkent/center/hill-trees.js';
+import { builtAt } from '../examples/bilkent/country.js';
 import { avenueSignals, signalCrossings } from '../examples/bilkent/center/junctions.js';
 import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
@@ -504,5 +506,28 @@ test('no edge line or paving crosses a drive or a break in the hill median', () 
       assert.ok(isOnRoad(u, v), point.join());
       assert.equal(land.surfaceAt(u, v), 'asphalt', point.join());
     }
+  }
+});
+
+test('both banks screen the housing and leave the walks, side mouths and stops open', () => {
+  const trees = hillTrees([], (x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)));
+  for (const { x, z } of trees) {
+    assert.ok(!isOnRoad(x, z));
+    assert.ok(STOPS.every(stop => Math.hypot(x - stop.x, z - stop.z) >= 5));
+  }
+  for (const leg of ['back', 'out']) {
+    const along = trees
+      .map(({ x, z, kind }) => {
+        const { x: u, z: v, aside } = nearestOnLine(legs[leg], x, z);
+        return { z, kind, off: (x - u) * aside[0] + (z - v) * aside[1] };
+      })
+      .filter(({ off }) => off > 0);
+    for (let south = -490; south >= -690; south -= 50) {
+      const behind = along.filter(({ z, off }) => z <= south && z > south - 50 && off > 16);
+      assert.ok(behind.length >= 10, `${leg} bank at ${south} has ${behind.length} trees`);
+    }
+    const front = along.filter(({ z, off }) => z < -780 && z > -950 && off < 11);
+    assert.ok(front.some(({ kind }) => kind === (leg === 'back' ? 'poplar' : 'willow')));
+    assert.ok(front.some(({ kind }) => kind === 'juniper'));
   }
 });

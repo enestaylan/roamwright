@@ -35,12 +35,10 @@ import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
-import { buildQuarters } from './country.js';
-import { HOUSES } from './data/houses.js';
+import { buildQuarters, builtAt, outlines } from './country.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
-import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
@@ -50,8 +48,7 @@ import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } f
 
 const ground = campusGround(plans),
   light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, light),
-  outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+  life = campusLife(views[0].hour, light);
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>
@@ -96,7 +93,7 @@ function build(world) {
     signals = createSignals(avenueSignals),
     lights = createSignalLamps({ items: junctions, signals }),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
+    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !builtAt(x, z));
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   lights.update(0);
   group.add(lights.mesh, cityMesh(faces, kit.outside));
