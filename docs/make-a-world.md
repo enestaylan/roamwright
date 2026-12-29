@@ -444,7 +444,7 @@ People can act in one, and it then finds its camera by itself: [Make a film](mak
 
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
-**The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, circles on the wind when it is left alone high up, and lands on its feet. Brought down (Q) to a roof, a ledge or the ground and left there, it sits with shut wings and looks about, and is off again with the next key. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
+**The bird one flies as.** In flight the visitor is a golden eagle, small and low in the picture: it is there to show what one is and how large the world is, and is not to be watched. The eye stands still behind it and looks where the visitor looks; the bird keeps its place on open wings, leans a little into a turn, beats softly now and then as it climbs or goes along, and at the lowest glides a hand's breadth over the ground. X, held, looks about it, and the wheel brings the eye nearer.
 
 ![The golden eagle over the campus of examples/bilkent](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/fly-as-a-bird.jpg)
 
@@ -453,14 +453,16 @@ await createWorld({
   ...place,
   bird: {
     kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
-    size: 1.4, // times its living size
-    eye: { back: 3.4, up: 0.95, lean: 0 }, // metres behind it and above it, else by its span; a level horizon
-    flight: { bank: 0.8, glide: [3, 7] }, // it leans less, and beats its wings more often
+    size: 0.8, // times its living size; 0.6 unless told
+    eye: { back: 6, up: 1.4 }, // metres behind the visitor's place and above it
+    flight: { bank: 0, glide: [20, 40] }, // it never leans, and beats its wings less often
   },
 });
 ```
 
-`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs and the ground, and goes into the bird's head where there is no room behind it, as in a room. It goes round the crowns of trees where it can, and through the leaves where it cannot. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs, the ground and the leaves of trees by coming nearer along its own line. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each, and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 

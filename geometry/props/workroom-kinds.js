@@ -1,6 +1,6 @@
 /**
  * The recipes of what rooms for work and for guests have beside their chairs: a table to meet at, a padded chair and bench, a desk where one is received,
- * a till, hoops of light, and the instruments of a laboratory and a studio.
+ * a till, hoops and strings of light, and the instruments of a laboratory and a studio.
  *
  * @level whole
  * @module
@@ -14,6 +14,7 @@ import { armMicrophone, equipmentFrame, instrumentCase, rackUnit, sliderDesk } f
 import { longBench, receptionFront, shapedTable, till } from './meeting-parts.js';
 import { plankTop } from './plank-top.js';
 import { candle } from './small-parts.js';
+import { strungLine } from './strung-line.js';
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const WORKROOM = {
@@ -76,6 +77,18 @@ export const WORKROOM = {
     recipe: {
       hoop: { part: hangingHoop, strips: 1, strip: 0.035, thick: 0.03, loose: 0, seats: 10, cords: 4, cord: 0.008, lit: false, of: 'iron' },
       bulbs: { part: glowGlobe, on: 'hoop.seats', wide: 0.1, cap: 0.45, color: 0x26282b },
+    },
+  },
+  bulbString: {
+    takesRoom: ({ wide = 6, sag = 0.4 }) => ({ wide, deep: 0.1, high: sag + 0.15 }),
+    title: 'String of small bulbs',
+    hangs: true,
+    bars: false,
+    flame: { size: 0.02, light: 0.2, tint: [1, 0.82, 0.56] },
+    usual: { wide: 6, sag: 0.4, every: 0.7 },
+    recipe: {
+      line: { part: strungLine },
+      bulbs: { part: glowGlobe, on: 'line.hooks', wide: 0.085, cap: 0.5, glass: 0xffd9a0, color: 0x26282b, detail: 1 },
     },
   },
   oscilloscope: { title: 'Oscilloscope', recipe: { case: { part: instrumentCase } } },
