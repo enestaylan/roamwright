@@ -140,15 +140,20 @@ function disc(mesh, at, n, rings, colour, tag, around, long = 1) {
   });
 }
 
+const EYE_AT = 0.36; // along the head
+function eyeAt({ kind }, shape, size) {
+  const angle = 0.3,
+    n0 = shape.normal(EYE_AT, angle),
+    n = unit([n0[0], n0[1] * 0.5, n0[2] * 0.5]);
+  // (a bare face lies over the feathers: the eye stands as much further out)
+  return { n, centre: shape.point(EYE_AT, angle).map((v, k) => v - n[k] * size * (kind.comb ? -0.06 : 0.18)) };
+}
+
 function drawEye(mesh, frame, shape, plumage, around) {
   const { kind } = frame,
     size = kind.head[2] * (kind.eye ?? 0.19),
-    at = 0.36,
-    angle = 0.3,
-    n0 = shape.normal(at, angle),
-    n = unit([n0[0], n0[1] * 0.5, n0[2] * 0.5]),
-    // (a bare face lies over the feathers: the eye stands as much further out)
-    centre = shape.point(at, angle).map((v, k) => v - n[k] * size * (kind.comb ? -0.06 : 0.18)),
+    at = EYE_AT,
+    { n, centre } = eyeAt(frame, shape, size),
     ring = plumage.ring ?? scaled(plumage.body(at, 0, 0.5), 0.42),
     // the round of the eye: pupil, iris, the dark rim under the lids, then the lids themselves
     rings = [
@@ -163,6 +168,52 @@ function drawEye(mesh, frame, shape, plumage, around) {
   rings.height = size * 0.56;
   mesh.bothSides(
     () => disc(mesh, centre, n, rings, i => colours[i], BIRD_TAG.eye, around),
+    bone => bone,
+  );
+}
+
+// The ridge over the eye of a bird of prey: it stands out as a roof, lowest towards the bill, and shades the eye.
+function drawBrow(mesh, frame, shape, plumage, steps) {
+  const { kind } = frame,
+    size = kind.head[2] * (kind.eye ?? 0.19),
+    { n, centre } = eyeAt(frame, shape, size),
+    ahead = unit(cross([0, 1, 0], n)),
+    up = unit(cross(n, ahead)),
+    colour = plumage.body(0.5, 0.2, 0.4),
+    // from under the lid out to the lip, over it, and back into the crown: up and out from the eye's middle, in its radii
+    section = [
+      [0.72, 0.1, -0.9],
+      [0.66, 1.12, -0.5],
+      [0.86, 1.2, 0.4],
+      [1.5, 0.45, 0.9],
+      [2.1, -0.35, 1],
+    ];
+  mesh.bothSides(
+    () => {
+      let before = null;
+      for (let i = 0; i <= steps; i++) {
+        const along = lerp(-1.75, 1.9, i / steps),
+          full = Math.cos((along / 2) * 1.45) * kind.brow,
+          row = section.map(([high, out, faces], j) =>
+            mesh.point(
+              centre.map(
+                (v, k) =>
+                  v +
+                  size *
+                    (ahead[k] * along * 0.95 +
+                      up[k] * (high - 0.17 * along - 0.1 * along * along) +
+                      n[k] * (out * full - 0.55 * (1 - full) - 0.12 * along * along)),
+              ),
+              unit(n.map((v, k) => v * (1 - Math.abs(faces) * 0.6) + up[k] * faces)),
+              scaled(colour, j < 2 ? 0.45 : 0.95),
+              BIRD_TAG.feather,
+              BIRD_BONE.head,
+            ),
+          );
+        if (before) for (let j = 1; j < row.length; j++) mesh.square(row[j - 1], row[j], before[j - 1], before[j]);
+        before = row;
+      }
+    },
     bone => bone,
   );
 }
@@ -256,6 +307,7 @@ export function drawHead(mesh, frame, shape, plumage, detail) {
   if (detail > 0) drawBill(mesh, frame, plumage, detail > 1 ? 11 : 3, detail > 1 ? 8 : 4);
   else drawFarBill(mesh, frame, plumage);
   if (detail > 0) drawEye(mesh, frame, shape, plumage, detail > 1 ? 16 : 6);
+  if (frame.kind.brow && detail > 0) drawBrow(mesh, frame, shape, plumage, detail > 1 ? 10 : 4);
   if (frame.kind.comb && detail > 0) drawComb(mesh, frame, shape, plumage);
 }
 

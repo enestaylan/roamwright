@@ -3,6 +3,7 @@
 export { floodFloor } from './floor-flood.js';
 export { belongsInAir, createSpaces, isFlyableSpace, resolveFlightCeiling, resolveFlightEnvelope, spaceFlightExtent } from './spaces.js';
 export { RELIEF_CELL, createReliefField } from './flight-relief.js';
+export { createCrowns, crownsOf } from './crowns.js';
 export { createKeepOut } from './keep-out.js';
 export { addRounds, bakeSolidField, createSolidField, solidBox, solidPrism, solidRound } from './solid-field.js';
 export { addHouses } from './house-solids.js';

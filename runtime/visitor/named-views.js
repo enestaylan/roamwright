@@ -174,7 +174,9 @@ export function createNamedViews({
     if (event.repeat || event.target?.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey) return false;
     if (now && visitor && (SETS_OFF.has(event.code) || event.code === 'KeyF')) {
       take();
-      return event.code === 'KeyF'; // the others go on to the visitor, who walks by them
+      if (event.code !== 'KeyF') return false; // it goes on to the visitor, who walks by it
+      visitor.begin(true); // up from the ground, or on through the air
+      return true;
     }
     const number = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
     if (!number || !go(Number(number[1]) - 1)) return false;

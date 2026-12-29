@@ -106,7 +106,7 @@ test('number keys lead to the views, and a key that walks takes the camera', () 
   assert.equal(views.now(), null);
   assert.equal(views.press(key('Digit1')), true, 'and back, from wherever one is');
   assert.equal(views.press(key('KeyF')), true);
-  assert.deepEqual(told.begun, ['fly', 'walk']);
+  assert.deepEqual(told.begun, ['fly', 'walk', 'fly'], 'the key to fly lifts them off the ground');
 });
 
 test('who is set down elsewhere by a map has the camera', () => {
