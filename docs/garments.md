@@ -73,6 +73,8 @@ const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] 
 
 Shoes are one kind too, by their `kind` (`geometry/people/shoes-today.js`): `runner` is a low cloth shoe on a pale sole, with crossed laces of their own.
 
+A folded collar goes round the one under it: a jacket's lies over a shirt's points and lets none of them through, whatever the body (`roundLaid`, `geometry/people/lies-over.js`).
+
 A watch, a bracelet and rings are `armBands` and `fingerRings` in the look (`geometry/people/worn-bands.js`).
 
 ## A pendant on a chain

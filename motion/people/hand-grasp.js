@@ -260,8 +260,8 @@ const PHONE = [0.0085, 0.068, 0.142]; // a telephone: thick, wide and long, metr
  * `drapes`: the fingers lie along it at their ease and do not close on it.
  */
 const CRADLED = Object.freeze({
-    at: [0.0205, -0.7355, 0.026],
-    lean: 0.12,
+    at: [0.0219, -0.7195, 0.026],
+    lean: 0.1,
     turn: 0,
     size: PHONE,
     thumb: { across: [0.03, 0.056, 0.062], ball: 0.95, goes: AT_EASE },
@@ -277,6 +277,16 @@ const CRADLED = Object.freeze({
     clear: 0.006,
     drapes: true,
     stiff: 0.0012,
+  }),
+  /** A book in the hand that hangs at the side: its upper edge in the palm, the fingers down along one cover, the thumb over the edge on the other. */
+  BOOKED = Object.freeze({
+    at: [0.0275, -0.8, 0.012],
+    lean: 0.04,
+    turn: 0,
+    size: [0.021, 0.215, 0.148],
+    thumb: { across: [0.03, 0.05, 0.05], ball: 1.3, goes: THUMB_GOES },
+    clear: 1,
+    drapes: true,
   }),
   STIFF = 0.0029; // how much nearer than its own surface nothing of the hand comes to a thing whose every edge is seen
 
@@ -320,7 +330,7 @@ function roomAbout(lies, skin = 0) {
  * The hand with a flat thing lying in it, into `pose`.
  *
  * @param {object} hand The hand's chains (`handOf`).
- * @param {object} [lies] How it lies: `CRADLED` or `EARED`.
+ * @param {object} [lies] How it lies: `CRADLED`, `EARED` or `BOOKED`.
  * @param {object} [pose] Written to.
  * @returns {object} `pose`.
  */
@@ -338,4 +348,4 @@ function cradlePose(hand, lies = CRADLED, pose = newPose(hand)) {
   return pose;
 }
 
-export { CRADLED, EARED, cradlePose, gripMiddle, heldAt, roomAbout, shutPose, sidesOf };
+export { BOOKED, CRADLED, EARED, cradlePose, gripMiddle, heldAt, roomAbout, shutPose, sidesOf };

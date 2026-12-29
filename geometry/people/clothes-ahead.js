@@ -123,7 +123,7 @@ function createClothesFetch(load, kinds) {
   async function fetchAll(look, seed, lods) {
     parts ??= await load();
     await Promise.all(
-      partsFor(look, look.faceSeed ?? seed, lods, kinds)
+      partsFor(look, look.dressSeed ?? look.faceSeed ?? seed, lods, kinds)
         .filter(name => parts[name])
         .map(fetchPart),
     );
