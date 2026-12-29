@@ -19,11 +19,13 @@ const PINNED = {
   shows: ['plan', 'elevation', 'axonometric', 'poster'],
 };
 
+/** A working studio with cream tops, red stools and a wall for large presentation sheets. */
 export const DRAWING = {
   use: 'drawingStudio',
   style: { drawingPlace: TABLE, highStool: { high: 0.55, frame: { color: RED } }, pinUpWall: PINNED },
 };
 
+/** After a jury, most tables are clear of models and belongings. The wall still holds the drawings. */
 export const CLEARED = {
   ...DRAWING,
   style: {
@@ -33,6 +35,7 @@ export const CLEARED = {
   },
 };
 
+/** Studio with exhibition prints hung between the lights, over warmer cream tables. */
 export const DISPLAY = {
   ...DRAWING,
   style: { ...DRAWING.style, drawingPlace: { ...TABLE, wood: 0xddd3bc } },

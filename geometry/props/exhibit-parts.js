@@ -125,6 +125,11 @@ const RAIL = 0.025; // metres from the lower edge of a picture rail to the ceili
  * Clearance for a framed picture, including its suspension and the prints on either face.
  *
  * @param {object} [options] The dimensions, `ceiling` and `wireDrop` of `framedPicture`.
+ * @param {number} [options.wide=0.6] Outer width in metres.
+ * @param {number} [options.high=0.8] Outer height in metres before adding the wires.
+ * @param {number} [options.thick=0.03] Frame depth in metres.
+ * @param {number} [options.wireDrop=0] Distance in metres from frame top to rail centre.
+ * @param {boolean} [options.ceiling=false] Include the rail and reserve space for prints on both sides.
  * @returns {{wide: number, deep: number, high: number, back?: number}} Space in metres for `roomOf`.
  */
 export function pictureSpace({ wide = 0.6, high = 0.8, thick = 0.03, wireDrop = 0, ceiling = false } = {}) {
