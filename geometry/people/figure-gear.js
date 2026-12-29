@@ -2,7 +2,13 @@
  * What a person carries: things worn on the body, and a tool or a weapon in the hand or put away at the hip, on the belt or across the back.
  * Its row (props/tool-kinds.js) says what it is made of and how it is carried; a world's own rows are told once (runtime/kinds/kinds.js).
  *
+ * ```js
+ * const tool = toolCarried({ item: 'axe' });
+ * if (tool) console.log(tool.title);
+ * ```
+ *
  * @level whole
+ * @need what tool or weapon somebody has with them, by their look
  * @module
  */
 import * as THREE from 'three';

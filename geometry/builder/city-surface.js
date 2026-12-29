@@ -4,7 +4,15 @@
  * (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one
  * draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
  *
+ * ```js
+ * const faces = new CityFaces(),
+ *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
+ * faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+ * faces.panel(0, 0, length, 3); // three metres high
+ * ```
+ *
  * @level matter
+ * @need a wall of brick, granite, slate, setts, pantiles or any other stuff of a town
  * @module
  */
 

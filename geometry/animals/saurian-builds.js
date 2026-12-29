@@ -2,7 +2,13 @@
  * Saurians to begin from: a head, a big theropod as one is reconstructed (a long tail level behind it, short arms, a heavy skull), and one with wings
  * of skin for its forelimbs. A world's own are rows of the same numbers, or these with some of them changed.
  *
+ * ```js
+ * const small = { ...THEROPOD, hip: 0.8 }; // as high at the hip as a child
+ * const shape = geometryOf(saurianAtOnce(small, { level: REMOTE }));
+ * ```
+ *
  * @level part
+ * @need a theropod or a winged reptile to make a beast of my own from
  * @module
  */
 import { reshapeHead } from './saurian-head.js';

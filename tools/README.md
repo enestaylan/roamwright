@@ -1,6 +1,6 @@
 # Tools
 
-Tools for whoever builds a world on Roamwright: Node scripts (`.cjs` to `require`, `.mjs` to `import`) that a world's own tools build on, and some that run by themselves. They name nothing of any world: addresses, names, baselines, and hosts come in as arguments.
+Tools for whoever builds a world on Roamwright: Node scripts (`.cjs` to `require`, `.mjs` to `import`) that a world's own tools build on, and some that run by themselves. A world is a thin wrapper around the engine, in its tools too: they name nothing of any world, and addresses, names, baselines, and hosts come in as arguments.
 
 ```js
 const { createPageDriver } = require('roamwright/tools/page-driver.cjs');

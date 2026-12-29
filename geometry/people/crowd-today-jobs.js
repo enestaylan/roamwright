@@ -13,6 +13,7 @@
  * On the page `createStreetPeople` (rendering/towns/street-people.js) asks for them.
  *
  * @level whole
+ * @need the people of a town of today made on a worker, so that the page never stops for them
  * @module
  */
 

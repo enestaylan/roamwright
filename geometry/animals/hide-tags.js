@@ -22,7 +22,13 @@
  * | `horn` | streaks round it, how long it is | polish |
  * | `hair` | across a lock, in hairs | 0 at its root to 1 at its tip | how greasy or wet, 0 to 1 |
  *
+ * ```js
+ * const scaled = (round, along) => [round * 24, along * 40, HIDE.scales, 0.3], // 24 scales round the body, a little wet
+ *   leather = [60, 0.4, folded(0.6), 0.2]; // skin in folds round a leg
+ * ```
+ *
  * @level matter
+ * @need to say which part of a creature is scales, horn, wet skin or an eye
  * @module
  */
 /** The kinds of bare hide by name, for the third number of `aHide`: what each reads of the chart is told in the table above. */

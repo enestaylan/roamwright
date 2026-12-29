@@ -1,7 +1,12 @@
 /**
  * A beam plough with a forged share and optional draft yoke.
  *
+ * ```js
+ * buildPlough(into, { yoke: { ahead: 3.2, height: 1.25, halfWidth: 1.3 } });
+ * ```
+ *
  * @level part
+ * @need a plough to stand in a field, with or without its yoke
  * @module
  */
 import * as THREE from 'three';
