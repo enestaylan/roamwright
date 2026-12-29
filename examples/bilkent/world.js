@@ -54,7 +54,7 @@ const drawMap = given =>
   });
 
 const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']);
-const OPEN_SKY = [1.16, 1.07, 0.97]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
+const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
@@ -130,7 +130,8 @@ window.world = await createWorld({
   map: drawMap,
   grass: { clearAt: isOutside },
   // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
-  sky: { hour: views[0].hour, dayMinutes: 96, fill: 2.6 }, // a wide pale sky over open ground: shade is soft here
+  sky: { hour: views[0].hour, dayMinutes: 96, fill: 3 }, // a wide pale sky over open ground: shade is soft here
+  picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } }, // shade as a camera shows it at noon
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew

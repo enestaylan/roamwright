@@ -470,7 +470,7 @@ await createWorld({
 
 The other families, tools and creatures among them, are in [Make a new kind](make-a-new-kind.md). Two worlds on one page keep a list each: `createKindList()` makes one, `defineKind(..., { list })` tells it, and `createWorld` takes it as `kinds`.
 
-**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear, `sees: 4000` thins the haze where the view goes over water or down from a height, and `fill: 2` lifts what lies in shade by day, as the light of a bright open sky does. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
+**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear, `sees: 4000` thins the haze where the view goes over water or down from a height, and `fill: 2` lifts what lies in shade by day, as the light of a bright open sky does; `picture: { grade: { open: 1.8 } }` opens deep shade as a camera does at noon, and leaves the night dark. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
 
 ```js
 const world = await createWorld({

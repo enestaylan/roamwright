@@ -271,13 +271,13 @@ const grounds = /* glsl */ `
         float rosy = step(side, -0.045) * (1.0 - meet), run = g.y / 0.83 * 1.5;
         rim = max(cityJoint(min(abs(side + 0.045), 0.17 - abs(side)), 0.004, pixel), cityJoint(abs(fract(run + 0.5) - 0.5) * 0.55, 0.004, pixel)) * (1.0 - meet);
         rim = max(rim, meet * cityJoint(0.17 - max(abs(1.0 - off.x), abs(1.0 - off.y)), 0.006, pixel));
-        body *= mix(mix(vec3(0.96, 0.98, 1.0), vec3(1.04, 0.93, 0.88), rosy), vec3(1.12), meet) * (0.94 + 0.12 * cityHash(vec2(floor(run + 0.5) + 3.0 * rosy, dot(lot, vec2(7.0, 13.0)) + (along ? 0.0 : 5.0))));
+        body *= mix(mix(vec3(0.85, 0.87, 0.9), vec3(0.9, 0.81, 0.77), rosy), vec3(0.98), meet) * (0.94 + 0.12 * cityHash(vec2(floor(run + 0.5) + 3.0 * rosy, dot(lot, vec2(7.0, 13.0)) + (along ? 0.0 : 5.0))));
       }
     }
     c.x += 0.5 * mod(floor(c.y), 2.0);
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.009, pixel), far = smoothstep(0.3, 1.1, pixel / size.y), h = cityHash(floor(c));
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
-    vec3 sett = vec3(mix(mix(0.68 + 0.6 * h, 0.84 + 0.3 * h, worn), 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - mix(0.62, 0.46, worn) * joint));
+    vec3 sett = vec3(mix(mix(0.68 + 0.6 * h, 0.84 + 0.3 * h, worn), 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - mix(0.62, 0.56, worn) * joint));
     tone *= mix(sett, vec3((0.9 + 0.2 * mid.r) * (0.86 + 0.28 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (1.0 - 0.5 * rim)), band);
     relief = mix((1.0 - joint) * mix(crown, 1.0, far), 1.0 - rim, band); cityRough = 0.72; cityStands = mix(0.02, 0.007, worn);
   } else if (${is('granite')}) {

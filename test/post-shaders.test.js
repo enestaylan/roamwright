@@ -11,6 +11,7 @@ import { createSkyOcclusion, createSkyOcclusionShader } from '../rendering/light
 test('the default grade leaves the picture as tone mapping made it', () => {
   const { GRADE, FINAL_FS, PRESENT_FS, look } = postShaders();
   assert.deepEqual(look, GRADE_LOOK);
+  assert.doesNotMatch(GRADE, /uOpen/);
   assert.match(GRADE, /\(3\.0 - 2\.0 \* sceneColor\), 0\.0\);/, 'no contrast');
   assert.match(GRADE, /mix\(vec3\(1\.0, 1\.0, 1\.0\), vec3\(1\.0, 1\.0, 1\.0\), smoothstep\(0\.0, 0\.75, l\)\)/, 'no split tone');
   assert.equal(look.saturation, 1);
@@ -21,7 +22,15 @@ test('the default grade leaves the picture as tone mapping made it', () => {
 test("the bloom and the grade are written from the caller's figures", () => {
   const { BLUR_FS, GRADE, bloom, look } = postShaders({
     bloom: { threshold: 0.9, knee: 0.3, kernels: [4, 6] },
-    grade: { contrast: 0.2, shadowTint: [0.9, 1, 1.1], lightTint: [1.1, 1, 0.9], vignetteFrom: 0.3, vignetteStretch: 2, saturation: 0.8 },
+    grade: {
+      open: 1.5,
+      contrast: 0.2,
+      shadowTint: [0.9, 1, 1.1],
+      lightTint: [1.1, 1, 0.9],
+      vignetteFrom: 0.3,
+      vignetteStretch: 2,
+      saturation: 0.8,
+    },
   });
   assert.match(BLUR_FS, /smoothstep\(0\.900, 1\.200, lum\)/);
   assert.match(BLUR_FS, /uniform float uK\[6\]/, 'as many taps as the widest kernel');
@@ -30,6 +39,7 @@ test("the bloom and the grade are written from the caller's figures", () => {
   assert.match(GRADE, /mix\(vec3\(0\.9, 1\.0, 1\.1\), vec3\(1\.1, 1\.0, 0\.9\)/);
   assert.match(GRADE, /smoothstep\(0\.3, 1\.0, dot\(q, q\) \* 2\.0\)/);
   assert.equal(look.saturation, 0.8);
+  assert.match(GRADE, /uniform float uOpen/);
 });
 
 test('only an unchanged unjittered camera reads history at the same texel', () => {

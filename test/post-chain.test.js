@@ -111,6 +111,18 @@ function drawFrame({ pipeline, recorder }) {
   return recorder.log.filter(entry => entry !== '?' && entry !== '>?');
 }
 
+test('the daylight lift follows one control when the picture changes quality', () => {
+  const { pipeline } = makeChain({ grade: { open: 1.8 } });
+  pipeline.setPost(true, 0, false);
+  const lift = pipeline.grade.uOpen;
+  assert.equal(lift.value, 1.8);
+  assert.equal(pipeline.post.final.uniforms.uOpen, lift);
+  lift.value = 0;
+  pipeline.setPost(true, 0, true);
+  assert.equal(pipeline.post.final.uniforms.uOpen, lift);
+  assert.equal(lift.value, 0);
+});
+
 test('the chain is the scene pass, the bloom and the final pass, in that order, for every preset of samples, TAA and scale', () => {
   for (const [samples, taa, scale] of [
     [0, false, 1],

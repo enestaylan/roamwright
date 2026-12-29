@@ -63,7 +63,7 @@ const DAY_LUMINANCE = -2.6, // the mean logarithm of a street's luminance by day
  * @param {{ env: object, skyMask: object }} options.sky What `createWorldSky` gave.
  * @param {boolean} [options.light=false] Fewer and smaller passes, for a phone.
  * @param {boolean} [options.whole=false] Every pass at the picture's own size, for the level that holds nothing back; over `light`.
- * @param {object} [options.grade] Over {@link WORLD_GRADE}.
+ * @param {object} [options.grade] Over {@link WORLD_GRADE}. `open`, 1 to 2: how far the shade of a bright day is opened, as a camera opens it.
  * @param {object} [options.bloom] Over {@link WORLD_BLOOM}.
  * @param {object} [options.post] More for `createPostProcessing`.
  * @returns {object} `use(preset, pixelRatio)` turns the passes on as a quality preset says (`post`, `samples`, `taa`, `contact`);
@@ -86,6 +86,7 @@ export function createWorldPicture({
 }) {
   const { env, skyMask } = sky,
     canvasSmooth = !!renderer.getContext().getContextAttributes?.()?.antialias,
+    look = { ...WORLD_GRADE, ...grade },
     passes = whole ? { wholePasses: true, raySteps: 64 } : light ? LIGHT_PASSES : { occlusionSmallDepth: true };
   const page = { frame: 0, elapsed: 0 };
   let contact = 1.4,
@@ -105,7 +106,7 @@ export function createWorldPicture({
       contactRadius: 0.32, // the scale of a sill or an eave
       contactStrength: () => contact,
       bloom: { ...WORLD_BLOOM, ...passes.bloom, ...bloom },
-      grade: { ...WORLD_GRADE, ...grade },
+      grade: look,
     }),
     { post, drawOverlay, drawParticles, postMaterials, setPost, sizePost } = pipeline,
     drawFrame = createFramePicture({
@@ -137,6 +138,7 @@ export function createWorldPicture({
     },
     draw(seconds) {
       if (post.final) post.final.uniforms.uAO.value = corners;
+      pipeline.grade.uOpen.value = (look.open ?? 0) * env.day; // the night stays dark
       page.frame++;
       page.elapsed += seconds;
       drawFrame(seconds);

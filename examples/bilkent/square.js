@@ -3,7 +3,7 @@
  * @module
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
-import { roundedBends } from 'roamwright/math/plane/curve.js';
+import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
@@ -12,7 +12,7 @@ import { LEVELS } from './levels.js';
 export const STATUE = { x: -30.3, z: 28.3, y: 0.48 };
 
 const level = name => LEVELS.find(each => each.name === name),
-  FANS = { surface: 'setts', colour: 0xb3aea5, seed: 4, wear: 0.85, group: 'paving' },
+  FANS = { surface: 'setts', colour: 0xb5b4af, seed: 4, wear: 0.85, group: 'paving' },
   GREY = { width: 0.45, surface: 'granite', colour: 0x8d8c88, wear: 0.4 };
 
 // The bowl of the science fountain: rows of stone to sit on round its west and south, each a step up from the last.
@@ -66,7 +66,7 @@ export function squareBasins() {
       });
   return [
     {
-      points: roundedBends(readMapLine(WATERS.square)),
+      points: softCorners(readMapLine(WATERS.square), Infinity, { upTo: 0.7 }),
       y: 0,
       rise: 0.42,
       depth: 0.6,

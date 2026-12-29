@@ -207,12 +207,14 @@ const blurFragment = bloom => {
  * The grade's defaults, which leave the picture as tone mapping made it: full saturation, no added contrast, no split tone and
  * no vignette. `saturation` (1 as it is, 0 grey) and `vignette` (how much the corners darken) start the grade's uniforms;
  * `contrast` is the share of an S-curve mixed in; the shadows are tinted by `shadowTint` and the lights by `lightTint`, mixed
- * by luminance up to `lightAt`; the vignette begins `vignetteFrom` of the way out and is stretched by `vignetteStretch`.
+ * by luminance up to `lightAt`; `open` is how many times over the deepest shade is lifted out of the film's dark foot, less the
+ * lighter it is, half as much at a luminance of some 0.03; 0 leaves its text out; the vignette begins `vignetteFrom` of the way out and is stretched by `vignetteStretch`.
  */
 const GRADE_LOOK = Object.freeze({
   saturation: 1,
   vignette: 0,
   contrast: 0,
+  open: 0,
   shadowTint: [1, 1, 1],
   lightTint: [1, 1, 1],
   lightAt: 0.75,
@@ -221,10 +223,11 @@ const GRADE_LOOK = Object.freeze({
 });
 // The grade after tone mapping: saturation, contrast, a split tone of shadows and lights, the vignette. Shared by the final
 // pass and the names drawn after it, so both are graded alike.
-const gradeGlsl = look => `/* glsl */ uniform float uVig, uSat;
+const OPEN_TO = 0.08; // the luminance at which a quarter of the lift is left
+const gradeGlsl = look => `/* glsl */ uniform float uVig, uSat;${look.open ? '\n  uniform float uOpen;' : ''}
   vec3 gradeTail(vec3 sceneColor, vec2 uv){
     float l = dot(sceneColor, vec3(0.2126, 0.7152, 0.0722));
-    sceneColor = mix(vec3(l), sceneColor, uSat);
+${look.open ? `    float foot = 1.0 + l / ${OPEN_TO}; float lift = 1.0 + uOpen / (foot * foot); sceneColor *= lift; l *= lift;\n` : ''}    sceneColor = mix(vec3(l), sceneColor, uSat);
     sceneColor = mix(sceneColor, sceneColor * sceneColor * (3.0 - 2.0 * sceneColor), ${glslFloat(look.contrast)});
     sceneColor *= mix(${glslVec3(look.shadowTint)}, ${glslVec3(look.lightTint)}, smoothstep(0.0, ${glslFloat(look.lightAt)}, l));
     vec2 q = uv - 0.5; return sceneColor * (1.0 - uVig * smoothstep(${glslFloat(look.vignetteFrom)}, 1.0, dot(q, q) * ${glslFloat(look.vignetteStretch)})); }`;

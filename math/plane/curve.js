@@ -172,38 +172,3 @@ export { spacedCurve };
 export function uniformSpline(a, b, c, d, t) {
   return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 }
-
-/**
- * A closed outline whose gentle bends are round, as the arc was that a map told in a few straight pieces; its corners stay sharp and its long straight sides straight.
- *
- * @param {number[][]} points Its corners, `[x, z]`, once round.
- * @param {object} [o]
- * @param {number} [o.corner=0.7] Radians it turns by from which a corner is one.
- * @param {number} [o.turn=0.1] The most it turns by at one point where it is round, radians: 0.1 gives a circle some sixty sides.
- * @returns {number[][]} The points given, and those between them.
- */
-export function roundedBends(points, { corner = 0.7, turn = 0.1 } = {}) {
-  const count = points.length,
-    at = i => points[(i + count) % count],
-    turns = points.map((_, i) => {
-      const [[ax, az], [bx, bz], [cx, cz]] = [at(i - 1), at(i), at(i + 1)];
-      return Math.abs(Math.atan2((bx - ax) * (cz - bz) - (bz - az) * (cx - bx), (bx - ax) * (cx - bx) + (bz - az) * (cz - bz)));
-    }),
-    isBend = i => turns[(i + count) % count] < corner && turns[(i + count) % count] > 1e-3,
-    knots = [0, 0, 0];
-  return points.flatMap((from, i) => {
-    const to = at(i + 1);
-    if (!isBend(i) && !isBend(i + 1)) return [from];
-    const beyond = (end, other) => [2 * end[0] - other[0], 2 * end[1] - other[1]], // straight on past a corner
-      before = isBend(i) ? at(i - 1) : beyond(from, to),
-      after = isBend(i + 1) ? at(i + 2) : beyond(to, from),
-      parts = Math.max(
-        1,
-        Math.ceil((isBend(i) ? turns[i] : 0) / 2 / turn + (isBend(i + 1) ? turns[(i + 1) % count] : 0) / 2 / turn - 1e-6),
-      );
-    readKnots(before, from, to, after, knots, 0);
-    return Array.from({ length: parts }, (_, k) =>
-      k === 0 ? from : [0, 1].map(axis => cubic(before[axis], from[axis], to[axis], after[axis], ...knots, k / parts)),
-    );
-  });
-}

@@ -14,7 +14,7 @@ export {
   stretchCrossing,
 } from './polygon.js';
 export { clipTo, convexParts, cutBy, wayGround } from './polygon-cut.js';
-export { createCentripetalProfile, roundedBends, uniformSpline } from './curve.js';
+export { createCentripetalProfile, uniformSpline } from './curve.js';
 export { frontageBays } from './frontage.js';
 export { createMapWindow } from './map-window.js';
 export { wingsOf } from './wings.js';
