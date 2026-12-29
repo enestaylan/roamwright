@@ -38,3 +38,4 @@ export { createPanelHistory, pathUnderPanel } from './panel-history.js';
 export { createEvents, listensUntil } from './events.js';
 export { createPageLog } from './page-log.js';
 export { openSiteLinks } from './site-links.js';
+export { countVisits } from './count-visits.js';

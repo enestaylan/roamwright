@@ -1634,6 +1634,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [figures on the screen that cost the page nothing to draw](rendering-measure.md#figures-on-the-screen-that-cost-the-page-nothing-to-draw): `attachPerfBoxWorker`
 - [films: the camera flies its own way while lines are read](rendering-world.md#films-the-camera-flies-its-own-way-while-lines-are-read): `createWorldFilms`
 - [going from one land to another, each a page of its own](runtime-visitor.md#going-from-one-land-to-another-each-a-page-of-its-own): `createCrossing`
+- [know how many people come to a world, and from where](runtime-pages.md#know-how-many-people-come-to-a-world-and-from-where): `countVisits`
 - [links that open over the page that shows, with an address of their own](runtime-pages.md#links-that-open-over-the-page-that-shows-with-an-address-of-their-own): `openSiteLinks`
 - [loading: the visitor sees what is being made and how far it has come](runtime-loading.md#loading-the-visitor-sees-what-is-being-made-and-how-far-it-has-come): `createLoadingBar`
 - [long texts that are fetched after the page has shown](runtime-loading.md#long-texts-that-are-fetched-after-the-page-has-shown): `holdBack`
@@ -1783,7 +1784,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/kinds](runtime-kinds.md): 1 component, 3 other modules
 - [runtime/loading](runtime-loading.md): 18 components, 7 other modules
 - [runtime/maps](runtime-maps.md): 6 components, 2 other modules
-- [runtime/pages](runtime-pages.md): 28 components, 3 other modules
+- [runtime/pages](runtime-pages.md): 29 components, 3 other modules
 - [runtime/search](runtime-search.md): 8 components, 2 other modules
 - [runtime/sound](runtime-sound.md): 7 components, 8 other modules
 - [runtime/towns](runtime-towns.md): 1 component, 5 other modules
