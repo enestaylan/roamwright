@@ -38,7 +38,7 @@ const spanOf = ({ min, max }, { x, y, z }) => [
  * furniture of a wide room. Only a piece that lies across the band is drawn by the copy of its material that leaves pixels out; the others keep their own.
  *
  * ```js
- * const handing = createHandOver({ reach: 14, band: 2 });
+ * const handing = createFineAndCoarse({ reach: 14, band: 2 });
  * for (const mesh of fine) handing.add(mesh);
  * for (const mesh of coarse) handing.add(mesh, true);
  * handing.show(camera.position); // once a frame, the eye in the frame of the meshes
@@ -48,7 +48,7 @@ const spanOf = ({ min, max }, { x, y, z }) => [
  * @param {number} o.reach Metres from the eye at which the one gives way to the other, @param {number} [o.band=2] and across how many about that.
  * @returns {{ add: (mesh: import('three').Mesh, isFar?: boolean) => void, show: (eye: { x: number, y: number, z: number }) => void }} `add` takes a mesh with a bounding box and its own material.
  */
-export function createHandOver({ reach, band = 2 }) {
+export function createFineAndCoarse({ reach, band = 2 }) {
   if (!reaches.has(reach)) reaches.set(reach, { value: reach });
   const reached = reaches.get(reach),
     held = [];

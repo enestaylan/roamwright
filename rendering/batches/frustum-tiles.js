@@ -33,7 +33,13 @@ export function tileGeometry(geometry, options) {
   return atOnce(tileGeometryWork(geometry, options));
 }
 
-// The same in steps (runtime/frames/in-steps.js).
+/**
+ * The same in steps (`runtime/frames/in-steps.js`), for who cuts while a page runs.
+ * @param {THREE.BufferGeometry} geometry Static.
+ * @param {object} [options]
+ * @param {number} [options.maxTriangles=TILE_TRIANGLES] The most triangles a tile holds.
+ * @returns {Generator<void, THREE.BufferGeometry[]>} At its end the tiles.
+ */
 export function* tileGeometryWork(geometry, { maxTriangles = TILE_TRIANGLES } = {}) {
   const position = geometry.attributes.position;
   if (!position?.array || position.isInterleavedBufferAttribute) return [geometry];

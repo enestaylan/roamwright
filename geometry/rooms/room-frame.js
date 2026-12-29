@@ -73,8 +73,13 @@ export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, 
   };
 }
 
-/** The builders of a room's forms, the fine one first: what is built into a room without `furnish` goes into each. @param {object} room @returns {object[]} */
-export const formsOf = ({ B, coarse }) => (coarse ? [B, coarse.B] : [B]);
+/**
+ * The builders of a room's forms, the fine one first: what is built into a room by hand and not by `furnish` goes into each.
+ *
+ * @param {object} room Of `startRoom`.
+ * @returns {Record<string, GB>[]} One set of builders by surface, or two.
+ */
+export const formsOf = room => (room.coarse ? [room.B, room.coarse.B] : [room.B]);
 
 /**
  * A point turned by yaw about (x, z): u along the thing's width, v along its depth.

@@ -30,4 +30,4 @@ export {
 export { INDEX_BYTES } from './piece-batch-pack.js';
 export { groundBatches } from './ground-batch.js';
 export { cellNote, modelViews, nearNote, standCells } from './cells-of-copies.js';
-export { createHandOver, raiseNearAndFar } from './near-and-far.js';
+export { createFineAndCoarse, raiseNearAndFar } from './near-and-far.js';

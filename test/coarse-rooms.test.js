@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
-import { createHandOver } from '../rendering/batches/near-and-far.js';
+import { createFineAndCoarse } from '../rendering/batches/near-and-far.js';
 import { drawCell } from '../rendering/premises/drawn-cell.js';
 
 const hallOf = (more, wide = 30, deep = 14) => ({
@@ -43,7 +43,7 @@ test('a piece is shown in the form of its distance, and in both only across the 
   const box = new THREE.BoxGeometry(2, 1, 2),
     own = new THREE.MeshStandardMaterial(),
     [fine, coarse] = [new THREE.Mesh(box, own), new THREE.Mesh(box, own)],
-    handing = createHandOver({ reach: 10, band: 2 }),
+    handing = createFineAndCoarse({ reach: 10, band: 2 }),
     seen = x => {
       handing.show(new THREE.Vector3(x, 0, 0));
       return [fine.visible, coarse.visible, fine.material === own, coarse.material === own];

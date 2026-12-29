@@ -12,7 +12,7 @@ import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { tileGeometryWork } from '../batches/frustum-tiles.js';
-import { createHandOver } from '../batches/near-and-far.js';
+import { createFineAndCoarse } from '../batches/near-and-far.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
@@ -68,7 +68,7 @@ export function drawCell({ building, cell, materials, list, onSolids, coarse = N
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders] },
     lit = [],
-    handing = coarse.from > 0 && !cell.isSky ? createHandOver({ reach: coarse.from, band: coarse.band }) : null;
+    handing = coarse.from > 0 && !cell.isSky ? createFineAndCoarse({ reach: coarse.from, band: coarse.band }) : null;
   let isGone = false;
   group.name = cell.rooms[0].name;
   const add = (mesh, casts = true) => {
