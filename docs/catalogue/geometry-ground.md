@@ -128,6 +128,17 @@ layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { 
 
 **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## A ramp or a gangway that can be walked up
+
+`addRampDeck` of `geometry/ground/ramp-deck.js` ([Parts](part.md)). A sloping way that is walked on, as the deck a space keeps of it: a ramp to a wall's walk, a gangway, a bridge's rise. Worker-safe.
+
+```js
+import { addRampDeck } from 'roamwright/geometry/ground/ramp-deck.js';
+
+const decks = []; // the floors of the space, which its walkers stand on
+addRampDeck(decks, (u, v) => [u, v], { u0: 0, v0: 0, u1: 8, v1: 0, y0: 0, y1: 2.4, width: 2 });
+```
+
 ## A square or a court paved in fields with bands between them
 
 `bandedPaving` of `geometry/ground/banded-paving.js` ([Parts](part.md)). A court laid in squares of slabs between bands of another stone, as the `aprons` of a plan's `around` or of a laid ground, and where its squares and the crossings of its bands have their middles, for the columns, trees or lamps that stand in them. Worker-safe.
@@ -283,6 +294,20 @@ const heightAt = workedHeights({
 ```
 
 **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/land.js](../../examples/istanbul-today/land.js).
+
+## How deep a foundation goes and how high a floor lies for a building on a slope
+
+`rectFooting` of `geometry/ground/footing.js` ([Matter and motion](matter.md)). Ground-footing samplers for structures placed on sloping terrain: samples the four corners of an axis-aligned or rotated rectangular footprint without allocating intermediate arrays, returning the lowest and highest ground elevations plus sunken foundation (`foot`) and raised platform (`top`) elevations so no slope shows daylight under a plinth or buries a floor. Worker-safe.
+
+```js
+import { rectFooting } from 'roamwright/geometry/ground/footing.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+
+const { foot, top } = rectFooting(groundAt, 20, -8, { width: 9, depth: 6, sink: 0.5, lift: 0.3 });
+into.box(20, (foot + top) / 2, -8, 9, top - foot, 6, [0.45, 0.42, 0.37]); // no daylight under any corner
+```
+
+**Gives back:** `min`, `max`, `foot`, `top`.
 
 ## How far a place lies from a road, or a road laid into a grid of the ground
 
@@ -545,6 +570,19 @@ footOutlines(posts.p); // two, each round a post
 
 **Gives back:** Each piece's outline as `[x, z]` points and its foot and top, as `addHouses` takes them (motion/solids/house-solids.js).
 
+## To mark the squares of a grid, one bit for each, as where grass may grow
+
+`packCellMask` of `geometry/ground/cell-mask.js` ([Matter and motion](matter.md)). A yes or no for every cell of a grid, one bit to each.
+
+```js
+import { cellIsSet, packCellMask } from 'roamwright/geometry/ground/cell-mask.js';
+
+const mask = packCellMask(64, 64, index => index % 64 < 20); // yes for the first twenty columns
+if (cellIsSet(mask, 12, 40)) into.box(12, 0.1, 40, 1, 0.2, 1, [0.2, 0.3, 0.1]);
+```
+
+**Gives back:** The mask.
+
 ## To stop a visitor at the walls and pillars of a building and let them up its steps
 
 `standingGround` of `geometry/ground/standing-ground.js` ([Wholes](whole.md)). What a visitor bumps into and what they stand on, gathered from the joints of a whole: a part of a building gives back a joint for each block that stops a walker (`solids`) and for each level that carries one (`treads`), and a world hands them to its own colliders. A part touches no collider itself.
@@ -594,7 +632,4 @@ const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ shar
 
 ## Public, without an example yet
 
-- `geometry/ground/cell-mask.js`: A yes or no for every cell of a grid, one bit to each.
-- `geometry/ground/footing.js`: Ground-footing samplers for structures placed on sloping terrain: samples the four corners of an axis-aligned or rotated rectangular footprint without allocating intermediate arrays, returning the lowest and highest ground elevations plus sunken foundation (`foot`) and raised platform (`top`) elevations so no slope shows daylight under a plinth or buries a floor.
 - `geometry/ground/outline-measure.js`: Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself.
-- `geometry/ground/ramp-deck.js`: A sloping way that is walked on, as the deck a space keeps of it: a ramp to a wall's walk, a gangway, a bridge's rise.

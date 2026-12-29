@@ -1,7 +1,13 @@
 /**
  * Angular quarry fragments and ground-seated tips of ore or spoil.
  *
+ * ```js
+ * const { oreTip } = createQuarryOre({ oreTones: [0xb04c29, 0x8c3a20] });
+ * oreTip(into, groundAt, 5, 8, 3, mulberry32(17)); // three metres across at (5, 8)
+ * ```
+ *
  * @level part
+ * @need a tip of ore or of spoil beside a mine
  * @module
  */
 import * as THREE from 'three';

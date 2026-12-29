@@ -3,7 +3,13 @@
  * noise lumps and dipping strata outcrops with jointed ledges, weathered caps and foot scree.
  * Pure geometry builders, worker-safe.
  *
+ * ```js
+ * const { stones, outcropShapes } = createRockShapes();
+ * const boulders = new THREE.InstancedMesh(stones[0], new THREE.MeshStandardMaterial({ vertexColors: true }), 40);
+ * ```
+ *
  * @level part
+ * @need a few boulders and outcrops to copy all over a land
  * @module
  */
 

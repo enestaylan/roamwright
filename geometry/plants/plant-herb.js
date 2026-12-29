@@ -3,7 +3,14 @@
  * heads and spent ones. A kind is a row of numbers (`geometry/plants/herb-kinds.js`), so a world adds its own; `createDrifts` says where each grows, in
  * stands some tens of paces across. Drawn by `rendering/plants/plant-material.js`. Worker-safe.
  *
+ * ```js
+ * const { driftOf, pick } = createDrifts();
+ * const kind = pick(null, 12, 40, 0.3); // the flower that grows there, or null
+ * const thick = driftOf('poppy', 12, 40); // 0 to 1
+ * ```
+ *
  * @level whole
+ * @need wild flowers and weeds in drifts, as they grow in a meadow
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

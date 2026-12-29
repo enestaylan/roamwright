@@ -8,6 +8,17 @@ title: geometry/shapes
 
 Every module of `geometry/shapes/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bent pipe, a rope, a branch or a tentacle along a curve
+
+`sweepTube` of `geometry/shapes/swept-tube.js` ([Matter and motion](matter.md)). Tubes along a curved path: a trunk, a tentacle, a pipe, a rope.
+
+```js
+import { sweepTube } from 'roamwright/geometry/shapes/swept-tube.js';
+
+const points = [[0, 0, 0], [0.2, 0.6, 0], [0.7, 1, 0.2], [1.4, 1.1, 0.6]];
+sweepTube(into, points, { sides: 10, radius: along => 0.12 * (1 - 0.6 * along), color: [0.28, 0.2, 0.13] });
+```
+
 ## A chain from a wall to a wrist, over a well or under a lamp
 
 `linkShape` of `geometry/shapes/chain-links.js` ([Parts](part.md)). Chains, link by link: where each link of one lies from its one end to its other, every other one turned on its side, for an instanced mesh of one link. A wall of irons, a well's chain and a drawbridge's are a few lines and one draw.
@@ -34,6 +45,18 @@ import { sampleSurface } from 'roamwright/geometry/shapes/sampled-surface.js';
 const ground = new GeometryBuilder();
 sampleSurface(ground, 8, 8, (u, v) => [16 * u, 2 * Math.sin(u * Math.PI), 16 * v], [0.3, 0.5, 0.2]);
 const parts = ground.parts(); // 128 triangles
+```
+
+## A face of rock, ice or stiff cloth, sharp where it folds and smooth between
+
+`sampleRockSheet` of `geometry/shapes/creased-sheet.js` ([Matter and motion](matter.md)). Rock, snow and cloth as one sheet with sharp edges where it folds and smooth light where it does not.
+
+```js
+import { sampleRockSheet } from 'roamwright/geometry/shapes/creased-sheet.js';
+
+const face = (u, v) => [u * 12, v * 7, Math.abs(Math.sin(u * 9)) * 1.4],
+  tone = (u, v) => [0.36 + 0.1 * v, 0.34 + 0.1 * v, 0.3 + 0.1 * v];
+sampleRockSheet(into, 24, 14, face, tone, { crease: 0.8 });
 ```
 
 ## A pot, a tankard or a carved cup
@@ -132,9 +155,7 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 
 ## Public, without an example yet
 
-- `geometry/shapes/creased-sheet.js`: Rock, snow and cloth as one sheet with sharp edges where it folds and smooth light where it does not.
 - `geometry/shapes/fallen-frond.js`: A dry palm frond lying on the ground, for a builder.
 - `geometry/shapes/sagging-tube.js`: A rope, a cable or a hose that hangs between two points which may move.
 - `geometry/shapes/sculpt.js`: Shapes made by hand, as it were: rings lofted along a path, and a sphere pushed into any form.
-- `geometry/shapes/swept-tube.js`: Tubes along a curved path: a trunk, a tentacle, a pipe, a rope.
 - `geometry/shapes/weathered-body.js`: A great stone long in the weather: a block whose corners have gone round and whose faces are eaten in hollows, large, middling and small.

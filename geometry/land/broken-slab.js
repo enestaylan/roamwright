@@ -2,7 +2,12 @@
  * A piece of a shattered slab: dressed stone that kept its two faces and lost its edges. The outline is what the break left, the
  * faces are flat but worn, and the sides are the raw break, stepped where the stone parted. Pure geometry, worker-safe.
  *
+ * ```js
+ * buildBrokenSlab(into, mulberry32(5), { at: [0, 0.2, 0], long: 1.4, wide: 0.9, thick: 0.2, turn: [0.3, 0.2, 0], color: [0.2, 0.19, 0.17] });
+ * ```
+ *
  * @level matter
+ * @need pieces of a shattered floor, a tombstone or a great slab
  * @module
  */
 import * as THREE from 'three';

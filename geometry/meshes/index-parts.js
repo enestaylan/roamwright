@@ -1,7 +1,14 @@
 /**
  * Finds the vertices of a shape that are exactly alike and keeps each once.
  *
+ * ```js
+ * const builder = new GeometryBuilder();
+ * builder.box(0, 0.5, 0, 1, 1, 1, [0.4, 0.4, 0.38]);
+ * const { position, index } = indexParts({ position: new Float32Array(builder.p), normal: new Float32Array(builder.n) });
+ * ```
+ *
  * @level matter
+ * @need a mesh made smaller by keeping each point that is used twice only once
  * @module
  */
 

@@ -3,7 +3,13 @@
  * glands behind them, short arms turned in and long legs folded at its sides, warted all over. Legs and toes are laid on after, for they move far from where they are folded.
  * Proportions are estimated from photographs of the common toad.
  *
+ * ```js
+ * const [far, near] = toadAtOnce(toadColours({ c1: 0x5a5030, c2: 0xb0a070 }));
+ * const shape = geometryOf(near);
+ * ```
+ *
  * @level whole
+ * @need a toad that sits, in colours of my own
  * @module
  */
 

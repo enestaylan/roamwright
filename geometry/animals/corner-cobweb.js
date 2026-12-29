@@ -1,7 +1,12 @@
 /**
  * A fan of silk spokes and broken ring threads in a wall-to-ceiling corner.
  *
+ * ```js
+ * buildCornerCobweb(into, 0, 2.6, 1.8, { scale: 0.8 });
+ * ```
+ *
  * @level part
+ * @need a cobweb in the corner of an old room
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
