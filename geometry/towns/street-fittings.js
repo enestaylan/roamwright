@@ -13,7 +13,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
  * @module
  */
 
@@ -30,6 +30,8 @@ import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
+import { ROAD_LAMPS } from './road-lamps.js';
+import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
 import { PARKED_CYCLES } from './parked-cycles.js';
@@ -65,7 +67,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), bicycles and
- *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}); on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
+ *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}); beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -395,6 +397,8 @@ const BUILDERS = {
   ...SERVICE_THINGS,
   ...STAND_PARTS,
   ...WALL_MACHINES,
+  ...ROAD_LAMPS,
+  ...ROAD_SIGNS,
   lid,
   gully,
   litter,

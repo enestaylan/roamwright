@@ -214,6 +214,7 @@ export { buildEmbankment, buildQuay, postHeads } from './city-embankment.js';
 export { kerbBags, placesBeside, strewBeside } from './beside-line.js';
 export { SCOOTERS, layScooter } from './scooter.js';
 export { BICYCLES, PARKED_CYCLES, bicycleStands, layBicycle, layKickScooter } from './parked-cycles.js';
+export { boxesOf, roundPlacesOf } from './fitting-room.js';
 export { buildClubStand, planClubStand } from './club-stand.js';
 export { STAND_PARTS, layLeaflets, layTableCloth } from './stand-parts.js';
 export { layPrint } from './printed-face.js';
