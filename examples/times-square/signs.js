@@ -9,7 +9,9 @@ import { tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
 import { HOUSES } from './map.js';
 import { houses } from './towers.js';
 
-const GLIDES = ['city', 'thing', 'sea', 'flight', 'shoal', 'stage', 'rise'],
+// The high panels over the small shop boards and the foot of the northern stack carry panoramas,
+// leaving the wares and the theatre bills to the other panels on the same front.
+const GLIDES = ['city', 'lights', 'sea', 'flight', 'shoal', 'shapes', 'rise'],
   THINGS = ['thing', 'pour', 'words', 'stage', 'roll', 'sparks'],
   UPRIGHT = ['thing', 'pour', 'land', 'stage', 'roll'],
   LARGE = ['city', 'thing', 'shoal', 'words', 'sparks', 'flight', 'rise'],
@@ -51,14 +53,14 @@ export const screens = [
 
   // the hotel: the longest, in one bowed sheet, and a row of small ones under it
   { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [12, 32], show: { shots: ['city', 'roll', 'sea', 'thing', 'sparks'], hold: 12 } },
-  { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [5.4, 10.8], cells: [8, 1], show: { shots: THINGS, hold: 6 } },
+  { line: front('hotel', 2, 10), span: [5, -0.5], out: 1.3, up: [5.4, 10.8], cells: [8, 1], show: { shots: [...THINGS, 'land', 'shoal', 'flight'], hold: 6 } },
 
   // the old houses behind their boards, and a frame of steel over the corner of 46th Street
-  { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['stage', 'thing', 'rise'] } },
-  { line: front('old1', 1, 1), out: 0.9, up: [5.6, 18.5], show: { shots: ['land', 'silk', 'thing'] } },
+  { line: front('old1', 0, 0), span: [-15, -0.6], up: [6, 17], show: { shots: ['stage', 'thing', 'roll'] } },
+  { line: front('old1', 1, 1), out: 0.9, up: [5.6, 18.5], show: { shots: ['land', 'silk', 'bars'] } },
   { line: front('old1', 0, 1), span: [-24, -5], up: [21, 46], cells: [1, 2], lattice: 19.5, show: { shots: GLIDES } },
   { line: front('old2', 0, 0), out: 0.9, up: [5.6, 18], show: { shots: ['thing', 'rise', 'roll'], hold: 6 } },
-  { line: front('old3', 0, 0), out: 0.9, up: [5.2, 17], cells: [2, 2], show: { room: [0, 0.8], shots: ['bottle', 'stage', 'thing', 'words'], hold: 9 } },
+  { line: front('old3', 0, 0), out: 0.9, up: [5.2, 17], cells: [2, 2], show: { room: [0, 0.8], shots: ['bottle', 'stage', 'thing', 'words', 'silk'], hold: 9 } },
   { line: front('old4', 0, 0), up: [5.2, 15], show: { shots: ['stage', 'bars'], hold: 5 } },
   { line: front('slim', 5, 5), up: [6, 29], show: { shots: UPRIGHT } },
 
@@ -76,7 +78,7 @@ export const screens = [
   { line: front('stack', 3, 0), span: [3.5, 21], up: [18.2, 48], cells: [1, 3], gap: 0.6, lattice: 17, show: { shots: THINGS } },
   { line: front('stack', 3, 0), span: [1, 26], up: [5.4, 15.6], show: { shots: ['thing', 'roll', 'flight', 'pour'] } },
   { line: front('gifts', 0, 1), span: [14, 38.6], up: [5.4, 15], cells: [2, 1], show: { shots: ['stage', 'shapes', 'thing', 'sparks'], hold: 6 } },
-  { line: front('mast', 7, 7), span: [1, 53], up: [6.5, 18.6], cells: [6, 1], gap: 0.8, show: { shots: THINGS } },
+  { line: front('mast', 7, 7), span: [1, 53], up: [6.5, 18.6], cells: [6, 1], gap: 0.8, show: { shots: [...THINGS, 'city'] } },
   { line: front('long', 1, 1), span: [1, 51], up: [6.2, 17.5], cells: [4, 1], show: { shots: ['thing', 'land', 'stage', 'pour', 'sparks'], hold: 7 } },
   { line: front('black', 5, 0), span: [22, 66], up: [8.4, 21], show: { shots: LARGE, hold: 10 } },
   { line: front('black', 5, 0), span: [22, 98], up: [5.6, 6.9], out: 0.6, show: NEWS },

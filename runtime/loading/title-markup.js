@@ -48,9 +48,12 @@ const nameHtml = ({ name, sub, parts }) =>
     : '') +
   '</h1>';
 
+/** The page that shows a title's `tall` picture, as a media query. */
+export const UPRIGHT = '(max-aspect-ratio: 3/4)'; // a phone held upright, on which a wide picture shows but a strip of itself
+
 /** The picture behind the words, the first thing a page asks for. */
-const pictureHtml = ({ src }) =>
-  `<div class="tt-picture" aria-hidden="true"><img src="${escapeHtml(src)}" alt="" fetchpriority="high" /></div>`;
+const pictureHtml = ({ src, tall = null }) =>
+  `<div class="tt-picture" aria-hidden="true"><picture>${tall ? `<source media="${UPRIGHT}" srcset="${escapeHtml(tall.src)}" />` : ''}<img src="${escapeHtml(src)}" alt="" fetchpriority="high" /></picture></div>`;
 
 /** One way in: the button that leads there. */
 const wayHtml = ({ name, id, value }) =>

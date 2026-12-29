@@ -13,13 +13,14 @@
  * @param {number} [o.texel] - Metres to a texel (1.5).
  * @param {number} [o.reach] - Metres a lamp's light reaches (8).
  * @param {number} [o.strength] - The map's value at a lamp, 0 to 1 (1).
+ * @param {ArrayLike<number>} [o.reaches] - Metres the light of each reaches, where they differ.
  * @param {ArrayLike<number>} [o.heights] - How high each lamp hangs, metres: a texel then has four bytes, the light and after it the height it
  * comes from, that nothing over the lamps is lit.
  * @returns {{ data: Uint8Array, width: number, height: number, rect: number[], rise?: number[] }} The map's texels (one byte each, or four, row
  * by row from its least x and z), its size in texels, its frame `[x0, z0, 1 / width, 1 / depth]` in metres, and with `heights` what a height's
  * byte stands for, as a share of 1: `[lowest, metres from there to the highest]`.
  */
-export function lampTexels(lamps, { texel = 1.5, reach = 8, strength = 1, heights } = {}) {
+export function lampTexels(lamps, { texel = 1.5, reach = 8, strength = 1, heights, reaches } = {}) {
   let x0 = Infinity,
     z0 = Infinity,
     x1 = -Infinity,
@@ -30,16 +31,17 @@ export function lampTexels(lamps, { texel = 1.5, reach = 8, strength = 1, height
     z0 = Math.min(z0, lamps[i + 1]);
     z1 = Math.max(z1, lamps[i + 1]);
   }
-  x0 -= reach;
-  z0 -= reach;
-  const width = Math.ceil((x1 + reach - x0) / texel),
-    height = Math.ceil((z1 + reach - z0) / texel),
+  const most = reaches ? Math.max(...reaches) : reach;
+  x0 -= most;
+  z0 -= most;
+  const width = Math.ceil((x1 + most - x0) / texel),
+    height = Math.ceil((z1 + most - z0) / texel),
     light = new Float32Array(width * height),
-    from = heights && new Float32Array(width * height),
-    r = reach / texel;
+    from = heights && new Float32Array(width * height);
   for (let k = 0; k < lamps.length; k += 2) {
     const ci = (lamps[k] - x0) / texel,
-      cj = (lamps[k + 1] - z0) / texel;
+      cj = (lamps[k + 1] - z0) / texel,
+      r = (reaches ? reaches[k / 2] : reach) / texel;
     for (let j = Math.max(0, Math.floor(cj - r)); j <= Math.min(height - 1, cj + r); j++)
       for (let i = Math.max(0, Math.floor(ci - r)); i <= Math.min(width - 1, ci + r); i++) {
         const d = Math.hypot(i + 0.5 - ci, j + 0.5 - cj) / r;

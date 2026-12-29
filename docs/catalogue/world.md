@@ -347,6 +347,36 @@ shadows.begin(); // each frame, before anything is drawn
 
 **Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
+## A town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time
+
+`createTownSite` of `rendering/world/town-site.js`. Where a world is built upon: gives every part of a town its site by its place, gathers what is built in squares of the plan that are drawn or left out as one, keeps what stops a walker and what hides the view, and hands it all to the world. What the first picture does not show can be built after it, a step at a time.
+
+```js
+import * as THREE from 'three';
+import { cargoLot } from 'roamwright/geometry/towns/cargo-lot.js';
+import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
+import { createTownSite } from 'roamwright/rendering/world/town-site.js';
+import { createWorld } from 'roamwright/rendering/world/world.js';
+import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
+
+let goods;
+await createWorld({
+  name: 'The storehouse',
+  houses: false,
+  build(world) {
+    const site = createTownSite(world, { seed: 4 });
+    const at = (x, z) => new THREE.Matrix4().makeTranslation(x, site.ground(x, z), z);
+    site.stand(oldTownHouse(site.siteAt(4, -9), { at: at(4, -9) }));
+    site.done();
+    const lots = [{ x: 12, z: -9, of: 'crates' }];
+    goods = site.later(lots, ({ x, z, of }) => cargoLot(site.siteAt(x, z), { at: at(x, z), of }));
+  },
+});
+await overFrames(goods); // the first picture need not wait for the cargo
+```
+
+**Gives back:** `siteAt`, the kit's site for a part there; `stand`, keeps what a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time; `later`, the steps of building more, for `overFrames`. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A visitor who flies as a bird and sees a little of it
 
 `createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: they look out of its eyes, as they do on foot, and of itself they see only the small head with its bill, at the foot of the picture. The camera is `createPlayer`'s and is never touched. The head lies still in the view whichever way one looks, and does nothing by itself. On foot, in a room, and in a film that has taken the camera there is none.
@@ -418,6 +448,20 @@ mirror.draw(0, true, 0); // before each frame: the road's height, whether it is 
 ```
 
 **Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`.
+
+## A whole town that hides what is behind it and that no flyer goes through
+
+`blockField` of `motion/solids/block-field.js`. A town's walls and houses for the eye and for whoever flies, as upright blocks: thousands of them make one solid that is asked in no time, because only the few about a point are looked at. The blocks are what `standingGround` tells of a building that says how `high` it is; walkers are stopped by the space's own colliders and feel nothing of these.
+
+```js
+import { createSpaces } from 'roamwright';
+import { blockField } from 'roamwright/motion/solids/block-field.js';
+
+const spaces = createSpaces({ id: 'town' });
+spaces.solids.add(blockField([{ x: 4, y: 0, z: -9, halfWide: 3, halfDeep: 4, turn: 0.3, high: 7 }]));
+```
+
+**Gives back:** A solid for `createKeepOut` (`spaces.solids`). Its distance is never more than the true one, and right within twelve metres.
 
 ## A world whose steps of quality can be measured
 
@@ -579,6 +623,21 @@ followShade(1 / 60); // each frame, once the camera and the light stand
 
 **Gives back:** Called once a frame.
 
+## Goats on a slope, a pack mule by a market, street dogs and cats, all in a world told by its data
+
+`bringHerds` of `rendering/world/world-herds.js`. The beasts of a world told by rows: herds that graze about a place, and dogs and cats that go about among its people. What it gives is the `bring` of the world's people, for a crowd draws only who is in it when it is raised.
+
+```js
+import { bringHerds } from 'roamwright/rendering/world/world-herds.js';
+
+const people = {
+  count: 20,
+  bring: bringHerds({ herds: [{ kind: 'goat', x: -34, z: -92, radius: 16, count: 11 }], strays: [{ about: [0, 20], reach: 90, dog: 6, cat: 7 }], seed: 4 }),
+};
+```
+
+**Gives back:** For `people.bring` of `createWorld`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js).
+
 ## Ground to stand on, decks, walls and the edge of the world
 
 `createSpaces` of `motion/solids/spaces.js`. Keep terrain heights, raised decks and collision queries together for each space the player can enter.
@@ -618,7 +677,7 @@ const points = [[0, 0], [8, 0], [8, 6], [0, 6]],
 const takeAway = addHouses(spaces, [{ points, y0: 0, y1: 7, over: [ridge] }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## One look for everything that stands round the world
 
