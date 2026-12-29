@@ -32,6 +32,7 @@ const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
   UNSEEN_BEAST = 0.25; // and the seconds undrawn after which it simply faces as it should
 const SLOPES2 = 140 ** 2; // squared metres within which a beast is tipped to the slope it stands on
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching, and to let a herd's buffers go while leaving
+const ROOMS = { seen: 45, storeys: 1.7 }; // metres off at which one `inRoom` is drawn; a storey up or down counts so much more, as its floor hides them
 const FITS_A_FRAME = 60;
 const NEAREST = 3; // the finest body's level (`g.lod`)
 const _cc = new THREE.Color();
@@ -298,6 +299,7 @@ export function createCrowdUpdater({
         castsNear(x, y + MIDDLE * scale, z) &&
         visibility.castsShadow(x, y + MIDDLE * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     const distanceSquared = (x - eye.x) ** 2 + (y + MIDDLE * scale - eye.y) ** 2 + (z - eye.z) ** 2;
+    if (member.inRoom && distanceSquared + (ROOMS.storeys * (y + MIDDLE - eye.y)) ** 2 > ROOMS.seen ** 2) return;
     const pad = active.farMass && distanceSquared > view.massFromSq ? massPad : 0;
     if (!visibility.inView(x, y + MIDDLE * scale, z, radius + pad, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;

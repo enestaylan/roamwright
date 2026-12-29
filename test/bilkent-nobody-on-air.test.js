@@ -7,7 +7,7 @@ import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
-import { startShuttle } from '../examples/bilkent/life/shuttle.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
 import { treePlaces } from '../examples/bilkent/planting.js';
 import { buildThings } from '../examples/bilkent/things.js';
@@ -129,7 +129,7 @@ function drawOutside() {
 
   const parts = campusOutdoors(
     campus.heightAt,
-    startShuttle(campus.heightAt, () => []),
+    startRoads(campus.heightAt, () => []),
     told.flights,
   );
 

@@ -46,6 +46,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {number} from The number of the junction it comes from; `to` that it leads to.
  * @property {number} pace What is driven on it, metres a second.
  * @property {number} rank Whose street gives way: the lower.
+ * @property {{ from: number, to: number, pace: number }[]} slows Where one goes slower, metres along it: a bend, a hump, a crossing.
  * @property {number[]} links The numbers of the links it may be left by.
  */
 
@@ -109,6 +110,9 @@ function lanesOf(leg, number, drive) {
         to: reversed ? leg.from : leg.to,
         pace: leg.pace ?? PACES[leg.kind] ?? PACES.street,
         rank: leg.rank ?? RANKS[leg.kind] ?? RANKS.street,
+        slows: (leg.slows ?? [])
+          .map(({ from, to, pace }) => ({ from: here(reversed ? to : from), to: here(reversed ? from : to), pace }))
+          .sort((a, b) => a.from - b.from),
         links: [],
       });
     }
@@ -178,7 +182,8 @@ const near = (one, other) => {
  *
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan. A street may carry a `pace` (metres a
  *   second) and a `rank` of its own; the lower rank gives way. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
- *   its lanes lie to the right of that line, where a strip for bicycles or a rank of taxis takes one side. One of no `lanes` is for people on foot.
+ *   its lanes lie to the right of that line, where a strip for bicycles or a rank of taxis takes one side. One of no `lanes` is for people on foot. Its `slows`, `{ from, to, pace }` in
+ *   metres along its line, are where one goes slower. The roads of a real map: `planRoads` (geometry/maps/road-plan.js).
  * @param {object} [options]
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {boolean} [options.through=false] Whether what comes to the end of a street drives on out of the map and comes in at another end; it turns back
@@ -248,6 +253,9 @@ export function streetLanes(plan, { drive = 'right', through = false } = {}) {
         if (one !== other && one.from !== other.from && (one.to === other.to || near(one.way, other.way) || near(other.way, one.way)))
           one.crosses.push(other.id);
   });
+  // two that come in from outside by one lane come one after the other
+  const incoming = links.filter(({ isAway }) => isAway);
+  for (const one of incoming) one.crosses.push(...incoming.filter(other => other !== one && other.to === one.to).map(({ id }) => id));
   for (const link of links) for (const id of link.crosses) if (!links[id].crosses.includes(link.id)) links[id].crosses.push(link.id);
   return { lanes, links, crossings };
 }

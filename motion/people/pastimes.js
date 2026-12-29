@@ -52,6 +52,8 @@ export const PASTIMES = Object.freeze([
   'sweep',
   'rake',
   'serve',
+  'teach',
+  'board',
   'listen',
   'doze',
   'chat',
@@ -174,7 +176,7 @@ function rowsOf(body, rest, n, at, now) {
           mirrored = ([x, y, z]) => [x * side, y, z],
           how = GRASPS[grasp],
           wrist = at === 'back' ? 1.35 : undefined;
-        if (how?.lies || how?.pen) {
+        if (how?.lies || (how?.pen && !within)) {
           // about the thing itself, wherever that is
           const goal = how.lies ? handAt(how, by ? { ...thing.in, at: by } : thing.in) : handAtPen(how, penOn(by ? { ...thing.in, at: by } : thing.in, way.pen)); // prettier-ignore
           return reachTo({ side, breadth, at: mirrored(goal.at), along: mirrored(goal.along), out: mirrored(goal.out), wrist }, from);
@@ -343,6 +345,7 @@ const PAGE = { every: 34, takes: 1.6 },
   SIP = { every: 16, up: 0.9, stay: 1.1, back: -0.16 }, // and how far the head goes back, radians
   GLANCES = { every: 13, stays: 3.2 }, // up from the page, to whoever speaks, out over the lawn
   TUNE = { strums: 1.7, rests: 23, chord: 2.6 }, // strums a second, and how often one stops, and goes to another chord, seconds
+  TALK = { beats: 2.3, turns: 0.31 }, // how quickly a hand goes with what is said, and one looks over a room, radians a second
   SWEEP = { turns: 0.42, wide: 0.34 }, // strokes there and back a second, and how far to a side, radians
   JOTS = { every: 17, writes: 0.72 }; // the share of it one writes; then one thinks
 
@@ -406,6 +409,27 @@ const DOING = {
     right.upper.rotation.x += 0.09 * stirs * Math.sin(turned);
     right.upper.rotation.z += 0.07 * stirs * Math.cos(turned);
     chest.rotation.y += 0.16 * (1 - stirs);
+  },
+  teach({ chest, head, left, right }, _way, { t, own }) {
+    // one hand after the other goes with the words, and stops as one looks for the next
+    const now = t + own * 97,
+      says = sstep(-0.35, 0.15, Math.sin(now * 0.63) + 0.4 * Math.sin(now * 0.29)),
+      isRight = 0.5 + 0.5 * Math.sin(now * 0.37),
+      beat = Math.sin(now * TALK.beats) + 0.5 * Math.sin(now * TALK.beats * 1.7 + 1);
+    right.upper.rotation.x -= 0.16 * says * isRight * (0.6 + beat);
+    right.fore.rotation.x -= 0.14 * says * isRight * beat;
+    left.fore.rotation.x -= 0.13 * says * (1 - isRight) * (0.5 + beat);
+    const over = Math.sin(now * TALK.turns) + 0.35 * Math.sin(now * TALK.turns * 2.7);
+    chest.rotation.y += 0.16 * over;
+    head.rotation.y += 0.32 * over;
+    head.rotation.x += 0.03 * says * beat;
+  },
+  board({ right }, _way, { t, own }) {
+    // a line of signs from one side to the other, and back for the next
+    const line = within(t, own, 5.2) / 5.2;
+    right.upper.rotation.y += 0.28 * (0.5 - line);
+    right.fore.rotation.x += 0.05 * Math.sin(t * 9 + own * 20) - 0.06 * Math.sin(line * 3.1);
+    right.hand.rotation.x += 0.1 * Math.sin(t * 12 + own * 30);
   },
   drink({ head, right }, { mouth }, { t, own }) {
     const sip = atMouth(SIP, t, own);

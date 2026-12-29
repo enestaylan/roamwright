@@ -268,7 +268,7 @@ const barriers = (flights, groundAt) =>
  * The people out of doors of each part of the campus.
  *
  * @param {(x: number, z: number) => number} landAt The ground's height, metres: on stairs, the step's.
- * @param {ReturnType<typeof import('./shuttle.js').startShuttle>} shuttle The buses.
+ * @param {ReturnType<typeof import('./roads.js').startRoads>} shuttle The buses.
  * @param {object[]} flights The steps as they are laid in the ground (`campusGround`).
  * @returns {object[]} Options of `createPlacePeople`.
  */

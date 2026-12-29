@@ -5969,6 +5969,20 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 soakingPit(houses.site(houses.kitNew(), { seed: 2 }), { row: 3, gap: 5, liquor: 0x4c2e1d });
 ```
 
+## A teacher before a class
+
+`beforeClass` of `motion/towns/before-class.js`. Where one stands who teaches: before the first row of a room's seats with the face to them, and up at the board on the wall they look at. Found from the seats themselves, whatever the room.
+
+```js
+import { beforeClass } from 'roamwright/motion/towns/before-class.js';
+
+const seats = [-1, 0, 1].flatMap(x => [3, 4, 5].map(z => ({ x, z, yaw: Math.PI }))), // three rows that look to -z
+  floor = [[[-3, 0], [3, 0], [3, 6], [-3, 6]]];
+beforeClass({ seats, solids: [], floor }); // [[0, 1.4, 0], [-0.4, 0.55, Math.PI, 'board'], ...]: `spots` for `createPosts`
+```
+
+**Gives back:** `[x, z, yaw]` where one speaks to the class, and where one writes, `[x, z, yaw, 'board']`; none where the seats look every way or there is no room before them.
+
 ## A tear in the sky, a wound between worlds, a rent that opens in the air
 
 `createSkyRent` of `rendering/sky/sky-rent.js`. A rent torn in the sky, or in the air of a room: a ragged hole into some other place. Its lips are shreds that glow and thin out into the air round it, light winds about it as cloud does about a storm's eye, and what lies behind stands back in layers, so that the hole has a depth as one walks past. All of it drifts, slowly and for ever. Its lips may burn, and storms may wind out of it in long arms. One draw, no texture.
@@ -7542,6 +7556,23 @@ import { lashedCover } from 'roamwright/geometry/props/lashed-cover.js';
 
 lashedCover(new GeometryBuilder(), { wide: 2.7, deep: 3, high: 0.8 });
 ```
+
+## Cars and buses that stop for whoever is on the road, and people who wait until a car has gone
+
+`createRoadWatch` of `motion/towns/road-watch.js`. What is on the road before whoever drives there: people on foot, wherever they go over it, and vehicles that something else drives, a bus on its own round among cars. And for people on foot, whether a vehicle is where they are about to step.
+
+```js
+import { createRoadWatch } from 'roamwright/motion/towns/road-watch.js';
+
+const people = [{ ax: 9.4, ground: 0, az: 0.3, out: 1 }], // as `figures` of `createPlacePeople`
+  watch = createRoadWatch({ onFoot: () => people, vehicles: () => [{ x: 30, y: 0, z: 0, yaw: Math.PI / 2, length: 12, width: 2.5 }] });
+watch.look(); // once a frame
+const ahead = (metres, out) => Object.assign(out, { x: metres, z: 0 }); // the way it takes
+watch.room(ahead, { y: 0, half: 0.9, sight: 25 }); // 9 metres, to the one on foot
+watch.isDriven(29, 0.5); // true: nobody steps there now
+```
+
+**Gives back:** `look`, once a frame, sees where those on foot are. `room`: metres along a way, `placeAhead` telling where one is so far on, to the first person or vehicle on it, Infinity where it is free; `half` is half the breadth of what goes there and `self` itself among the vehicles; who `isSqueezed` has stood beside another long enough and goes past it. `isDriven`: whether a vehicle is at a place or will be within a second or so.
 
 ## Carved pieces for armies on a map, or pawns of a game of war
 

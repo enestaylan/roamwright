@@ -563,6 +563,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a table, a seat or a bed of my own, joined from legs, a back, arms and cushions](part.md#a-table-a-seat-or-a-bed-of-my-own-joined-from-legs-a-back-arms-and-cushions): `trestles`
 - [a tail, for a beast of my own](part.md#a-tail-for-a-beast-of-my-own): `tail`
 - [a tanner's, a dyer's or a lime burner's pit, or a kerbed pool](part.md#a-tanners-a-dyers-or-a-lime-burners-pit-or-a-kerbed-pool): `soakingPit`
+- [a teacher before a class](part.md#a-teacher-before-a-class): `beforeClass`
 - [a tear in the sky, a wound between worlds, a rent that opens in the air](part.md#a-tear-in-the-sky-a-wound-between-worlds-a-rent-that-opens-in-the-air): `createSkyRent`
 - [a temple or a guildhall set beside its street, and the ground of a town's plan that no house may take](part.md#a-temple-or-a-guildhall-set-beside-its-street-and-the-ground-of-a-towns-plan-that-no-house-may-take): `plotOnStreet`
 - [a temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone](part.md#a-temple-a-palace-or-a-great-hall-walls-with-bands-pillars-steps-before-the-door-a-roof-of-solid-stone): `wallMass`
@@ -672,6 +673,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen](part.md#broken-pottery-lying-about-on-a-rubbish-heap-a-ruin-or-the-floor-of-a-kitchen): `potsherd`
 - [buildings that stop a flier exactly where they are drawn, their doors and arches open](part.md#buildings-that-stop-a-flier-exactly-where-they-are-drawn-their-doors-and-arches-open): `bakeSolidShell`
 - [cargo on a deck or a cart, covered and tied down](part.md#cargo-on-a-deck-or-a-cart-covered-and-tied-down): `lashedCover`
+- [cars and buses that stop for whoever is on the road, and people who wait until a car has gone](part.md#cars-and-buses-that-stop-for-whoever-is-on-the-road-and-people-who-wait-until-a-car-has-gone): `createRoadWatch`
 - [carved pieces for armies on a map, or pawns of a game of war](part.md#carved-pieces-for-armies-on-a-map-or-pawns-of-a-game-of-war): `carvedPawn`
 - [carved writing, a painted sign, a scrawl, moss, soot or runoff on a wall](part.md#carved-writing-a-painted-sign-a-scrawl-moss-soot-or-runoff-on-a-wall): `signRows`
 - [cast-off shackles, leg irons on the floor of a cell or a slave pen](part.md#cast-off-shackles-leg-irons-on-the-floor-of-a-cell-or-a-slave-pen): `looseIrons`
@@ -1207,6 +1209,8 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [buildings of my own kinds on a stage, from a list, with what stops a visitor](place.md#buildings-of-my-own-kinds-on-a-stage-from-a-list-with-what-stops-a-visitor): `raiseHouses`
 - [buildings one can enter, told by a soft light on their edges](place.md#buildings-one-can-enter-told-by-a-soft-light-on-their-edges): `createDoorwayLights`
 - [candles, lamps and torches in a room, and light from nowhere to be seen](place.md#candles-lamps-and-torches-in-a-room-and-light-from-nowhere-to-be-seen): `lightReaching`
+- [cars and buses that drive about a real place among its people](place.md#cars-and-buses-that-drive-about-a-real-place-among-its-people): `createRoadLife`
+- [cars on the roads of a real map, one-way carriageways and scraps of road among them](place.md#cars-on-the-roads-of-a-real-map-one-way-carriageways-and-scraps-of-road-among-them): `planRoads`
 - [cars that drive about a town, keep their distance and stop at the lights](place.md#cars-that-drive-about-a-town-keep-their-distance-and-stop-at-the-lights): `createStreetTraffic`
 - [cars, buses and a tram on a road or a bridge of a map, without a street plan](place.md#cars-buses-and-a-tram-on-a-road-or-a-bridge-of-a-map-without-a-street-plan): `createLineRoad`
 - [cars, buses or trams that drive along a road, a bridge or a quay of a map, without a street plan](place.md#cars-buses-or-trams-that-drive-along-a-road-a-bridge-or-a-quay-of-a-map-without-a-street-plan): `createLineTraffic`

@@ -98,6 +98,7 @@ const HOURS = { out: 1, stay: 0.5 },
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof PLACE_PEOPLE} [o.manners]
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they go round it, and nobody stays or comes out in it; where no way leads round it they wait before it.
+ * @param {?(x: number, z: number) => boolean} [o.waitsFor=null] Whether something drives over a place now or in a moment (`isDriven`, road-watch.js): they wait before it until it has gone by.
  * @param {string[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company: they are about whenever a few are. The others are dressed by chance.
  * @param {string[]} [o.without=[]] Looks, by name, that nobody else of them has: what is not worn there.
  * @param {object[]} [o.figures] As `partiesOf` takes them: for people who are told of after their crowd was made (late-people.js).
@@ -125,6 +126,7 @@ export function createPlacePeople({
   wears = [],
   without = [],
   free = null,
+  waitsFor = null,
 }) {
   if (roundTrips && (doors?.length !== 1 || !stays.length || stays.some(stay => !stay.spots.length || stay.spots.length > 3)))
     throw new RangeError('createPlacePeople: round trips need one door and stays for one to three people each');
@@ -391,18 +393,19 @@ export function createPlacePeople({
     }
   }
 
-  // Before what is kept free, where no way leads round it.
+  // Before what is kept free, where no way leads round it, and at the kerb while something comes.
   const isHeld = ({ way, gone }) => {
-    if (!free?.isKept()) return false;
+    const isKept = !!free?.isKept();
+    if (!isKept && !waitsFor) return false;
     const { x, z } = footPlace(way, gone + HOLDS, _ahead);
-    return free.holds(x, z);
+    return (isKept && free.holds(x, z)) || !!waitsFor?.(x, z);
   };
 
-  // Behind a door the floor goes on as high as it is before it, whatever the land under the house does.
+  // Behind a door the floor goes on as high as it is before it, whatever the land under the house does; that of a bus is its own.
   function onSill(figure, place) {
-    const { x, z, yaw } = place?.told ?? {};
+    const { x, z, yaw, isOpen } = place?.told ?? {};
     figure.footing = footing;
-    if (yaw === undefined || (figure.ax - x) * Math.sin(yaw) + (figure.az - z) * Math.cos(yaw) > SILL) return;
+    if (yaw === undefined || isOpen || (figure.ax - x) * Math.sin(yaw) + (figure.az - z) * Math.cos(yaw) > SILL) return;
     figure.ground = heightAt(x + Math.sin(yaw) * 2 * SILL, z + Math.cos(yaw) * 2 * SILL);
     figure.footing = null;
   }

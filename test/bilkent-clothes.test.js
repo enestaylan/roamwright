@@ -4,7 +4,7 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { HEADSCARVES, campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { CAMPUS_DRESS, campusLife, peopleOf } from '../examples/bilkent/life/people.js';
-import { startShuttle } from '../examples/bilkent/life/shuttle.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
 import { looksOf } from '../geometry/people/crowd-either.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { personOf } from '../geometry/people/person-of.js';
@@ -35,7 +35,7 @@ test('every look with a headscarf is one of those that nobody has by chance', ()
 test('a few women wear one, three to six by day, and none of them comes to the middle of the campus', () => {
   const parts = campusOutdoors(
       campus.heightAt,
-      startShuttle(campus.heightAt, () => []),
+      startRoads(campus.heightAt, () => []),
       told.flights,
     ),
     MIDDLE = { x0: -118, z0: -134, x1: 60, z1: 348 }; // the square, the library, the steps of the houses, the canteens and the ways between them

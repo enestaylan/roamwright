@@ -3,6 +3,8 @@
  * @module
  */
 
+import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+
 const NORTH = Math.PI, // which way somebody looks
   EAST = Math.PI / 2,
   WEST = -Math.PI / 2,
@@ -17,6 +19,8 @@ const NORTH = Math.PI, // which way somebody looks
   /** A canteen. */
   MEALS = [[8.5, 0], [9, 0.12], [11.3, 0.2], [12, 1], [13.4, 1], [14.2, 0.25], [17.2, 0.2], [18, 0.7], [19.4, 0.7], [20.2, 0.2], [22, 0]], // prettier-ignore
   QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]], // prettier-ignore
+  /** A lesson that anyone finds going on, whenever they come by day. */
+  DAYLONG = open(8, 18),
   studio = (storey, room, share, hours = CLASS) => ({ storey, room, does: 'draw', seats: ['highStool'], share, hours });
 
 /**
@@ -68,7 +72,7 @@ export const SOUTH_INDOORS = {
     { storey: 1, room: 'cafe', line: [[13.9, 12.35], [14.1, 16.4]], serves: 25, many: 5, hours: QUEUES }, // prettier-ignore
     { storey: 1, room: 'cafe', does: 'make', spots: [[13.9, 10.45, 0, 0.5]], many: 1, hours: open(8, 20.6), busy: 20, minutes: [90, 240] },
     { storey: 1, room: 'north1', does: 'look', share: 0.45, hours: open(10, 18) },
-    { storey: 1, room: 'film', does: 'lecture', share: 0.6, hours: CLASS },
+    { storey: 1, room: 'film', does: 'lecture', share: 0.6, teacher: TEACHERS[3], minutes: [70, 160], hours: DAYLONG },
     studio(1, 'studio1', 0.8),
     studio(1, 'north3', 0.4),
     { storey: 1, does: 'pass', many: 14 },
@@ -177,16 +181,16 @@ export const SOUTH_INDOORS = {
   ],
   // lectures all day in the four halls, never in all of them at once
   v: [
-    { room: 'west', does: 'lecture', share: 0.65, hours: [[8.5, 0], [8.7, 1], [10.3, 1], [10.5, 0.05], [10.7, 0.8], [12.3, 0.8], [12.5, 0], [13.5, 0], [13.7, 1], [15.3, 1], [15.5, 0]] }, // prettier-ignore
-    { room: 'east', does: 'lecture', share: 0.45, hours: [[9.5, 0], [9.7, 1], [12.3, 1], [12.5, 0], [15.5, 0], [15.7, 1], [17.3, 1], [17.5, 0]] }, // prettier-ignore
+    { room: 'west', does: 'lecture', share: 0.55, teacher: TEACHERS[2], minutes: [70, 160], hours: DAYLONG },
+    { room: 'east', does: 'study', many: 2, hours: open(9, 21) },
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
     { room: 'corner', does: { chat: 4, phone: 2, read: 2, type: 1 }, minutes: [8, 40], share: 0.7, hours: open(8.6, 20) },
     { room: 'cafe', does: { chat: 4, phone: 2, read: 1, eat: 2 }, minutes: [10, 40], seats: ['tubChair'], share: 0.6, hours: COFFEE },
     { does: 'pass', many: 16 },
     { storey: 1, room: 'hall', does: 'wait', share: 0.6, hours: open(8.5, 19) },
     { storey: 1, does: 'pass', many: 5 },
-    { storey: 2, room: 'west', does: 'lecture', share: 0.55, hours: [[9.5, 0], [9.7, 1], [11.3, 1], [11.5, 0], [13.5, 0], [13.7, 0.8], [16.3, 0.8], [16.5, 0]] }, // prettier-ignore
-    { storey: 2, room: 'east', does: 'lecture', share: 0.7, hours: [[8.5, 0], [8.7, 1], [11.3, 1], [11.5, 0], [14.5, 0], [14.7, 1], [17.3, 1], [17.5, 0]] }, // prettier-ignore
+    { storey: 2, room: 'west', does: 'study', many: 1, hours: open(9, 21) },
+    { storey: 2, room: 'east', does: 'lecture', share: 0.45, teacher: TEACHERS[1], minutes: [70, 160], hours: DAYLONG },
     { storey: 2, room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
     { storey: 2, does: 'pass', many: 12 },
     { storey: 3, room: 'hall', does: 'wait', share: 0.5, hours: open(8.5, 19) },

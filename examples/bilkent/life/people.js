@@ -9,10 +9,11 @@ import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
-import { INDOORS_HERE } from './indoors.js';
+import { INDOORS_HERE, USUALLY_TAUGHT } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
-import { showShuttle, startShuttle } from './shuttle.js';
+import { startRoads } from './roads.js';
+import { showShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
 
 // mostly white, black, grey, navy and denim, as students are; a strong colour is on one of three
@@ -51,7 +52,7 @@ export const campusLife = (hour, flights) =>
       beasts: BEASTS,
     },
     without: HEADSCARVES,
-    ...{ startLine: startShuttle, showLine: showShuttle },
+    ...{ startLine: startRoads, showLine: showShuttle },
     posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
   });
 
@@ -67,7 +68,7 @@ export const campusLife = (hour, flights) =>
 export function peopleOf(name, plan, hour, which = 0) {
   const told = INDOORS_HERE[name],
     rows = Array.isArray(told?.[0]) ? told[which] : told,
-    usual = name in SOUTH_INDOORS ? USUALLY : undefined;
+    usual = name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT;
   return rows
     ? {
         ...{ clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS) },

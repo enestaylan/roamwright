@@ -194,5 +194,20 @@ HANDS.serve = {
     ...{ lean: 0.1, looks: [0, 0.95, 0.5], thing: { kind: 'ladle', hand: 'shaft' } },
   },
 };
+// Before a class: the hands open before one, and up at the board.
+HANDS.teach = {
+  lean: {
+    left: { trunk: [0.1, 1.04, 0.27], held: 'facing' },
+    right: { trunk: [0.15, 1.14, 0.35], held: 'facing' },
+    looks: [0, 1.5, 3],
+  },
+};
+HANDS.board = {
+  lean: {
+    left: null,
+    ...{ right: { trunk: [0.1, 1.5, 0.42], held: 'pen', grasp: 'pen' }, also: 'pen' },
+    looks: [0.08, 1.56, 0.6],
+  },
+};
 HANDS.read.lap.lean = HANDS.eat.lap.lean = 0.06;
 HANDS.eat.table = { ...HANDS.eat.lap, lean: 0.14 };

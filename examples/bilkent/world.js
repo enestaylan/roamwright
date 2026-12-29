@@ -33,6 +33,7 @@ import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
+import { HABITS } from './life/roads.js';
 import { founder } from './statue.js';
 import { buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -93,23 +94,26 @@ function build(world) {
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
-  const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
-    { renderer, scene, camera, workers } = world,
-    parked = createLineRoad({ lines: [], standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
-  addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
   const buses = life.show(world, kit.glass),
-    ball = createGameBall(group, kit.inside.cloth);
+    parked = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+    { renderer, scene, camera, workers } = world,
+    cars = createLineRoad({
+      ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },
+      ...{ uniforms: kit.uniforms, glassUniforms: kit.glass, renderer, scene, camera },
+    });
+  addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
+  const ball = createGameBall(group, kit.inside.cloth);
   let stands = false,
     clock = 0;
-  Promise.all([trees.ready, parked.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true));
+  Promise.all([trees.ready, cars.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update();
-    parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
+    cars.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
 }

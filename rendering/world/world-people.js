@@ -124,7 +124,7 @@ export function standWorldPeople({
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
     own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
-    moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [],
+    moved = movers?.({ groundAt, spaces, seed, clearAt, free }) ?? [],
     roomLight = moved.some(({ inRooms }) => inRooms) ? crowdRoomLight() : null, // nobody else's shaders know of it
     crowds = createCrowds({
       scene: parent,
@@ -140,7 +140,6 @@ export function standWorldPeople({
       ...more,
       kinds: own.kinds,
     });
-  const moved = movers?.({ groundAt, spaces, seed, clearAt, free }) ?? [];
   for (const { figures, middle, reach, inRooms, seen = SEEN_WITHIN, without } of moved) {
     if (inRooms) for (const figure of figures) figure.inRoom = true;
     crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind, without });

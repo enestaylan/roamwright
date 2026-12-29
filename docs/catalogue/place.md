@@ -59,7 +59,7 @@ shuttle.update(1 / 60);
 const [{ x, z, yaw, open }] = shuttle.buses; // for `createLineBuses` (rendering/vehicles/line-buses.js)
 ```
 
-**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
+**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it.
 
 ## A bus that opens its doors at a stop, in the colours of its line
 
@@ -126,7 +126,7 @@ const life = createPlaceLife({
 const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
 ```
 
-**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A car for an advertisement on a screen
 
@@ -1691,6 +1691,44 @@ const room = startRoom('vault', { x: 0, z: 0 });
 lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: half a lit room's light four metres off
 ```
 
+## Cars and buses that drive about a real place among its people
+
+`createRoadLife` of `motion/towns/road-life.js`. All that drives on the roads of a place, minding each other and whoever is on foot: cars at will on its planned roads and the buses of a line on their round. A car stops behind a bus at its stop or goes by in the other lane, both stop for whoever is on the road, and people wait at the kerb while something comes.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { createRoadLife } from 'roamwright/motion/towns/road-life.js';
+
+const roads = planRoads({ roads: [{ line: [[-200, 0], [200, 0]], width: 7 }], leadsOn: () => true }), // geometry/maps/road-plan.js
+  people = [],
+  life = createRoadLife({ roads, count: 6, heightAt: () => 0, onFoot: () => people, seed: 3 });
+life.update(1 / 60, 12.5); // each frame, the seconds that have passed
+life.traffic; // for `createLineRoad({ traffic, ... })`, which draws it
+life.isDriven(4, 1.7); // for `waitsFor` of `createPlacePeople`
+```
+
+**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
+## Cars on the roads of a real map, one-way carriageways and scraps of road among them
+
+`planRoads` of `geometry/maps/road-plan.js`. The roads of a real map as a plan that is driven on: where they meet, which carriageway goes which way, how many lanes each has, and the places at which one slows: bends, humps and crossings. `streetLanes` (motion/towns/street-lanes.js) makes the lanes of it, as of the plan of an invented town. A map breaks a road wherever anything changes and joins two carriageways by scraps of a few metres: here the pieces of a road are one again, and what lies within a few metres is one junction. Worker-safe.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
+
+const roads = [
+  { line: [[0, -200], [0, 0]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // the carriageway south,
+  { line: [[0, 0], [0, 200]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // which the map has in two
+  { line: [[-150, 0], [0, 0]], width: 6 }, // a side road, both ways
+];
+const plan = planRoads({ roads, slows: [{ x: 0, z: 90, pace: 5 }], leadsOn: ([x, z]) => Math.abs(z) > 190 || x < -140 }),
+  net = streetLanes(plan, { through: true }); // for `createStreetTraffic`
+plan.nodes.length; // 4: one junction and three ends
+```
+
+**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
 ## Cars that drive about a town, keep their distance and stop at the lights
 
 `createStreetTraffic` of `motion/towns/street-traffic.js`. Drives vehicles on the lanes of a town (`street-lanes.js`): each keeps its distance from the one ahead, slows for bends, stops for lights, for people on a crossing and where another street goes first, and enters a junction only when it can leave it again. Trams and buses go their rounds and wait at stops. The same seed and the same steps give the same traffic.
@@ -1706,7 +1744,7 @@ const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSig
 traffic.update(1 / 60, seconds); // each frame
 ```
 
-**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
+**Gives back:** `update` drives everything on; `bodies` is where each stands with its length and breadth, for the `watch` of whatever else is on the roads; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
 
 ## Cars, buses and a tram on a road or a bridge of a map, without a street plan
 
@@ -2414,7 +2452,7 @@ roomLight.value.setRGB(1, 0.9, 0.76).multiplyScalar(0.96); // as bright as the l
 
 ## People in every room of a house without a row for each
 
-`restOfHouse` of `motion/towns/rest-of-house.js`. Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time.
+`restOfHouse` of `motion/towns/rest-of-house.js`. Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time. What rooms of one use may hold is dealt out among them: of a lesson, two who read, a lesson and nobody, half of the classrooms have a lesson.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -3222,7 +3260,7 @@ places.play(sound, 18.5); // as `also` of `createWorldSound`
 
 ## The people in the houses of a place, by the plans of those houses
 
-`houseJobs` of `motion/towns/house-people.js`. Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open; without one the page does.
+`houseJobs` of `motion/towns/house-people.js`. Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open, once somebody comes near the house; without one the page does.
 
 ```js
 import { createHousePeople, houseJobs } from 'roamwright/motion/towns/house-people.js';
@@ -3251,7 +3289,7 @@ const people = createLatePeople({
 }); // one of the `movers` of `standWorldPeople`
 ```
 
-**Gives back:** `ready` once they are there.
+**Gives back:** `ready` once they are there; whoever asks for it has them told.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 

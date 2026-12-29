@@ -4,7 +4,7 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { campusLife } from '../examples/bilkent/life/people.js';
-import { startShuttle } from '../examples/bilkent/life/shuttle.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -59,7 +59,7 @@ test('nobody has a seat or a group to stand in before any view one is led to, at
   assert.equal(opening.hour, 10);
   const parts = campusOutdoors(
       campus.heightAt,
-      startShuttle(campus.heightAt, () => []),
+      startRoads(campus.heightAt, () => []),
       told.flights,
     ),
     taken = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots));
