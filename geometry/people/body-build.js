@@ -63,6 +63,7 @@ const WRIST = 0.645, // down the arm from the shoulder's joint
     [0.97, 0.162, 0.166],
     [0.9, 0.169, 0.179],
   ],
+  SQUARER = 0.04, // metres the ends of the shoulders of proportions' `square` 2 stand higher
   KEEPS = [1.24, 1.5], // over which heights a starved trunk passes into the neck, which carries the same head and keeps its bones' depth
   SQUARED = [0.085, 0.14, 1.28, 1.42, 0.2], // from where to where across, and up, the shoulders are lifted that stand squarer, and how far down the arm,
   THIGHS_APART = 0.05, // how much further apart the legs stand for each part that their girth is more: thicker thighs need the room
@@ -190,7 +191,8 @@ function createBuild({
   bony = muscle,
 }) {
   const over = breadth - 1,
-    { shoulders = 1, arms = 1, legs = 1, square = 0 } = proportions ?? {},
+    { shoulders = 1, arms = 1, legs = 1, square: squared = 1 } = proportions ?? {},
+    square = SQUARER * (squared - 1),
     sx = (SHOULDER_AT[fem] + 0.06 * over) * shoulders,
     lx = HIP_AT[fem] + 0.045 * over + THIGHS_APART * (legs - 1),
     arm = (1 + 0.55 * over) * (1 - WASTED[1] * gaunt) * arms,

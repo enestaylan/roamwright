@@ -16,6 +16,7 @@ const LOW = 1.26, // metres: the heights the body is measured between,
   AXIS = -0.02, // the middle of the neck lies so far before the body's
   ALIKE = [1.545, 1.6], // between these heights the near neck goes over from the body's breadth to its own
   BEHIND = [0.035, -0.015], // and between these depths, before the middle of the neck and behind it: a throat is left as it is
+  SPARE = 0.024, // metres it may stand out of the body at the most, where it has gone over to its own breadth
   UNDER = { neck: 0.004, back: 0.03, from: 1.545, to: 1.515 }; // metres it stays under what is worn: at the neck, and where nothing of it is seen, between which heights
 
 /**
@@ -56,9 +57,10 @@ export function neckWithin({ position, index }) {
       const share = sstep(ALIKE[1], ALIKE[0], y) * sstep(...BEHIND, z),
         most = far[Math.min(ROWS - 1, Math.round((y - LOW) / STEP)) * WAYS + (Math.round((Math.atan2(x, z) / TAU + 1) * WAYS) % WAYS)],
         own = Math.hypot(x, z),
-        within = most - lerp(UNDER.neck, UNDER.back, sstep(UNDER.from, UNDER.to, y));
+        // a bound that opens upward, and not a share of the way in to one: what was fitted once stays when it is fitted again
+        within = most - lerp(UNDER.neck, UNDER.back, sstep(UNDER.from, UNDER.to, y)) + SPARE * (1 - share);
       if (!share || !most || own <= within) continue;
-      const by = lerp(1, within / own, share);
+      const by = within / own;
       flesh[i] = x * by;
       flesh[i + 2] = z * by + AXIS;
     }
