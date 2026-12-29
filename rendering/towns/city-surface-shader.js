@@ -169,7 +169,7 @@ const walls = /* glsl */ `
       // earth and slime in the joints, wider where they are never swept, and the tide lines that fish water dried in
       float beside = min(min(f.x, 1.0 - f.x) * wide, min(f.y, 1.0 - f.y) * high), dirt = 1.0 - smoothstep(0.0, 0.004 + 0.024 * smoothstep(0.45, 0.8, broad.b) + pixel, beside + 0.03 * (fine.r - 0.5));
       tone *= 1.0 - 0.24 * dirt * (1.0 - afar); body = mix(body, vec3(0.06, 0.066, 0.035), 0.5 * dirt * (1.0 - afar) * smoothstep(0.5, 0.7, broad.b));
-      float dried = broad.g * 0.6 + mid.b * 0.4, line = 1.0 - smoothstep(0.004, 0.022, abs(dried - 0.42)); tone *= 1.0 - (0.2 * line + 0.13 * step(0.42, dried)) * smoothstep(0.42, 0.58, vast.b) * (1.0 - afar);
+      float dried = broad.g * 0.6 + mid.b * 0.4, line = 1.0 - smoothstep(0.0, 0.03, abs(dried - 0.42)); tone *= 1.0 - (0.07 * line + 0.1 * smoothstep(0.41, 0.52, dried)) * smoothstep(0.5, 0.66, vast.b) * (1.0 - afar);
       float spilt = smoothstep(0.66, 0.7, vast.g * 0.35 + broad.r * 0.5 + mid.b * 0.15 + 0.12 * joint); tone *= 1.0 - 0.38 * spilt; cityRough = mix(cityRough, 0.42, spilt * 0.8);
     }
   } else if (${is('cloth')}) {

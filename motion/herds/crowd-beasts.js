@@ -54,7 +54,7 @@ export const STREET_BEAST_KINDS = Object.freeze({
   },
   cat: {
     build: 'cat',
-    look: { kind: 'hound', breed: 'cat', h: 1, c1: 0xb8a68a, c2: 0x5a4636 },
+    look: { kind: 'hound', breed: 'cat', h: 1, c1: 0x98856a, c2: 0x5a4636 },
     size: [0.16, 0.03],
     speed: 0.5,
     rests: [

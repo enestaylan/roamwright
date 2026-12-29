@@ -113,7 +113,7 @@ async function build(world) {
       ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
       Batch: createPieceBatch({ renderer, camera }),
     }),
-    air = createCityAir({ sky: world.sky, uniforms: glassUniforms }),
+    air = createCityAir({ sky: world.sky, uniforms: glassUniforms, late: 0.42 }), // the quarter goes to bed late
     // the Golden Horn and the strait, on to the horizon
     water = createCityWater({
       ...{ renderer, scene, camera, group, isWater: (x, z) => hill.shoreAt(x, z) < 0, cell: 96, wakes: 4 },

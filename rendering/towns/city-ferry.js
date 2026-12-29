@@ -80,6 +80,7 @@ export function createCityFerry({ group, uniforms, x, over = 70, river, water = 
   layFerry(hull.place({ x: 0, y: 0, z: 0, ax: 0, az: 1, nx: -1, nz: 0 }), form);
   const mesh = cityMesh(hull, afloat);
   if (landings.faces) group.add(cityMesh(landings, afloat));
+  mesh.name = 'Ferry';
   group.add(mesh);
   water?.wakes.followWake(mesh, form.length, form.beam, velocity);
   return {
