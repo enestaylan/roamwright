@@ -54,6 +54,21 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
   assert.deepEqual(off, []);
 });
 
+test('tables and chairs before the houses stand on the land', () => {
+  const off = [];
+  let seen = 0;
+  for (const { at, y, turn = 0, name, around } of plans)
+    for (const { thing, y: over = 0, places = [] } of (around?.things ?? []).flat(3))
+      for (const [u, w] of ['roundTable', 'shellChair'].includes(thing) ? places : []) {
+        const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+          gap = y + over - campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
+        seen++;
+        if (Math.abs(gap) > 0.07) off.push(`${name}: ${thing} ${u.toFixed(1)}, ${w.toFixed(1)}: ${gap.toFixed(2)}`);
+      }
+  assert.deepEqual(off, []);
+  assert.ok(seen > 40, `${seen} looked at`);
+});
+
 test('the walls of every house reach down into the land beside them', () => {
   for (const plan of plans) {
     const { outline, at, y, turn = 0, base, name } = readBuilding(plan),

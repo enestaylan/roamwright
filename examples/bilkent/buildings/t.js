@@ -18,7 +18,7 @@ import { HEALTH, SCIENCE } from '../notices.js';
 const CONCRETE = 0xc9c6bd,
   GREEN = 0x1f6a5e,
   DARK = 0x2a2c2e,
-  MARBLE = 0xb9b2a4,
+  MARBLE = 0xa29b8d,
   MAROON = 0x6e1f2c,
   ORANGE = 0xd9692a,
   SEAT_BLUE = 0x2c5f9e,
@@ -389,7 +389,7 @@ export default {
 };
 
 // The café's tables on the square, which lies higher than its floor.
-const TABLES = terrace([[-35, -50.6], [-35.4, -47.2], [-35, -43.8], [-38.4, -48.9], [-38.6, -45.4]], { y: -2.2, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
+const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: -2.43, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
 
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */

@@ -300,6 +300,7 @@ const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors;
   reflectedLight.directSpecular *= intThrough;`;
 
 // A polished floor gives back the windows it lies towards, drawn out over it, the more the flatter one looks along it.
+const GIVEN = { straight: 0.05, flat: 1.5 }; // the share of a window's light a wholly smooth floor gives back, looked at from above and along it
 const SHEEN = `
   float intSmooth = clamp( 1.0 - roughnessFactor, 0.0, 1.0 );
   vec3 intUpward = inverseTransformDirection( normal, viewMatrix );
@@ -308,7 +309,7 @@ const SHEEN = `
     vec3 intGives = reflect( intSees, intUpward );
     float intTowards = max( dot( normalize( intGives.xz + 1e-5 ), - vInteriorSky.zw / intSideLen ), 0.0 );
     float intFlat = pow( 1.0 - clamp( - intSees.y, 0.0, 1.0 ), 3.0 );
-    reflectedLight.indirectSpecular += intWinIrradiance * intSmooth * intSmooth * ( 0.03 + 0.5 * intFlat ) * intTowards * intTowards * intTowards;
+    reflectedLight.indirectSpecular += intWinIrradiance * intSmooth * intSmooth * ( ${GIVEN.straight.toFixed(2)} + ${GIVEN.flat.toFixed(2)} * intFlat ) * intTowards * intTowards * intTowards;
   }`;
 
 let cachedRoomLights = null;

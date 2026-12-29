@@ -288,7 +288,8 @@ export default {
 };
 
 // The café's tables at the foot of the half round.
-const TABLES = terrace([[10.8, -32.4], [8.6, -35.4], [5.4, -37.2], [2, -38.6], [12, -36.4]], { y: -2.24, color: 0x8a6a48, cloth: [0xe9e2d2, 0x5c2f2c] }); // prettier-ignore
+const TERRACE = -2.1; // metres its paving lies over the ground floor
+const TABLES = terrace([[4, -33.6], [9.1, -29.8], [6, -36], [8.7, -34.2], [11, -32.2]], { y: TERRACE, color: 0x8a6a48, cloth: [0xe9e2d2, 0x5c2f2c] }); // prettier-ignore
 
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
@@ -324,6 +325,8 @@ export const around = {
     { thing: 'glazedEntrance', front: { wide: 3.2, high: 2.6, across: 3, up: [2.2, 0.4], doors: [] }, color: 0x4a4038, y: -2, places: [[7.78, -26.05, 0.93], [0.74, -31.31, -2.21]] }, // prettier-ignore
     { thing: 'wallName', letters: { text: 'B', high: 0.6, out: 0.05, color: 0x4a4642 }, y: 2.8, places: [[-2.2, 0.02, 0]] },
   ],
+  // the paving under the parasols, from the winter garden out
+  aprons: [{ outline: [[9.1, -27.4], [1.7, -33], [5.9, -38.6], [13.3, -33]], y: TERRACE }], // prettier-ignore
   flights: [{ from: [0, 1.9], to: [0, 0.9], y0: -0.48, y1: 0, width: 3.4, steps: 3, colour: 0xa39d92, rail: { at: [0, 1] } }], // prettier-ignore
 };
 

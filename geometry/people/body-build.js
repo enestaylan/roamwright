@@ -6,7 +6,7 @@
  * @level part
  * @module
  */
-import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { lerp, sstep } from '../../math/numbers/scalar.js';
 import {
   ARM_L,
   ARM_R,
@@ -29,6 +29,8 @@ import {
 import { ARM_OUT, HIP_AT, SHOULDER_AT } from './body-form.js';
 import { armRelief, armpitFold, legRelief, trunkRelief } from './body-muscles.js';
 import { armShareAt, trunkShares } from './body-proportions.js';
+import { MIDDLING } from './neck-form.js';
+import { neckMover } from './neck-shape.js';
 
 /**
  * Measures of a person's body, metres in the figure's own size. `WRIST` is how far down the arm from the shoulder's joint the wrist
@@ -61,11 +63,8 @@ const WRIST = 0.645, // down the arm from the shoulder's joint
     [0.97, 0.162, 0.166],
     [0.9, 0.169, 0.179],
   ],
-  NECKED = [1.4, 1.6], // over which heights the shoulders pass into the neck, whose breadth is its own
   KEEPS = [1.24, 1.5], // over which heights a starved trunk passes into the neck, which carries the same head and keeps its bones' depth
-  NECK_DEEP = 0.4, // how much of what a neck is thicker it is before and behind: muscle lies at its sides, over the same bones
   SQUARED = [0.085, 0.14, 1.28, 1.42, 0.2], // from where to where across, and up, the shoulders are lifted that stand squarer, and how far down the arm,
-  NECK_HALF = 0.055, // half that breadth, and the shoulders beyond it are moved out no further
   THIGHS_APART = 0.05, // how much further apart the legs stand for each part that their girth is more: thicker thighs need the room
   BESIDE = 0.052,
   FILLED = { at: 1.1, over: 0.115, under: 0.1 }, // where a waist is fuller than the sculpted one, and how far up and down
@@ -174,8 +173,8 @@ function blend(moves, bones) {
 }
 
 /**
- * @param {{ w?: number, fem?: 0|1, belly?: number, waist?: number, gaunt?: number, neck?: number, room?: number, proportions?: ?object, muscle?: number, bony?: number }} build - `w` 1 is a middling breadth;
- *   `belly` metres; `waist` how much further out than the sculpted one it is all round, metres; `gaunt` 0 to 1; `neck` how many times a middling neck's breadth; `room` how far what is worn stands off the sides (metres), for the arms to hang clear of;
+ * @param {{ w?: number, fem?: 0|1, belly?: number, waist?: number, gaunt?: number, neck?: import('./neck-form.js').NeckNumbers, room?: number, proportions?: ?object, muscle?: number, bony?: number }} build - `w` 1 is a middling breadth;
+ *   `belly` metres; `waist` how much further out than the sculpted one it is all round, metres; `gaunt` 0 to 1; `neck` the neck's own numbers (neck-form.js); `room` how far what is worn stands off the sides (metres), for the arms to hang clear of;
  *   `proportions` what the body names of its own (body-proportions.js, proportionsOf), or nothing; `muscle` how much of a bare man's muscles shows on it (body-muscles.js), and `bony` how much of his bones and ribs.
  */
 function createBuild({
@@ -184,7 +183,7 @@ function createBuild({
   belly = 0,
   waist = 0,
   gaunt = 0,
-  neck = 1,
+  neck = MIDDLING[fem],
   room = 0.015,
   proportions = null,
   muscle = 0,
@@ -196,6 +195,7 @@ function createBuild({
     lx = HIP_AT[fem] + 0.045 * over + THIGHS_APART * (legs - 1),
     arm = (1 + 0.55 * over) * (1 - WASTED[1] * gaunt) * arms,
     leg = (1 + 0.5 * over) * (1 - WASTED[1] * gaunt) * legs,
+    withNeck = neckMover(neck, fem),
     _b = [0, 0],
     _own = [1, 1],
     _rise = [0, 0];
@@ -206,10 +206,9 @@ function createBuild({
       a = armShare(x, y, fem);
     broadAt(y, _b);
     if (proportions) trunkShares(proportions, y, _own);
-    const n = (neck - 1) * sstep(NECKED[0], NECKED[1], y),
-      trunk = lerp(1 - WASTED[0] * gaunt, 1, sstep(KEEPS[0], KEEPS[1], y));
-    let tx = (x * (1 + _b[0] * over) * _own[0] + n * clamp(x, -NECK_HALF, NECK_HALF)) * trunk,
-      tz = (z * (1 + _b[1] * over) * _own[1] + n * NECK_DEEP * clamp(z, -NECK_HALF, NECK_HALF)) * trunk;
+    const trunk = lerp(1 - WASTED[0] * gaunt, 1, sstep(KEEPS[0], KEEPS[1], y));
+    let tx = x * (1 + _b[0] * over) * _own[0] * trunk,
+      tz = z * (1 + _b[1] * over) * _own[1] * trunk;
     // squarer shoulders stand higher at their ends, over a joint that stays where it is
     const ty = square ? y + square * sstep(SQUARED[0], SQUARED[1], Math.abs(x)) * sstep(SQUARED[2], SQUARED[3], y) : y;
     if (belly) {
@@ -260,6 +259,7 @@ function createBuild({
     }
     out[0] = tx;
     out[2] = tz;
+    withNeck?.(x, y, z, out);
     return out;
   }
   const _p = [0, 0, 0],
@@ -304,6 +304,8 @@ function createBuild({
   }
   return {
     fem,
+    /** Their neck's numbers. */
+    neck,
     muscle,
     /** Whether it has proportions of its own. */
     apart: !!proportions,

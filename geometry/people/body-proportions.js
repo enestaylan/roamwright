@@ -62,7 +62,7 @@ const NECK = { long: 0.085, lean: 0.35 };
 // there takes]. Between two rows the one passes smoothly into the other.
 const TRUNK = [
   [1.6, null, null],
-  [1.52, 'slope', null],
+  [1.52, null, null],
   [1.43, 'shoulders', 'depth'],
   [1.36, 'chest', 'depth'],
   [1.06, 'waist', 'waist'],

@@ -37,6 +37,9 @@ import { SKIRTS, skirtClear } from './figure-skirts.js';
 import { heldGear, toolCarried, wornItems } from './figure-gear.js';
 import { shareSkin, tagBodyFur } from './figure-skin.js';
 import { ofPeople } from './people-look.js';
+import { neckNumbers } from './neck-form.js';
+import { neckRound } from './neck-shape.js';
+import { proportionsOf } from './body-proportions.js';
 
 const shapes = plainUnitShapes();
 
@@ -123,7 +126,9 @@ function ageOf(look, skin, hair) {
   );
 }
 // The trunk: one continuous surface from the fork to the neck and out over the shoulders, in what is worn at each height.
-function plainTrunk({ body, trunk, cloth }, colourAt) {
+function plainTrunk(fig, colourAt) {
+  const { body, trunk, cloth } = fig,
+    first = body.count;
   loft(body, 0, 0, 0, trunk.rings(1, colourAt), trunk.sides, {
     joined: true,
     lay: trunk.lay(1),
@@ -133,6 +138,7 @@ function plainTrunk({ body, trunk, cloth }, colourAt) {
     crease: trunk.crease ?? SMOOTH,
     kind: cloth,
   });
+  fig.trunkAt = [first, body.count]; // which of the body's numbers it is: a bare neck is shaded as it is where the two meet (neck-plain.js)
 }
 const PART_DETAIL = [0, 1, 2, 1]; // how finely a part is made, by the body's own level of detail
 function partsBy({ putParts }) {
@@ -212,6 +218,14 @@ function buildBody(kit, look, seed, lod) {
     sx,
     HY: NECK_TOP,
     age: ageOf(look, skin, hair),
+    /** How far out the skin of a plain head's neck is (neck-shape.js). */
+    neckAt: face
+      ? null
+      : neckRound(
+          neckNumbers({ ...look, age: ageOf(look, skin, hair), proportions: proportionsOf(look) }, fem ? 1 : 0),
+          fem ? 1 : 0,
+          !!look.bare,
+        ),
     sheen,
     // for what is worn and carried
     c1: mainColour,
