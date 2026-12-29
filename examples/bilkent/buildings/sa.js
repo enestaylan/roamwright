@@ -149,7 +149,7 @@ const GREEN = [
 // Small globes on its piers, one between two arches on every storey.
 const LAMPS = [0, 1, 2, 3].flatMap(
   storey =>
-  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
+  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', light: 1.5, y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
 );
 
 const over = { name: 'hall', over: 'hall' };

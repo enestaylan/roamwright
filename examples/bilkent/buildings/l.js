@@ -32,7 +32,7 @@ const roomsIn = (block, use, far = 0.7) => ({
 
 // Where the corridor widens between two blocks: two machines with drinks and a high table to stand at.
 const NICHE = [
-    { thing: 'glassRefrigerator', places: [[20.4, -2.2, Math.PI / 2], [20.4, -2.95, Math.PI / 2]] }, // prettier-ignore
+    { thing: 'drinksCabinet', places: [[20.4, -2.2, Math.PI / 2], [20.4, -2.95, Math.PI / 2]] }, // prettier-ignore
     { thing: 'highTable', wide: 0.7, places: [[24, -2.9]] },
     { thing: 'sortingBins', places: [[27, -2.2, Math.PI]] },
   ],

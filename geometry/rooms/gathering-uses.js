@@ -136,7 +136,7 @@ export const GATHERING_USES = {
     { thing: 'shopCounter', against: 'front', along: 0.12, off: 0.9 },
     { thing: 'displayShelves', along: [0.5, 0.45], rows: [4, 4], beside: 1.2, aisle: 1.4 },
     ...[0.1, 0.5, 0.9].map(along => ({ thing: 'displayShelves', against: 'back', along })),
-    { thing: 'glassRefrigerator', against: 'left', along: 0.1 },
+    { thing: 'drinksCabinet', against: 'left', along: 0.1 },
     { thing: 'displayShelves', against: 'right', along: 0.4 },
     { thing: 'queueRail', against: 'front', along: 0.95, off: 0.8, least: 60 },
   ],
@@ -166,7 +166,7 @@ export const GATHERING_USES = {
       ],
     },
     { thing: 'sortingBins', against: 'right', along: 0.98 },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.02 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.02 },
     { thing: 'paddedBench', against: 'left', along: 0.8, least: 60 },
   ],
   shoePorch: [

@@ -52,7 +52,7 @@ const BAR = [
     { thing: 'cakeCounter', next: 0.02, told: { wide: 1.8, color: WOOD } },
     { thing: 'shopCounter', next: 0.02, told: { color: WOOD } },
     { thing: 'menuBoard', against: 'back', along: 0.54, off: 0, up: 1.75 },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.36 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.36 },
     { thing: 'highTable', against: 'left', along: 0.45, off: 0.75, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
     { thing: 'highTable', next: 1.1, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
     { thing: 'highTable', next: 1.1, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
@@ -64,7 +64,7 @@ const BAR = [
     { thing: 'coffeeCounter', next: 0.02, told: { wide: 2, color: MAROON } },
     { thing: 'shopCounter', next: 0.02, told: { color: MAROON } },
     { thing: 'menuBoard', against: 'back', along: 0.45, off: 0, up: 1.9, told: { panels: 4 } },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.08 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.08 },
     { thing: 'tubeTable', told: { wide: 0.75, deep: 0.75, top: { color: 0xf0efeb } }, along: [0.5, 0.72], rows: [4, 3], beside: 1.2, aisle: 1.4, seats: ['shellChair', { shell: SEAT_BLUE }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'right', along: 0.92 },
   ],

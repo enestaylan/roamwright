@@ -55,7 +55,7 @@ const BLACK_COUNTERS = [
   { thing: 'cakeCounter', next: 0.02, told: { wide: 2, color: DARK } },
   { thing: 'shopCounter', next: 0.02, told: { color: DARK } },
   { thing: 'menuBoard', against: 'back', along: 0.5, off: 0, up: 1.75 },
-  { thing: 'glassRefrigerator', against: 'back', along: 0.08 },
+  { thing: 'drinksCabinet', against: 'back', along: 0.08 },
   { thing: 'tubeTable', told: { wide: 0.75, deep: 0.75, top: { color: OAK } }, along: [0.5, 0.7], rows: [3, 4], beside: 1.25, aisle: 1.3, seats: ['shellChair', { shell: 0x5a5f58 }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3], ['cup', 0.3, -0.3]] }, // prettier-ignore
   { thing: 'sortingBins', against: 'front', along: 0.95 },
 ];

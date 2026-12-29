@@ -321,7 +321,7 @@ export const bottleRows = definePart(
             if (z < -deep / 2 + radius) break;
             for (let level = 0; level < (isCan && tall * 2 < high ? 2 : 1); level++) {
               const profile = isCan
-                ? [[radius * 0.86, 0, 0.8], [radius * 0.94, tall * 0.05], [radius * 0.94, tall * 0.93], [radius * 0.78, tall, 1.4], [0, tall, 1.3]] // prettier-ignore
+                ? [[radius * 0.86, 0, 0.8], [radius * 0.94, tall * 0.05], [radius * 0.94, tall * 0.93], [radius * 0.78, tall, 1.2], [0, tall, 1.15]] // prettier-ignore
                 : [[radius * 0.94, 0, 0.7], [radius * 0.94, tall * 0.6], [radius * 0.36, tall * 0.84], [radius * 0.36, tall], [0, tall]]; // prettier-ignore
               turned(builder, profile, { sides, at: [x, level * tall, z] }, shade);
             }
@@ -375,7 +375,7 @@ export const napkinBox = definePart(
     high: [0.1, 0.02, 0.5, 'm'],
     of: ['polished'],
     color: [STEEL],
-    paper: [0xf2f0ea],
+    paper: [0xd2d0c9],
   },
   (into, own) => {
     const { wide, deep, high, of, color, paper, detail } = own;

@@ -114,7 +114,7 @@ const WOODEN = { top: { color: OAK } },
     { thing: 'cakeCounter', against: 'back', along: 0.36, off: 1.1 },
     { thing: 'coffeeCounter', against: 'back', along: 0.55, off: 1.1 },
     { thing: 'menuBoard', against: 'back', along: 0.46, off: 0, up: 1.9 },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.12 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.12 },
     { thing: 'tubeTable', told: { wide: 2.2, deep: 0.8, ...WOODEN }, along: [0.5, 0.75], rows: [3, 4], beside: 1.1, aisle: 1.3, seats: ['shellChair', { shell: 0xf2f1ec }], sides: 2, many: 3, bears: [['cup', -0.5, 0.3], ['cup', 0.4, -0.4]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];

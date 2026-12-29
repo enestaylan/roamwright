@@ -144,7 +144,7 @@ export const coffeeHouse = ({ chairs, counter = OAK, top = OAK, rows: [across, d
   { thing: 'cakeCounter', against: 'back', along: 0.34, off: 1.1, told: { wide: 1.8, color: counter } },
   { thing: 'coffeeCounter', next: 0.02, told: { wide: 2, color: counter } },
   { thing: 'menuBoard', against: 'back', along: 0.5, off: 0, up: 1.9 },
-  { thing: 'glassRefrigerator', against: 'back', along: 0.1 },
+  { thing: 'drinksCabinet', against: 'back', along: 0.1 },
   { thing: 'steelShelves', against: 'back', along: 0.92, told: { color: STEEL } },
   ...Array.from({ length: across * down }, (_, i) => ({
     ...{ thing: 'roundTable', told: { wide: 0.75, wood: top } },

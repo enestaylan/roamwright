@@ -39,7 +39,7 @@ const TABLES = [[71.4, 3.6], [74.2, 1.4], [77, 1.2], [79.8, 1.2], [76, 3.7], [79
   COURT_CAFE = [
     { thing: 'coffeeCounter', wide: 2.4, color: BOARDS, places: [[76.2, 8, Math.PI]] },
     { thing: 'cakeCounter', wide: 2, color: BOARDS, places: [[78.5, 8, Math.PI]] },
-    { thing: 'glassRefrigerator', places: [[80.6, 9.15, Math.PI]] },
+    { thing: 'drinksCabinet', places: [[80.6, 9.15, Math.PI]] },
     { thing: 'menuBoard', y: 1.6, places: [[77.3, 9.5, Math.PI]] },
     {
       thing: 'domeAwning',
