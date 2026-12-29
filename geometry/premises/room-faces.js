@@ -32,7 +32,7 @@ import { buildLanternShaft } from './roof-lantern.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
 import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
-import { endUnder } from './sloped-roof.js';
+import { endUnder } from './roof-seams.js';
 import { buildStairRail } from './stair-rail-faces.js';
 import { railsOfStairs } from './stair-rails.js';
 import { wallRound } from './wall-round.js';
@@ -310,7 +310,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       const half = (wide / 2) * (round ? 0.68 : 1);
       occluders.push({ x, y: (room.y + top) / 2, z, hx: half, hy: (top - room.y) / 2, hz: half });
     }
-    if (room.lid) [faces, panes].forEach((built, i) => endUnder(built, walled[i], room.lid.at));
+    if (room.lid) [faces, panes].forEach((built, i) => endUnder(built, walled[i], room.lid.at, room.lid.seams));
     if (room.lamps) hangLamps(room, covered, lid); // under a gallery too, where a part of the room has a ceiling of its own
   }
 
@@ -448,6 +448,11 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const { piece, at, plane } of pieces) {
       const own = !boards || (isBare && !plane) ? [piece] : plain.map(hole => cutBy(piece, hole).inside).filter(Boolean);
       for (const part of gridded(own)) lay(faces, part, at, -1);
+    }
+    for (const { from, to, low, top } of room.lid?.steps(open) ?? []) {
+      const { frame, length } = wallFrame(from, to, 0);
+      faces.place(frame, OPEN_SKY);
+      faces.face([[0, low[0], 0], [length, low[1], 0], [0, top[0], 0], [length, top[1], 0]]); // prettier-ignore
     }
     if (!boards) return;
     const { level: _, ...words } = boards;

@@ -27,7 +27,8 @@ import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { buildLanternOutside } from './roof-lantern.js';
-import { buildSlopes, endUnder, roofHeight } from './sloped-roof.js';
+import { endUnder, seamsOf } from './roof-seams.js';
+import { buildSlopes, roofHeight } from './sloped-roof.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
@@ -115,6 +116,7 @@ export function buildOutside(building) {
       const over = roofHeight(roof, x, z);
       return over === null ? null : over - roof.thick;
     },
+    seams = isSloped ? seamsOf(roof) : [],
     leans = leansOf(fronts),
     strips = []; // of the flat roof over walls that lean out: where it lies and how high
   for (const front of fronts) {
@@ -171,7 +173,10 @@ export function buildOutside(building) {
       });
       panes.push({ cells: [...new Set(behind.map(wall => rooms[wall.a].cell))], isDoor, first: panes.length });
     }
-    if (isSloped && isTop) for (const [built, first] of [[faces, begins], [painted, paneBegins]]) endUnder(built, first, underRoof); // prettier-ignore
+    if (isSloped && isTop) {
+      endUnder(faces, begins, underRoof, seams);
+      endUnder(painted, paneBegins, underRoof); // whole: each is one pane
+    }
   }
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const room of rooms) {

@@ -29,6 +29,7 @@ import { C } from '../builder/primitives.js';
 import { layBoards } from './hung-ceiling.js';
 import { lay } from './level-faces.js';
 import { readLantern } from './roof-lantern.js';
+import { SAME, edgesOf, heightOn, holds, isOneWith, seamsOf, stepsUnder } from './roof-seams.js';
 
 /** What a sloped roof has that says nothing of it, metres: how thick it is from its tiles down to its boards, the board along its edges, its gutter, the caps along its hips. */
 export const SLOPED = Object.freeze({
@@ -40,7 +41,6 @@ export const SLOPED = Object.freeze({
 });
 
 const FLAT = 0.02, // metres a corner may lie off the plane of its slope
-  SAME = 0.05, // metres between two edges that are one
   BAND = 0.35, // metres of height between two layers of what bears whoever stands on it
   LEVEL = 0.03, // the steepness under which an edge is level, and has a gutter
   LEVEL_FRAME = wallFrame([0, 0], [1, 0], 0).frame;
@@ -106,8 +106,6 @@ function planeOf(points, where) {
   return { a, b, c };
 }
 
-const heightOn = ({ a, b, c }, x, z) => a * x + b * z + c;
-
 /**
  * Reads the slopes of a roof.
  *
@@ -131,12 +129,6 @@ export function readSlopes(told, where) {
     })),
   };
 }
-
-const holds = (plan, x, z) =>
-  plan.every(([ax, az], i) => {
-    const [bx, bz] = plan[(i + 1) % plan.length];
-    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= -1e-3 * Math.hypot(bx - ax, bz - az);
-  });
 
 /**
  * How high a sloped roof is over a place.
@@ -180,11 +172,15 @@ export function underSlopes(roof, pieces) {
  * The ceiling that follows a roof: its underside, or level where that would be higher than `high`.
  *
  * @param {object} roof Of {@link readSlopes}. @param {number} high Metres.
- * @returns {{ at: (x: number, z: number) => number, pieces: (parts: number[][][]) => { piece: number[][], at: (x: number, z: number) => number, plane: object | null }[] }} How high it is over a place, and the pieces it falls into, `plane` null for a level one.
+ * @returns {{ at: (x: number, z: number) => number, pieces: (parts: number[][][]) => { piece: number[][], at: (x: number, z: number) => number, plane: object | null }[],
+ *   steps: (parts: number[][][]) => ReturnType<typeof stepsUnder>, seams: number[][][] }} How high it is over a place, the pieces it falls into, `plane` null for a level one, the upright
+ *   faces that close it at a step (`stepsUnder`), and where it bends (`seamsOf`).
  */
 export function ceilingUnder(roof, high) {
   const level = () => high;
   return {
+    seams: seamsOf(roof, high),
+    steps: parts => stepsUnder(roof, high, parts),
     at(x, z) {
       const over = roofHeight(roof, x, z);
       return over === null ? high : Math.min(high, over - roof.thick);
@@ -212,21 +208,6 @@ export function ceilingUnder(roof, high) {
 
 const middleOf = points => [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis] / points.length, 0));
 
-/**
- * Lets nothing of what was built stand higher than what is over it: walls, bars and panes end at a slope.
- *
- * @param {import('../builder/city-surface.js').CityFaces} faces Its `position` is written over in place.
- * @param {number} first The number of the first face it may lower; it has all from there on.
- * @param {(x: number, z: number) => number | null} at How high the place is that is over it; null for the open sky.
- */
-export function endUnder(faces, first, at) {
-  const { position } = faces;
-  for (let i = first * 12; i < faces.faces * 12; i += 3) {
-    const high = at(position[i], position[i + 2]);
-    if (high !== null && position[i + 1] > high) position[i + 1] = high;
-  }
-}
-
 // A sloping piece with its tiles in rows along its eaves, courses up its fall.
 function layTiled(faces, piece, { a, b, c }) {
   const steep = Math.hypot(a, b) || 1e-9,
@@ -239,24 +220,6 @@ function layTiled(faces, piece, { a, b, c }) {
       faces.corner(start + k, [x, a * x + b * z + c, z], normal, [x * -uz + z * ux, (x * ux + z * uz) * long], [0, 1]),
     );
   }
-}
-
-const isOneWith = (one, other) => Math.abs(one.a - other.a) + Math.abs(one.b - other.b) < 1e-3;
-
-// The edges of a roof: each with the slope on its other side, if it has one, and what of that lies as high as it.
-function edgesOf(roof) {
-  return roof.slopes.flatMap((slope, own) =>
-    slope.points.map((from, i) => {
-      const to = slope.points[(i + 1) % slope.points.length],
-        a = [from[0], from[2]],
-        b = [to[0], to[2]],
-        long = farFrom(a, b),
-        out = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long],
-        [mx, mz] = [(a[0] + b[0]) / 2 + out[0] * SAME, (a[1] + b[1]) / 2 + out[1] * SAME],
-        beside = roof.slopes.findIndex(({ plan }, k) => k !== own && holds(plan, mx, mz));
-      return { from, to, a, b, long, own, beside };
-    }),
-  );
 }
 
 /**
