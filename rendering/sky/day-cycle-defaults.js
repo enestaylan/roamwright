@@ -91,6 +91,7 @@ export const DEFAULT_DAY_CYCLE = {
     moon: 0.13,
     lastSun: -0.15,
     dustHides: 1.3,
+    turned: 0, // 0 to 1: how grey and dim the clouds away from a low sun are beside those near it; 0, one light on all
   },
   haze: {
     fixedHeight: 28,

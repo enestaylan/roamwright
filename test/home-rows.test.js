@@ -40,6 +40,9 @@ test("the colours of streets, windows and sea are a world's to choose", () => {
     [cobbles.tone, earth.tone, verge].map(colour => colour.getHex()),
     [0xa39a88, 0x112233, 0x74794c],
   );
+  const streets = createStreetSurfaces();
+  assert.equal(streets.ruts, streets.ruts); // painted once
+  assert.ok(streets.ruts.material.isMaterial);
   const stuffs = createBuildingStuffs(),
     { uLampTint, uNight } = stuffs.uniforms,
     { light } = standHomes({ parent: new THREE.Group(), homes: plan([{ x: 0, z: 0, w: 12, d: 10 }]), lamplight: 0x99ccff, stuffs });
