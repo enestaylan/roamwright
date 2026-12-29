@@ -113,7 +113,7 @@ export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z])
 
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
-  ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', colour: 0x96938c, edge: null, ...row })),
+  ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', seed: 3, follows: true, colour: 0x96938c, edge: null, ...row })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   {
     points: roundOutline(...PLAY, 1).map(([x, z]) => [
