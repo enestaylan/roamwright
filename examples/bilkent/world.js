@@ -32,6 +32,7 @@ import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { campusGround } from './ground.js';
+import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { peopleOfCampus } from './life/people.js';
@@ -41,7 +42,7 @@ import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } f
 
 const ground = campusGround(plans),
   light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  outlines = HOUSES.map(({ line }) => readMapLine(line));
+  outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>

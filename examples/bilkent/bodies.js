@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { HOUSES } from './data/houses.js';
+import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
 
@@ -182,4 +183,7 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
  * @param {string[]} open The names of the files of those that are walked into.
  * @returns {object[]}
  */
-export const closedPlans = open => HOUSES.filter(({ file }) => !open.includes(file)).map(house => closedBody(house, bareLand));
+export const closedPlans = open => [
+  ...HOUSES.filter(({ file }) => !open.includes(file)).map(house => closedBody(house, bareLand)),
+  ...plainPlans(bareLand),
+];

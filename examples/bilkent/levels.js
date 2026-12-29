@@ -4,6 +4,7 @@
  * @module
  */
 import { fillGap, inOneFall, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
@@ -12,9 +13,10 @@ import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { CAMPUS, COUNTRY } from './data/heights.js';
+import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, LAWNS, PATHS, ROADS, STEPS, WATERS } from './data/map.js';
+import { BEDS, LAWNS, PATHS, STEPS, WATERS } from './data/map.js';
+import { NEAR_ROADS } from './outskirts.js';
 
 const RISER = 0.155, // metres of a step
   LONG = 9, // metres past which a flight has landings, and climbs what the land does
@@ -46,23 +48,29 @@ export const LEVELS = [
 ];
 
 const smooth = grid => createRasterGround(grid, { noise: null, shape: { relief: 0 } }).heightAt,
-  inner = smooth(CAMPUS),
-  outer = smooth(COUNTRY),
-  [EAST, SOUTH] = [CAMPUS.x0 + (CAMPUS.columns - 1) * CAMPUS.spacing[0], CAMPUS.z0 + (CAMPUS.rows - 1) * CAMPUS.spacing[1]],
+  // each grid with the ground it covers, the finest first
+  grids = [CAMPUS, SURROUNDS, COUNTRY].map(grid => {
+    const { x0, z0, columns, rows, spacing } = grid,
+      [x1, z1] = [x0 + (columns - 1) * spacing[0], z0 + (rows - 1) * spacing[1]];
+    return { heightAt: smooth(grid), x0, z0, x1, z1 };
+  }),
   clampTo = (value, from, to) => Math.max(from + 1, Math.min(to - 1, value));
 
 /**
- * The bare land as the height file has it: the campus's own grid, and the coarser one of the country from its edge on.
+ * The bare land as the height file has it: the campus's own grid, and from the edge of each on the next coarser one.
  * @param {number} x Metres east. @param {number} z Metres south.
  * @returns {number} Metres over the square.
  */
 export function bareLand(x, z) {
-  const inside = Math.min(x - CAMPUS.x0, EAST - x, z - CAMPUS.z0, SOUTH - z),
-    share = sstep(0, EDGE, inside),
-    last = grid => [grid.x0 + (grid.columns - 1) * grid.spacing[0], grid.z0 + (grid.rows - 1) * grid.spacing[1]],
-    far = () => outer(clampTo(x, COUNTRY.x0, last(COUNTRY)[0]), clampTo(z, COUNTRY.z0, last(COUNTRY)[1]));
-  if (share >= 1) return inner(x, z);
-  return share <= 0 ? far() : inner(x, z) * share + far() * (1 - share);
+  let [height, left] = [0, 1];
+  for (const { heightAt, x0, z0, x1, z1 } of grids.slice(0, -1)) {
+    const share = sstep(0, EDGE, Math.min(x - x0, x1 - x, z - z0, z1 - z));
+    if (share > 0) height += left * share * heightAt(x, z);
+    left *= 1 - share;
+    if (left <= 0) return height;
+  }
+  const { heightAt, x0, z0, x1, z1 } = grids.at(-1);
+  return height + left * heightAt(clampTo(x, x0, x1), clampTo(z, z0, z1));
 }
 
 const nearestTo = (points, x, z) =>
@@ -139,7 +147,7 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
       const { from, to, y0, y1 } = ownOf(line, own) ?? {};
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
-    drawn = [...read(ROADS, { isRoad: true }), ...read(PATHS)],
+    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read(PATHS)],
     leadsOn = ({ line }) => !level.some(points => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
     climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already
@@ -150,7 +158,9 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
     }),
     // the roads go first, and what comes up to them meets them where they lie
     streets = led.ways.filter(({ isRoad }) => isRoad),
-    roads = gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }, i) => ({ ...streets[i], line })),
+    roads = smoothRoads(
+      gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }, i) => ({ ...streets[i], line })),
+    ),
     onRoad = roadHeights(roads),
     ways = [
       ...led.ways.filter(({ isRoad }) => !isRoad),

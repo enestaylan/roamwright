@@ -50,7 +50,7 @@ export const GROUND_FIELDS = Object.freeze({
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // { width, rise, y, surface, colour, wear }: the stone along it, `rise` metres over the higher side or its top at `y`; without one, a bare step
+  'edge?': 'edge', // `false` for nothing at all, where `kerbs` run along it; or { width, rise, y, surface, colour, wear }: the stone along it, `rise` metres over the higher side or its top at `y`; without one, a bare step
 });
 
 const boxOf = points => {
@@ -107,6 +107,8 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
+ * @param {{ line: number[][], closed?: boolean, group: string, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
+ *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
  *   sides must fall on the lines of this ground's own squares.
@@ -124,6 +126,7 @@ export function layGround({
   base = { surface: 'grass', colour: 0x7a8052, wear: 0.4 },
   flights = [],
   holes = [],
+  kerbs = [],
   cell = 2,
   within = null,
   skirt = 0,
@@ -215,8 +218,21 @@ export function layGround({
   }
 
   // ── What stands along the edges ──
+  const kerbed = kerbs.map(({ line, closed = true, group, ...edge }) => {
+    const row = { group, edge: { rise: 0, ...edge }, isKerb: true };
+    lines.set(row, [{ line, closed }]);
+    return row;
+  });
+  const edged = [...areas.filter(({ edge }) => edge !== false), ...kerbed],
+    spans = new Map(edged.map(area => [area, boxOf(lines.get(area).flatMap(({ line }) => line))]));
   const groupOf = area => area?.group ?? area,
+    inners = new Map(),
     beams = new Map();
+  // what a kerb goes round lies all at one height under the land
+  const innerOf = ({ group }) => {
+    if (!inners.has(group)) inners.set(group, areas.find(area => groupOf(area) === group) ?? null);
+    return inners.get(group);
+  };
   function beamsOf(area) {
     let list = beams.get(area);
     if (list) return list;
@@ -226,13 +242,18 @@ export function layGround({
       beamsAlong({
         ...{ line, closed, width },
         beyond(x, z, inX, inZ) {
-          const there = areaAt(x, z);
-          if (areaAt(inX, inZ) !== area || there?.isHole || there?.stepAt) return null;
+          const there = areaAt(x, z),
+            inner = areaAt(inX, inZ);
+          if (area.isKerb)
+            return !inner || groupOf(inner) !== area.group || there?.isHole || there?.stepAt || (there && groupOf(there) === area.group)
+              ? null
+              : (there ?? base);
+          if (inner !== area || there?.isHole || there?.stepAt) return null;
           const isOne = there && groupOf(there) === groupOf(area) && Math.abs(heightOf(there, x, z) - heightOf(area, x, z)) < STANDS;
           return isOne ? null : (there ?? base);
         },
         levels(there, x, z) {
-          const inner = heightOf(area, x, z),
+          const inner = heightOf(area.isKerb ? innerOf(area) : area, x, z),
             outer = heightOf(there === base ? null : there, x, z);
           return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
         },
@@ -242,7 +263,7 @@ export function layGround({
     beams.set(area, list);
     return list;
   }
-  for (const area of areas) {
+  for (const area of edged) {
     if (!area.edge) continue;
     if (!(area.edge.y !== undefined || area.edge.rise > STANDS)) {
       for (const beam of beamsOf(area)) file(beds, beamOutline(beam), {});
@@ -261,8 +282,10 @@ export function layGround({
   const isElsewhere =
     typeof within === 'function' ? within : (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
   function buildEdges(faces, box) {
-    for (const area of areas) {
-      const { edge } = area;
+    for (const area of edged) {
+      const { edge } = area,
+        own = spans.get(area);
+      if (own.x1 < box.x0 || own.x0 > box.x1 || own.z1 < box.z0 || own.z0 > box.z1) continue;
       for (const beam of beamsOf(area)) {
         const x = (beam.from[0] + beam.to[0]) / 2,
           z = (beam.from[1] + beam.to[1]) / 2;

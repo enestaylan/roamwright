@@ -20,8 +20,9 @@
  * @module
  */
 import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
-import { SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { buildPlainHouse } from '../towns/plain-house.js';
 import { buildOutside } from './building-outside.js';
 import { readBuilding } from './building-plan.js';
 
@@ -104,11 +105,18 @@ function closedHouse(plan) {
   };
 }
 
+function plainHouse({ name, plain }) {
+  const [walls, panes] = [new CityFaces(), new CityFaces()],
+    solid = buildPlainHouse({ walls, panes }, plain);
+  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, house: { name, ...solid } };
+}
+
 // The plans by the square each stands in, always in the same order.
 function bySquare(plans, cell) {
   const squares = new Map();
   for (const plan of plans) {
-    const key = plan.at.map(value => Math.floor(value / cell)).join();
+    const side = plan.cell ?? cell,
+      key = [side, ...plan.at.map(value => Math.floor(value / side))].join();
     if (!squares.has(key)) squares.set(key, []);
     squares.get(key).push(plan);
   }
@@ -118,7 +126,8 @@ function bySquare(plans, cell) {
 /**
  * Builds them.
  *
- * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut.
+ * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut; or, for one that is only seen from afar, its `name`, where it is `at`, and as `plain`
+ *   what `buildPlainHouse` takes. One with a `cell` of its own lies in squares of that size: large ones for what is far off, so that it is few draws.
  * @param {object} [o]
  * @param {number} [o.cell=160] The side of a square, metres.
  * @param {number} [o.share=0] Which of the squares: this one and every `of`th after it. @param {number} [o.of=1]
@@ -129,7 +138,7 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
   return bySquare(plans, cell)
     .filter((_, i) => i % of === share)
     .map(square => {
-      const built = square.map(closedHouse);
+      const built = square.map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan)));
       return {
         walls: joined(built.map(({ walls }) => walls)),
         panes: joined(built.flatMap(({ panes }) => panes ?? [])),
