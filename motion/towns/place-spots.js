@@ -10,6 +10,7 @@
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  * ];
+ * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
  *
  * @level part
@@ -17,7 +18,7 @@
  * @module
  */
 import { nearestSide } from '../../geometry/premises/level-faces.js';
-import { mulberry32 } from '../../math/numbers/random.js';
+import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 
 const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
@@ -82,7 +83,7 @@ export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
  *
  * @param {object} o What a `Stay` has, and besides
  * @param {number[][]} o.line `[x, z]` points of the edge.
- * @param {number} o.y Its height, metres. @param {number} [o.perch=0] How much lower the feet stand.
+ * @param {number | number[]} o.y Its height, metres; `[from, to]` for an edge that rises. @param {number | number[]} [o.perch=0] How much lower the feet stand, in the same way.
  * @param {number} [o.apart=0.62] Metres from one to the next of those who sit together, and `between` two groups.
  * @param {number} [o.between=1.5]
  * @param {number} [o.back=0] Metres their spot is behind the edge.
@@ -91,6 +92,7 @@ export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
  */
 export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back = 0, seed = 0, ...stay }) {
   const random = mulberry32(seed + 4127),
+    along = (given, share) => (Array.isArray(given) ? lerp(...given, share) : given),
     stays = [];
   for (let i = 1; i < line.length; i++) {
     const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
@@ -102,7 +104,7 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
       const spots = [],
         many = 1 + Math.floor(random() * 3);
       for (let n = 0; n < many && at < long - apart / 2; n++, at += apart)
-        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y, perch, yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
+        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y: along(y, (i - 1 + at / long) / (line.length - 1)), perch: along(perch, (i - 1 + at / long) / (line.length - 1)), yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
       stays.push({ spots, ...stay });
       at += between * lerp(0.6, 1.4, random());
     }
@@ -165,6 +167,26 @@ export function onFlight({ from, to, y0, y1, steps, width, count, kept = 0.45, s
     });
   } // prettier-ignore
   return stays;
+}
+
+/**
+ * Who is at such places all day: of each group so many of its spots are taken, and each there does one of the things that are done there.
+ *
+ * @param {Stay[]} stays The groups.
+ * @param {object} [o]
+ * @param {number} [o.taken=0.6] The share of the groups that are there; of one that is there the most part has come.
+ * @param {number} [o.seed=0]
+ * @returns {{ x: number, y?: number, z: number, yaw: number, role: string, at: string, perch?: number }[]} For the `seats` of `createOpenWalkers` (open-walkers.js).
+ */
+export function seatsOf(stays, { taken = 0.6, seed = 0 } = {}) {
+  const random = mulberry32(seed + 5519);
+  return stays.flatMap(({ spots, rest = 'sit', at = {} }) => {
+    if (random() > taken) return [];
+    return spots.flatMap(spot => {
+      const [comes, chance] = [random(), random()];
+      return comes > 0.85 && spots.length > 1 ? [] : [{ ...spot, role: rest, at: drawnOf(at, chance) }];
+    });
+  });
 }
 
 /** How people are about a lawn, unless told: how they rest, in how many, and what they do. */

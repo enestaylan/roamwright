@@ -156,3 +156,13 @@ test('the same seed gives the same people, and a place without two doors is refu
   assert.deepEqual(at(square()), at(square()));
   assert.throws(() => square({ doors: [] }), /two or more/);
 });
+
+test('those who sit on an edge that rises sit higher the farther along it they are', () => {
+  const rows = rowAlong({ line: [[0, 0], [10, 0]], y: [0.2, 1.2], perch: [0.4, 0.6], seed: 4 }), // prettier-ignore
+    spots = rows.flatMap(row => row.spots.map(spot => ({ ...row, ...spot })));
+  assert.ok(spots.length > 5);
+  for (const { x, y, perch } of spots) {
+    assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
+    assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
+  }
+});

@@ -1,7 +1,6 @@
 /** What the workers of Times Square do besides a world's usual: its houses, its vehicles and its people. They name their modules by path, for an import map does not reach them. @module */
 import { cityHouseJobs } from '../../geometry/towns/city-house-jobs.js';
 import { screenHorseJobs } from '../../geometry/animals/screen-horse-jobs.js';
-import { screenActorJobs } from '../../geometry/people/screen-actor-jobs.js';
 import { todayJobs } from '../../geometry/people/crowd-today-jobs.js';
 import { defineCityVehicles } from '../../geometry/vehicles/vehicle-kinds.js';
 import { vehicleJobs } from '../../geometry/vehicles/vehicle-jobs.js';
@@ -16,7 +15,6 @@ attachWorker({
   jobs: {
     ...worldJobs(),
     ...todayJobs(),
-    ...screenActorJobs(),
     ...screenHorseJobs(),
     ...cityHouseJobs(),
     ...vehicleJobs(),

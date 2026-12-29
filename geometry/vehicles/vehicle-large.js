@@ -101,7 +101,7 @@ const lorry = {
     flare: 0.03,
   },
   body: { ahead: 3.85, track: 2.435 }, // its wheels stand as wide as its box
-  box: { from: 2.2, long: 5.5, wide: 2.48, low: 0.98, high: 3.3, axles: [5.75], guards: true },
+  box: { from: 2.2, long: 5.5, wide: 2.48, low: 0.98, high: 3.3, axles: [5.75], guards: true, livery: true },
   boxWheels: { radius: 0.42, arch: 0.07 },
   drawn: {
     windows: [line('0.5 1.5, 0.72 2.2, 1.32 2.22, 1.36 1.4, 0.72 1.38')],

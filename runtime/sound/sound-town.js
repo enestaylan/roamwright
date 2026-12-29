@@ -1,5 +1,5 @@
 /**
- * The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn, a glass set down, a plucked string with whole phrases for
+ * The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a plucked string with whole phrases for
  * it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
  *
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
@@ -92,6 +92,38 @@ export const townVoices = {
         });
       from += long + 0.12;
     }
+  },
+
+  /**
+   * The siren of a car in a hurry, wailing up and down or yelping, as it is heard some streets away.
+   * @param {number} strength @param {object} [o] @param {number[]} [o.between=[620, 1280]] Hertz, its lowest and its highest. @param {number} [o.every=3.4] Seconds from one wail to the
+   *   next; under a second it yelps. @param {number} [o.long=10] Seconds in all.
+   */
+  siren(strength, { between: [low, high] = [620, 1280], every = 3.4, long = 10 } = {}) {
+    if (!this.ready() || strength <= SILENT) return;
+    const context = this.ctx,
+      reed = context.createOscillator(),
+      muffle = context.createBiquadFilter(),
+      envelope = context.createGain(),
+      start = context.currentTime,
+      gain = 0.02 * strength;
+    reed.type = 'triangle';
+    muffle.type = 'lowpass';
+    muffle.frequency.value = high * 1.7;
+    reed.frequency.setValueAtTime(low, start);
+    for (let from = 0; from < long; from += every) {
+      reed.frequency.exponentialRampToValueAtTime(high, start + from + every * 0.4);
+      reed.frequency.exponentialRampToValueAtTime(low, start + from + every);
+    }
+    // it comes near and is gone again
+    envelope.gain.setValueAtTime(SILENT, start);
+    envelope.gain.exponentialRampToValueAtTime(gain, start + long * 0.4);
+    envelope.gain.exponentialRampToValueAtTime(SILENT, start + long);
+    reed.connect(muffle);
+    muffle.connect(envelope);
+    envelope.connect(this.out());
+    reed.start(start);
+    reed.stop(start + long + TAIL);
   },
 
   /** A glass set on its saucer, a spoon in it. @param {number} strength */
