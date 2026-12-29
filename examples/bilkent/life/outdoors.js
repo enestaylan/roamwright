@@ -43,7 +43,7 @@ const PARTS = [
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
   },
   // the staff's quarter and the market: a few on their way, somebody on a bench, children in the yard with whoever minds them
-  { ...{ name: 'quarter', within: [22, -660, 262, -330], count: 64 }, rings: `${yardStays.rings} ${yardStays.play}`, benches: yardStays.benches, doors: staffDoors },
+  { ...{ name: 'quarter', within: [22, -660, 262, -330], count: 120 }, rings: `${yardStays.rings} ${yardStays.play}`, benches: yardStays.benches, doors: staffDoors },
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),

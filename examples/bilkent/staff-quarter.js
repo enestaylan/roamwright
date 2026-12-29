@@ -301,9 +301,9 @@ const pavementOf = ({ line, width }, side, out = BESIDE / 2) =>
 
 // From each door of the market, by where it is along its front, over its pavement to the road's.
 const MARKET_DOORS = [
-  { along: -0.9, busy: 5 },
-  { along: 7, busy: 5 },
-  { along: 21.6, busy: 3 },
+  { along: -0.9, busy: 16 },
+  { along: 7, busy: 16 },
+  { along: 21.6, busy: 8 },
 ].map(({ along, busy }) => {
   const [cos, sin] = [Math.cos(market.turn), Math.sin(market.turn)],
     put = x => [market.at[0] + x * cos + along * sin, market.at[1] - x * sin + along * cos];
@@ -366,7 +366,7 @@ export const staffDoors = [
 ];
 /** Where children play and their elders stand by, `x,z` each. */
 export const yardStays = {
-  benches: YARD.bench,
-  rings: '104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 189.6,-472.4 176.4,-413.6',
+  benches: `${YARD.bench} 197.0,-371.5,-2.16`, // the last one is the market's, by its wall
+  rings: '200.4,-381.2 200.2,-374.6 202.4,-364.3 104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 189.6,-472.4 176.4,-413.6',
   play: '110.6,-534 106.8,-532.6 109.6,-528.6',
 };
