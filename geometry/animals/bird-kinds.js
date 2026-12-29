@@ -40,6 +40,9 @@ const GRAVITY = 9.81; // metres a second a second
  * @property {number} shank How much of the leg above the heel shows.
  * @property {number} stand How steeply it holds its trunk as it stands, radians.
  * @property {number} carry How high it carries its head there, in lengths of its neck above the shoulders.
+ * @property {number} [brow] How far a ridge stands out over each eye, 0 to 1: the frown of a bird of prey.
+ * @property {number} [nape] How long and narrow the feathers of its nape are, 0 to 1: the hackles of an eagle.
+ * @property {boolean} [booted] Its legs are feathered down to the toes.
  * @property {number} [roof] How far a tail is pitched like a roof, its outer feathers hanging below the middle ones, radians.
  * @property {number} dihedral How far its wings are raised as it glides, radians; `droop` how far the hands turn down again.
  * @property {number} droop
