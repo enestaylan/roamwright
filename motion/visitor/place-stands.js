@@ -23,6 +23,7 @@ export const PLACE_STAND = Object.freeze({
   crowns: 2.6, // and of the trees
   beside: [6, 9, 13, 4, 18, 26, 2], // past what the place reaches, the best first
   before: [11, 8, 14, 6, 4.5, 3], // before a door
+  sill: 1.2, // and before it what may be of the door itself, besides half its width: leaves that stand open, a drum that turns, a step
   within: 12, // from the middle of a quarter or a square, which one stands in
   turns: 24, // directions looked in all round
   aside: [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95], // radians off the way straight out of a door
@@ -40,8 +41,8 @@ const STEP = 0.7, // metres between two looks along the way to the place
  * @param {object} options
  * @param {object} options.spaces A `createSpaces`: its ground, its solids and what is raised over the ground.
  * @param {{ x: number, z: number }} [options.towards] The side from which a place without a door is seen, if it can be: that of where the world opens.
- * @param {(place: object) => ({ x: number, y: number, z: number, nx: number, nz: number } | null)} [options.doorOf] The main door of the house a place is: the
- *   middle of its sill and the way out of it.
+ * @param {(place: object) => ({ x: number, y: number, z: number, nx: number, nz: number, wide?: number } | null)} [options.doorOf] The main door of the house a place is: the
+ *   middle of its sill, the way out of it and how `wide` it is.
  * @param {(x: number, z: number, room: number) => boolean} [options.isFree] Whether nothing stands within `room` metres of a point that is no solid of the
  *   `spaces`: a tree.
  * @param {Partial<typeof PLACE_STAND>} [options.tuning]
@@ -88,7 +89,7 @@ export function createPlaceStands({ spaces, towards = { x: 0, z: 0 }, doorOf = (
   function beforeDoor(door) {
     const out = Math.atan2(door.nx, door.nz),
       ways = t.before.flatMap(far => t.aside.map(turn => [out + turn, far]));
-    return firstOf(door, [door.x, door.y + t.looks, door.z], ways, 0.6);
+    return firstOf(door, [door.x, door.y + t.looks, door.z], ways, (door.wide ?? 1) / 2 + t.sill);
   }
   function beside(place) {
     const { x, z, kind, reach = 0 } = place,

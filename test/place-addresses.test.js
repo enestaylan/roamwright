@@ -238,6 +238,13 @@ test('a house is met at its main door, a street in its middle', () => {
     before = createPlaceStands({ spaces: land(), towards: { x: 0, z: -100 }, doorOf: () => door })(MILL);
   assert.equal(before.eye[2], 19, 'out from the door, though the visit opens on the other side');
   assert.deepEqual(before.look, [0, 3.4, 8]);
+  const shut = land();
+  shut.addSolids(shut.worldSpace, [{ x: 0, z: 9, hx: 1.3, hz: 1.3 }]); // a drum that turns
+  assert.deepEqual(
+    createPlaceStands({ spaces: shut, doorOf: () => ({ ...door, wide: 2.6 }) })(MILL),
+    before,
+    'and what is of the door itself hides nothing',
+  );
   const lane = { name: 'Lane', x: 0, z: 100, line: [[-50, 100], [50, 100]] }, // prettier-ignore
     down = createPlaceStands({ spaces: land() })(lane);
   assert.ok(Math.abs(down.eye[2] - 100) < 0.01 && Math.abs(down.look[2] - 100) < 0.01 && far(down) > 20);
