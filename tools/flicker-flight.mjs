@@ -334,6 +334,7 @@ try {
       await page.goto('about:blank');
       await page.goto(base + address + to, { timeout: LOAD });
       await page.waitForFunction(() => window.world?.loop && document.querySelector('canvas')?.width > 300, null, { timeout: LOAD });
+      await page.waitForFunction(() => !window.world.title?.isOpen(), null, { timeout: LOAD }); // while it loads a title lies over it
       await page.waitForTimeout(3000);
     },
     settle = Number(flags.wait ?? 5) * 1000,
@@ -347,6 +348,7 @@ try {
     await page.waitForTimeout(settle);
     if (!place) await page.evaluate(() => (window.world.visitor?.end?.(), window.world.views?.leave?.()));
     await page.evaluate(() => window.holdFrames(true));
+    if (place) await page.evaluate(standAt, place); // the page's own walker may have moved the eye since
     writeFileSync(`${out}/${name}.jpg`, await page.screenshot({ type: 'jpeg', quality: 88 }));
     for (const [kind, far] of Object.entries({ still: 0, moving: step })) {
       const { share, places, marked } = await page.evaluate(measure, { steps, step: far });
