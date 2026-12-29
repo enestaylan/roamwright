@@ -21,7 +21,9 @@
 
 const STEP = 1.95, // metres from one wall shelf to the next
   along = (thing, against, told, more) => ({ thing, against, along: 0.5, every: STEP, told, ...more }),
-  wallRun = (told, more) => [along('displayShelves', 'left', told, more), along('displayShelves', 'right', told, more)],
+  // tall between the windows of an outer wall, low under them
+  shelved = (against, told) => along('displayShelves', against, told, { underSill: { high: 0.95, shelves: 3 } }),
+  wallRun = told => [shelved('left', told), shelved('right', told)],
   tall = { high: 2.2, shelves: 6, wide: 1.8, deep: 0.32 },
   pay = (at = 0.5, off = 1) => ({ thing: 'shopCounter', against: 'back', along: at, off }),
   plant = { thing: 'pottedPlant', against: 'back', along: 0.03 },
@@ -50,7 +52,7 @@ export const MALL_USES = {
     { thing: 'dressForm', against: 'front', along: 0.88, off: 0.5, told: { coat: 0x8a3a34 } },
     along('clothesRail', 'left', { wide: 1.7, wall: true, high: 1.7 }, { every: 1.9 }),
     along('clothesRail', 'right', { wide: 1.7, wall: true, high: 1.7 }, { every: 1.9 }),
-    along('displayShelves', 'back', { ...tall, high: 2, goods: 'folded' }),
+    shelved('back', { ...tall, high: 2, goods: 'folded' }),
     ...['left', 'right', 'back'].map(side => pictures(side)),
     { thing: 'table', along: [0.5, 0.78], rows: [3, 1], beside: 2.2, told: { wide: 1.5, deep: 0.8, high: 0.7, wood: 0xc9a77a }, bears: [['foldedCloth', -0.5, 0], ['foldedCloth', 0.1, 0.2], ['foldedCloth', 0.6, -0.1]] }, // prettier-ignore
     { thing: 'clothesRail', along: [0.5, 0.42], rows: [5, 4], beside: 0.9, aisle: 1.3 },
@@ -58,19 +60,19 @@ export const MALL_USES = {
   shoeShop: [
     pay(0.15),
     ...wallRun({ ...tall, goods: 'shoes' }),
-    along('displayShelves', 'back', { ...tall, goods: 'shoes' }),
+    shelved('back', { ...tall, goods: 'shoes' }),
     ...['left', 'right'].map(side => pictures(side)),
     { thing: 'paddedBench', along: [0.5, 0.42], rows: [2, 2], beside: 2.4, aisle: 2.2 },
     { thing: 'displayShelves', along: [0.5, 0.85], told: { sides: 2, high: 1.1, shelves: 3, wide: 1.6, goods: 'shoes' } },
   ],
   chemistShop: [
     { thing: 'shopCounter', against: 'back', along: 0.5, off: 1.3, told: { wide: 2.6 } },
-    along('displayShelves', 'back', { ...tall, goods: ['boxes', 'bottles'] }),
+    shelved('back', { ...tall, goods: ['boxes', 'bottles'] }),
     ...wallRun({ ...tall, goods: ['boxes', 'bottles'] }),
     pictures('back'),
     {
       thing: 'displayShelves',
-      along: [0.5, 0.75],
+      along: [0.5, 0.6],
       rows: [2, 1],
       beside: 1.4,
       told: { sides: 2, high: 1.35, shelves: 4, wide: 1.5, goods: ['bottles', 'boxes'] },
@@ -112,7 +114,7 @@ export const MALL_USES = {
   toyShop: [
     pay(0.15),
     ...wallRun({ ...tall, goods: ['boxes', 'books'] }),
-    along('displayShelves', 'back', { ...tall, goods: 'boxes' }),
+    shelved('back', { ...tall, goods: 'boxes' }),
     {
       thing: 'displayShelves',
       along: [0.5, 0.5],
@@ -126,7 +128,7 @@ export const MALL_USES = {
   homeShop: [
     pay(0.12),
     ...wallRun({ ...tall, goods: ['boxes', 'bottles', 'folded'] }),
-    along('displayShelves', 'back', { ...tall, goods: 'folded' }),
+    shelved('back', { ...tall, goods: 'folded' }),
     {
       thing: 'table',
       along: [0.5, 0.55],
@@ -153,9 +155,9 @@ export const MALL_USES = {
     { thing: 'dressForm', against: 'front', along: 0.3, off: 1 },
     { thing: 'dressForm', against: 'front', next: 0.4, told: { coat: 0x8a3a34 } },
     ...[0.24, 0.76].map(across => ({ thing: 'clothesRail', along: [across, 0.4], rows: [4, 5], beside: 1.1, aisle: 1.5 })),
-    along('displayShelves', 'left', { ...tall, goods: 'folded' }),
-    along('displayShelves', 'right', { ...tall, goods: ['folded', 'shoes'] }),
-    along('displayShelves', 'back', { ...tall, goods: 'folded' }),
+    shelved('left', { ...tall, goods: 'folded' }),
+    shelved('right', { ...tall, goods: ['folded', 'shoes'] }),
+    shelved('back', { ...tall, goods: 'folded' }),
     ...['left', 'right', 'back'].map(side => pictures(side, 2.6, 4)),
   ],
   // tables laid as at home, beds in rows, cases and chests along the walls
