@@ -1,7 +1,12 @@
 /**
  * Work that a pool of workers would do, done on the page.
  *
+ * ```js
+ * const squares = await runHere('squares', () => [1, 2, 3], () => [1, 4, 9]);
+ * ```
+ *
  * @level matter
+ * @need a builder that asks a pool of workers and still runs where there is none
  * @module
  */
 

@@ -4,7 +4,14 @@
  * beasts among the boles, then aged with fading, hairline cracks, ceiling soot and flaking plaster
  * (alpha 0 where the paint has fallen away). Tiles seamlessly left to right. Worker-safe.
  *
+ * ```js
+ * const paint = createForestMural({ size: 64, seed: 5 });
+ * const pixel = [0, 0, 0, 0];
+ * paint(0.3, 0.6, pixel);
+ * ```
+ *
  * @level matter
+ * @need an old wall painting of a dark forest, its plaster flaking
  * @module
  */
 import { createNoise } from '../numbers/noise.js';

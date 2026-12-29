@@ -2,7 +2,15 @@
  * The trees of a place made from map data (`openMapPlace`), each drawn by how far off it stands: whole near by, in a lighter form
  * farther out, and beyond as a picture of itself. Tens of thousands over a district are a handful of draws.
  *
+ * ```js
+ * const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+ * const place = await openMapPlace({ data: { heights, streets: [{ kind: 'main', line: [[-300, -40], [0, 20], [300, 0]] }] }, seed: 7 });
+ * const trees = standPlaceTrees(place, { parent: scene, camera, material, kinds: [{ near: new THREE.ConeGeometry(2, 7), far: new THREE.ConeGeometry(2, 7, 5) }] });
+ * trees.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need the trees of a real city, along its streets and in its parks
  * @module
  */
 

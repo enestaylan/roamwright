@@ -5,7 +5,13 @@
  *
  * A world with a router (runtime/pages/url-router.js) gives `createWiki` an object of its own with the same three functions.
  * @module
+ *
+ * ```js
+ * const address = createWikiAddress({ onMove() {}, owns: () => true });
+ * ```
+ *
  * @level page
+ * @need a link that opens an article of my world's wiki
  */
 
 import { withAskedQuality } from '../device/quality-store.js';

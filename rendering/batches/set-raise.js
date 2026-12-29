@@ -2,7 +2,17 @@
  * Stands a set up in a world that is being drawn (`runtime/loading/lazy-sets.js` says when): its builder runs over several frames, what it
  * makes is compiled and put on the graphics card a share at a time, and only then shown.
  *
+ * ```js
+ * const land = { group: new THREE.Group(), nearGroups: [], ticks: [], holding: 0 };
+ * const { raise } = createSetRaise({
+ *   ...{ land: () => land, showNear() {}, breather: () => async () => {}, drawn: () => true, unseen: () => false },
+ *   ...{ gatherCrowds: async () => {}, warm: async () => {}, toCard: async () => {} },
+ * });
+ * await raise('camp', async space => void space.group.add(new THREE.Mesh(geometry, material))); // hidden until the card has it
+ * ```
+ *
  * @level place
+ * @need a new part of the world that comes in without a jerk while the visitor walks
  * @module
  */
 import { childrenAddedTo, createBuildVeil } from '../../runtime/loading/lazy-sets.js';

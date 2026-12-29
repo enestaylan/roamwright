@@ -1,7 +1,13 @@
 /**
  * The quad a post-processing pass draws with: one plane covering the screen, and the camera that frames it.
  *
+ * ```js
+ * const pass = fullScreen(new THREE.ShaderMaterial());
+ * renderer.render(pass, quadCamera());
+ * ```
+ *
  * @level part
+ * @need a pass of my own over the finished picture
  * @module
  */
 import * as THREE from 'three';

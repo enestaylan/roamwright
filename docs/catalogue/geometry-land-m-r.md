@@ -97,6 +97,17 @@ const slab = stoneShape('broken', { seed: 4 });
 rockCleft(into, slab, { halfWidth: z => 3 + Math.sin(z * 0.2), from: -40, to: 20, roofed: z => z < -10, tones: [0x6a6867, 0x81776b] });
 ```
 
+## A quarry's wall, cut in beds and blocks
+
+`buildQuarryFace` of `geometry/land/quarry-face.js` ([Parts](part.md)). A face of quarried rock (`buildQuarryFace`): one sheet of rows and columns along a line of points, every vertex pushed out of or back into the rock by the bed it lies in, the block of that bed it belongs to, and the roughness of a broken face. Beds are counted from a level, so they run straight along a whole wall; each bed is split along its length by joints into blocks, each standing a little proud of or behind its neighbours; a seam is weathered back at the foot of every bed, the face leans back as it rises, and its top rounds over and runs back into the rock to meet the ground behind it. Worker-safe.
+
+```js
+import { buildQuarryFace } from 'roamwright/geometry/land/quarry-face.js';
+
+const face = Array.from({ length: 9 }, (_, i) => ({ x: i * 5, z: 0, nx: 0, nz: -1, y0: 0, top: 14, dust: [0.62, 0.57, 0.47] })); // where it stands and faces
+buildQuarryFace(into, face, { floor: 0, bed: 3.7, cap: 2, tones: [0xd9d1b9, 0xcfc6ab], capTone: 0xcdc5ae, seed: 3 });
+```
+
 ## A river that goes on past the edge of the ground it was drawn for
 
 `runRiverOn` of `geometry/land/river-run.js` ([Parts](part.md)). A river's line carried on past the ground it was drawn for. A land draws a river to its edge; the country past that edge goes on (`land-edge.js`), and so does the river: upstream to a source in rising ground, downstream to the sea or out of sight, in bends as wide as its water makes them, its level following the ground.
@@ -334,7 +345,3 @@ const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is hi
 ```
 
 **Gives back:** The plan, plain data: two bytes to a point, how far it is a wood's ground and how lush it lies, each about the middle of its range. **Costs:** Some 20 to 50 ms for a land 4 km across (161 points a side), once, and a worker may do it; two bytes to a point of a coarse grid. Reading a place costs two noises.
-
-## Public, without an example yet
-
-- `geometry/land/quarry-face.js`: A face of quarried rock (`buildQuarryFace`): one sheet of rows and columns along a line of points, every vertex pushed out of or back into the rock by the bed it lies in, the block of that bed it belongs to, and the roughness of a broken face.

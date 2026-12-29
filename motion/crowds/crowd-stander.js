@@ -4,7 +4,13 @@
  * where it stands. Its gait's phase and its size are drawn from the stream in that order, after whatever the caller drew for
  * its facing.
  *
+ * ```js
+ * const sentry = stander(4, -2, 1.6, mulberry32(3), { role: 'guard' });
+ * const watch = pacer([0, 0], [14, 0], { pace: 0.8, halt: 4, random: mulberry32(4) });
+ * ```
+ *
  * @level part
+ * @need a sentry who stands at his post or paces to and fro
  * @module
  */
 

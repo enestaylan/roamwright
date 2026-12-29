@@ -6,7 +6,12 @@
  * down. The same twilight runs backwards before sunrise. Above the horizon and past astronomical night nothing here
  * changes the sky.
  *
+ * ```js
+ * const twilight = createTwilight(resolveSkyPalette());
+ * ```
+ *
  * @level world
+ * @need how dark it is and how the sky glows so long after sunset
  * @module
  */
 

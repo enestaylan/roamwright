@@ -2,7 +2,13 @@
  * Carries a load in both hands: the thing goes between them and the hands follow its grips. Taken up out of one hand, or let go into it, it does so
  * over a moment, so that neither the load nor an arm is elsewhere from one frame to the next.
  *
+ * ```js
+ * const crate = { hand: 'keeper' };
+ * const share = borneShare(crate, true, dt); // 0 in one hand to 1 in both
+ * ```
+ *
  * @level part
+ * @need a crate or a tray borne in both hands
  * @module
  */
 

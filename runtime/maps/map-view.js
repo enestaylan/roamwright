@@ -2,7 +2,12 @@
  * Pure map view framing, sizing, zoom bounds, marker hit-testing, marker clustering, and
  * orthogonal rectangle-union outlining. Worker-safe: imports nothing of Three.js or the DOM.
  *
+ * ```js
+ * const middle = clampViewCenter(950, 200, 0, 1000); // 900: a view 200 wide stays on the sheet
+ * ```
+ *
  * @level page
+ * @need a map that can be dragged and zoomed no further than its edge
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

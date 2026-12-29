@@ -3,7 +3,14 @@
  * whatever the rider's size, the length of the leathers and the lean of the trunk. Angles are radians; lengths are figure
  * units, but for the irons' own (metres).
  *
+ * ```js
+ * const horse = { bones: Array.from({ length: 41 }, () => new THREE.Bone()) }; // a rig's, as `makeRig` gives it
+ * const irons = hangIrons(horse, { x: 0.35, y: 0.6, z: 0.1 }, 1.4);
+ * carryIrons({ rig: horse, irons }); // each frame, after the horse is posed
+ * ```
+ *
  * @level part
+ * @need a rider whose feet stay in the stirrups whatever the horse does
  * @module
  */
 import * as THREE from 'three';

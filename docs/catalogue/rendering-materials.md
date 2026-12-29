@@ -22,6 +22,18 @@ const { surfaceMaterial } = createSurfaceMaterialFactory(),
 
 **Gives back:** The same material.
 
+## A dried lake or mud that has cracked into plates
+
+`crustGLSL` of `rendering/materials/crust.js` ([Matter and motion](matter.md)). Ground that has dried and cracked into plates, as a part of a shader.
+
+```js
+import { crustGLSL } from 'roamwright/rendering/materials/crust.js';
+
+material.onBeforeCompile = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + crustGLSL); // `crustCracks`
+};
+```
+
 ## A lamp's shadow of what never moves, drawn once
 
 `stillCastersFor` of `rendering/materials/still-casters.js` ([Matter and motion](matter.md)). Static shadow-caster layer markers and per-renderer point-shadow cache revision tracking.
@@ -61,6 +73,33 @@ const oak = new THREE.MeshStandardMaterial({ vertexColors: true }),
 
 **Gives back:** The copy; the same one for the same material, distance, side and band.
 
+## A neck and a chest in the shade of the head over them
+
+`underHeadUniforms` of `rendering/materials/under-head.js` ([Parts](part.md)). What a head keeps off the neck and the chest under it. The slopes at a neck's foot look up, at the sky, the lamps of a room and the sun, and were lit as if nothing stood over them: beside a face, which looks ahead, that neck was another, lighter skin. The sky and the lamps cast no shadow, and the sun's is asked for too far from the skin to find the head. So a head is taken for two balls, its skull and its jaw, and the material asks how far either stands in the way.
+
+```js
+import { standUnderHead, underHeadUniforms } from 'roamwright/rendering/materials/under-head.js';
+
+const uniforms = underHeadUniforms(); // for the flesh's shader
+standUnderHead(uniforms, actor.head.matrixWorld, camera); // as it is drawn
+```
+
+**Gives back:** The uniforms it reads; until `standUnderHead` nothing is kept off.
+
+## A tree's crown of thousands of leaves that costs less to draw
+
+`depthFirstMesh` of `rendering/materials/depth-first.js` ([Parts](part.md)). Depth before colour, for things whose pieces lie many deep before one another and are cut out by their shader, as the leaves of a crown: the depth of all of them is drawn first by a shader that only cuts, and the costly one then lights the foremost alone.
+
+```js
+import * as THREE from 'three';
+import { depthFirstMesh } from 'roamwright/rendering/materials/depth-first.js';
+
+const crown = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial(), 40);
+scene.add(crown, depthFirstMesh(crown));
+```
+
+**Gives back:** In no scene yet.
+
 ## Awnings, tents and sails that show their weave and let the sun through
 
 `createClothMaterial` of `rendering/materials/cloth-material.js` ([Matter and motion](matter.md)). Woven architectural cloth material (awnings, tents, sails, banners) with triplanar weave and crumple relief, distance-faded normal perturbation, backlit translucency, and optional street-lamp bounce at night.
@@ -70,6 +109,19 @@ import { createClothMaterial } from 'roamwright/rendering/materials/cloth-materi
 
 const canvas = createClothMaterial({ weaveTexture: weave, crumpleTexture: crumple });
 ```
+
+## Blood on a figure where an arrow or a blade struck
+
+`figureStateUniforms` of `rendering/materials/figure-wounds.js` ([Parts](part.md)). Wounds on a figure: where something struck the body (a shaft, a blade), blood shows at the point and runs down from it, darkening what it lies on. Each is a point in the figure's built space (the `vL` of the garment shader, in metres) with a size, kept on the actor as `wounds`: a flat array of `WOUNDS` points (`x, y, z, size`; a size of 0 is an empty place) that the figure's draw hands to its material's `uActorWounds` beside its wear (figure-skeleton.js, garment-material.js). Also the figure material's side of it: the uniforms, the held-item varying and the clearing of a still cast's.
+
+```js
+import { clearFigureState, figureStateUniforms } from 'roamwright/rendering/materials/figure-wounds.js';
+
+const uniforms = figureStateUniforms(); // what a figure's material reads its wounds from
+clearFigureState(uniforms);
+```
+
+**Gives back:** `uActorWounds`, `uActorBurn`.
 
 ## Bronze, marble or granite of a statue that has stood in the rain for years
 
@@ -84,6 +136,28 @@ const lion = new THREE.Mesh(geometry, createMonumentMaterial('marble', { age: 0.
 const bull = new THREE.Mesh(geometry, createMonumentMaterial('bronze', { touched: [{ x: 0, y: 1.1, z: 2.2, r: 0.3 }] })); // its nose, in the world
 ```
 
+## Clothes of today with their seams, pockets and zips, seen near by
+
+`drawClothes` of `rendering/materials/clothes-surface.js` ([Parts](part.md)). How clothes of today look near by, as parts of a standard material's shader: the weave of each stuff, the seams, hems, stitches, plackets, pockets, zips and ribs that a garment's own lines say run there (geometry/people/sewn-lines.js), and the creases where a body bends. All of it is one height in millimetres, whose slope turns the light, and fades out as it grows finer than a pixel.
+
+```js
+import { drawClothes } from 'roamwright/rendering/materials/clothes-surface.js';
+
+material.onBeforeCompile = shader => drawClothes(shader, { value: texture });
+```
+
+## Cows and horses of a crowd that each have their own coat, with white and dark
+
+`createBeastMaterial` of `rendering/materials/beast-coat.js` ([Parts](part.md)). What a crowd's beasts are drawn with where each has a coat of its own: the colour of its instance holds that coat packed (`wearCoat`, geometry/animals/coat-breeds.js), and this paints it hair by hair. A plain material would take the packed numbers for a light brighter than the sun.
+
+```js
+import { createBeastMaterial } from 'roamwright/rendering/materials/beast-coat.js';
+
+const material = createBeastMaterial();
+```
+
+**Gives back:** For `herdMaterial` of `createCrowdSystem`; another is made each time.
+
 ## Fur, sacks, earth, coins, blades, crowns, polished stone, obsidian, coals
 
 `createMatteMaterial` of `rendering/materials/bright-materials.js` ([Parts](part.md)). Three plain materials: one for what is dull, as hide, cloth and earth; one that takes the light as metal, polished stone or something wet does, by the name of its look, and one that no light changes, for coals, a light in ice, or a shadow that goes by itself. All take the colours of the builders' corners.
@@ -97,6 +171,18 @@ const coins = createShinyMaterial('struck'),
   shadow = createUnlitMaterial({ opacity: 0.24 }),
   threads = createUnlitMaterial({ color: 0xdde6f6, opacity: 0.4, both: true });
 ```
+
+## Hair near by that shines strand by strand, and thins out far away
+
+`hairShown` of `rendering/materials/person-strands.js` ([Parts](part.md)). How a near person's hair meets the light (geometry/people/person-hair.js grows it): GLSL stages for the surface material (surface-material.js, `person: 'strands'`), the same stages their flesh gives (person-skin.js).
+
+```js
+import { hairShown } from 'roamwright/rendering/materials/person-strands.js';
+
+const [share, breadth] = hairShown(300, [1, 1]); // where a metre of it covers 300 pixels
+```
+
+**Gives back:** `out`.
 
 ## Jade, amber or alabaster lit from within, a statue or a spirit whose edges shine in the dark
 
@@ -126,6 +212,91 @@ await plantTexturesPainted();
 
 **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
 
+## Leaves on flat cards, cut out by a texture, their shadows too
+
+`leafCardCutout` of `rendering/materials/leaf-card-texture.js` ([Matter and motion](matter.md)). Leaf cards under a material: cut out of the shared leaf atlas (`leafCardTexture`, plant-textures.js), and their shadow cut the same way.
+
+```js
+import * as THREE from 'three';
+import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
+
+const leaves = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+```
+
+**Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
+## Leaves, sails and tents that the sun shines through, and streets that gleam in the rain
+
+`patchGroundPhotographicLight` of `rendering/materials/surface-light.js` ([Matter and motion](matter.md)). Light on surfaces for less than the full price: thin things lit from behind, wet ground, ground and walls without shine.
+
+```js
+import * as THREE from 'three';
+import { patchGroundPhotographicLight } from 'roamwright/rendering/materials/surface-light.js';
+
+const ground = new THREE.MeshStandardMaterial();
+ground.onBeforeCompile = shader => patchGroundPhotographicLight(shader, { uGroundLift: { value: 0.1 } });
+```
+
+## Lit rooms behind a street's windows, with no furniture built
+
+`mappedRoom` of `rendering/materials/interior-mapping.js` ([Matter and motion](matter.md)). Rooms behind windows that are only drawn: a shader sees a lit box behind the glass, so a street has rooms with no geometry in them.
+
+```js
+import { mappedRoom } from 'roamwright/rendering/materials/interior-mapping.js';
+
+const glsl = mappedRoom({ dimensions: '3.2, 2.8, 4.0', shade: 'return vec3(0.6, 0.5, 0.35);' });
+```
+
+**Gives back:** Shader text with `roomBehind(fine, viewNormal)`, which gives the light seen through the glass.
+
+## Mist, smoke or water that drifts, in a shader of my own
+
+`driftNoiseGLSL` of `rendering/materials/drift-noise-glsl.js` ([Matter and motion](matter.md)). The soft noise that mist, water and torn air are drawn with, in GLSL: cheap, unseeded and smooth, for what only drifts and stands nowhere. What must lie where the page put it takes `worldNoiseGLSL` instead.
+
+```js
+import { driftNoiseGLSL } from 'roamwright/rendering/materials/drift-noise-glsl.js';
+
+material.onBeforeCompile = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + driftNoiseGLSL);
+};
+```
+
+## Noise in a shader that agrees with the noise the page builds by
+
+`worldNoiseGLSL` of `rendering/materials/world-noise-glsl.js` ([Matter and motion](matter.md)). A world's seeded hash and value noise in GLSL, to the bit what `createHash` and `createNoise` give on the page: whole-number arithmetic, so that what a shader draws from them is where the page plants, walks and builds. A shader may take the block from several of its parts: it declares itself once.
+
+```js
+import { worldNoiseGLSL } from 'roamwright/rendering/materials/world-noise-glsl.js';
+
+const glsl = worldNoiseGLSL(7); // of the world with seed 7
+```
+
+**Gives back:** GLSL: `fieldHash(ix, iz, seed)`, `fieldHash4(h)`, `fieldNoise(p, seed)`, `fieldNoise2(p, seed)` (that seed's and the next one's at one point) and `fieldFbm(p, octaves, seed)`.
+
+## Old windows of small panes in lead
+
+`quarryGlass` of `rendering/materials/quarry-glass.js` ([Matter and motion](matter.md)). Old window glass: small panes in lead, each a little uneven.
+
+```js
+import { quarryGlass } from 'roamwright/rendering/materials/quarry-glass.js';
+
+material.onBeforeCompile = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + quarryGlass);
+};
+```
+
+## People or creatures with striped or painted skin
+
+`skinPatternShader` of `rendering/materials/skin-pattern.js` ([Matter and motion](matter.md)). Generic per-pixel procedural skin stripe shader snippets for figure materials.
+
+```js
+import { skinPatternShader } from 'roamwright/rendering/materials/skin-pattern.js';
+
+const { declarations } = skinPatternShader({ colour: [0.1, 0.2, 0.4], spacing: 0.05 });
+```
+
+**Gives back:** GLSL snippets stitched into `surface-material.js`.
+
 ## Plain painted things, or far stand-ins, with no texture
 
 `createDullMaterial` of `rendering/materials/dull-material.js` ([Parts](part.md)). The plainest material: dull, with no texture, in the colours of the builders' corners or in one of its own.
@@ -135,6 +306,16 @@ import { createDullMaterial } from 'roamwright/rendering/materials/dull-material
 
 const posts = createDullMaterial(),
   farTrees = createDullMaterial({ roughness: 1 });
+```
+
+## Scorched earth or snow laid over a ground that is made already
+
+`patchLandMaterial` of `rendering/materials/land-variants.js` ([Matter and motion](matter.md)). Regional variants of a land's ground material, and patches laid into a ground after it is made (`rendering/land/land-material.js` makes the ground itself).
+
+```js
+import { patchLandMaterial } from 'roamwright/rendering/materials/land-variants.js';
+
+patchLandMaterial(material, shader => (shader.uniforms.uScorch = { value: 1 }), '-scorched');
 ```
 
 ## Seams, pockets and creases in the clothes of one person of today who is seen near by
@@ -164,6 +345,42 @@ installShadowDepth(renderer); // once, before the first shadow is drawn
 
 **Gives back:** Cleanup handle that uninstalls this renderer's hooks and frees shared materials. **Ends:** `dispose()`.
 
+## Shadows warmed by the light the ground throws back
+
+`setReturnedLight` of `rendering/materials/returned-light.js` ([Matter and motion](matter.md)). The light that sunlit ground and walls throw back into the shade. A clear sky alone lights a shadow far bluer than any seen outdoors: with the sun up, some of what reaches the shade has struck the ground first and carries its colour. The sky's share of the light leans to that colour at its own brightness, so shadows keep their depth and lose only the excess blue. What is left keeps to the colours daylight can have, from a fire's red over white to a clear sky's blue: under a low sun a red horizon and a blue height would else add up to violet, which no daylight is.
+
+```js
+import * as THREE from 'three';
+import { layReturnedLight, setReturnedLight } from 'roamwright/rendering/materials/returned-light.js';
+
+const returned = setReturnedLight(new THREE.Vector4(), new THREE.Color(0.5, 0.4, 0.25), 0.3); // sunlit sand
+const shade = layReturnedLight(new THREE.Color(0.3, 0.4, 0.7), returned);
+```
+
+## Skin that takes light past the edge where a wall would be dark
+
+`litFrom` of `rendering/materials/lit-from.js` ([Matter and motion](matter.md)). From where a surface is lit at all, as the cosine between its normal and the way to the light. A plain surface turned away from a light takes none of it, so its shadow there is never read (far-shadow.js, local-lights.js). Skin, hair and nap carry light past that edge: one that does says how far by its own `#define LIT_FROM`, or it would be lit there through whatever stands in the way, a bright line along the edge of the light on a face in shade.
+
+```js
+import { litFrom } from 'roamwright/rendering/materials/lit-from.js';
+
+const chunk = litFrom('float lit = step(LIT_FROM, cosine);');
+```
+
+**Gives back:** The same, with a plain surface's value where the material gives none; once, however often it is asked.
+
+## Skin with pores, a beast's coat and worn cloth that look real close to
+
+`livingSurface` of `rendering/materials/living-surface.js` ([Matter and motion](matter.md)). What makes skin, a beast's coat and worn cloth look like themselves close to: GLSL stages for a figure's material, added to the garment stages (garment-material.js), which hand them the surface's tag and its point as built.
+
+```js
+import { livingSurface } from 'roamwright/rendering/materials/living-surface.js';
+
+const { declarations, skin, cloth } = livingSurface(); // stages for a figure's shader
+```
+
+**Gives back:** `skin` comes before the garment's folds and `cloth` after them; `light` belongs in the body of main before the lights; `roughness` follows the material's own.
+
 ## Something seen through mist or magic, half there
 
 `createFaintMaterial` of `rendering/materials/faint-material.js` ([Parts](part.md)). The material of what is barely there: a hill or a town seen through another world's air, a ghost of a house. It is lit as things are, takes the builders' colors, lets what is behind it through, and thins away towards its foot, so that it stands on nothing.
@@ -187,6 +404,21 @@ const stain = createStainMaterial();
 ```
 
 **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
+## Stone or planks laid over any shape at their true size
+
+`triplanarColor` of `rendering/materials/surface-projection.js` ([Matter and motion](matter.md)). Lays a texture over any shape by metres and not by its own coordinates, so that stones and planks keep their size, with relief and dust at its foot.
+
+```js
+import { createProjectedMaterial, projectedVaryings, triplanarColor } from 'roamwright/rendering/materials/surface-projection.js';
+
+const stone = createProjectedMaterial({ roughness: 0.92 }, {
+  cacheKey: 'my-stone',
+  uniforms: { grain: { value: texture } },
+  declarations: projectedVaryings + '\nuniform sampler2D grain;',
+  color: triplanarColor({ texture: 'grain', scale: '0.5', gain: '1.0', height: '0.0' }),
+});
+```
 
 ## Stone, plaster, brick, wood, roofs and people's clothes, all of one family
 
@@ -231,6 +463,20 @@ paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it ou
 await personTexturesPainted();
 ```
 
+## The skin of a frog, a seal or a beetle to shine as wet skin and shell do
+
+`hideStages` of `rendering/materials/creature-hide.js` ([Matter and motion](matter.md)). How the hide of an animal without hair meets the light (geometry/animals/hide-builder.js builds it): GLSL stages for the surface material (surface-material.js, `hide: true`), the same stages a garment gives. What a point is comes by its `aHide` (geometry/animals/hide-tags.js).
+
+```js
+import { hideStages } from 'roamwright/rendering/materials/creature-hide.js';
+
+const { fragment } = hideStages(); // what `surfaceMaterial({ skin: true, hide: true })` puts in its shader
+```
+
+**Made of:**
+
+- `rendering/materials/hide-leather.js`: The hide of a great beast without hair, reptile or mammal, near and far (the `pebbles` of geometry/animals/hide-tags.js), as GLSL for rendering/materials/creature-hide.js.
+
 ## Windows with rooms behind them at night
 
 `createFacadeGlassMaterial` of `rendering/materials/facade-glass-material.js` ([Matter and motion](matter.md)). Exterior building glass, doorway lamp, and live-flame material with Fresnel sky reflection and procedural interior-mapped rooms visible behind lit panes at night.
@@ -257,30 +503,6 @@ scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
 **Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
-
-## Public, without an example yet
-
-- `rendering/materials/beast-coat.js`: What a crowd's beasts are drawn with where each has a coat of its own: the colour of its instance holds that coat packed (`wearCoat`, geometry/animals/coat-breeds.js), and this paints it hair by hair.
-- `rendering/materials/clothes-surface.js`: How clothes of today look near by, as parts of a standard material's shader: the weave of each stuff, the seams, hems, stitches, plackets, pockets, zips and ribs that a garment's own lines say run there (geometry/people/sewn-lines.js), and the creases where a body bends.
-- `rendering/materials/creature-hide.js`: How the hide of an animal without hair meets the light (geometry/animals/hide-builder.js builds it): GLSL stages for the surface material (surface-material.js, `hide: true`), the same stages a garment gives.
-  - `rendering/materials/hide-leather.js`: The hide of a great beast without hair, reptile or mammal, near and far (the `pebbles` of geometry/animals/hide-tags.js), as GLSL for rendering/materials/creature-hide.js.
-- `rendering/materials/crust.js`: Ground that has dried and cracked into plates, as a part of a shader.
-- `rendering/materials/depth-first.js`: Depth before colour, for things whose pieces lie many deep before one another and are cut out by their shader, as the leaves of a crown: the depth of all of them is drawn first by a shader that only cuts, and the costly one then lights the foremost alone.
-- `rendering/materials/drift-noise-glsl.js`: The soft noise that mist, water and torn air are drawn with, in GLSL: cheap, unseeded and smooth, for what only drifts and stands nowhere.
-- `rendering/materials/figure-wounds.js`: Wounds on a figure: where something struck the body (a shaft, a blade), blood shows at the point and runs down from it, darkening what it lies on.
-- `rendering/materials/interior-mapping.js`: Rooms behind windows that are only drawn: a shader sees a lit box behind the glass, so a street has rooms with no geometry in them.
-- `rendering/materials/land-variants.js`: Regional variants of a land's ground material, and patches laid into a ground after it is made (`rendering/land/land-material.js` makes the ground itself).
-- `rendering/materials/leaf-card-texture.js`: Leaf cards under a material: cut out of the shared leaf atlas (`leafCardTexture`, plant-textures.js), and their shadow cut the same way.
-- `rendering/materials/lit-from.js`: From where a surface is lit at all, as the cosine between its normal and the way to the light.
-- `rendering/materials/living-surface.js`: What makes skin, a beast's coat and worn cloth look like themselves close to: GLSL stages for a figure's material, added to the garment stages (garment-material.js), which hand them the surface's tag and its point as built.
-- `rendering/materials/person-strands.js`: How a near person's hair meets the light (geometry/people/person-hair.js grows it): GLSL stages for the surface material (surface-material.js, `person: 'strands'`), the same stages their flesh gives (person-skin.js).
-- `rendering/materials/quarry-glass.js`: Old window glass: small panes in lead, each a little uneven.
-- `rendering/materials/returned-light.js`: The light that sunlit ground and walls throw back into the shade.
-- `rendering/materials/skin-pattern.js`: Generic per-pixel procedural skin stripe shader snippets for figure materials.
-- `rendering/materials/surface-light.js`: Light on surfaces for less than the full price: thin things lit from behind, wet ground, ground and walls without shine.
-- `rendering/materials/surface-projection.js`: Lays a texture over any shape by metres and not by its own coordinates, so that stones and planks keep their size, with relief and dust at its foot.
-- `rendering/materials/under-head.js`: What a head keeps off the neck and the chest under it.
-- `rendering/materials/world-noise-glsl.js`: A world's seeded hash and value noise in GLSL, to the bit what `createHash` and `createNoise` give on the page: whole-number arithmetic, so that what a shader draws from them is where the page plants, walks and builds.
 
 ## Inner parts that several share
 

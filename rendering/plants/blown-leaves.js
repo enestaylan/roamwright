@@ -2,7 +2,14 @@
  * Withered leaves that a breeze sends over paving: each lies, skitters a little way in short hops as a gust takes it, turning as
  * it goes, and lies again. All of it is worked out from the seconds given, so a scene may be sought or shown again.
  *
+ * ```js
+ * const leaves = createBlownLeaves({ count: 40, seed: 4 });
+ * scene.add(leaves.mesh);
+ * leaves.update(seconds);
+ * ```
+ *
  * @level place
+ * @need dead leaves that the wind blows over a street in autumn
  * @module
  */
 import * as THREE from 'three';

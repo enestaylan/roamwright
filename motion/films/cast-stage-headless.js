@@ -2,7 +2,12 @@
  * The stage a cast manager plays on when none is given: actors are enlisted, placed and posed with no scene objects and no
  * bodies built (a Node test, a tool that walks a cast without drawing it).
  *
+ * ```js
+ * const stage = createHeadlessStage();
+ * ```
+ *
  * @level world
+ * @need to walk a film's cast through a scene without drawing it, in a test
  * @module
  */
 import { createCastKinds, statureOf } from '../bodies/cast-kinds.js';

@@ -3,7 +3,13 @@
  * `terrain-rock.js` in the land's own colours, its edge with the turf wandering with the ground's grain, and thin earth and grit at its
  * foot. The step stands in a ground's `map_fragment` layer, where `d1`, `d2` and `d3` are the fine, middle and broad grain, `gTH` is the
  * height of the relief, `steep` how much of the place is rock, and `diffuseColor` the ground's colour.
+ *
+ * ```js
+ * const step = bareRockGLSL('groundNormal', { bedded: true }); // for the ground's shader
+ * ```
+ *
  * @level matter
+ * @need rock that shows on the steep sides of my hills
  * @module
  */
 

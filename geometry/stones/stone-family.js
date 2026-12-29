@@ -2,7 +2,13 @@
  * Which shapes are stones, and which stones are of one family: a builder that is handed one stone of a family lays, at each place,
  * the one that belongs there, so that no two neighbours are the same stone and no caller has to choose.
  *
+ * ```js
+ * const others = [1, 2, 3].map(size => new THREE.IcosahedronGeometry(size / 6));
+ * const stone = enterStone(new THREE.IcosahedronGeometry(0.4), 'gravel', others); // a builder that is handed it takes one of them at each place
+ * ```
+ *
  * @level matter
+ * @need a heap of stones in which no two neighbours are the same
  * @module
  */
 

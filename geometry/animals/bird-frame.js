@@ -4,7 +4,13 @@
  * middle of its shoulders at the origin, in metres. Every flight feather and every feather of the tail has a bone of its own, so that a wing opens and
  * shuts as a fan does.
  *
+ * ```js
+ * const frame = birdFrame(birdKind('raven'));
+ * const head = BIRD_BONE.head; // the number of a bone of it
+ * ```
+ *
  * @level part
+ * @need to fold a bird's wing, open its bill or hang something from its feet
  * @module
  */
 

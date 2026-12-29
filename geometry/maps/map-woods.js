@@ -4,7 +4,12 @@
  * the place at a time, so that workers can share the work and a square asked for alone is the same as in its row.
  * Worker-safe.
  *
+ * ```js
+ * const trees = mapTrees({ square: { x0: 0, z0: 0, size: 200 }, noise: createNoise(4), isOpen: () => true, heightAt: () => 30 }); // x, y, z, size and kind of each
+ * ```
+ *
  * @level place
+ * @need trees on the open ground of a map that knows only houses and streets
  * @module
  */
 

@@ -3,7 +3,13 @@
  * brightens what lies behind it rather than hiding it: a spell's circle of calm, a shield's shell, the glass of a conservatory.
  * Hidden when made; its keeper shows it.
  *
+ * ```js
+ * const dome = createCalmDome({ parent: scene, radius: 5, at: { x: 0, y: 0, z: 0 } });
+ * dome.visible = true;
+ * ```
+ *
  * @level part
+ * @need a magic shield: a dome of clear air over people in a storm
  * @module
  */
 

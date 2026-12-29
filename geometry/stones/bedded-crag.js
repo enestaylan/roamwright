@@ -4,7 +4,15 @@
  * gone; every edge worn round, and the light lost in what stands open. One surface, so nothing is built that nobody sees. Pure arithmetic,
  * worker-safe.
  *
+ * ```js
+ * const { corners, triangles, ledges } = beddedCrag({
+ *   ...{ wide: 9, deep: 6, high: 5, sunk: 0.5, step: 0.02, dip: 0, undercut: 0.1, seed: 5 },
+ *   ...{ beds: 7, uneven: 0.7, banded: 0.1 }, // how many, and how unlike one another
+ * });
+ * ```
+ *
  * @level matter
+ * @need a crag whose hard layers stand out over the soft ones
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

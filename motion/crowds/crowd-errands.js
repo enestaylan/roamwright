@@ -2,7 +2,16 @@
  * A settlement's errands: a few of its walkers sent through its gates in pairs that pass each other, and porters carrying loads
  * between a waterfront's goods and its stores. They change a planner's plain records in place (`crowd-routine.js`).
  *
+ * ```js
+ * const folk = Array.from({ length: 24 }, (_, i) => ({ ...pacer([(i - 12) * 4, 10], [(i - 12) * 4 + 6, 10], { pace: 1, random: mulberry32(i + 1) }), role: 'walk' }));
+ * giveSettlementErrands({
+ *   ...{ folk, frame: { world: (u, v) => [u, v], u: x => x, v: (x, z) => z }, isBlocked: () => false },
+ *   ...{ gates: [{ side: 'back', u: 0, ajar: true }], gateFrame: () => ({ x: 0, z: 40, nx: 0, nz: 1 }), storeGoods: [] },
+ * });
+ * ```
+ *
  * @level place
+ * @need porters who carry goods from the harbour, and travellers through a town's gates
  * @module
  */
 import { walkRound } from './crowd-routine.js';

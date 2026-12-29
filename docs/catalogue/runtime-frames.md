@@ -53,6 +53,18 @@ film.holdScene(true);
 
 **Gives back:** `getScene`, `seekScene`, `holdScene`.
 
+## A small box on the screen with the frames a second and what they cost
+
+`createPerfBoxState` of `runtime/frames/perf-box-text.js` ([A page](page.md)). The words and numbers of an on-screen readout of performance; drawing the box is the page's own.
+
+```js
+import { createPerfBoxState } from 'roamwright/runtime/frames/perf-box-text.js';
+
+const kept = createPerfBoxState();
+```
+
+**Gives back:** `memory`.
+
 ## A thing drawn finely near by, with no flicker at the edge
 
 `detailLens` of `runtime/frames/detail-range.js` ([Matter and motion](matter.md)). Decides how finely a thing is drawn by how far it is, with a little room at each edge so that nothing flickers between two levels as the visitor sways.
@@ -111,6 +123,16 @@ if (steady.frame(performance.now())) console.log('this refresh is drawn'); // as
 
 **Gives back:** `pace` is its state, to read: `halved`, `scale` (0 while the preset's own).
 
+## Building work done all at once, for a test or a tool that shows no frames
+
+`unpaced` of `runtime/frames/unpaced-budget.js` ([Matter and motion](matter.md)). The budget of a world that paces nothing: every step runs at once (frame-budget.js is the one that spreads them over frames).
+
+```js
+import { unpaced } from 'roamwright/runtime/frames/unpaced-budget.js';
+
+await unpaced.task();
+```
+
 ## Costly work left out for what stands behind a wall
 
 `createVisibilityQueries` of `runtime/frames/seen.js` ([Parts](part.md)). Asks the graphics card whether a mesh can be seen at all or stands behind something, so that costly work for hidden things can be left out.
@@ -148,6 +170,19 @@ await cardDone();
 ```
 
 **Gives back:** `cardBlocks`, `cardDone`, `cardWork`, `timeCard`.
+
+## Long work cut into small pieces that run at once and still let the page breathe
+
+`createNextTask` of `runtime/frames/next-task.js` ([Matter and motion](matter.md)). Runs small pieces of work one after another as soon as the page has a turn, without the four milliseconds a nested timer waits.
+
+```js
+import { createNextTask } from 'roamwright/runtime/frames/next-task.js';
+
+const next = createNextTask();
+next(() => {}); // runs as the next task
+```
+
+**Gives back:** Queues `run` as the next task.
 
 ## Long work that lets the page draw between its steps
 
@@ -272,6 +307,40 @@ loop.update(1 / 60); // one step by hand, for a check
 
 **Gives back:** `frame`, `readings`, `rest`, `readOutSoon` and `uncap` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
 
+## To know all that stands somewhere, though only a part of it is drawn now
+
+`standingCopies` of `runtime/frames/detail-forms.js` ([Matter and motion](matter.md)). What stands somewhere, however little of it is drawn just now. Level of detail hides a mesh, or fills it with other copies, by where the camera is; whoever asks what another camera would meet there (shot-sight-set.js) asks here instead. Those that hide things tell it once, as they make them; it keeps nothing alive.
+
+```js
+import * as THREE from 'three';
+import { standingCopies } from 'roamwright/runtime/frames/detail-forms.js';
+
+const copies = standingCopies(new THREE.Mesh(geometry)); // null: nothing noted, so what is drawn is all
+```
+
+**Gives back:** The lots of them; null for a mesh whose own instances are all there is to it.
+
+## To measure what a feature costs by switching it off and on by turns
+
+`formatTurnsResult` of `runtime/frames/perf-probe.js` ([A world](world.md)). A page that measures itself: what a route is flown over, how a feature is switched off and on by turns, and how the frame times that come of it are summed up in words. `rendering/measure/perf-probe.js` runs it.
+
+```js
+import { formatTurnsResult } from 'roamwright/runtime/frames/perf-probe.js';
+
+const told = formatTurnsResult([58, 60, 59], [52, 51, 53]); // without it, and with it
+```
+
+## To notice that a page has been slow for a while and draw less
+
+`createFramePacingMonitor` of `runtime/frames/frame-pacing.js` ([A world](world.md)). Notices when a page has been slow for a while, not for one frame, so that it can step its quality down.
+
+```js
+import { createFramePacingMonitor } from 'roamwright/runtime/frames/frame-pacing.js';
+
+const pacing = createFramePacingMonitor({ minimumFps: 30, onSlow: fps => {} });
+pacing.sample(16.7); // each frame, the milliseconds it took
+```
+
 ## Work that waits until the page has a moment to spare
 
 `whenIdle` of `runtime/frames/when-idle.js` ([Matter and motion](matter.md)). Runs a piece of work when the page has nothing better to do, and no later than it is told.
@@ -281,12 +350,3 @@ import { whenIdle } from 'roamwright/runtime/frames/when-idle.js';
 
 whenIdle(() => console.log('the map is made ready, though nobody asked for it yet'), { timeout: 2000 });
 ```
-
-## Public, without an example yet
-
-- `runtime/frames/detail-forms.js`: What stands somewhere, however little of it is drawn just now.
-- `runtime/frames/frame-pacing.js`: Notices when a page has been slow for a while, not for one frame, so that it can step its quality down.
-- `runtime/frames/next-task.js`: Runs small pieces of work one after another as soon as the page has a turn, without the four milliseconds a nested timer waits.
-- `runtime/frames/perf-box-text.js`: The words and numbers of an on-screen readout of performance; drawing the box is the page's own.
-- `runtime/frames/perf-probe.js`: A page that measures itself: what a route is flown over, how a feature is switched off and on by turns, and how the frame times that come of it are summed up in words.
-- `runtime/frames/unpaced-budget.js`: The budget of a world that paces nothing: every step runs at once (frame-budget.js is the one that spreads them over frames).

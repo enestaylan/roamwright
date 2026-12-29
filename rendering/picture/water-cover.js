@@ -2,7 +2,12 @@
  * Keeps ambient occlusion off what lies under water. Water is see-through and leaves the scene's depth to the bed, so the occlusion
  * worked out from that depth would darken the creases of a drowned boulder over the water's own light, as blurred lines on its face.
  *
+ * ```js
+ * const water = coversBed(new THREE.MeshStandardMaterial({ transparent: true }));
+ * ```
+ *
  * @level part
+ * @need clear water without dark smudges on its bed
  * @module
  */
 import * as THREE from 'three';

@@ -9,7 +9,14 @@
  * {@link netPlan} works out where every knot hangs (the same for building and for a scene that hangs things on the net);
  * {@link buildRigging} builds it into one geometry builder. Worker-safe; deterministic for a seed.
  *
+ * ```js
+ * const cleft = createCleft({ pts: [[0, -40], [0, 20], [-30, 90], [-20, 170]], width: 40 }),
+ *   rim = cleft.edge(cleft.ledge, CLEFT_HARBOUR_DEFAULTS.faceStep);
+ * const { rows } = netPlan(cleft, CLEFT_HARBOUR_DEFAULTS, rim, rim.map(() => 24), 2); // the knots of each net
+ * ```
+ *
  * @level place
+ * @need nets and huts slung over the water between two cliffs
  * @module
  */
 
