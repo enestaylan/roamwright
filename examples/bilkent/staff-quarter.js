@@ -280,7 +280,7 @@ const walls = [...STAFF_ROWS, ...corner].map(({ line }) => readMapLine(line)),
   },
   fromHouse = (x, z) => Math.min(...ALL.map(points => (Math.hypot(points[0][0] - x, points[0][1] - z) > 60 ? 60 : offWalls(points, x, z)))), // prettier-ignore
   isOnWay = (x, z, spare) => WAYS.some(line => awayFrom(line, x, z) < spare),
-  KINDS = [['maple', 4], ['ash', 4], ['blackPine', 3], ['cedar', 1.5], ['blueSpruce', 1.5], ['copper', 0.6]], // prettier-ignore
+  KINDS = [['maple', 4], ['ash', 4], ['blackPine', 3], ['cedar', 1.5], ['blueSpruce', 1.5], ['crimson', 0.6]], // prettier-ignore
   APART = 8.4; // metres between two trees of a garden
 
 /** @returns {{ kind: string, x: number, z: number, size: number }[]} The trees of the gardens: near the houses, never in a window. */

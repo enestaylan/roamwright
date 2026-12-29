@@ -159,7 +159,11 @@ const AROUND = {
   step: () => () => true,
   render: () => () => {},
   quality: () => null,
-  picture: () => ({}),
+  picture: () => ({
+    post: { on: true, sceneRT: new THREE.WebGLRenderTarget(), maskScene: new THREE.Scene(), maskRT: new THREE.WebGLRenderTarget() },
+    materials: () => [],
+    pipeline: { overlay: new THREE.Scene() },
+  }),
   // what most pages have made by themselves
   dt: () => 1 / 60,
   frame: () => 1,

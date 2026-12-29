@@ -21,6 +21,7 @@ import { FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
 
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
+  STREAKED = [0.2, 0.8], // how dirty a new wall is under its sills and its coping, and how much more an old one
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
 const STAINED = 0.004; // metres before the wall
@@ -106,8 +107,9 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   // the wall itself, storey by storey, so that each may have its own colour
   const rows = [foot, ...levels.slice(1)];
   rows.slice(1).forEach((high, k) => {
-    paintedWith(faces, { ...wall, ...front.own?.[k].wall }, own);
-    wallRound(faces, { across: [0, length], up: [rows[k], high], holes });
+    const stuff = { ...wall, ...front.own?.[k].wall };
+    paintedWith(faces, stuff, own);
+    wallRound(faces, { across: [0, length], up: [rows[k], high], holes, drip: STREAKED[0] + STREAKED[1] * (stuff.wear ?? 0.35) });
   });
   for (const hole of holes) {
     // A closed house has only the painted lobby behind its door. Frame it where that pane stands.
@@ -197,7 +199,9 @@ function buildCrown(faces, { from, to }, { top, wall, own, crown }) {
     faces.slab([from - out, to + out], [top, top + high], [-0.5, out], SIDE.all);
     return;
   }
+  faces.drip = STREAKED[0] + STREAKED[1] * wear;
   faces.panel(from, top, to, top + high, 0);
+  faces.drip = 0;
   faces.face([[to, top, -thick], [from, top, -thick], [to, top + high, -thick], [from, top + high, -thick]]); // prettier-ignore
   faces.slab([from - out, to + out], [top + high, top + high + cap], [-thick - out, out], SIDE.all);
 }

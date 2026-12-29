@@ -95,3 +95,33 @@ test('parallel bays on both sides of a mapped aisle face along it, also from rec
   }
   assert.deepEqual(carPark({ ...lotPlan, fits: parked.fits }), parked);
 });
+
+test('the blue field of a parallel bay lies along the parked car', () => {
+  const { bays, marks } = carPark({
+    points: lot(24, 12),
+    aisles: [
+      {
+        line: [
+          [0, 6],
+          [24, 6],
+        ],
+        width: 5,
+      },
+    ],
+    parallel: true,
+    isKept: ({ x, z }) => x < 6 && z > 6,
+  });
+  const kept = bays.filter(bay => bay.isKept),
+    fields = marks.filter(mark => mark.width > 1);
+  assert.equal(kept.length, 1);
+  assert.equal(fields.length, 1);
+  const [
+    {
+      line: [[x0, z0], [x1, z1]],
+      width,
+    },
+  ] = fields;
+  assert.ok(width > 2 && width < 2.4);
+  assert.ok(Math.abs(x1 - x0) > 5 && Math.abs(z1 - z0) < 1e-6);
+  assert.ok(Math.abs((x0 + x1) / 2 - kept[0].x) < 1e-6 && Math.abs(z0 - kept[0].z) < 1e-6);
+});

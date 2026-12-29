@@ -5,6 +5,7 @@
  * @module
  */
 
+import { HELD_THINGS } from '../../motion/crowds/held-things.js';
 import { TODAY_LOOKS } from './looks-today.js';
 
 /** The colours their clothes are of, 0xrrggbb: the crowd's `tones`. Most of a street is dark or plain, and a few are not. */
@@ -15,19 +16,31 @@ export const TODAY_TONES = Object.freeze([
 
 /**
  * Skins and the hair that goes with each, and how many of a city's people have them. Black hair is a very dark brown: darker than here it
- * is a hole in the picture, on which no light shows.
- * @type {readonly { skins: number[], hair: number[], met: Record<string, number> }[]}
+ * is a hole in the picture, on which no light shows. A place whose people are others than a city's says how many of each `name` it has (`peoplesOf`).
+ * @type {readonly { name: string, skins: number[], hair: number[], met: Record<string, number> }[]}
  */
 export const TODAY_PEOPLES = Object.freeze([
   {
+    name: 'blond',
+    skins: [0xe0b8a0, 0xdcb198, 0xd8ac92],
+    hair: [0xb8935a, 0xa8824a, 0xc4a26c, 0x9a7443, 0x8f6a3e],
+    met: { american: 0, turkish: 0 },
+  },
+  {
+    name: 'fair',
     skins: [0xd8ac92, 0xd2a48a, 0xcd9e84],
     hair: [0x3f2a1b, 0x5a3c22, 0x8a6238, 0xa07c48, 0x6e3a22, 0x2b1d15],
     met: { american: 4, turkish: 2 },
   },
-  { skins: [0xc99c80, 0xbf8f72, 0xb48669], hair: [0x2d2420, 0x34261d, 0x3a291f, 0x452f20], met: { american: 2, turkish: 7 } },
-  { skins: [0xc59d78, 0xba906e], hair: [0x2a2422, 0x302825], met: { american: 1.3, turkish: 0.2 } },
-  { skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.15 } },
-  { skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.05 } },
+  {
+    name: 'olive',
+    skins: [0xc99c80, 0xbf8f72, 0xb48669],
+    hair: [0x2d2420, 0x34261d, 0x3a291f, 0x452f20],
+    met: { american: 2, turkish: 7 },
+  },
+  { name: 'eastern', skins: [0xc59d78, 0xba906e], hair: [0x2a2422, 0x302825], met: { american: 1.3, turkish: 0.2 } },
+  { name: 'brown', skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.15 } },
+  { name: 'black', skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.05 } },
 ]);
 
 /** What a look that is `grey` takes in place of its people's own colours: silver to iron, linear 0xrrggbb. */
@@ -65,8 +78,8 @@ export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, umbrella
 }
 
 const CANOPIES = [0x23252a, 0x2f3d55, 0x6a2430, 0x4a5a4c, 0x23252a, 0xa8843f],
-  // what leaves no hand for an umbrella
-  BUSY = ['cup', 'phone', 'phone at the ear', 'umbrella', 'furled umbrella', 'stick', 'tray', 'lute', 'pram'];
+  // The rig can pose one held thing. A phone takes the umbrella hand and a furled umbrella is already one.
+  BUSY = [...HELD_THINGS, 'phone', 'furled umbrella'];
 const canHold = ({ child, does, has = [] }) =>
   !child && !does.some(act => ALONE.includes(act)) && !has.some(([thing]) => BUSY.includes(thing));
 
@@ -93,11 +106,17 @@ const ageOf = ({ child, age = 0.3 }) => (child ? 'children' : age < 0.25 ? 'youn
 /**
  * The skins and hairs of a city's people, each as often as it is met.
  *
- * @param {'american'|'turkish'} [city]
+ * ```js
+ * peoplesOf({ fair: 5, olive: 2 }).map(({ share }) => share.toFixed(2)); // ['0.00', '0.71', '1.00', '1.00', '1.00', '1.00']
+ * ```
+ *
+ * @param {'american'|'turkish'|Record<string, number>} [city] One of the two big cities, or how many there are of each people by its `name` (`TODAY_PEOPLES`): `blond`,
+ *   `fair`, `olive`, `eastern`, `brown`, `black`; who is not named is not met.
  * @returns {{ share: number, skins: number[], hair: number[] }[]} `share`: up to which chance, 0 to 1, one of these is drawn.
  */
 export function peoplesOf(city) {
-  const all = TODAY_PEOPLES.reduce((sum, people) => sum + often(people, [city]), 0);
+  const many = typeof city === 'object' ? ({ name }) => city[name] ?? 0 : people => often(people, [city]),
+    all = TODAY_PEOPLES.reduce((sum, people) => sum + many(people), 0);
   let share = 0;
-  return TODAY_PEOPLES.map(({ skins, hair, ...people }) => ({ share: (share += often(people, [city]) / all), skins, hair }));
+  return TODAY_PEOPLES.map(people => ({ share: (share += many(people) / all), skins: people.skins, hair: people.hair }));
 }

@@ -57,6 +57,21 @@ assemble(into, ARM, { size: 3, arm: { long: [0.5, 0.45] } }); // a giant's, with
 
 A hand gives back `wrist`, `palm`, `held`, `fingers` (a list) and `thumb`; an arm `shoulder`, `elbow` and `wrist`. Each is a place where a part of yours can stand.
 
+## A thing in a hand
+
+`holdInHand` (`rendering/people/held-in-hand.js`) puts a thing into either hand of a person, closes the fingers on it and keeps it as large as it is, whoever holds it: a `'cup'` to go, a `'telephone'`, or an object of your own.
+
+```js
+import { holdInHand } from 'roamwright/rendering/people/held-in-hand.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const drinker = createPerson({ seed: 2, grip: true }), // fingers that bend; `leftGrip` for the left hand
+  coffee = holdInHand(drinker, 'cup', { lid: { color: 0xf2f0ea }, sleeve: { color: 0x2f5a46 } });
+// coffee.dispose() takes it out again
+```
+
+Where the arms then go, to the lips and back, is said in [Movement](movement.md#people-who-stand-together-and-talk).
+
 ## What they keep to
 
 - A hand on an arm's wrist takes on the arm's own form there, so that no step shows between the two, whatever their size and build (`test/arm-part.test.js`).

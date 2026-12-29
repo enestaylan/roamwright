@@ -40,6 +40,15 @@ const onPage = far =>
     })(),
   );
 
+// Send only the attributes the distant picture reads. The full geometry stays with the renderer.
+const picturesOn = workers => far => {
+  const { position, normal, color, aLeaf } = far.attributes,
+    geometry = Object.fromEntries(
+      Object.entries({ position, normal, color, aLeaf }).flatMap(([name, held]) => (held ? [[name, held.array]] : [])),
+    );
+  return workers.run('tree picture', { geometry: { ...geometry, index: far.index?.array ?? null } });
+};
+
 /**
  * A kind of tree: whole, and in a lighter form.
  * @typedef {{ near: THREE.BufferGeometry, far: THREE.BufferGeometry, row?: object }} TreeKind With its picture (`row`), if that was taken where it was grown.
@@ -74,13 +83,17 @@ export const grownTreeKind = (workers, name, told) =>
  * @param {THREE.Material} options.material - What they are drawn with.
  * @param {number} [options.seed=0] - Their turns and shades.
  * @param {Partial<typeof PLACE_TREE_REACH>} [options.reach] - Changes to {@link PLACE_TREE_REACH}.
+ * @param {object | null} [options.workers=null] Workers with `worldJobs` to take the trees' pictures. Without a pool the page takes them between frames.
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
  * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
  *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and
  *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many.
  */
-export function standPlaceTrees(place, { parent, camera, kinds, material, seed = 0, reach = {}, bakeRow = onPage }) {
+export function standPlaceTrees(
+  place,
+  { parent, camera, kinds, material, seed = 0, reach = {}, workers = null, bakeRow = workers?.pooled() ? picturesOn(workers) : onPage },
+) {
   const { whole, light, seen, shade, leaves } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
     near = whole,

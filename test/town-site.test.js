@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { atOnce } from '../runtime/frames/in-steps.js';
+import { domedHall } from '../geometry/towns/domed-hall.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { cargoLot } from '../geometry/towns/cargo-lot.js';
 import { oldTownHouse } from '../geometry/towns/overhung-houses.js';
 import { createTownSite } from '../rendering/world/town-site.js';
@@ -59,4 +61,20 @@ test('a town is handed to its world by the square, once, and what comes later a 
   assert.equal(roofs.length, 1);
   assert.ok(roofs[0].ground(0, 0, Infinity) > 5, 'one can land on the roof');
   assert.ok(walls[2][1].length, 'walkers still meet the walls');
+});
+
+test('what is great stops who flies as it is drawn: one lands on its dome, and its porch stays open', () => {
+  const spaces = createSpaces({ id: 'town', flyable: true, ground: () => 0, bound: 200 }),
+    world = {
+      worldGroup: new THREE.Group(),
+      stuffs: { materials: new Proxy({}, { get: (all, name) => (all[name] ??= new THREE.MeshBasicMaterial()) }) },
+      ground: () => 0,
+      spaces,
+    },
+    site = createTownSite(world);
+  const { door, dome } = site.standDrawn(20, 30, into => domedHall(into, { at: placed(20, 0, 30), wide: 9, porch: 3 })),
+    [top, from] = [dome, door].map(({ at }) => at.elements.slice(12, 15));
+  site.done();
+  assert.ok(spaces.overhead.ground(20, 30, 200) > 6 && spaces.overhead.ground(20, 30, 200) <= top[1] + 0.05);
+  assert.ok(spaces.solids.distance(from[0], 1.5, from[2] - 1.5, 5) > 0.6, 'one may fly under its arches');
 });

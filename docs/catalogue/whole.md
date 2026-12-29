@@ -230,6 +230,26 @@ buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); //
 
 **Gives back:** How high its floor is over the water, its outline on the map, `[x, z]`, and its floors and bridges as `createSpaces` takes them, for who walks on it. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
+## A few people who stand together and talk, seen from close by
+
+`createTalk` of `motion/people/people-talking.js`. People who stand together and talk: two to five, each a person of their own (`createPerson`). One speaks and the others look at them, nod and now and then laugh with them; whoever speaks looks from one to the other and away while they think, and tells it with their hands; the word goes on to another. Meanwhile each stands on one leg and then on the other, takes a small step, drinks of their coffee, looks at their telephone or shows it. Whoever comes near is looked up at and greeted, by one sooner than by another, and the talk goes on.
+
+```js
+import { createTalk } from 'roamwright/motion/people/people-talking.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const friends = [0, 2.1, 4.2].map((turn, i) => {
+    const friend = createPerson({ seed: i + 1, grip: true, leftGrip: true });
+    friend.group.position.set(Math.sin(turn) * 0.75, 0, Math.cos(turn) * 0.75);
+    friend.group.rotation.y = turn + Math.PI; // to the middle
+    return friend;
+  }),
+  talk = createTalk(friends.map(person => ({ person })), { seed: 0.3 });
+// each frame: talk.update(seconds, { visitor: camera.position });
+```
+
+**Gives back:** `update` poses them all: `visitor` is where the visitor's eyes are, `others` whoever moves about, `eye` where they are seen from, if that is another place. `turns` says who speaks. `begin` has them stand as they do in this talk again, where one of them has been elsewhere meanwhile.
+
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
 `createTornRock` of `geometry/land/torn-rock.js`. A mountain that hangs free, of basalt columns: the leaning blocks of columns that fill its outline (torn-rock-shape.js), its loose stone, its colours, and what keeps a flyer out of it. It draws nothing and may be built on workers, each block by one of its own; `columnRockMaterial` draws it, and its small stones are `createLooseStones`.
@@ -363,6 +383,26 @@ greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { sta
 ```
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## A guide, a teacher or a keeper with a few people about them who talk with them
+
+`gather` of `rendering/people/company.js`. The people somebody stands with: they are set down about them, each facing the middle of all, are given what they hold, and talk (motion/people/people-talking.js).
+
+```js
+import { gather } from 'roamwright/rendering/people/company.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const hands = { grip: true, leftGrip: true },
+  [guide, one, other] = [4, 5, 6].map(seed => createPerson({ seed, ...hands }));
+guide.group.position.set(3, 0, 2); // where the first of them stands and faces is kept
+const talk = gather(guide, [
+  { person: one, at: [-0.7, 0.9], holds: { right: 'cup' } }, // metres to their left (or under 0 their right) and ahead of them
+  { person: other, at: [0.6, 1], holds: { left: ['telephone', { colour: 0x2b3a55 }] }, rests: ['pocket', 'hang'] },
+]);
+// each frame: talk.update(seconds, { visitor: camera.position });
+```
+
+**Gives back:** The talk.
 
 ## A heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart
 
@@ -791,6 +831,7 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 
 const strewn = createStrewnPaving({ groundAt: () => 0, leaves: [{ x: 0, z: 0, reach: 4, count: 150 }] });
 scene.add(strewn.group);
+createStrewnPaving({ groundAt: () => 0, weeds: [{ line: [[-900, 9], [900, 9]], each: 0.3 }], square: 50, seenTo: 90 }); // along a whole road
 ```
 
 **Gives back:** `count` is how many things lie there. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
@@ -1414,7 +1455,7 @@ smith.move('walk');
 // each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
 ```
 
-**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [scenes.js](../../examples/scenes.js).
+**Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## One person, of any build, face and dress, as a body on bones
 
@@ -1529,6 +1570,21 @@ const smith = createPerson(people.smith.person, { bodies: jobs['person bodies'](
 ```
 
 **Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
+## Somebody with a coffee, a telephone or a thing of mine in the hand
+
+`holdInHand` of `rendering/people/held-in-hand.js`. A thing put into somebody's hand, in its own size whatever theirs is, with the fingers closed on it: a paper cup, a telephone, or a thing of one's own that is round or flat. It goes with the hand from then on; what the arm does with it is another's (motion/people/standing-hands.js), who takes what this gives back.
+
+```js
+import { holdInHand } from 'roamwright/rendering/people/held-in-hand.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const friend = createPerson({ seed: 4, grip: true, leftGrip: true }), // fingers that bend
+  coffee = holdInHand(friend, 'cup', { hand: 'right', sleeve: { color: 0x2f5a46 } });
+coffee.name; // 'cup': for `createStandingHands` and `createTalk`, as `holds: { right: coffee }`
+```
+
+**Gives back:** `thick`: half its thickness, `rim` and where their `lips` are, in the figure's own metres. **Ends:** `dispose()`.
 
 ## Something dragged on a chain behind a horse, a cart or a person
 
@@ -1699,6 +1755,22 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 
 **Gives back:** The group, as `peltGeometry` lies.
 
+## The kinds of tree in a park, a campus or a garden, each told from the others
+
+`treeForms` of `geometry/plants/park-tree-kinds.js`. The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+
+```js
+import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
+import { growStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
+
+const { forms, pick } = treeForms();
+const form = forms[Math.floor(pick('linden', 0.6) * forms.length)]; // name and index within the kind
+const { linden } = growStreetTrees(['linden'], { kinds: PARK_TREES, seed: 7 });
+const { near, far } = linden[form.index]; // for `geometryOfParts`
+```
+
+**Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## The kinds of tree in a town of today, grown without holding the page
 
 `streetTreeJobs` of `geometry/plants/street-tree-kinds.js`. The trees of a town of today by name, a plane pruned high over the walk, a tall weedy one, a light locust, a small round one, a cypress, and how a town's are grown: on its workers before it is shown, for a crown is some tens of milliseconds' work. `rendering/towns/street-trees.js` plants them. Worker-safe.
@@ -1711,7 +1783,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed: 7 }); // for `createStreetTrees`
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## The looks a crowd's people are picked from, by their kind
 

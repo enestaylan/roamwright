@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { screens } from '../examples/times-square/signs.js';
 import { things } from '../examples/times-square/crowd.js';
 import { pointSegmentDistance } from '../math/light/sight-rays.js';
 
@@ -15,4 +16,19 @@ test('the café chairs and their guests stand clear of the granite seats', () =>
       assert.ok(distance >= wide / 2 + 1, `table at ${table.x}, ${table.z} crosses the bench at ${x}, ${z}`);
     }
   }
+});
+
+test('the two banks of shop signs facing across the crossing run different campaigns', () => {
+  const bank = side =>
+    screens.find(({ line, up, cells }) => {
+      const [x, z] = line[0];
+      return Math.sign(x) === side && z > 20 && z < 60 && up[0] < 10 && cells?.[0] >= 3;
+    }).show.shots;
+  const east = bank(1),
+    west = bank(-1);
+  assert.ok(east.length >= 4 && west.length >= 3);
+  assert.deepEqual(
+    east.filter(shot => west.includes(shot)),
+    [],
+  );
 });

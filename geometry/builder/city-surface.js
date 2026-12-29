@@ -26,7 +26,7 @@ export const SURFACE = Object.freeze({
   flags: 7,
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
-  marking: 10,
+  marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
   slate: 12,
   wood: 13,
@@ -77,6 +77,9 @@ export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 1
 const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
+
+/** The seed of `granite` that is laid as kerbs: single stones with open joints, some chipped, and no soot at their foot. */
+export const KERB_STONES = 250;
 
 /** The share of the sky an open place sees. */
 export const OPEN_SKY = Object.freeze({ gap: 1, rise: -1e3 });
@@ -501,6 +504,36 @@ export class CityFaces {
       faces: this.faces,
     };
   }
+}
+
+const PER_FACE = { position: 12, normal: 16, paint: 16, along: 8, kind: 16 };
+
+/**
+ * Takes faces apart into those of the kinds asked for and the others, for what is drawn with a material of its own: a street's shop windows and its
+ * other panes, the plaster and the brick.
+ *
+ * @param {ReturnType<CityFaces['parts']>} parts The faces.
+ * @param {number[]} kinds Numbers of `SURFACE`, or of `ROOM` for panes.
+ * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere of all; `parts` itself where all are of one side.
+ */
+export function facesApart(parts, kinds) {
+  const isAsked = Array.from({ length: parts.faces }, (_, i) => kinds.includes(parts.kind[i * PER_FACE.kind])),
+    asked = isAsked.filter(Boolean).length;
+  return [true, false].map(side => {
+    const faces = side ? asked : parts.faces - asked;
+    if (faces === parts.faces) return parts;
+    const taken = { sphere: parts.sphere, faces };
+    for (const [name, size] of Object.entries(PER_FACE)) {
+      const to = (taken[name] = new parts[name].constructor(faces * size));
+      let at = 0;
+      for (let i = 0; i < parts.faces && at < to.length; i++) {
+        if (isAsked[i] !== side) continue;
+        to.set(parts[name].subarray(i * size, (i + 1) * size), at);
+        at += size;
+      }
+    }
+    return taken;
+  });
 }
 
 /**

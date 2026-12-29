@@ -30,7 +30,10 @@ import { VEHICLE_LEVELS } from './vehicle-mesh.js';
 /** How many people sit in a town's vehicles before they come again: five who drive and as many who are driven, by turns. */
 export const RIDERS = 10;
 
-const JOBS = Object.freeze({ forms: 'vehicle forms', rider: 'vehicle rider' });
+const JOBS = Object.freeze({ forms: 'vehicle forms', riders: 'vehicle riders' });
+
+// How many workers make the riders: the first figure on a worker takes it ten times as long as the next, so ten workers with one each did four times the work.
+const SEATING = 2;
 
 /**
  * Builds a kind of vehicle in all its levels of detail.
@@ -57,7 +60,10 @@ export const vehicleRider = number => seatPerson((number * 4) % SEATED_LOOKS, { 
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list, where a page has more than one world.
  * @returns {Record<string, Function>} The jobs by name, for `attachWorker`.
  */
-export const vehicleJobs = ({ list } = {}) => ({ [JOBS.forms]: name => vehicleForms(name, { list }), [JOBS.rider]: vehicleRider });
+export const vehicleJobs = ({ list } = {}) => ({
+  [JOBS.forms]: name => vehicleForms(name, { list }),
+  [JOBS.riders]: numbers => numbers.map(vehicleRider),
+});
 
 // What each pool was asked for already: the buses and the cars of one place have the same people in them, who take longer to make than all their vehicles.
 const ordered = new WeakMap();
@@ -83,10 +89,14 @@ export async function orderVehicles(pool, { list, names = Object.keys(vehicleKin
       own.set(key, { of, made });
       return made;
     },
-    kinds = Object.fromEntries(names.map(name => [name, vehicleKind(name, list)]));
-  const [forms, seated] = await Promise.all([
+    kinds = Object.fromEntries(names.map(name => [name, vehicleKind(name, list)])),
+    all = Array.from({ length: RIDERS }, (_, number) => number),
+    shares = Array.from({ length: SEATING }, (_, i) => all.filter(number => number % SEATING === i));
+  const [forms, rows] = await Promise.all([
     Promise.all(names.map(name => run(JOBS.forms, name, list))),
-    Promise.all(Array.from({ length: RIDERS }, (_, number) => run(JOBS.rider, number, null))),
+    Promise.all(shares.map(numbers => run(JOBS.riders, numbers, null))),
   ]);
+  const seated = [];
+  shares.forEach((numbers, i) => numbers.forEach((number, at) => (seated[number] = rows[i]?.[at] ?? null)));
   return { kinds, forms: Object.fromEntries(names.map((name, i) => [name, forms[i]])), seated };
 }

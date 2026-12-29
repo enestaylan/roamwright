@@ -262,7 +262,7 @@ export const HOUSES = [
     y: -4.2,
     cellars: 2,
     storeys: [3.6, 3.6, 3.6, 3.6, 3.6],
-    colour: 0xcfc3a5,
+    colour: 0xe0d9c6,
     look: 'plain',
     // the drum with its galleries to the road, a grid of small panes sunk in the face of either corner tower, the stair's half round blind
     fronts: [
@@ -280,7 +280,7 @@ export const HOUSES = [
     name: 'Kütüphane B Blok',
     y: -4.2,
     storeys: [3.7, 3.7, 3.7],
-    colour: 0xc9b48e,
+    colour: 0xe2dbc9,
     look: 'paired',
     // to the south a glazed bay over the door, then walls folded like a screen with glass in the folds; to the lane strips between white fins
     fronts: [

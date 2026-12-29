@@ -12,7 +12,7 @@ import { LEVELS } from './levels.js';
 export const STATUE = { x: -30.3, z: 28.3, y: 0.48 };
 
 const level = name => LEVELS.find(each => each.name === name),
-  FANS = { surface: 'setts', colour: 0x9c9b99, seed: 4, wear: 0.64, group: 'paving' },
+  FANS = { surface: 'setts', colour: 0x999a9a, seed: 4, wear: 0.64, group: 'paving' },
   GREY = { width: 0.45, surface: 'granite', colour: 0x8d8c88, wear: 0.4 };
 
 /** The courses turn with the promenade. The lower square has the same paving on the diagonal. */

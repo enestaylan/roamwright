@@ -47,7 +47,7 @@ import { bakeCrowdWalks } from './crowd-walks.js';
 
 const defaultHash = createHash(42);
 
-const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
+const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000ff, ...look });
 const seedIn = (looks, i) => looks[i][2] ?? lookSeed(i);
 const askedOf = ({ i, look }, looks, kinds) => [toBeSent(dyed(look), kinds), seedIn(looks, i)];
 /**
@@ -59,6 +59,14 @@ const askedOf = ({ i, look }, looks, kinds) => [toBeSent(dyed(look), kinds), see
  * @returns {[look: object, seed: number]}
  */
 export const walkerAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => askedOf({ i: 0, look: looks[0][1] }, looks, kinds);
+/**
+ * The same for every look of the table, for a crowd all of whom are seen as soon as it is there.
+ *
+ * @param {Array<[string, object, number?]>} [looks=DEFAULT_CROWD_LOOKS] The table the crowd is going to be given.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [kinds] The world's own list of kinds, where a page has more than one world.
+ * @returns {[look: object, seed: number][]} One for each look, in the table's order.
+ */
+export const looksAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => looks.map(([, look], i) => askedOf({ i, look }, looks, kinds));
 
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
 const ownWays = (look, near, breadth) => ({
