@@ -31,8 +31,10 @@ import { decodeRouteSegment } from '../pages/url-router.js';
  */
 export function createWikiAddress({ onMove, owns, base = null, host = globalThis }) {
   const { location, history } = host;
-  const without = base ?? location.pathname + (location.search ?? ''); // the page with the wiki shut
-  const href = path => (base === null ? '#' + path : `${base}${path}/`);
+  const kept = path => withAskedQuality(path, location); // a quality named in the page's own address stays in the next
+  const without = () => (base === null ? alone : kept(base));
+  const alone = location.pathname + (location.search ?? ''); // the page with the wiki shut
+  const href = path => (base === null ? '#' + path : kept(`${base}${path}/`));
 
   function current() {
     const path = decodeRouteSegment(base === null ? location.hash.slice(1) : location.pathname.slice(base.length).replace(/\/$/, ''));
@@ -47,7 +49,7 @@ export function createWikiAddress({ onMove, owns, base = null, host = globalThis
     shown(path, step) {
       if (path === current()) return;
       const depth = history.state?.wiki ?? 0;
-      const to = path === null ? without : href(path);
+      const to = path === null ? without() : href(path);
       if (step) history.pushState(path === null ? null : { wiki: depth + 1 }, '', to);
       else history.replaceState(path === null ? null : { wiki: Math.max(depth, 1) }, '', to);
     },
