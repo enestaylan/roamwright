@@ -103,7 +103,7 @@ window.world = await createWorld({
   sky: { hour: views[0].hour, dayMinutes: 48 },
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
-  context: { far: 4200 },
+  context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew
   tells: true,
   ...{ houses: false, trees: false, lamps: false },
 });

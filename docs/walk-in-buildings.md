@@ -51,6 +51,8 @@ await createWorld({
 });
 ```
 
+Give a world with rooms `context: { near: 0.18 }`. A visitor's eye comes to 0.35 m of a wall, and in the corner of a wide picture that wall is only 0.2 m deep: a plane at the usual 0.25 m would cut a hole there, and one would see out of the house.
+
 `examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
 
 ### Whoever is in it

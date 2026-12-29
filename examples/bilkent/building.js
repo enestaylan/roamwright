@@ -44,6 +44,7 @@ window.world = await createWorld({
   people: peopleOf(name, plan, hour),
   workers: { script: new URL('./worker.js', import.meta.url) },
   trees: false,
+  context: { near: 0.18 },
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>
     createLaidLand({
