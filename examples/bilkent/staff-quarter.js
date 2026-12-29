@@ -88,6 +88,9 @@ const BOARDS = [
   { at: '125.2,-497.6', to: [125, -489], lines: ['5 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
 ];
 
+// Humps in the road, `x,z` on it and a point further along.
+const HUMPS = ['204.7,-375.5 205.3,-370', '140,-434.7 145.7,-430.7', '109.2,-474.4 115.7,-463.1', '87,-404 87.7,-393.4'];
+
 // How far a point is from a line, metres.
 const awayFrom = (line, x, z) =>
     Math.min(
@@ -202,6 +205,12 @@ export function buildYards(faces, groundAt) {
   for (const { at, to, ...board } of BOARDS) {
     const [[x, z]] = readMapLine(at);
     set('nameBoard', x, z, Math.atan2(-(to[0] - x), to[1] - z), board);
+  }
+  for (const hump of HUMPS) {
+    const [[x, z], [toX, toZ]] = readMapLine(hump),
+      angle = Math.atan2(-(toX - x), toZ - z),
+      [nx, nz] = [-Math.sin(angle), Math.cos(angle)];
+    set('speedHump', x, z, angle, { wide: 5.7, slope: (groundAt(x + nx, z + nz) - groundAt(x - nx, z - nz)) / 2 });
   }
   for (const { x, y, z, yaw, flats } of STAIR_DOORS)
     buildFitting(faces, { kind: 'stairDoor', flats, x, y, z, ax: Math.cos(yaw), az: -Math.sin(yaw), pick: (++count * 0.618) % 1 });

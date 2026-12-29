@@ -201,6 +201,40 @@ export const YARD_FITTINGS = Object.freeze({
       }
     }
   },
+  /**
+   * A hump over a road, the road running to and from whoever looks at it: `wide` metres from kerb to kerb, blocks of rubber by turns in two `colours`, rubbed where wheels go over them, and a sign on
+   * a post to its right. `slope` is how much the road rises along it, metres to a metre.
+   */
+  speedHump(faces, { wide = 5.4, long = 0.9, high = 0.065, slope = 0, colours = [0xd9a81e, 0xe4e2da], lines = ['HIZ', 'KASISI'] }) {
+    const count = Math.round(wide / 0.5),
+      each = wide / count,
+      rounds = 6,
+      at = (u, k) => {
+        const s = (k / rounds) * 2 - 1;
+        return [u, high * (1 - s * s) + slope * s * (long / 2) - 0.004, (s * long) / 2];
+      },
+      looks = k => {
+        const tilt = ((k / rounds) * 2 - 1) * ((4 * high) / long) - slope;
+        return [0, 1, tilt].map(n => n / Math.hypot(1, tilt));
+      };
+    for (let i = 0; i < count; i++) {
+      const [u0, u1] = [-wide / 2 + i * each + 0.006, -wide / 2 + (i + 1) * each - 0.006],
+        isUnderWheels = Math.abs(Math.abs((u0 + u1) / 2) - wide / 4) > 0.45 && Math.abs((u0 + u1) / 2) < wide / 2 - 0.5;
+      faces.use(SURFACE.paint, C(colours[i % colours.length]), isUnderWheels ? 0.85 : 0.55);
+      for (let k = 0; k < rounds; k++)
+        faces.face([at(u0, k + 1), at(u1, k + 1), at(u0, k), at(u1, k)], null, [looks(k + 1), looks(k + 1), looks(k), looks(k)]);
+    }
+    const post = wide / 2 + 0.75;
+    painted(faces, 0x8b8f90, 0.45);
+    pipe(faces, [post, -0.3, 0], [post, 2.3, 0], 0.03);
+    faces.use(SURFACE.paint, C(0xf1efe8), 0.4);
+    faces.slab([post - 0.3, post + 0.3], [1.72, 2.26], [0.03, 0.045], SIDE.all);
+    faces.use(SURFACE.paint, C(0x20262b), 0.25);
+    lines.forEach((text, i) => {
+      const size = Math.min(0.15, 0.5 / textWidth(text));
+      layWriting(faces, text, { u: post - (textWidth(text) * size) / 2, v: 2.06 - i * 0.22, high: size, out: 0.048 });
+    });
+  },
   /** A board on two posts with `lines` of plain capitals on both faces, `wide` metres, the letters `size` high at most; `colour` of the board, `ink` of the letters. */
   nameBoard(faces, { lines = [], wide = 1.6, colour = 0xf2f1ec, ink = 0x2a3f66, size: most = 0.115 }) {
     const row = most * 1.74,
