@@ -20,9 +20,9 @@ import { planted } from './forecourt.js';
 const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
   BESIDE = 420, // metres from it within which whoever begins there waits for it
   // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
-  NEAR = { cloth: 380, chairs: 420, whole: 20, water: 260 },
-  WEDGES = 8, // the chairs are drawn in pieces: so many round it
-  RINGS = [0, 19.5, 25, 31, 36.5, 60]; // and so many out from its middle, metres
+  NEAR = { cloth: 380, chairs: 420, whole: 14, water: 260 },
+  WEDGES = 16, // the chairs are drawn in pieces: so many round it
+  RINGS = [0, 17, 22, 28, 31, 34, 37, 60]; // and so many out from its middle, metres
 
 // What grows in the planters: junipers that creep out over the stone.
 const JUNIPER = [
