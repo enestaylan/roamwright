@@ -65,20 +65,20 @@ export function buildIvy(faces, { at, long, high, share = 0.6, leaf = 0.09, gree
 }
 
 // One leaf: its tip hangs, its sides fold a little, and it leans out from the wall towards the light.
-function layLeaf(faces, { point: [u, v, o], looks: [lu, lv, lo] }, { size, out, own, colours, thick }) {
-  const across = [lo, 0, -lu].map(n => n / (Math.hypot(lo, lu) || 1)),
+function layLeaf(faces, { point: [along, up, off], looks: [facesAlong, facesUp, facesOut] }, { size, out, own, colours, thick }) {
+  const across = [facesOut, 0, -facesAlong].map(n => n / (Math.hypot(facesOut, facesAlong) || 1)),
     turn = (own(5) - 0.5) * 1.5,
     [sin, cos] = [Math.sin(turn), Math.cos(turn)],
     lean = 0.25 + 0.6 * own(6),
-    point = (side, up, off) => {
-      const [a, b] = [side * cos - up * sin, side * sin + up * cos];
+    point = (side, tip, stands) => {
+      const [a, b] = [side * cos - tip * sin, side * sin + tip * cos];
       return [
-        u + across[0] * a * size + lu * (out + off * size),
-        v + b * size + lv * out,
-        o + across[2] * a * size + lo * (out + off * size),
+        along + across[0] * a * size + facesAlong * (out + stands * size),
+        up + b * size + facesUp * out,
+        off + across[2] * a * size + facesOut * (out + stands * size),
       ];
     },
-    looks = side => [lu + across[0] * side * 0.4, lv + 0.35 + 0.3 * own(7), lo + across[2] * side * 0.4];
+    looks = side => [facesAlong + across[0] * side * 0.4, facesUp + 0.35 + 0.3 * own(7), facesOut + across[2] * side * 0.4];
   // young leaves at the rim are lighter
   faces.use(SURFACE.cloth, dim(colours[Math.floor(own(8) * colours.length)], (thick < 0.62 ? 1.25 : 0.95) * (0.75 + 0.5 * own(9))), 0.1);
   faces.face([point(-0.5, 0.1, lean * 0.3), point(0, -0.62, lean), point(0, 0.42, 0), point(0.5, 0.1, lean * 0.3)], null, [

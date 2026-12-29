@@ -34,6 +34,7 @@ const PIECES = 14, // of its arch
  * @property {{ wide: number, high: number, lines: number, ground: number, gilt: number } | null} [tablet] The slab for words over the arch: how many lines, and the colours of both.
  * @property {number} [roses=2] Carved roses beside the arch on each side. @property {number} [eave=0.75] How far its flat eave stands out; 0 for a cornice alone.
  * @property {number} [spouts=1] @property {{ wide: number, high: number, deep: number } | null} [trough]
+ * @property {{ boards: number, lead: number, spout: number }} [colours] Those of its eave's boards, of the lead over them and of its spouts, sRGB.
  * @property {number} [step=0.16] The step it stands on; 0 for none. @property {number | null} [water=null] The colour of the water in the trough; `null` for a dry one.
  */
 
@@ -53,6 +54,7 @@ const USUAL = {
   niche: { wide: 1.9, spring: 1.75, pointed: 0.55, deep: 0.4 },
   tablet: { wide: 2, high: 0.62, lines: 2, ground: 0x2c4a3c, gilt: 0xc9a24a },
   trough: { wide: 2, high: 0.62, deep: 0.75 },
+  colours: { boards: 0x6d5a44, lead: 0x747a7c, spout: 0x8a6a34 },
 };
 
 /** Three to begin from: a carved one, a plain one, a long trough for beasts. @type {Readonly<Record<string, FountainForm>>} */
@@ -92,6 +94,7 @@ export const FOUNTAINS = Object.freeze({
  */
 export function buildFountain(faces, { x, y = 0, z, yaw }, form = {}) {
   const { wide, high, deep, stuff, niche, pilasters, tablet, roses, eave, spouts, trough, step, water } = { ...USUAL, ...form },
+    colours = { ...USUAL.colours, ...form.colours },
     [surface, colour, wear] = [SURFACE[stuff[0]], C(stuff[1]), stuff[2]],
     [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
     half = wide / 2,
@@ -125,7 +128,7 @@ export function buildFountain(faces, { x, y = 0, z, yaw }, form = {}) {
         rose(faces, [side * middle, niche.spring * (0.45 + (i * 0.95) / Math.max(1, roses - 1 || 1)) + 0.2, deep], size, stone);
   }
   if (tablet) write(faces, tablet, { foot: (arch ? arch.top + RING.wide : high * 0.6) + 0.18, deep, seed: x * 7 + z, stone });
-  crown(faces, { half: half + (pilasters ? 0.12 : 0), high, deep, eave, stone });
+  crown(faces, { half: half + (pilasters ? 0.12 : 0), high, deep, eave, stone, colours });
   if (step) {
     stone(0.86);
     faces.slab([-half - 0.35, half + 0.35], [-SUNK, step], [deep - 0.1, deep + (trough?.deep ?? 0.6) + 0.55]);
@@ -133,7 +136,7 @@ export function buildFountain(faces, { x, y = 0, z, yaw }, form = {}) {
   const spoutUp = Math.max((trough?.high ?? 0.5) + step + 0.42, 0.9),
     back = arch ? deep - niche.deep : deep,
     places = Array.from({ length: spouts }, (_, i) => ((i + 0.5) / spouts - 0.5) * (trough?.wide ?? wide) * 0.92);
-  for (const u of places) spout(faces, [u, spoutUp, back], stone);
+  for (const u of places) spout(faces, [u, spoutUp, back], { stone, colour: colours.spout });
   if (trough) basin(faces, trough, { rear: arch ? deep - 0.08 : deep, foot: step, water, stone });
   const out = deep + (trough?.deep ?? 0);
   return {
@@ -231,14 +234,14 @@ function write(faces, { wide, high, lines, ground, gilt }, { foot, deep, seed, s
 }
 
 // The cornice in steps, and over it a flat eave of boards under lead.
-function crown(faces, { half, high, deep, eave, stone }) {
+function crown(faces, { half, high, deep, eave, stone, colours }) {
   stone(1.05);
   for (const [i, out] of [0.05, 0.11, 0.18].entries()) faces.slab([-half - out, half + out], [high + i * 0.08, high + (i + 1) * 0.08], [0, deep + out], SIDE.all - SIDE.back); // prettier-ignore
   const up = high + 0.24;
   if (!eave) return;
-  faces.use(SURFACE.wood, C(0x6d5a44), 0.7);
+  faces.use(SURFACE.wood, C(colours.boards), 0.7);
   faces.slab([-half - eave, half + eave], [up, up + 0.07], [-0.05, deep + eave], SIDE.all);
-  faces.use(SURFACE.metal, C(0x747a7c), 0.5);
+  faces.use(SURFACE.metal, C(colours.lead), 0.5);
   const [low, top] = [up + 0.07, up + 0.07 + eave * 0.42],
     [u, o] = [half + eave + 0.02, deep + eave + 0.02];
   // it falls to the front and to both sides
@@ -247,10 +250,10 @@ function crown(faces, { half, high, deep, eave, stone }) {
   faces.face([[u, low, o], [u, low, -0.05], [half * 0.7, top, 0], [half * 0.7, top, 0]]); // prettier-ignore
 }
 
-function spout(faces, [u, v, out], stone) {
+function spout(faces, [u, v, out], { stone, colour }) {
   stone(1.04);
   layRound(faces, [u, v, out], [0, 0, 1], [[0.15, 0], [0.15, 0.02], [0.1, 0.035], [1e-3, 0.04]], 14); // prettier-ignore
-  faces.use(SURFACE.metal, C(0x8a6a34), 0.45);
+  faces.use(SURFACE.metal, C(colour), 0.45);
   layRound(faces, [u, v, out + 0.03], [0, -0.25, 1], [[0.03, 0], [0.022, 0.03], [0.022, 0.13], [0.03, 0.135], [0.03, 0.15], [1e-3, 0.15]], 10); // prettier-ignore
 }
 

@@ -10281,7 +10281,7 @@ import { createWakes } from 'roamwright/rendering/water/wakes.js';
 const wakes = createWakes();
 ```
 
-**Gives back:** `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
+**Gives back:** `followWake(object, length, beam, velocity, beaten)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
 
 ## The windows, bands and piers of a school, an office, a hospital or a hall as data
 
