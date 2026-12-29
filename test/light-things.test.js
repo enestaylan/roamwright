@@ -38,6 +38,21 @@ test('every light burns where its own flame joints are, and gives the room and t
   }
 });
 
+test('a floor spot puts its lens and light above the paving and leaves the walk clear', () => {
+  for (const can of [{}, { stem: 0.35, out: 0.16, tilt: 0.4 }]) {
+    const { room, sites } = lit('uplight', { can }),
+      below = lit('downlight', { can }).room,
+      lens = room.B.flame,
+      heights = lens.positions.subarray(0, lens.count).filter((_, i) => i % 3 === 1);
+    assert.ok(heights.length && heights.every(y => y > 0 && y < room.lamps[0].y));
+    near(room.lamps[0].y, -below.lamps[0].y);
+    near(room.lamps[0].z, below.lamps[0].z);
+    assert.equal(room.solid.length, 0);
+    assert.equal(sites.length, 1);
+  }
+  assert.equal(lit('uplight', { lit: false }).room.lamps.length, 0);
+});
+
 test('what burns on coals is a fire seated on them, with no still flame over its bowl', () => {
   for (const name of ['brazier', 'columnBrazier', 'wallCresset', 'tallBrazier']) {
     const { room, sites, joints } = lit(name, { y: 1 }),

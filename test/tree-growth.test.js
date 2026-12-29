@@ -4,7 +4,7 @@ import { barkPixels, BARKS } from '../geometry/plants/bark-atlas.js';
 import { growTree } from '../geometry/plants/tree-grow.js';
 import { boleNodes, crownLobes, growToLight, lightPoints, limbsOf } from '../geometry/plants/tree-skeleton.js';
 import * as species from '../geometry/plants/tree-species.js';
-import { createTrees } from '../geometry/plants/plant-trees.js';
+import { createTrees, growKind } from '../geometry/plants/plant-trees.js';
 import { montaneTree } from '../geometry/plants/montane-woods.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
@@ -102,7 +102,7 @@ test('every bark repeats without a seam', () => {
 });
 
 test('the plane of a walk has room under its crown in both views', () => {
-  const { near, far } = createTrees().plane();
+  const { near, far } = growKind('plane');
   for (const { p } of [near, far]) {
     let span = 0;
     for (let i = 0; i < p.length; i += 3) {

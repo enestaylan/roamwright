@@ -8,7 +8,6 @@
 
 import { createBroadleaf } from './plant-broadleaf.js';
 import { growFallen, growStump } from './tree-deadwood.js';
-import { STREET_TREES } from './street-tree-kinds.js';
 import { TREE_KINDS } from './tree-kinds.js';
 import { growTree } from './tree-grow.js';
 import {
@@ -62,7 +61,7 @@ export function growKind(name, { form = 0, seed = 0, greens } = {}) {
  * @param {object} [o]
  * @param {number} [o.seed=0] - The world's seed: the burnt, thorn, acacia and cedar trees grow from streams counted from it.
  * @returns {{broadleaf: Function, conifer: Function, burntTree: Function, thornTree: Function, acacia: Function, cedar: Function,
- *   olive: Function, plane: Function, fruitTree: Function, cypress: Function, willow: Function, pine: Function, fallen: Function, stump: Function}}
+ *   olive: Function, fruitTree: Function, cypress: Function, willow: Function, pine: Function, fallen: Function, stump: Function}}
  *   Every tree builder takes `variant = 0` and returns `{ near, far }` grown from one skeleton, so the far tree's outline is the
  *   near one's. Variants cycle through the kind's forms (three to a kind), each from its own seed stream, so a wood can draw
  *   several trees of one kind. A spruce is about ten metres tall, a cedar twelve, an acacia eight, a thorn tree nearly five.
@@ -81,7 +80,6 @@ export function createTrees({ seed = 0 } = {}) {
     acacia: (variant = 0) => grown(ACACIA, ACACIA_FORMS, seed + 372, variant),
     cedar: (variant = 0, o = {}) => grown(CEDAR, CEDAR_FORMS, seed + 377, variant, o),
     olive: (variant = 0) => grown(OLIVE, [{}], seed + 401, variant),
-    plane: (variant = 0) => grown(STREET_TREES.plane.species, STREET_TREES.plane.forms, seed + 811, variant),
     fruitTree: (variant = 0) => grown(FRUIT_TREE, [{}], seed + 409, variant),
     cypress: (variant = 0) => grown(CYPRESS, [{}], seed + 419, variant),
     willow: (variant = 0) => grown(WILLOW, [{}], seed + 421, variant),

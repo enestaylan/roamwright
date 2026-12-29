@@ -13,18 +13,25 @@
  */
 import * as THREE from 'three';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
-import { createPlantTints } from '../../geometry/plants/plant-tints.js';
+import { TREE_KINDS } from '../../geometry/plants/tree-kinds.js';
 import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { createNoise } from '../../math/numbers/noise.js';
-import { createHash, mulberry32 } from '../../math/numbers/random.js';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { leafCardCutout } from '../materials/leaf-card-texture.js';
-import { standPlaceTrees } from '../plants/place-trees.js';
+import { grownTreeKind, standPlaceTrees } from '../plants/place-trees.js';
 
 /** The kinds of trees a world may ask for by name. */
-export const WORLD_TREES = Object.freeze(
-  'broadleaf conifer pine cedar cypress willow olive plane fruitTree acacia thornTree burntTree'.split(' '),
-);
+export const WORLD_TREES = Object.freeze([
+  'broadleaf',
+  'conifer',
+  'olive',
+  'fruitTree',
+  'acacia',
+  'thornTree',
+  'burntTree',
+  ...Object.keys(TREE_KINDS),
+]);
 
 const TRIES = 30, // for each tree
   GROVES = 0.011, // groves to a metre: one in some ninety
@@ -65,9 +72,8 @@ export function standWorldTrees({
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
   const noise = createNoise(seed),
-    hash = createHash(seed),
     random = mulberry32(seed * 7 + 11),
-    trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
+    trees = createTrees({ seed }),
     numbers = [],
     places = [];
   for (const { x, z, size: share = 1, kind } of at) {
@@ -106,9 +112,12 @@ export function standWorldTrees({
       {
         parent,
         camera,
-        kinds: kinds.map(kind => () => {
-          const { near, far } = trees[kind](0);
-          return { near: partsGeometry(near), far: partsGeometry(far) };
+        kinds: kinds.map(kind => {
+          if (Object.hasOwn(TREE_KINDS, kind)) return grownTreeKind(workers, kind, { seed });
+          return () => {
+            const { near, far } = trees[kind](0);
+            return { near: partsGeometry(near), far: partsGeometry(far) };
+          };
         }),
         material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
         seed,

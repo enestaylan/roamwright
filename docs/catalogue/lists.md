@@ -135,7 +135,7 @@ In `people`, or `people.list`.
 
 ### Trees
 
-In `trees.kinds`: `broadleaf`, `conifer`, `pine`, `cedar`, `cypress`, `willow`, `olive`, `plane`, `fruitTree`, `acacia`, `thornTree`, `burntTree`.
+In `trees.kinds`: `broadleaf`, `conifer`, `olive`, `fruitTree`, `acacia`, `thornTree`, `burntTree`, `plane`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`.
 
 ### Looks of people
 

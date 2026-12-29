@@ -5,6 +5,7 @@
  * @level whole
  * @module
  */
+import { STREET_TREES } from './street-tree-kinds.js';
 import { BARKS } from './bark-atlas.js';
 import { CEDAR, CEDAR_FORMS, CYPRESS, OAK, OAK_FORMS, PINE, SPRUCE, SPRUCE_FORMS, WILLOW } from './tree-species.js';
 
@@ -140,6 +141,7 @@ export const BLUE_SPRUCE_FORMS = Object.freeze([
  * @type {Object<string, { species: object, forms: readonly object[], stream: number }>}
  */
 export const TREE_KINDS = Object.freeze({
+  plane: { ...STREET_TREES.plane, stream: 811 },
   maple: { species: MAPLE, forms: MAPLE_FORMS, stream: 443 },
   ash: { species: ASH, forms: ASH_FORMS, stream: 449 },
   blackPine: { species: BLACK_PINE, forms: BLACK_PINE_FORMS, stream: 457 },

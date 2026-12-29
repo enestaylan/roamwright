@@ -199,6 +199,12 @@ export const LIGHTS = {
     flame: { size: 0.02, light: 0.45, tint: [1, 0.88, 0.72] },
     recipe: { can: { part: spotCan } },
   },
+  uplight: {
+    title: 'Spot in the floor',
+    bars: false,
+    flame: { size: 0, light: 0.32, tint: [1, 0.64, 0.32] },
+    recipe: { can: { part: spotCan, up: true, color: IRON } },
+  },
   shadeLamp: {
     title: 'Lamp with a shade on a cord',
     bars: false,

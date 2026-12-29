@@ -5,9 +5,16 @@ import { createHouseKit, createUnitShapes } from '../index.js';
 import { planBackYards, standYards } from '../geometry/towns/back-yards.js';
 import { planCloseRows } from '../geometry/towns/close-rows.js';
 import { houseYard, YARD_LIKELY } from '../geometry/towns/house-yard.js';
-import { standWorldTrees } from '../rendering/world/world-trees.js';
+import { worldJobs } from '../rendering/world/world-jobs.js';
+import { WORLD_TREES, standWorldTrees } from '../rendering/world/world-trees.js';
+import { TREE_KINDS } from '../geometry/plants/tree-kinds.js';
 import { createWorldGarden } from '../rendering/world/world-garden.js';
 import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
+
+test('a world takes every registered tree by name, once each', () => {
+  assert.equal(new Set(WORLD_TREES).size, WORLD_TREES.length);
+  for (const name of Object.keys(TREE_KINDS)) assert.ok(WORLD_TREES.includes(name), name);
+});
 
 const lanes = [{ line: [[-60, 0], [60, 8]], width: 3 }, { line: [[-60, 34], [60, 30]], width: 4 }], // prettier-ignore
   houses = createHouseKit({ shapes: createUnitShapes() }),
@@ -89,4 +96,31 @@ test('a tree stands in its own place, besides those that chance strews', () => {
   assert.throws(() => standWorldTrees({ ...among, count: 0, at: [{ x: 4, z: -9, kind: 'palm' }] }), /"palm"/);
   const { places } = standWorldTrees({ ...among, count: 12, at });
   assert.ok(places.length > 2 && places.length <= 14);
+});
+
+test('a registered tree and its distant picture grow in one worker job for the whole stand', async () => {
+  const asked = [],
+    jobs = worldJobs(),
+    workers = {
+      pooled: () => true,
+      run: async (job, input) => {
+        asked.push([job, input]);
+        return jobs[job](input);
+      },
+    },
+    trees = standWorldTrees({
+      parent: new Group(),
+      camera: new PerspectiveCamera(),
+      groundAt: () => 0,
+      kinds: ['ash'],
+      at: [
+        { x: 1, z: 2 },
+        { x: -1, z: 2 },
+      ],
+      count: 0,
+      seed: 12,
+      workers,
+    });
+  assert.equal(await trees.ready, 2);
+  assert.deepEqual(asked, [['grown tree', { name: 'ash', seed: 12 }]]);
 });
