@@ -94,6 +94,8 @@ function showLevel(meshes, count) {
  * @param {(x: number, y: number, z: number, size: number) => boolean} [options.inSight] - Whether a vessel there, `size` metres
  *   long, may be in sight: she only puts out or comes home unseen.
  * @param {ReturnType<typeof createWaterRide>} [options.water] - How the water drawn lifts and tilts a hull.
+ * @param {(ship: object | string) => ({ near: object, far: object } | null | Promise<object | null>)} [options.aboard] - Who sits in every vessel moored
+ *   as `ship`, in her own frame (`boatCrew`, rendering/people/boat-crew.js); null, nobody.
  * @param {number} [options.near] - Metres within which a vessel is drawn in full.
  * @param {number} [options.still] - Metres beyond which she is drawn lying still.
  * @returns {{ raise: (parent: THREE.Object3D, R: () => number, deep?: (x: number, z: number) => boolean) => Promise<void>,
@@ -116,10 +118,13 @@ export function createMooredFleet({
   inSight = () => true,
   water = DEFAULT_WATER,
   wind = null,
+  aboard = () => null,
   near: NEAR = 170,
   still: STILL = 400,
 }) {
-  let plain = null;
+  let plain = null,
+    skin = null;
+  const peopleMaterial = () => (skin ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }));
   const clothMaterial = () =>
     materials.cloth
       ? twinMaterial(materials.cloth, 'tinted')
@@ -129,7 +134,7 @@ export function createMooredFleet({
 
   // One level of detail of a kind as instanced meshes sharing one set of matrices and tints: timber, rope and iron, canvas,
   // and her lanterns' panes (lit at night, near and far alike: what shows of a harbour after dark).
-  function instances(parts, far, count, parent) {
+  function instances(parts, far, count, parent, crew) {
     const matrices = new THREE.InstancedBufferAttribute(new Float32Array(count * 16), 16),
       tints = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3),
       out = [];
@@ -138,6 +143,7 @@ export function createMooredFleet({
       [parts.rope, twinMaterial(materials.wood, 'tinted'), false],
       [parts.set ?? parts.furl, clothMaterial(), !far],
       [parts.glass, twinMaterial(materials.glass, 'tinted'), false],
+      [crew, peopleMaterial(), !far],
     ]) {
       if (!arrays) continue;
       const mesh = new THREE.InstancedMesh(geometryOf(arrays), mat, count);
@@ -178,15 +184,17 @@ export function createMooredFleet({
       const trimmed = trimOf(spec, berths[0]),
         near = shipArrays(oneOf(trimmed, random, kit.kinds), false),
         far = shipArrays(oneOf(trimmed, random, kit.kinds), true);
-      kinds.push(Promise.all([near, far]).then(([nearParts, farParts]) => ({ spec, berths, nearParts, farParts })));
+      kinds.push(
+        Promise.all([near, far, aboard(spec)]).then(([nearParts, farParts, crew]) => ({ spec, berths, nearParts, farParts, crew })),
+      );
     }
     moorings.moored.clear();
     return Promise.all(kinds).then(raised => {
       if (releasedParents.has(parent)) return;
-      for (const { spec, berths, nearParts, farParts } of raised) {
-        const near = instances(nearParts, false, berths.length, parent);
+      for (const { spec, berths, nearParts, farParts, crew } of raised) {
+        const near = instances(nearParts, false, berths.length, parent, crew?.near);
         near[0].userData.afloat = { outline: hullOutline(shipLines(shipNumbers(spec, kit.kinds))) }; // what the water about each is laid by (hull-water.js)
-        fleets.push({ near, far: instances(farParts, true, berths.length, parent), berths });
+        fleets.push({ near, far: instances(farParts, true, berths.length, parent, crew?.far), berths });
       }
     });
   }
@@ -269,7 +277,8 @@ function hullOf({ k = 1, len = 12 * k, beam = len * 0.3, draught = len * 0.08, w
  * Write a moored or fleet hull's transform at absolute seconds using the unified naval-architecture motion rule
  * ({@link motion/ships/vessel-motion! | motion/ships/vessel-motion}). Every berth, gangway, hawser, deck fitting and passenger sharing the same
  * `water` (defaulting to the shared fleet water ride) receives the exact same matrix at any time `t`.
- * A tide changes the berth's `y` independently of waves; `ride <= 0` or `berth.ashore` holds the hull still.
+ * A tide changes the berth's `y` independently of waves; `ride <= 0` or `berth.ashore` holds the hull still. One ashore lies as its `tip` and `roll`
+ * say, radians (`lieOnGround`).
  *
  * @param {THREE.Matrix4} out - Output matrix to populate.
  * @param {{ x: number, y: number, z: number, ry: number, ph: number, k: number, len?: number, beam?: number, draught?: number, weight?: number, freeboard?: number, underway?: boolean, ashore?: boolean }} berth
@@ -283,7 +292,7 @@ function hullOf({ k = 1, len = 12 * k, beam = len * 0.3, draught = len * 0.08, w
 export function mooredMatrix(out, berth, t, ride = 1, at = berth, water = DEFAULT_WATER) {
   const k = berth.k ?? 1;
   if (ride <= 0 || berth.ashore) {
-    _e.set(0, at.ry, 0, 'YXZ');
+    _e.set(berth.tip ?? 0, at.ry, berth.roll ?? 0, 'YXZ');
     return out.compose(_p.set(at.x, berth.y, at.z), _q.setFromEuler(_e), _s.setScalar(k));
   }
   const moored = !berth.underway && at === berth;

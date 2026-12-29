@@ -1,0 +1,96 @@
+/**
+ * Goods put down in a heap by one merchant: casks, crates, sacks, jars, bales, firewood or nets, as they lie on a quay, in a market's corner, in the
+ * yard of an inn or beside a cart. Say what is in it and how much ground it has; how many there are and how they lie comes from that. Worker-safe.
+ *
+ * ```js
+ * import { createHouseKit, createUnitShapes } from 'roamwright';
+ * import { cargoLot } from 'roamwright/geometry/towns/cargo-lot.js';
+ *
+ * const houses = createHouseKit({ shapes: createUnitShapes() });
+ * const into = houses.site(houses.kitNew(), { seed: 4 });
+ * cargoLot(into, { of: 'casks', wide: 3, deep: 2 }); // for a ship that waits
+ * cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn, three deep
+ * cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
+ * ```
+ *
+ * @level whole
+ * @need a heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart
+ * @cost some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { assembleFitted } from '../builder/assemble.js';
+import { groundUnder, placedPart } from '../builder/placed-part.js';
+import { THINGS } from '../props/thing-kinds.js';
+import { uprightJoint } from './house-parts.js';
+
+/**
+ * What a lot may be of: the thing by its name in `THINGS`, the ground one takes and how high it stands (metres), how far it may be turned, and how many
+ * may lie on one another; `words`, what it is told besides.
+ */
+export const CARGO = Object.freeze({
+  casks: { thing: 'barrel', each: [0.78, 0.78], high: 0.92, turned: 3, layers: 2 },
+  kegs: { thing: 'keg', each: [0.52, 0.52], high: 0.62, turned: 3, layers: 3 },
+  crates: { thing: 'crate', each: [0.72, 0.62], high: 0.45, turned: 0.12, layers: 4, words: { wood: 0x8a7054 } },
+  sacks: { thing: 'lyingSack', each: [0.62, 0.92], high: 0.24, turned: 0.3, layers: 5 },
+  jars: { thing: 'amphora', each: [0.42, 0.42], high: 0.76, turned: 3, layers: 1 },
+  bales: { thing: 'bundle', each: [0.8, 0.8], high: 0.5, turned: 3, layers: 1 },
+  baskets: { thing: 'basket', each: [0.56, 0.56], high: 0.4, turned: 3, layers: 2 },
+  wood: { thing: 'woodpile', each: [1.2, 1.8], high: 0.9, turned: 0.08, layers: 1 },
+  nets: { thing: 'netHeap', each: [1.5, 1.3], high: 0.4, turned: 3, layers: 1 },
+});
+const STEPS_IN = 0.55; // of a thing's own breadth, how far each layer is narrower than the one under it
+
+/** The lot, the middle of its ground on the joint. Its joint `top` is the middle of what lies highest; `solids` is what stops a walker. */
+export const cargoLot = placedPart(
+  'cargoLot',
+  {
+    of: ['casks'], // a name of `CARGO`
+    wide: [2, 0.2, 40, 'm'],
+    deep: [1.6, 0.2, 40, 'm'],
+    high: [2, 1, 8], // how many lie on one another at most, where such things do
+    full: [0.85, 0, 1], // the share of the places that are taken
+    solid: [true],
+  },
+  (into, own) => {
+    if (!Object.hasOwn(CARGO, own.of)) throw new Error(`cargoLot: there is no "${own.of}": ${Object.keys(CARGO).join(', ')}`);
+    const { thing, each, high, turned, layers, words } = CARGO[own.of],
+      { recipe, usual } = THINGS[thing],
+      chance = mulberry32(own.seed * 17 + 3),
+      under = groundUnder(into, own),
+      foot = under(0, 0);
+    let held = null, // the places taken in the layer below; nothing lies on air
+      top = foot;
+    for (let layer = 0; layer < Math.min(own.high, layers); layer++) {
+      const in_ = layer * STEPS_IN,
+        [across, along] = [own.wide, own.deep].map((length, i) => Math.floor(length / each[i] - in_ + 1e-6)),
+        taken = new Set();
+      if (layer && (across < 1 || along < 1)) break;
+      for (let row = 0; row < Math.max(1, along); row++)
+        for (let i = 0; i < Math.max(1, across); i++) {
+          const x = (i - (Math.max(1, across) - 1) / 2) * each[0],
+            z = (row - (Math.max(1, along) - 1) / 2) * each[1],
+            rests = !held || [...held].filter(([hx, hz]) => Math.abs(hx - x) < each[0] * 0.8 && Math.abs(hz - z) < each[1] * 0.8).length;
+          if (!rests || chance() > own.full - layer * 0.12) continue;
+          const up = (layer ? foot : under(x, z)) + layer * high,
+            stray = layer ? 0.03 : 0.08;
+          taken.add([x, z]);
+          top = Math.max(top, up + high);
+          assembleFitted(into, recipe, {
+            ...usual,
+            ...words,
+            at: uprightJoint(own, [x + (chance() - 0.5) * stray, up, z + (chance() - 0.5) * stray], {}, (chance() - 0.5) * 2 * turned).at,
+            bone: own.bone,
+            seed: own.seed + layer * 101 + row * 13 + i,
+            detail: own.detail,
+          });
+        }
+      if (!taken.size) break;
+      held = taken;
+    }
+    return {
+      top: uprightJoint(own, [0, top, 0], { wide: own.wide, deep: own.deep }),
+      solids: own.solid && held ? [uprightJoint(own, [0, foot, 0], { wide: own.wide, deep: own.deep })] : [],
+    };
+  },
+);

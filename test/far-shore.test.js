@@ -65,6 +65,18 @@ test('rooms round a court have a dome each, more of them where the court is larg
   assert.ok(inn.faces > school.faces * 1.3);
 });
 
+test('the quarters of an uneven town differ in height and in how close they stand, and some houses stand over the rest', () => {
+  const outline = [[0, 0], [600, 0], [600, 600], [0, 600]], // prettier-ignore
+    town = { kind: 'roofs', outline, every: 16, heights: [5, 8], tiled: 1 },
+    [even, uneven, tall] = [{}, { uneven: 1 }, { tall: { share: 0.1, heights: [14, 18], walls: [0xc9bda4] } }].map(own =>
+      build({ ...town, ...own }),
+    );
+  assert.ok(uneven.faces < even.faces * 0.98, 'houses stand apart in some quarters');
+  assert.ok(topOf(uneven) > topOf(even));
+  assert.ok(topOf(tall) > topOf(even) + 5 && topOf(tall) < topOf(even) + 14);
+  assert.deepEqual(build(town).position, build({ ...town, uneven: 0 }).position);
+});
+
 test('domes over a plan stand on its middle, along its first side, as wide as its narrower one', () => {
   const { x, z, size, height, turn, stone } = domesOver([[10, 20], [40, 20], [40, 40], [10, 40]], { share: 0.8, stone: 0xc9b79a }); // prettier-ignore
   assert.deepEqual([x, z, size, height, stone], [25, 30, 20, 16, 0xc9b79a]);
