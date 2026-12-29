@@ -234,7 +234,7 @@ const PLACES = [
     description:
       'Find the small UNICEF house below Bilkent’s engineering buildings and see its neighbour, Building U, from the street in the 3D campus.',
     text: [
-      'Look for the blue lettering on a white sign at the corner of the staff quarter. Behind it sits the UNICEF house, a single storey under a red tiled roof.',
+      'At the corner of the staff quarter, look across the parking area for a blue and white sign. The four pairs of windows beneath the red tiled roof belong to UNICEF House.',
       'The taller building beyond it is Building U, home to the Office of the Dean of Students. Its wings follow the slope back towards the engineering buildings.',
       'You can see both buildings from outside in the model. Head east along the road to reach Meteksan Market.',
     ],
