@@ -89,11 +89,14 @@ function pinsOf(ways) {
 
 const lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
 
+const OFF_LAND = { told: 1.8, guessed: 1.2 }; // metres
 // How far a flight climbs from its first point to its last: its own steps, up or down as it is told or as the land goes.
 function riseOf({ count, climbs, line }) {
   const land = bareLand(...line.at(-1)) - bareLand(...line[0]);
   if (!count) return land;
-  return count * RISER * (climbs ?? (land < 0 ? -1 : 1));
+  // the land's heights are thirty metres apart, and miss a bank; but a flight that left it by more would end in a pit
+  const spare = climbs ? OFF_LAND.told : OFF_LAND.guessed;
+  return Math.max(land - spare, Math.min(land + spare, count * RISER * (climbs ?? (land < 0 ? -1 : 1))));
 }
 
 // Steps of the map that a house brings with it as well: the house's own are laid, and what leads to them ends at their height.
@@ -150,10 +153,10 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
     roads = gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }, i) => ({ ...streets[i], line })),
     ways = [...led.ways.filter(({ isRoad }) => !isRoad), ...led.paths.map(path => ({ ...path, isDoors: true })), ...climbs],
     onRoad = roadHeights(roads),
-    byRoad = roadHeights(roads, 2.5), // a pavement along it too
-    kerbs = ways.flatMap(({ line }) =>
+    byRoad = [2.5, 3.5].map(spare => roadHeights(roads, spare)), // a pavement along it too, and the foot of steps
+    kerbs = ways.flatMap(({ line, isFlight }) =>
       line.flatMap(([x, z]) => {
-        const y = byRoad(x, z);
+        const y = byRoad[+!!isFlight](x, z);
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
