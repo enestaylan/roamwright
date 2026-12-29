@@ -358,6 +358,19 @@ export const around = {
       glow: { bright: 0.75, wide: 0.1 },
     },
   ],
+  walls: [
+    // the screen before the north front, its gate as deep as a porch
+    {
+      line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
+      ...{ high: 5.2, thick: 0.4, ...STONE },
+      openings: [
+        { at: [0, -72.5], wide: 5, to: 4.2, frame: { broad: 0.7, deep: 2.6, high: 5.9, ...CONCRETE } },
+        ...both([[6.45, 0], [9.05, 0], [11.65, 0]]).map(([x]) => ({ at: [x, -72.5], wide: 1.2, from: 0.7, to: 3.4 })), // prettier-ignore
+      ],
+    },
+    // between the garden and the bier court
+    { line: [wing(5.15, WING), [14.05, -30.35]], high: 2.7, ...STONE, openings: [{ at: [17.5, -31], wide: 1.6, to: 2.2 }] },
+  ],
   colonnades: [0, 4.2].flatMap(foot =>
     both([[COURT.x - 0.05, 0]]).map(([x]) => ({
       line: [[x, -30], [x, -47.2]], // prettier-ignore
@@ -373,6 +386,7 @@ export const around = {
   ],
   things: [
     { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'metal', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
+    { thing: 'starRoundel', wide: 1.2, points: 12, skip: 5, of: 'metal', color: 0xb8923e, figure: 0x5c431c, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'box', wide: 1.9, deep: 1.9, high: 0.3, stem: 0, shaggy: 0.2, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
     { thing: 'leafTree', high: 5.6, thick: 0.24, y: 0.4, leaves: { long: 0.11, wide: 1.9 }, crown: { long: 0.11, wide: 2 }, places: both([[5.4, -33.4, 0.4], [5.4, -43.8, 2.1]]) }, // prettier-ignore
     { thing: 'brimBasin', wide: 1.5, deep: 6.6, high: 0.36, color: BLACK, places: both([[5.4, -38.6]]) },

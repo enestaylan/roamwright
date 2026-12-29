@@ -28,6 +28,7 @@ import { layAreaway } from './areaway.js';
 import { layCladTower } from './clad-tower.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
+import { layFreeWall } from './free-wall.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
@@ -51,6 +52,7 @@ const STANDING = {
     areaways: layAreaway,
     eaves: layRibbedEave,
     towers: layCladTower,
+    walls: layFreeWall,
   },
   LAID = ['flights', 'ramps', 'aprons', 'ways'],
   WORDS = ['things', 'services', ...LAID, ...Object.keys(STANDING)],
