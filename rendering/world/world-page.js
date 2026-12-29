@@ -23,6 +23,7 @@ import { PAGE_KEYS, TOUCH_CONTROLS, WALK_AND_FLY_KEYS, createControlsPanel, crea
 import { hasOnlyFingers } from '../../runtime/device/device.js';
 import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
 import { createKeyTable } from '../../runtime/pages/key-table.js';
+import { pressButtons } from '../../runtime/pages/page-buttons.js';
 import { createStepBack } from '../../runtime/pages/step-back.js';
 import { addTabIcon } from '../../runtime/pages/tab-icon.js';
 import { addPageStyle } from '../../runtime/pages/page-theme.js';
@@ -68,8 +69,7 @@ const NEAREST_REACH = 90, // metres from the middle of the small map to its rim,
 /** The words of the page that no part of it has by itself. */
 export const PAGE_WORDS = Object.freeze({
   map: 'Map',
-  numbers: 'performance numbers',
-  noFullScreen: 'Full screen is not available in this browser.',
+  numbers: PAGE_KEYS.numbers[1],
   sound: 'Sound',
   road: 'Road',
   film: 'Film',
@@ -297,7 +297,10 @@ export function createWorldPage({
         createControlsPanel,
       )?.({ ...onPage, mayOpen, controls: hasOnlyFingers(host) ? [...TOUCH_CONTROLS, ...touches] : told }) ?? null,
     guide = own('guide', createKeyGuide)?.({ doc, root: at('keys'), corner: false, keys: told }) ?? null,
-    edges = joinWorldEdges(laid, { ...{ spaces, camera, places: known, visitor, sky, quality, sound, host }, ...numbers }),
+    edges = joinWorldEdges(laid, {
+      ...{ spaces, camera, places: known, visitor, sky, quality, sound, frame: stage?.frame ?? null, host },
+      ...numbers,
+    }),
     all = { wiki, map, search, settings: settings || null, controls, guide, buttons: column ? { element: at('btns') } : null };
 
   // ── What the keys and the buttons do ──
@@ -315,28 +318,27 @@ export function createWorldPage({
     keysOfPage = createKeyTable({
       now: () => (element.hidden ? 'title' : isOver() ? 'panel' : 'world'),
       rows: [
-        { key: 'F3', does: edges.toggleNumbers },
+        { key: 'F3', does: edges.numbers.toggle },
         ...(edges.day ? [{ key: 'KeyN', in: 'world panel', does: turnDay }] : []),
         ...(edges.fly ? [{ key: 'KeyF', in: 'world', does: fly }] : []),
         { key: 'Escape', in: 'world panel', does: () => back.step() },
       ],
     }),
-    // the two switches hear their own
+    // what is switched (the day, the flight, the numbers, the sound, the whole screen) hears its own
     presses = {
-      map: () => map.toggle(),
-      wiki: () => wiki.open(),
-      settings: () => settings.toggle(),
-      metrics: edges.toggleNumbers,
-      full: () => stage.frame.toggleFullScreen(() => edges.say(say.noFullScreen)),
-      sound: edges.toggleSound,
-      controls: () => controls.toggle(),
-      leave,
+      'b-map': () => map.toggle(),
+      'b-wiki': () => wiki.open(),
+      'b-settings': () => settings.toggle(),
+      'b-controls': () => controls.toggle(),
+      'b-leave': leave,
     };
-  for (const [part, press] of Object.entries(presses)) at(`b-${part}`)?.addEventListener('click', press);
-  for (const { id: row, press } of column ?? []) if (press) at(row).addEventListener('click', press);
-  if (settings) at('quality').addEventListener('click', () => settings.toggle());
+  pressButtons(at, {
+    ...presses,
+    ...Object.fromEntries((column ?? []).filter(({ press }) => press).map(({ id: row, press }) => [row, press])),
+    ...(settings && { quality: presses['b-settings'] }),
+  });
   if (visitor?.touch) laid.element.append(...visitor.touch);
-  if (!hasOnlyFingers(host)) edges.toggleNumbers();
+  if (!hasOnlyFingers(host)) edges.numbers.toggle();
   const heard = event => void keysOfPage.press(event);
   if (!visitor) host.addEventListener('keydown', heard); // else the visitor's controls ask `press` first
 

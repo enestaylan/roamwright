@@ -100,6 +100,22 @@ function canvasTexture(canvas, options = {}) {
   return texture;
 }
 /**
+ * A texture painted with a canvas's brush: a card, a coin, a sign.
+ *
+ * @param {number} width Pixels.
+ * @param {number} height Pixels.
+ * @param {(context: CanvasRenderingContext2D) => void} paint Paints it, from the upper left corner.
+ * @param {object} [options] As {@link canvasTexture}'s.
+ * @returns {THREE.CanvasTexture} The texture.
+ */
+function paintedTexture(width, height, paint, options = {}) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  paint(canvas.getContext('2d'));
+  return canvasTexture(canvas, options);
+}
+/**
  * A map of numbers that is written once need not stay in memory once it is on the graphics card: its array is let go there. Regenerate
  * the texture after a graphics context loss when using this option.
  *
@@ -173,4 +189,4 @@ function createTextureBandUploader(renderer) {
   return upload;
 }
 
-export { canvasTexture, createTextureBandUploader, falloffAt, onCardOnly, pixelCanvas, pixelTexture, pixelTextureWork };
+export { canvasTexture, createTextureBandUploader, falloffAt, onCardOnly, paintedTexture, pixelCanvas, pixelTexture, pixelTextureWork };

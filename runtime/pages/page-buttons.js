@@ -217,3 +217,13 @@ export function pageButtonsHtml(buttons, { id = '', label = 'Menus' } = {}) {
     `${buttons.map(pageButtonHtml).join('')}</nav>`
   );
 }
+
+/**
+ * Has the buttons of a page do what they are for. One the page does not have is passed over.
+ *
+ * @param {(id: string) => HTMLElement | null} at Finds a button by its id.
+ * @param {Record<string, () => void>} presses What each does, by its id.
+ */
+export function pressButtons(at, presses) {
+  for (const [id, press] of Object.entries(presses)) at(id)?.addEventListener('click', () => press());
+}
