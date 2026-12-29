@@ -85,7 +85,7 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
   COFFEE_TILL_LATE = [[8.4, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
   OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
 
-// Of a house on the south those on the storey one comes in on: with all its storeys the campus would have as many people indoors as out of doors.
+// Of a house on the south those on the storeys one comes in on: with all its storeys the campus would have as many people indoors as out of doors.
 const comeInto = (name, { on = 0, ...house }) => ({
   ...{ name, ...house },
   rows: SOUTH_INDOORS[name].filter(({ storey = 0, game }) => !game && [on].flat().includes(storey)),
@@ -128,7 +128,7 @@ export const HOUSES_WITH_PEOPLE = [
     rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE }],
     staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
   }, // prettier-ignore
-  comeInto('ff', { on: 1, most: 120, middle: [13, 26], reach: 45 }),
+  comeInto('ff', { on: [0, 1], most: 230, middle: [13, 26], reach: 45 }),
   comeInto('fc', { most: 90, middle: [32, -35], reach: 30 }),
   comeInto('fb', { most: 100, middle: [54, -7], reach: 29 }),
   comeInto('fa', { most: 80, middle: [77, 20], reach: 33 }),
