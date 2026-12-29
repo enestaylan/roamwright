@@ -368,7 +368,14 @@ export const HOUSES = [
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-311,364.1 -282.3,367.3 -283.6,379 -312.3,375.8' },
   { name: 'Cyberplaza C Blok', storeys: [4.2, 3.6, 3.6], colour: 0xcfc6b4, line: '-407,-100.6 -289.7,-104.7 -290.7,-133.1 -408,-129.1' },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-342.4,-220.6 -321.4,-221.7 -320.2,-198.4 -341.2,-197.3' },
-  { name: 'Meteksan', storeys: [5, 4.4], colour: 0xb9bcbc, look: 'works', line: '-315.9,-292.8 -250,-296.3 -246.8,-233.9 -312.6,-230.4' },
+  {
+    name: 'Meteksan',
+    called: 'Meteksan East',
+    storeys: [5, 4.4],
+    colour: 0xb9bcbc,
+    look: 'works',
+    line: '-315.9,-292.8 -250,-296.3 -246.8,-233.9 -312.6,-230.4',
+  },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-327.2,-320.2 -357.9,-319.1 -358.6,-337.7 -327.9,-338.8' },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-269.9,315.9 -218.8,315.7 -218.9,288.4 -270,288.5' },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-379.7,239.8 -356.3,234.7 -346.1,281.2 -369.6,286.3' },
@@ -379,6 +386,7 @@ export const HOUSES = [
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-271,297.1 -271,317.7 -291.5,317.7 -291.6,297.2' },
   {
     name: 'Meteksan',
+    called: 'Meteksan West',
     storeys: [4.4, 3.8],
     colour: 0xb9bcbc,
     look: 'works',
@@ -416,6 +424,7 @@ export const HOUSES = [
   },
   {
     name: 'Meteksan',
+    called: 'Meteksan South',
     storeys: [5, 4.4],
     colour: 0xb9bcbc,
     look: 'works',

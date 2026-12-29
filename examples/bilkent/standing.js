@@ -3,6 +3,7 @@
  * asked at every step: a worker that has laid the ground does it (`worker.js`).
  * @module
  */
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
@@ -68,4 +69,17 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...blocksOf(solids, { heightAt: groundAt }),
     ],
   };
+}
+
+/**
+ * Where nobody is set down in a house or a tree. It is made on the page, of the trees a worker has set out.
+ * @param {Float32Array} trees As `standingOn` tells them.
+ * @returns {(x: number, z: number, room: number) => boolean} Whether a point is in no house and has no tree within `room` metres.
+ */
+export function clearOfTrees(trees) {
+  const stems = new PointBuckets(
+    Array.from({ length: trees.length / TREE_NUMBERS }, (_, i) => ({ x: trees[i * TREE_NUMBERS], z: trees[i * TREE_NUMBERS + 2] })),
+    8,
+  );
+  return (x, z, room) => isOutside(x, z) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
 }

@@ -23,6 +23,21 @@ gate.enters(35, 2, 0); // true: he has come in
 
 **Gives back:** `enters` is asked each frame and says yes once, for one who was outside before; `disarm` holds whoever is in it now to be there already; `before` is where one who leaves is set down, and `facing` the way out, radians.
 
+## A spot before each place of a world from which a visitor sees it, clear of walls and trees
+
+`createPlaceStands` of `motion/visitor/place-stands.js` ([A world](world.md)). Where a visitor is set down at a place of a world, just over the ground and with the place before them: some metres out from the main door of a house one walks into, else beside the place where nothing stands about them and nothing hides it. The same place gives the same stand each time, so that its address opens on the same sight. Worker-safe.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createPlaceStands } from 'roamwright/motion/visitor/place-stands.js';
+
+const spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, bound: 400 });
+const standAt = createPlaceStands({ spaces, towards: { x: 0, z: 0 } });
+standAt({ name: 'The old mill', x: 40, z: 0, reach: 8 }); // { eye: [26, 1.8, 0], look: [40, 2.4, 0] }
+```
+
+**Gives back:** Finds a place's: `[x, y, z]`, `y` the height itself; null where there is no room anywhere about it.
+
 ## A visitor set down facing what they came to see
 
 `sceneMarkersIn` of `motion/visitor/marker-arrival.js` ([A page](page.md)). Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not (`arriveFacingMarker` in `runtime/visitor/marker-framing.js`).
@@ -72,7 +87,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `hover` sets them down in flight at an eye chosen beforehand, looking where it says; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A visitor who walks, swims, climbs steps and flies
 

@@ -75,16 +75,16 @@ const safe = escapeHtml('Salt & Rope <inn>');
 
 ## A page for each place of a world, for readers and for search engines
 
-`placePageHtml` of `runtime/pages/place-page.js` ([A page](page.md)). The pages that tell of a world's places, one for each and one for all of them: plain pages that are there at once, with a picture taken from the world, a few true words, a small map, and a way into the world at that very spot. They are what a search engine finds of a world that is otherwise one drawn page.
+`placePage` of `runtime/pages/place-page.js` ([A page](page.md)). What the pages that tell of a world's places say. Each place has the world itself for a page (`location/<its name>/`), opened there, with its words on the title and in its head: they are what a search engine finds of a world that is otherwise one drawn page. One plain page more shows them all, on a map and as a list.
 
 ```js
-import { placePageHtml } from 'roamwright/runtime/pages/place-page.js';
+import { placePage } from 'roamwright/runtime/pages/place-page.js';
 
-const mill = { slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill', title: 'The mill of Millbrook in 3D', description: 'A mill.', text: ['It grinds.'] };
-placePageHtml({ name: 'Millbrook in 3D', places: [mill], index: { name: 'Places' } }, mill, { address: 'https://example.com/town/', box: [0, -50, 90, 40] });
+const mill = { slug: 'the-mill', name: 'The mill', x: 40, z: -12, desc: 'It grinds.' };
+placePage({ name: 'Millbrook in 3D', places: [mill] }, mill, { address: 'https://example.com/town/' }).title; // 'The mill · Millbrook in 3D'
 ```
 
-**Gives back:** The page.
+**Gives back:** `head`, the tags of its head, and `card`, the words for the title.
 
 ## A page that fits a phone held either way, and goes full screen
 
@@ -162,6 +162,24 @@ console.log(to.kind, to.id, to.is('old-mill')); // 'location' 'the-old-mill' tru
 ```
 
 **Gives back:** `kind`, `raw`, `id`, `term`, `is`.
+
+## An address made from the name of each place, and the place a visitor is at
+
+`createPlaceAddresses` of `runtime/pages/place-addresses.js` ([A world](world.md)). The address of every place of a world, made from its name: `location/the-old-mill`. The rows are read as the world names them, so that a place has its address by its name alone. Two that would share one are refused when the world starts.
+
+```js
+import { createPlaceAddresses } from 'roamwright/runtime/pages/place-addresses.js';
+
+const places = createPlaceAddresses([
+  { name: 'The old mill', x: 40, z: -12, reach: 8 },
+  { name: 'Çarşı Kapısı', called: 'The market gate', x: -30, z: 6 },
+]);
+places.pathOf(places.rows[1]); // 'location/the-market-gate'
+places.find('location/the-old-mill').name; // 'The old mill'
+places.at(44, -10).name; // 'The old mill': the visitor is within its reach
+```
+
+**Gives back:** `rows`: those that have an address of their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6).
 
 ## Buttons on the page for what the keys do
 
@@ -357,6 +375,29 @@ console.log(sought.take(({ room }) => room === 'loft').name, sought.read()); // 
 ```
 
 **Gives back:** `keep` keeps what JSON can write, in the stead of what was there; `read` gives it and leaves it; `take` gives it and forgets it, but leaves what is not meant for the asker; `drop` forgets it.
+
+## The address bar, the tab's title and Back and Forward that follow a visitor from place to place
+
+`createAddressBar` of `runtime/pages/address-bar.js` ([A world](world.md)). The address bar of a world: it says which place the visitor is at, all by itself. Whoever walks about has it follow them; whoever travels makes a step that the browser's Back undoes; the tab is named after the place; and a page opened at a place's address says which that is, so that the world opens there. `createWorld` has one from its places, their names and nothing else. A world with pages of its own (a scene, a panel, an article) tells what lies over the view just now (`over`) and what its own addresses do (`opens`).
+
+```js
+import { createAddressBar } from 'roamwright/runtime/pages/address-bar.js';
+import { createPlaceAddresses } from 'roamwright/runtime/pages/place-addresses.js';
+
+const places = createPlaceAddresses([{ name: 'The old mill', x: 40, z: -12, reach: 8 }]);
+const eye = { x: 0, z: 0 };
+const bar = createAddressBar({
+  name: 'The valley',
+  places,
+  where: () => eye,
+  lead: place => Object.assign(eye, { x: place.x, z: place.z }),
+});
+bar.start(); // once the visitor is in; `bar.opened` was the place to begin at
+bar.travelled(places.rows[0]); // /valley/location/the-old-mill/, and Back leads to where they were
+bar.dispose(); // it follows nobody any more
+```
+
+**Gives back:** `opened`: the place whose address the page was opened by, where the world is to begin; `missing`: the name of one there is not; `start`: from now on the bar follows; `travelled`: the visitor was set down at a place, or somewhere that is none; `sync`: writes the address now, not at the next look; `addressOf`: the whole address of a place, and of the world for null. **Ends:** `dispose()`.
 
 ## The browser's Back closing a panel instead of leaving the world
 
