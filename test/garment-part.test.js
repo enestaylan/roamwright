@@ -55,6 +55,28 @@ test('it hangs as low, and is as large and as broad, as it is told', () => {
   assert.ok(broad({ belly: 0.15 }) > broad({}) + 0.02);
 });
 
+test('a sash lies as close as the cloth under it is girt, and is wound in turns whose end hangs', () => {
+  const RED = 0xff0000,
+    sashOver = (belted, told) => {
+      const { at, into } = built(clothes, {
+          ...{ wears: [{ cut: 'robe', colour: 0x00ff00, belted }, { cut: 'sash', colour: RED, ...told }], detail: 0 }, // prettier-ignore
+        }),
+        sash = [];
+      for (let i = 0; i < at.length; i += 3) if (into.c[i] > 0.1 && into.c[i + 1] < 0.01) sash.push(at[i], at[i + 1], at[i + 2]);
+      return sash;
+    },
+    [close, loose, tucked] = [sashOver(0.1), sashOver(true), sashOver(0.1, { end: 0 })],
+    upper = sash =>
+      span(
+        sash.filter((_, i) => sash[i - (i % 3) + 1] > 1.06),
+        0,
+      )[1];
+  assert.ok(upper(close) < upper(loose) - 0.008, `${upper(close)} m to the side over the waist, and ${upper(loose)}`);
+  assert.ok(span(close, 1)[0] < span(tucked, 1)[0] - 0.08, 'its end hangs');
+  const [low, high] = span(tucked, 1);
+  assert.ok(high - low > 0.09 && high - low < 0.15, `${high - low} m broad`);
+});
+
 test('one looks into it at the neck and sees its inner side, and with a body in it there is none', () => {
   const [open, worn] = [true, false].map(lined => built(garment, { ...FAR, lined }).into.drawn);
   assert.ok(open > worn * 1.8, `${open} corners, ${worn} without a lining`);

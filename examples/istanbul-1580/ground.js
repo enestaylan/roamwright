@@ -63,6 +63,9 @@ export function shoreAt(x, z) {
  */
 export const OUT_ON_THE_HORN = x => (x < -1000 ? -400 : 560);
 
+/** How much deeper the bed of the sea lies than the hill's own data say, out from the shore. @type {(shore: number) => number} */
+const fallen = shore => BEACH.drop[2] * (1 - sstep(BEACH.drop[1], BEACH.drop[0], shore));
+
 /**
  * The ground: the hill with the ditch dug into it.
  *
@@ -75,12 +78,17 @@ export function heightAt(x, z) {
     height = hill.heightAt(x, z) - 6 * sstep(424, 434, z) * (1 - sstep(520, 560, z)) * sstep(150, 186, x) * (1 - sstep(250, 270, x)); // the pier of today was not there
   if (height < 1.6) {
     const shore = shoreAt(x, z); // a beach where the quays of today are
-    const [from, to, down] = BEACH.drop;
-    return shore > BEACH.in ? height : lerp(BEACH.deep, 1.5, sstep(BEACH.out, BEACH.in, shore)) - down * (1 - sstep(to, from, shore));
+    return shore > BEACH.in ? height : lerp(BEACH.deep, 1.5, sstep(BEACH.out, BEACH.in, shore)) - fallen(shore);
   }
   const out = fromWall(x, z) - WALL.thick / 2;
   if (out < from || out > from + wide || insidePolygon(TOWN, x, z)) return height;
   return height - deep * sstep(from, from + 3, out) * (1 - sstep(from + wide - 4, from + wide, out));
+}
+
+// the far lands, their sea bed as deep as the near one's, or the edge between the two shows from the air
+function landAndBed(x, z) {
+  const shore = shoreAt(x, z);
+  return shore < BEACH.out ? BEACH.deep - fallen(shore) : landAt(x, z);
 }
 
 /**
@@ -90,4 +98,4 @@ export function heightAt(x, z) {
  * @param {import('three').Object3D} parent
  * @returns {import('three').Mesh}
  */
-export const layFarLands = parent => layFarLand({ parent, heightAt: landAt, near: SIZE / 2 - FAR.size / FAR.cells, ...FAR, seed });
+export const layFarLands = parent => layFarLand({ parent, heightAt: landAndBed, near: SIZE / 2 - FAR.size / FAR.cells, ...FAR, seed });

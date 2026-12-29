@@ -110,6 +110,8 @@ const herald = createFigureBuilder().buildBody({ person: {}, garb: 'herald', c1:
 
 What no number says is a `cut` of your own: a function from its numbers to a pattern, as `geometry/people/wardrobe.js` has them. A worker that builds people is told of the same kinds as the page.
 
+**The dress of a people**, used by many looks, is `tailor` (`geometry/people/tailor.js`): a table of cuts under the names they have there, each then called with its colour. A sash (`cut: 'sash'`, cloth in several turns, its `end` hanging) lies close only where the cloth under it is drawn in as broadly: give the robe or tunic `belted` the breadth of the sash.
+
 ## What they take
 
 | Word                                                            | Of               | Notes                                                                                                                   |
@@ -117,10 +119,10 @@ What no number says is a `cut` of your own: a function from its numbers to a pat
 | `cut`                                                           | garment          | `shirt`, `tunic`, `robe`, `coat`, `waistcoat`, `hose`, `boots`, `kilt`, `cloak`, `cape`, `jack`, `hauberk`, `cuirass` … |
 | `colour`, `cloth`, `aged`                                       | garment          | `0xrrggbb`; what it is made of, a name of `KIND` (`geometry/bodies/garment-tags.js`); 0 new to 1 worn                   |
 | `hem`, `sleeve`, `drop`, `collar`                               | garment          | metres on a body 1.8 m tall: the height it ends at, how far down the arm, how deep at the neck, how high it stands      |
-| `wide`, `flare`, `arms`, `ragged`, `belted`, `cuffs`            | garment          | times the body's girth; 0 to 1; yes or no                                                                               |
+| `wide`, `flare`, `arms`, `ragged`, `belted`, `cuffs`            | garment          | times the body's girth; 0 to 1; yes, no or how broadly, metres; yes or no                                               |
 | `buttons`, `studs`, `clasp`                                     | garment          | their colour                                                                                                            |
 | `numbers`                                                       | garment          | any other number its cut knows                                                                                          |
-| `wears`                                                         | clothes          | a list of the same words, `belt` and `baldric` among the cuts                                                           |
+| `wears`                                                         | clothes          | a list of the same words, `belt`, `sash` and `baldric` among the cuts                                                   |
 | `size`                                                          | all of them      | times a grown one's                                                                                                     |
 | `fem`, `build`, `belly`, `gaunt`, `proportions`                 | garment, clothes | for whom it is cut                                                                                                      |
 | `lined`                                                         | garment, clothes | `false` where a body is in it, and nobody sees its inner side                                                           |

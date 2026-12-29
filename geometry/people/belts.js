@@ -1,5 +1,5 @@
 /**
- * A belt with its buckle and the end that hangs from it, and a strap over one shoulder, laid over whatever is worn already.
+ * A belt with its buckle and the end that hangs from it, a sash wound round the waist, and a strap over one shoulder, laid over whatever is worn already.
  * @level part
  * @module
  */
@@ -13,6 +13,9 @@ import { BELT_AT } from './wardrobe.js';
 const BELT = { wide: 0.045, thick: 0.005, buckle: 0x8a7a55, tongue: 0.1, bar: 0.0055 };
 /** What the figure's material is told a strap is made of. */
 const HIDE = garmentTag(0.3, KIND.leather);
+/** And what a sash is: how broad and thick, in how many turns, how far its end hangs, and where that is, as a share of the way round from the front. */
+const SASH = { wide: 0.1, thick: 0.009, turns: 4, end: 0.16, side: 0.14 },
+  WOVEN = garmentTag(0.3, KIND.wool);
 const SHAPES = plainUnitShapes(),
   STRAP = { wide: 0.05, thick: 0.005, at: 1.24, tilt: [0.74, 0.67] };
 
@@ -77,6 +80,48 @@ function layBelt({ body, wearer, clothing, far }) {
 }
 
 /**
+ * Winds a sash round someone's waist, over all that is worn so far: cloth in several turns, its end hanging at the left hip.
+ *
+ * @param {object} on What a garment's `lay` is told (dressing.js).
+ * @param {object} on.body The builder.
+ * @param {object} on.wearer Whom it is wound round (garment-sew.js, createWearer).
+ * @param {object[]} [on.upon] What is worn so far: it is drawn tight on that very cloth.
+ * @param {object} on.clothing Its numbers and colour: `wide` over all its `turns`, `thick`, and how far its `end` hangs, metres; 0 for tucked in.
+ *   What it girds is `belted` as broadly, or the loose cloth over and under it holds it off like a hoop.
+ * @param {boolean} on.far In few pieces, in one turn, and without its end.
+ * @returns {object[]} Its line (figure-straps.js, layStrap).
+ */
+function laySash({ body, wearer, clothing, upon, far }) {
+  const { at = BELT_AT - 0.005, wide = SASH.wide, thick = SASH.thick, turns = SASH.turns, end = SASH.end, colour } = clothing,
+    dye = C(colour),
+    line = layStrap(
+      body,
+      wearer,
+      { ...{ at: [0, at, 0], tilt: [0, 1, 0], wide, thick, turns: far ? 1 : turns, colour: dye, tag: WOVEN, upon } },
+      far,
+    );
+  if (far || !end || !line.length) return line;
+  const { at: hip, out } = line[Math.round(line.length * SASH.side)],
+    turned = Math.atan2(out[0], out[2]);
+  body.tv = WOVEN;
+  for (const [aside, long, lean] of [
+    [-0.016, 1, 0.05],
+    [0.014, 0.78, -0.07],
+  ])
+    // prettier-ignore
+    body.add(
+      SHAPES.box,
+      dye.map(part => part * 0.92),
+      TRS(
+        ...[hip[0] + out[0] * thick * 1.2 + Math.cos(turned) * aside, hip[1] - end * long, hip[2] + out[2] * thick * 1.2 - Math.sin(turned) * aside],
+        ...[wide * 0.42, end * long, 0.006, lean, turned, 0],
+      ),
+    );
+  body.tv = 0;
+  return line;
+}
+
+/**
  * Lays a strap from one shoulder to the other hip, before and behind.
  *
  * @param {object} on What a garment's `lay` is told (dressing.js).
@@ -96,4 +141,4 @@ function layBaldric({ body, wearer, clothing, far }) {
   );
 }
 
-export { BELT, HIDE, addBuckle, layBaldric, layBelt };
+export { BELT, HIDE, addBuckle, layBaldric, layBelt, laySash };

@@ -829,6 +829,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the dark mouth of a pit, a cellar or a well on ground that is not cut](part.md#the-dark-mouth-of-a-pit-a-cellar-or-a-well-on-ground-that-is-not-cut): `layDarkMouths`
 - [the depth of a sea or a flood before a coast of my own, for the water's material](part.md#the-depth-of-a-sea-or-a-flood-before-a-coast-of-my-own-for-the-waters-material): `waterDepthMap`
 - [the doors of a building with rooms, hung in its walls and ready to move](part.md#the-doors-of-a-building-with-rooms-hung-in-its-walls-and-ready-to-move): `hangDoor`
+- [the dress of a place or a time, used by many looks](part.md#the-dress-of-a-place-or-a-time-used-by-many-looks): `tailor`
 - [the dried dead in a net, on a gallows or along a desert road, seen from some way off](part.md#the-dried-dead-in-a-net-on-a-gallows-or-along-a-desert-road-seen-from-some-way-off): `layDriedBody`
 - [the ends of a long bridge, down to its banks](part.md#the-ends-of-a-long-bridge-down-to-its-banks): `bridgeDecks`
 - [the feathers of an arrow or a bolt, or its head](part.md#the-feathers-of-an-arrow-or-a-bolt-or-its-head): `fletching`

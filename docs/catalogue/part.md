@@ -9937,6 +9937,19 @@ const building = readBuilding({
 
 **Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world.
 
+## The dress of a place or a time, used by many looks
+
+`tailor` of `geometry/people/tailor.js`. The clothes of a people under their own names: each a garment of the engine or of the world's with the numbers it is always cut to there, so that a look names it with its colour alone.
+
+```js
+import { tailor } from 'roamwright/geometry/people/tailor.js';
+
+const { gown, sash } = tailor({ gown: { cut: 'robe', hem: 0.16, belted: 0.1 }, sash: { cut: 'sash', wide: 0.1 } });
+const looks = [{ name: 'townsman', does: ['walk'], wears: [gown(0x713229), sash(0xa9843c, { end: 0 })] }];
+```
+
+**Gives back:** For each a function that gives a row of a look's `wears`, in that colour, with numbers of its own in place of the usual ones. **Shown by:** [istanbul-1580/people.js](../../examples/istanbul-1580/people.js).
+
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 
 `layDriedBody` of `geometry/props/dried-body.js`. A body dried to old leather in a few rags, hung by the neck or lying across what caught it: the dead of a gallows, a net or a desert, seen from some metres away. Dozens of them go into one mesh. One that is come near to is a figure of the engine's own people (docs/make-a-new-people.md).
