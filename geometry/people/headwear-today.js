@@ -80,6 +80,7 @@ function peak({ made, low }, shape, { colour, tag, wide, out, bow, down }) {
   });
 }
 
+const BAND = 0.13; // how broad that of a farther body is, as a share of its lens
 const RIMS = { half: [0.0245, 0.0195], corner: 2.7, thick: 0.0028, before: 0.0155, low: 0.004 }; // a lens' rim about the eye, metres
 
 // How near a point of the face lies to a rim to be under it, how much room is left between, how far from the middle
@@ -224,21 +225,26 @@ function spectacles({ made, low }, colour, eyes = [0.031, 1.66, 0.072], dark) {
     at = (s, a) => onRim(s, a, eyes);
   made.bone = HEAD;
   for (const s of [-1, 1]) {
-    for (let i = 0; i < around; i++) stick(made, at(s, (i / around) * TAU), at(s, ((i + 1) / around) * TAU), thick, colour);
+    if (!low) for (let i = 0; i < around; i++) stick(made, at(s, (i / around) * TAU), at(s, ((i + 1) / around) * TAU), thick, colour);
     const hinge = at(s, s > 0 ? 0.35 : Math.PI - 0.35),
       ear = [s * 0.079, 1.668, -0.004];
     stick(made, hinge, [s * 0.069, hinge[1], hinge[2] - 0.012], thick, colour);
     stick(made, [s * 0.069, hinge[1], hinge[2] - 0.012], ear, thick, colour);
     if (!low) stick(made, ear, [s * 0.078, 1.645, -0.024], thick, colour);
   }
-  if (dark)
+  // (from farther off a rim is a flat band, and a dark lens fills it)
+  if (dark || low)
     for (const s of [-1, 1]) {
       const rim = Array.from({ length: around }, (_, i) => at(s, (-i / around) * TAU)),
         middle = [0, 1, 2].map(k => rim.reduce((sum, p) => sum + p[k] / around, 0));
       onHead(
         made,
-        rim.map(p => [p, p.map((v, k) => lerp(v, middle[k] + (k === 2 ? 0.003 : 0), 0.6)), [middle[0], middle[1], middle[2] + 0.004]]),
-        { round: true, colour: () => dim(BLACK, 0.5), tag: 0 },
+        rim.map(p =>
+          dark
+            ? [p, p.map((v, k) => lerp(v, middle[k] + (k === 2 ? 0.003 : 0), 0.6)), [middle[0], middle[1], middle[2] + 0.004]]
+            : [p.map((v, k) => lerp(v, middle[k], -0.5 * BAND)), p.map((v, k) => lerp(v, middle[k], 0.5 * BAND))],
+        ),
+        { round: true, colour: () => (dark ? dim(BLACK, 0.5) : colour), tag: 0 },
       );
     }
   stick(made, at(-1, 0.25), at(1, Math.PI - 0.25), thick, colour);

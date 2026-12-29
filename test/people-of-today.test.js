@@ -127,7 +127,7 @@ test('people are drawn in fewer triangles the farther off they are', () => {
     assert.ok(near < 42000 && middling < 6500 && far < 3300, `${name}: ${near}, ${middling}, ${far}`);
     // and what the four who wear it choose among is their heads: the clothes are there once
     const [all, , afar] = figuresOf(name).map(({ index }) => index.length / 3);
-    assert.ok(all < near + 3 * 9500 && afar < far + 3 * 1100, `${name}: ${all} for ${near}, ${afar} for ${far}`);
+    assert.ok(all < near + 3 * 9500 && afar < far + 3 * 1350, `${name}: ${all} for ${near}, ${afar} for ${far}`);
   }
 });
 
