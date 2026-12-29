@@ -20,7 +20,7 @@
 #   RUNNER_OUT            local output directory where stills and reports land
 #   RUNNER_SITE_SUBDIR    published site subdirectory name when --site is passed (default: world)
 #   RUNNER_SITE_SCRIPT    relative path to static site generator (default: scripts/site.mjs)
-#   RUNNER_SERVE_SCRIPT   relative path to local HTTP server script (default: scripts/serve.py)
+#   RUNNER_SERVE_SCRIPT   path to the engine's server, relative to the checkout (default: scripts/serve.py)
 #   RUNNER_QUIET_FILE     path to local quiet-here lock file
 #   RUNNER_TURN_HERE      directory name under $TMPDIR for this Mac's one turn, taken first come first served (turn-queue.sh)
 #   RUNNER_TURN_WAIT      seconds a gate's or ship's run waits for this Mac's turn (default 1800), and a lane's while the line stands: no
@@ -154,13 +154,29 @@ is_file_tool() {
   [ -f "$TOOLS/$1" ] || { [ -n "${RUNNER_EXTRA:-}" ] && [ -f "$RUNNER_EXTRA/$1" ]; } || [ ! -f "$TOOLS/$TABLE" ]
 }
 
-# await_server <port>: a busy Mac takes seconds to start a server, so nothing is asked of one before it answers
+# A test serves its own files over loopback, even when started from a server with aliases and a certificate.
+# Port zero lets the server keep the socket from the moment it is chosen, including when two builds start together.
+serve_here() {
+  unset SERVE_HOST SERVE_CERTIFICATE SERVE_ALIAS SERVE_ENTRY SERVE_STAMP SERVE_ROUTE_PARAM SERVE_INIT SERVE_REPORT
+  cd "$1" && exec python3 "$2" 0
+}
+
+# serve.py announces its port only after it is listening. Keep its startup error if it exits before then.
 await_server() {
   for _ in $(seq 1 150); do
-    curl -s -o /dev/null --noproxy '*' -m 2 "http://localhost:$1/" && return
+    if ! kill -0 "$1" 2>/dev/null; then
+      echo "$NAME: the page's server did not answer because it exited before it was ready" >&2
+      tail -n 10 "$2" >&2
+      return 2
+    fi
+    if [ -s "$2" ]; then
+      server_port=$(sed -n 's/^Serving Roamwright on port \([0-9][0-9]*\)$/\1/p' "$2")
+      [ -n "$server_port" ] && curl -s -o /dev/null --noproxy '*' -m 2 "http://localhost:$server_port/" && return 0
+    fi
     sleep 0.2
   done
-  echo "$NAME: the page's server did not answer on port $1 within 30 s" >&2
+  echo "$NAME: the page's server did not answer within 30 s" >&2
+  tail -n 10 "$2" >&2
   return 2
 }
 
@@ -226,26 +242,27 @@ run_here() {
     }
   fi
   TMP_HERE="$(mktemp -d "${TMPDIR:-/tmp}/${NAME}-here.XXXXXX")"
-  PORT_HERE=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
   SERVED="$REPO"
-  BASE_HERE="http://localhost:$PORT_HERE/"
   if [ -n "$SITED" ]; then
     SERVED="${RUNNER_SITE_DIR:-$TMP_HERE/site}"
     [ -n "${RUNNER_SITE_DIR:-}" ] || node "$REPO/$SITE_SCRIPT" "$REPO/index.html" "$SERVED/$SITE_SUBDIR" >/dev/null 2>&1 || return 2
   fi
-  case "${RUNNER_BASE:-}" in http://localhost:"$PORT"/*) BASE_HERE="http://localhost:$PORT_HERE/${RUNNER_BASE#http://localhost:$PORT/}" ;; ?*) BASE_HERE="$RUNNER_BASE" ;; esac
-  serve_here=$(serve_of "$REPO") || return 2
-  (cd "$SERVED" && exec python3 "$serve_here" "$PORT_HERE") >/dev/null 2>&1 &
+  script_here=$(serve_of "$REPO") || return 2
+  serve_here "$SERVED" "$script_here" >"$TMP_HERE/server" 2>&1 &
   SERVER_HERE=$!
   BASE2_HERE="${RUNNER_BASE2:-}"
   if [ -n "${RUNNER_REPO2:-}" ]; then
-    PORT2_HERE=$(python3 -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
-    serve_here2=$(serve_of "$RUNNER_REPO2") || return 2
-    (cd "$RUNNER_REPO2" && exec python3 "$serve_here2" "$PORT2_HERE") >/dev/null 2>&1 &
+    script_here2=$(serve_of "$RUNNER_REPO2") || return 2
+    serve_here "$RUNNER_REPO2" "$script_here2" >"$TMP_HERE/server2" 2>&1 &
     SERVER2_HERE=$!
-    BASE2_HERE="http://localhost:$PORT2_HERE/"
   fi
-  await_server "$PORT_HERE" && { [ -z "${PORT2_HERE:-}" ] || await_server "$PORT2_HERE"; } || return 2
+  await_server "$SERVER_HERE" "$TMP_HERE/server" || return 2
+  BASE_HERE="http://localhost:$server_port/"
+  case "${RUNNER_BASE:-}" in http://localhost:"$PORT"/*) BASE_HERE="http://localhost:$server_port/${RUNNER_BASE#http://localhost:$PORT/}" ;; ?*) BASE_HERE="$RUNNER_BASE" ;; esac
+  if [ -n "$SERVER2_HERE" ]; then
+    await_server "$SERVER2_HERE" "$TMP_HERE/server2" || return 2
+    BASE2_HERE="http://localhost:$server_port/"
+  fi
   mkdir -p "$OUT" "$TMP_HERE/tools" && cp "$TOOLS"/*.cjs "$TMP_HERE/tools/"
   carry_engine_tools "$TMP_HERE/tools" || return 2
   [ -n "${RUNNER_EXTRA:-}" ] && cp "$RUNNER_EXTRA"/*.cjs "$TMP_HERE/tools/"
