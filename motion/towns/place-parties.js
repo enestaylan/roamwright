@@ -14,7 +14,7 @@ import { footWay } from './pavement-ways.js';
 import { createGaze } from './street-gaze.js';
 
 const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
-  DRAWS = 6;
+  DRAWS = 16;
 
 /**
  * A figure's own number that is no friend's: how one sits and what colour one's things are both go by it (rest-ways.js, rendering/people/things-at-hand.js).
@@ -30,7 +30,7 @@ export function ownNumber(nth, covers, random) {
   for (let draw = 0; draw < DRAWS; draw++) {
     number = (Math.floor(random() * 24) + own) / 0.618034;
     cover = Math.floor(number * 7.13) % 12;
-    if (!covers.some(other => cover % 2 === other % 2 && cover % 3 === other % 3)) break;
+    if (!covers.some(other => cover % 4 === other % 4 || cover % 3 === other % 3)) break;
   }
   covers.push(cover);
   return number;
