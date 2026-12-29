@@ -47,7 +47,9 @@ export const REST_WAYS = {
     { ...seat, lean: -0.05, chest: 0.12, arms: 'lap', lap: true, legs: [leg([-0.03, DOWN, 0.43], [-0.1, 1, 0.5]), leg([-0.21, 0.23, 0.6], [-0.45, 1, 0.35], -0.5)] },
     { ...seat, lean: -0.05, chest: 0.12, arms: 'lap', lap: true, legs: [leg([-0.21, 0.23, 0.6], [-0.45, 1, 0.35], -0.5), leg([-0.03, DOWN, 0.43], [-0.1, 1, 0.5])] },
     // back, the ankles crossed before the seat
-    { ...seat, hips: [SEATED - 0.01, 0.21], lean: -0.17, chest: 0.13, head: 0.1, arms: 'lap', lap: true, skirt: true, legs: [leg([-0.08, DOWN - 0.01, 0.62], UP, 0.35), leg([-0.11, 0.135, 0.66], UP, 0.3)] },
+    { ...seat, hips: [SEATED - 0.01, 0.21], lean: -0.17, chest: 0.13, head: 0.1, arms: 'lap', lap: true, legs: [leg([-0.08, DOWN - 0.01, 0.62], UP, 0.35), leg([-0.11, 0.135, 0.66], UP, 0.3)] },
+    // the knees together and the feet to one side, as one sits in a skirt
+    { ...seat, lean: -0.02, chest: 0.1, arms: 'lap', lap: true, skirt: 'only', legs: [leg([0.07, DOWN, 0.46], [0.02, 1, 0.5]), leg([-0.12, DOWN, 0.5], [-0.02, 1, 0.5])] },
     // the elbows on the knees
     { ...seat, lean: 0.36, chest: 0.2, head: -0.3, arms: 'clasped', legs: [leg([0.05, DOWN, 0.42], [0.25, 1, 0.5]), leg([0.04, DOWN, 0.46], [0.25, 1, 0.5])] },
     // a foot tucked under the other thigh
@@ -96,7 +98,7 @@ export const REST_WAYS = {
   ],
 }; // prettier-ignore
 
-const IN_LAP = new Set(['read', 'write', 'type']);
+const IN_LAP = new Set(['read', 'write', 'type', 'play']);
 
 /**
  * Which way one of them rests so: their own among those that fit.
@@ -105,7 +107,7 @@ const IN_LAP = new Set(['read', 'write', 'type']);
  * @param {number} own Their own draw, 0 to 1.
  * @param {{ table?: boolean, perch?: number, skirt?: boolean, at?: string | null }} [now] Whether they sit at a table; how many metres lower their feet stand; whether they wear a skirt; what
  *   they are at.
- * @param {boolean} [works=false] Whether something lies in their lap, as they read, write or type.
+ * @param {boolean} [works=false] Whether something lies in their lap, as they read, write, type or play.
  * @returns {number} Its place in the list.
  */
 export function wayOf(rest, own, { table = false, perch = 0, skirt = false, at = null } = {}, works = false) {

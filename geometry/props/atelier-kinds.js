@@ -13,7 +13,7 @@ import { plasterCast } from './plaster-parts.js';
 import { dryingRack, enlarger, etchingPress, laserCutter, screenTable, widePrinter } from './print-parts.js';
 import { draftingTable } from './studio-parts.js';
 import { onWall } from './spread.js';
-import { clothRolls, dressForm, floorLoom, sewingMachine, yarnCones } from './textile-parts.js';
+import { clothRolls, tailorsForm, floorLoom, sewingMachine, yarnCones } from './textile-parts.js';
 
 const SHEETS = [[0.594, 0.42], [0.42, 0.594], [0.594, 0.841], [0.42, 0.297], [0.297, 0.42], [0.21, 0.148], [0.148, 0.148]]; // prettier-ignore
 
@@ -50,12 +50,12 @@ export const ATELIER = {
     recipe: { table: { part: draftingTable }, lamp: { part: armLamp, on: 'table.corner', reach: 0.5, high: 0.42 } },
   },
   floorLoom: { title: 'Floor loom', recipe: { loom: { part: floorLoom } } },
-  dressForm: { title: 'Dress form', takesRoom: () => ({ wide: 0.5, deep: 0.5, high: 1.8 }), recipe: { form: { part: dressForm } } },
+  tailorsForm: { title: "Tailor's form", takesRoom: () => ({ wide: 0.5, deep: 0.5, high: 1.8 }), recipe: { form: { part: tailorsForm } } },
   drapedForm: {
     title: 'Dress form with a first fitting',
     takesRoom: () => ({ wide: 0.75, deep: 0.65, high: 1.8 }),
     usual: { draped: 0xe9e3d3, long: 0.55 },
-    recipe: { form: { part: dressForm } },
+    recipe: { form: { part: tailorsForm } },
   },
   sewingMachine: { title: 'Sewing machine', recipe: { machine: { part: sewingMachine } } },
   clothRolls: { title: 'Rolls of cloth', recipe: { rolls: { part: clothRolls } } },

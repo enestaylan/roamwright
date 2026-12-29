@@ -67,6 +67,7 @@ export const CANINE_BASE = {
   darkEye: false, // whether the whites of its eyes are dark
   wings: 0, // whether it has a bat's wings folded on its back
   points: 0, // and how far its ears are drawn out to a point
+  earTag: null, // the colour, 0xrrggbb, of the plate a town's vet has put through its right ear
   patched: 0, // how much of a cat's coat is white below
   ease: 0, // how much of a house dog it is: one scratches, stretches and yawns when it is left alone, and wags its tail at who comes
 };

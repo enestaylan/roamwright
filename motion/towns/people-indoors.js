@@ -55,11 +55,21 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   ROOM = 0.32, // and how far from it,
   LOW = 0.25, // how low what one steps over is, and
   HIGH = 1.9, // how high what one walks under
+  TABLE = 0.75, // metres ahead of a seat to the middle of its table,
+  SAME_SPOT = 0.62, // and how near one another the spots two look at are, at one table
   DOORWAY = 0.7, // metres inside a door at which one has come in
   PASSAGES = new Set(['corridor', 'studyCorridor']), // of the uses of a room, those one goes through
   KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'cubicles', 'pressBench', 'pullTower', 'bulbHoop', 'candleHoop']);
 
-// Those next to one another sit together: ones, twos and threes of a row.
+// Whether two sit together: across a table or round its corner, for both look at the same spot of it; or side by side in a row. Never back to back.
+function areTogether(one, other) {
+  const ahead = ({ x, z, yaw }) => [x + Math.sin(yaw) * TABLE, z + Math.cos(yaw) * TABLE],
+    [[ax, az], [bx, bz]] = [ahead(one), ahead(other)],
+    apart = Math.hypot(one.x - other.x, one.z - other.z);
+  return Math.hypot(ax - bx, az - bz) < SAME_SPOT || (apart < MOST_SEATS_APART && Math.cos(one.yaw - other.yaw) > 0.3);
+}
+
+// Who sits with whom: ones, twos and threes.
 function parties(seats, random, isAlone) {
   if (isAlone) return seats.map(seat => [seat]);
   const left = [...seats],
@@ -68,10 +78,11 @@ function parties(seats, random, isAlone) {
     const party = [left.shift()],
       wanted = 1 + Math.floor(random() * 3);
     while (party.length < wanted) {
-      const last = party.at(-1),
-        n = left.findIndex(({ x, z }) => Math.hypot(x - last.x, z - last.z) < MOST_SEATS_APART);
-      if (n < 0) break;
-      party.push(...left.splice(n, 1));
+      const beside = left.filter(seat => party.some(other => areTogether(seat, other)));
+      if (!beside.length) break;
+      const next = beside[Math.floor(random() * beside.length)];
+      left.splice(left.indexOf(next), 1);
+      party.push(next);
     }
     found.push(party);
   }
@@ -150,6 +161,8 @@ function dayOf(seated, passing) {
 }
 
 /**
+ * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
+ *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
@@ -159,10 +172,10 @@ function dayOf(seated, passing) {
  * @param {typeof INDOORS} [o.doings=INDOORS]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of things, where a page has more than one world.
  *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`look`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
- * @returns {object[]} For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ * @returns {object[]} For each storey with people what {@link indoorsOf} takes.
  * @throws {Error} Where a row names a room that is not there.
  */
-export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
+export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
   const [bx, bz] = building.at,
     [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
     put = (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos],
@@ -283,22 +296,33 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         [x, z] = put(mx, mz);
       if (!doors.some(door => Math.hypot(door.x - x, door.z - z) < 1)) doors.push({ x, z, busy: 1 });
     } // prettier-ignore
+    if (doors.length === 1) doors.push({ ...doors[0] }); // (in and out by the only one)
     return {
-      ...{
-        ways: joinWays(ways),
-        doors: doors.length === 1 ? [...doors, { ...doors[0], busy: 0.5 }] : doors,
-        stays,
-        queues,
-        blocks,
-        seed: seed + storey,
-        count: count + passing,
-      },
-      heightAt: (x, z) =>
-        building.y + y + raised.reduce((most, { points, high }) => (high > most && insidePolygon(points, x, z) ? high : most), 0),
-      isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
+      ...{ ways: joinWays(ways), doors, stays, queues, blocks, seed: seed + storey, count: count + passing },
+      ...{ floor: building.y + y, walls, raised },
       day: dayOf(seated, passing),
       manners: { ...PLACE_PEOPLE, together: togetherOf(shares, passing), settlers: count / Math.max(1, count + passing) },
       seen: 60,
     };
   });
 }
+
+/**
+ * The options of `createPlacePeople` for one storey.
+ *
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`) and of what is walked on over it (`raised`), and the rest of the options.
+ * @returns {object} In the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ */
+export const indoorsOf = ({ floor, walls, raised = [], ...storey }) => ({
+  ...storey,
+  heightAt: (x, z) => floor + raised.reduce((most, { points, high }) => (high > most && insidePolygon(points, x, z) ? high : most), 0),
+  isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
+});
+
+/**
+ * Both at once, here and now.
+ *
+ * @param {Parameters<typeof readIndoors>} told As `readIndoors` takes it.
+ * @returns {ReturnType<typeof indoorsOf>[]} One for each storey with people.
+ */
+export const peopleIndoors = (...told) => readIndoors(...told).map(indoorsOf);

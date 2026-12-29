@@ -101,3 +101,16 @@ test('what a desk bears stands on the desk, and not on the drawers under it', ()
   assert.ok(Math.abs(Math.abs(x - desk.x) - 0.72 * 0.8) < 0.01, `${x} is where its row says`);
   assert.ok(y > desk.joints.top.top.at.elements[13], `${y} is over the desk`);
 });
+
+test('seats stand as far under their table as a row says', () => {
+  const out = tuck => {
+    const placed = furnished(
+        [{ thing: 'table', along: [0.5, 0.5], seats: 'armchair', sides: 1, many: 1, ...(tuck !== undefined && { tuck }) }],
+        6,
+        6,
+      ),
+      [table, seat] = ['table', 'armchair'].map(name => placed.find(({ thing }) => thing === name));
+    return Math.hypot(seat.x - table.x, seat.z - table.z);
+  };
+  assert.ok(Math.abs(out() - out(0.1) - 0.22) < 1e-6);
+});

@@ -975,7 +975,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 

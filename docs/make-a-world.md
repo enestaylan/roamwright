@@ -83,7 +83,7 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
-`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/title-pictures.mjs`.
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/world-pictures.mjs`.
 
 ```js
 /** Its title, which stands on the page before the rest is there. @module */
@@ -300,12 +300,62 @@ const people = {
         ...strewn({ area: [[8, 6], [8, 24], [30, 24], [30, 6]], count: 12, seed: 4 }), // prettier-ignore
       ],
       heightAt: groundAt,
-      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.5 },
+      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, noon: 4 }), stay: 0.5 },
       count: 80,
     }),
   ],
 };
 ```
+
+**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
+
+```js
+import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const ROAD = [[60, 20], [-60, 20], [-60, 90], [60, 90]], // the way the buses go round: their doors are on their right
+  houses = [{ x: -40, z: 0, yaw: 0 }, { x: 40, z: 0, yaw: 0 }];
+let shuttle; // `shuttle.update(seconds)` and `createLineBuses` in the page's `onFrame`
+
+const people = {
+  createCrowds: dressedPeople({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }),
+  movers({ groundAt }) {
+    shuttle = createBusLine({ line: ROAD, stops: [{ x: 0, z: 15 }], heightAt: groundAt });
+    return [
+      createPlacePeople({
+        ways: [{ line: [[-40, 4], [0, 13], [40, 4]], width: 4 }],
+        doors: [...houses, ...shuttle.doors],
+        stays: [{ spots: [{ x: 3, z: 13, yaw: 0 }, { x: 4, z: 13, yaw: 0.3 }], rest: 'wait', door: 2 }], // for the front door of the bus
+        heightAt: (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z),
+        count: 30,
+      }),
+      createPosts({ posts: [{ look: 'gardener', spots: [[9, 4, 1], [11, 6, 2]], at: { rake: 1 } }], heightAt: groundAt }),
+    ];
+  },
+  beasts: () => [{ kind: 'dog', places: [{ x: -8, z: 7, yaw: 1, rest: 'lie' }] }],
+};
+```
+
+A dog stays in one of five ways: `sniff`, `sit`, `lie` upright with its head up, turning its ears to what it hears, and asleep on its `side` or in a `curl`; a cat can `sit` and `lie`. A town whose street dogs are of a build of their own, each with the plate of the town's vet in its ear, gives them a row:
+
+```js
+import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const { dog } = STREET_BEAST_KINDS;
+defineKind('creature', 'harbour dog', {
+  title: 'Harbour dog',
+  street: { ...dog, look: { ...dog.look, girth: 1.17, depth: 1.12, fur: 0.3, earTag: 0xf2b81a } },
+});
+```
+
+The bus of a line shows the `says` and the `plates` that `createLineBuses` is given: a country's plates have their own order of letters and figures (`plates: ['06 ZWK 41']`).
+
+All of it in one, for a campus, a quarter or a harbour, is `createPlaceLife` (`rendering/world/place-life.js`): it is told who is out of doors, which houses have people in them and behind their counters, who works there, its beasts and its line of buses, each part or none, and gives the `people` of `createWorld`. `examples/bilkent/life/people.js` is made so. The rooms of its houses are read by a worker: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
@@ -574,16 +624,17 @@ const page = worldDocument({
 **One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Whoever begins an arrival says how many steps it takes in all, the bar has the page's own key, and the job that ends the arrival says so. `boot.steps` holds how many an address takes that the page is opened at:
 
 ```js
-import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
-import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
 
 // in the page's text: boot: { keep: 'valley', ready: 'valley', steps: { place: 9 } }
-const bar = createLoadingBar({ element: document.getElementById('load'), count: createArrivalCount({ key: 'valley:arrival' }) });
-bar.show(1, 9, 'Crossing the pass'); // "1 of 9", before the page is left; the next page goes on from there
-bar.show(1, 2, 'Going to the mill', { isLast: true }); // "8 of 9"
+const progress = createPageProgress({ element: () => document.getElementById('load'), key: 'valley:arrival', stepsTo: () => 9 });
+progress.begin('Crossing the pass', 'the far valley'); // "1 of 9", before the page is left; the next page goes on from there
+progress.showLast(1, 2, 'Going to the mill'); // "8 of 9"
 ```
 
 A page that is lost on the way and loaded again goes on where the bar stood.
+
+**A title with several lands,** of which a page raises one, is `createTitleLands` (`runtime/loading/title-lands.js`). Nothing is built until a land is chosen, by its button, by the address the page was opened at, by a link in a page that lies over the title, or by a journey from another land; then it is raised behind the bar, the first view settles under the title, and the visitor stands there. `openSiteLinks` (`runtime/pages/site-links.js`) opens the title's links to your site's own pages in place, and `createPageLog` (`runtime/pages/page-log.js`) keeps what went wrong for the visitor to send in.
 
 `page` holds the text of both files, `html` and `css`. Make it the default export of a module, name that module under `page:` in `src/manifest.yaml`, and `scripts/build.py` writes `index.html` and `app/app.css` from it. `createTitleWays` then gives the title in the page its ways, and `createHudFrame`, `createCompassStrip`, `createWorldControls` and their fellows are handed the parts by their ids, which the head of `runtime/visitor/hud-markup.js` lists.
 
@@ -742,6 +793,26 @@ It makes `site/`: every page with all it loads, minified, the shaders too, and e
 - **Looking and measuring without your own hands:** with the world served, `npx roamwright tool` lists about eighty ready tools: stills, two builds compared, what a frame costs, films, how a page loads. `npx roamwright tool shot --help` tells the words of one, and `npx roamwright tool shot valley` runs it and saves `out/valley.jpg`. A world of `createWorld` answers those that look from where the visitor begins, hold the hour, keep the quality or time frames of the picture there; the others travel to an address or play films, and ask more of the page (`window.ROAMWRIGHT`, `roamwright/runtime/pages/page-contract.js`). They open the page in a headless Chrome, so `npm install --save-dev playwright` and `npx playwright install chromium-headless-shell` once. A world that wants other values, or serves elsewhere, says so in one file that `roamwright.yaml` names (`tools:`, `roamwright/tools/run-tool.cjs`). `roamwright/tools/README.md` lists the functions below them, and the tools that read your code (`code-audit.mjs`: what nobody uses, what grew long, what no test names): `node node_modules/roamwright/tools/code-audit.mjs long src` runs as it is.
 - **A real place:** [From map data to a world](map-data.md).
 - **A town of today,** with cars, trams and a river: `examples/modern-town/world.js`. **A harbour with herds and ships:** `examples/small-world.js`.
+
+## Let its places be found
+
+A world is one drawn page, and a search engine sees little in it. So let each place that people look for have a page of its own, there at once, with a picture, a few true words, a map and a way in at that very spot. Tell them in a `pages.js` beside the page, as `PAGES`:
+
+```js
+/** What the pages of the valley tell. @module */
+export const PAGES = {
+  name: 'The valley in 3D',
+  index: { name: 'Places', title: 'The places of the valley', description: 'All of them.', heading: 'The valley', text: ['A street.'], picture: 'aerial' },
+  places: [
+    {
+      ...{ slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill' }, // `view` is a named view of the world
+      ...{ title: 'The mill of the valley in 3D', description: 'A water mill at the bend of the stream.', text: ['It still grinds.'] },
+    },
+  ],
+};
+```
+
+`node scripts/world-pictures.mjs <world>` takes the pictures from the named views, and `writePlacePages` (`scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap.
 
 ## How much you write
 

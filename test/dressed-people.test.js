@@ -1,6 +1,9 @@
 /** The looks a world tells for its people are the ones its rows may name. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { todaysCrowd } from '../geometry/people/crowd-today.js';
+import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
+import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { dressedPeople } from '../rendering/world/dressed-people.js';
 import { worldData } from '../rendering/world/world-data.js';
 
@@ -11,4 +14,13 @@ test('a row names a look of the crowds its world gives, and no other', () => {
   assert.equal(dressedPeople({ looks }).looks[0][0], 'miller');
   assert.doesNotThrow(() => worldData(given('miller')));
   assert.throws(() => worldData(given('sapper')), /people\[0\] has the look "sapper", which is not one of: miller/);
+});
+
+test('a character is named by a row and met nowhere else', () => {
+  const [guard] = STAFF_LOOKS.filter(({ name }) => name === 'guard'),
+    { looks: names } = dressedPeople({ looks, characters: [guard] });
+  assert.deepEqual(names.map(([name]) => name), ['miller', 'guard']); // prettier-ignore
+  const { looks: made, pickLook } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS });
+  assert.equal(made.length, STUDENT_LOOKS.length + STAFF_LOOKS.length);
+  assert.ok(typeof pickLook !== 'function' || made[pickLook({}, {}, 3)]);
 });

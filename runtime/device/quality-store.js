@@ -25,6 +25,17 @@ export const CHOICES = Object.freeze([...LEVELS, ...BY_HAND]);
 export const presetOf = level => level.split('+')[0];
 
 /**
+ * Returns the next lower quality preset in `levels`, or the lowest if already at the bottom; from a level of a ladder, the preset it stands on.
+ *
+ * @param {string} name Current quality level name.
+ * @param {ReadonlyArray<string>} [levels=CHOICES] Ordered preset names from lowest to highest.
+ * @returns {string}
+ */
+export function lowerQualityLevel(name, levels = CHOICES) {
+  return levels.includes(name) ? levels[Math.max(0, levels.indexOf(name) - 1)] : presetOf(name);
+}
+
+/**
  * The preset taken by hand only that the next store of this name opens its page with, or null: the visitor's own choice, unless this one
  * page is to open with another. It reads and changes nothing else, so a module that must know before the store is made may ask it.
  *

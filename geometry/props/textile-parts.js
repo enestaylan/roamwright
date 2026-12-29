@@ -3,10 +3,10 @@
  * it, a sewing machine, rolls of cloth on end, cones of yarn.
  *
  * ```js
- * import { clothRolls, dressForm, floorLoom, sewingMachine, yarnCones } from 'roamwright/geometry/props/textile-parts.js';
+ * import { clothRolls, tailorsForm, floorLoom, sewingMachine, yarnCones } from 'roamwright/geometry/props/textile-parts.js';
  *
  * floorLoom(into, { wide: 1.5, warp: 0xe5dcc8, wefts: [0x8a3b2a, 0x2f4f6a] });
- * dressForm(into, { draped: 0xf0ece0 }); // a first fitting in plain cotton
+ * tailorsForm(into, { draped: 0xf0ece0 }); // a first fitting in plain cotton
  * sewingMachine(into, { at: top.at });
  * ```
  *
@@ -117,8 +117,8 @@ export const floorLoom = definePart(
 const TRUNK = [[0.155, 0, 0.72], [0.178, 0.1, 0.72], [0.176, 0.17, 0.72], [0.15, 0.28, 0.72], [0.123, 0.37, 0.76], [0.13, 0.44, 0.76], [0.155, 0.54, 0.78], [0.166, 0.6, 0.78], [0.168, 0.66, 0.7], [0.176, 0.71, 0.6], [0.15, 0.755, 0.6], [0.09, 0.785, 0.74], [0.058, 0.81, 0.95], [0.055, 0.87, 0.95]]; // prettier-ignore
 
 /** A tailor's form on its stand, bare or with a garment pinned round it, a tape about its neck. Joint: `neck`. */
-export const dressForm = definePart(
-  'dressForm',
+export const tailorsForm = definePart(
+  'tailorsForm',
   {
     size: [1, 0.4, 1.6],
     foot: [0.86, 0.2, 1.5, 'm'], // how high its hem hangs

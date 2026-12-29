@@ -56,7 +56,7 @@ export const SHOP = {
         wide: null,
         deep: null,
         high: 0.3,
-        goods: { wide: [0.16, 0.38], high: [0.14, 0.28], deep: 0.3, gap: 0.05, stuff: 'cloth', run: 1 },
+        goods: { form: 'carton', wide: [0.16, 0.38], high: [0.14, 0.28], deep: 0.3, gap: 0.05, stuff: 'cloth', run: 1 },
         colors: [0xb08d62, 0xa9875c, 0x8d979c, 0x4c6379],
         full: 0.8,
       },

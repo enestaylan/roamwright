@@ -83,6 +83,7 @@ const ownWays = (look, near, breadth) => ({
  * @param {Function} config.crowdPose Crowd poser function used for baking distant walk clips.
  * @param {Array<[string, object]>} [config.looks=DEFAULT_CROWD_LOOKS] Look table `[name, figureLookSpec]`.
  * @param {number[]} [config.skins=DEFAULT_CROWD_SKINS] Default skin hex palette.
+ * @param {number[]} [config.seconds] Second colours of their clothes, where their people have none of their own (`DEFAULT_CROWD_SECOND`).
  * @param {number[]} [config.hair=DEFAULT_CROWD_HAIR] Default hair hex palette.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash for look and palette picking.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [config.kinds] The world's own list of kinds, where a page has more than one world: a crowd's
@@ -117,6 +118,7 @@ export function createCrowdBatches({
   looks: table = DEFAULT_CROWD_LOOKS,
   skins = DEFAULT_CROWD_SKINS,
   hair = DEFAULT_CROWD_HAIR,
+  seconds,
   hash = defaultHash,
   kinds,
   byRole,
@@ -137,7 +139,7 @@ export function createCrowdBatches({
   const dresser = createCrowdDresser({ looks: table, kinds, byRole, bearer, pickLook }),
     { looks } = dresser, // the table with what the peoples bring to it; it grows as crowds of new ones are planned
     seedOf = i => seedIn(looks, i),
-    rowOptions = { dresser, hash, pickSkinHair, skins, hair, nearHeads },
+    rowOptions = { dresser, hash, pickSkinHair, skins, hair, seconds, nearHeads },
     resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
     crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
   let poseTexture = null,

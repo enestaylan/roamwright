@@ -1,0 +1,184 @@
+/**
+ * The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and
+ * baskets, boards over the aisles; a shop's front with its name, panels, an open ceiling.
+ *
+ * What a world sells is its own: `goods` takes its rows (`geometry/props/goods-shelves.js`), and a room that has a painter for them (`rendering/props/goods-stock.js`) draws thousands.
+ *
+ * @level whole
+ * @module
+ */
+import { glowBox, gridCeiling, hungBoard, patchPanels, shopFront } from './arcade-parts.js';
+import { beltCounter, handBaskets, laneSign, trolleys, watchedWay } from './checkout-parts.js';
+import { clothesRail, dressForm } from './clothes-parts.js';
+import { coolChest, coolWall } from './cold-parts.js';
+import { FITTED } from './craft.js';
+import { displayShelves, shelfGoods } from './goods-shelves.js';
+import { iceBed, layGoods, leaningBeds, pallet } from './laid-goods.js';
+import { till } from './meeting-parts.js';
+import { counterCase, glassGuard, sunkPans } from './serving-parts.js';
+import { letterRow } from './stroke-letters.js';
+
+const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb3261e },
+  LEMON = { form: 'ball', wide: 0.062, high: 0.07, deep: 0.058, color: 0xe6c02f },
+  PEPPER = { form: 'ball', wide: 0.07, high: 0.09, deep: 0.06, color: 0x3f7a35 },
+  LOAF = { form: 'loaf', wide: 0.13, high: 0.26, deep: 0.09, color: 0xb5793b },
+  // bass and bream, red mullet, mackerel
+  FISH = [
+    { form: 'fish', wide: 0.09, high: 0.33, deep: 0.05, color: 0x9aa6ad, gloss: 0.9 },
+    { form: 'fish', wide: 0.06, high: 0.19, deep: 0.036, color: 0xc4685a, gloss: 0.9 },
+    { form: 'fish', wide: 0.065, high: 0.28, deep: 0.042, color: 0x5d7680, gloss: 0.9 },
+  ],
+  // steaks, legs of a hen, mince
+  CUTS = [
+    { form: 'loaf', wide: 0.13, high: 0.19, deep: 0.03, color: 0x9c2b28, gloss: 0.7 },
+    { form: 'head', wide: 0.09, high: 0.15, deep: 0.06, color: 0xe0b498, gloss: 0.6 },
+    { form: 'tray', wide: 0.17, high: 0.21, deep: 0.05, color: 0xb84a40, gloss: 0.6 },
+  ],
+  PACK = { form: 'pack', wide: 0.17, high: 0.22, deep: 0.05, color: 0x3a6ea5 };
+
+// Words painted or lit on a joint, no larger than it has room for.
+const words = (on, more) => ({ part: letterRow, on, text: 'A', high: 0.2, fit: 1.4, ...more });
+const upright = { wide: null, deep: null, high: null },
+  runOf = ({ wide = 2.5, deep = 0.95, high = 2.05 }) => ({ wide, deep, high, back: deep / 2 + 0.02 });
+
+/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+export const MARKET = {
+  longShelves: {
+    title: 'Long shelves of a supermarket',
+    takesRoom: ({ wide = 6, deep = 0.45, high = 1.95, sides = 2 }) => ({
+      wide,
+      deep: deep * sides + 0.02,
+      high,
+      back: sides === 2 ? deep + 0.01 : 0.02,
+    }),
+    usual: { wide: 6, deep: 0.45, high: 1.95, shelves: 6, sides: 2, bays: 1.25, metal: 0xdcdedc, edge: 0xb9bdbf },
+    recipe: { shelves: { part: displayShelves } },
+  },
+  coolShelves: {
+    title: 'Wall of cold shelves',
+    takesRoom: runOf,
+    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright } },
+  },
+  coolDoors: {
+    title: 'Freezer with glass doors',
+    takesRoom: runOf,
+    usual: { wide: 2.4, doors: 3, shelves: 5 },
+    recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright } },
+  },
+  coolChest: {
+    title: 'Freezer chest',
+    recipe: { chest: { part: coolChest }, goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 6 } },
+  },
+  fruitStand: {
+    title: 'Stand of fruit and vegetables',
+    usual: { wide: 2.4, rows: 2 },
+    recipe: {
+      stand: { part: leaningBeds },
+      goods: { part: layGoods, on: 'stand.beds', ...FITTED, goods: [APPLE, LEMON, PEPPER], piled: 2 },
+    },
+  },
+  breadStand: {
+    title: 'Stand of bread',
+    usual: { wide: 1.8, rows: 3, deep: 0.5, crateColor: 0x8a6238, low: 0.5, step: 0.3, lean: 0.35 },
+    recipe: { stand: { part: leaningBeds }, goods: { part: layGoods, on: 'stand.beds', ...FITTED, goods: LOAF, piled: 1 } },
+  },
+  fishCounter: {
+    title: 'Fish on ice',
+    takesRoom: ({ wide = 2.4, deep = 1.05, high = 0.86 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    usual: { wide: 2.4, deep: 1.05, high: 0.86 },
+    recipe: {
+      case: { part: counterCase, opened: 0.86, shelves: 0, color: 0xdfe4e4 },
+      ice: { part: iceBed, on: 'case.opening', wide: null, deep: null, high: 0.03 },
+      fish: { part: layGoods, on: 'ice.top', ...FITTED, goods: FISH, each: 0.8, piled: 1 },
+      guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.36, lean: 0.5, open: 0.05 },
+    },
+  },
+  // cheese, olives, salads: in pans under glass
+  freshCounter: {
+    title: 'Counter of cheese and olives',
+    takesRoom: ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    usual: { wide: 2.4, deep: 0.95, high: 0.92 },
+    recipe: {
+      case: { part: counterCase, opened: 0.74, shelves: 0, color: 0xe4e2dc },
+      pans: {
+        part: sunkPans,
+        on: 'case.opening',
+        ...FITTED,
+        food: [0x2c2a22, 0x7d8a35, 0xf0ead6, 0x51331f, 0xf4efe0, 0xb4512c],
+        lumps: 0.02,
+        full: 0.95,
+      },
+      guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
+    },
+  },
+  meatCounter: {
+    title: 'Counter of meat',
+    takesRoom: ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    usual: { wide: 2.4, deep: 0.95, high: 0.92 },
+    recipe: {
+      case: { part: counterCase, shelves: 0, color: 0xe4e2dc },
+      cuts: { part: layGoods, on: 'case.top', wide: null, deep: 0.62, goods: CUTS, each: 0.55, piled: 1 },
+      guard: { part: glassGuard, on: 'case.top', ...FITTED, high: 0.46, lean: 0.35, open: 0.05 },
+    },
+  },
+  checkout: {
+    title: 'Till with a belt',
+    takesRoom: ({ wide = 3.4, deep = 0.62, high = 0.96, wing = 0.5 }) => ({ wide, deep: deep + wing, high, back: deep / 2 + wing }),
+    barsBy: ['counter.body'],
+    recipe: {
+      counter: { part: beltCounter },
+      till: { part: till, on: 'counter.till', wide: 0.34, deep: 0.3, high: 0.4, drawer: 0.02 },
+      sign: { part: laneSign, on: 'counter.mast', wide: 0.34 },
+      number: words('sign.faces', { text: '1', high: 0.2, fit: 0.24, color: 0xffffff }),
+      goods: { part: shelfGoods, on: 'counter.belt', wide: 0.8, deep: 0.26, high: 0.3, run: 1, goods: ['boxes', 'bottles', 'tins'] },
+    },
+  },
+  shoppingTrolley: { title: 'Shopping trolley', recipe: { trolley: { part: trolleys } } },
+  trolleyRow: { title: 'Row of trolleys', usual: { count: 8 }, recipe: { trolley: { part: trolleys } } },
+  handBaskets: { title: 'Pile of baskets', recipe: { baskets: { part: handBaskets } } },
+  watchedWay: { title: 'Posts that watch a way out', barsBy: ['way.posts'], recipe: { way: { part: watchedWay } } },
+  palletPile: {
+    title: 'Goods on a pallet',
+    usual: { wide: 1.2, deep: 0.8 },
+    recipe: {
+      pallet: { part: pallet, high: 0.144 },
+      goods: {
+        part: shelfGoods,
+        on: 'pallet.top',
+        wide: null,
+        deep: null,
+        high: 0.9,
+        goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, gap: 0.004, layers: 3, run: 9, color: 0xb08d62 },
+      },
+    },
+  },
+  aisleBoard: {
+    title: 'Board over an aisle',
+    bars: false,
+    recipe: { board: { part: hungBoard }, words: words('board.lines', { high: 0.17, color: 0xf4f2ea }) },
+  },
+  shopFront: {
+    title: 'Front of a shop',
+    takesRoom: ({ wide = 6, deep = 0.14, high = 4 }) => ({ wide, deep, high }),
+    barsBy: ['front.bars'],
+    recipe: { front: { part: shopFront }, name: words('front.name', { high: 0.34, fit: 5, of: 'glow', color: 0xf4f2ea, out: 0.02 }) },
+  },
+  clothesRail: {
+    title: 'Rail of clothes',
+    takesRoom: ({ wide = 1.5, deep = 0.5, high = 1.5, wall = false }) => ({ wide, deep, high, back: wall ? 0 : deep / 2 }),
+    recipe: {
+      rail: { part: clothesRail },
+      goods: {
+        part: shelfGoods,
+        on: 'rail.hung',
+        ...upright,
+        goods: 'hung',
+        colors: [0x2f3f55, 0x7a2a34, 0xb9a58a, 0x34383a, 0xd9d4c8, 0x51683f, 0x9a6b3c],
+      },
+    },
+  },
+  dressForm: { title: 'Figure in a window', recipe: { figure: { part: dressForm } } },
+  patchPanels: { title: 'Wall of framed panels', bars: false, usual: { wide: 4, high: 3 }, recipe: { panels: { part: patchPanels } } },
+  gridCeiling: { title: 'Open grid ceiling', bars: false, recipe: { grid: { part: gridCeiling } } },
+  glowBox: { title: 'Box of light', bars: false, recipe: { box: { part: glowBox } } },
+};

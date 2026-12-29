@@ -12,6 +12,7 @@ import { apartFromSkin } from '../../geometry/people/cloth-colour.js';
 import {
   CROWD_TINT_FLOATS,
   DEFAULT_CROWD_SECOND,
+  createApart,
   OWN_AT,
   createChooser,
   crowdShift,
@@ -76,6 +77,7 @@ export const poseRowFor = (posed, manyArmed, fold) => (manyArmed && posed % fold
  *   A member's skin and hair where its people have none of their own; `look` is the number of the look it has.
  * @param {number[]} options.skins - Skin colours (sRGB hex) of a people without its own.
  * @param {number[]} options.hair - Hair colours (sRGB hex) of a people without its own.
+ * @param {number[]} [options.seconds=DEFAULT_CROWD_SECOND] Second colours (sRGB hex) of a people without its own: of whatever a look marks with `CROWD_SECOND`.
  * @param {boolean} [options.nearHeads] - Whether the nearest are given heads of their own, which the bodies' faces then keep to
  *   where a look has no choices.
  * @param {number} [slice=Infinity] - Members planned between yields.
@@ -86,17 +88,24 @@ const pickOf = (hash, shift) => (i, salt, a) => a[(hash(i + shift, salt, 79) * a
 // What a crowd's members are drawn with, one for the crowd: who wears what, their numbers, and their choices apart from their neighbours'.
 function drawingOf(crowd, { dresser, hash }) {
   const shift = crowdShift(hash, crowd);
-  return { shift, pick: pickOf(hash, shift), choose: createChooser(hash), dress: dresser.dress(crowd) };
+  return {
+    shift,
+    pick: pickOf(hash, shift),
+    choose: createChooser(hash),
+    looksApart: createApart(),
+    secondsApart: createApart(),
+    dress: dresser.dress(crowd),
+  };
 }
 
 // Computes a single member's look, pace and stride, and writes the texels that end its row (cloth, skin, hair and what is its own,
 // geometry/people/crowd-own.js) at `tintOffset` in `tintTarget`; `shift`, `pick`, `choose` and `dress` are its crowd's (`drawingOf`).
-function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, dress }, tintTarget, tintOffset) {
-  const { dresser, pickSkinHair, skins, hair, hash, nearHeads } = options,
+function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looksApart, secondsApart, dress }, tintTarget, tintOffset) {
+  const { dresser, pickSkinHair, skins, hair, hash, nearHeads, seconds = DEFAULT_CROWD_SECOND } = options,
     { palette } = dress,
     who = i + shift,
     drawn = salt => hash(who, salt, 79),
-    look = dress.lookOf(member, i, pick),
+    look = looksApart(member.kin, again => dress.lookOf(member, i + again, pick)),
     worn = dresser.looks[look][1],
     // (a near head is made once for all who share a skin and a hair, where their look has no choices: theirs stay the palette's, and their faces the look's)
     alike = nearHeads && !worn.either,
@@ -121,7 +130,14 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, dress
     if (greying > 0) _cc.lerp(_grey, 0.35 + 0.6 * drawn(46));
   }
   _cc.toArray(tintTarget, tintOffset + 8);
-  _cc.setHex(apartFromSkin(pick(i, 48, palette.second ?? DEFAULT_CROWD_SECOND), skinHex)).multiplyScalar(0.75 + 0.5 * drawn(49));
+  _cc
+    .setHex(
+      apartFromSkin(
+        secondsApart(member.kin, again => pick(i + again, 48, palette.second ?? seconds)),
+        skinHex,
+      ),
+    )
+    .multiplyScalar(0.75 + 0.5 * drawn(49));
   writeOwn(
     tintTarget,
     tintOffset + OWN_AT,

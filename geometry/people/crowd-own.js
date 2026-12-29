@@ -105,6 +105,29 @@ export function createChooser(hash) {
 }
 
 /**
+ * Lets friends draw apart: of those who share a `kin` none is given what another has, as long as there is something else to draw.
+ *
+ * ```js
+ * const draw = createApart();
+ * const looks = members.map((member, i) => draw(member.kin, again => pick(i + again, 38, wardrobe)));
+ * ```
+ *
+ * @returns {(kin: number, drawn: (again: number) => number) => number} Draws once for one of `kin` (0: of nobody's), and again with another number while a friend has the same.
+ */
+export function createApart() {
+  const taken = new Map();
+  return (kin, drawn) => {
+    let what = drawn(0);
+    if (!kin) return what;
+    if (!taken.has(kin)) taken.set(kin, new Set());
+    const theirs = taken.get(kin);
+    for (let draw = 1; draw < DRAWS && theirs.has(what); draw++) what = drawn(draw * 7919);
+    theirs.add(what);
+    return what;
+  };
+}
+
+/**
  * @typedef {object} OwnShape One's own shape, each part -1..1 about the look's body as made.
  * @property {number[]} face How wide the head is, how long the face, how wide the jaw, how far out the nose, how broad it, how heavy the brow.
  * @property {number} girth How stout.

@@ -210,7 +210,7 @@ export const ATELIER_USES = {
       bears: [['sewingMachine', -0.2, 0, i === 1 ? { body: 0x2f3034 } : {}], ['foldedCloth', 0.72, 0]], // prettier-ignore
     })),
     { thing: 'drapedForm', along: [0.12, 0.62], yaw: 1 },
-    { thing: 'dressForm', along: [0.17, 0.82], yaw: 1.6 },
+    { thing: 'tailorsForm', along: [0.17, 0.82], yaw: 1.6 },
     { thing: 'drapedForm', along: [0.82, 0.9], yaw: -2.4, told: { draped: 0x7a3a4c, long: 0.8 }, least: 55 },
     { thing: 'clothRolls', against: 'left', along: 0.3 },
     { thing: 'clothRolls', against: 'left', along: 0.12, told: { high: 1.35 }, least: 45 },
@@ -306,7 +306,7 @@ export const ATELIER_USES = {
     shelves('right', 0.95),
     { thing: 'softLight', against: 'right', along: 0.1, least: 45 },
     { thing: 'backdrop', against: 'front', along: 0.2, off: 0.1, flat: true, told: { paper: 0x2b2d31 }, least: 110 },
-    { thing: 'dressForm', against: 'back', along: 0.94, off: 0.15 },
+    { thing: 'tailorsForm', against: 'back', along: 0.94, off: 0.15 },
     { thing: 'stockedShelves', against: 'left', along: 0.1 },
     ...['left', 'right', 'back', 'front'].map(against => ({
       against,

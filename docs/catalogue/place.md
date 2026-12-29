@@ -46,6 +46,40 @@ building.update(dt, { camera, bodies: [visitor] });
 
 **Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
 
+## A bus that comes to its stop, and people who get on and off
+
+`createBusLine` of `motion/towns/bus-line.js`. Buses on a line of their own round a place: each goes the round at its pace, slower through the bends, waits for whoever is before it, stands at the stops with its doors open while people get off and on, and goes on. Two on one line keep apart. The doors it opens are doors of the place's people (`createPlacePeople`): whoever waits at a stop gets in there, and gets off at another.
+
+```js
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+
+const line = [[0, 0], [80, 0], [80, 60], [0, 60]], // the middle of the road, the way they go
+  shuttle = createBusLine({ line, stops: [{ x: 40, z: 4 }], count: 1, heightAt: () => 0 });
+shuttle.update(1 / 60);
+const [{ x, z, yaw, open }] = shuttle.buses; // for `createLineBuses` (rendering/vehicles/line-buses.js)
+```
+
+**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
+
+## A bus that opens its doors at a stop, in the colours of its line
+
+`createLineBuses` of `rendering/vehicles/line-buses.js`. Draws the buses of a line (`createBusLine`, motion/towns/bus-line.js): the town's own bus in the line's paint, people in its seats, its wheels turning, and at a stop its doors open, their leaves swung in, so that whoever gets on goes in at them. Their forms are made by the workers.
+
+```js
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLineBuses } from 'roamwright/rendering/vehicles/line-buses.js';
+
+const shuttle = createBusLine({ line: [[0, 0], [80, 0], [80, 60], [0, 60]], stops: [{ x: 40, z: 4 }], count: 1, heightAt: () => 0 }),
+  buses = createLineBuses({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), buses: shuttle.buses, paint: 0xe6e6e0 });
+await buses.ready;
+shuttle.update(1 / 60);
+buses.update(camera, 1 / 60, { night: false }); // each frame, after the line's own `update`
+```
+
+**Gives back:** `ready`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
+
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
 `hutRanks` of `geometry/towns/hut-ranks.js`. Huts in ranks with lanes between them, as a camp of slaves, miners or soldiers is laid out by whoever orders it and built by whoever must live there: none quite in line, none quite the size of the next, and here and there one missing. Worker-safe: it needs no Three.js.
@@ -71,6 +105,28 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 ```
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A campus, a quarter or a harbour full of life: people out of doors and in the houses, those who work there, beasts and a bus
+
+`createPlaceLife` of `rendering/world/place-life.js`. All the life of a place in one: who comes, stays and goes out of doors, who is in its houses, who works there, its cats and dogs, and the buses of a line that people get on and off. Each part is told by itself and may be left out.
+
+```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
+
+const life = createPlaceLife({
+  ...{ hour: 10, crowds: { looks: STUDENT_LOOKS } },
+  outdoors: groundAt => [{ // options of `createPlacePeople`, a part of the place each
+    ...{ count: 30, ways: [{ line: [[-20, 0], [20, 0]] }], heightAt: groundAt },
+    doors: [{ x: -20, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }],
+  }],
+  posts: [{ posts: [{ look: 'gardener', spots: [[3, 4, 0], [5, 6, 1]], at: { rake: 1 } }] }],
+});
+const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
+```
+
+**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A car for an advertisement on a screen
 
@@ -191,7 +247,7 @@ crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
 
-**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A far shore or skyline of roofs, domes and towers
 
@@ -300,6 +356,25 @@ console.log(room.solid.length); // its two pillars
 ```
 
 **Gives back:** The joints of each one's parts, by their names, in the world's metres.
+
+## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
+
+`createPosts` of `motion/towns/at-posts.js`. Those who keep to a post: a guard before a door, cooks behind a counter, a gardener on their lawn, a sweeper on their stretch of a walk. Each is at something with their hands for a while, goes a few steps to the next of their own places and is at it there; and goes home when their hours are over. Beside the people who come and go (place-people.js), who walk round them.
+
+```js
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+
+const staff = createPosts({
+  posts: [
+    { look: 'guard', spots: [[0, 0, 0], [1.2, 0.3, 0.4]], at: { '': 5, phone: 1 } }, // x, z and the way they look, radians, 0 to +z
+    { look: 'gardener', spots: [[8, 4, 1], [10, 6, 2], [7, 8, 5]], at: { rake: 1 }, minutes: [0.5, 1.5], hours: [[8, 0], [8.1, 1], [16.9, 1], [17, 0]] },
+  ],
+  heightAt: () => 0,
+});
+staff.update(1 / 60, 12); // each frame, at noon
+```
+
+**Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
 
 ## A harbour full of ships, boats along a shore, ferries that cross and coasters that pass
 
@@ -736,7 +811,7 @@ const river = { line: [[0, -200], [0, -100], [0, 0], [0, 100]], width: 14, mouth
 
 **Gives back:** Each arch as `{ x, z, dx, dz, len, hw }`, and the floors one walks on.
 
-## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory
+## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
 `furnishRoom` of `geometry/rooms/room-uses.js`. A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
 
@@ -899,6 +974,24 @@ raiseTownYards(
   mulberry32(3),
 );
 ```
+
+## A shopping mall, an arcade, a station with a row of shops, out of a list of names
+
+`shopArcade` of `geometry/premises/shop-arcade.js`. A hall of shops by rule: a walk with a row of shops to one side or to both, as the rooms of a plan. Each shop is told by a short row, its name, what it sells and how broad it is; the walk's own dressing, the fronts of the shops, the light, the benches, follows from its length. Worker-safe.
+
+```js
+import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
+
+const { rooms } = shopArcade({
+  area: [0, 0, 48, 24], // x and z of two corners
+  walk: { wide: 8, name: 'walk' },
+  back: { deep: 8, shops: [{ sign: 'PAPATYA', use: 'clothesShop', wide: 12 }, { sign: 'NAR', use: 'bookshop' }, { sign: 'ADA', use: 'cafe', wide: 9 }] },
+  front: { deep: 8, shops: [{ sign: 'KOZA', use: 'shoeShop' }, { sign: 'LODOS', use: 'chemistShop' }] },
+});
+const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
+```
+
+**Gives back:** `rooms` for a storey, or for a part of one; of each shop the `middle` of its front, the way it looks and its size.
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
 
@@ -2290,7 +2383,7 @@ const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told,
 
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
-`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
+`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour: as it empties the place, some get up and all go in at the door nearest to them. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
 
 ```js
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
@@ -2308,7 +2401,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on.
 
 ## People of a crowd who make way for one another and look up as one passes
 
@@ -2609,7 +2702,7 @@ const rows = [
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
 
-**Gives back:** For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+**Gives back:** One for each storey with people.
 
 ## The ball of a match somebody watches
 
@@ -3018,6 +3111,39 @@ const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
 const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt: () => 0, sirens: [[90, 3, -30]], tables: [[4, 0.8, 9]] }));
 places.play(sound, 18.5); // as `also` of `createWorldSound`
 ```
+
+## The people in the houses of a place, by the plans of those houses
+
+`houseJobs` of `motion/towns/house-people.js`. Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open; without one the page does.
+
+```js
+import { createHousePeople, houseJobs } from 'roamwright/motion/towns/house-people.js';
+
+const plan = { name: 'Refectory', at: [40, 12], turn: 0.4, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }] };
+const houses = [{ name: 'refectory', plan, most: 60, middle: [9, 6], reach: 12, rows: [{ room: 'hall', does: 'eat', share: 0.8 }] }];
+const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
+const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
+```
+
+**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
+## The people of a house made by a worker while the page is open
+
+`createLatePeople` of `motion/towns/late-people.js`. People of a place that is told of later than its crowd is made: what a worker reads out of a building's rooms comes when the page is open already. Their figures are there from the first, and nobody sees them until their places have come.
+
+```js
+import { createLatePeople } from 'roamwright/motion/towns/late-people.js';
+import { indoorsOf } from 'roamwright/motion/towns/people-indoors.js';
+
+const people = createLatePeople({
+  most: 90,
+  ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
+  told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
+}); // one of the `movers` of `standWorldPeople`
+```
+
+**Gives back:** `ready` once they are there.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 

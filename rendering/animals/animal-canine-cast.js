@@ -1,8 +1,8 @@
 /**
  * A herd's canine (a street dog, a cat: a breed on the four-legged skeleton, geometry/animals/canine-body.js) cast as still poses for the
  * crowds (animal-herd-cast.js), as the rats of a swarm are: its walk at the herd's pace caught at even moments, and its rests at a
- * halt, each a series from standing to the full of it: nosing at the ground, sitting, lying down. Arithmetic only, so a pool's workers
- * can cast it. Cast at the skeleton's own size (a canine's withers WITHERS model units high); the crowd draws it at its own.
+ * halt, each a series from standing to the full of it: nosing at the ground, sitting, lying upright, asleep on its side or curled up.
+ * Arithmetic only, so a pool's workers can cast it. Cast at the skeleton's own size (a canine's withers WITHERS model units high); the crowd draws it at its own.
  *
  * @level whole
  * @module
@@ -22,7 +22,11 @@ const STEP = 1 / 240, // seconds a step of the cast
   SETTLE = 720, // steps to settle into a gait or a stand
   STEPS = 4, // poses after standing in each rest's series
   SIT_FULL = 0.97, // the share of its sit (or lie) at which a canine counts as down: its bearing eases there and never quite arrives
-  BEARING = { sit: 'sit', lie: 'kneel' }, // the bearing (animal-canine-bearing.js) each rest is cast from
+  // the bearing (animal-canine-bearing.js) each rest is cast from, and which of its channels says how far it is in it
+  BEARING = { sit: ['sit', 1], lie: ['kneel', 2], side: ['side', 15], curl: ['curl', 16] },
+  ASLEEP = new Set(['side', 'curl']), // the rests with its eyes shut,
+  AWAKE = new Set(['sit', 'lie']), // and those in which it listens about it:
+  HEARS = { head: 0.42, ears: 0.45, pricks: -0.3 }, // how far its head and its ears then turn, and how far those go forward, radians
   MIDDLE = 1, // the detail of a herd canine's middle skin (canineBodies): finer rings than its far skin
   FINEST = 2, // the full near skin for the closest beasts within their near distance
   // nosing at the ground: how far the neck's two joints and the head bow at the full of it, radians
@@ -102,14 +106,32 @@ function* stand(canine) {
   yield* settle(i => step(canine, 0, i * STEP));
 }
 
+// It hears something: its head and its ears turned to it, as `cast` takes it; and back.
+function listening({ a }, cast) {
+  const { bones } = a.rig,
+    turned = [
+      [BONE.head, 0, HEARS.head],
+      [BONE.earL, HEARS.pricks, HEARS.ears],
+      [BONE.earR, HEARS.pricks, HEARS.ears],
+    ].map(([bone, x, y]) => ({ at: bones[bone].rotation, x, y }));
+  for (const { at, x, y } of turned) at.set(at.x + x, at.y + y, at.z);
+  a.group.updateMatrixWorld(true);
+  const pose = cast();
+  for (const { at, x, y } of turned) at.set(at.x - x, at.y - y, at.z);
+  a.group.updateMatrixWorld(true);
+  return pose;
+}
+
 // A rest's series: standing, then STEPS poses on to the full of it.
 function* restOf(canine, rest, cast) {
   yield* stand(canine);
   const series = [cast()],
     shut = cast.shut ? new Map([[0, cast.shut()]]) : null,
+    hears = cast.finest && AWAKE.has(rest) ? new Map() : null,
     ended = () => {
-      shut?.set(STEPS, cast.shut());
-      return Object.assign(series, { shut });
+      if (!ASLEEP.has(rest)) shut?.set(STEPS, cast.shut());
+      hears?.set(STEPS, listening(canine, cast.finest));
+      return Object.assign(series, { shut, hears });
     },
     bones = canine.a.rig.bones;
   if (rest === 'sniff') {
@@ -124,14 +146,16 @@ function* restOf(canine, rest, cast) {
     return ended();
   }
   // sitting or lying down: its bearing eases into it, caught as it passes each step of the way
-  const channel = rest === 'sit' ? 1 : 2;
-  canine.a.pose = BEARING[rest];
+  if (ASLEEP.has(rest) && canine.a.rig.breed.kin !== 'canine')
+    throw new RangeError(`Only a canine rests "${rest}"; a ${canine.a.rig.breed.kin} can sit, lie`);
+  const [pose, channel] = BEARING[rest];
+  canine.a.pose = pose;
   let t = 0;
   for (let k = 1; k <= STEPS; k++)
     for (let guard = 0; guard < 2400; guard++) {
       step(canine, 0, (t += STEP));
       if (canine.a.hs[channel] >= (SIT_FULL * k) / STEPS) {
-        series.push(cast());
+        series.push(cast(ASLEEP.has(rest) && k > STEPS / 2 ? 'asleep' : ''));
         yield;
         break;
       }
@@ -145,7 +169,7 @@ function* restOf(canine, rest, cast) {
  *
  * @param {{ look: object, size: number, speed: number, moments: number, rests: string[], levels?: Array<{ skin: number }> }} input look: its look (`canineBodies`);
  *   size: the crowd's size of it (its withers against WITHERS model units); speed: the herd's pace, metres a second at that size;
- *   moments: how many moments of its walk are cast; rests: what it does at a halt ('sniff', 'sit' or 'lie'); levels: requested LOD levels (if any asks for `skin: 2`, the full near skin is cast too).
+ *   moments: how many moments of its walk are cast; rests: what it does at a halt ('sniff', 'sit', 'lie' upright, or, of a canine alone, asleep on its 'side' or in a 'curl'); levels: requested LOD levels (if any asks for `skin: 2`, the full near skin is cast too).
  * @param {import('../../geometry/animals/animal-options.js').AnimalKitOptions} [options]
  * @returns {Generator<void, object>} Its value at the end: `skins`, `skin`, and the rests and the walk.
  */
