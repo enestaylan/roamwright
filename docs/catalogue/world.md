@@ -686,6 +686,28 @@ import { createFarShadow } from 'roamwright/rendering/shadows/far-shadow.js';
 const far = createFarShadow({ scene, camera, direction, ground: () => 0, config: { half: 900, depth: 3000 }, mapSize: 1024 });
 ```
 
+## Somebody of my own making who stands in a place of my world and turns to whoever comes near
+
+`standPerson` of `rendering/people/standing-person.js`. Somebody of one's own who stands in their place in a world: a guide at a gate, a keeper beside a door, a man by a statue. A worker builds them, their shapes go to the card a part in each frame, nobody walks through them, and they heed what goes on about them. Who they are, where they stand and what they look at is told.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { standPerson } from 'roamwright/rendering/people/standing-person.js';
+
+// `keeper` is one of the people of the worker's `personJobs`; `build` is the `build` of `createWorld`, given the world
+const build = world => {
+  const keeper = standPerson(world, {
+    name: 'keeper',
+    make: bodies => createPerson({ seed: 3, age: 55 }, { bodies }),
+    at: { x: 4, z: -7, yaw: Math.PI },
+    heeds: { near: 3, sights: [{ x: 0, y: 2, z: -30 }] },
+  });
+  return seconds => keeper.update(seconds); // once a frame
+};
+```
+
+**Gives back:** `ready` is kept with them once they stand. `update` goes once a frame: the seconds since the last, and the bodies of whoever moves about. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## Sound: wind, sea, rain, birds, talk and steps
 
 `createWorldSound` of `runtime/sound/world-sound.js`. What a small world sounds like: wind that grows with height and with the speed one flies at, the sea at its shore, rain, talk among the houses by day, songbirds in the open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.

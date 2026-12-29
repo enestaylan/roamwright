@@ -29,8 +29,11 @@ const manyOf = (ribbon, thick) => (ribbon > 1 ? Math.max(1, Math.round(lerp(1, r
  */
 const hiddenIn = (ribbon, layer, chance) => ribbon > 1 && layer < UNDER.layer && chance() > UNDER.kept;
 
-/** What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, or a single hair. */
-const STRAND = { lock: 0, heavy: -1, single: 1 },
+/**
+ * What a strand is to its material: a lock of many hairs, one that hangs together by its weight almost to its end, one whose hairs were trimmed and end nearly
+ * together, or a single hair. A heavy or trimmed ribbon that stands for several locks holds their number too, added to its kind.
+ */
+const STRAND = { lock: 0, heavy: -1, trimmed: -100, single: 1 },
   SEEDS = 32000, // how many locks can be told from each other
   FULL = 1000, // along a ribbon, in its coordinate
   WIDTH = 100, // across it: half its breadth there, in hundredths of a millimetre, less than nothing on its one side
@@ -199,6 +202,7 @@ function drawLock(
     held = [],
     pale = sstep(PALE.from, PALE.to, 0.3 * colour[0] + 0.59 * colour[1] + 0.11 * colour[2]),
     own = lerp(tone, 1, PALE.clears * pale);
+  const stuff = kind === STRAND.trimmed ? kind - many : many > 1 ? STRAND.heavy * many : kind;
   mesh.locks.push(mesh.corners.length);
   let before = -1;
   for (let i = 0; i <= last; i++) {
@@ -229,7 +233,7 @@ function drawLock(
         t * FULL,
         lerp(shade(t), 1, PALE.shaded * pale) * 255,
         seed,
-        { run, kind: many > 1 ? STRAND.heavy * many : kind },
+        { run, kind: stuff },
         held,
       );
     }
