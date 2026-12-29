@@ -184,7 +184,7 @@ test('ios-sim.sh: records pid in SIM_QUIET_FILE, breaks stale quiet+turn locks a
   stub('lsof', '#!/bin/sh\nexit 1\n');
   stub(
     'python3',
-    `#!/bin/sh\n[ "$1" = "-" ] && exit 0\nprintf 'GET /?r=location/test&mute&q=medium \\nGET /app/main.js?x" 200\\n'\n/bin/sleep 60\n`,
+    `#!/bin/sh\n[ "$1" = "-" ] && exit 0\nprintf 'GET /?r=location/test&mute&quality=medium \\nGET /app/main.js?x" 200\\n'\n/bin/sleep 60\n`,
   );
   stub(
     'xcrun',
