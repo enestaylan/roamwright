@@ -23,7 +23,7 @@ import { createHash } from '../../math/numbers/random.js';
 
 /**
  * @typedef {object} FrontBalconies
- * @property {number} [every=7] Metres from the middle of one to the next. @property {number[]} [at] In place of that their middles, metres from the wall's left end as seen from outside, below nought from its right end.
+ * @property {number} [every=7] Metres from the middle of one to the next. @property {(number | { at: number, wide: number })[]} [at] In place of that their middles, metres from the wall's left end as seen from outside, below nought from its right end; `{ at, wide }` is one of its own breadth.
  * @property {number} [wide=4] @property {number} [depth=1.25] How far they stand out.
  * @property {number} [from=1] The first storey that has them, 0 the ground floor. @property {number} [to] And the last.
  * @property {number} [least=0] Fronts shorter than this have none, metres.
@@ -53,11 +53,13 @@ export function balconyPlaces(told, { length, levels, lowest = 0 }) {
     room = length - CLEAR * 2;
   if (length < least || room < Math.min(wide, 1.6)) return [];
   const count = Math.max(1, Math.floor((room - wide) / every) + 1),
-    middles = at?.map(u => (u < 0 ? length + u : u)) ?? Array.from({ length: count }, (_, i) => length / 2 + (i - (count - 1) / 2) * every),
+    middles = at ?? Array.from({ length: count }, (_, i) => length / 2 + (i - (count - 1) / 2) * every),
     places = [];
   for (let storey = lowest + from; storey + 1 < levels.length && storey <= lowest + to; storey++)
-    for (const middle of middles) {
-      const [u0, u1] = [Math.max(CLEAR, middle - wide / 2), Math.min(length - CLEAR, middle + wide / 2)];
+    for (const place of middles) {
+      const own = typeof place === 'number' ? { at: place, wide } : place,
+        middle = own.at < 0 ? length + own.at : own.at,
+        [u0, u1] = [Math.max(CLEAR, middle - own.wide / 2), Math.min(length - CLEAR, middle + own.wide / 2)];
       if (u1 - u0 > 1) places.push({ u0, u1, storey });
     }
   return places;

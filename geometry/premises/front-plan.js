@@ -20,7 +20,8 @@ import { balconyDoors, balconyPlaces } from './front-balconies.js';
 /**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
- * @property {number[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside.
+ * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside; one that differs from the others is told as `{ at, width, sill, ... }`,
+ *   with whatever of these words it has of its own.
  * @property {number} [width=1.2] Of one window.
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
@@ -103,15 +104,15 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
     const here = frontWith(whole, storey < lowest ? front.cellar : own),
       { windows, margin } = here;
     if (!windows) continue;
-    const { every, width, group, gap, sill, head, span, band } = windows,
-      room = length - margin * 2,
-      foot = levels[storey] + sill,
-      top = levels[Math.min(levels.length - 2, storey + span - 1)] + head;
+    const { every, width, group, gap, band } = windows,
+      room = length - margin * 2;
     if (room < Math.min(width, 0.5)) continue;
-    const add = (u0, u1) => {
+    const add = (u0, u1, words = windows) => {
+      const foot = levels[storey] + words.sill,
+        top = levels[Math.min(levels.length - 2, storey + words.span - 1)] + words.head;
       if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
       if (balconies.some(at => at.storey === storey && at.u0 < u1 + 0.1 && at.u1 > u0 - 0.1)) return;
-      holes.push({ ...windows, kind: 'window', u0, u1, v0: foot, v1: top, storey });
+      holes.push({ ...words, kind: 'window', u0, u1, v0: foot, v1: top, storey });
     };
     if (band) {
       const count = Math.max(1, Math.round(room / every));
@@ -121,15 +122,19 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
     const wide = group * width + (group - 1) * gap,
       count = Math.max(1, Math.floor((room - wide) / every) + 1),
       begins = length / 2 - ((count - 1) * every) / 2;
-    if (wide > room + 0.01) {
+    if (!windows.at && wide > room + 0.01) {
       add((length - Math.min(room, width)) / 2, (length + Math.min(room, width)) / 2);
       continue;
     }
-    for (const middle of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every))
-      for (let k = 0; k < group; k++) {
-        const u0 = middle - wide / 2 + k * (width + gap);
-        add(u0, u0 + width);
+    for (const place of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every)) {
+      const { at, ...own } = typeof place === 'number' ? { at: place } : place,
+        words = { ...windows, ...own },
+        from = at - (words.group * words.width + (words.group - 1) * words.gap) / 2;
+      for (let k = 0; k < words.group; k++) {
+        const u0 = from + k * (words.width + words.gap);
+        add(u0, u0 + words.width, words);
       }
+    }
   }
   // a storey skipped by the windows of the one below has none of its own
   return holes

@@ -273,6 +273,22 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   assert.ok(cellarWindows({ ...SMALL_HOUSE, storeys: [{ ...cellar, front: { windows: {} } }, ...above] }).length > 8);
 });
 
+test('one wall may have windows and balconies of several breadths, each at its place', () => {
+  const holes = planFront(
+    {
+      windows: { width: 1, sill: 0.8, head: 2.6, at: [6, { at: 2, width: 3, sill: 0, panes: [3, 2] }, 9] },
+      balconies: { from: 1, at: [2, { at: -3, wide: 3 }] },
+    },
+    { length: 14, levels: [0, 3.4, 6.8] },
+  );
+  assert.deepEqual(
+    holes.filter(({ storey }) => !storey).map(({ u0, u1, v0, panes }) => [u0, u1, v0, panes[0]]),
+    [[0.5, 3.5, 0, 3], [5.5, 6.5, 0.8, 2], [8.5, 9.5, 0.8, 2]], // prettier-ignore
+  );
+  const [first, second] = holes.filter(({ isOnto }) => isOnto).map(({ u0, u1 }) => (u0 + u1) / 2);
+  assert.ok(Math.abs(first - 2.125) < 1e-9 && Math.abs(second - 11) < 1e-9);
+});
+
 test('the floor of a room stays in the room where walls of two thicknesses all but lie in one line, or its plan narrows to a point', () => {
   const plan = {
       ...{ name: 'askew', at: [0, 0], y: 0 },
