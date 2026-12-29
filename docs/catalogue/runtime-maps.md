@@ -39,6 +39,23 @@ console.log(map.zoom, map.cx, toggleMapLayer(map, 'roads')); // the last: false,
 
 **Gives back:** The panel's record.
 
+## A mark on the world's map that opens a map of its own, or takes the visitor there
+
+`linkCharts` of `runtime/maps/chart-links.js` ([Matter and motion](matter.md)). The way from a mark on a great map to the place it stands for: a mark that has a small chart of its own, of an island or a town, opens that place once there is one to go to. The marks given are left as they are, so one survey may serve several books or eras.
+
+```js
+import { linkCharts } from 'roamwright/runtime/maps/chart-links.js';
+
+const { marks, sites } = linkCharts([{ n: 'The skerry', x: 12, y: 40, chart: { id: 'skerry' } }], {
+  placeOf: ({ chart }) => ({ id: chart.id, space: 'skerryLand', off: [0, 0], fly: true }),
+  isLand: space => space === 'mainland',
+  standsAlone: space => space === 'skerryLand',
+});
+// marks[0].go is 'skerry', its chart's space 'skerryLand', and sites.skerryLand is [12, 40]
+```
+
+**Gives back:** The marks, with `go` where one leads to a place, and where on the sheet each place of its own stands.
+
 ## Coasts, ranges and woods of a drawn map as plain points, for a worker or a test
 
 `routeLength` of `runtime/maps/map-relief.js` ([A page](page.md)). Pure cartographic relief generation and terrain-sheet pixel shading: coastline fractalisation, mountain-range peak placement, forest/dune scatter, route midpoints, and hillshaded or parchment terrain-grid colours. Worker-safe: imports nothing of Three.js or the DOM.
@@ -94,5 +111,4 @@ console.log(bearingOf(10, 0), distanceText(roundedDistance(343)), inSentence('Th
 
 ## Public, without an example yet
 
-- `runtime/maps/chart-links.js`: The way from a mark on a great map to the place it stands for: a mark that has a small chart of its own, of an island or a town, opens that place once there is one to go to.
 - `runtime/maps/map-view.js`: Pure map view framing, sizing, zoom bounds, marker hit-testing, marker clustering, and orthogonal rectangle-union outlining.

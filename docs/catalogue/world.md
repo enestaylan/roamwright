@@ -30,6 +30,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createDayCycle` of `rendering/sky/day-cycle.js`: [its smallest example](rendering-sky.md#a-day-that-goes-round-sun-moon-haze-and-shadow).
 
+## A film to pause, and to jump to any second of it
+
+`createScenePlayer` of `runtime/films/scene-player.js`: [its smallest example](runtime-films.md#a-film-to-pause-and-to-jump-to-any-second-of-it).
+
 ## A film with people in it, told as data
 
 `createFilmStage` of `rendering/films/film-stage.js`: [its smallest example](rendering-films.md#a-film-with-people-in-it-told-as-data).
@@ -118,9 +122,17 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createVisitorBird` of `rendering/animals/visitor-bird.js`: [its smallest example](rendering-animals.md#a-visitor-who-flies-as-a-bird-and-sees-a-little-of-it).
 
+## A visitor who goes through a door into a room and comes back out
+
+`createPassage` of `runtime/visitor/passage.js`: [its smallest example](runtime-visitor.md#a-visitor-who-goes-through-a-door-into-a-room-and-comes-back-out).
+
 ## A visitor who is handed to a film and set down again after it
 
 `createFilmVisitor` of `motion/films/film-visitor.js`: [its smallest example](motion-films.md#a-visitor-who-is-handed-to-a-film-and-set-down-again-after-it).
+
+## A visitor who travels to a named place not to land inside a wall or a tree
+
+`clearEyeFromObstacles` of `runtime/visitor/place-set-down.js`: [its smallest example](runtime-visitor.md#a-visitor-who-travels-to-a-named-place-not-to-land-inside-a-wall-or-a-tree).
 
 ## A visitor who walks, swims, climbs steps and flies
 
@@ -177,6 +189,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Clouds with depth for a few thousand pixels a frame
 
 `createCloudDome` of `rendering/sky/cloud-dome.js`: [its smallest example](rendering-sky.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame).
+
+## Every place a film will show loaded before it begins, and its captions timed
+
+`createZonePreparer` of `runtime/films/scene-zones.js`: [its smallest example](runtime-films.md#every-place-a-film-will-show-loaded-before-it-begins-and-its-captions-timed).
 
 ## Everything back in its place after a film
 
@@ -241,6 +257,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## People of a film who are there from the start and get their bodies only when they come near
 
 `createStandIn` of `rendering/films/cast-stage.js`: [its smallest example](rendering-films.md#people-of-a-film-who-are-there-from-the-start-and-get-their-bodies-only-when-they-come-near).
+
+## Places in a film's script written from the scene's middle, or by somebody's name
+
+`resolveScenePos` of `runtime/films/scene-script.js`: [its smallest example](runtime-films.md#places-in-a-films-script-written-from-the-scenes-middle-or-by-somebodys-name).
 
 ## Rain that slants with the wind
 
@@ -337,6 +357,14 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## The way of the sun and the moon through a day
 
 `createSunMoonCycle` of `rendering/sky/daylight.js`: [its smallest example](rendering-sky.md#the-way-of-the-sun-and-the-moon-through-a-day).
+
+## To fade the page to black, move the visitor and fade in again
+
+`createCurtain` of `runtime/loading/curtain.js`: [its smallest example](runtime-loading.md#to-fade-the-page-to-black-move-the-visitor-and-fade-in-again).
+
+## To play a film in the world and put the visitor back where he was
+
+`createSceneDirector` of `runtime/films/scene-director.js`: [its smallest example](runtime-films.md#to-play-a-film-in-the-world-and-put-the-visitor-back-where-he-was).
 
 ## To say what each key does, and when
 

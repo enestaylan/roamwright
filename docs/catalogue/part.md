@@ -2742,6 +2742,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createGroundMarks` of `rendering/land/ground-marks.js`: [its smallest example](rendering-land.md#footprints-scorched-and-bloodied-earth).
 
+## Footsteps that sound of wood, stone, sand or shallow water
+
+`createSurfaceClassifier` of `runtime/sound/foley-surface.js`: [its smallest example](runtime-sound.md#footsteps-that-sound-of-wood-stone-sand-or-shallow-water).
+
 ## Frozen puddles between the stones of a floor, or ice that ran down a wall
 
 `iceGlaze` of `geometry/land/ice-glaze.js`: [its smallest example](geometry-land-g-l.md#frozen-puddles-between-the-stones-of-a-floor-or-ice-that-ran-down-a-wall).
@@ -3817,6 +3821,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The way of a star that falls into the sea, and the wave after it
 
 `createImpactPath` of `motion/physics/sky-impact.js`: [its smallest example](motion-physics.md#the-way-of-a-star-that-falls-into-the-sea-and-the-wave-after-it).
+
+## The windows of a town to go dark one by one as people go to bed
+
+`litShare` of `math/light/lit-share.js`: [its smallest example](math-light.md#the-windows-of-a-town-to-go-dark-one-by-one-as-people-go-to-bed).
 
 ## The windows, bands and piers of a school, an office, a hospital or a hall as data
 

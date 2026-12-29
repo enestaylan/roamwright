@@ -59,6 +59,18 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## People whose bodies are built off the page before anybody sees them
+
+`createBodyOrders` of `runtime/workers/figure-orders.js` ([Wholes](whole.md)). People's bodies ordered from a worker pool ahead of need: building one is pure arithmetic (geometry/people/figure-body.js), the largest a page would do in a frame when someone first comes into sight. An order is asked for as soon as a person (or a crowd's look) is likely to be seen and is bound when it has come, a few a frame; the page never waits for one in a frame. Where workers cannot be had, or an order fails, the page builds the bodies itself.
+
+```js
+import { createBodyOrders } from 'roamwright/runtime/workers/figure-orders.js';
+
+const { orderBodies } = createBodyOrders({ pooled: () => false, ready() {}, run: async () => [] }); // a page's own pool is `createWorkerPool`'s
+```
+
+**Gives back:** readyBodies(): has every worker fetch the job's script before the first order. orderBodies(look, seed, lods): the order of a person's bodies, those of `lods` (FAR_BODY or NEAR_BODY), whose `bodies` are null until they come (in the order of `lods`), whose `failed` is true if they never will, and whose `done` is kept either way; or null where workers cannot be had. orderCrowdLook(look, seed): the same, of a crowd's look. orderAhead(look, seed): sends for a crowd's look before there is a crowd; the first orderCrowdLook of that look and seed from any orders of this pool is given that order. orderAllAhead(asked, atOnce): the same for a list of `[look, seed]`, no more than `atOnce` of them with the workers at a time; one that a crowd asks for before its turn goes at once.
+
 ## Rows of a grid baked on a worker and put back in their place
 
 `cutRows` of `runtime/workers/grid-rows.js` ([Matter and motion](matter.md)). Rows of baked grids, cut out to be sent from a worker and put back in their place on the page. A grid is a typed array of `rows` rows, with any number of values to a row (a height, three of a normal, four of a cover).
@@ -112,7 +124,6 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 
 ## Public, without an example yet
 
-- `runtime/workers/figure-orders.js`: People's bodies ordered from a worker pool ahead of need: building one is pure arithmetic (geometry/people/figure-body.js), the largest a page would do in a frame when someone first comes into sight.
 - `runtime/workers/region-pass-lay.js`: The page's side of the places whose builders run whole as one pass (`createRegionPass`): it asks a pool for a pass, on a worker where there are workers and on the page where none answers, and lays what comes back.
 - `runtime/workers/region-pass.js`: A place's builders run whole as one pass, on a worker of a pool or on the page, and what they make is handed back as plain data (structured-clone safe) for the page to lay (`createRegionPasses`).
 - `runtime/workers/run-here.js`: Work that a pool of workers would do, done on the page.

@@ -402,6 +402,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `bindRunLook` of `rendering/animals/herd-run-poses.js`: [its smallest example](rendering-animals.md#a-running-herds-look-shared-by-several-herds).
 
+## A set that is built only when the visitor comes near, a slice to a frame
+
+`createSetFrame` of `runtime/loading/lazy-sets.js`: [its smallest example](runtime-loading.md#a-set-that-is-built-only-when-the-visitor-comes-near-a-slice-to-a-frame).
+
 ## A shelter of rags, an awning over a street, a crumbled wall or a stone fence
 
 `createCampShelters` of `geometry/towns/camp-shelters.js`: [its smallest example](geometry-towns-a-f.md#a-shelter-of-rags-an-awning-over-a-street-a-crumbled-wall-or-a-stone-fence).
@@ -1402,6 +1406,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `holdsSort` of `motion/troops/troop-find.js`: [its smallest example](motion-troops.md#to-find-the-soldiers-or-the-horses-of-one-sort-among-a-scenes-troops).
 
+## To know where a worker has built the market stalls, to cover them at night
+
+`createStallNotes` of `runtime/towns/stall-notes.js`: [its smallest example](runtime-towns.md#to-know-where-a-worker-has-built-the-market-stalls-to-cover-them-at-night).
+
 ## To know who of a crowd is in the picture, in the water's mirror or throws a shadow into it
 
 `createCrowdVisibility` of `rendering/people/crowd-visibility.js`: [its smallest example](rendering-people.md#to-know-who-of-a-crowd-is-in-the-picture-in-the-waters-mirror-or-throws-a-shadow-into-it).
@@ -1465,6 +1473,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Where the gates, ramps and steps of a city built in terraces go
 
 `createTerraceFrame` of `geometry/towns/fort-terrace-plan.js`: [its smallest example](geometry-towns-a-f.md#where-the-gates-ramps-and-steps-of-a-city-built-in-terraces-go).
+
+## Which house of a town catches fire when, with the wind behind it
+
+`planDistrictFire` of `runtime/towns/district-fire.js`: [its smallest example](runtime-towns.md#which-house-of-a-town-catches-fire-when-with-the-wind-behind-it).
 
 ## Whole houses for the plots of a town: storeys, colours, domes and roof rooms
 

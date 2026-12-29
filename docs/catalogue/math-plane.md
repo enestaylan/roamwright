@@ -33,6 +33,31 @@ street.at(20, 2.5); // [20, -2.5, 2.5]: 20 m along it, 2.5 m to its right, and t
 
 **Gives back:** `[u, v, height]` so many metres along it and `side` metres to the right of its way, u to the right of v as x is of y; past either end it runs on as its last leg does, at that end's height.
 
+## A point so many metres along a road, and which way the road goes there
+
+`stripBeside` of `math/plane/ways.js` ([Matter and motion](matter.md)). Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
+
+```js
+import { stripBeside, wayThrough } from 'roamwright/math/plane/ways.js';
+
+const road = wayThrough([[0, 0], [40, 5], [90, -10]]);
+const strip = stripBeside([[0, 0], [40, 5], [90, -10]], 3); // the ground along its right side
+```
+
+**Gives back:** The line and its other edge, back to its beginning. **Shown by:** [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+
+## A smooth road, river or wall through a few points
+
+`spacedCurve` of `math/plane/curve.js` ([Matter and motion](matter.md)). A smooth curve through a line of [x, z] points: a centripetal Catmull-Rom spline, walked at even steps of its length.
+
+```js
+import { spacedCurve } from 'roamwright/math/plane/curve.js';
+
+const line = spacedCurve([[0, 0, 0], [40, 2, 10], [60, 1, 50]], 2); // a point every two metres
+```
+
+**Gives back:** The points, both ends included. **Shown by:** [bilkent/buildings/sb.js](../../examples/bilkent/buildings/sb.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
 
 `plotOnStreet` of `math/plane/plots.js` ([Parts](part.md)). The plots of a town's plan: a building set beside its street and turned to it, the ground each one keeps free of houses, and the ground a town gained when a stretch of its wall was moved. Plain arithmetic with no state, so that a world's data hold the few measures and take the rest from here. A plan's points are `[u, v]`, u east and v north; a building's `rot` turns it from facing south.
@@ -167,6 +192,19 @@ const posts = steppedLine(rim, 7);
 
 **Gives back:** `[x, y]`, not closed.
 
+## The place of a door or a chair told from the house it belongs to, however that is turned
+
+`turnedAbout` of `math/plane/turned.js` ([Matter and motion](matter.md)). Places told from another place: a point of a frame turned about a spot of the ground, and the ground read from a spot of its own. Pure and worker-safe.
+
+```js
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
+
+const ofHouse = turnedAbout(40, -12, 0.6);
+const [x, z] = ofHouse(2, 4); // two metres along its front and four out
+```
+
+**Gives back:** Where a point of the frame lies, `[x, z]`.
+
 ## The plan of a maze, whole or in ruins, for hedges or walls
 
 `mazeWalls` of `math/plane/maze.js` ([Matter and motion](matter.md)). The plan of a maze: the walls left standing between the cells of a grid, every cell reached by one way and as many blind ends as the carving leaves; or of its ruin, where time has breached some of them. What the walls are, hedges, courses of stone or ditches, is for whoever builds it.
@@ -250,6 +288,32 @@ console.log(places.length); // 20: fewer where there is no room for so many
 
 **Gives back:** `[x, z]` of each.
 
+## To know whether a point lies in a field, how large it is, or its outline drawn in by a metre
+
+`insidePolygon` of `math/plane/polygon.js` ([Matter and motion](matter.md)). Outlines on the ground plan: how large one is, whether a point lies in it, where two lines cross, and the same outline drawn in or out by a distance to each side. For plots, blocks, houses and the storeys that step back above them.
+
+```js
+import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
+
+const field = [[0, 0], [0, 20], [30, 20], [30, 0]];
+const isInside = insidePolygon(field, 12, 5);
+const inner = insetPolygon(field, 1); // told the other way round, it is drawn out
+```
+
+**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/country.js](../../examples/bilkent/country.js).
+
+## To know whether two houses or carts, turned as they stand, overlap
+
+`rectangleCorners` of `math/plane/rectangles.js` ([Matter and motion](matter.md)). Turned rectangles on the ground plan: how far a point is from one, where its corners are, and whether two overlap. For houses, carts and anything else that is placed as a box seen from above.
+
+```js
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+
+const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
+```
+
+**Gives back:** The corners as [x, z], in order round it.
+
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
 `createOutlineField` of `math/plane/outline-field.js` ([Matter and motion](matter.md)). Which of many outlines a place lies in: the houses of a town, the blocks and squares of a map. Asked of each outline in turn, a town of two hundred houses takes a crowd's planning most of a second; here only those near by are asked.
@@ -268,15 +332,10 @@ over(20, 5); // -1: none
 
 - `math/plane/cell-key.js`: One key for a cell of a grid, for a Map of what stands in each cell (colliders, buckets of points).
 - `math/plane/circle-clearances.js`: How large the circles round a group of points may be before they meet, for spacing people, trees or tents once as they are laid out.
-- `math/plane/curve.js`: A smooth curve through a line of [x, z] points: a centripetal Catmull-Rom spline, walked at even steps of its length.
 - `math/plane/delaunay.js`: A Delaunay triangulation of points in the plane: the triangles whose circumscribed circles hold no other point, which are the best shaped the points allow.
-- `math/plane/polygon.js`: Outlines on the ground plan: how large one is, whether a point lies in it, where two lines cross, and the same outline drawn in or out by a distance to each side.
-- `math/plane/rectangles.js`: Turned rectangles on the ground plan: how far a point is from one, where its corners are, and whether two overlap.
 - `math/plane/slopes.js`: Slopes over a ground plan, as roofs have them: the plane through three points, and the long thin block that rides a ridge, each in the form that `solidUnder` (motion/solids/sloped-solid.js) takes.
 - `math/plane/taut-line.js`: A line drawn taut round points in a plane: what a belt, or cloth thrown over someone, first touches.
-- `math/plane/turned.js`: Places told from another place: a point of a frame turned about a spot of the ground, and the ground read from a spot of its own.
 - `math/plane/wandering-path.js`: Paths that wander: a winding line from a start and a heading, for cracks, roots, rivulets and trails.
-- `math/plane/ways.js`: Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph.
 
 ## Inner parts that several share
 

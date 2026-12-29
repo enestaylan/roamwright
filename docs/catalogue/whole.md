@@ -546,6 +546,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createScorpionFigure` of `rendering/animals/scorpion-figure.js`: [its smallest example](rendering-animals.md#one-scorpion-close-up-or-two-locked-together).
 
+## People whose bodies are built off the page before anybody sees them
+
+`createBodyOrders` of `runtime/workers/figure-orders.js`: [its smallest example](runtime-workers.md#people-whose-bodies-are-built-off-the-page-before-anybody-sees-them).
+
 ## Rocks or things strewn over whatever ground a scene is shown on
 
 `thingsOnGround` of `rendering/land/things-on-ground.js`: [its smallest example](rendering-land.md#rocks-or-things-strewn-over-whatever-ground-a-scene-is-shown-on).

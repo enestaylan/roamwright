@@ -158,6 +158,43 @@ travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
 
 **Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
 
+## A visitor who goes through a door into a room and comes back out
+
+`createPassage` of `runtime/visitor/passage.js` ([A world](world.md)). Takes a visitor from one space of a world to another and back, behind the dark: into a room or a vision set apart from the land, through a second room by a door, out again to where they stood, and from one land to the next.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { handOn } from 'roamwright/motion/people/figure-link-place.js';
+import { createCurtain } from 'roamwright/runtime/loading/curtain.js';
+import { createPassage } from 'roamwright/runtime/visitor/passage.js';
+
+const spaces = { land: { id: 'land', ground: groundAt }, hut: { id: 'hut', ground: groundAt, spawn: { x: 0, z: 2, yaw: 0 } } };
+let here = spaces.land;
+const passage = createPassage({
+  page: { mode: 'play', fly: false },
+  places: { spaces, root: spaces.land, current: () => here, isLand: id => id === 'land', isRoom: id => id === 'hut', nameOf: id => id, ensure: async () => {}, show: to => (here = to), release() {} },
+  visitor: { at: player, eye: 1.7, place: (x, z, yaw) => Object.assign(player, { x, z, yaw }), look() {}, setFly() {} },
+  ...{ curtain: createCurtain({ element: () => document.createElement('div') }), screen: { clear() {}, progress() {}, done() {}, handOn() {}, say() {} } },
+  stageArrival: async ({ place }) => place(),
+});
+await passage.enter('hut'); // behind the dark; `passage.leave()` brings him back to where he stood
+```
+
+**Gives back:** - `enter(id, { at, out, stand })` resolves when the visitor is there. `at`: another of the space's ways in (`spawns`). `out`: where leaving it sets them down instead of where they stood (`{ x, y, z, yaw }`, the eye's height for `y`): outside the doorway they went in by. `stand()`: sets them down elsewhere in the space, behind the dark, which stays until it resolves. - `enterLand(id)`: with no dark and no arrival; the caller places the visitor and has made sure the land stands. - `leave(door)`: back to where they stood. `leaveTo(x, y, z, yaw)`: to a spot of the land it was entered from. - `setSpace(space, keepFrom)`: only what is drawn and walked on changes; `keepFrom` keeps the space left standing. - `lost()`: a space could not be built. `failed(name, error)`: a journey that asked for one tells the visitor.
+
+## A visitor who travels to a named place not to land inside a wall or a tree
+
+`clearEyeFromObstacles` of `runtime/visitor/place-set-down.js` ([A world](world.md)). Where a visitor is set down when travelling to a named place inside a space of its own (a room in a hold, a ship's deck, a clearing in a vision), and which way they look.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { clearEyeFromObstacles } from 'roamwright/runtime/visitor/place-set-down.js';
+
+const pose = clearEyeFromObstacles({ pose: { x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 }, ground: groundAt, blockedEye: (x, y, z) => Math.hypot(x, z) < 1 });
+```
+
+**Gives back:** `x`, `y`, `z`, `yaw`, `pitch`, `flying`, `changed`.
+
 ## Going from one land to another, each a page of its own
 
 `createCrossing` of `runtime/visitor/crossing.js` ([A page](page.md)). Going from a page that holds one land to a page that holds another. A world too large for one page is held a land at a time: leaving for another land loads the page afresh, and a note kept for the next page says which land to raise, what to do on arriving, and what the visitor brings with them. The note stays until the visitor has arrived: a page that the browser loads again meanwhile (a phone short of memory, a picture the graphics card dropped) goes on to the same place.
@@ -302,5 +339,3 @@ placeSpot({ off: [4, -10], arrive: [4, 2] }, { x: 100, z: 200 }); // { x: 104, z
 
 - `runtime/visitor/doorways.js`: Pure doorway exit-spot finder and proximity re-arm/entry trigger helpers for enterable buildings.
 - `runtime/visitor/marker-framing.js`: Where one who travels to a marker stands: near enough, with the marker in the picture and nothing before it.
-- `runtime/visitor/passage.js`: Takes a visitor from one space of a world to another and back, behind the dark: into a room or a vision set apart from the land, through a second room by a door, out again to where they stood, and from one land to the next.
-- `runtime/visitor/place-set-down.js`: Where a visitor is set down when travelling to a named place inside a space of its own (a room in a hold, a ship's deck, a clearing in a vision), and which way they look.

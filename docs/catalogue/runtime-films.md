@@ -8,6 +8,20 @@ title: runtime/films
 
 Every module of `runtime/films/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A film to pause, and to jump to any second of it
+
+`createScenePlayer` of `runtime/films/scene-player.js` ([A world](world.md)). A scene's player: pausing it, and seeking to any second of it behind a curtain, for the bar (`runtime/films/scene-player-bar.js`) and the keys that ask.
+
+```js
+import { createScenePlayer } from 'roamwright/runtime/films/scene-player.js';
+
+const playback = { ev: null, t: 0 };
+const film = createScenePlayer({ playback, restage: () => (playback.t = 0), setCurtain() {}, showCaption() {}, sound: { muted: false, mute() {} } });
+film.togglePause();
+```
+
+**Gives back:** `seekTo(seconds)`, `togglePause()`, `tick()` (each held frame), `reset()` (a scene begun or ended), `finishUnseenSteps()` (after steps run unseen by others), `setWorldStep(step)` (one unseen update of the world by `dt` seconds, and whether it is only passed through), and what stands: `paused`, `seeking`, `settling`, `target`.
+
 ## A film's caption that never lies over a face
 
 `createCaptionKeeper` of `runtime/films/caption-keeper.js` ([A page](page.md)). Keeps the words under a film clear of its people's faces: it reads where the caption stands on the page, who faces the lens and what else lies over the picture, asks `createCaptionPlacer` (`runtime/films/caption-place.js`) for the place, and moves the caption there, at once at a cut and gliding within a shot.
@@ -82,6 +96,35 @@ spots; // [[2, 1, 0], [5, 1, 0]]
 ```
 
 **Gives back:** `spots` as `[east, south, up]` from the film's place, metres.
+
+## Every place a film will show loaded before it begins, and its captions timed
+
+`createZonePreparer` of `runtime/films/scene-zones.js` ([A world](world.md)). Scene anchor resolution, multi-zone pre-streaming collector, and caption timing helpers. Pure runtime module with zero Three.js or DOM dependencies.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createZonePreparer } from 'roamwright/runtime/films/scene-zones.js';
+
+const prepare = createZonePreparer({
+  ...{ playback: { A: { x: 10, y: 0, z: 0 } }, spaces: { land: { ground: groundAt } }, orderSeenFrom() {}, nearDetailAt: async () => {} },
+  anchorAt: (film, key, out) => Object.assign(out, { x: 500, z: 0 }),
+});
+```
+
+## Places in a film's script written from the scene's middle, or by somebody's name
+
+`resolveScenePos` of `runtime/films/scene-script.js` ([A world](world.md)). Scene script coordinate resolution and step-analysis helpers: resolves anchor-relative positions, named places, `['ground', offset]` heights, continuous walks, prop-carried moves, and blast wear. Pure runtime module with zero Three.js or DOM dependencies.
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { resolveScenePos } from 'roamwright/runtime/films/scene-script.js';
+
+const actors = { hero: { x: 4, y: 0, z: -2, height: 1.8, yaw: 0 } };
+const at = resolveScenePos('hero:eyes', { x: 0, y: 0, z: 0 }, actors, groundAt, () => null, null, new THREE.Vector3());
+```
+
+**Gives back:** The populated `out` object.
 
 ## Places that stand only at some chapters of a story
 
@@ -188,6 +231,23 @@ const road = [[0, 0], [0, -40], [30, -70]];
 
 **Gives back:** The steps.
 
+## To play a film in the world and put the visitor back where he was
+
+`createSceneDirector` of `runtime/films/scene-director.js` ([A world](world.md)). Plays one scene, then puts the world back: makes ready what the scene needs (its place, set, script, people and props) behind the visitor's view or behind the dark, begins it on its first shot, runs its steps and captions as their time comes, and gives the visitor back the world where they were.
+
+```js
+import { createSceneDirector } from 'roamwright/runtime/films/scene-director.js';
+import { createCurtain } from 'roamwright/runtime/loading/curtain.js';
+
+const director = createSceneDirector({
+  ...{ playback: { ev: null, t: 0 }, cues: { advance() {} }, runStep() {}, page: { mode: 'play' } },
+  ...{ places: { spaces: {} }, sets: {}, cast: {}, fetchScript: async () => {}, prepareProps: async () => {} },
+  ...{ passage: {}, stage: {}, visitor: player, curtain: createCurtain({ element: () => document.body }) },
+});
+```
+
+**Gives back:** `start(ev, replay)` plays a scene (`replay`: asked for, not walked into); `placeLost(id)`: a space could not be built; `moved(space)`: the visitor is in another space.
+
 ## Public, without an example yet
 
 - `runtime/films/caption-place.js`: Places a scene's caption clear of the faces turned to the lens, those who speak first, then the silent and the dead: stays at bottom-centre when free, snaps to a free corner at a cut, or glides once after `holdSeconds` (default 1 s) mid-shot without bouncing back and forth within a shot.
@@ -195,10 +255,6 @@ const road = [[0, 0], [0, -40], [30, -70]];
 - `runtime/films/cue-cursor.js`: Plays a list of timed cues forward, each once: what a scene, a tour or a day's timetable does at its moments.
 - `runtime/films/film-rows.js`: What a film told as data must hold, checked as it is given: who is in it, what each does and when, in one line that names the film, the step and what is allowed there.
   - `runtime/films/scene-step-names.js`: Which words of a scene's steps are names, and of what: read by tools that check a script against what a world has.
-- `runtime/films/scene-director.js`: Plays one scene, then puts the world back: makes ready what the scene needs (its place, set, script, people and props) behind the visitor's view or behind the dark, begins it on its first shot, runs its steps and captions as their time comes, and gives the visitor back the world where they were.
 - `runtime/films/scene-fade.js`: Fades to black and back that keep to a scene's own clock, so that pausing the scene pauses the fade.
 - `runtime/films/scene-player-style.js`: The look of a scene player's bar (`scene-player-bar.js`), apart from it, so that a page whose stylesheet has it already fetches it once.
-- `runtime/films/scene-player.js`: A scene's player: pausing it, and seeking to any second of it behind a curtain, for the bar (`runtime/films/scene-player-bar.js`) and the keys that ask.
-- `runtime/films/scene-script.js`: Scene script coordinate resolution and step-analysis helpers: resolves anchor-relative positions, named places, `['ground', offset]` heights, continuous walks, prop-carried moves, and blast wear.
 - `runtime/films/scene-seek.js`: Seeking a scripted scene to any second, forward or back, so that it lands on the state playing would have reached there.
-- `runtime/films/scene-zones.js`: Scene anchor resolution, multi-zone pre-streaming collector, and caption timing helpers.

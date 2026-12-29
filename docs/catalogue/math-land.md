@@ -42,10 +42,46 @@ const looseRock = mountains.surface.scree;
 - `math/land/mountain-ranges-limbs.js`: The layout of mountain relief: the landforms a world lays out, each made into limbs (straight stretches of crest with their spurs and what is worked out from them, `mountain-ranges-crest.js`), and the box that holds all each upland raises.
 - `math/land/mountain-ranges-spurs.js`: The spurs of a limb's flank: the lines the crest sends down each side, laid out once and sorted into bins along the crest so that a place asks only the few that could lie near it, and the distance from a place to the nearest of them.
 
+## Cliffs and slopes painted in the bands of the rock they are made of
+
+`bedTone` of `math/land/bed-tone.js` ([Matter and motion](matter.md)). The tones of a pile of beds for a ground painted by its points: a wave of the height paints every slope with one even stripe.
+
+```js
+import { bedTone } from 'roamwright/math/land/bed-tone.js';
+
+const tone = bedTone(12.4 / 1.8, 5); // 12.4 m up, in beds of 1.8 m: -1 dark to 1 pale
+```
+
+**Gives back:** From -1 to 1, nought on the average.
+
+## Mountains and hills with gullies and spurs, as rain cuts them
+
+`cutByWater` of `math/land/water-cut.js` ([Matter and motion](matter.md)). The gullies and spurs that water cuts into a slope: they run straight down it wherever it turns, and join as they go.
+
+```js
+import { cutByWater } from 'roamwright/math/land/water-cut.js';
+
+const height = cutByWater((x, z) => Math.max(0, 80 - Math.hypot(x, z) * 0.4), { apart: 40, seed: 2 });
+const top = height(60, 10);
+```
+
+**Gives back:** The height with the cuts.
+
+## Spots spread over a whole land from which to look whether it is right
+
+`approachPoint` of `math/land/ground-samples.js` ([Matter and motion](matter.md)). Points spread over a land's whole window, of three kinds a look check wants besides its towns: open country, coast and road. Pure and worker-safe: the caller says where the ground is dry, where the settlements and ways are, and the module lays a lattice over the window and keeps one point of each kind per block of it.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { approachPoint } from 'roamwright/math/land/ground-samples.js';
+
+const place = { x: 0, z: 0, radius: 80 };
+const stand = approachPoint({ settlement: place, dry: (x, z) => groundAt(x, z) > -3, ways: [{ pts: [[120, 0], [400, 60]] }] }); // on the road into it
+```
+
+**Gives back:** The stand, or null where no dry ground lies within reach.
+
 ## Public, without an example yet
 
-- `math/land/bed-tone.js`: The tones of a pile of beds for a ground painted by its points: a wave of the height paints every slope with one even stripe.
-- `math/land/ground-samples.js`: Points spread over a land's whole window, of three kinds a look check wants besides its towns: open country, coast and road.
 - `math/land/mountain-ranges-shape.js`: The shape of mountain relief: the figures every range, escarpment and field of hills is given, and the landforms a world lays out for them.
 - `math/land/row-height.js`: The height of a surface laid in rows of points, as a mesh is made of them, and of a deck: what a body on heaped earth, a ramp, a bank or a bridge stands on.
-- `math/land/water-cut.js`: The gullies and spurs that water cuts into a slope: they run straight down it wherever it turns, and join as they go.

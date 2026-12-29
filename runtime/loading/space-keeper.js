@@ -3,7 +3,21 @@
  * when it is left, one at a time and behind the loading bar, and another land is a crossing to another page
  * (`runtime/visitor/crossing.js`).
  *
+ * ```js
+ * const spaces = { north: { id: 'north' } },
+ *   built = new Set(['north']);
+ * const keeper = createSpaceKeeper({
+ *   registry: { spaces, current: () => spaces.north, isBuilt: id => built.has(id), markBuilt: id => built.add(id), markUnbuilt: id => built.delete(id) },
+ *   ...{ lands: ['north'], stepsOf: id => [['Building', () => (spaces[id] = { id })]], standsAlone: () => false, hostOf: () => 'north', cross() {} },
+ *   ...{ visitor: player, screen: { progress() {}, handOn() {}, done() {} } },
+ *   ...{ nextFrame: async () => {}, warm: async () => {} },
+ * });
+ * await keeper.ensure('hut'); // it stands now
+ * keeper.release('hut');
+ * ```
+ *
  * @level page
+ * @need rooms of a world that are built when entered and freed when left
  * @module
  */
 import { runLoadingSteps } from './loading-steps.js';

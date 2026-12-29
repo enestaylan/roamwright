@@ -46,6 +46,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `paint` of `geometry/builder/stuff.js`: [its smallest example](geometry-builder.md#a-color-for-a-part-or-a-stuff-with-its-wear).
 
+## A colour as I see it on the screen in the numbers a shader or a vertex takes
+
+`dim` of `math/numbers/color.js`: [its smallest example](math-numbers.md#a-colour-as-i-see-it-on-the-screen-in-the-numbers-a-shader-or-a-vertex-takes).
+
 ## A creature of my own in scales, plates or wet skin, built part by part
 
 `HideBuilder` of `geometry/animals/hide-builder.js`: [its smallest example](geometry-animals.md#a-creature-of-my-own-in-scales-plates-or-wet-skin-built-part-by-part).
@@ -70,6 +74,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `wornTrailWidth` of `geometry/land/worn-trail.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-wanders-and-narrows-as-feet-have-worn-it).
 
+## A frieze of soldiers, horsemen and a king on his throne for a palace wall
+
+`createFriezeFigures` of `math/textures/frieze-figures.js`: [its smallest example](math-textures.md#a-frieze-of-soldiers-horsemen-and-a-king-on-his-throne-for-a-palace-wall).
+
 ## A ground's material built up in layers of your own GLSL
 
 `createLandMaterial` of `rendering/land/land-material.js`: [its smallest example](rendering-land.md#a-grounds-material-built-up-in-layers-of-your-own-glsl).
@@ -77,6 +85,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A hand that takes a thing where a hand would
 
 `holdOf` of `geometry/props/hold-of.js`: [its smallest example](geometry-props-g-l.md#a-hand-that-takes-a-thing-where-a-hand-would).
+
+## A height, a width or a colour that is set at a few places and read at any between
+
+`betweenMarks` of `math/numbers/between.js`: [its smallest example](math-numbers.md#a-height-a-width-or-a-colour-that-is-set-at-a-few-places-and-read-at-any-between).
 
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
@@ -113,6 +125,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A map baked over a stretch of ground, for its shader to read
 
 `bakeGroundMask` of `rendering/land/ground-maps.js`: [its smallest example](rendering-land.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read).
+
+## A mark on the world's map that opens a map of its own, or takes the visitor there
+
+`linkCharts` of `runtime/maps/chart-links.js`: [its smallest example](runtime-maps.md#a-mark-on-the-worlds-map-that-opens-a-map-of-its-own-or-takes-the-visitor-there).
 
 ## A material of one's own under the light of screens
 
@@ -154,9 +170,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`: [its smallest example](rendering-rooms.md#a-painting-on-a-wall-flat-or-bent-to-a-round-one).
 
+## A picture on a wall of glazed tiles, crazed and chipped with age
+
+`glazedTiles` of `math/textures/glazed-tiles.js`: [its smallest example](math-textures.md#a-picture-on-a-wall-of-glazed-tiles-crazed-and-chipped-with-age).
+
 ## A plain that rolls, and is level under its towns
 
 `createLandSwells` of `geometry/land/land-swells.js`: [its smallest example](geometry-land-g-l.md#a-plain-that-rolls-and-is-level-under-its-towns).
+
+## A point so many metres along a road, and which way the road goes there
+
+`stripBeside` of `math/plane/ways.js`: [its smallest example](math-plane.md#a-point-so-many-metres-along-a-road-and-which-way-the-road-goes-there).
 
 ## A pool or a bowl that mirrors stars that are not there
 
@@ -173,6 +197,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A room lit by its windows and lamps, with dark corners, at no cost a frame
 
 `createInteriorLightUniforms` of `rendering/light/interior-bake.js`: [its smallest example](rendering-light.md#a-room-lit-by-its-windows-and-lamps-with-dark-corners-at-no-cost-a-frame).
+
+## A room's light worked out on a worker: its windows, its lamps, its dark corners
+
+`bakeInteriorLightBuffers` of `math/light/interior-bake.js`: [its smallest example](math-light.md#a-rooms-light-worked-out-on-a-worker-its-windows-its-lamps-its-dark-corners).
 
 ## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
 
@@ -197,6 +225,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A small raised picture on a pendant, a brooch, a seal or a plaque
 
 `drawRelief` of `geometry/shapes/drawn-relief.js`: [its smallest example](geometry-shapes.md#a-small-raised-picture-on-a-pendant-a-brooch-a-seal-or-a-plaque).
+
+## A smooth road, river or wall through a few points
+
+`spacedCurve` of `math/plane/curve.js`: [its smallest example](math-plane.md#a-smooth-road-river-or-wall-through-a-few-points).
 
 ## A texture from a few lines of arithmetic
 
@@ -274,6 +306,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `sampleBallisticFlight` of `motion/physics/ballistic-arc.js`: [its smallest example](motion-physics.md#an-arrow-or-a-stone-that-flies-in-an-arc-and-lands-where-i-say).
 
+## An old wall painting of a dark forest, its plaster flaking
+
+`createForestMural` of `math/textures/forest-mural.js`: [its smallest example](math-textures.md#an-old-wall-painting-of-a-dark-forest-its-plaster-flaking).
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`: [its smallest example](math-plane.md#an-outline-cut-into-convex-pieces-or-by-another-outline).
@@ -318,6 +354,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `mulberry32` of `math/numbers/random.js`: [its smallest example](math-numbers.md#chance-that-falls-the-same-way-on-every-visit).
 
+## Cliffs and slopes painted in the bands of the rock they are made of
+
+`bedTone` of `math/land/bed-tone.js`: [its smallest example](math-land.md#cliffs-and-slopes-painted-in-the-bands-of-the-rock-they-are-made-of).
+
 ## Cloth, leather or armour of my own shaped round somebody's body
 
 `loft` of `geometry/people/figure-sculpt.js`: [its smallest example](geometry-people.md#cloth-leather-or-armour-of-my-own-shaped-round-somebodys-body).
@@ -330,6 +370,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `columnBlock` of `geometry/land/column-drums.js`: [its smallest example](geometry-land-a-f.md#fallen-or-stacked-drums-of-columnar-basalt).
 
+## Freshly broken rock, with flat faces, ledges and cracks
+
+`fracturedRock` of `math/textures/fractured-rock.js`: [its smallest example](math-textures.md#freshly-broken-rock-with-flat-faces-ledges-and-cracks).
+
 ## Furrows, young rows and ripe corn on the ground without a blade of geometry
 
 `fieldSurfaceGLSL` of `rendering/land/field-surface.js`: [its smallest example](rendering-land.md#furrows-young-rows-and-ripe-corn-on-the-ground-without-a-blade-of-geometry).
@@ -337,6 +381,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Glowing lines round a house or a thing
 
 `createOutlineRecorder` of `geometry/meshes/outline-segments.js`: [its smallest example](geometry-meshes.md#glowing-lines-round-a-house-or-a-thing).
+
+## Grain, cracks and worn edges for a stone shader, in one small texture
+
+`createRockTexture` of `math/textures/rock-texture.js`: [its smallest example](math-textures.md#grain-cracks-and-worn-edges-for-a-stone-shader-in-one-small-texture).
 
 ## Ground made level under a square and graded under paths, running out into the land
 
@@ -450,6 +498,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSharedTurns` of `runtime/frames/shared-turns.js`: [its smallest example](runtime-frames.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame).
 
+## Masonry, roof tiles, planks, brick and earth to cover walls and ground, made in code
+
+`createSurfaceTextures` of `math/textures/surface-textures.js`: [its smallest example](math-textures.md#masonry-roof-tiles-planks-brick-and-earth-to-cover-walls-and-ground-made-in-code).
+
+## Mountains and hills with gullies and spurs, as rain cuts them
+
+`cutByWater` of `math/land/water-cut.js`: [its smallest example](math-land.md#mountains-and-hills-with-gullies-and-spurs-as-rain-cuts-them).
+
 ## No more than sixty frames a second on a screen that shows more
 
 `createFrameCap` of `runtime/frames/frame-cap.js`: [its smallest example](runtime-frames.md#no-more-than-sixty-frames-a-second-on-a-screen-that-shows-more).
@@ -497,6 +553,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Pieces of a shattered floor, a tombstone or a great slab
 
 `buildBrokenSlab` of `geometry/land/broken-slab.js`: [its smallest example](geometry-land-a-f.md#pieces-of-a-shattered-floor-a-tombstone-or-a-great-slab).
+
+## Pores and fine creases on the skin of a face seen close to
+
+`skinPixels` of `math/people/skin-textures.js`: [its smallest example](math-people.md#pores-and-fine-creases-on-the-skin-of-a-face-seen-close-to).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -565,6 +625,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Soot, rain runs and trodden earth over a wall or a yard
 
 `createStainMaterial` of `rendering/materials/stain-material.js`: [its smallest example](rendering-materials.md#soot-rain-runs-and-trodden-earth-over-a-wall-or-a-yard).
+
+## Spots spread over a whole land from which to look whether it is right
+
+`approachPoint` of `math/land/ground-samples.js`: [its smallest example](math-land.md#spots-spread-over-a-whole-land-from-which-to-look-whether-it-is-right).
 
 ## Stains, soot and wear on walls and before doors
 
@@ -654,9 +718,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `blend` of `geometry/animals/hide-colours.js`: [its smallest example](geometry-animals.md#the-mottled-colour-of-a-bare-hide).
 
+## The noise my sky's clouds are made of
+
+`createCloudTextures` of `math/textures/cloud-textures.js`: [its smallest example](math-textures.md#the-noise-my-skys-clouds-are-made-of).
+
 ## The place a part or a thing stands at, and which way it is turned
 
 `standing` of `geometry/props/craft.js`: [its smallest example](geometry-props-a-f.md#the-place-a-part-or-a-thing-stands-at-and-which-way-it-is-turned).
+
+## The place of a door or a chair told from the house it belongs to, however that is turned
+
+`turnedAbout` of `math/plane/turned.js`: [its smallest example](math-plane.md#the-place-of-a-door-or-a-chair-told-from-the-house-it-belongs-to-however-that-is-turned).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 
@@ -673,6 +745,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
 
 `formShape` of `geometry/props/stock-forms.js`: [its smallest example](geometry-props-s-z.md#the-shape-of-a-tin-a-jar-a-bottle-a-bag-or-a-fruit-as-goods-on-a-shelf-have-it-or-one-of-my-own).
+
+## The shapes of smoke, dust and flames without an image file
+
+`particleNoise` of `math/textures/particle-noise.js`: [its smallest example](math-textures.md#the-shapes-of-smoke-dust-and-flames-without-an-image-file).
+
+## The short way round from one angle, hour or phase to another
+
+`wrapRadians` of `math/numbers/periodic.js`: [its smallest example](math-numbers.md#the-short-way-round-from-one-angle-hour-or-phase-to-another).
 
 ## The skin of a frog, a seal or a beetle to shine as wet skin and shell do
 
@@ -706,9 +786,25 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
 
+## To add, turn and cross points held as [x, y, z] without Three.js
+
+`cross` of `math/numbers/vectors.js`: [its smallest example](math-numbers.md#to-add-turn-and-cross-points-held-as-x-y-z-without-threejs).
+
 ## To free the memory of a place that the visitor has left
 
 `markSharedGeometry` of `rendering/gpu/dispose-meshes.js`: [its smallest example](rendering-gpu.md#to-free-the-memory-of-a-place-that-the-visitor-has-left).
+
+## To hold a number between two others, blend two, or ease from one to the other
+
+`clamp` of `math/numbers/scalar.js`: [its smallest example](math-numbers.md#to-hold-a-number-between-two-others-blend-two-or-ease-from-one-to-the-other).
+
+## To know whether a point lies in a field, how large it is, or its outline drawn in by a metre
+
+`insidePolygon` of `math/plane/polygon.js`: [its smallest example](math-plane.md#to-know-whether-a-point-lies-in-a-field-how-large-it-is-or-its-outline-drawn-in-by-a-metre).
+
+## To know whether two houses or carts, turned as they stand, overlap
+
+`rectangleCorners` of `math/plane/rectangles.js`: [its smallest example](math-plane.md#to-know-whether-two-houses-or-carts-turned-as-they-stand-overlap).
 
 ## To know which parts of a place the camera can see, a little before they come in
 
@@ -729,6 +825,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To move thousands of copies every frame without a matrix object for each
 
 `placeBankedAt` of `geometry/builder/placement.js`: [its smallest example](geometry-builder.md#to-move-thousands-of-copies-every-frame-without-a-matrix-object-for-each).
+
+## To paint simple figures with a dark outline into a texture, off the page
+
+`createOutlinedPainting` of `math/textures/outlined-painting.js`: [its smallest example](math-textures.md#to-paint-simple-figures-with-a-dark-outline-into-a-texture-off-the-page).
 
 ## To say which part of a creature is scales, horn, wet skin or an eye
 
@@ -781,3 +881,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Work that waits until the page has a moment to spare
 
 `whenIdle` of `runtime/frames/when-idle.js`: [its smallest example](runtime-frames.md#work-that-waits-until-the-page-has-a-moment-to-spare).
+
+## Woven cloth with threads, folds and creases, with no image file
+
+`createClothTextures` of `math/textures/cloth-textures.js`: [its smallest example](math-textures.md#woven-cloth-with-threads-folds-and-creases-with-no-image-file).

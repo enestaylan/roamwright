@@ -394,6 +394,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createPortraitGallery` of `rendering/pages/portrait-gallery.js`: [its smallest example](rendering-pages.md#portraits-for-lists-and-cards-taken-only-of-who-is-on-screen).
 
+## Rooms of a world that are built when entered and freed when left
+
+`createSpaceKeeper` of `runtime/loading/space-keeper.js`: [its smallest example](runtime-loading.md#rooms-of-a-world-that-are-built-when-entered-and-freed-when-left).
+
 ## Settings: a list of options that the visitor sets and the world remembers
 
 `createSettings` of `runtime/pages/settings-panel.js`: [its smallest example](runtime-pages.md#settings-a-list-of-options-that-the-visitor-sets-and-the-world-remembers).
