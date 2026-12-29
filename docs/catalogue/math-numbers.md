@@ -72,7 +72,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Hills, stains and patterns that are the same on every visit
 
@@ -122,7 +122,7 @@ const turn = wrapRadians(3.1 - -3.1); // a little to the left, not nearly all th
 
 **Gives back:** The same direction, from -π to π.
 
-## To add, turn and cross points held as [x, y, z] without Three.js
+## To add, turn and cross points held as three numbers in a row, without Three.js
 
 `cross` of `math/numbers/vectors.js` ([Matter and motion](matter.md)). Sums with points, ways and colours held as plain `[x, y, z]` arrays, for building shapes. Each gives a new array, but for those named `…Into` and `…InPlace`, which write into one they are given: work done in every frame takes only these.
 

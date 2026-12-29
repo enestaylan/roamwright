@@ -1,5 +1,5 @@
 /**
- * The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own
+ * The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, and two bushes, spreading juniper and privet, each with its own
  * habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
  *
  * ```js
@@ -111,6 +111,12 @@ const PLANE = likeA(STREET_PLANE, {
     wood: { girth: 0.34, colour: 0x71675d },
     leaf: { shade: 0.5, greens: [0x567060, 0x617b6b, 0x4a6354, 0x6c8576, 0x5b7565] },
   }),
+  // the green one of dry hills: darker, its boughs in flat shelves
+  LEBANON_CEDAR = likeA(BLUE_CEDAR, {
+    bole: { height: 9.6, clear: 1 },
+    crown: { foot: 1.3, top: 11.4, reach: 3.7, lobes: 21, profile: [1.02, 0.98, 0.72, 0.42, 0.12] },
+    leaf: { greens: [0x4c5c39, 0x576841, 0x435233, 0x627249, 0x50613d] },
+  }),
   // two bushes, grown as low trees: the one spreads over the ground in level boughs, the other is as broad as it is high
   JUNIPER = likeA(CEDAR, {
     bole: { height: 0.5, clear: 0.08, lean: 0.2, wander: 0.1 },
@@ -151,6 +157,7 @@ export const PARK_TREES = Object.freeze({
   cedar: { species: BLUE_CEDAR, forms: [{}] },
   juniper: { species: JUNIPER, forms: [{}, form(JUNIPER, {}, { top: 0.85, reach: 2.1, lobes: 19 })] },
   privet: { species: PRIVET, forms: [{}] },
+  greenCedar: { species: LEBANON_CEDAR, forms: [{}] },
 });
 
 /**

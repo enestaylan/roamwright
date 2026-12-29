@@ -53,6 +53,7 @@ test('what a component lacks is said in one line, with what to add', () => {
     wrong(text => text.replace('@level part', '@level wheel'))[0],
     /@level wheel: it is one of matter, part, whole, place, world, page/,
   );
+  assert.match(wrong(text => text.replace('@need ', '@need [x, y] as '))[0], /its need holds square brackets/);
   assert.match(wrong(text => text.replace(' * @level part\n', ''))[0], /add a line "@level </);
   assert.match(readComponent('math/plain.js', '/**\n * Plain.\n * @module\n */\n').wrong[0], /^math\/plain\.js: it says no level/);
   assert.match(wrong(text => text.replace(/ \* ```js[\s\S]*?```\n/, ''))[0], /without its smallest example/);

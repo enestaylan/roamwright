@@ -244,7 +244,7 @@ const trees = standPlaceTrees(place, { parent: scene, camera, material, kinds: [
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, for each frame; `setReach`, how many times as far they keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and their pictures taken, after which no step is long; `ready`, when all trees stand, with how many. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
+**Gives back:** `update`, for each frame; `setReach`, how many times as far they keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), in the thickest wood too, never nearer than usual; `grown`, when the kinds are grown and their pictures taken, after which no step is long; `ready`, when all trees stand, with how many. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 
