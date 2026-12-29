@@ -313,6 +313,22 @@ head(into, { age: 65, beardCut: 'full', grey: 0.6, hair: null, seed: 7 }); // an
 
 **Gives back:** The joints of each part by its name: a hat stands on `face.crown`, a horn on `face.brow`. **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js), [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A hood, a helmet, a hat or horns on somebody's head
+
+`boneHelm` of `geometry/people/figure-headwear.js` ([Parts](part.md)). What is worn on a head and what grows out of it besides hair: hoods, helmets and hats, horns, antlers, tusks.
+
+```js
+import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
+import { boneHelm } from 'roamwright/geometry/people/figure-headwear.js';
+
+const { buildBody } = createFigureBuilder({ bareSkull: (fig, head) => boneHelm(fig, head) }); // what a skull without hair wears
+const { parts } = buildBody({ skull: 1, hairStyle: 'bald' }, 0, 1);
+```
+
+**Made of:**
+
+- `geometry/people/helmet.js`: The plates of a helmet that lie before a face, beaten to the round of the head they guard: over the cheeks, and down the nose.
+
 ## A leg, with a foot on it
 
 `leg` of `geometry/people/leg-part.js` ([Parts](part.md)). A leg by itself, bare, from the hip to the ankle: the leg of the sculpted body everybody in the engine has, of any skin, size, build and length, straight or bent at the knee. A foot stands under its ankle and takes on its form there, so that the two are one skin.
@@ -582,6 +598,16 @@ const other = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1); // or on
 const bends = { left: -1, right: -1, bones: BONES }; // no fingers of theirs bend
 putParts(other, { parts }, { detail: 1, seed: 7, skin: [0.6, 0.4, 0.3], bends, hand: { count: 4 }, larger: 1 });
 console.log(other.joints.head.crown);
+```
+
+## Cloth, leather or armour of my own shaped round somebody's body
+
+`loft` of `geometry/people/figure-sculpt.js` ([Matter and motion](matter.md)). The sculptor figures and their gear are built with: rings lofted round a path and shapes sculpted over a sphere, tagged as garments (`garment-tags.js`) so that the figure's material weaves cloth, leather and plate. What is in the builder's `tagCol` (the skin) is tagged 1; a colour the builder's `tags` names keeps its tag; else the loft's crease, of its kind. One shared instance: `setCoarseness(level)` sets how coarse every loft and sculpt is cut until it is set again.
+
+```js
+import { loft } from 'roamwright/geometry/people/figure-sculpt.js';
+
+loft(into, 0, 0, 0, [[1.1, 0.2, 0.14, 0, 0, [0.2, 0.1, 0.05], 0, 0, 1], [1.4, 0.24, 0.16, 0, 0, [0.2, 0.1, 0.05], 0, 0, 1]], 16); // rings from the waist up: height, half its breadth and depth
 ```
 
 ## Clothes with nobody in them, or on a body of my own
@@ -1107,11 +1133,8 @@ const herald = buildBody({ garb: 'armor', helm: 1 }, 4, 0);
 - `geometry/people/face-marks.js`: What is drawn on a face and the old scars across it, as one small image that a near head's skin is coloured by (rendering/materials/person-skin.js): a line's edge is finer than the net of the skin, whose points alone would leave it a smear.
 - `geometry/people/figure-bow.js`: An archer's bow: a recurved stave with a bound grip, its string in two halves, each on a bone at a tip of the stave so that it can run to wherever the string is drawn, an arrow nocked on the string, and the same bow slung across the back while it is not in the hand.
 - `geometry/people/figure-folds.js`: The skin of a forearm or a shin that folds halfway down, bound to the joint there (motion/people/figure-folds.js hangs and moves it).
-- `geometry/people/figure-headwear.js`: What is worn on a head and what grows out of it besides hair: hoods, helmets and hats, horns, antlers, tusks.
-  - `geometry/people/helmet.js`: The plates of a helmet that lie before a face, beaten to the round of the head they guard: over the cheeks, and down the nose.
 - `geometry/people/figure-limbs.js`: What a person's arms and legs share: how thick a limb is for a build, and the rings a limb is lofted through.
 - `geometry/people/figure-mask.js`: A mask that covers a figure's face, cut to that very face.
-- `geometry/people/figure-sculpt.js`: The sculptor figures and their gear are built with: rings lofted round a path and shapes sculpted over a sphere, tagged as garments (`garment-tags.js`) so that the figure's material weaves cloth, leather and plate.
 - `geometry/people/flesh-mesh.js`: The arrays of a living thing's near surface (a head's skin, its eyes, the strands of its hair) as they are filled: each point with a normal fine enough for skin's smooth shine, its colour, the bones it follows, and four numbers its material reads (rendering/materials/person-skin.js, rendering/materials/person-strands.js).
 - `geometry/people/hair-shade.js`: How dark the skin is under hair: where it stands on a head by its look, for whatever paints that skin.
 - `geometry/people/hair-tags.js`: The numbers by which a figure's material knows hair and draws its strands.

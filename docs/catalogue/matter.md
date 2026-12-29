@@ -294,6 +294,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `mulberry32` of `math/numbers/random.js`: [its smallest example](math-numbers.md#chance-that-falls-the-same-way-on-every-visit).
 
+## Cloth, leather or armour of my own shaped round somebody's body
+
+`loft` of `geometry/people/figure-sculpt.js`: [its smallest example](geometry-people.md#cloth-leather-or-armour-of-my-own-shaped-round-somebodys-body).
+
 ## Copies with no tint drawn by the program of tinted ones
 
 `whiteInstanceColor` of `geometry/builder/instance-color.js`: [its smallest example](geometry-builder.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones).
@@ -429,6 +433,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Open country in one mesh: turf, bare ground and rock, near by and from the air
 
 `createCountryGroundMaterial` of `rendering/land/country-ground-material.js`: [its smallest example](rendering-land.md#open-country-in-one-mesh-turf-bare-ground-and-rock-near-by-and-from-the-air).
+
+## Parts of a house of my own placed on its walls, one builder for each material
+
+`createKitFrame` of `geometry/towns/house-kit-frame.js`: [its smallest example](geometry-towns-g-l.md#parts-of-a-house-of-my-own-placed-on-its-walls-one-builder-for-each-material).
 
 ## People and a visitor who walk out on a jetty or a deck
 

@@ -323,6 +323,28 @@ carvedMasks(into, { aside: 3.3, pair: true, count: 6 });
 robedFigure(into, { ahead: 4, high: 2.1 }); // a statue before it
 ```
 
+## A gate in the wall of a terrace, with the ramp or the steps up to it
+
+`createTerraceGates` of `geometry/towns/fort-terrace-gates.js` ([Parts](part.md)). Terraced retaining-wall landings, stepped cart ramps, masonry stair flights, buttressed flight side walls, and twin-towered terrace gatehouses (open arches with tablets, timber-leafed gates, or spiked-portcullis watch gatehouses). Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createTerraceGates } from 'roamwright/geometry/towns/fort-terrace-gates.js';
+import { createTerraceFrame } from 'roamwright/geometry/towns/fort-terrace-plan.js';
+import { createKitFrame } from 'roamwright/geometry/towns/house-kit-frame.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { wallAt, wallBox, wallAdd, wallDeck } = createTerraceFrame({ tierBand: () => [0, 4] });
+const { buildLandings } = createTerraceGates({ wallAt, wallBox, wallAdd, wallDeck, shapes: createUnitShapes() });
+const gate = { kind: 'gate', zc: 0, half: 3.2, F: { x: 0, z: 0, d: 0, ry: 0, c: 1, s: 0 }, yT: 6, sides: [{ dir: 1, type: 'ramp', len: 18 }, { dir: -1, type: 'stair', len: 10 }] };
+const place = { Y: groundAt, SB: createKitFrame().kitNew(), gb: into, sp: { id: 'terrace', grid: new Map() }, lamp() {} },
+  look = { stone: [0.35, 0.31, 0.25], cope: [0.48, 0.43, 0.35], plinth: [0.21, 0.18, 0.14], roof: [0.16, 0.2, 0.25] };
+buildLandings([gate], () => ({ depth: 5, towerWidth: 3.4, towerHeight: 11, crenellated: true, closing: 'gatehouse' }), place, look, mulberry32(5));
+```
+
+**Gives back:** `buildLanding`, `buildFlight`, `dressFlight`, `buildGateTowers`, `buildGateArch`, `buildGateLeaves`, `buildGatehouse`, `buildGate`, `buildLandings`.
+
 ## A giant's or a buried statue's finger rising out of sand, snow or water
 
 `colossusFinger` of `geometry/towns/colossus-finger.js` ([Parts](part.md)). A finger of a colossus standing out of the ground, all that is seen of a hand that is buried: its joints with their knuckles and the folds of skin over them, its nail, and the stone's veins. Its feet are `colossusFeet` in `geometry/towns/carved-parts.js`. Worker-safe.
@@ -386,6 +408,26 @@ cargoLot(into, { aside: 13, of: 'casks', wide: 3, deep: 2, covered: true }); // 
 ```
 
 **Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## A high retaining wall along a terrace, old, patched and with plants in its joints
+
+`createTerraceWall` of `geometry/towns/fort-terrace-wall.js` ([Groups and places](place.md)). Terraced retaining-wall masonry body: coursed ashlar and repair-patched wall face, paved upper walk, stepped footing and string courses, runoff stains, wall weeds, buttresses, drainage spouts, open parapets, street lamps, and square pyramid-roofed end towers. Pairs with `fort-terrace-plan.js` and `fort-terrace-gates.js`. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createTerraceFrame, planTerrace } from 'roamwright/geometry/towns/fort-terrace-plan.js';
+import { createTerraceWall } from 'roamwright/geometry/towns/fort-terrace-wall.js';
+import { createKitFrame } from 'roamwright/geometry/towns/house-kit-frame.js';
+
+const line = (tier, z) => Math.sin(z * 0.01) * 4,
+  ground = x => (x > 2 ? 7 : 1); // the terrace over it, and the street under it
+const frame = createTerraceFrame({ tierBand: (tier, z) => [line(tier, z), line(tier, z) + 4] });
+const tier = planTerrace({ index: 0, frame, tierLine: line, centerZ: 0, inside: (x, z) => Math.abs(z) < 70, ground, gatePlaces: [0], keep: [] });
+const { tierLook, buildFace } = createTerraceWall({ frame, shapes: createUnitShapes() });
+buildFace(tier, { Y: ground, SB: createKitFrame().kitNew() }, tierLook(tier, { stoneHex: 0xa69a82, roofHex: 0xc67051 }));
+```
+
+**Gives back:** `tierLook`, `repairPatch`, `buildFace`, `buildFooting`, `buildButtresses`, `buildSpouts`, `buildParapet`, `lightWall`, `buildEndTowers`, `buildWallBody`.
 
 ## A house struck by a siege engine, a mine or a spell
 
@@ -588,6 +630,28 @@ const burnt = houses.filter(house => house.burnt),
   stone = new GeometryBuilder(), // the town's builder of stone
   beds = burnt.map(house => guttedHouse(stone, house, { random })), // for `emberBeds`
   fires = fireOver(burnt, { random }); // rows: { type, x, y, z, rate, size, ... }
+```
+
+## A round city wall with its towers, whole or breached by a siege
+
+`buildRingFortification` of `geometry/towns/fort-ring-wall.js` ([Groups and places](place.md)). Circular curtain fortification (intact or siege-breached): segmented ring curtain wall with crenellated parapet or stepped rubble breaks, battered footing, intact (crenellated and optionally roofed) or ruined round towers with protruding timbers, and a portcullis gatehouse. Worker-safe.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { buildRingFortification } from 'roamwright/geometry/towns/fort-ring-wall.js';
+import { createRubbleStone } from 'roamwright/geometry/towns/ruins-rubble.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const random = mulberry32(4),
+  stuffs = Object.fromEntries(['stone', 'cloth', 'roof', 'wood', 'iron', 'rubble'].map(name => [name, new GB()]));
+const site = {
+  ...{ city: { x: 0, z: 0 }, wallRadius: 120, rng: random, ground: groundAt, space: { id: 'ring', grid: new Map() }, use: () => stuffs, cell: stuffs },
+  ...{ between: (a, b) => a + random() * (b - a), charcoal: () => [0.01, 0.01, 0.01], wallDamage: () => 0, stoneCol: () => [0.15, 0.13, 0.1] },
+};
+const towers = [[0, 0.55, false], [90, 1, true], [180, 1, true]]; // degrees round it, how much of each still stands, and whether it has a roof
+buildRingFortification(site, { towers, shapes: createUnitShapes(), rubbleStone: createRubbleStone() });
 ```
 
 ## A round tower of stone that is seen from close by, or climbed past, whole or fallen in
@@ -1156,6 +1220,20 @@ const squares = buildInSquares(rows, { heightAt: () => 0 }); // each a `CityFace
 
 **Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
+## Moles that close a harbour against the sea, with a light at the mouth
+
+`createSeawall` of `geometry/towns/fort-seawall.js` ([Groups and places](place.md)). Fortified harbour seawalls: concentric curving masonry moles stepping seaward from a port frame, or straight moles running out along a line of points, with copings, battlements, walkable decks, sea-piled armour rubble, and round fire-basket lighthouses flanking every harbour mouth or ending a straight mole. Worker-safe.
+
+```js
+import { createSeawall } from 'roamwright/geometry/towns/fort-seawall.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { moleRun } = createSeawall();
+moleRun(city, mulberry32(4), 0, { pts: [[0, 0], [0, -60]], top: 3 }, [0.45, 0.4, 0.3]); // from the shore out, its top 3 m over the sea
+```
+
+**Gives back:** `moleLight`, `mole`, `moleRun`, `seawall`.
+
 ## People to walk along the pavements of a real map and to cross where it says so
 
 `footWays` of `geometry/towns/foot-ways.js` ([Groups and places](place.md)). Where one goes on foot in a real town, worked out from the kerbs on its map: a way round every block, along its pavement, and the crossings that join them over the roadways. `createOpenWalkers` (motion/towns/open-walkers.js) sets people on them; a world adds lines of its own over its squares. Worker-safe.
@@ -1450,6 +1528,20 @@ const map = new Uint8Array(4 * 64 * 64);
 softenFieldCoverage(map, 64, 64); // the fields' edges no longer step from square to square
 ```
 
+## Where the gates, ramps and steps of a city built in terraces go
+
+`createTerraceFrame` of `geometry/towns/fort-terrace-plan.js` ([Groups and places](place.md)). Terraced retaining-wall local frames and layout planning: computes wall-aligned frames along curved terrace contours, fits straight wall stretches by least squares, places avenue gate landings with cart ramps and stairs, and fills open stretches between gates with alternating stair flights while keeping clearance zones unobstructed. Worker-safe.
+
+```js
+import { createTerraceFrame, planTerrace } from 'roamwright/geometry/towns/fort-terrace-plan.js';
+
+const line = (tier, z) => Math.sin(z * 0.01) * 4; // where the wall of a terrace runs
+const frame = createTerraceFrame({ tierBand: (tier, z) => [line(tier, z), line(tier, z) + 4] });
+const { items } = planTerrace({ index: 0, frame, tierLine: line, centerZ: 0, inside: (x, z) => Math.abs(z) < 70, ground: x => (x > 2 ? 7 : 1), gatePlaces: [0], keep: [] });
+```
+
+**Gives back:** `faceX`, `backX`, `topY`, `frameAt`, `straightFace`, `wallAt`, `wallBox`, `wallAdd`, `wallCollider`, `wallDeck`.
+
 ## Yards and gardens behind the houses of an old town, instead of bare ground
 
 `planBackYards` of `geometry/towns/back-yards.js` ([Groups and places](place.md)). The ground behind close-set houses, parted into yards: behind each house as broad and as deep a piece as is free, never on a lane, in another house or in another's yard, and the plots nobody has built on. `planBackYards` says where, `standYards` builds them (`houseYard`). Worker-safe.
@@ -1472,11 +1564,6 @@ const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn,
   - `geometry/towns/city-window-head.js`: The heads of the windows of a house of today, flat or round, and what stands over them: a stone across, a border, a small roof on brackets, a gable.
 - `geometry/towns/cleft-plan.js`: The shape of a cleft harbour: a narrow, crooked sea inlet cut deep into a cliff-top town's ground, with no beach and no docks, its water narrowing from the mouth to the apex and a pier ledge cut into each sheer side.
 - `geometry/towns/cleft-rigging.js`: The rigging of a cleft harbour (cleft-harbour.js): broad nets slung from rim to rim over the water, and the people who live on them.
-- `geometry/towns/fort-ring-wall.js`: Circular curtain fortification (intact or siege-breached): segmented ring curtain wall with crenellated parapet or stepped rubble breaks, battered footing, intact (crenellated and optionally roofed) or ruined round towers with protruding timbers, and a portcullis gatehouse.
-- `geometry/towns/fort-seawall.js`: Fortified harbour seawalls: concentric curving masonry moles stepping seaward from a port frame, or straight moles running out along a line of points, with copings, battlements, walkable decks, sea-piled armour rubble, and round fire-basket lighthouses flanking every harbour mouth or ending a straight mole.
-- `geometry/towns/fort-terrace-gates.js`: Terraced retaining-wall landings, stepped cart ramps, masonry stair flights, buttressed flight side walls, and twin-towered terrace gatehouses (open arches with tablets, timber-leafed gates, or spiked-portcullis watch gatehouses).
-- `geometry/towns/fort-terrace-plan.js`: Terraced retaining-wall local frames and layout planning: computes wall-aligned frames along curved terrace contours, fits straight wall stretches by least squares, places avenue gate landings with cart ramps and stairs, and fills open stretches between gates with alternating stair flights while keeping clearance zones unobstructed.
-- `geometry/towns/fort-terrace-wall.js`: Terraced retaining-wall masonry body: coursed ashlar and repair-patched wall face, paved upper walk, stepped footing and string courses, runoff stains, wall weeds, buttresses, drainage spouts, open parapets, street lamps, and square pyramid-roofed end towers.
 - `geometry/towns/fort-wall-face.js`: The facing of a town's curtain walls and towers (`fort-city-walls.js`): by default a wall is one masonry, its body, coping and merlons all in the wall's colour.
 
 ## Inner parts that several share

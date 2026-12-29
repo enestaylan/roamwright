@@ -166,9 +166,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `standGrown` of `geometry/props/growth-kinds.js`: [its smallest example](geometry-props-g-l.md#a-kind-of-tree-stump-or-mushroom-of-my-own-or-one-of-the-engines-on-open-ground).
 
+## A long tent of worn cloth over bent poles or whale ribs
+
+`buildRibbedTent` of `geometry/towns/ribbed-tent.js`: [its smallest example](geometry-towns-m-r.md#a-long-tent-of-worn-cloth-over-bent-poles-or-whale-ribs).
+
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
 `tellLandHouses` of `geometry/towns/land-houses.js`: [its smallest example](geometry-towns-g-l.md#a-longhouse-a-keep-a-hut-of-reeds-or-a-round-house-under-turf).
+
+## A minaret, a spire or a square tower in a town's skyline
+
+`layFarTower` of `geometry/towns/town-minaret.js`: [its smallest example](geometry-towns-s-z.md#a-minaret-a-spire-or-a-square-tower-in-a-towns-skyline).
 
 ## A monster on any number of legs and arms, sculpted from numbers
 
@@ -197,6 +205,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A prop that opens, slides or drops by itself in a scene: a door, a lid, a ramp
 
 `createMovingProp` of `rendering/props/moving-prop.js`: [its smallest example](rendering-props.md#a-prop-that-opens-slides-or-drops-by-itself-in-a-scene-a-door-a-lid-a-ramp).
+
+## A quarter of a town after a fire, its houses roofless or black with soot
+
+`buildFireAftermath` of `geometry/towns/town-burned.js`: [its smallest example](geometry-towns-s-z.md#a-quarter-of-a-town-after-a-fire-its-houses-roofless-or-black-with-soot).
 
 ## A road bridge over a harbour or a broad river of today
 
@@ -537,6 +549,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The head of a killed beast, or its skin with the head on
 
 `createBeastSkin` of `rendering/animals/beast-remains.js`: [its smallest example](rendering-animals.md#the-head-of-a-killed-beast-or-its-skin-with-the-head-on).
+
+## The houses of a town built on other cores while the page goes on
+
+`createPooledKit` of `geometry/towns/house-kit-pool.js`: [its smallest example](geometry-towns-g-l.md#the-houses-of-a-town-built-on-other-cores-while-the-page-goes-on).
 
 ## The kinds of tree in a park, a campus or a garden, each told from the others
 

@@ -4,7 +4,13 @@
  * and threshing board, and circular cut-thorn livestock pens (near limbs and far silhouette).
  * Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const { threshingFloor } = createTownFields();
+ * threshingFloor(createKitFrame().kitNew(), mulberry32(5), 7.5);
+ * ```
+ *
  * @level place
+ * @need small walled fields, threshing floors and thorn pens at the edge of a dry town
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -6,7 +6,15 @@
  * `sandStreets` lowers both together by the sand's depth s, so the shortfall `1 - R - G` reads back as s in a ground shader
  * and a town without sand reads 0 and draws as before. No new texture, channel or program is needed.
  *
+ * ```js
+ * const districts = [{ id: 'home', u0: -64, u1: 64, v0: 6, v1: 114, lanes: 8, alleys: 6, lane: 4 }];
+ * const plan = layTown({ half: 70, depth: 120, inland: true, town: { margin: 6, kept: [], squares: [], streets: [{ id: 'high', w: 8, pts: [[0, 6], [0, 114]] }], districts } }, mulberry32(4));
+ * const { data } = paintTown(plan, null, []); // the town's ground as an image
+ * sandStreets(plan, data);
+ * ```
+ *
  * @level place
+ * @need sand blown into the streets of a town and against its walls
  * @module
  */
 

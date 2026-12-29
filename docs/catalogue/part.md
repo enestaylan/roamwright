@@ -198,6 +198,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createBrokenBow` of `rendering/sky/broken-bow.js`: [its smallest example](rendering-sky.md#a-broken-rainbow-a-shimmering-sky-light-in-shards-over-a-gate).
 
+## A broken stone wall with its fallen blocks at its foot
+
+`buildRuinWall` of `geometry/towns/ruins-walls.js`: [its smallest example](geometry-towns-m-r.md#a-broken-stone-wall-with-its-fallen-blocks-at-its-foot).
+
 ## A broken wall, a house without its roof
 
 `brokenWall` of `geometry/props/ruin-parts.js`: [its smallest example](geometry-props-m-r.md#a-broken-wall-a-house-without-its-roof).
@@ -446,6 +450,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `machineState` of `motion/machines/machine-work.js`: [its smallest example](motion-machines.md#a-crane-a-gate-or-an-engine-that-works-by-itself).
 
+## A crater in the ground, or a boulder that fell and burst
+
+`buildCraterBowl` of `geometry/towns/ruins-crater.js`: [its smallest example](geometry-towns-m-r.md#a-crater-in-the-ground-or-a-boulder-that-fell-and-burst).
+
 ## A cross or a rack that a giant or a dragon hangs on, with its spikes and chains
 
 `nailingTimber` of `geometry/props/nailed-cross.js`: [its smallest example](geometry-props-m-r.md#a-cross-or-a-rack-that-a-giant-or-a-dragon-hangs-on-with-its-spikes-and-chains).
@@ -682,6 +690,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `flatRoof` of `geometry/towns/roof-parts.js`: [its smallest example](geometry-towns-m-r.md#a-flat-roof-with-a-parapet-a-dome-on-a-drum-or-a-dome-of-patched-tiles-for-a-house-of-my-own-kind).
 
+## A flight of stone steps up a slope or to a podium
+
+`stoneStairFlight` of `geometry/towns/stone-stairs.js`: [its smallest example](geometry-towns-s-z.md#a-flight-of-stone-steps-up-a-slope-or-to-a-podium).
+
 ## A flint flake, a shard of glass or obsidian, a splinter of a broken blade
 
 `flake` of `geometry/props/flake-part.js`: [its smallest example](geometry-props-a-f.md#a-flint-flake-a-shard-of-glass-or-obsidian-a-splinter-of-a-broken-blade).
@@ -773,6 +785,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A garment of my own, told once and worn by anybody
 
 `garmentOf` of `geometry/people/garment-kinds.js`: [its smallest example](geometry-people.md#a-garment-of-my-own-told-once-and-worn-by-anybody).
+
+## A gate in the wall of a terrace, with the ramp or the steps up to it
+
+`createTerraceGates` of `geometry/towns/fort-terrace-gates.js`: [its smallest example](geometry-towns-a-f.md#a-gate-in-the-wall-of-a-terrace-with-the-ramp-or-the-steps-up-to-it).
 
 ## A gate, a portcullis, a drawbridge or a barrier of my own
 
@@ -898,6 +914,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `ashBoneMound` of `geometry/props/bone-heaps.js`: [its smallest example](geometry-props-a-f.md#a-heap-of-bones-and-ash).
 
+## A heap of fallen masonry, or rubble strewn about a ruin
+
+`buildRubbleHeap` of `geometry/towns/ruins-rubble.js`: [its smallest example](geometry-towns-m-r.md#a-heap-of-fallen-masonry-or-rubble-strewn-about-a-ruin).
+
 ## A heap of fallen rock, a wrecked tower's stones, a wall of crags round a hollow, the stone lip of a trench
 
 `heapRocks` of `geometry/land/rock-heaps.js`: [its smallest example](geometry-land-m-r.md#a-heap-of-fallen-rock-a-wrecked-towers-stones-a-wall-of-crags-round-a-hollow-the-stone-lip-of-a-trench).
@@ -909,6 +929,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A heap of severed heads, on a deck, before a gate or at a gallows' foot
 
 `headHeap` of `geometry/props/head-heap.js`: [its smallest example](geometry-props-g-l.md#a-heap-of-severed-heads-on-a-deck-before-a-gate-or-at-a-gallows-foot).
+
+## A heap of smoking rubble, or a wall that has come down in a breach
+
+`buildBreachFan` of `geometry/towns/ruins-breach.js`: [its smallest example](geometry-towns-m-r.md#a-heap-of-smoking-rubble-or-a-wall-that-has-come-down-in-a-breach).
 
 ## A hearth for the middle of a hall
 
@@ -949,6 +973,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A hollow with a ridge at its back, to camp or to build in
 
 `createRidgedHollow` of `geometry/land/ridged-hollow.js`: [its smallest example](geometry-land-m-r.md#a-hollow-with-a-ridge-at-its-back-to-camp-or-to-build-in).
+
+## A hood, a helmet, a hat or horns on somebody's head
+
+`boneHelm` of `geometry/people/figure-headwear.js`: [its smallest example](geometry-people.md#a-hood-a-helmet-a-hat-or-horns-on-somebodys-head).
 
 ## A hoop, a net, wall bars, a table for table tennis, weights or a treadmill
 
@@ -1562,6 +1590,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `rope` of `geometry/props/rope-parts.js`: [its smallest example](geometry-props-m-r.md#a-rope-a-line-for-washing-or-pennants-a-coil-a-net).
 
+## A round fence of posts and rails for horses
+
+`addFenceRing` of `geometry/towns/timber-fence.js`: [its smallest example](geometry-towns-s-z.md#a-round-fence-of-posts-and-rails-for-horses).
+
 ## A round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole
 
 `staveCone` of `geometry/towns/round-hall-parts.js`: [its smallest example](geometry-towns-m-r.md#a-round-hall-tiers-of-seats-about-a-floor-and-a-cone-of-a-roof-with-a-smoke-hole).
@@ -1641,6 +1673,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A sharp shadow under the people a film looks at
 
 `createShadowMiddle` of `rendering/shadows/shadow-middle.js`: [its smallest example](rendering-shadows.md#a-sharp-shadow-under-the-people-a-film-looks-at).
+
+## A shed or a hall of timber, as long as I like
+
+`buildTimberBay` of `geometry/towns/timber-bay.js`: [its smallest example](geometry-towns-s-z.md#a-shed-or-a-hall-of-timber-as-long-as-i-like).
 
 ## A sheet of cloth the wind has torn loose
 
@@ -1950,6 +1986,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `townFrame` of `geometry/towns/town-frame.js`: [its smallest example](geometry-towns-s-z.md#a-towns-own-directions-on-a-land-along-its-front-inland-from-it-out-of-its-gates).
 
+## A town's streets, lanes and squares laid out inside its walls
+
+`layTown` of `geometry/towns/town-plan.js`: [its smallest example](geometry-towns-s-z.md#a-towns-streets-lanes-and-squares-laid-out-inside-its-walls).
+
 ## A town's trees, pillars or posts, each fine near by and plain far off
 
 `standCells` of `rendering/batches/cells-of-copies.js`: [its smallest example](rendering-batches.md#a-towns-trees-pillars-or-posts-each-fine-near-by-and-plain-far-off).
@@ -1969,6 +2009,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A tray with a meal on it, a pile of trays, or a trolley for the used ones
 
 `tray` of `geometry/props/tray-parts.js`: [its smallest example](geometry-props-s-z.md#a-tray-with-a-meal-on-it-a-pile-of-trays-or-a-trolley-for-the-used-ones).
+
+## A trench that goes down into a tunnel, to walk or crawl through
+
+`buildPassage` of `geometry/towns/passage-cut.js`: [its smallest example](geometry-towns-m-r.md#a-trench-that-goes-down-into-a-tunnel-to-walk-or-crawl-through).
 
 ## A trodden road, a drove or a causeway of mud over a plain or a flood, with ragged edges
 
@@ -2026,6 +2070,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layBead` of `geometry/premises/soft-corners.js`: [its smallest example](geometry-premises.md#a-wall-corner-without-a-sharp-edge-a-worn-edge-of-plaster).
 
+## A wall of cut stone, whole or ragged, a paved floor or a broken column
+
+`buildAshlarWall` of `geometry/towns/ruins-masonry.js`: [its smallest example](geometry-towns-m-r.md#a-wall-of-cut-stone-whole-or-ragged-a-paved-floor-or-a-broken-column).
+
 ## A wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers
 
 `courseWall` of `geometry/towns/masonry-parts.js`: [its smallest example](geometry-towns-m-r.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers).
@@ -2061,6 +2109,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A wall or a tower that leans before it falls, or a slab, a lid or a door that is heaved over on its edge
 
 `createFootLean` of `motion/machines/heavy-lean.js`: [its smallest example](motion-machines.md#a-wall-or-a-tower-that-leans-before-it-falls-or-a-slab-a-lid-or-a-door-that-is-heaved-over-on-its-edge).
+
+## A wall or a walled yard on uneven ground, that nobody walks through
+
+`createWallRuns` of `geometry/towns/wall-runs.js`: [its smallest example](geometry-towns-s-z.md#a-wall-or-a-walled-yard-on-uneven-ground-that-nobody-walks-through).
 
 ## A wall that leans outward, a battered wall, an outside wider at its top than at its foot
 
@@ -2233,6 +2285,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## An old painted wall whose wash has faded and run; a wall that a catapult's stones have struck
 
 `fadedWash` of `geometry/towns/aged-parts.js`: [its smallest example](geometry-towns-a-f.md#an-old-painted-wall-whose-wash-has-faded-and-run-a-wall-that-a-catapults-stones-have-struck).
+
+## An old paved highway with kerbs, milestones and cedars along it
+
+`roadLine` of `geometry/towns/paved-road.js`: [its smallest example](geometry-towns-m-r.md#an-old-paved-highway-with-kerbs-milestones-and-cedars-along-it).
 
 ## An old paved road on a bank through a desert or a marsh, half its slabs heaved or gone
 
@@ -3034,6 +3090,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `dealShops` of `geometry/towns/quarter-houses.js`: [its smallest example](geometry-towns-m-r.md#shops-along-my-streets-of-which-no-two-neighbours-sell-the-same-with-signs-in-my-own-words).
 
+## Shops with names and goods that fit, no two alike next to one another
+
+`dealTrades` of `geometry/towns/shop-trades.js`: [its smallest example](geometry-towns-s-z.md#shops-with-names-and-goods-that-fit-no-two-alike-next-to-one-another).
+
 ## Small farms in open country, their fields ending in no straight edge and their yards left free
 
 `createFarmPlots` of `geometry/land/farm-plots.js`: [its smallest example](geometry-land-a-f.md#small-farms-in-open-country-their-fields-ending-in-no-straight-edge-and-their-yards-left-free).
@@ -3338,6 +3398,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createTownGround` of `geometry/towns/land-town-ground.js`: [its smallest example](geometry-towns-g-l.md#the-ground-of-a-walled-town-its-streets-level-its-quay-its-gates-aprons).
 
+## The ground opened where a trench runs down into it
+
+`createTrench` of `geometry/towns/passage-path.js`: [its smallest example](geometry-towns-m-r.md#the-ground-opened-where-a-trench-runs-down-into-it).
+
 ## The ground shaking under a blow or a blast, felt by the camera
 
 `sceneImpulse` of `motion/physics/scene-impulse.js`: [its smallest example](motion-physics.md#the-ground-shaking-under-a-blow-or-a-blast-felt-by-the-camera).
@@ -3629,6 +3693,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## To have my own skeleton walk, run, sit, fall, reach or make a gesture
 
 `createMovement` of `motion/people/movement.js`: [its smallest example](motion-people.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture).
+
+## To know at once whether a place lies on a road, for grass, walls and houses that keep off
+
+`indexRoads` of `geometry/towns/road-index.js`: [its smallest example](geometry-towns-m-r.md#to-know-at-once-whether-a-place-lies-on-a-road-for-grass-walls-and-houses-that-keep-off).
 
 ## To know where a walker bumps into a shape
 

@@ -6,7 +6,14 @@
  * frontage. No lot presses into another lot, a way, a canal's reserve, a square or kept ground by more than a
  * party wall's touch: each is checked exactly against its neighbours as well as on the occupancy grid. Worker-safe.
  *
+ * ```js
+ * const districts = [{ id: 'home', u0: -64, u1: 64, v0: 6, v1: 114, lanes: 8, alleys: 6, lane: 4 }];
+ * const plan = layTown({ half: 70, depth: 120, inland: true, town: { margin: 6, kept: [], squares: [], streets: [{ id: 'high', w: 8, pts: [[0, 6], [0, 114]] }], districts } }, mulberry32(4));
+ * const lots = townLots(plan, mulberry32(5)); // each its place, its width and depth, and the street it faces
+ * ```
+ *
  * @level place
+ * @need building plots along the streets and lanes of a town
  * @module
  */
 
