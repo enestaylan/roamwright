@@ -4,7 +4,14 @@
  * water lies, short and strawy where the soil is thin, and it gives out in patches where it is dry or walked on.
  * Worker-safe, and nothing is allocated for a sample.
  *
+ * ```js
+ * const growsAt = createSward({ vnoise: createNoise(3).vnoise }),
+ *   grown = {};
+ * const isThere = growsAt(4, 9, 0.3, { damp: 0.6, wear: 0.1 }, grown); // and in `grown` how tall and how green
+ * ```
+ *
  * @level place
+ * @need grass that stands thick where it is damp, thin on stones and worn on a path
  * @module
  */
 

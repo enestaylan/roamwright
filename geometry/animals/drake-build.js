@@ -2,7 +2,13 @@
  * A great winged reptile to begin from: four legs under a deep keeled chest, a long neck and a longer tail, and beside its forelegs a pair of wings of skin
  * as a bat's are. A world's own are rows of the same numbers, or this one with some of them changed.
  *
+ * ```js
+ * const drake = { ...DRAKE, hip: 2.4 }; // 2.4 m at the hip
+ * const shape = geometryOf(atOnce(limbedFlier(drake, { manner: DRAKE_MANNER, level: 3 })));
+ * ```
+ *
  * @level part
+ * @need a dragon on four legs with wings, in numbers I can change
  * @module
  */
 import { SAURIAN_HEAD } from './saurian-builds.js';

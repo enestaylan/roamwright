@@ -91,6 +91,42 @@ const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
 layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
 ```
 
+## A thousand copies of one model in a single draw
+
+`placeInstances` of `geometry/builder/instances.js` ([Matter and motion](matter.md)). Copies of one model: the arrays that say where each stands and its tint, filled on a worker of the pool or on the page (instanceArrays, putInstance), and the instanced meshes the page draws from them (instancedMesh, instancedTwin).
+
+```js
+import * as THREE from 'three';
+import { placeInstances } from 'roamwright/geometry/builder/instances.js';
+
+const stones = placeInstances({
+  geometry,
+  material,
+  capacity: 1000,
+  place: put => {
+    for (let i = 0; i < 1000; i++) put(new THREE.Matrix4().makeTranslation(i % 40, 0, Math.floor(i / 40)), 0x9a948a);
+  },
+});
+scene.add(stones);
+```
+
+## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
+
+`CityFaces` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
+
+```js
+import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces(),
+  { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
+faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+faces.panel(0, 0, length, 3); // three metres high
+```
+
+**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/green/ground.js](../../examples/bilkent/green/ground.js).
+
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `seamed`, `gutter`.
+
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js` ([Matter and motion](matter.md)). Round bodies among the faces of a town of today, lying, leaning or standing: a wheel, a can, a pipe on its side, a ring. (What stands upright and is large, a dome or a baluster, is `CityFaces.turned`.) Worker-safe.
@@ -105,6 +141,22 @@ layRing(faces, [0, 0.3, 0.5], [0, 0, 1], { radius: 0.3, thick: 0.03 }); // a hoo
 faces.faces; // 92
 ```
 
+## A wide place cut into squares, so that what lies behind the visitor is not drawn
+
+`cutBuilderCells` of `geometry/builder/builder-cells.js` ([Matter and motion](matter.md)). Cuts what a builder holds into squares of the ground, so that each can be left out of the picture by itself.
+
+```js
+import { cutBuilderCells } from 'roamwright/geometry/builder/builder-cells.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+
+const builder = new GeometryBuilder();
+builder.pb = []; // it notes where each part begins
+for (let i = 0; i < 20; i++) builder.box(i * 12, 0.5, 0, 1, 1, 1, [0.4, 0.4, 0.38]);
+const cells = cutBuilderCells(builder, 60); // a set of arrays for each square of 60 m
+```
+
+**Gives back:** One set of arrays to each cell that holds anything.
+
 ## Copies with no tint drawn by the program of tinted ones
 
 `whiteInstanceColor` of `geometry/builder/instance-color.js` ([Matter and motion](matter.md)). The colours of instances: a white one for a batch that has none of its own.
@@ -115,6 +167,20 @@ import { whiteInstanceColor } from 'roamwright/geometry/builder/instance-color.j
 
 const posts = whiteInstanceColor(new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial(), 12));
 ```
+
+## Litter, bones or stones strewn everywhere but on the way people walk
+
+`keptSink` of `geometry/builder/kept-sink.js` ([Matter and motion](matter.md)). A builder that leaves out what falls where nothing may lie: a way kept clear through litter, a floor kept free of stones. It is handed to whatever strews or lays, in place of the builder itself.
+
+```js
+import * as THREE from 'three';
+import { keptSink } from 'roamwright/geometry/builder/kept-sink.js';
+
+const kept = keptSink(into, (x, z) => Math.abs(x) > 1.2); // a way 2.4 m wide stays free
+for (let i = -6; i < 6; i++) kept.add(geometry, [0.4, 0.38, 0.35], new THREE.Matrix4().makeTranslation(i / 2, 0.1, 0));
+```
+
+**Gives back:** The one to hand on.
 
 ## One part many times: a pair, a row, or wherever a list says
 
@@ -207,15 +273,24 @@ const hanging = aimedFrame([0.2, 1, 0], [0, -1, 0.1], [1, 0, 0]); // from the hi
 
 **Gives back:** The frame.
 
+## To move thousands of copies every frame without a matrix object for each
+
+`placeBankedAt` of `geometry/builder/placement.js` ([Matter and motion](matter.md)). An instance's matrix written straight into an instanced mesh's matrices (16 numbers starting at `offset`), for code that places thousands of instances a frame (crowds, herds, flocks). The transform places each instance at (x, y, z), of size s, turned by ry about the vertical and then rx and rz in Three.js's 'YXZ' order, as TRS(x, y, z, s, s, s, ry, rx, rz) composes it, without its Euler angles and quaternion on the way. The placement is an object the caller makes once and fills in for each instance: numbers handed over one by one to a function the engine does not take into its caller whole are made anew at every call.
+
+```js
+import { placeBankedAt, placement } from 'roamwright/geometry/builder/placement.js';
+
+const matrices = new Float32Array(16 * 100),
+  at = placement();
+for (let i = 0; i < 100; i++) placeBankedAt(matrices, i * 16, Object.assign(at, { x: i * 2, y: 30, ry: 0.4, rz: 0.2 }));
+```
+
+**Shown by:** [scenes-flight.js](../../examples/scenes-flight.js).
+
 ## Public, without an example yet
 
-- `geometry/builder/builder-cells.js`: Cuts what a builder holds into squares of the ground, so that each can be left out of the picture by itself.
 - `geometry/builder/builder-frame.js`: Where a builder puts what is added to it: a stack of frames one inside another, the frame of a part, and the four faces of a box.
 - `geometry/builder/city-loft.js`: Rounded bodies of a town's faces: a skin drawn over rings along a line, for what is neither a box nor turned on a lathe: a scooter's tail, a sack, a seat, a boat's fender; and a ring of round section, for a tyre or a hoop.
-- `geometry/builder/city-surface.js`: Builds the faces of a town of today: walls, panes, kerbs, roads.
 - `geometry/builder/defaults.js`: The noise a builder shades and roughens with where its world gives none of its own.
 - `geometry/builder/far-forms.js`: Far forms: the stand-in of a model a few triangles strong, drawn where the model is too far for its detail to read (a tent, a shelter, a yurt or a horse a few pixels across), so that a camp of a thousand of them costs a few thousand triangles beyond its near ground and not millions.
 - `geometry/builder/instance-visibility.js`: Shows and hides single copies of an instanced mesh, so that the hidden ones cost nothing.
-- `geometry/builder/instances.js`: Copies of one model: the arrays that say where each stands and its tint, filled on a worker of the pool or on the page (instanceArrays, putInstance), and the instanced meshes the page draws from them (instancedMesh, instancedTwin).
-- `geometry/builder/kept-sink.js`: A builder that leaves out what falls where nothing may lie: a way kept clear through litter, a floor kept free of stones.
-- `geometry/builder/placement.js`: An instance's matrix written straight into an instanced mesh's matrices (16 numbers starting at `offset`), for code that places thousands of instances a frame (crowds, herds, flocks).

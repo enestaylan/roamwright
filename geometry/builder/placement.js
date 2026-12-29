@@ -5,7 +5,14 @@
  * angles and quaternion on the way. The placement is an object the caller makes once and fills in for each instance: numbers handed
  * over one by one to a function the engine does not take into its caller whole are made anew at every call.
  *
+ * ```js
+ * const matrices = new Float32Array(16 * 100),
+ *   at = placement();
+ * for (let i = 0; i < 100; i++) placeBankedAt(matrices, i * 16, Object.assign(at, { x: i * 2, y: 30, ry: 0.4, rz: 0.2 }));
+ * ```
+ *
  * @level matter
+ * @need to move thousands of copies every frame without a matrix object for each
  * @module
  */
 

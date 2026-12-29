@@ -1,7 +1,13 @@
 /**
  * The mark of a thing that stands still: a layer of its mesh, by which the cached shadows take it once and leave it out after.
  *
+ * ```js
+ * const house = new THREE.Mesh(geometry, material);
+ * markStill(house); // the shadows keep it until something is built or taken away
+ * ```
+ *
  * @level matter
+ * @need shadows that are drawn once for what never moves
  * @module
  */
 

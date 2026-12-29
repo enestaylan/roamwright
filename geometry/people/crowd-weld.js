@@ -3,7 +3,13 @@
  * instanced crowd layout, of `CROWD_BONES` bones (position, byte normal/colour, palette slot, garment tag,
  * two joint indices, blend weight, and index). Pure typed-array arithmetic; worker-safe.
  *
+ * ```js
+ * const { parts } = buildBody({ garb: 'tunic', c1: CROWD_DYE, c2: CROWD_PANTS }, 3, 2); // each person's own two colours take the place of these
+ * const packed = crowdArrays(parts);
+ * ```
+ *
  * @level part
+ * @need a figure of my own packed small enough to stand in a crowd by the hundred, its clothes dyed for each
  * @module
  */
 
