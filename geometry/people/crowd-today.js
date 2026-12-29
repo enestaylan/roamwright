@@ -101,8 +101,9 @@ export function buildTodaysLook(buildBody, told, seed) {
     const { parts, short, handSkin, made } = body,
       press = pressedBy(look);
     if (press) {
-      const { position, skinIndex } = parts;
-      for (let i = 0; i < position.length / 3; i++) if (crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
+      // (what is worn there is told by a tag below nothing, and stays where it was sewn: a headscarf pressed with the head would lie in its skin)
+      const { position, skinIndex, aTag } = parts;
+      for (let i = 0; i < position.length / 3; i++) if (aTag[i] >= 0 && crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
     }
     const at = sees(look) ? (eyes[i] ??= clearOfFace(parts.position, body.eyeP)) : body.eyeP;
     return crowdArrays(parts, carriedToday(look.has ?? [], far.sx, level, at), {

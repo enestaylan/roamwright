@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { lampTexels } from '../math/light/lamp-texels.js';
+import { standUnderLamps } from '../rendering/light/lamp-light.js';
 import { standWorldLamps } from '../rendering/world/world-lamps.js';
 import { createWorld } from '../rendering/world/world.js';
 import { fakePage } from '../tools/fake-page.mjs';
@@ -70,6 +71,25 @@ test('every lit surface takes the light, each keeping what it does to its shader
   assert.match(compiled(own).fragmentShader, /\/\/ A$/);
   assert.equal(new Set([plain, own, other].map(material => material.customProgramCacheKey())).size, 3, 'a program for each');
   assert.equal(basic.customProgramCacheKey(), before);
+});
+
+test('no whole number is reckoned with in what the lamps write into a shader: a graphics card refuses it', () => {
+  const none = { value: null };
+  for (const [kind, more] of [
+    ['on a flat map', {}],
+    ['with heights', { uLampRise: none }],
+    ['among shops', { uGlowColours: none, uSpill: none }],
+  ]) {
+    const shader = {
+      uniforms: {},
+      vertexShader: '',
+      fragmentShader: '#include <common>\nvoid main() {\n#include <lights_fragment_end>\n}',
+    };
+    standUnderLamps(shader, { uNight: none, uLampMap: none, uLampRect: none, uLampColour: none, ...more });
+    const written = shader.fragmentShader.replace(/\/\/.*|^\s*#.*$/gm, '');
+    assert.match(written, /directDiffuse \+=/, kind);
+    assert.deepEqual(written.match(/(?<![\w.\[])\d+(?![\w.\]])\s*[*/+-][^;]*|[*/+-]\s*\d+(?![\w.])[^;]*/g), null, kind);
+  }
 });
 
 test('a world has lamps where it asks for them, dark by day and lit by night, and nobody walks through a post', async () => {

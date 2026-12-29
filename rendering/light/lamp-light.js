@@ -46,7 +46,7 @@ const LIT_AMONG_SHOPS = /* glsl */ `
           vec3 told = vec3(0.3333), falls = 0.25 * (east + west + south + north) + lampSpillAt(vStands, 0.0, turned);
           vec2 side = vec2(dot(east - west, told) / (dot(east + west, told) + 0.05), dot(south - north, told) / (dot(south + north, told) + 0.05));
           vec3 comes = normalize(vec3(side.x * ${ROUND.aside.toFixed(1)}, 0.8, side.y * ${ROUND.aside.toFixed(1)}));
-          falls *= (${ROUND.least} + ${ROUND.most} * max(0.0, 0.3 + 0.7 * dot(turned, comes))) / (1.0 + dot(falls, told) / ${ROUND.eyes.toFixed(1)});
+          falls *= (${ROUND.least.toFixed(1)} + ${ROUND.most.toFixed(1)} * max(0.0, 0.3 + 0.7 * dot(turned, comes))) / (1.0 + dot(falls, told) / ${ROUND.eyes.toFixed(1)});
           falls += vec3(0.42, 0.42, 0.5) * (0.6 + 0.4 * over);`;
 // what the lamps and the shops lay on the ground at a place of their map, seen from a little off
 const LAMPS_OVER = /* glsl */ `

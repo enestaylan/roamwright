@@ -8342,7 +8342,7 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 `personsOf` of `geometry/people/persons-today.js`. The persons one look of today is worn by: the same clothes on up to four people, each with a face, an age, a cut of hair and a beard of their own, so that nobody stands beside their double. They are the look's choices (`either`, crowd-either.js): one body for the graphics card, of which each person's row says whose head it wears, near and far.
 
 ```js
-import { personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
+import { TODAY_CUTS, personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
 
 const student = { name: 'student', hairStyle: 'curls', age: 0.1, wears: [], does: ['walk'] };
 personsOf(student, 7); // four of them: { faceSeed, hairStyle, beard, stubble, has, person }, the first as the look has it

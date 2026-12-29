@@ -346,6 +346,19 @@ test('under a headscarf the head lies inside the cloth behind its edge, for ever
   }
 });
 
+test('the cloth of a headscarf keeps its place on the body too, over the head that is pressed under it', () => {
+  const [{ position, aTag }] = figuresOf('veiled'),
+    [, y0, z0] = VEIL.middle,
+    // how far out the points on the back of the crown lie, 1 on the scarf's own form: of the head, and of what is worn (tagged below nothing)
+    [head, cloth] = [[], []];
+  for (let i = 0; i < aTag.length; i++) {
+    const [x, y, z] = [position[i * 3], position[i * 3 + 1] - y0, position[i * 3 + 2] - z0];
+    if (y > 0.05 && z < -0.02) (aTag[i] < 0 ? cloth : head).push(Math.hypot(x / VEIL.half[0], y / VEIL.half[1], z / VEIL.half[2]));
+  }
+  assert.ok(cloth.length > 20 && head.length > 20, `${cloth.length} points of cloth, ${head.length} of the head`);
+  assert.ok(Math.min(...cloth) > Math.max(...head) + 0.04, `cloth from ${Math.min(...cloth)}, the head to ${Math.max(...head)}`);
+});
+
 test('hair cut round the ears leaves them free, and hair that hangs over them does not', () => {
   const across = hairStyle => {
     const { hair } = todaysHead(buildBody, { person: {}, garb: 'tunic', wears: [], c1: 0, skin: 0xc99a7b, hair: 0x2d2420, hairStyle }, 5),

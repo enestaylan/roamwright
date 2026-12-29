@@ -4,7 +4,7 @@
  * of which each person's row says whose head it wears, near and far.
  *
  * ```js
- * import { personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
+ * import { TODAY_CUTS, personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
  *
  * const student = { name: 'student', hairStyle: 'curls', age: 0.1, wears: [], does: ['walk'] };
  * personsOf(student, 7); // four of them: { faceSeed, hairStyle, beard, stubble, has, person }, the first as the look has it
