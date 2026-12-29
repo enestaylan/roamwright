@@ -9,7 +9,12 @@
  * const makeMap = partOf('createWorld', 'map', { key: 'KeyM' }, options => createWorldMap(options), ['key', 'mini']);
  * const map = makeMap?.({ land, places }); // null where the part is `false`
  * ```
+ * ```js
+ * const options = checkOptions('createMill', { sails: 4 }, ['sails', 'height']);
+ * ```
+ *
  * @level matter
+ * @need a function of my own that tells an author of an option it does not know
  * @module
  */
 import { allowedEdits, editDistance } from './nearest-word.js';

@@ -782,6 +782,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `shipRecipe` of `geometry/ships/ship-recipe.js`: [its smallest example](geometry-ships.md#to-change-one-part-of-a-ship-there-is-or-to-know-a-ship-of-parts-by-her-measures).
 
+## To go into a building by walking against its wall or its door
+
+`bodyOfPlan` of `runtime/towns/building-bodies.js`: [its smallest example](runtime-towns.md#to-go-into-a-building-by-walking-against-its-wall-or-its-door).
+
 ## To send somebody to a place and have him be there in time
 
 `createFigureLocomotion` of `motion/walking/figure-locomotion.js`: [its smallest example](motion-walking.md#to-send-somebody-to-a-place-and-have-him-be-there-in-time).

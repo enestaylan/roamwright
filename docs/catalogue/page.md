@@ -86,6 +86,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createGraphPage` of `runtime/graph/graph-page.js`: [its smallest example](runtime-graph.md#a-graph-that-visitors-search-and-walk).
 
+## A graph's page in another language
+
+`GRAPH_WORDS` of `runtime/graph/graph-words.js`: [its smallest example](runtime-graph.md#a-graphs-page-in-another-language).
+
 ## A house, a camp or a bridge that stands only at some chapters of a story, with its fires, floors, walls and people
 
 `keepToStory` of `runtime/films/story-stand.js`: [its smallest example](runtime-films.md#a-house-a-camp-or-a-bridge-that-stands-only-at-some-chapters-of-a-story-with-its-fires-floors-walls-and-people).
@@ -114,6 +118,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `packSearchIndex` of `runtime/search/search-index-pack.js`: [its smallest example](runtime-search.md#a-large-search-index-small-on-its-way-to-the-visitor).
 
+## A legend for a chart or a family tree in a page
+
+`legendHtml` of `runtime/pages/page-drawing-markup.js`: [its smallest example](runtime-pages.md#a-legend-for-a-chart-or-a-family-tree-in-a-page).
+
 ## A legend, a search's results or a card beside a drawing
 
 `createGraphParts` of `runtime/graph/graph-markup.js`: [its smallest example](runtime-graph.md#a-legend-a-searchs-results-or-a-card-beside-a-drawing).
@@ -121,6 +129,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A line or two from an article beside a thing or on a door
 
 `openingWords` of `runtime/wiki/opening-words.js`: [its smallest example](runtime-wiki.md#a-line-or-two-from-an-article-beside-a-thing-or-on-a-door).
+
+## A link that opens an article of my world's wiki
+
+`createWikiAddress` of `runtime/wiki/wiki-address.js`: [its smallest example](runtime-wiki.md#a-link-that-opens-an-article-of-my-worlds-wiki).
 
 ## A list of a world's places, found by name, each with a way there
 
@@ -134,9 +146,17 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createTitleBackdrop` of `rendering/pages/title-backdrop.js`: [its smallest example](rendering-pages.md#a-living-sky-behind-the-title-clouds-mountains-ships-beasts).
 
+## A loading bar that says what is being made now
+
+`runLoadingSteps` of `runtime/loading/loading-steps.js`: [its smallest example](runtime-loading.md#a-loading-bar-that-says-what-is-being-made-now).
+
 ## A map in a panel, panned, pinched and tapped, with a small one beside the world
 
 `createMapPanel` of `rendering/maps/map-panel.js`: [its smallest example](rendering-maps.md#a-map-in-a-panel-panned-pinched-and-tapped-with-a-small-one-beside-the-world).
+
+## A map that can be dragged and zoomed no further than its edge
+
+`clampViewCenter` of `runtime/maps/map-view.js`: [its smallest example](runtime-maps.md#a-map-that-can-be-dragged-and-zoomed-no-further-than-its-edge).
 
 ## A map with search, legend, ways to every place and a small one in the corner
 
@@ -178,6 +198,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `bootScripts` of `runtime/loading/page-boot.js`: [its smallest example](runtime-loading.md#a-page-that-says-it-is-loading-and-helps-itself-when-a-script-does-not-come).
 
+## A page that the picture fills, with nothing that scrolls
+
+`PAGE_BUTTON_CSS` of `runtime/pages/page-base.js`: [its smallest example](runtime-pages.md#a-page-that-the-picture-fills-with-nothing-that-scrolls).
+
 ## A page with map, search, settings and controls, all at once
 
 `createWorldPage` of `rendering/world/world-page.js`: [its smallest example](rendering-world.md#a-page-with-map-search-settings-and-controls-all-at-once).
@@ -206,6 +230,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `wikiPages` of `runtime/wiki/wiki-pages.js`: [its smallest example](runtime-wiki.md#a-plain-page-for-each-article-for-search-engines-and-without-webgl).
 
+## A search box over my world that leads to a place by its name
+
+`createWorldSearchBox` of `runtime/search/world-search-box.js`: [its smallest example](runtime-search.md#a-search-box-over-my-world-that-leads-to-a-place-by-its-name).
+
 ## A search index gathered from the world's data, each name and each spot once
 
 `createSearchGatherer` of `runtime/search/search-index-gather.js`: [its smallest example](runtime-search.md#a-search-index-gathered-from-the-worlds-data-each-name-and-each-spot-once).
@@ -222,6 +250,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createSearchDoor` of `runtime/search/search-door.js`: [its smallest example](runtime-search.md#a-search-that-is-fetched-when-it-is-first-opened-and-loses-no-letter-typed-meanwhile).
 
+## A small box on the screen with the frames a second and what they cost
+
+`createPerfBoxState` of `runtime/frames/perf-box-text.js`: [its smallest example](runtime-frames.md#a-small-box-on-the-screen-with-the-frames-a-second-and-what-they-cost).
+
 ## A small map of a place or a journey, in an article
 
 `createPlaceMap` of `rendering/maps/place-map.js`: [its smallest example](rendering-maps.md#a-small-map-of-a-place-or-a-journey-in-an-article).
@@ -230,9 +262,17 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createTimeline` of `runtime/graph/timeline.js`: [its smallest example](runtime-graph.md#a-timeline-of-a-worlds-events-in-an-article-or-on-a-page).
 
+## A title in dark letters on a day's sky, or bright ones on a night's
+
+`titleLight` of `runtime/loading/title-lights.js`: [its smallest example](runtime-loading.md#a-title-in-dark-letters-on-a-days-sky-or-bright-ones-on-a-nights).
+
 ## A title of the page's own markup that leads into the world
 
 `createTitleWays` of `runtime/loading/title-ways.js`: [its smallest example](runtime-loading.md#a-title-of-the-pages-own-markup-that-leads-into-the-world).
+
+## A title over the page while my world loads
+
+`layTitle` of `runtime/loading/lay-title.js`: [its smallest example](runtime-loading.md#a-title-over-the-page-while-my-world-loads).
 
 ## A title page in the page's own markup, there before any script
 
@@ -261,6 +301,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A whole world from its data, in one call
 
 `createWorld` of `rendering/world/world.js`: [its smallest example](rendering-world.md#a-whole-world-from-its-data-in-one-call).
+
+## A wiki in another language
+
+`WIKI_WORDS` of `runtime/wiki/wiki-words.js`: [its smallest example](runtime-wiki.md#a-wiki-in-another-language).
 
 ## A wiki of a world, whose articles know their places
 
@@ -457,6 +501,30 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## The line under a person's name
 
 `personLine` of `runtime/pages/person-line.js`: [its smallest example](runtime-pages.md#the-line-under-a-persons-name).
+
+## The look of a film's bar with its play button and its line of time
+
+`SCENE_PLAYER_CSS` of `runtime/films/scene-player-style.js`: [its smallest example](runtime-films.md#the-look-of-a-films-bar-with-its-play-button-and-its-line-of-time).
+
+## The look of a graph of people and places, drawn in a page
+
+`addGraphViewStyle` of `runtime/graph/graph-style.js`: [its smallest example](runtime-graph.md#the-look-of-a-graph-of-people-and-places-drawn-in-a-page).
+
+## The look of a world's wiki, to write it into a page
+
+`WIKI_CSS` of `runtime/wiki/wiki-style.js`: [its smallest example](runtime-wiki.md#the-look-of-a-worlds-wiki-to-write-it-into-a-page).
+
+## The look of the family trees, timelines and charts in a page
+
+`FIGURE_STYLE` of `runtime/graph/figure-style.js`: [its smallest example](runtime-graph.md#the-look-of-the-family-trees-timelines-and-charts-in-a-page).
+
+## The look of the search box over a world
+
+`addWorldSearchStyle` of `runtime/search/world-search-style.js`: [its smallest example](runtime-search.md#the-look-of-the-search-box-over-a-world).
+
+## The look of the title page, to write it into my own stylesheet
+
+`TITLE_CSS` of `runtime/loading/title-style.js`: [its smallest example](runtime-loading.md#the-look-of-the-title-page-to-write-it-into-my-own-stylesheet).
 
 ## The names of a small world's places over their roofs
 

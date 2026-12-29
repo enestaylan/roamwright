@@ -3082,6 +3082,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createGroundMarks` of `rendering/land/ground-marks.js`: [its smallest example](rendering-land.md#footprints-scorched-and-bloodied-earth).
 
+## Footsteps that are heard and leave prints, on sand, stone or wood
+
+`createStrideFoley` of `runtime/sound/foley-strides.js`: [its smallest example](runtime-sound.md#footsteps-that-are-heard-and-leave-prints-on-sand-stone-or-wood).
+
 ## Footsteps that sound of wood, stone, sand or shallow water
 
 `createSurfaceClassifier` of `runtime/sound/foley-surface.js`: [its smallest example](runtime-sound.md#footsteps-that-sound-of-wood-stone-sand-or-shallow-water).
@@ -4525,6 +4529,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## To stand or swim under the water of a shallow and see it close overhead
 
 `createWaterVeil` of `rendering/water/water-veil.js`: [its smallest example](rendering-water.md#to-stand-or-swim-under-the-water-of-a-shallow-and-see-it-close-overhead).
+
+## To suggest a finer picture to a visitor whose device could draw it, and not take it unasked
+
+`offerFor` of `runtime/device/quality-offer.js`: [its smallest example](runtime-device.md#to-suggest-a-finer-picture-to-a-visitor-whose-device-could-draw-it-and-not-take-it-unasked).
 
 ## To tell a bird to fly, swim, peck, strike or look at somebody
 

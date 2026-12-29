@@ -1,7 +1,13 @@
 /**
  * Plays a list of timed cues forward, each once: what a scene, a tour or a day's timetable does at its moments.
  *
+ * ```js
+ * const cues = new CueCursor();
+ * cues.advance([[1, 'bell'], [4, 'door']], seconds, ([at, what]) => {}); // each frame: those whose second has come
+ * ```
+ *
  * @level matter
+ * @need things that each happen once, at their second: a bell, a line, a door
  * @module
  */
 

@@ -122,6 +122,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTownTemple` of `geometry/towns/town-temple.js`: [its smallest example](geometry-towns-s-z.md#a-domed-temple-on-broad-steps-or-a-cluster-of-domes-and-spires).
 
+## A door that lets me in as I walk to it, and puts me outside again on clear ground
+
+`findClearExit` of `runtime/visitor/doorways.js`: [its smallest example](runtime-visitor.md#a-door-that-lets-me-in-as-i-walk-to-it-and-puts-me-outside-again-on-clear-ground).
+
 ## A far shore or skyline of roofs, domes and towers
 
 `buildFarShore` of `geometry/towns/far-shore.js`: [its smallest example](geometry-towns-a-f.md#a-far-shore-or-skyline-of-roofs-domes-and-towers).
@@ -357,6 +361,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A quarter of a town on fire, seen from above it
 
 `burnRows` of `geometry/towns/burning-rows.js`: [its smallest example](geometry-towns-a-f.md#a-quarter-of-a-town-on-fire-seen-from-above-it).
+
+## A quarter of a town that is closed, empties or burns at its hour
+
+`createDistrictCondition` of `runtime/towns/district-condition.js`: [its smallest example](runtime-towns.md#a-quarter-of-a-town-that-is-closed-empties-or-burns-at-its-hour).
 
 ## A quay with bollards and tyres, a ferry's landing before it and the walls behind it
 
@@ -1645,6 +1653,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Which house of a town catches fire when, with the wind behind it
 
 `planDistrictFire` of `runtime/towns/district-fire.js`: [its smallest example](runtime-towns.md#which-house-of-a-town-catches-fire-when-with-the-wind-behind-it).
+
+## Which parts of a town's houses are built when they are near, and let go of when far
+
+`blockReach` of `runtime/towns/settlement-reach.js`: [its smallest example](runtime-towns.md#which-parts-of-a-towns-houses-are-built-when-they-are-near-and-let-go-of-when-far).
 
 ## White lines, crossings, parking bays and manholes on a street
 

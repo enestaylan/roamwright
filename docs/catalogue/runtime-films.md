@@ -8,6 +8,19 @@ title: runtime/films
 
 Every module of `runtime/films/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A fade to black that stops when the film is paused
+
+`createSceneFade` of `runtime/films/scene-fade.js` ([A world](world.md)). Fades to black and back that keep to a scene's own clock, so that pausing the scene pauses the fade.
+
+```js
+import { createSceneFade } from 'roamwright/runtime/films/scene-fade.js';
+
+const curtain = document.createElement('div');
+const fade = createSceneFade((frames, timing) => curtain.animate(frames, timing));
+```
+
+**Gives back:** `start`, `update`, `clear`.
+
 ## A film to pause, and to jump to any second of it
 
 `createScenePlayer` of `runtime/films/scene-player.js` ([A world](world.md)). A scene's player: pausing it, and seeking to any second of it behind a curtain, for the bar (`runtime/films/scene-player-bar.js`) and the keys that ask.
@@ -35,6 +48,19 @@ captions.cut(); // when its camera cuts
 ```
 
 **Gives back:** `update` makes no new object.
+
+## A film's caption that never lies over a face
+
+`createCaptionPlacer` of `runtime/films/caption-place.js` ([A world](world.md)). Places a scene's caption clear of the faces turned to the lens, those who speak first, then the silent and the dead: stays at bottom-centre when free, snaps to a free corner at a cut, or glides once after `holdSeconds` (default 1 s) mid-shot without bouncing back and forth within a shot. Works at desktop and phone sizes and honours reduced motion.
+
+```js
+import { createCaptionPlacer } from 'roamwright/runtime/films/caption-place.js';
+
+const placer = createCaptionPlacer();
+const { place } = placer.update({ screen: { width: 1280, height: 720 }, captionSize: { width: 500, height: 90 }, faces: [{ x: 640, y: 640, tall: 120 }], time: 0 });
+```
+
+**Gives back:** `update`, `cut`, `reset`, `detectCameraCut`.
 
 ## A film's title card, captions, curtains, player's bar and skip button over the picture
 
@@ -173,6 +199,17 @@ frontSteps({ kind: 'spray', from: 20, to: 30, every: 0.8, marks: [[20, -200], [3
 
 **Gives back:** The steps: `[second, 'burst', kind, where, count, size, speed]`.
 
+## The look of a film's bar with its play button and its line of time
+
+`SCENE_PLAYER_CSS` of `runtime/films/scene-player-style.js` ([A page](page.md)). The look of a scene player's bar (`scene-player-bar.js`), apart from it, so that a page whose stylesheet has it already fetches it once.
+
+```js
+import { SCENE_PLAYER_CSS } from 'roamwright/runtime/films/scene-player-style.js';
+
+const style = document.createElement('style');
+style.textContent = SCENE_PLAYER_CSS;
+```
+
 ## The people and cameras of a film told along a hall, a shore or a street that lies aslant
 
 `turnedMarks` of `runtime/films/turned-marks.js` ([Parts](part.md)). The marks of a film played where nothing lies east and west: a temple's axis, a shore, a street. Its people, bursts and cameras are told along that line and across it, and come out as the film's own metres east and south, written to the hundredth.
@@ -231,6 +268,46 @@ const road = [[0, 0], [0, -40], [30, -70]];
 
 **Gives back:** The steps.
 
+## Things that each happen once, at their second: a bell, a line, a door
+
+`CueCursor` of `runtime/films/cue-cursor.js` ([Matter and motion](matter.md)). Plays a list of timed cues forward, each once: what a scene, a tour or a day's timetable does at its moments.
+
+```js
+import { CueCursor } from 'roamwright/runtime/films/cue-cursor.js';
+
+const cues = new CueCursor();
+cues.advance([[1, 'bell'], [4, 'door']], seconds, ([at, what]) => {}); // each frame: those whose second has come
+```
+
+## To be told what is wrong in a film I wrote as data
+
+`checkFilm` of `runtime/films/film-rows.js` ([Matter and motion](matter.md)). What a film told as data must hold, checked as it is given: who is in it, what each does and when, in one line that names the film, the step and what is allowed there.
+
+```js
+import { checkFilm } from 'roamwright/runtime/films/film-rows.js';
+
+checkFilm('createFilmStage', { name: 'Bread', cast: { ann: { p: [0, 0] } }, steps: [[1, 'act', 'bob', 'wave']] }, { verbs: ['act'] });
+// TypeError: createFilmStage: the film "Bread", step 0 ([1,"act","bob","wave"]): "bob" is not one of its cast: ann
+```
+
+**Gives back:** The film, all right.
+
+**Made of:**
+
+- `runtime/films/scene-step-names.js`: Which words of a scene's steps are names, and of what: read by tools that check a script against what a world has.
+
+## To jump to any second of a film, forward or back
+
+`planSceneSeek` of `runtime/films/scene-seek.js` ([A world](world.md)). Seeking a scripted scene to any second, forward or back, so that it lands on the state playing would have reached there.
+
+```js
+import { planSceneSeek } from 'roamwright/runtime/films/scene-seek.js';
+
+const { restage, steps } = planSceneSeek(12, 4, 60); // back from the twelfth second to the fourth
+```
+
+**Gives back:** `restage`, `from`, `to`, `steps`.
+
 ## To play a film in the world and put the visitor back where he was
 
 `createSceneDirector` of `runtime/films/scene-director.js` ([A world](world.md)). Plays one scene, then puts the world back: makes ready what the scene needs (its place, set, script, people and props) behind the visitor's view or behind the dark, begins it on its first shot, runs its steps and captions as their time comes, and gives the visitor back the world where they were.
@@ -248,13 +325,16 @@ const director = createSceneDirector({
 
 **Gives back:** `start(ev, replay)` plays a scene (`replay`: asked for, not walked into); `placeLost(id)`: a space could not be built; `moved(space)`: the visitor is in another space.
 
-## Public, without an example yet
+## Which corner of the picture is free of faces
 
-- `runtime/films/caption-place.js`: Places a scene's caption clear of the faces turned to the lens, those who speak first, then the silent and the dead: stays at bottom-centre when free, snaps to a free corner at a cut, or glides once after `holdSeconds` (default 1 s) mid-shot without bouncing back and forth within a shot.
-- `runtime/films/caption-slots.js`: Which corner of the picture is free for a caption: the faces turned to the lens as boxes on the screen, the slots a caption can stand in, and the best of them.
-- `runtime/films/cue-cursor.js`: Plays a list of timed cues forward, each once: what a scene, a tour or a day's timetable does at its moments.
-- `runtime/films/film-rows.js`: What a film told as data must hold, checked as it is given: who is in it, what each does and when, in one line that names the film, the step and what is allowed there.
-  - `runtime/films/scene-step-names.js`: Which words of a scene's steps are names, and of what: read by tools that check a script against what a world has.
-- `runtime/films/scene-fade.js`: Fades to black and back that keep to a scene's own clock, so that pausing the scene pauses the fade.
-- `runtime/films/scene-player-style.js`: The look of a scene player's bar (`scene-player-bar.js`), apart from it, so that a page whose stylesheet has it already fetches it once.
-- `runtime/films/scene-seek.js`: Seeking a scripted scene to any second, forward or back, so that it lands on the state playing would have reached there.
+`chooseCaptionPlace` of `runtime/films/caption-slots.js` ([Matter and motion](matter.md)). Which corner of the picture is free for a caption: the faces turned to the lens as boxes on the screen, the slots a caption can stand in, and the best of them.
+
+```js
+import { chooseCaptionPlace } from 'roamwright/runtime/films/caption-slots.js';
+
+const place = chooseCaptionPlace({
+  screen: { width: 1280, height: 720 },
+  captionSize: { width: 500, height: 90 },
+  faces: [{ x: 640, y: 640, tall: 120 }], // somebody low in the middle
+});
+```

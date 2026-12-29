@@ -65,6 +65,19 @@ import { PAGE_ICONS } from 'roamwright/runtime/pages/page-buttons.js';
 const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: PAGE_ICONS.map }] });
 ```
 
+## A door that lets me in as I walk to it, and puts me outside again on clear ground
+
+`findClearExit` of `runtime/visitor/doorways.js` ([Groups and places](place.md)). Pure doorway exit-spot finder and proximity re-arm/entry trigger helpers for enterable buildings. Worker-safe: imports nothing of Three.js or the DOM.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { findClearExit } from 'roamwright/runtime/visitor/doorways.js';
+
+const { x, z, yaw } = findClearExit(4, 2, () => false, groundAt);
+```
+
+**Gives back:** `x`, `y`, `z`, `yaw`.
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js` ([A world](world.md)). A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -157,6 +170,18 @@ travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
 ```
 
 **Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
+
+## A visitor who arrives in sight of the thing he came for
+
+`projectCameraNdc` of `runtime/visitor/marker-framing.js` ([Matter and motion](matter.md)). Where one who travels to a marker stands: near enough, with the marker in the picture and nothing before it.
+
+```js
+import { projectCameraNdc } from 'roamwright/runtime/visitor/marker-framing.js';
+
+const { depth, ndcX, ndcY } = projectCameraNdc({ x: 0, y: 1.7, z: 0 }, 0, 0, { x: 0, y: 2, z: -20 });
+```
+
+**Gives back:** `depth`, `ndcX`, `ndcY`.
 
 ## A visitor who goes through a door into a room and comes back out
 
@@ -334,8 +359,3 @@ placeSpot({ off: [4, -10], arrive: [4, 2] }, { x: 100, z: 200 }); // { x: 104, z
 ```
 
 **Gives back:** Metres; null without a spot or an anchor.
-
-## Public, without an example yet
-
-- `runtime/visitor/doorways.js`: Pure doorway exit-spot finder and proximity re-arm/entry trigger helpers for enterable buildings.
-- `runtime/visitor/marker-framing.js`: Where one who travels to a marker stands: near enough, with the marker in the picture and nothing before it.

@@ -43,6 +43,19 @@ start.times; // [['Laying the land', 412], …], and `ready`, the whole wait
 
 **Gives back:** `raise` resolves false where the land could not be raised; the wait is told from `since` on.
 
+## A loading bar that says what is being made now
+
+`runLoadingSteps` of `runtime/loading/loading-steps.js` ([A page](page.md)). Runs the named steps of a long job in turn, the loading bar saying which one runs.
+
+```js
+import { runLoadingSteps } from 'roamwright/runtime/loading/loading-steps.js';
+
+const steps = [['Raising the hills', () => {}], ['Building the town', () => {}]];
+await runLoadingSteps(steps, { progress: (step, words) => {}, drawn: async () => {} });
+```
+
+**Gives back:** Rejects with the first step that fails; those after it do not run.
+
 ## A page of text or a map that opens at once, with the world raised only when it is needed
 
 `createPageFirst` of `runtime/loading/page-first.js` ([A page](page.md)). Lets a page of text, a map or a list open at once, while the world behind it waits to be built until something asks for it.
@@ -120,6 +133,18 @@ const height = set.Y(2, 3); // of the ground, 2 m along and 3 on
 
 **Gives back:** `floor` lays a deck in `decks`, a step or a floor that carries a visitor, in the set's own metres as `block` takes a collider. `build` within a `build` draws in the same frame: what is told a set may stand rows on it (`raiseHouses`, `standThings`) while it is built. `drawnBy` gives the same set drawn by another chance: what is built with it neither moves what comes after nor is moved by what came before. `finishPaced` is `finish` for a set raised in a world that is being drawn: a breath (`createBreather`) between the kit's kinds, the rock and the colliders, where the whole set's meshes made at once would hold a frame.
 
+## A title in dark letters on a day's sky, or bright ones on a night's
+
+`titleLight` of `runtime/loading/title-lights.js` ([A page](page.md)). The two lights a title is read in: dark letters on a day's sky, and bright ones on an evening's or a night's. Each is the letters' colours, the halo that keeps them clear of what is drawn behind them, and the soft light or dark laid round them on the picture.
+
+```js
+import { titleLight } from 'roamwright/runtime/loading/title-lights.js';
+
+const { theme, look } = titleLight('night');
+```
+
+**Gives back:** `theme`, `look`, `backdrop`.
+
 ## A title of the page's own markup that leads into the world
 
 `createTitleWays` of `runtime/loading/title-ways.js` ([A page](page.md)). The ways into a world from a title that stands in the page's own markup (`titleHtml`), where it is seen before any script has run: its buttons, the bar that shows the world being made once one is pressed, and the title's end. `createWorldTitle` makes a title and gives it these.
@@ -134,6 +159,16 @@ title.choose('Enter'); // what a click on the button does
 ```
 
 **Gives back:** `choose` takes a way by its name and resolves true once the visitor is in; `offer` puts other ways in place of these; `leave` fades the title away without one. Once it is out of the page its element hears `gone`. **Ends:** `dispose()`.
+
+## A title over the page while my world loads
+
+`layTitle` of `runtime/loading/lay-title.js` ([A page](page.md)). Lays a world's title over its page: the words, their style and the bar that tells how far the world has come. A build of the site writes the same into the page itself (`scripts/make-pages.mjs`), where it is seen with the page's first bytes; there `layTitle` only finds it.
+
+```js
+import { layTitle } from 'roamwright/runtime/loading/lay-title.js';
+
+const page = layTitle({ name: 'Harbour' });
+```
 
 ## A title page in the page's own markup, there before any script
 
@@ -325,6 +360,17 @@ preload(['./map.js', './map-sheets.js']); // once: asked for again, nothing is a
 
 **Gives back:** Asks for the files; one asked for before is not asked for again.
 
+## The look of the title page, to write it into my own stylesheet
+
+`TITLE_CSS` of `runtime/loading/title-style.js` ([A page](page.md)). How the title page looks (`titleHtml` of `title-markup.js`), and the bar and the search on it: put into the page once, or written into its stylesheet by a build.
+
+```js
+import { TITLE_CSS } from 'roamwright/runtime/loading/title-style.js';
+
+const style = document.createElement('style');
+style.textContent = TITLE_CSS;
+```
+
 ## To fade the page to black, move the visitor and fade in again
 
 `createCurtain` of `runtime/loading/curtain.js` ([A world](world.md)). The dark drawn over the page while the visitor is moved: faded in and out, or cut to at once.
@@ -338,10 +384,3 @@ curtain.cutToBlack();
 ```
 
 **Gives back:** `fadeTo(1)` darkens and `fadeTo(0)` lifts, resolved when done. `isDark()`: the screen is dark or going dark, so what begins now is not seen to begin. `isClear()`: nothing dark is over the view or still lifting from it. `isHeld()`: the dark was cut to, and whoever cut to it brings the screen back: a fade begun earlier does not lift it.
-
-## Public, without an example yet
-
-- `runtime/loading/lay-title.js`: Lays a world's title over its page: the words, their style and the bar that tells how far the world has come.
-- `runtime/loading/loading-steps.js`: Runs the named steps of a long job in turn, the loading bar saying which one runs.
-- `runtime/loading/title-lights.js`: The two lights a title is read in: dark letters on a day's sky, and bright ones on an evening's or a night's.
-- `runtime/loading/title-style.js`: How the title page looks (`titleHtml` of `title-markup.js`), and the bar and the search on it: put into the page once, or written into its stylesheet by a build.

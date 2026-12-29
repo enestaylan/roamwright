@@ -8,6 +8,18 @@ title: runtime/maps
 
 Every module of `runtime/maps/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A map that can be dragged and zoomed no further than its edge
+
+`clampViewCenter` of `runtime/maps/map-view.js` ([A page](page.md)). Pure map view framing, sizing, zoom bounds, marker hit-testing, marker clustering, and orthogonal rectangle-union outlining. Worker-safe: imports nothing of Three.js or the DOM.
+
+```js
+import { clampViewCenter } from 'roamwright/runtime/maps/map-view.js';
+
+const middle = clampViewCenter(950, 200, 0, 1000); // 900: a view 200 wide stays on the sheet
+```
+
+**Gives back:** Clamped centre in sheet units.
+
 ## A map's card that says what was picked and offers the way there
 
 `pickOfPlace` of `runtime/maps/map-picks.js` ([A page](page.md)). What a visitor picked on a map, as the map's card tells it: a place of a land, a mark of the sheet that shows the whole world, or a bare spot of ground; whether there is a way there, what its button says, and how near the sheet opens on it.
@@ -108,7 +120,3 @@ console.log(bearingOf(10, 0), distanceText(roundedDistance(343)), inSentence('Th
 ```
 
 **Gives back:** Bearing in degrees `[0, 360)`.
-
-## Public, without an example yet
-
-- `runtime/maps/map-view.js`: Pure map view framing, sizing, zoom bounds, marker hit-testing, marker clustering, and orthogonal rectangle-union outlining.

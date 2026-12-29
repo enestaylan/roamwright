@@ -8,6 +8,16 @@ title: runtime/workers
 
 Every module of `runtime/workers/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A builder that asks a pool of workers and still runs where there is none
+
+`runHere` of `runtime/workers/run-here.js` ([Matter and motion](matter.md)). Work that a pool of workers would do, done on the page.
+
+```js
+import { runHere } from 'roamwright/runtime/workers/run-here.js';
+
+const squares = await runHere('squares', () => [1, 2, 3], () => [1, 4, 9]);
+```
+
 ## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
 
 `bakeLandInOrder` of `runtime/workers/land-shaping.js` ([Groups and places](place.md)). The order a land's ground is baked in, so that every core has work from the first row to the last: its rows and those of its further sheet on all workers, then the wear of its hills on one while the others let their rows go, then the horizon's angles on one and its open country on another while the page works out the normals. Each stage is a job of a pool's worker, or done here where there is no pool or the job is refused (`land-bake.js`); the land says what each of them is.
@@ -62,6 +72,18 @@ const built = done(); // plain data, for the page to lay
 
 **Gives back:** `beginPass(land)`: a pass of a place on the land `land` (`'world'`): a town that gathers the far version's parts, a quarter that only notes the whole houses with the ids of their parts in the town, and a space that notes the colliders. `done(more)` returns all of it as plain data (`town`: its items, `houses`, `colliders`), with what each note took, and `more`.
 
+## A worker that can import Three.js on a page without a bundler
+
+`workerImports` of `runtime/workers/worker-imports.js` ([Matter and motion](matter.md)). Lets the workers of a page without a bundler load modules that name others as the page's import map does (`three`), since the map does not reach into a worker, and lets them all start at once, whatever they are made of.
+
+```js
+import { workerImports } from 'roamwright/runtime/workers/worker-imports.js';
+
+const start = async () => new Worker(await workerImports('/world-worker.js', { three: '/three.module.js' }), { type: 'module' });
+```
+
+**Gives back:** What `new Worker(address, { type: 'module' })` takes. It holds for as long as the page does.
+
 ## A worker that does named jobs for the page
 
 `attachWorker` of `runtime/workers/worker.js` ([Matter and motion](matter.md)). Handle named jobs on the worker side of the Roamwright pool protocol.
@@ -73,6 +95,19 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
+## One long piece of work that several ask for and nobody has to finish
+
+`createWithdrawableTask` of `runtime/workers/withdrawable-task.js` ([Matter and motion](matter.md)). One long piece of work shared by everybody who asks for it while it runs, which can be called off when nobody wants it any more.
+
+```js
+import { createWithdrawableTask } from 'roamwright/runtime/workers/withdrawable-task.js';
+
+const task = createWithdrawableTask(async (place, signal) => 'built ' + place);
+const built = await task.request('the mill', true);
+```
+
+**Gives back:** `request(input, pinned)` gives the shared promise, `withdraw()` calls the work off unless it is pinned.
 
 ## People whose bodies are built off the page before anybody sees them
 
@@ -154,9 +189,3 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 ```
 
 **Shown by:** [from-map.js](../../examples/from-map.js).
-
-## Public, without an example yet
-
-- `runtime/workers/run-here.js`: Work that a pool of workers would do, done on the page.
-- `runtime/workers/withdrawable-task.js`: One long piece of work shared by everybody who asks for it while it runs, which can be called off when nobody wants it any more.
-- `runtime/workers/worker-imports.js`: Lets the workers of a page without a bundler load modules that name others as the page's import map does (`three`), since the map does not reach into a worker, and lets them all start at once, whatever they are made of.

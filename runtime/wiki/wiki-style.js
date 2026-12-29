@@ -2,7 +2,14 @@
  * The look of a wiki's page: its frame, tabs, search, cards and articles, on the properties of runtime/pages/page-theme.js. It fits itself to the
  * room it is given, not to the window: a tall phone, a phone on its side, a panel, a whole screen.
  * @module
+ *
+ * ```js
+ * const style = document.createElement('style');
+ * style.textContent = WIKI_CSS;
+ * ```
+ *
  * @level page
+ * @need the look of a world's wiki, to write it into a page
  */
 
 import { themed } from '../pages/page-theme.js';

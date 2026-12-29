@@ -30,6 +30,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createDayCycle` of `rendering/sky/day-cycle.js`: [its smallest example](rendering-sky.md#a-day-that-goes-round-sun-moon-haze-and-shadow).
 
+## A fade to black that stops when the film is paused
+
+`createSceneFade` of `runtime/films/scene-fade.js`: [its smallest example](runtime-films.md#a-fade-to-black-that-stops-when-the-film-is-paused).
+
 ## A film to pause, and to jump to any second of it
 
 `createScenePlayer` of `runtime/films/scene-player.js`: [its smallest example](runtime-films.md#a-film-to-pause-and-to-jump-to-any-second-of-it).
@@ -45,6 +49,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## A film's camera that follows the shots I wrote for a scene
 
 `createSceneShots` of `rendering/camera/scene-shots.js`: [its smallest example](rendering-camera.md#a-films-camera-that-follows-the-shots-i-wrote-for-a-scene).
+
+## A film's caption that never lies over a face
+
+`createCaptionPlacer` of `runtime/films/caption-place.js`: [its smallest example](runtime-films.md#a-films-caption-that-never-lies-over-a-face).
 
 ## A frame drawn through its passes, with mirrors and far shadows before it and names over it
 
@@ -346,6 +354,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createSceneFoley` of `motion/films/scene-foley.js`: [its smallest example](motion-films.md#the-sound-and-the-dust-of-a-films-people-without-placing-any).
 
+## The sound of a sword drawn, a bow loosed or a dress rustling in a film
+
+`createScriptFoley` of `runtime/sound/foley-script.js`: [its smallest example](runtime-sound.md#the-sound-of-a-sword-drawn-a-bow-loosed-or-a-dress-rustling-in-a-film).
+
 ## The state one film plays by, shared by all that play it
 
 `createScenePlayback` of `rendering/films/scene-playback.js`: [its smallest example](rendering-films.md#the-state-one-film-plays-by-shared-by-all-that-play-it).
@@ -370,9 +382,21 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createCurtain` of `runtime/loading/curtain.js`: [its smallest example](runtime-loading.md#to-fade-the-page-to-black-move-the-visitor-and-fade-in-again).
 
+## To jump to any second of a film, forward or back
+
+`planSceneSeek` of `runtime/films/scene-seek.js`: [its smallest example](runtime-films.md#to-jump-to-any-second-of-a-film-forward-or-back).
+
 ## To know before a scene is played who will be looking at whom
 
 `createStageLog` of `motion/films/gaze-forecast.js`: [its smallest example](motion-films.md#to-know-before-a-scene-is-played-who-will-be-looking-at-whom).
+
+## To measure what a feature costs by switching it off and on by turns
+
+`formatTurnsResult` of `runtime/frames/perf-probe.js`: [its smallest example](runtime-frames.md#to-measure-what-a-feature-costs-by-switching-it-off-and-on-by-turns).
+
+## To notice that a page has been slow for a while and draw less
+
+`createFramePacingMonitor` of `runtime/frames/frame-pacing.js`: [its smallest example](runtime-frames.md#to-notice-that-a-page-has-been-slow-for-a-while-and-draw-less).
 
 ## To play a film in the world and put the visitor back where he was
 

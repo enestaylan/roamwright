@@ -10,6 +10,10 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
+## "did you mean ...?" for a word that was mistyped
+
+`nearestWord` of `runtime/kinds/nearest-word.js`: [its smallest example](runtime-kinds.md#did-you-mean--for-a-word-that-was-mistyped).
+
 ## A ball, a cone or a rod for an eye, a hoof or a horn of a beast I build
 
 `SHAPES` of `geometry/animals/animal-shapes.js`: [its smallest example](geometry-animals.md#a-ball-a-cone-or-a-rod-for-an-eye-a-hoof-or-a-horn-of-a-beast-i-build).
@@ -45,6 +49,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`: [its smallest example](geometry-stones.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own).
+
+## A builder that asks a pool of workers and still runs where there is none
+
+`runHere` of `runtime/workers/run-here.js`: [its smallest example](runtime-workers.md#a-builder-that-asks-a-pool-of-workers-and-still-runs-where-there-is-none).
 
 ## A car's or a machine's body of smooth sheet metal, with doors and windows cut into it
 
@@ -141,6 +149,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A frieze of soldiers, horsemen and a king on his throne for a palace wall
 
 `createFriezeFigures` of `math/textures/frieze-figures.js`: [its smallest example](math-textures.md#a-frieze-of-soldiers-horsemen-and-a-king-on-his-throne-for-a-palace-wall).
+
+## A function of my own that tells an author of an option it does not know
+
+`checkOptions` of `runtime/kinds/check-options.js`: [its smallest example](runtime-kinds.md#a-function-of-my-own-that-tells-an-author-of-an-option-it-does-not-know).
 
 ## A gait stored for the graphics card, so that a thousand can walk
 
@@ -273,6 +285,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A name that is read near by and fades far off
 
 `createLabelRange` of `rendering/marks/label-range.js`: [its smallest example](rendering-marks.md#a-name-that-is-read-near-by-and-fades-far-off).
+
+## A name with a sign like < or & in it put safely into a page
+
+`escapeHtml` of `runtime/pages/html-text.js`: [its smallest example](runtime-pages.md#a-name-with-a-sign-like--or--in-it-put-safely-into-a-page).
 
 ## A near form that gives way to a far one without a jump
 
@@ -434,6 +450,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `apartFromSkin` of `geometry/people/cloth-colour.js`: [its smallest example](geometry-people-a-f.md#a-tunic-that-does-not-look-like-bare-skin-from-across-the-street).
 
+## A visitor who arrives in sight of the thing he came for
+
+`projectCameraNdc` of `runtime/visitor/marker-framing.js`: [its smallest example](runtime-visitor.md#a-visitor-who-arrives-in-sight-of-the-thing-he-came-for).
+
 ## A visitor's choice of quality, kept for the next visit
 
 `createQualityStore` of `runtime/device/quality-store.js`: [its smallest example](runtime-device.md#a-visitors-choice-of-quality-kept-for-the-next-visit).
@@ -473,6 +493,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A wood, or stones and bushes strewn over the ground, planned on a worker
 
 `planTreeGrove` of `geometry/land/scatter-instances.js`: [its smallest example](geometry-land-s-z.md#a-wood-or-stones-and-bushes-strewn-over-the-ground-planned-on-a-worker).
+
+## A worker that can import Three.js on a page without a bundler
+
+`workerImports` of `runtime/workers/worker-imports.js`: [its smallest example](runtime-workers.md#a-worker-that-can-import-threejs-on-a-page-without-a-bundler).
 
 ## A worker that does named jobs for the page
 
@@ -529,6 +553,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Brown water where a river runs into the sea
 
 `setSeaPlume` of `rendering/water/sea-plume.js`: [its smallest example](rendering-water.md#brown-water-where-a-river-runs-into-the-sea).
+
+## Building work done all at once, for a test or a tool that shows no frames
+
+`unpaced` of `runtime/frames/unpaced-budget.js`: [its smallest example](runtime-frames.md#building-work-done-all-at-once-for-a-test-or-a-tool-that-shows-no-frames).
 
 ## Cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
 
@@ -718,6 +746,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `keptSink` of `geometry/builder/kept-sink.js`: [its smallest example](geometry-builder.md#litter-bones-or-stones-strewn-everywhere-but-on-the-way-people-walk).
 
+## Long work cut into small pieces that run at once and still let the page breathe
+
+`createNextTask` of `runtime/frames/next-task.js`: [its smallest example](runtime-frames.md#long-work-cut-into-small-pieces-that-run-at-once-and-still-let-the-page-breathe).
+
 ## Long work that lets the page draw between its steps
 
 `nextFrame` of `runtime/frames/frame-yield.js`: [its smallest example](runtime-frames.md#long-work-that-lets-the-page-draw-between-its-steps).
@@ -769,6 +801,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## One long piece of work spread over frames, or done at once where nobody waits
 
 `atOnce` of `runtime/frames/in-steps.js`: [its smallest example](runtime-frames.md#one-long-piece-of-work-spread-over-frames-or-done-at-once-where-nobody-waits).
+
+## One long piece of work that several ask for and nobody has to finish
+
+`createWithdrawableTask` of `runtime/workers/withdrawable-task.js`: [its smallest example](runtime-workers.md#one-long-piece-of-work-that-several-ask-for-and-nobody-has-to-finish).
 
 ## One skin for a whole herd whose beasts are all of other colours
 
@@ -853,6 +889,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Rows of a grid baked on a worker and put back in their place
 
 `cutRows` of `runtime/workers/grid-rows.js`: [its smallest example](runtime-workers.md#rows-of-a-grid-baked-on-a-worker-and-put-back-in-their-place).
+
+## Rows of data checked as they are given, so that a slip is named with its row
+
+`checkRows` of `runtime/kinds/check-rows.js`: [its smallest example](runtime-kinds.md#rows-of-data-checked-as-they-are-given-so-that-a-slip-is-named-with-its-row).
 
 ## Scales on the skin of a dragon, a crocodile or a snake
 
@@ -1130,6 +1170,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createRoomMaterials` of `rendering/rooms/room-materials.js`: [its smallest example](rendering-rooms.md#the-wood-plaster-cloth-metal-and-window-glass-of-a-room-all-under-its-own-light).
 
+## Things that each happen once, at their second: a bell, a line, a door
+
+`CueCursor` of `runtime/films/cue-cursor.js`: [its smallest example](runtime-films.md#things-that-each-happen-once-at-their-second-a-bell-a-line-a-door).
+
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
@@ -1137,6 +1181,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To add, turn and cross points held as [x, y, z] without Three.js
 
 `cross` of `math/numbers/vectors.js`: [its smallest example](math-numbers.md#to-add-turn-and-cross-points-held-as-x-y-z-without-threejs).
+
+## To be told what is wrong in a film I wrote as data
+
+`checkFilm` of `runtime/films/film-rows.js`: [its smallest example](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data).
 
 ## To find what stands near a place without looking at everything
 
@@ -1157,6 +1205,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To hold a number between two others, blend two, or ease from one to the other
 
 `clamp` of `math/numbers/scalar.js`: [its smallest example](math-numbers.md#to-hold-a-number-between-two-others-blend-two-or-ease-from-one-to-the-other).
+
+## To know all that stands somewhere, though only a part of it is drawn now
+
+`standingCopies` of `runtime/frames/detail-forms.js`: [its smallest example](runtime-frames.md#to-know-all-that-stands-somewhere-though-only-a-part-of-it-is-drawn-now).
 
 ## To know quickly whether a heavy mesh stands between the eye and a thing
 
@@ -1281,6 +1333,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js`: [its smallest example](runtime-device.md#whether-the-page-is-on-a-phone-asked-once).
+
+## Which corner of the picture is free of faces
+
+`chooseCaptionPlace` of `runtime/films/caption-slots.js`: [its smallest example](runtime-films.md#which-corner-of-the-picture-is-free-of-faces).
 
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 
