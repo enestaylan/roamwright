@@ -89,7 +89,7 @@ function layLetIn(faces, { wide, deep, high, foot, colour, trim, name }) {
     [low, head] = [foot + high * 0.28, top - high * 0.32],
     side = wide * 0.13,
     inner = wide / 2 - side;
-  faces.use(SURFACE.metal, C(trim), 0.35);
+  faces.use(SURFACE.paint, C(trim), 0.35);
   for (const s of [-1, 1])
     softBox(faces, { wide: side, deep, from: foot, to: top, u: s * (inner + side / 2), out: deep / 2, round: 0.022, under: true });
   for (const [from, to] of [[foot + 0.006, low], [head, top - 0.006]]) softBox(faces, { wide: inner * 2 + 0.05, deep: deep - 0.003, from, to, out: (deep - 0.003) / 2, round: 0.004, under: true }); // prettier-ignore
@@ -137,12 +137,12 @@ export const WALL_MACHINES = Object.freeze({
     if (letIn) return void layLetIn(faces, { wide, deep, high, foot: letIn, colour, trim, name });
     const face = deep - 0.05,
       place = { out: deep / 2 };
-    faces.use(SURFACE.metal, C(trim), 0.35);
+    faces.use(SURFACE.paint, C(trim), 0.35);
     softBox(faces, { wide, deep, to: 0.86, ...place, round: 0.05 });
     // cheeks at both sides keep others from looking on
     for (const s of [-1, 1]) softBox(faces, { wide: 0.1, deep, from: 0.84, to: high - 0.34, u: s * (wide / 2 - 0.05), ...place, round: 0.03 });
     softBox(faces, { wide: wide - 0.18, deep: Math.max(0.03, deep - 0.26), from: 0.84, to: high - 0.34, out: Math.max(0.03, deep - 0.26) / 2, round: 0.005 });
-    faces.use(SURFACE.metal, C(colour), 0.3);
+    faces.use(SURFACE.paint, C(colour), 0.3);
     softBox(faces, { wide: wide + 0.05, deep: deep + 0.08, from: high - 0.36, to: high, out: (deep + 0.08) / 2, round: 0.05, under: true });
     softBox(faces, { wide: wide + 0.012, deep: deep + 0.012, to: 0.14, out: deep / 2 + 0.002, round: 0.05 });
     writing(faces, name, { v: high - 0.18, out: deep + 0.083, wide: wide * 0.8, high: 0.22, letter: 0.13, ground: colour, ink: 0xffffff });
@@ -169,7 +169,7 @@ export const WALL_MACHINES = Object.freeze({
       [left, right] = [-half + wall, half - 0.24],
       [foot, head] = [0.42, high - 0.2],
       inner = deep - 0.34;
-    faces.use(SURFACE.metal, C(colour), 0.3);
+    faces.use(SURFACE.paint, C(colour), 0.3);
     // a box open to the front: its sheets, then what frames the glass
     softBox(faces, { wide, deep: deep - 0.3, to: high, out: (deep - 0.3) / 2, round: 0.02, under: true });
     for (const [a, b] of [[-half, left], [right, half]]) softBox(faces, { wide: b - a, deep: 0.32, from: 0.06, to: high, u: (a + b) / 2, out: deep - 0.16, round: 0.012, under: true }); // prettier-ignore
@@ -235,7 +235,7 @@ export const WALL_MACHINES = Object.freeze({
       own = Math.floor(columns / 2);
     faces.use(SURFACE.concrete, C(0x8f8d86), 0.7);
     softBox(faces, { wide: long + 0.2, deep: deep + 0.25, to: 0.08, out: deep / 2 + 0.05, round: 0.03 });
-    faces.use(SURFACE.metal, C(trim), 0.35);
+    faces.use(SURFACE.paint, C(trim), 0.35);
     softBox(faces, { wide: long + 0.06, deep, from: 0.07, to: high, out: deep / 2, round: 0.015 });
     softBox(faces, { wide: long + 0.24, deep: deep + 0.5, from: high + 0.28, to: high + 0.33, out: deep / 2 + 0.2, round: 0.03, under: true });
     softBox(faces, { wide: long + 0.06, deep: deep * 0.6, from: high - 0.01, to: high + 0.285, out: deep * 0.3 + 0.1, round: 0.015 });
@@ -248,7 +248,7 @@ export const WALL_MACHINES = Object.freeze({
           const left = top - v,
             tall = left < 0.24 ? left : Math.min(left, [0.12, 0.2, 0.34][Math.floor(random() * 3)]),
             end = left - tall < 0.1 ? left : tall;
-          faces.use(SURFACE.metal, C(colour), 0.28);
+          faces.use(SURFACE.paint, C(colour), 0.28);
           softPad(faces, { u, v: v + end / 2, out: deep, wide: wide - 0.014, high: end - 0.012, thick: 0.014, round: 0.01, steps: 1 });
           faces.use(SURFACE.metal, DARK, 0.3);
           softPad(faces, { u: u + wide / 2 - 0.05, v: v + end / 2, out: deep + 0.0135, wide: 0.022, high: Math.min(0.06, end * 0.5), thick: 0.004, round: 0.008, steps: 1 });
@@ -271,9 +271,9 @@ export const WALL_MACHINES = Object.freeze({
   chargingPost(faces, { high = 1.55, colour = 0xe9eaea, trim = 0x2f8a5a }) {
     faces.use(SURFACE.concrete, C(0x8f8d86), 0.7);
     softBox(faces, { wide: 0.5, deep: 0.4, to: 0.07, round: 0.03 });
-    faces.use(SURFACE.metal, C(colour), 0.3);
+    faces.use(SURFACE.paint, C(colour), 0.3);
     softBox(faces, { wide: 0.34, deep: 0.2, from: 0.06, to: high, round: 0.05 });
-    faces.use(SURFACE.metal, C(trim), 0.3);
+    faces.use(SURFACE.paint, C(trim), 0.3);
     softBox(faces, { wide: 0.352, deep: 0.212, from: high - 0.2, to: high - 0.07, round: 0.055 });
     layScreen(faces, { v: high - 0.36, out: 0.1, wide: 0.22, high: 0.16 });
     faces.use(SURFACE.lamp, [0.2, 0.8, 0.4], 0);
@@ -293,7 +293,7 @@ export const WALL_MACHINES = Object.freeze({
   returnBox(faces, { size: [wide, deep, high] = [0.72, 0.68, 1.28], colour = 0x24476e, name = 'BOOK RETURN', ink = 0xf4f2ea }) {
     faces.use(SURFACE.metal, DARK, 0.5);
     softBox(faces, { wide: wide - 0.08, deep: deep - 0.08, to: 0.09, out: deep / 2, round: 0.03 });
-    faces.use(SURFACE.metal, C(colour), 0.35);
+    faces.use(SURFACE.paint, C(colour), 0.35);
     softBox(faces, { wide, deep, from: 0.08, to: high, out: deep / 2, round: 0.05, under: true });
     faces.use(SURFACE.metal, STEEL, 0.3);
     softPad(faces, { v: high - 0.27, out: deep, wide: wide * 0.74, high: 0.24, thick: 0.03, lean: 0.018, round: 0.03 });

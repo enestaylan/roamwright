@@ -94,7 +94,7 @@ const HYDRANT = { kind: 'hydrant', form: 'pillar', pick: 0.4 },
 const SERVICES = [
   { ...HYDRANT, x: 88.6, z: -159.6, turn: 0.5 },
   { ...HYDRANT, x: -2.4, z: 112, turn: -0.2 },
-  { ...HYDRANT, x: 31.2, z: -99.6, turn: 0.8, form: 'pair' },
+  { ...HYDRANT, x: 30.1, z: -104.5, turn: 1.07, form: 'pair' },
   { ...HYDRANT, x: 40.6, z: 28.6, turn: Math.PI },
   { ...HYDRANT, x: 63.6, z: 103.8, turn: 0.4 },
   { ...HYDRANT, x: 112.6, z: -196.4, turn: -HALF },
