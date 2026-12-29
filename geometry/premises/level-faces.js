@@ -58,12 +58,19 @@ export function buildBlock(faces, outline, [low, top]) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {{ from: number[], to: number[], length: number, y: number }} edge The drop to its right.
- * @param {{ high: number, colour: number, hand: number, filled?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
- *   closed sheet of that colour under its hand, as a balcony of masonry is.
- * @param {{ front?: boolean, back?: boolean }} [seen] Of one that is filled, whether the side over the drop is built, and the one within with the hand.
+ * @param {{ high: number, colour: number, hand: number, filled?: boolean, glass?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
+ *   closed sheet of that colour under its hand, as a balcony of masonry is; `glass`, and there are panes between its posts in place of bars.
+ * @param {{ front?: boolean, back?: boolean, panes?: import('../builder/city-surface.js').CityFaces }} [seen] Of one that is filled, whether the side over the drop is built, and the one within with the
+ *   hand; and where panes of glass go.
  */
-export function buildRail(faces, { from, to, length, y }, { high, colour, hand, filled }, { front = true, back = true } = {}) {
-  faces.place(wallFrame(from, to, y).frame, OPEN_SKY);
+export function buildRail(
+  faces,
+  { from, to, length, y },
+  { high, colour, hand, filled, glass },
+  { front = true, back = true, panes } = {},
+) {
+  const { frame } = wallFrame(from, to, y);
+  faces.place(frame, OPEN_SKY);
   if (filled) {
     const sides = (front ? SIDE.front + SIDE.bottom : 0) + (back ? SIDE.back : 0),
       lengths = Math.max(1, Math.round(length / 1.4)); // light is baked at the corners, and those at its ends stand in the walls
@@ -79,7 +86,15 @@ export function buildRail(faces, { from, to, length, y }, { high, colour, hand, 
       const u = 0.03 + ((length - 0.06) * i) / posts;
       faces.bar([u, -0.05, -0.05], [u, high, -0.05], 0.02);
     }
-    for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
+    if (glass && panes) {
+      panes.place(frame, OPEN_SKY);
+      for (let i = 0; i < posts; i++) {
+        const [u0, u1] = [i, i + 1].map(k => 0.03 + ((length - 0.06) * k) / posts);
+        panes.panel(u0 + 0.05, 0.07, u1 - 0.05, high - 0.07, -0.05);
+        for (const u of [u0 + 0.045, u1 - 0.045])
+          for (const v of [0.2, high - 0.22]) faces.bar([u - 0.025, v, -0.05], [u + 0.025, v, -0.05], 0.022); // what holds it
+      }
+    } else for (const v of [0.12, 0.34, 0.56, 0.78]) faces.bar([0, v, -0.05], [length, v, -0.05], 0.009);
   }
   if (!back) return;
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
