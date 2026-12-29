@@ -2,7 +2,13 @@
  * What drawings in a page have in common, as text: a legend, and the same in words folded under them. Shared by family trees, timelines and
  * charts; for a page a build writes, or a drawing of one's own.
  * @module
+ *
+ * ```js
+ * const html = legendHtml([{ name: 'Nobles', color: '#a04030' }, { name: 'Traders', color: '#3060a0' }]);
+ * ```
+ *
  * @level page
+ * @need a legend for a chart or a family tree in a page
  */
 
 import { escapeHtml } from './html-text.js';

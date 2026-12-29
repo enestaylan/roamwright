@@ -2,7 +2,12 @@
  * Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers, vegetables, the
  * flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
  *
+ * ```js
+ * const { near, far, distant } = plantModels('reed');
+ * ```
+ *
  * @level whole
+ * @need a plant by its name, with its lighter versions for afar
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

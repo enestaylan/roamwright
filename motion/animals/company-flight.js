@@ -4,7 +4,13 @@
  * dismount, leaping skyward, and wheeling onto a common departure route. All departure paths and apexes are precomputed
  * once at construction so per-frame {@link createCompanyFlight} pose evaluation allocates nothing. Worker-safe.
  *
+ * ```js
+ * const company = createCompanyFlight({ ways: [{ points: [[0, 30, -160], [0, 20, -60], [40, 25, 80]] }, { points: [[8, 30, -164], [8, 20, -64], [48, 25, 76]] }] });
+ * const pose = company.poseAt(1, 4, {}); // the second of them, at the fourth second
+ * ```
+ *
  * @level place
+ * @need a troop of flying riders on a set way, with the camera beside them
  * @module
  */
 import { eased } from '../../math/numbers/scalar.js';

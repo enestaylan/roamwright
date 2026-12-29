@@ -1,7 +1,12 @@
 /**
  * The tones of a pile of beds for a ground painted by its points: a wave of the height paints every slope with one even stripe.
  *
+ * ```js
+ * const tone = bedTone(12.4 / 1.8, 5); // 12.4 m up, in beds of 1.8 m: -1 dark to 1 pale
+ * ```
+ *
  * @level matter
+ * @need cliffs and slopes painted in the bands of the rock they are made of
  * @module
  */
 

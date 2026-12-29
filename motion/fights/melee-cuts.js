@@ -3,7 +3,13 @@
  * and death-fall direction profiles for blades and polearms.
  * Writes directly into a figure's fight-state object with zero per-frame allocation.
  *
+ * ```js
+ * const kind = dodgeOf('overhead');
+ * const [isForward, kneels] = deathOf('thrust'); // how whoever it kills goes down
+ * ```
+ *
  * @level part
+ * @need a sword's blow from above, from the side or a thrust, and how it is dodged
  * @module
  */
 

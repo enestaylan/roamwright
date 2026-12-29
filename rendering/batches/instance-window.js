@@ -9,7 +9,16 @@
  * The near instances are all drawn still: their shadows fall into the frame from anywhere, and a far shadow map drawn
  * seldom keeps what it was drawn with.
  *
+ * ```js
+ * const tents = new THREE.InstancedMesh(new THREE.ConeGeometry(2, 3), material, 200);
+ * for (let i = 0; i < 200; i++) tents.setMatrixAt(i, new THREE.Matrix4().setPosition((i % 20) * 8, 0, -Math.floor(i / 20) * 8));
+ * const camp = createInstanceWindow({ range: 60 });
+ * camp.add([tents]);
+ * camp.update(eye.x, eye.z); // each frame
+ * ```
+ *
  * @level part
+ * @need hundreds of tents drawn in full only near the eye, and as light shapes past it
  * @module
  */
 

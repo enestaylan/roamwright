@@ -1,7 +1,12 @@
 /**
  * Feet that stay where they are set down, for figures and creatures that have not a person's or a beast's own gait.
  *
+ * ```js
+ * const gait = createPlantedGait({ stride: 1.2, radius: 0.2 });
+ * ```
+ *
  * @level matter
+ * @need feet that stay put on the ground for a machine or a creature on two legs
  * @module
  */
 

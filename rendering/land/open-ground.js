@@ -1,6 +1,12 @@
 /**
  * Turf, soil and rock drawn in the colours their vertices carry, with a grain of their own near by.
+ *
+ * ```js
+ * const ground = new THREE.Mesh(geometry, createOpenGroundMaterial());
+ * ```
+ *
  * @level matter
+ * @need open ground in the colours I gave its points, with a little grain
  * @module
  */
 

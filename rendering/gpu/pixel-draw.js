@@ -2,7 +2,12 @@
  * Shared 1x1 scissored offscreen/screen draw and vertex-layout key helpers used by pipeline
  * warm-up and pre-show GPU upload passes.
  *
+ * ```js
+ * const drawPixel = createPixelDrawer(renderer);
+ * ```
+ *
  * @level matter
+ * @need a material made ready before it is first seen, by a draw of one pixel
  * @module
  */
 

@@ -3,7 +3,17 @@
  * worker pool, bakes distant/remote gait walk textures, and allocates the per-person pose texture and instanced draw/shadow batches. The
  * optional depth pass rejects hidden fragments before the much more expensive colour pass.
  *
+ * ```js
+ * const { buildBody } = createFigureBuilder(),
+ *   { assembleFigure } = createFigureAssembler({ material });
+ * const batches = createCrowdBatches({
+ *   ...{ scene, crowdPose, buildCrowdLook: createCrowdLookBuilder({ buildBody }) },
+ *   buildFigure: (look, seed, near, bodies) => assembleFigure(look, 'human', bodies[0], bodies[1] ?? null),
+ * });
+ * ```
+ *
  * @level place
+ * @need thousands of townspeople drawn in a few calls, each with a face and clothes near by
  * @module
  */
 

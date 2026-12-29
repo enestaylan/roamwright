@@ -3,7 +3,14 @@
  * squared distances to the planes each point stands for, Garland and Heckbert's measure), in passes under a rising limit rather
  * than one at a time in order, so that a skin of tens of thousands of triangles is thinned in tens of milliseconds.
  *
+ * ```js
+ * const ball = new THREE.IcosahedronGeometry(1, 4),
+ *   index = Uint32Array.from({ length: ball.attributes.position.count }, (_, i) => i);
+ * const { index: few } = atOnce(thinMesh(Float64Array.from(ball.attributes.position.array), index, 200));
+ * ```
+ *
  * @level matter
+ * @need a mesh of far fewer triangles that keeps its shape
  * @module
  */
 

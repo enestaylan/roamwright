@@ -2,7 +2,12 @@
  * Boats far off on a title's water (the `boats` of `TITLE_LAYERS`), each drawn once from the side on a canvas of its own: a lateen under
  * sail, a galley with its oars, a ferry with her decks, a rowing boat.
  *
+ * ```js
+ * const boat = paintBoat(120, mulberry32(4), { form: 'lateen', hulls: ['#4a3626', '#a03c2c'], sails: ['#f0e4cc', '#c8b48c'] });
+ * ```
+ *
  * @level page
+ * @need a sail or a galley far out on a title's water
  * @module
  */
 import { createCanvasSprite } from './title-backdrop-sprites.js';

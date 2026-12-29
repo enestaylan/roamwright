@@ -2,7 +2,14 @@
  * Draws bodies from a table of poses (motion/bodies/pose-table.js), each instance from its own mix of them (motion/bodies/pose-mix.js), in the picture and
  * in every shadow alike: a herd of any size in one draw, and no two of it at one moment of a stride.
  *
+ * ```js
+ * const pose = lift => ({ position: new Float32Array([0, lift, 0, 1, lift, 0, 0, lift, 1]), normal: new Int8Array(12) });
+ * const table = bindPoseTable(packPoseTable([pose(0), pose(0.2)]));
+ * const beasts = new PosedInstances(geometry, poseTableMaterials(material, table), 40); // room for forty
+ * ```
+ *
  * @level matter
+ * @need a crowd drawn from poses that are stored on the card, each body in its own
  * @module
  */
 

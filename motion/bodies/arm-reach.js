@@ -1,7 +1,12 @@
 /**
  * Bends an arm so that its hand comes to a place, the elbow kept where a person's goes.
  *
+ * ```js
+ * const reach = createArmReach({ elbowDirection: new THREE.Vector3(0.3, -1, -0.4) });
+ * ```
+ *
  * @level part
+ * @need a hand that comes to a cup, a rail or a rope with the elbow where a person's goes
  * @module
  */
 

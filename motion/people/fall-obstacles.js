@@ -7,7 +7,12 @@
  * People who lie on the ground and horses, standing or lying, are beams (body-beams.js) the body itself is held out of as it steps.
  * Metres and seconds.
  *
+ * ```js
+ * const around = new FallObstacles({ pushOut: () => null, others: () => [] });
+ * ```
+ *
  * @level part
+ * @need somebody who falls against a wall and slides down it
  * @module
  */
 import { gatherBeams } from './body-beams.js';

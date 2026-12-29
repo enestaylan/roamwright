@@ -1,7 +1,13 @@
 /**
  * Rolls a barrel or a wheel along the ground, turning as far as it goes.
  *
+ * ```js
+ * const barrel = new THREE.Object3D();
+ * const roll = createPropRoll(barrel, { x: 4, z: 0, radius: 0.35, seconds: 3, groundAt });
+ * ```
+ *
  * @level matter
+ * @need a barrel that rolls down to where I want it
  * @module
  */
 

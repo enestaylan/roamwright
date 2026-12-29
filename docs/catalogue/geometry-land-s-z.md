@@ -135,6 +135,19 @@ const share = wornTrailWidth(12); // of `tread.w`, twelve metres along it
 
 **Gives back:** Between `width[0]` and `width[1]`.
 
+## A great cliff with buttresses, gullies and ledges in a land's ground
+
+`createWallRelief` of `geometry/land/wall-relief.js` ([Parts](part.md)). The rock of a great wall that a land's own sheet can show: a step of a tableland (`geometry/land/mountain-climate.js`) hundreds of metres high and wide enough to stand on many of the sheet's points. Buttresses stand out between bays, gullies run from its rim to its foot, ledges wander across it, and its rim is worn round. All of it is read along the rim, so that a buttress stands from the foot to the top and the wall never folds over itself. A narrower wall stands on two or three points: it is given a mesh of its own (`geometry/land/cliff-faces.js`). Plain arithmetic over seeded noise, the same on a page and in a worker.
+
+```js
+import { createWallRelief } from 'roamwright/geometry/land/wall-relief.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const wall = createWallRelief({ vnoise: createNoise(3).vnoise });
+```
+
+**Gives back:** The height of a step `relief` metres high at a place `within` metres inside its edge (negative outside), its foot `apron` metres out and its wall `lip` metres to either side of the edge; (x, z) is the place of the edge nearest to it. Nought past its foot, the whole height on its top.
+
 ## A house or a tower sunk and leaning, after it was built upright
 
 `settleBuilder` of `geometry/land/subsidence.js` ([Parts](part.md)). Structural subsidence for sinking buildings and leaning towers: settles a built geometry part by depth, tilt axis and angle (in place on `GB` vertex and normal buffers), shears its masonry joint against an upright neighbour into a stepped crack line with spalled rubble, raises a squeezed-ground berm skirt pushed out around the footprint, and pools a ring of standing water returned as a still-water order (`{ mesh, mat: 'pool', shadow: false }`). Worker-safe.
@@ -265,6 +278,53 @@ const mesa = { x: 0, z: 0, r: 60 },
 
 **Gives back:** Populated geometry builder containing the cap.
 
+## A wall of sand, snow or ash that comes over the plain
+
+`stormWallArrays` of `geometry/land/storm-wall.js` ([Parts](part.md)). Pure typed-array geometry builder for a curved multi-layer storm curtain wall (sandstorm, blizzard, or ash wall): concentric vertical strips following a circular arc with ground-conforming footings, scrolling UVs, and per-vertex arc-end, layer-depth and ground-height attributes (so a material can thin the curtains where they meet the ground). Worker-safe and free of Three.js.
+
+```js
+import { stormWallArrays } from 'roamwright/geometry/land/storm-wall.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+
+const wall = stormWallArrays({ x: 0, z: -2000, radius: 1200, height: 260, ground: groundAt });
+```
+
+**Gives back:** Typed mesh arrays; `aFoot` is the ground's height under each vertex's column, before the foot is sunk.
+
+## A waterfall where my river goes over a cliff
+
+`fallReaches` of `geometry/land/waterfall.js` ([Parts](part.md)). Falling water: where along a river it leaves its bed, and the shape it takes from the lip to the pool. The water is let go at the lip and followed down as a thrown thing is: free where the rock drops away faster than it falls, held to the rock where the wall leans, thrown out again by every ledge. Each part of it knows how long ago it left the lip, so a material can run its marks down at the speed the water has there, close together at the top and drawn out below. Plain arrays, worker-safe.
+
+```js
+import { fallReaches } from 'roamwright/geometry/land/waterfall.js';
+
+const points = Array.from({ length: 30 }, (_, i) => [i * 2, 0]),
+  levels = points.map((_, i) => (i < 15 ? 20 : 4));
+const [reach] = fallReaches(points, levels);
+```
+
+**Gives back:** Its falls, from the source down.
+
+**Made of:**
+
+- `geometry/land/fall-threads.js`: The threads of falling water, moved apart so that they part and join and never cross.
+- `geometry/land/waterfall-bed.js`: The rock a fall runs over, as `geometry/land/waterfall.js` follows the water down it: the ledges it is thrown off, how wide it lies between them, and the knobs of rock that part it.
+- `geometry/land/waterfall-foot.js`: What gathers where water falls: the mist off the places it strikes, and the boulders beside it and in its pool.
+
+## A wood, or stones and bushes strewn over the ground, planned on a worker
+
+`planTreeGrove` of `geometry/land/scatter-instances.js` ([Matter and motion](matter.md)). Worker-safe instance placement planner: samples `(x, z)` points over a ground sampler and fills compact column-major 4×4 transform buffers per variant bucket with zero Three.js dependency or per-instance object allocation.
+
+```js
+import { planTreeGrove } from 'roamwright/geometry/land/scatter-instances.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { squares, total } = planTreeGrove({ ground: groundAt, random: mulberry32(7), rx: 40, rz: 30, count: 60 });
+```
+
+**Gives back:** `squares`, `solids`, `total`.
+
 ## Blood, paint or mud sprayed over the walls and the ceiling of a room or a cave
 
 `createSprayStain` of `geometry/land/spray-stain.js` ([Parts](part.md)). What burst or was flung from one point over the walls, the roof and the floor round it: streaks that run out from there and thin with the distance, flecks between them, and heavy splashes high on a wall that have run down in drips. It is a share by place, for a vertex colour: blood, paint, pitch or mud. Worker-safe.
@@ -378,6 +438,19 @@ worked.workAt(60, 40, 900, 0); // how far (60, 40), 900 m inland on level ground
 
 **Gives back:** `layOut` says whether only the land's farms are worked, or its whole plain. `workAt` says how far a place is a worked parcel and leaves its `worked` and `riverD` in the record, which `write` puts into point k of a sheet's `worked` channel. `fieldAt` is the parcel read back: the fields' `field`, its `k` how far the place is one. `riverBytes` is the channel's steps to a metre of `riverReach`.
 
+## Grass, pebbles or flowers only round the viewer, wherever he goes
+
+`createScatterTiles` of `geometry/land/scatter-tiles.js` ([Matter and motion](matter.md)). Which square tiles of ground about a moving eye hold small scenery, ring within ring: finer tiles close by, coarser ones beyond. A tile is filled once and stands until the eye has left it, so each can be culled by itself, and walking fills a tile or two at a time. Worker-safe; nothing is allocated by an update in which no tile comes or goes.
+
+```js
+import { createScatterTiles } from 'roamwright/geometry/land/scatter-tiles.js';
+
+const cover = createScatterTiles({ rings: [{ cell: 2, side: 8, reach: 40 }], fill() {}, empty() {} });
+cover.update(eye.x, eye.z); // each frame
+```
+
+**Gives back:** `update` fills every tile the eye already sees scenery in and one more of those it is coming to; `density` scales each ring's reach, `height` is the eye's over the ground. `invalidate` has the filled tiles overlapping a box of ground (or all) filled anew at the next update. `clear` empties every tile.
+
 ## Ground many kilometres wide, fine underfoot and coarse far off
 
 `terrainChunks` of `geometry/land/terrain-chunks.js` ([Groups and places](place.md)). Render a heightfield in chunks and change each chunk’s mesh resolution as the camera moves.
@@ -392,6 +465,20 @@ const update = terrainChunks(scene, land, material, { camera, createBatch: with_
 // each frame
 update();
 ```
+
+## Mountain tops that are rounded, not needles
+
+`wearTops` of `geometry/land/worn-tops.js` ([Matter and motion](matter.md)). Rounds the pointed tops of a square terrain heightfield, as weather does. Where the flanks of two hills add up, or a valley is cut beside a steep top, what is left between them stands up as a horn no single hill was given; `wearTops` finds those on the finished heights and lowers them until no top falls away faster than is allowed.
+
+```js
+import { wearTops } from 'roamwright/geometry/land/worn-tops.js';
+
+const width = 33,
+  heights = Float32Array.from({ length: width * width }, (_, i) => Math.max(0, 80 - 9 * Math.hypot((i % width) - 16, Math.floor(i / width) - 16)));
+wearTops(heights, width, new Float32Array(width * width).fill(1), { spacing: 4 });
+```
+
+**Gives back:** How many turns were taken.
 
 ## Mountains and hills worn by rain and weather, with the roads and places on them left as built
 
@@ -427,6 +514,22 @@ for (const { x, z, size } of trailCuttings([[0, 0], [0, -60]], { ground, random:
 ```
 
 **Gives back:** Each outcrop's place, how large it is, the bearing of the trail there, the side it stands on, its course from the top, and the length of the trail it belongs to.
+
+## The coast and country round a harbour or a beach, seen from the air
+
+`createShoreOutland` of `geometry/land/shore-outland.js` ([Groups and places](place.md)). The country round a square of ground that lies at a shore: a place of its own, whose ground is a formula, seen from the air.
+
+```js
+import { createShoreOutland } from 'roamwright/geometry/land/shore-outland.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const country = createShoreOutland({
+  ...{ centerX: 0, centerZ: 0, size: 400, segments: 20, reach: 2000, sea: 0, noise: createNoise(3), seed: 3 },
+  ...{ heightAt: (x, z) => z * 0.05, tint: () => [120, 112, 80] },
+});
+```
+
+**Gives back:** The mesh laid out flat, its first points on the square's edge; `boundary`, the square's vertex under each of those (row by row from the north-west); and the height and colour to shape it by, which on the square's edge are the square's own.
 
 ## The layers of a rock, thick and thin, hard and soft
 
@@ -468,19 +571,6 @@ field.cliffMask(0, 0); // how much bare rock shows there
 ```
 
 **Gives back:** The field, for `createStrataTiles`.
-
-## Public, without an example yet
-
-- `geometry/land/scatter-instances.js`: Worker-safe instance placement planner: samples `(x, z)` points over a ground sampler and fills compact column-major 4×4 transform buffers per variant bucket with zero Three.js dependency or per-instance object allocation.
-- `geometry/land/scatter-tiles.js`: Which square tiles of ground about a moving eye hold small scenery, ring within ring: finer tiles close by, coarser ones beyond.
-- `geometry/land/shore-outland.js`: The country round a square of ground that lies at a shore: a place of its own, whose ground is a formula, seen from the air.
-- `geometry/land/storm-wall.js`: Pure typed-array geometry builder for a curved multi-layer storm curtain wall (sandstorm, blizzard, or ash wall): concentric vertical strips following a circular arc with ground-conforming footings, scrolling UVs, and per-vertex arc-end, layer-depth and ground-height attributes (so a material can thin the curtains where they meet the ground).
-- `geometry/land/wall-relief.js`: The rock of a great wall that a land's own sheet can show: a step of a tableland (`geometry/land/mountain-climate.js`) hundreds of metres high and wide enough to stand on many of the sheet's points.
-- `geometry/land/waterfall.js`: Falling water: where along a river it leaves its bed, and the shape it takes from the lip to the pool.
-  - `geometry/land/fall-threads.js`: The threads of falling water, moved apart so that they part and join and never cross.
-  - `geometry/land/waterfall-bed.js`: The rock a fall runs over, as `geometry/land/waterfall.js` follows the water down it: the ledges it is thrown off, how wide it lies between them, and the knobs of rock that part it.
-  - `geometry/land/waterfall-foot.js`: What gathers where water falls: the mist off the places it strikes, and the boulders beside it and in its pool.
-- `geometry/land/worn-tops.js`: Rounds the pointed tops of a square terrain heightfield, as weather does.
 
 ## Inner parts that several share
 

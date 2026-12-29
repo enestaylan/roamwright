@@ -3,7 +3,16 @@
  * them. Each part is let go when its turn comes, falls and tumbles as the box it fills, strikes and stays where it comes to lie, and what
  * lies bears what comes after it (motion/physics/broken-fall.js). The frame's step allocates nothing.
  *
+ * ```js
+ * const beams = [0, 1, 2].map(z => new THREE.Mesh(new THREE.BoxGeometry(4, 0.2, 0.2).translate(0, 3, z), material));
+ * scene.add(...beams);
+ * const roof = createLoosePieces({ meshes: beams, ground: groundAt });
+ * roof.go(i => ({ after: 0.1 * i, spin: [0.6, 0, 0] }));
+ * roof.step(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need a roof or a wall that falls in, beam by beam and stone by stone
  * @module
  */
 import * as THREE from 'three';

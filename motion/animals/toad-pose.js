@@ -1,7 +1,14 @@
 /**
  * How a toad sits, breathes and leaps.
  *
+ * ```js
+ * const toad = createToadFigure({ h: 0.08 }, material);
+ * const hopper = { ...toad, x: 0, z: 0, yaw: 0, speed: 0.3, seed: 0.2 };
+ * toadPose(hopper, {}, dt, seconds); // each frame
+ * ```
+ *
  * @level part
+ * @need a frog or toad that sits, breathes and hops off
  * @module
  */
 

@@ -4,7 +4,15 @@
  * ground (kerbed perimeter, worn cobbles, practice pells, archery butts, barracks and reviewing
  * stand), and a spiral-carved victory column. Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [], column: { u: 0, v: 60, h: 28 } },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { spiralColumn } = createTownCivic({ setDown() {}, props: {} }); // a town's own `setDown` and `props` put standards round it
+ * spiralColumn(town, mulberry32(4)); // where the plan has its `column`
+ * ```
+ *
  * @level place
+ * @need a capital's palace, parade ground, caravan yard and column
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -1,7 +1,12 @@
 /**
  * How far a shot may step aside to see whom it is about (shot-sight-solver.js), and in what words it says that it cannot.
  *
+ * ```js
+ * const { turn, lift } = SHOT_SIGHT_BOUNDS;
+ * ```
+ *
  * @level matter
+ * @need how far a film's camera may step aside to see past a post
  * @module
  */
 

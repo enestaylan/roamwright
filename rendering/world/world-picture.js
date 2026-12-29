@@ -4,14 +4,11 @@
  * land under an open sky.
  *
  * ```js
- * const picture = createWorldPicture({ renderer, scene, camera, fxScene, sky });
- * picture.use({ post: true, taa: true });
- * picture.size(canvas.clientWidth, canvas.clientHeight);
- * // each frame
- * picture.draw(dt);
+ * const picture = createWorldPicture({ renderer, scene, camera, fxScene: new THREE.Scene(), sky });
  * ```
  *
  * @level world
+ * @need glow, soft shadows in the corners and an eye that grows used to the dark
  * @module
  */
 import * as THREE from 'three';

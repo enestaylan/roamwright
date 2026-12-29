@@ -1,7 +1,12 @@
 /**
  * How dark the skin is under hair: where it stands on a head by its look, for whatever paints that skin.
  *
+ * ```js
+ * const thickness = rootsOf({ hair: 0x2a1c14 });
+ * ```
+ *
  * @level part
+ * @need skin that is darker where hair grows out of it
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

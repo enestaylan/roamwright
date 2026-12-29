@@ -5,7 +5,12 @@
  *
  * The set is read once, by the film's foresight (shot-sight.js, shot-sight-set.js), behind the curtain and a little a frame.
  *
+ * ```js
+ * const stage = createStageTops();
+ * ```
+ *
  * @level place
+ * @need people of a film who do not reach through the table beside them
  * @module
  */
 import { Matrix4, Vector3 } from 'three';

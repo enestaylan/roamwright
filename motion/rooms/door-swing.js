@@ -10,7 +10,14 @@
  * A body is `{ x, y, z, vx, vz, radius }`, metres and metres a second, and `stopX, stopZ` where its walk ends (NaN if it walks
  * on). `visitor` marks the one who is not to open a door barred to them (`door.barred`).
  *
+ * ```js
+ * const door = createDoorSwing({ x: 9.5, y: 0, z: 0, ux: 1, uz: 0, nx: 0, nz: 1, width: 1, height: 2 });
+ * door.step(dt, [{ x: 10, y: 0, z: -0.8, vx: 0, vz: 1.2, radius: 0.3 }]); // each frame, with whoever is near
+ * const { angle } = door;
+ * ```
+ *
  * @level part
+ * @need a door that opens as somebody walks through and falls shut behind him
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

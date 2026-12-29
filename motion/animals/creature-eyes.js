@@ -4,7 +4,12 @@
  * of a hoofed beast's head also turn about the way they look, so that the bar of the pupil stays level as the head goes down to the grass. All of it is
  * a function of the time and the beast's own seed, so a pose asked for twice is the same.
  *
+ * ```js
+ * const shut = blinkAt(seconds, 0.4, 0.5); // 0 open to 1 shut
+ * ```
+ *
  * @level part
+ * @need a beast that blinks and looks from one thing to the next
  * @module
  */
 import * as THREE from 'three';
