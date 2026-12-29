@@ -232,25 +232,6 @@ const OUTLINE = [
   [14, -10.4],
   [0, -10.4],
 ];
-// The wings the roof is of, `[x, z, x, z]`: they lie into each other as the wings do.
-const WINGS = [
-  [1.3, -2.8, 46.6, 23.6],
-  [0, -10.4, 14, 10],
-  [17.4, -11.7, 30.7, 10],
-  [34, -3, 47.4, 12],
-  [36, 5.5, 54.9, 15.4],
-  [-26.8, 15.2, 6, 29.8],
-  [-17.7, 20, 7.2, 48.3],
-  [-29.3, 33.1, 0, 47.5],
-  [-21.5, 36, 0.6, 60.5],
-  [-21.5, 44, -7.8, 64.3],
-];
-const box = ([x0, z0, x1, z1]) => [
-  [x0, z0],
-  [x0, z1],
-  [x1, z1],
-  [x1, z0],
-];
 
 /** The house as a plan. */
 export default {
@@ -280,7 +261,7 @@ export default {
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },
   // red tiles, a hipped roof over each wing
-  roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: WINGS.map(box) },
+  roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings' },
   fronts: [
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
     { near: [-14.6, 64.3], windows: null },
@@ -575,7 +556,7 @@ export const known = [
   'outline, the two roofs, the doors in the inner corner and the door on the east (map)',
   'the round loggia of tall thin columns with a ring of a balcony; five bent steps of dark andesite, a landing of setts, four more, then six or seven to the door; green rails; black doors of glass in a row 6 m wide',
   'the hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; room numbers from B06 to 318',
-  'beige walls, upright pairs of windows, a dark eave, blind panels and a tall strip of glass on the south',
+  'beige walls, upright pairs of windows, a dark eave under red tiles, blind panels and a tall strip of glass on the south',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
