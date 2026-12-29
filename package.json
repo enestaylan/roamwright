@@ -95,6 +95,7 @@
     "scripts/readable-rules.mjs",
     "scripts/plant-names.mjs",
     "scripts/world-code.mjs",
+    "scripts/world-page.mjs",
     "scripts/world-shape.mjs",
     "scripts/browser-scripts.mjs",
     "scripts/build-cache.mjs",
