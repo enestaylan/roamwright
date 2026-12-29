@@ -52,8 +52,23 @@ test('the poplars rise well above their spread and the juniper covers the ground
       const { min, max } = geometry.boundingBox,
         span = Math.max(max.x - min.x, max.z - min.z);
       assert.ok(min.y < 0, 'foot in the ground');
-      if (name === 'poplar') assert.ok(max.y > 13 && max.y > span * 1.9, `${max.y} high by ${span}`);
-      else assert.ok(max.y > 0.65 && max.y < 1.55 && span > 1.65 * max.y, `${max.y} high by ${span}`);
+      if (name === 'poplar') {
+        assert.ok(max.y > 13 && max.y > span * 1.9, `${max.y} high by ${span}`);
+        let firstLeaf = Infinity,
+          left = Infinity,
+          right = -Infinity;
+        for (let i = 0; i < parts.p.length; i += 3) {
+          const x = parts.p[i],
+            y = parts.p[i + 1];
+          if (!parts.b[i + 2]) firstLeaf = Math.min(firstLeaf, y);
+          if (y > 0.8 && y < 1.6) {
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+          }
+        }
+        assert.ok(firstLeaf > 2.9 && firstLeaf < 5, `first leaf at ${firstLeaf}`);
+        assert.ok(right - left > 0.24 && right - left < 0.5, `bole ${right - left} across`);
+      } else assert.ok(max.y > 0.65 && max.y < 1.55 && span > 1.65 * max.y, `${max.y} high by ${span}`);
     }
   }
 });

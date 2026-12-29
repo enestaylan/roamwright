@@ -67,11 +67,11 @@ export const ASH_FORMS = Object.freeze([
   { bole: { ...ASH.bole, height: 7.4, clear: 3.4, lean: 0.7 }, crown: { ...ASH.crown, foot: 3.9, top: 12.8, reach: 2.8 } },
 ]);
 
-// The narrow crown follows the stem far above the first fork. The older tree has lost more of its lower branches.
+// The narrow crown follows the stem far above the first fork. The older tree divides into three upright leaders.
 const POPLAR = {
-  bole: { height: 12.9, clear: 2.25, lean: 0.54, wander: 0.065 },
+  bole: { height: 12.9, clear: 3.4, lean: 1.14, wander: 0.16 },
   crown: {
-    foot: 3.6,
+    foot: 5.1,
     top: 14.3,
     reach: 1.34,
     lobes: 26,
@@ -81,16 +81,16 @@ const POPLAR = {
     light: 2800,
   },
   shoots: { step: 0.26, sight: 3.5, reached: 0.31, inertia: 0.72, rise: 0.38, wander: 0.21, sag: 0.005, most: 2900 },
-  wood: { ...MAPLE.wood, girth: 0.24, colour: 0xddd9cd, bark: BARKS.papery, moss: 0.03, stubs: 3 },
-  leaf: { ...MAPLE.leaf, card: 0.58, spread: 0.69, hang: 0.21, greens: [0x637a43, 0x718c50, 0x657d49, 0x738853, 0x5e733e] },
+  wood: { ...MAPLE.wood, girth: 0.155, colour: 0xd3cfc4, bark: BARKS.papery, moss: 0.03, stubs: 3 },
+  leaf: { ...MAPLE.leaf, card: 0.54, spread: 0.62, hang: 0.17, shade: 0.72, greens: [0x637a43, 0x718c50, 0x657d49, 0x738853, 0x5e733e] },
   far: { ...MAPLE.far, cell: 0.78 },
 };
 const POPLAR_FORMS = [
   {},
   {
-    bole: { ...POPLAR.bole, clear: 3.05, lean: 0.86 },
-    crown: { ...POPLAR.crown, foot: 4.4, top: 14.8, reach: 1.82 },
-    wood: { ...POPLAR.wood, girth: 0.32 },
+    bole: { ...POPLAR.bole, height: 3.4, lean: 0.48, clear: 2.9, fork: { count: 3, length: 5.7, pitch: 1.39 } },
+    crown: { ...POPLAR.crown, foot: 5.45, top: 14.8, reach: 1.72 },
+    wood: { ...POPLAR.wood, girth: 0.21 },
   },
 ];
 
@@ -136,7 +136,7 @@ const JUNIPER = {
   crown: { foot: 0.35, top: 0.85, reach: 0.9, lobes: 11, size: [0.38, 0.57], flat: 0.61, profile: [1, 0.94, 0.68, 0.2], light: 360 },
   shoots: { step: 0.145, sight: 1.6, reached: 0.18, inertia: 0.68, rise: 0.055, wander: 0.35, sag: 0.005, most: 370 },
   wood: { ...BLACK_PINE.wood, girth: 0.065, stubs: 0 },
-  leaf: { ...BLACK_PINE.leaf, card: 0.35, each: 3, greens: [0x576c39, 0x586f3a, 0x486032, 0x5f753d, 0x516636] },
+  leaf: { ...BLACK_PINE.leaf, card: 0.35, each: 3, shade: 0.75, greens: [0x576c39, 0x586f3a, 0x486032, 0x5f753d, 0x516636] },
   far: { ...BLACK_PINE.far, card: 0.62, cell: 0.37 },
 };
 
