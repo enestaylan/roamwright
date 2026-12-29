@@ -4,7 +4,7 @@
  * @module
  */
 import { groundOf } from './place.js';
-import { WING_NORTH, FRONT, NORTH, NORTH_EAST, TONES, wallOf } from './shape.js';
+import { WING_NORTH, FRONT, NORTH, NORTH_EAST, NORTH_WEST, SOUTH, SOUTH_WEST, TONES, WEST, wallOf } from './shape.js';
 
 const { black, green, letters, white, dark, fascia, foot } = TONES,
   /** How far the drive and the gardens lie under the floor. */
@@ -87,6 +87,14 @@ export const outsideTables = TABLES.map(({ x, z, y, things }) => ({ x, z, y, cha
 /** The ramp, for whoever walks up it, and the outline of the veranda's floor. */
 export const walked = { ramp, veranda: [NORTH, NORTH_EAST, WING_NORTH, BY_WING, BY_GARDEN, RAIL_ENDS, BY_RAMP, BY_DOOR] };
 
+// Before the face of a wall that runs from one corner of the house to the next, `u` metres along it and looking out.
+const outOf = (from, to) => {
+  const wall = wallOf(from, to);
+  return (u, out = 0) => [...wall.at(u, -out), wall.yaw + Math.PI];
+};
+const yard = outOf(NORTH_WEST, WEST),
+  back = outOf(SOUTH_WEST, SOUTH);
+
 const LETTERS = { thing: 'wallName', text: 'STARBUCKS COFFEE', stroke: 0.24, broad: 1.02, of: 'cloth', color: letters },
   PARASOL = { y: LOW, reach: 2.1, sides: 4, height: 2.42, rise: 0.6, hem: 0.24, colours: [green], pole: 'metal' };
 
@@ -109,6 +117,12 @@ export const around = {
     ...TABLES.flatMap(({ things }) => things),
     { thing: 'glowBar', y: 2.75, places: [[6.2, -7.6, 0.4], [8.6, -6, 1.2]] }, // prettier-ignore
     ...BALLS,
+    // lamps on the two posts of the front and over the garden behind
+    { thing: 'wallGlobe', y: 1.95, places: [place(0.35, -0.24), place(WIDE - 0.35, -0.24), back(1.4), back(4.4)] }, // prettier-ignore
+    // by the staff's door the bins, and the boxes that cool the hall
+    { thing: 'wheeledBin', color: 0x3c4a3e, y: LOW, places: [yard(3.1, 0.5), yard(3.75, 0.55)] }, // prettier-ignore
+    { thing: 'coolingBox', y: 2, pipe: 0.6, places: [yard(3.4), yard(4.7)] }, // prettier-ignore
+    { thing: 'roundBin', color: 0x2b2c2e, y: LOW, places: [[4.55, -12.6], [18.2, -1.4]] }, // prettier-ignore
     // soft posts along the kerb of the drive, a bin, and the yellow sign at the foot of the ramp
     { thing: 'bendingPost', y: LOW - 0.12, places: [[9.6, -20.3], [6.2, -19.1], [2.7, -17.7]] }, // prettier-ignore
     { thing: 'wheeledBin', color: 0x2f62a8, y: LOW, places: [[-3.2, -13.9, 2.6]] },
