@@ -19,6 +19,7 @@ import { linearOfScreen } from '../../math/numbers/color.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { solveTwoBone } from '../../math/people/two-bone.js';
 import {
+  BELT,
   ANKLE,
   ARM_L,
   ARM_R,
@@ -72,6 +73,7 @@ function rigOf({ sx, lx }) {
     [ROOT]: [-1, [0, 0, 0]],
     [CROWD_CHEST]: [ROOT, [0, CHEST_AT, 0]],
     [HEAD]: [CROWD_CHEST, HEAD_JOINT],
+    [BELT]: [ROOT, [0, HIPS, 0]], // the back of a skirt
   };
   for (const [side, arm, fore, hand, leg, shin, ankle] of [
     [1, ARM_L, FORE_L, HAND_L, LEG_L, SHIN_L, ANKLES[0]],
@@ -108,7 +110,7 @@ function turnsOf(hands) {
       UPPER_ARM + FOREARM + PALM - 0.03,
     ),
     leg = solveTwoBone([0, 0], THIGH, SHANK, feet[0], feet[1], 0.4, THIGH + SHANK - 0.02, true),
-    turns = { [ROOT]: turned(-lean), [CROWD_CHEST]: turned(-back), [HEAD]: turned(trunk * 0.86) };
+    turns = { [ROOT]: turned(-lean), [CROWD_CHEST]: turned(-back), [HEAD]: turned(trunk * 0.86), [BELT]: turned(-leg[0] + lean) }; // (a skirt is sat on: its back goes with the thighs)
   for (const [side, upper, fore, hand, thigh, shin, ankle] of [
     [1, ARM_L, FORE_L, HAND_L, LEG_L, SHIN_L, ANKLES[0]],
     [-1, ARM_R, FORE_R, HAND_R, LEG_R, SHIN_R, ANKLES[1]],

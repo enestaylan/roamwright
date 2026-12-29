@@ -34,7 +34,7 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @property {number[]} [ends=[0, 0]] Metres left out at its two ends.
  * @property {{ long: number, wide: number, gap: number }} [bars] A crossing in place of lines: bars `long` metres across the way of those who cross, each `wide`, with `gap` between.
  * @property {Partial<typeof PLATE> & { rise?: number, group?: string }} [plates] The studded plates beyond both its ends, which are felt underfoot, `inset` metres from the kerb; `rise` and `group` are the pavement's, on which they lie.
- * @property {string} [surface] @property {number} [colour] sRGB. @property {number} [wear]
+ * @property {string} [surface] @property {number} [colour] sRGB. @property {number} [wear] @property {number} [y] The height they lie at, where the road under them has one of its own.
  */
 
 // The point so many metres along a line, and the way it runs there.
@@ -115,8 +115,8 @@ function crossing({ line, bars, plates }, look) {
  */
 export function roadMarks(rows) {
   return rows.flatMap(({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], bars, plates, ...more }) => {
-    const { surface, colour, wear } = { ...ROAD_MARK, ...more },
-      look = { surface, colour, wear, group: 'marks' };
+    const { surface, colour, wear, y } = { ...ROAD_MARK, ...more },
+      look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }) };
     if (bars) return crossing({ line, bars, plates }, look);
     return at.flatMap(by => {
       const own = aside(line, by),

@@ -25,6 +25,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { FROM_WALLS, createFootLayer, footNet } from './foot-net.js';
 import { footPlace, footWay } from './pavement-ways.js';
 import { createGaze, leadGaze, lookAlongRoad, lookAtGoods, lookBeside } from './street-gaze.js';
 
@@ -33,13 +34,15 @@ export const OPEN_WALKING = Object.freeze({
   pace: Object.freeze([0.8, 1.45]),
   uphill: 2.2, // how much of their pace a slope takes, times its rise by the metre
   ahead: 0.8, // how far ahead of them on their way they make for
-  walls: 0.7, // how far they keep from the houses
+  walls: FROM_WALLS, // how far they keep from the houses
   together: 0.42, // of those who walk, how many have somebody beside them,
   beside: 0.66, //   and how far off
   stops: 0.42, // how often one stops on the way along a street
   rest: Object.freeze([5, 24]),
   looksUp: 0.55, // of those who come by a sight, how many stop for it,
   shows: 0.6, //   and of them how many take a picture of it
+  kneels: 0.14, //   and of those who stay there how many do so from a knee
+  poses: 0.3, // of the pictures taken by those who stay before a sight, how many are of the friends they came with, who stand before it
   queues: 2.4, // metres back from a crossing within which those stand who wait to cross
   looks: 1.1, // seconds one looks along the road before they step onto it, and at least so many until the next car,
   gap: 6,
@@ -47,43 +50,11 @@ export const OPEN_WALKING = Object.freeze({
   habits: Object.freeze({ walk: 0.62, shop: 0.2, phone: 0.16, dog: 0.02 }),
 });
 
-const MEET = 0.8, // metres at which two points of the map's lines are one
-  NARROWED = 7, // times a way that runs into a wall is drawn in
-  LAID = 1.25, // metres between two points of a way on foot
-  STRIDE = 1.4,
+const STRIDE = 1.4,
   TRIES = 60, // places tried for each who stands before a sight
   GO = 0,
   REST = 1,
   KERB = 2;
-
-// The places where ways meet, and the ways between them.
-function netOf(ways) {
-  const nodes = [],
-    links = [],
-    used = new Map(),
-    keyOf = ([x, z]) => `${Math.round(x / MEET)},${Math.round(z / MEET)}`;
-  for (const { line } of ways) for (const point of line) used.set(keyOf(point), (used.get(keyOf(point)) ?? 0) + 1);
-  const known = new Map();
-  const nodeAt = point => {
-    const key = keyOf(point);
-    if (!known.has(key)) known.set(key, nodes.push({ x: point[0], z: point[1], links: [] }) - 1);
-    return known.get(key);
-  };
-  for (const { line, width = 4, crowded = 1, crosses } of ways) {
-    let from = 0;
-    for (let i = 1; i < line.length; i++) {
-      if (i < line.length - 1 && used.get(keyOf(line[i])) < 2) continue;
-      const points = line.slice(from, i + 1),
-        length = points.slice(1).reduce((sum, [x, z], k) => sum + Math.hypot(x - points[k][0], z - points[k][1]), 0),
-        ends = [nodeAt(points[0]), nodeAt(points.at(-1))];
-      from = i;
-      if (length < MEET) continue;
-      const link = links.push({ points, length, width, ends, crosses, busy: crowded * length * Math.sqrt(width) }) - 1;
-      for (const end of new Set(ends)) nodes[end].links.push(link);
-    }
-  }
-  return { nodes, links };
-}
 
 const drawn = (weights, chance) => {
   const rows = Object.entries(weights);
@@ -131,7 +102,8 @@ export function createOpenWalkers({
   walking = OPEN_WALKING,
 }) {
   const random = mulberry32(seed + 71993),
-    { nodes, links } = netOf(ways),
+    { nodes, links } = footNet(ways),
+    { lay: layOn, again } = createFootLayer({ heightAt, isFree, blocks, walls: walking.walls }),
     along = links.map(({ busy, crosses }) => (crosses === undefined ? busy : 0)), // nobody is set down on a road
     whole = along.reduce((sum, busy) => sum + busy, 0),
     crossing = new Map(), // by crossing: how many are on it or about to be
@@ -147,68 +119,10 @@ export function createOpenWalkers({
     );
   };
 
-  function put(way, x, z) {
-    // round what stands in the way
-    for (const block of blocks) {
-      const [dx, dz] = [x - block.x, z - block.z],
-        off = Math.hypot(dx, dz) || 1e-3;
-      if (off < block.r) [x, z] = [block.x + (dx / off) * block.r, block.z + (dz / off) * block.r];
-    }
-    const last = way.x.length - 1,
-      gone = last < 0 ? 0 : Math.hypot(x - way.x[last], z - way.z[last]);
-    if (last >= 0 && gone < 0.05) return;
-    way.at.push(last < 0 ? 0 : way.at[last] + gone);
-    way.x.push(x);
-    way.y.push(heightAt(x, z));
-    way.z.push(z);
-  }
-  // How far aside one goes at each place of a straight piece: their own line, and beside whatever stands on it, on the side that has room.
-  function roundBlocks({ x0, z0, ux, uz, long, half, off }) {
-    const met = blocks.flatMap(({ x, z, r }) => {
-      const at = (x - x0) * ux + (z - z0) * uz,
-        by = (z - z0) * ux - (x - x0) * uz;
-      if (at < -r || at > long + r || Math.abs(by - off) > r) return [];
-      const [left, right] = [by - r, by + r],
-        isRight = left < -half ? true : right > half ? false : off >= by;
-      return [{ at, r, by, side: isRight ? 1 : -1 }];
-    });
-    return s => {
-      let aside = off;
-      for (const { at, r, by, side } of met) {
-        const wide = Math.sqrt(Math.max(0, r * r - (s - at) ** 2));
-        if (wide && (aside - by) * side < wide) aside = by + wide * side;
-      }
-      return aside;
-    };
-  }
-  // Lays a way along a link from one share of it to another, `aside` metres to the right of its middle; it goes on from where the last one ended.
-  function lay(way, { points, length, width }, from, to, aside) {
-    const last = way.x.length - 1,
-      begins = last < 0 ? null : [way.x[last], way.z[last]],
-      onwards = to >= from,
-      line = onwards ? points : [...points].reverse(),
-      [first, end] = onwards ? [from * length, to * length] : [(1 - from) * length, (1 - to) * length],
-      off = clamp(aside, -1, 1) * Math.max(0.15, width / 2 - walking.walls);
-    way.x.length = way.y.length = way.z.length = way.at.length = 0;
-    if (begins) put(way, ...begins);
-    let past = 0;
-    for (let i = 1; i < line.length; i++) {
-      const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
-        long = Math.hypot(x1 - x0, z1 - z0);
-      if (long < 1e-6) continue;
-      const [ux, uz] = [(x1 - x0) / long, (z1 - z0) / long],
-        asideAt = roundBlocks({ x0, z0, ux, uz, long, half: width / 2, off }),
-        many = Math.ceil(long / LAID);
-      for (let k = 0; k <= many; k++) {
-        const s = clamp((long * k) / many, first - past, end - past);
-        if (s < 0 || s > long) continue;
-        let by = asideAt(s);
-        // drawn in towards the middle from a wall
-        for (let k = 0; k < NARROWED && !isFree(x0 + ux * s - uz * by, z0 + uz * s + ux * by); k++) by *= 0.72;
-        put(way, x0 + ux * s - uz * by, z0 + uz * s + ux * by);
-      }
-      past += long;
-    }
+  // Lays a way along a link from one share of it to another; it goes on from where the last one ended.
+  function lay(way, link, from, to, aside) {
+    again(way);
+    layOn(way, link, from, to, aside);
   }
 
   // From the end of one street on into another, and back only where there is no other.
@@ -429,9 +343,35 @@ export function createOpenWalkers({
       if (!isOpen(ax, az) || !isOnWay(ax, az)) continue;
       const gaze = createGaze();
       Object.assign(gaze, { heed: 1, yaw: 0, pitch: -clamp(Math.atan2(up, off) * 0.7, 0, 0.75) });
-      figureOf(ax, az, Math.atan2(x - ax, z - az) + (random() - 0.5) * 0.3, random() < walking.shows ? 'snap' : 'wait', { gaze });
+      const toSight = Math.atan2(x - ax, z - az),
+        shows = random() < walking.shows,
+        figure = figureOf(ax, az, toSight + (random() - 0.5) * 0.3, shows ? 'snap' : 'wait', { gaze });
       stood++;
+      if (!shows) continue;
+      if (random() < walking.kneels) figure.manner = 'knee';
+      if (random() < walking.poses) stood += poseBefore(figure, toSight);
     }
+  // One, two or three friends between who takes the picture and the sight, looking back at them.
+  function poseBefore(figure, toSight) {
+    const count = 1 + Math.floor(random() * 2.4),
+      off = 2.1 + random() * 0.9,
+      yaw = toSight + Math.PI,
+      stand = Array.from({ length: count }, (_, i) => {
+        const aside = (i - (count - 1) / 2) * 0.52;
+        return [
+          figure.ax + Math.sin(toSight) * off + Math.cos(toSight) * aside,
+          figure.az + Math.cos(toSight) * off - Math.sin(toSight) * aside,
+        ];
+      });
+    if (!stand.every(([px, pz]) => isOpen(px, pz))) return 0;
+    figure.yaw = toSight;
+    figure.gaze.pitch *= 0.3; // the sight behind them is to be in it too
+    for (const [px, pz] of stand) {
+      const gaze = Object.assign(createGaze(), { heed: 1, yaw: 0, pitch: 0 });
+      figureOf(px, pz, yaw + (random() - 0.5) * 0.35, 'wait', { gaze, home: figure.home });
+    }
+    return count;
+  }
   function isOnWay(x, z) {
     // (nobody stops on a crossing to look)
     return links.some(
