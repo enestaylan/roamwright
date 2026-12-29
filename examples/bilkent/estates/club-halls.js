@@ -41,7 +41,7 @@ export function clubHalls() {
   }
   const parasols = clubParasols();
   for (const place of parasols) {
-    const cloth = { x: place.x, y: bareLand(place.x, place.z), z: place.z, turn: TURN, sides: 4, reach: 1.9, colours: CLOTHS[place.pick < 0.7 ? 0 : 1], pole: 'metal' }; // prettier-ignore
+    const cloth = { x: place.x, y: bareLand(place.x, place.z), z: place.z, turn: TURN, sides: 4, reach: 1.9, colours: CLOTHS[place.pick < 0.35 ? 0 : 1], pole: 'metal' }; // prettier-ignore
     buildParasol(near, cloth);
     buildParasol(far, { ...cloth, isPlain: true });
     loungers(near, place);

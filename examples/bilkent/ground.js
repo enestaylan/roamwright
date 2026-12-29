@@ -19,12 +19,12 @@ import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
-import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { FAR_ROADS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
 import { clubAreas } from './estates/club.js';
 import { pathAreas } from './estates/paths.js';
 import { pondAreas } from './estates/pond.js';
 import { STREETS, streetAreas } from './estates/streets.js';
-import { estateCover } from './estates/wood.js';
+import { estateCover, woodCover } from './estates/wood.js';
 import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
@@ -241,14 +241,8 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 },
-      areas: [
-        ...countryAreas(),
-        ...each(
-          WOODS.filter(line => readMapLine(line).some(isBeyond)),
-          { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
-        ),
-      ],
+      base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4, covered: true },
+      areas: [...countryAreas()],
       ways: [
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
         ...pathAreas(),
@@ -258,7 +252,7 @@ export function campusGround(plans) {
       ],
       cover: createNaturalCover({
         ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
-        areas: estateCover(),
+        areas: [...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover), ...estateCover()],
       }),
       hem: 5,
     },

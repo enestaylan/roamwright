@@ -6,6 +6,7 @@
  * kerbs and graded roads, add its outline to {@link FINE}.
  * @module
  */
+import { courtAreas } from 'roamwright/geometry/ground/court-areas.js';
 import { coveredBy, roadAreas, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -111,24 +112,33 @@ export const plainPlans = groundAt =>
 // pale with sun and dust as the campus's own (`ASPHALT`), but for the one road that was laid anew not long ago
 const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
   FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
+  // tennis on violet blue in a green floor, as the satellite shows nearly all of them; what has no lines here is turf
   COURTS = {
-    tennis: { surface: 'paint', colour: 0x5a7f94, wear: 0.4 },
-    basketball: { surface: 'paint', colour: 0x9a6a58, wear: 0.5 },
+    tennis: { court: 'tennis', floor: { colour: 0x6b9474 }, play: { colour: 0x64639a } },
+    basketball: { court: 'basketball', floor: { colour: 0x9a6a58, wear: 0.5 }, line: { colour: 0xddd6c8 } },
     soccer: { surface: 'grass', colour: 0x5f7f3e, wear: 0.15 },
     american_football: { surface: 'grass', colour: 0x5a7a3a, wear: 0.15 },
-  },
-  WOOD = { surface: 'grass', colour: 0x6e7547, wear: 0.55, seed: 4 };
+  };
 
-/** @returns {object[]} The woods, tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
+/** @returns {object[]} The tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
 export const cityAreas = () => [
-  ...farWoods().map(points => ({ ...WOOD, points })),
   ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 3 })),
   ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, points: line })),
   ...FAR_ROADS.map(({ name, line, width }) => ({ ...(name === '1600. Cadde' ? FRESH : STRIP), line, width })),
 ];
 
 /** @returns {object[]} Courts and pitches, as areas that want a fine ground. */
-export const courts = () => PITCHES.map(({ game, line }) => ({ ...COURTS[game], points: readMapLine(line) }));
+export const courts = () =>
+  PITCHES.flatMap(({ game, line }) => {
+    const points = readMapLine(line);
+    return COURTS[game].court ? courtAreas(points, COURTS[game]) : [{ ...COURTS[game], points }];
+  });
+
+/** @returns {number[][][]} Where nothing grows of itself out there: the outlines of all courts, car parks and waters. */
+export const openPlaces = () =>
+  [...PITCHES.map(({ line }) => line), ...CITY_PARKING.map(({ line }) => line), ...LAKES.map(({ line }) => line), ...SWIMMING].map(
+    readMapLine,
+  );
 
 /**
  * @param {(x: number, z: number) => number} heightAt The bare land.
@@ -143,9 +153,19 @@ export function lakes(heightAt) {
       depth: 1.6,
       full: 0.8,
       floor: { surface: 'soil', colour: 0x4c5138 },
-      rim: { width: 0.8, surface: 'soil', colour: 0x7d745a },
+      // the bare bank that a falling pond leaves, and water green with what lives in it
+      rim: { width: 2.6, surface: 'unpaved', colour: 0x9a9077, wear: 0.6 },
+      water: { color: 0x1d4b45, clear: 0.35 },
     })),
-    ...SWIMMING.map(line => ({ line, blend: 4, rise: 0.1, depth: 1.5, full: 0.9, floor: { surface: 'tile', colour: 0x5fa9bd, seed: 20 } })),
+    ...SWIMMING.map(line => ({
+      line,
+      blend: 4,
+      rise: 0.1,
+      depth: 1.5,
+      full: 0.9,
+      floor: { surface: 'tile', colour: 0x7cc3cf, seed: 20 },
+      water: { color: 0x2f97a6, clear: 2.4 },
+    })),
   ].map(({ line, blend, ...basin }) => {
     const points = readMapLine(line);
     return { points, blend, basin, y: Math.min(...points.map(([x, z]) => heightAt(x, z))) };

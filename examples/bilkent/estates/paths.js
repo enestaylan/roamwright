@@ -60,8 +60,8 @@ const bed = ([x, z]) => {
 /** The beds let into the decks between the towers, where shrubs stand up from the garage below: their corners. */
 export const WELLS = [[1039, -1277], [1019, -1291], [990, -1208], [970, -1222]].map(bed); // prettier-ignore
 
-const STONES = { surface: 'setts', colour: 0xa79f93, wear: 0.5, seed: 7, rise: 0.06, group: 'pavement' },
-  RIM = { surface: 'concrete', colour: 0xb0aca2, wear: 0.5, seed: 3, rise: 0.08, group: 'pavement' },
+const STONES = { surface: 'setts', colour: 0xa79f93, wear: 0.5, seed: 0, follows: true, rise: 0.06, group: 'pavement' },
+  RIM = { surface: 'concrete', colour: 0xb0aca2, wear: 0.5, seed: 3, rise: 0.06, group: 'pavement' },
   COURT = { surface: 'asphalt', colour: 0x7fae9e, wear: 0.35, seed: 0 },
   // round it lies fine gravel, in the middle of it a square of rubber
   PLAY = {

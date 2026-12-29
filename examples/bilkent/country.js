@@ -8,8 +8,9 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFarFlats } from 'roamwright/geometry/towns/far-flats.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { clubAreas } from './estates/club.js';
 import { estateGround, isInEstates } from './estates/wood.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods, openPlaces } from './outskirts.js';
 
 /** The campus's own land, metres: laid finely, down to past the dormitories. */
 export const LAND = { x0: -416, z0: -416, x1: 416, z1: 736 };
@@ -47,12 +48,14 @@ function standAround() {
     z: points[0][1],
     long: Math.max(...points.map(([x, z]) => Math.hypot(x - points[0][0], z - points[0][1]))) + 3,
   }));
+  const bare = [...openPlaces(), ...clubAreas().map(({ points }) => points)];
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
     planted: [...patches.filter((_, i) => i % GROUNDS.length === PLANTED), ...farWoods().map(points => ({ points }))],
     inside: (x, z) =>
       !isOut([x, z], 10) ||
       isInEstates([x, z]) ||
+      bare.some(points => insidePolygon(points, x, z)) ||
       outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
   });
 }

@@ -235,3 +235,23 @@ test('an exception taking a worker tile reaches the loading page', async () => {
     /bad tile/,
   );
 });
+
+test('a lake out in the country lies over the yard round it, and its shore keeps to the level it was worked to', () => {
+  const lake = [[84, -20], [130, -26], [138, 8], [118, 30], [90, 14]], // prettier-ignore
+    heightAt = x => (x - 100) * 0.12,
+    country = layCountry({
+      ...{ size: 64, heightAt, grades: [{ points: lake, blend: 16, y: 0 }] },
+      basins: [{ points: lake, y: 0, rise: 0, depth: 1.6, rim: { width: 1 } }],
+      round: { size: 512, cell: 16, fine: 4, ways: [{ points: [[70, -40], [150, -40], [150, 40], [70, 40]], surface: 'flags', colour: 0xbbbbbb }] }, // prettier-ignore
+    });
+  assert.ok(Math.abs(country.heightAt(110, 0) + 1.6) < 1e-6);
+  lake.forEach(([ax, az], i) => {
+    const [bx, bz] = lake[(i + 1) % lake.length],
+      long = Math.hypot(bx - ax, bz - az),
+      [x, z] = [(ax + bx) / 2 + ((bz - az) / long) * 1.5, (az + bz) / 2 - ((bx - ax) / long) * 1.5];
+    assert.ok(
+      Math.abs(country.heightAt(x, z) - country.worked(x, z)) < 0.5,
+      `${i}: ${country.heightAt(x, z)}, worked ${country.worked(x, z)}`,
+    );
+  });
+});

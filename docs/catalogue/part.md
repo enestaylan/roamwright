@@ -6161,6 +6161,19 @@ doorSteps(into, { at: front.at, wide: 12, count: 5, deep: 5 });
 pillar(into, { at: front.at, ahead: 2, up: 0.95, row: 4, gap: 3.4, high: 8 }); // four in a row
 ```
 
+## A tennis, basketball or handball court outdoors, its floor and its painted lines in the ground
+
+`courtAreas` of `geometry/ground/court-areas.js`. A playing court as areas of a laid ground: its floor to the fence, the court itself in a colour of its own and the lines of its game, by its rules' own measures. Worker-safe. (`courtLines`, geometry/props/court-lines.js, paints the same lines on the floor of a hall.)
+
+```js
+import { courtAreas } from 'roamwright/geometry/ground/court-areas.js';
+
+const areas = courtAreas([[0, 0], [17, 0], [17, 36], [0, 36]], { court: 'tennis', floor: { colour: 0x6f9a78 }, play: { colour: 0x5f5f94 } }); // prettier-ignore
+// layGround({ areas, ... })
+```
+
+**Gives back:** Areas for `layGround`, the later over the earlier; none has an edge. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
 ## A thing hung from a cord, a hook or a beam
 
 `hungThing` of `geometry/props/hung-thing.js`. Any thing hung up by one of its ends: a bundle by its neck, a skull or a jug on a cord, feathers with their quills up, hams under a beam.

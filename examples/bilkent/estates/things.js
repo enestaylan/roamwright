@@ -137,6 +137,11 @@ function onEldem() {
     ...Array.from({ length: 5 }, (_, i) => ({ kind: 'softPost', up: 0.75, colour: 0xd8562c, ...at(2 + i * 6.2, 0) })),
     ...[5, 11, 20, 26].map(along => ({ kind: 'bench', ...at(along, ELDEM.back) })),
     ...[8, 23].map(along => ({ kind: 'postBin', ...at(along, ELDEM.back) })),
+    // white tubs with a clipped bush each, by the doors of the shops
+    ...['59.6,-1384.8', '62.5,-1382', '71.1,-1373.6', '78.2,-1366.7', '81,-1363.9'].map(place => {
+      const [x, z] = place.split(',').map(Number);
+      return { kind: 'planter', x, z, yaw, wide: 0.72, deep: 0.72, high: 0.45, balls: 1, colour: 0xe4e1d8 };
+    }),
   ];
 }
 

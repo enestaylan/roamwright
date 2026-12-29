@@ -10,7 +10,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { ESTATE_HOUSES } from './houses.js';
 import { PATHS, WELLS } from './paths.js';
 import { isByPond, pondTracks } from './pond.js';
-import { STREETS, onLots } from './streets.js';
+import { FORECOURT, STREETS, onLots } from './streets.js';
 
 const read = readMapLine,
   WOOD = {
@@ -59,7 +59,9 @@ export const GLADES = [
   '902,-1192 918,-1196 918,-1183 902,-1182',
   // the lawn west of the second chain, a clearing by the pumps
   '776,-1152 800,-1160 804,-1140 780,-1132',
-].map(read);
+]
+  .map(read)
+  .concat([FORECOURT]);
 
 /** Each part of the wood, as `standWoods` takes it, with how its ground lies as `cover`; `terraced` where it was planted along the slope. */
 export const PARTS = [
@@ -109,7 +111,7 @@ export const PARTS = [
   },
   // round the pond: a thicket at its inlet, young pines in rows on both slopes
   {
-    ...{ name: 'the thicket at the inlet', kinds: { ash: 3, silverPoplar: 1.4, locust: 1.2, blackPine: 1, poplar: 0.6 }, apart: 4.6, size: [0.4, 0.85], cover: 'garden' }, // prettier-ignore
+    ...{ name: 'the thicket at the inlet', kinds: { ash: 3, silverPoplar: 1.4, locust: 1.2, blackPine: 1, poplar: 0.6 }, apart: 4.6, size: [0.4, 0.85], cover: 'litter' }, // prettier-ignore
     points: read('790,-900 950,-900 938,-830 906,-796 880,-792 806,-832 790,-866'),
   },
   {
@@ -177,7 +179,7 @@ export const PARTS = [
 // how the ground lies under each: metres over which it goes over into what is beside it, how dry and how bare, and its own tones
 const LIES = {
   litter: { soft: 7, dry: 0.45, damp: 0.12, worn: 0.3, stony: 0.05, tones: { grass: 0x48522f, straw: 0x6b5f40, earth: 0x605240 } },
-  needles: { soft: 6, dry: 0.8, damp: 0.02, worn: 0.3, stony: 0.05, tones: { grass: 0x494f2f, straw: 0x6a573d, earth: 0x604d3b } },
+  needles: { soft: 6, dry: 0.8, damp: 0.02, worn: 0.3, stony: 0.05, tones: { grass: 0x494f2f, straw: 0x6c5f42, earth: 0x5f5340 } },
   garden: { soft: 6, dry: 0.3, damp: 0.2, worn: 0.14, tones: { grass: 0x566433, straw: 0x7a7348, earth: 0x6d5e47 } },
   dry: { soft: 9, dry: 0.76, damp: 0.02, worn: 0.3, stony: 0.16, tones: { grass: 0x6c7043, straw: 0x988a5d, earth: 0x8d7a5b } },
   terraces: { soft: 9, dry: 0.7, damp: 0, worn: 0.38, stony: 0.2, tones: { grass: 0x66703f, straw: 0x918458, earth: 0x887358 } },
@@ -192,9 +194,19 @@ const LIES = {
 };
 const LAWN = { soft: 4, dry: 0.08, damp: 0.3, worn: 0.02, tones: { grass: 0x5f7a35 } };
 
+// the dam and the banks of the pond: dry grass, thin, and no needles
+const BANKS = [
+  '540,-880 600,-916 651,-950 720,-1000 772,-1008 838,-1004 846,-972 812,-948 796,-900 778,-878 700,-880 593,-838 560,-826',
+  '574,-836 640,-826 670,-770 700,-728 736,-656 772,-600 786,-560 740,-560 716,-640 676,-716 640,-790',
+].map(read);
+
+/** @param {number[][]} points `[x, z]` @returns {object} How the ground lies under a wood of the map's, a row of `areas` for `createNaturalCover`. */
+export const woodCover = points => ({ ...LIES.terraces, points });
+
 /** @returns {object[]} How the ground of the estates lies, rows of `areas` for `createNaturalCover`: the later over the earlier. */
 export const estateCover = () => [
   ...PARTS.map(({ points, cover }) => ({ ...LIES[cover], points })),
+  ...BANKS.map(points => ({ ...LIES.dry, soft: 7, points })),
   ...GLADES.slice(0, 2).map(points => ({ ...LAWN, points })),
 ];
 

@@ -67,8 +67,8 @@ export const STREET_WAYS = [...Object.keys(BIRDS), ...Object.keys(PARK)].map(Num
 const LAY = {
     // worn grey asphalt between broad yellow lines, slabs of pale stone beside it
     birds: { road: { surface: 'asphalt', colour: 0x93918c, wear: 0.62, seed: 0 }, edge: 0xd9a63c },
-    // pale paving stones of cement that hold each other: the pavers of the campus (`HEXAGONS`), greyer
-    park: { road: { surface: 'setts', colour: 0xa6a49f, wear: 0.55, seed: 7 }, edge: 0xcaa552 },
+    // pale paving stones of cement, oblong, in rows across the way
+    park: { road: { surface: 'setts', colour: 0xa6a49f, wear: 0.55, seed: 0, follows: true }, edge: 0xcaa552 },
   },
   WALK = { surface: 'flags', colour: 0xada096, wear: 0.55, seed: 9, rise: 0.12, group: 'pavement' },
   KERBSTONE = { surface: 'concrete', colour: 0xb0aca2, wear: 0.5, seed: 3, rise: 0.12, group: 'pavement' },
@@ -120,6 +120,9 @@ const ROWS = [
   { a: [955, -1221], b: [990, -1196], deep: 5, lay: 'deck', taken: 0.4 },
   { a: [1005, -1212], b: [971, -1233], deep: 5, lay: 'deck', taken: 0.35 },
 ];
+
+/** The paved yard before the shops of Eldem Sokak, between the row of bays and the houses. */
+export const FORECOURT = readMapLine('47.8,-1383.3 84.3,-1347.7 91.9,-1355.5 55.3,-1391');
 
 // The roofs of the garages, on which one parks as on a square.
 const DECKS = [
@@ -209,6 +212,7 @@ export function streetAreas() {
     ...(lay === 'deck' && { surface: 'concrete', colour: 0xb1aca1, wear: 0.45 }),
   });
   return [
+    { ...WALK, surface: 'concrete', colour: 0xaaa69d, seed: 0, points: FORECOURT },
     ...rows.filter(({ lay }) => lay !== 'deck').map(({ a, b, deep }) => ({ ...KERBSTONE, points: beside(a, b, deep + 0.5) })),
     ...STREETS.map(street => ({ ...WALK, ...reach(street, BROAD * 2) })),
     ...STREETS.map(street => ({ ...KERBSTONE, ...reach(street, 0.5) })),
