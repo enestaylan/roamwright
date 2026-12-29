@@ -218,6 +218,7 @@ export function createStreetLife({
   folk.visible = false;
   raise();
 
+  globalThis.probeLife = { crowd }; // PROBE
   return {
     folk,
     crowd,
