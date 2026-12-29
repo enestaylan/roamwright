@@ -58,7 +58,8 @@ export function peopleOf(name, plan, hour, which = 0) {
   return rows
     ? {
         ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
-        movers: () => houseMovers({ plan, rows, usual: name in SOUTH_INDOORS ? USUALLY : undefined, hour, seed: 7 }),
+        movers: () =>
+          houseMovers({ plan, rows, usual: name in SOUTH_INDOORS || name === 'rectorate-ea' ? USUALLY : undefined, hour, seed: 7 }),
       }
     : false;
 }

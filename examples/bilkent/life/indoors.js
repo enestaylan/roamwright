@@ -26,6 +26,8 @@ const offices = (rooms, storey = 0, many = 2) =>
 const waits = (rooms, storey = 0, share = 0.6) => rooms.map(room => ({ storey, room, does: 'wait', share, hours: WAITING }));
 // Between two lectures the corridors are full, and while they are held a few go along them.
 const passes = (many, storey = 0) => ({ storey, does: 'pass', many, hours: OUT });
+const OPEN_LATE = [[7, 0], [7.2, 1], [22.6, 1], [23, 0]], // prettier-ignore
+  WEST = -Math.PI / 2;
 const STUDYING = { does: 'study', share: 0.5, hours: STUDY };
 
 const LATE = [[8.4, 0], [9.5, 0.6], [12.4, 0.4], [14, 1], [17.5, 0.9], [20, 0.6], [23.5, 0.15], [24, 0]]; // prettier-ignore
@@ -84,6 +86,25 @@ export const INDOORS_HERE = {
     { does: 'pass', many: 7 },
   ], // prettier-ignore
   ...SOUTH_INDOORS,
+  // storeys from the cellar up: the hall of the revolving doors is the second
+  'rectorate-ea': [
+    { storey: 1, room: 'lobby', does: 'work', many: 1, seats: ['swivelChair'], busy: 20, minutes: [30, 90], hours: OPEN_LATE },
+    { storey: 1, room: 'lobby', does: 'wait', share: 0.7, seats: ['tubChair'], hours: WAITING },
+    { storey: 1, room: 'lobby', does: 'wait', rest: 'talk', share: 0.8, minutes: [2, 8], hours: WAITING, spots: [[-8.4, 2.6, 0.6], [-7.9, 3.4, -2.6], [-9, 5.6, 1.4], [-8.2, 5.7, -1.7]] },
+    // before the lifts
+    { storey: 1, room: 'lobby', does: 'wait', isAlone: true, share: 0.75, minutes: [0.4, 1.5], hours: WAITING, spots: [[-10.6, -6.3, WEST], [-10.9, -4.4, WEST], [-10.3, -2.2, WEST], [-9.6, -5.1, WEST]] },
+    ...lectures(['z01', 'z05'], 1),
+    { storey: 1, does: 'pass', many: 14 },
+    { storey: 0, does: 'pass', many: 6 },
+    ...[2, 3, 5, 7].flatMap(storey => [{ storey, room: 'liftHall', does: 'wait', many: 2, hours: WAITING }, { storey, does: 'pass', many: 6 }]),
+    ...[4, 6].flatMap(storey => [
+      // a lesson in every other class
+      ...lectures([1, 4, 5, 8, 9, 12, 13, 16, 17, 20].map(n => `class${n}`), storey),
+      ...[2, 7, 14, 19].map(n => ({ storey, room: `class${n}`, does: 'study', many: 1 + (n % 2), hours: STUDY })),
+      { storey, room: 'liftHall', does: 'wait', many: 2, hours: WAITING },
+      { storey, does: 'pass', many: 10 },
+    ]),
+  ], // prettier-ignore
   sa: [
     ...lectures(['Z18', 'Z19', 'Z20', 'Z01', 'Z02', 'Z04']),
     { room: 'Z03', does: 'meet', share: 0.8, hours: heldAt(SEMINARS) },

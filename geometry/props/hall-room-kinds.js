@@ -1,12 +1,13 @@
 /**
  * The recipes of what gives a hall of several storeys its shape: a wall with round heads in tiers, a tall window, a skylight, the edge of a gallery and a round
- * stair, and the green that stands and hangs in it; each may be set down by its name in a plan.
+ * stair, the relief on its wall and the green that stands and hangs in it; each may be set down by its name in a plan.
  *
  * @level whole
  * @module
  */
 import { barrelSkylight, edgeRail, piercedWall } from './hall-parts.js';
 import { archingLeaves, hangingStems } from './house-plant.js';
+import { roundRelief } from './ornament-parts.js';
 import { plantWall } from './plant-wall.js';
 import { wallCreeper } from './wall-creeper.js';
 import { roundStair } from './round-stair.js';
@@ -37,6 +38,12 @@ export const HALL_SHAPES = {
     title: 'Skylight',
     bars: false,
     recipe: { roof: { part: barrelSkylight } },
+  },
+  wallRelief: {
+    takesRoom: ({ wide = 1.2 }) => ({ wide, deep: wide / 14, high: wide, back: 0 }),
+    title: 'Round relief on a wall',
+    bars: false,
+    recipe: { relief: { part: roundRelief } },
   },
   galleryEdge: { title: 'Edge of a gallery', recipe: { edge: { part: edgeRail, handOf: 'wood' } } },
   roundStair: {
