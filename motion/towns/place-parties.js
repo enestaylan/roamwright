@@ -43,7 +43,8 @@ export function ownNumber(nth, covers, random) {
  * @param {{ x: number, z: number }} o.from Where they stand until they are placed.
  * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
  * @param {() => number} o.random
- * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones.
+ * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones. Who of them is `dressedFor`
+ *   something is given to those who come for it.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
 export function partiesOf({ count, from, manners, random, figures = [] }) {
@@ -57,7 +58,11 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
     const takes = carriedBy(random());
     return KEPT.has(takes) && members.some(member => KEPT.has(member.takes)) ? '' : takes;
   };
-  let made = 0;
+  // (one of those that are there who is dressed for what they come for; what they wear is not changed any more)
+  const free = [...figures],
+    made = [],
+    fits = kit => free.findIndex(({ dressedFor }) => dressedFor === kit),
+    taken = kit => (free.length ? free.splice(Math.max(0, fits(kit)), 1)[0] : {});
   function join(party, first, covers) {
     const isSettler = party.settles,
       isPhoning = !isSettler && party.size === 1 && random() < manners.phones;
@@ -68,10 +73,11 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
           ph: ownNumber(first + party.members.length, covers, random),
           s: 0.945 + random() * 0.1,
         },
+        ...(party.dressedFor && { dressedFor: party.dressedFor }),
         ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
       },
-      n = made++;
-    figures[n] = Object.assign(figures[n] ?? {}, row); // prettier-ignore
+      n = made.length;
+    made.push(Object.assign(taken(party.dressedFor), row));
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
       ...{ setsDown: random() < manners.bags, takes: isPhoning ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
@@ -87,9 +93,12 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
         ...{ size, members: [], settles: random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
         ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false },
       }; // prettier-ignore
+    const { dressed } = manners;
+    if (dressed && party.settles && size === 1 && random() < dressed.share && (!free.length || fits(dressed.for) >= 0))
+      party.dressedFor = dressed.for;
     for (let i = 0; i < size; i++) join(party, first, covers);
     parties.push(party);
     left -= size;
   }
-  return { figures, parties };
+  return { figures: made, parties };
 }

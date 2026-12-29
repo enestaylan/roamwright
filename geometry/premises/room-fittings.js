@@ -34,6 +34,7 @@ import { hangBoards, tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
 import { offWalls } from './off-walls.js';
+import { raisedFloor, readRaised } from './raised-floor.js';
 import { boxRound, dressRoom, DRESSINGS, leftAtSeats, stretchesOf } from './room-dressing.js';
 import { boxesOfRoom } from './room-boxes.js';
 
@@ -49,6 +50,7 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
   IN_WALL = 0.4, // metres: how deep inside a wall a place may be told that is meant for the wall's face
+  OPEN_WAY = 3, // metres of a room's open side that stay free
   HANGS = 0.3, // metres over the floor from which a thing hangs and does not stand
   HAND = 0.1, // metres before and behind a wall that are its opening's
   LEAST = 1.2; // metres: in less nothing is furnished
@@ -118,9 +120,26 @@ function wordsOfHall({ foot: _, yaw: __, seats, ...words }, [x0, x1, z0], begins
   return { rows, ...words, wide, deep };
 }
 
+// The box a room is furnished in where a part of it is raised: that part, whose doors are its steps.
+function boxUpon({ area: [x0, z0, x1, z1], high, steps }, { yaw, y }) {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+    [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2],
+    isTurned = Math.abs(sin) > 0.7;
+  return {
+    ...{ x, z, yaw, y: y + high, wide: isTurned ? z1 - z0 : x1 - x0, deep: isTurned ? x1 - x0 : z1 - z0 },
+    doors: steps.map(({ at }) => [(at[0] - x) * cos - (at[1] - z) * sin, (at[0] - x) * sin + (at[1] - z) * cos]),
+  };
+}
+
 // The way straight through a door, on both its sides.
 const wayOf = ({ x, z, nx, nz, wide }) =>
   [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (v * nz * wide) / 2 + u * nx * STRIDE, z - (v * nx * wide) / 2 + u * nz * STRIDE]); // prettier-ignore
+
+// The way over an open side of a room, as that through a wide door in its middle.
+const overOpen = ({ from: [ax, az], to: [bx, bz] }) => {
+  const long = Math.hypot(bx - ax, bz - az) || 1;
+  return wayOf({ x: (ax + bx) / 2, z: (az + bz) / 2, nx: (bz - az) / long, nz: (ax - bx) / long, wide: Math.min(long, OPEN_WAY) });
+};
 
 // The floor under the things a plan has put down itself, and what whoever comes to them stands on.
 function* putDown({ things = [] }, list) {
@@ -137,11 +156,12 @@ function* putDown({ things = [] }, list) {
   }
 }
 
-// What of a room's floor is to stay free: its stairs, its columns, the way in at each door and the things that have their own places, as boxes of the frame it
+// What of a room's floor is to stay free: its stairs, its columns, the way in at each door and over each open side, and the things that have their own places, as boxes of the frame it
 // is furnished in.
-function takenIn({ doors }, room, { x, z, yaw }, list) {
+function takenIn({ doors, walls }, room, { x, z, yaw }, list) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
-    ways = doors.filter(({ a, b }) => a === room.id || b === room.id).map(wayOf);
+    isOwn = ({ a, b }) => a === room.id || b === room.id,
+    ways = [...doors.filter(isOwn).map(wayOf), ...walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen)];
   return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...ways, ...putDown(room.told, list)].map(outline => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],
@@ -179,7 +199,7 @@ function onFace([x, z, yaw = 0, ...more], stretches) {
 }
 
 // Where nothing hangs on a room's walls, for they are glass there, or open: boxes of the frame it is furnished in, with their heights over its floor.
-function openingsOf(building, room, { x, z, yaw }) {
+function openingsOf(building, room, { x, y = room.y, z, yaw }) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
   return stretchesOf(building, room).flatMap(({ wall, frame, offset, u0, u1, holes, isSolid }) =>
     (isSolid ? holes : [{ u0, u1, v0: room.y, v1: room.y + wall.height }]).map(hole => {
@@ -191,7 +211,7 @@ function openingsOf(building, room, { x, z, yaw }) {
         ),
         [us, vs] = [ends.map(([u]) => u), ends.map(([, v]) => v)],
         [a, b, c, d] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
-      return { x: (a + b) / 2, z: (c + d) / 2, hx: (b - a) / 2, hz: (d - c) / 2, y0: hole.v0 - room.y, y1: hole.v1 - room.y };
+      return { x: (a + b) / 2, z: (c + d) / 2, hx: (b - a) / 2, hz: (d - c) / 2, y0: hole.v0 - y, y1: hole.v1 - y };
     }),
   );
 }
@@ -242,6 +262,7 @@ export const isFitted = (building, room) => {
     rulesOf(building, room) ||
       told.use ||
       told.things ||
+      told.raised ||
       told.hall ||
       building.stairs.some(({ round, moving, room }) => (round || moving) && room === id) ||
       building.walls.some(({ kind, a }) => kind === 'arches' && a === id),
@@ -253,12 +274,12 @@ export const isFitted = (building, room) => {
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres;
- *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
+ *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `raised` (`readRaised`: its use stands up there), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] The world's own kinds of things, how coarse they are built, and whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`).
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[] }} Each of `fits` built in a
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; and its `stands`, where one stands before its things (`standsOf`, geometry/rooms/stands.js).
+ *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js).
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -283,11 +304,12 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
     found = { fits: [], solids: [], occluders: [], lamps: [], seats: [], stands: [] },
-    add = (made, frame) => {
+    add = (made, frame, thins = false) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
       found.fits.push({
         builders: made.B,
+        thins,
         stock: made.B.stock ?? [],
         matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z),
       });
@@ -300,7 +322,8 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
           ...put(seat.x, seat.z),
           y: seat.y + frame.y,
           yaw: seat.yaw + frame.yaw,
-          desk: deskOf(seat, made.tops),
+          desk: seat.isStation ? 0 : deskOf(seat, made.tops),
+          ...(seat.isStation && { isStation: true }),
         });
       for (const { x, z, line, through, ...stand } of made.stands) {
         const points = own => own.map(([px, pz]) => Object.values(put(px, pz)));
@@ -316,8 +339,10 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       if (isStocked) gatherStock(made.B);
       return made;
     },
-    boxes = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
-    [frame] = boxes;
+    whole = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
+    [frame] = whole,
+    raised = room.told.raised && readRaised(room.told.raised),
+    boxes = raised && frame ? [boxUpon(raised, frame)] : whole;
   let floorAt; // of a hall that rises in rows
   // what is built of it by parts: its round and moving stairs, and its walls of arches
   for (const { round, moving, room: foot, rail } of building.stairs) {
@@ -335,6 +360,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       made = start();
     piercedWall(made.B, { across: Math.max(1, Math.round(length / 4)), color: room.wall.colour, ...arches, wide: length, high: height });
     add(made, { x: (from[0] + to[0]) / 2, y: wall.y, z: (from[1] + to[1]) / 2, yaw: Math.atan2(from[1] - to[1], to[0] - from[0]) });
+    yield;
+  }
+  if (raised) {
+    const made = start(),
+      { floors, walls } = raisedFloor(made, raised, within),
+      prism = ({ x0, z0, x1, z1, high }) => ({ points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], y0: room.y, y1: room.y + high }); // prettier-ignore
+    add(made, { x: 0, y: room.y, z: 0, yaw: 0 });
+    found.solids.push(...floors.map(each => ({ ...prism(each), floor: true })), ...walls.map(prism));
     yield;
   }
   if (hall) {
@@ -389,15 +422,19 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
     for (const { unmanned, ...told } of things ?? []) {
-      const row = offWalls(building, room, told, list),
-        before = made.solid.length,
-        stood = made.stands.length;
+      const row = offWalls(building, room, told, list);
+      const { thins } = kindOf('thing', row.thing, { builtIn: THINGS, list }),
+        into = thins ? start() : made, // what is drawn thinner from afar is a mesh of its own
+        measured = thins ? measuring(into, home) : measure,
+        before = into.solid.length,
+        stood = into.stands.length;
       for (const place of row.places ?? [undefined]) {
-        furnishRows(made, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
-        if (rules) taken.push(...measure());
+        furnishRows(into, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
+        if (rules) taken.push(...measured());
       }
-      if (unmanned) made.stands.length = stood;
-      for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
+      if (unmanned) into.stands.length = stood;
+      for (const each of into.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
+      if (thins) add(into, home, true);
       yield;
     }
     if (rules)

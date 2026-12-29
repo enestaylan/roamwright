@@ -37,8 +37,17 @@ export const INDOORS = Object.freeze({
   exam: { at: { write: 8, listen: 1 }, minutes: [40, 90] },
   study: { at: { read: 4, write: 3, type: 4, phone: 1 }, minutes: [12, 60] },
   work: { at: { type: 6, write: 2, phone: 1, read: 1 }, minutes: [20, 90] },
+  draw: { at: { write: 9, phone: 1, listen: 1 }, minutes: [20, 90] },
   meet: { at: { chat: 5, write: 2, listen: 2 }, minutes: [15, 50] },
   eat: { at: { dine: 6, chat: 3, phone: 1 }, minutes: [8, 25] },
+  // over the notes of a night before a jury
+  doze: { at: { doze: 1 }, minutes: [20, 60], isAlone: true, isApart: true, busy: 8 },
+  // on their feet: before what hangs or stands there, at an easel, at a bench, on a belt that runs, and on a mat
+  look: { at: {}, rest: 'look', minutes: [0.5, 3] },
+  paint: { at: {}, rest: 'paint', minutes: [15, 50], isAlone: true },
+  make: { at: {}, rest: 'make', minutes: [8, 40], isAlone: true },
+  run: { at: {}, rest: 'run', minutes: [8, 25], isAlone: true, dressedFor: 'sport' },
+  stretch: { at: {}, rest: 'stretch', minutes: [20, 50], isAlone: true, dressedFor: 'sport' },
   wait: { at: { phone: 5, chat: 3, read: 1, eat: 1 }, minutes: [2, 10] },
   shop: { at: null, minutes: [0.25, 1.4] }, // on their feet before what the room holds, at what is done there, and in the lines at its tills
 });
@@ -57,7 +66,8 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   AISLE = 1.5, // metres broad a way told for a room is
   AT_TILL = 1.35, // metres from one to the next in a line with trolleys
   CLEAR = 0.12, // metres from a thing within which nobody stands
-  KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'pressBench']);
+  PASSAGES = new Set(['corridor', 'studyCorridor']), // of the uses of a room, those one goes through
+  KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'cubicles', 'pressBench', 'pullTower', 'bulbHoop', 'candleHoop']);
 
 // Whether two sit together: across a table or round its corner, for both look at the same spot of it; or side by side in a row. Never back to back.
 function areTogether(one, other, seated) {
@@ -70,7 +80,8 @@ function areTogether(one, other, seated) {
 }
 
 // Who sits with whom: ones, twos and threes.
-function parties(seats, random, seated) {
+function parties(seats, random, seated, isAlone) {
+  if (isAlone) return seats.map(seat => [seat]);
   const left = [...seats],
     found = [];
   while (left.length) {
@@ -94,6 +105,11 @@ const SHOPPERS = Object.freeze({ push: 0.36, basket: 0.34, phone: 0.05 }),
 
 // How often one comes to a place that is to be so full, 0 to 1, where one stays so many minutes.
 const busyOf = (full, [from, to]) => full / ((from + to) / 2);
+
+function drawnFrom(list, many, random) {
+  const left = [...list];
+  return Array.from({ length: Math.min(many, left.length) }, () => left.splice(Math.floor(random() * left.length), 1)[0]);
+}
 
 const middleOf = points => [
   points.reduce((sum, [x]) => sum + x, 0) / points.length,
@@ -155,6 +171,26 @@ const shortest = (one, other) =>
   one.flatMap(from => other.map(to => [from, to])).reduce((best, pair) => (lengthOf(pair) < lengthOf(best) ? pair : best));
 const lengthOf = ([[ax, az], [bx, bz]]) => Math.hypot(ax - bx, az - bz);
 
+// A room with a stair in it through which one goes to another, no shaft of a stair by itself.
+const isThrough = ({ doors, walls }, { id }) =>
+  [...doors, ...walls.filter(({ kind, falls }) => kind === 'open' && !falls)].filter(({ a, b }) => a === id || b === id).length > 1;
+
+// How many go alone, in twos and in threes: as the seats lie, and those who pass as they do anywhere.
+function togetherOf(stays, passing) {
+  const sizes = PLACE_PEOPLE.together.map(share => share * passing * 0.6);
+  for (const { spots, wanted } of stays) sizes[Math.min(3, spots.length) - 1] += wanted / spots.length;
+  const whole = sizes.reduce((sum, many) => sum + many, 0) || 1;
+  return sizes.map(many => many / whole);
+}
+
+// How many of those who come alone and stay are dressed for what they do here, as for sport; nothing where nobody is.
+function dressedOf(stays) {
+  const alone = stays.filter(({ spots }) => spots.length === 1),
+    many = list => list.reduce((sum, { wanted }) => sum + wanted, 0),
+    kitted = alone.filter(({ dressedFor }) => dressedFor);
+  return kitted.length ? { dressed: { for: kitted[0].dressedFor, share: many(kitted) / Math.max(1e-6, many(alone)) } } : {};
+}
+
 // How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
 function dayOf(seated, passes) {
   const whole = Math.max(
@@ -169,7 +205,8 @@ function dayOf(seated, passes) {
     );
   return {
     out: times.map((hour, i) => [hour, (sitting[i] + going[i]) / whole]),
-    stay: times.map((hour, i) => [hour, sitting[i] / Math.max(1, sitting[i] + going[i])]),
+    // (whoever only passes finds no seat for them, and goes on)
+    stay: times.map((hour, i) => [hour, sitting[i] > 0 ? 0.97 : 0]),
   };
 }
 
@@ -184,8 +221,8 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
         ways: ways.filter(({ line: [[x, z]] }) => onIsland(x, z) === island),
         doors: doors.filter(({ x, z }) => onIsland(x, z) === island),
         stays: stays.filter(({ spots: [{ x, z }], by }) => onIsland(...(by[0] ?? [x, z])) === island),
+        queues: queues.filter(({ line }) => onIsland(...line.at(-1)) === island),
         seated: seated.filter(({ at }) => onIsland(...at) === island),
-        queues: queues.filter(({ line }) => onIsland(...line[0]) === island),
         posts: posts.filter(({ spots }) => onIsland(...spots[0]) === island),
         passes: [],
         long: net.links.reduce((sum, { length }, link) => sum + (islands.of[link] === island ? length : 0), 0),
@@ -199,17 +236,18 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
         [cos, sin] = [Math.cos(door.yaw ?? 0), Math.sin(door.yaw ?? 0)];
       part.doors = [-LANE, LANE].map(aside => ({ ...door, x: door.x + cos * aside, z: door.z - sin * aside }));
     }
-  return parts.filter(part => part.stays.length || part.passes.length || part.posts.length);
+  return parts.filter(part => part.stays.length || part.queues.length || part.posts.length || part.passes.length);
 }
 
 /**
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][], staff?: boolean }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][], staff?: boolean }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `ways`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: the aisles of a market. `[]` where the ways told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `ways` only where one goes there.
+ *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`look`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
@@ -223,14 +261,21 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
     put = (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos],
     random = mulberry32(seed + 5077),
-    floors = new Map();
+    floors = new Map(),
+    isApart = ({ does, isApart: told }) => Boolean(told ?? doings[does]?.isApart);
   const floorOf = room => {
-    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells.find(({ id }) => id === room.cell)).floors) floors.set(id, floor); // prettier-ignore
+    if (!floors.has(room.id)) {
+      // (by its number: where a room's middle is open to the one below there are fewer cells than rooms)
+      const cell = building.cells.find(({ id }) => id === room.cell) ?? building.cells.find(({ rooms }) => rooms?.includes(room.id));
+      for (const [id, floor] of buildCell(building, cell).floors) floors.set(id, floor);
+    }
     return floors.get(room.id);
   };
   const storeys = [...new Set(rows.map(({ storey = 0 }) => storey))];
   return storeys.flatMap(storey => {
     const here = rows.filter(row => (row.storey ?? 0) === storey),
+      // Balance short visits at shelves against long meals on the same floor.
+      hasShops = here.some(row => doings[row.does]?.at === null),
       rooms = building.rooms.filter(room => room.storey === storey),
       { y } = rooms[0],
       stairs = new Set(building.stairs.flatMap(({ room, above }) => [room, above])),
@@ -241,24 +286,27 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       queues = [],
       posts = [],
       blocks = [],
-      walls = [];
+      walls = [],
+      raised = []; // what is walked on over the storey's floor: a room's raised part, the rows of a hall
     const seated = [],
-      fittedRooms = [];
+      fittedRooms = [],
+      wantedOf = new Map(); // of the seats of each stay, how many are wanted
     for (const row of here)
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
-      const isPlain = !room.told.use && !room.told.hall;
+      const isPlain = PASSAGES.has(room.told.use) || (!room.told.use && !room.told.hall);
       if (!isPlain && !told.has(room.name)) continue;
       const within = floorOf(room),
         boxes = boxesOfRoom(building, room, within),
-        isPassage = isPlain && !(stairs.has(room.id) && boxes[0].wide * boxes[0].deep < STAIRWELL);
+        isPassage = isPlain && !(stairs.has(room.id) && boxes[0].wide * boxes[0].deep < STAIRWELL && !isThrough(building, room));
       if (!isPassage && !told.has(room.name)) continue;
       const { seats, solids, stands } = isFitted(building, room)
         ? fitRoom(building, room, within, { detail: 2, list: kinds })
         : { seats: [], solids: [], stands: [] };
       fittedRooms.push({ room, within, boxes, isPassage, fitted: { seats, solids, stands } });
       for (const { points, y0, y1, floor } of solids) {
+        if (floor) raised.push({ points: points.map(([px, pz]) => put(px, pz)), high: y1 - y });
         if (floor || y0 > y + HIGH || y1 < y + LOW) continue;
         const [mx, mz] = middleOf(points),
           half = Math.max(...points.map(([px, pz]) => Math.hypot(px - mx, pz - mz))),
@@ -287,27 +335,59 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         const links = i ? [shortest(line, lines[0].line)] : taps;
         for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
       });
-      const kept = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
-      if (kept) posts.push(...postsOf(fitted.stands, kept));
-      for (const row of here.filter(({ room: name, does }) => name === room.name && does !== 'pass')) {
+      const staffed = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
+      if (staffed) posts.push(...postsOf(fitted.stands, staffed));
+      const kept = new Set(); // the seats of who sits apart from the others there
+      for (const row of here
+        .filter(({ room: name, does }) => name === room.name && does !== 'pass')
+        .sort((a, b) => isApart(b) - isApart(a))) {
         const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does, minutes: [5, 20] };
-        if (own && !own.at) {
+        if (!own) throw new Error(`peopleIndoors: nobody knows how to "${row.does}"; there are ${Object.keys(doings).join(', ')}`);
+        if (row.line) {
+          const line = row.line.map(([px, pz]) => put(px, pz)),
+            most = row.many ?? Math.round(lengthOf([line[0], line.at(-1)]) / PLACE_PEOPLE.queue.apart);
+          queues.push({ line, serves: row.serves, hours: row.hours, busy: row.busy ?? 6 });
+          seated.push({ many: most, hours: row.hours, at: line.at(-1) });
+          continue;
+        }
+        if (own.at === null) {
           shoppers({ row, own, fitted, y, within, frame: lines[0] });
           continue;
         }
-        if (!own) throw new Error(`peopleIndoors: nobody knows how to "${row.does}"; there are ${Object.keys(doings).join(', ')}`);
-        const seats = fitted.seats.filter(({ thing }) => !KEPT_OUT.has(thing) && (!row.seats || row.seats.includes(thing))),
+        const rest = row.rest ?? own.rest ?? 'sit',
+          noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats,
+          // (nobody sits down on a belt, nor runs on a chair)
+          free = noted.filter(
+            seat =>
+              (seat.isStation ?? false) === (rest !== 'sit') &&
+              !kept.has(seat) &&
+              !KEPT_OUT.has(seat.thing) &&
+              (!row.seats || row.seats.includes(seat.thing)),
+          ),
+          seats = isApart(row) ? drawnFrom(free, row.many ?? 1, random) : free,
           wanted = Math.min(seats.length, row.many ?? Math.round(seats.length * (row.share ?? 0.5))),
+          minutes = row.minutes ?? own.minutes,
+          busy = row.busy ?? own.busy ?? (hasShops ? busyOf(wanted / Math.max(1, seats.length), minutes) : 1),
           [frame] = lines;
+        if (isApart(row)) for (const seat of seats) kept.add(seat);
         seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
-        const busy = busyOf(wanted / Math.max(1, seats.length), row.minutes ?? own.minutes);
-        for (const party of parties(seats, random, true)) {
+        for (const party of parties(seats, random, rest === 'sit', row.isAlone ?? own.isAlone)) {
           const spots = party.map(seat => {
+            if (seat.isStation) {
+              const [x, z] = put(seat.x, seat.z);
+              return { x, z, y: building.y + seat.y, yaw: seat.yaw + building.turn };
+            }
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
             return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
           }); // prettier-ignore
-          stays.push({ spots, busy, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame ? frame.into(party[0].x, party[0].z).map(point => put(...point)) : [] });
-        } // prettier-ignore
+          stays.push({
+            ...{ spots, rest, at: own.at, minutes, hours: row.hours, busy, roofed: true },
+            ...(own.dressedFor && { dressedFor: own.dressedFor }),
+            ...(row.works && { works: row.works }),
+            by: frame ? frame.into(party[0].x, party[0].z).map(point => put(...point)) : [],
+          });
+          wantedOf.set(stays.at(-1), (party.length * wanted) / Math.max(1, seats.length));
+        }
       }
     }
     // Who works behind the counters and at the tills of a room, as long as anyone comes there.
@@ -338,9 +418,17 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             const [x, z] = put(px, pz);
             return { x, z, y: building.y + py, yaw: yaw + building.turn, reach };
           }),
-          ...{ busy, rest: 'wait', at: party[0].does, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true },
+          ...{
+            busy: row.busy ?? busy,
+            rest: 'wait',
+            at: party[0].does,
+            minutes: row.minutes ?? own.minutes,
+            hours: row.hours,
+            roofed: true,
+          },
           by: frame ? frame.into(party[0].x, party[0].z).map(point => put(...point)) : [],
         });
+        wantedOf.set(stays.at(-1), (party.length * wanted) / spots.length);
       }
       for (const { line, through } of all)
         if (line)
@@ -365,24 +453,19 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       const own = rooms.find(({ id }) => id === (on === storey ? room : above)),
         [mx, mz] = Array.isArray(mouth) && typeof mouth[0] === 'number' ? mouth : middleOf((Array.isArray(mouth?.[0]) ? mouth : floorOf(own)[0]) ?? [[0, 0]]),
         [x, z] = put(mx, mz);
-      doors.push({ x, z, busy: 1 });
+      if (!doors.some(door => Math.hypot(door.x - x, door.z - z) < 1)) doors.push({ x, z, busy: 1 });
     } // prettier-ignore
     return partsOf(joinWays(ways), { doors, stays, seated, passes, queues, posts }).map((part, i) => {
       const [count, passing] = [part.seated, part.passes].map(own => own.reduce((sum, { many }) => sum + many, 0)),
-        found = part.stays.length,
-        // how many of its places are for one, for two and for three together: those who come go so too
-        together = found
-          ? [1, 2, 3].map(size => part.stays.filter(({ spots }) => spots.length === size).length / found)
-          : PLACE_PEOPLE.together;
+        shares = part.stays.map(stay => ({ ...stay, wanted: wantedOf.get(stay) }));
       return {
-        ...{ ways: part.ways, doors: part.doors, stays: part.stays, blocks, seed: seed + storey + i * 101, count: count + passing },
-        ...{ floor: building.y + y, walls, queues: part.queues, posts: part.posts },
+        ...{ ways: part.ways, doors: part.doors, stays: part.stays, queues: part.queues, posts: part.posts, blocks },
+        ...{ seed: seed + storey + i * 101, count: count + passing, floor: building.y + y, walls, raised },
         day: dayOf(part.seated, part.passes),
         manners: {
-          ...PLACE_PEOPLE,
-          ...(part.queues.length && { carries: SHOPPERS }),
-          together,
-          settlers: count / Math.max(1, count + passing),
+          ...{ ...PLACE_PEOPLE, together: togetherOf(shares, passing), settlers: count / Math.max(1, count + passing) },
+          ...dressedOf(shares),
+          ...(part.queues.some(queue => queue.through) && { carries: SHOPPERS }),
         },
         seen: 60,
       };
@@ -393,15 +476,19 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
 /**
  * The options of `createPlacePeople` for one storey.
  *
- * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), and the rest of the options.
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`) and of what is walked on over it (`raised`), and the rest of the options.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `posts` (who works there, for `createPosts`), `day`, `count` and `seed`.
  */
-export function indoorsOf({ floor, walls, ...storey }) {
+export function indoorsOf({ floor, walls, raised = [], ...storey }) {
   // All these outlines already passed the height check. One index serves the route and the steps that stray from it.
   const obstacles = fieldOf(walls, floor);
   return {
     ...storey,
-    heightAt: () => floor,
+    heightAt(x, z) {
+      let up = 0;
+      for (const { points, high } of raised) if (high > up && insidePolygon(points, x, z)) up = high;
+      return floor + up;
+    },
     isFree: (x, z) => !obstacles || obstacles.clear(x, z, floor, 0),
     obstacles,
   };

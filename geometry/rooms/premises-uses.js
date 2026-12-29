@@ -401,6 +401,18 @@ export const PREMISES_USES = {
       ],
     },
     { thing: 'stockedShelves', against: 'right', along: 0.3 },
+    { thing: 'equipmentRack', against: 'left', along: 0.22, least: 30 },
+    { thing: 'roundSpeaker', against: 'back', along: 0.3, off: 0, up: 1.9, flat: true },
+    { thing: 'roundSpeaker', against: 'back', along: 0.6, off: 0, up: 1.9, flat: true },
+    { thing: 'softLight', against: 'back', along: 0.95, off: 0.1, least: 30 },
+    { thing: 'tubChair', against: 'right', along: 0.7, least: 30 },
+    { thing: 'tubChair', against: 'right', along: 0.85, least: 30 },
+    { thing: 'layMat', along: [0.45, 0.42], told: { color: 0x4a3436, wide: 2.6, deep: 2 }, least: 30 },
+    // boards of felt on the walls, for the echo
+    ...['left', 'right', 'back'].map(against => ({
+      ...{ against, every: 1.3, flat: true, off: 0, up: 1.3 },
+      of: [{ thing: 'framedPicture', told: { shows: 'fields', wide: 0.6, high: 0.6, broad: 0, mount: 0 } }],
+    })),
     { thing: 'exitSign', against: 'front', along: 0.05, off: 0.01, up: 2.2 },
   ],
   washroom: [
@@ -411,5 +423,15 @@ export const PREMISES_USES = {
     { thing: 'towelBox', against: 'right', along: 0.5, off: 0, flat: true },
     { thing: 'washbasins', against: ['right', 'left'], along: 0.95, off: 0, least: 20, told: { basins: 2 } },
     { thing: 'basket', against: 'right', along: 0.3 },
+    // a large one has what is needed to keep it clean, and somewhere to put a coat and a bag down
+    { thing: 'changingBench', along: [0.5, 0.72], least: 34, down: { many: 0.6, of: [['dayPack'], ['clothBag']] } },
+    { thing: 'wheeledBin', against: 'front', along: 0.03, least: 24 },
+    { thing: 'mopBucket', against: 'front', along: 0.12, least: 24 },
+    { thing: 'wetFloorSign', against: 'front', along: 0.2, off: 0.15, least: 34 },
+    { thing: 'wallMirror', against: 'left', along: 0.8, off: 0, up: 0.4, flat: true, told: { wide: 0.8, panes: 1, high: 1.7 }, least: 30 },
+    { thing: 'handDryer', against: 'left', along: 0.45, off: 0, up: 1.1, flat: true, least: 30 },
+    { thing: 'pegRail', against: 'front', along: 0.7, off: 0, up: 1.6, flat: true, least: 24 },
+    { thing: 'pottedPlant', against: 'back', along: 0.98, off: 0.1, told: { wide: 0.35 }, least: 34 },
+    { thing: 'wallSheet', against: 'front', along: 0.4, off: 0, up: 1.2, flat: true, least: 24 },
   ],
 };

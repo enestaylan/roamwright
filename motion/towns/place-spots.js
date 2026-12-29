@@ -38,6 +38,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
  * @property {number} [busy=1] How often it is chosen beside the others.
+ * @property {string} [dressedFor] Only for who is dressed for it: `sport`.
  * @property {boolean} [roofed=false] Whether it is dry there in the rain.
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */

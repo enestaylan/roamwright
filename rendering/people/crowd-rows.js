@@ -141,7 +141,7 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looks
   writeOwn(
     tintTarget,
     tintOffset + OWN_AT,
-    ownShape(hash, who, worn, alike),
+    { ...ownShape(hash, who, worn, alike), inRoom: member.inRoom },
     choose(who, look, worn.either, member.ax ?? 0, member.az ?? 0),
     packColour(_cc.r, _cc.g, _cc.b),
   );
