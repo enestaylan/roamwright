@@ -1,7 +1,7 @@
 /** Halls of worship and of reading of today: a lantern with its dome over a room, a slim tower beside it, an eave on ribs, slanting piers. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -243,4 +243,22 @@ test('piers of slanting section stand in a colonnade, and a house takes tower an
   const building = readBuilding(plan(undefined)),
     laid = layAround(building, { towers: [{ at: [24, 4], stages: [{ to: 9, wide: 2 }] }], eaves: [{ line: [[0, 18], [18, 18]], y: 3 }] }); // prettier-ignore
   assert.equal(laid.solids.length, 2);
+});
+
+test('the colours between the ribs belong to the inner glass alone', () => {
+  const hall = panes => readBuilding(plan({ ...FORMS.mosque, dome: { ribs: 12, rings: 3, panes } })),
+    clear = hall(null),
+    stained = hall([
+      [0x184987, 0x449acf],
+      [0x192350, 0x184987],
+    ]),
+    { faces } = buildCell(stained, stained.cells[0]),
+    { kind, paint } = faces.parts(),
+    colours = new Set();
+  for (let i = 0; i < kind.length; i += 16) if (kind[i] === SURFACE.signal) colours.add(paint.slice(i, i + 3).join());
+  assert.equal(colours.size, 3);
+  agree(faces, 'stained glass');
+  assert.deepEqual(buildOutside(stained).faces.parts().paint, buildOutside(clear).faces.parts().paint);
+  assert.throws(() => hall([[]]), /dome.panes/);
+  assert.throws(() => hall([[0x113763], [0x184987, 0x449acf]]), /dome.panes/);
 });

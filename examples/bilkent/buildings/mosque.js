@@ -301,11 +301,31 @@ export default {
           ceiling: { surface: 'wood', colour: TIMBER },
           lamps: null,
           lantern: {
-            ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 3 },
+            ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 2 },
             lining: { colour: 0xb07d48 },
             beams: { colour: 0x7d5230, broad: 0.22 },
             roof: { colour: BRONZE, bands: 22 },
-            dome: { high: 5.3, ribs: 16, rings: 7, braced: true, broad: 0.12, colour: 0xb79856, glass: 0x315784, glow: 0.4 },
+            steel: { colour: 0x4a4744 },
+            dome: {
+              high: 5.3,
+              ribs: 16,
+              rings: 7,
+              braced: true,
+              broad: 0.12,
+              colour: 0x9c844e,
+              glass: 0x273f60,
+              glow: 0.4,
+              panes: [
+                [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
+                [0x1f4892, 0x0d1f71, 0x183e8a, 0x1f4892],
+                [0x12216d, 0x26569d, 0x3378aa, 0x12216d],
+                [0x718bbc, 0x245397, 0x133286, 0x718bbc],
+                [0x132978, 0x315ca6, 0x245397, 0x132978],
+                [0x4383b5, 0x102877, 0x143888, 0x4383b5],
+                [0x192e58, 0x152341, 0x152341, 0x192e58],
+                [0x0a1635, 0x0a1635, 0x0a1635, 0x0a1635],
+              ],
+            },
           },
         },
         {
@@ -392,7 +412,7 @@ export const around = {
         { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.2 }, { from: 31.6, to: 32.4, wide: 0.64 }] }, // prettier-ignore
       ],
       balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
-      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0xb08d4a, ends: 'crescent' },
+      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x746648, ends: 'crescent' },
     },
   ],
   eaves: [

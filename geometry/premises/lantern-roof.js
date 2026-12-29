@@ -49,6 +49,7 @@ export const LANTERN = Object.freeze({
     gap: 0.3,
     broad: 0.09,
     glass: 0x5b8fc4,
+    panes: null, // rows of coloured glass as seen from within, from the spring up
     colour: 0x8b7a5c,
     glow: 0.35,
   }),
@@ -96,6 +97,12 @@ export function readLantern(told, room, over = []) {
   const words = { ...LANTERN, ...told };
   for (const part of ['lining', 'beams', 'steel', 'roof']) words[part] = { ...LANTERN[part], ...told[part] };
   words.dome = told.dome === null ? null : { ...LANTERN.dome, ...told.dome };
+  const panes = words.dome?.panes;
+  if (
+    panes != null &&
+    (!Array.isArray(panes) || !panes.length || panes.some(row => !Array.isArray(row) || !row.length || row.length !== panes[0].length))
+  )
+    throw new TypeError(`${where}: dome.panes needs equal rows of colours`);
   const corners = parts.flat(),
     [xs, zs] = [0, 1].map(axis => corners.map(point => point[axis])),
     box = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
@@ -221,12 +228,28 @@ export function buildLanternInside(faces, lantern) {
   const glass = dome?.glass ?? LANTERN.dome.glass;
   faces.use(SURFACE.signal, C(glass), 0, 3);
   if (dome) {
-    const line = domeLine(dome, across, 9);
-    faces.turned([0, spring, 0], line.toReversed(), { sides: Math.max(24, dome.ribs) });
+    if (dome.panes) stainedGlass(faces, dome, across, spring);
+    else faces.turned([0, spring, 0], domeLine(dome, across, 9).toReversed(), { sides: Math.max(24, dome.ribs) });
     use(faces, steel);
     ribsOver(faces, dome, { radius: across - 0.05, spring, broad: dome.broad * 0.7 });
   } else faces.turned([0, spring, 0], [[0, 0], [across, 0]], { sides: round }); // prettier-ignore
   return { x: cx, y: ring, z: cz, w: across * 1.8, h: across * 1.8, nx: 0, ny: -1, nz: 0, weight: 0.8 };
+}
+
+// Each course follows the hoops. The pattern in a bay repeats from one rib to the next.
+function stainedGlass(faces, dome, radius, spring) {
+  const { rings, ribs, panes } = dome,
+    profile = domeLine(dome, radius, rings + 1);
+  for (let i = 0; i <= rings; i++) {
+    const colours = panes[i % panes.length].map(colour => C(colour)),
+      sectors = ribs * colours.length,
+      sides = sectors * Math.ceil(48 / sectors),
+      strip = [profile[i + 1], profile[i]];
+    for (let sector = 0; sector < sectors; sector++) {
+      faces.use(SURFACE.signal, colours[sector % colours.length], 0, 3);
+      faces.turned([0, spring, 0], strip, { sides, arc: [sector / sectors, (sector + 1) / sectors] });
+    }
+  }
 }
 
 // Its ribs and rings.

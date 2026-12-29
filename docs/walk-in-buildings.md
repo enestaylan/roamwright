@@ -510,7 +510,7 @@ export const plan = {
 ```
 
 - `foot` and `eye` are metres from its middle (`at`, the room's if not said) to where the lining begins and to the ring it rises to, `rise` how far that is above the ceiling, `sides` and `tiers` how the lining is folded. The lining bows up a little on its way; where the roof over it is too flat for that, it comes down under it by itself.
-- `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. With `dome.braced: true`, diagonal bars brace the panels between the outer hoops. `glow` is how bright its glass is by night from outside.
+- `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. For stained glass inside, `dome.panes: [[0x244e94, 0x5e97cb, 0x244e94], [0x344987, 0x244e94, 0x344987]]` repeats each equal-length row between ribs, cycling through the rows from the spring to the top, one per course. `dome.glass` still colours the outside. With `dome.braced: true`, diagonal bars brace the panels between the outer hoops. `glow` is how bright its glass is by night from outside.
 - `lining`, `beams`, `steel`, `roof` are stuffs, `{ surface, colour, wear }`; the roof also has a `gutter` and lapped `bands`.
 - A hall of prayer: eight sides under a round dome. A chapel: `sides: 4, tiers: 1` and a pointed one. A market or a reading room: `sides: 12, dome: null`.
 - The roof of the building is flat, and nothing stands over the lantern.
