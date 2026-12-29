@@ -2109,6 +2109,19 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 flatRoof(houses.site(houses.kitNew()), { wide: 6, deep: 4, parapet: 1.1 }); // or by itself, on whatever you have built
 ```
 
+## A flight at a doorway with floors to walk on and solid rails
+
+`stepPrisms` of `geometry/premises/entrance-steps.js`. Steps at a raised doorway. The floor of the lower room stays level except immediately before the sill. Worker-safe.
+
+```js
+import { stepPrisms } from 'roamwright/geometry/premises/entrance-steps.js';
+
+const flight = { from: [0, 3], to: [0, 0], y0: 0, y1: 0.36, width: 5, steps: 3, returns: true, rail: {} };
+const { floors, rails } = stepPrisms(flight);
+```
+
+**Gives back:** Prisms for createPrismField in the flight's frame. Where steps overlap the highest stands first.
+
 ## A flint flake, a shard of glass or obsidian, a splinter of a broken blade
 
 `flake` of `geometry/props/flake-part.js`. A flake broken off something hard and brittle, as a tool, a weapon or a find: its broken faces, its fresh edges and its point.

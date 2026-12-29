@@ -292,6 +292,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a fish, a roast bird, a joint of meat or slices of it for a table, a fist or a market's board; a drumstick or a strip of dried meat in a hand](part.md#a-fish-a-roast-bird-a-joint-of-meat-or-slices-of-it-for-a-table-a-fist-or-a-markets-board-a-drumstick-or-a-strip-of-dried-meat-in-a-hand): `fish`
 - [a flare, a bloom or a glint in the air or under water, with no lamp in it](part.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it): `createGlowSprites`
 - [a flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind](part.md#a-flat-roof-with-a-parapet-a-dome-on-a-drum-or-a-dome-of-patched-tiles-for-a-house-of-my-own-kind): `flatRoof`
+- [a flight at a doorway with floors to walk on and solid rails](part.md#a-flight-at-a-doorway-with-floors-to-walk-on-and-solid-rails): `stepPrisms`
 - [a flint flake, a shard of glass or obsidian, a splinter of a broken blade](part.md#a-flint-flake-a-shard-of-glass-or-obsidian-a-splinter-of-a-broken-blade): `flake`
 - [a floating mountain or island of rock, torn out of the ground, that is seen from every side](part.md#a-floating-mountain-or-island-of-rock-torn-out-of-the-ground-that-is-seen-from-every-side): `createTornRockShape`
 - [a flood that comes over a plain, a burst dam, a great wave running up a shore](part.md#a-flood-that-comes-over-a-plain-a-burst-dam-a-great-wave-running-up-a-shore): `createSurgeFront`

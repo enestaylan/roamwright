@@ -274,6 +274,23 @@ The floor's paving continues below. Set things there at `y: -0.36` and leave the
 `surface`, `colour`, `wear` and `rail` in `sunken` are those of `layFlight`.
 Use `sunkenCourt` in `geometry/premises/sunken-court.js` for the flights, rails and floors by themselves.
 
+Give a room a `raised` floor in metres above its storey. The next floor stays where it was.
+Keep stairwells between storeys at their normal levels. Keep open sides level too.
+A door to a lower room or level sky court gets a flight there, centred on the actual opening.
+Its sill and the floor under the visitor and the crowd all rise together.
+
+```js
+const lobby = {
+  name: 'lobby', raised: 0.36,
+  doors: [{ to: 'yard', wide: 2, steps: { count: 3, width: 6, tread: 0.32, landing: 1.6, returns: true } }],
+};
+```
+
+The `landing` includes the last tread. The `width` is at the foot.
+With `returns`, the treads wrap round both ends and the landing narrows by a tread on each side per rise.
+Give `steps` the `surface`, `colour`, `wear` and `rail` of `layFlight`.
+For a flight by itself, `stepPrisms` in `geometry/premises/entrance-steps.js` gives its floors and rails.
+
 `surface` is one of the town's (`SURFACE` of `city-surface.js`): `paint`, `render`, `concrete`, `brick`, `stone`, `granite`, `flags`, `tile`, `wood`, `panel`, `metal`, `cloth` (a carpet), `felt`.
 
 ## The small things of every room

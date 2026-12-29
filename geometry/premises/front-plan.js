@@ -72,7 +72,7 @@ export function frontWith(front, more = {}) {
  * @param {number} wall.length Metres.
  * @param {number[]} wall.levels The height of each floor and, last, of the wall's top.
  * @param {number} [wall.lowest=0] How many of the storeys are cellars: `front.storeys` counts from the first over them.
- * @param {{ u: number, storey: number, width: number, high: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle; no window stands in their way.
+ * @param {{ u: number, storey: number, width: number, high: number, sill?: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle, optional absolute sill height in the plan. No window stands in their way.
  * @param {(u: number, storey: number) => boolean} [wall.isOpen] Whether a window may be here: false where the ground stands against the wall.
  * @returns {object[]} From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
  */
@@ -83,8 +83,8 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       kind: 'door',
       u0: door.u - door.width / 2,
       u1: door.u + door.width / 2,
-      v0: levels[door.storey],
-      v1: levels[door.storey] + door.high,
+      v0: door.sill ?? levels[door.storey],
+      v1: (door.sill ?? levels[door.storey]) + door.high,
     })),
     taken = (u0, u1, v0, v1) =>
       holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);

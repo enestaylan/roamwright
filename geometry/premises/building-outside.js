@@ -181,6 +181,10 @@ export function buildOutside(building) {
       for (const flight of court.flights) layFlight(flight).build(faces);
       faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     }
+    if (room.approaches) {
+      for (const approach of room.approaches) layFlight(approach.flight).build(faces);
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    }
   }
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
   for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);

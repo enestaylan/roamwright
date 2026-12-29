@@ -39,14 +39,18 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
       const px = x + nx * before,
         pz = z + nz * before;
       // The step back can reach the stairs or the lower paving of a court.
-      const yard = building.rooms[court]?.court;
+      const yard = building.rooms[court];
       if (yard) {
         const dx = px - building.at[0],
           dz = pz - building.at[1],
           cos = Math.cos(building.turn),
           sin = Math.sin(building.turn),
-          floor = yard.floors.find(({ points }) => insidePolygon(points, dx * cos - dz * sin, dx * sin + dz * cos));
-        if (floor) y = building.y + floor.y1;
+          on = ({ points }) => insidePolygon(points, dx * cos - dz * sin, dx * sin + dz * cos);
+        y = building.y + yard.y;
+        for (const steps of [yard.court, ...(yard.approaches ?? [])]) {
+          const floor = steps?.floors.find(on);
+          if (floor) y = building.y + floor.y1;
+        }
       }
       return [px, y, pz];
     },

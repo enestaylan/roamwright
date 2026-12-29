@@ -14,7 +14,7 @@
  * @module
  */
 import { rectangleCorners } from '../../math/plane/rectangles.js';
-import { layFlight } from '../ground/outdoor-flight.js';
+import { stepPrisms } from './entrance-steps.js';
 import { SLAB } from './plan-rooms.js';
 
 /**
@@ -58,10 +58,9 @@ export function sunkenCourt({ area, depth, steps, tread = 0.36, rail = {}, surfa
           wear,
           rail: { at: [0.1, 0.9], ...rail },
         },
-        flight = layFlight(words);
-      for (const { x, z, hx, hz, rot } of flight.solids)
-        rails.push({ points: rectangleCorners(x, z, 2 * hx, 2 * hz, rot), y0: low, y1: y + (rail.high ?? 0.95) });
-      for (const { points, y: top } of flight.treads()) floors.push({ points, y0: low - SLAB, y1: top, floor: true });
+        prisms = stepPrisms(words);
+      rails.push(...prisms.rails);
+      floors.push(...prisms.floors);
       return words;
     });
   return { outline, bottom, flights, floors, rails };

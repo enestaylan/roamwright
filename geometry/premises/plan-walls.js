@@ -254,7 +254,8 @@ function readDoor(told, room, { storey, walls, style }) {
     room2 = wall.length - wide - JAMB * 2;
   if (room2 < -JAMB)
     throw new RangeError(`${room.where}: a door ${wide.toFixed(2)} m wide does not go into a wall of ${wall.length.toFixed(2)} m`);
-  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) - wall.y : wall.height) - 0.05; // a glass front may go up through several storeys
+  const sill = Math.max(room.y, other?.y ?? room.y);
+  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) : wall.y + wall.height) - sill - 0.05; // a glass front may go up through several storeys
   if (high > free)
     throw new RangeError(
       `${room.where}: a door ${high.toFixed(2)} m high does not go into ${door.glazed ? 'a front' : 'a storey'} of ${(free + 0.05).toFixed(1)} m`,
@@ -279,7 +280,7 @@ function readDoor(told, room, { storey, walls, style }) {
     u,
     x,
     z,
-    y: wall.y,
+    y: sill,
     ax,
     az,
     nx: -az,
@@ -293,7 +294,7 @@ function readDoor(told, room, { storey, walls, style }) {
   }
   door.ways = waysOf(door);
   wall.doors.push(door);
-  if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: wall.y, v1: wall.y + high });
+  if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: sill, v1: sill + high });
   return door;
 }
 
@@ -380,6 +381,7 @@ export function wallsOf({ storeys, style, fronts, who }) {
           door,
           u: wall.u0 + door.u,
           storey: front.storeys.indexOf(wall.storey),
+          sill: door.y,
           width: door.opening.wide,
           high: door.opening.high,
         })),

@@ -23,6 +23,7 @@ import { readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
+import { entranceSteps } from './entrance-steps.js';
 import { sunkenCourt } from './sunken-court.js';
 import { readLantern } from './lantern-roof.js';
 import { readRoofLights } from './roof-lights.js';
@@ -86,10 +87,21 @@ export function readBuilding(plan) {
       if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
       level += told.height;
       storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
-        const { told: words } = room;
+        const { told: words } = room,
+          raised = words.raised ?? 0;
+        if (!(raised >= 0 && raised < told.height - 1.5) || (raised && (words.sky || words.over)))
+          throw new RangeError(`${where}: a raised floor needs a room with headroom`);
         return Object.assign(room, {
           ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
-          ...{ y: storey.y, height: told.height, isSky: words.sky === true, over: words.over ?? null, holes: [], wells: [], taken: [] },
+          ...{
+            y: storey.y + raised,
+            height: told.height - raised,
+            isSky: words.sky === true,
+            over: words.over ?? null,
+            holes: [],
+            wells: [],
+            taken: [],
+          },
           ...{
             floor: stuffOf('floor', words.floor),
             wall: stuffOf('wall', words.wall),
@@ -141,6 +153,15 @@ export function readBuilding(plan) {
   });
   const outside = frontsOf({ storeys, front, fronts, cellars }),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
+  for (const door of doors) {
+    const a = rooms[door.a],
+      b = rooms[door.b];
+    if (!b || a.y === b.y) continue;
+    const lower = a.y < b.y ? a : b;
+    const approach = entranceSteps(door, lower);
+    lower.taken.push(approach.outline);
+    (lower.approaches ??= []).push(approach);
+  }
   const stairs = storeys.flatMap(storey =>
     (storey.told.stairs ?? []).map(told => {
       const { where } = storey,
@@ -150,6 +171,7 @@ export function readBuilding(plan) {
         above = storeys[storey.index + 1]?.rooms.find(each => isIn(each, middle));
       if (!room) throw new RangeError(`${where}: a stair stands outside every room, at ${middle}`);
       if (!above) throw new RangeError(`${where}: a stair at ${middle} has no storey over it to lead to`);
+      if (room.told.raised || above.told.raised) throw new RangeError(`${where}: a stair between storeys needs two full-height rooms`);
       const more = frame && toWalls(frame, { building: { walls }, below: room, above, doors, turns: Boolean(told.turns) }),
         stair = Object.assign(readStair(told, { storey, where, style, more: more ?? undefined }), { room: room.id, above: above.id });
       // nothing else stands on it, nor where one sets foot on it or leaves it

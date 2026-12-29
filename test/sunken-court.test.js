@@ -58,3 +58,77 @@ test('a court needs room for its steps within its own walls', () => {
   outside.storeys[0].rooms.parts[0].parts[1].sunken.area[0] = 4;
   assert.throws(() => readBuilding(outside), /outside the court/);
 });
+
+test('a raised room has a local landing, side returns and a level way past them', () => {
+  const steps = { count: 3, width: 8, tread: 0.4, landing: 2, returns: true };
+  const raised = {
+    name: 'Stage',
+    turn: Math.PI / 2,
+    at: [13, 22],
+    y: 5,
+    outline: [
+      [0, 0],
+      [0, 18],
+      [12, 18],
+      [12, 0],
+    ],
+    storeys: [
+      {
+        height: 3.5,
+        rooms: {
+          cut: 'z',
+          at: [6, 12],
+          parts: [
+            { name: 'yard', sky: true },
+            { name: 'stage', raised: 0.36, doors: [{ to: 'yard', wide: 2, steps }] },
+            { name: 'foyer', doors: [{ to: 'stage', wide: 1.5, steps }, { at: [6, 18] }] },
+          ],
+        },
+      },
+    ],
+  };
+  const house = readBuilding(raised),
+    field = createPrismField(buildingSolids(house)),
+    [people] = structuredClone(readIndoors(house, [{ does: 'pass', many: 8 }])).map(indoorsOf);
+  assert.ok(buildOutside(house).faces.faces > 0);
+  const stage = house.rooms[1];
+  close(stage.y + stage.height, 3.5);
+  for (const door of house.doors.filter(d => d.b !== null)) {
+    close(door.y, 0.36);
+    const hole = door.wall.holes.find(h => h.door === door);
+    close(hole.v0, 0.36);
+    close(hole.v1, 0.36 + door.high);
+  }
+  for (const [x, z, level] of [
+    [6, 3, 5],
+    [6, 3.4, 5.12],
+    [6, 3.8, 5.24],
+    [6, 4.2, 5.36],
+    [2.2, 5, 5.12],
+    [2.6, 5, 5.24],
+    [3.5, 5, 5.36],
+    [1.8, 5, 5],
+    [6, 6.2, 5.36],
+    [6, 11.9, 5.36],
+    [6, 12.05, 5.36],
+    [6, 13.9, 5.36],
+    [6, 14.3, 5.24],
+    [6, 14.7, 5.12],
+    [6, 15.1, 5],
+  ]) {
+    close(field.ground(13 + z, 22 - x, 6), level);
+    close(people.heightAt(13 + z, 22 - x), level);
+  }
+  for (const room of [house.rooms[0], house.rooms[2]]) {
+    const [approach] = room.approaches;
+    assert.equal(approach.rails.length, 2);
+    for (const { points } of approach.rails) {
+      const x = 13 + (points[0][1] + points[2][1]) / 2,
+        z = 22 - (points[0][0] + points[2][0]) / 2;
+      assert.equal(field.clear(x, z, 5.36, 0.15), false);
+      assert.equal(people.isFree(x, z), false);
+    }
+  }
+  steps.width = 14;
+  assert.throws(() => readBuilding(raised), /level space/);
+});

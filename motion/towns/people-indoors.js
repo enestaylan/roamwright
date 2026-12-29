@@ -225,17 +225,18 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
   return [...crowds.values()].flatMap(({ storey, looks, here }, nth) => {
     const others = rows.filter(row => (row.storey ?? 0) === storey),
       rooms = building.rooms.filter(room => room.storey === storey),
-      { y } = rooms[0],
-      lower = rooms.flatMap(({ court }) =>
-        court
-          ? court.floors.map(({ points, y0, y1 }) => ({
-              points: points.map(([x, z]) => put(x, z)),
-              y0: building.y + y0,
-              y1: building.y + y1,
-              floor: true,
-            }))
-          : [],
-      ),
+      base = building.storeys[storey].y,
+      levels = rooms.flatMap(room => {
+        const floors = room.told.raised ? room.parts.map(points => ({ points, y0: base, y1: room.y })) : [];
+        if (room.court) floors.push(...room.court.floors);
+        for (const approach of room.approaches ?? []) floors.push(...approach.floors);
+        return floors.map(({ points, y0, y1 }) => ({
+          points: points.map(([x, z]) => put(x, z)),
+          y0: building.y + y0,
+          y1: building.y + y1,
+          floor: true,
+        }));
+      }),
       stairs = new Set(building.stairs.flatMap(({ room, above }) => [room, above])),
       stairwells = new Set(),
       routed = new Set(),
@@ -250,7 +251,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
-      const rests = others.some(({ room: name, stays: own }) => own && name === room.name),
+      const { y } = room,
+        rests = others.some(({ room: name, stays: own }) => own && name === room.name),
         praying = others
           .flatMap(({ room: name, stays: own = [], rite }) => (name === room.name ? own.filter(stay => stay.rite ?? rite) : []))
           .map(({ spots: [{ yaw = 0 }] }) => ({ yaw }))[0],
@@ -276,7 +278,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         const links = i ? [shortest(line, lines[0].line)] : taps;
         for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
       });
-      if (room.court) for (const rail of room.court.rails) walls.push(rail.points.map(([px, pz]) => put(px, pz)));
+      for (const steps of [room.court, ...(room.approaches ?? [])])
+        if (steps) for (const rail of steps.rails) walls.push(rail.points.map(([px, pz]) => put(px, pz)));
       for (const { points, y0, y1, floor } of fitted.solids) {
         if (floor || y0 > y + HIGH || y1 < y + LOW) continue;
         const [mx, mz] = middleOf(points),
@@ -363,7 +366,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           seed: seed + storey + i * 101 + (looks.length ? (nth + 1) * 10007 : 0),
           count: count + passing,
         },
-        ...{ floor: building.y + y, ...(lower.length && { lower }), walls, ...(looks.length && { looks }) },
+        ...{ floor: building.y + base, ...(levels.length && { levels }), walls, ...(looks.length && { looks }) },
         day: dayOf(part.seated, part.passes),
         manners: { ...PLACE_PEOPLE, together, settlers: count / Math.max(1, count + passing) },
         seen: 60,
@@ -378,8 +381,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
  * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), and the rest of the options.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
  */
-export function indoorsOf({ floor, lower, walls, ...storey }) {
-  const field = lower && createPrismField(lower);
+export function indoorsOf({ floor, levels, walls, ...storey }) {
+  const field = levels && createPrismField(levels);
   return {
     ...storey,
     heightAt: field
