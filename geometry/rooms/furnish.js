@@ -170,6 +170,8 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     middle = new Vector3((low.x + high.x) / 2, 0, (low.z + high.z) / 2).applyMatrix4(at),
     broad = Math.max(wide, deep),
     closed = shut[0]?.[0] < STEPPED_OVER,
+    round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85,
+    shades = round ? 0.34 : 0.48, // the box that stands for it in the light lies within it: corners past a round one's side would darken that side in stripes
     stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
   if (broad > KICKED_ASIDE && kindOf('thing', name, { builtIn: THINGS, list }).shades !== false)
     for (const [from, to] of shut)
@@ -177,9 +179,9 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         x: middle.x,
         y: foot + (from + to) / 2,
         z: middle.z,
-        hx: wide * 0.48,
+        hx: wide * shades,
         hy: (to - from) / 2,
-        hz: deep * 0.48,
+        hz: deep * shades,
         ry: turn,
       });
   if (
@@ -194,7 +196,6 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         room.solid.push({ x: px, z: pz, hx: each.wide / 2, hz: each.deep / 2, rot: Math.atan2(ax, az), top: foot + each.high });
       }
     } else {
-      const round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85;
       const top = foot + high.y;
       if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2, top });
       else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22, top });

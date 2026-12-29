@@ -57,6 +57,16 @@ test('what is too tall for a window goes to the next wall of its list, and is to
   assert.deepEqual(furnishRoom(bare(), [{ thing: 'fumeCupboard', against: 'back' }], { wide: 6, deep: 5, low }).placed, []);
 });
 
+test('a bench a plan has put into a wall stands before it', () => {
+  const seatAt = z => {
+    const building = hall({ things: [{ thing: 'beamSeats', places: [[3, z, 0]] }] }); // its back to the wall along z = 0
+    return fitRoom(building, building.rooms[0], floorOf(building)).seats[0].z;
+  };
+  assert.ok(seatAt(0.3) > 0.5, `${seatAt(0.3)} m from the outside of the wall`);
+  assert.ok(Math.abs(seatAt(0.3) - seatAt(0.4)) < 0.001);
+  assert.ok(Math.abs(seatAt(2) - 2) < 0.02);
+});
+
 test('a blind throws no shade on the wall it hangs before, a cupboard does', () => {
   const shaded = thing => {
     const room = bare();

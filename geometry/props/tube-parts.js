@@ -267,7 +267,9 @@ function shellSheet({ wide, deep, tall, lean, dished, waist, corners, rolled, th
         (wide / 2 - radius * (1 - Math.sqrt(Math.max(0, 1 - left * left)))) *
         (1 - waist * Math.exp(-(((v - turn) / 0.14) ** 2)) * (tall ? 1 : 0)),
       [z, y] = side(v),
-      raised = dished * across * across * (1 - left) ** 2, // its hollow runs out before the corners, which would stand up as horns
+      // its hollow runs out before the corners, and before the top of its back: seen along a row of seats they would stand up as horns
+      up = v > turn ? Math.max(0, 1 - ((v - turn) / (1 - turn)) ** 2 * 1.25) : 1,
+      raised = dished * across * across * (1 - left) ** 2 * up,
       backwards = v > turn ? 1 : 0; // the sides of a back come forward, those of a seat stand up
     return [across * half, thick + y + raised * (1 - backwards), z + raised * backwards];
   };

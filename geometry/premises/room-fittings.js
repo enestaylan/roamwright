@@ -31,6 +31,7 @@ import { furnishingSteps } from '../rooms/room-uses.js';
 import { tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
+import { offWalls } from './off-walls.js';
 import { boxRound, dressRoom, DRESSINGS, leftAtSeats, stretchesOf } from './room-dressing.js';
 import { boxesOfRoom } from './room-boxes.js';
 
@@ -323,7 +324,8 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       measure = measuring(made, home),
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
-    for (const row of things ?? []) {
+    for (const told of things ?? []) {
+      const row = offWalls(building, room, told, list);
       const before = made.solid.length;
       for (const place of row.places ?? [undefined]) {
         furnishRows(made, [place ? { ...row, places: [place] } : row], set);
