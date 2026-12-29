@@ -18,6 +18,7 @@
  * @need no shader is made in the middle of a world's first picture
  * @module
  */
+import { createLevelPrograms } from '../loading/level-programs.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 
 /**
@@ -27,8 +28,10 @@ import { createFirstUse } from '../../runtime/loading/first-use.js';
  * @param {import('three').Camera} o.camera The viewer's.
  * @param {ReturnType<typeof import('./world-picture.js').createWorldPicture> | null} [o.picture] The picture and its passes, where the world has one.
  * @param {typeof import('../loading/shader-warmup.js').createShaderWarmup} o.make Makes what compiles.
- * @returns {{ link: (those: import('three').Object3D) => Promise<unknown>, all: () => Promise<unknown>, dispose: () => void }} `link` has the programs of some
+ * @returns {{ link: (those: import('three').Object3D) => Promise<unknown>, all: () => Promise<unknown>,
+ *   levels: (sun: import('three').DirectionalLight) => ReturnType<typeof createLevelPrograms>, dispose: () => void }} `link` has the programs of some
  *   things linked, with their shadows; `all` those of everything there is. Both promise when the card has done so.
+ *   `levels` makes a function that prepares a new quality level with the same compiler.
  */
 export function createWorldWarmup({ renderer, scene, camera, picture = null, make }) {
   // a program's first use asks the card for all its uniforms: as each has linked, not all in the first frame
@@ -50,6 +53,7 @@ export function createWorldWarmup({ renderer, scene, camera, picture = null, mak
         // the names over the picture are drawn last, straight to the page
         linkScene(picture?.pipeline?.overlay, null),
       ]),
+    levels: sun => createLevelPrograms({ warmup, scene, camera, sun }),
     dispose: () => warmup.dispose(),
   };
 }

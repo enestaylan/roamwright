@@ -68,7 +68,7 @@ test('a sheet takes no more than it has room for', () => {
   const room = CAST_SHEET.columns * CAST_SHEET.rows,
     many = count => Array.from({ length: count }, () => take('one', []));
   createScreenCast({ things: many(room) }, { pixels: 8 }).dispose();
-  assert.throws(() => createScreenCast({ faces: many(1), things: many(room) }, { pixels: 8 }), /There is room for 12/);
+  assert.throws(() => createScreenCast({ faces: many(1), things: many(room) }, { pixels: 8 }), /There is room for 16/);
 });
 
 test('every picture has a name of its own, a place among the bits of the table and a branch that draws it', () => {
@@ -95,19 +95,66 @@ test('screens beside or over each other never show the same person', () => {
   }
   assert.equal(shown(0, 1, 7, 1), 0);
 
-  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 300 }) : () => {}), set: () => true }),
-    before = globalThis.document;
-  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
-  try {
+  withScreenSheet(() => {
     const rows = [{ line: [[0, 0], [20, 0]], up: [4, 12], cells: [3, 2] }, { line: [[20, 0], [40, 0]], up: [4, 12] }], // prettier-ignore
       screens = createScreens(rows, { words: ['Quay'] }),
       { data, width } = screens.uniforms.uScreens.value.image,
       halves = screens.panels.map((_, i) => data[(i * width + 4) * 4 + 3]);
     assert.deepEqual(halves, [0, 1, 0, 1, 0, 1, 0]);
     screens.dispose();
+  });
+});
+
+function withScreenSheet(check) {
+  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? () => ({ width: 300 }) : () => {}), set: () => true }),
+    before = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
+  try {
+    check();
   } finally {
     globalThis.document = before;
   }
+}
+
+test('neighbouring panels keep different pictures through staggered cuts', () => {
+  withScreenSheet(() => {
+    for (const [columns, high, choices, hold] of [
+      [2, 1, 2, 7],
+      [3, 4, 3, 5],
+      [2, 3, 3, 8],
+      [1, 4, 5, 9],
+      [8, 1, 9, 6],
+      [2, 2, 4, 0],
+      [4, 2, 9, 8],
+    ]) {
+      const shots = SCREEN_SHOTS.slice(0, choices);
+      const rows = [
+        {
+          line: [
+            [0, 0],
+            [40, 0],
+          ],
+          up: [1, 20],
+          cells: [columns, high],
+          show: { shots: [...shots, shots[0]], hold },
+        },
+      ];
+      const screens = createScreens(rows, { words: ['Quay'] });
+      const { data, width } = screens.uniforms.uScreens.value.image;
+      const cuts = screens.panels.map((_, i) => data.subarray(i * width * 4 + 4, i * width * 4 + 8));
+      const changes = cuts.map(([period, start]) => period - start);
+      if (choices > 2 && hold) assert.ok(new Set(changes).size > 1);
+      for (const moment of changes.flatMap(t => [t - 0.001, t + 0.001])) {
+        const shown = cuts.map(([period, start, , first]) => (first + (period ? Math.floor((moment + start) / period) : 0)) % choices);
+        for (const [i, kind] of shown.entries()) {
+          if (i % columns) assert.notEqual(kind, shown[i - 1], 'same picture beside it');
+          if (i >= columns) assert.notEqual(kind, shown[i - columns], 'same picture below it');
+        }
+        if (choices >= shown.length) assert.equal(new Set(shown).size, shown.length);
+      }
+      screens.dispose();
+    }
+  });
 });
 
 test('workers build a person and a horse for a screen, each near by and from afar', () => {

@@ -77,6 +77,7 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
       uCloudAt: { value: new THREE.Vector2() },
       uCloudDir: { value: new THREE.Vector3(0, 1, 0) },
       uCloudLight: { value: new THREE.Color() },
+      uCloudTurned: { value: 0 }, // how much of that light the clouds away from a low sun lose (`clouds.turned` of day-cycle-defaults.js)
       // Parallax far-ridge silhouette parameters: (strength [0..1], seed, elevationScale, footMistStrength).
       uRidges: { value: new THREE.Vector4(0, 0, 1, 0.55) },
       uViewerXZ: { value: new THREE.Vector2(0, 0) },
@@ -94,7 +95,7 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
     fragmentShader: `/* glsl */
       uniform float uMoonLit;
       uniform vec3 uSunDir, uMoonDir, uZenith, uHorizon, uSunCol, uGlow, uGlowDir, uCloudDir, uCloudLight, uRidgeTint;
-      uniform float uNight, uDusk, uDay, uLow, uTime, uCloud, uWet, uDust, uThin, uDip;
+      uniform float uNight, uDusk, uDay, uLow, uTime, uCloud, uWet, uDust, uThin, uDip, uCloudTurned;
       uniform vec2 uCloudAt, uViewerXZ, uVeil;
       uniform vec4 uRidges;
       ${ATMOSPHERE_GLSL}
@@ -102,8 +103,8 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
       ${DOME_PARS}
       varying vec3 vDir, vCloudSky;
       const float SHEET = ${(FLARE / CLOUD_SHEET).toFixed(6)};
-      const float MANY = 0.86;
-      const float ONCE = 0.5;
+      const float MANY = 1.0;
+      const float ONCE = 0.72;
       float hash12(vec2 samplePosition){ vec3 mixed = fract(vec3(samplePosition.xyx) * .1031); mixed += dot(mixed, mixed.yzx + 33.33); return fract((mixed.x + mixed.y) * mixed.z); }
       float hash13(vec3 samplePosition){ samplePosition = fract(samplePosition * .1031); samplePosition += dot(samplePosition, samplePosition.zyx + 31.32); return fract((samplePosition.x + samplePosition.y) * samplePosition.z); }
       float vn(vec2 samplePosition){ vec2 cell = floor(samplePosition), blend = fract(samplePosition); blend = blend*blend*(3.-2.*blend);
@@ -126,8 +127,9 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
         vec4 dome = cloudDome(d);
         float toLight = dot(d, uCloudDir);
         float once = 0.35 * sentOn(toLight, 0.75) + 0.45 * sentOn(toLight, 0.4) + 0.2 * sentOn(toLight, -0.3);
-        vec3 lit = uCloudLight * (dome.r * MANY * (1.0 + 0.15 * toLight) + dome.g * ONCE * once) + vCloudSky * dome.b;
-        vec3 sheet = (uCloudLight * (0.55 + 0.12 * sentOn(toLight, 0.6)) + vCloudSky * 0.6) * (0.55 * dome.a + 1.1 * dome.b);
+        vec3 light = mix(uCloudLight, vec3(0.62, 0.66, 0.74) * dot(uCloudLight, vec3(0.3, 0.5, 0.2)), uCloudTurned * smoothstep(0.75, -0.5, toLight));
+        vec3 lit = light * (dome.r * MANY * (1.0 + 0.15 * toLight) + dome.g * ONCE * once) + vCloudSky * dome.b;
+        vec3 sheet = (light * (0.55 + 0.12 * sentOn(toLight, 0.6)) + vCloudSky * 0.6) * (0.55 * dome.a + 1.1 * dome.b);
         lit = mix(lit, sheet, uThin);
         float far = exp(-d.y * 7.0);
         lit = mix(lit, behind * dome.a, far * 0.8);

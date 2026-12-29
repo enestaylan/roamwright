@@ -98,6 +98,14 @@ test("a world's programs are asked for with its shadows, its passes, the mask of
     ['things', 'mask', 'sky'],
     ['things', 'names', undefined],
   ]);
+  // After the first picture, the same compiler prepares a change of quality.
+  asked.length = 0;
+  const linkLevel = programs.levels(new THREE.DirectionalLight());
+  await linkLevel({ post: true, shadow: 1024 });
+  assert.deepEqual(asked, [
+    ['things', 'world', undefined],
+    ['shadows', 'world', undefined],
+  ]);
   programs.dispose();
   assert.ok(isGone);
 });

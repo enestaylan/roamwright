@@ -1,0 +1,140 @@
+/**
+ * A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are
+ * the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
+ *
+ * ```js
+ * import { carPark } from 'roamwright/geometry/ground/car-park.js';
+ * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+ *
+ * const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
+ *   { bays, marks } = carPark({ points: lot });
+ * console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+ * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
+ * ```
+ *
+ * @level part
+ * @need a car park: bays painted in rows, and where the cars stand in them
+ * @module
+ */
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { roadMarks } from './road-marks.js';
+
+/** What a car park has that does not say. */
+export const CAR_PARK = Object.freeze({
+  bay: Object.freeze([2.5, 5]), // metres, its breadth and its depth
+  aisle: 6, // metres, how broad one is that the lot lays itself
+  paint: 0.1, // metres, the breadth of a line
+  colour: 0xd9d7cf, // sRGB
+  wear: 0.5, // of the lines, 0 to 1
+});
+
+const lengthOf = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+// The corners of a bay: its middle, the way it is driven into and half its breadth and depth, drawn in by `less`.
+function cornersOf({ x, z, way: [wx, wz] }, [wide, deep], less = 0) {
+  const [half, reach] = [wide / 2 - less, deep / 2 - less];
+  return [
+    [-1, -1],
+    [-1, 1],
+    [1, 1],
+    [1, -1],
+  ].map(([u, v]) => [x - wz * half * u + wx * reach * v, z + wx * half * u + wz * reach * v]);
+}
+
+// How far a place lies from a line, metres.
+const offLine = (line, x, z) =>
+  line.slice(1).reduce((near, b, i) => {
+    const a = line[i],
+      [dx, dz] = [b[0] - a[0], b[1] - a[1]],
+      along = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.min(near, Math.hypot(x - a[0] - dx * along, z - a[1] - dz * along));
+  }, Infinity);
+
+const ALONG = 5.6; // metres of a bay in which a car stands along the road
+
+// The bays of a lot that is narrower than a car is long, else none.
+function stripOf(points, deep) {
+  const sides = points.map((a, i) => [a, points[(i + 1) % points.length]]),
+    [a, b] = sides.reduce((best, side) => (lengthOf(...side) > lengthOf(...best) ? side : best)),
+    long = lengthOf(a, b),
+    across = points.map(([x, z]) => ((z - a[1]) * (b[0] - a[0]) - (x - a[0]) * (b[1] - a[1])) / long),
+    broad = Math.max(...across) - Math.min(...across);
+  return broad < deep - 0.4 ? [ALONG, Math.min(2.4, broad)] : null;
+}
+
+// Aisles of its own for a lot that has none: along its longest side, each with a row at either hand; a narrow lot is driven past and has its rows beside its own border.
+function ownAisles(points, [, deep], aisle) {
+  const sides = points.map((a, i) => [a, points[(i + 1) % points.length]]),
+    [a, b] = sides.reduce((best, side) => (lengthOf(...side) > lengthOf(...best) ? side : best)),
+    long = lengthOf(a, b),
+    [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
+    along = points.map(([x, z]) => (x - a[0]) * ux + (z - a[1]) * uz),
+    across = points.map(([x, z]) => (z - a[1]) * ux - (x - a[0]) * uz),
+    [u0, u1, v0, v1] = [Math.min(...along), Math.max(...along), Math.min(...across), Math.max(...across)],
+    room = 2 * deep + aisle,
+    count = Math.floor((v1 - v0) / room),
+    at = (u, v) => [a[0] + ux * u - uz * v, a[1] + uz * u + ux * v],
+    line = v => [at(u0, v), at(u1, v)];
+  if (count)
+    return Array.from({ length: count }, (_, i) => ({ line: line(v0 + (v1 - v0 - count * room) / 2 + (i + 0.5) * room), width: aisle }));
+  // the aisle keeps the border it lies nearest to, half of it outside where the lot is but one row deep
+  return [{ line: line(v1 - v0 >= deep + aisle ? v0 + aisle / 2 : v0 - aisle / 2), width: aisle }];
+}
+
+/**
+ * Lays one out.
+ *
+ * @param {object} o
+ * @param {number[][]} o.points The lot's outline, metres.
+ * @param {{ line: number[][], width: number }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given.
+ * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
+ * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] As {@link CAR_PARK}. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
+ * @returns {{ bays: { x: number, z: number, yaw: number, way: number[] }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
+ *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
+ */
+export function carPark({ points, aisles, isFree = () => true, rise, fits: told = null, ...more }) {
+  const { bay: asked, aisle, paint, colour, wear } = { ...CAR_PARK, ...more },
+    strip = aisles?.length ? null : stripOf(points, asked[1]),
+    bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
+    [wide, deep] = bay,
+    ways = aisles?.length ? aisles : ownAisles(points, bay, aisle),
+    bays = [],
+    lines = [];
+  let noted = '';
+  const holds = spot =>
+    cornersOf(spot, bay, 0.15).every(
+      ([x, z]) => insidePolygon(points, x, z) && isFree(x, z) && !ways.some(({ line, width }) => offLine(line, x, z) < width / 2 - 0.2),
+    ) &&
+    !bays.some(
+      other =>
+        Math.abs(other.x - spot.x) + Math.abs(other.z - spot.z) < 2 * (wide + deep) &&
+        (cornersOf(spot, bay, 0.2).some(([x, z]) => insidePolygon(cornersOf(other, bay), x, z)) ||
+          insidePolygon(cornersOf(other, bay), spot.x, spot.z)),
+    );
+  for (const { line, width } of ways)
+    for (let leg = 0; leg + 1 < line.length; leg++) {
+      const [a, b] = [line[leg], line[leg + 1]],
+        long = lengthOf(a, b),
+        [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long],
+        count = Math.floor(long / wide),
+        first = (long - count * wide) / 2;
+      for (const side of [1, -1]) {
+        const way = [-uz * side, ux * side],
+          off = width / 2 + deep / 2,
+          edge = u => [a[0] + ux * u + way[0] * (width / 2), a[1] + uz * u + way[1] * (width / 2)],
+          divide = u => lines.push({ line: [edge(u), [edge(u)[0] + way[0] * deep, edge(u)[1] + way[1] * deep]] });
+        let isOpen = false;
+        for (let i = 0; i < count; i++) {
+          const u = first + (i + 0.5) * wide,
+            spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way };
+          const fits = told ? told[noted.length] === '1' : holds(spot);
+          noted += +fits;
+          if (fits) bays.push({ ...spot, yaw: Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0) });
+          if (fits || isOpen) divide(u - wide / 2);
+          isOpen = fits;
+        }
+        if (isOpen) divide(first + count * wide);
+      }
+    }
+  return { bays, fits: noted, marks: roadMarks(lines.map(row => ({ ...row, width: paint, colour, wear, rise }))) };
+}

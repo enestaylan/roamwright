@@ -411,7 +411,7 @@ export const piercedDrum = placedPart(
         o =>
         uprightJoint(own, [Math.sin(o.angle) * radius(o.up), o.up, Math.cos(o.angle) * radius(o.up)], { wide: o.wide, high: o.high, deep: o.deep }, o.angle), // prettier-ignore
       ),
-      solids: own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep: wide, round: true })] : [],
+      solids: own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep: wide, round: true, high })] : [],
     };
   },
 );

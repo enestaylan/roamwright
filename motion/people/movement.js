@@ -91,6 +91,7 @@ function moodOf(mood) {
  * @property {number[] | number} [to] (Alone) What it is done to.
  * @property {import('../../geometry/bodies/skeleton.js').BodyArm} [arm] (Alone) The arm that reaches.
  * @property {object} [feet] (Alone) How one who stands plants their feet, if they do (both-feet.js).
+ * @property {number} [rests] (Alone) How far over onto one leg one who stands rests their weight, a share.
  * @property {{ ph: number, vary: number, fall: number }} [person] (Alone) The same draws as a member of a crowd has them.
  */
 
@@ -105,10 +106,11 @@ export const MOVEMENTS = {
   run: { title: 'Run', speed: RUNS },
   stand: {
     title: 'Stand at ease, the weight going from leg to leg',
-    begins: (go, now) => void (go.sway = idleSway(now.t, now.person.ph, 1)),
+    begins: (go, now) => void (go.sway = idleSway(now.t, now.person.ph, now.rests)),
     pose(body, now) {
       _ease.t = now.t;
       _ease.look = now.look;
+      _ease.rests = now.rests;
       idleLife(body, now.person, _ease);
       if (now.feet) plantBothFeet(body, now.feet);
     },
@@ -147,7 +149,7 @@ export const MOVEMENTS = {
 // The acts as rows, and the movements over them.
 const BUILT_IN = { ...Object.fromEntries(Object.entries(FIGURE_ACTS).map(([name, act]) => [name, { act }])), ...MOVEMENTS };
 
-const _ease = { t: 0, idle: 1, talking: false, handsFree: true };
+const _ease = { t: 0, idle: 1, rests: 1, talking: false, handsFree: true };
 const fallsIn = ({ rig }, { pace }) => Math.acosh(DOWN / UNSTEADY) / Math.sqrt((1.5 * GRAVITY) / (TALL * rig.hipHeight)) / pace;
 // How far one who reaches has come, from rest to rest the least jerky way (Flash and Hogan 1985).
 function comeTo({ t, seconds }) {
@@ -176,12 +178,13 @@ function comeTo({ t, seconds }) {
  *   `HABITS` (crowd-idle.js), the left arm's and the right one's.
  * @param {{ ahead?: number, apart?: number, out?: number }} [options.feet] For `stand`: both feet kept flat on their places, for one who is seen from near by (both-feet.js, `plantBothFeet`);
  *   without it the free leg is eased as a crowd's are.
+ * @param {number} [options.rests=1] For `stand`: how far over onto the one leg they rest their weight, times what people do on the whole.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {{ pose: (seconds: number) => void, body: import('../../geometry/bodies/skeleton.js').Body, travels: number, seconds: number }} `pose` turns the
  *   bones to a moment; `travels` is how fast it goes, metres a second, for whoever moves the figure along; `seconds` how long it takes, or Infinity.
  */
 export function createMovement(name, options = {}) {
-  const { skeleton, bones, weight = 0, seed = 0, to, hand, arms = 0, habits, feet, list } = options,
+  const { skeleton, bones, weight = 0, seed = 0, to, hand, arms = 0, habits, feet, rests = 1, list } = options,
     row = kindOf('movement', name, { builtIn: BUILT_IN, list }),
     act = Array.isArray(row.act) ? defineAct(...row.act) : row.act,
     mood = moodOf(options.mood ?? 'calm'),
@@ -211,6 +214,7 @@ export function createMovement(name, options = {}) {
       person,
       look: habits && { habits },
       feet,
+      rests,
     };
   if (name === 'reach' && !Array.isArray(to)) throw new Error('A hand that reaches is told where: { to: [x, y, z] }');
   if (act) now.seconds = act.seconds / quick;

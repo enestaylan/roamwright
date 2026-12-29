@@ -121,19 +121,25 @@ export const drivenKinds = list =>
  * drivenKinds().find(({ name }) => name === 'taxi').often; // 9
  * ```
  *
- * @param {Object<string, { often?: number, paint?: VehicleKind['paint'], street?: Partial<StreetKind> }>} rows By the name of the kind; `often` beside the others' (0: never),
+ * @param {Object<string, { often?: number, paint?: VehicleKind['paint'], street?: Partial<StreetKind>, adds?: Object<string, object> }>} rows By the name of the kind; `often` beside the others' (0: never), `adds` parts its recipe has besides,
  *   whatever is not said stays as it is.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {string[]} Their names.
  */
 export function defineCityVehicles(rows, list) {
-  for (const [name, { often, paint, street }] of Object.entries(rows)) {
+  for (const [name, { often, paint, street, adds }] of Object.entries(rows)) {
     const kind = vehicleKind(name, list),
       drives = kind.street || street ? { ...kind.street, ...street, ...(often !== undefined && { often }) } : undefined;
     defineKind(
       'vehicle',
       name,
-      { ...kind, asked: false, ...(paint && { paint }), ...(drives && { street: drives }) },
+      {
+        ...kind,
+        asked: false,
+        ...(paint && { paint }),
+        ...(adds && { recipe: { ...kind.recipe, ...adds } }),
+        ...(drives && { street: drives }),
+      },
       { replace: true, list },
     );
   }

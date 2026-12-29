@@ -1,7 +1,7 @@
 /**
  * What moves on a screen, as shader text: pictures made up on the spot from colours, light and words (silk, a landscape, a bottle that
  * turns, an eye, lights out of focus, shapes, great letters, a name on a lit stage, the sea, a city by
- * night, a flight over clouds, and with those filmed by `screen-cast.js` a face, a play, clothes and a thing for sale), each held for some seconds and then cut
+ * night, a flight over clouds, a drink that is poured, a shoal, balloons, fireworks, a name that rolls by, and with those filmed by `screen-cast.js` a face, a play, clothes and a thing for sale), each held for some seconds and then cut
  * to the next, and a line of letters that runs. One function gives the colour of a place of a picture at a time; the screens draw with it
  * (`screens.js`), and the light they throw is reckoned with it (`screen-light.js`), so both always show the same.
  *
@@ -10,6 +10,7 @@
  */
 
 import { CAST_SHEET } from './screen-cast-sheet.js';
+import { movingShots } from './screen-moving-shots.js';
 
 /** The kinds of picture there are, in the order the shader counts them. */
 export const SCREEN_SHOTS = Object.freeze([
@@ -29,6 +30,11 @@ export const SCREEN_SHOTS = Object.freeze([
   'show',
   'walk',
   'thing',
+  'pour',
+  'shoal',
+  'rise',
+  'sparks',
+  'roll',
 ]);
 
 /** How the sheet of words is divided: so many words to a row, so many rows of them, and under them so many rows of a running line each. */
@@ -50,6 +56,7 @@ export const SCREEN_PALETTES = Object.freeze([
 ]);
 
 const PALETTES = SCREEN_PALETTES.length;
+const NAMED = 75; // seconds for which a panel shows the pictures of one name
 const word = 1 / WORD_SHEET.columns;
 const row = WORD_SHEET.width / WORD_SHEET.columns / 4 / WORD_SHEET.height; // a word's room is four times as long as it is high
 const linesFrom = WORD_SHEET.rows * row;
@@ -83,6 +90,8 @@ float shotWord(float which, vec2 at, float high, float grain) {
 }
 // how high a name is set so that it is whole within a room, and no higher than told
 float shotFits(float which, float room, float highest) { return min(highest, room * 0.25 / uScreenBreadths[int(mod(which, ${float(WORD_SHEET.columns * WORD_SHEET.rows)}))]); }
+// how long a name is, times its height
+float shotLong(float which) { return 4.0 * uScreenBreadths[int(mod(which, ${float(WORD_SHEET.columns * WORD_SHEET.rows)}))]; }
 float shotLight(vec3 colour) { return dot(colour, vec3(0.2126, 0.7152, 0.0722)); }
 // a name's colour on a ground: the one wished for if it is read there (3 to 1), else the dark one, as deep as reading asks (4.5 to 1)
 vec3 shotInk(vec3 wished, vec3 dark, vec3 ground) {
@@ -284,6 +293,7 @@ void shotFrame(vec2 stretch, vec2 metres, float high, float again, out vec2 q, o
   least = min(stretch.y, high); size = vec2(stretch.y, high) / least; q = vec2(metres.x - stretch.x, metres.y - 0.5 * high) / least;
   if (again > 0.0) q.x = mod(q.x + 0.5 * again / least, again / least) - 0.5 * again / least;
 }
+${movingShots}
 vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   vec4 one = texelFetch(uScreens, ivec2(0, panel), 0), two = texelFetch(uScreens, ivec2(1, panel), 0), three_ = texelFetch(uScreens, ivec2(2, panel), 0), five = texelFetch(uScreens, ivec2(4, panel), 0);
   if (three_.w > 0.5) {
@@ -294,13 +304,14 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   float spent = seconds + two.y, shot = two.x > 0.0 ? floor(spent / two.x) : 0.0, t = two.x > 0.0 ? spent - shot * two.x : 0.0, s = shotHash(one.z * 57.0 + shot * 1.37), slow = two.x > 0.0 ? t : 3.0; shotTurn = shot + float(panel / 2); shotHalf = five.w;
   int set = three_.x < 0.0 ? int(shotHash(s * 77.0) * ${float(PALETTES - 0.001)}) : int(three_.x);
   vec3 a = uScreenPalettes[set * 3], b = uScreenPalettes[set * 3 + 1], c = uScreenPalettes[set * 3 + 2];
-  // which of the kinds it may show: the so-manieth that is among them
+  // which of the kinds it may show: the next at each cut
   int may = int(one.w + 0.5), many = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) many += (may >> i) & 1;
-  int left = int(shotHash(s * 13.0 + 0.5) * (float(many) - 0.001)), kind = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) if (((may >> i) & 1) == 1) { if (left == 0) { kind = i; break; } left--; }
-  float name = three_.y + floor(shotHash(one.z * 9.0 + (three_.z > 1.5 ? floor(s * 3.0) : 0.0)) * three_.z);
+  int left = int(mod(shot + two.w, float(many)) + 0.5), kind = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) if (((may >> i) & 1) == 1) { if (left == 0) { kind = i; break; } left--; }
+  // its own name, which it changes for the next one when all do; or one of the few it is given
+  float name = three_.z < 0.0 ? mod(three_.y + floor((shot * two.x - two.y) / ${float(NAMED)}), -three_.z) : three_.y + floor(shotHash(one.z * 9.0 + (three_.z > 1.5 ? floor(s * 3.0) : 0.0)) * three_.z);
   if ((kind == 12 && uScreenCastCounts.x < 0.5) || ((kind == 13 || kind == 14) && uScreenCastCounts.y < 0.5) || (kind == 15 && uScreenCastCounts.z < 0.5)) kind = kind == 12 ? 5 : kind == 13 ? 7 : kind == 14 ? 0 : 3; // nobody has come to be filmed
   // a view goes on round a fold, composed about the broadest side; a name, a person or a thing stands anew on each side
-  bool view = kind != 1 && kind != 3 && kind != 5 && kind != 7 && kind < 12; vec2 side = five.xy, metres = at * one.xy, q, size; float least;
+  bool view = kind != 1 && kind != 3 && kind != 5 && kind != 7 && (kind < 12 || (kind > 16 && kind < 20)); vec2 side = five.xy, metres = at * one.xy, q, size; float least;
   shotNamed = true;
   for (int i = 0; i < ${SCREEN_SIDES}; i++) { vec4 next = texelFetch(uScreens, ivec2(5 + i, panel), 0); if (next.z <= 0.0) break; side = next.yz; shotNamed = next.w < 0.5 || kind == 1 || kind == 7; if (metres.x < next.x) break; shotTurn += 1.0; }
   shotFrame(view ? five.xy : side, metres, one.y, five.z, q, size, least); float wide = size.x, fine = grain; grain = fine / least;
@@ -321,15 +332,20 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   else if (kind == 9) seen = shotSea(q, slow, s, a, b, c);
   else if (kind == 10) seen = shotCity(q, slow, s, a, b, c, grain);
   else if (kind == 11) seen = shotFlight(q, slow, s, a, b, c);
+  else if (kind == 16) seen = shotPour(q - vec2(wide > 1.6 ? 0.26 * wide : 0.0, 0.0), slow, s, a, b, c, grain);
+  else if (kind == 17) seen = shotShoal(q, slow, s, a, b, c, grain);
+  else if (kind == 18) seen = shotRise(q, slow, s, a, b, c, grain);
+  else if (kind == 19) seen = shotSparks(q, slow, s, a, b, c, grain);
+  else if (kind == 20) seen = shotRoll(q, size, slow, s, a, b, c, name, grain);
   else if (kind == 12) seen = shotFace(q, size, slow, s, a, b, c, grain);
   else if (kind == 13) seen = shotShow(q, size, slow, s, a, b, c, name, grain);
   else if (kind == 14) seen = shotWalk(q, size, slow, s, a, b, c, name, grain);
   else seen = shotThing(q - vec2(wide > 1.6 ? 0.26 * wide : 0.0, 0.0), size, slow, s, a, b, c, grain);
   // whose picture it is stands small at one side or under it
-  if (shotNamed && kind != 1 && kind != 7 && kind != 13 && kind != 14) {
+  if (shotNamed && kind != 1 && kind != 7 && kind != 13 && kind != 14 && kind != 20) {
     if (view) { shotFrame(side, metres, one.y, five.z, q, size, least); wide = size.x; grain = fine / least; }
-    bool aside = ((kind == 3 || kind == 15) && wide > 1.6) || (kind == 12 && wide > 1.5); float room = aside ? 0.46 * wide : 0.8 * wide, high = shotFits(name, room, aside ? 0.36 : 0.2);
-    vec2 where_ = aside ? vec2(kind == 3 || kind == 15 || shotHash(s + 2.0) < 0.5 ? -0.24 * wide : 0.24 * wide, 0.02) : vec2(0.0, -0.5 * size.y + max(0.1, high * 0.75));
+    bool aside = ((kind == 3 || kind == 15 || kind == 16) && wide > 1.6) || (kind == 12 && wide > 1.5); float room = aside ? 0.46 * wide : 0.8 * wide, high = shotFits(name, room, aside ? 0.36 : 0.2);
+    vec2 where_ = aside ? vec2(kind == 3 || kind == 15 || kind == 16 || shotHash(s + 2.0) < 0.5 ? -0.24 * wide : 0.24 * wide, 0.02) : vec2(0.0, -0.5 * size.y + max(0.1, high * 0.75));
     // dark letters on a light ground, else white ones, with a little shade behind them
     bool dark = dot(a, vec3(0.3, 0.55, 0.15)) > 0.42 && (kind == 0 || kind == 4 || kind == 8 || kind == 12) && aside; vec2 off = (q - where_) / vec2(room * 0.62, high * 1.3);
     if (!dark) seen *= 1.0 - 0.42 * exp(-dot(off, off) * 1.4);

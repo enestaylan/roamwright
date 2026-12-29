@@ -43,6 +43,7 @@ export const landingStage = placedPart(
     goods: [null], // names of `CARGO` that its lots are taken from, in turn; null, by chance
     laden: [0.6, 0, 1], // the share of its deck that has goods on it
     ashore: [2, 0, 40], // how many lots lie on the land behind it
+    covered: [0, 0, 1], // the share of those that lie under sailcloth
     racks: [1, 0, 20], // nets hung up to dry, on the land beside it
     ropes: [2, 0, 40], // coils on the deck
     wood: [null],
@@ -91,7 +92,7 @@ export const landingStage = placedPart(
       const side = i % 2 ? 1 : -1,
         x = side * (WAY + 1.1 + Math.floor(i / 4) * ASHORE.apart),
         z = -ASHORE.from - (Math.floor(i / 2) % 2) * ASHORE.apart - chance() * 0.6;
-      lot(x, under(x, z), z, 1.6 + chance() * 0.8, ASHORE.deep, -side);
+      lot(x, under(x, z), z, 1.6 + chance() * 0.8, ASHORE.deep, -side, ((i + 0.5) * 0.618034) % 1 < own.covered);
     }
     for (let i = 0; i < own.racks; i++) {
       const x = (i % 2 ? -1 : 1) * (wide / 2 + 3.4 + Math.floor(i / 2) * 3.8),
@@ -101,9 +102,9 @@ export const landingStage = placedPart(
     return { end: jetty.end, treads: jetty.treads, hands, solids };
 
     // One merchant's goods, and the place of who sees to them, on the side of the way
-    function lot(x, up, z, broad_, deep, way) {
+    function lot(x, up, z, broad_, deep, way, covered = false) {
       const of = own.goods ? names[nth++ % names.length] : pickR(chance, names),
-        made = cargoLot(into, { ...told(x, up, z), of, wide: broad_, deep, high: 1 + Math.floor(chance() * 3), solid: own.solid });
+        made = cargoLot(into, { ...told(x, up, z), of, wide: broad_, deep, high: 1 + Math.floor(chance() * 3), covered, solid: own.solid });
       solids.push(...made.solids);
       hands.push(uprightJoint(own, [x + way * (broad_ / 2 + WORKER), up, z], {}, (way * -Math.PI) / 2));
     }

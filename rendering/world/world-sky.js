@@ -38,7 +38,7 @@ import { createTextureFills } from '../gpu/texture-fills.js';
  * light, the first of those and how much longer each next is, whether the fine billows are drawn, and the frames a whole map takes.
  */
 export const CLOUD_LEVELS = Object.freeze({
-  low: { size: 1024, steps: 20, most: 56, light: 3, first: 0.07, grow: 2.4, fine: 0, frames: 32 },
+  low: { size: 1024, steps: 28, most: 64, light: 3, first: 0.07, grow: 2.4, fine: 0, frames: 32 },
   medium: { size: 1536, steps: 28, most: 80, light: 4, first: 0.05, grow: 1.95, fine: 1, frames: 32 },
   high: { size: 2048, steps: 36, most: 104, light: 5, first: 0.04, grow: 1.7, fine: 1, frames: 32 },
   ultra: { size: 4096, steps: 72, most: 208, light: 8, first: 0.03, grow: 1.45, fine: 1, frames: 32 },
