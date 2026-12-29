@@ -830,6 +830,20 @@ castGroup({ title: 'The ford', cast, who: ['ann', ['bob', 'Bob, in his winter co
 
 **Gives back:** An entry: what somebody is called, what they are in a line, what is told of them, how they look, and what of the shared is different.
 
+## The performance numbers of a world of `createWorld`
+
+`createWorldReadout` of `rendering/world/world-readout.js`. What the box of numbers of a world reads (`world-edges.js`): the frames its loop counts, the card's own clock while the box is on show, the size of the picture, the memory and the workers.
+
+```js
+import { createWorldReadout } from 'roamwright/rendering/world/world-readout.js';
+import { createWorldLoop } from 'roamwright/runtime/frames/world-loop.js';
+
+const readout = createWorldReadout(world);
+const loop = createWorldLoop({ page, steps, render, ...readout.loop });
+```
+
+**Gives back:** `page`: for the `numbers` of `createWorldPage`; `loop`: for `createWorldLoop`.
+
 ## The picture's passes, fetched beside the page and not before it
 
 `loadPostAddons` of `rendering/picture/post-addons.js`. The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.

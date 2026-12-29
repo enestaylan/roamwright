@@ -66,7 +66,11 @@ try {
   const stands = () =>
     page
       .waitForFunction(
-        () => (window.ROAMWRIGHT ? !!document.querySelector('canvas[data-drawn]') : document.querySelector('canvas')?.width > 300),
+        // a world: once its visitor is in, or its title waits for one
+        () =>
+          window.ROAMWRIGHT
+            ? window.ROAMWRIGHT.state.mode === 'play' || !!document.querySelector('.tt-way')?.offsetParent
+            : document.querySelector('canvas')?.width > 300,
         null,
         { timeout: LOAD },
       )

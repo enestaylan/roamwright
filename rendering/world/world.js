@@ -64,6 +64,7 @@ import { createWorldProgress } from './world-progress.js';
 import { createWorldQuality } from './world-quality.js';
 import { createWorldSky } from './world-sky.js';
 import { createBuildingStuffs } from '../towns/building-stuffs.js';
+import { createWorldReadout } from './world-readout.js';
 import { standOnStage } from './world-stage.js';
 import { worldSteps } from './world-steps.js';
 import { standWorldTrees } from './world-trees.js';
@@ -519,10 +520,7 @@ export async function createWorld(options = {}) {
       ...pageParts,
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
       stage,
-      numbers: {
-        measureMemory: () => world.picture?.memory() ?? null,
-        workerCount: () => world.workers?.poolSize?.() ?? 0,
-      },
+      numbers: readout.page,
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),
       machines: world.machines?.machines,
       kinds,
@@ -549,6 +547,7 @@ export async function createWorld(options = {}) {
   }
 
   // ── The frame ──
+  const readout = createWorldReadout(world);
   let isOver = false;
   const isBehind = () => world.title?.isOpen() && hasCome;
   function drawPicture(seconds) {
@@ -573,10 +572,7 @@ export async function createWorld(options = {}) {
         void cardFinishes(renderer).then(() => isOver || pictureCame());
       },
       fit: world.quality?.timing,
-      onReadout({ seconds, frames, scriptMs }) {
-        const { width: wide, height: high } = renderer.domElement;
-        world.page.readOut({ seconds, frames, scriptMs: scriptMs * frames, cardMs: world.quality?.cardTime?.() ?? 0, wide, high });
-      },
+      ...readout.loop,
     });
   world.dispose = () => {
     if (isOver) return;

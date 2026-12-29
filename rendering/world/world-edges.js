@@ -79,7 +79,7 @@ export function layWorldEdges({ doc, mount, buttons, words = {} }) {
  * @param {{ fly?: object, day?: object, quality?: object }} [options.words={}] Over `FLY_WORDS`, `DAY_SWITCH_WORDS` and `QUALITY_LINES`.
  * @param {object} [options.host=globalThis]
  * @returns {{ update: (seconds: number) => void, say: (words: string, seconds?: number) => void, fly: { toggle: () => boolean, show: () => void }, day:
- *   { toggle: () => boolean } | null, toggleNumbers: () => void, toggleSound: () => void, readOut: (sample: object) => void, tellQuality: (level: string) => void,
+ *   { toggle: () => boolean } | null, toggleNumbers: () => void, hasNumbers: () => boolean, toggleSound: () => void, readOut: (sample: object) => void, tellQuality: (level: string) => void,
  *   dispose: () => void }} `readOut` hands the box what a frame loop reads (`onReadout`); `tellQuality` writes the lines of the quality anew.
  */
 export function joinWorldEdges(
@@ -177,6 +177,7 @@ export function joinWorldEdges(
       sound.mute(!sound.muted);
       show();
     },
+    hasNumbers: () => hasNumbers,
     readOut(sample) {
       if (sky) at('b-time')?.classList.toggle('night', sky.env.day < 0.5);
       if (hasNumbers) box.show(sample);

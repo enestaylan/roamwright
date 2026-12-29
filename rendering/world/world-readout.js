@@ -1,0 +1,37 @@
+/**
+ * What the box of numbers of a world reads (`world-edges.js`): the frames its loop counts, the card's own clock while the box is on show, the size of
+ * the picture, the memory and the workers.
+ *
+ * ```js
+ * const readout = createWorldReadout(world);
+ * const loop = createWorldLoop({ page, steps, render, ...readout.loop });
+ * ```
+ *
+ * @level world
+ * @need the performance numbers of a world of `createWorld`
+ * @module
+ */
+import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
+
+/**
+ * @param {object} world What `createWorld` makes: its `renderer`, and by the time a frame is drawn its `page`, `picture`, `quality` and `workers`.
+ * @returns {{ page: { measureMemory: () => object | null, workerCount: () => number }, loop: { timeCard: () => (() => void) | null, onReadout: (reading: object) => void } }}
+ *   `page`: for the `numbers` of `createWorldPage`; `loop`: for `createWorldLoop`.
+ */
+export function createWorldReadout(world) {
+  let card = null; // its clock, once the numbers are on show
+  return {
+    page: {
+      measureMemory: () => world.picture?.memory() ?? null,
+      workerCount: () => world.workers?.poolSize?.() ?? 0,
+    },
+    loop: {
+      timeCard: () => (world.page.edges.hasNumbers() ? (card ??= createGpuTiming(world.renderer)).timeCard() : null),
+      onReadout({ seconds, frames, scriptMs }) {
+        const { width: wide, height: high } = world.renderer.domElement,
+          cardMs = card?.cardWork() ?? world.quality?.cardTime?.() ?? 0;
+        world.page.readOut({ seconds, frames, scriptMs: scriptMs * frames, cardMs, wide, high });
+      },
+    },
+  };
+}
