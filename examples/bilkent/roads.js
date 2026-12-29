@@ -10,7 +10,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
-import { ROUND_ROADS } from './outskirts.js';
+import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
 const HEART = [-30, 60],
   REACH = 330, // metres from the heart within which the roads are drawn in full
@@ -59,6 +59,18 @@ export const BAYS = lots.flatMap(({ bays }) => bays);
 // Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
 const NOSE = 2.62, // metres from the middle of a bay to where its line ends
   EVERY = 11; // metres from one to the next
+// A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
+const BED = 0.6, // metres from its middle to its side
+  isAsphalt = (x, z) => roadSheet().isOnRoad(x, z);
+function offKerb([x, z], [wx, wz]) {
+  for (const on of [0, 0.4, 0.8, 1.2, 1.6]) {
+    const at = [x + wx * on, z + wz * on],
+      far = BED + 0.35,
+      sides = [-far, 0, far].flatMap(a => [-far, 0, far].map(b => isAsphalt(at[0] + a, at[1] + b)));
+    if (sides.every(is => is === sides[0])) return at;
+  }
+  return null;
+}
 const between = [];
 for (const { x, z, way } of BAYS) {
   if (!isNear([x, z], 420)) continue;
@@ -66,7 +78,8 @@ for (const { x, z, way } of BAYS) {
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
   if (roads.some(({ line, width }) => offLine(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
     continue;
-  between.push(at);
+  const stood = offKerb(at, way);
+  if (stood) between.push(stood);
 }
 const isLamp = i => i % 4 === 2;
 /** The young trees of the car parks, and the lamps that stand between them, `[x, z]`. */
@@ -159,9 +172,10 @@ export function onRoads() {
         ...(isOneWay ? own({ at: [-(width / 2 - 0.25)], width: 0.1, dash: [6, 0.01], colour: YELLOW, wear: 0.55 }, 4.5) : []),
       ];
     }),
-    ...lots.flatMap(({ marks }) => marks),
-    ...LOT_TREES.map(({ x, z }) => ({
-      ...{ points: [[x - 0.6, z - 0.6], [x - 0.6, z + 0.6], [x + 0.6, z + 0.6], [x + 0.6, z - 0.6]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
+    // no line of a bay runs over the kerb where the corner of a car park is round
+    ...lots.flatMap(({ marks }) => marks).filter(({ line, points = line }) => points.every(([x, z]) => isAsphalt(x, z))),
+    ...LOT_TREES.filter(({ x, z }) => isAsphalt(x, z)).map(({ x, z }) => ({
+      ...{ points: [[x - BED, z - BED], [x - BED, z + BED], [x + BED, z + BED], [x + BED, z - BED]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
       edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
     })),
     ...roads.flatMap((road, i) => {

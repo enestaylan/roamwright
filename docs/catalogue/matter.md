@@ -1097,7 +1097,44 @@ roads[0].line; // [[0, y, 0], [0, y, 6], ...]
 roadHeights(roads)(1, 30); // the first one's there
 ```
 
-**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
+## Roads that bend in curves, though the map tells them by a few points
+
+`smoothRoads` of `geometry/ground/smooth-roads.js`. Roads as they are built, from lines as a map has them: a line's corners become arcs, wide ones on a wide road and tight ones in a yard, and go on so from one row to the next where a road is told in several. Worker-safe.
+
+```js
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+
+const [road] = smoothRoads([{ line: [[0, 0], [40, 0], [70, 25]], width: 7 }]);
+console.log(road.line.length); // the corner is an arc now
+```
+
+**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
+## Roads that meet with round corners, and one unbroken kerb along them all
+
+`roadSurface` of `geometry/ground/road-surface.js`. What a net of roads covers, as it is built: strips along their lines, and wherever two of them, or a road and a yard, come together the corner between them rounded as a car turns, the nose of an island round, a strip too narrow to stand between two roads gone. Its edge comes as closed lines for one kerb that runs on without a gap. Worker-safe.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+
+const roads = smoothRoads([
+    { line: [[-60, 0], [60, 0]], width: 7 },
+    { line: [[0, 0], [0, 50]], width: 6 },
+  ]),
+  { areas, kerbs } = roadSurface({ roads });
+layGround({
+  heightAt: () => 0,
+  rect: { x0: -40, z0: -20, x1: 40, z1: 40 },
+  areas: areas.map(({ road, ...area }) => ({ ...area, surface: 'asphalt', colour: 0x515255, rise: -0.13, group: 'road', edge: false })),
+  kerbs: kerbs.map(line => ({ line, group: 'road', width: 0.18 })),
+});
+```
+
+**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Rows of a grid baked on a worker and put back in their place
 

@@ -1,0 +1,146 @@
+// Roads as one sheet with round corners and one kerb round it, and what keeps off them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { layCountry } from '../geometry/ground/laid-country.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
+import { flightsBeside } from '../geometry/ground/outdoor-flight.js';
+import { cornerOf, coveredBy, roadSurface } from '../geometry/ground/road-surface.js';
+import { bendOf, chainRoads, roundCorners, smoothRoads } from '../geometry/ground/smooth-roads.js';
+import { partsWithin, squaresWithin } from '../math/plane/polygon-cut.js';
+import { polygonArea } from '../math/plane/polygon.js';
+
+const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`),
+  sum = parts => parts.reduce((whole, part) => whole + polygonArea(part), 0),
+  turns = (line, closed) =>
+    line.map((point, i) => {
+      if (!closed && (!i || i === line.length - 1)) return 0;
+      const [a, b] = [line.at(i - 1), line[(i + 1) % line.length]],
+        [ax, az, bx, bz] = [point[0] - a[0], point[1] - a[1], b[0] - point[0], b[1] - point[1]];
+      return Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+    });
+
+const CROSS = [
+  { line: [[-60, 0], [60, 0]], width: 7 }, // prettier-ignore
+  { line: [[0, 0], [0, 50]], width: 6 }, // prettier-ignore
+];
+
+test('a road bends as it is driven, no further from its line than it may, and keeps its ends and heights', () => {
+  const line = [[0, 0, 1], [40, 0, 3], [40, 40, 5]], // prettier-ignore
+    { points } = roundCorners(line, { radius: () => 20, aside: 3 });
+  assert.deepEqual([points[0], points.at(-1)], [line[0], line[2]]);
+  assert.ok(Math.max(...turns(points)) < 0.16);
+  // heights go on rising along it
+  assert.ok(points.every(([, , y], i) => !i || y >= points[i - 1][2]));
+  const [{ line: round }] = smoothRoads([{ line: [[0, 0], [40, 0], [40, 40]], width: 5 }]); // prettier-ignore
+  assert.ok(Math.min(...round.map(([x, z]) => Math.hypot(x - 40, z))) <= 1.2, 'it left its corner');
+  assert.ok(bendOf({ width: 8 }) > bendOf({ width: 3 }) && bendOf({ width: 3, bend: 4 }) === 4);
+});
+
+test('roads that go on in one another are one chain, and a side road is another', () => {
+  const chains = chainRoads([
+    { line: [[0, 0], [10, 0]] }, // prettier-ignore
+    { line: [[20, 1], [10, 0]] }, // prettier-ignore
+    { line: [[10, 0], [10, 20]] }, // prettier-ignore
+  ]);
+  assert.deepEqual(chains.map(({ rows }) => rows.length).sort(), [1, 2]);
+});
+
+test('two roads that meet are one sheet: its corners round, its kerb closed, its breadth kept', () => {
+  const { kerbs } = roadSurface({ roads: CROSS }),
+    isOnRoad = coveredBy(kerbs);
+  assert.equal(kerbs.length, 1);
+  assert.ok(polygonArea(kerbs[0]) > 0, 'what is covered lies to its left');
+  assert.ok(Math.max(...turns(kerbs[0], true)) < 0.32, 'a kerb with a corner in it');
+  for (const [x, z, is] of [
+    [-30, 3.3, true],
+    [-30, 3.8, false],
+    [2.8, 30, true],
+    [3.3, 30, false],
+    [4.2, 4.6, true],
+    [9, 9, false],
+  ])
+    // prettier-ignore
+    assert.equal(isOnRoad(x, z), is, `${x},${z}`);
+  assert.ok(cornerOf({ width: 7 }) > cornerOf({ width: 7, isOneWay: true }) && cornerOf({ corner: 2 }) === 2);
+});
+
+test('an island between roads has a kerb of its own, and one too small for a man to stand on is none', () => {
+  const ring = half => ({ line: [[-half, -half], [half, -half], [half, half], [-half, half], [-half, -half]], width: 5 }); // prettier-ignore
+  assert.equal(roadSurface({ roads: [ring(12)] }).kerbs.length, 2);
+  assert.equal(roadSurface({ roads: [ring(3)] }).kerbs.length, 1);
+});
+
+test('a yard joins the road beside it without a step in the kerb', () => {
+  const yard = [[10, 2], [10, 25], [40, 25], [40, 2]], // prettier-ignore
+    { areas, kerbs } = roadSurface({ roads: [CROSS[0]], lots: [yard, [...yard].reverse().map(([x, z]) => [x - 60, z])] });
+  assert.equal(kerbs.length, 1);
+  assert.deepEqual(
+    areas.filter(({ lot }) => lot !== undefined).map(({ lot }) => lot),
+    [0, 1],
+  );
+  assert.ok(coveredBy(kerbs)(25, 20) && coveredBy(kerbs)(-35, 20));
+});
+
+test('what closed lines go round is cut into convex pieces, holes and all, and asked for square by square it is the same', () => {
+  const outer = [[-11, -7], [-11, 9], [13, 9], [13, -7]], // prettier-ignore
+    hole = [[-3, -2], [4, -2], [4, 3], [-3, 3]], // prettier-ignore
+    loops = [outer, hole];
+  for (const size of [2, 5, 8]) {
+    const parts = partsWithin(loops, size),
+      { partsAt } = squaresWithin(loops, size);
+    near(sum(parts), 24 * 16 - 35, 1e-6);
+    for (const part of parts) assert.ok(polygonArea(part) > 0, 'a piece runs the wrong way');
+    let whole = 0;
+    for (let k = -8; k < 8; k++) for (let j = -8; j < 8; j++) whole += sum(partsAt(k, j));
+    near(whole, 24 * 16 - 35, 1e-6);
+  }
+});
+
+test('kerbs hold their group: over what is told before it, under what is told after, and nothing of it beyond', () => {
+  const { areas, kerbs } = roadSurface({ roads: CROSS }),
+    sheet = { surface: 'asphalt', colour: 0x515255, rise: -0.13 },
+    held = { kerbs: kerbs.map(line => ({ line, group: 'road', width: 0.18, holds: sheet })), heightAt: () => 0 },
+    rect = { x0: -40, z0: -20, x1: 40, z1: 40 },
+    lawn = { points: [[-20, -20], [-20, 40], [20, 40], [20, -20]], surface: 'flags', colour: 0xaaaaaa }, // prettier-ignore
+    mark = { points: [[-1, -1], [-1, 1], [1, 1], [1, -1]], surface: 'marking', colour: 0xffffff, rise: -0.13 }, // prettier-ignore
+    own = areas.map(({ road: _, ...area }) => ({ ...area, ...sheet, group: 'road', edge: false })),
+    laid = layGround({ ...held, rect, areas: [lawn, ...own, mark] });
+  for (const [x, z, is] of [
+    [-30, 0, 'asphalt'],
+    [10, 2, 'asphalt'],
+    [4, 4.4, 'asphalt'],
+    [0, 0, 'marking'],
+    [10, 10, 'flags'],
+    [-30, 10, 'grass'],
+  ])
+    // prettier-ignore
+    assert.equal(laid.surfaceAt(x, z), is, `${x},${z}`);
+  near(laid.heightAt(-30, 0), -0.13);
+  // with no area of the group at all the kerbs still hold theirs, over all that is told
+  assert.equal(layGround({ ...held, rect, areas: [lawn] }).surfaceAt(10, 2), 'asphalt');
+  // and in the country round a land, whose squares under them are as fine as is asked
+  const country = layCountry({ ...held, size: 32, cell: 2, areas: [mark], round: { size: 160, cell: 16, fine: 4 } });
+  for (const [x, z, is] of [
+    [-30, 0, 'asphalt'],
+    [50, 2, 'asphalt'],
+    [0, 40, 'asphalt'],
+    [40, 40, 'grass'],
+    [4, 4.4, 'asphalt'],
+  ])
+    // prettier-ignore
+    assert.equal(country.surfaceAt(x, z), is, `${x},${z} in the country`);
+});
+
+test('steps are moved off a road whole and no further than need be, and left out where there is no place', () => {
+  const isRoad = (x, z) => Math.abs(z) < 3,
+    steps = { from: [0, 2], to: [0, 6], y0: 0, y1: 1.2, width: 2, steps: 8 },
+    free = { ...steps, from: [0, 4], to: [0, 8] },
+    [moved, kept] = flightsBeside([steps, free], isRoad);
+  assert.equal(kept, free);
+  assert.ok(moved.from[1] >= 3 && moved.from[1] < 3.5, `${moved.from}`);
+  near(moved.to[1] - moved.from[1], 4);
+  assert.deepEqual(
+    flightsBeside([steps], () => true),
+    [],
+  );
+});

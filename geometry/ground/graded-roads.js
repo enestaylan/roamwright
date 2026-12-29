@@ -128,7 +128,9 @@ export function gradeRoads({ heightAt, roads, pins = [], every = 6, soft = 14, a
           node.isFixed &&= node.isPinned;
         }
         const gap = near.away - (roads[i].width + roads[k].width) / 2; // NaN where it is not told
-        if (gap < CLOSE) ask([node, near.a, near.b], [1, near.share - 1, -near.share], 6 / every, Math.max(0, gap - LEVEL) / BANKED);
+        if (!(gap < CLOSE)) continue;
+        node.isFixed &&= node.isPinned; // an end right beside another road lies by that one, not on the land under it
+        ask([node, near.a, near.b], [1, near.share - 1, -near.share], 6 / every, Math.max(0, gap - LEVEL) / BANKED);
       }
     }),
   );

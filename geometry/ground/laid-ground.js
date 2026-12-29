@@ -117,7 +117,7 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {number} [options.tile=48] The side of what is given at once, metres.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
- *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, as `Beam`s (area-edges.js).
+ *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
 export function layGround({
   heightAt: land,
@@ -294,10 +294,13 @@ export function layGround({
           const isOne = there && groupOf(there) === groupOf(area) && Math.abs(heightOf(there, x, z) - heightOf(area, x, z)) < STANDS;
           return isOne ? null : (there ?? base);
         },
-        levels(there, x, z) {
-          const inner = heightOf(area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area, x, z),
-            outer = heightOf(there === base ? null : there, x, z);
-          return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
+        levels(there, x, z, inX, inZ) {
+          const own = area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area,
+            inner = heightOf(own, x, z),
+            outer = heightOf(there === base ? null : there, x, z),
+            // a kerb on a bank stands no lower than what it holds
+            behind = area.isKerb ? heightOf(own, inX, inZ) : inner;
+          return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise];
         },
         bends: crossings,
       }),
@@ -500,7 +503,10 @@ export function layGround({
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),
-    edgesOf: area => (area.edge ? beamsOf(area) : []),
+    edgesOf(row) {
+      const area = kerbed[kerbs.indexOf(row)] ?? row;
+      return area.edge ? beamsOf(area) : [];
+    },
     boxes,
     buildBox,
     *tiles() {
