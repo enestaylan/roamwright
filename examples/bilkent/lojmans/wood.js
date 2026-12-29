@@ -10,7 +10,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 const read = readMapLine,
   PINES = { blackPine: 1 },
   // planted by the houses and what has sown itself since
-  GARDEN = { ash: 5, maple: 4, blackPine: 3, cedar: 1.2, spruce: 1, blueSpruce: 0.5, copper: 0.35 },
+  GARDEN = { ash: 4, maple: 3.5, blackPine: 3.4, linden: 1.5, cedar: 1.2, plum: 0.8, blueSpruce: 0.7, plane: 0.7, juniper: 0.8 },
   BANK = { blackPine: 5, ash: 4, maple: 1.5, cedar: 1.5 },
   BROAD = { ash: 5, maple: 3, blackPine: 2, cedar: 0.6 };
 
@@ -75,8 +75,8 @@ export const PARTS = [
     ...{ apart: 4.4, size: [0.8, 1.2] },
     cover: 'litter',
   },
-  { name: 'between the road and the great car park', points: read('279,-524 291,-522 292,-478 280,-476'), kinds: { ash: 3, maple: 2, copper: 0.4 }, apart: 4.6, size: [0.6, 0.95], cover: 'litter' }, // prettier-ignore
-  { name: 'by the long red roof', points: read('264,-512 277,-512 274,-452 266,-452'), kinds: { blackPine: 2, copper: 1, ash: 2 }, apart: 4.8, size: [0.55, 0.9], cover: 'litter' }, // prettier-ignore
+  { name: 'between the road and the great car park', points: read('279,-524 291,-522 292,-478 280,-476'), kinds: { ash: 3, maple: 2, plum: 0.4 }, apart: 4.6, size: [0.6, 0.95], cover: 'litter' }, // prettier-ignore
+  { name: 'by the long red roof', points: read('264,-512 277,-512 274,-452 266,-452'), kinds: { blackPine: 2, plum: 1, ash: 2 }, apart: 4.8, size: [0.55, 0.9], cover: 'litter' }, // prettier-ignore
   // pines set by a line along the car parks, and what of them stands out on the dry hill
   { name: 'the pines along the car park', points: read('314,-616 322,-700 334,-700 330,-620 322,-560 318,-520 314,-520 312,-560'), kinds: { blackPine: 6, cedar: 1 }, apart: 4.2, size: [0.8, 1.1], cover: 'needles' }, // prettier-ignore
   { name: 'below them', points: read('309,-515 318,-515 320,-480 316,-470 308,-482'), kinds: BANK, apart: 4.4, size: [0.7, 1.05], cover: 'litter' }, // prettier-ignore
@@ -88,7 +88,7 @@ export const PARTS = [
   { name: 'here and there on the hill', points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), kinds: { blackPine: 3, ash: 1 }, apart: 9, size: [0.3, 0.75], kept: 0.42, cover: 'dry' }, // prettier-ignore
   // the south: over the works road, and the plantation on its far side
   { name: 'under the lower car park', points: read('310,-446 330,-462 344,-452 336,-420 318,-388 300,-366 314,-392 318,-420'), kinds: BROAD, apart: 4.8, size: [0.5, 0.95], cover: 'litter' }, // prettier-ignore
-  { name: 'between the two roads', points: read('348,-446 358,-436 360,-404 344,-362 322,-350 306,-352 334,-392'), kinds: { blackPine: 3, ash: 3, copper: 0.5 }, apart: 5, size: [0.4, 0.85], cover: 'dry' }, // prettier-ignore
+  { name: 'between the two roads', points: read('348,-446 358,-436 360,-404 344,-362 322,-350 306,-352 334,-392'), kinds: { blackPine: 3, ash: 3, plum: 0.5 }, apart: 5, size: [0.4, 0.85], cover: 'dry' }, // prettier-ignore
   { name: 'the plantation', points: read('364,-470 384,-500 400,-540 408,-520 414,-460 414,-330 372,-340 366,-372 382,-400 383,-424'), kinds: PINES, apart: 4.6, rows: 1.75, size: [0.42, 0.74], cover: 'dry' }, // prettier-ignore
   { name: 'by the market’s bank', points: read('206,-462 218,-458 212,-436 222,-412 224,-368 236,-352 240,-376 228,-420 236,-440 214,-452 203,-430'), kinds: { ash: 4, maple: 2, blackPine: 2 }, apart: 4.4, size: [0.55, 0.95], cover: 'green' }, // prettier-ignore
   { name: 'young trees on the bank of the sheds', points: read('222,-452 258,-440 254,-402 262,-400 262,-384 236,-398 226,-420'), kinds: { ash: 3, maple: 2, blackPine: 1 }, apart: 5.2, rows: 0.9, size: [0.2, 0.42], kept: 0.62, cover: 'dry' }, // prettier-ignore
@@ -108,9 +108,9 @@ const UNDER = [
 
 /** Trees known one by one, `x,z` each, and how large: those with dark red leaves in the car parks. */
 export const SINGLES = [
-  { kind: 'copper', at: '283,-534', size: 0.7 },
-  { kind: 'copper', at: '300,-524', size: 1.02 },
-  { kind: 'copper', at: '309,-615', size: 0.82 },
+  { kind: 'plum', at: '283,-534', size: 0.7 },
+  { kind: 'plum', at: '300,-524', size: 1.02 },
+  { kind: 'plum', at: '309,-615', size: 0.82 },
   { kind: 'ash', at: '299.5,-533', size: 0.62 },
   { kind: 'ash', at: '290,-615.5 295,-615', size: 0.4 },
   { kind: 'ash', at: '281,-440 298,-440', size: 0.3 },
