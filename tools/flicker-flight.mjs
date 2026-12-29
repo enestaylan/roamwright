@@ -395,7 +395,7 @@ try {
     const kinds = [
       { kind: 'still', step: 0 },
       { kind: 'moving', step },
-      ...('sun' in flags ? [{ kind: 'sun', step: 0, isPassing: true }] : []),
+      ...('sun' in flags && (await page.evaluate(() => !!window.world.sky?.update)) ? [{ kind: 'sun', step: 0, isPassing: true }] : []),
     ];
     console.log(`${name}: ${drawn}`);
     for (const { kind, ...asked } of kinds) {
