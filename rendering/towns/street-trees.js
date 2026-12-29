@@ -14,7 +14,6 @@
  */
 
 import * as THREE from 'three';
-import { crownsOf } from '../../motion/solids/crowns.js';
 import { lampSpillRead } from '../light/lamp-light.js';
 import { geometryOfParts } from '../../geometry/plants/foliage.js';
 import { growStreetTrees } from '../../geometry/plants/street-tree-kinds.js';
@@ -134,11 +133,10 @@ ${lampSpillRead}${PLATES}`,
  * @param {ReturnType<typeof growStreetTrees>} [o.models] Its trees by name, grown before (`orderStreetTrees`); grown here if not given.
  * @param {{ from: number, to: number }} [o.passing={ from: 52, to: 70 }] Metres from the eye over which a tree in full passes into its plain
  *   form, leaf by leaf.
- * @param {{ add: (trees: object[]) => void } | null} [o.crowns=null] Told of their crowns (`createSpaces(...).crowns`), for an eye that keeps out of the leaves.
  * @returns {{ update: (eye: THREE.Vector3) => void, setReach: (times: number) => void }} `update`, once a frame: draws those near the eye in full and the rest
  *   lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`).
  */
-export function createStreetTrees({ trees, group, uniforms, seed = 0, models: given, passing: over = PASSING, crowns = null }) {
+export function createStreetTrees({ trees, group, uniforms, seed = 0, models: given, passing: over = PASSING }) {
   const kinds = Object.groupBy(trees, ({ species = 'plane' }) => species),
     grown = given ?? growStreetTrees(Object.keys(kinds), { seed }),
     stands = Object.entries(kinds).map(([kind, those]) => ({
@@ -153,13 +151,6 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, models: gi
     material = createStreetTreeMaterial(uniforms),
     half = (over.to - over.from) / 2,
     halfway = { value: over.from + half };
-  for (const { models, planted } of stands)
-    crowns?.add(
-      crownsOf(
-        models[0].far,
-        planted.map(([x, z, grown, y]) => ({ x, y, z, grown })),
-      ),
-    );
   // Each tree has a green of its own, from a yellow one that wants water to a deep blue one.
   function leafTint(x, z, tone, out) {
     const light = 0.76 + 0.3 * tone,

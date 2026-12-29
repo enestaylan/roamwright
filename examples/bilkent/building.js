@@ -3,6 +3,7 @@
 import { createWorld } from 'roamwright';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
@@ -25,9 +26,12 @@ const asked = new URLSearchParams(location.search),
   { areas, flights, grades } = groundAround(plan, around),
   cellar = groundUnder(plan),
   put = ([x, y, z]) => [at[0] + x * cos + z * sin, y, at[1] + z * cos - x * sin],
+  street = one(file.street) ?? 0,
+  // the campus falls round some houses and this page's land does not: who looks from a lower street stands on the lawn here
+  overLawn = ([x, y, z]) => [x, insidePolygon(plan.outline, x, z) ? y : Math.max(y, street + 1.7), z],
   views = (one(file.views) ?? [{ name: 'front', eye: [30, 1.7, -30], look: [0, 6, 0] }]).map(view => ({
     ...view,
-    eye: put(view.eye),
+    eye: put(overLawn(view.eye)),
     look: put(view.look),
     level: 0, // its ground floor's, for a cellar lies in a pit of the land
     fly: false,
@@ -45,12 +49,13 @@ window.world = await createWorld({
   people: peopleOf(name, plan, hour),
   workers: { script: new URL('./worker.js', import.meta.url) },
   trees: false,
+  context: { near: 0.18 },
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>
     createLaidLand({
       ...given,
       ...{ size: file.middle ? 384 : 256, areas, flights, grades, holes: [cellar] },
-      heightAt: () => one(file.street) ?? 0,
+      heightAt: () => street,
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {

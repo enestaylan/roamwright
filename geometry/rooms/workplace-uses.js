@@ -41,7 +41,7 @@ export const WORKPLACES = {
       ],
     },
     { thing: 'swivelChair', along: [0.5, 0.06], askew: 1 },
-    { thing: 'steelShelves', against: 'left', along: 0.3 },
+    { thing: 'fileShelves', against: 'left', along: 0.3 },
     { thing: 'filingCabinet', against: 'right', along: 0.2 },
     { thing: 'shellChair', against: 'left', along: 0.85, off: 0.1 },
     { thing: 'shellChair', against: 'right', along: 0.75, off: 0.1 },
@@ -66,7 +66,7 @@ export const WORKPLACES = {
     ),
     { thing: 'meetingTable', along: [0.5, 0.72], seats: 'shellChair', sides: 2, askew: 0.8, left: { many: 1, of: DESK }, least: 60 },
     ...[0.12, 0.88].map(along => ({ thing: 'bookcase', against: 'back', along, least: 45 })),
-    ...['left', 'right'].map(against => ({ thing: 'steelShelves', against, along: 0.5, least: 45 })),
+    ...['left', 'right'].map(against => ({ thing: 'fileShelves', against, along: 0.5, least: 45 })),
   ],
   computerRoom: [
     {
@@ -129,7 +129,7 @@ export const WORKPLACES = {
     })),
     { thing: 'standingBoard', along: [0.94, 0.62], yaw: -1.2, told: { written: 0.6 }, least: 70 },
     ...['left', 'right'].flatMap(against => [0.35, 0.65].map(along => ({ thing: 'bookcase', against, along, least: 70 }))),
-    { thing: 'steelShelves', against: 'left', along: 0.1, least: 18 },
+    { thing: 'fileShelves', against: 'left', along: 0.1, least: 18 },
   ],
   waitingRoom: [
     { thing: 'beamSeats', against: 'back', along: 0.5 },
@@ -160,12 +160,12 @@ export const WORKPLACES = {
         ['reagentBottle', -0.8, -0.5],
       ],
     },
-    { thing: 'fumeCupboard', against: 'back', along: 0.1 },
-    { thing: 'fumeCupboard', against: 'back', along: 0.35, least: 45 },
+    { thing: 'fumeCupboard', against: ['back', 'right', 'left'], along: 0.1 },
+    { thing: 'fumeCupboard', against: ['back', 'right', 'left'], along: 0.35, least: 45 },
     { thing: 'labSink', against: 'back', along: 0.9 },
     {
       thing: 'labBench',
-      against: 'left',
+      against: ['left', 'right'],
       along: 0.35,
       bears: [
         ['measuringGlass', -0.7, 0.3],

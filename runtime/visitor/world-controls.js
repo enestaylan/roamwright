@@ -130,7 +130,6 @@ const DEFAULT_JOY_RADIUS = 50;
  * @param {(dx: number, dy: number, sensitivity: number) => void} options.look Applies look delta to the camera/player.
  * @param {(x: number, y: number) => void} [options.onTap] Called on tap or unlocked/locked click on the world.
  * @param {() => void} [options.onDoubleClick] Called on a left-button mouse double-click on the world.
- * @param {(event: WheelEvent) => void} [options.onWheel] Hears the wheel over the world, as to bring what the visitor flies as nearer; it may keep the page from scrolling (`preventDefault`).
  * @param {(event: KeyboardEvent) => boolean | void} [options.onKeyDown] The world's own keys (`press` of `runtime/pages/key-table.js`): with `true` the key was one of them and moves nobody. It hears none that is pressed in a field.
  * @param {() => boolean} [options.canDoubleSpace] Returns true when double-pressing Space should call `onDoubleSpace`.
  * @param {() => void} [options.onDoubleSpace] Called on rapid double-press of Space (e.g. take off / land).
@@ -155,7 +154,6 @@ export function createWorldControls({
   look,
   onTap = () => {},
   onDoubleClick = () => {},
-  onWheel,
   onKeyDown,
   canDoubleSpace = () => false,
   onDoubleSpace,
@@ -228,7 +226,6 @@ export function createWorldControls({
   on(win, 'pointerdown', noteClick, true);
   on(win, 'blur', () => keys.clear());
   on(canvas, 'contextmenu', e => e.preventDefault());
-  if (onWheel) on(canvas, 'wheel', event => isPlaying() && onWheel(event), { passive: false });
 
   on(canvas, 'pointerdown', event => {
     if (!isPlaying()) return;

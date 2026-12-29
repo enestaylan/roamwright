@@ -74,3 +74,46 @@ test('each counter and till has somebody of its trade behind it', () => {
     for (const [x, z] of spots) assert.ok(x > 0 && x < 26 && z > 0 && z < 20);
   }
 });
+
+test('separate shops keep their own cashiers, lines, hours and shoppers along their aisles', () => {
+  const shops = ['east', 'west'].map((name, i) => {
+    const x = 6 + i * 12;
+    return {
+      name,
+      doors: [{ at: [x, 12] }],
+      things: [
+        { thing: 'checkout', places: [[x, 8, -Math.PI / 2]] },
+        { thing: 'displayShelves', places: [[x, 2, 0]], wide: 4 },
+      ],
+    };
+  });
+  const row = readBuilding({
+    name: 'Shops',
+    outline: [[0, 0], [0, 12], [24, 12], [24, 0]], // prettier-ignore
+    storeys: [{ height: 4, rooms: { cut: 'x', at: [12], parts: shops } }],
+  });
+  const parts = peopleIndoors(
+    row,
+    shops.map(({ name }, i) => ({
+      room: name,
+      does: 'shop',
+      many: 1,
+      hours: [
+        [9, i],
+        [12, 1],
+      ],
+      ways: [[[6 + 12 * i, 12], [6 + 12 * i, 4]]], // prettier-ignore
+    })),
+  );
+  assert.equal(parts.length, 2);
+  for (const part of parts) {
+    const side = x => Number(x > 12),
+      own = side(part.doors[0].x);
+    assert.equal(part.posts.length, 1);
+    assert.equal(part.queues.length, 1);
+    assert.equal(side(part.posts[0].spots[0][0]), own);
+    assert.equal(side(part.queues[0].line[0][0]), own);
+    assert.equal(part.count, 1);
+    assert.equal(part.day.out.find(([hour]) => hour === 9)[1], own);
+  }
+});

@@ -347,16 +347,16 @@ shadows.begin(); // each frame, before anything is drawn
 
 **Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
-## A visitor who flies as a bird, seen from behind
+## A visitor who flies as a bird and sees a little of it
 
-`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly, there to show what one is and how large the world about one is: `createPlayer` steers as ever, and a small bird of prey hangs on open wings under and before the view (`motion/animals/steered-bird.js`), seen by an eye that keeps out of walls (`motion/visitor/following-eye.js`). It goes where the visitor goes and never by itself, and at their lowest glides a hand's breadth over the ground. On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is.
+`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: they look out of its eyes, as they do on foot, and of itself they see only the small head with its bill, at the foot of the picture. The camera is `createPlayer`'s and is never touched. The head lies still in the view whichever way one looks, and does nothing by itself. On foot, in a room, and in a film that has taken the camera there is none.
 
 ```js
 import { createPlayer } from 'roamwright/motion/visitor/player.js';
 import { createVisitorBird } from 'roamwright/rendering/animals/visitor-bird.js';
 
 const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
-  bird = createVisitorBird({ parent: scene, spaces, player, input });
+  bird = createVisitorBird({ parent: scene, spaces, input });
 // each frame
 update(1 / 60);
 bird.update(1 / 60);
@@ -365,7 +365,7 @@ bird.applyTo(camera);
 bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
 ```
 
-**Gives back:** `update` once a frame, after the visitor has moved; `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
+**Gives back:** `update` once a frame, and `applyTo` once the camera stands at the visitor's eyes; `carriedIn` tells a smoothed picture (`carryHistory`) what goes along with it; `hide` takes it out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it in its place at once, where the visitor has been put. **Ends:** `dispose()`.
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -451,7 +451,7 @@ createCrowdSystem({ scene, camera, orderCrowdLook: createBodyOrders(workers).ord
 
 ## A world's workers do work of its own besides
 
-`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
+`worldJobs` of `rendering/world/world-jobs.js`. What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar, the light in rooms. A world that has more for them to do writes a worker of its own round these, and names it to `createWorldWorkers`.
 
 ```js
 // the world's own worker

@@ -1,5 +1,6 @@
-// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate|store`; the gate house is
-// seen `from=gate|sky|round|arches|bay|bridge|over`, the store `from=store|lanes|edge|landed|machines`. Arrow keys walk. Without
+// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate|store|lift`; the gate house is
+// seen `from=gate|sky|round|arches|bay|bridge|over`, the store `from=store|lanes|edge|landed|machines`,
+// that with three lifts `from=lifts|call|cabin|goods|rides`. Arrow keys walk. Without
 // `from` a visitor goes in by the revolving door by themselves, which is the test.
 import * as THREE from 'three';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -38,6 +39,11 @@ const PLACES = {
   edge: [[27.6, 1.7, 11.6], [20, 3.2, 6.6]],
   landed: [[14.9, 6.2, 7.4], [8, 4, 5.4]],
   machines: [[3.4, 1.65, 9.4], [0.3, 1.7, 7.2]],
+  lifts: [[8, 1.65, 9.4], [6.6, 1.5, 0]],
+  call: [[4.1, 1.65, 3.5], [3.3, 1.2, 1.4]],
+  cabin: [[3, 1.65, 1.4], [3.4, 1.25, 3]],
+  goods: [[11.1, 1.65, 4.3], [11.2, 1, 1]],
+  rides: [[7.2, 1.65, 1.1], [7.2, 1.5, 6]],
 }; // prettier-ignore
 
 const asked = new URLSearchParams(location.search),
@@ -104,6 +110,7 @@ function steer(key, on) {
   if (key === 'ArrowRight') visitor.player.yaw -= on * 0.12;
 }
 
+const rider = { y: from ? PLACES[from][0][1] - 1.65 : 0 };
 let frames = 0,
   slowest = 0,
   ended = false;
@@ -119,8 +126,11 @@ function step(dt) {
   Object.assign(body, { x: player.x, y: player.y - 1.7, z: player.z, vx: player.vx, vz: player.vz });
   if (from) {
     const [eye, aim] = PLACES[from];
-    camera.position.set(...eye);
-    camera.lookAt(...aim);
+    // whoever looks stands in a house with lifts, and is borne up
+    const up = plan.lifts ? rider.y - (eye[1] - 1.65) : 0;
+    if (plan.lifts) Object.assign(body, { x: eye[0], y: rider.y, z: eye[2], vx: 0, vz: 0 });
+    camera.position.set(eye[0], eye[1] + up, eye[2]);
+    camera.lookAt(aim[0], aim[1] + up, aim[2]);
   } else {
     camera.position.set(player.x, player.y, player.z);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
@@ -132,6 +142,8 @@ function step(dt) {
   building.update(dt, { camera, bodies: [body], visitor: body });
   twin?.update(dt, { camera, bodies: [body] });
   slowest = Math.max(slowest, performance.now() - before);
+  if (from) rider.y = body.y;
+  else if (body.y !== player.y - 1.7) player.y = body.y + 1.7;
   if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
 }
 function report() {

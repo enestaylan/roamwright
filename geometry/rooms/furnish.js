@@ -16,6 +16,8 @@
 import { Vector3 } from 'three';
 import { furnitureTop } from '../props/furniture-tops.js';
 import { standing } from '../props/craft.js';
+import { roomOf } from '../props/spread.js';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { THINGS, buildThing } from '../props/thing-kinds.js';
 import { standsOf } from './stands.js';
@@ -151,12 +153,14 @@ const barred = (room, x, z) =>
  * @param {number} [options.yaw=0] Which way its front looks, radians from south towards east.
  * @param {number} [options.detail] How coarse it is made, where that is not the room's own `detail`.
  * @param {import('../builder/assemble.js').Joint} [options.on] What it stands on: a joint of another thing, `table.board.top`.
+ * @param {(string | [string, object])[]} [options.holds] What stands on its shelves, or in it where it is a case: things by name, each with what it alone is told. They are taken by chance, and none
+ *   is higher than its shelf.
  * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that
  *   of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
  */
-export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ...options } = {}, list) {
+export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, holds, ...options } = {}, list) {
   const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
     before = Object.fromEntries(Object.entries(room.B).map(([surface, builder]) => [surface, builder.count / 3])),
     joints = buildThing(
@@ -176,7 +180,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     // what shades itself does it by a box: a round thing lies wholly within its own, or its sides would go in and out of its shade
     [shadeWide, shadeDeep] = [wide, deep].map(size => (round ? size / 2 + OWN_SHADE : size * 0.48)),
     stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
-  if (broad > KICKED_ASIDE)
+  if (broad > KICKED_ASIDE && kindOf('thing', name, { builtIn: THINGS, list }).shades !== false)
     for (const [from, to] of shut)
       room.occluders.push({
         x: middle.x,
@@ -224,8 +228,47 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
   const { hangs, stands: rows } = kindOf('thing', name, { builtIn: THINGS, list });
   if (!hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
   if (rows) room.stands?.push(...standsOf(rows, { thing: name, bulk: { low, high }, at }));
+  if (holds) fillShelves(room, joints, holds, options.seed ?? Math.round(x * 131 + z * 71), list);
   return joints;
 }
+
+const TURNED = 0.25; // how far a thing on a shelf is turned at most, radians
+
+// Sets things side by side on every shelf of what was built, each a little turned and not one like the next.
+function fillShelves(room, joints, holds, seed, list) {
+  const chance = mulberry32(seed + 401),
+    shelves = Object.values(joints)
+      .flat()
+      .flatMap(part => [part?.inside, ...(Array.isArray(part?.shelves) ? part.shelves : [])])
+      .filter(shelf => shelf?.wide > SLIM)
+      .map(shelf => ({ shelf, y: corner.setFromMatrixPosition(shelf.at).y }))
+      .sort((a, b) => a.y - b.y),
+    whole = shelves[0]?.shelf.high ?? 0.4,
+    many = holds.map(each => [each].flat()).map(([thing, told = {}]) => ({ thing, told, ...roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), told) })); // prettier-ignore
+  let last = null;
+  for (const [i, { shelf, y }] of shelves.entries()) {
+    const free = (shelves[i + 1]?.y ?? shelves[0].y + whole) - y - 0.02;
+    let left = -shelf.wide / 2 + 0.02;
+    for (;;) {
+      const fitting = many.filter(
+        ({ wide, deep, high }) => left + wide + deep * TURNED < shelf.wide / 2 && deep < shelf.deep && high < free,
+      );
+      if (!fitting.length) break;
+      const others = fitting.filter(each => each !== last),
+        taken = (others.length ? others : fitting)[Math.floor(chance() * (others.length || fitting.length))],
+        most = Math.min(TURNED, (shelf.deep - taken.deep) / taken.wide), // so far that its corners stay in the case
+        yaw = (chance() * 2 - 1) * most,
+        [wide, deep] = [taken.wide + taken.deep * Math.abs(yaw), taken.deep + taken.wide * Math.abs(yaw)],
+        z = (chance() - 0.5) * Math.max(0, shelf.deep - deep);
+      furnish(room, taken.thing, { on: shelf, x: left + wide / 2, z, yaw, ...taken.told, seed: Math.floor(chance() * 1e6) }, list);
+      last = taken;
+      left += wide + 0.05 + chance() * 0.14;
+    }
+  }
+}
+
+// metres: joints nearer than this are one seat, as a beam's and the shell's on it
+const ONE_SEAT = 0.12;
 
 // Where people sit on a thing: at every joint of its parts called `seat` or `seats`, and on top of what is its `seat` and has no such joint, as a stool's; with
 // the height of the board to write on, where it has one.
@@ -236,7 +279,8 @@ function seatsOf(joints, thing) {
   return parts
     .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
     .filter(seat => seat?.at)
-    .map(({ at: { elements: e } }) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board }));
+    .map(({ at: { elements: e } }) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board }))
+    .filter(({ x, y, z }, i, all) => !all.slice(i + 1).some(other => Math.hypot(other.x - x, other.y - y, other.z - z) < ONE_SEAT));
 }
 
 /**

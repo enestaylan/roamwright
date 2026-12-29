@@ -59,7 +59,18 @@ test('a plan has moving stairs through a floor and up to the edge of a gallery, 
     building.stairs.map(({ flights, moving }) => [flights.length, moving.lanes]),
     [[2, 2], [1, 1], [2, 2]], // prettier-ignore
   );
-  assert.equal(fits.length, 3);
+  assert.equal(fits.length, building.stairs.length + 1, 'one fitting per stair and one for the bank and ticket machines');
+  for (const {
+    gate: [a, b],
+    flights,
+    lanes,
+  } of building.stairs) {
+    assert.equal(lanes.length, flights.length);
+    assert.ok(
+      Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1]) - flights.reduce((width, flight) => width + flight.width, 0)) < 1e-6,
+      'the full landing is open',
+    );
+  }
   building.stairs.forEach(({ hole }, i) => {
     const { low, high } = boundsOf(
         Object.values(fits[i].builders).filter(each => each?.positions),

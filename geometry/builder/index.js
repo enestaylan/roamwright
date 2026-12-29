@@ -14,6 +14,7 @@ export { HOUSE_PALETTE, tagGround, HOUSE_KEYS, KIT_KEYS, COURTYARD_PALETTE, KIT_
 export { ROOM, SIDE, SURFACE, CityFaces, OPEN_SKY, wallFrame, skyShare } from './city-surface.js';
 export { loftFaces, hoop } from './city-loft.js';
 export { layRing, layRound } from './city-round.js';
+export { layBentBoard, layBoard, laySheet, layTube, roundLine } from './city-tube.js';
 export { aimedFrame } from './aimed-frame.js';
 export { cutBuilderCells } from './builder-cells.js';
 export { placeBankedAt, placement, placeAt } from './placement.js';

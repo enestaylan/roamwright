@@ -140,6 +140,13 @@ test('the papers of a notice board stay within its frame, and more of them hang 
     const { x, y } = at(sheet);
     assert.ok(Math.abs(x) + sheet.wide / 2 < 1.24 && y - sheet.high / 2 > 0 && y + sheet.high / 2 < 1.2);
   }
+  // one in the middle of a hall is read from both its sides, each paper on the board and none within it
+  const sides = sheetsOf({ stands: true, both: true, full: 1 }).map(sheet => at(sheet).z);
+  assert.ok(sides.filter(z => z > 0).length > 5 && sides.filter(z => z < 0).length > 5, `${sides}`);
+  assert.ok(
+    sides.every(z => Math.abs(z) > 0.009 && Math.abs(z) < 0.03),
+    `${sides}`,
+  );
 });
 
 test('each kind of sheet draws something, none past its paper', () => {
