@@ -36,7 +36,14 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
     () => world.sky && world.houses?.light?.(1 - world.sky.env.day),
     seconds => world.sky && world.lamps?.update?.(seconds, 1 - world.sky.env.day),
     seconds => world.free?.pass(seconds),
-    seconds => world.people?.update(seconds, world.sky ? world.sky.env.lightDir : UP, world.sky?.getHour?.(), world.sky?.wind?.wind),
+    seconds =>
+      world.people?.update(
+        seconds,
+        world.sky ? world.sky.env.lightDir : UP,
+        world.sky?.getHour?.(),
+        world.sky?.wind?.wind,
+        world.sky?.env.rain,
+      ),
     () => world.trees?.update(page.elapsed),
     () => world.grass?.update(page.elapsed),
     seconds => onFrame(seconds, world),
