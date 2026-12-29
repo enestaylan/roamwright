@@ -42,6 +42,10 @@ const OVER_PAVING = [
   { width: 3, line: '46.3,16.4 58.5,16.5 82.3,16.7 104,18' }, // the car park by L
   { width: 3, line: '-4.5,68.7 0.1,69 28,71.7 38.3,79.5 52.8,98.5 90.7,102.1' }, // the lane by G
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
+  // over the lawn of the Mayfest, from the road to its far side
+  { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
+  { width: 3, line: '252,112 256,126 258,139.6' },
+  { width: 3, line: '230,122 214,108 196,98 184,92' },
 ];
 
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
@@ -62,6 +66,11 @@ const PARTS = [
     ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
     lawns: [{ count: 4, area: '4,190 19,190 19,232 4,232' }],
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
+  },
+  {
+    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 60 },
+    lawns: [{ count: 34, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
+    rings: '208,130 244,121 270,99 222,104',
   },
 ]; // prettier-ignore
 
