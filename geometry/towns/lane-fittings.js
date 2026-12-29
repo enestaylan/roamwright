@@ -1,11 +1,11 @@
 /**
  * What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by
- * its name; both open to the way the thing looks. {@link standBeside} sets any fitting in a row along a road, looking at it.
+ * its name; both open to the way the thing looks. {@link lookingAt} turns any
+ * fitting to a place.
  *
  * @level part
  * @module
  */
-import { placesAlong } from '../../math/plane/along-line.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
@@ -13,18 +13,14 @@ const SUNK = 0.35, // metres under the ground
   { all: ALL, bottom: BOTTOM } = SIDE;
 
 /**
- * A row of things beside a road, as its lamps are: rows for `buildFitting`, but for their height.
- * @param {number[][]} line The road's middle, `[x, z]` metres.
- * @param {{ off: number, every: number, from?: number } & object} form How far `off` its middle they stand, metres, to the right of the way along it or, below 0, to the left; `every` so
- *   many metres, the first `from` the line's beginning; and what each is, its `kind` with its own words.
- * @returns {{ x: number, z: number, ax: number, az: number, pick: number }[]} Each looks at the road.
+ * Turns a thing towards a place.
+ * @param {object & { x: number, z: number, to: number[] }} row As `buildFitting` takes it, but with what it looks at, `to`, `[x, z]`, in place of its way.
+ * @returns {object} The row with its way, `ax` and `az`.
  */
-export const standBeside = (line, { off, every, from = every / 2, ...thing }) =>
-  placesAlong(line, () => every, from).map(({ x, z, yaw }, i) => {
-    const side = Math.sign(off),
-      [alongX, alongZ] = [-Math.sin(yaw), -Math.cos(yaw)];
-    return { ...thing, x: x - alongZ * off, z: z + alongX * off, ax: -alongX * side, az: -alongZ * side, pick: (i * 0.618) % 1 };
-  });
+export function lookingAt({ to: [toX, toZ], ...row }) {
+  const far = Math.hypot(toX - row.x, toZ - row.z) || 1;
+  return { ...row, ax: (toZ - row.z) / far, az: (row.x - toX) / far };
+}
 
 // A bin on two wheels with a sloping lid, `[u, out]` its middle.
 function wheeledBin(faces, [u, out], { colour, lidColour, isOpen }) {
@@ -36,20 +32,6 @@ function wheeledBin(faces, [u, out], { colour, lidColour, isOpen }) {
   faces.use(SURFACE.paint, C(0x1c1d1e), 0.6);
   for (const side of [-0.23, 0.23]) faces.slab([u + side - 0.03, u + side + 0.03], [0, 0.18], [out - 0.36, out - 0.18], ALL);
 }
-
-/**
- * Sets things out on the ground there is.
- * @param {(object & { x: number, z: number, to?: number[] })[]} things As `buildFitting` takes them, but for their height; `to`, what one looks at, `[x, z]`, in place of its way.
- * @param {(x: number, z: number) => number} groundAt Metres.
- * @returns {object[]} Rows for `buildFitting`.
- */
-export const onGround = (things, groundAt) =>
-  things.map(({ to, ...thing }, i) => {
-    const { x, z, ax = 1, az = 0 } = thing,
-      far = to ? Math.hypot(to[0] - x, to[1] - z) : 1,
-      way = to ? { ax: (to[1] - z) / far, az: (x - to[0]) / far } : { ax, az };
-    return { pick: (i * 0.618) % 1, ...thing, ...way, y: groundAt(x, z) };
-  });
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const LANE_FITTINGS = Object.freeze({

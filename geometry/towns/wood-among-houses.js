@@ -17,6 +17,7 @@
  * @need the trees and shrubs of a quarter that stands in a wood, or of a park between streets
  * @module
  */
+import { PointBuckets } from '../ground/point-buckets.js';
 import { standWoods } from '../plants/wood-stands.js';
 import { clearGround } from './clear-ground.js';
 
@@ -33,10 +34,20 @@ export const KEPT_CLEAR = Object.freeze({
  * @param {ReadonlyArray<object>} [options.shrubs=[]] As many again of what stands between the stems.
  * @param {{ width: number, line: number[][] }[]} [options.roads=[]] The ways of the place, paths too. @param {number[][][]} [options.houses=[]] The outlines of its houses.
  * @param {(x: number, z: number) => boolean} [options.isSoft] Whether the ground there bears a plant: no paving, no water.
+ * @param {{ x: number, z: number, r: number }[]} [options.things=[]] Lamps, signs, benches, doors: nothing grows nearer than `r` metres.
  * @param {typeof KEPT_CLEAR} [options.clear=KEPT_CLEAR] @param {number} [options.seed=1]
  * @returns {{ trees: object[], shrubs: object[] }} As `standWoods` gives them.
  */
-export function standWoodsAmong({ trees, shrubs = [], roads = [], houses = [], isSoft = () => true, clear = KEPT_CLEAR, seed = 1 }) {
+export function standWoodsAmong({
+  trees,
+  shrubs = [],
+  roads = [],
+  houses = [],
+  isSoft = () => true,
+  things = [],
+  clear = KEPT_CLEAR,
+  seed = 1,
+}) {
   const [xs, zs] = [0, 1].map(axis => [...trees, ...shrubs].flatMap(({ points }) => points.map(point => point[axis]))),
     [x0, x1, z0, z1] = [Math.min(...xs) - 20, Math.max(...xs) + 20, Math.min(...zs) - 20, Math.max(...zs) + 20],
     isBy = points =>
@@ -52,9 +63,11 @@ export function standWoodsAmong({ trees, shrubs = [], roads = [], houses = [], i
     },
     isForTrees = clearGround({ ...place, ...clear.trees }),
     isForShrubs = clearGround({ ...place, ...clear.shrubs }),
+    stood = new PointBuckets(things, 8, ({ r }) => r),
+    isByThing = (x, z) => stood.some(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true),
     plants = standWoods([...trees, ...shrubs.map(row => ({ ...row, clear: 0 }))], {
       seed,
-      isOpen: (x, z, room) => (room ? isForTrees : isForShrubs)(x, z) && isSoft(x, z),
+      isOpen: (x, z, room) => (room ? isForTrees : isForShrubs)(x, z) && isSoft(x, z) && !isByThing(x, z),
     });
   return { trees: plants.filter(({ stand }) => stand < trees.length), shrubs: plants.filter(({ stand }) => stand >= trees.length) };
 }

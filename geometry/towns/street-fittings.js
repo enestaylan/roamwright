@@ -13,7 +13,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
  * @module
  */
 
@@ -30,6 +30,8 @@ import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
+import { ROAD_LAMPS } from './road-lamps.js';
+import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
@@ -57,7 +59,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
- *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
+ *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -406,6 +408,8 @@ const BUILDERS = {
   ...LANE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
+  ...ROAD_LAMPS,
+  ...ROAD_SIGNS,
   lid,
   gully,
   litter,
