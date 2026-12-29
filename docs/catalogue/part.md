@@ -9795,6 +9795,29 @@ rubbleHeap(into, { ahead: 4, wide: 3 });
 riprap(into, { ahead: 12, long: 30 }); // along a breakwater
 ```
 
+## Stacks of books or files, an end panel, sloped shelves for journals, a cart for returns
+
+`bookRun` of `geometry/props/stack-parts.js`. Shelves of a library, a cart for returns and a stand for current issues. A row of volumes fits one bay. A room with a painter for goods draws the same rows as stock.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { bookRun, shelfEnd, slopingRack, cartShelves } from 'roamwright/geometry/props/stack-parts.js';
+
+const hall = new GeometryBuilder();
+buildThing(hall, 'bookStack', { wide: 5.4, text: 'QA 76\nQA 90' });
+buildThing(new GeometryBuilder(), 'bookStack', { sides: 1, shelves: 4, high: 1.4, wood: 0xe4e2da }); // children's books
+buildThing(new GeometryBuilder(), 'bookStack', { wide: 1.8, goods: 'files', run: 8, full: 1 }); // records
+bookRun(new GeometryBuilder(), { full: 0.6 });
+shelfEnd(new GeometryBuilder(), { text: 'A - F' });
+slopingRack(new GeometryBuilder(), { rows: 2, high: 0.94 }); // sheet music
+buildThing(new GeometryBuilder(), 'journalRack', { wide: 2.4 });
+buildThing(new GeometryBuilder(), 'journalRack', { rows: 3, shows: ['plan'], full: 1 }); // maps
+cartShelves(new GeometryBuilder(), { tiers: 2 });
+buildThing(new GeometryBuilder(), 'bookCart', { full: 0.4 });
+buildThing(new GeometryBuilder(), 'bookCart', { metal: 0xd0d2cf, goods: 'boxes', tiers: 2 }); // supplies
+```
+
 ## Steam from a manhole, a pipe, a food cart
 
 `createSteam` of `rendering/effects/steam.js`. Steam that rises without end from where it is hot: a manhole in a street in winter, a pipe over a kitchen, the grill of a food cart, a cup. Soft puffs that widen, lean with the air and thin out, all in one draw and moved by the card alone; in a town of today they take the light of its screens and its lamps (`cityUniforms`).
