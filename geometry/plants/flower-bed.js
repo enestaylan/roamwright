@@ -18,7 +18,7 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { C } from '../builder/primitives.js';
 
 const PETALS = 6, // of an open flower
-  FULL = 10; // of each ring of a full head
+  FULL = 8; // of each ring of a full head
 
 /**
  * @param {object} o

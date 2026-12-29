@@ -178,7 +178,7 @@ export const flowersAt = groundAt => [
   ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
   ...BORDERS.map(({ points, blossoms }, i) => ({
     ...{ points, blossoms, groundAt, seed: i + 9 },
-    ...{ apart: 0.17, high: 0.27, head: 0.034, each: 5, layers: 3, leaves: 11, slim: 0.15 },
+    ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
   })),
 ];
 
