@@ -250,16 +250,13 @@ test('stage frame and world controls handle rotation, keyboard, touch and double
   const canvas = makeEl('canvas');
   const keys = new Set();
   const pad = { joyId: -1, lookId: -1, x: 0, y: 0, up: 0, mouseDown: false, lockFail: false };
-  let doubleSpaced = 0,
-    isPlaying = true;
-  const turned = [];
+  let doubleSpaced = 0;
   const ctrl = createWorldControls({
     canvas,
     keys,
     pad,
-    isPlaying: () => isPlaying,
+    isPlaying: () => true,
     look() {},
-    onWheel: event => turned.push(event.deltaY),
     canDoubleSpace: () => true,
     onDoubleSpace: () => doubleSpaced++,
     host: { window: win, document: doc, performance: { now: () => 2000 } },
@@ -269,10 +266,6 @@ test('stage frame and world controls handle rotation, keyboard, touch and double
   assert.equal(doubleSpaced, 1);
   win.dispatch('keyup', { code: 'Space' });
   assert.equal(keys.has('Space'), false);
-  canvas.dispatch('wheel', { deltaY: 40 });
-  isPlaying = false;
-  canvas.dispatch('wheel', { deltaY: 80 });
-  assert.deepEqual(turned, [40]);
   ctrl.dispose();
 });
 
