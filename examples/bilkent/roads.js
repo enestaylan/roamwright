@@ -6,7 +6,6 @@ import { wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
-import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
@@ -14,13 +13,10 @@ import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
+import { KERB, PAINT, paintedOnRoads } from './road-looks.js';
 
 const HEART = [-30, 60],
-  REACH = 330, // metres from the heart within which the roads are drawn in full
-  YELLOW = 0xc9a03a;
-
-/** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
-export const KERB = 0.13;
+  REACH = 330; // metres from the heart within which the roads are drawn in full
 
 const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1]) < reach,
   roads = ROUND_ROADS.filter(({ line }) => line.some(point => isNear(point))),
@@ -42,6 +38,11 @@ const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])),
     }),
   blocksBy = points => blocks.filter(line => isBy(points, { line }));
 
+// Bays kept for the disabled: the two or three of a car park that are nearest to a door.
+const KEPT = readMapLine(
+    '-169.0,216.3 -166.5,216.6 -164.0,216.9 130.7,-209.6 131.0,-212.1 -62.0,377.2 47.6,21.4 50.1,21.4 146.7,177.2 149.2,177.2 151.7,177.3 -109.7,59.8 -109.8,62.3 124.3,-72.6 147.2,74.2 149.7,74.1 152.2,74.0 -217.8,198.3 -217.5,200.8 -218.1,195.9 -217.2,203.3 -218.4,193.4',
+  ),
+  isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
 const layLots = isAnew =>
   PARKING.map(readMapLine)
@@ -52,7 +53,7 @@ const layLots = isAnew =>
         near = blocksBy(points),
         isFree = (x, z) =>
           !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
-      return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+      return carPark({ points, aisles, isFree, rise: -KERB, under: PAINT.under, arrows: 23, isKept, fits: isAnew ? null : fitting[i] });
     });
 const lots = layLots(false);
 /** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
@@ -83,12 +84,12 @@ for (const { x, z, way } of BAYS) {
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
     continue;
   const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED });
-  if (stood) between.push(stood);
+  if (stood) between.push([...stood, way]);
 }
 const isLamp = i => i % 4 === 2;
-/** The young trees of the car parks, and the lamps that stand between them, `[x, z]`. */
+/** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
 export const LOT_TREES = between.filter((_, i) => !isLamp(i)).map(([x, z]) => ({ x, z })),
-  LOT_LAMPS = between.filter((_, i) => isLamp(i));
+  LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
 
 // Where a lane comes into a big car park, `[x, z]` and the way it runs there.
 function gateOf(points) {
@@ -159,10 +160,14 @@ export function avenue() {
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
  * @returns {number} 0 to 1.
  */
-export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+export const takenAt = ({ x, z, isKept: isHeld }) =>
+  isHeld ? 0.3 : 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
 
-/** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
-export function onRoads() {
+/**
+ * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.
+ * @returns {object[]} Areas over those of the roads: their lines (`road-looks.js`), bays, trees' beds, gullies and covers.
+ */
+export function onRoads(crossings) {
   // no line runs across another road's mouth, and what follows a kerb ends where that turns off
   const boxes = new Map(
       streets.map(road => {
@@ -177,17 +182,7 @@ export function onRoads() {
       return true;
     };
   return [
-    ...streets.flatMap(road => {
-      const { line, width, isOneWay } = road,
-        own = (row, spare) => {
-          const isOpen = isAlone(road, spare);
-          return roadMarks([{ line, rise: -KERB, ...row }]).filter(mark => mark.line.every(([x, z]) => isOpen(x, z)));
-        };
-      return [
-        ...(width >= 6 ? own({ width: 0.12, dash: [3, 5], wear: 0.45 }, 0.6) : []),
-        ...(isOneWay ? own({ at: [-(width / 2 - 0.25)], width: 0.1, dash: [6, 0.01], colour: YELLOW, wear: 0.55 }, 4.5) : []),
-      ];
-    }),
+    ...paintedOnRoads(isAlone, crossings),
     // no line of a bay runs over the kerb where the corner of a car park is round
     ...lots.flatMap(({ marks }) => marks).filter(({ line, points = line }) => points.every(([x, z]) => isAsphalt(x, z))),
     ...LOT_TREES.filter(({ x, z }) => isAsphalt(x, z)).map(({ x, z }) => ({

@@ -95,7 +95,7 @@ function drawPlainer(mesh, own, plainer) {
  *   `seated: null` nobody sits in any of them.
  * @param {number} [o.capacity=260] The most of one kind.
  * @param {string | null} [o.says=null] What the signs of its buses and trams say (`createVehicleMaterial`); else each a line and a place of its own.
- * @param {string[] | null} [o.plates=null] What their number plates say, one for each by its `seed`; else drawn for each.
+ * @param {string[] | null} [o.plates=null] What their number plates say, one for each by its `seed`, as `createVehicleMaterial` takes them; else drawn for each.
  * @param {typeof FLEET_REACH} [o.reach] How far each level reaches.
  * @param {(mesh: THREE.InstancedMesh, tinted: boolean) => Promise<unknown>} [o.warm] Readies the card for panes one sees through and for who sits
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.

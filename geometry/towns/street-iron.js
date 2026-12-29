@@ -110,7 +110,7 @@ export const STREET_IRON = Object.freeze({
           [a, b] = [(-dout / far) * wide, (du / far) * wide];
         faces.face([[u0 + a, 0.0045, o0 + b], [u1 + a, 0.0045, o1 + b], [u0 - a, 0.0045, o0 - b], [u1 - a, 0.0045, o1 - b]]); // prettier-ignore
       };
-    faces.use(SURFACE.marking, colour === undefined ? MARKS[Math.floor(pick * 31) % MARKS.length] : C(colour), 0.6);
+    faces.use(SURFACE.marking, colour === undefined ? MARKS[Math.floor(pick * 31) % MARKS.length] : C(colour), 0.6, 0);
     let [u, out] = [-long / 2, 0];
     while (u < long / 2 - 0.3) {
       const to = [u + 0.36 + 0.24 * random(), out + 0.1 * (random() - 0.5)];

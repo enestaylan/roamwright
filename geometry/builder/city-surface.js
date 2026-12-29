@@ -26,7 +26,7 @@ export const SURFACE = Object.freeze({
   flags: 7,
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
-  marking: 10,
+  marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
   slate: 12,
   wood: 13,

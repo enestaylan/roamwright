@@ -67,6 +67,11 @@ void cityCourses(vec2 q, vec4 laid, float panel, float pattern, out vec2 f, out 
     cell = q / laid.y;
     cell.x += 0.5 * mod(floor(cell.y), 2.0);
     whole = vec3(0.0);
+  } else if (pattern == 4.0) {
+    // six-sided pavers: the nearer of two grids of middles, and how far its side is
+    vec2 p = q / laid.y, r = vec2(1.0, 1.7320508), a = mod(p, r) - 0.5 * r, b = mod(p - 0.5 * r, r) - 0.5 * r, at = dot(a, a) < dot(b, b) ? a : b;
+    f = vec2(0.5 - max(abs(at.x), dot(abs(at), vec2(0.5, 0.8660254))), 0.5); stone = floor((p - at) * 2.0 + 0.5); whole = vec3(0.0);
+    return;
   } else {
     float pitch = pattern == 1.0 ? (panel > 0.0 ? panel : laid.x) * 2.0 : panel;
     vec2 centre = pitch > 0.0 ? floor(q / pitch) + 0.5 : vec2(0.0);
@@ -272,10 +277,11 @@ const grounds = /* glsl */ `
     vec2 half2 = mix(vec2(0.45, 2.2 + 2.6 * fract(h * 31.0)), vec2(1.9, 0.6 + 0.6 * fract(h * 13.0)), turn), d2 = abs(f) - half2; float edge = max(d2.x, d2.y) + (mid.g - 0.5) * 0.05;
     if (h > 0.74) { float inside = 1.0 - smoothstep(-pixel, pixel, edge), tar = 1.0 - smoothstep(0.014, 0.022 + pixel, abs(edge));
       tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside * (1.0 - 0.6 * smoothstep(0.05, 0.25, pixel))); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
-    // hair cracks where the road is old, and here and there the thin line of tar that closed one
-    float old = smoothstep(0.55, 0.7, vast.r), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(0.58, 0.64, vast.g), seal = 0.0;
-    if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a) * sealed;
-    tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * seal; cityGloss += seal * 0.18;
+    // hair cracks where the road is old, and here and there the thin line of tar that closed one; an outworn road has more of both, its tar blacker, and its stones lie bare
+    float spent = smoothstep(0.6, 0.9, wear), old = mix(smoothstep(0.55, 0.7, vast.r), 1.0, spent), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(mix(0.58, 0.5, spent), mix(0.64, 0.6, spent), vast.g), seal = 0.0;
+    if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06 + 0.05 * spent * (vec2(mid.r, mid.b) - 0.5)).a) * sealed;
+    tone *= 1.0 - mix(0.3, 0.45, spent) * crack * near; tone *= 1.0 - mix(0.26, 0.42, spent) * seal; cityGloss += seal * 0.18;
+    tone *= 1.0 + spent * near * (0.15 * (stones - 0.3) + 0.14 * (fine.b - 0.5));
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('flags')}) {
@@ -364,7 +370,8 @@ const grounds = /* glsl */ `
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
     float gone = smoothstep(0.5, 0.72, mid.r * 0.36 + fine.g * 0.22 + broad.r * 0.3 + wear * 0.3 - 0.02);
-    body = mix(body, vec3(0.095, 0.092, 0.088) * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
+    // (the seed says how bright that road is; a dark one where it says nothing)
+    body = mix(body, (seed > 0.5 ? vec3(1.0, 0.975, 0.93) * seed * 0.004 : vec3(0.095, 0.092, 0.088)) * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
   } else if (${is('felt')}) {
     float c = q.x / 1.02, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 1.02, 0.012, pixel), pool = smoothstep(0.52, 0.66, broad.g);
     tone *= (0.72 + 0.5 * broad.r) * (0.88 + 0.24 * mid.r) * (0.92 + 0.16 * fine.g) * (1.0 + 0.24 * joint) * (1.0 - 0.13 * pool) * (0.94 + 0.12 * cityHash(vec2(floor(c), seed)));

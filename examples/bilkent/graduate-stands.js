@@ -5,6 +5,7 @@
  */
 import { createGraduate } from './graduate.js';
 import { spots } from './place.js';
+import { BOWL_LIGHTS } from './things.js';
 
 /** Him in his place, in the words of `standPerson`. */
 export const graduateStands = {
@@ -12,7 +13,7 @@ export const graduateStands = {
   make: bodies => createGraduate({}, { bodies }),
   at: spots['statue-man'],
   high: 1.95,
-  lamps: { beside: [{ x: -26, y: 3.6, z: 24.2, light: 16 }] }, // the bowl on its post at his left
+  lamps: { beside: [{ ...BOWL_LIGHTS[1], light: 16 }] }, // the bowl on its post at his left
   heeds: {
     seed: 0.37,
     near: 4,
