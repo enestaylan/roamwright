@@ -8,6 +8,7 @@ import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { CROWD_DYE, CROWD_PANTS, PAINTED_SKIN } from '../geometry/people/crowd-weld.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
+import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { wardrobeOf } from '../geometry/people/peoples-today.js';
 import { STREET_TRADES, tradesOf } from '../geometry/people/street-trades.js';
@@ -131,4 +132,42 @@ test('who is told a look by its name has that, and works in the street by their 
   assert.equal(named({ role: 'serve' }), 'waiter');
   assert.ok(!STREET_TRADES.some(({ name }) => name === named({ role: 'walk', look: 'nobody here' })));
   assert.throws(() => tradesOf('juggler'), /Unknown trade/);
+});
+
+test('a look met only out of doors is on nobody who is in a room, whatever they do there', () => {
+  const { looks, byRole } = todaysCrowd({ looks: TODAY_LOOKS.map(look => ({ ...look, onlyOutside: look.does.includes('phone') })) }),
+    outside = new Set(TODAY_LOOKS.filter(({ does }) => does.includes('phone')).map(({ name }) => name)),
+    place = createCrowdDresser({ looks, byRole }).dress({ kind: 'city' }),
+    worn = member =>
+      Array.from({ length: 400 }, (_, i) => looks[place.lookOf(member, i, (index, _salt, list) => list[index % list.length])][0]);
+  for (const role of ['walk', 'sit', 'talk', 'draw'])
+    assert.ok(
+      worn({ role, inRoom: true }).every(name => !outside.has(name)),
+      role,
+    );
+  assert.ok(worn({ role: 'phone' }).every(name => outside.has(name)));
+  const same = todaysCrowd().byRole;
+  assert.ok(
+    Object.keys(same).every(role => !role.endsWith('indoors')),
+    'nothing is told twice where all are met everywhere',
+  );
+});
+
+test('who is dressed for sport wears nothing else, sits or walks as they may, and nobody else wears that', () => {
+  const { looks, byRole } = todaysCrowd({ looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }) }),
+    forSport = new Set(STUDENT_LOOKS.filter(({ does }) => does.includes('sport')).map(({ name }) => name)),
+    place = createCrowdDresser({ looks, byRole }).dress({ kind: 'city' }),
+    share = member =>
+      Array.from({ length: 300 }, (_, i) => looks[place.lookOf(member, i, (index, _salt, list) => list[index % list.length])][0]).filter(
+        name => forSport.has(name),
+      ).length / 300;
+  for (const role of ['walk', 'sit', 'talk'])
+    assert.deepEqual([share({ role, dressedFor: 'sport', inRoom: true }), share({ role })], [1, 0], role);
+  assert.equal(looks.length - forSport.size, 22, 'they take the place of no other look');
+  const town = todaysCrowd(),
+    street = createCrowdDresser({ looks: town.looks, byRole: town.byRole }).dress({ kind: 'city' });
+  assert.ok(
+    street.lookOf({ role: 'walk', dressedFor: 'sport' }, 3, (_index, _salt, list) => list[0]) >= 0,
+    'as those who walk, where no look is for it',
+  );
 });

@@ -4,6 +4,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { restOfHouse } from '../motion/towns/rest-of-house.js';
 import { shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 
@@ -77,6 +78,58 @@ test('a row that names no room, or nothing anybody does, is told of', () => {
   assert.throws(() => peopleIndoors(building, [{ room: 'class', does: 'juggle' }]), /juggle/);
 });
 
+const STUDIO = readBuilding({
+  name: 'Studio',
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [
+    { height: 3.4, rooms: { cut: 'z', at: [9], parts: [
+      { cut: 'x', at: [9], parts: [
+        { name: 'show', use: 'gallery', doors: ['corridor'] },
+        { name: 'gym', use: 'gym', doors: ['corridor'] },
+      ] },
+      { name: 'corridor', use: 'studyCorridor', doors: [{ at: [0, 10.5] }] },
+    ] } },
+  ],
+}); // prettier-ignore
+
+test('they stand before what is shown, run on belts, serve at a place of their own and queue before it', () => {
+  const [told] = peopleIndoors(STUDIO, [
+      { room: 'show', does: 'look', share: 1 },
+      { room: 'gym', does: 'run', share: 1 },
+      { room: 'corridor', does: 'make', spots: [[8, 11, Math.PI]], many: 1, busy: 20 },
+      { room: 'corridor', line: [[8, 10], [11, 10]], serves: 10, many: 3 }, // prettier-ignore
+      { does: 'pass', many: 4 },
+    ]),
+    rests = new Set(told.stays.map(({ rest }) => rest));
+  assert.deepEqual([...rests].sort(), ['look', 'make', 'run']);
+  assert.ok(told.doors.length >= 2, 'the only door is gone in at and out by');
+  const people = createPlacePeople(told);
+  people.update(1 / 20, 12);
+  assert.ok(people.figures.some(({ play }) => play?.as === 'make'));
+  for (let i = 0; i < 2400; i++) people.update(1 / 20, 12);
+  const running = people.figures.filter(({ speed, ground, out }) => out === 1 && speed > 1.9 && ground > 0.1);
+  assert.ok(running.length > 0, 'somebody runs on a belt');
+  assert.ok(
+    running.every(({ dressedFor }) => dressedFor === 'sport'),
+    'and none of them in what they came in',
+  );
+  const [one] = running,
+    [x, z] = [one.ax, one.az];
+  people.update(1 / 20, 12);
+  assert.ok(Math.hypot(one.ax - x, one.az - z) < 1e-6, 'and stays where the belt is');
+});
+
+test('who dozes keeps a seat apart, and nobody else is given it', () => {
+  const [told] = peopleIndoors(building, [
+      { room: 'class', does: 'lecture', share: 1 },
+      { room: 'class', does: 'doze', many: 2 },
+      { does: 'pass', many: 2 },
+    ]),
+    asleep = told.stays.filter(({ at }) => at.doze);
+  assert.equal(asleep.length, 2);
+  for (const { spots: [own] } of asleep)
+    assert.equal(told.stays.flatMap(({ spots }) => spots).filter(({ x, z }) => x === own.x && z === own.z).length, 1);
+}); // prettier-ignore
 test('two houses on one storey have their own people, and one goes out of a house of one door by that door', () => {
   const parted = readBuilding({
       name: 'Row',
@@ -183,7 +236,7 @@ test('they queue before a counter and walk round what stands in the middle, alon
     along = [[[4, 10], [10, 10], [10, 3], [4, 3], [4, 10]]], // prettier-ignore
     [told] = peopleIndoors(cafe, [
       { room: 'hall', does: { drink: 1 }, share: 1, along },
-      { room: 'hall', does: 'queue', line: [[1, 6], [3.6, 6]], serves: 6, many: 5 }, // prettier-ignore
+      { room: 'hall', does: 'wait', line: [[1, 6], [3.6, 6]], serves: 6, many: 5 }, // prettier-ignore
     ]),
     people = createPlacePeople({ ...told, hour: 12 });
   assert.equal(told.queues.length, 1);
@@ -195,4 +248,13 @@ test('they queue before a counter and walk round what stands in the middle, alon
       if (out === 1 && speed > 0.2) assert.ok(told.isFree(ax, az), `${ax.toFixed(1)}, ${az.toFixed(1)}`);
   }
   assert.ok(queued > 1, `${queued} stood in the queue`);
+});
+
+test('rooms no row tells of have people by their use, some of them none, and those told of keep their own', () => {
+  const rows = [{ storey: 0, room: 'class', does: 'lecture' }],
+    usual = { classroom: { does: 'study', share: 0.2 } };
+  assert.deepEqual(restOfHouse(building, rows, usual), []);
+  assert.deepEqual(restOfHouse(building, [], usual), [{ does: 'study', share: 0.2, storey: 0, room: 'class' }]);
+  const chosen = Array.from({ length: 30 }, (_, seed) => restOfHouse(building, [], { classroom: [usual.classroom, null] }, seed).length);
+  assert.ok(chosen.includes(0) && chosen.includes(1));
 });

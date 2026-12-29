@@ -10,11 +10,16 @@ import * as b from './buildings/b.js';
 import * as coffeeHouse from './buildings/coffee-house.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
+import * as fa from './buildings/fa.js';
+import * as fb from './buildings/fb.js';
+import * as fc from './buildings/fc.js';
+import * as fd from './buildings/fd.js';
 import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
+import * as mescit from './buildings/mescit.js';
 import * as nanotam from './buildings/nanotam.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
@@ -34,11 +39,16 @@ export const BUILDINGS = {
   'coffee-house': coffeeHouse,
   eb,
   ee,
+  fa,
+  fb,
+  fc,
+  fd,
   ff,
   'food-court': foodCourt,
   g,
   l,
   marmara,
+  mescit,
   nanotam,
   'rectorate-ea': rectorate,
   sa,

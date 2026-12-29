@@ -28,7 +28,7 @@ export const rows = [
     hours: GUESTS,
     along,
   },
-  { room: 'hall', does: 'queue', line: QUEUE, serves: 28, many: 4, hours: LINE },
+  { room: 'hall', does: 'wait', line: QUEUE, serves: 28, many: 4, hours: LINE },
 ];
 
 /** Posts of `housePosts`. */
