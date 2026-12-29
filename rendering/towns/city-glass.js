@@ -71,11 +71,13 @@ const shade = /* glsl */ `
   int trade = int(mod(seed, 16.0) + 0.5); float own = b; // a shop numbers its room by its goods (city-shops.js)
   // what stands in the room comes first, flat shapes at two depths: where one is met the wall behind it is not worked out
   bool met = false;
-  bool plainly = uPlain > 0.5 || (fine < 0.08 && !(${is('shop')} || ${is('lobby')})); // too far off to tell what stands there
+  // too far off to tell what stands there: each room from a distance of its own, so that no line runs through a street where they begin
+  bool plainly = uPlain > 0.5 || fine < 0.1 + 0.3 * e, open_ = ${is('shop')} || ${is('lobby')};
+  float highest = ${is('home')} ? 1.6 : open_ ? 9.0 : 1.25; // metres: what stands there is no higher, and who looks up from the street sees over it
   for (int i = 0; i < 2 && !plainly; i++) {
     float deep = (${is('shop')} ? (i == 0 ? 0.5 : 2.7) : (i == 0 ? 0.9 + a : 2.4 + b)) / ROOM.z, far = deep / d.z;
     if (far >= tm) continue;
-    vec2 at = (vec2(o.xy) + d.xy * far) * ROOM.xy; vec3 thing = vec3(0.0); float there = 0.0;
+    vec2 at = (vec2(o.xy) + d.xy * far) * ROOM.xy; if (at.y > highest) continue; vec3 thing = vec3(0.0); float there = 0.0;
     if (${is('home')}) {
       if (i == 0 && b > 0.35) { // a plant in its pot on the sill side
         vec2 l = (at - vec2(ROOM.x * (0.3 + 0.4 * e), 0.95)); float r = length(l * vec2(1.0, 0.8)), leaf = step(r, 0.24 + 0.14 * sin(atan(l.y, l.x) * 9.0 + a * 9.0));
@@ -153,7 +155,7 @@ const shade = /* glsl */ `
   vec3 before = cloth * (uDaylight * (0.1 + 0.9 * sky) * 0.34 + warm * lit * (0.12 + 0.42 * uNight));
   seen = mix(seen, before, hung * (1.0 - thin));
   // from afar a room is a dark hole with a little of its own colour
-  seen = mix(seen, mix(seen, day * 0.16 + warm * lit * 0.24, ${is('shop')} || ${is('lobby')} ? 0.2 : 0.8), 1.0 - fine);
+  seen = mix(seen, mix(seen, day * 0.16 + warm * lit * 0.24, open_ ? 0.45 : 0.8), 1.0 - fine);
   // a curtain wall: solid between the storeys, thin bars between the panes
   paneSolid = vec4(0.0);
   if (${is('curtain')}) {
