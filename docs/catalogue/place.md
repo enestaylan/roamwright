@@ -764,7 +764,7 @@ attachWorker({ jobs: { ...worldJobs(), ...farCountryJobs(() => ({
 })) } });
 ```
 
-**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A real face on whoever of a crowd stands near
 
@@ -2484,6 +2484,19 @@ flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it i
 
 **Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1.
 
+## Roads far off with traffic on them, by day and at night
+
+`planFarTraffic` of `geometry/towns/far-traffic.js`. The traffic on the roads of a far country: roads joined end to end into long ways, and vehicles spread over them, each with its way, its place and its pace. Where each is at a moment the shader works out (`createFarTraffic`, rendering/towns/far-traffic.js), so that thousands drive without a line of script a frame. Worker-safe.
+
+```js
+import { planFarTraffic } from 'roamwright/geometry/towns/far-traffic.js';
+
+const { ways, cars } = planFarTraffic({ roads: [{ width: 11, cars: 20, lines: [[[700, 0], [3000, 200]]] }], heightAt: () => 0 });
+cars.length / 4; // 46 vehicles
+```
+
+**Gives back:** `ways`: `count` rows of `WAY_POINTS` points evenly along each, `x, y, z` and the way's length, metres. For each vehicle its row, its place on it (0 to 1), its speed in metres a second, under 0 against the way, and how far right of the middle it keeps; and its colour, with 255 for a large one.
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -3456,6 +3469,20 @@ people.update(1 / 60, 9); // each frame, at nine in the morning
 ```
 
 **Gives back:** One `createPlacePeople`, as `movers` gives them. **Shown by:** [istanbul-1580/day.js](../../examples/istanbul-1580/day.js).
+
+## Traffic on roads far off
+
+`createFarTraffic` of `rendering/towns/far-traffic.js`. Draws the traffic of `planFarTraffic`: by day small bodies that drive along the far roads, at night their lamps, white coming and red going. Two draws and no script a frame but the clock.
+
+```js
+import { planFarTraffic } from 'roamwright/geometry/towns/far-traffic.js';
+import { createFarTraffic } from 'roamwright/rendering/towns/far-traffic.js';
+
+const traffic = createFarTraffic({ parent: worldGroup, ...planFarTraffic({ roads, heightAt }), uniforms: { uNight }, pointScale });
+traffic.update(seconds);
+```
+
+**Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
 
 ## Trees over a land, near and far
 

@@ -81,7 +81,7 @@ test('a worker builds each part of a country from one telling', () => {
   const job = farCountryJobs(() => {
     told++;
     return {
-      ...{ hole: HOLE, reach: 5000, heightAt: hill, tiers: [2000] },
+      ...{ hole: HOLE, reach: 5000, heightAt: hill, tiers: [2000, 2400] },
       covers: { wood: [[[600, -400], [1500, -400], [1500, 600], [600, 600]]] }, // prettier-ignore
       roads: [{ width: 10, lamps: 50, lines: [[[-2000, 700], [2000, 700]]] }], // prettier-ignore
       houses: { boxes: [{ x: -900, z: 0, long: 20, deep: 12, turn: 0, storeys: 5, look: 'flats' }, { x: 3000, z: 0, long: 20, deep: 12, turn: 0, storeys: 5, look: 'flats' }] }, // prettier-ignore

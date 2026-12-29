@@ -53,7 +53,13 @@ const landColour = /* glsl */ `
   vec2 lean = (broad.gb * 0.55 + fine.gb * 0.22) * dry;
   normal = normalize(normal - (viewMatrix * vec4(lean.x, 0.0, lean.y, 0.0)).xyz);
 `,
-  comeOut = 'gl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, uShown);';
+  // however thick the haze, some of the land's own light comes through, as it does from the hills behind it
+  hazed = /* glsl */ `
+  vec3 landOwn = gl_FragColor.rgb;
+  #include <fog_fragment>
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, landOwn, 0.2 * smoothstep(4000.0, 11000.0, vFogDepth));
+  gl_FragColor.rgb = mix(fogColor, gl_FragColor.rgb, uShown);
+`;
 
 /**
  * @param {object} o
@@ -98,7 +104,7 @@ export function paintedLand({ positions, normals, index, dots, size, sheet, unif
         '#include <emissivemap_fragment>',
         'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.66, 0.36) * max(painted.a - 0.52, 0.0) * uNight * 0.9;',
       )
-      .replace('#include <fog_fragment>', `#include <fog_fragment>\n${comeOut}`);
+      .replace('#include <fog_fragment>', hazed);
   };
   const mesh = new THREE.Mesh(geometry, material);
   mesh.matrixAutoUpdate = false;

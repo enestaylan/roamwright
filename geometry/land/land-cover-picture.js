@@ -41,7 +41,7 @@ export const LAND_COVERS = Object.freeze({
 });
 
 /** Grassland on dry hills: `dry` and `sere` in broad patches, `green` in the hollows, `bare` where it is steep, `worn` on the ribs. */
-export const OPEN_LAND = Object.freeze({ dry: 0xa3905f, sere: 0x8c8354, green: 0x6f7841, bare: 0xa88d68, worn: 0xb59f78 });
+export const OPEN_LAND = Object.freeze({ dry: 0xa3905f, sere: 0x978a5a, green: 0x7b7d49, bare: 0xa88d68, worn: 0xb59f78 });
 
 const ROAD = 0x77756f, // asphalt that has lain long in the sun
   TRODDEN = 0x6d6857, // what lies close round a house, in its shade

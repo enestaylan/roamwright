@@ -95,17 +95,18 @@ function build(world) {
     parked = createLineRoad({ lines: [], standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
   const buses = life.show(world, kit.glass);
-  const country = createFarCountry({
-    parent: group,
-    workers,
-    uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake },
-    renderer,
-    camera,
-  });
-  world.followLevel({ houses: true }, country.setLevel);
   let stands = false,
     clock = 0;
-  Promise.all([trees.ready, parked.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true));
+  const near = Promise.all([trees.ready, parked.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true)),
+    country = createFarCountry({
+      parent: group,
+      workers,
+      after: near,
+      uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake },
+      renderer,
+      camera,
+    });
+  world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);

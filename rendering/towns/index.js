@@ -20,4 +20,5 @@ export { createStreetPeopleMaterial } from './street-people-material.js';
 export { settlementDetail } from './settlement-detail.js';
 export { TOWN_TREES, createSettlementOrders } from './settlement-orders.js';
 export { createFarHouses } from './far-houses.js';
+export { createFarTraffic } from './far-traffic.js';
 export { createFarCountry } from './far-country.js';

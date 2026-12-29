@@ -16,6 +16,7 @@ import { COUNTRY } from './hold.js';
 const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque'], // as the data numbers them
   FROM = { houses: 420, trees: 480 }, // metres from the square: what stands nearer is the campus's own
   LAMPS = { road: 42, street: 60 }, // metres from one street lamp to the next
+  CARS = { road: 9, street: 1.6 }, // on a kilometre of it
   TRACK = 0xb9a580,
   SEAM = 380; // metres over which the land goes from the campus's own heights to these
 
@@ -43,10 +44,10 @@ export function aroundCampus() {
     return bareLand(x, z) * (1 - share) + wide.heightAt(x, z) * share;
   }
   return {
-    ...{ hole, reach, colour, heightAt, seed: 11, tiers: [3200] },
+    ...{ hole, reach, colour, heightAt, seed: 11 },
     covers: Object.fromEntries(Object.entries(COVER).map(([kind, text]) => [kind, lines(text)])),
     roads: ROADS.map(({ kind, width, lines: text }) => ({
-      ...{ width, lines: lines(text), lamps: LAMPS[kind] },
+      ...{ width, lines: lines(text), lamps: LAMPS[kind], cars: CARS[kind] },
       ...(kind === 'track' && { colour: TRACK, glow: 0 }),
     })),
     houses: {

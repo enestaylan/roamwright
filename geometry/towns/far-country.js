@@ -20,10 +20,12 @@
 import { midwardSheet } from '../../math/land/drawn-in-picture.js';
 import { planFarWoods } from '../plants/far-woods.js';
 import { buildFarHouses } from './far-houses.js';
+import { planFarTraffic } from './far-traffic.js';
 import { landCoverPicture } from '../land/land-cover-picture.js';
 import { ringLand } from '../land/ring-land.js';
 
-const SECTORS = 8,
+const TIERS = [1050, 3200],
+  SECTORS = 8,
   NEAR = 900, // metres within which the picture of the ground is about as fine as in its middle
   DRAWN = 768; // dots of the picture by which the woods know the ground
 
@@ -32,9 +34,9 @@ const SECTORS = 8,
  * @property {{ x0: number, z0: number, x1: number, z1: number }} hole Where the finer land lies, metres. @property {number} reach Metres from its middle to the end of the far land.
  * @property {(x: number, z: number) => number} heightAt
  * @property {number} [colour] The finer land's at the hole's edge, `0xrrggbb`.
- * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them.
+ * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
  * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house or a tree may stand there.
- * @property {number[]} [tiers=[3200]] Distances at which one file of houses and trees ends and the next begins: what lies past the last is given up first by a slow device.
+ * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
  * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
  * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`. @property {number} [seed=0]
  */
@@ -43,10 +45,10 @@ const SECTORS = 8,
  * Names the files in which houses and trees are kept: a file is drawn or left out as a whole.
  *
  * @param {object} o
- * @param {FarCountry['hole']} o.hole @param {number[]} [o.tiers=[3200]] As a `FarCountry` has them.
+ * @param {FarCountry['hole']} o.hole @param {number[]} [o.tiers=TIERS] As a `FarCountry` has them.
  * @returns {(x: number, z: number) => string} The file of a place: its ring, the nearest 0, and its eighth of the round, from the east by the south: `0/3`.
  */
-export function farFiles({ hole, tiers = [3200] }) {
+export function farFiles({ hole, tiers = TIERS }) {
   const [mx, mz] = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2];
   return (x, z) => {
     const sector = Math.floor(((Math.atan2(z - mz, x - mx) / (Math.PI * 2) + 1) % 1) * SECTORS),
@@ -106,7 +108,7 @@ function lampsAlong({ roads = [], heightAt, hole, isFree = () => true }) {
 /**
  * @param {() => FarCountry} told Read once in each worker, when it is first asked for a part.
  * @returns {Record<string, (input: { part: string, size?: number, from?: number, to?: number }) => object>} The job `far country` for `attachWorker`. Its parts: `land`, the rows
- *   `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps` and `crests`.
+ *   `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`.
  */
 export function farCountryJobs(told) {
   let country, houses, picture;
@@ -143,6 +145,10 @@ export function farCountryJobs(told) {
         };
       }, // prettier-ignore
       lamps: () => ({ positions: lampsAlong(read()) }),
+      traffic() {
+        const { roads = [], heightAt, hole, seed } = read();
+        return planFarTraffic({ roads, heightAt, hole, seed });
+      },
       crests: () => crestWalls(read()),
     };
   return { 'far country': input => parts[input.part](input) };
