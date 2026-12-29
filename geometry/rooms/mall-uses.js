@@ -26,6 +26,7 @@ const STEP = 1.95, // metres from one wall shelf to the next
   wallRun = told => [shelved('left', told), shelved('right', told)],
   tall = { high: 2.2, shelves: 6, wide: 1.8, deep: 0.32 },
   pay = (at = 0.5, off = 1) => ({ thing: 'shopCounter', against: 'back', along: at, off }),
+  walnut = 0x7a5638,
   plant = { thing: 'pottedPlant', against: 'back', along: 0.03 },
   // large pictures over what stands along a wall
   pictures = (against, up = 2.45, every = 3.6) => ({
@@ -164,7 +165,7 @@ export const MALL_USES = {
   furnitureShop: [
     pay(0.5, 0.94),
     ...[0.2, 0.8].map(across => ({
-      ...{ thing: 'table', along: [across, 0.45], rows: [2, 4], beside: 2.8, aisle: 3, told: { wide: 1.9, deep: 0.95, wood: 0x7a5638 } },
+      ...{ thing: 'table', along: [across, 0.45], rows: [2, 4], beside: 2.8, aisle: 3, told: { wide: 1.9, deep: 0.95, wood: walnut } },
       ...{ seats: 'paddedChair', sides: 2, bears: [['bowl', 0, 0]], laid: 0.7 },
     })),
     { thing: 'bed', along: [0.5, 0.35], rows: [3, 3], beside: 1.4, aisle: 1.6 },

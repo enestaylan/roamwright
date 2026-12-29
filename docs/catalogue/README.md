@@ -1172,6 +1172,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled](geometry-land-g-l.md#the-two-sides-of-a-gully-a-riverbank-a-low-ridge-beside-a-road-a-line-that-is-not-ruled): `besideLine`
 - [the wall round a round court or an arena, with bays and pilasters](geometry-towns-m-r.md#the-wall-round-a-round-court-or-an-arena-with-bays-and-pilasters): `roundWall`
 - [the walls of a cleft, a cliff with deep cracks](geometry-rooms.md#the-walls-of-a-cleft-a-cliff-with-deep-cracks): `splitCrag`
+- [the walls of a pit dug in the ground, or a hem round the border of a piece of land](geometry-ground.md#the-walls-of-a-pit-dug-in-the-ground-or-a-hem-round-the-border-of-a-piece-of-land): `groundSides`
 - [the walls of a town that was burned or sacked](geometry-towns-a-f.md#the-walls-of-a-town-that-was-burned-or-sacked): `sootWalls`
 - [the walls, the battlements or the great door of a castle](geometry-towns-g-l.md#the-walls-the-battlements-or-the-great-door-of-a-castle): `deepWall`
 - [the water of a fountain, still in its bowls and falling between them](rendering-towns.md#the-water-of-a-fountain-still-in-its-bowls-and-falling-between-them): `createFountainWater`
@@ -1225,6 +1226,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [where cranes, bollards and moored boats go along a quay](geometry-towns-g-l.md#where-cranes-bollards-and-moored-boats-go-along-a-quay): `craneX`
 - [where scree and old snow lie on a mountain](geometry-land-m-r.md#where-scree-and-old-snow-lie-on-a-mountain): `createMountainCover`
 - [where to stand many things by chance, or in rows, with the way between them kept free](geometry-ground.md#where-to-stand-many-things-by-chance-or-in-rows-with-the-way-between-them-kept-free): `scatteredPlaces`
+- [where whoever gets up goes next: another seat, a line or a door, as the hour, the rain and their company have it](motion-towns.md#where-whoever-gets-up-goes-next-another-seat-a-line-or-a-door-as-the-hour-the-rain-and-their-company-have-it): `createPlaceChoice`
 - [whether a loose stone can lie at a place on a slope, and how deep and how far tilted](geometry-stones.md#whether-a-loose-stone-can-lie-at-a-place-on-a-slope-and-how-deep-and-how-far-tilted): `seatStone`
 - [which kind of body a creature's name stands for](geometry-animals.md#which-kind-of-body-a-creatures-name-stands-for): `familyOf`
 - [windows with a furnished room behind each, for a town of today](rendering-towns.md#windows-with-a-furnished-room-behind-each-for-a-town-of-today): `awakeAt`
@@ -1893,7 +1895,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/bodies](geometry-bodies.md): 3 components, 4 other modules
 - [geometry/builder](geometry-builder.md): 18 components, 7 other modules
 - [geometry/cloth](geometry-cloth.md): 2 components, 2 other modules
-- [geometry/ground](geometry-ground.md): 39 components, 3 other modules
+- [geometry/ground](geometry-ground.md): 40 components, 3 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 26 components, 10 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 31 components, 12 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 49 components, 9 other modules
@@ -1936,7 +1938,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 5 components, 9 other modules
 - [motion/ships](motion-ships.md): 6 components, 5 other modules
 - [motion/solids](motion-solids.md): 16 components, 6 other modules
-- [motion/towns](motion-towns.md): 29 components, 14 other modules
+- [motion/towns](motion-towns.md): 30 components, 14 other modules
 - [motion/troops](motion-troops.md): 2 components, 8 other modules
 - [motion/vehicles](motion-vehicles.md): 1 component, 2 other modules
 - [motion/visitor](motion-visitor.md): 6 components, 3 other modules

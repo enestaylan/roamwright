@@ -496,7 +496,7 @@ heightAt(-4, 1); // how high the floor is there, for whoever walks on it
 `standsOf` of `geometry/rooms/stands.js` ([Wholes](whole.md)). Where people stand before a thing and what they do there: before a shelf to choose, before a counter to be served and behind it to serve, in a line along a till's belt. A kind of thing says it by its sides (`stands`, beside its `recipe`), and it is worked out for each thing from how large that one is.
 
 ```js
-import { standsOf } from 'roamwright/geometry/rooms/stands.js';
+import { Matrix4 } from 'three';
 
 const bulk = { low: { x: -3, z: -0.45 }, high: { x: 3, z: 0.45 } }; // of shelves of six metres
 const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longShelves', bulk, at: new Matrix4() });

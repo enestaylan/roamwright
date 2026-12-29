@@ -577,6 +577,26 @@ const areas = [
 
 **Shown by:** [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
+## The walls of a pit dug in the ground, or a hem round the border of a piece of land
+
+`groundSides` of `geometry/ground/ground-sides.js` ([Parts](part.md)). The upright sides of laid ground, where it ends or is dug: the walls of pits and of flights cut into a slope, up to whatever lies beside them, and the hem that hangs down from its border, so that nobody sees under the land. `layGround` builds them for each of its tiles. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { groundSides } from 'roamwright/geometry/ground/ground-sides.js';
+
+const { digSides, hang } = groundSides({
+  ...{ rect: { x0: 0, z0: 0, x1: 48, z1: 48 }, cell: 2, base: { surface: 'grass', colour: 0x7a8052 }, skirt: 1 },
+  heightAt: () => 0,
+  pits: [{ points: [[10, 10], [14, 10], [14, 14], [10, 14]], floorAt: () => -2 }],
+});
+const faces = new CityFaces();
+digSides(faces, { x0: 0, z0: 0, x1: 48, z1: 48 });
+hang(faces, { x0: 0, z0: 0, x1: 48, z1: 48 });
+```
+
+**Gives back:** Each adds to `faces` what lies in a box `{ x0, z0, x1, z1 }`.
+
 ## To know where a walker bumps into a shape
 
 `footOutlines` of `geometry/ground/foot-outlines.js` ([Parts](part.md)). What of a shape stands in a walker's way: the outlines on the ground of all that is between their knees and the top of their head, each piece that stands apart from the others by itself. So one goes through between the posts of a gate and under a crane's jib, and round its feet. Worker-safe.
