@@ -29,7 +29,8 @@ import { lampsAt } from '../light/lamp-light.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
-import { doorsOut, mainDoor, planAt } from '../../geometry/premises/doors-out.js';
+import { mainDoor } from '../../geometry/premises/doors-out.js';
+import { createHouseFronts } from '../../geometry/premises/house-fronts.js';
 import { createForesight } from '../../motion/visitor/foresight.js';
 import { createCloseQuarters } from '../../motion/visitor/close-quarters.js';
 import { createDoorLights } from './door-lights.js';
@@ -74,15 +75,11 @@ function createMirroredSky() {
   };
 }
 
-// The doors of a house that lead in from the open, and not from the house beside it; `buildings` are the plans as they were read.
-const doorsOfHouse = (plans, buildings, i) =>
-  doorsOut(plans[i], { building: buildings[i].building, houses: plans.filter((_, other) => other !== i) });
-
 // The doors that lead in from the open, one of each house the main one.
-function lightDoors({ worldGroup: parent, camera, spaces }, plans, buildings, look) {
+function lightDoors({ worldGroup: parent, camera, spaces }, plans, fronts, look) {
   const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity)),
-    doors = plans.flatMap((_, house) => {
-      const own = doorsOfHouse(plans, buildings, house),
+    doors = plans.flatMap(plan => {
+      const own = fronts.doorsOf(plan),
         main = mainDoor(own);
       // the leaves shine, not the glazed front they stand in
       return own.flatMap(door =>
@@ -121,8 +118,9 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...(land?.uniforms && { uniforms: land.uniforms }),
       ...more,
     }),
+    fronts = createHouseFronts(plans, { buildingOf: plan => buildings[plans.indexOf(plan)].building }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
-    lights = doorLights && lightDoors(world, plans, buildings, doorLights),
+    lights = doorLights && lightDoors(world, plans, fronts, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
@@ -214,15 +212,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     return true;
   }
   // the house a place of the world is, by where its name stands
-  const houses = new Map(),
-    houseOf = place => {
-      if (!houses.has(place)) houses.set(place, planAt(plans, place, (place.reach ?? 0) / 2));
-      return houses.get(place);
-    },
-    doorOf = place => {
-      const plan = houseOf(place);
-      return plan && mainDoor(doorsOfHouse(plans, buildings, plans.indexOf(plan)));
-    },
+  const { doorOf, houseOf } = fronts,
     isOf = place => out.isIn() && houseOf(place) === out.home();
   const premises = {
     ...{ kit, buildings, update, floor, leave, isIn: out.isIn, doorOf, isOf },

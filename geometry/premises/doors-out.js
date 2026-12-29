@@ -22,12 +22,12 @@ import { readBuilding } from './building-plan.js';
 
 const BESIDE = 0.6; // metres past the edge of a bridge that still count as on it
 
-const putBy = ({ at, turn = 0 }) => {
+const putBy = ({ at = [0, 0], turn = 0 }) => {
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     return ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
   },
   // the other way: a place of the land in a plan's own frame
-  within = ({ at, turn = 0 }, [x, z]) => {
+  within = ({ at = [0, 0], turn = 0 }, [x, z]) => {
     const [cos, sin, dx, dz] = [Math.cos(turn), Math.sin(turn), x - at[0], z - at[1]];
     return [dx * cos - dz * sin, dx * sin + dz * cos];
   };
