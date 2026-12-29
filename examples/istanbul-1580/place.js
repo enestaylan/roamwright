@@ -95,14 +95,14 @@ const CALLED = [[11.4, 0], [11.9, 1], [12.7, 0.2], [13.6, 0], [15.2, 0], [15.7, 
 /** Where people stop and talk, by the hour: `count` of them round `x, z`. */
 export const MEETINGS = Object.freeze([
   ...[[13.6, 6.8, 3], [14.4, 11.6, 2], [17.4, 13.8, 3], [22.6, 9.8, 2], [11.2, 13.4, 4], [8.6, 8.8, 2]].map(([x, z, count]) => ({ x, z, count, hours: MARKET })),
-  ...[[31.4, 51.2, 4], [29.8, 48.6, 3], [32.6, 54.4, 3], [28.4, 52.8, 2]].map(([x, z, count]) => ({ x, z, count, hours: CALLED })),
-  ...[[-8.4, 19.6, 3], [-13.4, 9.6, 2], [4.4, 20.6, 2], [-2.4, 25.2, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i, hours: 0.6 })),
+  ...[[31.4, 51.2, 4], [29.8, 48.6, 3], [32.6, 54.4, 3], [31.8, 45.4, 2]].map(([x, z, count]) => ({ x, z, count, hours: CALLED })),
+  ...[[-2, 18.2, 3], [-13.4, 9.6, 2], [4.6, 17.6, 2], [-2.4, 25.2, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i, hours: 0.6 })),
   { x: -8.6, z: 17.2, count: 3, rest: 'cross', hours: [[13, 0], [14, 1], [18, 1], [19.5, 0]], at: { chat: 3 } }, // in the shade of the tower
 ]); // prettier-ignore
 /** The lines at the fountains, from the spout back; each fills a jar. */
 export const QUEUES = Object.freeze([
   { line: [[-17.6, -3.8], [-12.4, -3.2]], serves: 26, hours: [[5, 0], [6.5, 1], [10, 0.6], [16, 0.7], [18, 1], [20, 0]] },
-  { line: [[26.2, 25.4], [22.6, 28.8]], serves: 24, hours: [[5, 0], [6.5, 1], [10, 0.5], [17, 1], [20, 0]] },
+  { line: [[26.2, 25.4], [24.4, 27.4]], serves: 24, hours: [[5, 0], [6.5, 1], [10, 0.5], [17, 1], [20, 0]] },
 ]); // prettier-ignore
 /** The open ground about the tower, by the ways people take over it. */
 export const SQUARES = Object.freeze([

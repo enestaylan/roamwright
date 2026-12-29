@@ -3,11 +3,16 @@
  * `plantTub`) are gathered while it is built, and stood in one go. A site takes `plant`; without it those parts stay bare.
  *
  * ```js
- * const garden = createWorldGarden({ parent: worldGroup, frame: houses.kitFrame, wind: sky.wind });
- * const into = houses.site({ ...houses.kitNew(), plant: garden.plant }, { seed });
+ * import { createHouseKit, createUnitShapes } from 'roamwright';
+ * import { houseYard } from 'roamwright/geometry/towns/house-yard.js';
+ * import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+ *
+ * const houses = createHouseKit({ shapes: createUnitShapes() });
+ * const garden = createWorldGarden({ parent: worldGroup, frame: houses.kitFrame }); // and `wind`, the sky's
+ * const into = houses.site({ ...houses.kitNew(), plant: garden.plant }, { seed: 3 });
  * houseYard(into, { holds: ['bed', 'vine'] });
  * garden.stand(); // once all is built
- * garden.update(seconds); // each frame
+ * garden.update(2.5); // each frame, with the seconds the world has stood
  * ```
  *
  * @level place

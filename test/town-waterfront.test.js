@@ -49,7 +49,7 @@ test('stones and brush lie on the ground, off what is kept free, and few of the 
     brush: [{ at: [10, 5], wide: 20, deep: 12, grows: ['bramble', 'thistle'], count: 30, size: 0.8 }],
     but: (x, z) => Math.abs(z) < 5,
   });
-  const { positions, count } = kit.rubble;
+  const { positions, count } = kit.cloth;
   assert.ok(count > 0);
   for (let i = 0; i < count; i += 3) {
     assert.ok(Math.abs(positions[i + 2]) > 3.5, 'a stone lies on the road');

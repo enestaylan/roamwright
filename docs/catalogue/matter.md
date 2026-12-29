@@ -526,7 +526,7 @@ const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
 const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
 ```
 
-**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -784,7 +784,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 

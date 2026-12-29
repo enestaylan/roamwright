@@ -28,7 +28,7 @@ import { grownPlants } from './garden-parts.js';
 
 const FLAT = 3, // one stone in so many is a slab
   SUNK = 0.12, // of its breadth, how deep a stone lies in the earth
-  HIGH = 0.5; // of its breadth
+  HIGH = 0.5; // of its breadth; they are drawn in `cloth`, a plain rough stuff, for a wall's would show its joints on them
 
 /**
  * @param {(x: number, z: number) => object} siteAt The house kit's site for a place.
@@ -47,7 +47,7 @@ export function strewGround(siteAt, { groundAt, stones, brush = [], but, detail 
     const { size: [least, most] = [0.25, 1.1], ...where } = stones;
     for (const { x, z, turn, share, seed: own } of scatteredPlaces({ ...where, but, seed })) {
       const wide = least + (most - least) * share ** 3;
-      standOnGround(siteAt(x, z), own % FLAT ? 'boulder' : 'slab', { x, y: groundAt(x, z) - wide * SUNK, z, yaw: turn, wide, high: wide * HIGH, seed: own, detail }); // prettier-ignore
+      standOnGround(siteAt(x, z), own % FLAT ? 'boulder' : 'slab', { x, y: groundAt(x, z) - wide * SUNK, z, yaw: turn, wide, high: wide * HIGH, stuff: 'cloth', seed: own, detail }); // prettier-ignore
     }
   }
   brush.forEach(({ at: [x, z], ...patch }, i) =>

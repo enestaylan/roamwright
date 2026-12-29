@@ -902,7 +902,7 @@ landingStage(into, { aside: 14, long: 7, wide: 1.6, goods: ['nets'], racks: 2, a
 landingStage(into, { aside: 30, long: 22, wide: 6, goods: ['crates', 'crates', 'kegs'], ashore: 0, water: 2 }); // a lake steamer's pier
 ```
 
-**Costs:** some 8,000 triangles; with `detail: 1` half **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Costs:** some 8,000 triangles; with `detail: 1` half
 
 ## A yard behind a house with a well, a vine, washing, a vegetable bed, firewood and hens
 
@@ -920,7 +920,7 @@ houseYard(into, { aside: 14, wide: 12, deep: 7, bound: 'boards', holds: ['bed', 
 houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'washing', 'store'] }); // a common yard
 ```
 
-**Costs:** some 1,500 triangles near by without its plants; with `detail: 1` a fifth **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Costs:** some 1,500 triangles near by without its plants; with `detail: 1` a fifth
 
 ## An animal, a monster or a breed of my own that walks, grazes and fights
 
@@ -1097,6 +1097,24 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 ```
 
 **Gives back:** Metres to its crown, and what its body is scaled by.
+
+## Landing stages along a town's shore, and porters between them and the gates
+
+`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`). Worker-safe.
+
+```js
+import { aboutLandings, planLandings } from 'roamwright/geometry/towns/landing-plan.js';
+
+const stages = planLandings({
+  stages: [{ x: -40, long: 12, wide: 2.4 }, { x: 10, long: 20, wide: 4, goods: ['casks'] }],
+  shoreAt: (x, z) => 50 + x / 10 - z, // land to the north
+  heightAt: (x, z) => (50 + x / 10 - z) / 8,
+  out: () => 200, isNorth: true,
+});
+aboutLandings(stages, { gates: [[0, 20]], about: [{ aside: -4, ahead: -5, faces: 1.2, look: 'merchant', does: 'talk' }] }); // rows of people
+```
+
+**Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## One cart, coach or machine of my own that moves by its parts
 

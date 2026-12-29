@@ -18,7 +18,7 @@ import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
 import { LANES, name, OLD_CITY, PLACES, seed, TRACKS, VIEWS } from './place.js';
 import { openForTrees } from './plots.js';
-import { ON_THE_QUAY } from './quay.js';
+import { ON_THE_QUAY, QUAY } from './quay.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -53,7 +53,7 @@ const world = await createWorld({
     tones: { straw: 0xa39a66, earth: 0x86745a },
     bound: WALKED,
     rim: 0,
-    ways: [...TRACKS, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
+    ways: [...TRACKS, QUAY, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
     areas: [
       { name: 'the slope before the wall', x: -10, z: -140, radius: 120, soft: 60, dry: 0.62, stony: 0.3 },
       { name: 'the graves', x: -10, z: -96, radius: 30, soft: 14, dry: 0.4, worn: 0.3 },
@@ -87,7 +87,7 @@ const world = await createWorld({
     smokes = createSiteEffects({
       ...{ fxScene, camera, groundAt: ground, air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind.wind, range: 340, pool: 9000 },
       ...(picture && { sceneDepth: picture.pipeline.sceneDepth }),
-      lit: () => hearthsLit(sky.getHour()) * 0.2, // not every house cooks at once
+      lit: () => hearthsLit(sky.getHour()) * 0.3, // not every house cooks at once
     });
     for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.4, rate: 6, thread: true, hearth: true });
     grown = garden;
