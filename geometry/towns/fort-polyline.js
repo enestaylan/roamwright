@@ -4,7 +4,14 @@
  * culverts where streams pass under the wall. Builds on `wall-runs.js` (`wallRun`) and `fort-parts.js` (`wallGateFrames`).
  * Worker-safe.
  *
+ * ```js
+ * const { wallRun, markWall } = createWallRuns({ ground: groundAt }),
+ *   wall = [[-80, -40], [80, -40], [80, 60]];
+ * buildPolylineWall({ wall, rawGates: [{ id: 'south', x: 0, z: -40 }], ground: groundAt, rng: mulberry32(7), stone: into, wood: into, wallRun, markWall, shapes: createUnitShapes() });
+ * ```
+ *
  * @level place
+ * @need a town wall along any line, with corner towers and gates where the roads come in
  * @module
  */
 

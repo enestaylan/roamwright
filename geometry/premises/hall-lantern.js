@@ -13,7 +13,7 @@
  * });
  * const [room] = building.rooms, // room.lantern.top: metres its dome rises to
  *   faces = new CityFaces();
- * buildLanternOutside(faces, room.lantern); // as `buildOutside` does for the whole house
+ * buildHallLanternOutside(faces, room.lantern); // as `buildOutside` does for the whole house
  * ```
  *
  * @level part
@@ -27,7 +27,7 @@ import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 
 /** What a lantern has that says nothing of it: metres, sRGB. `glow` is how bright its glass is of itself by night, 0 to 1. */
-export const LANTERN = Object.freeze({
+export const HALL_LANTERN = Object.freeze({
   sides: 8,
   foot: 8, // from its middle to the corners its lining begins at
   eye: 4, // to the ring it rises to
@@ -83,20 +83,20 @@ function roofPlanes({ base, at, eye, ring, drum, dome, roof: { gutter }, roofFoo
 /**
  * Reads what a room of a plan says of it.
  *
- * @param {object} [told] Words of {@link LANTERN} and `at`, its middle; `dome: null` for a flat round of glass.
+ * @param {object} [told] Words of {@link HALL_LANTERN} and `at`, its middle; `dome: null` for a flat round of glass.
  * @param {object} room Its `parts`, `y`, `height`, `ceiling`, `where` it is, whether it `isSky` or its ceiling `isOpenAbove`.
  * @param {number[][][]} [over=[]] What the storey above covers.
  * @returns {object | null} The words with `at`, `foot` and `eye` as rows of corners in `rings`, the height of its `ceiling`, `ring` and `top`, and `base`, the outline its roof falls to.
  */
-export function readLantern(told, room, over = []) {
+export function readHallLantern(told, room, over = []) {
   if (!told) return null;
   const { parts, where, y, height } = room,
-    unknown = Object.keys(told).find(word => word !== 'at' && !(word in LANTERN));
-  if (unknown) throw new TypeError(`${where}: a lantern has no word "${unknown}". It has at, ${Object.keys(LANTERN).join(', ')}.`);
+    unknown = Object.keys(told).find(word => word !== 'at' && !(word in HALL_LANTERN));
+  if (unknown) throw new TypeError(`${where}: a lantern has no word "${unknown}". It has at, ${Object.keys(HALL_LANTERN).join(', ')}.`);
   if (room.isSky || room.isOpenAbove) throw new TypeError(`${where}: there is no roof for a lantern to stand in`);
-  const words = { ...LANTERN, ...told };
-  for (const part of ['lining', 'beams', 'steel', 'roof']) words[part] = { ...LANTERN[part], ...told[part] };
-  words.dome = told.dome === null ? null : { ...LANTERN.dome, ...told.dome };
+  const words = { ...HALL_LANTERN, ...told };
+  for (const part of ['lining', 'beams', 'steel', 'roof']) words[part] = { ...HALL_LANTERN[part], ...told[part] };
+  words.dome = told.dome === null ? null : { ...HALL_LANTERN.dome, ...told.dome };
   const panes = words.dome?.panes;
   if (
     panes != null &&
@@ -143,7 +143,7 @@ export function readLantern(told, room, over = []) {
  * @param {number[][][]} pieces Convex. @param {object | null} lantern
  * @returns {number[][][]}
  */
-export const roundLantern = (pieces, lantern) => (lantern ? pieces.flatMap(piece => cutBy(piece, lantern.hole).outside) : pieces);
+export const roundHallLantern = (pieces, lantern) => (lantern ? pieces.flatMap(piece => cutBy(piece, lantern.hole).outside) : pieces);
 
 // A three-cornered face cut into small ones, so that light can run over it; its boards along its first side.
 function facet(faces, [a, b, c]) {
@@ -186,10 +186,10 @@ const roundAt = (faces, [x, z]) => faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0
  * Its inside: the lining with its beams, the ring, and the glass as one sees it from below.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces Those of the room.
- * @param {object} lantern Of {@link readLantern}. The `steel` finish covers the ring and ribs. The `star` gives the corner stride of the braces, zero to omit them.
+ * @param {object} lantern Of {@link readHallLantern}. The `steel` finish covers the ring and ribs. The `star` gives the corner stride of the braces, zero to omit them.
  * @returns {{ x: number, y: number, z: number, w: number, h: number, nx: number, ny: number, nz: number, weight: number }} The window it is for the room's baked light.
  */
-export function buildLanternInside(faces, lantern) {
+export function buildHallLanternInside(faces, lantern) {
   const { rings, lining, beams, steel, sides, at, eye, ring, drum, dome, star } = lantern;
   roundAt(faces, [0, 0]);
   use(faces, lining);
@@ -225,7 +225,7 @@ export function buildLanternInside(faces, lantern) {
     });
     for (let i = 0; i < sides; i++) faces.bar(corners[i], corners[(i + star) % sides], 0.07);
   }
-  const glass = dome?.glass ?? LANTERN.dome.glass;
+  const glass = dome?.glass ?? HALL_LANTERN.dome.glass;
   faces.use(SURFACE.signal, C(glass), 0, 3);
   if (dome) {
     if (dome.panes) stainedGlass(faces, dome, across, spring);
@@ -273,9 +273,9 @@ function ribsOver(faces, dome, { radius, spring, broad, braced = false }) {
  * Its outside: the roof that falls to every side of the hall in lapped bands, the drum and the dome in its lattice.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {object} lantern Of {@link readLantern}. The roof starts at height `roofFoot`. The drum and ribs use the `steel` finish.
+ * @param {object} lantern Of {@link readHallLantern}. The roof starts at height `roofFoot`. The drum and ribs use the `steel` finish.
  */
-export function buildLanternOutside(faces, lantern) {
+export function buildHallLanternOutside(faces, lantern) {
   const { base, roof, at, ring, drum, dome, roofFoot, steel } = lantern,
     { gutter, bands } = roof,
     spring = ring + drum,
@@ -324,8 +324,8 @@ export function buildLanternOutside(faces, lantern) {
     ); // prettier-ignore
   }
   banded(faces, 0, [[reach, spring - 0.1], [reach + 0.12, spring - 0.08], [reach + 0.12, spring + 0.06], [reach - 0.3, spring + 0.08]], round); // prettier-ignore
-  const glass = dome?.glass ?? LANTERN.dome.glass;
-  faces.use(SURFACE.lamp, C(glass), 1 - (dome?.glow ?? LANTERN.dome.glow), 3);
+  const glass = dome?.glass ?? HALL_LANTERN.dome.glass;
+  faces.use(SURFACE.lamp, C(glass), 1 - (dome?.glow ?? HALL_LANTERN.dome.glow), 3);
   if (!dome) {
     faces.turned([0, spring, 0], [[reach, 0], [0, 0.25]], { sides: round }); // prettier-ignore
     return;

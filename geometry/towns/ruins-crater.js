@@ -3,7 +3,12 @@
  * subsoil lips and rim stones blended cleanly into sloped ground, plus shattered boulder clusters
  * with surrounding rock aprons. Pure geometry assembly into `GB` builders; worker-safe.
  *
+ * ```js
+ * buildCraterBowl({ builders: { earth: into, rock: into }, random: mulberry32(4), crater: { x: 0, z: 0, r: 3.5, deep: 0.8 } });
+ * ```
+ *
  * @level part
+ * @need a crater in the ground, or a boulder that fell and burst
  * @module
  */
 

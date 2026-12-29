@@ -1,7 +1,15 @@
 /**
  * The walk of a scorpion: eight legs that take turns, the pincers and the tail held.
  *
+ * ```js
+ * const layout = scorpionLayout({ length: 0.1 });
+ * const { bones } = createJointedFigure({ joints: layout.joints, geometry, material });
+ * const walk = scorpionGait(layout, bones);
+ * walk(seconds, 0.4, 0); // it has gone four tenths of its own length, and threatens nobody
+ * ```
+ *
  * @level part
+ * @need a scorpion or a spider that walks on eight legs
  * @module
  */
 

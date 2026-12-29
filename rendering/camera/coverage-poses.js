@@ -1,7 +1,12 @@
 /**
  * Which close shot suits a pose: how near, how high and from which side one who sits, kneels, sleeps or fights is shown.
  *
+ * ```js
+ * const poses = Object.keys(DEFAULT_POSE_SHOTS);
+ * ```
+ *
  * @level matter
+ * @need how near a camera goes to one who sits, kneels or lies
  * @module
  */
 

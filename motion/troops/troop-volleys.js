@@ -4,7 +4,12 @@
  * at a man of its own), parabolic arc flight (`sampleBallisticArc`), ground-stick duration, and
  * recycling with zero Three.js dependencies and zero per-frame allocations.
  *
+ * ```js
+ * const volleys = createVolleyState({ pool: 200 });
+ * ```
+ *
  * @level place
+ * @need volleys of arrows between two hosts
  * @module
  */
 

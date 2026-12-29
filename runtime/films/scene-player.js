@@ -10,7 +10,14 @@
  * curtain before it lifts, so no half-built state shows. While paused nothing moves: the loop draws the held picture and steps
  * nothing (several motions divide by their step).
  *
+ * ```js
+ * const playback = { ev: null, t: 0 };
+ * const film = createScenePlayer({ playback, restage: () => (playback.t = 0), setCurtain() {}, showCaption() {}, sound: { muted: false, mute() {} } });
+ * film.togglePause();
+ * ```
+ *
  * @level world
+ * @need a film to pause, and to jump to any second of it
  * @module
  */
 import { createNextTask } from '../frames/next-task.js';

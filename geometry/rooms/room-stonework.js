@@ -3,7 +3,14 @@
  * round-headed arch through them, plates with worn signs etched in them, and heaps of dust and rubble. Each builds into a room
  * started with `startRoom`, in its frame. It stands apart from the room kit, so that only a room that wants it loads it.
  *
+ * ```js
+ * const { archedWall, dustHeap } = createRoomStonework({ stone: 0xc8b090 });
+ * archedWall(room, { x: 0, z: 0, yaw: 0, width: 2, height: 3, past: 3, top: 4.5, thick: 0.6 });
+ * dustHeap(room, { x: 1, z: 1, r: 0.8, high: 0.3, seed: 4 });
+ * ```
+ *
  * @level part
+ * @need a cellar, a tomb or a cell of rough-hewn stone with an arch
  * @module
  */
 

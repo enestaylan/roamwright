@@ -4,7 +4,14 @@
  * and the place can be seen whole, while over open country far from high ground the ceiling stays where it was. Pure and
  * worker-safe: plain arithmetic over typed arrays.
  *
+ * ```js
+ * const heights = Float32Array.from({ length: 21 * 21 }, (_, i) => (i % 21 > 14 ? 90 : 0));
+ * const relief = createReliefField({ heights, stride: 21, x0: -500, z0: -500, spacing: 50, reach: 200 });
+ * const highest = relief(100, 0); // within 200 m of there
+ * ```
+ *
  * @level matter
+ * @need a flying visitor who rises in time before a cliff
  * @module
  */
 

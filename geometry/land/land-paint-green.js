@@ -3,7 +3,12 @@
  * conifers, bogs, snow and glaciers on its mountains, reed beds, worked fields and a gravel shore. It writes the same covers as a
  * dry land's, so both are drawn by one ground. A part of `land-painter.js`.
  *
+ * ```js
+ * const meadow = GREEN_LAND_TONES.meadow; // 0 to 255
+ * ```
+ *
  * @level part
+ * @need the colours of meadows, heath, bog and the floor of woods on a land's ground
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

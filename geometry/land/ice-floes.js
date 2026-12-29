@@ -6,7 +6,13 @@
  * geometry builder as flat-shaded triangles with their colours, ready to merge into one mesh. Worker-safe; deterministic for a
  * seed.
  *
+ * ```js
+ * const floes = planIceFloes({ count: 200, place: random => [random() * 80 - 40, random() * 18 - 9], size: [1, 5], random: mulberry32(3) });
+ * buildIceFloes(into, floes, { level: 0 });
+ * ```
+ *
  * @level place
+ * @need a river or a bay full of drifting ice
  * @module
  */
 

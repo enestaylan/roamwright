@@ -2,7 +2,13 @@
  * The soil of a ground read from a land's sheet, as steps of the ground's shader: its grain at three scales, blown sand with the wind's
  * ripples on it, dry tussocks, hardpan dried into plates, salt with its ridged crust, bare rock with its scree, and dust running over it in
  * a storm. `sheet-ground.js` lays them in order; each reads what those before it leave.
+ *
+ * ```js
+ * const steps = sheetGrainGLSL() + WIND_RIPPLES + dustVeilGLSL();
+ * ```
+ *
  * @level matter
+ * @need sand with the wind's ripples, dust and dry pans on a wide ground
  * @module
  */
 

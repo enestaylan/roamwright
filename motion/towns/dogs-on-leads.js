@@ -3,7 +3,14 @@
  * length of the lead, and noses about or sits when they stop. It moves records of the crowd's herds (`rendering/animals/crowd-herd.js`), and tells each
  * owner where the far end of the lead is (`motion/crowds/held-things.js`).
  *
+ * ```js
+ * const people = [new CrowdFigure({ ax: 0, az: 0, yaw: 0.4, speed: 1.3 })];
+ * const dogs = createDogsOnLeads({ people, owners: [0] }); // `dogs.figures` go into a crowd of dogs
+ * dogs.update(dt, seconds);
+ * ```
+ *
  * @level place
+ * @need people who walk their dogs
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

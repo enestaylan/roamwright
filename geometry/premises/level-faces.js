@@ -1,7 +1,12 @@
 /**
  * Level things of any outline: a piece of floor or roof seen from above or below, a block with its sides, and the rail along an edge. Worker-safe.
  *
+ * ```js
+ * const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to: [4, 3], y: 3 }]);
+ * ```
+ *
  * @level part
+ * @need a floor, a flat roof or a balcony of any outline, with a railing along its edge
  * @module
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
@@ -123,6 +128,7 @@ export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Se
 
 const FOOT = -SLAB - 0.014, // metres: how far a closed parapet goes down, a little under the ceiling below, for in one plane with it the two would flicker
   SPAN = 1.4, // metres from post to post; and light is baked at the corners of faces, and those at a wall's end stand in it
+  BALUSTERS = 0.115, // metres from one upright bar to the next
   INNER = 0.05, // metres from the edge of the floor to the middle of a post
   SOFT = 0.13, // metres before a corner at which a rail begins to turn: no less than its hand reaches in over the floor
   GENTLE = 0.6; // radians: what turns by less at each corner is a round drawn in short sides, and is made round again
@@ -177,13 +183,13 @@ function buildParapet(faces, line, y, { high, colour, hand }, { front, back }) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {{ line: number[][], y: number }} edge The line it follows in the plan, `[x, z]`, the drop to its right, and the height of the floor.
- * @param {{ high: number, colour: number, hand: number, filled?: boolean, glass?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
- *   closed sheet of that colour under its hand, as a balcony of masonry is; `glass`, and there are panes between its posts in place of bars.
+ * @param {{ high: number, colour: number, hand: number, filled?: boolean, glass?: boolean, upright?: boolean }} look Metres, and the colours of the steel and the hand, sRGB; `filled`, and it is one
+ *   closed sheet of that colour under its hand, as a balcony of masonry is; `glass`, and there are panes between its posts in place of bars; `upright`, and its bars stand, a hand apart, as of wrought iron.
  * @param {{ front?: boolean, back?: boolean, panes?: import('../builder/city-surface.js').CityFaces }} [seen] Of one that is filled, whether the side over the drop is built, and the one within with the
  *   hand; and where panes of glass go.
  */
 export function buildRail(faces, { line, y }, look, { front = true, back = true, panes } = {}) {
-  const { high, colour, hand, filled, glass } = look;
+  const { high, colour, hand, filled, glass, upright } = look;
   faces.place(LEVEL, OPEN_SKY);
   if (filled) {
     buildParapet(faces, line, y, look, { front, back });
@@ -202,6 +208,15 @@ export function buildRail(faces, { line, y }, look, { front = true, back = true,
     // at a corner the first of the next side stands for both
     for (let i = side > 1 && length < SPAN / 2 ? 1 : 0; i <= posts - (isLast ? 0 : 1); i++)
       layTube(faces, [[at(i), -INNER, -INNER], [at(i), high, -INNER]], 0.019, { closed: false }); // prettier-ignore
+    if (upright && !glass)
+      for (let i = 0; i < posts; i++) {
+        const [u0, u1] = [at(i), at(i + 1)],
+          many = Math.max(1, Math.round((u1 - u0) / BALUSTERS));
+        for (let k = 1; k < many; k++) {
+          const u = u0 + ((u1 - u0) * k) / many;
+          faces.bar([u, 0.1, -INNER], [u, high - 0.1, -INNER], 0.007);
+        }
+      }
     if (!glass || !panes) continue;
     panes.place(frame, OPEN_SKY);
     for (let i = 0; i < posts; i++) {
@@ -213,7 +228,7 @@ export function buildRail(faces, { line, y }, look, { front = true, back = true,
   }
   faces.place(LEVEL, OPEN_SKY);
   if (!glass || !panes)
-    for (const up of [0.12, 0.34, 0.56, 0.78]) layBentBoard(faces, soft, [up - 0.009, up + 0.009], [-INNER - 0.009, 0.009 - INNER], { round: 0.009, steps: 2 }); // prettier-ignore
+    for (const up of upright ? [0.1, high - 0.1] : [0.12, 0.34, 0.56, 0.78]) layBentBoard(faces, soft, [up - 0.009, up + 0.009], [-INNER - 0.009, 0.009 - INNER], { round: 0.009, steps: 2 }); // prettier-ignore
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
   layBentBoard(faces, inSpans(soft), [high - 0.02, high + 0.03], [-INNER - 0.035, 0.035 - INNER], { round: 0.022 });
 }

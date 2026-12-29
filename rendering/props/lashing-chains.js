@@ -4,7 +4,14 @@
  * a titan's flail would. All the chains are one instanced mesh of a link; a chain at rest draws nothing. The caller sends each
  * strike (`strike`) and is told when it lands (`onStrike`), to raise its spray, dust or thunder; `update(seconds)` moves them.
  *
+ * ```js
+ * const chains = createLashingChains({ parent: scene });
+ * chains.strike([0, 60, 0], [4, 0, 2]);
+ * chains.update(seconds); // each frame
+ * ```
+ *
  * @level part
+ * @need chains that strike down out of the sky
  * @module
  */
 

@@ -9,7 +9,12 @@
  *
  * Pure runtime module: no Three.js, no DOM. The host owns its clock, its update and what "restage" puts back.
  *
+ * ```js
+ * const { restage, steps } = planSceneSeek(12, 4, 60); // back from the twelfth second to the fourth
+ * ```
+ *
  * @level world
+ * @need to jump to any second of a film, forward or back
  * @module
  */
 

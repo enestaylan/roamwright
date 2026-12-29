@@ -26,18 +26,19 @@ In `roads`.
 
 In `land.areas`.
 
-| Field    | Holds           | What it is                                                          |
-| -------- | --------------- | ------------------------------------------------------------------- |
-| `name`   | words           | for whoever reads the data                                          |
-| `points` | `[[x, z], ...]` | its outline, metres                                                 |
-| `x`      | number          | or its middle, to the east                                          |
-| `z`      | number          | and to the south                                                    |
-| `radius` | number          | and how far it reaches from there, metres                           |
-| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given |
-| `dry`    | number          | 0 to 1: green, or cured to straw                                    |
-| `damp`   | number          | 0 to 1: rank and dark                                               |
-| `stony`  | number          | 0 to 1: its soil is stones                                          |
-| `worn`   | number          | 0 to 1: trodden until the earth lies bare                           |
+| Field    | Holds           | What it is                                                                                              |
+| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                                                              |
+| `points` | `[[x, z], ...]` | its outline, metres                                                                                     |
+| `x`      | number          | or its middle, to the east                                                                              |
+| `z`      | number          | and to the south                                                                                        |
+| `radius` | number          | and how far it reaches from there, metres                                                               |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                     |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                                                        |
+| `damp`   | number          | 0 to 1: rank and dark                                                                                   |
+| `stony`  | number          | 0 to 1: its soil is stones                                                                              |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                               |
+| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth` |
 
 ### A trodden way
 
@@ -89,16 +90,17 @@ In `lamps`, or `lamps.list`.
 
 In `places`.
 
-| Field           | Holds                                    | What it is                                                                                              |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `name` (needed) | words                                    | on the map and in the search                                                                            |
-| `x` (needed)    | number                                   | where it is, metres                                                                                     |
-| `z` (needed)    | number                                   | north is -z                                                                                             |
-| `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground |
-| `desc`          | words                                    | a line about it, on its card                                                                            |
-| `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                          |
-| `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)      |
-| `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                        |
+| Field           | Holds                                    | What it is                                                                                                             |
+| --------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `name` (needed) | words                                    | on the map and in the search                                                                                           |
+| `x` (needed)    | number                                   | where it is, metres                                                                                                    |
+| `z` (needed)    | number                                   | north is -z                                                                                                            |
+| `called`        | words                                    | what the page calls it, in its own language, where the name is in another: its address, the tab and the search have it |
+| `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground                |
+| `desc`          | words                                    | a line about it, on its card                                                                                           |
+| `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                                         |
+| `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)                     |
+| `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                                       |
 
 ### A person
 
@@ -419,12 +421,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createNamedViews` of `runtime/visitor/named-views.js`.
 
-| Option    | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), `fly` whether one sets off on the wing; by the height of the eye if it does not say; and `begins` that one sets off at once, with no camera that drifts before. |
-| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Option   | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `views`  | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), `fly` whether one sets off on the wing; by the height of the eye if it does not say; and `begins` that one sets off at once, with no camera that drifts before. |
+| `drift`  | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `onView` | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ### tells
 

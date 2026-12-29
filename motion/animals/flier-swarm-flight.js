@@ -2,7 +2,14 @@
  * Small creatures in number: birds and bats that flap from perch to perch, and small animals that run about on the ground. It works
  * out where each is; `rendering/animals/flier-swarm.js` draws them.
  *
+ * ```js
+ * const flight = createSwarmFlight({ count: 20, anchors: [0, 4, 0, 8, 5, 2, 3, 6, 9], random: mulberry32(3) });
+ * const matrices = new Float32Array(20 * 16);
+ * flight.place(seconds, matrices);
+ * ```
+ *
  * @level place
+ * @need bats, small birds or mice in number, each on a way of its own
  * @module
  */
 

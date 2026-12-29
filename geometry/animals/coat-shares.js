@@ -3,7 +3,12 @@
  * shares: how light it is, whether it belongs to the dark points or to the pale parts, and how soon it turns white on a beast with white on it; beside
  * them, for the pattern to lie still on a body that moves, where the corner was before the beast was posed. Bare skin, horn and eyes keep their colours.
  *
+ * ```js
+ * const hair = isHair(0.4); // whether a corner's tag is of its coat, and so takes each beast's own colour
+ * ```
+ *
  * @level matter
+ * @need one skin for a whole herd whose beasts are all of other colours
  * @module
  */
 
@@ -12,7 +17,7 @@ import { TUFT_TAG, offRoot } from './coat-tags.js';
 
 /** The third of a full light a coat's own colour is drawn at: a share may be half as light again. */
 const FULL = 1 / 1.5,
-  /** The shares of a coat's parts: its body, its dark points, its pale underside. */
+  /** The shares of a coat's parts: its body, its dark `POINTS` (muzzle, legs, tail), its pale `UNDER`side. */
   BODY = [FULL, 0.5, 0],
   POINTS = [FULL, 1, 0],
   UNDER = [FULL, 0, 0],

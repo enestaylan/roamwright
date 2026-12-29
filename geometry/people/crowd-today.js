@@ -2,7 +2,12 @@
  * The people of a town of today for the engine's crowd (`createCrowdSystem`): the bodies of their looks (looks-today.js), dressed and with
  * what they carry, and which of them do what.
  *
+ * ```js
+ * const { looks, byRole } = todaysCrowd();
+ * ```
+ *
  * @level whole
+ * @need the people of a modern town: students, workers, shoppers, with phones and bags
  * @module
  */
 

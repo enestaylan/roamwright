@@ -1,7 +1,13 @@
 /**
  * A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
  *
+ * ```js
+ * const glaive = bladeKind('Glaive', { long: 1.2, wide: 0.1, steel: 0x8a7a62, guard: 0 }, { r: 0.016, stow: 'back' });
+ * buildTool(into, glaive); // its grip at the origin, its point towards +z
+ * ```
+ *
  * @level part
+ * @need a sword or a knife of my own, with its hilt and the sheath that fits it
  * @module
  */
 import { blade, hilt, scabbard } from './tool-parts.js';

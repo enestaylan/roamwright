@@ -60,6 +60,7 @@ function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 
  * @param {{ kind?: 'square' | 'round' | 'fluted' | 'slant', broad?: number, deep?: number, slant?: number }} [row.column] A `slant` one is a pier `broad` along the line and `deep` across it, turned
  *   aside by `slant` radians.
  * @param {{ high?: number, deep?: number }} [row.beam]
+ * @param {{ high?: number, surface?: string, colour?: number, wear?: number }} [row.dado] The columns' lower part, up to `high`, where it is painted or clad otherwise.
  * @param {'wall' | number | null} [row.roof=null] A flat roof on the beam: back to the wall, or so many metres that way.
  * @param {{ near: number[], wide?: number, columns?: { kind?: string, broad?: number, many?: number } }} [row.gap] Where other columns stand, evenly over its breadth: before a door.
  * @param {string} [row.surface='stone'] @param {number} [row.colour] sRGB. @param {number} [row.wear=0.35]
@@ -68,7 +69,8 @@ function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 
  *   `x`, `z`, `kind` and `broad`.
  */
 export function layColonnade(row) {
-  const { line, foot = 0, high = 4, every = 4, pair = 0, overhang = 0, roof = null, gap = null, wallAt = () => null } = row,
+  const { line, foot = 0, high = 4, every = 4, pair = 0, overhang = 0, roof = null, gap = null, dado = null, wallAt = () => null } = row,
+    painted = foot + (dado?.high ?? 1.05),
     column = { ...COLUMN, ...row.column },
     beam = { high: 0.7, deep: column.broad * 1.4, ...row.beam },
     long = [0];
@@ -152,7 +154,12 @@ export function layColonnade(row) {
       for (const each of columns) {
         const { x, z, ax, az, kind, broad } = each,
           outline = outlineOf(each);
-        buildBlock(faces, outline, [foot, low]);
+        buildBlock(faces, outline, [dado ? painted : foot, low]);
+        if (dado) {
+          use(faces, { surface: row.surface, wear: row.wear, ...dado });
+          buildBlock(faces, outline, [foot, painted]);
+          use(faces, row);
+        }
         // a plain foot and a plain head
         if (kind !== 'square' && kind !== 'slant') for (const [from, to] of [[foot, foot + 0.12], [low - 0.12, low]]) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [from, to], { worn: WORN }); // prettier-ignore
       }

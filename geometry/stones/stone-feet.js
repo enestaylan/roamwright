@@ -2,7 +2,17 @@
  * What has come off the great stones of a place and lies about their feet: chips of the same rock, the most of them on the downhill
  * side, so that no boulder stands on bare ground as if it had been set down there this morning.
  *
+ * ```js
+ * gatherAtStones([[0, 0, 0, 2.4]], {
+ *   random: mulberry32(3),
+ *   ground: groundAt,
+ *   chip: (x, z, size) => into.box(x, groundAt(x, z), z, size, size, size, [0.4, 0.38, 0.35]),
+ *   tuft: (x, z) => console.log('grass at', x, z),
+ * });
+ * ```
+ *
  * @level part
+ * @need chips and tufts of grass at the foot of a boulder, so that it has always lain there
  * @module
  */
 

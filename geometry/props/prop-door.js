@@ -1,7 +1,12 @@
 /**
  * A door's leaf of planks bound with black iron, hung in a doorway a world builds. Worker-safe.
  *
+ * ```js
+ * const { strappedDoor } = createDoorProps({ shapes: createUnitShapes(), hash: createHash(3) });
+ * ```
+ *
  * @level part
+ * @need a heavy plank door with iron bands
  * @module
  */
 

@@ -6,7 +6,17 @@
  * on stone terraces stepped up from the walks, the pavilion on a podium at the top terrace with a stair down to the walks)
  * and a dry one (withered hedges and shrubs, no flowers, the rills and pool silted and empty, bare trees). Worker-safe.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { archRing, facePut, kitPush, kitPop, kitAt } = createHouseKit({ shapes: createUnitShapes() });
+ * const { townGardens } = createTownGarden({ archRing, facePut, kitPush, kitPop, kitAt });
+ * const palms = []; // where a palm is to stand
+ * townGardens(town, mulberry32(9), { town: { kept: [{ id: 'garden', u: 0, v: 20, w: 30, d: 22, garden: true }] } }, palms);
+ * ```
+ *
  * @level place
+ * @need a walled garden with water channels, a pool, beds and a pavilion
  * @module
  */
 

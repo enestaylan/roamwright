@@ -8,7 +8,13 @@
  * (town-plan.js), and cleft-harbour.js builds its worked faces, ledges, causeways and nets from it. Plain arithmetic, the same
  * on a page, in a worker and in Node.
  *
+ * ```js
+ * const cleft = createCleft({ pts: [[0, -40], [0, 20], [-30, 90], [-20, 170]], width: 40 });
+ * const { across, outside } = cleft.measure(12, 30); // from its middle line, and out of the cut: below 0 within
+ * ```
+ *
  * @level part
+ * @need a harbour in a narrow crack of a cliff
  * @module
  */
 

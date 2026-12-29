@@ -1,7 +1,12 @@
 /**
  * The numbers of a person's walk and run.
  *
+ * ```js
+ * const { foot, pace } = FIGURE_STRIDE;
+ * ```
+ *
  * @level matter
+ * @need the length and height of a person's steps, walking and running
  * @module
  */
 

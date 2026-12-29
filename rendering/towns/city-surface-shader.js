@@ -236,6 +236,12 @@ const walls = /* glsl */ `
     float c = q.x / 0.13, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 0.13, 0.004, pixel);
     vec4 grain = texture2D(uDetail, vec2(q.x * 2.9, q.y * 0.21) + own);
     tone *= (0.72 + 0.5 * cityHash(vec2(floor(c), seed))) * (0.76 + 0.5 * grain.g) * (1.0 - 0.6 * joint); relief = 1.0 - joint; cityRough = 0.88; cityStands = 0.005;
+  } else if (${is('veneer')}) {
+    // cut from one trunk and laid sheet by sheet: a wide quiet figure along the grain, fine pores, a hair between two sheets, a coat of satin varnish
+    float c = q.x / 1.22, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 1.22, 0.0016, pixel);
+    vec4 grain = texture2D(uDetail, vec2(q.x * 2.3, q.y * 0.16) + own), figure = texture2D(uDetail, vec2(q.x * 0.5, q.y * 0.045) + own);
+    tone *= (0.95 + 0.1 * cityHash(vec2(floor(c), seed))) * (0.93 + 0.14 * grain.g) * (0.91 + 0.18 * figure.r) * (1.0 - 0.5 * joint) * (1.0 - 0.12 * wear * mid.r);
+    relief = 1.0 - joint; cityRough = 0.46 + 0.2 * wear; cityStands = 0.001;
   } else if (${is('quay')}) {
     // great blocks in courses, their height counted from the water: slime under it, weed at its edge, a dark band as high as the waves wet
     float high = level ? 0.41 : 0.56, row = floor(q.y / high), wide = level ? 0.56 + 0.22 * cityHash(vec2(row, seed)) : 1.15 + 0.5 * cityHash(vec2(row, seed)), h, ragged = 0.32 * (broad.g - 0.5) + 0.3 * (mid.r - 0.5) + 0.42 * (streak.r - 0.5);
@@ -326,17 +332,18 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('flags')}) {
-    bool mixed = seed == 5.0; vec2 size = mixed ? vec2(0.6, 0.4) : seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
+    float squares = step(9.5, seed); // a floor's: fired stoneware, none of it broken
+    bool mixed = seed == 5.0; vec2 size = squares > 0.5 ? vec2(seed * 0.01) : mixed ? vec2(0.6, 0.4) : seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
     // two quarries' stone laid as it came: pale, and one in three grey with veins
     if (mixed) tone *= mix(1.0, 0.66 + 0.16 * mid.b, step(0.66, cityHash(id + 41.0)) * (1.0 - 0.6 * far));
     // a slab laid new, another cracked through, and what people have trodden into them: none of it where the paving is young
-    float old = smoothstep(0.08, 0.28, wear); tone *= 1.0 + 0.16 * old * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * old * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
+    float old = smoothstep(0.08, 0.28, wear); tone *= 1.0 + 0.16 * old * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * old * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far) * (1.0 - squares);
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
     tone *= 1.0 - 0.38 * old * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
-    relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
+    relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = mix(0.85, 0.42 + 0.4 * wear, squares); cityStands = 0.006;
   } else if (${is('precast')}) {
     // strips beside one another, each begun at another place; two greys, and here and there a coin of steel, trodden dull
     float strip = floor(q.x / 0.305), begun = cityHash(vec2(strip, seed + 5.0));

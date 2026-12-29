@@ -2,7 +2,15 @@
  * Scene anchor resolution, multi-zone pre-streaming collector, and caption timing helpers.
  * Pure runtime module with zero Three.js or DOM dependencies.
  *
+ * ```js
+ * const prepare = createZonePreparer({
+ *   ...{ playback: { A: { x: 10, y: 0, z: 0 } }, spaces: { land: { ground: groundAt } }, orderSeenFrom() {}, nearDetailAt: async () => {} },
+ *   anchorAt: (film, key, out) => Object.assign(out, { x: 500, z: 0 }),
+ * });
+ * ```
+ *
  * @level world
+ * @need every place a film will show loaded before it begins, and its captions timed
  * @module
  */
 

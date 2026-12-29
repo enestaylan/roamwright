@@ -2,7 +2,13 @@
  * Pieces of a place that are not built until somebody comes near or a scene needs them, and then in slices, so that no frame waits for
  * them.
  *
+ * ```js
+ * const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 100, z: 40 } }); // its own metres begin there
+ * const height = set.Y(2, 3); // of the ground, 2 m along and 3 on
+ * ```
+ *
  * @level place
+ * @need a set that is built only when the visitor comes near, a slice to a frame
  * @module
  */
 

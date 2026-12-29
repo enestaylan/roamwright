@@ -2,7 +2,12 @@
  * Prices the vertex-to-fragment outputs of the near meshes, and their screen-space triangle density. An opt-in measurement for the
  * self-measuring probe (`perf-probe.js`), not a production material variant.
  *
+ * ```js
+ * const parts = vertexOutputCuts().map(([leftOut]) => leftOut);
+ * ```
+ *
  * @level page
+ * @need what the numbers handed from the vertex shader to the pixels cost
  * @module
  */
 

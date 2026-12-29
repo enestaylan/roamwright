@@ -4,7 +4,12 @@
  * head), at each level of detail the herd draws, cast as arrays on a pool's workers or, where there are none, on the page. The full
  * figure for the few nearest the eye is a live horse on its bones; its skins come with the poses, so the page builds none.
  *
+ * ```js
+ * const cast = atOnce(runWork({ coat: 'shared', paces: [[10, 2]], levels: [{ skin: 1, from: 0 }] }));
+ * ```
+ *
  * @level place
+ * @need a galloping horse baked into poses for a stampede of thousands
  * @module
  */
 

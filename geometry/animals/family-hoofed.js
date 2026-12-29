@@ -1,7 +1,12 @@
 /**
  * Horses, and cattle in the old sense of the word, as kinds of creature: their skins from the numbers of breed-families.js.
  *
+ * ```js
+ * const [far, near] = atOnce(breedSkins(breedKind('cow', { high: 1.2 }, undefined, HOOFED)));
+ * ```
+ *
  * @level whole
+ * @need how finely horses and cattle are built, and the cloth under a saddle nobody chose
  * @module
  */
 import { horseWork } from './animal-horse-body.js';

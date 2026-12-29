@@ -98,6 +98,38 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
 }
 
 /**
+ * The door a house is gone into by: the widest, and of those the lowest.
+ *
+ * @param {ReturnType<typeof doorsOut>} doors Of one house.
+ * @returns {ReturnType<typeof doorsOut>[number] | null} Null for a house without any.
+ */
+export const mainDoor = doors =>
+  doors.reduce(
+    (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
+    null,
+  );
+
+/**
+ * The house that a point of the land lies in, or whose middle lies nearest to it.
+ *
+ * @param {object[]} plans As `readBuilding` takes them.
+ * @param {{ x: number, z: number }} point
+ * @param {number} [near=0] Metres off the middle of a house at which it still counts: one round a court has its middle in no room.
+ * @returns {object | null} Its plan.
+ */
+export function planAt(plans, { x, z }, near = 0) {
+  const over = plans.find(plan => insidePolygon(plan.outline, ...within(plan, [x, z])));
+  if (over) return over;
+  const awayOf = plan => {
+      const [dx, dz] = within(plan, [x, z]),
+        middle = axis => plan.outline.reduce((sum, corner) => sum + corner[axis], 0) / plan.outline.length;
+      return Math.hypot(dx - middle(0), dz - middle(1));
+    },
+    [nearest] = plans.map(plan => ({ plan, away: awayOf(plan) })).sort((a, b) => a.away - b.away);
+  return nearest && nearest.away < near ? nearest.plan : null;
+}
+
+/**
  * A level place before a door, for the land to come up to it.
  *
  * @param {{ x: number, z: number, y: number, nx: number, nz: number }} door One of `doorsOut`.

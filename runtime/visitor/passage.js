@@ -6,7 +6,21 @@
  * the view drawn until it is whole, the dark lifted), and gives the screen back when any of it fails. What a space is made of,
  * and what is shown when it is entered, is the world's.
  *
+ * ```js
+ * const spaces = { land: { id: 'land', ground: groundAt }, hut: { id: 'hut', ground: groundAt, spawn: { x: 0, z: 2, yaw: 0 } } };
+ * let here = spaces.land;
+ * const passage = createPassage({
+ *   page: { mode: 'play', fly: false },
+ *   places: { spaces, root: spaces.land, current: () => here, isLand: id => id === 'land', isRoom: id => id === 'hut', nameOf: id => id, ensure: async () => {}, show: to => (here = to), release() {} },
+ *   visitor: { at: player, eye: 1.7, place: (x, z, yaw) => Object.assign(player, { x, z, yaw }), look() {}, setFly() {} },
+ *   ...{ curtain: createCurtain({ element: () => document.createElement('div') }), screen: { clear() {}, progress() {}, done() {}, handOn() {}, say() {} } },
+ *   stageArrival: async ({ place }) => place(),
+ * });
+ * await passage.enter('hut'); // behind the dark; `passage.leave()` brings him back to where he stood
+ * ```
+ *
  * @level world
+ * @need a visitor who goes through a door into a room and comes back out
  * @module
  */
 

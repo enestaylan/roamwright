@@ -11,7 +11,12 @@
  * says: wholly through the middle, where the one gives way to the other, not at all at the ends. Lengths are metres beside
  * the horse and figure units in the body; angles radians.
  *
+ * ```js
+ * const isThere = byTheStirrup({ x: 0, z: 0, yaw: 0 }, 0.7, 0.2); // whether the foot reaches it from here
+ * ```
+ *
  * @level part
+ * @need a rider who mounts and gets down from the horse
  * @module
  */
 import { Vector3 } from 'three';

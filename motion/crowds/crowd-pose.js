@@ -3,7 +3,13 @@
  * trading, sitting, riding, combat, kneeling, hanging, bearer holds, and directional crowd
  * attention/agitation with zero per-frame allocations.
  *
+ * ```js
+ * const pose = createCrowdPoser({ hash: createHash(3), busy: focus => focus === 'fight' }); // who pays no heed to what goes on near them
+ * const motion = crowdMotion(); // written afresh for each of them; `pose(member, look, row, motion, texels)`
+ * ```
+ *
  * @level place
+ * @need a thousand people who walk, sit, trade and fight, posed without a skeleton each
  * @module
  */
 

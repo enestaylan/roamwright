@@ -2,7 +2,16 @@
  * The free air of a room, measured from what stands in it: a visitor who flies indoors passes over a table, under a lintel and
  * up into a dome, and is stopped by a wall, a lamp or a shelf, as each really stands. Nothing is set by hand for a room.
  *
+ * ```js
+ * const room = new THREE.Group();
+ * room.add(new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2), material));
+ * room.updateMatrixWorld(true);
+ * const air = measureRoomAir(room, { cx: 0, cz: 0, bx: 3, bz: 3 });
+ * const isTaken = air.filled(1, 0.3, 0); // at the table's side
+ * ```
+ *
  * @level place
+ * @need a visitor who flies through a room without passing through its furniture
  * @module
  */
 

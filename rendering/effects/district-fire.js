@@ -1,7 +1,15 @@
 /**
  * A sampled district, with two particle batches and a bounded set of ground pools.
  *
+ * ```js
+ * const house = { standing: new THREE.Mesh(geometry, material), height: 6 };
+ * const sites = [{ x: 0, z: 0, y: 0, h: 6, size: 6, ignite: 0, fuel: 1 }];
+ * const fire = createDistrictFire({ parent: scene, sites, plan: planDistrictFire(sites), apply: (_, state) => applyFireDamage(house, state) });
+ * fire.sample(20); // twenty seconds after it broke out
+ * ```
+ *
  * @level place
+ * @need a town that burns house by house as the wind carries the fire
  * @module
  */
 import * as THREE from 'three';

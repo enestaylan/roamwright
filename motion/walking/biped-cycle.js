@@ -2,7 +2,14 @@
  * A person's stride without memory, for the many: each frame is worked out from the share of the stride alone, by the same
  * measured curves as a near figure's (human-gait.js, biped-stride.js), so that near and far people walk alike.
  *
+ * ```js
+ * const rig = { hipHeight: 1.03, thigh: 0.5, shin: 0.46, ankleHeight: 0.08, heelOffset: 0.06, ballOffset: 0.18, rigidSole: true };
+ * const sample = createBipedCycle({ rig });
+ * const { left, right } = sample(0.25, Object.assign(bipedCycleStride(), { stride: 1.35, speed: 0.45, hipHeight: 1.03 }));
+ * ```
+ *
  * @level matter
+ * @need the hips and feet at any share of a stride, for people in number
  * @module
  */
 import { clamp, lerp, sstep, TAU } from '../../math/numbers/scalar.js';

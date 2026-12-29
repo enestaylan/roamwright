@@ -307,6 +307,8 @@ await createWorld({
 });
 ```
 
+**A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one.
+
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 
 **Beasts among them** are rows too: `bringHerds({ herds, strays, seed })` (`rendering/world/world-herds.js`) is the `bring` of the world's `people`, with herds that graze about a place and dogs and cats that go about among the people. Whoever is added to the crowds after they are raised is not drawn. Give the crowds `herdSkins: createHerdSkins({ run })` with the loader of `rendering/animals/creature-herd-cast.js` in your world's worker, and its workers cast the beasts while the page draws on.
@@ -600,7 +602,7 @@ await createWorld({
 
 `bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. The camera is the visitor's own eyes, in flight as on foot; the bird's head only lies in the view, still, whichever way one looks, and `WORN_BIRD` (`rendering/animals/visitor-bird.js`) names where. A film, a named view, a room and a walk show no bird. `createWorld` joins it to the world by `birdIn` and `flyerIn` (`rendering/world/world-flyer.js`): its call goes to the world's sound, and its people look up at it. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird`.
 
-**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each, and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). For a carved door try `doorLights: { near: [4, 18], fill: 0 }`. Up to four metres only the frame and paving glow. The light spreads over the leaf by eighteen metres. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). For a carved door try `doorLights: { near: [4, 18], fill: 0 }`. Up to four metres only the frame and paving glow. The light spreads over the leaf by eighteen metres. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 
@@ -618,7 +620,7 @@ await createWorld({
 });
 ```
 
-The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. With `views` the world opens at the first, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). With `tells: true` a thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
+The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. With `views` the world opens at the first, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and `#view=roofs` behind the address opens the page at one. Each place has an address of its own, `location/<its name>/`: opened there, the world begins before that place, just over the ground; the address bar and the tab's title follow the visitor, and Back and Forward lead from place to place. You write nothing for it: the address is made of the place's name, or of `called`, its name in another language. Two places that would share one address are refused when the world starts. A view with `place: 'The mill'` is how that place is met if it has no door. `addresses: { isFree: (x, z, room) => … }` keeps visitors out of what is no solid, such as your own trees, and `addresses: false` leaves the address bar alone. With `tells: true` a thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
 await createWorld({
@@ -755,7 +757,7 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
-**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
+**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
@@ -768,6 +770,67 @@ world.worldGroup.add(
     trodden: [{ points: square, gum: 0.4, ends: 0.03, stains: 0.03 }], // so many a square metre
   }).group,
 );
+```
+
+**A quarter in a wood** is told by outlines. `standWoods` sets out what grows in each: the kinds and their shares, how close they stand, by chance or in the rows they were planted in, and under them the shrubs; no stem comes too near another. `standWoodsAmong` (`geometry/towns/wood-among-houses.js`) keeps them off the walls and ways of a place besides, and with `boughs` (how far the low ones of a kind reach) out of the way of cars. Give its trees to `standPlaceTrees` and its shrubs to `createPlantBeds`. The ground beneath goes over from needles to dry grass to bare earth without an edge where its area is `covered`: it then takes its colour from the land's `cover`, whose rows may bring `tones` of their own soil.
+
+```js
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+
+const hill = [[0, 0], [80, 0], [80, 50], [0, 50]],
+  plants = standWoods([
+    { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.7, 1.1] },
+    { points: hill, kinds: { bush: 1 }, apart: 2.6, size: [0.5, 1], kept: 0.4 },
+  ]);
+const ground = {
+  areas: [{ points: hill, surface: 'grass', colour: 0x84664a, covered: true }],
+  cover: createNaturalCover({ areas: [{ points: hill, soft: 4, dry: 0.9, tones: { straw: 0x84664a } }] }), // needles
+};
+```
+
+**A court to play on out of doors** is one call for the land and one for what stands on it: `playCourt` gives its level, floors and lines, for as many courts side by side as there are, and `buildPlayCourt` the fence with its gate, the nets, the floodlight masts and the benches. `buildMeshFence` alone fences a yard or a playground; `createWireMesh` draws its mesh, a net or a cage as what one sees through.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { NET_WEAVE, buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const court = playCourt({ game: 'tennis', at: [40, -20], turn: 0.3, count: 2 }), // `areas` and, with a height `y`, `grade` go to the land
+  faces = new CityFaces(),
+  { panels, nets } = buildPlayCourt(faces, court, { y: 2 });
+world.worldGroup.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
+```
+
+**A children's park** is one row: its floors of sand or slabs at their heights, its fence with a gate, its painted walls, and what stands in it. `playYardLand` gives the land its levels and floors, `buildPlayYard` builds the rest from `buildPlayFrame`, `buildToyHouse` and the fittings of a street.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayYard, playYardLand } from 'roamwright/geometry/towns/play-yard.js';
+
+const sand = { points: [[0, 0], [12, 0], [12, 9], [0, 9]], surface: 'unpaved', colour: 0xc3b394 },
+  yard = { y: 2, floors: [sand], frames: [{ at: [4, 4] }], houses: [{ at: [10, 6] }], things: [{ kind: 'bench', at: [6, 8] }] },
+  { grades, areas } = playYardLand(yard), // go to the land
+  { panels, solids } = buildPlayYard(new CityFaces(), yard, { groundAt: () => 2 });
+```
+
+**A glasshouse** is told by its middle, its length and how many gables stand side by side: `buildGlasshouse` gives its frame, vents and foot to the town's faces, its panes for `createSheetGlass`; `glasshouseBeds` tells where plants grow in it. The same glass serves for a shelter or a wind screen.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+
+const { panes, solids, beds } = buildGlasshouse(new CityFaces(), { at: [40, -12], turn: 0.1, spans: 2, long: 28 });
+world.worldGroup.add(createSheetGlass(panes));
+```
+
+**A terrace the height file has smoothed away** comes back with `holdHeights`: it takes the file's heights and what is known better, single spots or lines with their level, and gives the land that goes through all of them.
+
+```js
+import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
+
+const heightAt = holdHeights((x, z) => 0.1 * x, [{ line: [[20, -30], [20, 30]], y: [-4, -3] }, { x: 60, z: 0, y: 6 }], { reach: 25 });
 ```
 
 **A monument** is one call, `createStatue`: whom it shows in the words of a person, or any figure of yours, what it is cast in or hewn from (`bronze`, `copper`, `marble`, `limestone`, `granite`, `gilding`), how tall and how old, what is beside it, and its base (`monumentBase`: `steps`, `foot`, `shaft`, `slab`, `name`, `words`, each a part with its own measures; null leaves out one that nothing else stands on, as the slab). A dressed person takes a second or more to make: have a worker do it (`statueJobs`), and the base stands meanwhile.
@@ -874,7 +937,7 @@ It makes `site/`: every page with all it loads, minified, the shaders too, and e
 ## Where to go from here
 
 - **What the data may hold:** [every field, option and name](catalogue/lists.md), in lists.
-- **More of what is there:** the catalogue by level: [matter and motion](catalogue/matter.md), [parts](catalogue/part.md), [wholes](catalogue/whole.md), [groups and places](catalogue/place.md), [a world](catalogue/world.md), [a page](catalogue/page.md). Each line begins with what you need it for.
+- **More of what is there:** the catalogue by level: [matter and motion](catalogue/matter.md), [parts](catalogue/part.md), [wholes](catalogue/whole.md), [groups and places](catalogue/place.md), [a world](catalogue/world.md), [a page](catalogue/page.md). Each line begins with what you need it for. Each need leads to its example on the page of its folder, where the parts it is made of stand under it; [all folders](catalogue/README.md#by-folder).
 - **What is told of it:** [Make a wiki](make-a-wiki.md): its people, places and things as articles that link to each other and lead to their place. [Draw a graph](draw-a-graph.md): what is between them, to walk through, and family trees, timelines, charts and small maps of the same.
 - **Kinds of your own:** [Make a new kind](make-a-new-kind.md), [Make a new people](make-a-new-people.md), and "Levels, and how a component is used" and "How to extend a kit" in [How Roamwright is put together](architecture.md).
 - **Tests of your own page:** `fakePage` (`roamwright/tools/fake-page.mjs`) is a page that stands in for the browser's in Node: give it to a component as its `host`, press its buttons and read what stands there.
@@ -894,14 +957,14 @@ export const PAGES = {
   index: { name: 'Places', title: 'The places of the valley', description: 'All of them.', heading: 'The valley', text: ['A street.'], picture: 'aerial' },
   places: [
     {
-      ...{ slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill' }, // `view` is a named view of the world
+      ...{ slug: 'the-mill', name: 'The Mill' }, // the slug of the place's address
       ...{ title: 'The mill of the valley in 3D', description: 'A water mill at the bend of the stream.', text: ['It still grinds.'] },
     },
   ],
 };
 ```
 
-`node scripts/world-pictures.mjs <world>` takes the pictures from the named views, and `writePlacePages` (`scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap.
+Every place of the world gets a page at its address, with its name and what is told of it; `PAGES` adds the longer words and the picture of those people look for most. `readWorldPlaces` reads the places from the world itself, `joinPages` adds `PAGES`, and `writePlacePages` (all in `scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap. `node scripts/world-pictures.mjs <world>` takes the pictures, each from the view whose `place` it is.
 
 ## How much you write
 

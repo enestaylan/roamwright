@@ -2,7 +2,14 @@
  * Builds a crowd look as pure typed arrays (worker-safe): its far body for skeleton assembly
  * and its three welded instanced figures (near, medium, and light) with their gear attached.
  *
+ * ```js
+ * const build = createCrowdLookBuilder({ buildBody });
+ * const [, look] = DEFAULT_CROWD_LOOKS[0];
+ * const bodies = build(look, 1); // its near, middle and light figure, as plain arrays
+ * ```
+ *
  * @level whole
+ * @need the bodies of one kind of person in a crowd, near and far, made on a worker
  * @module
  */
 

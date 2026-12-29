@@ -5,7 +5,13 @@
  *
  * A world with a router (runtime/pages/url-router.js) gives `createWiki` an object of its own with the same three functions.
  * @module
+ *
+ * ```js
+ * const address = createWikiAddress({ onMove() {}, owns: () => true });
+ * ```
+ *
  * @level page
+ * @need a link that opens an article of my world's wiki
  */
 
 import { withAskedQuality } from '../device/quality-store.js';
@@ -33,8 +39,7 @@ import { decodeRouteSegment } from '../pages/url-router.js';
 export function createWikiAddress({ onMove, owns, base = null, host = globalThis }) {
   const { location, history } = host;
   const kept = path => withAskedQuality(path, location); // a quality named in the page's own address stays in the next
-  const without = () => (base === null ? alone : kept(base));
-  const alone = location.pathname + (location.search ?? ''); // the page with the wiki shut
+  const without = () => (base === null ? location.pathname + (location.search ?? '') : kept(base)); // the page with the wiki shut
   const href = path => (base === null ? '#' + path : kept(`${base}${path}/`));
 
   function current() {

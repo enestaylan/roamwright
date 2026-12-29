@@ -14,7 +14,10 @@ import { windowBlind } from './window-blind.js';
 
 const underCeiling = ({ wide = 0.12, deep = wide, drop = 0.06 }) => ({ wide, deep, high: drop });
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them; what hangs under a ceiling has its joint there. */
+/**
+ * The recipes of the small services of a house of today, by name, as `buildThing` takes them; what hangs under a ceiling has its joint there.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const SERVICES = {
   windowBlind: {
     title: 'Blind',

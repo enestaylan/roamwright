@@ -3,7 +3,14 @@
  * 1-metre-per-texel RGBA map (R = softened paving, G = beaten earth, B = quadratic lantern light pools, A = walled
  * town interior) plus a packed bitmask of paved cells for fast footstep/surface queries. Worker-safe.
  *
+ * ```js
+ * const districts = [{ id: 'home', u0: -64, u1: 64, v0: 6, v1: 114, lanes: 8, alleys: 6, lane: 4 }];
+ * const plan = layTown({ half: 70, depth: 120, inland: true, town: { margin: 6, kept: [], squares: [], streets: [{ id: 'high', w: 8, pts: [[0, 6], [0, 114]] }], districts } }, mulberry32(4));
+ * const { data } = paintTown(plan, null, [[4, 20], [4, 60]]); // two lamps; a texel to a metre
+ * ```
+ *
  * @level place
+ * @need the ground of a town painted: paving, bare earth and the light under its lamps
  * @module
  */
 

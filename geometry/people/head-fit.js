@@ -2,7 +2,14 @@
  * The sculpted head's places on a head of any other shape: what is made for the one (hair, geometry/people/person-hair.js) then stands on the
  * other. The other head is measured once, from its middle outward, and a point keeps its height over the skin.
  *
+ * ```js
+ * const { at, index } = headMesh(2); // or a head of your own, and where its eyes are
+ * const { warp, unit } = fitHead({ position: at, index, eyes: [0, 0, 72] });
+ * const [x, y, z] = warp([0, 90, 0], [0, 0, 0]); // where a point of the engine's crown lies on it
+ * ```
+ *
  * @level part
+ * @need the engine's hair and beards on a head I made myself
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

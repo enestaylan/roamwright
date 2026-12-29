@@ -2,7 +2,15 @@
  * The trees of a place made from map data (`openMapPlace`), each drawn by how far off it stands: whole near by, in a lighter form
  * farther out, and beyond as a picture of itself. Tens of thousands over a district are a handful of draws.
  *
+ * ```js
+ * const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+ * const place = await openMapPlace({ data: { heights, streets: [{ kind: 'main', line: [[-300, -40], [0, 20], [300, 0]] }] }, seed: 7 });
+ * const trees = standPlaceTrees(place, { parent: scene, camera, material, kinds: [{ near: new THREE.ConeGeometry(2, 7), far: new THREE.ConeGeometry(2, 7, 5) }] });
+ * trees.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need the trees of a real city, along its streets and in its parks
  * @module
  */
 
@@ -25,13 +33,53 @@ export const PLACE_TREE_REACH = {
   whole: 130,
   light: 240,
   seen: 9000,
-  /** How far round the viewer trees behind them still cast their shade into view. */
+  /** How far round the viewer trees behind them still cast their shade into view, where no `sun` is given to tell it. */
   shade: 260,
   /** Past this none is whole on any level: in the largest picture that is drawn a leaf is under a pixel there. */
   leaves: 780,
+  /** The most triangles the whole trees round the viewer may have together: where they stand so thick that it is more, each hides the next and they are whole less far. */
+  most: 2.2e6,
 };
 
-const SINK = 0.15; // metres a tree's foot stands in the ground
+const SINK = 0.15, // metres a tree's foot stands in the ground
+  SQUARE = 20, // metres of the squares the thickness of a wood is told by
+  SHADE_ROOM = 20, // past the sun's shadows, whose box follows the viewer by steps: a crown's own breadth and what one goes meanwhile
+  LEAST = 0.35; // the share of its distance a tree is whole within in the thickest
+
+const trianglesOf = ({ index, attributes: { position } }) => (index ?? position).count / 3;
+
+// For each tree of the cells the share of `whole` within which it is drawn whole, by how many triangles stand on a square metre round it.
+function shareByThickness(cells, { whole, most }) {
+  const squares = new Map(),
+    keyOf = (i, j) => i * 65536 + j,
+    placesOf = ({ mesh }) => mesh.instanceMatrix.array,
+    squareAt = metres => Math.floor(metres / SQUARE);
+  for (const cell of cells) {
+    const each = trianglesOf(cell.mesh.geometry),
+      places = placesOf(cell);
+    for (let i = 12; i < places.length; i += 16) {
+      const key = keyOf(squareAt(places[i]), squareAt(places[i + 2]));
+      squares.set(key, (squares.get(key) ?? 0) + each);
+    }
+  }
+  const shares = new Map();
+  const shareOf = (i, j) => {
+    const key = keyOf(i, j);
+    if (!shares.has(key)) {
+      let sum = 0;
+      for (let k = 0; k < 9; k++) sum += squares.get(keyOf(i - 1 + (k % 3), j - 1 + Math.floor(k / 3))) ?? 0;
+      const metres = Math.sqrt((most * (3 * SQUARE) ** 2) / (Math.PI * sum));
+      shares.set(key, Math.max(LEAST, Math.min(1, metres / whole)));
+    }
+    return shares.get(key);
+  };
+  for (const cell of cells) {
+    const places = placesOf(cell),
+      share = new Float32Array(places.length / 16);
+    for (let k = 0; k < share.length; k++) share[k] = shareOf(squareAt(places[k * 16 + 12]), squareAt(places[k * 16 + 14]));
+    if (share.some(one => one < 1)) cell.nearShare = share;
+  }
+}
 
 const onPage = far =>
   overFrames(
@@ -83,18 +131,30 @@ export const grownTreeKind = (workers, name, told) =>
  * @param {THREE.Material} options.material - What they are drawn with.
  * @param {number} [options.seed=0] - Their turns and shades.
  * @param {Partial<typeof PLACE_TREE_REACH>} [options.reach] - Changes to {@link PLACE_TREE_REACH}.
+ * @param {() => (THREE.DirectionalLight | null | undefined)} [options.sun] - The light whose shadows they cast (`world.sky.sun`): only what stands in its map is drawn into it, a few hundred
+ *   trees in a thick wood and not thousands.
  * @param {object | null} [options.workers=null] Workers with `worldJobs` to take the trees' pictures. Without a pool the page takes them between frames.
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
  * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
- *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and
+ *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), in the thickest wood too, never nearer than usual; `grown`, when the kinds are grown and
  *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many.
  */
 export function standPlaceTrees(
   place,
-  { parent, camera, kinds, material, seed = 0, reach = {}, workers = null, bakeRow = workers?.pooled() ? picturesOn(workers) : onPage },
+  {
+    parent,
+    camera,
+    kinds,
+    material,
+    seed = 0,
+    reach = {},
+    sun = () => null,
+    workers = null,
+    bakeRow = workers?.pooled() ? picturesOn(workers) : onPage,
+  },
 ) {
-  const { whole, light, seen, shade, leaves } = { ...PLACE_TREE_REACH, ...reach };
+  const { whole, light, seen, shade, leaves, most } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
     near = whole,
     cells = [];
@@ -141,6 +201,7 @@ export function standPlaceTrees(
       stood.push(...meshTreeBins(binsOf(numbers, tile, grown), forms, { material, group }));
       yield;
     }
+    shareByThickness(stood, { whole, most });
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
     made.batch(stood, parent);
     cells = stood;
@@ -153,17 +214,26 @@ export function standPlaceTrees(
       asked = await Promise.all(place.tiles.map(({ index }) => place.treesOf(index)));
     return overFrames(stand(await growing, [measured, ...asked]));
   }
-  const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade };
+  const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade, lightDirection: null, shadowMiddle: null },
+    toSun = new THREE.Vector3();
+  function aimShade(light) {
+    if (!light) return;
+    looks.shadowRange = light.castShadow ? light.shadow.camera.right + SHADE_ROOM : 0;
+    looks.lightDirection = toSun.copy(light.position).sub(light.target.position).normalize();
+    looks.shadowMiddle = light.target.position;
+  }
   return {
     grown: growing.then(() => {}),
     ready: standAll(),
     setReach(times) {
       const farther = Math.max(1, times);
+      looks.sharesNear = farther === 1;
       near = Math.max(whole, Math.min(leaves, whole * farther));
       looks.farDistance = Math.max(light, Math.min(seen, light * farther));
     },
     update() {
       const { x, y, z } = camera.position;
+      aimShade(sun());
       lod?.update(cells, x, z, seen, near, 1, y, 1, looks);
     },
   };

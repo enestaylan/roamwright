@@ -15,5 +15,8 @@ import { MONUMENT } from './monument-kinds.js';
 import { SPORT } from './sport-kinds.js';
 import { STUDIO } from './studio-kinds.js';
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of rooms where people come together, all lists of them in one, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const GATHERING = { ...AUDIENCE, ...ENTRANCE, ...STUDIO, ...ATELIER, ...SPORT, ...MONUMENT, ...SHOP, ...MARKET, ...DEVOTION };

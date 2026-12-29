@@ -1,7 +1,12 @@
 /**
  * What `geometry/plants/plant-creeper.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
  *
+ * ```js
+ * const kinds = Object.keys(CREEPERS);
+ * ```
+ *
  * @level whole
+ * @need ivy, bindweed or beans, or a climbing plant of my own
  * @module
  */
 

@@ -5,7 +5,12 @@
  * its right wing as [out, ahead] of the shoulder and how the wings beat (`wingsMotion`). A bat's proportions are estimated from
  * photographs; the lizard's are its world's.
  *
+ * ```js
+ * const bat = geometryOf(skinFlier('bat'));
+ * ```
+ *
  * @level part
+ * @need a bat, or a dragon no longer than a hand
  * @module
  */
 

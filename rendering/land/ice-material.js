@@ -4,7 +4,13 @@
  * derivative micro-relief cups, internal blue-cyan glow, optional height-based mist fade, and a
  * transparent clear-ice variant.
  *
+ * ```js
+ * const ice = createIceMaterial({ sheet: createIceSheetTexture({ size: 64 }) });
+ * scene.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3, 4), ice));
+ * ```
+ *
  * @level matter
+ * @need old blue ice with cracks inside it and snow on top
  * @module
  */
 

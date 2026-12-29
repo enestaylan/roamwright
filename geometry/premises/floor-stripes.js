@@ -17,6 +17,8 @@
  */
 import { convexParts, cutBy, splitByLine, wayGround } from '../../math/plane/polygon-cut.js';
 
+import { patchedFloor } from './floor-patches.js';
+
 const FAR = 1e4;
 
 /**
@@ -66,16 +68,20 @@ function shapeOf({ outline, line, wide = 0.3 }) {
  * @param {number[][][]} parts Its convex parts in the plan, `[x, z]` metres.
  * @param {object} floor Its own stuff (`surface`, `colour`, `wear`) and
  * @param {object} [floor.stripes] Every other band of another: `wide` and `along` as `stripedFloor` takes them, and what is otherwise in its stuff.
+ * @param {object[]} [floor.patches] Fields of another material with their own outline, over the bands and under any inlays.
  * @param {object[]} [floor.inlays=[]] What is let into it: each an `outline`, or a `line` of `[x, z]` points and how `wide` it is (0.3 m), and what is otherwise in its stuff. A later one
  *   lies over an earlier one; what reaches past the floor is cut off.
  * @returns {{ stuff: object, parts: number[][][] }[]} Those that have any part.
  */
-export function laidFloor(parts, { stripes, inlays = [], ...own }) {
-  const bands = stripes ? stripedFloor(parts, stripes) : { own: parts, other: [] };
+export function laidFloor(parts, { stripes, patches, inlays = [], ...own }) {
+  const fields = patches?.length ? patchedFloor(parts, patches) : null,
+    base = fields?.own ?? parts,
+    bands = stripes ? stripedFloor(base, stripes) : { own: base, other: [] };
   let laid = [
     { stuff: own, parts: bands.own },
     { stuff: { ...own, ...stripes }, parts: bands.other },
   ];
+  if (fields) for (const { patch, parts } of fields.laid) laid.push({ stuff: { seed: 0, ...patch }, parts });
   for (const { outline, line, wide, ...told } of inlays) {
     const inlaid = { stuff: { ...own, ...told }, parts: [] };
     for (const shape of shapeOf({ outline, line, wide }))

@@ -7,7 +7,12 @@
  * palm's side, v up the arm (the hand hangs at negative v), z across the palm from the little finger to the first. A hand's
  * own x is -u for the right hand and u for the left.
  *
+ * ```js
+ * const hand = chainsOf([0.05, 0.03, 0.024], 3); // three fingers, of three bones each
+ * ```
+ *
  * @level part
+ * @need a hand with three fingers, or six, or longer ones
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -56,6 +56,7 @@ test('an address that is no file goes back to the page as ?r=, to the nearest fo
   let res = await get(base + '/location/harbour');
   assert.equal(res.status, 302);
   assert.equal(res.headers.get('location'), '/?r=location/harbour');
+  assert.equal((await get(base + '/location/harbour?quality=low')).headers.get('location'), '/?r=location/harbour&quality=low');
   res = await get(base + '/second/deep/market/');
   assert.equal(res.headers.get('location'), '/second/?r=deep/market');
   res = await get(base + '/missing.js');

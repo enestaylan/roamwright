@@ -4,7 +4,13 @@
  * that the ground does not hold (one raised as a mesh of its own over a plain), its flat cap.
  * Pure geometry builder, worker-safe.
  *
+ * ```js
+ * const mesa = { x: 0, z: 0, r: 60 },
+ *   cap = buildMesaCap(mesa, 40); // a builder of its own, 40 m up
+ * ```
+ *
  * @level part
+ * @need a table mountain in layers of stone, with its flat top
  * @module
  */
 

@@ -23,6 +23,11 @@ export const MODE_NONE = 0,
   MODE_ALL_IMPOSTOR = 2,
   MODE_MIXED = 3;
 
+/** In a copy's `shadowMask`: it stands within the near shadow map's reach and its shade may fall into view. 0 is out of that reach. */
+export const CASTS_IN_VIEW = 1;
+/** In a copy's `shadowMask`: within reach, but its shade falls nowhere in view; held for the passes that look from above. */
+export const CASTS_AROUND = 2;
+
 /**
  * A cell: one place's scattered things, as the level of detail is given them. Batching then numbers its far copy and its slots.
  * @typedef {object} Cell
@@ -39,6 +44,7 @@ export const MODE_NONE = 0,
  * @property {number} [until] - Metres past which the cell is not drawn, however far the distance reaches.
  * @property {number} [near] - Metres within which every copy keeps its detailed model.
  * @property {number} [nearLeast] - Metres within which it keeps it however little detail the view asks for.
+ * @property {Float32Array} [nearShare] - For each copy the share of that distance at which it hands over already, 0 to 1: less where copies stand so thick that each hides the next.
  * @property {number} [full] - How many copies the cell holds in full, where the density thins it; else every copy is kept.
  * @property {number} [pad] - Optional frustum-culling sphere padding radius in metres for this cell's instances (defaults to `frustumPad`).
  * @property {number} [impostor] - Index of the cell's kind in the impostor atlas, where it has impostors.
@@ -61,6 +67,7 @@ export const MODE_NONE = 0,
  * @property {number} until - Metres past which the cell is not drawn, however far the distance reaches.
  * @property {number} near - Metres within which every copy keeps its detailed model.
  * @property {number} nearLeast - Metres within which it keeps it however little detail the view asks for.
+ * @property {Float32Array | null} nearShare - Each copy's share of the distance to its `near -> far` edge; null where all go the whole way.
  * @property {number} batch - Index of the cell's far batch among the level of detail's, or -1 when it has none.
  * @property {number} impBatch - Index of the cell's impostor batch, or -1 when it has none.
  * @property {number} species - Index of the cell's kind in the impostor atlas, or -1 when it has none.
@@ -86,7 +93,7 @@ export const MODE_NONE = 0,
  * @property {number} nearCount - Copies drawn near.
  * @property {number} farCount - Copies drawn far.
  * @property {number} impCount - Copies drawn as impostors.
- * @property {Uint8Array | null} shadowMask - Which copies stand within the near shadow map's reach, where not all of them do.
+ * @property {Uint8Array | null} shadowMask - Which copies stand within the near shadow map's reach (`CASTS_IN_VIEW`, `CASTS_AROUND`), where not all of them do.
  * @property {number} shadowCount - How many of them do.
  * @property {boolean} shadowAll - Whether all of them do.
  * @property {boolean} shadowSeen - Whether the cell's shade may fall into view.
@@ -116,6 +123,7 @@ export function lodOf(cell) {
     near: cell.near ?? Infinity,
     nearBatch: cell.nearBatch ?? -1,
     nearLeast: cell.nearLeast ?? -Infinity,
+    nearShare: cell.nearShare ?? null,
     batch: cell.farBatch ?? -1,
     shadowBatch: cell.shadowBatch ?? -1,
     impBatch: cell.impBatch ?? -1,

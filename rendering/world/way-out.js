@@ -28,7 +28,7 @@ const BEFORE = 2.4; // metres from the middle of the door to where the visitor s
 /**
  * @param {{ plan: object, building: ReturnType<import('../../geometry/premises/building-plan.js').readBuilding> }[]} houses Each as its plan tells it, and as it was read.
  * @param {{ before?: number }} [o] Metres before the door.
- * @returns {{ follow: (feet: number[]) => void, isIn: () => boolean, spot: () => { x: number, y: number, z: number, yaw: number } | null }} `spot` is the place to stand
+ * @returns {{ follow: (feet: number[]) => void, isIn: () => boolean, home: () => object | null, spot: () => { x: number, y: number, z: number, yaw: number } | null }} `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand
  *   at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
  */
 export function createWayOut(houses, { before = BEFORE } = {}) {
@@ -76,6 +76,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
       door = nearest(doorsOf(home)) ?? nearest(houses.flatMap(doorsOf)); // a house within another's walls is left by that one's
     },
     isIn: () => home !== null,
+    home: () => home?.plan ?? null,
     spot() {
       if (!home || !door) return null;
       const [x, y, z] = door.spot;

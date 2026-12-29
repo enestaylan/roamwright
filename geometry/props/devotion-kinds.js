@@ -11,7 +11,10 @@ import { foldedPier } from './folded-pier.js';
 import { beadRow, bookRest } from './reading-rest.js';
 import { frettedScreen, starRoundel } from './star-work.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a hall of prayer, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {

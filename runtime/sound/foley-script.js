@@ -11,7 +11,12 @@
  *
  * Points (`from`, `to`, `at`) are found by the world's `pointOf`: a walker's name, or a place in the scene.
  *
+ * ```js
+ * const play = createScriptFoley({ sound: { ready: false }, walkerOf: () => null, pointOf: () => null });
+ * ```
+ *
  * @level world
+ * @need the sound of a sword drawn, a bow loosed or a dress rustling in a film
  * @module
  */
 

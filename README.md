@@ -81,7 +81,7 @@ renderer.render(scene, camera);
 ## Documentation
 
 - **[Make a world](docs/make-a-world.md):** from an empty folder to a street of ten houses and twenty people, walked and flown through. Begin here.
-- **[I need …](docs/catalogue/README.md):** what a world can take, from a surface of wood to a whole quarter of a town, each with its smallest call.
+- **[I need …](docs/catalogue/README.md):** what a world can take, from a surface of wood to a whole quarter of a town, each with its smallest call, and every module of the engine by its folder.
 - **[How Roamwright is put together](docs/architecture.md):** the levels, how a component is varied, swapped or taken apart for a kind of your own, and what is not there yet.
 - **[Make a house](docs/make-a-house.md), [a building one walks into](docs/walk-in-buildings.md), [a thing](docs/make-a-thing.md), [a machine](docs/make-a-machine.md), [a creature](docs/make-a-new-creature.md):** from what stands ready to one of your own.
 - **[Make a new kind](docs/make-a-new-kind.md):** one of the engine's with a word changed, a part swapped, or a part of yours.

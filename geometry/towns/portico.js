@@ -5,7 +5,13 @@
  * by building. Built into any builder with `add(geometry, color, matrix)` and `box(x, y, z, w, h, d, color)` (y the bottom),
  * in a frame of `u` across, `y` up and `v` along, placed at (u, y, -v). Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const parts = plainColumn(0.7, 5);
+ * columnStack(into, 0, 0, 0, { parts, color: [0.6, 0.56, 0.48] });
+ * ```
+ *
  * @level part
+ * @need a row of columns before a temple or a palace
  * @module
  */
 

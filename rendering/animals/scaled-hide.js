@@ -4,7 +4,13 @@
  * bends or a leg that folds carries its scales with it. An old carcass shows its ribs under them. One material draws both hide
  * and bare skin: a skin has its scales shallow and small. Units are metres.
  *
+ * ```js
+ * const hide = scaledHide(new THREE.MeshStandardMaterial({ color: 0x4a5a3a }));
+ * const body = new THREE.Mesh(restHide(new THREE.SphereGeometry(1, 24, 16)), hide);
+ * ```
+ *
  * @level matter
+ * @need scales on the skin of a dragon, a crocodile or a snake
  * @module
  */
 import * as THREE from 'three';

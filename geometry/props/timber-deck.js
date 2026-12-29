@@ -1,7 +1,12 @@
 /**
  * Floors of timber on piles, and a track of logs over soft ground.
  *
+ * ```js
+ * buildTimberDeck(into, { width: 3, length: 8, top: 0.6, bottom: -1.5 }, mulberry32(4));
+ * ```
+ *
  * @level part
+ * @need a landing stage on piles, or a track of logs over a bog
  * @module
  */
 

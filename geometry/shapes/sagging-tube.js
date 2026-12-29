@@ -1,7 +1,12 @@
 /**
  * A rope, a cable or a hose that hangs between two points which may move.
  *
+ * ```js
+ * const rope = createSaggingTube({ spanSegments: 24, radialSegments: 6, radius: 0.02, slack: 1.05 });
+ * ```
+ *
  * @level matter
+ * @need a rope, a cable or a hose between two things that move
  * @module
  */
 

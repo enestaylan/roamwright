@@ -1,7 +1,13 @@
 /**
  * The trees of a cold mountain valley: great redwoods and silver birches, grown from their species' numbers. Worker-safe.
  *
+ * ```js
+ * const { near, far } = montaneTree('redwood', 2);
+ * const tree = partsGeometry(near);
+ * ```
+ *
  * @level whole
+ * @need great redwoods and silver birches of a cold mountain valley
  * @module
  */
 
