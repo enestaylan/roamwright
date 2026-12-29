@@ -120,7 +120,7 @@ function build(world) {
       houses: [...outlines, ...BARE],
       things: kept,
     }),
-    trees = plantCampus(world, isOpen, kept, quarter.trees);
+    trees = plantCampus(world, isOpen, kept, quarter.trees, quarter.low);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))

@@ -237,11 +237,12 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @param {{ x: number, z: number, r: number }[]} clear What nothing grows near. @param {object[]} [more] Trees that are set elsewhere, `{ kind, x, z, size }`.
+ * @param {object[]} [low] And what is low, as {@link lowPlaces} gives it.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, isOpen, clear, more = []) {
+export function plantCampus(world, isOpen, clear, more = [], low = []) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    sway = plantLow(world, lowPlaces(isOpen, seed, clear)),
+    sway = plantLow(world, [...lowPlaces(isOpen, seed, clear), ...low]),
     { material, update } = createTreeMaterial({ wind: sky.wind });
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
