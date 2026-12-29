@@ -296,7 +296,7 @@ export function createShipOars({ shapes = createUnitShapes() } = {}) {
     const at = (...trs) => _part.multiplyMatrices(m, TRS(...trs)),
       girth = Math.min(0.13, outboard * 0.022);
     gb.add(shapes.cyl6, colour, at(-inboard, 0, 0, girth, inboard, girth, 0, 0, -Math.PI / 2));
-    gb.add(shapes.cyl6, dim(colour, 0.75), at(-inboard, 0, 0, girth * 1.08, grip, girth * 1.08, 0, 0, -Math.PI / 2));
+    gb.add(shapes.cyl6, dim(colour, 0.75), at(-inboard - 0.01, 0, 0, girth * 1.08, grip, girth * 1.08, 0, 0, -Math.PI / 2));
   }
   // Its outboard part: the shaft out from its port, and the blade at its end.
   function shaftInto(gb, m, outboard, colour) {
