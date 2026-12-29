@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { shopArcade } from '../geometry/premises/shop-arcade.js';
 import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { PASTIMES } from '../motion/people/pastimes.js';
+import { createFootSteps } from '../motion/towns/foot-steps.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { alongShelf } from '../motion/towns/place-settling.js';
@@ -32,6 +34,43 @@ test('shoppers stand before what they choose, clear of everything, and wait at e
   }
 });
 
+test('a party shops on one side of a shelf', () => {
+  for (const { spots } of options.stays) {
+    for (const one of spots) for (const other of spots) assert.ok(Math.cos(one.yaw - other.yaw) > 0, 'a shelf divides these shoppers');
+  }
+});
+
+test('the walk and the shop meet at the gap in an off-centre front', () => {
+  const { rooms } = shopArcade({
+    area: [0, 0, 12, 10],
+    walk: { dress: false, doors: [{ at: [0, 8] }] },
+    back: { deep: 6, shops: [{ name: 'bookshop', along: 0.3 }] },
+  });
+  const arcade = readBuilding({
+    name: 'Arcade',
+    outline: [[0, 0], [0, 10], [12, 10], [12, 0]], // prettier-ignore
+    storeys: [{ height: 6, rooms }],
+  });
+  const [hall] = peopleIndoors(arcade, [{ does: 'pass', many: 5 }]);
+  const taps = hall.ways.flatMap(({ line }) => line.filter(([, z]) => Math.abs(z - 6) < 1e-6));
+  assert.equal(taps.length, 2);
+  assert.ok(Math.abs(taps[0][0] - 3.6) < 0.15);
+  assert.ok(Math.abs(taps[0][0] - taps[1][0]) < 1e-6);
+});
+
+test('a walker passes a pair of seated neighbours without changing sides between them', () => {
+  const way = { x: [3, -4], y: [0, 0], z: [0, 0], at: [0, 7] },
+    walker = { way, gone: 0, slowed: 1, dodge: 0, party: { members: [{ n: 0 }] } },
+    figure = { ax: 3, az: 0, ground: 0, travel: 0, yaw: -Math.PI / 2 },
+    figures = [figure, ...[-0.26, 0.26].map(az => ({ ax: 0, az, ground: 0, speed: 0, role: 'sit' }))],
+    steps = createFootSteps({ heightAt: () => 0, figures });
+  for (let i = 0; i < 120; i++) {
+    steps.begin();
+    steps.go(walker, figure, 1.3, 0.05);
+  }
+  assert.ok(figure.ax < -0.6, 'still at the seats after six seconds');
+});
+
 test('they take a basket, push a trolley, wait their turn, pay, and leave with a bag', () => {
   const people = createPlacePeople({ ...options, count: 60, hour: 12 }),
     seen = new Set();
@@ -50,7 +89,7 @@ test('they take a basket, push a trolley, wait their turn, pay, and leave with a
   }
   for (const what of ['push', 'basket', 'choose', 'carry']) assert.ok(seen.has(what), `nobody has ${what}; seen ${[...seen].join(', ')}`);
   assert.ok(paid > 0, 'nobody ever waited at a till');
-  assert.ok(inShelves / steps < 0.01, `${((100 * inShelves) / steps).toFixed(1)} % of the steps are inside a thing`);
+  assert.equal(inShelves, 0, `${inShelves} of ${steps} steps inside a shelf or counter`);
 });
 
 test('a trolley stands along the shelf, away from a friend', () => {

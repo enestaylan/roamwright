@@ -20,10 +20,12 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { createOutlineField } from '../../math/plane/outline-field.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { boxesOfRoom } from '../../geometry/premises/room-boxes.js';
 import { fitRoom, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
+import { createPrismField } from '../solids/prism-field.js';
 import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
@@ -58,22 +60,24 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'pressBench']);
 
 // Whether two sit together: across a table or round its corner, for both look at the same spot of it; or side by side in a row. Never back to back.
-function areTogether(one, other) {
+function areTogether(one, other, seated) {
   const ahead = ({ x, z, yaw }) => [x + Math.sin(yaw) * TABLE, z + Math.cos(yaw) * TABLE],
     [[ax, az], [bx, bz]] = [ahead(one), ahead(other)],
     apart = Math.hypot(one.x - other.x, one.z - other.z);
-  return Math.hypot(ax - bx, az - bz) < SAME_SPOT || (apart < MOST_SEATS_APART && Math.cos(one.yaw - other.yaw) > 0.3);
+  // A shared point ahead means a table for diners, but a shelf between two shoppers.
+  const acrossTable = seated && Math.hypot(ax - bx, az - bz) < SAME_SPOT;
+  return acrossTable || (apart < MOST_SEATS_APART && Math.cos(one.yaw - other.yaw) > 0.3);
 }
 
 // Who sits with whom: ones, twos and threes.
-function parties(seats, random) {
+function parties(seats, random, seated) {
   const left = [...seats],
     found = [];
   while (left.length) {
     const party = [left.shift()],
       wanted = 1 + Math.floor(random() * 3);
     while (party.length < wanted) {
-      const beside = left.filter(seat => party.some(other => areTogether(seat, other)));
+      const beside = left.filter(seat => party.some(other => areTogether(seat, other, seated)));
       if (!beside.length) break;
       const next = beside[Math.floor(random() * beside.length)];
       left.splice(left.indexOf(next), 1);
@@ -95,6 +99,29 @@ const middleOf = points => [
   points.reduce((sum, [x]) => sum + x, 0) / points.length,
   points.reduce((sum, [, z]) => sum + z, 0) / points.length,
 ];
+
+// The same gap for both rooms. A fitted front across an open side can put its door well off centre.
+function gapOf({ from, to }, field, put, floor) {
+  const length = lengthOf([from, to]),
+    point = t => [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t],
+    clear = t => field.clear(...put(...point(t)), floor, ROOM);
+  if (!field || clear(0.5)) return point(0.5);
+  const count = Math.ceil(length / 0.15);
+  for (let i = 1; i < count / 2; i++) {
+    for (const side of [-1, 1]) {
+      const at = step => 0.5 + (side * step) / count;
+      if (!clear(at(i))) continue;
+      let end = i;
+      while (end + 1 < count / 2 && clear(at(end + 1))) end++;
+      return point(at((i + end) / 2));
+    }
+  }
+  return null;
+}
+
+function fieldOf(walls, floor) {
+  return walls.length ? createPrismField(walls.map(points => ({ points, y0: floor, y1: floor + HIGH }))) : null;
+}
 
 // The line one walks along in a box of a room, with a tap to each of its doors: down the middle of a corridor, before the furniture of a room that has some.
 function waysOfBox({ x, z, yaw, wide, deep, doors: hung }, isFurnished, open) {
@@ -215,7 +242,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       posts = [],
       blocks = [],
       walls = [];
-    const seated = [];
+    const seated = [],
+      fittedRooms = [];
     for (const row of here)
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
@@ -226,24 +254,11 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         boxes = boxesOfRoom(building, room, within),
         isPassage = isPlain && !(stairs.has(room.id) && boxes[0].wide * boxes[0].deep < STAIRWELL);
       if (!isPassage && !told.has(room.name)) continue;
-      // where nothing but air is between two rooms, one goes over in the middle
-      const open = building.walls
-          .filter(({ a, b, kind, falls }) => kind === 'open' && !falls && (a === room.id || b === room.id))
-          .map(({ from, to }) => middleOf([from, to])),
-        led = here.filter(row => row.room === room.name && row.ways),
-        aisles = led.flatMap(({ ways: own }) => own),
-        lines = led.length ? [] : boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open)),
-        fitted = isFitted(building, room)
-          ? fitRoom(building, room, within, { detail: 2, list: kinds })
-          : { seats: [], solids: [], stands: [] };
-      for (const line of aisles) ways.push({ line: line.map(([px, pz]) => put(px, pz)), width: AISLE });
-      lines.forEach(({ line, width, taps }, i) => {
-        ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
-        // (a room of two boxes: its doors are reached from the larger, and the others from there)
-        const links = i ? [shortest(line, lines[0].line)] : taps;
-        for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
-      });
-      for (const { points, y0, y1, floor } of fitted.solids) {
+      const { seats, solids, stands } = isFitted(building, room)
+        ? fitRoom(building, room, within, { detail: 2, list: kinds })
+        : { seats: [], solids: [], stands: [] };
+      fittedRooms.push({ room, within, boxes, isPassage, fitted: { seats, solids, stands } });
+      for (const { points, y0, y1, floor } of solids) {
         if (floor || y0 > y + HIGH || y1 < y + LOW) continue;
         const [mx, mz] = middleOf(points),
           half = Math.max(...points.map(([px, pz]) => Math.hypot(px - mx, pz - mz))),
@@ -251,6 +266,27 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         if (half < SMALL) blocks.push({ x, z, r: half + ROOM });
         else walls.push(points.map(([px, pz]) => put(px, pz)));
       }
+    }
+    const field = fieldOf(walls, building.y + y),
+      openings = new Map();
+    for (const { room, within, boxes, isPassage, fitted } of fittedRooms) {
+      const open = [];
+      for (const wall of building.walls) {
+        if (wall.kind !== 'open' || wall.falls || (wall.a !== room.id && wall.b !== room.id)) continue;
+        if (!openings.has(wall)) openings.set(wall, gapOf(wall, field, put, building.y + y));
+        const gap = openings.get(wall);
+        if (gap) open.push(gap);
+      }
+      const led = here.filter(row => row.room === room.name && row.ways),
+        aisles = led.flatMap(({ ways: own }) => own),
+        lines = led.length ? [] : boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open));
+      for (const line of aisles) ways.push({ line: line.map(([px, pz]) => put(px, pz)), width: AISLE });
+      lines.forEach(({ line, width, taps }, i) => {
+        ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
+        // (a room of two boxes: its doors are reached from the larger, and the others from there)
+        const links = i ? [shortest(line, lines[0].line)] : taps;
+        for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
+      });
       const kept = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
       if (kept) posts.push(...postsOf(fitted.stands, kept));
       for (const row of here.filter(({ room: name, does }) => name === room.name && does !== 'pass')) {
@@ -265,7 +301,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           [frame] = lines;
         seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
         const busy = busyOf(wanted / Math.max(1, seats.length), row.minutes ?? own.minutes);
-        for (const party of parties(seats, random)) {
+        for (const party of parties(seats, random, true)) {
           const spots = party.map(seat => {
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
             return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
@@ -286,15 +322,17 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     // Who shops: before what the room holds, wherever nothing stands in the way, and in the lines at its tills.
     function shoppers({ row, own, fitted, y: level, within, frame }) {
       const bars = fitted.solids.filter(({ y0, y1, floor }) => !floor && y0 < level + HIGH && y1 > level + LOW),
-        isOpen = ({ x, z }) =>
-          within.some(part => insidePolygon(part, x, z)) &&
-          AROUND.every(([dx, dz]) => !bars.some(({ points }) => insidePolygon(points, x + dx, z + dz))),
+        obstacle = createOutlineField(
+          bars.map(({ points }) => points),
+          { cell: 4 },
+        ),
+        isOpen = ({ x, z }) => within.some(part => insidePolygon(part, x, z)) && AROUND.every(([dx, dz]) => obstacle(x + dx, z + dz) < 0),
         all = fitted.stands.filter(stand => !stand.staff && (!row.seats || row.seats.includes(stand.thing))),
         spots = all.filter(stand => !stand.line && isOpen(stand)),
         wanted = Math.min(spots.length, row.many ?? Math.round(spots.length * (row.share ?? 0.25)));
       if (wanted) seated.push({ many: wanted, hours: row.hours, at: put(spots[0].x, spots[0].z) });
       const busy = busyOf(wanted / Math.max(1, spots.length), row.minutes ?? own.minutes);
-      for (const party of parties(spots, random)) {
+      for (const party of parties(spots, random, false)) {
         stays.push({
           spots: party.map(({ x: px, z: pz, y: py, yaw, reach }) => {
             const [x, z] = put(px, pz);
@@ -358,11 +396,16 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
  * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), and the rest of the options.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `posts` (who works there, for `createPosts`), `day`, `count` and `seed`.
  */
-export const indoorsOf = ({ floor, walls, ...storey }) => ({
-  ...storey,
-  heightAt: () => floor,
-  isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
-});
+export function indoorsOf({ floor, walls, ...storey }) {
+  // All these outlines already passed the height check. One index serves the route and the steps that stray from it.
+  const obstacles = fieldOf(walls, floor);
+  return {
+    ...storey,
+    heightAt: () => floor,
+    isFree: (x, z) => !obstacles || obstacles.clear(x, z, floor, 0),
+    obstacles,
+  };
+}
 
 /**
  * Both at once, here and now.

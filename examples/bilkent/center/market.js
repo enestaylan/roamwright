@@ -185,9 +185,9 @@ const ACROSS = [14.35, 30.75, 47.15], // where one crosses from department to de
 export const marketWays = [
   ...shelves.ways,
   ...ACROSS.flatMap(z => [[[WEST_END, z], [SHELVES, z]], [[SHELVES_END, z], [EAST_END, z]]]), // prettier-ignore
-  ...[WEST_END, 33.1, 37.3, 41.5, 45.8, SHELVES, 97.2, EAST_END].map(x => [[x, ACROSS[0]], [x, ACROSS[2]]]), // prettier-ignore
+  ...[WEST_END, 33.1, 37.3, 41.5, 45.8, SHELVES, SHELVES_END, 97.2, EAST_END].map(x => [[x, ACROSS[0]], [x, ACROSS[2]]]), // prettier-ignore
   [[33.4, STREET], [33.4, ACROSS[2]]], // prettier-ignore
   ...tills.ways,
   [[30.5, PAST], [48.2, PAST]], // prettier-ignore
-  ...[50, 66, 92].map(x => [[x, PAST], [x, STREET]]), // prettier-ignore
+  ...[66, 92].map(x => [[x, PAST], [x, STREET]]), // prettier-ignore
 ];

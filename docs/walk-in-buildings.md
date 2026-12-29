@@ -102,6 +102,8 @@ Those who come together sit together, across a table or side by side, and as man
 
 In a shop one stands before what it holds: `{ room: 'market', does: 'shop', share: 0.1, ways: [...] }`. Each thing with `stands` (shelves, counters, chests, tills) has places before it, wherever nothing is in the way. A party takes a trolley or a basket, or neither, goes from shelf to shelf, waits its turn at a till, pays and leaves with a bag; where a room has no till it only looks round. Somebody of its trade is behind each counter and at each till of the rooms the rows name: `posts` of each storey, for `createPosts` (`motion/towns/at-posts.js`; `standHousePeople` stands them too). A thing told `unmanned: true` has nobody, and a row told `staff: false` a room that keeps itself.
 
+A fitted front can leave the way in to one side. Both rooms meet at the same clear opening. Friends browse side by side and the queue ends before the next display. `indoorsOf` gives `createPlacePeople` a prism field of the large fittings as `obstacles`. It keeps a step aside clear of them too. For a walk of your own, pass the field to `createFootSteps({ heightAt, figures, obstacles })` and ask `steps.canStand(x, z)` before placing a line of people.
+
 A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 
 ```js

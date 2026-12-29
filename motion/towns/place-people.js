@@ -85,6 +85,7 @@ const HOURS = { out: 1, stay: 0.5 },
  *   at it; `apart`, metres from one to the next; `through`, the points one goes on by once served, as past a till: whoever had a basket carries a bag from there.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres: on stairs, the step's.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can walk at a place: a line that runs into a wall is drawn in.
+ * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField>} [o.obstacles] What a step aside must stay clear of.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
  * @param {{ out?: number | [number, number][], stay?: number | [number, number][] }} [o.day] By the hour, 0 to 1: how many of them are `out`, and how many of those
  *   `stay` somewhere, beside those who go from door to door (`lessonHours`, place-hours.js).
@@ -105,6 +106,7 @@ export function createPlacePeople({
   queues = [],
   heightAt,
   isFree,
+  obstacles,
   blocks = [],
   day = HOURS,
   isRaining = () => false,
@@ -122,7 +124,7 @@ export function createPlacePeople({
     layer = createFootLayer({ heightAt, isFree, blocks }),
     { figures, parties } = partiesOf({ count, from: doors[0], manners, random, figures: given }),
     bodies = [],
-    steps = createFootSteps({ heightAt, figures }),
+    steps = createFootSteps({ heightAt, figures, obstacles }),
     { comesTo, restAt, settle, passTime, getUp } = createSettling({ figures, steps, heightAt, manners, random }),
     share = (table, at) => shareAt(table ?? 1, at);
   if (!net.links.length) throw new RangeError('createPlacePeople: give `ways` with two points or more');
@@ -148,13 +150,23 @@ export function createPlacePeople({
     ),
     stayPlaces = reached(stays.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? []))),
     queuePlaces = reached(
-      queues.map(queue => ({
-        ...placeOf(queue, queue.line.at(-1), []),
-        line: queueSpots({ line: queue.line, ...manners.queue, ...(queue.apart && { apart: queue.apart }), layer }),
-        waits: [],
-        // from where one goes on once served
-        past: queue.through && { told: queue, on: nearest(...queue.through.at(-1)), by: queue.through.toReversed() },
-      })),
+      queues.flatMap(queue => {
+        const line = queueSpots({ line: queue.line, ...manners.queue, ...(queue.apart && { apart: queue.apart }), layer });
+        // The nominal tail can lie in the next display. Join from the last usable spot.
+        const blocked = line.findIndex(({ x, z }) => !steps.canStand(x, z));
+        if (blocked >= 0) line.length = blocked;
+        const tail = line.at(-1);
+        if (!tail) return [];
+        return [
+          {
+            ...placeOf(queue, [tail.x, tail.z], []),
+            line,
+            waits: [],
+            // from where one goes on once served
+            past: queue.through && { told: queue, on: nearest(...queue.through.at(-1)), by: queue.through.toReversed() },
+          },
+        ];
+      }),
     );
   const doorways = doorPlaces.filter(({ told }) => !told.isOpen),
     houses = doorways.filter(({ told }) => told.yaw !== undefined),
