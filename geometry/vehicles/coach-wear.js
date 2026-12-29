@@ -24,7 +24,8 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { frontOf, within } from './part-stuffs.js';
 
-const STEP = 0.0003, // each lies a hair over the one before, so that no two flicker where they cross
+const STEP = 0.001, // each lies a hair over the one before, so that no two flicker where they cross
+  LAYERS = 24, // and after so many they begin at the bottom again
   THICK = 0.01;
 
 /**
@@ -60,7 +61,7 @@ export const facePatches = definePart(
         const w = Math.min(wide, lerp(long[0], long[1], random())),
           h = Math.min(high, lerp(tall[0], tall[1], random())),
           x = onIt((random() - 0.5 + ahead) * wide, w, wide),
-          out = proud + i * STEP,
+          out = proud + (i % LAYERS) * STEP,
           tone = C(tones[Math.floor(random() * tones.length)], vary, random),
           up = random();
         if (lies) face.box(x, out, onIt((up - 0.5) * high, h, high), w, THICK, h, tone);

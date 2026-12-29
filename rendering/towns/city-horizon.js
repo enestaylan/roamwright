@@ -33,6 +33,7 @@ import { cityMesh } from './city-mesh.js';
 import { layTownShade, sunShadeRead } from './city-sun-shade-read.js';
 import { createProjectedMaterial, projectedVaryings } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 const TEXELS = 320, // a side of the map of rivers and parks
   SPAN = 260, // metres from the least to the most that a texel of it tells of the way to a shore
@@ -179,7 +180,7 @@ export function createCityHorizon({
     ready: build(),
     update(seconds, eye = Infinity) {
       uniforms.uSeconds.value = seconds;
-      for (const mesh of lows) mesh.visible = eye > OVER_ROOFS;
+      for (const mesh of lows) mesh.visible = !isInReach(!mesh.visible, eye, OVER_ROOFS);
     },
     dispose() {
       for (const mesh of group.children) mesh.geometry.dispose();

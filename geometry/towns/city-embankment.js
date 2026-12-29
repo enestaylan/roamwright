@@ -85,7 +85,7 @@ function layStair(faces, u0, level) {
     faces.slab([u, u + run], [top - rise, top], [0, wide], SIDE.right);
     faces.slab([u, u + run + nose], [top - 0.07, top], [0, wide + nose], SIDE.top + SIDE.front + SIDE.right);
   }
-  faces.slab([end, end + landing], [level + over - 0.3, level + over], [0, wide + 0.12], SIDE.top + SIDE.front + SIDE.right);
+  faces.slab([end, end + landing + nose], [level + over - 0.3, level + over], [0, wide + 0.12], SIDE.top + SIDE.front + SIDE.right);
   // the block under it; the frame is set down to the water, from which its courses are counted as the wall's are
   faces.place({ ...frame, y: frame.y + level });
   faces.use(SURFACE.quay, STONE, 0.8, 43);

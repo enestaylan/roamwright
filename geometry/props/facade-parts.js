@@ -24,7 +24,8 @@ import { metalBench } from './sheet-metal.js';
 import { sidesFor, turnedAt } from './turned.js';
 
 const ZINC = 0x8d9395,
-  SHADOW = 0x24272a; // between two slats
+  SHADOW = 0x24272a, // between two slats
+  BACKED = 0.012; // metres the dark behind the slats stands off the box: it is seen on roofs across a whole campus
 
 /** A drainpipe on a wall, its joint in the wall at the foot: brackets, a box that takes the gutter's water, a foot turned outward. Joint: `top`. */
 export const downPipe = definePart(
@@ -106,12 +107,12 @@ export const roofUnit = definePart(
       for (let i = 0; i < rows; i++) {
         const y = feet + 0.15 + ((i + 0.5) * (high - 0.3)) / rows,
           half = ((high - 0.3) / rows) * 0.3;
-        casing([-x + 0.12, y - half, z + 0.005], [x - 0.12, y + half, z + 0.03], { against: BEHIND });
+        casing([-x + 0.12, y - half, z + BACKED], [x - 0.12, y + half, z + BACKED + 0.02], { against: BEHIND });
       }
     });
     within(into, 'cloth', own, builder => {
       const { casing } = metalBench(builder, own, SHADOW);
-      if (slats && detail < 2) casing([-x + 0.1, feet + 0.13, z], [x - 0.1, top - 0.13, z + 0.005], { against: BEHIND });
+      if (slats && detail < 2) casing([-x + 0.1, feet + 0.13, z], [x - 0.1, top - 0.13, z + BACKED], { against: BEHIND });
       for (let i = 0; i < fans; i++) turnedAt(builder, new Matrix4().setPosition((i - (fans - 1) / 2) * (wide / fans), top + 0.03, 0), [[radius * 0.94, 0], [0, 0.02]], { sides: [20, 12, 8][detail] }, C(SHADOW)); // prettier-ignore
     });
     return { top: standAt(own, [0, top, 0], wide, deep) };
