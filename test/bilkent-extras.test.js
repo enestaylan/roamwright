@@ -1,4 +1,4 @@
-// What else stands about the campus (examples/bilkent/extras) leaves the campus as it was: on level ground, in no house, water, road, stair, door or other thing, before no named view.
+// What else stands about the campus (examples/bilkent/extras) leaves the campus as it was: on level ground, in no house, water, road, stair, door or other thing, before no named view; and no face of them flickers.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -13,11 +13,15 @@ import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { treePlaces } from '../examples/bilkent/planting.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
+import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
 const AT_WALLS = new Set(['cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
   EVERYWHERE = [-1e4, -1e4, 1e4, 1e4],
@@ -153,4 +157,15 @@ test('whoever keeps a stand, sells, buys or stops there has ground to stand on',
   assert.ok(people.length > 12);
   assert.deepEqual(people.flatMap(place => wrongAt(place, 0.2, { person: true }).map(what => `${named(place)}: ${what}`)), []); // prettier-ignore
   assert.ok(EXTRA_BLOCKS.length >= EXTRA_ROWS.length);
+});
+
+test('no two faces of one of them lie in one plane and flicker', () => {
+  const wrong = EXTRA_ROWS.flatMap(row => {
+    const faces = new CityFaces(),
+      finder = createPlaneFinder({ reach: 40, least: 0.001 });
+    buildFitting(faces, { ...row, x: 0, y: 0, z: 0, ax: 1, az: 0 });
+    for (const body of bodiesOfFaces(faces, row.kind)) finder.add(body);
+    return finder.find().map(({ area, at }) => `${named(row)}: ${area.toFixed(4)} m2 at ${at.map(value => value.toFixed(2)).join(', ')}`);
+  });
+  assert.deepEqual(wrong, []);
 });

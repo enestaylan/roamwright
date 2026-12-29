@@ -71,13 +71,13 @@ export function layDanger(faces, { u = 0, v, out, size = 0.22, words = 'DANGER',
 // Louvres one over another in the face that looks out, as slats that shed the rain.
 function layLouvres(faces, [u0, u1], [v0, v1], out, colour) {
   faces.use(SURFACE.metal, DARK, 0.7);
-  faces.panel(u0, v0, u1, v1, out + 0.001);
+  faces.panel(u0, v0, u1, v1, out + 0.004);
   faces.use(SURFACE.metal, colour, 0.55);
   const count = Math.max(2, Math.round((v1 - v0) / 0.055)),
     step = (v1 - v0) / count;
   for (let i = 0; i < count; i++) {
     const v = v0 + i * step;
-    faces.face([[u0, v + step * 0.15, out + 0.014], [u1, v + step * 0.15, out + 0.014], [u0, v + step * 0.86, out + 0.003], [u1, v + step * 0.86, out + 0.003]]); // prettier-ignore
+    faces.face([[u0, v + step * 0.15, out + 0.016], [u1, v + step * 0.15, out + 0.016], [u0, v + step * 0.86, out + 0.007], [u1, v + step * 0.86, out + 0.007]]); // prettier-ignore
   }
 }
 

@@ -127,7 +127,8 @@ export function layBody(faces, form, plain = false) {
     top = counter - 0.035,
     each = long / fields;
   skin(faces, form);
-  faces.slab([-half, half], [clear, top], [-back, back], SIDE.all);
+  // its underside is the lower rail's, which goes right across
+  faces.slab([-half, half], [clear, top], [-back, back], SIDE.all - SIDE.bottom);
   edges(faces, form);
   for (const deeps of [
     [back, back + 0.008],
@@ -136,7 +137,7 @@ export function layBody(faces, form, plain = false) {
     // prettier-ignore
     for (let i = 0; i <= fields; i++) {
       const u = -half + each * i;
-      faces.slab([Math.max(-half, u - 0.012), Math.min(half, u + 0.012)], [clear, top], deeps, SIDE.all);
+      faces.slab([Math.max(-half, u - 0.012), Math.min(half, u + 0.012)], [clear, top], deeps, SIDE.all - SIDE.bottom);
     }
   for (const v of [clear, top - 0.03]) faces.slab([-half - 0.006, half + 0.006], [v, v + 0.03], [-back - 0.012, back + 0.012], SIDE.all);
   pictures.slice(0, plain ? 0 : fields).forEach((name, i) => {
