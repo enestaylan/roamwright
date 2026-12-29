@@ -1254,7 +1254,7 @@ windTower(into, { at: eaves.at, fits: eaves, x: -7, z: 6 }); // or in a recipe: 
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
 
-const [faces, panes] = [new CityFaces(), new CityFaces()];
+const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
 ```
 
@@ -5513,7 +5513,7 @@ const glow = stepStand({ x: 0, z: 0, yaw: 0, width: 10, back: 16, deep: 18, high
 stepStand({ x: 30, z: 0, yaw: Math.PI / 2, width: 24, deep: 4, high: 1.5, steps: 3, tread: { surface: 'wood', colour: 0x9a7650 }, sides: 'none' });
 // steps of stone before a hall, low walls beside them
 stepStand({ x: 0, z: 40, yaw: Math.PI, width: 30, deep: 8, high: 2.4, steps: 15, tread: { surface: 'stone', colour: 0xb9b1a2 }, nose: { width: 0.08, colour: 0x6d6a64 }, sides: 'wall' });
-const walls = new CityFaces(), glass = new CityFaces();
+const walls = new CityFaces(), glass = new CityFaces({ panes: true });
 glow.build(walls, glass);
 ```
 
@@ -7035,7 +7035,7 @@ import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 const walls = new CityFaces(),
   random = mulberry32(3),
   style = CITY_STYLES.apartment,
-  work = { walls, glass: new CityFaces(), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
+  work = { walls, glass: new CityFaces({ panes: true }), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
 buildBalcony(work, [0, 1.8], 4); // iron bars on two brackets
 buildBalcony(work, [3, 9], 4, { kind: 'stone', foot: 'moulding', depth: 0.9, things: { plants: 0.7 } }); // a long one, of a great house
 buildBalcony(work, [10, 12.4], 4, { kind: 'closed', foot: 'struts', things: { cooler: 1 } }); // glazed in to win a room

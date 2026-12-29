@@ -220,7 +220,7 @@ layFerry(faces.place(frame), { ...FERRY, length: 14, beam: 4.4, seats: 2, wheelh
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { FERRY_HALLS, buildFerryHall } from 'roamwright/geometry/towns/ferry-hall.js';
 
-const faces = new CityFaces(), glass = new CityFaces(),
+const faces = new CityFaces(), glass = new CityFaces({ panes: true }),
   quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
 buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
 buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
@@ -1018,7 +1018,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
 import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
 
-const walls = new CityFaces(), glass = new CityFaces();
+const walls = new CityFaces(), glass = new CityFaces({ panes: true });
 for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
 ```
 

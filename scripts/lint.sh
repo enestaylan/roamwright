@@ -40,6 +40,7 @@ if [ "${1:-}" = --files ]; then
 fi
 
 if [ "$ROOT" = "$ENGINE_ROOT" ]; then
+  node scripts/natural-forms.mjs
   node --input-type=module -e '
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

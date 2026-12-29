@@ -150,10 +150,22 @@ A part is a plain function, `(into, options) => joints`, made with `definePart` 
 - **Joints.** It gives back the places where others can stand on it, each by a name: `top`, `wrist`, `eaves`, `axle`. A name may stand for a list, such as an axle's two ends; then one part is built on each.
 - **Parameters.** Whatever a world may want otherwise is in its table, with a default. No colour, number of fingers or thickness is hidden in its code. It never needs to be copied.
 - **Behaviour.** What moves it is told the joints' names and the lengths between them, never one body's numbers. How fast, how heavily and how it answers are parameters too, or a function in their place.
+- **Natural.** Nothing has a knife edge, few sides or flat facets where life has none: see [Nothing sharp](#nothing-sharp) below.
 - **One job.** It loads only what it is made of, knows nothing of what is built from it, and shares no hidden state. A part that is hard to use elsewhere is taken apart and made clean, not wrapped, and what it replaces goes.
 - **Chance.** It takes chance from `seed` alone. In a whole each part gets a seed of its own, so that one part more does not change the others.
 - **Detail.** `detail` is 0 near, 1 in the middle and 2 far. The part knows its own far shape.
 - **Letting go.** A part holds nothing. Only what makes a mesh of it has something to dispose of.
+
+## Nothing sharp
+
+Hands, wheels, frost and rain round every edge, and no lathe or bough has eight sides. The engine does this by itself, without an option:
+
+- **Edges are worn round by the light.** What `CityFaces` or the house kit builds finds its own outward edges (`wornSides`, `wornParts` in `geometry/meshes/`), and the materials of a town of today (`createCityMaterial`) and of old (`surfaceMaterial`, `createBuildingStuffs`) turn the light over the last millimetres, more here and less there. It costs no vertex. A stuff says by how much: `worn`, in metres; 0 leaves a blade sharp. A mesh of your own gets it from `geometryOf(wornParts(parts))`.
+- **Round is round.** Ask `sidesFor(radius)` (`geometry/meshes/round-sides.js`) for the number of faces and leave out `sides` where a builder has a default. Light a round thing by the way it bulges, not face by face.
+- **By shape where the outline shows it.** Light cannot round a silhouette. What stands within arm's reach, as a table's edge or a chair's arm, is eased in its shape (`timber`, `flatPiece`).
+- **Lines on the ground bend.** A path, a kerb or a shore turns in many small steps, never at one point, unless a mason meant the corner.
+
+Measure it: `node scripts/page-looks.mjs <page> <look> --forms`, or `npx roamwright tool natural-forms <address>` over a built world, lists what looks geometric within 60 metres of the eye, the worst first. The engine's own examples are held by `scripts/natural-forms.yaml`, whose numbers may only fall.
 
 ## The words for parameters
 

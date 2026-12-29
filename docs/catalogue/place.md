@@ -3065,7 +3065,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
-  [faces, panes] = [new CityFaces(), new CityFaces()];
+  [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
 const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
