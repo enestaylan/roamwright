@@ -20,7 +20,7 @@ const REACH = 330, // metres from the campus's heart within which the roads are 
   // the campus's, and that of the dormitories
   HEARTS = [
     { at: [-30, 60], reach: REACH },
-    { at: [-140, 530], reach: 175 },
+    { at: [-140, 530], reach: 270 },
   ];
 
 // metres from the heart; about the lesser one all is so much nearer together
