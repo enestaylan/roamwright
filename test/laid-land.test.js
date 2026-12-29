@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { landJobs, layCountry } from '../geometry/ground/laid-country.js';
+import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
@@ -129,4 +129,43 @@ test('grass is worn where feet have trodden it, and blades grow on grass alone',
   assert.ok(on.length && off.length, `${on.length} corners on the way, ${off.length} off it`);
   assert.ok(mean(on) > mean(off) + 60, `${mean(on)} on the way, ${mean(off)} off it`);
   assert.equal(Math.max(...wornBy({}).on), 0, 'without a cover no grass is worn');
+});
+
+test('the page and workers claim each share once, including a failed order and the country put off until later', async () => {
+  const country = { tiles: Array(39), first: 24, buildTile: i => ({ faces: 1, i }) },
+    taken = [],
+    requested = [],
+    pool = {
+      async run(_, { share, of, isLater }) {
+        requested.push([share, isLater]);
+        if (share === 1) throw new Error('worker gone');
+        const built = [];
+        for (let i = (isLater ? country.first : 0) + share; i < (isLater ? country.tiles.length : country.first); i += of)
+          built.push(country.buildTile(i));
+        return built;
+      },
+    };
+  for (const isLater of [false, true]) {
+    await takeLandTiles(beginLandTiles(pool, 2, isLater), tile => taken.push(tile.i), country);
+    const end = isLater ? country.tiles.length : country.first;
+    assert.deepEqual(
+      taken.sort((a, b) => a - b),
+      Array.from({ length: end }, (_, i) => i),
+    );
+  }
+  assert.ok(requested.some(([share]) => share === 1));
+});
+
+test('an exception taking a worker tile reaches the loading page', async () => {
+  const work = beginLandTiles({ run: async () => [{}] }, 1);
+  await assert.rejects(
+    takeLandTiles(
+      work,
+      () => {
+        throw new Error('bad tile');
+      },
+      { tiles: [], first: 0 },
+    ),
+    /bad tile/,
+  );
 });

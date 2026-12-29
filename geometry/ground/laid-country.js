@@ -15,14 +15,19 @@
 import { basinArea } from './basin.js';
 import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
+import { partsWithin } from '../../math/plane/polygon-cut.js';
 
 const VERGE = 6; // metres beside a road of the country that are laid as finely as it is
 
 // The squares of the country a road runs through, asked by any place in them.
-function squaresUnder(ways, cell) {
+function squaresUnder(ways, kerbs, cell) {
   const squares = new Set(),
     keyOf = (x, z) => Math.floor(x / cell) * 65536 + Math.floor(z / cell);
-  for (const { points } of ways)
+  const kept = partsWithin(
+    kerbs.filter(({ closed = true }) => closed).map(({ line }) => line),
+    cell,
+  );
+  for (const points of [...ways.map(way => way.points), ...kept])
     if (points) {
       const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
       for (let x = Math.min(...xs) - VERGE; x < Math.max(...xs) + VERGE + cell; x += cell)
@@ -44,16 +49,16 @@ function squaresUnder(ways, cell) {
 }
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner, fine) {
+function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
     if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
-  const { squares, has } = squaresUnder(ways, cell),
+  const { squares, has } = squaresUnder(ways, kerbs, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
     laid = { heightAt, rect, base, skirt: hem },
     ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
-  if (!ways.length) return { half, ground };
+  if (!ways.length && !kerbs.length) return { half, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
@@ -89,11 +94,11 @@ function roundOf({ size, cell = 16, base, areas = [], ways = [], kerbs = [], hem
  *   As `workedHeights` and `layGround` take them.
  * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
- *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid as finely as the land itself; not drawn (`isDrawn: false`)
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
+ *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
- * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
- *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `worked` is the bare land with what is graded, `half` and `whole` how far the land and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
  *   them are all but those `round.later` puts off.
  */
@@ -128,10 +133,9 @@ export function layCountry({
     coarse =
       round &&
       roundOf(
-        { base, kerbs, ...round, areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)] },
+        { base, kerbs, fine: cell, ...round, areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)] },
         worked,
         rect,
-        cell,
       ),
     from = name =>
       coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],
@@ -152,7 +156,14 @@ export function layCountry({
     ],
     all = last < Infinity ? [...listed.filter(isNear), ...listed.filter(tile => !isNear(tile))] : listed;
   return {
-    ...{ heightAt: from('heightAt'), surfaceAt: from('surfaceAt'), areaAt: from('areaAt'), worked, solids: ground.solids },
+    ...{
+      heightAt: from('heightAt'),
+      bareAt: from('bareAt'),
+      surfaceAt: from('surfaceAt'),
+      areaAt: from('areaAt'),
+      worked,
+      solids: ground.solids,
+    },
     ...{ pools, half, whole: coarse?.half ?? half },
     tiles: all.map(({ box }) => box),
     first: last < Infinity ? listed.filter(isNear).length : all.length,
@@ -190,36 +201,58 @@ export function landJobs(options) {
 }
 
 /**
- * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them.
+ * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them. A worker is given the next share when it has built one, so that none waits behind another's work.
  *
  * @param {object} pool A `createPool` whose workers do {@link landJobs}.
- * @param {number} [workers=6] For how many workers the work is shared out.
- * @param {boolean} [isLater=false] Whether the tiles are meant that `round.later` puts off, and not the others.
- * @returns {Promise<object[] | null>[]} A share of the tiles each, null for one that no worker could build.
+ * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's unless given.
+ * @param {boolean} [isLater=false] Whether the tiles are meant that `round.later` puts off, and not the others: these go to one worker after another, for by then others wait for the
+ *   workers too.
+ * @returns {{ of: number, isLater: boolean, first: object[], ask: () => object | null, takeLast: () => number | null }} The first orders, a way to order
+ *   another, and a way for the page to take an unclaimed share from the other end.
  */
-export function beginLandTiles(pool, workers = 6, isLater = false) {
-  const of = isLater ? workers : workers * SHARES;
-  return Array.from({ length: of }, (_, share) => pool.run(TILES, { share, of, isLater }).catch(() => null));
+export function beginLandTiles(pool, workers = Math.max(1, (pool.mostWorkers?.() ?? 7) - 1), isLater = false) {
+  const of = workers * SHARES;
+  let next = 0,
+    end = of;
+  function ask() {
+    if (next >= end) return null;
+    const share = next++;
+    return { share, tiles: pool.run(TILES, { share, of, isLater }).catch(() => null) };
+  }
+  return { of, isLater, first: Array.from({ length: isLater ? 1 : workers }, ask), ask, takeLast: () => (next < end ? --end : null) };
 }
 
 /**
- * Takes the tiles as they come, and builds here what no worker could.
+ * Takes the tiles as they come, and builds here what no worker could, and meanwhile what none has begun.
  *
- * @param {Promise<object[] | null>[]} shares What {@link beginLandTiles} gave.
+ * @param {ReturnType<typeof beginLandTiles>} work
  * @param {(faces: object) => void} take Given each tile, as `cityMesh` takes it.
  * @param {ReturnType<typeof layCountry>} country The page's own of the same options.
- * @param {boolean} [isLater=false] As {@link beginLandTiles} was told.
+ * @param {() => Promise<void>} [breathe] Waited for between two tiles that are built here.
  * @returns {Promise<void>} When all have come.
  */
-export async function takeLandTiles(shares, take, country, isLater = false) {
-  await Promise.all(
-    shares.map(async (work, share) => {
-      const built = await work;
-      if (built) return built.forEach(take);
-      for (const i of indicesOf(country, { share, of: shares.length, isLater })) {
-        const faces = country.buildTile(i);
-        if (faces.faces) take(faces);
-      }
-    }),
-  );
+export async function takeLandTiles(work, take, country, breathe = async () => {}) {
+  const { of, isLater } = work;
+  async function buildHere(share) {
+    for (const i of indicesOf(country, { share, of, isLater })) {
+      const faces = country.buildTile(i);
+      if (faces.faces) take(faces);
+      await breathe();
+    }
+  }
+  // Keep each delivery in the promise we await. An error while accepting a tile must reject the load too.
+  async function accept(order) {
+    while (order) {
+      const { share, tiles } = order,
+        built = await tiles;
+      order = work.ask();
+      if (built) built.forEach(take);
+      else await buildHere(share);
+    }
+  }
+  async function help() {
+    if (isLater) return;
+    for (let share; (share = work.takeLast()) !== null; ) await buildHere(share);
+  }
+  await Promise.all([...work.first.map(accept), help()]);
 }

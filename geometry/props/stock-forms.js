@@ -1,6 +1,6 @@
 /**
  * The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted
- * front that stands for a whole row of them farther off (`rendering/props/stock-material.js`), so that nothing changes its shape as one comes near.
+ * front that stands for a whole row of them farther off (`rendering/props/goods-stock.js`), so that nothing changes its shape as one comes near.
  *
  * ```js
  * import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
@@ -8,7 +8,7 @@
  * const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
  * ```
  *
- * @level part
+ * @level matter
  * @need the shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
  * @module
  */
@@ -36,7 +36,7 @@ export const STOCK_FORMS = Object.freeze({
   bag: { round: 3.2, line: [[0, 0.9, label], [0.05, 0.98, label], [0.4, 1, label], [0.9, 0.95, label], [0.93, 0.97, body], [1, 0.98, body]] }, // prettier-ignore
   pack: { round: 6, line: [[0, 0.93, label], [0.06, 1, label], [0.94, 1, label], [1, 0.93, label]] }, // prettier-ignore
   book: { round: Infinity, line: [[0, 0.97, label], [1, 0.97, label]] }, // prettier-ignore
-  garment: { round: 5, line: [[0, 1, label], [0.82, 0.98, label], [0.93, 0.6, label], [1, 0.16, label]] }, // prettier-ignore
+  garment: { round: 5, line: [[0, 1, label], [0.5, 0.94, label], [0.88, 0.97, label], [0.93, 0.86, label], [0.965, 0.6, label], [1, 0.2, label]] }, // prettier-ignore
   shoe: { round: 3, line: [[0, 0.98, lid], [0.16, 1, label], [0.4, 0.94, label], [0.7, 0.66, label], [1, 0.52, label]] }, // prettier-ignore
   ball: { round: 2, isHeaped: true, line: [[0, 0.12, label], [0.08, 0.54, label], [0.22, 0.83, label], [0.5, 1, label], [0.78, 0.83, label], [0.92, 0.54, label], [1, 0.1, body]] }, // prettier-ignore
   loaf: { round: 2.6, isHeaped: true, line: [[0, 0.8, label], [0.12, 0.96, label], [0.5, 1, label], [0.82, 0.86, label], [1, 0.3, label]] }, // prettier-ignore
@@ -57,6 +57,15 @@ export function labelSpan({ line }) {
 
 /** Over how much of its round a good wears a label's breadth, radians: what a buyer reads at a glance. Its edges go on behind that. */
 export const WORN_OVER = 0.62 * Math.PI;
+
+/**
+ * Where on its label's breadth a point of a good's front lies: round goods show it bent round them, flat ones all of it.
+ *
+ * @param {number} x Across the front, -1 at its left edge, 1 at its right.
+ * @param {number} sharp 0 for a round good to 1 for a box, as `outlineTable` has it.
+ * @returns {number} 0 to 1 within the label; past them its edge goes on.
+ */
+export const labelAcross = (x, sharp) => 0.5 + (Math.asin(Math.max(-1, Math.min(1, x))) / WORN_OVER) * (1 - sharp) + (x / 2) * sharp;
 
 /** The forms in the order in which their outlines stand in the painter's table. */
 export const FORM_NAMES = Object.freeze(Object.keys(STOCK_FORMS));
@@ -135,9 +144,8 @@ export function formShape({ line, round }, sides = 12) {
       paint.push(...words);
       return position.length / 3 - 1;
     },
-    // boxes wear their label on each side anew
-    across = ([x, z, nx, nz]) =>
-      round === Infinity ? 0.5 + (x * nz - z * nx) / 2 : 0.5 + Math.asin(Math.max(-1, Math.min(1, nx))) / WORN_OVER;
+    // boxes wear their label on each side anew, the others round their front
+    across = ([x, z, nx, nz]) => (round === Infinity ? 0.5 + (x * nz - z * nx) / 2 : labelAcross(x, 1 - 2 / round));
   for (let k = 0; k + 1 < line.length; k++) {
     const [[y0, w0, cover], [y1, w1]] = [line[k], line[k + 1]],
       slope = (w0 - w1) / 2 / Math.max(1e-3, y1 - y0),

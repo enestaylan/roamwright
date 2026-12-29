@@ -3,10 +3,12 @@
  * painter draws all rows of the room at once. Without a painter a shelf draws its goods itself, as anything else is drawn.
  *
  * ```js
+ * import { Matrix4 } from 'three';
+ * import { GeometryBuilder } from 'roamwright';
  * import { gatherStock, tellRow } from 'roamwright/geometry/props/stock-rows.js';
  *
- * const builders = gatherStock({ wood: new GeometryBuilder(), metal: new GeometryBuilder() });
- * tellRow(builders, { at: standing(0, 1.2, 0) }, { form: 'jar', label: 'honey', size: [0.08, 0.12, 0.08], count: [9, 1, 3] });
+ * const builders = gatherStock({ cloth: new GeometryBuilder(), metal: new GeometryBuilder() });
+ * tellRow(builders, { at: new Matrix4().makeTranslation(0, 1.2, 0) }, { form: 'jar', label: 'honey', size: [0.08, 0.12, 0.08], count: [9, 1, 3] });
  * builders.stock; // one row of nine jars, three deep
  * ```
  *

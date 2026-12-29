@@ -315,6 +315,7 @@ ${triplanarColor({ texture: 'uTex', scale: SCALE, gain: GAIN, height: 'gH' })}${
     const variantSuffix =
       (options.person ? ':' + options.person : '') +
       (options.gloss ? ':gloss' + options.gloss : '') +
+      (options.freckled ? ':freckled' + options.freckled : '') +
       (options.hide ? ':hide' + (options.motion ? ':' + options.motion.key : '') : '') +
       (lambert ? ':lambert' : '') +
       (leaf && !useTranslucency ? ':notrans' : '') +

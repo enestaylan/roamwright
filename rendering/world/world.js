@@ -49,7 +49,7 @@ import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
-import { birdIn, flyerIn, flyerKeys } from './world-flyer.js';
+import { birdIn, flyerIn } from './world-flyer.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
 import { ROAD_WIDTH, createWorldLand } from './world-land.js';
@@ -92,7 +92,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
- * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
+ * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones', riser?: number }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
  * @param {object | false | Function} [options.stuffs] For `createBuildingStuffs`, what they are built of: `age`, how weathered, and `looks`. Without it
@@ -222,7 +222,7 @@ export async function createWorld(options = {}) {
     drawn = 0;
     world.page?.show();
     fillPhone();
-    if (!world.views?.now()) world.visitor?.begin?.(!!start.fly);
+    if (!world.views?.now() && !world.visitor?.going?.()) world.visitor?.begin?.(!!start.fly);
   }
   // A phone's browser gives its bars' room to a page that asks as it is pressed.
   function fillPhone() {
@@ -320,7 +320,7 @@ export async function createWorld(options = {}) {
     if (makes.trees) {
       await begin('trees');
       const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
-      world.trees = makes.trees({ ...shared, ...lot, crowns: spaces.crowns });
+      world.trees = makes.trees({ ...shared, ...lot });
     }
     if (makes.sky) {
       await begin('sky');
@@ -371,7 +371,7 @@ export async function createWorld(options = {}) {
     await warm();
     await begin('first');
     viewport.resize();
-    host.requestAnimationFrame(world.loop.frame);
+    world.loop.start();
     clock('shown');
     return world;
   }
@@ -395,7 +395,7 @@ export async function createWorld(options = {}) {
   const stage = standOnStage({
     ...{ device, host, onResize: viewport.resize },
     onTurn: () => world.visitor?.letGo?.(),
-    onFullScreen: isFull => world.page?.edges.at('b-full')?.classList.toggle('on', isFull),
+    onFullScreen: isFull => world.page?.edges.full?.show(isFull),
   });
   undo.push(stage.dispose);
   function makePicture() {
@@ -546,7 +546,6 @@ export async function createWorld(options = {}) {
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
-        ...flyerKeys(world),
         ...(sky?.turnTo ? [['N', say.day]] : []),
         ...keys.map(([key, does]) => [key, does]),
       ],
@@ -571,8 +570,10 @@ export async function createWorld(options = {}) {
   let isOver = false;
   const isBehind = () => world.title?.isOpen() && hasCome;
   function drawPicture(seconds) {
-    if (world.picture) world.picture.draw(seconds);
-    else renderer.render(scene, camera);
+    if (world.picture) {
+      world.bird?.carriedIn?.(world.picture.pipeline.temporalAA.carryHistory);
+      world.picture.draw(seconds);
+    } else renderer.render(scene, camera);
   }
   const makeLoop = () =>
     createWorldLoop({

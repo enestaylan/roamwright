@@ -32,6 +32,8 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
  * @property {boolean} [poster=true] Whether a poster stands at its end, lit by night.
  * @property {boolean} [lit=true] Whether there is a light under the roof.
  * @property {number[]} [paint] The colour of its frame, linear.
+ * @property {number[] | null} [cover=null] The colour of its roof, linear, where that is not the frame's.
+ * @property {boolean} [post=true] Whether a post with a plate stands at its end: of several shelters in a row only one has it.
  * @property {number[]} [plate] The colour of the plate on its post, linear.
  */
 
@@ -46,6 +48,8 @@ export const STOP_FORM = Object.freeze({
   poster: true,
   lit: true,
   paint: Object.freeze([0.03, 0.035, 0.038]),
+  cover: null,
+  post: true,
   plate: Object.freeze([0.03, 0.11, 0.32]),
 });
 
@@ -110,10 +114,10 @@ function shelterBack(faces, { long, deep, high, back, paint }) {
   }
 }
 
-function shelterRoof(faces, { long, deep, high, roof, lit, paint }) {
+function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover }) {
   const half = long / 2 + 0.12,
     [rear, front] = [-deep / 2 - 0.08, deep / 2 + 0.16];
-  faces.use(SURFACE.metal, paint, 0.35);
+  faces.use(SURFACE.metal, cover ?? paint, 0.35);
   if (roof === 'arched') {
     const pieces = 6,
       at = (i, over) => {
@@ -125,6 +129,7 @@ function shelterRoof(faces, { long, deep, high, roof, lit, paint }) {
       faces.face([[-half, v0, o0], [half, v0, o0], [-half, v1, o1], [half, v1, o1]]); // prettier-ignore
       faces.face([[half, v0 - 0.05, o0], [-half, v0 - 0.05, o0], [half, v1 - 0.05, o1], [-half, v1 - 0.05, o1]]); // prettier-ignore
     }
+    if (cover) faces.use(SURFACE.metal, paint, 0.35);
     faces.slab([-half, half], [high - 0.03, high + 0.06], [front - 0.03, front], SIDE.all);
     faces.slab([-half, half], [high - 0.03, high + 0.06], [rear, rear + 0.03], SIDE.all);
   } else faces.slab([-half, half], [high, high + 0.11], [rear, front], SIDE.all);
@@ -164,12 +169,14 @@ export function buildStop(faces, form = {}) {
     { long, deep, high, bench, plate } = whole,
     end = long / 2 + (long ? POST.before : 0),
     front = long ? deep / 2 - 0.05 : 0;
-  faces.use(SURFACE.metal, whole.paint, 0.35);
-  faces.drum([end, 0, front], POST.high, [0.04, 0.035], 8);
-  faces.use(SURFACE.paint, plate, 0.2);
-  faces.slab([end - 0.02, end + 0.02], [POST.high - 0.62, POST.high - 0.08], [front - 0.46, front - 0.04], SIDE.all);
-  faces.use(SURFACE.paint, PALE, 0.2);
-  faces.slab([end - 0.024, end + 0.024], [POST.high - 0.44, POST.high - 0.26], [front - 0.36, front - 0.14], SIDE.all);
+  if (whole.post || !long) {
+    faces.use(SURFACE.metal, whole.paint, 0.35);
+    faces.drum([end, 0, front], POST.high, [0.04, 0.035], 8);
+    faces.use(SURFACE.paint, plate, 0.2);
+    faces.slab([end - 0.02, end + 0.02], [POST.high - 0.62, POST.high - 0.08], [front - 0.46, front - 0.04], SIDE.all);
+    faces.use(SURFACE.paint, PALE, 0.2);
+    faces.slab([end - 0.024, end + 0.024], [POST.high - 0.44, POST.high - 0.26], [front - 0.36, front - 0.14], SIDE.all);
+  }
   if (!(long > 0)) return;
   shelterBack(faces, whole);
   faces.use(SURFACE.metal, whole.paint, 0.3);

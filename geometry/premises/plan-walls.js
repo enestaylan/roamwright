@@ -5,6 +5,7 @@
  * @module
  */
 import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
+import { clearPlace } from './door-place.js';
 import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
 
 const NEAR = 0.02, // metres at which two corners are one
@@ -256,7 +257,9 @@ function readDoor(told, room, { storey, walls, style }) {
     share = isTurned ? 1 - (row.along ?? 0.5) : (row.along ?? 0.5),
     asked = row.at ? nearestOn(wall, row.at).u : wall.length * share,
     least = Math.min(wall.length / 2, wide / 2 + JAMB),
-    u = Math.max(least, Math.min(wall.length - least, asked)),
+    behind = [wall.a, wall.b].map(id => storey.rooms.find(each => each.id === id)).filter(each => each && !each.isSky),
+    inside = Math.max(least, Math.min(wall.length - least, asked)),
+    u = door.barred ? inside : (clearPlace(wall, behind, { walls, wide, asked: inside, least }) ?? inside),
     [x, z] = along(wall.from, wall.to, u),
     [ax, az] = [(wall.to[0] - wall.from[0]) / wall.length, (wall.to[1] - wall.from[1]) / wall.length];
   // `n` is the way through it from a to b, or out of doors
@@ -306,22 +309,44 @@ function courtSide(wall, front) {
   }));
 }
 
+// How far on either side of a wall that meets a front its window must keep, before and behind it along the front: as far as the faces within lie, in a sharp corner far.
+function besides({ from, to, length, words }, u, inner) {
+  const [x, z] = along(from, to, u),
+    [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
+    gaps = inner.flatMap(wall => {
+      const isFrom = farFrom(wall.from, [x, z]) < NEAR;
+      if (!isFrom && farFrom(wall.to, [x, z]) > NEAR) return [];
+      const [tip, tail] = isFrom ? [wall.from, wall.to] : [wall.to, wall.from],
+        [dx, dz] = [(tail[0] - tip[0]) / wall.length, (tail[1] - tip[1]) / wall.length],
+        lean = dx * ax + dz * az,
+        steep = Math.max(0.2, Math.abs(dx * az - dz * ax));
+      return [[-1, 1].map(side => Math.max(wall.thick / 2, (words.thick * lean * side + wall.thick / 2) / steep))];
+    });
+  return [0, 1].map(side => Math.max(...gaps.map(gap => gap[side])));
+}
+
 // A window that a wall meets from within is two, one on either side of it.
-function partedBy(holes, walls, thick) {
+function partedBy(holes, walls, front, { thick, inner }) {
   return holes.flatMap(hole => {
     if (hole.kind !== 'window') return [hole];
     const at = walls
       .filter(wall => wall.y < hole.v1 - 0.1 && wall.y + wall.height > hole.v0 + 0.1)
-      .flatMap(({ u0, length }) => [u0, u0 + length])
-      .filter(u => u > hole.u0 - thick && u < hole.u1 + thick);
+      .flatMap(({ u0, length, storey }) => [u0, u0 + length].map(u => ({ u, storey })))
+      .filter(({ u }) => u > hole.u0 - 1.5 && u < hole.u1 + 1.5);
     let pieces = [hole];
-    for (const u of new Set(at.map(value => Math.round(value * 1e3) / 1e3)))
+    for (const { u, storey } of at) {
+      const [before, behind] = besides(
+        front,
+        u,
+        inner.filter(wall => wall.storey === storey),
+      ).map(gap => (Number.isFinite(gap) ? gap : thick / 2));
       pieces = pieces
         .flatMap(piece => [
-          { ...piece, u1: Math.min(piece.u1, u - thick / 2) },
-          { ...piece, u0: Math.max(piece.u0, u + thick / 2) },
+          { ...piece, u1: Math.min(piece.u1, u - before) },
+          { ...piece, u0: Math.max(piece.u0, u + behind) },
         ])
         .filter(({ u0, u1 }) => u1 - u0 > LEAST_PANE);
+    }
     return pieces;
   });
 }
@@ -355,13 +380,25 @@ export function wallsOf({ storeys, style, fronts, who }) {
       );
     const sides = own.flatMap(wall => courtSide(wall, front)),
       isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
+      // a room told `blind` has no window, whatever the front has in a row
+      blind = own.filter(wall => storeys[wall.storey].rooms.some(room => room.id === wall.a && room.told.blind)),
+      isBlind = ({ kind, u0, u1, v0 }) =>
+        kind === 'window' &&
+        blind.some(
+          wall => (u0 + u1) / 2 > wall.u0 && (u0 + u1) / 2 < wall.u0 + wall.length && v0 >= wall.y - 0.01 && v0 < wall.y + wall.height,
+        ),
       planned = planFront(
         { ...front.words, storeys: front.own },
         { length: front.length, levels: front.levels, ground: front.lowest, doors: told },
       );
-    front.holes = [...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, style.thick)].sort(
-      (a, b) => a.u0 - b.u0 || a.v0 - b.v0,
-    );
+    front.holes = [
+      ...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, front, {
+        thick: style.thick,
+        inner: walls.filter(({ kind }) => kind === 'wall'),
+      }),
+    ]
+      .filter(hole => !isBlind(hole))
+      .sort((a, b) => a.u0 - b.u0 || a.v0 - b.v0);
     // each wall has what of a hole lies in it
     for (const wall of own)
       for (const hole of front.holes) {

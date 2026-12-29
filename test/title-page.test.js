@@ -32,6 +32,24 @@ test('a way does its steps behind the bar, once, and the title goes when the wor
   assert.equal(title.element.hidden, true);
 });
 
+test('what is credited is shut by a press beside it, and not by one in it', t => {
+  const { document: doc } = fakePage();
+  doc.body.innerHTML = titleHtml({
+    name: 'Haven',
+    ways: [{ name: 'North' }],
+    credits: { line: 'After a tale', open: 'Credits', paragraphs: [['By many.']] },
+  });
+  const element = doc.body.querySelector('.tt-page'),
+    title = createTitleWays({ element, ways: [{ name: 'North', go: () => {} }], doc, fadeMs: 5 }),
+    credit = element.querySelector('.tt-credit');
+  t.after(() => title.dispose());
+  credit.setAttribute('open', '');
+  credit.querySelector('p').tell('pointerdown');
+  assert.equal(credit.getAttribute('open'), '');
+  element.querySelector('h1').tell('pointerdown');
+  assert.equal(credit.getAttribute('open'), null);
+});
+
 test('a way that fails says so and is offered again', async t => {
   t.mock.method(console, 'error', () => {});
   let isBroken = true;
@@ -170,4 +188,11 @@ test('a title fades from over the world, whose buttons are there at once and who
   assert.equal(doc.activeElement, canvas);
   await after(20);
   assert.equal(title.hidden, true);
+});
+
+test('a title may stand on a picture of its world: there is no canvas then', () => {
+  const { document: doc } = fakePage(),
+    title = layTitle({ name: 'Haven', picture: { src: './haven.webp' } }, doc);
+  assert.equal(title.querySelector('.tt-picture img').getAttribute('src'), './haven.webp');
+  assert.equal(title.querySelector('canvas'), null);
 });

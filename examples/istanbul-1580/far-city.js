@@ -5,8 +5,10 @@ import { OLD_CITY, seed } from './place.js';
 
 // Of timber gone grey and brown, painted here and there, on stone: as the houses of the near hill.
 const HOUSES = {
-  walls: [0x6f5d4b, 0x7f7263, 0x84493a, 0x8f7f69, 0xb9a98c, 0xa39885, 0xcdbd9d],
-  tiles: [0x9f6d53, 0x8f6049, 0x8c7462, 0xa87a5e, 0x7f6858, 0x9a7a62],
+  walls: [0x5e4f41, 0x6f5d4b, 0x7f7263, 0x84493a, 0x8f7f69, 0xb9a98c, 0xa39885, 0xcdbd9d, 0xd8cbb0],
+  tiles: [0x8a5743, 0xa8694b, 0x9f6d53, 0x8c7462, 0xb58a69, 0x776557, 0x9a7a62, 0x6f6a5e],
+  uneven: 0.9,
+  tall: { share: 0.06, heights: [9.5, 14], walls: [0xc9bda4, 0xb5a78c, 0x9c9080], tiles: [0x777f84, 0x9c5f48, 0x86705c] }, // of stone, the greatest under lead
 };
 
 const { halls, domes, things, open } = OLD_CITY;

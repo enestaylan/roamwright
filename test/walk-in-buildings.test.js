@@ -324,35 +324,6 @@ test('where a wall goes on as an open side, the end of the wall that comes in be
   assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
 });
 
-test('over a ceiling that hangs low nobody looks through the house: a high hall has its walls past it, a high window a board behind its top', () => {
-  const low = { ceiling: { high: 2.6 } },
-    building = readBuilding({
-      name: 'House with a gallery',
-      outline: [[0, 0], [0, 8], [12, 8], [12, 0]], // prettier-ignore
-      front: { windows: { every: 3, sill: 0.9, head: 3.4 } },
-      storeys: [
-        { height: 4, rooms: { cut: 'x', at: [6], parts: [{ name: 'hall', ...low, doors: [{ at: [3, 8] }] }, { name: 'side', ...low, doors: ['hall'] }] } },
-        { height: 4, rooms: { cut: 'x', at: [6], parts: [{ name: 'void', over: 'hall', ...low }, { name: 'gallery', ...low }] } },
-      ],
-    }), // prettier-ignore
-    facesOf = name => {
-      const { position, normal, faces } = buildCell(building, building.cells.find(({ rooms }) => rooms.some(room => room.name === name))).faces;
-      return Array.from({ length: faces }, (_, i) => {
-        const points = [0, 1, 2, 3].map(k => [...position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]),
-          span = axis => [Math.min(...points.map(p => p[axis])), Math.max(...points.map(p => p[axis]))];
-        return { x: span(0), y: span(1), z: span(2), out: normal[i * 16] / 127 };
-      });
-    }, // prettier-ignore
-    covers = (y, z) => f => f.out < -0.9 && f.y[0] < y && f.y[1] > y && f.z[0] < z && f.z[1] > z;
-  // the wall between the hall and the room beside it, from its foot to the ceiling over the void
-  const hall = facesOf('hall');
-  for (let y = 0.35; y < 6.5; y += 0.1) assert.ok(hall.some(covers(y, 1.45)), `the hall's wall has a gap ${y.toFixed(2)} m up`);
-  // the windows of the side room, seen from out of doors
-  const boards = facesOf('side').filter(({ out, x, y }) => out > 0.9 && x[0] > 11 && y[1] > 3);
-  assert.ok(boards.length > 0, 'one looks in over the ceiling');
-  for (const { y } of boards) assert.ok(Math.abs(y[0] - 2.6) < 0.01 && y[1] <= 4);
-});
-
 test('the sill of a window stands out of the wall, and the rain has run down under it, never past the floor', () => {
   const built = more => {
     const words = { wall: { surface: 'render', colour: 0xc9c2b2 }, thick: 0.35, windows: { every: 4, width: 1.2, sill: 0.9, head: 2.4, ...more } }, // prettier-ignore
@@ -398,6 +369,35 @@ test('a band goes on along as many cellars as it is told, and no further down', 
   assert.deepEqual(rowsOf(0), [0, 3, 6]);
   assert.deepEqual(rowsOf(1), [-3, 0, 3, 6]);
   assert.deepEqual(rowsOf(9), [-6, -3, 0, 3, 6]);
+});
+
+test('over a ceiling that hangs low nobody looks through the house: a high hall has its walls past it, a high window a board behind its top', () => {
+  const low = { ceiling: { high: 2.6 } },
+    building = readBuilding({
+      name: 'House with a gallery',
+      outline: [[0, 0], [0, 8], [12, 8], [12, 0]], // prettier-ignore
+      front: { windows: { every: 3, sill: 0.9, head: 3.4 } },
+      storeys: [
+        { height: 4, rooms: { cut: 'x', at: [6], parts: [{ name: 'hall', ...low, doors: [{ at: [3, 8] }] }, { name: 'side', ...low, doors: ['hall'] }] } },
+        { height: 4, rooms: { cut: 'x', at: [6], parts: [{ name: 'void', over: 'hall', ...low }, { name: 'gallery', ...low }] } },
+      ],
+    }), // prettier-ignore
+    facesOf = name => {
+      const { position, normal, faces } = buildCell(building, building.cells.find(({ rooms }) => rooms.some(room => room.name === name))).faces;
+      return Array.from({ length: faces }, (_, i) => {
+        const points = [0, 1, 2, 3].map(k => [...position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]),
+          span = axis => [Math.min(...points.map(p => p[axis])), Math.max(...points.map(p => p[axis]))];
+        return { x: span(0), y: span(1), z: span(2), out: normal[i * 16] / 127 };
+      });
+    }, // prettier-ignore
+    covers = (y, z) => f => f.out < -0.9 && f.y[0] < y && f.y[1] > y && f.z[0] < z && f.z[1] > z;
+  // the wall between the hall and the room beside it, from its foot to the ceiling over the void
+  const hall = facesOf('hall');
+  for (let y = 0.35; y < 6.5; y += 0.1) assert.ok(hall.some(covers(y, 1.45)), `the hall's wall has a gap ${y.toFixed(2)} m up`);
+  // the windows of the side room, seen from out of doors
+  const boards = facesOf('side').filter(({ out, x, y }) => out > 0.9 && x[0] > 11 && y[1] > 3);
+  assert.ok(boards.length > 0, 'one looks in over the ceiling');
+  for (const { y } of boards) assert.ok(Math.abs(y[0] - 2.6) < 0.01 && y[1] <= 4);
 });
 
 test('what hangs is set on the face of a wall when it is told inside it, and what stands is left where it is', () => {

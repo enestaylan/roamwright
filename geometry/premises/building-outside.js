@@ -47,13 +47,13 @@ function shownBy(told, rooms) {
 /**
  * Builds it.
  *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
  *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
 export function buildOutside(building) {
-  const { fronts, storeys, walls, rooms, roof, base } = building,
+  const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
     faces = new CityFaces(),
     painted = new CityFaces(),
     panes = [],
@@ -69,7 +69,7 @@ export function buildOutside(building) {
       isUnder = isPitched && front.storeys.includes(last),
       glazed = painted.faces;
     buildFront(faces, front, {
-      foot: first ? storeys[first].y - SLAB : base - FOOTING,
+      foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
       pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
       painted,

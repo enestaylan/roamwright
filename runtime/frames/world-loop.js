@@ -17,7 +17,7 @@
  *   render: seconds => told.push('the picture'),
  *   requestFrame: () => {},
  * });
- * loop.frame(0); // or requestAnimationFrame(loop.frame)
+ * loop.frame(0); // one frame by hand; `loop.start()` lets them follow the screen
  * loop.update(1 / 60); // one step by hand, for a check
  * ```
  *

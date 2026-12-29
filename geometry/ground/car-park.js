@@ -88,11 +88,11 @@ function ownAisles(points, [, deep], aisle) {
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
- * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] As {@link CAR_PARK}. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it.
- * @returns {{ bays: { x: number, z: number, yaw: number, way: number[] }[], marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
- *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own.
+ * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] As {@link CAR_PARK}. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
+ * @returns {{ bays: { x: number, z: number, yaw: number, way: number[] }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
+ *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
  */
-export function carPark({ points, aisles, isFree = () => true, rise, ...more }) {
+export function carPark({ points, aisles, isFree = () => true, rise, fits: told = null, ...more }) {
   const { bay: asked, aisle, paint, colour, wear } = { ...CAR_PARK, ...more },
     strip = aisles?.length ? null : stripOf(points, asked[1]),
     bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
@@ -100,6 +100,7 @@ export function carPark({ points, aisles, isFree = () => true, rise, ...more }) 
     ways = aisles?.length ? aisles : ownAisles(points, bay, aisle),
     bays = [],
     lines = [];
+  let noted = '';
   const holds = spot =>
     cornersOf(spot, bay, 0.15).every(
       ([x, z]) => insidePolygon(points, x, z) && isFree(x, z) && !ways.some(({ line, width }) => offLine(line, x, z) < width / 2 - 0.2),
@@ -126,7 +127,8 @@ export function carPark({ points, aisles, isFree = () => true, rise, ...more }) 
         for (let i = 0; i < count; i++) {
           const u = first + (i + 0.5) * wide,
             spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way };
-          const fits = holds(spot);
+          const fits = told ? told[noted.length] === '1' : holds(spot);
+          noted += +fits;
           if (fits) bays.push({ ...spot, yaw: Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0) });
           if (fits || isOpen) divide(u - wide / 2);
           isOpen = fits;
@@ -134,5 +136,5 @@ export function carPark({ points, aisles, isFree = () => true, rise, ...more }) 
         if (isOpen) divide(first + count * wide);
       }
     }
-  return { bays, marks: roadMarks(lines.map(row => ({ ...row, width: paint, colour, wear, rise }))) };
+  return { bays, fits: noted, marks: roadMarks(lines.map(row => ({ ...row, width: paint, colour, wear, rise }))) };
 }

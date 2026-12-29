@@ -35,10 +35,30 @@ function pasted(random, { wide, from, to, papers }, where) {
   }
 }
 
+// The turned parts of the lamp with a bowl, `[radius, height]`: metres, and of the bowl and its lens in shares of its radius. Two points close together where an edge is worn soft.
+const BOWL_FOOT = [[0.176, 0.02], [0.18, 0.026], [0.18, 0.13], [0.172, 0.15], [0.14, 0.18], [0.118, 0.24], [0.1, 0.33], [0.086, 0.42], [0.098, 0.435], [0.104, 0.455], [0.104, 0.475], [0.098, 0.492], [0.066, 0.51], [0.056, 0.54]], // prettier-ignore
+  COLLAR = [[0.05, 0], [0.072, 0.006], [0.08, 0.018], [0.082, 0.03], [0.08, 0.042], [0.072, 0.054], [0.05, 0.06]], // prettier-ignore
+  BOWL_SHELL = [[0.05, 0], [0.09, 0.03], [0.2, 0.09], [0.31, 0.165], [0.43, 0.265], [0.56, 0.4], [0.69, 0.565], [0.79, 0.73], [0.88, 0.94], [0.94, 1.1], [0.97, 1.2], [1.01, 1.21], [1.03, 1.23], [1.035, 1.255], [1.02, 1.285], [0.98, 1.3], [0.93, 1.295], [0.9, 1.27], [0.86, 1.18]], // prettier-ignore
+  BOWL_LENS = [[0.9, 0], [0.86, 0.09], [0.78, 0.18], [0.66, 0.265], [0.5, 0.34], [0.32, 0.39], [0.15, 0.415], [0, 0.42]]; // prettier-ignore
+
+// A round plate on the ground, `radius` metres, with the four bolts that hold it: each a nut on a washer, the thread standing out of it.
+function boltedPlate(faces, radius) {
+  faces.turned([0, 0, 0], [[radius, 0], [radius, 0.014], [radius - 0.005, 0.02], [0.05, 0.02]], { sides: 28 }); // prettier-ignore
+  for (const [x, z] of [
+    [1, 1],
+    [1, -1],
+    [-1, -1],
+    [-1, 1],
+  ]) {
+    const at = [(x * (radius - 0.017)) / Math.SQRT2, 0.02, (z * (radius - 0.017)) / Math.SQRT2];
+    faces.turned(at, [[0.0125, 0], [0.0125, 0.012], [0.006, 0.013], [0.006, 0.024], [0, 0.025]], { sides: 6 }); // prettier-ignore
+  }
+}
+
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const SQUARE_FITTINGS = Object.freeze({
-  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of white and `colour`; `box` is the colour of what it turns on. */
-  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, box = 0xd9a92e }) {
+  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of `stripeColour` and `colour`. `box` is the colour of what it turns on. */
+  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, stripeColour = 0xe8e6e0, box = 0xd9a92e }) {
     const at = 0.92, // metres over the ground
       along = s => [0.24 + s * Math.cos(open), at + s * Math.sin(open), 0],
       bands = Math.max(2, Math.round(long / 0.5));
@@ -48,7 +68,7 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.slab([-0.2, 0.2], [1.08, 1.12], [-0.17, 0.17], SIDE.all);
     faces.bar([-0.5, at - 0.26 * Math.sin(open), 0], along(0), 0.05); // the weight at its short end
     for (let i = 0; i < bands; i++) {
-      faces.use(SURFACE.metal, C(i % 2 ? colour : 0xe8e6e0), 0.3, GLOSS);
+      faces.use(SURFACE.metal, C(i % 2 ? colour : stripeColour), 0.3, GLOSS);
       faces.bar(along((i * long) / bands), along(((i + 1) * long) / bands), 0.035);
     }
     if (open) return;
@@ -72,44 +92,32 @@ export const SQUARE_FITTINGS = Object.freeze({
     for (const side of globes > 1 ? [-1, 1] : [0]) faces.turned([side * reach, up, 0], ball(round, 9), { sides: 16 });
   },
   /**
-   * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius; with `flutes` its shaft is a cast one, so many ribs round it, on a
-   * foot in steps, with rings where its lengths meet.
+   * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius; with `flutes` its shaft is a cast one, so many ribs round it, with
+   * rings where its lengths meet. It stands on a plate with four bolts, and a lens of milk glass lies in its bowl.
    */
   bowl(faces, { up = 3.5, round = 0.36, flutes = 0, colour = IRON }) {
+    const neck = up - round * 1.35;
     faces.use(SURFACE.metal, C(colour), 0.35, GLOSS);
-    if (flutes) {
-      const neck = up - round * 1.35;
-      faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.05], [0.175, 0.07], [0.175, 0.16], [0.13, 0.2], [0.105, 0.3], [0.085, 0.42], [0.1, 0.45], [0.1, 0.49], [0.062, 0.52]], { sides: 20 }); // prettier-ignore
-      faces.turned(
-        [0, 0, 0],
-        [
-          [0.056, 0.5],
-          [0.044, neck],
-        ],
-        { sides: 12 },
-      );
-      for (let i = 0; i < flutes; i++) {
-        const angle = (i / flutes) * Math.PI * 2,
-          [sin, cos] = [Math.sin(angle), Math.cos(angle)];
-        faces.bar([sin * 0.057, 0.52, cos * 0.057], [sin * 0.045, neck - 0.04, cos * 0.045], 0.0085);
-      }
-      for (const v of [1.05, neck - 0.05]) faces.turned([0, v, 0], [[0.05, 0], [0.078, 0.012], [0.082, 0.03], [0.078, 0.048], [0.05, 0.06]], { sides: 16 }); // prettier-ignore
-      // the bowl is cast thin, with a bead under its rim
-      faces.turned([0, up - round * 1.3, 0], [[0.05, 0], [0.075, 0.02], [0.2, 0.09], [0.42, 0.26], [0.68, 0.56], [0.88, 0.94], [0.97, 1.2], [1.03, 1.22], [1.03, 1.28], [0.98, 1.3], [0.9, 1.28], [0.8, 1.0]].map(([r, v]) => [Math.max(0.045, r * round), v * round]), { sides: 24 }); // prettier-ignore
-      faces.use(SURFACE.lamp, LIT, 0);
-      // a low dome of milk glass over the rim
-      faces.turned([0, up - round * 0.02, 0], [[round * 0.9, 0], [round * 0.8, round * 0.2], [round * 0.5, round * 0.36], [0, round * 0.42]], { sides: 18 }); // prettier-ignore
-      return;
+    boltedPlate(faces, 0.21);
+    faces.turned([0, 0, 0], BOWL_FOOT, { sides: 28 });
+    faces.turned([0, 0, 0], [[0.056, 0.5], [0.051, neck / 2], [0.044, neck]], { sides: 20 }); // prettier-ignore
+    for (let i = 0; i < flutes; i++) {
+      const angle = (i / flutes) * Math.PI * 2,
+        [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+      faces.bar([sin * 0.057, 0.52, cos * 0.057], [sin * 0.045, neck - 0.04, cos * 0.045], 0.0085);
     }
-    faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, up - 0.5], [0.16, up - 0.4], [round - 0.02, up - 0.08], [round, up], [round - 0.06, up]], { sides: 14 }); // prettier-ignore
+    for (const v of flutes ? [1.05, neck - 0.05] : [neck - 0.05]) faces.turned([0, v, 0], COLLAR, { sides: 24 });
+    // the bowl is cast thin, with a bead under its rim
+    faces.turned(
+      [0, up - round * 1.3, 0],
+      BOWL_SHELL.map(([r, v]) => [Math.max(0.045, r * round), v * round]),
+      { sides: 40 },
+    );
     faces.use(SURFACE.lamp, LIT, 0);
     faces.turned(
-      [0, up - 0.02, 0],
-      [
-        [0.3, 0],
-        [0, 0.02],
-      ],
-      { sides: 14 },
+      [0, up - round * 0.02, 0],
+      BOWL_LENS.map(([r, v]) => [r * round, v * round]),
+      { sides: 32 },
     );
   },
   /** A bin that hangs before a post, open at the top, a bag's edge over its rim, of `bagColour`. */

@@ -35,6 +35,8 @@ const FAR_LIFT = 0.03; // metres a far pane lies off its wall
  *   that every level of detail has the same window curtained.
  * @property {import('./city-shops.js').ShopDeals} [trades] What its shops sell; trades of its own if not given.
  * @property {readonly import('./shop-trades.js').ShopTrade[]} [painted] The trades whose words its painted wall signs show.
+ * @property {(shape: object) => void} [stands] Told of each slope of its roof as a shape that stops a flyer, as `solidUnder` of motion/solids/sloped-solid.js takes it (city-solids.js gathers them).
+ * @property {(height: number) => void} [endsAt] Told where the walls end under a flat roof, a height in the world.
  */
 
 /**

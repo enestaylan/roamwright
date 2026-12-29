@@ -70,6 +70,15 @@ const NEUTRAL = {
   chinH: 0,
   lower: 0,
   flank: 0,
+  short: 0,
+  foreOut: 0,
+  root: 0,
+  tipUp: 0,
+  ballTip: 0,
+  lipOver: 0,
+  lipUnder: 0,
+  pit: 0,
+  chinOut: 0,
   // told of a face, and the neck's: how broad it is, and how far the voice box stands out beyond a common one's (neck-form.js)
   neckW: 1,
   larynx: 0,
@@ -190,6 +199,20 @@ const TOUCHES = {
   ],
   lidLow: [{ at: [32, -6, 83], far: [19, 8, 18], by: [0, 1.5, 0] }],
   canthus: [{ at: [18, 5, 80], far: [10, 12, 14], by: [1.6, -3, 2] }],
+  // the line of the profile, a place at a time, each worked by a measure (face-profile.js): how far the bone between the brows stands out, and
+  // the root of the nose; how high the nose's tip lies over its foot, and how round it is; either lip, the hollow under them, and the chin
+  foreOut: [{ at: [0, 22, 88], far: [76, 46, 64], flat: 0.1, by: [0, 0, 3] }],
+  root: [{ at: [0, 3, 90], far: [21, 21, 28], flat: 0.15, by: [0, 0, 3] }],
+  tipUp: [{ at: [0, -38, 112], far: [24, 23, 34], flat: 0.25, by: [0, 3, 0] }],
+  ballTip: [
+    { at: [0, -31, 113], far: [15, 12, 20], by: [0, 0, 2.2] },
+    { at: [0, -45, 110], far: [13, 10, 18], by: [0, -1.4, 1.6] },
+    { at: [5, -38, 110], far: [12, 12, 18], by: [1.5, 0, 0] },
+  ],
+  lipOver: [{ at: [0, -63.5, 100], far: [34, 12.5, 30], flat: 0.2, by: [0, 0, 3] }],
+  lipUnder: [{ at: [0, -75.5, 98], far: [32, 11.5, 30], flat: 0.2, by: [0, 0, 3] }],
+  pit: [{ at: [0, -87, 94], far: [34, 13, 30], flat: 0.15, by: [0, 0, 3] }],
+  chinOut: [{ at: [0, -105, 84], far: [44, 30, 46], flat: 0.2, by: [0, 0, 3] }],
 };
 // The lengths of a face, one below another: from which height to which it grows by a millimetre for each of the strength, all that lies below it
 // going down as far (`lower`: the whole jaw, a child's); the ears and what is behind them stay, and the neck takes it up.
@@ -197,6 +220,9 @@ const LENGTHS = { midface: [2, -47], philtrum: [-50, -61], chinH: [-80, -96], lo
   SHORTEST = 0.45, // the most of its length any stretch of a face may give up: more, and its skin is folded over itself in a crease
   LENGTHENED = { back: [-34, 46], neck: [-122, -180] },
   // and by a millimetre how high the crown stands and how far the skull reaches back: all above the brows, and all behind the ears, drawn out evenly
+  // a face that has not grown yet, all of it below the eyes shorter by a share (`short`) and the jaw with it: from under the lids on, coming on over some
+  // millimetres; how far back it is felt; and where the neck takes it up
+  SHORT = { from: 10, over: 18, back: [-62, 6], neck: [-122, -196] },
   CROWN = { from: 24, whole: 121 },
   BACK = { from: -6, whole: -100, nape: [-86, -24] };
 // Which touches differ a little from one side of a face to the other, and by how much of a strength.
@@ -237,7 +263,7 @@ function headWarp(traits, chance = null) {
         by: Math.max(traits[name] ?? 0, (SHORTEST - (name === 'lower' ? 0 : given)) * (to - from)),
       }))
       .filter(({ by }) => by),
-    { back = 0, crown = 0 } = traits,
+    { back = 0, crown = 0, short = 0 } = traits,
     lean = chance ? (chance() - 0.5) * 2 : 0,
     wide = traits.wide ?? 1,
     tall = traits.tall ?? 1,
@@ -288,6 +314,11 @@ function headWarp(traits, chance = null) {
       for (const { from, to, by } of longer) down += by * sstep(from, to, y);
       my -= down * sstep(LENGTHENED.back[0], LENGTHENED.back[1], z) * sstep(LENGTHENED.neck[1], LENGTHENED.neck[0], y);
     }
+    if (short && y < -SHORT.from)
+      my +=
+        beyond(-Math.max(y, SHORT.neck[0]) - SHORT.from, [0, short, SHORT.over]) *
+        sstep(...SHORT.back, z) *
+        sstep(SHORT.neck[1], SHORT.neck[0], y);
     if (crown && y > CROWN.from) my += (crown * (y - CROWN.from)) / (CROWN.whole - CROWN.from);
     if (back && z < BACK.from) mz -= ((back * (BACK.from - z)) / (BACK.from - BACK.whole)) * sstep(...BACK.nape, y);
     out[0] = side * (x + mx) * wide + lean * LEAN.by[0] * felt(LEAN, x, y, z);

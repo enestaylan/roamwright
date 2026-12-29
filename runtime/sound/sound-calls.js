@@ -70,34 +70,6 @@ export const callVoices = {
   },
 
   /**
-   * One stroke of a large bird's wings, heard from close by: a soft push of air that dies as the wing comes up.
-   * @param {number} strength
-   */
-  wing(strength) {
-    if (!this.ready()) return;
-    const context = this.ctx,
-      t = context.currentTime,
-      long = 0.2 + this.random() * 0.05,
-      src = context.createBufferSource(),
-      filter = context.createBiquadFilter(),
-      envelope = context.createGain();
-    src.buffer = this.noise;
-    filter.type = 'bandpass';
-    filter.Q.value = 0.7;
-    filter.frequency.setValueAtTime(230, t);
-    filter.frequency.exponentialRampToValueAtTime(520 + this.random() * 120, t + long * 0.4);
-    filter.frequency.exponentialRampToValueAtTime(190, t + long);
-    envelope.gain.setValueAtTime(SILENT, t);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(SILENT * 2, 0.2 * strength), t + long * 0.4);
-    envelope.gain.exponentialRampToValueAtTime(SILENT, t + long);
-    src.connect(filter);
-    filter.connect(envelope);
-    envelope.connect(this.out());
-    src.start(t, this.random() * (this.noiseSeconds - 1));
-    src.stop(t + long + 0.05);
-  },
-
-  /**
    * A hammer on metal at work: two to four ringing strikes.
    * @param {number} strength
    */

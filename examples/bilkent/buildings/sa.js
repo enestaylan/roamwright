@@ -8,12 +8,12 @@
  *
  * @module
  */
-import { DRESSED, board, hose, seats } from '../dress.js';
+import { board, dressedAs, hose, seats } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
-const WHITE = 0xe3e1da,
+const WHITE = 0xcbc8bf,
   RENDER = 0xe6e7e6,
   FLOORS = 0x8f8880, // the brown-grey storeys of its rear
   GRANITE = 0x4a4c4f,
@@ -149,7 +149,7 @@ const GREEN = [
 // Small globes on its piers, one between two arches on every storey.
 const LAMPS = [0, 1, 2, 3].flatMap(
   storey =>
-  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
+  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', light: 0.9, y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
 );
 
 const over = { name: 'hall', over: 'hall' };
@@ -187,10 +187,20 @@ export default {
     ], // the last five round its tower // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(SCIENCE, [
+      'microscope',
+      'globe',
+      'roundFlask',
+      'conicalFlask',
+      'beaker',
+      'reagentBottle',
+      'tubeRack',
+      'measuringGlass',
+      'wonCup',
+    ]),
     wall: { surface: 'paint', colour: WHITE, wear: 0.1, skirting: { colour: 0x8c8a84, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
-    rail: { high: 1.02, colour: WHITE, hand: OAK, filled: true },
+    rail: { high: 1.02, colour: 0xc2bdb1, hand: OAK, filled: true }, // white, of which daylight from above leaves enough
     door: { color: 0x8d6a45 },
   },
   front: {
@@ -221,6 +231,7 @@ export default {
     // its round tower: brown-grey, with one narrow window to a storey
     ...[[-26.4, 19.6], [-27.9, 22.4], [-27.4, 25.7], [-24.4, 27.9], [-20.6, 27.8]].map((near, i) => ({ near, wall: { surface: 'render', colour: FLOORS, wear: 0.1 }, windows: i % 2 ? { every: 9, width: 0.8, sill: 1, head: 2.4, panes: [1, 2], band: false, hood: undefined } : null })), // prettier-ignore
   ],
+  lifts: [{ area: [2.75, 15.9, 5, 18.2], door: '+z', cabin: { wood: OAK, walls: 'wood' } }], // where the corridor begins
   storeys: [
     {
       ...storey(STOREYS[0], {
@@ -521,8 +532,9 @@ export const views = [
   { name: 'rear', eye: [-46, 5.6, 42], look: [-26, 7, 18] },
   { name: 'hall', eye: [-3.9, 1.7, 6.7], look: [-18.4, 6, 18.4], fov: 68 },
   { name: 'stair', eye: [-9.5, 1.7, 8.5], look: [1, 4.5, 5.2], fov: 68 },
-  { name: 'gallery', eye: [-19.9, 9.5, 20.8], look: [-4.2, 4.6, 4.2], fov: 68 },
+  { name: 'gallery', eye: [-19.2, 9.6, 19.9], look: [-4.2, 3.4, 4.2], fov: 68 },
   { name: 'corridor', eye: [8.4, 1.7, 19.5], look: [22, 1.4, 19.2] },
+  { name: 'lift', eye: [6, 1.7, 19.9], look: [3.7, 1.35, 18.1], fov: 68 },
   { name: 'classroom', eye: [14.3, 1.7, 21.4], look: [6.5, 1.2, 26.5], fov: 68 },
   { name: 'laboratory', eye: [-3.1, 5.9, 21.9], look: [6, 5, 28], fov: 68 },
 ];

@@ -7,7 +7,7 @@ import { STAFF_HOUSES } from './staff-quarter.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
-  { name: 'statue', eye: [-28.4, 1.7, 13.2], look: [-30.6, 3.3, 28.3], hour: 9.5 },
+  { name: 'statue', eye: [-31.2, 1.5, 20.8], look: [-31.6, 1.9, 26.6], hour: 9.5, fly: true, begins: true },
   { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
   { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
   { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
@@ -18,6 +18,18 @@ export const views = [
   { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
   { name: 'unicef', eye: [108, 1.7, -441], look: [127, 1.4, -423], hour: 10 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
+  // without a key of their own, for the pages that tell of these places (pages.js)
+  { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
+  { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
+  { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
+  { name: 'economics', eye: [126, 1.7, 214], look: [96, 7, 190], hour: 9.5 },
+  { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5 },
+  { name: 'engineering', eye: [109, 1.7, -331], look: [126, 7, -316], hour: 16 },
+  { name: 'rectorate', eye: [112, 1.7, -212], look: [80, 13, -252], hour: 9 },
+  { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5 },
+  { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
+  { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
+  { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
 ];
 
 /**

@@ -4,6 +4,8 @@
  * ```js
  * import { layGoods, leaningBeds } from 'roamwright/geometry/props/laid-goods.js';
  *
+ * const LEMONS = { form: 'ball', wide: 0.062, high: 0.07, deep: 0.058, color: 0xe6c02f },
+ *   APPLES = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb3261e };
  * const { beds } = leaningBeds(into, { wide: 2.4, rows: 2 });
  * beds.forEach((bed, i) => layGoods(into, { at: bed.at, fits: bed, goods: [LEMONS, APPLES], seed: i }));
  * ```

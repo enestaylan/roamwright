@@ -509,21 +509,6 @@ test('what sounds in a place sounds from there, at its hours, and never two at o
   assert.ok(isBetween(23, [20, 4]) && isBetween(3, [20, 4]) && !isBetween(4, [20, 4]));
 });
 
-test('horns come from the cars that drive, and a street without tables or sirens has only them', () => {
-  const traffic = { vehicles: [{ x: 5 }, { x: 9 }], behind: car => ({ x: car.x, z: 2 }) },
-    [horn, ...more] = streetSounds({ traffic: () => traffic, heightAt: () => 3 }),
-    { taps, pitch } = horn.with(() => 0.9),
-    [x, y, z] = horn.at();
-  assert.deepEqual(more, []);
-  assert.ok([5, 9].includes(x) && y === 4 && z === 2);
-  assert.ok(taps.length && pitch > 300 && pitch < 560);
-  assert.equal(streetSounds({}).at(0).at(), null, 'nobody drives yet');
-  assert.deepEqual(
-    streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
-    ['carHorn', 'siren', 'glass'],
-  );
-});
-
 test('a sound the visitor has already touched the page for waits for the first picture, and never begins in a world that has gone', async () => {
   const muted = [],
     sound = { mute: is => muted.push(is) },
@@ -540,4 +525,19 @@ test('a sound the visitor has already touched the page for waits for the first p
   assert.deepEqual(muted, ['gone true', false]);
   soundFromFirstTouch(sound, host);
   assert.deepEqual(muted, ['gone true', false, false], 'at once where nothing is waited for');
+});
+
+test('horns come from the cars that drive, and a street without tables or sirens has only them', () => {
+  const traffic = { vehicles: [{ x: 5 }, { x: 9 }], behind: car => ({ x: car.x, z: 2 }) },
+    [horn, ...more] = streetSounds({ traffic: () => traffic, heightAt: () => 3 }),
+    { taps, pitch } = horn.with(() => 0.9),
+    [x, y, z] = horn.at();
+  assert.deepEqual(more, []);
+  assert.ok([5, 9].includes(x) && y === 4 && z === 2);
+  assert.ok(taps.length && pitch > 300 && pitch < 560);
+  assert.equal(streetSounds({}).at(0).at(), null, 'nobody drives yet');
+  assert.deepEqual(
+    streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
+    ['carHorn', 'siren', 'glass'],
+  );
 });

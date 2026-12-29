@@ -10,6 +10,8 @@ import { wallFrame } from '../builder/city-surface.js';
 
 const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
   NEAR_CORNER = 0.4, // metres from a corner within which a hair's breadth past it is asked instead: so far inside a sharp one may be outside again
+  SAG = 0.03, // metres a beam may lie off the ground it follows, and how short it is cut for that
+  SHORTEST = 0.5,
   HAIR = 0.004,
   ASKED = 0.5, // metres along an edge between two such questions
   HALVED = 5, // times the place where the answer changes is halved in on
@@ -63,6 +65,14 @@ function evenly(from, to) {
   return Array.from({ length: count + 1 }, (_, n) => from + ((to - from) * n) / count);
 }
 
+// where between two places a beam laid straight would lie off what it follows: land falls crookedly within a square of its own
+function sagsIn(from, to, topAt) {
+  if (to - from < SHORTEST) return [];
+  const middle = (from + to) / 2,
+    off = topAt(middle) - (topAt(from) + topAt(to)) / 2;
+  return Math.abs(off) < SAG ? [] : [...sagsIn(from, middle, topAt), middle, ...sagsIn(middle, to, topAt)];
+}
+
 /**
  * The beams along one line of an area, which lies to its left.
  *
@@ -70,12 +80,14 @@ function evenly(from, to) {
  * @param {number[][]} o.line `[x, z]` points. @param {boolean} o.closed Whether its last point goes on to the first.
  * @param {number} o.width How broad the beam is, into the area.
  * @param {(x: number, z: number) => *} o.beyond What lies at a place outside, or null where nothing is to be laid; asked just past the edge.
- * @param {(there: *, x: number, z: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there.
+ * @param {(there: *, x: number, z: number, inX: number, inZ: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there; `inX`, `inZ` is its other side.
  * @param {(from: number[], to: number[]) => number[]} [o.bends] Where the land under a straight line changes its slope, metres along it: a beam that ended elsewhere would leave the land
  *   standing over it between its two ends.
+ * @param {number} [o.first=0] The piece of the line, from one point to the next, from which on beams are wanted, and @param {number} [o.end] that before which they end: a long line is
+ *   worked out a part at a time, and its parts together are the whole.
  * @returns {Beam[]}
  */
-export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
+export function beamsAlong({ line, closed, width, beyond, levels, bends, first = 0, end = Infinity }) {
   const beams = [],
     many = closed ? line.length : line.length - 1,
     wayOf = i => {
@@ -88,8 +100,17 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
       const turn = wayOf(i - 1) - wayOf(i);
       return width * Math.max(-3, Math.min(3, Math.tan(Math.atan2(Math.sin(turn), Math.cos(turn)) / 2)));
     };
-  for (let i = 0; i < many; i++) {
-    const [a, b] = [line[i], line[(i + 1) % line.length]],
+  // the pieces right before and after a part are laid too, to see whether it goes on there
+  const last = Math.min(end, many),
+    isPart = first > 0 || last < many,
+    since = isPart && (closed || first > 0) ? first - 1 : first,
+    until = isPart && (closed || last < many) ? last + 1 : last;
+  let [own, past] = [0, Infinity];
+  for (let n = since; n < until; n++) {
+    if (n === first) own = beams.length;
+    if (n === last) past = beams.length;
+    const i = (n + many) % many,
+      [a, b] = [line[i], line[(i + 1) % line.length]],
       { frame, length } = wallFrame(a, b, 0);
     if (length < 1e-3) continue;
     const at = (along, out) => [a[0] + frame.ax * along + frame.nx * out, a[1] + frame.az * along + frame.nz * out],
@@ -99,11 +120,14 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
       beside = along => asked(along, OUTWARD) ?? (Math.min(along, length - along) < NEAR_CORNER ? asked(along, HAIR) : null);
     for (const { from, to, there } of stretchesOf(length, beside)) {
       if (there === null || to - from < 0.01) continue;
-      const stops = turns.length ? [from, ...turns.filter(u => u > from + 0.05 && u < to - 0.05), to] : evenly(from, to);
+      const topAt = along => levels(there, ...at(along, 0), ...at(along, -width))[1],
+        stops = (turns.length ? [from, ...turns.filter(u => u > from + 0.05 && u < to - 0.05), to] : evenly(from, to)).flatMap(
+          (stop, k, all) => (k ? [...sagsIn(all[k - 1], stop, topAt), stop] : [stop]),
+        );
       for (let k = 0; k + 1 < stops.length; k++) {
         const [u0, u1] = [stops[k], stops[k + 1]],
           [p0, p1] = [at(u0, 0), at(u1, 0)],
-          [[low0, top0], [low1, top1]] = [levels(there, ...p0), levels(there, ...p1)];
+          [[low0, top0], [low1, top1]] = [u0, u1].map(u => levels(there, ...at(u, 0), ...at(u, -width)));
         beams.push({
           ...{ from: p0, to: p1, length: u1 - u0, width, there },
           ...{ low: [low0 - FOOT, low1 - FOOT], top: [top0, top1] },
@@ -115,6 +139,7 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends }) {
       }
     }
   }
+  if (isPart) return beams.slice(own, past);
   if (closed && beams.length > 1) meet(beams.at(-1), beams[0]);
   return beams;
 }
@@ -152,17 +177,17 @@ export function beamOutline(beam) {
 export function buildBeam(faces, beam) {
   const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
-    [i0, i1] = inset,
+    [before, after] = inset,
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
   add([[0, low[0], 0], [length, low[1], 0], [0, top[0], 0], [length, top[1], 0]]); // prettier-ignore
   if (!width) return;
-  add([[length - i1, low[1], -width], [i0, low[0], -width], [length - i1, top[1], -width], [i0, top[0], -width]]); // prettier-ignore
-  add([[0, top[0], 0], [length, top[1], 0], [i0, top[0], -width], [length - i1, top[1], -width]]); // prettier-ignore
+  add([[length - after, low[1], -width], [before, low[0], -width], [length - after, top[1], -width], [before, top[0], -width]]); // prettier-ignore
+  add([[0, top[0], 0], [length, top[1], 0], [before, top[0], -width], [length - after, top[1], -width]]); // prettier-ignore
   const across = [0, width, 0, width];
-  if (open?.[0]) faces.face([[i0, low[0], -width], [0, low[0], 0], [i0, top[0], -width], [0, top[0], 0]], across.map((u, k) => [u, k > 1 ? top[0] : low[0]])); // prettier-ignore
-  if (open?.[1]) faces.face([[length, low[1], 0], [length - i1, low[1], -width], [length, top[1], 0], [length - i1, top[1], -width]], across.map((u, k) => [u, k > 1 ? top[1] : low[1]])); // prettier-ignore
+  if (open?.[0]) faces.face([[before, low[0], -width], [0, low[0], 0], [before, top[0], -width], [0, top[0], 0]], across.map((u, k) => [u, k > 1 ? top[0] : low[0]])); // prettier-ignore
+  if (open?.[1]) faces.face([[length, low[1], 0], [length - after, low[1], -width], [length, top[1], 0], [length - after, top[1], -width]], across.map((u, k) => [u, k > 1 ? top[1] : low[1]])); // prettier-ignore
 }
 
 /**

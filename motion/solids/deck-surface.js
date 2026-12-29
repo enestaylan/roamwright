@@ -7,12 +7,18 @@
  * heightAt(1, -2); // 3
  * ```
  *
- * @level world
+ * @level matter
  * @need the height one stands at on bridges, quays and stairs over the ground
  * @module
  */
 
-import { deckTop } from './spaces.js';
+import { deckHeight } from '../../math/land/row-height.js';
+
+const highest = (decks, from, x, z) => {
+  let best = from;
+  for (let i = 0; i < decks.length; i++) best = Math.max(best, deckHeight(decks[i], x, z));
+  return best;
+};
 
 /**
  * Return a height query over an append-only list of decks in deckTop format.
@@ -61,7 +67,7 @@ export function createDeckSurface(decks, terrain, { x0, z0, size, cellSize }) {
       ground = terrain(x, z);
     if (i < 0 || j < 0 || i >= side || j >= side) return ground;
     const index = indices[j * side + i];
-    const fixed = index ? Math.max(ground, deckTop(lists[index - 1], x, z)) : ground;
-    return moving.length ? Math.max(fixed, deckTop(moving, x, z)) : fixed;
+    const fixed = index ? highest(lists[index - 1], ground, x, z) : ground;
+    return moving.length ? highest(moving, fixed, x, z) : fixed;
   };
 }

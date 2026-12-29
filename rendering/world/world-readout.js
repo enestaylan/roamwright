@@ -14,19 +14,22 @@
 import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
 
 /**
- * @param {object} world What `createWorld` makes: its `renderer`, and by the time a frame is drawn its `page`, `picture`, `quality` and `workers`.
+ * @param {{ renderer: object, page: { edges: { numbers: { isShown: () => boolean } }, readOut: (sample: object) => void }, picture?: object, quality?: object,
+ *   workers?: object }} world What `createWorld` makes, or as much of it: its `renderer`, and by the time a frame is drawn its `page` (whether the box is on
+ *   show, and what is told each reading), `picture`, `quality` and `workers`.
+ * @param {{ timeCard: () => (() => void) | null, cardWork: () => number | null }} [card] The card's clock (`createGpuTiming`) where the page has one
+ *   already; one is made as the numbers are first shown.
  * @returns {{ page: { measureMemory: () => object | null, workerCount: () => number }, loop: { timeCard: () => (() => void) | null, onReadout: (reading: object) => void } }}
  *   `page`: for the `numbers` of `createWorldPage`; `loop`: for `createWorldLoop`.
  */
-export function createWorldReadout(world) {
-  let card = null; // its clock, once the numbers are on show
+export function createWorldReadout(world, card = null) {
   return {
     page: {
       measureMemory: () => world.picture?.memory() ?? null,
       workerCount: () => world.workers?.poolSize?.() ?? 0,
     },
     loop: {
-      timeCard: () => (world.page.edges.hasNumbers() ? (card ??= createGpuTiming(world.renderer)).timeCard() : null),
+      timeCard: () => (world.page.edges.numbers.isShown() ? (card ??= createGpuTiming(world.renderer)).timeCard() : null),
       onReadout({ seconds, frames, scriptMs }) {
         const { width: wide, height: high } = world.renderer.domElement,
           cardMs = card?.cardWork() ?? world.quality?.cardTime?.() ?? 0;

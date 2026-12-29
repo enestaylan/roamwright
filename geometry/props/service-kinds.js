@@ -18,6 +18,7 @@ export const SERVICES = {
   windowBlind: {
     title: 'Blind',
     bars: false,
+    shades: false,
     takesRoom: ({ wide = 1.2, high = 1.5 }) => ({ wide, deep: 0.1, high, back: 0 }),
     recipe: { blind: { part: windowBlind } },
   },

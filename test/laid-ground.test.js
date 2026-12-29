@@ -162,6 +162,36 @@ test('nobody sees through the land where it is cut away, on a slope and beside a
   assert.ok(!house.some(({ faces }) => meets(faces, new Vector3(0, 6, 0), new Vector3(0, -1, 0))), 'a house closes its own');
 });
 
+test('pieces that meet on crooked land have their corners in common, so that no slit is left between them', () => {
+  const ground = layGround({
+      heightAt: (x, z) => x * z * 0.2,
+      rect: { x0: 0, z0: 0, x1: 4, z1: 4 },
+      cell: 4,
+      areas: [
+        { points: [[0, 0], [0, 4], [4, 0]], surface: 'flags', colour: 0xaaaaaa }, // prettier-ignore
+        { points: [[1, 1], [1, 5], [3, 5], [3, 1]], surface: 'setts', colour: 0x888888 }, // prettier-ignore
+      ],
+    }),
+    corners = [];
+  let edges = [];
+  for (const { faces } of ground.tiles())
+    for (let i = 0; i < faces.faces; i++) {
+      const [a, b, c, d] = [0, 1, 3, 2].map(k => [...faces.position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]);
+      corners.push(a, b, c, d);
+      edges.push([a, b], [b, c], [c, d], [d, a]);
+    }
+  edges = edges.filter(([a, b]) => Math.hypot(a[0] - b[0], a[2] - b[2]) > 1e-3);
+  assert.ok(edges.length > 20);
+  for (const [a, b] of edges)
+    for (const p of corners) {
+      const [dx, dz] = [b[0] - a[0], b[2] - a[2]],
+        long = Math.hypot(dx, dz),
+        along = ((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / long / long,
+        off = Math.abs((p[0] - a[0]) * dz - (p[2] - a[2]) * dx) / long;
+      if (off < 1e-3 && along > 0.01 && along < 0.99) near(p[1], a[1] + (b[1] - a[1]) * along, 1e-3);
+    }
+});
+
 test('a flight cut into a slope has sides, and pavings of one kind a wall where one lies over the other', () => {
   const tilesOf = told => [...layGround({ rect: { x0: -12, z0: -12, x1: 12, z1: 12 }, ...told }).tiles()].map(({ faces }) => faces),
     sees = (tiles, eye, aim) => {

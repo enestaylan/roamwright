@@ -39,10 +39,10 @@ const TRIES = 30, // for each tree
  * @param {[number, number]} [options.middle=[0, 0]] Its middle, `[x, z]`: elsewhere for a far shore's own trees.
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
+ * @param {{ x: number, z: number, size?: number }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
- * @param {{ add: (trees: object[]) => void } | null} [options.crowns=null] Told of their crowns once they are grown (`createCrowns`).
  * @returns {{ update: () => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
  *   frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many
  *   stand; `places`, where.
@@ -56,10 +56,10 @@ export function standWorldTrees({
   middle: [east, south] = [0, 0],
   count = 500,
   kinds = ['broadleaf', 'conifer'],
+  at = [],
   clearAt = () => true,
   seed = 0,
   workers = null,
-  crowns = null,
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
@@ -69,7 +69,11 @@ export function standWorldTrees({
     trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
     numbers = [],
     places = [];
-  for (let tries = 0; places.length < count && tries < count * TRIES; tries++) {
+  for (const { x, z, size: share = 1 } of at) {
+    places.push({ x, z });
+    numbers.push(x, 0, z, share * (0.8 + random() * 0.4), random() * 0.999);
+  }
+  for (let tries = 0; places.length < count + at.length && tries < count * TRIES; tries++) {
     const [x, z] = [east + (random() - 0.5) * size * 0.98, south + (random() - 0.5) * size * 0.98],
       thick = sstep(0.5, 0.68, noise.fbm(x * GROVES, z * GROVES, 3, 21));
     if (random() > 0.04 + thick) continue;
@@ -104,7 +108,6 @@ export function standWorldTrees({
         }),
         material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
         seed,
-        crowns,
         ...(workers?.pooled() && { bakeRow: asked }),
       },
     );

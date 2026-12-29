@@ -324,19 +324,6 @@ import { neckNumbers, neckParts } from 'roamwright/geometry/people/neck-form.js'
 const wrestler = neckParts(neckNumbers({ w: 1.15, proportions: { neck: 1.2, muscle: 1.2 } }, 0)); // parts for createCreatureField
 ```
 
-## A number that follows another smoothly, at any frame rate
-
-`createSpring` of `math/numbers/spring.js`. A number that goes after another without a jump and without overshooting: a spring damped just enough, worked out exactly, so that it goes the same way at any frame rate.
-
-```js
-import { createSpring } from 'roamwright/math/numbers/spring.js';
-
-const lean = createSpring();
-lean.towards(0.5, 6, 1 / 60); // a little nearer to 0.5; `lean.at` is where it is, `lean.speed` how fast it goes
-```
-
-**Gives back:** `towards` takes it on after `goal`, which itself goes at `goalSpeed`; `rate` is how quickly it follows, a second (at 6 most of a step is made in half a second). `set` puts it somewhere at once.
-
 ## A painting on a wall, flat or bent to a round one
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
@@ -400,6 +387,18 @@ const hoop = bentPath([[0, 0, 0], [0, 0.9, 0], [0.6, 0.9, 0], [0.6, 0, 0]], { ra
 ```
 
 **Gives back:** The points of the bent line, in the same order.
+
+## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
+
+`roundLine` of `geometry/builder/city-tube.js`. Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; boards with rounded edges, straight or along a bend; and the line one follows, its corners rounded. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layTube, roundLine } from 'roamwright/geometry/builder/city-tube.js';
+
+const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
+layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
+```
 
 ## A rutted cart track or a foot trail over the ground
 
@@ -550,7 +549,7 @@ const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
 const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
 ```
 
-**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -577,21 +576,6 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
-
-## An eye behind something that flies kept out of the trees
-
-`createCrowns` of `motion/solids/crowns.js`. The crowns of trees, for an eye that is to keep out of the leaves: a walker passes beneath them and a bird may fly through, so nothing here stops anybody. Each is an egg of leaves on a bare trunk; whoever plants trees tells of them (`createSpaces(...).crowns`).
-
-```js
-import { createCrowns } from 'roamwright/motion/solids/crowns.js';
-
-const crowns = createCrowns();
-crowns.add([{ x: 0, y: 0, z: 0, tall: 10, wide: 8 }]);
-crowns.distance(0, 14, 0, 30); // 4: metres from a point over it to the nearest leaves
-crowns.distance(0, 1.7, 0, 30); // and beneath it, some two
-```
-
-**Gives back:** `add` takes trees by the foot of their trunk, their height and their breadth, metres. `distance` is how far a point is from the leaves of the nearest, under 0 among them, and `far` where none is nearer; it is reckoned within a cell of 16 metres and those about it.
 
 ## An outline cut into convex pieces, or by another outline
 
@@ -838,7 +822,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -974,6 +958,19 @@ const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for 
 plantPixels(0); // the pixels of the first bark
 ```
 
+## Lines worked out beforehand kept in a data file
+
+`packLines` of `math/plane/packed-lines.js`. Lines written as short text, for what a place has worked out once and never changes: the way from each point to the next in whole steps, a figure or two for each number. A tenth of the same lines as numbers of a script, and read in no time. Pure arithmetic, worker-safe.
+
+```js
+import { packLines, readPackedLines } from 'roamwright/math/plane/packed-lines.js';
+
+const text = packLines([[[0, 0], [1.25, 0.5]]]); // two points, to the millimetre
+const [line] = readPackedLines(text); // [[0, 0], [1.25, 0.5]]
+```
+
+**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
 ## Long work that lets the page draw between its steps
 
 `nextFrame` of `runtime/frames/frame-yield.js`. Waits that give the page back its frame: for the next frame, or until that frame can be seen. For long jobs on the page's own thread.
@@ -998,6 +995,26 @@ import { installLocalLightCulling } from 'roamwright/rendering/light/local-light
 
 installLocalLightCulling(); // once, before the first material is compiled
 ```
+
+## Many long jobs at once that together may not hold a frame
+
+`createSharedTurns` of `runtime/frames/shared-turns.js`. One budget of a frame's time for many long jobs at once: rooms that are furnished, houses that go up. Each job by itself holds a frame for a few milliseconds and waits for the next; thirty of them side by side would hold it for thirty times as long. Here they take turns, and the one that began first goes on first, so that things come whole one after another rather than all of them at the very end.
+
+```js
+import { createSharedTurns } from 'roamwright/runtime/frames/shared-turns.js';
+
+const turns = createSharedTurns();
+async function furnish(room) {
+  const nextTurn = turns.join(); // this job's own place in the row
+  for (const thing of room.things) {
+    await nextTurn();
+    thing.stands = true;
+  }
+}
+await Promise.all([{ things: [{}, {}] }, { things: [{}] }].map(furnish));
+```
+
+**Gives back:** `join` gives a job its place: a function that waits for its next turn, to be called between two of its pieces.
 
 ## No more than sixty frames a second on a screen that shows more
 
@@ -1127,7 +1144,7 @@ const [road] = smoothRoads([{ line: [[0, 0], [40, 0], [70, 25]], width: 7 }]);
 console.log(road.line.length); // the corner is an arc now
 ```
 
-**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** The same rows, each line with more points; two that go on in one another meet on one curve. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Roads that meet with round corners, and one unbroken kerb along them all
 
@@ -1151,7 +1168,24 @@ layGround({
 });
 ```
 
-**Gives back:** What is covered, for `layGround`, each with the row it is of; and its edge, closed lines of `[x, z]` with what is covered to the left as one goes along them. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
+## Roofs, chimneys and wedges that nobody flies through, cheaper than their faces
+
+`solidUnder` of `motion/solids/sloped-solid.js`. Solids whose head slopes: a pitched roof, a wedge, a chimney, a ramp of earth. Each is what lies under some planes within a convex outline, so that a hipped roof is one shape and a distance to it a few multiplications; and many of them told as one, as a house is with all that stands on it.
+
+```js
+import { solidUnder, solidsTogether } from 'roamwright/motion/solids/sloped-solid.js';
+
+const outline = [[0, 0], [8, 0], [8, 6], [0, 6]], // a gable: up from one long side and from the other, a metre to two
+  gable = solidUnder({ points: outline, y0: 5, slopes: [[0, 0.5, 5], [0, -0.5, 8]] }),
+  flue = solidUnder({ points: [[1, 1], [2, 1], [2, 2], [1, 2]], y0: 5, y1: 8 }),
+  roof = solidsTogether([gable, flue]);
+console.log(roof.topAt(4, 3), roof.topAt(1.5, 1.5)); // 6.5 on the ridge, 8 on the chimney
+console.log(roof.distance(4, 8.5, 3) < 2); // true
+```
+
+**Gives back:** The solid, for `createKeepOut`, with `topAt(x, z)`: the height of its head there, -Infinity beside it. Its `distance` is exact over a face and a little short off a corner.
 
 ## Rows of a grid baked on a worker and put back in their place
 
@@ -1327,6 +1361,19 @@ import { paintPersonTexturesBy, personTexturesPainted } from 'roamwright/renderi
 
 paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it out, and the page paints them
 await personTexturesPainted();
+```
+
+## The height one stands at on bridges, quays and stairs over the ground
+
+`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+
+const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+heightAt(1, -2); // 3
 ```
 
 ## The heights of paths between counted flights of steps
@@ -1521,6 +1568,18 @@ const random = mulberry32(7),
   bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
+
+## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
+
+`formShape` of `geometry/props/stock-forms.js`. The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted front that stands for a whole row of them farther off (`rendering/props/goods-stock.js`), so that nothing changes its shape as one comes near.
+
+```js
+import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
+
+const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
+```
+
+**Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
 ## The texture of a soft round light
 

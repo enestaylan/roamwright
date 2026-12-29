@@ -66,6 +66,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {object} [config.visibility] Custom visibility tester; defaults to `createCrowdVisibility()`.
  * @param {object} [config.alarms] Custom alarm controller; defaults to `createCrowdAlarms({ steer })`.
  * @param {Array<[string, object]>} [config.looks] Crowd look table forwarded to `createCrowdBatches`.
+ * @param {number[]} [config.seconds] Second colours of their clothes, forwarded to `createCrowdBatches`.
  * @param {number[]} [config.skins] Skin tone hex palette forwarded to `createCrowdBatches`.
  * @param {number[]} [config.hair] Hair tone hex palette forwarded to `createCrowdBatches`.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash forwarded to `createCrowdBatches` and `registerCrowd`.
@@ -75,6 +76,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {string} [config.bearer] Name of the default bearer's look forwarded to `createCrowdBatches`.
  * @param {Function} [config.pickLook] Custom look picker forwarded to `createCrowdBatches`.
  * @param {Function|null} [config.pickSkinHair] Custom skin/hair picker forwarded to `createCrowdBatches`.
+ * @param {boolean} [config.softHairline=false] Whether hair and brows run out into the skin's own colour, forwarded to `createCrowdBatches`.
  * @param {() => number} [config.getTime] Optional elapsed time source (seconds) to wire the updater immediately.
  * @param {() => number} [config.getFrame] Optional frame counter source.
  * @param {() => { x: number, y: number, z: number }} [config.getLightDir] Optional directional light vector source.
@@ -86,7 +88,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {Function} [config.createFarMaterial] Makes the material of those too far off for bones of their own, forwarded to `createCrowdBatches`.
  * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count`,
  *   `whole` and `within` if others than usual are wanted (`createCrowdHeads`); everybody within `whole` metres while `getDetailScale` is over 1. Left out, everybody keeps their body's plain one.
- * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`.
+ * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`.
  */
 export function createCrowdSystem({
   scene,
@@ -116,11 +118,13 @@ export function createCrowdSystem({
   looks,
   skins,
   hair,
+  seconds,
   hash,
   byRole,
   bearer,
   pickLook,
   pickSkinHair,
+  softHairline,
   getTime = null,
   getFrame = () => 0,
   getLightDir = null,
@@ -158,12 +162,14 @@ export function createCrowdSystem({
   if (looks) batchConfig.looks = looks;
   if (skins) batchConfig.skins = skins;
   if (hair) batchConfig.hair = hair;
+  if (seconds) batchConfig.seconds = seconds;
   if (hash) batchConfig.hash = hash;
   if (kinds) batchConfig.kinds = kinds;
   if (byRole) batchConfig.byRole = byRole;
   if (bearer) batchConfig.bearer = bearer;
   if (pickLook) batchConfig.pickLook = pickLook;
   if (pickSkinHair) batchConfig.pickSkinHair = pickSkinHair;
+  if (softHairline) batchConfig.softHairline = true;
 
   let getDetailScale = updaterOptions.getDetailScale ?? (() => 1);
   // a level that shows people whole from farther off than usual holds nothing back
@@ -192,7 +198,7 @@ export function createCrowdSystem({
       ...told,
     });
 
-  const { streetBeasts, beastsAbout, beastsLed } = createStreetBeasts({
+  const { streetBeasts, beastsAbout, beastsLed, beastsAtRest } = createStreetBeasts({
     addCrowd,
     herdLook: herdSkins.herdLook,
     kinds,
@@ -266,6 +272,7 @@ export function createCrowdSystem({
     streetBeasts,
     beastsAbout,
     beastsLed,
+    beastsAtRest,
     alarms: resolvedAlarms,
     visibility,
     crowdPose,

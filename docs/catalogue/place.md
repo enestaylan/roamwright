@@ -44,7 +44,41 @@ kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
-**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, and as `lightDir` where the sun or the moon stands, a unit; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
+
+## A bus that comes to its stop, and people who get on and off
+
+`createBusLine` of `motion/towns/bus-line.js`. Buses on a line of their own round a place: each goes the round at its pace, slower through the bends, waits for whoever is before it, stands at the stops with its doors open while people get off and on, and goes on. Two on one line keep apart. The doors it opens are doors of the place's people (`createPlacePeople`): whoever waits at a stop gets in there, and gets off at another.
+
+```js
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+
+const line = [[0, 0], [80, 0], [80, 60], [0, 60]], // the middle of the road, the way they go
+  shuttle = createBusLine({ line, stops: [{ x: 40, z: 4 }], count: 1, heightAt: () => 0 });
+shuttle.update(1 / 60);
+const [{ x, z, yaw, open }] = shuttle.buses; // for `createLineBuses` (rendering/vehicles/line-buses.js)
+```
+
+**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
+
+## A bus that opens its doors at a stop, in the colours of its line
+
+`createLineBuses` of `rendering/vehicles/line-buses.js`. Draws the buses of a line (`createBusLine`, motion/towns/bus-line.js): the town's own bus in the line's paint, people in its seats, its wheels turning, and at a stop its doors open, their leaves swung in, so that whoever gets on goes in at them. Their forms are made by the workers.
+
+```js
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLineBuses } from 'roamwright/rendering/vehicles/line-buses.js';
+
+const shuttle = createBusLine({ line: [[0, 0], [80, 0], [80, 60], [0, 60]], stops: [{ x: 40, z: 4 }], count: 1, heightAt: () => 0 }),
+  buses = createLineBuses({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null), buses: shuttle.buses, paint: 0xe6e6e0 });
+await buses.ready;
+shuttle.update(1 / 60);
+buses.update(camera, 1 / 60, { night: false }); // each frame, after the line's own `update`
+```
+
+**Gives back:** `ready`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
 
 ## A camp of huts in rows with lanes between, for slaves, miners or soldiers
 
@@ -71,6 +105,28 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 ```
 
 **Gives back:** How far it goes from its fire, where everything stands, where its fires burn, where people can sit and which way they look, and what bars the way. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## A campus, a quarter or a harbour full of life: people out of doors and in the houses, those who work there, beasts and a bus
+
+`createPlaceLife` of `rendering/world/place-life.js`. All the life of a place in one: who comes, stays and goes out of doors, who is in its houses, who works there, its cats and dogs, and the buses of a line that people get on and off. Each part is told by itself and may be left out.
+
+```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
+
+const life = createPlaceLife({
+  ...{ hour: 10, crowds: { looks: STUDENT_LOOKS } },
+  outdoors: groundAt => [{ // options of `createPlacePeople`, a part of the place each
+    ...{ count: 30, ways: [{ line: [[-20, 0], [20, 0]] }], heightAt: groundAt },
+    doors: [{ x: -20, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }],
+  }],
+  posts: [{ posts: [{ look: 'gardener', spots: [[3, 4, 0], [5, 6, 1]], at: { rake: 1 } }] }],
+});
+const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
+```
+
+**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A car for an advertisement on a screen
 
@@ -191,7 +247,7 @@ crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
 
-**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A far shore or skyline of roofs, domes and towers
 
@@ -286,6 +342,45 @@ console.log(room.solid.length); // its two pillars
 ```
 
 **Gives back:** The joints of each one's parts, by their names, in the world's metres.
+
+## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
+
+`createPosts` of `motion/towns/at-posts.js`. Those who keep to a post: a guard before a door, cooks behind a counter, a gardener on their lawn, a sweeper on their stretch of a walk. Each is at something with their hands for a while, goes a few steps to the next of their own places and is at it there; and goes home when their hours are over. Beside the people who come and go (place-people.js), who walk round them.
+
+```js
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+
+const staff = createPosts({
+  posts: [
+    { look: 'guard', spots: [[0, 0, 0], [1.2, 0.3, 0.4]], at: { '': 5, phone: 1 } }, // x, z and the way they look, radians, 0 to +z
+    { look: 'gardener', spots: [[8, 4, 1], [10, 6, 2], [7, 8, 5]], at: { rake: 1 }, minutes: [0.5, 1.5], hours: [[8, 0], [8.1, 1], [16.9, 1], [17, 0]] },
+  ],
+  heightAt: () => 0,
+});
+staff.update(1 / 60, 12); // each frame, at noon
+```
+
+**Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
+
+## A harbour full of ships, boats along a shore, ferries that cross and coasters that pass
+
+`raiseShips` of `rendering/world/world-harbour.js`. The ships of a world's harbour from rows of data: those at anchor, those that lie beside one another with their bows to a shore, and those under way on courses of their own, with people aboard where they are told. It moors them, raises them on the world's workers and moves them.
+
+```js
+import { raiseShips } from 'roamwright/rendering/world/world-harbour.js';
+
+const sail = await raiseShips({
+  world, // what `createWorld` gives `build`
+  shoreAt: (x, z) => 100 - z, // metres from the water's edge, less than 0 out on it
+  out: () => 400,
+  moored: [['threeMaster', 20, 180, 1.2]],
+  rows: [{ ship: 'waterSkiff', span: [-80, 80], every: 9, off: 4, isNorth: true }],
+  courses: [{ ship: 'lateenCoaster', speed: 1.6, line: [[-300, 260], [300, 260], [0, 340]], count: 2 }],
+});
+sail(seconds); // each frame
+```
+
+**Gives back:** What moves them, once a frame, told how long the world has stood. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
 
 ## A herd at graze
 
@@ -399,7 +494,7 @@ country.heightAt(300, 0);
 country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
 ```
 
-**Gives back:** `worked` is the bare land with what is graded, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
+**Gives back:** `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
 
@@ -456,7 +551,7 @@ const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 });
 tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
 ```
 
-**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
 
 ## A net of streets, with its crossings and building plots
 
@@ -951,7 +1046,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, as `Beam`s (area-edges.js).
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -1304,7 +1399,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `farther` when what `round.later` puts off lies too. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther` when what `round.later` puts off lies too. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1385,6 +1480,20 @@ sheep.list; // the members of a crowd
 ```
 
 **Gives back:** Each crowd's members and their middle.
+
+## Benches, jars and barrels before the houses of an old street, the doors left free
+
+`planBeforeDoors` of `geometry/towns/before-doors.js`. What the people of a street keep before their houses, as places alone: a bench, jars, a barrel, a stack of baskets, in a row along the foot of the front, the door left free and no two fronts alike. `standOnGround` stands each. Worker-safe.
+
+```js
+import { planBeforeDoors } from 'roamwright/geometry/towns/before-doors.js';
+
+const plots = [{ x: 0, z: -7, wide: 8, deep: 8, turn: 0 }, { x: 9, z: -7, wide: 7, deep: 8, turn: 0 }]; // as `planCloseRows` gives them
+const rows = planBeforeDoors({ plots, things: ['bench', 'jars', { thing: 'barrel', words: { wide: 0.5 } }], share: 0.8, seed: 3 });
+rows[0]; // { thing, x, z, yaw, words, wide, deep }: its back to the wall
+```
+
+**Gives back:** `thing`, `x`, `z`, `yaw`, `words`, `wide`, `deep`. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Birds over a harbour or a field
 
@@ -1989,6 +2098,26 @@ shade.update(sky.env.lightDir); // once a frame, before the picture
 
 **Gives back:** `update` tells whether it drew. **Ends:** `dispose()`.
 
+## Loose stones and bushes on a slope, a pasture or waste ground
+
+`strewGround` of `geometry/towns/strewn-ground.js`. What lies and grows wild on open ground about a town, a farm or a ruin: loose stones, many small and few large, and brush by the patch. The ways across it and whatever else is told stay free. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { strewGround } from 'roamwright/geometry/towns/strewn-ground.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const kit = houses.kitNew();
+strewGround(() => houses.site(kit, { seed: 2 }), {
+  groundAt: (x, z) => x / 20,
+  stones: { count: 40, size: [0.2, 1.4], area: [-40, -40, 40, 40] },
+  brush: [{ at: [10, 5], wide: 20, deep: 12, grows: ['bramble', 'thistle'], count: 30, size: 0.8 }], // on a site that has `plant`
+  but: (x, z) => Math.abs(z) < 3, // the road
+});
+```
+
+**Costs:** some 350 triangles a stone **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## Many bodies that writhe, struggle or turn in their sleep, each in its own time
 
 `stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
@@ -2190,7 +2319,7 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
-`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
+`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour: as it empties the place, some get up and all go in at the door nearest to them. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
 
 ```js
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
@@ -2208,7 +2337,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on.
 
 ## People of a crowd who make way for one another and look up as one passes
 
@@ -2367,6 +2496,26 @@ release('vale'); // when its space goes
 
 **Gives back:** The same.
 
+## Rowers and passengers in the small boats of a harbour
+
+`boatCrew` of `rendering/people/boat-crew.js`. Those who sit in a small boat, as one set of arrays in her own frame, worker-safe: men at her oars, passengers on her thwarts. A moored fleet carries them on every boat of a kind with no more work a frame (`createMooredFleet`, `aboard`). A man whose stroke is to be seen from beside him is `createRower`.
+
+```js
+import { boatCrew } from 'roamwright/rendering/people/boat-crew.js';
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+
+const crew = boatCrew({
+  ship: SHIP_PRESETS.waterSkiff,
+  people: [
+    { thwart: 1, does: 'rowing', look: { h: 1, w: 1, skin: 0xc99a7b, hair: 0x211914, wears: [{ cut: 'tunic', colour: 0x9c8f78 }] } },
+    { thwart: 3, does: 'seated', looksAft: false, look: { h: 1, w: 1, skin: 0xd6a784, hair: 0x2d2420, garb: 'robe', c1: 0x69352c, c2: 0x2b2520 } },
+  ],
+});
+crew.near; // some 3,000 triangles each; crew.far, forty
+```
+
+**Gives back:** Arrays for `geometryOf`, in the boat's frame, her bow to -z, with the colours at their corners. **Shown by:** [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
 ## Seas, lakes, rivers and harbours that mirror what stands over them
 
 `createMirroredWaters` of `rendering/mirrors/mirrored-waters.js`. The waters a planar reflection is offered, of a whole land or of a single coast: how each is sampled (`planar-water-bodies.js`), from how far and how high its reflection still counts, and what it is weighed by against the others in view. Hand it the reflection's own `registerWater`; from then on the mirror belongs, frame by frame, to the water that fills most of the view.
@@ -2415,7 +2564,7 @@ moor(SHIP_PRESETS.cog, 4, 0, -2, 0, 14, mulberry32(5)); // fourteen metres long,
 moored; // for `createMooredFleet`, which raises them all
 ```
 
-**Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list). **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+**Gives back:** moor(ship, x, y, z, ry, len, R, out) moors a vessel at (x, y, z), `ship` the name of her kind or her row (`Ship`, geometry/ships/ship-kinds.js; those of one name, or of one row, are drawn together, and `moored` has them under the name wherever the row is a kind's), her bow to `ry` as a prop's front (+z turned by ry), `len` metres long; a fishing boat is given `out`, the way from her berth to open water ([x, z], a metre long), to put out by day. It gives back her berth, which carries scaled hull dimensions (`len`, `beam`, `draught`, `weight`, `freeboard`, `underway`) so the fleet's motion rule scales naturally by hull size without reading mesh shape. noteMoorings() notes the vessels moored from then on, in place of mooring them, until the function it gives back is called: that returns the list, which can be sent to a page for its moorAll(list).
 
 ## Still pools lying about on ice, rock or mud
 
@@ -2439,6 +2588,8 @@ import { standWorldLamps } from 'roamwright/rendering/world/world-lamps.js';
 const lamps = standWorldLamps({ parent: worldGroup, camera, renderer, roads, groundAt, homes });
 lamps.shineOn(worldGroup); // once all stands there, before it is first drawn
 lamps.update(1 / 60, 1 - sky.env.day); // each frame
+// the light alone, for lanterns that hang on the houses (`planDoorLanterns`)
+standWorldLamps({ parent: worldGroup, camera, renderer, groundAt, list: [{ x: 4, z: 2, up: 2 }], posts: false, reach: 8, light: 2.5 });
 ```
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
@@ -2487,7 +2638,7 @@ const rows = [
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
 
-**Gives back:** For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** One for each storey with people.
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
@@ -2569,6 +2720,24 @@ painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear 
 ```
 
 **Gives back:** `layOut` takes a land; `paint(sheet, k, x, z, height, land)` writes the colour and cover of point k, `land` 0 at the water's edge to 1 clear of it; `slope` is `createLand`'s; `townCover` the cover's town channel of the place in the record. The others say how far a place lies in the land's waste, blown sand, town grass, woods, or in zones of one's own (`growthCover(zones, x, z)`).
+
+## The corridors, stair houses and lecture halls of a school or a university, hung and furnished as those of a house in use
+
+`schoolDressing` of `geometry/premises/school-dressing.js`. The small things of a house where people learn: what `DRESSINGS.today` gives every room, and with it what a school or a university has in its corridors, its stair houses and its lecture halls: notice boards, benches of three seats, pictures, timetables beside the doors, posters, plants, showcases with what is taught there, padded walls round a hall's rows, and here and there a bag, a cup or a coat that somebody has left. A house tells its own words and things; how thickly all this hangs is the same everywhere.
+
+```js
+import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
+
+const dressing = schoolDressing({
+    notices: ['Choir\nnew voices\nTuesday 18.00', 'Lost\none grey glove'],
+    posters: ['Spring concert\nFriday 20.00'],
+    shows: ['globe', 'microscope', 'wonCup'],
+  }),
+  style = { dressing, doors: SCHOOL_DOORS }; // for a plan of `readBuilding`
+console.log(style.dressing.length);
+```
+
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
 
 ## The country round a land running on to the horizon as the land's own ground does
 
@@ -2855,7 +3024,7 @@ const kit = createWalkInKit({ mirrored: skyTexture });
 kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
 ```
 
-**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes. **Ends:** `dispose()`.
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `turns` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
 
 ## The noise of a city's streets: horns, a siren far off, cups at the tables
 
@@ -2871,6 +3040,39 @@ const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
 const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt: () => 0, sirens: [[90, 3, -30]], tables: [[4, 0.8, 9]] }));
 places.play(sound, 18.5); // as `also` of `createWorldSound`
 ```
+
+## The people in the houses of a place, by the plans of those houses
+
+`houseJobs` of `motion/towns/house-people.js`. Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open; without one the page does.
+
+```js
+import { createHousePeople, houseJobs } from 'roamwright/motion/towns/house-people.js';
+
+const plan = { name: 'Refectory', at: [40, 12], turn: 0.4, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }] };
+const houses = [{ name: 'refectory', plan, most: 60, middle: [9, 6], reach: 12, rows: [{ room: 'hall', does: 'eat', share: 0.8 }] }];
+const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
+const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
+```
+
+**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+
+## The people of a house made by a worker while the page is open
+
+`createLatePeople` of `motion/towns/late-people.js`. People of a place that is told of later than its crowd is made: what a worker reads out of a building's rooms comes when the page is open already. Their figures are there from the first, and nobody sees them until their places have come.
+
+```js
+import { createLatePeople } from 'roamwright/motion/towns/late-people.js';
+import { indoorsOf } from 'roamwright/motion/towns/people-indoors.js';
+
+const people = createLatePeople({
+  most: 90,
+  ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
+  told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
+}); // one of the `movers` of `standWorldPeople`
+```
+
+**Gives back:** `ready` once they are there.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 
@@ -3005,7 +3207,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
 
 ## The traffic lights of a town, lit
 
@@ -3152,6 +3354,25 @@ people.length; // for `addCrowd` of a crowd system
 
 **Gives back:** Plain crowd member descriptors ready for `addCrowd`. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## Townspeople who live in their houses and go about by the hour, a market, a fountain, a call to prayer
+
+`quarterDay` of `motion/towns/quarter-day.js`. The people of a quarter of a town by the day's hours, from what its map and its houses already say: they come out of their own front doors, go along the lanes and over the squares, stop where people meet, at the stalls or before a temple when it calls, stand in line at a fountain, and are home when the gates shut. For `movers` of a world's people; whoever has other needs calls `createPlacePeople` itself.
+
+```js
+import { quarterDay } from 'roamwright/motion/towns/quarter-day.js';
+
+const lanes = [{ line: [[-40, 0], [40, 0]], width: 4 }];
+const plots = [{ x: -20, z: -7, deep: 8, turn: 0 }, { x: 20, z: 7, deep: 8, turn: Math.PI }];
+const [people] = quarterDay({
+  lanes, plots, count: 30, groundAt: () => 0,
+  meetings: [{ x: 3, z: 5, count: 3, hours: [[7, 0], [8, 1], [18, 0]] }],
+  queues: [{ line: [[0, -3], [6, -3]], serves: 20 }],
+});
+people.update(1 / 60, 9); // each frame, at nine in the morning
+```
+
+**Gives back:** One `createPlacePeople`, as `movers` gives them. **Shown by:** [istanbul-1580/day.js](../../examples/istanbul-1580/day.js).
+
 ## Trees over a land, near and far
 
 `standWorldTrees` of `rendering/world/world-trees.js`. Trees over a small world's open ground in one call: in groves with single trees between them, off the roads and clear of the houses, each drawn by how far off it stands (`standPlaceTrees`).
@@ -3164,7 +3385,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where.
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Trees set down one by one, near and far
 
@@ -3193,6 +3414,25 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 ```
 
 **Gives back:** The boulders' meshes, one to a rock of the family.
+
+## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
+
+`createWorldGarden` of `rendering/world/world-garden.js`. What grows in a world's gardens, yards and courts: the plants the parts of a town set by name (`grownPlants`, `pergola`, `climber`, `plantTub`) are gathered while it is built, and stood in one go. A site takes `plant`; without it those parts stay bare.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { houseYard } from 'roamwright/geometry/towns/house-yard.js';
+import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const garden = createWorldGarden({ parent: worldGroup, frame: houses.kitFrame }); // and `wind`, the sky's
+const into = houses.site({ ...houses.kitNew(), plant: garden.plant }, { seed: 3 });
+houseYard(into, { holds: ['bed', 'vine'] });
+garden.stand(); // once all is built
+garden.update(2.5); // each frame, with the seconds the world has stood
+```
+
+**Gives back:** `plant(name, tone, matrix)`, for a site; `stand`, once, when everything has been planted; `update`, each frame, with how long the world has stood. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Walls of loose stone round fields, paddocks and farmyards
 
@@ -3322,3 +3562,18 @@ const outer = createOuterCountry({
 ```
 
 **Gives back:** The declarations and the step for the ground's shader, and the country's slow part, drawn once (`createWildCountryMap`). **Ends:** `dispose()`.
+
+## Yards and gardens behind the houses of an old town, instead of bare ground
+
+`planBackYards` of `geometry/towns/back-yards.js`. The ground behind close-set houses, parted into yards: behind each house as broad and as deep a piece as is free, never on a lane, in another house or in another's yard, and the plots nobody has built on. `planBackYards` says where, `standYards` builds them (`houseYard`). Worker-safe.
+
+```js
+import { planBackYards } from 'roamwright/geometry/towns/back-yards.js';
+import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+
+const lanes = [{ line: [[-60, 0], [60, 8]], width: 3 }];
+const plots = planCloseRows({ lanes, empty: 0.15, keepEmpty: true, seed: 7 });
+const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn, plot }, its front towards its house, or its lane
+```
+
+**Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).

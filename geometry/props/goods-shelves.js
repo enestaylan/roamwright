@@ -29,16 +29,27 @@ const PLAIN = { ease: 0, step: Infinity, end: 1 };
 /**
  * What goods look like on a shelf, metres: breadth and height from and to, depth, the gap to the next, and how many of one kind stand together where a shop does not say. A world's own rows say
  * beside these the `form` of `STOCK_FORMS` they have, the `labels` they wear on the sheet of the room's painter (one is drawn for each run), the `color` and the `lid` under those, how `gloss`y they are, and
- * how many of them stand over each other (`layers`).
+ * how many of them stand over each other (`layers`). What `hangs` reaches up to the rail over it.
  */
 export const GOODS = Object.freeze({
   books: { form: 'book', wide: [0.012, 0.045], high: [0.18, 0.3], deep: 0.17, gap: 0.001, stuff: 'cloth', run: 2 },
+  files: { form: 'book', wide: [0.05, 0.08], high: [0.3, 0.32], deep: 0.27, gap: 0.004, stuff: 'cloth', run: 4 },
   boxes: { form: 'carton', wide: [0.08, 0.2], high: [0.1, 0.24], deep: 0.16, gap: 0.012, stuff: 'cloth' },
   tins: { form: 'tin', wide: [0.07, 0.075], high: [0.1, 0.12], deep: 0.07, gap: 0.006, stuff: 'polished', round: true },
   bottles: { form: 'bottle', wide: [0.065, 0.085], high: [0.2, 0.3], deep: 0.08, gap: 0.012, stuff: 'polished', round: true, neck: true },
   cakes: { form: 'pack', wide: [0.06, 0.1], high: [0.035, 0.075], deep: 0.2, gap: 0.03, stuff: 'cloth', run: 4 },
   shoes: { form: 'shoe', wide: [0.095, 0.11], high: [0.1, 0.14], deep: 0.28, gap: 0.025, stuff: 'cloth', run: 2 },
-  hung: { form: 'garment', wide: [0.035, 0.06], high: [0.85, 1.2], deep: 0.46, gap: 0.012, stuff: 'cloth', run: 7, gloss: 0.05 },
+  hung: {
+    form: 'garment',
+    wide: [0.045, 0.07],
+    high: [0.85, 1.2],
+    deep: 0.46,
+    gap: 0.008,
+    stuff: 'cloth',
+    run: 5,
+    gloss: 0.05,
+    hangs: true,
+  },
   folded: { form: 'pack', wide: [0.26, 0.32], high: [0.05, 0.16], deep: 0.24, gap: 0.04, stuff: 'cloth' },
 });
 
@@ -55,6 +66,9 @@ const TICKET = [0.062, 0.036, 0.002]; // metres: the price on a shelf's edge
 const FACING = 0.42; // metres of a shelf one kind of goods has, about, where it does not say how many stand side by side
 
 // Tells the runs of a shelf from its left end to its right: each of one kind, as many behind each other as the shelf is deep.
+// Where a good's foot is over its board: what hangs reaches up to the rail over it.
+const footOf = ({ hangs }, room, tall) => (hangs ? room - tall : 0);
+
 function tellRuns(into, own, { kinds, wide, room, shelf }) {
   const { colors, full, seed, tickets } = own,
     chance = mulberry32(seed),
@@ -81,7 +95,7 @@ function tellRuns(into, own, { kinds, wide, room, shelf }) {
     tellRow(into, own, {
       ...{ form: kind.form, label, size, count, gap, full, seed: seed + run * 13, lit: own.fits?.lit },
       ...{ color: kind.color ?? pick(colors), lid: kind.lid ?? 0xd4d6d6, gloss: kind.gloss ?? (kind.stuff === 'polished' ? 0.8 : 0.35) },
-      place: new Matrix4().makeTranslation(x + long / 2, 0, shelf / 2 - 0.012 - 0.006 * chance()),
+      place: new Matrix4().makeTranslation(x + long / 2, footOf(kind, room, size[1]), shelf / 2 - 0.012 - 0.006 * chance()),
     });
     if (tickets)
       tellRow(into, own, {
@@ -165,10 +179,17 @@ export const shelfGoods = definePart(
           turned(
             builder,
             profile.map(([radius, y, bright = 1]) => [radius, y, bright]),
-            { sides: 8, at: [middle, 0, z] },
+            { sides: 8, at: [middle, footOf(kind, room, tall), z] },
             paint,
           );
-        } else timber(builder, [middle, 0, z], [middle, tall, z], { wide: broad, thick: deep, ...PLAIN }, paint);
+        } else
+          timber(
+            builder,
+            [middle, footOf(kind, room, tall), z],
+            [middle, footOf(kind, room, tall) + tall, z],
+            { wide: broad, thick: deep, ...PLAIN },
+            paint,
+          );
       }
     });
     return {}; // nothing more is set on it

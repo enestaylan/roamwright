@@ -104,9 +104,9 @@ export function darkMap() {
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
   sett: 0.056, // the side of a stone, metres
-  joint: 0.006, // metres between two
+  joint: 0.007, // metres between two at the least: no stone is quite its full size
   low: 0.6, // how far under a fan's middle its rings have their own, of half its breadth: 0 whole rings, 1 flat arcs
-  dark: 0.34, // how much darker a joint is than the stones, 0 to 1
+  dark: 0.24, // how much darker the sand in a joint is than the stones, 0 to 1
   relief: 0.003, // metres the stones stand over the joints
   spread: 0.3, // how much lighter and darker one stone is than the next, 0 to 1
   hues: 0.5, // how far they go from warm to cold, 0 to 1

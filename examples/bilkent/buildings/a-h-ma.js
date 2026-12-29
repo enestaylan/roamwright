@@ -12,7 +12,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
@@ -55,7 +55,7 @@ const BLACK_COUNTERS = [
   { thing: 'cakeCounter', next: 0.02, told: { wide: 2, color: DARK } },
   { thing: 'shopCounter', next: 0.02, told: { color: DARK } },
   { thing: 'menuBoard', against: 'back', along: 0.5, off: 0, up: 1.75 },
-  { thing: 'glassRefrigerator', against: 'back', along: 0.08 },
+  { thing: 'drinksCabinet', against: 'back', along: 0.08 },
   { thing: 'tubeTable', told: { wide: 0.75, deep: 0.75, top: { color: OAK } }, along: [0.5, 0.7], rows: [3, 4], beside: 1.25, aisle: 1.3, seats: ['shellChair', { shell: 0x5a5f58 }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3], ['cup', 0.3, -0.3]] }, // prettier-ignore
   { thing: 'sortingBins', against: 'front', along: 0.95 },
 ];
@@ -105,7 +105,7 @@ const NORTH = {
           parts: [
             { name: 'stairNorth', ...MARBLED, doors: [open('foyer')] },
             {
-              ...{ name: 'northHall', ...MARBLED },
+              ...{ name: 'northHall', ...MARBLED, sides: { hall: 'open' } },
               things: [
                 picture([5.63, -28.4, QUARTER], [5.63, -26.2, QUARTER], [5.63, -24, QUARTER]),
                 board(TRADE, [17.89, -26.4, -QUARTER]),
@@ -388,8 +388,9 @@ export default {
   name: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
   ...{ at: [20, 150], y: 5.1, turn: -0.05 },
   outline: [...ALL, ...SOUTH, ...WEST],
+  grounded: true, // the lowest storey lies under A alone
   style: {
-    ...DRESSED,
+    ...dressedAs(TRADE, ['wonCup', 'book', 'globe', 'books', 'openBook']),
     wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1, skirting: { colour: 0x8f8c82, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xbfbbb0, wear: 0.2 },
     rail: { high: 1.05, colour: 0xf0eee9, hand: 0xe4dcc4 },
@@ -483,7 +484,7 @@ export default {
   ],
   // tiles over each wing and each bay; what lies under none of them is flat
   roof: {
-    ...{ kind: 'pitched', slope: 0.3, eave: 0.6, surface: 'tile', colour: TILES },
+    ...{ kind: 'pitched', slope: 0.3, eave: 0.6, surface: 'pantiles', colour: TILES },
     parts: [
       [
         [0, -48.6],
@@ -609,6 +610,7 @@ export default {
       ],
     ],
   },
+  lifts: [{ area: [18, 5, 20.2, 7.2], door: '-x' }], // off the gallery on the east side of the hall
   storeys: [
     {
       height: 3.9,
@@ -743,7 +745,8 @@ export const around = {
     { thing: 'doorCanopy', wide: 2.6, deep: 1.5, high: 2.6, thick: 0.3, posts: 0, lamps: 1, color: 0x4b4640, places: [[34.2, -22.7, 0]] },
   ],
   // the narrow court between T and A is level at its door
-  aprons: [{ outline: [[0.5, -38.2], [-7.6, -38.2], [-7.6, -31.2], [0.5, -31.2]], y: 0 }], // prettier-ignore
+  // along the wall to the door of T; the steps go down in the crook
+  aprons: [{ outline: [[0.5, -38.2], [-8.4, -38.2], [-8.4, -34.9], [-1.1, -34.9], [-1.1, -31.2], [0.5, -31.2]], y: 0 }], // prettier-ignore
   ways: [
     {
       line: [

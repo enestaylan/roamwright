@@ -37,7 +37,7 @@ const BAGS = [
 ];
 
 const table = (rows, chairs, across = 0.5, down = 0.5, many = 0.7) => ({
-  ...{ thing: 'footTable', along: [across, down], rows, beside: 0.8, aisle: 1, seats: chairs, sides: 2 },
+  ...{ thing: 'footTable', along: [across, down], rows, beside: 0.8, aisle: 1, seats: chairs, sides: 2, tuck: 0.1 },
   ...{ askew: 0.8, strewn: 0.7, joined: 0.3, fewer: 0.08, left: { many, of: ON_TABLES }, down: { many: 0.22, of: BAGS } },
 });
 

@@ -64,6 +64,29 @@ const drawn = () => {
   return n;
 };
 
+test('who comes near has their head made on the way, and wears it once they are in the finest body', async () => {
+  const comes = async (frames, wears) => {
+    for (let i = 0; i < frames; i++) {
+      heads.consider(figures[5], variant, 5, 16, undefined, PLACE, 0, wears);
+      heads.settle((clock += 0.05), data);
+      await null;
+      await null;
+    }
+  };
+  const before = ordered;
+  await comes(20, false);
+  assert.equal(ordered, before + 1, 'no head was sent for');
+  heads.consider(figures[6], variant, 6, 9 * 9, undefined, PLACE, 0, false);
+  heads.settle((clock += 0.05), data);
+  assert.equal(ordered, before + 1, 'one sent for who only passes by');
+  assert.equal(heads.shown, 0, 'a head on a body that is not made for one');
+  await comes(20, true);
+  assert.equal(ordered, before + 1);
+  assert.ok(come(5) > 0.99);
+  await comes(2, false);
+  assert.equal(heads.shown, 0);
+});
+
 test('only the few nearest have a head of their own, and nobody farther off than asked', async () => {
   await pass(30, [0, 2], [1, 3], [2, 4], [3, 5], [4, 9]);
   assert.equal(heads.shown, 3);
@@ -229,6 +252,11 @@ test('a body’s plain head is drawn in whether or not a build has squeezed the 
       assert.ok(text.indexOf('vec3 ownHead(vec3 at);') < text.indexOf('ownHead(position)'), 'it is told of before it is asked');
       assert.equal(text.match(/vec3 ownHead\(vec3 at\)\s*\{/g).length, 1, 'and written once');
       assert.equal(text.match(/attribute float aPalette;/g).length, 1);
+      assert.equal(
+        text.match(/attribute float aTag;/g).length,
+        1,
+        'hair of one colour is known in every pass, or its depth alone would hide the near strands',
+      );
     }
 });
 

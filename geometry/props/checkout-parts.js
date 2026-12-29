@@ -6,7 +6,7 @@
  * import { beltCounter, laneSign, trolleys } from 'roamwright/geometry/props/checkout-parts.js';
  *
  * const { mast, belt } = beltCounter(into, { wide: 3.4 }); // the buyers pass at its front, +z
- * laneSign(into, { at: mast.at, text: '4', isOpen: true });
+ * laneSign(into, { at: mast.at, isOpen: true }); // its joints `faces` take the number: `letterRow`
  * trolleys(into, { count: 9 }); // one pushed into the other, the first at the joint
  * ```
  *
@@ -38,9 +38,11 @@ export const beltCounter = definePart(
     color: [0xd9dbd8],
     trim: [0xb3262b],
     top: [STEEL],
+    glass: [0x16181a], // of the reader, and the red light under it
+    beam: [0x5a1514],
   },
   (into, own) => {
-    const { wide, deep, high, belt, rest, wing, guard, color, trim, top } = own,
+    const { wide, deep, high, belt, rest, wing, guard, color, trim, top, glass, beam } = own,
       [x, z] = [wide / 2, deep / 2],
       beltTo = -x + wide * belt,
       wellFrom = x - wide * rest,
@@ -86,8 +88,8 @@ export const beltCounter = definePart(
       ),
     );
     within(into, 'polished', own, builder => {
-      builder.box(middle, high + 0.004, 0, 0.32, 0.004, 0.36, C(0x16181a));
-      builder.box(middle, high + 0.008, 0, 0.16, 0.002, 0.16, C(0x5a1514));
+      builder.box(middle, high + 0.004, 0, 0.32, 0.004, 0.36, C(glass));
+      builder.box(middle, high + 0.008, 0, 0.16, 0.002, 0.16, C(beam));
     });
     return {
       belt: standAt(own, [(-x + 0.05 + beltTo) / 2, high, 0], beltTo + x - 0.12, deep - 0.2, { high: 0.35 }),
@@ -258,7 +260,7 @@ export const handBaskets = definePart(
     within(into, 'polished', own, builder => {
       const { plate, casing } = metalBench(builder, own, color);
       for (let i = 0; i < count; i++) {
-        const y = 0.02 + i * step,
+        const y = i * step,
           open = { ease: 0 };
         casing([-wide * 0.42, y, -deep * 0.42], [wide * 0.42, y + wall, deep * 0.42], open);
         // its sides, closed below and in bars above
@@ -273,8 +275,12 @@ export const handBaskets = definePart(
           }
           plate(put(0, out * 0.84, 0), put(0, out * 0.9, high * 0.4), long * 0.88, wall, { ...open, across });
           plate(put(0, out * 0.985, high * 0.88), put(0, out, high), long, wall * 2, { ...open, across });
+          if (detail) {
+            plate(put(0, out * 0.9, high * 0.4), put(0, out * 0.985, high * 0.9), long * 0.94, wall, { ...open, across }); // from afar its bars run together
+            continue;
+          }
           const bars = Math.round(long / 0.045);
-          for (let k = 0; k <= bars && !detail; k++)
+          for (let k = 0; k <= bars; k++)
             plate(
               put((k / bars - 0.5) * long * 0.92, out * 0.9, high * 0.4),
               put((k / bars - 0.5) * long * 0.98, out * 0.985, high * 0.9),
@@ -285,7 +291,7 @@ export const handBaskets = definePart(
         }
       }
     });
-    const top = 0.02 + (count - 1) * step + high;
+    const top = (count - 1) * step + high;
     within(into, 'iron', own, builder => {
       const { tube } = metalBench(builder, own, handle);
       for (const s of [-1, 1]) tube([[-wide / 2, top - 0.01, s * 0.02], [-wide / 2 + 0.02, top + 0.01, s * deep * 0.3], [wide / 2 - 0.02, top + 0.01, s * deep * 0.3], [wide / 2, top - 0.01, s * 0.02]], { thick: 0.012 }); // prettier-ignore

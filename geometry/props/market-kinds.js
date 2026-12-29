@@ -67,7 +67,7 @@ export const MARKET = {
   },
   coolChest: {
     title: 'Freezer chest',
-    recipe: { chest: { part: coolChest }, goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 3 } },
+    recipe: { chest: { part: coolChest }, goods: { part: layGoods, on: 'chest.wells', ...FITTED, goods: PACK, piled: 6 } },
   },
   fruitStand: {
     title: 'Stand of fruit and vegetables',
@@ -104,7 +104,7 @@ export const MARKET = {
         part: sunkPans,
         on: 'case.opening',
         ...FITTED,
-        food: [0x2c2a22, 0x7d8a35, 0xf0ead6, 0x51331f, 0xf4efe0, 0xb4512c],
+        food: [0x2c2a22, 0x7d8a35, 0xf0ead6, 0x51331f, 0xece6d4, 0xb4512c],
         lumps: 0.02,
         full: 0.95,
       },

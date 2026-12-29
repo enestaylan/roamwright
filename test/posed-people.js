@@ -8,6 +8,7 @@ import { buildTodaysLook, todaysCrowd } from '../geometry/people/crowd-today.js'
 import { handSizeOf } from '../geometry/people/figure-limbs.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { STREET_TRADES } from '../geometry/people/street-trades.js';
 import { HABITS } from '../motion/people/crowd-idle.js';
@@ -20,16 +21,16 @@ import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
-const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ...STUDENT_LOOKS] }).looks);
+const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ...STUDENT_LOOKS, ...STAFF_LOOKS] }).looks);
 
 /**
  * Makes one of the people of today and what poses them.
  *
  * @param {Function} buildBody Makes the bodies (`todaysBodies`).
  * @param {string} name Which look.
- * @returns {{ near: object, variant: object, pose: (o: object) => Float64Array, placed: (bone: number, at: number[]) => number[], held: () => ?object }} `near`: the near body's arrays; `variant`: what the crowd
- *   keeps of the look; `pose` gives its points for a figure and
- *   what they are at: `ph`, `t`, `speed`, `phase`, `focus`; `placed` where the last of those poses brings a point of a bone; `held` what lies in the hands in it (`layThing`), if anything does.
+ * @returns {{ near: object, variant: object, armsAt: number, pose: (o: object) => Float64Array, placed: (bone: number, at: number[]) => number[], held: () => ?object, figure: () => ?object }} `near`: the near body's arrays; `variant`: what the crowd
+ *   keeps of the look; `armsAt`: how far out its arms hang; `pose` gives its points for a figure and
+ *   what they are at: `ph`, `t`, `speed`, `phase`, `focus`; `placed` where the last of those poses brings a point of a bone; `held` what lies in the hands in it (`layThing`), if anything does; `figure` who was posed.
  */
 export function personToday(buildBody, name) {
   const look = looks.get(name),
@@ -62,18 +63,21 @@ export function personToday(buildBody, name) {
     row = new Float32Array(CROWD_POSE_WIDTH * 4),
     { position, aJoints, aWeight, aMore } = near,
     count = aWeight.length;
-  let lays = null;
+  let lays = null,
+    posed = null;
   return {
     near,
     variant,
+    armsAt: figure.sx,
     held: () => lays,
+    figure: () => posed,
     placed: (bone, [x, y, z]) =>
       [0, 4, 8].map(axis => bone * 12 + axis).map(at => row[at] * x + row[at + 1] * y + row[at + 2] * z + row[at + 3]),
     pose({ ph = 1, t = 0, speed = 0, phase = 0, focus, rain, ...member }) {
       Object.assign(motion, { t, phase, speed, focus, rain, kind: 'city' });
-      const figure = new CrowdFigure({ ph, s: 1, stride: 1.32, ...member });
-      poser(figure, variant, 0, motion, row);
-      lays = figure.lays?.kind ? figure.lays : null;
+      posed = new CrowdFigure({ ph, s: 1, stride: 1.32, ...member });
+      poser(posed, variant, 0, motion, row);
+      lays = posed.lays?.kind || posed.lays?.also ? posed.lays : null;
       const out = new Float64Array(count * 3);
       for (let i = 0; i < count; i++) {
         const more = aMore && aMore[i * 4 + 2] ? [aMore[i * 4 + 2] / 255, aMore[i * 4 + 3] / 255] : [0, 0],

@@ -213,3 +213,29 @@ test("a house's style colours the things of its rows too, unless a row says othe
   assert.ok(redOf([{ thing: 'beamSeats', places: [[5, 3, 0]] }]) > 100);
   assert.equal(redOf([{ thing: 'beamSeats', shell: 0x2030a0, places: [[5, 3, 0]] }]), 0);
 });
+
+test('in a hall that rises in rows what hangs on the walls climbs with its floor, and nothing stands along them', () => {
+  const { dressed } = read(),
+    rules = [
+      { thing: 'paddedPanel', at: 'wall', every: 1.8, up: 1 },
+      { thing: 'bench', at: 'wall', every: 4, lies: true },
+    ],
+    heights = options => dressed('reading', rules, options).filter(({ thing }) => thing === 'paddedPanel').map(({ y }) => y); // prettier-ignore
+  assert.equal(new Set(heights({})).size, 1);
+  const climbing = heights({ floorAt: x => x / 8 });
+  assert(new Set(climbing.map(y => y.toFixed(2))).size > 4, climbing.join(' '));
+  assert(Math.max(...climbing) - Math.min(...climbing) < 2.01);
+});
+
+test('what stands along a wall hides nothing that hangs on it', () => {
+  const { dressed } = read(),
+    all = dressed('way', [
+      { thing: 'noticeBoard', at: 'wall', every: 9, most: 1, up: 1, told: { wide: 1.4 } },
+      { thing: 'showcase', at: 'wall', every: 9, lies: true, most: 1 },
+      { thing: 'framedPicture', at: 'wall', every: 2, joint: 'middle', up: 1.6 },
+    ]),
+    cases = all.filter(({ thing }) => thing === 'showcase');
+  assert.deepEqual([...new Set(all.map(({ thing }) => thing))], ['noticeBoard', 'showcase', 'framedPicture']);
+  for (const { x, z, yaw } of cases)
+    for (const each of all) if (each.thing !== 'showcase' && Math.abs(each.yaw - yaw) < 0.1 && Math.abs(each.z - z) < 1) assert(Math.abs(each.x - x) > 0.7, `${each.thing} at ${each.x}, the case at ${x}`); // prettier-ignore
+});

@@ -8,7 +8,16 @@ import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { shareOut, shopArcade } from '../geometry/premises/shop-arcade.js';
 import { displayShelves, GOODS, shelfGoods } from '../geometry/props/goods-shelves.js';
 import { MARKET } from '../geometry/props/market-kinds.js';
-import { FORM_NAMES, formShape, labelSpan, OUTLINE_STEPS, outlineAt, outlineTable, STOCK_FORMS } from '../geometry/props/stock-forms.js';
+import {
+  FORM_NAMES,
+  formShape,
+  labelAcross,
+  labelSpan,
+  OUTLINE_STEPS,
+  outlineAt,
+  outlineTable,
+  STOCK_FORMS,
+} from '../geometry/props/stock-forms.js';
 import { gatherStock, tellRow } from '../geometry/props/stock-rows.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { MALL_USES } from '../geometry/rooms/mall-uses.js';
@@ -81,8 +90,9 @@ test('goods told stand on their boards and under the next, whatever the shelf is
         levels = boards.map(({ at, high: room }) => [at.elements[13], room]);
       for (const row of into.stock) {
         const [[x0, x1], [y0, y1]] = boxOf(row);
+        const hangs = goods === 'hung'; // it reaches up to the rail, the others stand on their board
         assert.ok(
-          levels.some(([y, room]) => Math.abs(y - y0) < 1e-6 && y1 - y0 <= room),
+          levels.some(([y, room]) => (hangs ? Math.abs(y + room - y1) < 0.02 : Math.abs(y - y0) < 1e-6) && y1 - y0 <= room),
           `${goods}: ${y0} to ${y1}`,
         );
         assert.ok(x0 > -wide / 2 && x1 < wide / 2, `${goods} lie within ${wide} m`);
@@ -238,5 +248,40 @@ test('what a shop shows at its front stands by the walk, not at its far wall', (
           }
     }
     assert.ok(seen > 1, `${seen} forms were looked at`);
+  }
+});
+
+test('clothes hang from their rail and end over the floor', () => {
+  for (const told of [{}, { wide: 3, wall: true, high: 1.7 }, { high: 1.3, foot: 0.2 }]) {
+    const high = told.high ?? 1.5,
+      into = gatherStock(table());
+    buildThing(into, 'clothesRail', told);
+    assert.ok(into.stock.length > 0);
+    for (const row of into.stock) {
+      const [, [low, top]] = boxOf(row);
+      assert.ok(high - top > 0.01 && high - top < 0.06, `its shoulders are ${(high - top).toFixed(3)} m under the rail`);
+      assert.ok(low > (told.foot ?? 0.34) - 0.01, `its hem is at ${low.toFixed(2)} m`);
+    }
+  }
+});
+
+test('a freezer is well filled, and its goods stay under the lids', () => {
+  for (const told of [{}, { parts: 1, wide: 1.1, lids: false }, { wide: 4, parts: 6 }]) {
+    const into = gatherStock(table());
+    buildThing(into, 'coolChest', told);
+    for (const row of into.stock) {
+      const [, [, top]] = boxOf(row);
+      assert.ok(top > 0.88 - 0.2 && top < 0.88 - 0.04, `they reach ${top.toFixed(2)} m, the rim is at 0.88 m`);
+    }
+  }
+});
+
+test('nearly all of a label is read from before a good, whatever its form', () => {
+  for (const name of FORM_NAMES) {
+    const { round } = STOCK_FORMS[name],
+      sharp = 1 - 2 / round,
+      seen = labelAcross(0.86, sharp) - labelAcross(-0.86, sharp); // what lies further out is seen too aslant
+    assert.ok(seen > 0.85, `${name} shows ${seen.toFixed(2)} of its label`);
+    assert.ok(Math.abs(labelAcross(0, sharp) - 0.5) < 1e-9 && labelAcross(0.5, sharp) > labelAcross(0.3, sharp));
   }
 });

@@ -12,3 +12,4 @@ export { createShaderWarmup } from './shader-warmup.js';
 export { createFirstDraws } from './unseen-draws.js';
 export { createCompilationSchedule } from './compilation-schedule.js';
 export { createSceneCompiles } from './scene-compiles.js';
+export { createSceneWarmup } from './scene-warmup.js';

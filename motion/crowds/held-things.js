@@ -1,6 +1,6 @@
 /**
  * Things people of a crowd truly hold as they stand and walk: a cup that is drunk from, a telephone at the ear, an umbrella, a stick that goes to
- * the ground with every other step, a child's carriage pushed by its bar, a dog's lead, a tray with glasses, a
+ * the ground with every other step, a child's carriage pushed by its bar, a dog's lead, a tray with glasses, the strap of a pack, a
  * long-necked lute that is played, a fishing rod. The arms are brought to what they hold once for each look
  * (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two
  * places, is put where the hand is by then (`placeThing`).
@@ -29,6 +29,7 @@ export const THING_GRIPS = Object.freeze({
   umbrella: 0.013,
   'furled umbrella': 0.0085,
   stick: 0.012,
+  strap: 0.011,
   lead: 0.006,
   pram: 0.014,
   tray: 0.01,
@@ -49,11 +50,21 @@ const RIGHT = [1, 0, 0],
   TURNS = 0.15, // the share that is left of the head's turns while a telephone is at the ear: more would draw the ear away from it
   SWING = 0.09; // radians the arm with a stick, a cup or a lead still swings
 
-// For each thing: which arms, where from the middle of the body the hand is (`x` from the shoulder's joint outward where it is `beside`), and the row of angles the arm begins from.
+// For each thing: which arms, where from the middle of the body the hand is (`x` from the shoulder's joint outward where it is `beside`, a `share` of the shoulders' half breadth where that is told), and the row of angles the arm begins from.
 const WAYS = {
   cup: { hand: 1, at: [0.14, 1.14, 0.33], along: UP, out: RIGHT, from: [0, -0.1, 0.12, -1.6, 0, 0, 0], swings: 0.4 },
   umbrella: { hand: 1, at: [0.13, 1.18, 0.27], along: [-0.14, 0.99, -0.03], out: RIGHT, from: [0, -0.2, 0.15, -1.8, 0, 0, 0], swings: 0.2 },
   stick: { hand: 1, beside: 0.055, at: [0, 0.875, 0.12], along: AHEAD, out: RIGHT, from: [0.1, 0, 0.15, -0.9, 0.4, 0, 0], swings: 1 },
+  // the thumb behind the strap of a pack where it runs down before the shoulder (geometry/people/bags-today.js)
+  strap: {
+    hand: 1,
+    share: 0.64,
+    at: [0, 1.235, 0.148],
+    along: [0.1, 0.97, -0.2],
+    out: [0.62, 0.05, 0.78],
+    from: [0.1, -0.1, 0.15, -2.2, 0, 0, 0],
+    swings: 0,
+  },
   lead: { hand: 0, beside: 0.03, at: [0, 0.86, 0.17], along: AHEAD, out: [-1, 0, 0], from: [0, 0, 0.12, -0.7, 0, 0, 0], swings: 0.6 },
   // on the open hand beside the shoulder
   tray: { hand: 0, beside: 0.06, at: [0, 1.24, 0.26], along: [-1, 0, 0], out: [0, -1, 0], from: [-0.4, 0, 0.2, -2, 0, 0, 0], swings: 0 },
@@ -134,10 +145,17 @@ export function holdsOf({ has = [], h: tall = 1 }, breadth, eye) {
       reachTo({ side: 1, breadth, at, along, out: RIGHT, thick }, [0.1, 0, 0.15, -1.2, 0, 0, 0]),
     ];
   } else if (name) {
-    const { hand, beside, at, along, out, from: begins, swings } = WAYS[name],
+    const { hand, beside, share, at, along, out, from: begins, swings } = WAYS[name],
       side = hand ? 1 : -1;
     holds.rows[hand] = reachTo(
-      { side, breadth, at: beside === undefined ? at : [side * (breadth + beside), at[1], at[2]], along, out, thick },
+      {
+        side,
+        breadth,
+        at: [share ? side * share * breadth : beside === undefined ? at[0] : side * (breadth + beside), at[1], at[2]],
+        along,
+        out,
+        thick,
+      },
       begins,
     );
     holds.swings = swings;

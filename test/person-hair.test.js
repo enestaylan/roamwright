@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { finerAlong } from '../geometry/people/head-finer.js';
 import { headMesh } from '../geometry/people/head-mesh.js';
 import { headWarp } from '../geometry/people/head-traits.js';
 import { CUTS } from '../geometry/people/hair-cuts.js';
+import { HAIR_TODAY } from '../geometry/people/hair-today.js';
+import { rootsOf } from '../geometry/people/hair-shade.js';
 import { STRAND } from '../geometry/people/hair-ribbon.js';
 import { growPersonHair } from '../geometry/people/person-hair.js';
 import { shoulderForm } from '../geometry/people/shoulder-form.js';
@@ -118,5 +121,45 @@ test('no lock stands up from the head like a wire', () => {
       let top = 0;
       for (let i = 0; i < count; i++) top = Math.max(top, position[i * 3 + 1]);
       assert.ok(top < 165, `${cut} reaches ${top.toFixed(0)} mm over the eyes`);
+    }
+});
+test('a feathered hairline keeps its fine hairs however far off the head is, and casts shade with its locks alone', () => {
+  const plain = grown('short'),
+    soft = grown({ ...CUTS.short, feathered: true }),
+    kindOf = ({ aRun, corners }, c) => aRun[corners[c] * 4 + 3];
+  assert.ok(soft.always > plain.always + 3000, `${soft.always} corners last, of a plain line ${plain.always}`);
+  for (let c = plain.always; c < soft.always; c += 300) assert.equal(kindOf(soft, c), STRAND.single);
+  assert.notEqual(kindOf(soft, soft.always), STRAND.single);
+  assert.ok(soft.shade.length > 9000 && soft.shade.every(i => soft.aRun[i * 4 + 3] !== STRAND.single));
+  // (the hair of a tail is drawn after its locks were put in order: it casts as much as any other)
+  assert.ok(grown('tail').shade.length > 9000);
+});
+test('the skin under a feathered line is divided finer where the hair thins out, and nowhere else', () => {
+  const mesh = headMesh(),
+    much = rootsOf({ cut: { ...CUTS.short, feathered: true } }),
+    fine = finerAlong(mesh, much),
+    count = mesh.at.length / 3,
+    more = fine.at.length / 3 - count;
+  assert.ok(more > 300 && more < 6000, `${more} points more`);
+  assert.deepEqual(fine.at.slice(0, count * 3), mesh.at);
+  let steepest = 0;
+  for (let t = 0; t < fine.index.length; t += 3) {
+    const [a, b] = [fine.index[t], fine.index[t + 1]].map(i => much(fine.at[i * 3], fine.at[i * 3 + 1], fine.at[i * 3 + 2]));
+    steepest = Math.max(steepest, Math.abs(a - b));
+  }
+  assert.ok(steepest < 0.75, `a step of ${steepest}`);
+  assert.equal(finerAlong(mesh, () => 0.5).at.length, mesh.at.length);
+});
+
+test('short hair of today is as long on one half of the head as on the other, before the ears and behind them', () => {
+  for (const name of ['short', 'crew', 'fade', 'combed', 'pushed back', 'receding'])
+    for (const [y, z] of [
+      [82, 20],
+      [70, -40],
+      [40, -80],
+    ]) {
+      const { long } = HAIR_TODAY[name],
+        [left, right] = [long(-50, y, z), long(50, y, z)];
+      assert.ok(Math.min(left, right) > 0.7 * Math.max(left, right), `${name} at ${y}, ${z}: ${left} and ${right} mm`);
     }
 });

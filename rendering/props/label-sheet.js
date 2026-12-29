@@ -17,6 +17,12 @@
 import { mulberry32, seedOfText } from '../../math/numbers/random.js';
 import { canvasTexture } from '../gpu/textures.js';
 
+// What a fish has whatever its kind, and the paper of the sheet where nothing is printed.
+const SHINE = 0xffffff,
+  EYE = 0xd9d4b8,
+  PUPIL = 0x101214,
+  PAPER = 0xefece4;
+
 const css = color => `#${color.toString(16).padStart(6, '0')}`,
   FACE = '"Helvetica Neue", Helvetica, Arial, sans-serif',
   TURN = Math.PI * 2;
@@ -163,7 +169,7 @@ const DRAWN = {
     for (const [at, color] of [[0, back], [0.3, back], [0.58, belly], [1, belly]]) shades.addColorStop(at, css(color)); // prettier-ignore
     pen.fillStyle = shades;
     pen.fillRect(0, 0, wide, high);
-    pen.fillStyle = '#fff';
+    pen.fillStyle = css(SHINE);
     for (let i = 0; i < 420; i++) {
       pen.globalAlpha = 0.05 + 0.1 * chance();
       spot(pen, chance() * wide, high * 0.8 * chance(), 0.016 * wide, 0.007 * high);
@@ -179,9 +185,9 @@ const DRAWN = {
     pen.ellipse(wide * 0.5, high * 0.93, wide * 0.46, high * 0.15, 0, Math.PI * 1.08, Math.PI * 1.92);
     pen.stroke();
     pen.globalAlpha = 1;
-    pen.fillStyle = '#d9d4b8';
+    pen.fillStyle = css(EYE);
     spot(pen, wide * 0.42, high * 0.9, wide * 0.075, high * 0.02);
-    pen.fillStyle = '#101214';
+    pen.fillStyle = css(PUPIL);
     spot(pen, wide * 0.42, high * 0.9, wide * 0.045, high * 0.012);
   },
   price(pen, { price, ink = 0x1d1f22, ground = 0xffffff, words = '' }, [wide, high]) {
@@ -265,7 +271,7 @@ export function createLabelSheet(labels, { size = 2048 } = {}) {
   const pen = canvas.getContext('2d');
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
-  pen.fillStyle = '#efece4';
+  pen.fillStyle = css(PAPER);
   pen.fillRect(0, 0, size, size);
   names.forEach((name, i) => {
     const told = labels[name],
