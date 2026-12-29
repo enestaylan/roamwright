@@ -151,19 +151,19 @@ const foodCourt = {
                         thing: 'noticeBoard',
                         y: 0.9,
                         places: [
-                          [9, 0.3, 0],
-                          [15, 0.3, 0],
+                          [9, 0.35, 0],
+                          [15, 0.35, 0],
                         ],
                       },
                       {
                         thing: 'framedPicture',
                         ...POSTER,
                         places: [
-                          [11.4, 0.29, 0],
-                          [12.4, 0.29, 0],
-                          [13.4, 0.29, 0],
-                          [21.7, 2, RIGHT],
-                          [21.7, 3.1, RIGHT],
+                          [11.4, 0.352, 0],
+                          [12.4, 0.352, 0],
+                          [13.4, 0.352, 0],
+                          [21.648, 2, RIGHT],
+                          [21.648, 3.1, RIGHT],
                         ],
                       },
                       { thing: 'footTable', wide: 0.8, places: [[19.6, 3.4, 0]] },
@@ -185,7 +185,7 @@ const foodCourt = {
                       },
                       { thing: 'waterBottle', places: [[13.1, 1.3, 0]] },
                       { thing: 'playBall', places: [[18.2, 1.1, 0]] },
-                      { thing: 'extinguisher', y: 0.45, places: [[16.4, 0.3, 0]] },
+                      { thing: 'extinguisher', y: 0.45, places: [[16.4, 0.354, 0]] },
                     ],
                   },
                   {
@@ -249,8 +249,8 @@ const foodCourt = {
                         places: [
                           [16.7, 7.5, 0],
                           [16.7, 12.9, 1],
-                          [21.3, 6.6, 0],
-                          [21.3, 13.7, 1],
+                          [21.18, 6.6, 0],
+                          [21.101, 13.7, 1],
                           [7, 6.7, 0],
                         ],
                       },
@@ -297,15 +297,15 @@ const foodCourt = {
                         broad: 0,
                         mount: 0,
                         y: 2.45,
-                        places: [[21.7, 10.2, RIGHT]],
+                        places: [[21.648, 10.2, RIGHT]],
                       },
-                      { thing: 'wallBanner', wide: 1.1, long: 2, y: 3.5, cloth: 0x2f5f9a, places: [[21.68, 14.2, RIGHT]] },
-                      { thing: 'wallBanner', wide: 1.1, long: 2, y: 3.5, cloth: 0xa3283a, places: [[21.68, 15.7, RIGHT]] },
+                      { thing: 'wallBanner', wide: 1.1, long: 2, y: 3.5, cloth: 0x2f5f9a, places: [[21.646, 14.2, RIGHT]] },
+                      { thing: 'wallBanner', wide: 1.1, long: 2, y: 3.5, cloth: 0xa3283a, places: [[21.646, 15.7, RIGHT]] },
                       // the tea corner
                       { thing: 'coffeeCounter', places: [[13.6, 15.8, Math.PI]] },
                       { thing: 'cakeCounter', places: [[15.2, 15.8, Math.PI]] },
                       { thing: 'glassRefrigerator', places: [[12.4, 17.3, Math.PI]] },
-                      { thing: 'canShelves', places: [[14.4, 17.5, Math.PI]] },
+                      { thing: 'canShelves', places: [[14.4, 17.471, Math.PI]] },
                       { thing: 'menuBoard', y: 2.2, places: [[14.4, 17.67, Math.PI]] },
                       { thing: 'highTable', places: [[11.4, 14.7, 0]] },
                       {
@@ -375,7 +375,6 @@ const foodCourt = {
                 sides: { plants: 'open', hall: 'open', corner: 'open' },
                 floor: { surface: 'tile', colour: 0x5d4636 },
                 things: [
-                  { thing: 'cutleryStand', places: [[20.4, 19.2, LEFT]] },
                   { thing: 'plainCounter', wide: 1.2, places: [[16.6, 18.7, LEFT]] },
                   {
                     thing: 'trayPile',
@@ -444,7 +443,10 @@ const foodCourt = {
                     sides: { hall: 'open' },
                     walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'paint', colour: 0x2f4a28, wear: 0, dado: null })),
                     // the wall of plants, from the door to the students to the corner
-                    things: [{ thing: 'plantWall', wide: 16.4, high: 3.7, seed: 4, places: [[29.4, 17.98, 0]] }],
+                    things: [
+                      { thing: 'cutleryStand', places: [[20.4, 19.2, LEFT]] },
+                      { thing: 'plantWall', wide: 16.4, high: 3.7, seed: 4, places: [[29.3, 18.154, 0]] },
+                    ],
                     use: [
                       table([8, 1], 'tubChair', 0.5, 0.75),
                       { thing: 'pottedPlant', against: 'right', along: 0.1 },
@@ -459,7 +461,7 @@ const foodCourt = {
                     use: [table([10, 6], 'tubChair', 0.42, 0.5)],
                     style: { ...SEATS, tubChair: { cloth: 0xa5382e } },
                     things: [
-                      { thing: 'sortingBins', places: [[41.2, 23.4, RIGHT]] },
+                      { thing: 'sortingBins', places: [[41.066, 23.502, RIGHT]] },
                       { thing: 'trayTrolley', places: [[40.9, 37.9, RIGHT]] },
                       {
                         thing: 'doormat',
@@ -473,8 +475,8 @@ const foodCourt = {
                         thing: 'pottedPlant',
                         wide: 0.55,
                         places: [
-                          [40.9, 25, 0],
-                          [40.9, 30.6, 1],
+                          [40.79, 25, 0],
+                          [40.66, 30.6, 1],
                         ],
                       },
                       {
@@ -641,10 +643,10 @@ const bookshop = {
           { thing: 'standingCard', y: 0.76, text: 'YENİ', places: NEW_BOOKS.map(z => [30.6, z + 0.2, -0.1]) },
           // what stands where, in letters over the shelves
           ...[
-            ['KİTAP', 30.6, 0.19, 0],
-            ['KÂĞIT', 22.19, 8.3, LEFT],
-            ['KIRTASİYE', 26.4, 17.61, Math.PI],
-            ['DERS KİTAPLARI', 36.5, 17.61, Math.PI],
+            ['KİTAP', 30.6, 0.354, 0],
+            ['KÂĞIT', 22.354, 8.3, LEFT],
+            ['KIRTASİYE', 26.4, 17.446, Math.PI],
+            ['DERS KİTAPLARI', 36, 17.446, Math.PI],
           ].map(([text, x, z, yaw]) => ({ thing: 'wallName', text, high: 0.26, y: 2.75, color: 0x2f5fa8, places: [[x, z, yaw]] })),
           // islands of white shelves on both sides of the way from the street to the hall
           {
@@ -686,8 +688,8 @@ const bookshop = {
               [24.6, 17.44, Math.PI],
               [26.45, 17.44, Math.PI],
               [28.3, 17.44, Math.PI],
-              [35.6, 17.44, Math.PI],
-              [37.45, 17.44, Math.PI],
+              [34.95, 17.44, Math.PI],
+              [36.74, 17.44, Math.PI],
             ],
           },
           { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
@@ -695,17 +697,17 @@ const bookshop = {
           { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
           { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
           { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
-          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.61, Math.PI]] },
-          { thing: 'exitSign', y: 2.5, places: [[30, 17.61, Math.PI]] },
-          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.54, Math.PI]] },
+          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.446, Math.PI]] },
+          { thing: 'exitSign', y: 2.5, places: [[30, 17.446, Math.PI]] },
+          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.446, Math.PI]] },
           {
             thing: 'framedPicture',
             wide: 0.7,
             high: 1,
             y: 1.6,
             places: [
-              [32.6, 17.61, Math.PI],
-              [34, 17.61, Math.PI],
+              [32.6, 17.446, Math.PI],
+              [33.4, 17.446, Math.PI],
             ],
           },
           { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1.2, 0]] },

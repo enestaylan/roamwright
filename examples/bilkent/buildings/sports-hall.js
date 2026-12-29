@@ -121,9 +121,9 @@ export default {
                 away: 52,
                 left: '07:35',
                 names: ['MAVİ', 'BEYAZ'],
-                places: [[0.28, 20.6, LEFT]],
+                places: [[0.354, 20.6, LEFT]],
               },
-              { thing: 'wallClock', wide: 0.6, y: 4.4, places: [[13, 0.28, 0]] },
+              { thing: 'wallClock', wide: 0.6, y: 4.4, places: [[13, 0.354, 0]] },
               // nets that stop a ball behind either hoop
               {
                 thing: 'volleyballNet',
@@ -135,7 +135,7 @@ export default {
               },
               // the banners of the halls that play here, each its colour, over the west wall's wood and the north end
               ...[0xa3283a, 0x2f4a7a, 0xd9a81e, 0x3f7a4a, 0x5a3f7a].flatMap((cloth, i) => [
-                { thing: 'wallBanner', wide: 1.1, long: 2.2, cloth, y: 5.2, places: [[0.32, [5, 9, 14.6, 26.6, 34][i], LEFT]] },
+                { thing: 'wallBanner', wide: 1.1, long: 2.2, cloth, y: 5.2, places: [[0.354, [5, 9, 14.6, 26.6, 34][i], LEFT]] },
               ]),
               // rows of seats on the boards, most of them tipped up, some left down
               ...[0, 1, 2, 3].map(row => ({
@@ -249,7 +249,7 @@ export default {
                   [26.14, 24, LEFT],
                 ],
               },
-              { thing: 'wallClock', y: 2.4, places: [[27.6, 0.28, 0]] },
+              { thing: 'wallClock', y: 2.4, places: [[27.6, 0.354, 0]] },
               {
                 thing: 'lightSwitch',
                 places: [
@@ -257,7 +257,7 @@ export default {
                   [26.12, 36.2, LEFT],
                 ],
               },
-              { thing: 'lockers', across: 8, tiers: 3, ajar: 0.05, doors: [0x3c5a7a, 0xb9bfc2], places: [[27.6, 41, Math.PI]] },
+              { thing: 'lockers', across: 8, tiers: 3, ajar: 0.05, doors: [0x3c5a7a, 0xb9bfc2], places: [[27.6, 40.936, Math.PI]] },
             ],
           },
           {
@@ -307,18 +307,18 @@ export default {
                   {
                     thing: 'glassRefrigerator',
                     places: [
-                      [34, 40.7, Math.PI],
-                      [34.8, 40.7, Math.PI],
+                      [34, 40.571, Math.PI],
+                      [34.8, 40.571, Math.PI],
                     ],
                   },
-                  { thing: 'wallScreen', y: 1.5, screen: { shows: 'chart' }, places: [[39.4, 41.02, Math.PI]] },
-                  { thing: 'wallClock', wide: 0.4, y: 2.5, places: [[37, 41.02, Math.PI]] },
+                  { thing: 'wallScreen', y: 1.5, screen: { shows: 'chart' }, places: [[39.4, 40.946, Math.PI]] },
+                  { thing: 'wallClock', wide: 0.4, y: 2.5, places: [[37, 40.946, Math.PI]] },
                   { thing: 'sortingBins', places: [[42.3, 40.75, Math.PI]] },
                   {
                     thing: 'pottedPlant',
                     wide: 0.55,
                     places: [
-                      [29.9, 40.7, 0],
+                      [29.9, 40.264, 0],
                       [43.8, 34.9, 1],
                     ],
                   },
@@ -372,9 +372,9 @@ export default {
                     broad: 0.04,
                     mount: 0,
                     y: 1.75,
-                    places: [[33.4, 41.02, Math.PI]],
+                    places: [[33.4, 40.946, Math.PI]],
                   },
-                  { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [37.9, 38.6].map(x => [x, 41.02, Math.PI]) },
+                  { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [37.9, 38.6].map(x => [x, 40.946, Math.PI]) },
                   { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [27.4, 28.2, 29, 29.8].map(z => [29.32, z, LEFT]) },
                   // low shelves with what is lent out, and plants, part off the corner one waits in
                   { thing: 'bookDisplay', high: 1.1, shelves: 3, metal: 0xd9d9d4, edge: 0x2f5f9a, places: [[35.3, 33.2, LEFT]] },
@@ -431,31 +431,31 @@ export default {
                     places: [
                       [33, 25.34, 0],
                       [36.4, 25.34, 0],
-                      [44.28, 27.2, RIGHT],
-                      [44.28, 33.4, RIGHT],
+                      [44.246, 27.2, RIGHT],
+                      [44.246, 33.4, RIGHT],
                     ],
                   },
                   {
                     thing: 'lightSwitch',
                     places: [
-                      [44.32, 31, RIGHT],
-                      [44.32, 35.7, RIGHT],
+                      [44.246, 31, RIGHT],
+                      [44.246, 35.7, RIGHT],
                     ],
                   },
                   {
                     thing: 'wallSocket',
                     places: [
-                      [35.2, 41.115, Math.PI],
-                      [40.8, 41.115, Math.PI],
-                      [44.32, 32, RIGHT],
+                      [35.2, 40.946, Math.PI],
+                      [40.8, 40.946, Math.PI],
+                      [44.246, 32, RIGHT],
                     ],
                   },
                   {
                     thing: 'exitSign',
                     y: 2.35,
                     places: [
-                      [44.3, 36.9, RIGHT],
-                      [44.3, 39.5, RIGHT],
+                      [44.246, 36.9, RIGHT],
+                      [44.246, 39.5, RIGHT],
                     ],
                   },
                   { thing: 'radiator', places: [[44.28, 30.2, RIGHT]] },
@@ -511,8 +511,8 @@ export default {
                     thing: 'framedPicture',
                     ...{ shows: 'poster', wide: 0.9, high: 1.2, broad: 0, mount: 0, y: 1.9 },
                     places: [
-                      [33.4, 0.28, 0],
-                      [43.2, 0.28, 0],
+                      [33.4, 0.352, 0],
+                      [43.2, 0.352, 0],
                     ],
                   },
                   { thing: 'lightSwitch', places: [[29.32, 2.3, LEFT]] },
@@ -639,7 +639,7 @@ export default {
                   },
                   { thing: 'wallClock', wide: 0.45, y: 2.7, places: [[38, 32.86, Math.PI]] },
                   { thing: 'extinguisher', y: 0.45, places: [[38.4, 25.34, 0]] },
-                  { thing: 'exitSign', y: 2.6, places: [[44.3, 26.4, RIGHT]] },
+                  { thing: 'exitSign', y: 2.6, places: [[44.246, 26.4, RIGHT]] },
                   { thing: 'lightSwitch', places: [[43.6, 32.86, Math.PI]] },
                 ],
               },
@@ -650,7 +650,7 @@ export default {
                 doors: [{ to: 'gallery', along: 0.3, wide: 1.6, leaves: 2, look: { panes: true } }],
                 things: [
                   { thing: 'courtLines', places: [[37.6, 37.2, 0]], court: { long: 6, wide: 6, lines: [] }, floor: 0x2f5f8a, around: 0.8 },
-                  { thing: 'paddedBench', places: [[31.6, 40.7, Math.PI]] },
+                  { thing: 'paddedBench', places: [[31.6, 40.671, Math.PI]] },
                   {
                     thing: 'waterBottle',
                     places: [
