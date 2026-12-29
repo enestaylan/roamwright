@@ -11,23 +11,64 @@ A picture is made of parts that cost and parts that are seen, and they are not t
 | a loop and presets of your own     | `createQualityFit` (`runtime/device/quality-fit.js`), which chooses, and `createQualityStore` (`runtime/device/quality-store.js`), which keeps the visitor's choice until they change it |
 | a question: what should go first?  | the table below, or one of your own world by `runQualityTable` (`tools/quality-table.cjs`)                                                                                               |
 
-A level chosen by hand holds. Everything here is about Automatic, the default, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
+## The levels, and what holds on every one of them
+
+A visitor chooses between Automatic, which is the default, and four levels. They are the same in every world of the engine:
+
+|                              | Low                       | Medium                                        | High                  | Ultra                                    |
+| ---------------------------- | ------------------------- | --------------------------------------------- | --------------------- | ---------------------------------------- |
+| size of the picture, desk    | the limit                 | the limit                                     | the limit             | the limit                                |
+| size of the picture, phone   | 0.75 of each side         | 0.75 of each side                             | the limit             | the limit                                |
+| the sun's shadows            | none                      | 1024 texels over 68 m (a phone: 768 over 28)  | 2048 texels over 85 m | 8192 texels over 240 m, drawn each frame |
+| shade in corners             | none                      | none                                          | whole                 | whole, at every pixel                    |
+| glow, and the eye's own pace | none                      | every second and fourth frame (a phone: 4, 4) | each frame            | each frame                               |
+| soft edges                   | none                      | over time                                     | over time             | over time                                |
+| people about                 | half                      | all                                           | all                   | all                                      |
+| people far off               | detail to 0.72 (0.52)     | whole (a phone: 0.52)                         | whole                 | 16 times as far                          |
+| a street's own heads, hands  | the nearest few, 7 m      | the nearest few, 7 m                          | the nearest few, 7 m  | everybody within 28 m                    |
+| houses and cars far off      | finer forms to 0.6 (0.45) | whole (a phone: 0.7)                          | whole                 | all in full, however far                 |
+| trees                        | in full to 130 m or 60 m  | the same                                      | the same              | in full to 780 m                         |
+| grass                        | in three rings to 64 m    | the same                                      | the same              | rings 2, 3 and 5 times as far            |
+| reflections on a wet street  | none                      | none                                          | yes                   | yes                                      |
+| clouds, rain                 | plain, half               | middling, 0.8 (a phone: plain, half)          | full                  | the finest                               |
+| who takes it                 | Automatic, or a hand      | Automatic, or a hand                          | Automatic, or a hand  | a hand alone                             |
+
+**The largest picture** is 3840 x 2160 on a desk and 1920 x 1080 on a phone, on every level, Ultra too (`PICTURE_LIMITS`, `runtime/device/picture-limits.js`). It is a ceiling: a screen of fewer dots is drawn at its own. The long side of the limit goes with the long side of the page, so a phone draws as much upright as on its side. A level's share of the size is a share of the limit, and a small screen loses less by it:
+
+| Screen                         | High and Ultra          | Medium, Low on a phone |
+| ------------------------------ | ----------------------- | ---------------------- |
+| 1366 x 768, one dot a pixel    | 1366 x 768              |                        |
+| 1280 x 720, one dot, and two   | 1280 x 720, 2560 x 1440 |                        |
+| 2560 x 1440                    | 2560 x 1440             |                        |
+| 3840 x 2160                    | 3840 x 2160             |                        |
+| 6016 x 3384                    | 3840 x 2160             |                        |
+| phone, 932 x 430 at three dots | 1920 x 885              | 1440 x 664             |
+| the same upright               | 885 x 1920              | 664 x 1440             |
+| phone, 800 x 360 at two dots   | 1600 x 720              | 1440 x 648             |
+
+**The most frames** are sixty a second (`MOST_FRAMES`, `runtime/frames/frame-cap.js`): on a screen of 120 or 144 Hz the refreshes between are passed over. A tool that times frames lifts it (`ROAMWRIGHT.uncapFrames()`).
+
+**Automatic** follows the device: it opens on what is guessed for it, or on what held on the last visit, and moves by the frames. **A level chosen by hand** is kept in the browser, stands still however slow it is, and is there on the next visit; choosing Automatic again takes the kept choice away. Where the browser keeps nothing a choice holds for the page. The settings name both: `Automatic (Medium)`, and in one line what is reduced now.
+
+Everything below is about Automatic, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
 
 ## The ladder: one part of the picture at a time
 
-Low, Medium and High are what a visitor may choose. Automatic has more levels between Medium and High, each one part of the picture away from the next (`createQualityLadder`, `runtime/device/quality-ladder.js`): a phone goes up and down its own (`PHONE_STEPS`), a desk and a tablet theirs (`DESK_STEPS`, `rendering/world/world-quality.js`).
+Automatic has more levels between Low and Medium and between Medium and High, each one part of the picture away from the next (`createWholeLadder`, `runtime/device/whole-ladder.js`): a phone goes up and down its own (`PHONE_STEPS`), a desk and a tablet theirs (`DESK_STEPS`, `rendering/world/world-quality.js`).
+
+- **What the eye misses most goes last, and at Low alone:** the passes over the picture, the sun's shadows, half of the people about. Such a step is marked `last`, whatever it would gain.
 
 - **The order comes from the table below.** Going up from Medium, what the eye gains most by for its cost comes first; coming down, what costs much and is hardly missed goes first. A world of the engine gives up its clouds first and the sharpness of its picture late.
 - **Phone and desk differ.** A phone opens at Medium and climbs; a desk opens on High and gives something up only when it must. A desk keeps the screen's own size and full light at every level down to Medium; a phone gives up size, though late.
 - **A picture lost unseen waits.** A phone short of memory takes the picture of a page that is not shown. `watchContextLost` renews it when the visitor comes back, on the same level: renewed unseen, it would take the memory from the page that is looked at.
-- **It knows what is slow.** There is one order for a device whose graphics card is short of time and one for a device whose script is. They meet at Medium and High, and there the fit takes the other one if it must.
-- **A late frame is answered once.** From what each part gains the fit reckons the first level that would hold, and goes there at a stroke, about four seconds after the frames grew late (some ten where they are only just late), but never past Medium in one go. Where the reckoning was wrong it goes on to Medium itself about two seconds later, and from there to Low. A part with nothing to give up where the visitor stands (`idle`: reflections without water) counts nothing.
+- **It knows what is slow.** There is one order for a device whose graphics card is short of time and one for a device whose script is. They meet at Low, Medium and High, and there the fit takes the other one if it must.
+- **A late frame is answered once.** From what each part gains the fit reckons the first level that would hold, and goes there at a stroke, about four seconds after the frames grew late (some ten where they are only just late), but never past Medium in one go. Where the reckoning was wrong it goes on to Medium itself about two seconds later, and from there to Low. A part with nothing to give up where the visitor stands counts nothing (`idle`): reflections on a dry street, people where nobody walks, shadows without a sun. A world of the engine knows it by itself; a part of your own says so by `world.followLevel`.
 - **Nobody sees it.** More is drawn only while the lens turns or the view is cut (`createUnseenMoment`, `rendering/picture/unseen-moment.js`); less waits a second for such a moment. What has not been drawn on this page yet comes one level at a time, and only where the next is reckoned to hold.
 - **What a load took away comes back in strides.** With the load gone the picture goes up at once as far as it is reckoned to hold, and never past what has held on this page. A card with little to do lowers its clock and shows no room; there it goes up by one level, then three, then nine. After one load it does so within six seconds though nobody turns.
 - **A level that does not hold is left alone** (`createQualityPatience`, `runtime/device/quality-patience.js`). It is tried again five to fifteen seconds after a first miss, half a minute after several, and then every three minutes, or ten if it never held on this page; sooner where the frames show that the load has gone. A try that fails is taken back within three or four seconds. The steps down that one load makes count as one miss, and a minute in which the level holds forgets them all.
 - **Light waits for the next page.** A part marked `shades` builds other shaders, which would hold the picture for seconds. It belongs to the level above it, and is drawn by a page that opens there.
 - **The next visit starts where this one held** for a minute, and a phone's page within 60 MB over Medium (`opensWithin`) and never below Medium.
-- **Below Medium** a phone has one more thing to give, the size of the world inside the picture (`runtime/frames/steady-frames.js`), and then Low.
+- **Below Medium** a phone may have one more thing to give, the size of the world inside the picture (`runtime/frames/steady-frames.js`).
 
 A world of the engine has all this from its first line. It gives its own parts by `ladder`:
 
@@ -51,7 +92,26 @@ await createWorld({
 // world.quality.getLevel().boats is 12 at Medium and 40 from the next level on, on a phone and on a desk
 ```
 
-Its figures come with the level (`getLevel()`, and `onLevel` where `quality` is made by a function of yours). The settings say in one line what is reduced now, by the parts' `words`.
+Its figures come with the level, to whoever follows it:
+
+```js
+import { createWorld } from 'roamwright/rendering/world/world.js';
+
+await createWorld({
+  name: 'harbour',
+  people: 0,
+  quality: { ladder: { steps: [{ name: 'boats', settings: [{ boats: 40 }, { boats: 12 }], down: [{ card: 0.2, script: 0.3, loss: 1.1 }] }] } },
+  build(world) {
+    const fleet = { shown: 0, isNear: () => world.camera.position.y < 80 };
+    // the steps it has something to give up for, now or always; and each level's figures, at once and at each change
+    world.followLevel({ boats: () => fleet.isNear() }, ({ boats }) => (fleet.shown = boats));
+  },
+});
+```
+
+What the engine raises follows by itself: people and grass, a town's houses, its traffic, its walkers and its wet streets (`standCityQuarter`, `fillCityStreets`). The settings say in one line what is reduced now, by the parts' `words`.
+
+To measure an example world: `node scripts/world-table.mjs times-square --phone`, then `node tools/quality-table.cjs table`.
 
 With a loop and presets of your own, the ladder goes to the store and to the fit, and `applyQuality` is given its levels:
 
@@ -145,16 +205,35 @@ Noise in one view: 0.936 ms of the card, 0.75 ms of the script, 0.77 of loss. Ov
 - **A smaller picture is a bad bargain.** At 0.85 of each side it gains less than the glow alone and loses ten times as much.
 - **Clouds, the shadow map's size and the far houses are given up for memory** first of all (14, 24 and, before a great city, 48 MB), at Medium.
 
+### What the small worlds lose
+
+The steps below Medium were measured in two example worlds, each from one view: the quay of `modern-town` before evening and the steps of `times-square`. Only what the eye loses was measured there; the milliseconds of these steps are estimates. A dash: not measured.
+
+| Step down, at Low or on the way to it | Desk: the quay | Desk: the square | Phone: the quay |
+| ------------------------------------- | -------------- | ---------------- | --------------- |
+| the passes over the picture           | 18.73          | 21.59            | 18.44           |
+| half of the people about              | 1.79           | 8.11             | 1.58            |
+| houses far off, all steps             | 4.64           | 3.04             | 1.22            |
+| people far off                        | 1.10           | 3.91             | 0.75            |
+| no shadows of the sun, all steps      | 3.64           | 2.65             | 3.43            |
+| clouds and rain, all steps            | 0.85           | 0.00             | 0.80            |
+| the smallest world inside the picture | -              | -                | 1.20            |
+
+The same picture taken twice differs by 1.57 at the quay and by 5.91 on the square, where people and screens never stand still: on the square only the passes and the people about are told from that noise, and at the quay only the passes, the houses, the shadows and, just, the people about.
+
+- **The passes are worth more than all the rest together.** Without them the low sun loses its glow and the picture its depth, and edges are hard. They go at Low alone, with the last step.
+- **How much a crowd is missed is the place's own affair:** at a glance on a full square, hardly on a quay.
+
 ## Ultra: the level that holds nothing back
 
-Low, Medium and High weigh the picture against the frame. Ultra does not: whatever the eye could still tell stands, whatever a frame then costs. Near forms reach six times as far or more, shadows are sharp and wide, every pass works at the picture's own size, all that moves is posed in every frame, and the picture is never drawn smaller. What nobody can see is still left out on every level: what lies behind the eye, or is smaller than a pixel.
+Low, Medium and High weigh the picture against the frame. Ultra does not: whatever the eye could still tell stands, whatever a frame then costs. Houses and cars stand in full however far they are, trees to where a leaf is under a pixel, everybody near by has a head and hands of their own, however many they are, shadows are sharp and wide, every pass works at the picture's own size, all that moves is posed in every frame, and the picture is never drawn smaller. What nobody can see is still left out on every level: what lies behind the eye, or is smaller than a pixel.
 
 **Only the visitor's hand takes it.** `BY_HAND` of `quality-store.js` lists such levels, `LEVELS` those that a page may take by itself, and `CHOICES` both.
 
 | Who could choose a level                                 | What happens with Ultra                                                                              |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | the visitor, in Settings                                 | it is kept with no end date, like every choice                                                       |
-| Automatic, and the ladder between Medium and High        | their highest is High                                                                                |
+| Automatic, and the ladder from Low to High               | their highest is High                                                                                |
 | the guess for a device, a fit kept from an earlier visit | `createQualityStore` gives no such level back, whatever was stored                                   |
 | `?q=` in an address                                      | not taken                                                                                            |
 | the page, while Ultra is on                              | it lowers nothing: no step down, no smaller picture                                                  |

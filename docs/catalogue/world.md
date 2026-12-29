@@ -12,7 +12,7 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 ## A clock for each frame that never jumps and rests while the page is hidden
 
-`createFrameLoop` of `runtime/frames/frame-loop.js`. The animation loop of a world: one step and one drawing per screen refresh, paused while the page is hidden, with the world's step held to a longest one, the script's work watched, and the frame rate read out now and then.
+`createFrameLoop` of `runtime/frames/frame-loop.js`. The animation loop of a world: one step and one drawing per screen refresh, at most sixty a second, paused while the page is hidden, with the world's step held to a longest one, the script's work watched, and the frame rate read out now and then.
 
 ```js
 import { createFrameLoop } from 'roamwright/runtime/frames/frame-loop.js';
@@ -26,7 +26,7 @@ const loop = createFrameLoop({
 loop.frame(0); // or requestAnimationFrame(loop.frame)
 ```
 
-**Gives back:** `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame.
+**Gives back:** `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every refresh, for a tool that times frames, until `uncap(false)`.
 
 ## A cloud drawn over the sky for one scene
 
@@ -235,7 +235,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
@@ -329,7 +329,7 @@ shadows.begin(); // each frame, before anything is drawn
 
 ## A visitor who flies as a bird, seen from behind
 
-`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: `createPlayer` steers it as ever, and it is seen from behind and a little above, beating, gliding, leaning into its turns, stooping and landing on its feet (`motion/animals/steered-bird.js`), by an eye that keeps out of walls (`motion/visitor/following-eye.js`). On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
+`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: `createPlayer` steers it as ever, and it is seen from behind and a little above, beating, gliding, leaning into its turns, stooping and landing on its feet (`motion/animals/steered-bird.js`), by an eye that keeps out of walls (`motion/visitor/following-eye.js`). On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is. Brought down to a ledge, a ridge or the ground and left there it sits, with shut wings, and springs off as soon as it is steered. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
 
 ```js
 import { createPlayer } from 'roamwright/motion/visitor/player.js';
@@ -397,6 +397,21 @@ mirror.draw(0, true, 0); // before each frame: the road's height, whether it is 
 ```
 
 **Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`.
+
+## A world whose steps of quality can be measured
+
+`createWorldTable` of `rendering/world/world-table.js`. What `tools/quality-table.cjs` asks of a world of `createWorld`: the steps of its quality, how to draw with any of them, who is near, and what the page holds in memory. A tool fetches it; a visitor never does.
+
+```js
+import { createWorldTable } from 'roamwright/rendering/world/world-table.js';
+
+const { qualitySteps, memory } = createWorldTable(world);
+const { steps, start, use } = qualitySteps();
+use({ ...start, shadow: 0 }); // the sun's shadows whole, from the next frame on
+memory().textures; // bytes
+```
+
+**Gives back:** `qualitySteps`: `steps`, `start`, `full`, `use(place, share)`, `people()` and `busy()`, as the head of `tools/quality-table.cjs` says of them; `memory`: bytes, as `estimateMemory` reckons them.
 
 ## A world's slow work done by workers
 
@@ -491,15 +506,13 @@ standClosedHouses({ plans: [shed], kit, parent: scene });
 
 ## Buttons on the page for what the keys do
 
-`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
+`pageButtonsHtml` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
 
 ```js
-import { PAGE_ICONS, createPageButtons } from 'roamwright/runtime/pages/page-buttons.js';
+import { PAGE_ICONS, pageButtonsHtml } from 'roamwright/runtime/pages/page-buttons.js';
 
-createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, press: () => {} }] });
+document.body.insertAdjacentHTML('beforeend', pageButtonsHtml([{ id: 'b-settings', name: 'Settings', key: 'O', icon: PAGE_ICONS.settings }]));
 ```
-
-**Gives back:** Hide it with `element.hidden`. **Ends:** `dispose()`.
 
 ## Clouds whose shadows lie under them
 
@@ -673,6 +686,28 @@ import { createFarShadow } from 'roamwright/rendering/shadows/far-shadow.js';
 const far = createFarShadow({ scene, camera, direction, ground: () => 0, config: { half: 900, depth: 3000 }, mapSize: 1024 });
 ```
 
+## Somebody of my own making who stands in a place of my world and turns to whoever comes near
+
+`standPerson` of `rendering/people/standing-person.js`. Somebody of one's own who stands in their place in a world: a guide at a gate, a keeper beside a door, a man by a statue. A worker builds them, their shapes go to the card a part in each frame, nobody walks through them, and they heed what goes on about them. Who they are, where they stand and what they look at is told.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { standPerson } from 'roamwright/rendering/people/standing-person.js';
+
+// `keeper` is one of the people of the worker's `personJobs`; `build` is the `build` of `createWorld`, given the world
+const build = world => {
+  const keeper = standPerson(world, {
+    name: 'keeper',
+    make: bodies => createPerson({ seed: 3, age: 55 }, { bodies }),
+    at: { x: 4, z: -7, yaw: Math.PI },
+    heeds: { near: 3, sights: [{ x: 0, y: 2, z: -30 }] },
+  });
+  return seconds => keeper.update(seconds); // once a frame
+};
+```
+
+**Gives back:** `ready` is kept with them once they stand. `update` goes once a frame: the seconds since the last, and the bodies of whoever moves about. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## Sound: wind, sea, rain, birds, talk and steps
 
 `createWorldSound` of `runtime/sound/world-sound.js`. What a small world sounds like: wind that grows with height and with the speed one flies at, the sea at its shore, rain, talk among the houses by day, songbirds in the open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
@@ -780,7 +815,7 @@ loop.frame(0); // or requestAnimationFrame(loop.frame)
 loop.update(1 / 60); // one step by hand, for a check
 ```
 
-**Gives back:** `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
+**Gives back:** `frame`, `readings`, `rest`, `readOutSoon` and `uncap` as `createFrameLoop` gives them; `update` is one step of the world without its picture; `dispose()` stops listening to the page. **Ends:** `dispose()`.
 
 ## The people of a town of today: they walk, shop, wait, cross, sit and talk
 
@@ -804,7 +839,7 @@ const life = createStreetLife({
 life.update(dt, seconds, false); // each frame, after the traffic's; false by day
 ```
 
-**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `walkers.on` tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of their bodies is made and the card is ready for their heads and their dogs. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## The people of one place in the cast, what they share told once, and a list of them for the page of who is who
 
@@ -822,6 +857,20 @@ castGroup({ title: 'The ford', cast, who: ['ann', ['bob', 'Bob, in his winter co
 ```
 
 **Gives back:** An entry: what somebody is called, what they are in a line, what is told of them, how they look, and what of the shared is different.
+
+## The performance numbers of a whole world
+
+`createWorldReadout` of `rendering/world/world-readout.js`. What the box of numbers of a world reads (`world-edges.js`): the frames its loop counts, the card's own clock while the box is on show, the size of the picture, the memory and the workers.
+
+```js
+import { createWorldReadout } from 'roamwright/rendering/world/world-readout.js';
+import { createWorldLoop } from 'roamwright/runtime/frames/world-loop.js';
+
+const readout = createWorldReadout(world);
+const loop = createWorldLoop({ page, steps: [seconds => console.log(seconds)], render, ...readout.loop });
+```
+
+**Gives back:** `page`: for the `numbers` of `createWorldPage`; `loop`: for `createWorldLoop`.
 
 ## The picture's passes, fetched beside the page and not before it
 
@@ -931,7 +980,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 
@@ -952,7 +1001,7 @@ await traffic.ready;
 const seconds = traffic.update(dt, false);
 ```
 
-**Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `setReach`: `reach` times this, for a slower device. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds.
 
 ## The way of the sun and the moon through a day
 

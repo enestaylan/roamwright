@@ -23,13 +23,19 @@ const MAX_BANK = 0.85, // radians
   QUIET = [9, 26], // seconds a bird stays in the air once it has been put up
   TAKES_WING = [0.12, 1.3], // seconds after a sudden noise in which a bird that stands goes up, at the least and how much longer at the most
   WAVE = 5, // metres a second at which a flock's alarm runs from bird to bird
-  HEARD = 25; // and metres it carries
+  HEARD = 25, // and metres it carries
+  FEARS = [16, 14]; // metres from a bird of prey at which those on the wing turn off, and those that stand go up
+
+/** Metres a bird on the wing goes out of its way, at the most, before a bird of prey. */
+export const STRAYS = 11;
 
 const PERCHED = 0,
   RISING = 1,
   FLYING = 2,
   LANDING = 3;
 
+const from = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z),
+  hunted = (bird, hunter) => !!hunter && from(hunter, bird.perch) < FEARS[1];
 const place = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0, from: 0, to: 0, mix: 0 };
 
 /**
@@ -74,6 +80,9 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
       y: 0,
       z: 0,
       yaw: perches[i]?.yaw ?? 0,
+      ox: 0, // metres it is out of its way
+      oy: 0,
+      oz: 0,
       fresh: true, // not yet drawn once, so where it was is not known
     });
   // the round of the whole of a close flock
@@ -105,6 +114,29 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
   const close = habit === 'flock',
     where = close ? together : wheel;
 
+  // Takes a bird out of the way of one of prey, quickly, and back to its place at its ease. Gives how much it is put out, 0 to 1.
+  function shy(bird, hunter, dt) {
+    let [tx, ty, tz, rate] = [0, 0, 0, 0.6];
+    if (hunter) {
+      const dx = at.x - hunter.x,
+        dy = at.y - hunter.y,
+        dz = at.z - hunter.z,
+        d = Math.hypot(dx, dy, dz);
+      if (d < FEARS[0]) {
+        const far = (STRAYS * (1 - d / FEARS[0])) / Math.max(d, 0.5);
+        [tx, ty, tz, rate] = [dx * far, dy * far * 0.6, dz * far, 3.2 + bird.r];
+      }
+    }
+    const k = 1 - Math.exp(-dt * rate);
+    bird.sx = (tx - bird.ox) * rate; // metres a second
+    bird.sy = (ty - bird.oy) * rate;
+    bird.sz = (tz - bird.oz) * rate;
+    bird.ox += (tx - bird.ox) * k;
+    bird.oy += (ty - bird.oy) * k;
+    bird.oz += (tz - bird.oz) * k;
+    return Math.min(1, Math.hypot(bird.sx, bird.sy, bird.sz) / 4);
+  }
+
   // how hard it beats at a time: a share of the whole stroke
   function effort(bird, t, climb) {
     const n = Math.sin(t * 0.83 * bird.own + bird.ph) * 0.55 + Math.sin(t * 0.37 + bird.wob * 2) * 0.55;
@@ -131,9 +163,9 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
     wide: radius => radius * 1.45,
     /**
      * Flies them on to the time t (seconds) and gives each to `draw(i, place, shade)`: where it is, how it is turned (yaw, pitch nose up, bank its +x side up), and its two rows and
-     * their mixture. `airspeed` as `createBirdFlock`'s update has it.
+     * their mixture. `airspeed` as `createBirdFlock`'s update has it; `hunter` is where a bird of prey is, or null.
      */
-    fly(cx, cy, cz, radius, height, t, airspeed, lens, draw) {
+    fly(cx, cy, cz, radius, height, t, airspeed, lens, draw, hunter = null) {
       const dt = first ? 0 : Math.min(0.1, Math.max(0, t - last)),
         jumped = first || t < last || t - last > 1,
         bob = bobOf(height);
@@ -146,7 +178,7 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
       for (let i = 0; i < count; i++) {
         const bird = birds[i];
         if (bird.perch) {
-          roost(bird, t, lens, jumped);
+          roost(bird, t, lens, jumped, hunter);
           if (bird.state === PERCHED) {
             stand(bird.stands, t);
             place.x = bird.x = bird.perch.x;
@@ -178,10 +210,14 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
         let vx = (ax - at.x) * 10,
           vy = (ay - at.y) * 10,
           vz = (az - at.z) * 10;
-        const beat = effort(bird, t, vy);
-        place.x = at.x;
-        place.y = at.y;
-        place.z = at.z;
+        const put = shy(bird, hunter, dt),
+          beat = Math.max(put, effort(bird, t, vy));
+        vx += bird.sx;
+        vy += bird.sy;
+        vz += bird.sz;
+        place.x = at.x + bird.ox;
+        place.y = at.y + bird.oy;
+        place.z = at.z + bird.oz;
         place.from = ROW.flap + ((((t * tempo * bird.own + bird.ph) % 1) + 1) % 1) * ROW.flaps;
         place.to = ROW.glide + (habit === 'soar' ? 1 : 0.5 - 0.5 * Math.min(1, Math.max(-1, -vy)));
         place.mix = 1 - beat;
@@ -206,15 +242,14 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
     },
   };
 
-  function roost(bird, t, lens, jumped) {
+  function roost(bird, t, lens, jumped, hunter) {
     if (jumped && bird.state !== PERCHED) {
       bird.state = PERCHED;
       bird.wait = Infinity;
     }
     if (bird.state === PERCHED) {
       if (startle > 0 && bird.wait === Infinity) {
-        const d = Math.hypot(lens.x - bird.perch.x, lens.y - bird.perch.y, lens.z - bird.perch.z);
-        if (d < startle && t - alarm > JOIN) {
+        if ((from(lens, bird.perch) < startle || hunted(bird, hunter)) && t - alarm > JOIN) {
           // the first to see him; the rest take it from their neighbours
           alarm = t;
           for (const o of birds)
@@ -233,8 +268,7 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
       }
     } else if (bird.state === FLYING) {
       if (t > bird.wait) {
-        const d = Math.hypot(lens.x - bird.perch.x, lens.y - bird.perch.y, lens.z - bird.perch.z);
-        if (d < startle * 1.3) bird.wait = t + 3 + 5 * random();
+        if (from(lens, bird.perch) < startle * 1.3 || hunted(bird, hunter)) bird.wait = t + 3 + 5 * random();
         else {
           bird.state = LANDING;
           bird.since = t;

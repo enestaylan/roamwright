@@ -21,11 +21,12 @@
  * @param {string | null} [options.key=null] The name under which the count is kept for the next page (`<keep>:arrival`, which the page's first
  *   script reads and shows: `runtime/loading/page-boot.js`). Without it each page counts for itself.
  * @param {() => Storage} [options.storage] Where it is kept.
- * @returns {{ step: (step: number, steps: number, text: string, options?: { isLast?: boolean }) => { step: number, steps: number, share: number },
+ * @returns {{ step: (step: number, steps: number, text: string, options?: { isLast?: boolean, full?: number }) => { step: number, steps: number, share: number },
  *   told: (line: string) => void, end: () => void }}
  *   - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same
  *     words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it
  *     stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left.
+ *     A job that knows how full the bar is, from 0 to 1, tells it as `full`; its words may then change within a step.
  *   - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
  */
 export function createArrivalCount({ key = null, storage = () => sessionStorage } = {}) {
@@ -60,8 +61,9 @@ export function createArrivalCount({ key = null, storage = () => sessionStorage 
     // nothing kept, or nothing to be had
   }
 
-  function step(at, of, text, { isLast = false } = {}) {
-    if (job?.text !== text) {
+  function step(at, of, text, { isLast = false, full } = {}) {
+    const isSameStep = job?.text === text || (full !== undefined && job?.at === at && job.of === of);
+    if (!isSameStep) {
       const isSameJob = job && job.of === of && at > job.at;
       // the first job may be met half done; one that comes after another is one step more, however far it says it is
       here += isSameJob ? at - job.at : here ? 1 : at;
@@ -70,8 +72,9 @@ export function createArrivalCount({ key = null, storage = () => sessionStorage 
       const before = stood;
       stood = Math.max(stood, here);
       all = Math.max(all, here + of - at);
-      if (stood > before) share += ((1 - share) * (stood - before)) / (all - before);
+      if (stood > before && full === undefined) share += ((1 - share) * (stood - before)) / (all - before);
     }
+    if (full !== undefined) share = Math.max(share, full);
     return { step: stood, steps: all, share };
   }
   return {

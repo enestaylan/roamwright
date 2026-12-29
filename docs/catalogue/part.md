@@ -353,7 +353,7 @@ bird.update(1 / 60, { vx: 0, vy: 0, vz: -24, yaw: 0, pitch: 0 }, { isFast: false
 bird.pose; // for `poseBird`; `bird.yaw` the way its nose points, `bird.x`, `bird.y`, `bird.z` how far it is off the place it was steered to
 ```
 
-**Gives back:** The bird: `pose`, for `poseBird`, about the middle of its shoulders; `yaw`, the way its nose points, as a visitor's (0 is -z, growing to the left); `roll`, over 0 its left side is up; `x`, `y`, `z`, metres it is off the place it is steered to; `speed`; the shares 0 to 1 `beating`, `hovering`, `stooping`, `braking`; `strokes`, how many times its wings have come down; `isCircling`; `standing`, 1 once it has landed. And - `update(seconds, way, about)`: `way` is `{ vx, vy, vz, yaw, pitch }`, `about` what is round it: `isFast` whether they hurry, `isLeft` whether nobody steers or looks about, `room` metres to the nearest thing, `over` metres of air under its feet; - `rise()`: it springs off the ground; `join()`: it comes up into sight, in the air; `land()`: it comes down, and stands once there is no more air under it; `settle()`: it is on the wing already.
+**Gives back:** The bird: `pose`, for `poseBird`, about the middle of its shoulders; `yaw`, the way its nose points, as a visitor's (0 is -z, growing to the left); `roll`, over 0 its left side is up; `x`, `y`, `z`, metres it is off the place it is steered to; `speed`; the shares 0 to 1 `beating`, `hovering`, `stooping`, `braking`; `strokes`, how many times its wings have come down; `isCircling`; `standing`, 1 once it has landed. And - `update(seconds, way, about)`: `way` is `{ vx, vy, vz, yaw, pitch }`, `about` what is round it: `isFast` whether they hurry, `isLeft` whether nobody steers or looks about, `room` metres to the nearest thing, `over` metres of air under its feet; - `rise(drop)`: it springs off what is `drop` metres under the place it is steered to, where it sat, or off the ground; `join()`: it comes up into sight, in the air; `land(drop)`: it comes down to there, and stands once there is no more air under it, looking about; `settle()`: it is on the wing already.
 
 ## A blade along a line of my own
 
@@ -3282,21 +3282,32 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
-## A long beard with an outline, or a moustache
+## A loading bar that moves with the time a world really takes
 
-`beardOutline` of `geometry/people/facial-hair.js`. A beard that has a form of its own, and a moustache: what person-hair.js grows for a beard whose row in hair-cuts.js says its `shape`, and for a look with a `moustache`. A short beard is hair of one length and lies as it grows; a long one is combed, and is known by its outline. So here every lock knows where in that outline it ends, and is drawn there from its root in one sweep: down the cheek, over the jaw, forward from the chin and down. The locks lie in layers of all lengths, wind together a little, and dry out toward their ends.
+`createWorldProgress` of `rendering/world/world-progress.js`. How far a world is while it is made: its steps in their words on the loading bar, the bar as full as the time they really take and never at a stand while one of them runs, and how long each took. A device that is slower than thought is seen to be so by its first steps. The times are kept in the browser, so that the next visit's bar goes by those of this device.
 
 ```js
-import { beardOutline } from 'roamwright/geometry/people/facial-hair.js';
+import { createWorldProgress } from 'roamwright/rendering/world/world-progress.js';
+
+const progress = createWorldProgress({ steps: ['land', 'build', 'settling'], words: { land: 'Laying the land', build: 'Building the place' } });
+progress.show({ show: (step, steps, text, { full, until }) => console.log(`${step} of ${steps}, ${text}: ${full} to ${until}`) });
+progress.tell();
+```
+
+**Gives back:** `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands, and the bar is full; `took`: the times.
+
+## A long beard with an outline of my own, or a moustache over it
+
+`beardOutline` of `geometry/people/beard-outline.js`. The outline of a long beard: where a lock ends that springs from a place of the jaw, by a few numbers. The hairs of one that is seen near by are laid to it (facial-hair.js), the closed body it is from afar is hung in it (far-beard.js), and a moustache lies on its face (moustache.js).
+
+```js
+import { beardOutline } from 'roamwright/geometry/people/beard-outline.js';
 import { createHair } from 'roamwright/rendering/people/hair.js';
 
-createHair({ cut: 'short', beardCut: 'broad', moustacheCut: 'handlebar', beardLength: 0.8 }); // as broad as the jaw, its moustache turned up
-createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' }); // drawn to a point under a line of a moustache
-createHair({ cut: 'short', beardCut: 'none', moustacheCut: { long: 30, over: 12, full: 9, sweep: -8 } }); // a heavy moustache alone
-// a spade of one's own: short at the cheeks, long on the chin, cut nearly straight below
+// a spade: short at the cheeks, long on the chin, cut nearly straight below
 const shape = { cheek: 6, jaw: 40, narrow: 0.8, round: 4 };
-createHair({ beardCut: { parts: {}, long: 90, full: 10, bend: 0.75, lift: 0.7, shape } });
-beardOutline(90, shape).low; // how far under the eyes it ends (millimetres), for a chain or a collar worn below it
+createHair({ beardCut: { parts: {}, long: 90, full: 10, bend: 0.75, lift: 0.7, shape }, moustacheCut: 'handlebar' });
+beardOutline(90, shape).low; // how far under the eyes such a beard ends (millimetres), for a chain or a collar worn below it
 ```
 
 **Gives back:** `endOf` by the root and by how deep within the beard the lock lies (0 to 1); `frontAt` how far forward its front stands at a height, `halfAt` half its breadth there.
@@ -3952,18 +3963,29 @@ const post = createPostProcessing({ renderer, camera, scene, fxScene, skyMask, c
 
 **Gives back:** `post` with its targets and materials, and the functions that size, draw and change the chain.
 
+## A picture on the browser's tab for a page or a world
+
+`tabIcon` of `runtime/pages/tab-icon.js`. The small picture on a page's tab: drawn, and written into the page as a data address, so that a browser asks the server for none.
+
+```js
+import { tabIconLink, tabIcon } from 'roamwright/runtime/pages/tab-icon.js';
+
+const link = tabIconLink(tabIcon('tower', { ground: '#1d3b4f', ink: '#ffd577' })); // for a page's head
+```
+
 ## A picture that fits its page and no more pixels than the device can draw
 
-`createViewportSizer` of `rendering/gpu/viewport.js`. The size the picture is drawn at: the page's size, the screen's density and the most pixels a device can afford.
+`createViewportSizer` of `rendering/gpu/viewport.js`. The size the picture is drawn at: the page's own, at the screen's density, and never more than the limit of the device (`runtime/device/picture-limits.js`).
 
 ```js
 import { createViewportSizer } from 'roamwright/rendering/gpu/viewport.js';
 
-const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight, budget: 3.7e6 });
+const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight });
 viewport.resize();
+viewport.setShare(0.75); // from the next sizing on, a level of quality that draws less
 ```
 
-**Gives back:** `drawnSize` gives the picture's size, pixels.
+**Gives back:** `setShare`: the share of each side of the limit that is drawn from the next sizing on; a screen under that keeps its own pixels. `drawnSize`: the picture's size, pixels.
 
 ## A picture that keeps its frame rate on every device
 
@@ -8376,6 +8398,21 @@ dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 
 
 **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
 
+## One person who looks at whoever comes near, greets them, and looks about while nobody does
+
+`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
+
+```js
+import { createAttention } from 'roamwright/motion/people/person-attention.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const guide = createPerson({ seed: 4 }),
+  heeds = createAttention(guide.figure, { seed: 0.4, near: 4, sights: [{ x: 3, y: 5, z: 9 }] });
+// each frame, after the movement: guide.update(seconds); heeds.update(seconds, { visitor: camera.position, others: people.bodies });
+```
+
+**Gives back:** `update` is called after the movement has posed them: `visitor` is where the visitor's eyes are, `others` whoever moves about, their places at their feet and how fast they go. `minds`: whether a visitor has their attention.
+
 ## One picture of many trees from every side, for woods far off
 
 `createTreeImpostorAtlas` of `rendering/batches/tree-impostor-atlas.js`. The pictures far trees are drawn from: each tree of a list seen from eight sides, side by side in one texture that keeps the leaves' cover as it grows small.
@@ -8650,7 +8687,7 @@ quality.settle(); // once the first pictures have been drawn: from here the fram
 const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
-**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`.
+**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool that measures what each gains and loses (`createWorldTable`).
 
 ## Reed walls and thatch for a hut
 
@@ -9061,6 +9098,25 @@ plots.farmedAt(90, 20); // 1 among its fields, 0 in its yard and past its edge
 ```
 
 **Gives back:** `layOut` takes a land's farms; `laid` says whether it has any. `inFarms` says how far a place lies in some plots, 0 to 1, and `within` how far in the land's own; `clearOfYards` how far it lies clear of every yard and garden, 1 everywhere in a land without farms; `farmedAt` how far the parcel it lies on belongs to a farm.
+
+## Small steps of quality all the way from High to Low
+
+`createWholeLadder` of `runtime/device/whole-ladder.js`. The levels all the way from High to Low, one small step of the picture at a time: a ladder between each two presets (`createQualityLadder`), joined at Medium.
+
+```js
+import assert from 'node:assert/strict';
+import { createWholeLadder } from 'roamwright/runtime/device/whole-ladder.js';
+
+const grass = { name: 'grass', settings: [{ grass: 42 }, { grass: 14 }, { grass: 5 }], down: [{ card: 0.3, loss: 3 }, { card: 0.2, loss: 2 }] },
+  glow = { name: 'glow', settings: [{ glow: 1 }, { glow: 0.5 }], down: [{ card: 0.4, loss: 0.3 }] },
+  people = { name: 'people', settings: [{ people: 1 }, { people: 0.5 }], down: [{ card: 1, loss: 5, last: true }] },
+  lamps = { name: 'lamps', settings: [{ lamps: 1 }, { lamps: 0.5 }], down: [{ card: 0.3, loss: 1 }] },
+  ladder = createWholeLadder({ steps: [grass, glow, people, lamps], medium: { grass: 1, people: 0, lamps: 0 } });
+assert.deepEqual(ladder.orders.card, ['low', 'low+card1', 'medium', 'medium+card1', 'high']);
+assert.deepEqual(ladder.figuresOf('low'), { grass: 5, glow: 0.5, people: 0.5, lamps: 0.5 }); // people go at Low itself, with the last step
+```
+
+**Gives back:** One ladder: its `orders` and `names` go from Low to High. `reduced` tells all that a level has at less than High.
 
 ## Smoke, dust and flames by the thousand, moved by the graphics card
 
@@ -10022,6 +10078,21 @@ const words = mixedTownHouse(chance, { share: { stone: 0.9 }, colours: { tiles: 
 ```
 
 **Gives back:** What `oldTownHouse` takes besides its place and size. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## The houses, streets and people of a world follow its level of quality
+
+`createWorldLevels` of `rendering/world/world-levels.js`. What of a world follows its level of quality: whoever raises a part of it says which steps of the ladder the part has something to give up for, and is told each level from then on. A step that nothing in the view would feel is no answer to a slow frame, and Automatic passes it over.
+
+```js
+import { createWorldLevels } from 'roamwright/rendering/world/world-levels.js';
+
+const levels = createWorldLevels();
+levels.follow({ houses: true, mirror: () => env.wet > 0 }, ({ reach }) => view.setReach(reach));
+levels.tell({ reach: 0.7, mirror: false }); // the level that was taken
+levels.idle(); // ['people', 'crowd', 'mirror']: nobody walks here, and no street shines now
+```
+
+**Gives back:** `follow`: `parts` by the names of the steps, each true or a function that says whether there is something to give up now; `told` gets the figures of the level (`QUALITY_LEVELS`), at once and at each change; `crowds`: whom it has in the streets (`createCrowdSystem`), for a tool that weighs what the eye loses; what comes back ends it. `crowds()`: those of all. `idle`: the steps of `FOLLOWED_STEPS`, and others that were followed, with nothing to give up now.
 
 ## The inside of a cave, with its mouth, that people walk and sit in
 

@@ -19,7 +19,7 @@ export const views = [
  * Places kept free for who stands there, by name: `x` and `z`, and the way they face, radians from south towards east. `statue-man` is on the flat of
  * the square, 2.6 m from the north-west corner of the plinth, with the statue at his shoulder; nobody walks nearer to him than `free` metres.
  */
-export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, yaw: Math.PI - 0.35, free: 0.7 } };
+export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, yaw: Math.PI - 0.95, free: 0.7 } };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;
