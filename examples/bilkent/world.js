@@ -111,7 +111,8 @@ function build(world) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
     trees = plantCampus(world, isOpen, kept);
-  const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
+  const closed = closedPlans(Object.keys(BUILDINGS)),
+    shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
@@ -151,7 +152,7 @@ function build(world) {
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids, ...solidsOfRows(furnished, { heightAt: land.groundAt })], { room: 0.2 });
   // the library is not walked into yet, but it is lit till late
-  const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
+  const lit = [...plans, ...closed.filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
@@ -170,10 +171,12 @@ function build(world) {
     ball = createGameBall(group, kit.inside.cloth);
   let stands = false,
     drawn = 0;
-  Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]).then(() => (stands = true));
+  shut.update(world.camera, world.quality?.getLevel().reach);
+  Promise.all([shut.settled(), trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
+    shut.update(world.camera, world.quality?.getLevel().reach);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));

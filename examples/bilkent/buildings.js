@@ -19,14 +19,12 @@ import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
-import * as nanotam from './buildings/nanotam.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
 import * as sb from './buildings/sb.js';
 import * as laboratories from './buildings/sn-sl.js';
 import * as sportsHall from './buildings/sports-hall.js';
-import * as su from './buildings/su.js';
 import * as t from './buildings/t.js';
 import * as v from './buildings/v.js';
 
@@ -47,14 +45,12 @@ export const BUILDINGS = {
   l,
   marmara,
   mescit,
-  nanotam,
   'rectorate-ea': rectorate,
   sa,
   saygun,
   sb,
   'sn-sl': laboratories,
   'sports-hall': sportsHall,
-  su,
   t,
   v,
 };
