@@ -562,7 +562,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
-**Shown by:** [bilkent/life/worker.js](../../examples/bilkent/life/worker.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
 ## An outline cut into convex pieces, or by another outline
 
