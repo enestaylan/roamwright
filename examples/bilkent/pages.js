@@ -85,6 +85,32 @@ const PLACES = [
     ],
   },
   {
+    slug: 'sn',
+    name: 'SN',
+    native: 'SN Binası',
+    title: 'The SN building at Bilkent University in 3D',
+    description:
+      'Step inside SN, the small two-storey science building south of SA on Bilkent’s main campus. See its laboratories, offices and seminar room in 3D.',
+    text: [
+      'SN is the narrow, pale building on the walk behind SA. It has two floors under a flat roof, and its door faces the walk.',
+      'The hall takes up the whole front of the house. From there a corridor runs along the west windows, past the laboratories on the ground floor. Take the stair for the seminar room and the offices.',
+      'The interior is a reconstruction based on photographs of nearby university buildings. The arrangement of rooms is approximate.',
+    ],
+  },
+  {
+    slug: 'sl',
+    name: 'SL',
+    native: 'SL Binası',
+    title: 'The SL building at Bilkent University in 3D',
+    description:
+      'Walk through SL, the long science building south of SA at Bilkent University, with its physics and chemistry laboratories, classrooms and computers in 3D.',
+    text: [
+      'SL lies beside SN, behind SA. Steps lead up to the main door. A second door is near the east end, where the path from SA meets the wall.',
+      'A long corridor joins the two. The large rooms are on its south side: benches with sockets for physics, islands with sinks and glassware for chemistry, and a classroom with long rows of desks. Upstairs there is a computer room.',
+      'The interior is a reconstruction based on photographs of nearby university buildings. The arrangement of rooms is approximate.',
+    ],
+  },
+  {
     slug: 'nanotam',
     name: 'NANOTAM',
     native: 'Nanoteknoloji Araştırma Merkezi',

@@ -1,5 +1,5 @@
 /**
- * Benches with cases, shelves, taps and basins, fume cupboards, optical tables, microscopes, glassware and a safety shower.
+ * Benches with cases, shelves, taps and basins, benches on legs with sockets in their aprons, fume cupboards, optical tables, microscopes, glassware and a safety shower.
  * Gas cylinders mount against a wall. Put an inspection station on a table and stand the process cabinet and wet bench on the floor.
  *
  * ```js
@@ -10,6 +10,7 @@
  * buildThing(new GeometryBuilder(), 'processTool', { lines: 4 });
  * buildThing(new GeometryBuilder(), 'inspectionStation', { color: 0x984035 });
  * buildThing(new GeometryBuilder(), 'wetBench', { wide: 2 });
+ * buildThing(new GeometryBuilder(), 'socketBench', { wide: 2.4, frame: { sockets: 3 } });
  * ```
  *
  * @level whole
@@ -20,7 +21,7 @@ import { steelCase } from './desk-parts.js';
 import { sinkTop } from './kitchen-parts.js';
 import { instrumentCase } from './instrument-parts.js';
 import { bottleBands, regulator, sightGlass, vacuumChamber } from './process-parts.js';
-import { drawnCabinet, drenchShower, serviceShelf, serviceTaps, tubeRack } from './lab-parts.js';
+import { drawnCabinet, drenchShower, serviceShelf, serviceTaps, socketFrame, tubeRack } from './lab-parts.js';
 import { holedSlab, microscopeBody, rodMount, stoutLegs } from './optics-parts.js';
 import { sheetTop } from './tube-parts.js';
 import { vessel } from './vessel-parts.js';
@@ -59,6 +60,14 @@ export const LABORATORY = {
       top: { ...top, places: [[-0.9, 0.42], [0.9, 0.42], [-0.9, -0.42, Math.PI], [0.9, -0.42, Math.PI]] }, // prettier-ignore
       shelf: { part: serviceShelf, on: 'top.top', deep: 0.34, high: 0.72, color: null },
       taps: { ...taps, on: 'top.places' },
+    },
+  },
+  socketBench: {
+    title: 'Bench for experiments with sockets in its apron',
+    usual: { wide: 1.8, deep: 0.75, high: 0.9 },
+    recipe: {
+      frame: { part: socketFrame },
+      top: { part: sheetTop, on: 'frame.top', ...FITTED, thick: 0.03, corner: 0.004, color: 0xe6e2d6, edge: 0x8a5a34 },
     },
   },
   labSink: {

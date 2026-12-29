@@ -160,7 +160,7 @@ const plan = hallOnlyPlan({
 }); // as `readBuilding` takes it
 ```
 
-**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js).
+**Gives back:** A plan, as `readBuilding` takes it.
 
 ## A ledge, an eave or a base that goes round a corner
 

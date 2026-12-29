@@ -16,30 +16,14 @@ const WHITE = 0xe6e4de,
   LINEN = 0xc5b99f,
   GRANITE = { surface: 'granite', colour: 0xaca59c, wear: 0.18 };
 
-// Leave the wall beside the board for the screen. The desks face an inner partition, clear of the windows along the east wall.
-const SEMINAR = [
-  {
-    thing: 'tubeTable',
-    told: { wide: 1.4, deep: 0.55, top: { color: WHITE } },
-    ...{ along: [0.5, 0.68], rows: [3, 3], beside: 0.42, aisle: 0.92 },
-    seats: ['shellChair', { shell: LINEN }],
-    ...{ sides: 1, many: 2, askew: 0.4 },
-    bears: [['papers', -0.55, 0.15], ['openBook', 0.43, 0.2]], // prettier-ignore
-    laid: 0.32,
-  },
-  { thing: 'whiteboard', against: 'back', along: 0.66, off: 0, up: 0.9, told: { written: 0.5 } },
-  { thing: 'rollScreen', against: 'back', along: 0.22, off: 0 },
-  { thing: 'lectern', against: 'back', along: 0.84, off: 1 },
-];
-const seminar = { use: SEMINAR, serves: 'seminarRoom', sign: 'Seminer Odası' },
-  uses = {
-    ...USES,
-    meetingRoom: { use: 'meetingRoom', sign: 'Toplantı Odası', along: 0.32 },
-    office: { ...USES.office, sign: 'Ofis' },
-    northTalk: { ...seminar, towards: '-z' },
-    southTalk: { ...seminar, towards: '+z' },
-    kitchenette: { use: 'kitchenette', sign: 'Çay Ocağı', along: 0.28 },
-  };
+const uses = {
+  ...USES,
+  meetingRoom: { use: 'meetingRoom', sign: 'Toplantı Odası', along: 0.32 },
+  office: { ...USES.office, sign: 'Ofis' },
+  northTalk: { ...USES.seminarDesks, towards: '-z' },
+  southTalk: { ...USES.seminarDesks, towards: '+z' },
+  kitchenette: { use: 'kitchenette', sign: 'Çay Ocağı', along: 0.28 },
+};
 
 const STAIRS = [{ area: [-16.8, -4.5, -10.9, -1.1], up: '-x', turns: 1, surface: 'granite', colour: 0x827d76 }],
   MAIN = { at: [0, 0], wide: 1.8, high: 2.4, leaves: 2, name: 'main', look: { panes: true, of: 'iron' } },

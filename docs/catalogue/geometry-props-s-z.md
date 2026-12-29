@@ -624,7 +624,7 @@ const table = into.build();
 - `geometry/props/hall-kinds.js`: The recipes of what stands in a guards' hall, an armoury and a tomb: a rack with its swords, a shield, a helmet, a post to strike at, a fireplace, a coffin of stone and the dead in a shroud.
 - `geometry/props/hall-room-kinds.js`: The recipes of what gives a hall of several storeys its shape: a wall with round heads in tiers, a tall window, a skylight, the edge of a gallery and a round stair, and the green that stands and hangs in it; each may be set down by its name in a plan.
 - `geometry/props/kitchen-kinds.js`: The recipes of a large kitchen's things: a stove with pots on it, a worktop, a sink, a hood, wire shelves, a refrigerator, and the machines of one that feeds hundreds.
-- `geometry/props/lab-kinds.js`: Benches with cases, shelves, taps and basins, fume cupboards, optical tables, microscopes, glassware and a safety shower.
+- `geometry/props/lab-kinds.js`: Benches with cases, shelves, taps and basins, benches on legs with sockets in their aprons, fume cupboards, optical tables, microscopes, glassware and a safety shower.
 - `geometry/props/left-kinds.js`: The recipes of what people leave behind them in a house of today: coats on their pegs and over a chair, umbrellas in a stand by the door.
 - `geometry/props/lift-kinds.js`: The recipes of lifts as one sees them from a floor, with the plate one calls them by and the number over the door.
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.

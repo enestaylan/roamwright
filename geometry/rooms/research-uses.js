@@ -1,7 +1,8 @@
 /**
  * Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes.
  * In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas
- * cylinders at a wall too. The kitchenette is for the break between shifts.
+ * cylinders at a wall too. In the physics laboratory a class sits at benches in rows, facing the board, with the instruments in glazed cupboards
+ * along the walls. The kitchenette is for the break between shifts.
  *
  * ```js
  * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
@@ -16,7 +17,7 @@
  * ```
  *
  * @level place
- * @need a clean room with a gowning room, a wet laboratory or an office kitchenette
+ * @need a clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette
  * @module
  */
 
@@ -24,6 +25,8 @@ const cylinders = [
   { thing: 'gasBottle', against: ['back', 'left', 'right'], along: 0.08, off: 0 },
   { thing: 'gasBottle', next: 0.09, told: { color: 0x627262, high: 1.33, valve: 0xa04037, reading: 0.32 } },
 ];
+
+const BEECH = 0xb07a3c;
 
 const inspection = {
   thing: 'steelTable',
@@ -123,6 +126,34 @@ export const RESEARCH = {
     },
     { thing: 'glassCabinet', against: 'front', along: 0.94 },
     { thing: 'drenchShower', against: 'front', along: 0.04, off: 0.1 },
+  ],
+  physicsLab: [
+    {
+      thing: 'socketBench',
+      along: [0.5, 0.62],
+      rows: [3, 4],
+      beside: 0.04,
+      aisle: 1.05,
+      way: 0.9,
+      seats: 'highStool',
+      sides: 1,
+      many: 2,
+      askew: 0.6,
+      bears: [
+        ['oscilloscope', -0.6, -0.4],
+        ['powerSupply', 0.55, -0.45],
+        ['circuitBoard', 0.05, 0.1],
+        ['papers', -0.5, 0.5],
+      ],
+      laid: 0.55,
+      left: { many: 0.7, of: [['openBook'], ['papers'], ['book']] },
+      down: { many: 0.2, of: [['dayPack', { color: 0x2d3a4a }]] },
+    },
+    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.5, off: 0, up: 0.9, told: { written: 0.6 } },
+    { thing: 'socketBench', against: 'back', along: 0.78, off: 1, bears: [['laptop', -0.4, 0.1], ['oscilloscope', 0.5, 0]], least: 45 }, // prettier-ignore
+    ...['left', 'right'].map(against => ({ thing: 'glassCabinet', against, along: 0.5, every: 1.02, told: { color: BEECH } })),
+    { thing: 'coatRail', against: ['front', 'back'], along: 0.75, off: 0, up: 0.75, told: { wide: 1.6, coats: { there: 0.4 } } },
+    { thing: 'wasteBin', against: 'front', along: 0.05 },
   ],
   kitchenette: [
     {

@@ -1,6 +1,7 @@
 /**
  * What a laboratory has beside its benches and cases: the shelf for reagents that stands along a bench, its taps for gas and water, the cabinet whose air is drawn
- * off behind a sliding pane, a rack of glass tubes, and the shower one steps under when something was spilt. All but the shower and the cabinet stand on a top.
+ * off behind a sliding pane, a rack of glass tubes, and the shower one steps under when something was spilt. A frame of square legs with sockets in its apron
+ * bears the top of a bench for experiments. All but the frame, the shower and the cabinet stand on a top.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -11,7 +12,7 @@
  * ```
  *
  * @level part
- * @need a fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower
+ * @need a fume cupboard, a reagent shelf, the legs of a bench with sockets, gas taps, a rack of test tubes, an emergency shower
  * @module
  */
 import { definePart } from '../builder/assemble.js';
@@ -25,6 +26,7 @@ const WHITE = 0xdfe2e0,
   DARK = 0x26282a,
   GLASS = 0xcfdcdc,
   GREEN = 0x2f8a57,
+  BROWN = 0x4a2f22,
   WARM_WHITE = 0xfff4e0,
   JETS = [0xd9b52c, 0x3f8f4e, 0x3f6fae], // gas, water and air by the colours their levers have
   INKS = [0x7a3f8f, 0x2f7fb0, 0xc2572e, 0x4f9a4a, 0xd0b13a];
@@ -238,6 +240,59 @@ export const tubeRack = definePart(
       });
     }
     return { tubes: places.map(([px, pz]) => standAt(own, [px, thick + long, pz], tube, tube)) };
+  },
+);
+
+/**
+ * The frame of a bench for experiments: four square legs, an apron between them under the top, and sockets in it along both long sides. What lies on it may
+ * be of any stuff. Joints: `top` and `feet`.
+ */
+export const socketFrame = definePart(
+  'socketFrame',
+  {
+    wide: [1.8, 0.4, 6, 'm'],
+    deep: [0.75, 0.3, 3, 'm'],
+    high: [0.9, 0.3, 1.6, 'm'], // to the top of what lies on it
+    thick: [0.03, 0, 0.2, 'm'], // of what lies on it
+    leg: [0.06, 0.02, 0.2, 'm'], // across one
+    apron: [0.14, 0.05, 0.4, 'm'], // how high it is
+    inset: [0.02, 0, 0.4, 'm'], // how far in from the edge of the top the frame stands
+    sockets: [2, 0, 12], // along each long side
+    of: ['iron'],
+    color: [BROWN],
+    plate: [WHITE], // of the sockets
+  },
+  (into, own) => {
+    const { wide, deep, high, thick, leg, apron, inset, sockets, of, color, plate, detail } = own,
+      [x, z, under] = [wide / 2 - inset, deep / 2 - inset, high - thick],
+      face = z - 0.006, // the apron lies a little behind the legs
+      size = Math.min(0.08, apron * 0.62),
+      feet = [-1, 1].flatMap(s => [-1, 1].map(t => [s * (x - leg / 2), 0, t * (z - leg / 2)]));
+    if (leg >= Math.min(x, z)) throw new Error(`socketFrame: legs ${leg} m across leave nothing between them.`);
+    within(into, of, own, builder => {
+      const { casing } = metalBench(builder, own, color);
+      for (const [px, , pz] of feet) casing([px - leg / 2, 0, pz - leg / 2], [px + leg / 2, under, pz + leg / 2], { against: UNDER });
+      for (const s of [-1, 1]) {
+        casing([leg - x, under - apron, Math.min(s * face, s * (face - 0.022))], [x - leg, under, Math.max(s * face, s * (face - 0.022))]);
+        casing([Math.min(s * x, s * (x - 0.022)), under - apron, leg - z], [Math.max(s * x, s * (x - 0.022)), under, z - leg]);
+      }
+    });
+    if (sockets && detail < 2)
+      within(into, 'polished', own, builder => {
+        const { casing } = metalBench(builder, own, plate),
+          dark = metalBench(builder, { ...own, detail: 2 }, DARK).casing,
+          y = under - apron / 2;
+        for (let i = 0; i < sockets; i++)
+          for (const s of [-1, 1]) {
+            const at = ((i + 0.5) / sockets - 0.5) * 2 * (x - leg),
+              [near, far] = [face, face + 0.005].map(v => s * v);
+            casing([at - size / 2, y - size / 2, Math.min(near, far)], [at + size / 2, y + size / 2, Math.max(near, far)]);
+            if (detail) continue;
+            const hole = s * (face + 0.0056);
+            dark([at - size * 0.24, y - size * 0.24, Math.min(far, hole)], [at + size * 0.24, y + size * 0.24, Math.max(far, hole)]);
+          }
+      });
+    return { top: standAt(own, [0, under, 0], wide, deep), feet: feet.map(place => standAt(own, place)) };
   },
 );
 

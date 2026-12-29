@@ -78,6 +78,33 @@ export const INDOORS_HERE = {
     ...[0, 3].map(storey => ({ storey, room: 'tea', does: { drink: 4, chat: 3, phone: 2 }, many: 1, hours: COFFEE })),
     ...alongAll([4, 3, 2, 3, 2]),
   ],
+  // SN, then SL
+  'sn-sl': [
+    [
+      { storey: 0, room: 'wetLab', ...STUDENT_LAB, share: 0.4 },
+      { storey: 0, room: 'openLab', ...STUDENT_LAB, share: 0.25 },
+      { storey: 1, room: 'seminar', ...lesson(0.4, 2) },
+      ...offices(['southOffice'], 1, 1),
+      ...waits(['hall'], 0, 0.3),
+      { storey: 1, room: 'hall', ...FEW, seats: ['shellChair'] },
+      { storey: 1, room: 'tea', does: { drink: 4, chat: 3, phone: 2 }, many: 1, hours: COFFEE },
+      ...alongAll([2, 2]),
+    ],
+    [
+      { storey: 0, room: 'physics', ...lesson(0.5, 0) },
+      { storey: 0, room: 'chemistry', ...STUDENT_LAB, share: 0.35 },
+      { storey: 0, room: 'lessons', ...lesson(0.4, 1) },
+      { storey: 1, room: 'research', ...STUDENT_LAB, share: 0.3 },
+      { storey: 1, room: 'seminar', ...FEW },
+      { storey: 1, room: 'computers', does: 'study', many: 4, hours: STUDY },
+      ...offices(['westOffice', 'eastOffice'], 0, 1),
+      ...offices(['westOffice', 'cornerOffice'], 1, 1),
+      ...waits(['hall'], 0, 0.4),
+      { storey: 1, room: 'hall', ...FEW, seats: ['shellChair'] },
+      { storey: 1, room: 'tea', does: { drink: 4, chat: 3, phone: 2 }, many: 2, hours: COFFEE },
+      ...alongAll([4, 3]),
+    ],
+  ],
   'a-h-ma': alongAll([22, 18, 14, 8]),
   l: alongAll([16, 10]),
   'rectorate-ea': alongAll([0, 12, 8, 6, 12, 8, 10, 4]).slice(1),
@@ -168,7 +195,8 @@ export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
 
 // All of a house, however many storeys it has; `teachers` are how many hold a lesson there at once.
 const all = (name, { teachers = 0, ...house }) => {
-  const rows = INDOORS_HERE[name];
+  const told = INDOORS_HERE[house.file ?? name],
+    rows = house.file ? told[house.part] : told;
   return {
     ...{ name, ...house, usual: name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT },
     teachers: Object.fromEntries(TEACHERS.map((look, i) => [look, Math.ceil((teachers - i) / TEACHERS.length)])),
@@ -233,6 +261,8 @@ export const HOUSES_WITH_PEOPLE = [
   all('rectorate-ea', { most: 550, teachers: 28 }),
   all('sa', { most: 240, teachers: 4 }),
   all('ab', { most: 80, teachers: 2 }),
+  all('sn', { file: 'sn-sl', part: 0, most: 30, teachers: 1 }),
+  all('sl', { file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
   all('sb', { most: 420, teachers: 16 }),
   all('b', { most: 290, teachers: 6 }),
   all('t', { most: 250, teachers: 8 }),

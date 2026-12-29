@@ -30,6 +30,8 @@ export const views = [
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5, place: 'Hukuk Fakültesi (B)' },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9, place: 'Fen Fakültesi' },
   { name: 'ab', place: 'AB', eye: [-149.6, 2.4, 119.3], look: [-162.2, 5.5, 112.7], hour: 10, fly: true },
+  { name: 'sn', place: 'SN', eye: [-91, 1.8, 188], look: [-83.5, 3, 198.7], hour: 10, fly: true },
+  { name: 'sl', place: 'SL', eye: [-68.5, 1.8, 188.6], look: [-60, 4, 200], hour: 10, fly: true },
   { name: 'nanotam', place: 'NANOTAM', eye: [-189, 2.35, 197], look: [-174.3, 5, 184.5], hour: 15, fly: true },
   { name: 'unam', place: 'UNAM (SU)', eye: [-116, 2.7, 119], look: [-105.2, 6.5, 130.8], hour: 10, fly: true },
   {

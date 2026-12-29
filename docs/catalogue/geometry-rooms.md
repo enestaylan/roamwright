@@ -75,9 +75,9 @@ dustHeap(room, { x: 1, z: 1, r: 0.8, high: 0.3, seed: 4 });
 
 **Gives back:** `stoneTone(x, y, z, dust, gain)`: the stone's linear colour at a point. `stoneSheet(room, across, up, at, options)`: a rough sheet through the points `at` gives. `archedWall(room, wall)`: a wall of blocks with an arch. `etchedPlate(room, plate)`: a smoothed plate with signs in it. `dustHeap(room, heap)`: a low mound.
 
-## A clean room with a gowning room, a wet laboratory or an office kitchenette
+## A clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette
 
-`researchFittings` of `geometry/rooms/research-uses.js` ([Groups and places](place.md)). Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes. In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas cylinders at a wall too. The kitchenette is for the break between shifts.
+`researchFittings` of `geometry/rooms/research-uses.js` ([Groups and places](place.md)). Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes. In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas cylinders at a wall too. In the physics laboratory a class sits at benches in rows, facing the board, with the instruments in glazed cupboards along the walls. The kitchenette is for the break between shifts.
 
 ```js
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';

@@ -23,10 +23,12 @@ test('equipment, including the handles and regulator, fits at each distance', ()
     { thing: 'processTool' },
     { thing: 'inspectionStation' },
     { thing: 'wetBench' },
+    { thing: 'socketBench' },
+    { thing: 'socketBench', told: { wide: 2.6, deep: 0.9, frame: { sockets: 4 } } },
     { thing: 'warningPlate', joint: 'middle' },
     ...researchFittings(),
   ]) {
-    const { wide, deep, high, back } = roomOf(THINGS[thing], told),
+    const { wide, deep, high, back = deep / 2 } = roomOf(THINGS[thing], told),
       foot = at === 'ceiling' ? -high : joint === 'middle' ? -high / 2 : 0,
       low = [-wide / 2, foot, -back],
       top = [wide / 2, foot + high, deep - back];
@@ -48,6 +50,7 @@ test('the rooms of a research building keep their work stations and leave the wa
   for (const [use, needs] of Object.entries({
     cleanRoom: ['inspectionStation', 'microscope', 'wetBench', 'processTool', 'highStool'],
     wetLab: ['gasBottle', 'wetBench', 'microscope'],
+    physicsLab: ['socketBench', 'highStool', 'glassCabinet', 'whiteboard'],
     gowningRoom: ['lockers', 'shoeRack', 'coatRail', 'changingBench'],
     kitchenette: ['teaUrn', 'steelSink', 'refrigerator'],
   })) {
