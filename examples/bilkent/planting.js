@@ -57,9 +57,9 @@ const SINGLES = {
   blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
 };
 
-// Allow for the low, spreading boughs of conifers on both sides of a shelter.
+// Allow for the low, spreading boughs of maples and conifers on both sides of a shelter.
 const BOUGH_REACH = 2.8,
-  fullBoughs = new Set(['blackPine', 'cedar', 'blueSpruce']),
+  fullBoughs = new Set(['blackPine', 'cedar', 'blueSpruce', 'maple']),
   nearShelter = insideFootprints(
     STOPS.flatMap(({ shelters }) =>
       shelters.map(({ x, z, nx, nz, form }) =>

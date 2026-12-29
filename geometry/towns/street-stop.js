@@ -12,7 +12,7 @@
  * buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
  * const form = { roof: 'arched', ribs: 3, frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
  * const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
- * const areas = stopPaving(frame, form, (x, z) => x * 0.05); // for layGround
+ * const areas = stopPaving(frame, form, (x, z) => x * 0.05, { sides: 1, rear: 1.2 }); // for layGround
  * const [pad] = areas;
  * faces.place({ ...frame, y: pad.y });
  * buildStop(faces, form);
@@ -328,6 +328,7 @@ function footprint({ x, z, ax, az, nx, nz }, left, right, back, front) {
  * @param {object} [options.paving] Surface, colour and wear of the graded strips. Defaults to the concrete of the slab.
  * @param {object} [options.verge] Surface at the ends of the slab, up to the start of the approach. Defaults to the paving.
  * @param {number[]} [options.setbacks=[0,0]] Metres the walk narrows past each end of the slab. The verge curves out to meet it.
+ * @param {number} [options.rear=0] Metres of verge behind the screen to grade back to the land.
  * @param {number} [options.sides=0] Metres to grade out at either end. Leave at zero for adjoining shelters.
  * @returns {object[]} Areas for `layGround`. The first is the slab, with the height `y` at which to place the frame.
  */
@@ -335,7 +336,7 @@ export function stopPaving(
   frame,
   form,
   heightAt,
-  { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, sides = 0, paving = PAD, verge = paving, setbacks = [0, 0] } = {},
+  { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, rear = 0, sides = 0, paving = PAD, verge = paving, setbacks = [0, 0] } = {},
 ) {
   const { long, deep } = { ...STOP_FORM, ...form },
     left = -long / 2 - ends[0],
@@ -343,12 +344,12 @@ export function stopPaving(
     reach = deep / 2 + apron,
     y = heightAt(frame.x + frame.nx * reach, frame.z + frame.nz * reach),
     points = footprint(frame, left, right, -reach, reach),
-    outer = footprint(frame, left - sides, right + sides, -reach, reach + approach),
+    outer = footprint(frame, left - sides, right + sides, -reach - rear, reach + approach),
     areas = [{ ...PAD, points, y }];
 
   // Mitre the corners so both slopes reach the same height on their common diagonal.
   // Narrow courses keep the triangles close to the walking height even on a coarse grid.
-  const count = Math.ceil(Math.max(approach, sides) / 0.4);
+  const count = Math.ceil(Math.max(approach, sides, rear) / 0.4);
   function grade(start, end, east, south, material, setback) {
     const across = (index, t) => points[index].map((v, i) => v + (outer[index][i] - v) * t),
       origin = points[start],
@@ -357,7 +358,7 @@ export function stopPaving(
       const from = i / count,
         to = (i + 1) / count;
       // Curve the verge into the walk without changing the grade on the mitre.
-      if (material !== paving && approach > 0) {
+      if (setback !== undefined && material !== paving && approach > 0) {
         const front = t => {
             const offset = Math.min(approach * t, setback * sstep(0, 1, t));
             return [points[end][0] + east * t + frame.nx * offset, points[end][1] + south * t + frame.nz * offset];
@@ -370,6 +371,7 @@ export function stopPaving(
     }
   }
   if (approach > 0) grade(2, 3, frame.nx * approach, frame.nz * approach, paving);
+  if (rear > 0) grade(0, 1, -frame.nx * rear, -frame.nz * rear, verge);
   if (sides > 0) {
     grade(0, 3, -frame.ax * sides, -frame.az * sides, verge, setbacks[0]);
     grade(1, 2, frame.ax * sides, frame.az * sides, verge, setbacks[1]);
