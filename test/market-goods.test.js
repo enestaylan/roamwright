@@ -8,7 +8,16 @@ import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { shareOut, shopArcade } from '../geometry/premises/shop-arcade.js';
 import { displayShelves, GOODS, shelfGoods } from '../geometry/props/goods-shelves.js';
 import { MARKET } from '../geometry/props/market-kinds.js';
-import { FORM_NAMES, formShape, labelSpan, OUTLINE_STEPS, outlineAt, outlineTable, STOCK_FORMS } from '../geometry/props/stock-forms.js';
+import {
+  FORM_NAMES,
+  formShape,
+  labelAcross,
+  labelSpan,
+  OUTLINE_STEPS,
+  outlineAt,
+  outlineTable,
+  STOCK_FORMS,
+} from '../geometry/props/stock-forms.js';
 import { gatherStock, tellRow } from '../geometry/props/stock-rows.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { MALL_USES } from '../geometry/rooms/mall-uses.js';
@@ -264,5 +273,15 @@ test('a freezer is well filled, and its goods stay under the lids', () => {
       const [, [, top]] = boxOf(row);
       assert.ok(top > 0.88 - 0.2 && top < 0.88 - 0.04, `they reach ${top.toFixed(2)} m, the rim is at 0.88 m`);
     }
+  }
+});
+
+test('nearly all of a label is read from before a good, whatever its form', () => {
+  for (const name of FORM_NAMES) {
+    const { round } = STOCK_FORMS[name],
+      sharp = 1 - 2 / round,
+      seen = labelAcross(0.86, sharp) - labelAcross(-0.86, sharp); // what lies further out is seen too aslant
+    assert.ok(seen > 0.85, `${name} shows ${seen.toFixed(2)} of its label`);
+    assert.ok(Math.abs(labelAcross(0, sharp) - 0.5) < 1e-9 && labelAcross(0.5, sharp) > labelAcross(0.3, sharp));
   }
 });

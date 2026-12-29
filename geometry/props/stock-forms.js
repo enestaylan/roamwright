@@ -58,6 +58,15 @@ export function labelSpan({ line }) {
 /** Over how much of its round a good wears a label's breadth, radians: what a buyer reads at a glance. Its edges go on behind that. */
 export const WORN_OVER = 0.62 * Math.PI;
 
+/**
+ * Where on its label's breadth a point of a good's front lies: round goods show it bent round them, flat ones all of it.
+ *
+ * @param {number} x Across the front, -1 at its left edge, 1 at its right.
+ * @param {number} sharp 0 for a round good to 1 for a box, as `outlineTable` has it.
+ * @returns {number} 0 to 1 within the label; past them its edge goes on.
+ */
+export const labelAcross = (x, sharp) => 0.5 + (Math.asin(Math.max(-1, Math.min(1, x))) / WORN_OVER) * (1 - sharp) + (x / 2) * sharp;
+
 /** The forms in the order in which their outlines stand in the painter's table. */
 export const FORM_NAMES = Object.freeze(Object.keys(STOCK_FORMS));
 
@@ -135,9 +144,8 @@ export function formShape({ line, round }, sides = 12) {
       paint.push(...words);
       return position.length / 3 - 1;
     },
-    // boxes wear their label on each side anew
-    across = ([x, z, nx, nz]) =>
-      round === Infinity ? 0.5 + (x * nz - z * nx) / 2 : 0.5 + Math.asin(Math.max(-1, Math.min(1, nx))) / WORN_OVER;
+    // boxes wear their label on each side anew, the others round their front
+    across = ([x, z, nx, nz]) => (round === Infinity ? 0.5 + (x * nz - z * nx) / 2 : labelAcross(x, 1 - 2 / round));
   for (let k = 0; k + 1 < line.length; k++) {
     const [[y0, w0, cover], [y1, w1]] = [line[k], line[k + 1]],
       slope = (w0 - w1) / 2 / Math.max(1e-3, y1 - y0),
