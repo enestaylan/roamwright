@@ -36,7 +36,7 @@ const rows = bankReeds({ box: [-40, 40, 10, 24], ground: heightAt, wet: (x, z, y
 
 ## A clipped hedge along a path, a bush in flower or ivy up a wall
 
-`hedgeAlong` of `geometry/plants/plant-ways.js` ([Parts](part.md)). The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. Worker-safe.
+`hedgeAlong` of `geometry/plants/plant-ways.js` ([Parts](part.md)). The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. All the green about a house from rows of data is `plantOut` (`geometry/plants/house-green.js`). Worker-safe.
 
 ```js
 import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
@@ -348,6 +348,24 @@ const tree = partsGeometry(near);
 ```
 
 **Gives back:** Parts for instancing or impostor capture.
+
+## Hedges and shrubs round a house from rows of data
+
+`plantOut` of `geometry/plants/house-green.js` ([Groups and places](place.md)). All the green about a house from rows of data: hedges along lines, thujas, bushes and clipped shrubs one by one, with what of them stands in one's way. Worker-safe.
+
+```js
+import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
+
+const list = createPlantList();
+const solids = plantOut(list, [
+  { hedge: [[0, 0], [8, 0], [9, 5]], wide: 0.8, tall: 1.7, leaf: 0x38492a },
+  { shrub: 'thuja', leaf: 0x5a6a35, places: [[-2, 1, 1.1, 2.6]] },
+]);
+solids.length; // three: the two lengths of the hedge and the thuja
+```
+
+**Gives back:** What stands in the way of whoever walks there, for `addHouses`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## How an oak or a cedar grows, in numbers, to make another tree from
 

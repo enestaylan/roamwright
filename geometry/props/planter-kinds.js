@@ -1,5 +1,5 @@
 /**
- * The recipes of what stands planted before a door or on a sill.
+ * The recipes of what stands planted before a door or on a sill, and what is kept clipped in a garden's own earth.
  *
  * @level whole
  * @module
@@ -11,6 +11,7 @@ import { clippedPlant, planter } from './planter-parts.js';
  * @type {Object<string, { title: string, usual?: object, recipe: object }>}
  */
 export const PLANTED = {
+  clippedBush: { title: 'Clipped bush in the ground', recipe: { plant: { part: clippedPlant } } },
   planter: {
     title: 'Stone planter with a clipped spiral',
     usual: { wide: 0.9, high: 0.7 },

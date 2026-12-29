@@ -18,6 +18,7 @@ import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
 import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { plans } from '../buildings.js';
+import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { crossings } from '../ground.js';
@@ -322,7 +323,8 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     };
   });
 
-  const onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
+  const guests = guestsOutside(landAt),
+    onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
     inside = createOutlineField([...walls, ...waters]),
     ramps = flights.filter(f => f.isRamp && f.y0 !== undefined && f.y1 !== undefined).map(layRamp),
     edges = createOutlineField([
@@ -338,7 +340,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ? onFlight({ ...flight, count: 4, seed: i, at: ON_STEPS, minutes: [2, 7] })
         : [],
     ),
-    reserved = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
+    reserved = [...parts, guests].flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
     posts = OUTDOOR_POSTS.flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
     atDoors = doorGroups({
       doors: gatheringDoors,
@@ -347,11 +349,11 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       reserved,
       keeps: 2,
       seed: 713,
-      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...standing, ...posts],
+      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...standing, ...posts],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     });
-  const blocks = [...bars, ...standing],
+  const blocks = [...bars, ...guests.blocks, ...standing],
     walking = besideRoads(groundAt).map(part => ({ ...part, blocks, isFree: (x, z) => inside(x, z) < 0 }));
-  return [...parts, ...walking, ...atDoors];
+  return [...parts, ...walking, ...atDoors, guests];
 }
