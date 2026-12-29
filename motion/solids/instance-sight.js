@@ -9,7 +9,10 @@
  * @need a camera that does not film into a tree
  * @module
  */
+import { clamp } from '../../math/numbers/scalar.js';
 
+const NEARBY = 24, // metres about an eye within which plants are gathered,
+  AGAIN = 12; // and how far it goes before they are gathered anew
 const CROWN_SLICES = 8; // vertical bands for real-tree radial crown profiles
 
 function computeHeightSlices(geometry, cx, cz, y0, y1) {
@@ -94,8 +97,8 @@ function sphereFromMatrices(geometry, matrices, count) {
  * @param {object} [options]
  * @param {number} [options.widthFraction=0.7] The share of a crown's breadth that counts as solid.
  * @param {number} [options.nearSubject=0.6] Metres about the subject within which nothing counts.
- * @returns {object} `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, and `clear` for a place that is
- *   left.
+ * @returns {object} `add` a mesh, `obstructed` for a line of sight, `around` for a camera's own place, `crowns` for the eye behind a visitor who flies
+ *   (`createVisitorBird`'s `spaces.crowns`), told a function that gives the space's id, and `clear` for a place that is left.
  */
 export function createInstanceSight({ widthFraction = 0.7, nearSubject = 0.6 } = {}) {
   const bySpace = new Map(), // space id -> [entry]
@@ -273,8 +276,67 @@ export function createInstanceSight({ widthFraction = 0.7, nearSubject = 0.6 } =
     return false;
   }
 
+  // The plants of a space as `createCrowns` tells of a world's, for the eye behind a visitor who flies: those about it are gathered every few metres of its way, and only they are asked.
+  function crownsIn(spaceId) {
+    const near = []; // [x, foot, z, breadth's scale, height's scale, body] of each
+    let from = null,
+      atX = NaN,
+      atY = 0,
+      atZ = 0;
+    function gather(x, y, z) {
+      near.length = 0;
+      from = spaceId();
+      atX = x;
+      atY = y;
+      atZ = z;
+      for (const list of listsFor(from) ?? [])
+        for (const { mesh, matrices: placed, count: many, sphere, body } of list) {
+          const bounds = mesh ? mesh.boundingSphere : sphere,
+            count = mesh ? mesh.count : many;
+          if (!count || !bounds || Math.hypot(bounds.center.x - x, bounds.center.y - y, bounds.center.z - z) > bounds.radius + NEARBY)
+            continue;
+          const matrices = mesh ? mesh.instanceMatrix.array : placed;
+          for (let i = 0; i < count * 16; i += 16) {
+            const dx = matrices[i + 12] - x,
+              dz = matrices[i + 14] - z;
+            if (dx * dx + dz * dz > NEARBY * NEARBY) continue;
+            const wide = Math.hypot(matrices[i], matrices[i + 1], matrices[i + 2]),
+              tall = Math.hypot(matrices[i + 4], matrices[i + 5], matrices[i + 6]),
+              foot = matrices[i + 13];
+            if (y - foot - body.top * tall > NEARBY || foot - y > NEARBY) continue;
+            near.push([
+              x + dx + matrices[i] * body.x + matrices[i + 8] * body.z,
+              foot,
+              z + dz + matrices[i + 2] * body.x + matrices[i + 10] * body.z,
+              wide,
+              tall,
+              body,
+            ]);
+          }
+        }
+    }
+    return {
+      distance(x, y, z, far = NEARBY) {
+        if (!(Math.hypot(x - atX, y - atY, z - atZ) < AGAIN) || from !== spaceId()) gather(x, y, z);
+        let nearest = Math.min(far, NEARBY - AGAIN);
+        for (let i = 0; i < near.length; i++) {
+          const [px, foot, pz, wide, tall, body] = near[i],
+            low = body.from * tall,
+            high = body.top * tall,
+            rise = y - foot,
+            level = clamp(rise, low, high) / tall,
+            round = (body.slices ? sliceRadiusAt(body, level, level) : body.r) * wide,
+            aside = Math.hypot(x - px, z - pz) - round;
+          nearest = Math.min(nearest, Math.hypot(Math.max(0, aside), Math.max(0, low - rise, rise - high)));
+        }
+        return nearest;
+      },
+    };
+  }
+
   return {
     add: addSightPlants,
+    crowns: crownsIn,
     bindGroup,
     obstructed: plantInTheWay,
     around: plantAround,

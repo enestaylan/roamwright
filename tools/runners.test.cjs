@@ -609,6 +609,7 @@ test('remote-runner waits for the quiet file inside its turn and ignores idle br
   fs.writeFileSync(quiet, '');
   fs.symlinkSync(path.resolve(TOOLS_DIR, '..'), path.join(root, 'roamwright'), 'dir');
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub('curl', '#!/bin/sh\n'); // the stand-in for the page's server answers
   stub('python3', `#!/bin/sh\n[ "$1" = "-c" ] && { echo 45678; exit 0; }\n[ "$1" = "-" ] && exit 0\n/bin/sleep 60\n`);
   stub('node', `#!/bin/sh\n[ -d ${quote(turn)} ] && [ ! -e ${quote(quiet)} ] && echo node-ok >>${quote(log)}\nexit 0\n`);
   stub(
@@ -1332,6 +1333,7 @@ test('a measurement asked for here goes to the second Mac when this one is busy 
   fs.writeFileSync(path.join(gameTools, 'probe.cjs'), '');
   fs.symlinkSync(path.resolve(TOOLS_DIR, '..'), path.join(root, 'roamwright'), 'dir');
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
+  stub('curl', '#!/bin/sh\n'); // the stand-in for the page's server answers
   stub('top', "#!/bin/sh\nfor i in 1 2 3; do printf 'CPU usage: 60.0%% user, 30.0%% sys, 10.0%% idle\\n'; done\n");
   stub('node', `#!/bin/sh\necho node-here >>${quote(log)}\nexit 0\n`);
   stub('rsync', `#!/bin/sh\necho rsync >>${quote(log)}\nexit 1\n`);

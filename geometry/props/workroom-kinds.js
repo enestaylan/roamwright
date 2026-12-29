@@ -9,6 +9,7 @@ import { FITTED } from './craft.js';
 import { backrest, cushion, legs } from './furniture-parts.js';
 import { boardCeiling } from './ceiling-parts.js';
 import { hangingHoop } from './hoop-parts.js';
+import { glowGlobe } from './light-parts.js';
 import { armMicrophone, equipmentFrame, instrumentCase, rackUnit, sliderDesk } from './instrument-parts.js';
 import { longBench, receptionFront, shapedTable, till } from './meeting-parts.js';
 import { plankTop } from './plank-top.js';
@@ -63,6 +64,18 @@ export const WORKROOM = {
     recipe: {
       hoop: { part: hangingHoop, strips: 1, strip: 0.09, thick: 0.08, loose: 0, seats: 8, cords: 4, cord: 0.014, lit: false },
       candles: { part: candle, on: 'hoop.seats', high: 0.14, thick: 0.034 },
+    },
+  },
+  bulbHoop: {
+    takesRoom: ({ wide = 1.4, high = 0.03 }) => ({ wide: wide + 0.1, deep: wide + 0.1, high }), // its bulbs stand out past it
+    title: 'Hoop with small bulbs',
+    hangs: true,
+    bars: false,
+    flame: { size: 0.02, light: 0.16, tint: [1, 0.86, 0.66] },
+    usual: { wide: 1.4, color: 0x26282b },
+    recipe: {
+      hoop: { part: hangingHoop, strips: 1, strip: 0.035, thick: 0.03, loose: 0, seats: 10, cords: 4, cord: 0.008, lit: false, of: 'iron' },
+      bulbs: { part: glowGlobe, on: 'hoop.seats', wide: 0.1, cap: 0.45, color: 0x26282b },
     },
   },
   oscilloscope: { title: 'Oscilloscope', recipe: { case: { part: instrumentCase } } },
