@@ -8,7 +8,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { PLAYGROUND } from './playground.js';
-import { SLOPE_BEDS } from './slope.js';
+import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
 
 const read = readMapLine,
   PINES = { blackPine: 1 },
@@ -112,21 +112,6 @@ const UNDER = [
   { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
 ];
 
-/** Trees known one by one, `x,z` each, and how large: those with dark red leaves in the car parks. */
-export const SINGLES = [
-  { kind: 'redPlum', at: '283,-534', size: 0.7 },
-  { kind: 'redPlum', at: '300,-524', size: 1.02 },
-  { kind: 'redPlum', at: '309,-615', size: 0.82 },
-  { kind: 'ash', at: '299.5,-533', size: 0.62 },
-  { kind: 'ash', at: '290,-615.5 295,-615', size: 0.4 },
-  { kind: 'ash', at: '281,-440 298,-440', size: 0.3 },
-  { kind: 'redPlum', at: '286.5,-393', size: 0.86 },
-  { kind: 'redPlum', at: '300.5,-383', size: 1 },
-  { kind: 'ash', at: '296,-394 302.5,-393.5 285,-383', size: 0.5 },
-];
-
-const SINGLE_TREES = SINGLES.flatMap(({ kind, at, size }) => read(at).map(([x, z]) => ({ kind, x, z, size })));
-
 /**
  * All that grows here.
  * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
@@ -140,7 +125,7 @@ export function quarterPlants(place) {
     underGlass = SLOPE_BEDS.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() })),
     low = [...shrubs.filter(shrub => !isSand(shrub)), ...underGlass];
   return {
-    trees: [...trees, ...SINGLE_TREES],
+    trees: [...trees, ...LOT_ISLANDS.flatMap(island => island.trees)],
     low: low.map(({ x, z, size }) => ({ x, z, size, kind: 'underwood', turn: random() * 6.28 })),
   };
 }
