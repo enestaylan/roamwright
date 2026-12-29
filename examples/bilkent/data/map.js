@@ -4,7 +4,8 @@
  *
  * Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0), which holds
  * for this file. Taken in December 2026. Changed: fewer points; the widths of ways and how many steps a flight has, where the map does not
- * tell them, by the gaps between the beds and by the length of the flight.
+ * tell them, by the gaps between the beds and by the length of the flight;
+ * the road between 44. and 46. Lojman bent by up to 5 m, to pass between the houses it cuts on the map.
  * @module
  */
 
@@ -470,7 +471,7 @@ export const ROADS = [
     width: 6,
     line: '449.7,-1142.9 477,-1153.6 496.4,-1162.7 506.1,-1166.2 514.4,-1165 533.6,-1166.7 545.7,-1171.3 554.8,-1180.6 560.6,-1195.2 589.2,-1302.6 588,-1313.5 582.1,-1330.8 623.6,-1363.6',
   },
-  { width: 6, line: '203.5,-564.5 206.1,-546.8 201,-530.1 196.5,-518.5 196.5,-505.9' },
+  { width: 6, line: '203.5,-564.5 207.7,-552 208.3,-543 206,-535.5 202.6,-527 197.6,-517.5 196.5,-505.9' },
   {
     width: 6,
     line: '626.9,201.8 620.9,208.7 611.8,213 593.1,217.1 562.5,221.7 546.9,229.5 533.7,245 521.8,271.4 512.6,312.9 499.8,362.6 498.9,373.1 503.5,391.3 516.8,455.6 522.7,508.5 521.8,525.8 509.9,545.9 497.6,562.3 493,578.7 486.1,626.6 494.4,644.3 512.6,679.4 516.8,697.2 513.1,728.2 507.6,764.2 515.8,784.3 546,825.3 564.3,842.2 583.9,852.7 604.5,865.9 615,877.8 619.6,888.7 622.3,924.7 630.6,951.6 637.9,980.8 659.2,1036.4',

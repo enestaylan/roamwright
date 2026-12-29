@@ -82,6 +82,13 @@ const NOSE = 2.62, // metres from the middle of a bay to where its line ends
   EVERY = 11; // metres from one to the next
 // A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
 const BED = 0.6; // metres from its middle to its side
+// Two rows that meet at a corner have the noses of the one within the bays of the other.
+const isInBay = (x, z) =>
+  BAYS.some(bay => {
+    const [dx, dz] = [x - bay.x, z - bay.z],
+      [wx, wz] = bay.way;
+    return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
+  });
 const between = [];
 for (const { x, z, way } of BAYS) {
   if (!isNear([x, z], 420)) continue;
@@ -90,7 +97,7 @@ for (const { x, z, way } of BAYS) {
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
     continue;
   const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED });
-  if (stood) between.push(stood);
+  if (stood && !isInBay(...stood)) between.push(stood);
 }
 const isLamp = i => i % 4 === 2;
 /** The young trees of the car parks, and the lamps that stand between them, `[x, z]`. */
