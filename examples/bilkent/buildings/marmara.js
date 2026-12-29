@@ -25,12 +25,12 @@ const seats = (across, colour) => ({
   sides: 2,
   told: { wide: 2.6 },
   bears: [
-    ['tableStand', 0.1, 0, { yaw: Math.PI / 2 }, 1],
-    ['mealTray', -0.62, 0.42],
-    ['usedTray', 0.02, 0.42],
-    ['mealTray', 0.62, 0.42],
-    ['mealTray', -0.3, -0.42, { yaw: Math.PI }],
-    ['usedTray', 0.4, -0.42, { yaw: Math.PI }],
+    ['tableStand', 0.1, 0, {}, 1],
+    ['mealTray', -0.62, 0.56],
+    ['usedTray', 0.02, 0.56],
+    ['mealTray', 0.62, 0.56],
+    ['mealTray', -0.3, -0.56, { yaw: Math.PI }],
+    ['usedTray', 0.4, -0.56, { yaw: Math.PI }],
   ],
   laid: 0.32,
 });

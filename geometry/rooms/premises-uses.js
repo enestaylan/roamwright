@@ -19,7 +19,7 @@ const STEEL = { of: 'iron', color: 0xb9bec2, wear: 0 };
 
 // Trays as people set them down, and as they leave them, on both sides of a table.
 const MEALS = [-0.62, 0.02, 0.64].flatMap(u =>
-  [-1, 1].map(side => [side * u > 0.3 ? 'usedTray' : 'mealTray', u, side * 0.42, { yaw: side > 0 ? 0 : Math.PI }]),
+  [-1, 1].map(side => [side * u > 0.3 ? 'usedTray' : 'mealTray', u, side * 0.57, { yaw: side > 0 ? 0 : Math.PI }]),
 );
 
 // What each dish costs, on the ledge before the wells.
@@ -32,7 +32,7 @@ const CARDS = [-0.8, -0.42, 0.05, 0.4, 0.78].map((u, i) => ['standingCard', u, 0
   ];
 
 // On every table, whether anybody has eaten there or not.
-const STANDS = [['tableStand', 0.02, 0, { yaw: Math.PI / 2 }, 0.9]];
+const STANDS = [['tableStand', 0.02, 0, { deep: 0.1 }, 0.9]]; // along the middle, between the trays
 
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
