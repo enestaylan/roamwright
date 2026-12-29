@@ -6,7 +6,7 @@ title: How Roamwright is put together
 
 Read this if you want to build a world of your own on Roamwright, or change the engine itself. If you want to begin at once, follow [Make a world](make-a-world.md) and come back. It says what each part is for, who may use whom, and which few rules hold everywhere. The [API reference](https://enestaylan.github.io/roamwright/docs/) tells you about each function, and the [examples](https://enestaylan.github.io/roamwright/) show them.
 
-The world can be any place: a real city, a town of long ago, a land that never was. The engine knows how to build a house, a horse, a river, a crowd. It does not know which house stands where, or who lives in it. That is yours to say.
+The world can be any place: a real city, a town of long ago, a land that never was. The engine knows how to build a house, a horse, a river, a crowd. It does not know which house stands where, or who lives in it. That is yours to say. So a world is a thin wrapper around Roamwright: the engine gives all the building blocks, on six levels of abstraction, and the less a world has to write, the better the engine is.
 
 ## Levels, and how a component is used
 
