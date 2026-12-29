@@ -16,7 +16,10 @@ import { FIRE } from './street-kinds.js';
 import { stoneCoffin } from './tomb-parts.js';
 import { vessel } from './vessel-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what stands in a guards' hall, an armoury and a tomb, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const HALL = {
   armsRack: { title: 'Rack of arms', recipe: { frame: { part: armsFrame }, arms: { part: hungTool, on: 'frame.pegs' } } },
   pegRail: {

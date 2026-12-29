@@ -19,7 +19,7 @@ const HEMP = [0.36, 0.3, 0.2],
   SPAR = 0x7d6850; // oiled fir, greyed by the weather
 /** The colour of a vessel's masts and yards, linear: her spec's `spar`, or that of common fir. */
 const sparOf = spec => C(spec.spar ?? SPAR);
-/** How broad a bolt of sailcloth is, and the doubled strip where two are sewn together, in metres. */
+/** How broad a bolt of sailcloth is, and the seam, the doubled strip where two are sewn together, in metres. */
 const CLOTH = 0.66,
   SEAM = 0.035;
 /** Metres: how far a square sail's head hangs before the middle of its yard, how far each cloth puffs out between its two seams, and how

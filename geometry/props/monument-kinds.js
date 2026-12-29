@@ -33,7 +33,10 @@ const roomOfBase = told => {
   };
 };
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what stands in squares to be looked at, without its figure, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const MONUMENT = {
   monumentBase: {
     title: 'What a statue stands on',

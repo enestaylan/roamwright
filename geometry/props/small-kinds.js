@@ -34,7 +34,10 @@ import { clothDoll, ragBeast } from './toy-parts.js';
 import { woundBand } from './worn-parts.js';
 import { STREET } from './street-kinds.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What lies about on a table or a shelf. */
+/**
+ * What lies about on a table or a shelf.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const SMALL = {
   book: { title: 'Book', recipe: { book: { part: book } } },
   openBook: { title: 'Open book', recipe: { book: { part: openBook } } },
