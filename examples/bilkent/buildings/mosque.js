@@ -7,9 +7,9 @@
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import * as inside from '../mosque-inside.js';
 
-const STONE = { surface: 'travertine', colour: 0xe1dcd1, wear: 0.15 },
-  CONCRETE = { surface: 'concrete', colour: 0xa9a8a2, wear: 0.2 },
-  BRONZE = 0xb39a58,
+const STONE = { surface: 'travertine', colour: 0xe7ecf6, wear: 0.15 },
+  CONCRETE = { surface: 'concrete', colour: 0xc3d6e9, wear: 0.2 },
+  BRONZE = 0xc1b18a,
   TIMBER = 0xa87442,
   PALE = 0xc6c7bf, // weathered metal of the roofs round the court
   BLACK = 0x34363a,
@@ -18,9 +18,9 @@ const STONE = { surface: 'travertine', colour: 0xe1dcd1, wear: 0.15 },
   DROP = 0.36,
   // The pebble courses run towards the door. Narrow transverse drains interrupt them between the tree beds.
   COURT_FLOOR = {
-    ...PAVING, stripes: null, colour: 0xb4b6b8, wear: 0.16, seed: 2,
+    ...PAVING, stripes: null, colour: 0xc6c9cc, wear: 0.16, seed: 2,
     inlays: [
-      ...[-7.5, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 7.5].map(x => ({ line: [[x, -45.9], [x, -31.95]], wide: 0.155, surface: 'gravel', colour: 0xfaf7ec, wear: 0.12 })), // prettier-ignore
+      ...[-7.5, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 7.5].map(x => ({ line: [[x, -45.9], [x, -31.95]], wide: 0.155, surface: 'gravel', colour: 0xfffdf8, wear: 0.07 })), // prettier-ignore
       ...[-1, 1].flatMap(side => [-1, 1].map(end => ({
         line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
         wide: 0.18, ...GRANITE,
@@ -85,7 +85,7 @@ export default {
     ceiling: { surface: 'paint', colour: 0xe8e2d4 },
     lamps: { every: 4.2, colour: 0xffe0b0, power: 0.55 },
     door: { color: 0x6b4526 },
-    rail: { high: 1, colour: 0xb4ab98, hand: 0x7d5733, filled: true },
+    rail: { high: 1, colour: 0xd1dce6, hand: 0xb4b7b6, filled: true },
     dressing: null,
   },
   storeys: [
@@ -148,7 +148,7 @@ export default {
                 handle: 'pull',
                 grip: 1.19,
                 straps: 0.85,
-                fret: { each: 0.23, broad: 0.018, wood: 0xf0b870 },
+                fret: { each: 0.23, broad: 0.018, wood: 0xffd197 },
               },
             },
             { to: 'west stairs', at: [-6, -21.4], wide: 1.4, leaves: 2 },
@@ -312,8 +312,8 @@ export default {
               rings: 7,
               braced: true,
               broad: 0.12,
-              colour: 0x9c844e,
-              glass: 0x273f60,
+              colour: 0x9f9270,
+              glass: 0x384e68,
               glow: 0.4,
               panes: [
                 [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
@@ -381,7 +381,7 @@ export default {
     wall: STONE,
     thick: 0.5,
     windows: null,
-    crown: { kind: 'parapet', high: 0.45, out: 0.05, surface: 'stone', colour: 0xcabfa8 },
+    crown: { kind: 'parapet', high: 0.45, out: 0.05, ...STONE },
   },
   fronts: [
     { near: [0, 14.05], storeys: [0], windows: slots(4.6, 8.4, 19.7, 23.5) },
@@ -412,7 +412,7 @@ export const around = {
         { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.2 }, { from: 31.6, to: 32.4, wide: 0.64 }] }, // prettier-ignore
       ],
       balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
-      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x746648, ends: 'crescent' },
+      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x615f57, ends: 'crescent' },
     },
   ],
   eaves: [
@@ -426,8 +426,8 @@ export const around = {
     },
   ],
   walls: [
-    // The court's facing splays back to the frame of the wooden doors.
-    { line: [[9.85, -29.3], [-9.85, -29.3]], high: 6.65, thick: 0.7, ...STONE, colour: 0xe7ebf3, cap: null, openings: [{at: [0, -29.3], wide: 2.84, to: 2.92, splay: 0.84}] }, // prettier-ignore
+    // The facing stops at the paving so the top of a buried sill cannot show through the landing.
+    { line: [[9.85, -29.3], [-9.85, -29.3]], high: 6.65, thick: 0.7, ...STONE, sunk: 0, cap: null, openings: [{at: [0, -29.3], wide: 2.84, to: 2.92, splay: 0.84}] }, // prettier-ignore
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
@@ -438,11 +438,12 @@ export const around = {
     { line: [wing(5.15, WING), [14.05, -30.35]], high: 2.7, ...STONE, openings: [{ at: [17.5, -31], wide: 1.6, to: 2.2 }] },
   ],
   colonnades: [0, 4.2].flatMap(foot =>
-    both([[COURT.x - 0.05, 0]]).map(([x]) => ({
-      line: [[x, -30], [x, -47.2]], // prettier-ignore
-      ...{ foot, high: foot ? 3.1 : 3.62, every: 4.3, pair: 1.25 },
-      column: { kind: 'slant', broad: 0.3, deep: 0.9, slant: (Math.sign(x) * Math.PI) / 4 },
-      beam: { high: foot ? 0.3 : 0.58, deep: 0.9 },
+    // The centre is a passage from the garden. The upper piers stand behind the closed parapet.
+    both([[10.82, 0]]).map(([x]) => ({
+      line: [[x, COURT.south], [x, COURT.north]], // prettier-ignore
+      ...{ foot, high: foot ? 3.1 : 3.55, every: 11.4, overhang: 3.95 },
+      column: { kind: 'slant', broad: 2.8, deep: foot ? 0.54 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
+      beam: { high: foot ? 0.58 : 0.36, deep: 1.36 },
       ...CONCRETE,
     })),
   ),
@@ -468,8 +469,10 @@ export const around = {
         [16, -44.6],
       ],
     },
+    // The skew of each pier brings its courtyard face 33 cm towards the prayer hall.
+    { thing: 'stoneBench', wide: 2.64, deep: 0.42, stone: 0xbec9d3, places: both([[9.91, -33.97, -Math.PI / 2], [9.91, -42.57, -Math.PI / 2]]) }, // prettier-ignore
     { thing: 'brimBasin', wide: 1.7, y: -DROP, deep: 7.25, high: 0.1, rim: 0.085, color: BLACK, places: both([[5.65, -38.6]]) },
-    { thing: 'drumSeat', wide: 0.34, y: -DROP, high: 0.49, of: 'polished', color: BLACK, places: both([-34.85, -36.35, -37.85, -39.35, -40.85, -42.35].map(z => [7.06, z])) }, // prettier-ignore
+    { thing: 'drumSeat', wide: 0.34, y: -DROP, high: 0.49, of: 'polished', color: 0x565c62, places: both([-34.85, -36.35, -37.85, -39.35, -40.85, -42.35].map(z => [7.06, z])) }, // prettier-ignore
     { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'stone', color: 0xc9c3b4, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
     {
       thing: 'wallName',
@@ -477,7 +480,7 @@ export const around = {
       high: 0.235,
       of: 'glow',
       stroke: 0.2,
-      color: 0xffe7b2,
+      color: 0xb7aa91,
       y: 5.35,
       places: [[0, COURT.south - 0.7, Math.PI]],
     },
@@ -503,7 +506,7 @@ export const trees = [
 const put = (x, z, y) => [x, y, z];
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'way', eye: [-46, 1.7, -46], look: [0, 7, -14] },
+  { name: 'way', eye: [-54, 1.7, -35], look: [0, 9, -25] },
   { name: 'air', eye: [-46, 34, -78], look: [4, 4, -22] },
   { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
   { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
@@ -511,6 +514,7 @@ export const views = [
   { name: 'court', eye: [-3.6, 1.7 - DROP, -35.35], look: [1.25, 2.45, -30] },
   // Between the basin and the paths across the middle of the court.
   { name: 'courtyard axis', eye: [-2.75, 1.7 - DROP, -42.9], look: [0, 3.1, -29.3] },
+  { name: 'court side', eye: [2.4, 1.7 - DROP, -36.15], look: [10.4, 2.6, -39.5] },
   { name: 'walk', eye: [-12.2, 1.7, -46], look: [-9, 1.8, -30] },
   { name: 'bier court', eye: [16, 1.7, -32], look: [22, 1.6, -46] },
   { name: 'minaret', eye: [23.5, 1.7, -19.5], look: [17.6, 13, -14.95] },
@@ -534,6 +538,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
+  'the pier sections, bench lengths and the overhang of the galleries',
   'the tree species, planter depths and spacing of the pebble courses and drains',
   'the height of the three entrance steps, their returns round the court and the handrails at their ends',
   'where the slots are, the rooms of the north block, the rooms beside the portal',

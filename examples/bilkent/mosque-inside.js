@@ -542,18 +542,11 @@ export const LANDING = [
   at('exitSign', both([[4, -51.1, WEST]]), { y: 2.35 }),
 ];
 
-/** The covered walks round the court: seats of stone between the piers, and at the wall what a walk has. */
-export const WALK = [
-  at(
-    'stoneBench',
-    row(-32.73, -44.47, 4).map(z => [11.05, z, EAST]),
-    { wide: 2.04, deep: 0.45, stone: STEEL },
-  ),
-  at('wasteBin', [[13.6, -29.6]], { wide: 0.34, high: 0.6, color: STEEL }),
-];
-/** The western walk has a wall behind it, open to the way from outside half along it; the eastern one is open to the garden. */
+/** The court side of the piers carries the seats. The western walk also has a wall facing them. */
+export const WALK = [at('wasteBin', [[13.6, -29.6]], { wide: 0.34, high: 0.6, color: STEEL })];
 export const WEST_WALK = [
-  ...mirroredThings(WALK).map(each => ({ ...each, places: each.places.filter(([, z]) => Math.abs(z + 38.6) > 2.4) })),
+  ...mirroredThings(WALK),
+  at('stoneBench', [[-13.28, -34.3, EAST], [-13.28, -42.9, EAST]], { wide: 2.64, deep: 0.42, stone: 0xbec9d3 }), // prettier-ignore
   at(
     'framedPicture',
     [-31.2, -34.95, -42.45, -46.2].map(z => [-13.58, z, EAST]),
