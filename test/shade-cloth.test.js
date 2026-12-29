@@ -51,6 +51,17 @@ test('the cloth of an awning has the pattern asked for', () => {
   assert.ok(colours('edged').other < colours('edged').own);
 });
 
+test('a tent stands on a leg at each corner and has nothing in its middle', () => {
+  const { position } = parasol({ sides: 4, reach: 2.1, height: 2.2, legs: true }),
+    feet = new Set();
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = position.slice(i, i + 3);
+    if (y < 1.5) feet.add([Math.sign(x), Math.sign(z)].join());
+    if (y < 1.5) assert.ok(Math.hypot(x, z) > 1.95 && Math.hypot(x, z) < 2.17);
+  }
+  assert.equal(feet.size, 4);
+});
+
 test('what is lettered on a parasol lies on its hem, on every side', () => {
   const o = { sides: 4, reach: 2, height: 2.3, hem: 0.24, turn: 0.4 },
     [bare, lettered] = [parasol(o), parasol({ ...o, hemColour: [0, 0.1, 0], words: { text: 'CAFE' } })],

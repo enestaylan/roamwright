@@ -14,6 +14,7 @@ const GRANITE = 0xb9b5ab,
   WOOD = 0x4a3322,
   CREAM = C(0xe9e4d3),
   CLOTH = C(0x1f3d2c), // of the hem
+  BLUE = C(0x1f4f96),
   stone = { kind: 'wedgeBench', left: 0, paint: GRANITE };
 
 // how far from the middle of a thing people keep, metres
@@ -42,6 +43,9 @@ const STANDING = [
     { kind: 'tables', x, z, form: 'square', size: 0.8, seats: 4, chair: 'slats', colour: WOOD, top: WOOD, isStone: false, ...wrap(0.3 + i * 0.21) }, // prettier-ignore
     { kind: 'parasol', x: x + 0.08, z: z + 0.05, sides: 4, reach: 1.95, height: 2.3, rise: 0.6, hem: 0.24, vented: true, colours: [CREAM], hemColour: CLOTH, words: { text: 'BILKENT', high: 0.13 }, pole: 'metal', ...wrap(0.4 + i * 0.13) }, // prettier-ignore
   ]),
+  // a students' club under its blue tent, on the way to Marmara's upper door
+  { kind: 'parasol', x: 108.6, z: -184.4, legs: true, sides: 4, reach: 2.1, height: 2.15, rise: 0.75, hem: 0.26, colours: [BLUE], pole: 'metal', ...wrap(1.5) }, // prettier-ignore
+  { kind: 'tables', x: 108.5, z: -184.4, form: 'square', size: 0.8, seats: 2, chair: 'slats', colour: 0xd8d8d4, top: 0xe4e2dc, isStone: false, ...wrap(1.5) }, // prettier-ignore
   ...readMapLine(LAMPS).map(([x, z]) => ({ kind: 'globe', globes: 2, colour: CAST, up: 3.7, x, z, ...wrap(TILT) })),
   { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
   { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 7, ...wrap(2.6) },
