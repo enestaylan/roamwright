@@ -76,3 +76,41 @@ test('the campus shuttle still runs past the library and turns back at the north
   for (const { x, z } of STOPS) assert.ok(Math.abs(nearestOnLine(RING, x, z).away - 3.9) < 0.1);
   assert.ok(Math.hypot(STOPS[0].x + 64.4, STOPS[0].z + 44.1) < 7);
 });
+
+test('the two through roads leave a continuous median between the carriageways', () => {
+  for (const [a, b] of [
+    ['out', 'back'],
+    ['north', 'south'],
+  ]) {
+    const combined = (AVENUE.find(r => r.leg === a).width + AVENUE.find(r => r.leg === b).width) / 2;
+    for (const [one, other] of [
+      [a, b],
+      [b, a],
+    ]) {
+      for (const { x, z } of placesAlong(legs[one], 1)) {
+        const gap = nearestOnLine(legs[other], x, z).away - combined;
+        assert.ok(gap > 0.65, [one, x, z, gap].join());
+      }
+    }
+  }
+});
+
+test('the east walk has flags on either side of a ribbed strip and the gate has a continuous walk', () => {
+  for (const [leg, stand] of [
+    ['north', [1253, -1105]],
+    ['south', [1246, -1105]],
+    ['back', [596, -1361]],
+    ['out', [595, -1350]],
+  ]) {
+    const { x, z, aside } = nearestOnLine(legs[leg], ...stand),
+      half = AVENUE.find(road => road.leg === leg).width / 2;
+    const across = offset => land.surfaceAt(x + aside[0] * (half + offset), z + aside[1] * (half + offset));
+    assert.deepEqual(
+      [0.2, 0.6, 1.15].map(across),
+      ['north', 'south'].includes(leg) ? ['flags', 'tactile', 'flags'] : ['asphalt', 'asphalt', 'asphalt'],
+    );
+    // Measure across the joint itself so the crossfall of the underlying ground cancels out.
+    const height = offset => land.heightAt(x + aside[0] * (half + offset), z + aside[1] * (half + offset));
+    assert.ok(Math.abs(height(0.001) - height(-0.001) - 0.13) < 0.001);
+  }
+});

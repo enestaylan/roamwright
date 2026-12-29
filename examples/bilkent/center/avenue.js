@@ -5,11 +5,11 @@
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 
-const WALK = { surface: 'concrete', colour: 0x95969a, wear: 0.54 },
-  SLABS = { surface: 'flags', colour: 0x989794, wear: 0.45 },
-  GUIDE = { surface: 'tile', colour: 0xb69e76, wear: 0.56 },
-  PAINT = { colour: 0xc4a24b, width: 0.14, wear: 0.47 },
-  WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.46 };
+const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.54 },
+  SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
+  GUIDE = { surface: 'tactile', colour: 0xbeb3a6, wear: 0.56, seed: 6 },
+  PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
+  WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.24 };
 
 /**
  * At the bends where a new street name starts, the outside kerb sweeps round the two square ends.
@@ -31,10 +31,17 @@ export function avenueCorners(roads, asphalt) {
 export function avenueWalks(roads) {
   return roads.flatMap(({ leg, line, width }) => {
     if (!leg || leg === 'circle') return [];
+    // East of the lights one row of flags lies between the kerb and the ribs, two beyond them.
     const east = leg === 'south' || leg === 'north',
-      at = [width / 2 + 1],
-      rows = roadMarks([{ line, at, width: 2.08, ...(east ? SLABS : WALK) }, ...(east ? [{ line, at, width: 0.38, ...GUIDE }] : [])]);
-    return rows.map((row, i) => ({ ...row, group: 'paving', seed: i ? 30 : 2, follows: true }));
+      kerb = width / 2,
+      rows = east
+        ? [
+            { line, at: [kerb + 0.8], width: 1.7, ...SLABS },
+            { line, at: [kerb + 0.6], width: 0.3, ...GUIDE },
+            { line, at: [kerb + 1.7], width: 0.1, surface: 'granite', colour: 0xa8a5a3, wear: 0.5 },
+          ]
+        : [{ line, at: [kerb + 1], width: 2.08, ...WALK }];
+    return roadMarks(rows).map(row => ({ ...row, group: 'paving', follows: true }));
   });
 }
 
