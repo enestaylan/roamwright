@@ -150,6 +150,25 @@ function layLock(root, way) {
   return { points, outs, rests: moved.size ? restsOf(points.length, Math.min(...moved)) : null };
 }
 
+/**
+ * Cuts a lock across where it hangs below a height, as scissors do: it ends there, where `level` lays what is left of it along the line.
+ * @param {{ points: number[][], outs: number[][], rests: ?number[] }} path As `layLock` gives it; changed in place.
+ * @param {number} height Millimetres, as the head is modelled.
+ * @returns {boolean} Whether any of it is left.
+ */
+function cutAcross(path, height) {
+  const { points, rests } = path,
+    past = points.findIndex(([, y]) => y < height);
+  if (past < 0) return true;
+  if (past === 0) return false;
+  const [above, below] = [points[past - 1], points[past]],
+    share = (above[1] - height) / (above[1] - below[1]);
+  points[past] = above.map((v, k) => v + (below[k] - v) * share);
+  points.length = path.outs.length = past + 1;
+  if (rests) rests.length = past + 1;
+  return true;
+}
+
 // From where a lock first meets the shoulder it lies on it, and below that hangs from there.
 const restsOf = (count, first) => Array.from({ length: count }, (_, i) => sstep(first - 2, first + 0.5, i));
 
@@ -242,4 +261,4 @@ function drawLock(
   }
 }
 
-export { LIE, RISEN, SEEDS, STRAND, drawLock, hiddenIn, layLock, manyOf };
+export { LIE, RISEN, SEEDS, STRAND, cutAcross, drawLock, hiddenIn, layLock, manyOf };

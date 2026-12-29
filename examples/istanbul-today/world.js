@@ -30,6 +30,7 @@ import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.j
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
+import { standingHouse } from 'roamwright/geometry/towns/city-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
@@ -162,7 +163,7 @@ async function build(world) {
     more: [...lit, ...bridgeGlows(BRIDGE.spec, BRIDGE.form), ...cookGlows, ...lines.flatMap(line => garlandGlows(line, hill.heightAt))],
   });
   addHouses(world.spaces, [
-    ...quarter.houses.map(({ footprint, y, height }) => ({ points: footprint, y0: y - 6, y1: y + height })),
+    ...quarter.houses.map(house => standingHouse(house)),
     ...garden.solids,
     { points: roundOutline(TOWER.x, TOWER.z, TOWER.radius), y0: TOWER.foot - 4, y1: TOWER.foot + HEAD_TODAY.cone },
   ]);
@@ -173,6 +174,7 @@ async function build(world) {
     water,
     pool: workers,
     streets: hill.map.streets,
+    houses: quarter.houses,
     fittings: quarter.fittings,
     houseAt: quarter.houseAt,
     seed,

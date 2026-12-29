@@ -59,7 +59,9 @@ const MILLIMETRE = 0.001,
  */
 function faceOf(kit, look, seed) {
   if (look.mask || look.skull || look.tusks) return null;
-  return kit.faces?.[look.face] ?? (look.person ? personOf(look, look.faceSeed ?? seed) : null);
+  return (
+    kit.faces?.[look.face] ?? (look.person ? personOf(kit.profile ? { profile: kit.profile, ...look } : look, look.faceSeed ?? seed) : null)
+  );
 }
 
 // The face as the head's makers take it: its colours linear, its hair as it is worn under whatever covers the head.
@@ -86,6 +88,7 @@ function readied(fig, face) {
       under: worn.helm && !hooded ? HELM_RIM : undefined, // above which height a helmet hides the head
       ears: !covered || (!hooded && EARS_OPEN.has(worn.helm)),
       paint: kit.paints[worn.tattoo],
+      softHairline: !!kit.softHairline,
       dyed: worn.dyed || worn.ofCrowd, // (hair and skin are then not mixed: a crowd's shader does it, with its wearer's own)
     },
   };

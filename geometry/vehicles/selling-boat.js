@@ -10,7 +10,8 @@
  *   sellingBoat({ ...SELLING_BOATS.flowers, long: 6 }, { on: quay, at: 40, paint: 0x8a3a5a }),
  * ];
  * const glows = boats.flatMap(boat => sellingGlows(boat)); // her light on the paving, for `lightStreets`
- * const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells and who waits, for `createStreetLife`'s `stayers`
+ * const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells, who is served and who eats, for `createStreetLife`'s `stayers`
+ * const queues = boats.map(boat => sellingQueue(boat)); // the lines of who queues, for `waitingLine` (geometry/towns/who-waits.js)
  * ```
  *
  * @level whole
@@ -25,7 +26,6 @@ const BROAD = { beam: 3.5, draught: 0.6, side: 1.3, stern: 0.82, rise: 0.06, dec
   COLOURS = { hull: 0x20497a, paint: 0xa3161a, second: 0xe9dcb4 }, // sRGB
   ROOM = 3.8, // metres of her length that her counter leaves free
   ROOF = 2.5, // metres over her deck
-  WAITS = ['wait', 'shop', 'talk', 'phone'], // what those before her do
   BULBS = { over: 1.25, side: 0.07 }; // how high over the roof the string from bow to stern hangs, and along the counter over its edge
 
 /**
@@ -135,33 +135,61 @@ export function sellingGlows(boat, { reach = 9, strength = 0.7 } = {}) {
 }
 
 /**
- * Who sells from her deck and who stands before her on the quay: some at the edge to be served, some behind them with what they bought.
+ * Who sells from her deck and who stands before her on the quay: two at the edge being served, and to one side a few in a knot who eat what they bought. Who
+ * queues stands along {@link sellingQueue}.
  *
  * @param {object} boat A row of {@link sellingBoat}: what is `aboard` it says where its counter is.
  * @param {object} [o]
- * @param {number} [o.buyers=9] How many wait at the most: fewer early and late, as `home` tells. @param {number} [o.sellers=2] How many stand on deck.
+ * @param {number} [o.buyers=5] How many are there at the most: fewer early and late, as `home` tells. @param {number} [o.sellers=2] How many stand on deck.
  * @returns {{ x: number, z: number, y?: number, yaw: number, role: string, home: number }[]} People who stay, for a street's life; `y` where one stands on deck.
  */
-export function sellingFolk(boat, { buyers = 9, sellers = 2 } = {}) {
+export function sellingFolk(boat, { buyers = 5, sellers = 2 } = {}) {
   const { yaw, form } = boat,
     [{ form: counter }] = boat.aboard,
     chance = createHash(boat.seed + 97),
     [edge, behind] = [form.beam / 2 + 1.15, counter.deep / 2 + 0.4],
-    along = (i, count, long) => ((i + 0.5) / count - 0.5) * long;
+    along = (i, count, long) => ((i + 0.5) / count - 0.5) * long,
+    served = Math.min(buyers, 2),
+    eating = buyers - served,
+    ashore = yaw + Math.PI / 2; // the way from her to the land
   return [
     ...Array.from({ length: sellers }, (_, i) => ({
       ...aboutHer(boat, -behind, along(i, sellers, counter.long * 0.76) + 0.2),
       ...{ y: form.deck, yaw: yaw + Math.PI / 2, role: 'sell', home: 1 },
     })),
-    ...Array.from({ length: buyers }, (_, i) => {
-      const isServed = i % 3 === 2;
+    ...Array.from({ length: served }, (_, i) => ({
+      ...aboutHer(boat, edge + 0.3 * chance(i, 1, 0), along(i, served, counter.long * 0.8)),
+      ...{ yaw: ashore + Math.PI + (chance(i, 2, 0) - 0.5) * 0.6, home: 1 - 0.2 * i, role: i ? 'shop' : 'talk' },
+    })),
+    // who has theirs: in a knot on the other side, turned to one another
+    ...Array.from({ length: eating }, (_, i) => {
+      const turn = (i / eating) * 2 * Math.PI + chance(i, 5, 0),
+        far = 0.5 + 0.2 * chance(i, 6, 0);
       return {
-        ...aboutHer(boat, edge + 0.5 * chance(i, 1, 0) + (isServed ? 1.5 : 0), along(i, buyers, counter.long)),
-        ...{ yaw: yaw - Math.PI / 2 + (chance(i, 2, 0) - 0.5) * (isServed ? 2.6 : 0.5), home: 0.4 + 0.6 * chance(i, 4, 0) },
-        role: WAITS[Math.floor(chance(i, 3, 0) * WAITS.length)],
+        ...aboutHer(boat, edge + 2.6 + Math.cos(turn) * far, -counter.long * 0.42 + Math.sin(turn) * far),
+        ...{ yaw: yaw + Math.PI / 2 + turn + Math.PI, home: 0.3 + 0.6 * chance(i, 4, 0), role: 'talk' },
       };
     }),
   ];
+}
+
+/**
+ * Where people queue before her: from the middle of her counter away from the edge, then in a bend along the quay towards her bow.
+ *
+ * @param {object} boat A row of {@link sellingBoat}.
+ * @returns {number[][]} The line, `[x, z]` metres, who is served next at its beginning.
+ */
+export function sellingQueue(boat) {
+  const { long } = boat.aboard[0].form;
+  return [
+    [1.75, 0.1],
+    [3.25, 0.22],
+    [4.45, 0.55],
+    [4.85, 1.6],
+  ].map(([out, ahead]) => {
+    const { x, z } = beforeHer(boat, out, ahead * long);
+    return [x, z];
+  });
 }
 
 // A place so far from her middle towards the land, and so far towards her bow.
@@ -169,3 +197,12 @@ const aboutHer = ({ x, z, yaw }, across, ahead) => ({
   x: x + Math.cos(yaw) * across + Math.sin(yaw) * ahead,
   z: z - Math.sin(yaw) * across + Math.cos(yaw) * ahead,
 });
+
+/**
+ * A place on the quay before her, for what stands there: stools and low tables, a bin, a lamp.
+ *
+ * @param {object} boat A row of {@link sellingBoat}.
+ * @param {number} out Metres from her side towards the land. @param {number} ahead Metres from her middle towards her bow; the queue bends that way.
+ * @returns {{ x: number, z: number }} Metres.
+ */
+export const beforeHer = (boat, out, ahead) => aboutHer(boat, boat.form.beam / 2 + out, ahead);

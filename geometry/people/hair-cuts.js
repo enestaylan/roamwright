@@ -113,7 +113,10 @@ function beard(x, y, z, { cheek = 1, lip = 1, chin = 1, within = 180, drop = 0, 
 // its curl; `whorl`: where the hair of the crown turns out from; `part`: where across the head it is parted; `taper`: how far a lock narrows to its end; `swells`: how many times as high it stands at a place; `neat`: how far its locks keep to the way they are combed, 0 to 1;
 // `together`: how far neighbouring locks wind and fall as one, for long hair of some weight; `fore`: how much of it falls before the
 // shoulders, and `spread` how broadly (1: in one fall); `also`: further cuts worn with it on the same head, each `within` its own part of it; `plaits` and `temples`: how many thin
-// plaits hang among it, and whether they hang from the temples.
+// plaits hang among it, and whether they hang from the temples; `level`: the height its ends are cut to, and `blunt` by how many millimetres they differ there, where
+// each is cut across; `curtain`: how far round from behind it hangs as one sheet when seen from farther off (degrees), instead of a sheet to the ears and a fall before
+// each shoulder; `offEars`: it is cut round the ears, and no lock lies across one; `feathered`: its hairline runs out hair by hair into the skin, from however far it is
+// seen, and the skin under it darkens by and by; `stout`: how many times as thick the tail, the plait or the bun is that hangs from the tie.
 const crown = [0, 104, -38];
 const ASIDE = -46; // where hair that is combed over to one side is parted
 const FLOW = {

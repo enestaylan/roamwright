@@ -48,7 +48,8 @@ export function createStreetBeastMaterial(uniforms) {
   return putUnderLamps(createBeastMaterial(), uniforms, 'modelMatrix * instanceMatrix');
 }
 
-const WASHED = 1; // the gloss of hair of today (person-strands.js): clean, and dry, for more of it looks wet
+const FRECKLED = 0.2, // how many have freckles, where their skin is pale enough to show them (person-skin.js)
+  WASHED = 1; // the gloss of hair of today (person-strands.js): clean, and dry, for more of it looks wet
 
 /**
  * Makes what the near heads of such a crowd are drawn with, for `createCrowdSystem`'s `nearHeads.createMaterials`: the surface
@@ -58,6 +59,9 @@ const WASHED = 1; // the gloss of hair of today (person-strands.js): clean, and 
  * @returns {() => { flesh: THREE.Material, hair: THREE.Material }} Makes the two materials of one head.
  */
 export function streetHeadMaterials(uniforms) {
-  const make = (person, side, gloss) => underLamps({ tex: null, folds: [null, null], person, side, gloss }, uniforms);
-  return () => ({ flesh: make('flesh', THREE.FrontSide), hair: make('strands', THREE.DoubleSide, WASHED) });
+  const make = own => underLamps({ tex: null, folds: [null, null], ...own }, uniforms);
+  return () => ({
+    flesh: make({ person: 'flesh', freckled: FRECKLED, side: THREE.FrontSide }),
+    hair: make({ person: 'strands', side: THREE.DoubleSide, gloss: WASHED }),
+  });
 }
