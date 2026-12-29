@@ -173,7 +173,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       if (row.room && !rooms.some(({ name }) => name === row.room))
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
-      const isPassage = !room.told.use && !room.told.hall && !stairs.has(room.id);
+      const isPassage = !room.told.use && !room.told.hall && !room.told.over && !stairs.has(room.id); // what is open through a floor has none
       if (!isPassage && !told.has(room.name)) continue;
       const within = floorOf(room),
         boxes = boxesOfRoom(building, room, within),

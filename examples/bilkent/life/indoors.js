@@ -52,6 +52,8 @@ export const INDOORS_HERE = {
         ...[5.15, 7.25].map(z => [[-5.7, z], [-1.25, z]]),
         [[-1.25, 5.15], [-1.25, 11.2], [-1.9, 14], [-4.4, 14.6], [-5.7, 14.4], [-5.7, 11]],
         [[-5.7, 14.4], [-13.4, 14.4], [-13.6, 11]],
+        // out by the one door and along the front to the café's own
+        [[-1.25, 7], [1.55, 7], [1.55, 21.6], [-0.8, 21.6]],
       ],
     },
     // who sells
@@ -90,12 +92,14 @@ export const INDOORS_HERE = {
     ]),
     { storey: 1, room: 'reading', does: 'study', share: 0.6, hours: LATE },
     { storey: 1, room: 'landing', does: 'wait', share: 0.5 },
+    { storey: 1, room: 'balcony', does: 'wait', share: 0.5 }, // from which one goes into the offices
     ...[1, 2, 3, 4, 5].map(n => ({ storey: 1, room: `office${n}`, does: 'study', many: 1, hours: OFFICES })),
   ], // prettier-ignore
   ee: [
     { storey: 0, room: 'conference', does: 'lecture', share: 0.6, hours: heldAt([1, 2, 6]) },
     ...['northA', 'northB', 'studentLab', 'robots', 'eastLab'].map((room, i) => ({ storey: 0, room, does: AT_BENCH, share: 0.7 - 0.1 * i, minutes: [20, 60], hours: i < 3 ? heldAt(LECTURES.filter(n => n % 3 !== i)) : LATE })),
     { storey: 0, room: 'eastHall', does: 'wait', share: 0.5 },
+    { storey: 0, room: 'eastStair', does: 'wait', share: 0.5 }, // from which one goes into its laboratory
     { storey: 0, does: 'pass', many: 10 },
     { storey: 1, room: 'cafe', does: { drink: 5, chat: 5, type: 2, read: 2, phone: 2 }, share: 0.6, minutes: [8, 40], hours: COFFEE },
     { storey: 1, room: 'court', does: { drink: 4, chat: 5, read: 2, phone: 2 }, share: 0.5, minutes: [8, 40], hours: COFFEE },

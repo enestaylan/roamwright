@@ -533,7 +533,7 @@ export const views = [
   { name: 'foyer', eye: [-68, 1.7, -22], look: [-54, 1.6, -18] },
   { name: 'hall', eye: [-54.4, 5.1, -50.3], look: [-62, 1.2, -63], fov: 68 },
   { name: 'lobby', eye: [-51, 1.7, -30], look: [-47.6, 1.2, -56], fov: 68 },
-  { name: 'corridor', eye: [-34.4, 1.7, -9.6], look: [-60, 1.4, -8.6] },
+  { name: 'corridor', eye: [-58.4, 1.7, -9], look: [-40, 1.4, -8.9] },
   { name: 'class', eye: [-64.6, 1.7, 1.5], look: [-53, 1.2, 7], fov: 68 },
   { name: 'laboratory', eye: [-52.4, 1.7, 9.6], look: [-64, 0.8, 17], fov: 68 },
   { name: 'computers', eye: [-52.4, 6.8, 9.6], look: [-64, 5.8, 17], fov: 68 },
