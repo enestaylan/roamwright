@@ -1,7 +1,15 @@
 /**
  * Cuts what a builder holds into squares of the ground, so that each can be left out of the picture by itself.
  *
+ * ```js
+ * const builder = new GeometryBuilder();
+ * builder.pb = []; // it notes where each part begins
+ * for (let i = 0; i < 20; i++) builder.box(i * 12, 0.5, 0, 1, 1, 1, [0.4, 0.4, 0.38]);
+ * const cells = cutBuilderCells(builder, 60); // a set of arrays for each square of 60 m
+ * ```
+ *
  * @level matter
+ * @need a wide place cut into squares, so that what lies behind the visitor is not drawn
  * @module
  */
 

@@ -12,7 +12,7 @@ import { TUFT_TAG, offRoot } from './coat-tags.js';
 
 /** The third of a full light a coat's own colour is drawn at: a share may be half as light again. */
 const FULL = 1 / 1.5,
-  /** The shares of a coat's parts: its body, its dark points, its pale underside. */
+  /** The shares of a coat's parts: its body, its dark `POINTS` (muzzle, legs, tail), its pale `UNDER`side. */
   BODY = [FULL, 0.5, 0],
   POINTS = [FULL, 1, 0],
   UNDER = [FULL, 0, 0],

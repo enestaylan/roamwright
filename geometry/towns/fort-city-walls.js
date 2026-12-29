@@ -6,7 +6,15 @@
  * gates; a plan's `towerFires` sets a watch fire on every curtain tower's top (`K.doors`; not on `wallWalk` great walls).
  * Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
  *
+ * ```js
+ * const fort = createCityFortification({ shapes: createUnitShapes() }),
+ *   plan = { yaw: 0.2, half: 80, depth: 140, wall: 0xb0a088, inland: true, gates: [{ side: 'front', u: 0 }, { side: 'back', u: 0 }] };
+ * const town = fort.cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * fort.cityWalls(town, mulberry32(42));
+ * ```
+ *
  * @level place
+ * @need a walled town with towers and gates all round
  * @module
  */
 

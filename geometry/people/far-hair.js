@@ -134,10 +134,11 @@ function raisedAt(net, i, point) {
  * @param {number[]} o.corners - The triangles' corners, added to.
  * @param {function(number, number[], number): number[]} o.colourAt - The colour at a point of the net, of its lock's and how much of the skin that covers.
  * @param {function(number, number, number, number): number[]} o.bonesAt - The bones a point follows, by its share of the jaw and its place.
+ * @param {?function(number): number[]} [o.skinWay] - The way out of the skin at a point of the net: as hair thins out it is lit as that is, or its edge would be a line across the brow.
  * @param {?function(number, number, number): number} [o.paintAt] - How strongly a place of the face is painted, where the paint is laid on by who draws it,
  * @param {function(number): void} [o.painted] - and what says so of the point added last.
  */
-function shellOver(net, grown, { add, corners, colourAt, bonesAt, paintAt = null, painted }) {
+function shellOver(net, grown, { add, corners, colourAt, bonesAt, skinWay = null, paintAt = null, painted }) {
   const { mesh, facing, warp, grows, count } = net,
     shell = new Float64Array(mesh.at.length),
     placed = new Map();
@@ -157,12 +158,14 @@ function shellOver(net, grown, { add, corners, colourAt, bonesAt, paintAt = null
         paint = paintAt?.(x, y, z) ?? 0,
         stands = sstep(...COVERS, grows.thick[i]),
         // between hair and paint nothing of the bare skin is seen
-        cover = stands && paint ? Math.max(stands, 0.75) : stands;
+        cover = stands && paint ? Math.max(stands, 0.75) : stands,
+        out = way.subarray(i * 3, i * 3 + 3),
+        skin = cover < 1 ? skinWay?.(i) : null;
       placed.set(
         i,
         add(
           shell.subarray(i * 3, i * 3 + 3),
-          way.subarray(i * 3, i * 3 + 3),
+          skin ? skin.map((v, k) => lerp(v, out[k], cover)) : out,
           colourAt(i, lockAt(net, i), cover),
           thinHair(cover),
           ...bonesAt(jawShare(Math.abs(x), y, z), x, y, z),

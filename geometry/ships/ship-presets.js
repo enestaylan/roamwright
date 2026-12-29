@@ -4,7 +4,12 @@
  * oars, a war galley of a warm sea, a narrow skiff that carries passengers over a harbour, and a coaster with two lateen sails. A world tells its own kinds with `defineKind('ship', name, spec)`; these are starting points, in metres in the
  * ship's frame (middle on the waterline, bow to -z, starboard +x), colours as sRGB hex.
  *
+ * ```js
+ * const blackCog = { ...SHIP_PRESETS.cog, hull: 0x1c1a18 };
+ * ```
+ *
  * @level whole
+ * @need a cog, a rowing boat, a longboat, a galley or a three-master to begin from
  * @module
  */
 

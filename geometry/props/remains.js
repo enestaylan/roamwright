@@ -6,7 +6,13 @@
  * bones can stay in its merged kit while a trench of thousands is instanced. `strewFallen` lays a field's dead, thickest at its
  * middle. Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const bones = createRemains();
+ * skull(bones, createUnitShapes(), { x: 0, y: 0.1, z: 0, scale: 0.22, yaw: 0.4, tone: [0.7, 0.66, 0.56], dark: [0.03, 0.02, 0.02] });
+ * ```
+ *
  * @level part
+ * @need thousands of bones and skulls on the ground, drawn cheaply
  * @module
  */
 

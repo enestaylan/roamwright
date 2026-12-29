@@ -14,7 +14,10 @@ const PLACE = [[0, -0.16], [-0.04, 0.12], [0.31, 0.12], [-0.5, 0]]; // prettier-
 const FILES = [0x23262b, 0x2f4f7a, 0x7a2f2c, 0x8d979c, 0x3f5d49, 0xd8d3c6]; // the backs of box files
 const own = { wide: null, high: null, of: null, color: null }; // no larger for a larger desk, nor of its colour
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what people work at and with in an office, a school or a shop, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const DESK_WORK = {
   officeDesk: {
     title: 'Office desk',

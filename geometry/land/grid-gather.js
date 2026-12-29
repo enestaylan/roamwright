@@ -77,7 +77,7 @@ function gatherWith(plan, geo) {
   return light;
 }
 
-// Geometry geo gathered on a grid `cell` wide, by a plan of its own.
+/** Geometry geo gathered on a grid `cell` wide, by a plan of its own. */
 const gathered = (geo, cell) => gatherWith(gatherPlan(geo, cell), geo);
 
 export { gatherPlan, gatherWith, gathered };

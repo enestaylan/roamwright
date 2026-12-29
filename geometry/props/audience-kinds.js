@@ -13,7 +13,10 @@ import { onWall } from './spread.js';
 
 const OF_ITS_ROW = { wide: null, radius: null };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what an audience and whoever speaks to it have, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const AUDIENCE = {
   foldingSeats: {
     takesRoom: ({ wide = 2.2 }) => ({ wide: wide + 0.08, deep: 0.56, high: 0.85 }),

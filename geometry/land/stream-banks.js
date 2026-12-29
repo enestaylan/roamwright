@@ -1,7 +1,15 @@
 /**
  * Where boulders, stones and driftwood lie along a stream.
  *
+ * ```js
+ * const fine = Array.from({ length: 60 }, (_, i) => [i * 3, 0]), // it runs along x, 24 m down
+ *   bed = Float32Array.from(fine, ([x]) => 30 - x * 0.13);
+ * const river = { fine, bed, level: bed.map(y => y + 0.4), w: 6 };
+ * const [{ stones, logs }] = planStreamBanks({ rivers: [river], waterLevel: 0, ground: (x, z) => 28 - x * 0.13 + Math.abs(z) * 0.6, random: mulberry32(3) });
+ * ```
+ *
  * @level part
+ * @need boulders in a mountain torrent and driftwood along a slow river
  * @module
  */
 

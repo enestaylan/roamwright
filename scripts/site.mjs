@@ -484,7 +484,7 @@ export function buildStaticSite({
     let html = (entry.path ? stepsOfPage(landOfPage(still, landOfPath(entry.path)), stepsOfPath(entry.path)) : landing)
       .replace(
         /<title>[^<]*<\/title>/,
-        () => head(entry) + (entry.path ? '' : `<script>${tellBuild}${upToDate}</script>${importMap}`) + countVisits,
+        () => head(entry) + (entry.path ? '' : `<script>${tellBuild}${upToDate}</script>${importMap}`) + visits,
       )
       .replace(PAGE_CARD_PLACE, () => card(entry));
     if (entry.path) html = demoteSiteHeading(html, siteHeading);

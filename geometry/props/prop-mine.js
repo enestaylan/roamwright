@@ -6,7 +6,14 @@
  * {@link MINE_PROPS_DEFAULTS}, so a world reads and changes them by name. An ore tub on those rails and the head-frame over a shaft are
  * machines (geometry/machines/mine-kinds.js, lifting-kinds.js). Worker-safe.
  *
+ * ```js
+ * const mine = createMineProps(),
+ *   drift = mine.frame({ x: 0, y: 0, z: 0, ahead: [0, 1] }); // its mouth, looking along +z
+ * mine.propTimbering(into, drift, mulberry32(4), { half: 1.4 });
+ * ```
+ *
  * @level place
+ * @need a mine's mouth with its timbers, its track and tub, and a watch-tower
  * @module
  */
 

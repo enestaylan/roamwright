@@ -2,7 +2,14 @@
  * The colours every plant of the kit is made of: bark or stone mottled from place to place, foliage darker underneath and inside, and
  * the drift of a stand's colour from grove to grove. A crown's leaves are cards (leaf-cards.js). Worker-safe.
  *
+ * ```js
+ * const { barkTint, crownTint } = createPlantTints({ vnoise: createNoise(3).vnoise, hash: createHash(3) });
+ * const bark = barkTint(0x5a4634), // each takes a point and writes its colour
+ *   leaves = crownTint(0x4d6a2c);
+ * ```
+ *
  * @level matter
+ * @need the colours of bark and leaves, mottled as in life, for a tree of my own
  * @module
  */
 

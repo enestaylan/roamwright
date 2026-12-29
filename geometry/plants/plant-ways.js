@@ -2,7 +2,13 @@
  * The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a
  * creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. Worker-safe.
  *
+ * ```js
+ * const plant = createPlantList();
+ * hedgeAlong(plant, [0, 0], [12, 0], { ground: groundAt, tall: 1.1 });
+ * ```
+ *
  * @level part
+ * @need a clipped hedge along a path, a bush in flower or ivy up a wall
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -3,7 +3,13 @@
  * lets Web Workers compute large ground heightfields without loading Three.js, returning transferable typed arrays that match
  * `groundSquareGeometry` and `groundSkirtGeometry` ({@link geometry/land/ground-square! | geometry/land/ground-square}).
  *
+ * ```js
+ * const land = { centerX: 0, centerZ: 0, size: 200, segments: 40, reach: 900 };
+ * const { square, skirt } = groundSquareArrays({ ...land, heightAt, tint: () => [120, 110, 80] });
+ * ```
+ *
  * @level matter
+ * @need a large stretch of ground worked out in a worker, with land about it to the horizon
  * @module
  */
 import { SRGB2LIN } from '../../math/numbers/color.js';
