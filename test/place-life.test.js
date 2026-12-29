@@ -78,6 +78,8 @@ test('the life of a place: those out of doors, in the houses, at work, the beast
   const [game] = movers.filter(({ ball }) => ball),
     { x: courtX, z: courtZ } = stood([9, 5]);
   assert.ok(game.inRooms && Math.hypot(game.middle.x - courtX, game.middle.z - courtZ) < 1e-6);
+  const [gardener, cook] = movers.slice(-2);
+  assert.deepEqual([gardener.inRooms, cook.inRooms], [false, true], 'the lamps of a house light who works in it, and nobody out of doors');
   assert.equal([...brakesFor()].length, 8);
   await life.show({ workers: null }, {}).ready;
   await movers[1].ready;
