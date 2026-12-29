@@ -557,7 +557,7 @@ test('a wrong option is told in one line, before anything is made', async () => 
   await wrong({ land: false }, /createWorld: a world has a land/);
   await wrong({ places: [{ name: 'Hill', x: 0 }] }, /createWorld: places\[0\] \("Hill"\) has no number z/);
   await wrong({ start: { x: 0, z: 0, look: [1] } }, /createWorld: start looks at a point/);
-  await wrong({ start: { x: 0, z: 0, up: 5 } }, /start.up is how high one begins who flies/);
+  await wrong({ start: { x: 0, z: 0, up: 5, fly: false } }, /start.up is how high one begins who flies/);
   // rows of data: a field that is not there, and one that holds what it may not
   const line = [[-50, 0], [50, 0]]; // prettier-ignore
   await wrong(
