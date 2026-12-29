@@ -1446,6 +1446,20 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 
 **Gives back:** The group, as `peltGeometry` lies.
 
+## The kinds of tree in a town of today, grown without holding the page
+
+`streetTreeJobs` of `geometry/plants/street-tree-kinds.js`. The trees of a town of today by name, a plane pruned high over the walk, a tall weedy one, a light locust, a small round one, a cypress, and how a town's are grown: on its workers before it is shown, for a crown is some tens of milliseconds' work. `rendering/towns/street-trees.js` plants them. Worker-safe.
+
+```js
+import { orderStreetTrees, streetTreeJobs } from 'roamwright/geometry/plants/street-tree-kinds.js';
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+// the worker: attachWorker({ port: self, jobs: streetTreeJobs() });
+const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed: 7 }); // for `createStreetTrees`
+```
+
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
 ## The looks a crowd's people are picked from, by their kind
 
 `createCrowdDresser` of `geometry/people/crowd-dresser.js`. Who wears what in a crowd: for each people (motion/crowds/crowd-kinds.js) in its dress or another's, the looks its members are picked from, and its skin, hair and cloth. Looks a people brings with it, and those it changes, join the crowd's table of looks after the ones that are there, so that no look that stands is given another seed.

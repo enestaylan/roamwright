@@ -457,15 +457,13 @@ const shelters = [],
 
 ## A planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
 
-`plantBed` of `geometry/plants/planted-bed.js`. What grows in a planted bed of any outline: which plant stands where, in as many layers as its gardener set. A layer fills the bed or a belt of it by its distance from the edge, closed or in clumps, or follows the edge as a row; nothing is planted where something stands. It says only what stands where, as `createPlantBeds` takes it (`rendering/plants/plant-beds.js`). Worker-safe.
+`plantBed` of `geometry/plants/planted-bed.js`. What grows in a planted bed of any outline: which plant stands where, in as many layers as its gardener set. A layer fills the bed or a belt of it by its distance from the edge, closed or in clumps, or follows the edge as a row; nothing is planted where something stands. It says only what stands where, as `createPlantBeds` takes it (its `standRows`, `rendering/plants/plant-beds.js`). Worker-safe.
 
 ```js
 import { PLANTINGS, plantBed } from 'roamwright/geometry/plants/planted-bed.js';
-import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 
 const outline = [[0, 0], [8, 0], [8, 5], [0, 5]],
   beds = plantBed(outline, { layers: PLANTINGS.garden, heightAt: () => 0, keepOff: [{ x: 4, z: 2, radius: 0.6 }] });
-createPlantBeds({ material, seed: 5 }).standRows(group, beds);
 plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edge
 plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
 ```
@@ -2820,7 +2818,7 @@ lamps.update(seconds); // each frame
 
 ## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
-`createStreetTrees` of `rendering/towns/street-trees.js`. The trees in the pavements and gardens of a town of today, grown by the kit's own rule (`geometry/plants/tree-grow.js`): planes pruned high over the walk with mottled bark, tall weedy ones with long feathered leaves, light locusts, small round ones, cypresses. No two are of one green, and the sun comes through their leaves.
+`createStreetTrees` of `rendering/towns/street-trees.js`. The trees in the pavements and gardens of a town of today, of the kinds of `geometry/plants/street-tree-kinds.js`: planes pruned high over the walk with mottled bark, tall weedy ones with long feathered leaves, light locusts, small round ones, cypresses. No two are of one green, and the sun comes through their leaves.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';

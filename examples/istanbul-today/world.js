@@ -25,6 +25,7 @@ import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
@@ -92,6 +93,7 @@ const drawMap = given =>
 
 let quarter = null,
   plain = [], // its houses' plainest forms, once the workers have made them
+  grown = null, // and its trees
   live = null, // who is about
   frame = () => {};
 
@@ -100,6 +102,7 @@ async function layLand(given) {
   const land = await createLaidLand({ ...given, ...landOptions(), uniforms, material: solid, bound: 1200, builders: given.workers });
   quarter = planTown({ ...hill, heightAt: land.groundAt });
   plain = orderPlainHouses(given.workers, quarter.houses);
+  grown = orderStreetTrees(given.workers, { species: quarter.fittings.trees.map(({ species }) => species), seed: SEED });
   return land;
 }
 
@@ -143,7 +146,7 @@ async function build(world) {
     sway = { uTime: { value: 0 }, uWind: { value: WIND }, uWindAxis: { value: new Vector2(WIND.x, WIND.z).normalize() } };
   group.add(cityMesh(garden.walls, solid));
   createPlantBeds({ material: createSmallPlants({ seed, ...sway }).shrubBatchMaterial, seed }).standRows(group, planting(hill.heightAt));
-  const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, seed });
+  const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, models: await grown });
   lightStreets(uniforms, {
     items: quarter.fittings.items,
     houses: quarter.houses,

@@ -11,6 +11,7 @@ import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { letBirdsFly } from './birds.js';
+import { isOpen } from './garden.js';
 import { STREETS_BELOW } from './karakoy.js';
 import { BOATS, FERRY_LINES, LANES, RAILS, quayGrills, quayStaying, quayWays } from './quay.js';
 import { players, staying } from './square.js';
@@ -68,7 +69,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
           ...players.map(({ x, z }) => ({ x, z, r: 1.2 })),
           ...fittings.trees.map(({ x, z }) => ({ x, z, r: 0.8 })),
         ],
-        isFree: (x, z) => houseAt(x, z) < 0,
+        isFree: (x, z) => houseAt(x, z) < 0 && isOpen(x, z),
         seats: [...staying(ground), ...queue(), ...quayStaying(ground)],
         count: 380,
         seed,
