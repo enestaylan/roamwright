@@ -227,4 +227,30 @@ export const TWIN_HOUSE = {
   storeys: [{ height: 3.6, rooms: { name: 'shop', doors: [{ at: [0, 4], wide: 1.8, name: 'through' }] } }],
 };
 
-export const FORMS = { small: SMALL_HOUSE, wing: HALL_WING, court: COURT_HOUSE, gate: { ...GATE_HOUSE, around: ROUND_GATE_HOUSE } };
+const GLASS_SHAFT = { walls: 'glass', floor: 0x5a4a3a, glow: 0xffe9c8, lamps: 1 };
+
+/** A house for its lifts: one of steel, one of glass, and one for goods that goes to the cellar too. */
+export const LIFT_HOUSE = {
+  name: 'The house with the lifts',
+  outline: [[0, 0], [0, 10], [14, 10], [14, 0]], // prettier-ignore
+  cellars: 1,
+  storeys: [
+    { height: 3, rooms: { name: 'store' } },
+    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [7, 10], wide: 1.8 }] } },
+    { height: 3.4, rooms: { name: 'landing' } },
+    { height: 3.4, rooms: { name: 'attic' } },
+  ],
+  lifts: [
+    { area: [2, 0, 4, 2.2], from: 0 },
+    { area: [6.2, 0, 8.2, 2.2], from: 0, to: 1, cabin: GLASS_SHAFT },
+    { area: [9.8, 0, 12.6, 3], wide: 1.3, high: 2.2, cabin: { plated: true, mirror: false, rail: 0.75, lamps: 3, color: 0x8f979b } },
+  ],
+};
+
+export const FORMS = {
+  small: SMALL_HOUSE,
+  wing: HALL_WING,
+  court: COURT_HOUSE,
+  gate: { ...GATE_HOUSE, around: ROUND_GATE_HOUSE },
+  lift: LIFT_HOUSE,
+};

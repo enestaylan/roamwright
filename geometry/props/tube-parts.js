@@ -188,8 +188,8 @@ export const shellSeat = definePart(
     thick: [0.008, 0.002, 0.06, 'm'],
     lean: [0.2, 0, 0.9, 'radians'],
     dished: [0.022, 0, 0.15, 'm'], // how much lower its middle is than its sides
-    waist: [0.1, 0, 0.6], // how much narrower it is at the turn
-    corners: [0.35, 0, 1], // how round its corners are
+    waist: [0.06, 0, 0.6], // how much narrower it is at the turn
+    corners: [0.22, 0, 0.5], // how round its corners are: their radius, a share of its breadth
     rolled: [0.03, 0, 0.15, 'm'], // how far its front edge falls
     parted: [false], // a seat and a back by themselves, with a gap between, as of plywood
     of: ['polished'],
@@ -240,10 +240,14 @@ function shellSheet({ wide, deep, tall, lean, dished, waist, corners, rolled, th
     steep = Math.PI / 2 - lean,
     flat = deep - bend * Math.tan(steep / 2),
     round = bend * steep,
-    up = Math.max(0, tall - bend * Math.sin(steep)) / Math.sin(steep);
+    up = Math.max(0, tall - bend * Math.sin(steep)) / Math.sin(steep),
+    seat = tall ? flat + round / 2 : deep, // metres along it, from its front edge to the middle of the turn
+    long = tall ? seat + round / 2 + up : deep,
+    radius = Math.min(corners * wide, wide / 2, long * 0.4),
+    alongOf = v => (v <= turn ? (v / turn) * seat : seat + ((v - turn) / (1 - turn)) * (long - seat));
   const side = v => {
     // along the seat, round the turn, up the back: `turn` of `v` is the seat's
-    let s = v <= turn ? (v / turn) * (tall ? flat + round / 2 : deep) : flat + round / 2 + ((v - turn) / (1 - turn)) * (round / 2 + up);
+    let s = alongOf(v);
     if (!tall || s <= flat) {
       const edge = Math.max(0, 1 - s / (deep * 0.3));
       return [deep / 2 - s, -rolled * edge * edge];
@@ -256,14 +260,16 @@ function shellSheet({ wide, deep, tall, lean, dished, waist, corners, rolled, th
   };
   return (u, v) => {
     const across = u * 2 - 1,
-      // its ends are rounded: narrower towards the front edge and the top
-      end = Math.max(0, 1 - Math.min(v, 1 - v) / 0.16),
+      // each corner is a quarter of a circle, from the front edge to its side and from there to its top
+      s = alongOf(v),
+      left = radius ? Math.max(0, 1 - Math.min(s, long - s) / radius) : 0,
       half =
-        (wide / 2) *
-        (1 - corners * 0.6 * (1 - Math.sqrt(1 - end * end))) *
+        (wide / 2 - radius * (1 - Math.sqrt(Math.max(0, 1 - left * left)))) *
         (1 - waist * Math.exp(-(((v - turn) / 0.14) ** 2)) * (tall ? 1 : 0)),
       [z, y] = side(v),
-      raised = dished * across * across * (1 - end * 0.5),
+      // its hollow runs out before the corners, and before the top of its back: seen along a row of seats they would stand up as horns
+      up = v > turn ? Math.max(0, 1 - ((v - turn) / (1 - turn)) ** 2 * 1.25) : 1,
+      raised = dished * across * across * (1 - left) ** 2 * up,
       backwards = v > turn ? 1 : 0; // the sides of a back come forward, those of a seat stand up
     return [across * half, thick + y + raised * (1 - backwards), z + raised * backwards];
   };

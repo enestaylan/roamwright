@@ -6,7 +6,11 @@
  */
 import { basinRow, closet, cubicles, wallDispenser } from './restroom-parts.js';
 
-const rowOf = ({ basins = 3, each = 0.8, deep = 0.52, high = 0.82 }) => ({ wide: basins * each, deep, high }),
+const rowOf = ({ basins = 3, each = 0.8, deep = 0.52, high = 0.82, mirror = 1 }) => ({
+    wide: basins * each,
+    deep,
+    high: mirror ? 2.02 : high,
+  }), // to the top of its mirror
   stallsOf = ({ across = 3, each = 0.9, deep = 1.5, high = 2.05 }) => ({
     wide: across * each + 0.04,
     deep: deep + 0.04,

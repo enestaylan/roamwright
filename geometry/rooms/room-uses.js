@@ -25,7 +25,8 @@ import { WORKPLACES } from './workplace-uses.js';
 /**
  * @typedef {object} Placed
  * @property {string} thing What stands there: a thing's name.
- * @property {'back' | 'left' | 'right' | 'front'} [against] The wall it stands with its back to; without one it stands out in the room.
+ * @property {'back' | 'left' | 'right' | 'front' | string[]} [against] The wall it stands with its back to, or a list of them of which it takes the first that has a free
+ *   place; without one it stands out in the room.
  * @property {number} [along=0.5] Where along that wall, 0 to 1 from the left as one faces it; or `[across, down]` in the room, likewise.
  * @property {number} [yaw=0] Its turn, out in the room.
  * @property {number} [off=0.03] Metres it stands off the wall.
@@ -241,6 +242,7 @@ function* leftOn(top, { many, of }, chance) {
  * @param {number} [options.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds.
  * @param {{ x: number, z: number, hx: number, hz: number }[]} [options.taken] What else is to be left free, as a stair: its middle in the room's frame and its half sizes.
+ * @param {{ x: number, z: number, hx: number, hz: number, under: number }[]} [options.low] Where only what is lower than `under` metres may stand, as before a window.
  * @param {{ x: number, z: number, hx: number, hz: number, y0: number, y1: number }[]} [options.openings] Where its walls are none: windows, glass, what is open; boxes a hand deep in the
  *   room's frame, between heights over its floor. What hangs on a wall (`against` with `up`) keeps clear of them, further along the wall, or is left out.
  * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][] }} What stands where,
@@ -263,13 +265,14 @@ export function furnishRoom(room, use, options) {
  * @returns {Generator<void, { placed: object[], flames: number[][] }>} At its end what `furnishRoom` returns.
  */
 export function* furnishingSteps(room, use, options) {
-  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], openings = [], style = {}, seed = 1, list } = options;
+  const { wide, deep, x = 0, y = 0, z = 0, doors = [], taken: kept = [], low = [], openings = [], style = {}, seed = 1, list } = options;
   const rows = typeof use === 'string' ? ROOM_USES[use] : use;
   if (!rows) throw new Error(`There is no use "${use}". There are ${Object.keys(ROOM_USES).join(', ')}.`);
   const taken = [
       ...doors.map(([doorX, doorZ]) => ({ x: doorX - x, z: doorZ - z, hx: CLEAR, hz: CLEAR })),
       ...kept.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     ],
+    lower = low.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     holes = openings.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     placed = [],
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
@@ -299,6 +302,7 @@ export function* furnishingSteps(room, use, options) {
         const areas = [footprint({ ...place, ...size }), ...seats.map(each => footprint({ ...beside(place, each), ...seat }))];
         if (row.flat) return within(areas[0]);
         if (!free(areas, isNext ? last.area : null)) return false;
+        if ((row.up ?? 0) === 0 && lower.some(each => size.high > each.under && meet(areas[0], each))) return false;
         taken.push(...areas);
         last = { ...place, ...size, area: areas[0] };
         return true;
@@ -440,7 +444,9 @@ function inTurn({ against, every, of, ...row }, wide, deep, sizeOf) {
 }
 
 // The places a row may stand at, the one it asks for first and then ever further from it: along its wall, or about the room.
-function placeIn({ against, along = 0.5, yaw = 0, off = 0.03 }, size, wide, deep) {
+function placeIn(row, size, wide, deep) {
+  const { against, along = 0.5, yaw = 0, off = 0.03 } = row;
+  if (Array.isArray(against)) return against.flatMap(wall => placeIn({ ...row, against: wall }, size, wide, deep));
   if (!against) {
     const [across, down] = Array.isArray(along) ? along : [along, 0.5],
       { hx, hz } = footprint({ x: 0, z: 0, yaw, ...size }),

@@ -10,7 +10,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES, forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
@@ -25,9 +25,9 @@ const TRAVERTINE = 0xcfc4ac,
   WELL = { x: -6.9, z: -18.75, radius: 2.7 };
 
 const round = (from, to) =>
-  Array.from({ length: 7 }, (_, i) => {
+  Array.from({ length: 13 }, (_, i) => {
     // prettier-ignore
-    const turn = from + ((to - from) * i) / 6;
+    const turn = from + ((to - from) * i) / 12;
     return [WELL.x + Math.sin(turn) * WELL.radius, WELL.z + Math.cos(turn) * WELL.radius];
   });
 const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
@@ -114,7 +114,7 @@ const WOODEN = { top: { color: OAK } },
     { thing: 'cakeCounter', against: 'back', along: 0.36, off: 1.1 },
     { thing: 'coffeeCounter', against: 'back', along: 0.55, off: 1.1 },
     { thing: 'menuBoard', against: 'back', along: 0.46, off: 0, up: 1.9 },
-    { thing: 'glassRefrigerator', against: 'back', along: 0.12 },
+    { thing: 'drinksCabinet', against: 'back', along: 0.12 },
     { thing: 'tubeTable', told: { wide: 2.2, deep: 0.8, ...WOODEN }, along: [0.5, 0.75], rows: [3, 4], beside: 1.1, aisle: 1.3, seats: ['shellChair', { shell: 0xf2f1ec }], sides: 2, many: 3, bears: [['cup', -0.5, 0.3], ['cup', 0.4, -0.4]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];
@@ -165,16 +165,16 @@ export default {
     ...[[-45.5, -27.7], [-49.1, -27.6], [-49.1, -14.8], [-46.1, -14.7], [-46.1, -12.5], [-24.7, -12.5], [-24.7, -9.7], [-26.5, -9.7]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
     wall: {
       surface: 'paint',
       colour: CREAM,
-      wear: 0.12,
+      wear: 0.2,
       dado: { high: 1.1, surface: 'paint', colour: GREY },
       skirting: { colour: 0x9a9184, surface: 'granite' },
     },
     floor: { surface: 'tile', colour: 0xc6beab, wear: 0.2 },
-    rail: { high: 1, colour: 0xe3e0d8, hand: OAK, filled: true },
+    rail: { high: 1, colour: 0xa9a499, hand: OAK, filled: true },
     door: { color: CREAM },
     things: { beamSeats: { shell: 0x7a4a2c }, shellChair: { shell: 0x5b3a2a } }, // brown, where nothing else is told
   },
@@ -187,6 +187,8 @@ export default {
   },
   // the half round: tall windows between flat piers
   fronts: [[9.5, -16.5], [7.4, -22.2], [3.3, -27.4], [-2.3, -30.8], [-7.2, -32.6]].map(near => ({ near, windows: { every: 1.9, width: 1.1, sill: 0.5, head: 2.9, panes: [1, 3], frame: DARK }, piers: { every: 1.9, width: 0.5, out: 0.1, surface: 'render', colour: RENDER } })), // prettier-ignore
+  // of steel, in a surround of oak, beside the round well
+  lifts: [{ area: [-14.5, -22, -12.3, -19.8], door: '+x', look: { case: { of: 'wood', color: OAK, trim: 0.12 } } }],
   storeys: [
     {
       ...{ height: 3.4, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } } },
