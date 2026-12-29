@@ -260,7 +260,7 @@ export const handBaskets = definePart(
     within(into, 'polished', own, builder => {
       const { plate, casing } = metalBench(builder, own, color);
       for (let i = 0; i < count; i++) {
-        const y = 0.02 + i * step,
+        const y = i * step,
           open = { ease: 0 };
         casing([-wide * 0.42, y, -deep * 0.42], [wide * 0.42, y + wall, deep * 0.42], open);
         // its sides, closed below and in bars above
