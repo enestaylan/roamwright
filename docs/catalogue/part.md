@@ -1972,6 +1972,25 @@ pipelines.enqueue();
 await pipelines.flush();
 ```
 
+## A first frame that waits for no shader and no pipeline
+
+`createSceneWarmup` of `rendering/loading/scene-warmup.js`. All that a graphics card has to make for a scene before its first frame, in one: the programs of what stands in it, compiled again as more is built, and the pipelines each draw of them needs, handed to the card one by one behind the loading bar.
+
+```js
+import { createSceneWarmup } from 'roamwright/rendering/loading/scene-warmup.js';
+import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
+import { createFirstUse } from 'roamwright/runtime/loading/first-use.js';
+
+const { putToUse, useProgram } = createFirstUse({ renderer }),
+  shaders = createShaderWarmup({ renderer, scene, camera, useProgram, onReady: () => warm.onLinked() }),
+  warm = createSceneWarmup({ renderer, scene, camera, shaders, putToUse, useProgram });
+warm.beginWarm(); // as the first parts of the land stand
+warm.warmPipelines({ cull: false });
+await warm.finishPipelineWarmup(); // now the first frame waits for none of them
+```
+
+**Gives back:** `warmShaders(roots, { blocking })` compiles what was built and promises when it is in use; `beginWarm()` begins with the whole scene, and again every 150 ms until the end of the warm-up, so that what a long step has built so far links while it builds the rest. `warmPipelines(options)` queues what the scene is drawn with, as `enqueue` of `createPipelineWarmup` takes them, and `warmPostPipelines()` the passes'; both give how many. `onLinked()` hands over what has just linked. `finishPipelineWarmup()` promises when all of the queue is on the card, `stopPipelineWarmup()` leaves the rest, for the first frame is about to be drawn; `pipelinesBusy()` whether any waits. `drawPipelinesNow(roots)` draws things and their shadows into a pixel now, hidden as they may be, and promises when the card has.
+
 ## A first guess at what a device can draw
 
 `createDeviceQuality` of `runtime/device/device-quality.js`. The first guess at how much a device can draw, made before any frame is timed, and the choices that follow from it: the presets offered, how the picture is finished, when the ground is drawn.
@@ -3197,7 +3216,7 @@ import { createHandOver } from 'roamwright/runtime/workers/hand-over.js';
 const handOver = createHandOver({ painted: () => new Promise(requestAnimationFrame), frameShare: () => 2e6 });
 ```
 
-**Shown by:** [from-map.js](../../examples/from-map.js).
+**Gives back:** The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it. The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once. `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world. **Shown by:** [from-map.js](../../examples/from-map.js).
 
 ## A lathe, a milling machine or a grinder for a machine shop
 
@@ -5554,6 +5573,19 @@ const into = new GeometryBuilder(),
   { top } = stoveBody(into, { wide: 1.6, ovens: 2 });
 burners(into, { at: top.at, fits: top, across: 4 }); // where pots stand: its `rings`
 ```
+
+## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
+
+`steppedStreet` of `geometry/towns/stepped-street.js`. A street that climbs its hill in long low steps: paved treads, each held at its front by a row of dressed stones that feet have rounded. A tread is level along the street and leans across it as the hill does, so the doors on both sides stay at its height. Worker-safe.
+
+```js
+import { steppedStreet } from 'roamwright/geometry/towns/stepped-street.js';
+
+const { treads, stones, decks } = steppedStreet({ line: [[0, 0], [2, 30], [0, 60]], width: 4, riser: 0.15 }, (x, z) => z * 0.12);
+decks.length; // the treads, as `createDeckSurface` takes them: how high one stands on the street
+```
+
+**Gives back:** Triangles, three corners each: the paving with its sides, and the stones at the edges, `tone` how light each is; `decks` as `createDeckSurface` takes them. **Costs:** some 80 triangles a step of a street four metres wide
 
 ## A stretcher, or somebody asleep or sick under a blanket
 
@@ -8566,6 +8598,21 @@ const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]); // a ro
 
 **Gives back:** Baked impostor atlas `{ texture, speciesTexture, mipmaps, width, height, tileSize, headings, columns, rowsPerColumn, species, dispose }`.
 
+## One table of what every level of quality draws with on each device
+
+`createQualityLevels` of `runtime/device/quality-levels.js`. All the levels of quality of a world on the device it is shown on, in one table: what each draws with, the steps Automatic goes between them, and the level this browser keeps.
+
+```js
+import { createQualityLevels } from 'roamwright/runtime/device/quality-levels.js';
+
+const boats = { name: 'boats', words: 'boats', settings: [{ boats: 40 }, { boats: 12 }], down: [{ card: 1, script: 0.2, loss: 2 }] },
+  levels = createQualityLevels({ name: 'harbour', desk: { steps: [boats] }, whole: { ultra: { boats: 200 } } });
+levels.figuresOf('medium'); // { boats: 12 }: what a level draws with
+levels.store.keptChoice(); // the level a visitor picked on a former visit, or null
+```
+
+**Gives back:** `figuresOf(level)`; `presets` by name and `steps`, the parts here; `ladder` for `createQualityFit`, null without steps; `store`; `reduced(level)` in words; `start` and `full`, the places on the steps a tool begins at and measures against, and `figuresAt(place, under)`, what such a place draws with, over the preset `under`; `opensDirect()`, whether this page may open with its picture drawn straight on the canvas, which then has to be smooth itself: only a preset with `post` needs none.
+
 ## One wall of a large building, its windows with their bars, its piers and its crown
 
 `buildFront` of `geometry/premises/front-faces.js`. The faces of a large building's wall as it is seen from outside: the wall round its holes, the bars of its windows, panels, ledges, piers, fins, its foot and its crown (`planFront` plans the holes). Behind the holes is nothing: a room's own walls (`buildCell`) meet them from within, and the panes are told by where they stand, for whoever draws them painted or clear. Worker-safe.
@@ -8828,7 +8875,7 @@ quality.settle(); // once the first pictures have been drawn: from here the fram
 const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
-**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool that measures what each gains and loses (`createWorldTable`).
+**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`, as `createLevelFit` gives it, for a tool that measures what each part gains and loses (`createWorldTable`).
 
 ## Reed walls and thatch for a hut
 
@@ -10221,6 +10268,21 @@ deck(1.2, -10); // metres, or -Infinity beside her
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
 
+## The houses of an old quarter, no two alike, without telling each
+
+`mixedTownHouse` of `geometry/towns/old-town-mix.js`. Which house stands on a plot of an old hill town, by chance: how many in a hundred are of stone and how many lean out over the street, how high they are, and out of which colours each has its walls, tiles, doors and posts. It gives the words `oldTownHouse` takes. Worker-safe.
+
+```js
+import { mixedTownHouse } from 'roamwright/geometry/towns/old-town-mix.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const chance = mulberry32(7);
+const words = mixedTownHouse(chance, { share: { stone: 0.9 }, colours: { tiles: [0x6a5f58] } }); // a town of stone under dark tiles
+// oldTownHouse(into, { wide: 7, deep: 8, ...words });
+```
+
+**Gives back:** What `oldTownHouse` takes besides its place and size. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## The houses, streets and people of a world follow its level of quality
 
 `createWorldLevels` of `rendering/world/world-levels.js`. What of a world follows its level of quality: whoever raises a part of it says which steps of the ladder the part has something to give up for, and is told each level from then on. A step that nothing in the view would feel is no answer to a slow frame, and Automatic passes it over.
@@ -10329,6 +10391,24 @@ const body = new HideBuilder();
 chain(body, [[0.04, 0.2, 0.3], [0.1, 0.3, 0.45], [0.12, 0.26, 0.6]], [0.008, 0.005, 0.002], { color: [0.05, 0.03, 0.02] }); // a feeler
 beadEyes(body, [[0.05, 0.2, 0.32, 0.015]]); // on both sides
 ```
+
+## The level of quality that this graphics card holds, and the visitor's own over it
+
+`createLevelFit` of `rendering/picture/level-fit.js`. Puts the levels of a world to use on the graphics card at hand: a first guess of what it can draw, its frames timed and the level moved until they hold, and the visitor's own pick over it all.
+
+```js
+import { createLevelFit } from 'roamwright/rendering/picture/level-fit.js';
+import { DESK_STEPS, QUALITY_LEVELS } from 'roamwright/rendering/world/world-quality.js';
+import { createQualityLevels } from 'roamwright/runtime/device/quality-levels.js';
+
+const levels = createQualityLevels({ name: 'harbour', desk: { steps: DESK_STEPS }, whole: { ultra: QUALITY_LEVELS.ultra } }),
+  fit = createLevelFit({ levels, renderer, camera, post, draw: (figures, { name }) => console.log(name, figures.shadow) });
+fit.startQuality(); // before the first picture
+fit.settleQuality(); // once the first pictures have been drawn: from here the frames are timed
+fit.chooseQuality('ultra'); // the visitor's pick, kept for the next visit; null follows the device again
+```
+
+**Gives back:** All that `createQualityFit` gives, and: `start()`, which draws at the level held or found; `applyQuality(level, { byItself })`; `deviceQuality()`, the guess, and `drawnInSoftware()`; `reducedNow()`, in words, what is less than High's now; `timing` for `createFrameLoop`, nothing where the level is held; `byHand`: the `steps`, where this device `start`s on them, what is `full`, and `use(place, share)`, which draws with any place on them at a share of each side of the picture's size, for a tool that measures what each gains and loses; `withSize(resize, sizes)` is the same with one step more, the shares of each side that the world is drawn at, for a device whose levels never give that up.
 
 ## The light of lamps on a town's walls by night
 
@@ -10976,7 +11056,7 @@ strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed
 strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });
 ```
 
-**Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+**Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
 ## Things strewn at random that must not lie on each other
 
@@ -11587,7 +11667,7 @@ const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: create
 scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
-**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 

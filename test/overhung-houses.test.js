@@ -5,6 +5,7 @@ import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
+import { leafDoor } from '../geometry/towns/front-parts.js';
 import { oldTownHouse, OVERHUNG_HOUSES } from '../geometry/towns/overhung-houses.js';
 import { overhungStorey, ridgedRoof } from '../geometry/towns/overhung-parts.js';
 
@@ -73,4 +74,14 @@ test('an old roof has patches laid anew and moss, in the same place and form as 
       [Math.min, Math.max].map(pick => Array.from(kit.p).reduce((most, v, i) => (i % 3 === axis ? pick(most, v) : most), 0));
     ends(old).forEach((end, i) => assert.ok(Math.abs(end - ends(kept)[i]) < 0.1));
   }
+});
+
+test("a door's jambs are laid of as many stones as told, with a flat one before its sill", () => {
+  const door = own => built(into => leafDoor(into, { wide: 1, high: 2, jamb: 0.2, jambDeep: 0.15, stuff: 'stone', ...own })).kit,
+    [posts, laid, stepped] = [{}, { blocks: 6 }, { blocks: 6, step: 0.4 }].map(door);
+  assert.equal(laid.stone.p.length, door({ blocks: 3 }).stone.p.length * 2);
+  assert.equal(stepped.stone.p.length, laid.stone.p.length * (13 / 12), 'one stone more than its twelve');
+  assert.ok(reach(laid, 0, ['stone'])[1] > reach(posts, 0, ['stone'])[1], 'long and short in turn');
+  assert.ok(reach(stepped, 2, ['stone'])[1] > 0.4);
+  assert.deepEqual(laid.wood.p, posts.wood.p);
 });

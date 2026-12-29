@@ -1,5 +1,6 @@
 /**
- * The height of a surface laid in rows of points, as a mesh is made of them: what a body on heaped earth, a ramp or a bank stands on.
+ * The height of a surface laid in rows of points, as a mesh is made of them, and of a deck: what a body on heaped earth, a ramp, a bank or a
+ * bridge stands on.
  *
  * @level matter
  * @module
@@ -44,4 +45,21 @@ export function rowsTop(rows, x, z) {
     }
   }
   return best;
+}
+
+/**
+ * The height of one rotated rectangular deck at (x, z), or -Infinity beside it.
+ * @param {{ x: number, z: number, hx: number, hz: number, y: number, k?: number, c: number, s: number, rows?: number[][][] }} deck Its middle, half its
+ *   sides, its height there, its rise `k` to a metre of its own z, and the cosine and sine of its turn; with `rows`, the surface those are drawn as, `y` over it.
+ * @param {number} x Metres.
+ * @param {number} z
+ * @returns {number} Metres.
+ */
+export function deckHeight(deck, x, z) {
+  const dx = x - deck.x,
+    dz = z - deck.z,
+    along = dx * deck.s + dz * deck.c;
+  if (!(Math.abs(dx * deck.c - dz * deck.s) <= deck.hx && Math.abs(along) <= deck.hz)) return -Infinity; // nor on what is no place
+  if (deck.rows) return deck.y + rowsTop(deck.rows, x, z);
+  return deck.k ? deck.y + along * deck.k : deck.y;
 }

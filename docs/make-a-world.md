@@ -309,7 +309,9 @@ const people = {
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
-**The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
+**A quarter of a town by the light of day** is `quarterDay` (`motion/towns/quarter-day.js`): the same people, out of the doors of the houses you planned and along its lanes, with the places where they meet and the lines they stand in, each by its hours. **A harbour full of ships** is `raiseShips` (`rendering/world/world-harbour.js`): rows of those at anchor, those along a shore and those under way, with people aboard.
+
+**The roads** are lines of two points or more, `width` metres wide, of `earth`, of `cobbles` in rows or of `fieldstones` as they were found. One with a `riser`, `0.15` say, climbs a slope in steps about so high, each with a row of stones at its edge. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
 
 ```js
 await createWorld({
@@ -358,7 +360,7 @@ A house looks at the nearest road unless `rot` turns it. Trees keep off the road
 
 **Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
 
-**Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
+**Street lamps** come with `lamps: true`: they stand along the roads, on one side and the other, are lit at dusk, and their light falls on the ground, the houses and the people. `lamps: [{ x: 4, z: -3 }, ...]` stands them where you say; `lamps: { every: 30, color: 0xffd9a0, reach: 18 }` changes them, a `list` among it. Before there were street lamps, a lantern hung by the door: `planDoorLanterns` (`geometry/towns/before-doors.js`) says where, `standDoorLanterns` hangs them, and `lamps: { list, posts: false, reach: 8, light: 2.5 }` gives their light alone. What you add in `build` takes their light too, and `world.lamps.shineOn(mesh)` gives it to what comes later.
 
 **The people** are a number, or a row each, or both: `list` tells of those you know by name, `count` how many more walk about. A row needs `x` and `z`. `look` is what they wear and how their hair is cut ([the looks there are](catalogue/lists.md#looks-of-people)), `skin`, `hair` and `clothes` are colors, `build` is how broad and `size` how tall, 1 for most. `does` is what they do where they stand: `talk`, `sell`, `buy`, `sit`, `ground` or `kneel`. Who has a `walk` goes to its points and back; the others stand, turned by `rot`. The search finds whoever has a `name`.
 
@@ -572,16 +574,17 @@ const page = worldDocument({
 **One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Whoever begins an arrival says how many steps it takes in all, the bar has the page's own key, and the job that ends the arrival says so. `boot.steps` holds how many an address takes that the page is opened at:
 
 ```js
-import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
-import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
 
 // in the page's text: boot: { keep: 'valley', ready: 'valley', steps: { place: 9 } }
-const bar = createLoadingBar({ element: document.getElementById('load'), count: createArrivalCount({ key: 'valley:arrival' }) });
-bar.show(1, 9, 'Crossing the pass'); // "1 of 9", before the page is left; the next page goes on from there
-bar.show(1, 2, 'Going to the mill', { isLast: true }); // "8 of 9"
+const progress = createPageProgress({ element: () => document.getElementById('load'), key: 'valley:arrival', stepsTo: () => 9 });
+progress.begin('Crossing the pass', 'the far valley'); // "1 of 9", before the page is left; the next page goes on from there
+progress.showLast(1, 2, 'Going to the mill'); // "8 of 9"
 ```
 
 A page that is lost on the way and loaded again goes on where the bar stood.
+
+**A title with several lands,** of which a page raises one, is `createTitleLands` (`runtime/loading/title-lands.js`). Nothing is built until a land is chosen, by its button, by the address the page was opened at, by a link in a page that lies over the title, or by a journey from another land; then it is raised behind the bar, the first view settles under the title, and the visitor stands there. `openSiteLinks` (`runtime/pages/site-links.js`) opens the title's links to your site's own pages in place, and `createPageLog` (`runtime/pages/page-log.js`) keeps what went wrong for the visitor to send in.
 
 `page` holds the text of both files, `html` and `css`. Make it the default export of a module, name that module under `page:` in `src/manifest.yaml`, and `scripts/build.py` writes `index.html` and `app/app.css` from it. `createTitleWays` then gives the title in the page its ways, and `createHudFrame`, `createCompassStrip`, `createWorldControls` and their fellows are handed the parts by their ids, which the head of `runtime/visitor/hud-markup.js` lists.
 

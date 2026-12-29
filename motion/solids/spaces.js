@@ -12,7 +12,7 @@
  */
 
 import { cellKey } from '../../math/plane/cell-key.js';
-import { rowsTop } from '../../math/land/row-height.js';
+import { deckHeight } from '../../math/land/row-height.js';
 import { createCrowns } from './crowns.js';
 import { createKeepOut } from './keep-out.js';
 
@@ -159,17 +159,7 @@ export function resolveFlightCeiling(space, floor, eye, x, z, defaults = {}) {
  */
 export function deckTop(list, x, z) {
   let best = -Infinity;
-  for (let i = 0; i < list.length; i++) {
-    const deck = list[i],
-      dx = x - deck.x,
-      dz = z - deck.z,
-      lx = dx * deck.c - dz * deck.s,
-      lz = dx * deck.s + dz * deck.c;
-    if (Math.abs(lx) <= deck.hx && Math.abs(lz) <= deck.hz) {
-      const y = deck.rows ? deck.y + rowsTop(deck.rows, x, z) : deck.k ? deck.y + lz * deck.k : deck.y;
-      if (y > best) best = y;
-    }
-  }
+  for (let i = 0; i < list.length; i++) best = Math.max(best, deckHeight(list[i], x, z));
   return best;
 }
 
