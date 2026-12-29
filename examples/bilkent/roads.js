@@ -12,7 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { BEDS, PARKING, ROADS } from './data/map.js';
+import { BEDS, PARKING, PATHS, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -48,17 +48,18 @@ const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])),
   blocksBy = points => blocks.filter(line => isBy(points, { line }));
 
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
-const layLots = isAnew =>
-  PARKING.map(readMapLine)
-    .filter(points => points.some(point => isNear(point)))
-    .map((points, i) => {
-      const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
-        others = roads.filter(road => !aisles.includes(road) && isBy(points, road)),
-        near = blocksBy(points),
-        isFree = (x, z) =>
-          !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
-      return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
-    });
+const layLots = isAnew => {
+  // Path clearance is recorded in the fits, so a visitor need only find the aisles.
+  const paths = isAnew ? PATHS.map(({ line, width }) => ({ line: readMapLine(line), width })) : [];
+  return PARKING.map(readMapLine).map((points, i) => {
+    const aisles = ROUND_ROADS.filter(({ isLane, line }) => isLane && legsIn(line, points)),
+      others = isAnew ? [...ROUND_ROADS, ...paths].filter(road => !aisles.includes(road) && isBy(points, road)) : [],
+      near = isAnew ? blocksBy(points) : [],
+      isFree = (x, z) =>
+        !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + 0.2);
+    return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+  });
+};
 const lots = layLots(false);
 /** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
 export const workBays = () =>
@@ -164,7 +165,7 @@ export function avenue() {
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
  * @returns {number} 0 to 1.
  */
-export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+export const takenAt = ({ x, z }) => Math.max(0.45, 0.88 - Math.hypot(x - HEART[0], z - HEART[1]) / 900);
 
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {
