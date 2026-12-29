@@ -10,8 +10,11 @@
 import { dim } from '../../math/numbers/color.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { addRampDeck } from '../ground/ramp-deck.js';
+import { LAP } from './fort-parts.js';
 import { createCourtyardParts } from './house-kit-courtyard-parts.js';
 import { plainUnitShapes, TRS } from '../builder/primitives.js';
+
+const PROUD = 0.04; // metres that the wall of a lock stands before the canal's own, which goes on behind it
 
 let towerArch;
 
@@ -45,7 +48,8 @@ export function buildCanalLock(ctx, canal, lock, baseWaterY) {
   stone.box(upU, bedLow, -upV, 1.4, upperY - bedD * 0.45 - bedLow, canalWidth + 0.4, dim(wetCol, 0.8), sample.ang);
 
   for (const side of [-1, 1]) {
-    const across = canalWidth / 2 + wallW / 2,
+    // it goes on past the lock, before the face of the canal's own wall
+    const across = canalWidth / 2 + wallW / 2 - PROUD,
       wallU = sample.u + sample.nu * across * side,
       wallV = sample.v + sample.nv * across * side;
     stone.box(
@@ -147,12 +151,12 @@ export function buildCanalStreetBridge(ctx, canal, bridge, waterY) {
       su = sample.u + sample.nu * (f0 * span),
       sv = sample.v + sample.nv * (f0 * span),
       spandrelH = roadY - archY - seat;
-    stone.box(su, archY, -sv, segLen + 0.08, spandrelH, bridgeWidth, dim(stoneCol, 0.93 + 0.07 * (i % 2)), crossAng);
+    stone.box(su, archY, -sv, segLen + LAP, spandrelH, bridgeWidth, dim(stoneCol, 0.93 + 0.07 * (i % 2)), crossAng);
     for (const face of [-1, 1]) {
       const fu = su + sample.du * (bridgeWidth * 0.5 + 0.06) * face,
         fv = sv + sample.dv * (bridgeWidth * 0.5 + 0.06) * face;
       // the ring of the arch: a course of coping stone along the soffit, standing a little proud of the spandrel's face and seated in it
-      stone.box(fu, archY, -fv, segLen + 0.06, 0.36, 0.22, dim(copingCol, 0.94 + 0.08 * (i % 2)), crossAng);
+      stone.box(fu, archY, -fv, segLen + LAP, 0.36, 0.22, dim(copingCol, 0.94 + 0.08 * (i % 2)), crossAng);
       const pu = su + sample.du * (bridgeWidth * 0.5 - 0.22) * face,
         pv = sv + sample.dv * (bridgeWidth * 0.5 - 0.22) * face;
       // the parapet stands on the spandrel, its foot that deep in the course under the paving
@@ -306,7 +310,7 @@ export function buildCanalHighBridge(ctx, bridge, canal = null) {
       sv = midV + uv * (f0 * clear),
       soffitY = deckY - 0.45 - archRise * (t * t),
       spandrelH = Math.max(0.45, deckY - soffitY);
-    stone.box(su, soffitY, -sv, segLen + 0.08, spandrelH, bridgeWidth, dim(stoneCol, 0.95 + 0.05 * (i % 2)), ang);
+    stone.box(su, soffitY, -sv, segLen + LAP, spandrelH, bridgeWidth, dim(stoneCol, 0.95 + 0.05 * (i % 2)), ang);
     for (const side of [-1, 1]) {
       const pu = su + nx * (bridgeWidth * 0.5 - 0.16) * side,
         pv = sv + normalV * (bridgeWidth * 0.5 - 0.16) * side;

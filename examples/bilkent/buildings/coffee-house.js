@@ -20,7 +20,7 @@ export default {
     wall: { surface: 'render', colour: TONES.render, wear: 0.16 },
     windows: null,
     crown: { kind: 'none' },
-    base: { high: 1.05, out: 0.006, surface: 'render', colour: TONES.foot, wear: 0.3 },
+    base: { high: 1.05, out: 0.02, surface: 'render', colour: TONES.foot, wear: 0.3 },
   },
   fronts: [
     { near: near(NORTH, NORTH_WEST), windows: { ...TALL, at: [1.25, 2.85] } },

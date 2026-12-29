@@ -34,6 +34,15 @@ export const CITY_WALL = Object.freeze({
   parapetThickness: 0.55,
 });
 
+/** Metres that two lengths of a wall go into each other. They differ in tone, and where more of both lay in one plane they would flicker. */
+export const LAP = 0.002;
+
+/** Metres that a course longer than its length of wall reaches into the next, where all of it has one tone: its end is not in one plane with the wall's. */
+export const COURSE_LAP = 0.2;
+
+/** Metres below the top of the slab on it at which a wall ends, so that the two tops do not lie in one plane. */
+export const SUNK = 0.06;
+
 /**
  * Adds a ring of radial merlons around a circular tower top.
  * @param {object} builder - Target geometry builder (`GeometryBuilder`).

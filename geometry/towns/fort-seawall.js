@@ -17,7 +17,7 @@
 import { dim } from '../../math/numbers/color.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
-import { addBattlement } from './fort-parts.js';
+import { addBattlement, LAP, SUNK } from './fort-parts.js';
 
 const DEFAULT_PANEL = 9; // metres of arc per mole block
 const DEFAULT_BED = -11; // footing depth below sea level, metres
@@ -86,7 +86,16 @@ export function createSeawall({
         const [u, v] = at(a);
         const ashore = kit.G(u, v) > sea + 0.5; // sampled before the mole's own deck is added
         if (Math.abs(a - mouth) < moleMouth / 2 / radius) continue;
-        kit.stone.box(u, bedDepth, -v, panelLength + 0.4, y - bedDepth, moleWidth, dim(col, 0.9 + 0.03 * (Math.round(a / step) % 4)), a);
+        kit.stone.box(
+          u,
+          bedDepth,
+          -v,
+          panelLength + 0.4,
+          y - bedDepth - SUNK,
+          moleWidth,
+          dim(col, 0.9 + 0.03 * (Math.round(a / step) % 4)),
+          a,
+        );
         kit.stone.box(u, y - 0.25, -v, panelLength + 0.45, 0.25, moleWidth + 0.5, dim(col, 1.05), a);
         battlement(kit, ...at(a - step / 2, radius + moleWidth / 2 - 0.3), ...at(a + step / 2, radius + moleWidth / 2 - 0.3), y, col);
         floor(kit, u, v, panelLength / 2 + 0.2, moleWidth / 2, a, y);
@@ -120,7 +129,7 @@ export function createSeawall({
       const at = (s, o) => [au + du * s + dv * o, av + dv * s - du * o]; // `o` metres to the right of the way out
       for (let k = 0; k < n; k++) {
         const [u, v] = at((k + 0.5) * step, 0);
-        kit.stone.box(u, bedDepth, -v, step + 0.4, y - bedDepth, moleWidth, dim(col, 0.9 + 0.03 * ((i + k) % 4)), a);
+        kit.stone.box(u, bedDepth, -v, step + LAP, y - bedDepth - SUNK, moleWidth, dim(col, 0.9 + 0.03 * ((i + k) % 4)), a);
         kit.stone.box(u, y - 0.25, -v, step + 0.45, 0.25, moleWidth + 0.5, dim(col, 1.05), a);
         battlement(kit, ...at(k * step, moleWidth / 2 - 0.3), ...at((k + 1) * step, moleWidth / 2 - 0.3), y, col);
         floor(kit, u, v, step / 2 + 0.2, moleWidth / 2, a, y);

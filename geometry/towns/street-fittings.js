@@ -346,11 +346,11 @@ function signPost(faces, { pick }) {
     turn = pick * 13 - Math.floor(pick * 13) < 0.5;
   const plate = (colour, half, low, high, lift) => {
     faces.use(SURFACE.paint, colour, 0.25);
-    if (turn) faces.slab([-half, half], [low, high], [0.035, 0.05 + lift], SIDE.all);
-    else faces.slab([-0.05 - lift, -0.035], [low, high], [-half, half], SIDE.all);
+    if (turn) faces.slab([-half, half], [low, high], [lift ? 0.04 : 0.035, 0.05 + lift], SIDE.all);
+    else faces.slab([-0.05 - lift, lift ? -0.04 : -0.035], [low, high], [-half, half], SIDE.all);
   };
   plate(ground, 0.23, 2.1, 2.65, 0);
-  plate(bar, 0.15, 2.32, 2.42, 0.004);
+  plate(bar, 0.15, 2.32, 2.42, 0.008);
   if (pick > 0.6) plate(C(0xd8d6cc), 0.2, 1.72, 2.02, 0);
 }
 
