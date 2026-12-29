@@ -32,13 +32,13 @@ export function standsAt({ yaw, table, aside = 0.5 }, rest) {
   return [Math.sin(yaw) * standsBefore(rest), Math.cos(yaw) * standsBefore(rest)];
 }
 
-// The hands of one who paints or makes something: strokes, and a pause now and then to look at it.
+// The hands of one who makes something, and a pause now and then to look at it.
 function workOn(figure, as, now, own, dt) {
   const share = Math.sin(now * 0.31 + own) > 0.62 ? 0.25 : 1,
     play = (figure.play ??= { as, share: 0, beat: 0 });
   play.as = as;
   play.share += clamp(share - play.share, -dt, dt);
-  play.beat = 0.5 + 0.5 * Math.sin(now * (as === 'paint' ? 2.1 : 3.4) + own);
+  play.beat = 0.5 + 0.5 * Math.sin(now * 3.4 + own);
 }
 
 /**
@@ -85,7 +85,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
   function restAt(member, rest) {
     const { spot } = member,
       figure = figures[member.n];
-    figure.role = rest === 'run' ? 'walk' : rest === 'look' ? 'wait' : rest === 'paint' || rest === 'make' ? 'talk' : rest;
+    figure.role = rest === 'run' ? 'walk' : rest === 'look' ? 'wait' : rest === 'make' ? 'talk' : rest;
     figure.perch = spot.perch ?? 0;
     figure.footAhead = spot.footAhead ?? 0;
     figure.table = spot.table ?? 0;
@@ -139,7 +139,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       leadGaze(figure.gaze, 0, 0, 0, dt);
       return;
     }
-    const works = party.at.told.works ?? (rest === 'paint' || rest === 'make' ? rest : null);
+    const works = party.at.told.works ?? (rest === 'make' ? rest : null);
     if (works) workOn(figure, works, now, member.n * 2.399, dt);
     if (STANDING.has(rest)) {
       figure.role = works ? 'talk' : rest === 'look' ? 'wait' : rest;
