@@ -20,13 +20,14 @@ import { C } from '../builder/primitives.js';
 import { standing } from '../props/craft.js';
 import { plankTop } from '../props/plank-top.js';
 import { panelling } from '../props/shelf-parts.js';
-import { put } from '../rooms/room-frame.js';
+import { timber } from '../props/timber.js';
 
 const TREAD = 0.3, // metres of a step
   RISER = 0.17, // metres it climbs, about
   BOARD = 0.04, // metres of the boards of its top
   STRIP = 5, // metres of boards laid as one
   NEXT_TO = 0.35, // metres from an edge to a wall of the room within which nothing runs along it
+  EASE = 0.012, // metres its edges are worn round by
   LEAST = 0.3; // metres: a shorter piece of low wall is left out
 
 /** What a raised floor is told, and what stands for what is not. */
@@ -101,7 +102,19 @@ export function raisedFloor(room, told, within) {
     walls = [],
     isIn = (x, z) => within.some(part => insidePolygon(part, x, z)),
     strips = Math.ceil((z1 - z0) / STRIP),
-    box = (stuff, [a, b, c, d], low, tall, colour) => put(room.B[stuff], room, (a + c) / 2, low, (b + d) / 2, c - a, tall, d - b, colour);
+    // a length of it, its edges worn, along the longer way it lies
+    box = (stuff, [a, b, c, d], low, tall, colour) => {
+      const [x, y, z] = [room.O.x + (a + c) / 2, low + tall / 2, room.O.z + (b + d) / 2],
+        [half, isAlong] = [Math.max(c - a, d - b) / 2, c - a > d - b],
+        [from, to] = [-half, half].map(off => (isAlong ? [x + off, y, z] : [x, y, z + off]));
+      timber(
+        room.B[stuff],
+        from,
+        to,
+        { wide: Math.min(c - a, d - b), thick: tall, across: isAlong ? [0, 0, 1] : [1, 0, 0], ease: room.detail ? 0 : EASE, end: 1 },
+        colour,
+      );
+    };
   for (let i = 0; i < strips; i++) {
     const deep = (z1 - z0) / strips;
     plankTop(room.B, {

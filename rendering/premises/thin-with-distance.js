@@ -17,7 +17,7 @@ import { Box3, Vector3 } from 'three';
 const NEAR = 6, // metres up to which all of it is drawn
   FAR = 30, // and from which on the least
   LEAST = 0.34, // the share drawn from there on
-  PIECE = 12; // corners of one piece of a leaf's two: none is cut in half
+  PIECE = 15; // corners of one leaf of `plantWall`: none is cut in half
 
 /**
  * @param {number} metres How far off one stands.

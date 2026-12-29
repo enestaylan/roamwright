@@ -410,7 +410,7 @@ export const around = { ...loggia, flights: [...loggia.flights, { from: [24, 6],
 
 `cafeTables({ places, y, paints, bears })` (`geometry/rooms/cafe-tables.js`) gives the rows of a cafe's terrace: tables with chairs that somebody has sat at, and what they left on them.
 
-The lamps among `things` light the ground under them by night once a world hands them on: `lightStreets(uniforms, { items, more: plans.flatMap(plan => aroundGlows(plan)) })` (`geometry/premises/around-glows.js`).
+Lamps among `things` that are told `lights: true` light the ground under them by night, over a terrace or along a path, once a world hands them on: `lightStreets(uniforms, { items, more: plans.flatMap(plan => aroundGlows(plan)) })` (`geometry/premises/around-glows.js`).
 
 A `slope` in `roof` (metres up to a metre) lets its top climb from the brims to a ridge between them, for tiles; `round: false` in `columns` makes them square.
 

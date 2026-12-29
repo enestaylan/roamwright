@@ -1475,14 +1475,14 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 
 **Gives back:** The group, as `peltGeometry` lies.
 
-## The light under a canopy and on a terrace by night
+## The light under the lamps of a terrace by night
 
-`aroundGlows` of `geometry/premises/around-glows.js`. What the lamps outside a house throw on the ground by night: those in its canopies, on its walls and under the roofs of its terraces, from the `things` of its `around`, for `lightStreets`. Worker-safe.
+`aroundGlows` of `geometry/premises/around-glows.js`. What lamps outside a house throw on the ground by night: those over a terrace, along a path, in a canopy, from the `things` of its `around` that are told `lights: true`, for `lightStreets`. Worker-safe.
 
 ```js
 import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
 
-const house = { at: [40, 12], turn: 0.3, around: { things: [{ thing: 'doorCanopy', wide: 4, lamps: 2, places: [[6, 0, Math.PI]] }] } };
+const house = { at: [40, 12], turn: 0.3, around: { things: [{ thing: 'doorCanopy', wide: 4, lamps: 2, lights: true, places: [[6, 0, Math.PI]] }] } };
 lightStreets(uniforms, { items: streetLamps, more: [house].flatMap(plan => aroundGlows(plan)) });
 ```
 

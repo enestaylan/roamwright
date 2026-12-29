@@ -1,16 +1,16 @@
 /**
- * What the lamps outside a house throw on the ground by night: those in its canopies, on its walls and under the roofs of its terraces, from the `things` of its `around`, for
+ * What lamps outside a house throw on the ground by night: those over a terrace, along a path, in a canopy, from the `things` of its `around` that are told `lights: true`, for
  * `lightStreets`. Worker-safe.
  *
  * ```js
  * import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
  *
- * const house = { at: [40, 12], turn: 0.3, around: { things: [{ thing: 'doorCanopy', wide: 4, lamps: 2, places: [[6, 0, Math.PI]] }] } };
+ * const house = { at: [40, 12], turn: 0.3, around: { things: [{ thing: 'doorCanopy', wide: 4, lamps: 2, lights: true, places: [[6, 0, Math.PI]] }] } };
  * lightStreets(uniforms, { items: streetLamps, more: [house].flatMap(plan => aroundGlows(plan)) });
  * ```
  *
  * @level whole
- * @need the light under a canopy and on a terrace by night
+ * @need the light under the lamps of a terrace by night
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
@@ -26,7 +26,8 @@ const POOL = { reach: 9, height: 2.4, bare: 0.75, canopy: 0.6 }; // metres, and 
  */
 export function aroundGlows({ at: [x0, z0] = [0, 0], turn = 0, around }, list) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  return (around?.things ?? []).flatMap(({ thing, places = [], ...told }) => {
+  return (around?.things ?? []).flatMap(({ thing, places = [], lights = false, ...told }) => {
+    if (!lights) return [];
     const kind = kindOf('thing', thing, { builtIn: THINGS, list }),
       { lamps = 0, light = kind.flame?.light ?? 0 } = { ...kind.usual, ...told };
     if (!(lamps > 0) && !(light > 0)) return [];

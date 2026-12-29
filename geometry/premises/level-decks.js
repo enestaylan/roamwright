@@ -19,23 +19,46 @@ import { SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
-import { buildBlock, buildRail, nearestSide } from './level-faces.js';
+import { WORN, buildBlock, buildRail, nearestSide } from './level-faces.js';
 
 const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }),
   RAIL = Object.freeze({ high: 1.05, colour: 0x55585c, hand: 0x7a5534 }),
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
-  ROUND = 14; // sides of a round pier
+  ROUND = 20; // sides of a round pier
 
 const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear }) => faces.use(SURFACE[surface], C(colour), wear, 17);
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round
-    ? Array.from({ length: ROUND }, (_, i) => [(Math.sin((i / ROUND) * Math.PI * 2) * wide) / 2, (Math.cos((i / ROUND) * Math.PI * 2) * deep) / 2])
-    : [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]); // prettier-ignore
+    ? Array.from({ length: ROUND }, (_, i) => [
+        (Math.sin((i / ROUND) * Math.PI * 2) * wide) / 2,
+        (Math.cos((i / ROUND) * Math.PI * 2) * deep) / 2,
+      ])
+    : wornSquare(wide, deep);
   return cleanOutline(corners.map(([u, v]) => [x + u, z + v]));
 }
 
+/**
+ * The outline of a pier square to its frame, its corners worn.
+ * @param {number} wide @param {number} deep Metres.
+ * @returns {number[][]} Eight corners round its middle.
+ */
+export function wornSquare(wide, deep) {
+  const [w, d] = [wide / 2, deep / 2],
+    cut = Math.min(WORN, w / 3, d / 3);
+  return [[-w, -d + cut], [-w, d - cut], [-w + cut, d], [w - cut, d], [w, d - cut], [w, -d + cut], [w - cut, -d], [-w + cut, -d]]; // prettier-ignore
+}
+
 const LINING = 0.03; // metres the lining of a porch's underside is thick
+
+// The sides of a piece of a round that are no part of its brims.
+const cutsBetween = (outline, [x, z]) =>
+  new Set(
+    outline.flatMap((from, i) => {
+      const [near, far] = [from, outline[(i + 1) % outline.length]].map(point => Math.hypot(point[0] - x, point[1] - z));
+      return Math.abs(near - far) < 0.01 ? [] : [i];
+    }),
+  );
 
 // The height of a top that climbs from one place to another, and goes on so beside them.
 function climbing({ from: [ax, az], to: [bx, bz], high }, foot) {
@@ -53,14 +76,17 @@ function climbing({ from: [ax, az], to: [bx, bz], high }, foot) {
  * @param {{ places: number[][], size?: number[], round?: boolean, surface?: string, colour?: number, wear?: number }} [porch.piers] Where they stand and how broad, `[wide, deep]` in metres.
  * @param {{ from: number[], to: number[], high: number }} [porch.climb] Its top climbs `high` metres from the place `from` to the place `to`, over its `thick`; its underside stays level.
  * @param {{ surface: string, colour?: number, wear?: number }} [porch.ceiling] What its underside is lined with: boards under tiles.
+ * @param {number[]} [porch.about] The middle of the round it is one piece of, `[x, z]`: its brims are lit as one bend.
  * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
  */
 export function layPorch(porch) {
-  const { y = 0, under = 3, thick = 0.4, piers = null, climb = null, ceiling = null } = porch,
+  const { y = 0, under = 3, thick = 0.4, piers = null, climb = null, ceiling = null, about = null } = porch,
     outline = cleanOutline(porch.outline),
     low = y + under,
     top = climb ? climbing(climb, low + thick) : low + thick,
+    // of a piece of a round only its brims are edges: at its cuts it goes on
+    edge = { worn: WORN, about, cuts: about ? cutsBetween(outline, about) : new Set() },
     stands = piers ? piers.places.map(place => pierOutline(place, piers)) : [];
   return {
     solids: [
@@ -69,9 +95,9 @@ export function layPorch(porch) {
     ],
     build(faces) {
       use(faces, porch);
-      if (!ceiling) buildBlock(faces, outline, [low, top]);
+      if (!ceiling) buildBlock(faces, outline, [low, top], edge);
       else {
-        buildBlock(faces, outline, [low + LINING, top]);
+        buildBlock(faces, outline, [low + LINING, top], edge);
         use(faces, { ...ceiling });
         buildBlock(faces, outline, [low, low + LINING]);
       }
@@ -90,11 +116,12 @@ export function layPorch(porch) {
  * @param {{ high?: number, colour?: number, hand?: number }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top.
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
+ * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.
  * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]
  * @returns {ReturnType<typeof layPorch>}
  */
 export function layDeck(deck) {
-  const { y = 0, thick = 0.3, rail = null, parapet = null, open = [] } = deck,
+  const { y = 0, thick = 0.3, rail = null, parapet = null, open = [], about = null } = deck,
     outline = cleanOutline(deck.outline),
     wall = parapet && { ...PARAPET, ...parapet },
     free = new Set(open.map(point => nearestSide(outline, point).side)),
@@ -115,9 +142,9 @@ export function layDeck(deck) {
     ],
     build(faces) {
       use(faces, deck);
-      buildBlock(faces, outline, [y - thick, y]);
+      buildBlock(faces, outline, [y - thick, y], { worn: WORN, cuts: free, about });
       if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, ...parapet });
-      if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift]);
+      if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift], { about });
       if (rail)
         for (const { from, to } of edges)
           buildRail(faces, { from, to, length: Math.hypot(to[0] - from[0], to[1] - from[1]), y: y + lift }, { ...hand, high: tall - lift });

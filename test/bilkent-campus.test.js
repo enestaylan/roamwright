@@ -87,7 +87,9 @@ test('no steps of the map run through those a house brings with it', () => {
     middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   flights.forEach((flight, i) => {
     const [x, z] = middleOf(flight),
-      twin = flights.slice(i + 1).find(other => Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
+      // (the narrow pieces of one round flight lie side by side, all of one height)
+      isPiece = other => other.y0 === flight.y0 && other.y1 === flight.y1 && other.widthTo !== undefined,
+      twin = flights.slice(i + 1).find(other => !isPiece(other) && Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
     assert.equal(twin, undefined, `two flights at ${x.toFixed(1)}, ${z.toFixed(1)}`);
   });
 });

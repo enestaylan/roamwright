@@ -479,7 +479,7 @@ const SETTS = { surface: 'setts', colour: 0x6e6a66 },
   SLAB = { surface: 'render', colour: BEIGE },
   COLUMN = { broad: 0.42, surface: 'paint', colour: 0xded3bd };
 const loggia = roundLoggia(
-  { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, pieces: 9, house: OUTLINE },
+  { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, house: OUTLINE },
   {
     rings: [
       { outer: 8, y: 0, ...PAVED },

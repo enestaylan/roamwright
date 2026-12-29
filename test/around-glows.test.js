@@ -4,9 +4,9 @@ import { aroundGlows } from '../geometry/premises/around-glows.js';
 
 test('the lamps outside a house light the ground under them, where the house stands', () => {
   const things = [
-      { thing: 'doorCanopy', wide: 4, deep: 2, lamps: 2, places: [[6, 0, Math.PI]] },
-      { thing: 'doorCanopy', lamps: 0, places: [[9, 0, 0]] },
-      { thing: 'shadeLamp', y: 3, places: [[2, 3], { x: 4, z: 3 }] },
+      { thing: 'doorCanopy', wide: 4, deep: 2, lamps: 2, lights: true, places: [[6, 0, Math.PI]] },
+      { thing: 'doorCanopy', lamps: 2, places: [[9, 0, 0]] },
+      { thing: 'shadeLamp', y: 3, lights: true, places: [[2, 3], { x: 4, z: 3 }] },
       { thing: 'bench', places: [[1, 1, 0]] },
     ],
     glows = aroundGlows({ at: [10, 20], turn: Math.PI / 2, around: { things } }),
