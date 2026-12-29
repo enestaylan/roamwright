@@ -85,5 +85,6 @@ export function clearOfTrees(trees) {
     Array.from({ length: trees.length / TREE_NUMBERS }, (_, i) => ({ x: trees[i * TREE_NUMBERS], z: trees[i * TREE_NUMBERS + 2] })),
     8,
   );
-  return (x, z, room) => isOutside(x, z) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
+  // (the map's outline of the Odeon reaches over its front steps: what stands there is told by its own solids)
+  return (x, z, room) => (isOutside(x, z) || isOdeon(x, z)) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
 }

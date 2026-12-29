@@ -192,9 +192,10 @@ export const isOdeon = (x, z) =>
  */
 export function landUnder(x, z) {
   const [px, pz] = [x - AT.x, z - AT.z];
-  // where the drives come in it lies right under the paving, or there would be a step
-  const isEnd = px > 14 && (pz < COURT.north + 5 || pz > COURT.south - 5);
-  if (isEnd && (px < 42 || px > 52)) return AT.y + (px < 42 ? LEVELS.plaza : LEVELS.court) - 0.06;
+  // right under the upper forecourt, on whose height whoever comes by its address is set down, and where the drives come in, or there would be a step
+  const isEnd = pz < COURT.north + 5 || pz > COURT.south - 5;
+  if (px > 14 && px < 42) return AT.y + LEVELS.plaza - 0.06;
+  if (px > 52 && isEnd) return AT.y + LEVELS.court - 0.06;
   if (px > 40) return AT.y + LEVELS.court - 0.5;
   if (px > 6) return AT.y + LEVELS.plaza - 0.5;
   // from the rows it falls before their ends, so that no bank comes through the walls there
