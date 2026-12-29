@@ -51,8 +51,8 @@ const FOOT = 0.4, // metres it goes down under its lowest step
  *
  * @param {OutdoorFlight} flight
  * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, stepAt: (x: number, z: number) => number,
- *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
- *   its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
+ *   walls: { outline: number[][], topAt: Function }[], treads: () => {points: number[][], y: number}[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
+ *   its rails. `treads()` gives the plan and height of each step including any landing. Use the rails as `createSpaces().addSolids` takes them; `build` adds its faces.
  */
 export function layFlight(flight) {
   const {
@@ -116,6 +116,15 @@ export function layFlight(flight) {
     ...{ outline: strip([-1, 0], [1, 0]), surface, colour, foot, top, run, width, steps, from, to },
     middle: { x: (from[0] + to[0]) / 2, z: (from[1] + to[1]) / 2 },
     stepAt: (x, z) => levelOf(alongOf(x, z)),
+    treads: () =>
+      Array.from({ length: steps }, (_, i) => {
+        const a = begins[i],
+          b = begins[i + 1];
+        return {
+          points: [across(halfAt(a), a), across(halfAt(b), b), across(-halfAt(b), b), across(-halfAt(a), a)],
+          y: levelOf((a + b) / 2),
+        };
+      }),
     walls: sides.map(side => ({
       outline: side < 0 ? strip([-1, -cheeks.width], [-1, 0]) : strip([1, 0], [1, cheeks.width]),
       topAt: (x, z) => lineAt(alongOf(x, z)) + cheeks.rise,

@@ -236,7 +236,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const [x, z] of outer)
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    if (!room.over) {
+    if (!room.over && !room.court) {
       for (const { stuff, parts } of laidFloor(floorOf(room, within), room.floor)) {
         use(faces, stuff);
         for (const piece of gridded(parts)) level(faces, piece, room.y, 1);

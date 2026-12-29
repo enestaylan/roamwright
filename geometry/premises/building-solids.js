@@ -180,7 +180,14 @@ export function buildingSolids(building) {
         y1: y1 + y,
         ...more,
       });
-  for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+  for (const room of rooms) {
+    if (room.over) continue;
+    for (const points of room.court?.rim ?? floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+    if (room.court) {
+      room.court.floors.forEach(add);
+      room.court.rails.forEach(add);
+    }
+  }
   for (const wall of walls) {
     if (wall.kind === 'open') continue;
     if (wall.kind === 'arches') {

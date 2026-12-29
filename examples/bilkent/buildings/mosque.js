@@ -15,6 +15,7 @@ const STONE = { surface: 'travertine', colour: 0xe1dcd1, wear: 0.15 },
   BLACK = 0x34363a,
   GRANITE = { surface: 'granite', colour: BLACK, wear: 0.15 },
   PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.08, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
+  DROP = 0.36,
   // Dark borders around the central flags. The diagonal bands turn outwards into the walks.
   COURT_FLOOR = {
     ...PAVING, stripes: null, colour: 0xb9b6ad, wear: 0.23,
@@ -162,7 +163,22 @@ export default {
           doors: [{ to: 'west walk', wide: 1.2 }],
         },
         { name: 'east stairs', outline: TOWER, things: inside.TOWER, doors: [{ to: 'east walk', wide: 1.2 }] },
-        { name: 'court', outline: OPEN_COURT, sky: true, floor: COURT_FLOOR },
+        {
+          name: 'court',
+          outline: OPEN_COURT,
+          sky: true,
+          floor: COURT_FLOOR,
+          sunken: {
+            area: [-9.45, -47.1, 9.45, -30.75],
+            depth: DROP,
+            steps: 3,
+            tread: 0.4,
+            surface: 'granite',
+            colour: 0x94938f,
+            wear: 0.24,
+            rail: { colour: 0x716b5f, thick: 0.038, at: [0.065, 0.935] },
+          },
+        },
         {
           name: 'west walk',
           outline: mirrored(WALK),
@@ -420,7 +436,7 @@ export const around = {
     { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xe7bc66, y: 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
     { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0x948970, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -73.27]]) }, // prettier-ignore
-    { thing: 'planter', wide: 2.55, high: 0.31, wall: 0.23, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 1.98, high: 0.24, stem: 0, long: 0.08, shaggy: 0.3, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
+    { thing: 'planter', wide: 2.55, y: -DROP, high: 0.31, wall: 0.23, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 1.98, high: 0.24, stem: 0, long: 0.08, shaggy: 0.3, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
     // low lamps along the ways and before the walls
     { thing: 'pathLamp', places: [...both([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
     {
@@ -433,8 +449,8 @@ export const around = {
         [16, -44.6],
       ],
     },
-    { thing: 'brimBasin', wide: 1.38, deep: 7.85, high: 0.29, color: BLACK, places: both([[5.4, -38.6]]) },
-    { thing: 'drumSeat', wide: 0.39, high: 0.53, of: 'polished', color: BLACK, places: both([-34.8, -36.3, -37.85, -39.35, -40.9, -42.4].map(z => [7.38, z])) }, // prettier-ignore
+    { thing: 'brimBasin', wide: 1.38, y: -DROP, deep: 7.85, high: 0.29, color: BLACK, places: both([[5.4, -38.6]]) },
+    { thing: 'drumSeat', wide: 0.39, y: -DROP, high: 0.53, of: 'polished', color: BLACK, places: both([-34.8, -36.3, -37.85, -39.35, -40.9, -42.4].map(z => [7.38, z])) }, // prettier-ignore
     { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'stone', color: 0xc9c3b4, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
     {
       thing: 'wallName',
@@ -496,6 +512,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
+  'the height of the three entrance steps, their returns round the court and the handrails at their ends',
   'where the slots are, the rooms of the north block, the rooms beside the portal',
   'how the north rooms are furnished, and where each thing stands in every room but the hall',
 ];

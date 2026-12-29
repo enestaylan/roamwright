@@ -16,13 +16,14 @@
  * @need a building of several storeys whose rooms one walks into, out of a plan as data
  * @module
  */
-import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, cutBy } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
+import { sunkenCourt } from './sunken-court.js';
 import { readLantern } from './lantern-roof.js';
 import { readRoofLights } from './roof-lights.js';
 import { inStair, toWalls } from './stair-well.js';
@@ -124,6 +125,14 @@ export function readBuilding(plan) {
   storeys.forEach((storey, i) => {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
+      if (room.told.sunken) {
+        if (i || !room.isSky) throw new TypeError(`${room.where}: a sunken court must be open to the sky on the lowest storey`);
+        const court = sunkenCourt(room.told.sunken, room.y),
+          rim = room.parts.flatMap(part => cutBy(part, court.outline).outside);
+        if (Math.abs(room.area - polygonArea(court.outline) - rim.reduce((sum, part) => sum + polygonArea(part), 0)) > 1e-4)
+          throw new RangeError(`${room.where}: the sunken area reaches outside the court`);
+        room.court = { ...court, rim };
+      }
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
       room.lantern = readLantern(room.told.lantern, room, over);
       if ((room.rooflights.length || room.lantern) && roof.kind === 'pitched' && !storeys[i + 1])
@@ -159,7 +168,7 @@ export function readBuilding(plan) {
       id,
       rooms: own,
       isSky: own[0].isSky,
-      y0: own[0].y,
+      y0: own[0].court?.floors[0].y1 ?? own[0].y,
       y1: Math.max(...own.map(room => room.lantern?.top ?? room.y + room.height)),
     };
   });
@@ -171,6 +180,12 @@ export function readBuilding(plan) {
   };
 }
 
+// The ground is cut before a plan has been read, including courts in rooms made by cuts.
+function depthUnder(rooms) {
+  if (Array.isArray(rooms)) return rooms.reduce((deep, room) => Math.max(deep, depthUnder(room)), 0);
+  return rooms?.sunken?.depth ?? (rooms?.parts || rooms?.part ? depthUnder(rooms.parts ?? rooms.part) : 0);
+}
+
 /**
  * The ground a building takes out of the land, as a hole of `layGround`: without it grass grows through its floor.
  *
@@ -180,6 +195,6 @@ export function readBuilding(plan) {
 export function groundUnder(plan) {
   const { at = [0, 0], y = 0, turn = 0, cellars = 0, storeys } = plan,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    deep = storeys.slice(0, cellars).reduce((sum, { height }) => sum + height, 0);
+    deep = storeys.slice(0, cellars).reduce((sum, { height }) => sum + height, 0) + depthUnder(storeys[0].rooms);
   return { points: plan.outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y: y - deep - SLAB, open: true };
 }

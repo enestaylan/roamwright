@@ -9977,6 +9977,19 @@ onFrame(seconds => steam.update(seconds, 1)); // 1 by day, 0 by night
 
 **Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
+## Stepped paving in an open court with level walks beside it
+
+`sunkenCourt` of `geometry/premises/sunken-court.js`. A court with a lower square and steps returning round its corners. The walks round it stay at the sills of the doors. The flights are those of the open ground, but here they stand over a hole in the land, so their treads are floors too.
+
+```js
+import { sunkenCourt } from 'roamwright/geometry/premises/sunken-court.js';
+
+const yard = sunkenCourt({ area: [1, 1, 11, 9], depth: 0.36, steps: 3 });
+yard.flights.length; // 4
+```
+
+**Gives back:** Data in the plan's frame, fit for a worker.
+
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
 `layFlight` of `geometry/ground/outdoor-flight.js`. Flights of steps in the open, of today's stone or concrete: any width, landings between, walls at their sides, rails. A flight knows how high one stands on it at every point, so whoever climbs it stands on its steps, and it is laid into a ground (`layGround`) or built by itself. Worker-safe.
@@ -9997,7 +10010,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails. `treads()` gives the plan and height of each step including any landing. Use the rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 

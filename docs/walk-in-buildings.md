@@ -266,6 +266,13 @@ const storeys = [
 | `dressing`   | another list of small things than its house's, or `null` for none                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | the house's          |
 | `hall`       | the words of `tieredHall`, for a room that rises in rows, with `foot: [x, z]` the middle of its stage and `yaw` the way its seats look. The room rises over its own floor: give it a high storey, or an `over` above. `seats: 300` asks for as many rows as so many people fill, as far as there is room; without `foot` its stage is at the wall across from the door                                                                                                                                                                                                                                                                          |
 
+A court open to the sky on the lowest storey may have a lower centre. Give the room
+`sunken: { area: [1, 1, 11, 9], depth: 0.36, steps: 3, tread: 0.4 }` to step down 36 cm from the walks on all four sides.
+The rectangle reaches the outside edges of the top treads. Leave room beyond it at the doors.
+The floor's paving continues below. Set things there at `y: -0.36` and leave the steps clear.
+`surface`, `colour`, `wear` and `rail` in `sunken` are those of `layFlight`.
+Use `sunkenCourt` in `geometry/premises/sunken-court.js` for the flights, rails and floors by themselves.
+
 `surface` is one of the town's (`SURFACE` of `city-surface.js`): `paint`, `render`, `concrete`, `brick`, `stone`, `granite`, `flags`, `tile`, `wood`, `panel`, `metal`, `cloth` (a carpet), `felt`.
 
 ## The small things of every room

@@ -23,6 +23,7 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
+import { layFlight } from '../ground/outdoor-flight.js';
 import { laidFloor } from './floor-stripes.js';
 import { buildFront } from './front-faces.js';
 import { buildLanternOutside } from './lantern-roof.js';
@@ -167,9 +168,18 @@ export function buildOutside(building) {
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const room of rooms) {
     if (!room.isSky || room.over) continue;
-    for (const { stuff, parts } of laidFloor(room.parts, { surface: 'flags', ...room.floor })) {
-      use(faces, stuff);
-      for (const piece of parts) lay(faces, piece, () => room.y + 0.01);
+    const { court } = room,
+      pave = (pieces, height) => {
+        for (const { stuff, parts } of laidFloor(pieces, { surface: 'flags', ...room.floor })) {
+          use(faces, stuff);
+          for (const piece of parts) lay(faces, piece, () => height);
+        }
+      };
+    pave(court?.rim ?? room.parts, room.y + (court ? 0 : 0.01));
+    if (court) {
+      pave([court.bottom], court.floors[0].y1);
+      for (const flight of court.flights) layFlight(flight).build(faces);
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     }
   }
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
