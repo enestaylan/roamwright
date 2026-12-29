@@ -1079,7 +1079,7 @@ const groundAt = floorsOver((x, z) => -0.1 * z, [{ x: 0, z: 4, y: 1.2, turn: 0, 
 groundAt(1, 12); // 1.2, on the planks
 ```
 
-**Gives back:** The higher of the ground and what floor lies there.
+**Gives back:** The higher of the ground and what floor lies there. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 

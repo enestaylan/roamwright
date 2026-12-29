@@ -44,7 +44,8 @@ const UNDYED = Object.freeze([0x8a7a62]),
   PLAIN_LOOK = 'walker', // of a people that has no looks of its own
   BAREHEADED = Object.freeze({ hood: false, helm: false, greyed: 0 }), // whose hair is to be seen, and in its color
   PACE = 1.25, // metres a second
-  STAY = 5; // seconds at each end of a walk
+  STAY = 5, // seconds at each end of a walk
+  SPREAD = 0.618; // of the way from where one of those who pass begins to where the next does
 
 /**
  * @param {object} options
@@ -104,6 +105,34 @@ function walker({ x, z, walk, size = 1, round = false, phase }, random) {
   if (!round) points[0].w = points.at(-1).w = STAY;
   const way = walkRound(points, PACE, { rng: random, size, retrace: !round });
   return { ...way, ...(phase !== undefined && { ph: phase * way.T }), role: 'walk' };
+}
+
+/**
+ * People who go up and down a way: rows for {@link planPeople}, each with a stretch of the way for his own, half of them setting out from its far end.
+ *
+ * ```js
+ * const rows = passersAlong([street, street.map(([x, z]) => [x, z + 1.2])], { count: 30, looks: ['porter', 'merchant'], most: [4, 9] });
+ * ```
+ *
+ * @param {number[][][]} lanes The same way several times, side by side: `[[x, z], ...]`, each with as many points as the others. They take them in turn.
+ * @param {object} options
+ * @param {number} options.count How many go there.
+ * @param {string[]} options.looks What they wear, by turns.
+ * @param {number} [options.stretch=5] How many points of the way one of them goes.
+ * @param {[number, number]} [options.most] Between which points three of four of them begin, so that it is busier there; anywhere unless told.
+ * @returns {{ x: number, z: number, look: string, walk: number[][] }[]}
+ */
+export function passersAlong(lanes, { count, looks, stretch = 5, most }) {
+  return Array.from({ length: count }, (_, i) => {
+    const line = lanes[i % lanes.length],
+      whole = [0, Math.max(0, line.length - stretch)],
+      [least, last] = i % 4 && most ? most : whole,
+      from = Math.min(whole[1], least + Math.floor(((i * SPREAD) % 1) * (last - least))),
+      way = line.slice(from, from + stretch);
+    if (i % 2) way.reverse();
+    const [[x, z], ...walk] = way;
+    return { x, z, look: looks[i % looks.length], walk };
+  });
 }
 
 /**

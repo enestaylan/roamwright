@@ -22,8 +22,8 @@ import { assemble, inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { paint } from '../builder/stuff.js';
 import { FINIALS, finial } from './finial.js';
+import { archWall } from './arch-wall.js';
 import { archway } from './gate-parts.js';
-import { facePut } from './house-kit-frame.js';
 import { uprightJoint } from './house-parts.js';
 import { rubbleStorey } from './overhung-parts.js';
 import { piercedDrum } from './pierced-drum.js';
@@ -31,8 +31,7 @@ import { columnStack } from './portico.js';
 import { slenderTower } from './slender-tower.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
-const FLAT = facePut(0, 0, 0),
-  LEAD = 0x767e83,
+const LEAD = 0x767e83,
   GLASS = 0x8fa09a,
   IRON = 0x3a3632,
   THICK = 0.46, // metres: the wall over a porch's arches
@@ -192,20 +191,10 @@ export const domedPorch = placedPart(
     function overColumns(x, k) {
       const stone = stoneOf(into, own.stone);
       inFrame(into, { at: place(x, 0, deep), bone, seed: seed + k }, () => {
-        into.tools.archOpening(
+        archWall(
           into[own.stuff],
-          into[own.stuff],
-          FLAT,
+          { clear, rise: Math.max(clear / 2, high - 0.42 - spring), spring, half: bay / 2, top: high, thick: THICK },
           stone,
-          stone,
-          0,
-          spring,
-          clear / 2,
-          0,
-          THICK,
-          own.pointed,
-          bay / 2,
-          high,
         );
         for (const side of [-1, 1])
           into[own.stuff].box((side * (bay - pier / 2)) / 2, spring - 0.02, 0, pier / 2, 0.3, THICK - 0.02, stone);

@@ -9733,6 +9733,18 @@ treading.stand(); // the film is over
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
+## The arches of a porch, a cloister or a bridge whose curve is seen from near by
+
+`archWall` of `geometry/towns/arch-wall.js`. The wall over an arch struck from two centres: its two faces and its soffit follow the curve, and a ring of cut stones stands a little proud of it. With `rise` half the opening it is a round arch; with more, a pointed one (less it cannot be). It is laid in the frame the builder stands in, the wall along x and its thickness about z = 0, the middle of the opening at x = 0. Worker-safe.
+
+```js
+import { archWall } from 'roamwright/geometry/towns/arch-wall.js';
+
+archWall(kit.stone, { clear: 2.4, rise: 1.7, spring: 2.2, half: 1.5, top: 4.4, thick: 0.46 }, [0.6, 0.55, 0.45]);
+```
+
+**Costs:** some 520 triangles with 9 stones
+
 ## The back and the roof of a large house that do not look new from the box
 
 `serviceRows` of `geometry/premises/front-services.js`. What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.

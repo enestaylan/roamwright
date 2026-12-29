@@ -190,6 +190,7 @@ export function raiseTown(world) {
     stones: { ...SHORE.stones, beside: { line: QUAY.line, side: 0, to: SHORE.stones.to } },
     groundAt: ground,
     but: (x, z) => ground(x, z) < 0.25 || isPaved(x, z),
+    bare: isPaved,
     seed: seed + 5,
   });
   strewGround(siteAt, {

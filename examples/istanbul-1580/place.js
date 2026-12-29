@@ -107,7 +107,7 @@ export const MARKET_PLACE = Object.freeze({
 /** What has fallen on its ground, and on the quay's. */
 export const FALLEN = Object.freeze([
   { thing: 'straw', count: 46, area: [14, -7, 47, 14], words: { bed: false, wide: 1.8, deep: 1.4, long: 0.2, stalks: 70 } },
-  { thing: 'straw', count: 5, area: [35, 9.5, 41, 13], words: { round: true, wide: 1.3, deep: 1.2, high: 0.16, long: 0.24, stalks: 160 } },
+  { thing: 'straw', count: 5, area: [35, 9.5, 41, 13], words: { bed: false, wide: 1.5, deep: 1.3, long: 0.26, stalks: 260 } },
 ]);
 
 /** Fires in the open: the guard's at the great gate, and on the shore the ones under the pitch, with a watchman's beside each. */
@@ -538,9 +538,9 @@ export const PORTERS = Object.freeze([
   'porter going back',
 ]);
 /** How many go one behind another from each stage. */
-export const IN_A_FILE = 7;
-/** Who goes along the quay from gate to gate: how many, and in what. */
-export const PASSERS = Object.freeze({ count: 34, looks: ['porter', 'merchant', 'greek of the harbour', 'porter going back', 'townsman', 'frank', 'young porter', 'woman in the street', 'captain', 'boy', 'porter of the harbour', 'greek', 'water seller'] }); // prettier-ignore
+export const IN_A_FILE = 9;
+/** Who goes along the quay from gate to gate: how many, in what, and between which points of its line most of them. */
+export const PASSERS = Object.freeze({ count: 66, most: [12, 23], looks: ['porter', 'merchant', 'greek of the harbour', 'porter going back', 'townsman', 'frank', 'young porter', 'woman in the street', 'captain', 'boy', 'porter of the harbour', 'greek', 'water seller'] }); // prettier-ignore
 /** What somebody has put down on the quay by hand, where one comes out of the harbour's gate: `[thing, x, z, the way it faces, its words]`. */
 export const ON_THE_SHORE = Object.freeze([
   ['tollTable', 28, 411.6, 0],

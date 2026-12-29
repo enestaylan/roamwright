@@ -186,9 +186,9 @@ Around them stand, each as one call that fits any place by its numbers:
 - `planCloseRows` (`close-rows.js`): the plots of houses that stand close along crooked lanes, and which of them are empty.
 - `planBackYards` and `standYards` (`back-yards.js`): the ground behind those houses parted into yards, and `houseYard` (`house-yard.js`) in each: a wall or a fence, a well, a vine, washing, beds of greens, firewood, hens. What grows there stands once `createWorldGarden` (`rendering/world/world-garden.js`) has drawn it.
 - `landingStage` (`landing-stage.js`): a jetty in use, with goods in lots (`cargoLot`) on it and on the shore. `planLandings` and `standLandings` (`landing-plan.js`) set a row of them along a shore, and `aboutLandings` sends porters between them and the gates.
-- `strewGround` (`strewn-ground.js`): loose stones, brush and litter such as straw on open ground, off its ways.
+- `strewGround` (`strewn-ground.js`): loose stones, brush and litter such as straw on open ground, off its ways (`but`) and with nothing growing in its paving (`bare`).
 - `planMarket` (`market-rows.js`): stalls in rows along lines of your own, each with its trade (`MARKET_GOODS`), sellers behind them and buyers before; it gives the things and the people as rows.
-- A stage with a `berth` has a vessel alongside: `planBerths` moors it and lays the planks, `standPlanks` stands them, and `aboutLandings({ file: 6 })` sends the porters over them one behind another.
+- A stage with a `berth` has a vessel alongside: `planBerths` moors it and lays the planks, `standPlanks` stands them, and `aboutLandings({ file: 6 })` sends the porters over them one behind another. Give the stages to the land as `land: { floors: [...] }`, so that people and the visitor walk on the planks. `planLots` (`cargo-lot.js`) strews lots of goods along a line, and `passersAlong` (`motion/towns/people-rows.js`) sends people up and down it.
 
 A house across the valley is the same house with `detail: 1`: a thousand of them are a million triangles.
 

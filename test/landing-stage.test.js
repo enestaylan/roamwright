@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
-import { CARGO, cargoLot } from '../geometry/towns/cargo-lot.js';
+import { CARGO, cargoLot, planLots } from '../geometry/towns/cargo-lot.js';
 import { aboutLandings, planBerths, planLandings, standPlanks } from '../geometry/towns/landing-plan.js';
 import { landingStage } from '../geometry/towns/landing-stage.js';
 
@@ -70,4 +70,18 @@ test('a vessel lies alongside with planks up to her rail, and porters go in a fi
     phases = file.map(({ phase }) => phase).toSorted((a, b) => a - b);
   assert.ok(file.every(({ round, walk }) => round && walk.length === 7) && phases[5] - phases[0] > 0.6, 'spread along their round');
   assert.ok(Math.min(...file[0].walk.map(([, pz]) => pz), file[0].z) < 6, 'they go on into the town');
+});
+
+test('lots lie along a quay where it is free, each of its own size and of the goods that are told', () => {
+  const quay = [[0, 0], [200, 0]], // prettier-ignore
+    rows = [{ every: 4, back: [3, 8], taken: 1, of: ['casks', 'sacks'] }],
+    lots = planLots(quay, rows, { isFree: ({ x }) => x < 100, seed: 3 });
+  assert.ok(lots.length > 15 && lots.length <= 25);
+  for (const { x, z, of, wide, deep, high } of lots) {
+    assert.ok(x < 100 && Math.abs(z) >= 3 - 1e-9 && Math.abs(z) <= 8 && rows[0].of.includes(of));
+    assert.ok(wide >= 1.4 && wide <= 3.1 && deep >= 1 && deep <= 2.1 && [1, 2, 3].includes(high));
+  }
+  assert.ok(
+    new Set(lots.map(({ high }) => high)).size === 3 && lots.some(({ covered }) => covered) && lots.some(({ covered }) => !covered),
+  );
 });

@@ -237,6 +237,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `heightAt`    | The ground's height, metres; hills round a level middle if not given.                                                   |
 | `hills`       | How high those hills are, metres; 0 for a plain.                                                                        |
 | `keepLevel`   | Places `[x, z]`, besides the roads, round which they leave the ground level.                                            |
+| `floors`      | Level floors over the ground or the water that `groundAt` tells of: stages, decks, bridges.                             |
 | `country`     | What lies there where nothing else is said: `meadow`, `steppe`, `lawn`, `heath` or `waste` (`COUNTRIES`).               |
 | `areas`       | Rows of `AREA_FIELDS`: what of it is `dry`, `damp`, `stony` or `worn`.                                                  |
 | `ways`        | Rows of `WAY_FIELDS`: paths that feet have trodden over it, unlike `roads`, which were laid.                            |

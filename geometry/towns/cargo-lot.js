@@ -24,6 +24,7 @@ import { assembleFitted } from '../builder/assemble.js';
 import { groundUnder, placedPart } from '../builder/placed-part.js';
 import { lashedCover } from '../props/lashed-cover.js';
 import { THINGS } from '../props/thing-kinds.js';
+import { strewBeside } from './beside-line.js';
 import { uprightJoint } from './house-parts.js';
 
 /**
@@ -41,6 +42,7 @@ export const CARGO = Object.freeze({
   wood: { thing: 'woodpile', each: [1.2, 1.8], high: 0.9, turned: 0.08, layers: 1 },
   nets: { thing: 'netHeap', each: [1.5, 1.3], high: 0.4, turned: 3, layers: 1 },
 });
+const LOT = { wide: [1.4, 3.1], deep: [1, 2.1], high: [1, 3] }; // what a lot is among others
 const STEPS_IN = 0.55; // of a thing's own breadth, how far each layer is narrower than the one under it
 
 /** The lot, the middle of its ground on the joint. Its joint `top` is the middle of what lies highest; `solids` is what stops a walker. */
@@ -118,3 +120,34 @@ export const cargoLot = placedPart(
     }
   },
 );
+
+/**
+ * Lots strewn along a line: a quay, a road to a fair, the wall of an inn's yard. Each is told of what it is, how broad, how deep and how high, and whether it
+ * lies under sailcloth, by numbers of its own.
+ *
+ * ```js
+ * for (const { x, z, yaw, ...lot } of planLots(quay, [{ every: 4, back: [3, 8], of: ['casks', 'sacks'] }], { seed: 3 }))
+ *   cargoLot(site(x, z), { at: new Matrix4().makeRotationY(yaw).setPosition(x, 0, z), ...lot });
+ * ```
+ *
+ * @param {number[][]} line `[x, z]`, metres, its land to the left of who walks along it.
+ * @param {{ of: string[], every: number, back: [number, number], taken?: number, turns?: number }[]} rows Names of `CARGO` to take from, and where, as `strewBeside` takes it.
+ * @param {object} [options]
+ * @param {(place: { x: number, z: number }) => boolean} [options.isFree] Whether one may lie there.
+ * @param {number} [options.covered=0.4] The share of them under cloth.
+ * @param {{ wide: [number, number], deep: [number, number], high: [number, number] }} [options.size] Between what they are, metres; `high` in layers.
+ * @param {number} [options.seed=0]
+ * @returns {{ x: number, z: number, yaw: number, of: string, wide: number, deep: number, high: number, covered: boolean }[]}
+ */
+export function planLots(line, rows, { isFree = () => true, covered = 0.4, size = LOT, seed = 0 } = {}) {
+  const between = ([least, most], share) => least + (most - least) * (share % 1);
+  return rows.flatMap(({ of, ...row }, i) =>
+    strewBeside(line, { kind: '', turns: 0.35, ...row, seed: seed + i * 7 })
+      .filter(isFree)
+      .map(({ x, z, yaw, pick }) => ({
+        ...{ x, z, yaw, of: of[Math.floor(pick * of.length)] },
+        ...{ wide: between(size.wide, pick * 37), deep: between(size.deep, pick * 91) },
+        ...{ high: Math.floor(between([size.high[0], size.high[1] + 1], pick * 53)), covered: (pick * 71) % 1 < covered },
+      })),
+  );
+}

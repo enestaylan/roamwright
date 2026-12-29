@@ -2236,7 +2236,7 @@ for (const { list, clothes, x, z, reach, kind, uniform } of people)
   crowds.addCrowd(list, { tones: clothes, x, z, range: reach + 300, kind, uniform });
 ```
 
-**Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it.
+**Gives back:** `people`: a crowd for each, `reach` how far from (x, z) they go; `kinds`: the list for the crowd system, the one given with these people's own words over it. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## People about a place in clothes of another time, told piece by piece
 

@@ -48,6 +48,7 @@ test('stones and brush lie on the ground, off what is kept free, and few of the 
     stones: { count: 60, size: [0.2, 1.4], area: [-40, -40, 40, 40] },
     brush: [{ at: [10, 5], wide: 20, deep: 12, grows: ['bramble', 'thistle'], count: 30, size: 0.8 }],
     but: (x, z) => Math.abs(z) < 5,
+    bare: x => x > 18,
   });
   const { positions, count } = kit.cloth;
   assert.ok(count > 0);
@@ -55,7 +56,11 @@ test('stones and brush lie on the ground, off what is kept free, and few of the 
     assert.ok(Math.abs(positions[i + 2]) > 3.5, 'a stone lies on the road');
     assert.ok(Math.abs(positions[i + 1] - groundAt(positions[i], positions[i + 2])) < 1.2);
   }
-  assert.equal(planted.length, 30);
+  assert.ok(planted.length < 30 && planted.length > 15);
+  assert.ok(
+    planted.every(([, x]) => x <= 18),
+    'nothing grows where it is bare',
+  );
   for (const [name, x, y, z] of planted) {
     assert.ok(['bramble', 'thistle'].includes(name) && Math.abs(x - 10) <= 10 && Math.abs(z - 5) <= 6);
     assert.ok(Math.abs(y - groundAt(x, z)) < 0.05);

@@ -43,10 +43,11 @@ const FLAT = 3, // one stone in so many is a slab
  * @param {{ at: [number, number], wide: number, deep?: number, grows: string[], count: number, size?: number }[]} [options.brush=[]] The patches, each its
  *   middle and the words of `grownPlants`.
  * @param {(x: number, z: number) => boolean} [options.but] Where no stone lies.
+ * @param {(x: number, z: number) => boolean} [options.bare] Where nothing grows, though a patch reaches there: paving, a trodden way.
  * @param {number} [options.detail=1] How finely the stones are made: 0 beside a path.
  * @param {number} [options.seed=1]
  */
-export function strewGround(siteAt, { groundAt, stones, litter = [], brush = [], but, detail = 1, seed = 1 }) {
+export function strewGround(siteAt, { groundAt, stones, litter = [], brush = [], but, bare, detail = 1, seed = 1 }) {
   if (stones) {
     const { size: [least, most] = [0.25, 1.1], ...where } = stones;
     for (const { x, z, turn, share, seed: own } of scatteredPlaces({ ...where, but, seed })) {
@@ -58,7 +59,12 @@ export function strewGround(siteAt, { groundAt, stones, litter = [], brush = [],
     for (const { x, z, turn, seed: own } of scatteredPlaces({ ...where, but, seed: seed + i * 13 + 1 }))
       standOnGround(siteAt(x, z), thing, { x, y: groundAt(x, z), z, yaw: turn, shade: false, seed: own, ...words });
   });
-  brush.forEach(({ at: [x, z], ...patch }, i) =>
-    grownPlants(siteAt(x, z), { at: new Matrix4().makeTranslation(x, groundAt(x, z), z), onGround: true, seed: seed + i, ...patch }),
-  );
+  brush.forEach(({ at: [x, z], ...patch }, i) => {
+    const site = siteAt(x, z),
+      plant = (name, color, matrix) => {
+        const { 12: aside, 14: ahead } = matrix.elements;
+        if (!bare(x + aside, z + ahead)) site.plant(name, color, matrix);
+      };
+    grownPlants(bare && site.plant ? Object.create(site, { plant: { value: plant } }) : site, { at: new Matrix4().makeTranslation(x, groundAt(x, z), z), onGround: true, seed: seed + i, ...patch }); // prettier-ignore
+  });
 }
