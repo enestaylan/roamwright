@@ -16,7 +16,7 @@ import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
 import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { BAYS, PARKED_SHARE, PLATES } from '../examples/bilkent/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
-import { RING, STOPS } from '../examples/bilkent/stops.js';
+import { RING, STOPS, buildStops } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
 import { FORMS, treePlaces } from '../examples/bilkent/planting.js';
@@ -692,10 +692,11 @@ test('the low branches of the woods keep clear of every shelter', () => {
   const trees = treePlaces((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)), 11);
   for (let i = 0; i < trees.length; i += 5) {
     const { name } = FORMS[Math.floor(trees[i + 4] * FORMS.length)];
-    if (!['blackPine', 'cedar', 'blueSpruce', 'maple'].includes(name)) continue;
+    if (!['blackPine', 'cedar', 'blueSpruce', 'spruce', 'maple'].includes(name)) continue;
+    const reach = name === 'maple' ? 2.79 : 3.99;
     for (const { shelters } of STOPS)
       for (const { x, z, nx, nz, form } of shelters)
-        assert.ok(distanceToRectangle(x, z, form.long / 2, form.deep / 2, Math.atan2(nx, nz), trees[i], trees[i + 2]) >= 2.79);
+        assert.ok(distanceToRectangle(x, z, form.long / 2, form.deep / 2, Math.atan2(nx, nz), trees[i], trees[i + 2]) >= reach);
   }
 });
 
@@ -745,6 +746,36 @@ test('every ring shelter has a level bench beside a walk graded to the bus', () 
       assert.ok(Math.abs(floor - at(0, 2)) < 0.04, `approach at ${x},${z}`);
       assert.ok(Math.abs(at(0, 2) - at(0, 4) - 0.13) < 0.06, `kerb at ${x},${z}`);
     }
+});
+
+test('the outer posts of the long stop reach the paving at both ends of each roof', () => {
+  const faces = new CityFaces();
+  buildStops(faces, land.heightAt);
+  const { position, kind } = faces.parts();
+  for (const { shelters } of STOPS) {
+    if (shelters.length < 2) continue;
+    for (const { x, z, ax, az, nx, nz, form } of shelters) {
+      const end = form.long / 2,
+        depth = form.deep / 2;
+      for (const [u, v] of [
+        [-end, -depth],
+        [end, -depth],
+        [-end, depth - 0.085],
+        [end, depth - 0.085],
+        ...(form.post ? [[end + 0.32, depth - 0.05]] : []),
+      ]) {
+        const east = x + ax * u + nx * v,
+          south = z + az * u + nz * v;
+        let foot = Infinity;
+        for (let i = 0; i < position.length; i += 3) {
+          if (kind[(4 * i) / 3] !== SURFACE.metal || Math.hypot(position[i] - east, position[i + 2] - south) > 0.052) continue;
+          foot = Math.min(foot, position[i + 1]);
+        }
+        const gap = foot - land.heightAt(east, south);
+        assert.ok(gap <= 0.001 && gap >= -0.013, `foot off by ${gap} at ${east},${south}`);
+      }
+    }
+  }
 });
 
 test('the walk stays continuous along the row of shelters, including the joints between roofs', () => {
