@@ -299,6 +299,18 @@ const SHELTERED = `  float intOpen = vInteriorSky.x < 0.01 ? 1.0 : uOutdoors;
   reflectedLight.directDiffuse *= intThrough;
   reflectedLight.directSpecular *= intThrough;`;
 
+// A polished floor gives back the windows it lies towards, drawn out over it, the more the flatter one looks along it.
+const SHEEN = `
+  float intSmooth = clamp( 1.0 - roughnessFactor, 0.0, 1.0 );
+  vec3 intUpward = inverseTransformDirection( normal, viewMatrix );
+  if ( intUpward.y > 0.9 && intSmooth > 0.3 && intSideLen > 0.01 ) {
+    vec3 intSees = inverseTransformDirection( - normalize( vViewPosition ), viewMatrix );
+    vec3 intGives = reflect( intSees, intUpward );
+    float intTowards = max( dot( normalize( intGives.xz + 1e-5 ), - vInteriorSky.zw / intSideLen ), 0.0 );
+    float intFlat = pow( 1.0 - clamp( - intSees.y, 0.0, 1.0 ), 3.0 );
+    reflectedLight.indirectSpecular += intWinIrradiance * intSmooth * intSmooth * ( 0.03 + 0.5 * intFlat ) * intTowards * intTowards * intTowards;
+  }`;
+
 let cachedRoomLights = null;
 
 /**
@@ -393,6 +405,7 @@ ${outdoors ? SHELTERED : ''}
 
   vec3 intLampIrradiance = vInteriorLamp * max( ${outdoors ? `mix( uLampAlone, uLampGlow, smoothstep( 0.0, ${WINDOW_FELT}, vInteriorSky.y ) )` : 'uLampGlow'}, 0.0 );
 
+${outdoors ? SHEEN : ''}
   // Micro-surface neutral scatter keeps dark timber and rough stone readable in dim rooms without flattening contrast.
   float intLuma = max( dot( material.diffuseContribution, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.008 );
   vec3 intSoftAlbedo = mix( material.diffuseContribution, vec3( sqrt( intLuma ) ), 0.14 );

@@ -241,6 +241,8 @@ export const cityColour = /* glsl */ `
     ${grounds}
     diffuseColor.rgb = body * tone;
     if (uIndoors > 0.5) {
+      // floors of stone are ground and polished under a roof, duller where many walk
+      if (level && (${is('granite')} || ${is('stone')} || ${is('tile')})) cityRough = min(cityRough, 0.26 + 0.5 * wear + 0.16 * mid.r);
       // under a roof no rain runs down and no street splashes: chairs' backs rub a wall at their height, shoes kick its foot, hands touch it at the doors
       if (!level && vSeen.x > 0.0) {
         float up = vSeen.x * ${INDOOR_REACH.toFixed(1)}, rubs = texture2D(uDetail, vec2(q.x * 0.7, q.y * 6.0) + own).r, worn = clamp(wear * 3.0, 0.0, 1.0);
