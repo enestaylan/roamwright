@@ -17,7 +17,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, POINTS, WALLS, WOODS } from './data/map.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
@@ -29,6 +29,7 @@ import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
+import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
@@ -118,7 +119,7 @@ const grassOfCampus = () =>
         ...{ width: deep, soft: 0.8, tall },
       })),
     ),
-    ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
+    ways: WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
 let led = [];
@@ -264,7 +265,7 @@ export function campusGround(plans) {
     },
     roads: [
       ...ROUND_ROADS.map(({ name, width, line }) => ({ name, width, line })),
-      ...PATHS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
+      ...WALKS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
       ...FAR_ROADS,
     ],
     walls: WALLS.map(line => readMapLine(line)),

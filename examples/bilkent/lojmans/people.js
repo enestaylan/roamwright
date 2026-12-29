@@ -8,6 +8,7 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { createTagGame } from 'roamwright/motion/towns/tag-game.js';
 import { ROUND_ROADS } from '../outskirts.js';
 import { classOf } from '../road-looks.js';
+import { HOUSE_PATHS } from './house-paths.js';
 import { PLAYGROUND } from './playground.js';
 import { STREET_THINGS } from './street-things.js';
 
@@ -22,9 +23,15 @@ const NAMED = new Set([WHO.walks, WHO.stays, WHO.children].flatMap(Object.keys))
 /** The looks they have, for the `characters` of `dressedPeople`. */
 export const HOME_LOOKS = TODAY_LOOKS.filter(({ name }) => NAMED.has(name));
 
+// the doors of the houses, each at the beginning of its path, looking down it
+const doors = HOUSE_PATHS.map(({ line }) => {
+  const [[x, z], [toX, toZ]] = read(line);
+  return { x, z, yaw: Math.atan2(toX - x, toZ - z) };
+});
+
 /** Their part of the campus, as a row of `outdoors.js`. */
 export const QUARTER = {
-  ...{ name: 'quarter', within: [-60, -950, 330, -590], count: 90, who: WHO },
+  ...{ name: 'quarter', within: [-60, -950, 330, -590], count: 90, who: WHO, doors },
   rings: '62.4,-700.6 108.4,-694.6 154.6,-792.4 206.6,-889.4 243.6,-627.4 121.6,-655.2 27.4,-650.2',
   day: {
     // to work and to school at eight, home from five on, a stroll after supper

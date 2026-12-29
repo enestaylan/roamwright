@@ -21,7 +21,7 @@ import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/plac
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
   BUSHES,
   BY_WALLS,
@@ -43,6 +43,7 @@ import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
 import { classOf } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
+import { WALKS } from './walks.js';
 
 // each form of each kind is grown once and stands many times: those of a park by their own numbers, the rest by name
 const { forms: FORMS, pick: formOf } = treeForms(
@@ -61,7 +62,7 @@ const { forms: FORMS, pick: formOf } = treeForms(
 
 const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
-  walks = PATHS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),
+  walks = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),
   outlines = HOUSES.map(({ line }) => readMapLine(line)),
   // the walls of a house as a way round it, what grows there outside it
   round = outlines.map(points => {

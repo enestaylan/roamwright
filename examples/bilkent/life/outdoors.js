@@ -8,7 +8,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
-import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
 import { treePlaces } from '../planting.js';
@@ -19,6 +19,7 @@ import { BENCHES, ROUNDED } from '../things.js';
 import { entrances } from './entrances.js';
 import { OUT, SQUARE_OUT, STAY } from './hours.js';
 import { waitForBus } from './shuttle.js';
+import { WALKS } from '../walks.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
 const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
@@ -92,10 +93,10 @@ const areaOf = line => readMapLine(line),
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
-  lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
+  lanes = [...WALKS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
-    ...[...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+    ...[...WALKS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
     ...streetsOnFoot,
   ]);
 
@@ -110,7 +111,7 @@ const waysWithin = within =>
   });
 
 // Where a way ends at no house, one comes from beyond and goes on out of sight; on a road nobody stands and waits to be gone.
-function openEnds(lines) {
+function openEnds(lines, doors) {
   const met = ([x, z]) => lines.reduce((sum, { line }) => sum + line.filter(([px, pz]) => Math.hypot(px - x, pz - z) < 1).length, 0);
   return lines
     .flatMap(({ line }) => [line[0], line.at(-1)])
@@ -120,6 +121,7 @@ function openEnds(lines) {
         !walls.some(points => nearOutline(points, point)) &&
         !roads.some(road => toLine(road.line, ...point) < road.half + 1),
     )
+    .filter(([x, z]) => !doors.some(door => Math.hypot(door.x - x, door.z - z) < 1))
     .map(([x, z]) => ({ x, z, busy: 0.6 }));
 }
 const nearOutline = (points, [x, z]) =>
@@ -221,10 +223,10 @@ export function campusOutdoors(groundAt, shuttle) {
     ],
     trees = treesHere(),
     [boarding, alighting] = shuttle.doors;
-  return PARTS.map(({ name, within, count, rings, crowded, lawns = [], who, day }, i) => {
+  return PARTS.map(({ name, within, count, rings, crowded, lawns = [], who, day, doors: ofHouses = [] }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
-      doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
+      doors = [...ofHouses, ...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own, ofHouses)];
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
