@@ -349,4 +349,6 @@ test('what hangs is set on the face of a wall when it is told inside it, and wha
   assert.ok(fromLine(picture, 2) > 1.9, 'one that is told out in the room stays there');
   assert.ok(Math.abs(fromLine(picture, 0.2, Math.PI) - onFace) > 0.05, 'nor does one that looks into the wall move');
   assert.ok(fromLine({ thing: 'doormat' }, 0.2) < 0.2, 'a mat may lie in a doorway');
+  const around = { name: 'around', id: -1, y: 0, told: { things: [{ ...picture, places: [[5, -0.05, Math.PI]] }] } };
+  assert.equal(fitRoom({ ...building, stairs: [], walls: [] }, around, []).fits.length, 1, 'what hangs outside has no room to hang in');
 });

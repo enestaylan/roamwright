@@ -340,7 +340,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     const made = start(),
       home = { x: 0, y: room.y, z: 0, yaw: 0 },
       measure = measuring(made, home),
-      stretches = things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [],
+      stretches = room.round && things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [], // around a house there are none
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
     for (const row of things ?? []) {
