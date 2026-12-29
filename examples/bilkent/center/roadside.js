@@ -55,11 +55,11 @@ export function gateWarning(heightAt) {
 export function avenueLamps(heightAt) {
   const rows = [
     ...medianFittings(out, back, {
-      from: 39,
-      every: 40,
+      from: 35,
+      every: 33,
       inset: 1.4,
       isFree: clear,
-      item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xc2c4c6, up: 9.8, arm: 3.1 },
+      item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xc2c4c6, up: 9.65, arm: 2.9, armRise: 0.5 },
     }),
     ...medianFittings(south, north, {
       from: 39,

@@ -13,10 +13,10 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { avenueCorners, avenuePaint, avenueWalks } from './center/avenue.js';
+import { avenuePaint, avenueSurface, avenueWalks } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, PARKING, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
@@ -188,7 +188,7 @@ export function campusGround(plans) {
     boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: false },
     junctions = junctionAreas(avenue, boulevard),
     asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
+      lot === undefined || lot >= PARKING.length ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
     ),
     ways = paths.map(({ line, width, surface }) => ({
       ...PAVERS,
@@ -229,6 +229,7 @@ export function campusGround(plans) {
       { ...BASALT, wide: 1.75, low: 0.3 },
       { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
       { ...BASALT, pattern: 'rows' },
+      { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
     ],
     water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
@@ -250,10 +251,10 @@ export function campusGround(plans) {
         ...avenueWalks(avenue),
         ...junctions.islands,
         ...asphalt.filter(isOver),
-        ...avenueCorners(avenue, boulevard),
+
         ...junctions.corners,
-        ...avenue.map(({ line, width }) => ({ ...boulevard, line, width })),
-        ...avenuePaint(avenue, boulevard, junctions.sweeps),
+        ...avenueSurface(avenue, boulevard),
+        ...avenuePaint(avenue, boulevard, junctions.sweeps, isOnRoad),
       ],
       hem: 5,
     },

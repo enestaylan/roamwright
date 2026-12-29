@@ -370,3 +370,55 @@ test('the lights stand beside the zebras and turn with the same clock on both si
   assert.equal(seen.size, 8);
   assert.ok(faces.position.subarray(0, faces.faces * 12).every(Number.isFinite));
 });
+
+test('the hill has four rows of pale flags, a white edge, yellow beside the hexagons and paired lights', () => {
+  for (const leg of ['out', 'back']) {
+    const {
+      x,
+      z,
+      aside: [ax, az],
+    } = nearestOnLine(legs[leg], 46, -847);
+    const across = d => land.areaAt(x + ax * d, z + az * d);
+    for (const d of [3.75, 4.25, 4.75, 5.25]) {
+      const slab = across(d);
+      assert.equal(slab.surface, 'flags');
+      assert.equal(slab.seed, 5);
+      assert.ok(slab.kerbNose > 0);
+    }
+    assert.equal(across(3.16).colour, 0xf5f4f1);
+    assert.equal(across(-3.16).colour, 0xe0b857);
+    const stone = across(-4.15);
+    assert.equal(stone.surface, 'setts');
+    assert.equal(ground.fans[stone.seed - 4].pattern, 'hexagons');
+    assert.ok(stone.kerbNose > 0 && stone.kerbColour !== across(4.25).kerbColour);
+  }
+  const lamps = avenueLamps(land.heightAt).filter(({ x, z }) => Math.hypot(x - 46, z + 847) < 60);
+  assert.ok(lamps.length >= 3);
+  for (const [i, lamp] of lamps.entries()) {
+    assert.ok(lamp.twin && lamp.armRise >= 0.45);
+    if (i) assert.ok(Math.abs(Math.hypot(lamp.x - lamps[i - 1].x, lamp.z - lamps[i - 1].z) - 33) < 1.6);
+  }
+});
+
+test('no edge line or paving crosses a drive or a break in the hill median', () => {
+  for (const [leg, side, point] of [
+    ['out', -1, [-36.3, -692.7]],
+    ['out', -1, [-38.9, -681.2]],
+    ['back', -1, [-47.9, -697.8]],
+    ['back', -1, [-52.6, -680.3]],
+    ['out', 1, [409.8, -1249.9]],
+    ['out', 1, [595, -1350]],
+  ]) {
+    const {
+      x,
+      z,
+      aside: [ax, az],
+    } = nearestOnLine(legs[leg], ...point);
+    for (const off of [3.16, 3.8, 4.4]) {
+      const u = x + side * ax * off,
+        v = z + side * az * off;
+      assert.ok(isOnRoad(u, v), point.join());
+      assert.equal(land.surfaceAt(u, v), 'asphalt', point.join());
+    }
+  }
+});

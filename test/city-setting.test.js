@@ -183,13 +183,13 @@ test('painted lamps in the open receive the whole sky down to the foot', () => {
   assert.equal(painted[3], 255);
 });
 
-test('swept arms meet at the cap of the mast for each rise', () => {
-  for (const bow of [0.65, 1.1]) {
+test('straight and swept arms meet at the cap of the mast for each rise', () => {
+  for (const shape of [{ bow: 0.65 }, { bow: 1.1 }, { armRise: 0.48 }, { armRise: 0 }]) {
     const faces = new CityFaces(),
       up = 10.5;
-    buildFitting(faces, { kind: 'lamp', twin: true, bow, up, arm: 2.6, pick: 0.6, ax: 1, az: 0, x: 0, y: 0, z: 0 });
+    buildFitting(faces, { kind: 'lamp', twin: true, ...shape, up, arm: 2.6, pick: 0.6, ax: 1, az: 0, x: 0, y: 0, z: 0 });
     const { position } = faces.parts(),
-      fork = up + 0.12 - bow;
+      fork = up + 0.12 - (shape.bow ?? shape.armRise);
     let top = -Infinity;
     for (let i = 0; i < position.length; i += 3) {
       if (Math.hypot(position[i], position[i + 2]) < 0.06) top = Math.max(top, position[i + 1]);

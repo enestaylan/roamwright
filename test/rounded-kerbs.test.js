@@ -99,3 +99,52 @@ test('the caps of an isolated kerb meet every facet of its rounded lip', () => {
     }
   }
 });
+
+test('only the stretch of a road kerb by a paved strip takes its colour and rounded nose', () => {
+  const ground = layGround({
+    heightAt: () => 0,
+    rect: { x0: -8, x1: 8, z0: -8, z1: 8 },
+    areas: [
+      {
+        line: [
+          [-6, 4],
+          [0, 4],
+        ],
+        width: 2,
+        surface: 'flags',
+        colour: 0xdddddd,
+        kerbColour: 0xbb6040,
+        kerbNose: 0.03,
+      },
+    ],
+    kerbs: [
+      {
+        line: [
+          [-7, 3],
+          [7, 3],
+          [7, -3],
+          [-7, -3],
+        ],
+        group: 'road',
+        width: 0.2,
+        colour: 0x707070,
+        holds: { surface: 'asphalt', colour: 0x444444, rise: -0.13 },
+      },
+    ],
+  });
+  const seen = new Set();
+  for (const { faces } of ground.tiles()) {
+    const { position, kind, normal, paint } = faces.parts();
+    for (let i = 0; i < position.length / 3; i++) {
+      const x = position[3 * i],
+        z = position[3 * i + 2];
+      if (kind[4 * i] !== SURFACE.granite || z < 2.79 || Math.abs(x) < 0.1 || Math.abs(x) > 5.9) continue;
+      const isRed = paint[4 * i] > paint[4 * i + 1];
+      assert.equal(isRed, x < 0);
+      const bevel = normal[4 * i + 1] > 0 && normal[4 * i + 1] < 127;
+      if (bevel) assert.ok(isRed);
+      seen.add(bevel ? 'lip' : isRed ? 'red' : 'grey');
+    }
+  }
+  assert.deepEqual(seen, new Set(['lip', 'red', 'grey']));
+});

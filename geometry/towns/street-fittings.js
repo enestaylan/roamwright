@@ -73,6 +73,7 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {'walk'|'drive'} [only] Fit just the crossing or the traffic head. Omit for both.
  * @property {number} [side] On a signal, which side of the street, 1 or −1. Its walk head faces across the street.
  * @property {number} [end] On a signal, 0 for the first end of the street, 1 for the last.
+ * @property {number} [armRise=0.27] Rise of a straight bracket from the mast to the head, metres.
  * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
  * @property {boolean} [twin] A second lamp on the other side of the pole, over the opposite carriageway.
  * @property {number} leg The number of its street in the plan.
@@ -212,18 +213,18 @@ export function planFittings(plan, { heightAt, seed = 0, stands = [] }) {
   return { items, trees };
 }
 
-function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0 }) {
+function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0, armRise = 0.27 }) {
   const surface = coat === undefined ? SURFACE.metal : SURFACE.paint,
     paint = coat === undefined ? (pick < 0.5 ? GALVANISED : STEEL) : C(coat),
     head = up + 0.12,
-    // The curved arms spring from the cap. A straight bracket bolts to the side of the post.
-    cap = bow ? head - bow : up;
+    // Opposing arms meet at the cap. A single straight bracket bolts to the side.
+    cap = bow || twin ? head - (bow || armRise) : up;
   faces.use(surface, paint, 0.5);
   faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]], { sides: 10 }); // prettier-ignore
   for (const side of twin ? [1, -1] : [1]) {
     faces.use(surface, paint, 0.5);
     const sections = bow ? 6 : 1,
-      point = t => [0, head - (bow ? bow * (1 - t) ** 2 : 0.27 * (1 - t)), side * (arm - 0.5) * t];
+      point = t => [0, head - (bow ? bow * (1 - t) ** 2 : armRise * (1 - t)), side * (arm - 0.5) * t];
     for (let i = 0; i < sections; i++) faces.bar(point(i / sections), point((i + 1) / sections), 0.032);
     const centre = side * (arm - LAMP.inset);
     faces.use(SURFACE.metal, IRON, 0.3);

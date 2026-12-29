@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { acrossRoad, roadMarks } from '../geometry/ground/road-marks.js';
+import { acrossRoad, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
 
 const road = { surface: 'asphalt', colour: 0x4a4a4c },
   groundOf = (areas, before = []) =>
@@ -240,4 +240,23 @@ test('marks lie as much lower than the land as their road does, the bars of a cr
     assert.equal(ground.surfaceAt(x, z), 'marking');
     assert.ok(Math.abs(ground.heightAt(x, z) + 0.13) < 1e-9, `${ground.heightAt(x, z)} at ${x}, ${z}`);
   }
+});
+
+test('a single gap wraps the mitre of an offset mark and carries back to the centre line', () => {
+  const line = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+    ],
+    gaps = roadGaps(line, 2, (x, z) => x > 6 && z < 4);
+  assert.equal(gaps.length, 1);
+  assert.ok(Math.abs(gaps[0][0] - 7.5) < 0.03 && Math.abs(gaps[0][1] - 12.5) < 0.03);
+  const marks = roadMarks([{ line, at: [2], gaps }]);
+  assert.equal(marks.length, 2);
+  assert.ok(Math.abs(marks[0].line.at(-1)[0] - 6) < 0.03);
+  assert.ok(Math.abs(marks[1].line[0][1] - 4) < 0.03);
+  assert.deepEqual(
+    roadGaps(line, -2, () => false),
+    [],
+  );
 });
