@@ -1,13 +1,12 @@
 /**
- * The pages that tell of a world's places, one for each and one for all of them: plain pages that are there at once, with a picture taken
- * from the world, a few true words, a small map, and a way into the world at that very spot. They are what a search engine finds of a world
- * that is otherwise one drawn page.
+ * What the pages that tell of a world's places say. Each place has the world itself for a page (`location/<its name>/`), opened there, with its words on the title
+ * and in its head: they are what a search engine finds of a world that is otherwise one drawn page. One plain page more shows them all, on a map and as a list.
  *
  * ```js
- * import { placePageHtml } from 'roamwright/runtime/pages/place-page.js';
+ * import { placePage } from 'roamwright/runtime/pages/place-page.js';
  *
- * const mill = { slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill', title: 'The mill of Millbrook in 3D', description: 'A mill.', text: ['It grinds.'] };
- * placePageHtml({ name: 'Millbrook in 3D', places: [mill], index: { name: 'Places' } }, mill, { address: 'https://example.com/town/', box: [0, -50, 90, 40] });
+ * const mill = { slug: 'the-mill', name: 'The mill', x: 40, z: -12, desc: 'It grinds.' };
+ * placePage({ name: 'Millbrook in 3D', places: [mill] }, mill, { address: 'https://example.com/town/' }).title; // 'The mill · Millbrook in 3D'
  * ```
  *
  * `scripts/place-pages.mjs` writes them into a published site.
@@ -17,11 +16,13 @@
  * @need a page for each place of a world, for readers and for search engines
  */
 import { escapeHtml } from './html-text.js';
-import { breadcrumbs, pageHead } from './page-head.js';
+import { breadcrumbs, describePage, pageHead } from './page-head.js';
+import { PLACE_FOLDER, wholeName } from './place-addresses.js';
 
 /** The size of a place's picture, pixels: the card of a shared link has the same shape. */
 export const PLACE_PICTURE = Object.freeze({ width: 1200, height: 675 });
-const NEAR = 3, // how many neighbours a page leads to
+const NEAR = 6, // how many neighbours a page leads to
+  TITLE_LETTERS = 65, // a search result shows about so many
   NAMED_HEIGHT = 700, // pixels: the map with names on a screen of a desk
   NAME_LETTER = 6.8, // pixels a letter of a name takes there
   NAME_HEIGHT = 14;
@@ -36,19 +37,13 @@ a{color:var(--accent)}
 nav,footer,.go,.names{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 nav{padding:18px 0;font-size:14px;color:var(--quiet)}
 nav a{color:inherit}
-.view{position:relative;display:block;border-radius:14px;overflow:hidden;background:#222831;aspect-ratio:16/9}
-.view img{display:block;width:100%;height:100%;object-fit:cover}
 .go{position:absolute;left:20px;bottom:20px;padding:12px 22px;border-radius:999px;background:var(--accent);color:#1c1710;font-weight:650;font-size:16px;text-decoration:none}
-a.view:hover .go,a.view:focus-visible .go{filter:brightness(1.08)}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.12;font-weight:500;margin:30px 0 4px}
-h2{font-size:24px;font-weight:500;margin:44px 0 14px}
-.native{margin:0 0 20px;color:var(--quiet);font-style:italic}
-.told{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:44px;align-items:start}
-.told p{margin:0 0 1em}
+h2{font-size:17px;font-weight:500;margin:26px 0 8px}
+.rest{columns:240px;gap:24px;padding:0;margin:0;list-style:none;font-size:14px;line-height:1.7}
 .map{position:relative;border-radius:14px;overflow:hidden;background:#1d222a}
 .map img{display:block;width:100%;height:auto}
 .map a{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#cfc8b8;border:2px solid var(--ground)}
-.map a.here{width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--accent)}
 .map a::after{content:"";position:absolute;inset:-7px}
 .names{font-size:14px;line-height:1.3}
 .map .names{position:absolute;left:18px;top:-3px;white-space:nowrap;color:var(--text);text-shadow:0 0 4px var(--ground),0 0 4px var(--ground);pointer-events:none}
@@ -76,17 +71,17 @@ footer p{margin:0 0 4px}
 .both .list img{border-radius:7px}
 .both .list b{margin-top:4px;font-size:14.5px;line-height:1.25}
 .both .list span{font-size:12px;line-height:1.3}
-@media(max-width:760px){.told{grid-template-columns:1fr;gap:26px}.map .names{display:none}.wrap{padding:0 14px}
+@media(max-width:760px){.map .names{display:none}.wrap{padding:0 14px}
 .top{display:block}.top .go{display:inline-block;margin-top:8px}.both{grid-template-columns:1fr;gap:14px}
 .both .map{width:min(100%,calc(46vh*var(--shape)));min-width:0;margin:0 auto}.both .list{grid-template-columns:1fr 1fr;gap:12px 10px}}
 `;
 
-const metres = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz),
+const metres = (a, b) => Math.hypot(a.x - b.x, a.z - b.z),
   pictureName = ({ slug }) => `${slug}.webp`,
   linesOf = text => text.map(line => `<p>${escapeHtml(line)}</p>`).join('\n');
 
 /** Where a place lies on the globe, as structured data, for a world that says how its metres lie there. */
-function geoOf({ globe }, [x, z]) {
+function geoOf({ globe }, { x, z }) {
   if (!globe) return {};
   const degrees = value => Number(value.toFixed(5));
   return {
@@ -102,7 +97,7 @@ function standNames(places, [left, top, right, bottom]) {
   const scale = NAMED_HEIGHT / (bottom - top),
     wide = (right - left) * scale,
     taken = [];
-  return places.map(({ at: [x, z], name }) => {
+  return places.map(({ x, z, name }) => {
     const long = name.length * NAME_LETTER,
       [markX, markY] = [(x - left) * scale, (z - top) * scale],
       stands = [1, -1].flatMap(side => [0, -1, 1].map(row => ({ side, up: row * (NAME_HEIGHT - 4) }))),
@@ -115,32 +110,40 @@ function standNames(places, [left, top, right, bottom]) {
   });
 }
 
-/** The small map with a mark for each place, `here` the greater one. `up` leads to the folder of the pages. */
-function mapHtml({ places }, { box: [left, top, right, bottom], up, here = null, named = false }) {
+const leadsTo = ({ slug }) => `../${PLACE_FOLDER}/${slug}/`;
+
+/** The map with a mark and a name for each place. */
+function mapHtml(places, [left, top, right, bottom]) {
   const share = (value, from, to) => `${(((value - from) / (to - from)) * 100).toFixed(2)}%`,
-    stands = named ? standNames(places, [left, top, right, bottom]) : [],
+    stands = standNames(places, [left, top, right, bottom]),
     marks = places.map((place, i) => {
-      const [x, z] = place.at,
+      const { x, z } = place,
         name = escapeHtml(place.name),
-        kinds = [place === here && 'here', stands[i]?.side < 0 && 'west'].filter(Boolean).join(' ');
+        { side, up } = stands[i];
       return (
-        `<a href="${up}${place.slug}/"${kinds && ` class="${kinds}"`} style="left:${share(x, left, right)};top:${share(z, top, bottom)}"` +
-        ` title="${name}" aria-label="${name}">${named ? `<span class="names"${stands[i].up ? ` style="margin-top:${stands[i].up}px"` : ''}>${name}</span>` : ''}</a>`
+        `<a href="${leadsTo(place)}"${side < 0 ? ' class="west"' : ''} style="left:${share(x, left, right)};top:${share(z, top, bottom)}"` +
+        ` title="${name}" aria-label="${name}"><span class="names"${up ? ` style="margin-top:${up}px"` : ''}>${name}</span></a>`
       );
     }),
     [width, height] = [Math.round(right - left), Math.round(bottom - top)];
-  return `<div class="map" style="--shape:${(width / height).toFixed(3)}"><img src="${up}map.svg" width="${width}" height="${height}" alt="Map">${marks.join('')}</div>`;
+  return `<div class="map" style="--shape:${(width / height).toFixed(3)}"><img src="map.svg" width="${width}" height="${height}" alt="Map">${marks.join('')}</div>`;
 }
 
-/** Places as cards that lead to their pages. */
-const listHtml = (places, up) =>
+/** Places with a picture as cards that lead to them. */
+const cardsHtml = places =>
   `<ul class="list">${places
     .map(
       place =>
-        `<li><a href="${up}${place.slug}/"><img src="${up}${pictureName(place)}" width="${PLACE_PICTURE.width}" height="${PLACE_PICTURE.height}"` +
+        `<li><a href="${leadsTo(place)}"><img src="${pictureName(place)}" width="${PLACE_PICTURE.width}" height="${PLACE_PICTURE.height}"` +
         ` loading="lazy" decoding="async" alt="${escapeHtml(place.name)}"><b>${escapeHtml(place.name)}</b><span>${escapeHtml(place.native ?? '')}</span></a></li>`,
     )
     .join('')}</ul>`;
+
+/** And the others by their names. */
+const namesHtml = places =>
+  places.length
+    ? `<h2>All the others</h2>\n<ul class="rest">${places.map(place => `<li><a href="${leadsTo(place)}">${escapeHtml(wholeName(place))}</a></li>`).join('')}</ul>`
+    : '';
 
 const themeOf = ({ theme = {} }) =>
   Object.keys(theme).length
@@ -154,85 +157,90 @@ const footHtml = ({ note = '', credits = [] }) =>
     .map(({ text, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`)
     .join(' · ')}</p></footer>`;
 
-/** A page from its head on: `wide` for the page of all the places, which shows the map beside them on one screen. */
-function wholePage(world, { head, way, body, wide = false }) {
+/** A page from its head on. */
+function wholePage(world, { head, way, body }) {
   return (
     `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8">${head}<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<style>${PLACE_PAGE_STYLE.replace(/\n/g, '')}${themeOf(world)}</style></head>\n<body><div class="wrap${wide ? ' all' : ''}">\n<nav>${way}</nav>\n<main>\n${body}\n</main>\n` +
+    `<style>${PLACE_PAGE_STYLE.replace(/\n/g, '')}${themeOf(world)}</style></head>\n<body><div class="wrap all">\n<nav>${way}</nav>\n<main>\n${body}\n</main>\n` +
     `${footHtml(world)}\n</div></body>\n</html>\n`
   );
 }
 
 const cardOf = (file, alt, address) => ({ url: `${address}places/${file}`, ...PLACE_PICTURE, alt });
 
+/** The title of a place's page, and what a search result says under it, where the world has no words of its own for it. */
+const plainWords = (world, place) => ({
+  title: fitting(`${wholeName(place)} · ${world.name}`, `${place.called ?? place.name} · ${world.name}`),
+  description: describePage(
+    place.desc ? `${place.called ?? place.name}: ${place.desc}` : `${wholeName(place)}, ${world.about?.name ?? world.name}, in 3D.`,
+    `Walk and fly there in your browser${place.called && place.desc ? ` (${place.name})` : ''}, free and with nothing to install.`,
+  ),
+});
+const fitting = (...titles) => titles.find(title => title.length <= TITLE_LETTERS) ?? titles.at(-1);
+
 /**
- * The page of one place.
+ * What the page of one place tells: that page is the world itself, opened there, with these words on its title.
  *
- * @param {object} world What `scripts/place-pages.mjs` is given: `name` of the world's site, its `places`, its `index`, and if it has them `about` (what
- *   the whole of it is, a schema.org node), `globe` (`lat`, `lon`, `perLat`, `perLon`), `note`, `credits` and `theme`.
- * @param {object} place One of its places: `slug`, `view` (a named view of the world), `at` (`[x, z]`), `name`, `title`, `description`, `text` (paragraphs), and
- *   `native`, its name in the language of the country.
- * @param {{ address: string, box: number[] }} site The world's address with a slash at its end, and what the map shows: `[west, north, east, south]`, metres.
- * @returns {string} The page.
+ * @param {object} world What `scripts/place-pages.mjs` is given: the `name` of the world's site, its `places`, and if it has them its `index`, `about` (what
+ *   the whole of it is, a schema.org node) and `globe` (`lat`, `lon`, `perLat`, `perLon`).
+ * @param {object} place One of its places: `slug`, `name`, `x`, `z`, and if it has them `called`, `desc` and `page`, the words the world has for it: `name`,
+ *   `native`, `title`, `description`, `text` (paragraphs), with a picture at `places/<slug>.webp`.
+ * @param {{ address: string, image?: object }} site The world's address with a slash at its end, and the picture of a place that has none.
+ * @returns {{ title: string, description: string, head: string, card: string }} `head`, the tags of its head, and `card`, the words for the title.
  */
-export function placePageHtml(world, place, { address, box }) {
-  const url = `${address}places/${place.slug}/`,
-    near = world.places
-      .filter(other => other !== place)
-      .sort((a, b) => metres(a.at, place.at) - metres(b.at, place.at))
-      .slice(0, NEAR),
-    picture = cardOf(pictureName(place), `${place.name}, seen in the 3D world`, address),
-    head = pageHead({
-      ...{ title: place.title, description: place.description, url, siteName: world.name, image: picture },
+export function placePage(world, place, { address, image = null }) {
+  const { page, slug } = place,
+    { title, description } = page ?? plainWords(world, place),
+    url = `${address}${PLACE_FOLDER}/${slug}/`,
+    name = page?.name ?? place.called ?? place.name,
+    native = page?.native ?? (place.called && place.called !== place.name ? place.name : ''),
+    picture = page
+      ? cardOf(pictureName(place), `${name}, seen in the 3D world`, address)
+      : (image ?? (world.index ? cardOf('index.webp', `${world.name}, from the air`, address) : null)),
+    others = world.places.filter(other => other !== place),
+    // a world with a page of all its places leads to that, and to those close by; another to all of them
+    near = world.index ? others.sort((a, b) => metres(a, place) - metres(b, place)).slice(0, NEAR) : others,
+    links = near.map(other => `<a href="../${other.slug}/">${escapeHtml(other.called ?? other.name)}</a>`).join(' · ');
+  return {
+    title,
+    description,
+    head: pageHead({
+      ...{ title, description, url, siteName: world.name, image: picture },
       data: [
         {
-          ...{
-            '@type': 'WebPage',
-            name: place.title,
-            url,
-            description: place.description,
-            inLanguage: 'en',
-            primaryImageOfPage: picture.url,
-          },
+          ...{ '@type': 'WebPage', name: title, url, description, inLanguage: 'en', ...(picture && { primaryImageOfPage: picture.url }) },
           about: {
-            ...{ '@type': 'Place', name: place.name, ...(place.native && { alternateName: place.native }), image: picture.url },
-            ...geoOf(world, place.at),
+            ...{ '@type': 'Place', name, ...(native && { alternateName: native }), ...(page && { image: picture.url }) },
+            ...geoOf(world, place),
             ...(world.about && { containedInPlace: world.about }),
           },
         },
         breadcrumbs([
           { name: world.name, url: address },
-          { name: world.index.name, url: `${address}places/` },
-          { name: place.name, url },
+          ...(world.index ? [{ name: world.index.name, url: `${address}places/` }] : []),
+          { name, url },
         ]),
       ],
     }),
-    name = escapeHtml(place.name);
-  return wholePage(world, {
-    head,
-    way: `<a href="../../">${escapeHtml(world.name)}</a> › <a href="../">${escapeHtml(world.index.name)}</a> › ${name}`,
-    body: `<a class="view" href="../../#view=${encodeURIComponent(place.view)}"><img src="../${pictureName(place)}" width="${PLACE_PICTURE.width}" height="${
-      PLACE_PICTURE.height
-    }" fetchpriority="high" alt="${escapeHtml(picture.alt)}"><span class="go">Step in here, in 3D</span></a>
-<h1>${name}</h1>
-${place.native ? `<p class="native">${escapeHtml(place.native)}</p>` : ''}
-<div class="told"><div>
-${linesOf(place.text)}
-</div>${mapHtml(world, { box, up: '../', here: place })}</div>
-<h2>Close by</h2>
-${listHtml(near, '../')}`,
-  });
+    card:
+      `<section id="t-route" class="tt-card"><span><a href="../../">${escapeHtml(world.name)}</a>` +
+      `${world.index ? ` · <a href="../../places/">${escapeHtml(world.index.name)}</a>` : ''}</span>` +
+      `<h1>${escapeHtml(name)}</h1><div class="tt-text">${native ? `<p${world.language ? ` lang="${escapeHtml(world.language)}"` : ''}>${escapeHtml(native)}.</p>\n` : ''}` +
+      `${linesOf(page?.text ?? (place.desc ? [place.desc] : []))}</div>` +
+      `${links && `<nav aria-label="Other places"><p><b>${world.index ? 'Close by' : 'Places'}</b> ${links}</p></nav>`}</section>`,
+  };
 }
 
 /**
  * The page of all the places, on one screen: the map with their names, and beside it each with its small picture.
  *
- * @param {object} world As for `placePageHtml`; its `index` has `name`, `title`, `description`, `heading`, `text` and `picture`, the named view it shows.
+ * @param {object} world As for `placePage`; its `index` has `name`, `title`, `description`, `heading`, `text` and `picture`, the named view it shows.
  * @param {{ address: string, box: number[] }} site
  * @returns {string} The page.
  */
 export function placesPageHtml(world, { address, box }) {
   const { index, places } = world,
+    pictured = places.filter(({ page }) => page).map(({ page, ...place }) => ({ ...place, ...page })),
     url = `${address}places/`,
     picture = cardOf('index.webp', `${world.name}, from the air`, address),
     head = pageHead({
@@ -250,7 +258,12 @@ export function placesPageHtml(world, { address, box }) {
           ...(world.about && { about: world.about }),
           mainEntity: {
             '@type': 'ItemList',
-            itemListElement: places.map(({ name, slug }, i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${url}${slug}/` })),
+            itemListElement: places.map(({ name, called, slug }, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: called ?? name,
+              url: `${address}${PLACE_FOLDER}/${slug}/`,
+            })),
           },
         },
         breadcrumbs([
@@ -262,11 +275,11 @@ export function placesPageHtml(world, { address, box }) {
   return wholePage(world, {
     head,
     way: `<a href="../">${escapeHtml(world.name)}</a> › ${escapeHtml(index.name)}`,
-    wide: true,
     body: `<div class="top"><div><h1>${escapeHtml(index.heading)}</h1>
 ${linesOf(index.text)}</div>
-<a class="go" href="../#view=${encodeURIComponent(index.picture)}">Fly over it, in 3D</a></div>
-<div class="both">${mapHtml(world, { box, up: '', named: true })}
-${listHtml(places, '')}</div>`,
+<a class="go" href="../">Walk and fly there, in 3D</a></div>
+<div class="both">${mapHtml(pictured, box)}
+${cardsHtml(pictured)}</div>
+${namesHtml(places.filter(({ page }) => !page))}`,
   });
 }

@@ -72,7 +72,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Hills, stains and patterns that are the same on every visit
 
@@ -86,7 +86,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+**Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## Sine and cosine for thousands of beasts or leaves each frame
 
