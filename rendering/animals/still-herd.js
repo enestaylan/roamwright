@@ -4,7 +4,15 @@
  * and nothing of a horse is shaped on the page: a camp of a hundred costs the frame a hundred matrices. Near the eye they are the full body, further off
  * lighter skins (rendering/animals/static-beast-lod.js).
  *
+ * ```js
+ * const herds = createStillHerds({ camera, material: () => new THREE.MeshStandardMaterial() });
+ * const herd = herds({ ticks: [] }); // the space the camp stands in
+ * herd.standing(0, 0, -6, 1, [0.3, 0.2, 0.1], mulberry32(5), true); // x, y, z, the way it faces, its coat, and whether it grazes
+ * await herd.raise(scene);
+ * ```
+ *
  * @level place
+ * @need the horses of an army's camp that stand at their lines or lie on a battlefield
  * @module
  */
 import * as THREE from 'three';

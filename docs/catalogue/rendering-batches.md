@@ -8,6 +8,51 @@ title: rendering/batches
 
 Every module of `rendering/batches/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A forest or a field of rocks that is detailed near and light far away
+
+`createCellLod` of `rendering/batches/cell-lod.js` ([Parts](part.md)). Level of detail for scattered things laid out in cells (trees, scrub, rocks, reeds). Each cell has a detailed instanced mesh for near and, most of them, a low-detail instanced copy for far (plus optional 8-heading billboard impostors beyond the far mesh). Hundreds of far cells hold a handful of instances each, and each would be a draw call in every pass, so the far copies are batched: one instanced mesh per kind and square of ground.
+
+```js
+import * as THREE from 'three';
+import { createCellLod } from 'roamwright/rendering/batches/cell-lod.js';
+
+const lod = createCellLod({ square: 60 });
+const [near, far] = [new THREE.IcosahedronGeometry(1, 3), new THREE.IcosahedronGeometry(1, 0)].map(shape => new THREE.InstancedMesh(shape, material, 8));
+const cells = [{ mesh: near, lo: far, cx: 0, cz: -30, r: 10 }]; // one of many squares of the field
+lod.batch(cells, scene);
+lod.update(cells, eye.x, eye.z, 400, 80, 1); // each frame: out to 400 m, in full within 80
+```
+
+**Made of:**
+
+- `rendering/batches/cell-lod-batch.js`: Batching the far copies of cells: the low-detail copy of every instanced cell of one kind in one square of ground is drawn by one instanced mesh, so that hundreds of far cells cost a draw call for each kind and square and not for each cell; and, where an impostor atlas is given, the billboard impostors beyond the far copies, one batch to a larger square.
+- `rendering/batches/cell-lod-cell.js`: A cell's record for level of detail: where the cell lies and how far it is drawn, and, for a cell whose copies hand over one by one, each copy's place and the hashes that fix the distance it hands over at (`rendering/batches/cell-lod.js`).
+- `rendering/batches/cell-lod-edges.js`: The edges at which a cell's copies hand over: near to far, and far to impostor, each spread by the jitter and widened by the hysteresis at each side of it, measured for the cell being fitted from the camera's lens, the distances given and the cell's own reach.
+- `rendering/batches/cell-lod-far-material.js`: The materials of batched far copies.
+- `rendering/batches/cell-lod-options.js`: Default configuration and option normalization for `createCellLod` (`rendering/batches/cell-lod.js`).
+- `rendering/batches/cell-lod-shown.js`: Telling the far batches what is shown.
+- `rendering/batches/cell-lod-swap.js`: Setting a cell's own meshes to the choice its copies were given: its near mesh (and an unbatched far copy, where it has one) draws the copies of its tier, from the cell's own buffers while it draws all of them or none, and from a packed copy of those it does while it draws some; and packing what a compact far batch or an impostor batch draws from the cells it holds.
+- `rendering/batches/cell-lod-tiers.js`: Choosing what each cell shows from where the camera is: a whole object by distance, a cell's copies whole (near or far), or each copy by its own hashed handover distances (`near -> far -> impostor`), with a hysteresis so none flickers at an edge.
+- `rendering/batches/tree-impostor.js`: Eight-heading real-prototype tree impostor material and instanced billboard renderer.
+
+## A new part of the world that comes in without a jerk while the visitor walks
+
+`createSetRaise` of `rendering/batches/set-raise.js` ([Groups and places](place.md)). Stands a set up in a world that is being drawn (`runtime/loading/lazy-sets.js` says when): its builder runs over several frames, what it makes is compiled and put on the graphics card a share at a time, and only then shown.
+
+```js
+import * as THREE from 'three';
+import { createSetRaise } from 'roamwright/rendering/batches/set-raise.js';
+
+const land = { group: new THREE.Group(), nearGroups: [], ticks: [], holding: 0 };
+const { raise } = createSetRaise({
+  ...{ land: () => land, showNear() {}, breather: () => async () => {}, drawn: () => true, unseen: () => false },
+  ...{ gatherCrowds: async () => {}, warm: async () => {}, toCard: async () => {} },
+});
+await raise('camp', async space => void space.group.add(new THREE.Mesh(geometry, material))); // hidden until the card has it
+```
+
+**Gives back:** - `raise(id, build)`: `build(land, breathe)` adds its meshes to the land's group and may return a function run every frame, or the promise of one. - `raiseHosted({ space, group, ready }, build)`: for a set in a group of its own which only its scene shows (`createSceneOnlyHost`): made while the scene's screen is dark, then `ready` is told.
+
 ## A town of single stones in one draw, each hidden or taken out by itself
 
 `createPieceBatch` of `rendering/batches/piece-batch.js` ([Parts](part.md)). Many different still pieces of one material in one draw, each added, hidden and taken out by itself: a town of single stones.
@@ -42,6 +87,24 @@ const models = [{ near: new THREE.SphereGeometry(2, 24, 16), far: new THREE.Sphe
 
 **Gives back:** The cells, their plain copies hidden until a note's reader shows them.
 
+## A whole town's stone drawn in one call, the houses out of sight left out
+
+`batchCells` of `rendering/batches/cell-batch.js` ([Matter and motion](matter.md)). Many cells of a place in one draw: their geometry side by side in one buffer, each cell still culled by itself.
+
+```js
+import { cutBuilderCells } from 'roamwright/geometry/builder/builder-cells.js';
+import { batchCells } from 'roamwright/rendering/batches/cell-batch.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+
+into.pb = []; // it notes where each part begins
+into.box(0, 0, 0, 4, 3, 4, [0.5, 0.5, 0.5]);
+into.box(80, 0, 0, 4, 3, 4, [0.5, 0.5, 0.5]);
+const walls = batchCells(createPieceBatch({ renderer, camera }), material, cutBuilderCells(into, 40, 0, true));
+scene.add(walls);
+```
+
+**Gives back:** The batch, a mesh to add to the scene.
+
 ## A wood
 
 `scatterTrees` of `rendering/batches/scatter-instances.js` ([Groups and places](place.md)). Instanced foliage and scenery scattering: binds worker-safe placements from `planScatterInstances` into `THREE.InstancedMesh` pools for arbitrary geometries, plant-kit trees, and grass tussocks.
@@ -67,6 +130,23 @@ const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05]
 ```
 
 **Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`). **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
+## Hundreds of tents drawn in full only near the eye, and as light shapes past it
+
+`createInstanceWindow` of `rendering/batches/instance-window.js` ([Parts](part.md)). A window of instances round the eye: things stood many times alike over a wide ground (a camp's tents, a horde's shelters, the stones strewn over trodden earth) drawn in full only within `range` of the eye, and beyond it as their far forms (geometry/builder/far-forms.js), a few triangles each, or not at all. Each look's instanced meshes are filled once with every instance; the window keeps those matrices and writes into the meshes only the instances near the eye, and the rest into one instanced far mesh for each far form, rewritten whenever the eye has moved `step` metres, without allocating. Given the view, only the far forms its frame takes in (padded) are written, and rewritten when it turns or moves: a camp's far tents behind the eye, past the frame's sides or over a camera looking down at a few metres of ground cost the card no vertices. The near instances are all drawn still: their shadows fall into the frame from anywhere, and a far shadow map drawn seldom keeps what it was drawn with.
+
+```js
+import * as THREE from 'three';
+import { createInstanceWindow } from 'roamwright/rendering/batches/instance-window.js';
+
+const tents = new THREE.InstancedMesh(new THREE.ConeGeometry(2, 3), material, 200);
+for (let i = 0; i < 200; i++) tents.setMatrixAt(i, new THREE.Matrix4().setPosition((i % 20) * 8, 0, -Math.floor(i / 20) * 8));
+const camp = createInstanceWindow({ range: 60 });
+camp.add([tents]);
+camp.update(eye.x, eye.z); // each frame
+```
+
+**Gives back:** `add` a look: its instanced meshes (one to a material), each filled with all its instances (`count` of them, the same in each), and how it is drawn beyond the range: a far form's geometry and material, the matrix that fits the unit form to the look (geometry/builder/far-forms.js farFormMatrix) and its colour, or nothing; and, where there are many more than are ever near at once (stones strewn over a wide ground), the `most` drawn in full, so that the card holds no more. `build` makes the far meshes under a parent once every look is added, and gives them. `update` draws the window round the eye if it has moved (or `again`: what it draws was hidden while the eye moved, or the view has turned, moved or changed its lens) and says whether it drew it. Given `view`, the perspective camera drawing the frame (its `matrixWorld` and `matrixWorldInverse` current), only the far forms its frame takes in (padded) are drawn, and those within a few metres of the eye; far forms cast no shadow, but a caller whose frame shows them again by another view (a mirror's) passes none.
 
 ## One picture of many trees from every side, for woods far off
 
@@ -146,6 +226,18 @@ standCopies([posts], places, { opacity: 0.5 });
 
 **Gives back:** The same meshes, shown, with their bounds worked out.
 
+## To know which parts of a place the camera can see, a little before they come in
+
+`createPaddedFrustum` of `rendering/batches/cell-lod-frustum.js` ([Matter and motion](matter.md)). Zero-allocation frustum culling state and sphere tests for `createCellLod` (`rendering/batches/cell-lod.js`). Builds a margin-padded culling frustum from a perspective camera (respecting zoom) so turning or panning brings cells in ahead of the viewport edge, and tracks camera pose so held shots only refresh frustum visibility when the camera actually moves or turns past its margin.
+
+```js
+import * as THREE from 'three';
+import { createPaddedFrustum } from 'roamwright/rendering/batches/cell-lod-frustum.js';
+
+const view = createPaddedFrustum(8)(camera); // 8 degrees wider than the picture
+const isSeen = view.intersectsSphere(new THREE.Sphere(new THREE.Vector3(0, 0, -20), 4));
+```
+
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 
 `createCoverFit` of `rendering/batches/cover-fit.js` ([Parts](part.md)). Fits a land's trees and scrub (`createCellLod`) to where the camera is: now and then as the visitor moves, at once when he turns or changes his lens, and held as they are while a scene's shot lasts, so that no tree changes in the middle of it.
@@ -166,24 +258,10 @@ cover.fitOnTurn(); // each frame
 
 ## Public, without an example yet
 
-- `rendering/batches/cell-batch.js`: Many cells of a place in one draw: their geometry side by side in one buffer, each cell still culled by itself.
-- `rendering/batches/cell-lod-frustum.js`: Zero-allocation frustum culling state and sphere tests for `createCellLod` (`rendering/batches/cell-lod.js`).
-- `rendering/batches/cell-lod.js`: Level of detail for scattered things laid out in cells (trees, scrub, rocks, reeds).
-  - `rendering/batches/cell-lod-batch.js`: Batching the far copies of cells: the low-detail copy of every instanced cell of one kind in one square of ground is drawn by one instanced mesh, so that hundreds of far cells cost a draw call for each kind and square and not for each cell; and, where an impostor atlas is given, the billboard impostors beyond the far copies, one batch to a larger square.
-  - `rendering/batches/cell-lod-cell.js`: A cell's record for level of detail: where the cell lies and how far it is drawn, and, for a cell whose copies hand over one by one, each copy's place and the hashes that fix the distance it hands over at (`rendering/batches/cell-lod.js`).
-  - `rendering/batches/cell-lod-edges.js`: The edges at which a cell's copies hand over: near to far, and far to impostor, each spread by the jitter and widened by the hysteresis at each side of it, measured for the cell being fitted from the camera's lens, the distances given and the cell's own reach.
-  - `rendering/batches/cell-lod-far-material.js`: The materials of batched far copies.
-  - `rendering/batches/cell-lod-options.js`: Default configuration and option normalization for `createCellLod` (`rendering/batches/cell-lod.js`).
-  - `rendering/batches/cell-lod-shown.js`: Telling the far batches what is shown.
-  - `rendering/batches/cell-lod-swap.js`: Setting a cell's own meshes to the choice its copies were given: its near mesh (and an unbatched far copy, where it has one) draws the copies of its tier, from the cell's own buffers while it draws all of them or none, and from a packed copy of those it does while it draws some; and packing what a compact far batch or an impostor batch draws from the cells it holds.
-  - `rendering/batches/cell-lod-tiers.js`: Choosing what each cell shows from where the camera is: a whole object by distance, a cell's copies whole (near or far), or each copy by its own hashed handover distances (`near -> far -> impostor`), with a hysteresis so none flickers at an edge.
-  - `rendering/batches/tree-impostor.js`: Eight-heading real-prototype tree impostor material and instanced billboard renderer.
 - `rendering/batches/eye-origin.js`: Meshes that stand by the eye.
 - `rendering/batches/instance-pack.js`: Packing chosen copies into one instanced mesh, as the batches of scattered things do (`cell-lod.js`, `packed-wood.js`): room for them, their upload, the bounds a planar mirror judges them by, and the three ways the passes other than the eye's draw them: the shade that falls into view, a mirror that draws only what its water shows, and the coarse passes that see a batch in another form.
-- `rendering/batches/instance-window.js`: A window of instances round the eye: things stood many times alike over a wide ground (a camp's tents, a horde's shelters, the stones strewn over trodden earth) drawn in full only within `range` of the eye, and beyond it as their far forms (geometry/builder/far-forms.js), a few triangles each, or not at all.
 - `rendering/batches/instanced-bounds.js`: The bounds of an instanced mesh, read straight from its instance matrices: the same box and sphere, to the bit, as Three.js's `InstancedMesh.computeBoundingBox` and `computeBoundingSphere`, without copying each instance's matrix into a `Matrix4` and each corner into a `Vector3` (a far batch of tens of thousands of copies held its builder's task 10-20 ms over Three's loops).
 - `rendering/batches/piece-batch-pack.js`: The figures and the layout a `rendering/batches/piece-batch` packs its buffers by.
-- `rendering/batches/set-raise.js`: Stands a set up in a world that is being drawn (`runtime/loading/lazy-sets.js` says when): its builder runs over several frames, what it makes is compiled and put on the graphics card a share at a time, and only then shown.
 
 ## Inner parts that several share
 

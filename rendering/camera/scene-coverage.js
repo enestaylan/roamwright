@@ -2,7 +2,13 @@
  * Automatic scene camera coverage: live head-crown height, clear lens bounds and sightlines, and clean close,
  * over-the-shoulder, two-shot or full-body cuts on the 180-degree axis, with headroom, bystander, glare and reveal-hold rules.
  *
+ * ```js
+ * const coverage = createSceneCoverage({ camera, actorList: [], getSpace: () => ({ id: 'world', ground: groundAt }) });
+ * const isBlocked = coverage.lensBlocked(0, 1.7, 4); // by the ground, a wall or somebody
+ * ```
+ *
  * @level world
+ * @need a camera that finds its own clear close-ups of the people who speak
  * @module
  */
 

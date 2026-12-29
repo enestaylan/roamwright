@@ -238,6 +238,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `layRound` of `geometry/builder/city-round.js`: [its smallest example](geometry-builder.md#a-wheel-a-pipe-a-can-a-hoop-or-a-loaf-among-the-faces-of-a-town).
 
+## A whole town's stone drawn in one call, the houses out of sight left out
+
+`batchCells` of `rendering/batches/cell-batch.js`: [its smallest example](rendering-batches.md#a-whole-towns-stone-drawn-in-one-call-the-houses-out-of-sight-left-out).
+
 ## A wide place cut into squares, so that what lies behind the visitor is not drawn
 
 `cutBuilderCells` of `geometry/builder/builder-cells.js`: [its smallest example](geometry-builder.md#a-wide-place-cut-into-squares-so-that-what-lies-behind-the-visitor-is-not-drawn).
@@ -470,6 +474,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `cutRows` of `runtime/workers/grid-rows.js`: [its smallest example](runtime-workers.md#rows-of-a-grid-baked-on-a-worker-and-put-back-in-their-place).
 
+## Scales on the skin of a dragon, a crocodile or a snake
+
+`restHide` of `rendering/animals/scaled-hide.js`: [its smallest example](rendering-animals.md#scales-on-the-skin-of-a-dragon-a-crocodile-or-a-snake).
+
 ## Scales, stripes or spots on somebody's skin, on the parts I choose
 
 `applySkinPattern` of `geometry/people/skin-pattern-tags.js`: [its smallest example](geometry-people.md#scales-stripes-or-spots-on-somebodys-skin-on-the-parts-i-choose).
@@ -629,6 +637,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Thousands of still things whose places are worked out once
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
+
+## To know which parts of a place the camera can see, a little before they come in
+
+`createPaddedFrustum` of `rendering/batches/cell-lod-frustum.js`: [its smallest example](rendering-batches.md#to-know-which-parts-of-a-place-the-camera-can-see-a-little-before-they-come-in).
 
 ## To know who speaks, who is spoken to and who laughs in a group of people at any moment
 

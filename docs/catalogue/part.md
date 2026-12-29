@@ -646,6 +646,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `crowdArrays` of `geometry/people/crowd-weld.js`: [its smallest example](geometry-people.md#a-figure-of-my-own-packed-small-enough-to-stand-in-a-crowd-by-the-hundred-its-clothes-dyed-for-each).
 
+## A figure on bones frozen in its pose as plain geometry
+
+`posedSkinGeometry` of `rendering/bodies/posed-skin.js`: [its smallest example](rendering-bodies.md#a-figure-on-bones-frozen-in-its-pose-as-plain-geometry).
+
 ## A figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock
 
 `stoneLine` of `geometry/props/laid-stones.js`: [its smallest example](geometry-props-g-l.md#a-figure-or-a-line-of-boulders-laid-out-on-the-ground-a-stone-serpent-an-alignment-the-edge-of-a-plot-a-rough-wall-against-the-wind-a-vein-of-quartz-over-rock).
@@ -745,6 +749,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A footpath that fades on rock, in a bog and at the water
 
 `createTrailWear` of `geometry/land/trail-wear.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-fades-on-rock-in-a-bog-and-at-the-water).
+
+## A forest or a field of rocks that is detailed near and light far away
+
+`createCellLod` of `rendering/batches/cell-lod.js`: [its smallest example](rendering-batches.md#a-forest-or-a-field-of-rocks-that-is-detailed-near-and-light-far-away).
 
 ## A frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters
 
@@ -2318,6 +2326,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createCattleActing` of `motion/acting/cattle-acting.js`: [its smallest example](motion-acting.md#an-ox-or-a-sheep-that-grazes-tosses-its-horns-goes-down-and-dies-in-a-film).
 
+## An ox, a sheep or a camel near the visitor that walks and grazes
+
+`buildCattleFigure` of `rendering/animals/animal-cattle-figure.js`: [its smallest example](rendering-animals.md#an-ox-a-sheep-or-a-camel-near-the-visitor-that-walks-and-grazes).
+
 ## An upper floor of timber that leans out over the street on brackets or struts
 
 `rubbleStorey` of `geometry/towns/overhung-parts.js`: [its smallest example](geometry-towns-m-r.md#an-upper-floor-of-timber-that-leans-out-over-the-street-on-brackets-or-struts).
@@ -2713,6 +2725,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## How tall a grown person stands, and at what height the shoulders and hips are
 
 `FIGURE_HEIGHT` of `geometry/bodies/figure-bones.js`: [its smallest example](geometry-bodies.md#how-tall-a-grown-person-stands-and-at-what-height-the-shoulders-and-hips-are).
+
+## Hundreds of tents drawn in full only near the eye, and as light shapes past it
+
+`createInstanceWindow` of `rendering/batches/instance-window.js`: [its smallest example](rendering-batches.md#hundreds-of-tents-drawn-in-full-only-near-the-eye-and-as-light-shapes-past-it).
 
 ## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
 

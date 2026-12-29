@@ -10,6 +10,10 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 
 Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.md). [All needs](README.md).
 
+## A camera that finds its own clear close-ups of the people who speak
+
+`createSceneCoverage` of `rendering/camera/scene-coverage.js`: [its smallest example](rendering-camera.md#a-camera-that-finds-its-own-clear-close-ups-of-the-people-who-speak).
+
 ## A clock for each frame that never jumps and rests while the page is hidden
 
 `createFrameLoop` of `runtime/frames/frame-loop.js`: [its smallest example](runtime-frames.md#a-clock-for-each-frame-that-never-jumps-and-rests-while-the-page-is-hidden).
@@ -25,6 +29,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## A film with people in it, told as data
 
 `createFilmStage` of `rendering/films/film-stage.js`: [its smallest example](rendering-films.md#a-film-with-people-in-it-told-as-data).
+
+## A film's camera that follows the shots I wrote for a scene
+
+`createSceneShots` of `rendering/camera/scene-shots.js`: [its smallest example](rendering-camera.md#a-films-camera-that-follows-the-shots-i-wrote-for-a-scene).
 
 ## A frame drawn through its passes, with mirrors and far shadows before it and names over it
 
@@ -157,6 +165,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Clouds with depth for a few thousand pixels a frame
 
 `createCloudDome` of `rendering/sky/cloud-dome.js`: [its smallest example](rendering-sky.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame).
+
+## Faces that can be seen when a film's scene plays at night
+
+`createStageLights` of `rendering/camera/stage-lights.js`: [its smallest example](rendering-camera.md#faces-that-can-be-seen-when-a-films-scene-plays-at-night).
 
 ## Far shadows and the open sky's shade drawn by turns, never two in a frame
 

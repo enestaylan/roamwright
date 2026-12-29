@@ -62,9 +62,21 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `growPalm` of `geometry/plants/plant-palm.js`: [its smallest example](geometry-plants.md#a-date-palm-with-its-fronds-and-fruit-near-and-far).
 
+## A dead bear, a rat on a shelf, a trophy head: an animal as plain geometry
+
+`layStillBeast` of `rendering/animals/still-beast.js`: [its smallest example](rendering-animals.md#a-dead-bear-a-rat-on-a-shelf-a-trophy-head-an-animal-as-plain-geometry).
+
+## A dinosaur or a dragon on bones that walks and bites
+
+`createSaurianFigure` of `rendering/animals/saurian-figure.js`: [its smallest example](rendering-animals.md#a-dinosaur-or-a-dragon-on-bones-that-walks-and-bites).
+
 ## A dinosaur or a reptile on two legs, sculpted from numbers
 
 `saurianAtOnce` of `geometry/animals/saurian-body.js`: [its smallest example](geometry-animals.md#a-dinosaur-or-a-reptile-on-two-legs-sculpted-from-numbers).
+
+## A dog, a wolf or a fox near the visitor that walks, sits and lies down
+
+`buildCanineAtOnce` of `rendering/animals/animal-canine-figure.js`: [its smallest example](rendering-animals.md#a-dog-a-wolf-or-a-fox-near-the-visitor-that-walks-sits-and-lies-down).
 
 ## A dragon of my own from a few numbers
 
@@ -142,6 +154,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `horseGeometry` of `geometry/animals/animal-horse-body.js`: [its smallest example](geometry-animals.md#a-horse-or-a-mule-that-stands-still-saddled-or-in-harness-as-one-shape).
 
+## A horse that stands still in a camp or lies dead on a battlefield, laid into a builder
+
+`stillHorses` of `rendering/animals/animal-horse-still.js`: [its smallest example](rendering-animals.md#a-horse-that-stands-still-in-a-camp-or-lies-dead-on-a-battlefield-laid-into-a-builder).
+
 ## A horse that stands, grazes and walks
 
 `rigHorseAtOnce` of `rendering/animals/animal-horse-figure.js`: [its smallest example](rendering-animals.md#a-horse-that-stands-grazes-and-walks).
@@ -181,6 +197,14 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A monster on any number of legs and arms, sculpted from numbers
 
 `limbedSkins` of `geometry/animals/limbed-body.js`: [its smallest example](geometry-animals.md#a-monster-on-any-number-of-legs-and-arms-sculpted-from-numbers).
+
+## A monster that lies dead, sleeps or hangs in chains
+
+`posedBeast` of `rendering/animals/limbed-still.js`: [its smallest example](rendering-animals.md#a-monster-that-lies-dead-sleeps-or-hangs-in-chains).
+
+## A monster with arms and claws, on bones that a film can move
+
+`createLimbedFigure` of `rendering/animals/limbed-figure.js`: [its smallest example](rendering-animals.md#a-monster-with-arms-and-claws-on-bones-that-a-film-can-move).
 
 ## A person who sits in a vehicle, seen through its windows
 
@@ -254,6 +278,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createShipMeshes` of `rendering/ships/ship-meshes.js`: [its smallest example](rendering-ships.md#a-ship-with-her-rigging-and-her-sails).
 
+## A shoal of small fish that swims along a path
+
+`createFishShoal` of `rendering/animals/fish-shoal.js`: [its smallest example](rendering-animals.md#a-shoal-of-small-fish-that-swims-along-a-path).
+
 ## A small boat of today: a dinghy, a fishing boat, a launch with an awning
 
 `layWorkBoat` of `geometry/vehicles/work-boat.js`: [its smallest example](geometry-vehicles.md#a-small-boat-of-today-a-dinghy-a-fishing-boat-a-launch-with-an-awning).
@@ -282,6 +310,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildTwigDoll` of `geometry/props/twig-doll.js`: [its smallest example](geometry-props-s-z.md#a-stick-doll-a-charm-of-twigs-a-scarecrow-no-longer-than-a-hand).
 
+## A stone lion or a bronze dog on a plinth
+
+`createBeastStatue` of `rendering/animals/beast-statue.js`: [its smallest example](rendering-animals.md#a-stone-lion-or-a-bronze-dog-on-a-plinth).
+
 ## A stool, a bed or a jar standing in a house's own recipe
 
 `placedThing` of `geometry/towns/placed-thing.js`: [its smallest example](geometry-towns-m-r.md#a-stool-a-bed-or-a-jar-standing-in-a-houses-own-recipe).
@@ -309,6 +341,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A toad that sits, in colours of my own
 
 `toadAtOnce` of `geometry/animals/toad-body.js`: [its smallest example](geometry-animals.md#a-toad-that-sits-in-colours-of-my-own).
+
+## A toad that squats, breathes and hops near the visitor
+
+`createToadFigure` of `rendering/animals/toad-figure.js`: [its smallest example](rendering-animals.md#a-toad-that-squats-breathes-and-hops-near-the-visitor).
 
 ## A tool or a weapon, as it is or with a part changed
 
@@ -357,6 +393,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A yard behind a house with a well, a vine, washing, a vegetable bed, firewood and hens
 
 `houseYard` of `geometry/towns/house-yard.js`: [its smallest example](geometry-towns-g-l.md#a-yard-behind-a-house-with-a-well-a-vine-washing-a-vegetable-bed-firewood-and-hens).
+
+## A yoked ox, a grazing cow or a dead sheep that stays as it is
+
+`createLivestockCache` of `rendering/animals/farm-livestock.js`: [its smallest example](rendering-animals.md#a-yoked-ox-a-grazing-cow-or-a-dead-sheep-that-stays-as-it-is).
 
 ## An animal, a monster or a breed of my own that walks, grazes and fights
 
@@ -445,6 +485,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Many tables outside a cafe or in a square, with people at them
 
 `tableGroups` of `geometry/towns/table-groups.js`: [its smallest example](geometry-towns-s-z.md#many-tables-outside-a-cafe-or-in-a-square-with-people-at-them).
+
+## One bird close by: a raven on a sill, a hawk on a glove
+
+`createBirdFigure` of `rendering/animals/bird-figure.js`: [its smallest example](rendering-animals.md#one-bird-close-by-a-raven-on-a-sill-a-hawk-on-a-glove).
 
 ## One cart, coach or machine of my own that moves by its parts
 

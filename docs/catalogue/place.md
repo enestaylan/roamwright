@@ -122,6 +122,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standHouses` of `geometry/towns/single-houses.js`: [its smallest example](geometry-towns-s-z.md#a-few-houses-of-a-town-set-down-one-by-one-from-a-list-to-be-seen-from-near-and-from-afar).
 
+## A few still poses of a horse to draw a whole picket line or battlefield from
+
+`stillWork` of `rendering/animals/animal-still-cast.js`: [its smallest example](rendering-animals.md#a-few-still-poses-of-a-horse-to-draw-a-whole-picket-line-or-battlefield-from).
+
 ## A field after a battle, with the fallen, javelins in the ground and shields
 
 `createBattlefieldProps` of `geometry/props/prop-battlefield.js`: [its smallest example](geometry-props-m-r.md#a-field-after-a-battle-with-the-fallen-javelins-in-the-ground-and-shields).
@@ -137,6 +141,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A fishing village's shore: huts, drying nets, shacks on stilts and plank ways
 
 `createRiversideKit` of `geometry/towns/riverside-kit.js`: [its smallest example](geometry-towns-m-r.md#a-fishing-villages-shore-huts-drying-nets-shacks-on-stilts-and-plank-ways).
+
+## A galloping horse baked into poses for a stampede of thousands
+
+`runWork` of `rendering/animals/animal-run-cast.js`: [its smallest example](rendering-animals.md#a-galloping-horse-baked-into-poses-for-a-stampede-of-thousands).
 
 ## A game of basketball, a training or a match, that goes on while one looks on
 
@@ -226,9 +234,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `buildMoundRuins` of `geometry/towns/ruins-mound.js`: [its smallest example](geometry-towns-m-r.md#a-mound-where-a-town-lies-buried-with-stumps-of-walls-and-potsherds).
 
+## A nest of snakes that wind over the ground after somebody
+
+`createSerpentSwarm` of `rendering/animals/serpent-crowd.js`: [its smallest example](rendering-animals.md#a-nest-of-snakes-that-wind-over-the-ground-after-somebody).
+
 ## A net of streets, with its crossings and building plots
 
 `planStreets` of `geometry/towns/street-plan.js`: [its smallest example](geometry-towns-s-z.md#a-net-of-streets-with-its-crossings-and-building-plots).
+
+## A new part of the world that comes in without a jerk while the visitor walks
+
+`createSetRaise` of `rendering/batches/set-raise.js`: [its smallest example](rendering-batches.md#a-new-part-of-the-world-that-comes-in-without-a-jerk-while-the-visitor-walks).
 
 ## A palace, a keep or a fort for whoever rules a town
 
@@ -373,6 +389,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
 
 `layGround` of `geometry/ground/laid-ground.js`: [its smallest example](geometry-ground.md#a-square-a-park-or-a-campus-paving-lawns-roads-terraces-walls-and-steps-cut-exactly-along-their-edges).
+
+## A stampede: thousands of horses that gallop past the visitor
+
+`createHerdRunRenderer` of `rendering/animals/herd-run.js`: [its smallest example](rendering-animals.md#a-stampede-thousands-of-horses-that-gallop-past-the-visitor).
 
 ## A stone channel of water beside a road, with crossings
 
@@ -534,9 +554,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStoneHalls` of `geometry/rooms/room-halls.js`: [its smallest example](geometry-rooms.md#an-underground-hall-of-stone-with-a-vault-flagstones-and-doorways).
 
+## Animals frozen into the ice of a glacier or a crevasse
+
+`buildFrozenBeast` of `rendering/animals/ice-herds.js`: [its smallest example](rendering-animals.md#animals-frozen-into-the-ice-of-a-glacier-or-a-crevasse).
+
 ## Beasts grazing in pens and about a village
 
 `pastureHerds` of `motion/herds/pasture-herds.js`: [its smallest example](motion-herds.md#beasts-grazing-in-pens-and-about-a-village).
+
+## Bees, hornets or bats that hover and dart about a place
+
+`createInsectSwarm` of `rendering/animals/insect-swarm.js`: [its smallest example](rendering-animals.md#bees-hornets-or-bats-that-hover-and-dart-about-a-place).
 
 ## Benches, jars and barrels before the houses of an old street, the doors left free
 
@@ -577,6 +605,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Bunch grass of dry open land, in patches with bare ground between
 
 `gatherTussocks` of `geometry/plants/tussock-stand.js`: [its smallest example](geometry-plants.md#bunch-grass-of-dry-open-land-in-patches-with-bare-ground-between).
+
+## Butterflies or moths that hop from perch to perch
+
+`bindFlierShape` of `rendering/animals/flier-swarm.js`: [its smallest example](rendering-animals.md#butterflies-or-moths-that-hop-from-perch-to-perch).
 
 ## Canals through a town, with locks, bridges, stairs and boats
 
@@ -706,6 +738,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planFieldBoundaries` of `geometry/towns/farm-boundaries.js`: [its smallest example](geometry-towns-a-f.md#hedges-walls-ditches-and-orchards-between-the-fields-of-a-farm).
 
+## Horses at a picket line that are detailed only near the visitor
+
+`createStaticBeastLod` of `rendering/animals/static-beast-lod.js`: [its smallest example](rendering-animals.md#horses-at-a-picket-line-that-are-detailed-only-near-the-visitor).
+
 ## Houses along my roads without saying where each stands
 
 `planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
@@ -726,6 +762,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planPoleLanterns` of `geometry/towns/pole-lanterns.js`: [its smallest example](geometry-towns-m-r.md#lanterns-on-poles-along-a-quay-on-a-landing-stage-or-round-a-market-place).
 
+## Lizards on a sunny wall that dart away
+
+`createWallLizards` of `rendering/animals/wall-lizards.js`: [its smallest example](rendering-animals.md#lizards-on-a-sunny-wall-that-dart-away).
+
 ## Lizards that bask on the walls of a fort
 
 `wallLizardPerches` of `geometry/animals/wall-lizard-perches.js`: [its smallest example](geometry-animals.md#lizards-that-bask-on-the-walls-of-a-fort).
@@ -737,6 +777,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Loose stones and bushes on a slope, a pasture or waste ground
 
 `strewGround` of `geometry/towns/strewn-ground.js`: [its smallest example](geometry-towns-s-z.md#loose-stones-and-bushes-on-a-slope-a-pasture-or-waste-ground).
+
+## Many beetles or crabs whose legs step true wherever I move them
+
+`createWalkerCrowd` of `rendering/animals/walker-crowd.js`: [its smallest example](rendering-animals.md#many-beetles-or-crabs-whose-legs-step-true-wherever-i-move-them).
 
 ## Many bodies that writhe, struggle or turn in their sleep, each in its own time
 
@@ -834,6 +878,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStandingFlocks` of `rendering/animals/standing-flocks.js`: [its smallest example](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them).
 
+## Rats that pour over the ground like a carpet
+
+`createCarpetSwarm` of `rendering/animals/flier-carpet.js`: [its smallest example](rendering-animals.md#rats-that-pour-over-the-ground-like-a-carpet).
+
+## Riders on giant winged insects that fly in formation
+
+`createRiddenFlierCompany` of `rendering/animals/flier-company.js`: [its smallest example](rendering-animals.md#riders-on-giant-winged-insects-that-fly-in-formation).
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`: [its smallest example](geometry-land-g-l.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run).
@@ -850,9 +902,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `plantWays` of `geometry/plants/planted-ways.js`: [its smallest example](geometry-plants.md#rows-of-trees-a-belt-of-wood-a-hedge-or-a-rough-verge-along-a-road-a-drive-or-a-path).
 
+## Saddled horses for a column of riders baked into the moments of their paces
+
+`troopWork` of `rendering/animals/animal-troop-cast.js`: [its smallest example](rendering-animals.md#saddled-horses-for-a-column-of-riders-baked-into-the-moments-of-their-paces).
+
 ## Sand blown into the streets of a town and against its walls
 
 `sandStreets` of `geometry/towns/street-sand.js`: [its smallest example](geometry-towns-s-z.md#sand-blown-into-the-streets-of-a-town-and-against-its-walls).
+
+## Seals or cattle that lie on a beach, breathe and now and then look up
+
+`createRestingCrowd` of `rendering/animals/resting-crowd.js`: [its smallest example](rendering-animals.md#seals-or-cattle-that-lie-on-a-beach-breathe-and-now-and-then-look-up).
 
 ## Seas, lakes, rivers and harbours that mirror what stands over them
 
@@ -877,6 +937,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Smooth ground out of a coarse grid of measured heights
 
 `createRasterGround` of `geometry/maps/map-heights.js`: [its smallest example](geometry-maps.md#smooth-ground-out-of-a-coarse-grid-of-measured-heights).
+
+## Spiders, ants or beetles that swarm over the ground and up the walls
+
+`createCrawlerMill` of `rendering/animals/crawler-pack.js`: [its smallest example](rendering-animals.md#spiders-ants-or-beetles-that-swarm-over-the-ground-and-up-the-walls).
 
 ## Still pools lying about on ice, rock or mud
 
@@ -978,6 +1042,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStreetBeams` of `rendering/vehicles/street-beams.js`: [its smallest example](rendering-vehicles.md#the-headlamps-of-a-towns-traffic-thrown-on-its-streets).
 
+## The horses of an army's camp that stand at their lines or lie on a battlefield
+
+`createStillHerds` of `rendering/animals/still-herd.js`: [its smallest example](rendering-animals.md#the-horses-of-an-armys-camp-that-stand-at-their-lines-or-lie-on-a-battlefield).
+
 ## The houses of a place from its map, stood where the viewer goes
 
 `standPlaceTown` of `rendering/towns/place-town.js`: [its smallest example](rendering-towns.md#the-houses-of-a-place-from-its-map-stood-where-the-viewer-goes).
@@ -1033,6 +1101,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 
 `layAround` of `geometry/premises/around-house.js`: [its smallest example](geometry-premises.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan).
+
+## The poses of a grazing beast baked on another core for a herd of hundreds
+
+`herdWork` of `rendering/animals/animal-herd-cast.js`: [its smallest example](rendering-animals.md#the-poses-of-a-grazing-beast-baked-on-another-core-for-a-herd-of-hundreds).
 
 ## The rest of a town of today, seen round its quarter and over its river
 
@@ -1153,6 +1225,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Windmills whose sails turn in the wind
 
 `createHouseMovers` of `rendering/towns/house-movers.js`: [its smallest example](rendering-towns.md#windmills-whose-sails-turn-in-the-wind).
+
+## Winged monsters far off in the sky, light enough for a whole flock
+
+`limbedFlier` of `rendering/animals/limbed-flier.js`: [its smallest example](rendering-animals.md#winged-monsters-far-off-in-the-sky-light-enough-for-a-whole-flock).
 
 ## Woods and patches of lush or parched grass that follow my hills and streams
 
