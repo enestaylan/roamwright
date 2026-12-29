@@ -71,6 +71,7 @@ export function walkNow() {
     aside: 0, // and the share it goes to the side, as the skeleton has it
     stepping: 0, // how far they step on the spot, to turn, 0 to 1
     ground: 0, // how much the ground rises, a metre
+    tread: null, // on uneven ground its height under each foot, as the legs' stride takes it (biped-cycle.js), in the lengths of the skeleton
     rest: 0, // a stander's slow sway, -1 to 1
     look: 0, // where the head is turned, radians, and how far it is bent down
     down: 0,
@@ -122,6 +123,7 @@ export function createBodyWalk(rig) {
     stride.going = Math.max(walking, now.stepping);
     stride.lift = manner.lift;
     stride.grade = now.ground;
+    stride.tread = now.tread;
     stride.hipHeight = rig.hipHeight - walking * WALK_LOWER * size - now.crouch * (1 - run);
     stride.stagger = STAND_APART * size * (1 - stride.going);
     stride.aside = now.aside ? (now.stride / scale) * sets * now.aside : 0;

@@ -26,6 +26,7 @@ import { boxesOfRoom } from '../../geometry/premises/room-boxes.js';
 import { fitRoom, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
 import { createPrismField } from '../solids/prism-field.js';
+import { beforeClass } from './before-class.js';
 import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
@@ -48,9 +49,16 @@ export const INDOORS = Object.freeze({
   make: { at: {}, rest: 'make', minutes: [8, 40], isAlone: true },
   run: { at: {}, rest: 'run', minutes: [8, 25], isAlone: true, dressedFor: 'sport' },
   stretch: { at: {}, rest: 'stretch', minutes: [20, 50], isAlone: true, dressedFor: 'sport' },
+  // among books: along the shelves, over a table of them, and two at one page, of whom the one shows the other something in it
+  browse: { at: { browse: 5, leaf: 4 }, rest: 'look', minutes: [2, 7] },
+  leaf: { at: { leaf: 1 }, rest: 'bend', minutes: [1.5, 5] },
+  show: { at: { leaf: 1, point: 4 }, rest: 'look', minutes: [2, 6] },
   wait: { at: { phone: 5, chat: 3, read: 1, eat: 1 }, minutes: [2, 10] },
   shop: { at: null, minutes: [0.25, 1.4] }, // on their feet before what the room holds, at what is done there, and in the lines at its tills
 });
+
+// Who stands before a class talks to it, goes a step, and writes something up now and then.
+const TEACHES = { at: { teach: 1 }, minutes: [0.3, 1.1], looksAbout: 0 };
 
 const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is put, for the hips to be on it (walking/body-poses.js)
   WALL = 0.5, // metres from a wall along which one walks
@@ -243,17 +251,18 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][], staff?: boolean }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], ways?: number[][][], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `ways`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: the aisles of a market. `[]` where the ways told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `ways` only where one goes there.
  *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`look`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
+ *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of things, where a page has more than one world.
- * @returns {object[]} For each storey with people, and each part of it no way leads to from the others, what {@link indoorsOf} takes.
+ * @returns {object[]} For each storey with people, and each part of it no way leads to from the others, what {@link indoorsOf} takes; `posts` among it are those who work or teach there, for `createPosts`.
  * @throws {Error} Where a row names a room that is not there.
  */
 export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
@@ -337,6 +346,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       });
       const staffed = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
       if (staffed) posts.push(...postsOf(fitted.stands, staffed));
+      // (what stands against a wall has a side nobody can come to)
+      const isInRoom = ({ x, z }) => within.some(points => insidePolygon(points, x, z));
       const kept = new Set(); // the seats of who sits apart from the others there
       for (const row of here
         .filter(({ room: name, does }) => name === room.name && does !== 'pass')
@@ -355,11 +366,12 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           continue;
         }
         const rest = row.rest ?? own.rest ?? 'sit',
-          noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats,
+          noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats.filter(isInRoom),
           // (nobody sits down on a belt, nor runs on a chair)
           free = noted.filter(
             seat =>
               (seat.isStation ?? false) === (rest !== 'sit') &&
+              !seat.tipped &&
               !kept.has(seat) &&
               !KEPT_OUT.has(seat.thing) &&
               (!row.seats || row.seats.includes(seat.thing)),
@@ -370,6 +382,14 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           busy = row.busy ?? own.busy ?? (hasShops ? busyOf(wanted / Math.max(1, seats.length), minutes) : 1),
           [frame] = lines;
         if (isApart(row)) for (const seat of seats) kept.add(seat);
+        if (row.teacher) {
+          const spots = beforeClass({ seats: free, solids: fitted.solids, floor: within, y });
+          if (spots.length)
+            posts.push({
+              ...{ look: row.teacher, hours: row.hours, ...TEACHES, y: building.y + y },
+              spots: spots.map(([px, pz, yaw, ...at]) => [...put(px, pz), yaw + building.turn, ...at]),
+            });
+        }
         seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
         for (const party of parties(seats, random, rest === 'sit', row.isAlone ?? own.isAlone)) {
           const spots = party.map(seat => {
@@ -377,8 +397,14 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
               const [x, z] = put(seat.x, seat.z);
               return { x, z, y: building.y + seat.y, yaw: seat.yaw + building.turn };
             }
-            const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
-            return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
+            const { support } = seat,
+              perch = (support?.drop ?? seat.y - y) - SEAT_HEIGHT,
+              [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
+            return {
+              x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn,
+              ...(support && { footAhead: SEAT_BACK + support.ahead, perch }),
+              ...(seat.desk && { perch, table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }),
+            };
           }); // prettier-ignore
           stays.push({
             ...{ spots, rest, at: own.at, minutes, hours: row.hours, busy, roofed: true },

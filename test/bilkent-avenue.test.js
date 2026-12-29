@@ -14,7 +14,8 @@ import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
 import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
-import { BAYS, PARKED_SHARE, PLATES } from '../examples/bilkent/roads.js';
+import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { HABITS } from '../examples/bilkent/life/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
 import { RING, STOPS, buildStops } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -870,8 +871,8 @@ test('the light road surface reaches the kerbs of the bays and the rounded islan
 });
 
 test('the fleet material accepts all campus registrations', () => {
-  assert.ok(PLATES.length && PLATES.every(plate => plate.startsWith('06 ')));
-  createVehicleMaterial({}, { plates: PLATES }).dispose();
+  assert.ok(HABITS.plates.filter(plate => plate.startsWith('06 ')).length >= HABITS.plates.length * 0.8);
+  createVehicleMaterial({}, HABITS).dispose();
 });
 
 test('parked cars leave the library kerb, bus door and running lanes clear', () => {

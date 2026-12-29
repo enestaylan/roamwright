@@ -170,3 +170,26 @@ export const MIDDLES = [
   { line: [[752, -1429]], width: 17 },
   { line: [[1025, -1686]], width: 25 },
 ]; // prettier-ignore
+
+/** The mouths of the two side streets by Engineering, from kerb to kerb. */
+export const SIDE_STREETS = [
+  [[-0.2,-431.9],[3.7,-428.2]],
+  [[8.1,-406.2],[6.6,-401.2]],
+]; // prettier-ignore
+
+/** Where one crosses: both halves face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin. */
+export const ON_EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
+/** The same at the main gate, on each carriageway. */
+export const AT_GATE = { out: [[480, -1294]], back: [[474.5, -1307.5]] };
+/** The bars on the hill above the library, going up. */
+export const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]]; // prettier-ignore
+/** The bars there, going down. */
+export const BARS_DOWNHILL = [[-13,-236],[-16,-133]]; // prettier-ignore
+
+/** The rubber hump before the main gate, metres and colour. */
+export const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };
+/** Where it lies, on the way in, with a cover abreast of it on the outer walk. */
+export const HUMP_AT = [550.1, -1339.2];
+
+/** How far east the stone of the walks changes, on a straight below the gate. */
+export const STONE_CHANGES = 300;

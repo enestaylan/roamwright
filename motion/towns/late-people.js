@@ -14,6 +14,7 @@
  * @need the people of a house made by a worker while the page is open
  * @module
  */
+import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
 
@@ -25,22 +26,26 @@ const TOGETHER = 3; // so many next to one another are never clothed alike
  * @param {{ x: number, z: number }} o.middle The middle of the ground they are on. @param {number} o.reach And how far it goes from there, metres.
  * @param {Record<string, number>} [o.dressed={}] How many of them are dressed for what: `{ sport: 20 }`. A crowd is dressed before it is told what each does, and nobody else runs or plays.
  * @param {number} [o.seen] Metres past that to which they are drawn.
- * @param {Promise<object[]>} o.told The options of `createPlacePeople`, one or a few: a building's storeys (`peopleIndoors`).
+ * @param {Record<string, number>} [o.keepers={}] How many beside them keep a post, by the names of their looks: `{ professor: 6 }`; those are the `posts` of what is told.
+ * @param {Promise<object[]> | (() => Promise<object[]>)} o.told The options of `createPlacePeople`, one or a few: a building's storeys (`peopleIndoors`). As a function it is asked once somebody comes near.
  * @param {number} [o.hour=12] The hour it begins at.
- * @returns {{ figures: object[], bodies: object[], middle: object, reach: number, seen?: number, ready: Promise<void>, told: () => object[], update: (dt: number, hour?: number) => void }} `ready` once they are there.
+ * @returns {{ figures: object[], bodies: object[], middle: object, reach: number, seen?: number, ready: Promise<void>, told: () => object[], update: (dt: number, hour?: number) => void }} `ready` once they are there; whoever asks for it has them told.
  */
-export function createLatePeople({ most, dressed = {}, middle, reach, seen, told, hour: begins = 12 }) {
+export function createLatePeople({ most, dressed = {}, keepers = {}, middle, reach, seen, told, hour: begins = 12 }) {
   const kits = Object.entries(dressed).flatMap(([kit, many]) => Array.from({ length: many }, () => kit)),
-    figures = Array.from({ length: most }, (_, i) => ({
+    looks = Object.entries(keepers).flatMap(([look, many]) => Array.from({ length: many }, () => look)),
+    figures = Array.from({ length: most + looks.length }, (_, i) => ({
       ...{ ax: middle.x, az: middle.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze(), role: 'wait' },
       ...{ ph: i * 0.77, s: 1, kin: 1 + Math.floor(i / TOGETHER), home: -1, out: 0, steady: false },
       ...(i < kits.length && { dressedFor: kits[i] }),
+      ...(i >= most && { look: looks[i - most], kin: undefined }),
     })),
     bodies = [];
   let places = [],
     hour = begins;
-  const ready = told.then(all => {
-    const free = [...figures],
+  const settle = all => {
+    const free = figures.slice(0, most),
+      idle = looks.map((look, i) => ({ look, figure: figures[most + i] })),
       kitted = free.splice(0, kits.length);
     places = all.flatMap(options => {
       const { dressed: here } = options.manners ?? {},
@@ -50,13 +55,29 @@ export function createLatePeople({ most, dressed = {}, middle, reach, seen, told
         count = Math.min(options.count, own.length);
       return count > 0 ? [createPlacePeople({ ...options, count, hour, figures: own })] : [];
     });
-  });
+    // whoever is dressed as a post wants it keeps it, or else anyone of them
+    const posts = all.flatMap(({ posts: theirs = [] }) => theirs).slice(0, idle.length);
+    if (posts.length) {
+      const own = posts.map(({ look }) => {
+        const n = idle.findIndex(one => one.look === look);
+        return idle.splice(Math.max(0, n), 1)[0].figure;
+      });
+      places.push({ ...createPosts({ posts, heightAt: () => 0, hour, figures: own }), told: () => ({ posts }) });
+    }
+  };
+  let coming = null;
+  const comes = () => (coming ??= Promise.resolve(typeof told === 'function' ? told() : told).then(settle));
+  if (typeof told !== 'function') comes();
   return {
-    ...{ figures, bodies, middle, reach, ready },
+    ...{ figures, bodies, middle, reach },
+    get ready() {
+      return comes();
+    },
     ...(seen !== undefined && { seen }),
     told: () => places.map(place => place.told()),
     update(dt, at = hour) {
       hour = at;
+      comes();
       bodies.length = 0;
       for (const place of places) {
         place.update(dt, hour);

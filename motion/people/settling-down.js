@@ -21,6 +21,7 @@ import { keepPose, mixFrom } from '../bodies/kept-pose.js';
 import { solveBipedLeg } from '../walking/biped-leg.js';
 import { restPose } from './pastimes.js';
 
+const ON_FEET = new Set(['lean', 'bend']); // at a wall, and over a table
 const STANDS = { sit: 0.6, ground: 0.62, fours: -0.5 }, // metres before the spot at which one stands who is about to sit there, or behind it who kneels down
   BOWS = { sit: 0.62, ground: 0.95, fours: 0.1 }, // radians the trunk goes forward on the way, for the weight to stay over the feet
   TOES = { sit: 0.2, ground: 0.12, fours: 0.24 }, // metres, by four, that a foot is lifted at the middle of the way, for its toes point down there
@@ -36,14 +37,14 @@ const STANDS = { sit: 0.6, ground: 0.62, fours: -0.5 }, // metres before the spo
 export const standsBefore = rest => STANDS[firstOf(rest)] ?? 0;
 
 // By which way of resting one comes to another: onto the back from sitting, onto the front from hands and knees.
-const firstOf = name => (name === 'sit' || name === 'lean' ? name : name === 'prone' ? 'fours' : 'ground');
+const firstOf = name => (name === 'sit' || ON_FEET.has(name) ? name : name === 'prone' ? 'fours' : 'ground');
 
 /**
  * How long it takes to come to rest so, or to get up.
  * @param {string} rest
  * @returns {number} Seconds.
  */
-export const settlesIn = rest => (rest === 'sit' ? 1.5 : rest === 'lean' ? 0.9 : rest === 'ground' ? 2.1 : 4.2);
+export const settlesIn = rest => (rest === 'sit' ? 1.5 : ON_FEET.has(rest) ? 0.9 : rest === 'ground' ? 2.1 : 4.2);
 
 /**
  * Rests a body that is on its way down to the spot, or up from it: the feet stay where they stand, the trunk goes forward over them and the hips down, and from the
@@ -67,7 +68,7 @@ export function settlePose(body, name, settled, now) {
   stood.was[end + 1] -= perch;
   stood.was[end + 2] += at;
   restPose(body, first, now);
-  if (first === 'lean') return mixFrom(stood, body, sstep(0, 1, down));
+  if (ON_FEET.has(first)) return mixFrom(stood, body, sstep(0, 1, down));
   const { root, legs, rig, size, chest } = body,
     share = sstep(0, 1, down),
     leans = root.rotation.x;

@@ -226,7 +226,7 @@ export const MARKET = {
   crossSign: { title: "Chemist's lit cross", bars: false, recipe: { sign: { part: crossSign } } },
   bankMachine: {
     title: "Bank's machine",
-    stands: [{ side: 'front', does: { browse: 5, rest: 1 } }],
+    stands: [{ side: 'front', does: { pick: 5, rest: 1 } }],
     takesRoom: ({ wide = 0.75, deep = 0.6, high = 2.05 }) => ({ wide, deep, high, back: 0 }),
     recipe: {
       machine: { part: serviceMachine },
@@ -235,7 +235,7 @@ export const MARKET = {
   },
   ticketMachine: {
     title: 'Ticket machine',
-    stands: [{ side: 'front', does: { browse: 5, rest: 1 } }],
+    stands: [{ side: 'front', does: { pick: 5, rest: 1 } }],
     takesRoom: ({ wide = 0.7, deep = 0.5, high = 1.9 }) => ({ wide, deep, high, back: 0 }),
     usual: { wide: 0.7, deep: 0.5, high: 1.9, head: 0.22, screen: [0.48, 0.44], keys: 0, color: 0x3c4246, lit: 0xd8a02a },
     recipe: {
@@ -253,8 +253,8 @@ export const MARKET = {
   clothesRail: {
     title: 'Rail of clothes',
     stands: [
-      { side: 'front', does: { browse: 5, rest: 1 } },
-      { side: 'back', does: { browse: 5, rest: 1 } },
+      { side: 'front', does: { pick: 5, rest: 1 } },
+      { side: 'back', does: { pick: 5, rest: 1 } },
     ],
     takesRoom: ({ wide = 1.5, deep = 0.5, high = 1.5, wall = false }) => ({ wide, deep, high, back: wall ? 0 : deep / 2 }),
     recipe: {

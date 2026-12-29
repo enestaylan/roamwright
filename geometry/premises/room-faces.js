@@ -40,7 +40,8 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
-  PANES_IN = 0.045, // metres from the face of a glass wall's bars to its panes, and a hair
+  PANES_IN = 0.0405, // metres from the face of a glass wall's bars to its panes, and a hair: more, and the walls of the two rooms would lie over each other behind them
+  BEHIND = 0.06, // metres behind the pane of a window that goes up past the ceiling the board stands that closes it
   LAMP = [1.2, 0.3], // metres of a flat lamp
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
@@ -159,6 +160,14 @@ function levelUnder(lamps, covered, y) {
   return Math.max(1e-3, sum / (many || 1));
 }
 
+// What of a room's floor lies in the room itself. Where the plan narrows to less than a wall is thick, the face of that wall lies past the room's open side, in the
+// next one: two floors and two ceilings would lie there in one plane.
+function inItself(pieces, parts) {
+  const beyond = parts.reduce((left, part) => left.flatMap(piece => cutBy(piece, part).outside), pieces);
+  if (beyond.reduce((sum, piece) => sum + polygonArea(piece), 0) < 1e-3) return pieces;
+  return pieces.flatMap(piece => parts.map(part => cutBy(piece, part).inside).filter(Boolean));
+}
+
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -223,7 +232,13 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       foot = room.over ? room.under.y + ceilingOf(room.under) : room.y,
       loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
       outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
-      within = loops.filter(loop => loop !== outer).flatMap(loop => convexParts(loop)).reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)); // prettier-ignore
+      within = inItself(
+        loops
+          .filter(loop => loop !== outer)
+          .flatMap(loop => convexParts(loop))
+          .reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)),
+        room.parts,
+      );
     floors.set(room.id, within);
     for (const [x, z] of outer)
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
@@ -310,7 +325,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const { frame, length } = wallFrame(line.to, line.from, 0),
       uOf = ([x, z]) => (x - line.to[0]) * frame.ax + (z - line.to[1]) * frame.az,
       // up to the very panes of a wall of glass beside it, for one sees past its bars
-      across = [uOf(inner[1]) + (soft[0] ? BEAD : beside[1] ? -PANES_IN : 0), uOf(inner[0]) - (soft[1] ? BEAD : beside[0] ? -PANES_IN : 0)];
+      ends = [uOf(inner[1]) + (soft[0] ? BEAD : 0), uOf(inner[0]) - (soft[1] ? BEAD : 0)],
+      across = [ends[0] - (beside[1] && !soft[0] ? PANES_IN : 0), ends[1] + (beside[0] && !soft[1] ? PANES_IN : 0)];
     if (across[1] - across[0] < 0.005) return;
     faces.place(frame, OPEN_SKY);
     if (wall.kind === 'open' || wall.kind === 'arches') {
@@ -376,7 +392,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     faces.seen = null;
     if (!room.over)
       trimWall(faces, {
-        ...{ across, foot: room.y, holes, out: offset, step: FIELD, wall: stuff },
+        ...{ across: ends, foot: room.y, holes, out: offset, step: FIELD, wall: stuff }, // up to the bars of a wall of glass
         ...{ skirting: stuff.skirting, casing: stuff.casing, line: dado?.line && { at: band - room.y, ...dado.line } },
       });
     for (const hole of holes) {
@@ -423,7 +439,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (!behind.length) return;
     faces.place(wallFrame(line.from, line.to, 0).frame, OPEN_SKY);
     use(faces, room.ceiling ?? room.wall);
-    for (const { u0, u1, v1 } of behind) faces.panel(length - u1, top, length - u0, Math.min(v1, room.y + room.height), -offset);
+    for (const { u0, u1, v1, sunk = 0 } of behind)
+      faces.panel(length - u1, top, length - u0, Math.min(v1, room.y + room.height), -Math.max(offset, sunk + BEHIND));
   }
   function hangLamps(room, covered, lid) {
     const { colour, power } = room.lamps,
