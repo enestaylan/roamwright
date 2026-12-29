@@ -33,6 +33,8 @@ const BOARD = { color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffff
 const TEXELS = 5 + SCREEN_SIDES; // to a panel in the table the shader reads
 const NAME_STEP = 5; // from the first name of a panel to that of the next
 
+const KIND_STEPS = [2, 3]; // kinds of picture from a panel to the one beside it, and to the one over it
+
 const linear = hex => new THREE.Color().setHex(hex);
 
 // The table of what each panel shows, a row of texels to each.
@@ -46,8 +48,8 @@ function tableOf(panels, words, palettes) {
         return at;
       }),
       hold = show.hold ?? 8,
-      // neighbours have names of their own, three by turns
-      [first, many] = show.words ?? [(i * NAME_STEP) % words, 3],
+      // each has a name of its own, and all go on to the next one by turns: while there are names enough, none hangs twice
+      [first, many] = show.words ?? [(i * NAME_STEP) % words, -words],
       room = show.room ? show.room.map(share => share * width) : flat,
       wide = room[1] - room[0],
       half = (i - cell + (cell % columns) + Math.floor(cell / columns)) % 2, // as on a chessboard
@@ -56,9 +58,9 @@ function tableOf(panels, words, palettes) {
     data.set(
       [
         width, height, seed, kinds.reduce((sum, at) => sum | (1 << at), 0),
-        // neighbours are out of step, and hold a little longer or shorter
-        hold * (0.8 + 0.4 * sineHash(i, 5)), 100 * seed, show.bright ?? 1, show.run ?? 0,
-        colours, first, Math.max(1, many), show.run ? 1 : 0,
+        // those of a row hold equally long, each cut at its own moment, and begin with another kind than those beside and over them
+        hold * (0.8 + 0.4 * sineHash(i - cell, 5)), hold * seed, show.bright ?? 1, show.run ?? KIND_STEPS[0] * (cell % columns) + KIND_STEPS[1] * Math.floor(cell / columns) + Math.floor(sineHash(i - cell, 9) * 8),
+        colours, first, many || 1, show.run ? 1 : 0,
         show.pitch ?? 0.01, holes?.size ?? 0, ...(holes?.apart ?? [1, 1]),
         // the middle and the breadth of what is seen from one place, after how many metres it comes again, and from which half of those filmed it takes
         (room[0] + room[1]) / 2, wide, times > 1 && !show.room ? width / times : 0, half,

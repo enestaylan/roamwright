@@ -68,7 +68,7 @@ test('a sheet takes no more than it has room for', () => {
   const room = CAST_SHEET.columns * CAST_SHEET.rows,
     many = count => Array.from({ length: count }, () => take('one', []));
   createScreenCast({ things: many(room) }, { pixels: 8 }).dispose();
-  assert.throws(() => createScreenCast({ faces: many(1), things: many(room) }, { pixels: 8 }), /There is room for 12/);
+  assert.throws(() => createScreenCast({ faces: many(1), things: many(room) }, { pixels: 8 }), /There is room for 16/);
 });
 
 test('every picture has a name of its own, a place among the bits of the table and a branch that draws it', () => {

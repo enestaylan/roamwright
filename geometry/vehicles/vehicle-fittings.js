@@ -16,12 +16,10 @@
 
 import { definePart, needed } from '../builder/assemble.js';
 import { addLamps } from './vehicle-lamps.js';
-import { VEHICLE_FACE, VEHICLE_SIGN } from './vehicle-mesh.js';
+import { VEHICLE_FACE, VEHICLE_PLATE, VEHICLE_SIGN } from './vehicle-mesh.js';
 import { addBar, addMirrors, addPad, addTube } from './vehicle-parts.js';
 
 const { trim, plate, paint, bright, brake, sign } = VEHICLE_FACE;
-
-const NONE = 9; // metres: no gap near
 
 // Writes on a body's skin, in the frame the skin was written in.
 function onSkin(mesh, fits, write) {
@@ -42,21 +40,21 @@ export const mirrors = definePart(
   },
 );
 
-/** The number plates, `front` and `rear` metres over the road; none where nothing is said. */
+/** The number plates, `front` and `rear` metres over the road; none where nothing is said. `hired`: whether they are a cab's. */
 export const plates = definePart(
   'plates',
-  { front: [null, 0.05, 4, 'm'], rear: [null, 0.05, 4, 'm'] },
-  ({ mesh, level }, { fits, front, rear }) => {
+  { front: [null, 0.05, 4, 'm'], rear: [null, 0.05, 4, 'm'], hired: [false] },
+  ({ mesh, level }, { fits, front, rear, hired }) => {
     if (level > 1) return {};
     onSkin(mesh, fits, skin => {
-      if (front !== null) layPlate(mesh, skin, 'front', front, level);
-      if (rear !== null) layPlate(mesh, skin, 'rear', rear, level);
+      if (front !== null) layPlate(mesh, skin, 'front', front, level, hired);
+      if (rear !== null) layPlate(mesh, skin, 'rear', rear, level, hired);
     });
     return {};
   },
 );
 
-function layPlate(mesh, { body, front }, end, y, level) {
+function layPlate(mesh, { body, front }, end, y, level, hired) {
   const way = end === 'front' ? 1 : -1,
     p = body.find(end, q => [q.x, q.y - y]),
     // a niche at the rear holds it, at the front it stands on the skin
@@ -69,7 +67,7 @@ function layPlate(mesh, { body, front }, end, y, level) {
     () => plate,
     true,
     false,
-    (i, j) => [NONE, j, i],
+    (i, j) => [hired ? VEHICLE_PLATE.hired : VEHICLE_PLATE.own, j, i],
   );
 }
 
