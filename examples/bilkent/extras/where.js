@@ -121,7 +121,7 @@ const AT_WALLS = [
   { kind: 'returnBox', x: 28.86, z: -102.9, turn: 1.07, name: 'BOOK RETURN' },
   { kind: 'vendingMachine', x: -50.04, z: 305.95, turn: 3.08, sells: 'cans', name: 'DRINKS', colour: 0x8f1f1f, pick: 0.3 },
   { kind: 'vendingMachine', x: -48.86, z: 306.02, turn: 3.08, sells: 'snacks', pick: 0.6 },
-  { kind: 'parcelLockers', x: -52.0, z: 305.83, turn: 3.08, columns: 4, pick: 0.5 },
+  { kind: 'parcelLockers', x: -52.0, z: 305.83, turn: 3.08, columns: 4, trim: 0x262b44, pick: 0.5 },
 ]; // prettier-ignore
 
 /** All of it but the clubs' stands. */
