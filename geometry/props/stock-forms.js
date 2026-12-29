@@ -214,8 +214,9 @@ export function formShape({ line, round, folds }, sides = 12) {
     paint: new Float32Array(paint),
     index: new Uint16Array(index),
   };
+  faceOut(shape); // before it is folded: folds turn what a corner looks at past the plane of its face, never the face itself
   if (folds) fold(shape, folds);
-  return faceOut(shape);
+  return shape;
 }
 
 // Every face is turned so that it is seen from where its corners look.
@@ -231,5 +232,4 @@ function faceOut(shape) {
         (u[0] * v[1] - u[1] * v[0]) * (n[a + 2] + n[b + 2] + n[c + 2]);
     if (out < 0) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]];
   }
-  return shape;
 }

@@ -202,6 +202,21 @@ test('cloth that hangs goes in waves from its shoulder to its hem, and looks the
     if ([a, b, c].every(i => face.dot(looks(i)) > 0.5)) agree++;
   }
   assert.ok(agree / all > 0.9, `${agree} of ${all} faces look where their corners do`);
+  // a closed skin: each edge between two faces is gone along once each way, so no face is turned inward and none lets one see through
+  const name = i => [0, 1, 2].map(k => p[i * 3 + k].toFixed(4)).join(),
+    edges = new Map();
+  for (let i = 0; i < index.length; i += 3)
+    for (const [from, to] of [
+      [0, 1],
+      [1, 2],
+      [2, 0],
+    ]) {
+      // prettier-ignore
+      const [one, other] = [name(index[i + from]), name(index[i + to])];
+      if (one !== other) edges.set(`${one} ${other}`, (edges.get(`${one} ${other}`) ?? 0) + 1);
+    }
+  const twice = [...edges.values()].filter(many => many > 1).length;
+  assert.equal(twice, 0, `${twice} edges have two faces that look opposite ways`);
 });
 
 test('a shop of the mall takes the goods of a world for those it names, and leaves its own list alone', () => {

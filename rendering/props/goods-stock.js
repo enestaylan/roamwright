@@ -378,7 +378,8 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
   function layOut(row, set, counts, left) {
     const { form, count, size: good, room, inWorld, seed, full, mark, color, lid, gloss, i } = row,
       shape = shapeOf(form),
-      { isHeaped } = STOCK_FORMS[form],
+      { isHeaped, folds } = STOCK_FORMS[form],
+      differs = folds ? 0.3 : 0.1, // from one to the next of a colour: what hangs in folds lies in its neighbour's shade
       many = count[0] * count[1],
       chance = mulberry32(seed);
     let next = counts.get(form) ?? 0;
@@ -404,7 +405,7 @@ export function createGoodsStock({ labels, size, reach: more = {} }) {
         );
         turn.premultiply(inWorld);
         turn.toArray(shape.mesh.instanceMatrix.array, next * 16);
-        const bright = 0.95 + 0.1 * (ahead + 0.5),
+        const bright = 1.05 - differs * (0.5 - ahead),
           { aBody, aLid, aInteriorSky, aInteriorLamp } = shape.attributes;
         aBody.array.set([body[0] * bright, body[1] * bright, body[2] * bright, gloss], next * 4);
         aLid.array.set([top[0], top[1], top[2], mark], next * 4);
