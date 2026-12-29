@@ -64,6 +64,11 @@ test('who is with somebody at a place is there from the first moment, stays ther
   assert.deepEqual([made.other.group.position.x, made.other.group.position.y], [60.8, 2]);
   assert.deepEqual(goes(0), [0, true, false]);
   assert.equal(made.one.group.position.x, x);
+  made.keeper.group.visible = false;
+  assert.deepEqual(goes(0), [0, false, false], 'a picture without them is without their company');
+  made.keeper.group.visible = true;
+  assert.deepEqual(goes(0), [0, true, false]);
+  assert.equal(scene.getObjectByName('keeper'), made.keeper.group, 'found by their name');
   goes(-60);
   assert.ok(!cups()[0].visible, 'where nobody is with them their hands are empty');
   goes(0);

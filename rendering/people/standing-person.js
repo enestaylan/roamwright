@@ -184,6 +184,7 @@ export function standPerson(
       others = first.with?.map(bodiesOf),
       { made, hands } = await bring(making, { make, holds: as?.holds });
     person = made;
+    made.group.name = name; // by which a picture of the world can leave them out
     held = hands;
     if (first.with) await assemble(first, others);
     goTo(isMetAt(nearest()) ? nearest() : first); // (the visitor may have gone on meanwhile)
@@ -219,6 +220,8 @@ export function standPerson(
       if (!hasCome) return;
       clock += seconds;
       follow();
+      // hidden for a picture, they take their company along
+      if (stands.company) for (const { person: one } of stands.company) one.group.visible = person.group.visible;
       if (camera.position.distanceTo(person.group.position) > seen) return;
       about.others = others;
       if (stands.talk) return stands.talk.update(clock, about);

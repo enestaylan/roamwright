@@ -983,6 +983,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [tongs, a staff or a rope that reaches from one moving thing to another](part.md#tongs-a-staff-or-a-rope-that-reaches-from-one-moving-thing-to-another): `layBetween`
 - [towers of every age for a city's skyline, with set-backs, crowns, louvred storeys and full roofs](part.md#towers-of-every-age-for-a-citys-skyline-with-set-backs-crowns-louvred-storeys-and-full-roofs): `towerStyle`
 - [trees that change to their far versions as the visitor moves, turns or looks through a long lens](part.md#trees-that-change-to-their-far-versions-as-the-visitor-moves-turns-or-looks-through-a-long-lens): `createCoverFit`
+- [trees whose leaves the light comes through, stirring in the wind](part.md#trees-whose-leaves-the-light-comes-through-stirring-in-the-wind): `createTreeMaterial`
 - [trodden ground about a town that ends in tongues and not in a square](part.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square): `createTownFray`
 - [umbrellas in a stand by a door on a day of rain](part.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain): `rolledUmbrella`
 - [walls that stop a visitor only while the camp or the barricade stands](part.md#walls-that-stop-a-visitor-only-while-the-camp-or-the-barricade-stands): `createPassingSolids`
@@ -1121,6 +1122,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [the great buildings of a town from a list, with their guards, lamps, steps and gardens](whole.md#the-great-buildings-of-a-town-from-a-list-with-their-guards-lamps-steps-and-gardens): `createLandmarks`
 - [the gutters, gratings, lids, plates and litter of a city's streets, laid by its kerbs and lanes](whole.md#the-gutters-gratings-lids-plates-and-litter-of-a-citys-streets-laid-by-its-kerbs-and-lanes): `wornStreets`
 - [the head of a killed beast, or its skin with the head on](whole.md#the-head-of-a-killed-beast-or-its-skin-with-the-head-on): `createBeastSkin`
+- [the kinds of tree in a park, a campus or a garden, each told from the others](whole.md#the-kinds-of-tree-in-a-park-a-campus-or-a-garden-each-told-from-the-others): `treeForms`
 - [the kinds of tree in a town of today, grown without holding the page](whole.md#the-kinds-of-tree-in-a-town-of-today-grown-without-holding-the-page): `streetTreeJobs`
 - [the looks a crowd's people are picked from, by their kind](whole.md#the-looks-a-crowds-people-are-picked-from-by-their-kind): `createCrowdDresser`
 - [the pitched roofs and chimneys of a town that nobody flies through](whole.md#the-pitched-roofs-and-chimneys-of-a-town-that-nobody-flies-through): `solidsOfHouse`
@@ -1247,6 +1249,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [geese or cranes flying over in a V](place.md#geese-or-cranes-flying-over-in-a-v): `createBirdSkeins`
 - [grass and flowers about the walker, on ground told as data](place.md#grass-and-flowers-about-the-walker-on-ground-told-as-data): `growGrass`
 - [grass and small plants, or a crop, thick about the walker](place.md#grass-and-small-plants-or-a-crop-thick-about-the-walker): `createTuftPatch`
+- [grass on the lawns and in the woods of a square, a campus, a park or streets](place.md#grass-on-the-lawns-and-in-the-woods-of-a-square-a-campus-a-park-or-streets): `createLaidCover`
 - [grass over the open country of a world that has no fields there](place.md#grass-over-the-open-country-of-a-world-that-has-no-fields-there): `createOpenGrass`
 - [ground from a function that gives its height](place.md#ground-from-a-function-that-gives-its-height): `createHeightfieldMesh`
 - [ground many kilometres wide, fine underfoot and coarse far off](place.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off): `terrainChunks`

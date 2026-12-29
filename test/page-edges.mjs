@@ -29,6 +29,8 @@ async function checkDesk(page, address) {
   await page.keyboard.press('F3');
   assert.equal(await isHidden(page, 'debug'), true);
   await page.keyboard.press('KeyF');
+  assert.equal(await goingOf(page), 'walk', 'down from the air it begins in');
+  await page.keyboard.press('KeyF');
   assert.equal(await goingOf(page), 'fly');
   assert.ok(await page.evaluate(() => document.getElementById('b-fly').classList.contains('on')));
   assert.match(await page.locator('#toast').textContent(), /fl/i, 'and a message says so');
@@ -52,7 +54,10 @@ async function checkPhone(page, address) {
   assert.ok(turned, 'held upright, the page lies on its side');
   assert.ok(canvas[0] > canvas[1] && canvas[0] <= limit[0] && canvas[1] <= limit[1], `${canvas}`);
   assert.equal(await isHidden(page, 'debug'), true);
-  assert.equal(await page.locator('.vc-lift').isVisible(), false, 'nobody flies yet');
+  assert.equal(await page.locator('.vc-lift').isVisible(), true, 'a visit begins in the air');
+  await page.locator('#b-fly').tap();
+  assert.equal(await goingOf(page), 'walk');
+  assert.equal(await page.locator('.vc-lift').isVisible(), false);
   const from = await eyeOf(page);
   // the page's lower left, where its left thumb lies, is the screen's upper left; its way up is the screen's right
   assert.ok(await drag(page, [100, 160], [160, 160], 1500), 'the stick is under the thumb');
