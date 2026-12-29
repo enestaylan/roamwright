@@ -57,6 +57,8 @@ const STANDING = [
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
   { kind: 'hydrant', at: '-52.2,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
+  // Beside the uphill bus shelter, facing the two lanes below the Engineering crossing.
+  { kind: 'crossingSign', at: '2.4,-229.6', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x192bea, solid: [0.05,0.05,2.4] },
 ]; // prettier-ignore
 
 /** Single maples round the pool, `x,z`, whose leaves are dark red; flowers stand at their feet. */
@@ -79,7 +81,7 @@ export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
 });
 
 // how far from the middle of a thing people keep, metres
-const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
+const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),

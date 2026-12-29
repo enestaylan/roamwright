@@ -24,6 +24,7 @@ const TUNUS = '-64.4,-44.1',
 /** Bottle-green steel under white barrel roofs, with a bench of slats. */
 const GREEN = [0.015, 0.04, 0.027],
   SHORT = { long: 4.2, frosted: [0.98, 0.87, 0.56], ribs: 3, fascia: 0.32 },
+  FLAG = { long: 0, paint: GREEN, plate: [0.48, 0.115, 0.018], postHeight: 2.64, plateSize: [0.31, 0.4] },
   FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
@@ -63,12 +64,15 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
     },
     shelters = (i ? [0] : [-7.8, 0, 7.8]).map((along, index) => {
       const { x, z, ux, uz } = at(station + along, SHELTER + parking);
-      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: index === 0 } };
+      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: !setbacks && index === 0 } };
     });
-  return { x: front.x, z: front.z, setbacks, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
+  // The uphill stops have a separate flag on the verge, edge-on from the opposite pavement.
+  const { x, z, ux, uz } = at(station - 3.52, SHELTER + parking - 1.02),
+    flag = setbacks ? { x, z, ax: -ux, az: -uz, nx: uz, nz: -ux, form: FLAG } : null;
+  return { x: front.x, z: front.z, flag, setbacks, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
 }); // prettier-ignore
 
-/** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters. */
+/** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters with a separate flag where the walk has a verge. */
 export const STOPS = stops;
 const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).join(' ');
 
@@ -112,8 +116,8 @@ export function waitingAt({ shelters }) {
  * @returns {object[]} What is solid of them, for `addHouses`.
  */
 export function buildStops(faces, groundAt) {
-  return STOPS.flatMap(({ shelters }) =>
-    shelters.flatMap(({ form, ...frame }) => {
+  return STOPS.flatMap(({ shelters, flag }) =>
+    (flag ? [...shelters, flag] : shelters).flatMap(({ form, ...frame }) => {
       const placed = { ...frame, y: groundAt(frame.x, frame.z) };
       faces.place(placed);
       buildStop(faces, form);

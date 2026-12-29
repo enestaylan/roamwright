@@ -121,3 +121,27 @@ test('the speed hump warning is legible only on the approach side of the pole', 
     assert.ok(ys[i] < base.foot && ys[i] > base.foot - 0.24);
   }
 });
+
+test('the crossing sign has a folded back, a white rim and a pedestrian above five bars on the approaching face', () => {
+  for (const wide of [0.54, 0.66, 0.84]) {
+    const foot = 1.7,
+      board = built({ kind: 'crossingSign', x: 0, z: 0, yaw: 0, wide, foot }),
+      { position, normal, paint } = board.parts();
+    let bars = 0,
+      head = 0,
+      back = 0;
+    assert.ok(Math.abs(Math.max(...heights(board)) - foot - wide) < 1e-5);
+    assert.ok(Math.abs(Math.min(...heights(board))) < 1e-5);
+    for (let i = 0; i < board.faces * 4; i += 4) {
+      const [, y, z] = position.subarray(3 * i, 3 * i + 3);
+      if (normal[4 * i + 2] < -120 && y >= foot - 1e-5) back++;
+      if (z <= 0.052) continue;
+      assert.ok(normal[4 * i + 2] > 120);
+      if (paint[4 * i] > 16) continue;
+      if (y < foot + wide * 0.22) bars++;
+      if (y > foot + wide * 0.6) head++;
+    }
+    assert.equal(bars, 5);
+    assert.ok(back > 4 && head >= 8);
+  }
+});

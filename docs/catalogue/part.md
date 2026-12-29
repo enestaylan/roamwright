@@ -3947,26 +3947,6 @@ net.update(1 / 60);
 
 **Gives back:** Its group, and what makes it flicker: called each frame with the seconds since the last.
 
-## A newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
-
-`stairHole` of `geometry/towns/avenue-things.js`. What stands on the pavements of a great city's avenue: boxes that sell newspapers, a newsstand with its magazines, steel fences that hold a crowd back, a stair down to the underground railway, the shed of planks and poles under a house that is being mended, a striped stack that carries steam over the road. Kinds of `buildFitting`, each by its numbers. Worker-safe.
-
-```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
-
-const faces = new CityFaces(),
-  stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
-buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
-buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
-buildFitting(faces, stair);
-const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
-const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
-```
-
-**Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
-
 ## A notice board with its papers, in a corridor, at a gate, a harbour or a village green
 
 `noticeBoard` of `geometry/props/notice-parts.js`. A board with what people have pinned to it: sheets of many sizes, a little askew, over each other's edges where it is full. In a frame on a wall, behind glass, or out of doors on two posts under a little roof.
@@ -5346,7 +5326,7 @@ const [pad] = areas;
 faces.place({ ...frame, y: pad.y });
 buildStop(faces, form);
 const solids = stopSolids({ ...frame, y: pad.y }, form);
-buildStop(faces, { long: 0 }); // a post with a plate
+buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
 ```
 
 **Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
@@ -9155,6 +9135,27 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 ```
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
+
+## Pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
+
+`stairHole` of `geometry/towns/avenue-things.js`. What stands on the pavements of a great city's avenue: boxes that sell newspapers, a newsstand with its magazines, steel fences that hold a crowd back, a stair down to the underground railway, the shed of planks and poles under a house that is being mended, a striped stack that carries steam over the road. Kinds of `buildFitting`, each by its numbers. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
+buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
+buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
+buildFitting(faces, { kind: 'crossingSign', x: 5, y: 0, z: 0, ax: 0, az: 1, pick: 0, wide: 0.64, foot: 1.75 });
+buildFitting(faces, stair);
+const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
+const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
+```
+
+**Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
 
 ## People at work with their hands: hammering at a boat, mending a net, stirring a pot
 

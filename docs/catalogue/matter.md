@@ -1717,7 +1717,7 @@ const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
 built(1, 1); // inside a house
 ```
 
-**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
+**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
