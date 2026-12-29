@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { stairOf, buildEmbankment } from '../geometry/towns/city-embankment.js';
+import { stairOf, buildEmbankment, buildQuay, postHeads } from '../geometry/towns/city-embankment.js';
 import { buildHouse, houseLook } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { GLOW, houseGlows, shopsOf } from '../geometry/towns/city-shops.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
-import { GOODS, SHOP_PLACES, SHOP_TRADES, SQUARE_TRADES, dealTrades, nameShop } from '../geometry/towns/shop-trades.js';
+import {
+  GOODS,
+  GOODS_KINDS,
+  SHOP_PLACES,
+  SHOP_TRADES,
+  SQUARE_TRADES,
+  dealTrades,
+  nameShop,
+  windowNumber,
+} from '../geometry/towns/shop-trades.js';
 import { layWriting, textWidth, writeText } from '../geometry/towns/sign-letters.js';
 import { glowTexels } from '../math/light/lamp-texels.js';
 import { mulberry32 } from '../math/numbers/random.js';
@@ -60,6 +69,11 @@ test('no two shops near one another sell the same, round a corner and over the s
     for (let j = 0; j < i; j++)
       if (dealt[j].goods === goods) assert.ok(Math.hypot(at[i].x - at[j].x, at[i].z - at[j].z) > 11, `${i} and ${j} both sell ${goods}`);
   });
+  // a street of one trade, but for a few
+  const known = dealTrades(at, mulberry32(9), { apart: 20, known: [{ line: [[-5, 0], [180, 0]], goods: 'instruments', reach: 6 }] }), // prettier-ignore
+    [there, over] = [known.slice(0, 30), known.slice(30)].map(row => row.filter(({ goods }) => goods === 'instruments').length);
+  assert.ok(there >= 18 && there < 30 && over < 5, `${there} there, ${over} over the way`);
+  assert.throws(() => dealTrades(at, mulberry32(9), { known: [{ line: [[0, 0], [180, 0]], goods: 'anvils' }] }), /anvils/); // prettier-ignore
   const { houses } = planQuarter({ seed: 7, trade: { trades: [{ goods: 'bread', words: ['FIRIN'] }], places: [] } }),
     signs = houses.flatMap(house => shopsOf(house).flatMap(({ units }) => units.map(({ deal }) => deal.sign)));
   assert.ok(signs.length > 20 && signs.every(sign => sign === 'FIRIN'));
@@ -180,4 +194,30 @@ test('head lamps are drawn round the viewer, and by day nothing is', () => {
   assert.deepEqual(drawn, [1]);
   assert.equal(uniforms.uBeamRect.value.z, 0);
   beams.dispose();
+});
+
+test('the heads of the mooring posts are where the quay sets them', () => {
+  const faces = new CityFaces(),
+    line = [[0, 0], [30, 0], [30, 25]], // prettier-ignore
+    heads = postHeads(line, { y: 1.5 });
+  buildQuay(faces, line, { level: -1.5, railed: false, bollards: 9, y: 1.5 });
+  const { position } = faces.parts();
+  assert.equal(heads.length, 5);
+  for (const { x, y, z } of heads) {
+    let near = Infinity;
+    for (let i = 0; i < position.length; i += 3)
+      near = Math.min(near, Math.hypot(position[i] - x, position[i + 1] - y, position[i + 2] - z));
+    assert.ok(near < 0.03, `${near} m off`);
+  }
+});
+
+test("a window's number says its goods, fits a byte and leaves many shops of each kind", () => {
+  for (const goods of Object.keys(GOODS)) {
+    const numbers = Array.from({ length: 256 }, (_, i) => windowNumber(goods, i / 256));
+    assert.ok(
+      numbers.every(number => number <= 255 && number % GOODS_KINDS === GOODS[goods]),
+      goods,
+    );
+    assert.ok(new Set(numbers).size >= 12, `${new Set(numbers).size} shops of ${goods}`);
+  }
 });

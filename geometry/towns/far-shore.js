@@ -460,6 +460,21 @@ export function buildFarShore({ things, heightAt = () => 0, clear = [], from = {
 }
 
 /**
+ * Domes over the plan of a building as a map gives it: they stand on its middle and fill its narrower side.
+ *
+ * @param {number[][]} outline The corners of its plan in order, `[x, z]`, metres.
+ * @param {Partial<FarThing> & { share?: number }} [form] What else is told of it; `share` (0.95) is its height as a share of its side.
+ * @returns {FarThing}
+ */
+export function domesOver(outline, { share = 0.95, least = 9, ...form } = {}) {
+  const [[x0, z0], [x1, z1]] = outline,
+    [x, z] = [0, 1].map(axis => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length),
+    offSide = ([ax, az], [bx, bz]) => Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / Math.hypot(bx - ax, bz - az),
+    size = Math.max(least, 2 * Math.min(...outline.map((point, i) => offSide(point, outline[(i + 1) % outline.length]))));
+  return { kind: 'domes', x, z, size, height: size * share, halves: 0, turn: Math.atan2(-(z1 - z0), x1 - x0), ...form };
+}
+
+/**
  * Where a far thing stands.
  *
  * @param {FarThing} thing By `x` and `z`, or by `bearing` and `distance`.

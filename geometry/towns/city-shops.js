@@ -14,7 +14,7 @@ import { pierceWall, useWall } from './city-walling.js';
 import { buildBase, climbTo, floorOf, groundOver, onFloor, pierceStrips, stripsUnder, wallFoot, windowsUnder } from './city-footing.js';
 import { ROOM, SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { LEVEL, addPane, buildWindow, frontSides } from './city-window.js';
-import { GOODS, SHOP_TRADES, nameShop } from './shop-trades.js';
+import { SHOP_TRADES, nameShop, windowNumber } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
 import { layTag } from './wall-tags.js';
 
@@ -245,8 +245,7 @@ function buildShop(work, shop, top, least = 0) {
     [left, right] = [u0 + PILASTER, u1 - PILASTER],
     doorAt = doorPlace(chance, shop),
     seed = Math.floor(chance(unit, 3, 54) * 256),
-    // the shader reads the goods in the number's last sixteenth and the rest as the shop's own
-    goods = GOODS[deal.goods] + (seed & 0xf0),
+    goods = windowNumber(deal.goods, seed / 256),
     room = {
       kind: ROOM.shop,
       u: u0,

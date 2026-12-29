@@ -19,7 +19,10 @@ export function worldSteps(world, { page, onFrame = () => {} }) {
   const moment = { hour: NOON, breeze: null }; // what the machines are told of it
   return [
     () => world.newcomers?.step(),
-    seconds => world.films?.update(seconds) || world.views?.update(seconds) || world.visitor?.update(seconds),
+    function moveTheEye(seconds) {
+      if (world.films?.update(seconds) || world.views?.update(seconds)) world.visitor?.bird?.hide?.();
+      else world.visitor?.update(seconds);
+    },
     seconds => world.sky?.update(seconds),
     () => world.land.update?.(page.elapsed, world.sky?.env),
     () => world.houses?.update?.(page.elapsed, world.sky?.wind),

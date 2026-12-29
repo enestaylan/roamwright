@@ -7,7 +7,7 @@
  * import { createFigureBuilder } from 'roamwright/geometry/people/figure-body.js';
  * import { createRareGear } from 'roamwright/geometry/people/rare-gear.js';
  *
- * export const gear = createRareGear({ words: ['tattoo', 'crown'], load: () => import('./crowns.js') });
+ * export const gear = createRareGear({ words: ['tattoo', 'crown'], load: () => import('../../motion/solids/crowns.js') });
  * export const { buildBody } = createFigureBuilder({ paints: gear.paints, worn: gear.worn, finish: gear.finish });
  *
  * // crowns.js, which only the crowned wait for

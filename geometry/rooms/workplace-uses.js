@@ -74,6 +74,7 @@ export const WORKPLACES = {
       along: [0.5, 0.55],
       rows: [6, 5], // whoever sits there looks over the screen at the board
       beside: 0.02,
+      way: 0.9,
       aisle: 1.2,
       seats: 'swivelChair',
       sides: 1,
@@ -85,7 +86,7 @@ export const WORKPLACES = {
   ],
   classroom: [
     { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.08, aisle: 0.34, askew: 0.45 },
-    { thing: 'whiteboard', against: 'back', along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
+    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
     { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
     { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
     { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
@@ -104,7 +105,7 @@ export const WORKPLACES = {
       askew: 0.8,
       left: { many: 1.2, of: DESK },
     },
-    { thing: 'wallScreen', against: 'back', along: 0.5, off: 0, up: 1.45 },
+    { thing: 'wallScreen', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.45 },
     // in a large one those who work by themselves sit behind, and what they need stands along the walls
     ...[0.16, 0.5, 0.84].map(along => ({
       thing: 'tubeTable',

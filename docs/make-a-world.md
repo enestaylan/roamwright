@@ -441,6 +441,24 @@ People can act in one, and it then finds its camera by itself: [Make a film](mak
 
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
+**The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, circles on the wind when it is left alone high up, and lands on its feet. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
+
+![The golden eagle over the campus of examples/bilkent](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/fly-as-a-bird.jpg)
+
+```js
+await createWorld({
+  ...place,
+  bird: {
+    kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
+    size: 1.4, // times its living size
+    eye: { back: 3.4, up: 0.95, lean: 0 }, // metres behind it and above it, else by its span; a level horizon
+    flight: { bank: 0.8, glide: [3, 7] }, // it leans less, and beats its wings more often
+  },
+});
+```
+
+`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs and the ground, and goes into the bird's head where there is no room behind it, as in a room. It goes round the crowns of trees where it can, and through the leaves where it cannot. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+
 ## 4. Change the page
 
 The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.

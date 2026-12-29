@@ -14,6 +14,7 @@
  */
 
 import { FRONT_STEPS, ROOM } from '../../geometry/builder/city-surface.js';
+import { GOODS_KINDS } from '../../geometry/towns/shop-trades.js';
 import { screenLightRead } from '../light/screen-light-read.js';
 import { farFront, isFront } from './city-far-front-shader.js';
 import { backLight } from './city-material.js';
@@ -71,7 +72,7 @@ const shade = /* glsl */ `
   vec3 colour = paper; float glow = 0.0;
   vec3 m = h * ROOM; // metres
   float away = length(vL - cameraPosition), px = away * 0.0011; // metres that a pixel covers in the room
-  int trade = int(mod(seed, 16.0) + 0.5); float own = b; // a shop numbers its room by its goods (city-shops.js)
+  int trade = int(mod(seed, ${GOODS_KINDS.toFixed(1)}) + 0.5); float own = b; // a shop numbers its room by its goods (windowNumber in shop-trades.js)
   // what stands in the room comes first, flat shapes at two depths: where one is met the wall behind it is not worked out
   bool met = false;
   for (int i = 0; i < 2 && uPlain < 0.5; i++) {

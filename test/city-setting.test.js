@@ -10,6 +10,7 @@ import { createCityFerry } from '../rendering/towns/city-ferry.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
 import { lightStreets } from '../rendering/towns/street-light-map.js';
+import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createStreetTrees } from '../rendering/towns/street-trees.js';
 
 const quarter = planQuarter({ seed: 7 }),
@@ -77,6 +78,32 @@ test('the map of the lamps is bright at a lamp and dark beyond its reach', () =>
   assert.equal(at(40, 0), 0);
 });
 
+test('a tree on a hill is as near as it is, not as high as the sea lies under it', () => {
+  const group = new THREE.Group(),
+    trees = createStreetTrees({ trees: [{ x: 0, y: 80, z: 0, pick: 0.5 }], group, uniforms: cityUniforms(), seed: 3 }),
+    shown = eye => {
+      trees.update(eye);
+      return group.children.filter(({ visible, layers, count }) => count && visible && layers.isEnabled(RENDER_LAYERS.unmirrored)).length;
+    };
+  assert.ok(shown(new THREE.Vector3(6, 82, 0)) >= 1 && shown(new THREE.Vector3(40, 110, 0)) >= 1);
+});
+
+test('a town plants unlike trees, each of a green of its own, and says which it does not know', () => {
+  const crowns = {},
+    stood = species => {
+      const group = new THREE.Group(),
+        trees = Array.from({ length: 5 }, (_, i) => ({ x: i * 9, y: 0, z: 0, pick: 0.5, species }));
+      createStreetTrees({ trees, group, uniforms: cityUniforms(), seed: 3, crowns: { add: told => (crowns[species] = told) } });
+      return group.children.filter(({ isInstancedMesh }) => isInstancedMesh);
+    };
+  const high = species => Math.max(...stood(species).map(mesh => (mesh.computeBoundingBox(), mesh.boundingBox.max.y)));
+  assert.ok(high('heaven') > high('locust') && high('locust') > high('small'));
+  assert.ok(crowns.heaven.length === 5 && crowns.heaven[0].tall > crowns.small?.[0].tall, 'each kind tells of its own crowns');
+  const greens = new Set(stood('small').filter(mesh => mesh.instanceColor).flatMap(({ instanceColor }) => Array.from(instanceColor.array).map((_, i, all) => (i % 3 ? 0 : (all[i] / all[i + 2]).toFixed(3))))); // prettier-ignore
+  assert.ok(greens.size > 4, [...greens].join(' '));
+  assert.throws(() => stood('beanstalk'), /beanstalk/);
+});
+
 test('street trees are drawn in full only near the eye', () => {
   const group = new THREE.Group(),
     trees = createStreetTrees({ trees: [0, 900].map(x => ({ x, y: 0, z: 0, pick: 0.5 })), group, uniforms, seed: 3 }),
@@ -94,6 +121,7 @@ test('a ferry floats on the river, inside its walls, wherever she is', () => {
     { mesh, update } = createCityFerry({ group: new THREE.Group(), uniforms, x: 0, river }),
     camera = new THREE.PerspectiveCamera();
   assert.equal(followed.length, 1);
+  assert.equal(followed[0][4], 1, 'her screws leave a white road');
   for (let seconds = 0; seconds < 600; seconds += 5) {
     update(0.1, seconds, camera);
     assert.ok(Math.abs(mesh.position.y - river.level) < 0.1);

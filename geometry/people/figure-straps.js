@@ -12,6 +12,7 @@ import { armShare } from './body-build.js';
 import { hullOf, reachOut } from '../../math/plane/taut-line.js';
 
 const ROUND = [56, 18], // how many pieces it goes round in, near and far
+  COLLAR = 0.016, // metres off the skin that a strap laid on the cloth is held at least where something is worn: a collar is no part of the garment
   SEEN = 0.012, // how near a height the points are taken that tell how wide someone is there
   PROFILE = [
     [-1, -0.4],
@@ -38,27 +39,34 @@ const piecesRound = far => ROUND[far ? 1 : 0];
  * @param {object} wearer.body How far what is worn stands `off` each.
  * @param {object} wearer.net The body's form as it was sculpted.
  * @param {object} wearer.build body-build.js's.
- * @param {{ at: number[], tilt: number[], wide: number }} strap - A point it passes, and the way its breadth runs there (unit length).
+ * @param {{ at: number[], tilt: number[], wide: number, upon?: { made: { at: ArrayLike<number>, base: ArrayLike<number> } }[] }} strap - A point it passes, and the way its breadth runs
+ *   there (unit length). `upon`: the garments it is drawn over, where it is to lie on their very cloth and not on the room they were given.
  * @param {number} pieces
  * @returns {{ at: number[], out: number[], up: number[], lean: number }[]} `lean`: how much further out its upper edge goes than its
  *   middle, metres: it lies along the slope of a hip or a belly, and is no hoop round the widest of it.
  */
-function lineRound({ at, normal, body, net, build }, { at: through, tilt, wide }, pieces) {
+function lineRound({ at, normal, body, net, build }, { at: through, tilt, wide, upon }, pieces) {
   const up = unit(tilt),
     right = unit(cross(up, [0, 0, 1])),
     fore = cross(right, up),
     flat = [],
     edges = [[], []]; // what its lower part goes round, and its upper
-  for (let i = 0; i < body.off.length; i++) {
-    const q = i * 3;
-    if (armShare(net.at[q], net.at[q + 1], build.fem) > 0.3) continue;
-    const p = [0, 1, 2].map(k => at[q + k] + normal[q + k] * body.off[i] - through[k]);
-    const above = dot(p, up);
-    if (Math.abs(above) > wide * 0.5 + SEEN) continue;
+  const goesRound = point => {
+    const p = point.map((v, k) => v - through[k]),
+      above = dot(p, up);
+    if (Math.abs(above) > wide * 0.5 + SEEN) return;
     const place = [dot(p, right), dot(p, fore)];
     if (Math.abs(above) < SEEN) flat.push(place);
     if (Math.abs(above) > wide * 0.5 - SEEN) edges[above > 0 ? 1 : 0].push(place);
+  };
+  for (let i = 0; i < body.off.length; i++) {
+    const q = i * 3;
+    if (armShare(net.at[q], net.at[q + 1], build.fem) > 0.3) continue;
+    goesRound([0, 1, 2].map(k => at[q + k] + normal[q + k] * (upon ? Math.min(COLLAR, body.off[i]) : body.off[i])));
   }
+  for (const { made } of upon ?? [])
+    for (let i = 0; i < made.at.length; i += 3)
+      if (armShare(made.base[i], made.base[i + 1], build.fem) <= 0.3) goesRound([made.at[i], made.at[i + 1], made.at[i + 2]]);
   if (flat.length < 3) return [];
   const line = hullOf(flat),
     rims = edges.map(edge => (edge.length < 3 ? line : hullOf(edge))),
@@ -89,7 +97,7 @@ function lineRound({ at, normal, body, net, build }, { at: through, tilt, wide }
  * @param {object} body - The builder of their figure.
  * @param {object} wearer - garment-sew.js's.
  * @param {object} strap - `at` and `tilt` (lineRound), `wide` and `thick` (metres), how far it `stands` off
- *   what it goes round (none), `colour`, `tag`, `bones` (default the trunk's).
+ *   what it goes round (none), what it lies `upon` (lineRound), `colour`, `tag`, `bones` (default the trunk's).
  * @param {boolean} far
  * @returns {object[]} Its line, from the front round by the side x > 0.
  */

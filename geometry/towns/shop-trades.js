@@ -5,13 +5,26 @@
  * @level part
  * @module
  */
+import { segmentDistance } from '../ground/path-field.js';
 
 /** The goods a shop can show, as the numbers the shader of its window tells them apart by (`rendering/towns/city-shop-shader.js`). */
 export const GOODS = Object.freeze({
-  ...{ clothes: 0, grocer: 1, books: 2, bottles: 3, crockery: 4, bread: 5, flowers: 6, shoes: 7, lamps: 8 },
+  ...{ clothes: 0, grocer: 1, books: 2, bottles: 3, crockery: 4, bread: 5, flowers: 6, shoes: 7, lamps: 8, instruments: 9 },
   // what is sold where visitors come
-  ...{ gifts: 9, sweets: 10, gadgets: 11, meals: 12, scents: 13, bags: 14, toys: 15 },
+  ...{ gifts: 10, sweets: 11, gadgets: 12, meals: 13, scents: 14, bags: 15, toys: 16 },
 });
+
+/** How many kinds of goods there are: what the shader divides a window's number by. */
+export const GOODS_KINDS = Object.keys(GOODS).length;
+
+/**
+ * The number of a shop's window, of a byte's room: its goods, and which of the shops with such goods it is. The remainder by {@link GOODS_KINDS} is the goods again.
+ *
+ * @param {keyof typeof GOODS} goods What it shows.
+ * @param {number} own 0 to 1, below 1: the shop's own chance.
+ * @returns {number} 0 to 255.
+ */
+export const windowNumber = (goods, own) => GOODS[goods] + GOODS_KINDS * Math.floor(own * Math.floor(256 / GOODS_KINDS));
 
 /**
  * A trade: what is sold, and the words that may stand for it on a sign, in Latin capitals (`sign-letters.js`).
@@ -30,6 +43,7 @@ export const SHOP_TRADES = Object.freeze([
   { goods: 'flowers', words: ['FLOWERS', 'FLORIST'] },
   { goods: 'shoes', words: ['SHOES', 'BOOTS'] },
   { goods: 'lamps', words: ['LAMPS', 'LIGHTING'] },
+  { goods: 'instruments', words: ['MUSIC', 'GUITARS', 'STRINGS'] },
 ]);
 
 /** The trades of a square that visitors come to from far away, by night as by day: for `dealTrades`' `trades`. @type {readonly ShopTrade[]} */
@@ -61,6 +75,15 @@ const PLACED = 0.55; // the share of signs with a word before the trade
  */
 
 /**
+ * A street known for one trade: of the coppersmiths, of the instrument makers, of the booksellers.
+ * @typedef {object} KnownStreet
+ * @property {number[][]} line Its middle, `[x, z]`, metres. @property {keyof typeof GOODS} goods What most sell there.
+ * @property {number} [reach=12] How far from the line its shops stand. @property {number} [share=0.75] How many of them sell it.
+ */
+
+const isBeside = (line, reach, x, z) => line.some((end, i) => i > 0 && segmentDistance(x, z, line[i - 1], end) < reach);
+
+/**
  * Gives one shop its name.
  *
  * @param {ShopTrade} trade What it sells.
@@ -86,11 +109,22 @@ export function nameShop({ goods, words, window }, random, places = SHOP_PLACES)
  * @param {readonly ShopTrade[]} [options.trades=SHOP_TRADES] What may be sold: a town where another tongue is spoken gives its own words.
  * @param {readonly string[]} [options.places=SHOP_PLACES] What may stand before a trade ({@link nameShop}).
  * @param {number} [options.apart=45] Metres within which no two sell the same.
+ * @param {readonly KnownStreet[]} [options.known=[]] Streets known for one trade, where neighbours sell the same.
  * @returns {ShopDeal[]} One for each, in their order.
  */
-export function dealTrades(shops, random, { trades = SHOP_TRADES, places = SHOP_PLACES, apart = APART } = {}) {
+export function dealTrades(shops, random, { trades = SHOP_TRADES, places = SHOP_PLACES, apart = APART, known = [] } = {}) {
   const dealt = [];
   return shops.map(({ x, z }) => {
+    const street = known.find(({ line, reach = 12 }) => isBeside(line, reach, x, z));
+    if (street && random() < (street.share ?? 0.75)) {
+      const kept = trades.findIndex(({ goods }) => goods === street.goods);
+      if (kept < 0)
+        throw new RangeError(
+          `A street is known for "${street.goods}", which no trade sells: ${trades.map(({ goods }) => goods).join(', ')}`,
+        );
+      dealt.push({ x, z, trade: kept });
+      return nameShop(trades[kept], random, places);
+    }
     const nearest = trades.map(() => Infinity);
     for (const other of dealt) nearest[other.trade] = Math.min(nearest[other.trade], Math.hypot(other.x - x, other.z - z));
     const free = nearest.flatMap((away, trade) => (away > apart ? [trade] : [])),
