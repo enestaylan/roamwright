@@ -2,7 +2,13 @@
  * A sloping way that is walked on, as the deck a space keeps of it: a ramp to a wall's walk, a gangway, a bridge's rise.
  * Worker-safe.
  *
+ * ```js
+ * const decks = []; // the floors of the space, which its walkers stand on
+ * addRampDeck(decks, (u, v) => [u, v], { u0: 0, v0: 0, u1: 8, v1: 0, y0: 0, y1: 2.4, width: 2 });
+ * ```
+ *
  * @level part
+ * @need a ramp or a gangway that can be walked up
  * @module
  */
 

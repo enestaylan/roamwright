@@ -50,6 +50,69 @@ plan.nodes.length; // 4: one junction and three ends
 
 **Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
+## Smooth ground out of a coarse grid of measured heights
+
+`createRasterGround` of `geometry/maps/map-heights.js` ([Groups and places](place.md)). The ground of a real place from a grid of measured heights: what a survey, a satellite or somebody with a pencil gives, a height every ten to a hundred metres.
+
+```js
+import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const values = Float32Array.from({ length: 16 }, (_, i) => 2 + (i % 4)); // metres over the sea, a point every 30 m
+const ground = createRasterGround({ x0: 0, z0: 0, spacing: 30, columns: 4, rows: 4, values }, { noise: createNoise(3) });
+```
+
+**Gives back:** `heightAt`: metres, relief and all; `plainAt`: without the made-up relief; `roughAt`: how many metres the measured points depart from a smooth ground there. Past the grid's edge the measured ground goes on as it was at the edge, with relief still made up on it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+
+## Streets, rivers and houses out of a GeoJSON file of a real place
+
+`readMapLine` of `geometry/maps/map-features.js` ([Groups and places](place.md)). Open map data as the plain lists the makers take. Such data comes as features (GeoJSON is the usual form): a shape in degrees or metres with a few words about it. `readMapFeatures` sorts them into shores, rivers, lakes, streets, houses, trees and quays and leaves what it does not know. The world loads the file; nothing is fetched here.
+
+```js
+import { readMapFeatures, readMapLine } from 'roamwright/geometry/maps/map-features.js';
+
+const street = { type: 'LineString', coordinates: [[0, 0], [40, 12]] };
+const { data, unread } = readMapFeatures({ features: [{ geometry: street, properties: { highway: 'residential' } }] });
+const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a smaller file
+```
+
+**Gives back:** The points. **Shown by:** [bilkent/around/hold.js](../../examples/bilkent/around/hold.js), [bilkent/bodies.js](../../examples/bilkent/bodies.js).
+
+## The faults of a real place's map data found and put right
+
+`mendMapData` of `geometry/maps/map-check.js` ([Groups and places](place.md)). Map data looked over before anything is built of it. Every place has its faults: a river drawn uphill, a house in the water, a wall that crosses itself. `mendMapData` puts right what can be put right without guessing, leaves out what cannot, and tells both, so that the data's keeper can mend it at the source.
+
+```js
+import { mendMapData } from 'roamwright/geometry/maps/map-check.js';
+
+const heights = { x0: 0, z0: 0, spacing: 30, columns: 4, rows: 4, values: new Float32Array(16).fill(3) },
+  streets = [{ line: [[10, 10], [70, 60]], width: 6 }];
+const { data, faults } = mendMapData({ heights, streets });
+console.log(data.streets.length, 'streets,', faults.length, 'faults');
+```
+
+**Gives back:** The data to build from (every list there, every outline closed and free of crossings, `shores` turned into `coast`, each river with its width and its line running down to its mouth), and each fault in the order it was found. An empty list means sound data. **Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+
+**Made of:**
+
+- `geometry/maps/map-outlines.js`: The lines and outlines of map data, made fit to build on.
+
+## The ground of a real place, with its coast, rivers, streets and quays cut into it
+
+`createMapGround` of `geometry/maps/map-ground.js` ([Groups and places](place.md)). The ground of a real place: its measured heights with its coast, rivers, lakes, streets and quays laid into them, each by the maker the engine has for it (`createCoast` for the sea's shore and the lakes', `createLandWaters` for the rivers). A raster with a point every thirty metres knows nothing of a river eight metres wide or a beach; the lines of the map do, and here the two are brought to agree.
+
+```js
+import { mendMapData } from 'roamwright/geometry/maps/map-check.js';
+import { createMapGround } from 'roamwright/geometry/maps/map-ground.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const heights = { x0: 0, z0: 0, spacing: 30, columns: 6, rows: 6, values: new Float32Array(36).fill(4) },
+  { data } = mendMapData({ heights, streets: [{ line: [[10, 20], [130, 90]], width: 6 }] });
+const ground = createMapGround({ data, noise: createNoise(3) });
+```
+
+**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+
 ## The hills and valleys round a real place, out to the horizon, from few numbers
 
 `nestedHeights` of `geometry/maps/nested-heights.js` ([Groups and places](place.md)). The height of a wide land from several grids of measured heights, fine in the middle and coarser round it: at the edge of each it goes over, unseen, into the next.
@@ -81,11 +144,6 @@ bollards[0]; // where the first stands, and the turn that looks out over the wat
 ## Public, without an example yet
 
 - `geometry/maps/map-buildings.js`: The buildings of a map, made ready for whatever builds them.
-- `geometry/maps/map-check.js`: Map data looked over before anything is built of it.
-  - `geometry/maps/map-outlines.js`: The lines and outlines of map data, made fit to build on.
-- `geometry/maps/map-features.js`: Open map data as the plain lists the makers take.
-- `geometry/maps/map-ground.js`: The ground of a real place: its measured heights with its coast, rivers, lakes, streets and quays laid into them, each by the maker the engine has for it (`createCoast` for the sea's shore and the lakes', `createLandWaters` for the rivers).
-- `geometry/maps/map-heights.js`: The ground of a real place from a grid of measured heights: what a survey, a satellite or somebody with a pencil gives, a height every ten to a hundred metres.
 - `geometry/maps/map-old-houses.js`: The building maker for an old town: a building of a map (`planMapBuildings`) as specs of the house kit, a spec to each block of its plan, and those specs stood in a settlement, plain from afar and built in detail near by.
 - `geometry/maps/map-woods.js`: Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house.
 

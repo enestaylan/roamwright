@@ -3,7 +3,12 @@
  * keeled links of tail and the sting's bulb, claws on two-jointed arms, eight legs that step in fours, the last pair the longest.
  * Proportions are estimated from photographs of the thick-tailed scorpions of deserts.
  *
+ * ```js
+ * const near = geometryOf(scorpionBody({ shell: 0x6a5134, plate: 0x7d6335, legs: 0x675237, seam: 0x453a2d }));
+ * ```
+ *
  * @level whole
+ * @need a scorpion, of a hand's length or as large as a dog
  * @module
  */
 

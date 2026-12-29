@@ -1,7 +1,13 @@
 /**
  * Sheaves set up to dry in a cornfield.
  *
+ * ```js
+ * const stook = createStook(createSheaf({ vnoise: createNoise(3).vnoise }));
+ * const near = stook(mulberry32(4), false); // a geometry
+ * ```
+ *
  * @level whole
+ * @need sheaves stood together to dry in a cut cornfield
  * @module
  */
 

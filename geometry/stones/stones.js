@@ -2,7 +2,13 @@
  * The one maker of loose stone: whatever lays a boulder, a block, a cobble or gravel takes its shape here, by what made it, and with
  * it the other stones of its family, so that no field of them is one stone over and over. Worker-safe.
  *
+ * ```js
+ * const boulder = new THREE.Mesh(stoneShape('boulder', { seed: 4 }), material),
+ *   pebble = gravelStone('river'); // about 30 triangles: for thousands at a time
+ * ```
+ *
  * @level matter
+ * @need a boulder, a cobble, a slab or gravel to lay by the thousand
  * @module
  */
 

@@ -3,7 +3,13 @@
  * shorter arched bridges of `bridge-masonry.js` and on the same planned frames. Ground-height tags (`builder.tg` / `builder.tv`)
  * are populated at the piers' footings so moss-aware stone shaders darken damp bases.
  *
+ * ```js
+ * const frame = { x: 0, z: 0, y: 6, len: 120, w: 4, rot: 0, dx: 1, dz: 0, px: 0, pz: 1 }; // its middle, its deck's height, and the way it runs
+ * buildArcadeBridge(into, frame, { ground: x => Math.min(5, -3 + Math.abs(x) * 0.12), spans: 7, random: mulberry32(5) });
+ * ```
+ *
  * @level part
+ * @need a long stone bridge of many arches over a broad river
  * @module
  */
 

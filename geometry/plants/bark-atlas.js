@@ -2,7 +2,12 @@
  * The barks of the plant kit's trees (geometry/plants/tree-wood.js): for each kind a square of bark that repeats every way, two bytes a
  * texel, its relief and its tone, drawn in code. Worker-safe: plain arithmetic, no DOM or WebGL.
  *
+ * ```js
+ * const species = { ...OAK, wood: { ...OAK.wood, bark: BARKS.papery } }; // an oak in a birch's bark
+ * ```
+ *
  * @level matter
+ * @need the bark of an oak, a birch, a pine or a palm on a trunk of my own
  * @module
  */
 

@@ -185,6 +185,31 @@ for (const fits of eyes) eye(into, { iris: 0xc9a13b, at: fits.at, fits });
 
 **Shown by:** [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A figure of my own packed small enough to stand in a crowd by the hundred, its clothes dyed for each
+
+`crowdArrays` of `geometry/people/crowd-weld.js` ([Parts](part.md)). Welds a sculpted figure's attribute arrays and optional over-clothes into the compact, instanced crowd layout, of `CROWD_BONES` bones (position, byte normal/colour, palette slot, garment tag, two joint indices, blend weight, and index). Pure typed-array arithmetic; worker-safe.
+
+```js
+import { CROWD_DYE, CROWD_PANTS, crowdArrays } from 'roamwright/geometry/people/crowd-weld.js';
+
+const { parts } = buildBody({ garb: 'tunic', c1: CROWD_DYE, c2: CROWD_PANTS }, 3, 2); // each person's own two colours take the place of these
+const packed = crowdArrays(parts);
+```
+
+**Gives back:** `position`, `normal`, `color`, `aPalette`, `aTag`, `aJoints`, `aWeight`, `index`, `aSewn`, `aCut`, `aMore`. **Shown by:** [istanbul-1580/people.js](../../examples/istanbul-1580/people.js).
+
+## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
+
+`STAFF_LOOKS` of `geometry/people/looks-staff.js` ([Parts](part.md)). Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a café, one at the till of a shop, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+
+```js
+import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
+
+const cook = STAFF_LOOKS.find(({ name }) => name === 'cook');
+```
+
+**Shown by:** [bilkent/life/indoors-south.js](../../examples/bilkent/life/indoors-south.js), [bilkent/life/indoors.js](../../examples/bilkent/life/indoors.js).
+
 ## A garment of my own, told once and worn by anybody
 
 `garmentOf` of `geometry/people/garment-kinds.js` ([Parts](part.md)). The garments there are, by the name a look's `wears` or a part's `cut` calls them: the engine's own, and those a world told of (`defineKind('garment', name, row)`). A garment is most often one of the engine's with other numbers.
@@ -758,6 +783,19 @@ wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: unde
 
 **In `TODAY_CUTS`:** `man`, `woman`, `boy`, `girl`.
 
+## People of one crowd who differ in hair, hood or pelt without a body for each
+
+`looksOf` of `geometry/people/crowd-either.js` ([Parts](part.md)). One body for all the people of a look that differ in what they wear: a look names groups of choices (`either`: braids or a shaven head, a pelt or none), a body is built with each, and what they have in common is kept once. Every point says in which choices it is not seen, and the crowd's vertex shader leaves those out by the person's own row (geometry/people/crowd-own.js): many figures in one draw.
+
+```js
+import { looksOf } from 'roamwright/geometry/people/crowd-either.js';
+
+const look = { person: {}, either: [[{ hairStyle: 'bun' }, { hairStyle: 'cropped' }]] };
+const bodies = looksOf(look).map(({ choice, look: one }) => [choice, one]); // the first choice whole, then the other alone
+```
+
+**Gives back:** The first has the group -1.
+
 ## People with four arms, or six
 
 `growArms` of `geometry/people/more-arms.js` ([Parts](part.md)). Further pairs of arms, for a people whose row says at which heights its `shoulders` are: [1.43, 1.2] is somebody with four arms. Each pair is the person's own arms once more, with their skin, their sleeves and their hands, on bones of its own.
@@ -770,6 +808,19 @@ import { growArms } from 'roamwright/geometry/people/more-arms.js';
 const built = createFigureBuilder().buildBody({ garb: 'tunic' }, 7, 1);
 growArms(built, [1.43, 1.24], { bends: { left: -1, right: -1, bones: BONES }, fingers: 4 }); // the first height is that of the arms it has
 ```
+
+## Scales, stripes or spots on somebody's skin, on the parts I choose
+
+`applySkinPattern` of `geometry/people/skin-pattern-tags.js` ([Matter and motion](matter.md)). Vertex tag constants and helpers for procedural per-pixel skin patterns on figures.
+
+```js
+import { applySkinPattern } from 'roamwright/geometry/people/skin-pattern-tags.js';
+
+const { parts } = buildBody({ garb: 'tunic', skin: 0x6f8f5a }, 3, 1);
+applySkinPattern(parts, (x, y) => (y > 1.5 ? 1 : 0.4)); // strongest on the face
+```
+
+**Gives back:** Number of skin vertices tagged.
 
 ## Somebody in a costume with a big soft head
 
@@ -803,6 +854,19 @@ const { buildBody } = createFigureBuilder({
 });
 ```
 
+## Students and teachers of a university, dressed as they are today
+
+`STUDENT_LOOKS` of `geometry/people/looks-students.js` ([Parts](part.md)). How the people of a university of today are dressed: students in jeans and jerseys, some with a backpack on who are on their way, some who have put theirs down and sit, a few who teach or work there, and those in shorts and tights, worn only by a figure `dressedFor` sport. For `wardrobeOf` or `dressedPeople` in place of the looks of a city (looks-today.js).
+
+```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+
+const looks = wardrobeOf({ city: 'turkish', season: 'warm', looks: STUDENT_LOOKS });
+```
+
+**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+
 ## The bodies of my people and beasts made on a worker, not in a frame
 
 `crowdJobs` of `geometry/people/crowd-jobs.js` ([Groups and places](place.md)). The bodies of a world's people and beasts made on a worker: some tenths of a second to a look, which no frame has.
@@ -821,6 +885,19 @@ const jobs = crowdJobs({
 ```
 
 **Gives back:** The jobs by name, for `attachWorker`: each gives its arrays, a promise of them, or work in steps.
+
+## The bodies of one kind of person in a crowd, near and far, made on a worker
+
+`createCrowdLookBuilder` of `geometry/people/crowd-look.js` ([Wholes](whole.md)). Builds a crowd look as pure typed arrays (worker-safe): its far body for skeleton assembly and its three welded instanced figures (near, medium, and light) with their gear attached.
+
+```js
+import { createCrowdLookBuilder } from 'roamwright/geometry/people/crowd-look.js';
+import { DEFAULT_CROWD_LOOKS } from 'roamwright/geometry/people/crowd-looks.js';
+
+const build = createCrowdLookBuilder({ buildBody });
+const [, look] = DEFAULT_CROWD_LOOKS[0];
+const bodies = build(look, 1); // its near, middle and light figure, as plain arrays
+```
 
 ## The bodies of who is on a screen are built on a worker
 
@@ -848,6 +925,17 @@ const fetchClothes = createClothesFetch(async () => parts); // in a worker, for 
 ```
 
 **Gives back:** What makes each part: texts by name, for garment-data.js's keepMade.
+
+## The clothes, skins and hair a crowd is made of, to add my own to
+
+`DEFAULT_CROWD_LOOKS` of `geometry/people/crowd-looks.js` ([Wholes](whole.md)). How the people of a crowd look, as rows a world adds its own to: their clothes, what they wear and carry over them, and the skins and hair they are dyed with. Which kind of crowd wears which look is in motion/crowds/crowd-kinds.js.
+
+```js
+import { DEFAULT_CROWD_LOOKS } from 'roamwright/geometry/people/crowd-looks.js';
+
+const [[, walker]] = DEFAULT_CROWD_LOOKS;
+const looks = [...DEFAULT_CROWD_LOOKS, ['smoker', { ...walker, item: 'pipe' }]]; // a row of a world's own beside the engine's
+```
 
 ## The dress of a place or a time, used by many looks
 
@@ -907,6 +995,20 @@ faceSculpt(headFn(HEAD_PRESETS.skull), net); // its points, their normals and it
 
 **Gives back:** The finer grid, made once.
 
+## The people of a town of today made on a worker, so that the page never stops for them
+
+`todayJobs` of `geometry/people/crowd-today-jobs.js` ([Wholes](whole.md)). The bodies and the near heads of people of today, and the pixels of their skin and clothes, made on a worker: some tenths of a second each, which no frame has. The worker of a page without a bundler is told where the packages are that this imports (runtime/workers/worker-imports.js).
+
+```js
+// the worker
+import { todayJobs } from 'roamwright/geometry/people/crowd-today-jobs.js';
+import { attachWorker } from 'roamwright/runtime/workers/worker.js';
+
+attachWorker({ port: self, jobs: todayJobs() });
+```
+
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 
 `giveKnownPeople` of `geometry/people/known-people.js` ([Groups and places](place.md)). The heads and bodies of a whole cast at once: everybody who can have one gets a face of their own from their seed and the words of their look, and whoever a world knows more of has that in every guise, the same person in each.
@@ -935,6 +1037,41 @@ severHead(head, { head: { preset: 'skull' }, skin: 0x6b4e35, hair: 0x7a5a3c }, {
 severHead(new GeometryBuilder(), { skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the sailor', preset: 'long', eyes: 0x9a9a92, lips: 0x6a5550 });
 ```
 
+## The shape of a man's, a woman's, a child's or a heavy face, to vary for my own people
+
+`HEAD_PRESETS` of `geometry/people/head-presets.js` ([Parts](part.md)). The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, child, heavy, skull), and the skull that caps, helmets, hoods and hair lie over (`SKULL`). A world adds heads of its own peoples beside these (figure-body.js, `heads`).
+
+```js
+import { HEAD_PRESETS } from 'roamwright/geometry/people/head-presets.js';
+
+const broadJawed = { ...HEAD_PRESETS.woman, jaw: 0.6, brow: 0.3 };
+```
+
+## What people wear in the streets of a city of today, by season and quarter
+
+`wardrobeOf` of `geometry/people/peoples-today.js` ([Parts](part.md)). Who lives in a big city of today: the peoples of it, the colours of their skin and hair, and what somebody of an age wears (looks-today.js).
+
+```js
+import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+
+const looks = wardrobeOf({ city: 'american', season: 'wet', quarter: 'office' }); // umbrellas are up
+```
+
+**Gives back:** For `todaysCrowd` (crowd-today.js); of those who alone do something, the riders and those with a dog, there are always some among them. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+
+## What tool or weapon somebody has with them, by their look
+
+`toolCarried` of `geometry/people/figure-gear.js` ([Wholes](whole.md)). What a person carries: things worn on the body, and a tool or a weapon in the hand or put away at the hip, on the belt or across the back. Its row (props/tool-kinds.js) says what it is made of and how it is carried; a world's own rows are told once (runtime/kinds/kinds.js).
+
+```js
+import { toolCarried } from 'roamwright/geometry/people/figure-gear.js';
+
+const tool = toolCarried({ item: 'axe' });
+if (tool) console.log(tool.title);
+```
+
+**Gives back:** Its row, or null for one who carries nothing, or only something worn.
+
 ## Wings, a visor or trim on somebody's helmet
 
 `raisedVisor` of `geometry/people/helm-crests.js` ([Parts](part.md)). What stands on a helmet or belongs to one: a pair of ribbed wings at the temples, a visor raised over the brow, trim down the cheeks. Each is built onto the head of a figure that is being made, from `worn` of `createFigureBuilder` (figure-body.js).
@@ -959,23 +1096,17 @@ const herald = buildBody({ garb: 'armor', helm: 1 }, 4, 0);
 - `geometry/people/crowd-dress.js`: Procedural over-clothes and carried gear for instanced crowd figures (aprons, baskets, sacks, caps, fur mantles, armour straps, satchels, swords, shields, and firewood billets), output as worker-safe `GB.parts(true)` typed arrays ready for `crowdArrays`.
   - `geometry/people/crowd-arms.js`: The arms and packs a crowd's people wear about them, as pieces of gear (crowd-dress.js): what hangs at a belt, lies across a back or is strapped to an arm, each to be known by its outline.
   - `geometry/people/crowd-pelts.js`: The pelts a crowd's people wear who have no clothes cut for them, as pieces of gear (crowd-dress.js): a hide shaped to the body and its hair in locks, in the wearer's own second colour.
-- `geometry/people/crowd-either.js`: One body for all the people of a look that differ in what they wear: a look names groups of choices (`either`: braids or a shaven head, a pelt or none), a body is built with each, and what they have in common is kept once.
 - `geometry/people/crowd-far.js`: Simplified distant and remote crowd figure impostors shared across all crowd kinds when baking faraway walk clips (`bakeCrowdWalks`).
 - `geometry/people/crowd-geometry.js`: A crowd figure's welded arrays as a geometry, and a geometry's arrays as the weld takes them.
-- `geometry/people/crowd-look.js`: Builds a crowd look as pure typed arrays (worker-safe): its far body for skeleton assembly and its three welded instanced figures (near, medium, and light) with their gear attached.
-- `geometry/people/crowd-looks.js`: How the people of a crowd look, as rows a world adds its own to: their clothes, what they wear and carry over them, and the skins and hair they are dyed with.
 - `geometry/people/crowd-own.js`: What each one of a crowd has of their own, by their own seed: the shape of the face, how stout and how broad they are, how full their hair is, a second colour of cloth, how worn their clothes are, and which of a look's choices they wear.
-- `geometry/people/crowd-today-jobs.js`: The bodies and the near heads of people of today, and the pixels of their skin and clothes, made on a worker: some tenths of a second each, which no frame has.
 - `geometry/people/crowd-today.js`: The people of a town of today for the engine's crowd (`createCrowdSystem`): the bodies of their looks (looks-today.js), dressed and with what they carry, and which of them do what.
   - `geometry/people/carried-today.js`: What people of today have about them beside their clothes: what is in their hands, a phone, and what is on their heads (headwear-today.js), for the figures of a crowd (`crowd-today.js`) as parts that `crowdArrays` welds to a body.
   - `geometry/people/duty-things.js`: What those on duty have about them, for the figures of a crowd (carried-today.js): a broad belt with its pouches, a torch and a holster, and a radio whose cord goes up to the shoulder.
   - `geometry/people/headwear-today.js`: What people of today wear on their heads: a cap with a peak, a service cap, a flat cap, a knitted cap, a rider's helmet, glasses, headphones.
   - `geometry/people/held-things-today.js`: What people of today hold as they go, made to be held (motion/crowds/held-things.js): a paper cup, an umbrella up or furled, a stick, a child's carriage, a dog's lead, a waiter's tray, a lute with a long neck, a fishing rod.
-- `geometry/people/crowd-weld.js`: Welds a sculpted figure's attribute arrays and optional over-clothes into the compact, instanced crowd layout, of `CROWD_BONES` bones (position, byte normal/colour, palette slot, garment tag, two joint indices, blend weight, and index).
 - `geometry/people/face-marks.js`: What is drawn on a face and the old scars across it, as one small image that a near head's skin is coloured by (rendering/materials/person-skin.js): a line's edge is finer than the net of the skin, whose points alone would leave it a smear.
 - `geometry/people/figure-bow.js`: An archer's bow: a recurved stave with a bound grip, its string in two halves, each on a bone at a tip of the stave so that it can run to wherever the string is drawn, an arrow nocked on the string, and the same bow slung across the back while it is not in the hand.
 - `geometry/people/figure-folds.js`: The skin of a forearm or a shin that folds halfway down, bound to the joint there (motion/people/figure-folds.js hangs and moves it).
-- `geometry/people/figure-gear.js`: What a person carries: things worn on the body, and a tool or a weapon in the hand or put away at the hip, on the belt or across the back.
 - `geometry/people/figure-headwear.js`: What is worn on a head and what grows out of it besides hair: hoods, helmets and hats, horns, antlers, tusks.
   - `geometry/people/helmet.js`: The plates of a helmet that lie before a face, beaten to the round of the head they guard: over the cheeks, and down the nose.
 - `geometry/people/figure-limbs.js`: What a person's arms and legs share: how thick a limb is for a build, and the rings a limb is lofted through.
@@ -993,18 +1124,13 @@ const herald = buildBody({ garb: 'armor', helm: 1 }, 4, 0);
   - `geometry/people/face-depths.js`: How far forward each place of a face lies, from cheek to cheek and brow to chin, how far out its sides stand before the ears, and the drawing of a sculpted solid onto those depths and breadths.
 - `geometry/people/head-mesh.js`: The mesh laid once over the sculpted head (head-form.js): points in rings along the lids, the fold over them, the edge of the lips, the line where they meet and the rims of the nostrils, and between the rings as many as the form needs, joined into one surface from the crown to the root of the neck.
   - `geometry/people/head-mesh-text.js`: The net of the sculpted head (head-mesh.js) as text, so that a world has it made when it is built and the first person met does not wait for it (garment-data.js keeps it by its name).
-- `geometry/people/head-presets.js`: The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, child, heavy, skull), and the skull that caps, helmets, hoods and hair lie over (`SKULL`).
 - `geometry/people/head-traits.js`: One person's own head: the sculpted one (head-form.js) moved by what sets that person apart.
 - `geometry/people/hull-collar.js`: The water about a hull: the line her side cuts through the surface, and a collar of water laid along it, fine at her planking and coarser outward, for the waves to be raised in where they meet her.
-- `geometry/people/looks-staff.js`: Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a café, one at the till of a shop, and four who teach.
-- `geometry/people/looks-students.js`: How the people of a university of today are dressed: students in jeans and jerseys, some with a backpack on who are on their way, some who have put theirs down and sit, a few who teach or work there, and those in shorts and tights, worn only by a figure `dressedFor` sport.
-- `geometry/people/peoples-today.js`: Who lives in a big city of today: the peoples of it, the colours of their skin and hair, and what somebody of an age wears (looks-today.js).
 - `geometry/people/person-eyes.js`: The eyes of a person's near head (person-head.js): the ball with its clear dome, the lids' edges and the wet line along them, the red flesh at the inner corner, and how the upper lid turns to shut.
 - `geometry/people/person-hair.js`: The hair of one person's near head (person-head.js), grown from their own skin: brows, lashes, the head's hair in its cut (hair-cuts.js) and a beard.
   - `geometry/people/hair-hangs.js`: Hair that is gathered: a tail that hangs from its tie, a plait, a bun, and long hair worn in several thin plaits.
 - `geometry/people/person-skin-colour.js`: The colour of a person's skin at a place of the sculpted head (person-head.js up close, person-far.js from farther off): blood near the surface at the cheeks, the nose, the ears and the lids, a paler brow, a cooler jaw, the red of the lips, what is drawn on it and its old scars.
 - `geometry/people/sewn-lines.js`: Where a garment's seams and edges run, told to its material as numbers at each of its points: a stitch is a millimetre broad and the points of a cloth stand centimetres apart, so what is sewn is drawn between them by the light (rendering/materials/clothes-surface.js).
-- `geometry/people/skin-pattern-tags.js`: Vertex tag constants and helpers for procedural per-pixel skin patterns on figures.
 
 ## Inner parts that several share
 

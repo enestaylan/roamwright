@@ -6,7 +6,13 @@
  * little under the ground at their edges, so the form rises out of the land with no seam. {@link geometry/land/earth-drowning!drowning | drowning} (earth-drowning.js) is a raised water
  * taking one as its level rises and falls. Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const rows = moundRows({ x: 0, z: 0, wide: 9, deep: 7, height: 2, ground: groundAt });
+ * layEarthRows(into, rows, (x, y, z) => [0.2 + y * 0.02, 0.15, 0.09], { smooth: true });
+ * ```
+ *
  * @level part
+ * @need heaped earth to look at: a ramp, a dam, a barrow or a drift of sand
  * @module
  */
 
