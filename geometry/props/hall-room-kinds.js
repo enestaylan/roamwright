@@ -55,7 +55,7 @@ export const HALL_SHAPES = {
     },
   },
   plantWall: {
-    takesRoom: ({ wide = 3, high = 2.4 }) => ({ wide, deep: 0.3, high, back: 0 }),
+    takesRoom: ({ wide = 3, high = 2.4 }) => ({ wide, deep: 0.4, high, back: 0 }),
     title: 'Wall of living plants',
     bars: false,
     recipe: { wall: { part: plantWall } },
