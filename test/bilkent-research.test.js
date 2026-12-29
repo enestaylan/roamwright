@@ -9,6 +9,7 @@ import { RESEARCH_PARKING } from '../examples/bilkent/data/map.js';
 import { crossings } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, BOOMS, takenAt } from '../examples/bilkent/roads.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
@@ -180,6 +181,15 @@ test('each research car park is a quarter to half full, with cars aligned to the
       ratio = parked.length / bays.length;
     assert.ok(ratio >= 0.25 && ratio <= 0.5, `row ${parking.seed}: ${parked.length} of ${bays.length}`);
     if (!parking.strip) continue;
+    for (const [line, group] of RESEARCH_PARKING) {
+      if (group !== parking) continue;
+      const strip = readMapLine(line);
+      assert.ok(
+        bays.some(({ x, z }) => insidePolygon(strip, x, z)),
+        line,
+      );
+    }
+    for (const { x, z } of bays) assert.ok(ROUND_ROADS.every(road => lineDistance(road.line, x, z) > road.width / 2));
     if (parking.slant) assert.ok(bays.length >= 9 && bays.every(bay => bay.way[0] > 0.8 && bay.way[1] < -0.06));
     else assert.ok(bays.every(({ yaw, way: [x, z] }) => Math.abs(Math.sin(yaw) * x + Math.cos(yaw) * z) < 0.001));
     for (const { points } of solidsOfCars(parked))
