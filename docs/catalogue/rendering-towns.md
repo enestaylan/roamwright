@@ -99,6 +99,17 @@ water.draw(seconds);
 
 **Gives back:** `light` gives the water the hour's sky, `draw` moves it and draws what it mirrors, once a frame before the scene. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
+## A lantern on a wall with its light on the ground, a still pool, a small flame
+
+`addLightPool` of `rendering/towns/ruins-fittings.js` ([Wholes](whole.md)). Architectural fittings and light decals for ruins and courtyards: additive radial ground light pools, small flames and iron wall lanterns. A dark still pool is `addStillPool` (rendering/water/still-pool.js).
+
+```js
+import { addFlame, addLightPool } from 'roamwright/rendering/towns/ruins-fittings.js';
+
+addLightPool(scene, { x: 1, y: 0, z: 2, radius: 4 });
+const { site } = addFlame(scene, { x: 0, y: 2.2, z: 4, size: 0.5 }); // `site` is what a page's own fire effects take
+```
+
 ## A net slung across a harbour, over a pit or under a high bridge
 
 `createSlungNet` of `rendering/towns/slung-net.js` ([Parts](part.md)). A net slung between ropes, seen from near and from far: one sheet through its knots, drawn with a card of knotted cord cut out by its alpha, so the mesh reads as netting at its own fine scale and goes thread-like with distance, rather than being built cord by cord.
@@ -112,6 +123,20 @@ const net = createSlungNet({
   index: new Uint32Array([0, 2, 1]),
 });
 ```
+
+## A paved highway with its milestones and an avenue of trees
+
+`layPavedRoad` of `rendering/towns/paved-road.js` ([Groups and places](place.md)). Scene binding for paved stone highways and roadside cedar avenues: distance-dissolved near/far flagstone paving, stone milestones and arches, and stretched instanced tree avenues with per-tree LOD dissolve handover.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { layPavedRoad } from 'roamwright/rendering/towns/paved-road.js';
+
+layPavedRoad({ road: { pts: [[-4, 24], [-4, -24]], w: 6 }, ground: groundAt, parent: scene, random: mulberry32(8), stoneMaterial: material });
+```
+
+**Gives back:** `line`, `avenueOffset`, `trees`, `hand`.
 
 ## A quarter of a town of today drawn, near and far
 
@@ -240,6 +265,34 @@ town.tick(); // once a frame
 
 **Gives back:** To be added where the world is drawn; `tick` lights the lamps with the night, once a frame.
 
+## A town that is built in detail only when somebody heads for it
+
+`createSettlementApproach` of `rendering/towns/settlement-approach.js` ([Groups and places](place.md)). Near detail built on approach. A settlement (`createTowns`) whose near meshes are not built with its land: they are asked for when the visitor heads for it, well before they could be seen, built (on workers, where the caller's builder sends them), their programs compiled, and handed to the graphics card a few at a time, so no frame is long; only then does the settlement give its far version up for them (`createSettlementSwitch` waits while it is `pending`). A journey or a scene that sets the visitor down near one waits for it (`nearDetailAt`). Once the visitor has long been far away they are let go, and built again on the next approach. A place only names how its near meshes are made (`buildOnApproach`).
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createSettlementApproach } from 'roamwright/rendering/towns/settlement-approach.js';
+
+const approach = createSettlementApproach({ camera, ground: groundAt, standing: land => land === 'world' });
+approach.approachTick(); // each frame; `buildOnApproach` tells it of a town
+```
+
+**Gives back:** `buildOnApproach(s, land, parent, make, { shown, built, sharedGeometries })`: watches settlement `s` of the land `land`, `make(holder, signal)` building its near meshes into `holder` (its promise kept with what it notes elsewhere, if anything: `{ add(), remove() }`), shown under `parent` (at once where `shown`; `built`: `{ meshes, notes }` where they stand already); `approachTick(full)`, each time the settlements are fitted to the view; `nearDetailAt(land, x, z, loading)`, the promise that every near detail seen from (x, z) stands; `whenNear(hook)`, what else a land builds near a place first (`hook(land, x, z)` gives a promise); `inReach(s, x, z)`; `expectArrival(spot, path)` and `arrivalExpected(land)`, where the visitor will be set down once the land being built stands.
+
+## A town that turns into one light mesh once I am far away
+
+`createSettlementSwitch` of `rendering/towns/settlement-switch.js` ([Groups and places](place.md)). Each settlement's near detail or its far version, by the viewer's distance: a town (`createTowns`) gives its instanced parts up for its mesh for the distance beyond its range, with a margin either way so the two do not trade places at the edge, and keeps its far version while its near detail is still being built (`pending`: `createSettlementApproach`). A viewer at rest keeps no margin, so a settlement standing still in view is drawn the same whatever way the viewer came to it.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createSettlementSwitch } from 'roamwright/rendering/towns/settlement-switch.js';
+
+const settlements = createSettlementSwitch({ camera, ground: groundAt });
+settlements.update(); // each frame
+```
+
+**Gives back:** `update()`, the settlements fitted to the view (each frame, or when the preset changes); `watch(fn)`, adds what is fitted to the view whenever they are.
+
 ## A wet street that mirrors the town over it
 
 `createWetStreetMirror` of `rendering/towns/city-wet-mirror.js` ([A world](world.md)). The street as its wet ground mirrors it: the engine's flat mirror (`planar-reflection.js`) laid at the level of the road, for the material of a town of today.
@@ -257,6 +310,22 @@ mirror.draw(0, true, 0); // before each frame: the road's height, whether it is 
 ```
 
 **Gives back:** `draw`, before each frame: `level`, the road's height in metres near the viewer; `on`, whether the ground is wet and the viewer near enough to see it. `size`, when the screen's size has changed. **Ends:** `dispose()`.
+
+## A whole town seen from far off, hundreds of buildings in a few draws
+
+`createTowns` of `rendering/towns/settlement-town.js` ([Groups and places](place.md)). A settlement's far version: its buildings as instanced unit shapes sharing its materials (walls, more walls for houses built otherwise, and roofs; gable ends in plaster of their walls' colour under roofs drawn as `eaves`), each part able to be hidden on its own while a detailed block stands over it (`createQuarterStream`), and a whole-town mesh for the distance.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createTowns } from 'roamwright/rendering/towns/settlement-town.js';
+
+const { Town } = createTowns({ shapes: createUnitShapes(), farMaterial: () => material, gableMaterial: () => material });
+const town = new Town(material, material); // what its walls and its roofs are drawn with
+town.add('box', 0, 0, 0, 8, 6, 7, 0.2, [0.7, 0.6, 0.5]); // x, y, z, breadth, height, depth, turn, colour
+town.build(scene);
+```
+
+**Gives back:** `Town(wallMaterial, roofMaterial, ...moreWalls)`: its `items` by part kind, as data a worker can build (`add`, `gableRoof`); `build(parent)` makes its instanced meshes; `buildFar(parent, roofs)` its mesh for the distance (the arrays `roofs`, or a box over every third wall); `hide(ids, on)` hides the parts `ids` (`[kind, index]`) or shows them again; `setFar(far)` shows the mesh for the distance in place of its parts. `Town.all` is `towns`. `release()` removes a town and its rows from that list and lets go what is the town's own; `Town.releaseParent(parent)` releases those raised under it, directly or within a group of its own. A wall (box or cylinder) carries its window dressing (window-dress.js's FAR_DRESS_ATTRIBUTES, instance attributes the wall material's facade reads), given to `add`; a round tower's drum (a `cyl16` dressed as one) carries its openings' plan too (window-dress.js's DRUM_DRESS_ATTRIBUTE), on the meshes of a town where one stands.
 
 ## Brick, stone, paint and asphalt for a town of today, wet or dry
 
@@ -343,6 +412,21 @@ drizzle.update(12.5, 0.8); // each frame: the clock, and how hard it rains
 
 **Gives back:** `update`, once a frame: the clock, and how hard it rains, 0 to 1. **Ends:** `dispose()`.
 
+## Field walls, sheaves and haycocks set out over farmland
+
+`scatterFarmLots` of `rendering/towns/farm-cells.js` ([Groups and places](place.md)). Puts a planned farm into the world: its walls stone by stone, and what the season has left lying in its fields.
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { scatterFarmLots } from 'roamwright/rendering/towns/farm-cells.js';
+
+const cover = []; // for a page's `createCellLod`
+const sheaf = { near: new THREE.ConeGeometry(0.4, 1.2, 12), far: new THREE.ConeGeometry(0.4, 1.2, 4) };
+const lots = new Map([['0,0', { id: 'stook', near: 60, sites: [[4, 7, 0.2, 1, 0xffffff], [9, 7, 1.1, 1, 0xffffff]] }]]);
+scatterFarmLots({ lots, shapes: { stook: sheaf }, material, ground: groundAt, parent: scene, cover });
+```
+
 ## Flags that wave on houses or on roofs
 
 `createFrontFlags` of `rendering/towns/front-flags.js` ([Parts](part.md)). Flags on their poles, moving in the wind: each cloth hangs from a pole that leans out of a wall or stands on a roof, its folds run out from the pole to its free end and it lifts with the gusts. One draw for all of them.
@@ -408,6 +492,35 @@ shade.update(sky.env.lightDir); // once a frame, before the picture
 
 **Gives back:** `update` tells whether it drew. **Ends:** `dispose()`.
 
+## Mounds with buried walls that are built only when the visitor comes near
+
+`raiseMoundRuins` of `rendering/towns/ruins-mound.js` ([Groups and places](place.md)). Two-LOD async mound-ruins streamer: raises near (full walls and sherds) and far (lighter walls alone) ruin meshes on approach via a worker pass or synchronous builder, warms their shaders and hands them to the GPU before showing them, aborting cleanly if the parent space unloads mid-build.
+
+```js
+import * as THREE from 'three';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+import { raiseMoundRuins } from 'roamwright/rendering/towns/ruins-mound.js';
+
+const walls = { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), index: new Uint16Array([0, 1, 2]) };
+const mound = raiseMoundRuins({
+  ...{ parent: scene, mound: { x: 0, z: 0, r: 20, h: 4 }, seed: 5, far: true, build: async () => ({ walls }) }, // on a worker: `createMoundRuins`
+  buildWallMesh: arrays => new THREE.Mesh(geometryOf(arrays), material),
+});
+```
+
+**Gives back:** Static group attached to `parent` immediately; meshes appear once ready.
+
+## People of a town of today lit by its street lamps
+
+`createStreetPeopleMaterial` of `rendering/towns/street-people-material.js` ([Parts](part.md)). What the people of a town of today are drawn with: their clothes by how they are sewn (clothes-surface.js), and everything about them lit by the street lamps by night.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createStreetPeopleMaterial } from 'roamwright/rendering/towns/street-people-material.js';
+
+const material = createStreetPeopleMaterial(cityUniforms());
+```
+
 ## Rocks and buildings that nobody flies into, for as long as their space stands
 
 `markSolid` of `rendering/towns/standing-solids.js` ([Groups and places](place.md)). What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids (`motion/solids/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh (`motion/solids/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solids/solid-shell.js`), so its doors, gates and courts are open. Walkers have their own walls and floors on all of them.
@@ -425,6 +538,25 @@ release('vale'); // when its space goes
 ```
 
 **Gives back:** The same.
+
+## Street lamps by the hundred that light up at dusk
+
+`createStreetLamps` of `rendering/towns/street-lamps.js` ([Groups and places](place.md)). Street lamps by the hundred, instanced: a post of iron with a lantern on it (a floor and a rim under its cap, four bars between them and the burner), the mantle glowing in each lantern, its sooty panes, and the points of light that carry the lamps' glow into the distance. By day the mantles are ash and the panes dark glass; by night (a uniform from 0 to 1) they glow.
+
+```js
+import * as THREE from 'three';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createStreetLamps } from 'roamwright/rendering/towns/street-lamps.js';
+
+const lamps = createStreetLamps({
+  ...{ lamps: [{ x: 0, y: 4, z: 0 }, { x: 18, y: 4, z: 0 }], color: new THREE.Color(1, 0.74, 0.44), pointScale: { value: 600 } },
+  uniforms: { night: { value: 1 }, time: { value: 0 }, sky: { value: new THREE.Color(0.1, 0.12, 0.2) } },
+  ...{ shapes: createUnitShapes(), postMaterial: material },
+});
+scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
+```
+
+**Gives back:** The lamps' meshes, to be added to the scene. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-town.js](../../examples/small-world-town.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -460,6 +592,35 @@ town.update(); // each frame
 ```
 
 **Gives back:** `update`, for each frame; `ready`, when every tile stands, with how many buildings. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
+## The houses round me in full, block by block, while the rest of the town stays light
+
+`createQuarterStream` of `rendering/towns/settlement-quarter.js` ([Groups and places](place.md)). A settlement's houses near the viewer, built in detail a block at a time from the house kit's specs over its far version (`createTowns`). Within near reach all kit kinds build; in the far reach only the shell builds (omitting small trim/cloth), lean when `lean` is set. Plain houses run on workers (`isPlain`), custom houses build on the page, and all blocks of a kind share one `PieceBatch` draw call.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createPieceBatch } from 'roamwright/rendering/batches/piece-batch.js';
+import { createHouseKitMaterials } from 'roamwright/rendering/towns/house-kit-meshes.js';
+import { createQuarterStream } from 'roamwright/rendering/towns/settlement-quarter.js';
+
+const { Quarter, updateQuarters } = createQuarterStream({
+  ...{ camera, ground: groundAt, houseKit: createHouseKit({ shapes: createUnitShapes() }), materials: createHouseKitMaterials() },
+  ...{ arriving: { value: 1 }, PieceBatch: createPieceBatch({ renderer, camera }), reach: { near: 80, far: null } },
+  handOver: { anyFrameDrawn: () => true, countHanded() {}, frameFull: () => false, shareLeft: () => Infinity },
+});
+updateQuarters(); // each frame
+```
+
+**Gives back:** `Quarter(town, parent, { cell, near, lean, materialOf, quadFaces })`, `updateQuarters()`, and `prepareQuarters(pos, opts)`.
+
+**Made of:**
+
+- `rendering/towns/settlement-dissolve.js`: How a settlement's blocks built in detail dissolve in over their far version, and out again when let go, batch by batch: every block finished while one batch is dissolving waits and goes in together with the next.
+- `rendering/towns/settlement-quarter-parts.js`: The blocks a quarter of a town is drawn in, and how the mesh of each is set up.
+- `rendering/towns/settlement-quarter-rest.js`: A quarter stream's blocks once the viewer is at rest: what they hold is then what lies within reach of where the viewer stands, the same whatever way it came, however many workers built the blocks, in what order and at what frame rate.
+- `rendering/towns/settlement-quarter-stage.js`: Staged veiled-arrival builder for settlement quarters: frees out-of-range departure blocks, builds wanted destination blocks across frames, pre-reserves `PieceBatch` buffers once per kind, and routes every GPU upload through `preShow.prepare(..., { uploads })` so near houses are resident on the GPU before the arrival veil lifts.
 
 ## The light of a town of today under a world's own sky, at any hour and in any weather
 
@@ -627,6 +788,23 @@ quarters.add(buildFarHouses({ boxes: [{ x: 900, z: -300, long: 24, deep: 14, tur
 
 **Gives back:** `add` takes what `buildFarHouses` gave. **Ends:** `dispose()`.
 
+## To see on the page the houses I have built with the house kit
+
+`createHouseKitMeshes` of `rendering/towns/house-kit-meshes.js` ([Parts](part.md)). A house kit's arrays as meshes: one mesh to a kind, instanced copies of them, or the cells of a cut kit as batches that cull cell by cell and are written to the graphics card a frame's share at a time.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+
+const { kitNew, genHouse } = createHouseKit({ shapes: createUnitShapes() });
+const kit = kitNew();
+genHouse(kit, { x: 0, y: 0, z: 0, w: 8, d: 7, h: 6, rot: 0, form: 'gable', rise: 2, col: [0.6, 0.5, 0.4], rc: [0.3, 0.1, 0.05], seed: 4 });
+createHouseKitMeshes().kitStatic(kit, scene);
+```
+
+**Gives back:** `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent, materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and `toCard(steps, signal)`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+
 ## Traffic on roads far off
 
 `createFarTraffic` of `rendering/towns/far-traffic.js` ([Groups and places](place.md)). Draws the traffic of `planFarTraffic`: by day small bodies that drive along the far roads, at night their lamps, white coming and red going. Two draws and no script a frame but the clock.
@@ -712,24 +890,6 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 - `rendering/towns/city-shop-dazzle-shader.js`: How loudly the shops of a town show what they have, as shader text for `city-glass.js`: pictures with light behind them over the shelves, and in the window plinths with one large thing on each, hung cards and small groups, in the shop's own colours.
 - `rendering/towns/city-shop-shader.js`: What the shops of a town of today sell, as shader text: shelves of folded clothes, tins and cartons, books, bottles, crockery, bread, flowers, shoes or lamps, a rail of clothes, instruments of music on a wall, crates of fruit, and the show in the window, all worked out by the pixel for rooms that have no geometry (`city-glass.js`).
 - `rendering/towns/city-shop-wares-shader.js`: What the shops of a square full of visitors sell, as shader text: gifts, sweets, gadgets, hot meals, scents, bags and toys, each drawn by the pixel as `city-shop-shader.js` draws loaves and shoes.
-
-## Public, without an example yet
-
-- `rendering/towns/farm-cells.js`: Puts a planned farm into the world: its walls stone by stone, and what the season has left lying in its fields.
-- `rendering/towns/house-kit-meshes.js`: A house kit's arrays as meshes: one mesh to a kind, instanced copies of them, or the cells of a cut kit as batches that cull cell by cell and are written to the graphics card a frame's share at a time.
-- `rendering/towns/paved-road.js`: Scene binding for paved stone highways and roadside cedar avenues: distance-dissolved near/far flagstone paving, stone milestones and arches, and stretched instanced tree avenues with per-tree LOD dissolve handover.
-- `rendering/towns/ruins-fittings.js`: Architectural fittings and light decals for ruins and courtyards: additive radial ground light pools, small flames and iron wall lanterns.
-- `rendering/towns/ruins-mound.js`: Two-LOD async mound-ruins streamer: raises near (full walls and sherds) and far (lighter walls alone) ruin meshes on approach via a worker pass or synchronous builder, warms their shaders and hands them to the GPU before showing them, aborting cleanly if the parent space unloads mid-build.
-- `rendering/towns/settlement-approach.js`: Near detail built on approach.
-- `rendering/towns/settlement-quarter.js`: A settlement's houses near the viewer, built in detail a block at a time from the house kit's specs over its far version (`createTowns`).
-  - `rendering/towns/settlement-dissolve.js`: How a settlement's blocks built in detail dissolve in over their far version, and out again when let go, batch by batch: every block finished while one batch is dissolving waits and goes in together with the next.
-  - `rendering/towns/settlement-quarter-parts.js`: The blocks a quarter of a town is drawn in, and how the mesh of each is set up.
-  - `rendering/towns/settlement-quarter-rest.js`: A quarter stream's blocks once the viewer is at rest: what they hold is then what lies within reach of where the viewer stands, the same whatever way it came, however many workers built the blocks, in what order and at what frame rate.
-  - `rendering/towns/settlement-quarter-stage.js`: Staged veiled-arrival builder for settlement quarters: frees out-of-range departure blocks, builds wanted destination blocks across frames, pre-reserves `PieceBatch` buffers once per kind, and routes every GPU upload through `preShow.prepare(..., { uploads })` so near houses are resident on the GPU before the arrival veil lifts.
-- `rendering/towns/settlement-switch.js`: Each settlement's near detail or its far version, by the viewer's distance: a town (`createTowns`) gives its instanced parts up for its mesh for the distance beyond its range, with a margin either way so the two do not trade places at the edge, and keeps its far version while its near detail is still being built (`pending`: `createSettlementApproach`).
-- `rendering/towns/settlement-town.js`: A settlement's far version: its buildings as instanced unit shapes sharing its materials (walls, more walls for houses built otherwise, and roofs; gable ends in plaster of their walls' colour under roofs drawn as `eaves`), each part able to be hidden on its own while a detailed block stands over it (`createQuarterStream`), and a whole-town mesh for the distance.
-- `rendering/towns/street-lamps.js`: Street lamps by the hundred, instanced: a post of iron with a lantern on it (a floor and a rim under its cap, four bars between them and the burner), the mantle glowing in each lantern, its sooty panes, and the points of light that carry the lamps' glow into the distance.
-- `rendering/towns/street-people-material.js`: What the people of a town of today are drawn with: their clothes by how they are sewn (clothes-surface.js), and everything about them lit by the street lamps by night.
 
 ## Inner parts that several share
 

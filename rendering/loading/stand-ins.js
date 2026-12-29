@@ -7,7 +7,12 @@
  * A table lists them, one row a pipeline: `[() => material, () => geometry, options]`, made only when the table is drawn, once
  * the shared materials exist, with `createPackedMaterialWarmer`'s options.
  *
+ * ```js
+ * const early = new THREE.Mesh(standInGeometry('kit'), standInMaterial({ vc: true })); // the layout of a house's walls, and what draws them
+ * ```
+ *
  * @level place
+ * @need no hitch when something is shown for the first time: its shader is built before
  * @module
  */
 import * as THREE from 'three';

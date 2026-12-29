@@ -1,7 +1,14 @@
 /**
  * What bare ground is made of, seen within a few paces: grit, and beds of small stones pressed into it.
  *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + groundGritGLSL);
+ * };
+ * ```
+ *
  * @level matter
+ * @need small stones pressed into bare earth, seen at my feet
  * @module
  */
 

@@ -7,7 +7,14 @@
  * Where the town is paved comes from a mask (`bakeGroundMask`), the lines of its avenues from {@link avenueUniforms}. A town whose houses
  * are known lays two maps over it too (the define `USE_STREETMAP`): `uStreet` (how far the nearest wall is, a sixth of a metre to one;
  * beaten earth; straw; the gutter down a lane's middle) and `uGarden` (turf, walks), both over `uStreetR`.
+ *
+ * ```js
+ * const uniforms = avenueUniforms({ along: [[0, -40, 40]] });
+ * const paving = streetSettsGLSL();
+ * ```
+ *
  * @level matter
+ * @need a town's paving of small stones, with footways along the houses
  * @module
  */
 

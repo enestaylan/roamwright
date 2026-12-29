@@ -1,7 +1,12 @@
 /**
  * Where a rider and a bicycle meet, by itself: the crowd's poses, which every page with people loads, need the places and not the bicycle.
  *
+ * ```js
+ * const { saddle, grips, pedal } = BICYCLE_AT;
+ * ```
+ *
  * @level matter
+ * @need where the feet, the hands and the seat of a cyclist belong
  * @module
  */
 

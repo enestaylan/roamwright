@@ -1,7 +1,12 @@
 /**
  * Lets the page forget a shape once the graphics card has it.
  *
+ * ```js
+ * cardOnly(geometry); // for a shape that nobody reads or changes again
+ * ```
+ *
  * @level matter
+ * @need the page to use less memory once a shape is on the graphics card
  * @module
  */
 

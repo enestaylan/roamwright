@@ -2,7 +2,12 @@
  * Melee reach: how far apart two fighters stand for a blow to land, on foot or mounted, and the lengths of the generic weapons.
  * A leaf every melee module reads, so an exchange and the coordinator that runs it do not import each other.
  *
+ * ```js
+ * const reach = weaponReach({ hold: { reach: 1.2 } }); // metres, of a long blade
+ * ```
+ *
  * @level matter
+ * @need to stand two fighters just far enough apart for a blow to land
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

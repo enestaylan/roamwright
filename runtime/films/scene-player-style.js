@@ -2,7 +2,14 @@
  * The look of a scene player's bar (`scene-player-bar.js`), apart from it, so that a page whose stylesheet has it already fetches it once.
  *
  * @module
+ *
+ * ```js
+ * const style = document.createElement('style');
+ * style.textContent = SCENE_PLAYER_CSS;
+ * ```
+ *
  * @level page
+ * @need the look of a film's bar with its play button and its line of time
  */
 import { themed, themedShare } from '../pages/page-theme.js';
 

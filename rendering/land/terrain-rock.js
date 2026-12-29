@@ -1,7 +1,13 @@
 /**
  * Bare rock on a land's ground, on slopes and on sheer faces.
  *
+ * ```js
+ * const ground = new THREE.MeshStandardMaterial();
+ * ground.onBeforeCompile = shader => (shader.fragmentShader = terrainRockGLSL + shader.fragmentShader); // its functions, for the ground's own colour to call
+ * ```
+ *
  * @level matter
+ * @need slopes too steep for grass to show rock in its beds
  * @module
  */
 

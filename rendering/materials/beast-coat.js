@@ -3,10 +3,11 @@
  * paints it hair by hair. A plain material would take the packed numbers for a light brighter than the sun.
  *
  * ```js
- * const crowds = createCrowdSystem({ scene, camera, herdMaterial: createBeastMaterial });
+ * const material = createBeastMaterial();
  * ```
  *
  * @level part
+ * @need cows and horses of a crowd that each have their own coat, with white and dark
  * @module
  */
 import * as THREE from 'three';

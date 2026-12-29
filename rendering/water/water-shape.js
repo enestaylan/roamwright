@@ -1,7 +1,12 @@
 /**
  * Open water filling a closed shoreline.
  *
+ * ```js
+ * const lake = new THREE.Mesh(waterShape([[0, 0], [30, 4], [24, 28], [-6, 20]]), material);
+ * ```
+ *
  * @level place
+ * @need a sheet of water that fills a shore I drew
  * @module
  */
 

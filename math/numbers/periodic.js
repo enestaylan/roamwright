@@ -1,7 +1,12 @@
 /**
  * Sums on a circle: phases that run from 0 to 1 and start again, and angles, always by the shorter way round.
  *
+ * ```js
+ * const turn = wrapRadians(3.1 - -3.1); // a little to the left, not nearly all the way round
+ * ```
+ *
  * @level matter
+ * @need the short way round from one angle, hour or phase to another
  * @module
  */
 

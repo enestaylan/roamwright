@@ -1,7 +1,12 @@
 /**
  * One hand gives a thing to another: reach, take it over, draw back.
  *
+ * ```js
+ * const give = createContactTransition({ duration: 1.6, pose() {}, transfer() {} });
+ * ```
+ *
  * @level part
+ * @need one hand that gives a thing to another
  * @module
  */
 

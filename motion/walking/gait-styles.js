@@ -18,7 +18,12 @@
  * And how somebody holds himself where he stands: `upright` (0 to 1: how far the knee that bears is straightened, the shoulders set back,
  * the arms let down by the sides and the chin carried as `chin` has it in the walk), nothing in the plain gait.
  *
+ * ```js
+ * const gait = resolveGait(createGait(), GAIT_STYLES.stately, 0.4);
+ * ```
+ *
  * @level matter
+ * @need somebody who marches, limps, shuffles or walks stately
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';

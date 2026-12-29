@@ -4,7 +4,13 @@
  * in her own time. A fishing boat puts out to her ground offshore and lies there at anchor through her hours, home after: she
  * goes, and comes back, while neither her berth nor her ground is in sight, or when the clock is turned. A vessel given a course sails it.
  *
+ * ```js
+ * const berth = { x: 40, y: 0, z: 8, ry: 0.2, ph: 0.4, k: 1, len: 12, beam: 4 };
+ * const hull = mooredMatrix(new THREE.Matrix4(), berth, seconds); // where she lies this moment
+ * ```
+ *
  * @level place
+ * @need a harbour full of ships that ride at their moorings
  * @module
  */
 import * as THREE from 'three';

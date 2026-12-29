@@ -6,7 +6,12 @@
  * skin as it moves. The height is read here and one pixel over to either side, which turns the surface smoothly; it fades to the
  * plain colour before a scale is no wider than a pixel, and a far animal costs what a plain one does.
  *
+ * ```js
+ * const { fragment } = hideStages(); // what `surfaceMaterial({ skin: true, hide: true })` puts in its shader
+ * ```
+ *
  * @level matter
+ * @need the skin of a frog, a seal or a beetle to shine as wet skin and shell do
  * @module
  */
 import { HIDE, PUPIL } from '../../geometry/animals/hide-tags.js';

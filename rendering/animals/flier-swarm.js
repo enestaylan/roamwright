@@ -4,7 +4,14 @@
  * flier's shape to the graphics card, shared by every swarm of a kind. A shape is handed over as its arrays: nose to +z, in metres,
  * wings spread level, `aW` at each corner how far out along its wing it lies from the hinge (0 on the body).
  *
+ * ```js
+ * const wing = { position: new Float32Array([0, 0, 0, 0.1, 0, 0.05, 0.1, 0, -0.05]), normal: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), color: new Float32Array(9).fill(0.6), aW: new Float32Array(9) };
+ * const swarm = createSwarm({ shape: bindFlierShape(wing), time: { value: 0 }, count: 12, manner: 'hop', anchors: [0, 1, 0, 2, 1.4, 1], random: mulberry32(3) });
+ * scene.add(swarm.mesh);
+ * ```
+ *
  * @level place
+ * @need butterflies or moths that hop from perch to perch
  * @module
  */
 

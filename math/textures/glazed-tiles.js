@@ -2,7 +2,14 @@
  * A picture fired on square tiles: the grout between them, a glaze that thins towards each tile's edge, no two tiles quite one
  * colour, crazing, chipped corners and lost faces that show the clay, grime low down and streaks where rain runs. Worker-safe.
  *
+ * ```js
+ * const picture = createOutlinedPainting({ width: 128, height: 128 });
+ * picture.ellipse(64, 64, 40, 30, { colour: [40, 90, 160] });
+ * const tiles = glazedTiles(picture, { noise: createNoise(3), hash: createHash(3), tile: 32 });
+ * ```
+ *
  * @level matter
+ * @need a picture on a wall of glazed tiles, crazed and chipped with age
  * @module
  */
 import { sstep } from '../numbers/scalar.js';

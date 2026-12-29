@@ -5,7 +5,13 @@
  * reaches ahead, and the pull shows in the body's pace. Both are drivers for {@link motion/people/weightless!createWeightless |
  * createWeightless}. Plain numbers, no Three.js.
  *
+ * ```js
+ * const drift = createDriftPath([[0, 0, 0, 0, 0, 0, 0], [4, 2, 1, 0, 0, 0.8, 0], [8, 2, 3, 0, 0, 1.6, 0]]); // the second, the place, the turn
+ * const { x, y, yaw } = drift(seconds, driftState());
+ * ```
+ *
  * @level matter
+ * @need a thing or a person adrift in a spaceship
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -2,7 +2,12 @@
  * The kinds of street a town of today has, as rows of numbers, and how a line of a street plan is read with them. A world adds rows
  * of its own or changes one for a single street.
  *
+ * ```js
+ * const street = streetLine({ kind: 'lane', points: [[0, 0], [80, 10]] });
+ * ```
+ *
  * @level place
+ * @need an avenue, a side street, a lane or a quay with lanes, pavements and trees of the right width
  * @module
  */
 

@@ -10,7 +10,12 @@
  *
  * Worker-safe: imports nothing of Three.js or the DOM.
  *
+ * ```js
+ * const pose = clearEyeFromObstacles({ pose: { x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 }, ground: groundAt, blockedEye: (x, y, z) => Math.hypot(x, z) < 1 });
+ * ```
+ *
  * @level world
+ * @need a visitor who travels to a named place not to land inside a wall or a tree
  * @module
  */
 

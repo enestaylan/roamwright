@@ -1,7 +1,12 @@
 /**
  * On which side of a mount its rider strikes, and how a rider turns the horse side on to the mark.
  *
+ * ```js
+ * const side = flankOf({ x: 0, z: 0, yaw: 0 }, { x: 2, z: 1 });
+ * ```
+ *
  * @level matter
+ * @need a rider who strikes on the side the enemy is on
  * @module
  */
 

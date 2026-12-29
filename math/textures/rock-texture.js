@@ -1,7 +1,14 @@
 /**
  * A tile of rock for a shader to weather a surface with: its grain, its cracks and where it has worn, one in each colour channel.
  *
+ * ```js
+ * const fill = createRockTexture(71);
+ * const pixel = [0, 0, 0];
+ * fill(0.25, 0.75, pixel); // grain, cracks, wear
+ * ```
+ *
  * @level matter
+ * @need grain, cracks and worn edges for a stone shader, in one small texture
  * @module
  */
 

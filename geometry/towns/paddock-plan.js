@@ -3,7 +3,16 @@
  * is clear (off the roads, the water, the gates' tracks and the grounds outside them), with one field gate, and those not under the
  * plough grazed by a herd. Nothing here touches a page: a world lays the walls (wall-cells.js) and the herds.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, gates: [] };
+ * const spec = { from: 20, to: 120, field: [50, 40], herds: 0.6, beasts: [{ build: 'cow', share: 1, herd: [3, 7], size: [0.9, 1.1], coats: [0x6b4a30, 0x2e2620] }] };
+ * const { walls, herds } = planPaddocks(spec, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }), {
+ *   ...{ clear: () => true, dry: () => true, ploughed: x => x > 150, ground: groundAt, hash: createHash(3), random: mulberry32(3) },
+ * });
+ * ```
+ *
  * @level place
+ * @need walled fields with cattle and sheep round a town
  * @module
  */
 

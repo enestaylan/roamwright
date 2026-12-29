@@ -3,7 +3,12 @@
  * bodies of stone-body.js have flat breaks, right for a stone one can lift; on one as high as a house those would be planes metres wide. Pure
  * arithmetic but for the shape it writes, worker-safe.
  *
+ * ```js
+ * const { position, normal } = weatheredBody(mulberry32(4), { long: 3, high: 2.2, deep: 1.6 });
+ * ```
+ *
  * @level matter
+ * @need a great old stone, rounded and eaten by the weather
  * @module
  */
 import * as THREE from 'three';

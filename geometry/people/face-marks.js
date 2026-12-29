@@ -4,7 +4,12 @@
  * The image lies on the face's own coordinates (person-head.js, `aFace`): round the head from the one ear to the other, and up it.
  * Plain numbers, so that a worker can draw it.
  *
+ * ```js
+ * const marks = faceMarks({ scars: [[-30, 20, -12, -18, 2.4]] }); // from here to there, and how wide: millimetres
+ * ```
+ *
  * @level matter
+ * @need war paint, a tattoo or a scar across a face
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -2,7 +2,13 @@
  * The look of columnar basalt and its broken stone near by: grain and grit, the joints across its columns and between them, wet
  * runs down its walls, rain standing on its floors, lichen, and frost at night. For the faces of `geometry/land/column-rock.js`.
  *
+ * ```js
+ * const basalt = columnRockMaterial({ texture });
+ * scene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 8, 6), basalt));
+ * ```
+ *
  * @level matter
+ * @need basalt columns with joints, lichen and wet runs
  * @module
  */
 

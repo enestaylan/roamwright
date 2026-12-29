@@ -38,6 +38,19 @@ const entries = unpackSearchIndex(packed); // on the page: what createWorldSearc
 
 **Gives back:** Tables of the spaces (`s`), their middles (`o`), places (`p`), kinds (`k`), targets (`t`) and references (`r`), the spots (`u`) and the entries (`e`): plain data.
 
+## A search box over my world that leads to a place by its name
+
+`createWorldSearchBox` of `runtime/search/world-search-box.js` ([A page](page.md)). Generic in-place floating world search combobox, scrollable 8-row listbox, nearest-name fallback, WAI-ARIA roles, keyboard navigation, and compact arrival banner with an "Another" action.
+
+```js
+import { createWorldSearchBox } from 'roamwright/runtime/search/world-search-box.js';
+
+const places = [{ name: 'Harbour' }];
+const box = createWorldSearchBox({ mount: document.body, search: text => places.filter(({ name }) => name.includes(text)), onPick() {} });
+```
+
+**Gives back:** `box`, `input`, `list`, `banner`, `open`, `close`, `toggle`, `isOpen`, `setQuery`, `showBanner`, `hideBanner`, `dispose`. **Ends:** `dispose()`.
+
 ## A search index gathered from the world's data, each name and each spot once
 
 `createSearchGatherer` of `runtime/search/search-index-gather.js` ([A page](page.md)). Gathers the entries of a world's search from the world's own data: one entry for a name however often it is met, and one spot for whoever stands together. For the build of a page, whose index `packSearchIndex` (`runtime/search/search-index-pack.js`) then packs.
@@ -133,7 +146,12 @@ console.log(index.search('tavrn').matches.length + index.search('mil').matches.l
 
 **Gives back:** `entries`, `byId`, `search`.
 
-## Public, without an example yet
+## The look of the search box over a world
 
-- `runtime/search/world-search-box.js`: Generic in-place floating world search combobox, scrollable 8-row listbox, nearest-name fallback, WAI-ARIA roles, keyboard navigation, and compact arrival banner with an "Another" action.
-- `runtime/search/world-search-style.js`: Lazy-injected scoped stylesheet for the floating world search box and arrival banner.
+`addWorldSearchStyle` of `runtime/search/world-search-style.js` ([A page](page.md)). Lazy-injected scoped stylesheet for the floating world search box and arrival banner. Uses no backdrop blur or blend modes over the 3D scene; it has the page's look (`runtime/pages/page-theme.js`), or one of its own by `--ws-*` custom properties.
+
+```js
+import { addWorldSearchStyle } from 'roamwright/runtime/search/world-search-style.js';
+
+addWorldSearchStyle(document);
+```

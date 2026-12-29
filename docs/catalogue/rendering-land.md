@@ -128,6 +128,32 @@ worldGroup.add(paintedLand({ ...land, dots, size: 64, sheet: [900, Math.log(11),
 
 **Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
 
+## A land seen from above without the pattern of a repeated tile
+
+`panelAtlasGLSL` of `rendering/land/landscape-grain.js` ([Matter and motion](matter.md)). Ground textures without the pattern a repeat leaves when a land is seen from above.
+
+```js
+import { panelAtlasGLSL } from 'roamwright/rendering/land/landscape-grain.js';
+
+material.onBeforeCompile = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', panelAtlasGLSL(4));
+};
+```
+
+**Gives back:** Fragment replacement for Three's map chunk.
+
+## A land that goes on past the edge of its map, and does not end in streaks
+
+`outerCountryGLSL` of `rendering/land/sheet-edge.js` ([Matter and motion](matter.md)). The ground past the edge of a land's sheet, as steps of the ground's shader. A map read past its edge repeats its last texel to the horizon, as streaks; these blur it, let its tones wander aside, and give the ground over to the look the land has along its edge, to a belt of dunes, or to its beach where the edge is a shore.
+
+```js
+import { outerCountryGLSL } from 'roamwright/rendering/land/sheet-edge.js';
+
+const step = outerCountryGLSL({ farmsTo: [26, 48], woodsTo: [90, 170], hasIce: false });
+```
+
+**Gives back:** The step's GLSL.
+
 ## A land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge
 
 `createSheetGround` of `rendering/land/sheet-ground.js` ([Parts](part.md)). The ground of a land read from its sheet's maps, in one material: sand, scrub, cracked hardpan, salt crust, irrigated fields, towns laid out street by street, tels in their layers, bare rock and scree, the sea's shore and bed, dust and the wet after rain, and past the sheet's edge the look of its border, a belt of dunes, or a wild country running on to the haze.
@@ -201,6 +227,23 @@ prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
 
+## A patch of trodden earth, mud or a stain laid over the ground
+
+`createGroundDrape` of `rendering/land/ground-drape.js` ([Parts](part.md)). Draped ground-patch material and mesh binder: compiles the procedural surface shader for trodden earth (scuffs, hoof/foot prints, wandering wheel ruts, flat dung), dried cracked clay plates, pooled stains and forest-floor leaf/needle litter, and meshes gathered patches together with instanced loose stones and droppings.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createGroundDrape } from 'roamwright/rendering/land/ground-drape.js';
+
+const { drape, groundPatches } = createGroundDrape();
+const patches = groundPatches();
+await drape(patches, { x0: 0, z0: 0, Y: groundAt }, mulberry32(23), 0, 6, 8, 5, [0.42, 0.36, 0.28]); // its middle, its breadth and depth, its colour
+patches.mesh(scene);
+```
+
+**Gives back:** `groundPatches`, `drape`, `drapeShaped`, `patchSurface`, `pebbleGeometry`.
+
 ## A river's gorge with walls of rock, drifting ice and a bridge from rim to rim
 
 `raiseGorge` of `rendering/land/gorge-works.js` ([Groups and places](place.md)). What a land's cells are too broad to draw of a river's gorge: a rock face on each of its walls from under the water to the rim, ice floes that ride its water, and one great stone arch for each road that crosses it.
@@ -262,6 +305,35 @@ createStrewnPaving({ groundAt: () => 0, weeds: [{ line: [[-900, 9], [900, 9]], e
 
 **Gives back:** `count` is how many things lie there. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
+## A street that climbs a hill in steps
+
+`laySteppedStreets` of `rendering/land/stepped-streets.js` ([Groups and places](place.md)). Streets that climb in steps, laid over the land: the paving of their treads and the stones at their edges, two draws a street, and how high one stands there.
+
+```js
+import * as THREE from 'three';
+import { laySteppedStreets } from 'roamwright/rendering/land/stepped-streets.js';
+import { createStreetSurfaces } from 'roamwright/rendering/land/street-surfaces.js';
+
+const earth = createStreetSurfaces().earth;
+const streets = [{ line: [[-20, 0], [20, 0]], width: 4, riser: 0.16, surface: earth }];
+const heightAt = laySteppedStreets({ streets, parent: scene, ground: (x, z) => 0.1 * x, size: 100, stone: new THREE.Color(0x958b7a) });
+```
+
+**Gives back:** How high one stands: on a tread, or on the land.
+
+## A town's paving of small stones, with footways along the houses
+
+`avenueUniforms` of `rendering/land/street-setts.js` ([Matter and motion](matter.md)). The paving of a town laid on a land's own ground, as steps of the ground's shader: setts laid by hand in swaying courses, flagged footways along the house fronts of its broad avenues with a gutter at their edge, the ruts of the carts, stretches dug up and relaid, courtyards of beaten earth, straw round the stalls; and gardens with turf and gravel walks. Near by each stone is told from the next; further off they go over into their mean, so nothing shimmers.
+
+```js
+import { avenueUniforms, streetSettsGLSL } from 'roamwright/rendering/land/street-setts.js';
+
+const uniforms = avenueUniforms({ along: [[0, -40, 40]] });
+const paving = streetSettsGLSL();
+```
+
+**Gives back:** The uniforms `uAvenues`, `uCrossings` and `uCrossingsLean`.
+
 ## A whole land's ground: turf, rock, fields, trails, a paved town, a camp, a lake's shore, and the plain past its border
 
 `createSettledGround` of `rendering/land/settled-ground.js` ([Parts](part.md)). The ground of a settled country in one material: turf and scree in the colours its mesh carries, bare rock on its steeps, farmland, dry washes and herds' trails, a paved town with its gardens and lamps, a camp, the shore and the bottom of a lake, and the same plain running on past the border to the haze. Every part but the grain and the cover is laid only where a world gives it.
@@ -285,6 +357,112 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
 ```
 
 **Gives back:** The ground's plain material; `bed`, for the bottom of a lake; `materialFor({ fields, trails, camp })`, the material of a piece that reaches those parts; `past()`, the materials of the plain past the border, near and far; and `patch(step, key)`, which adds a step to the shader of the ground and of all its variants (`patchLandMaterial`).
+
+## A wide ground whose texture does not repeat before the eye
+
+`groundGrainGLSL` of `rendering/land/ground-grain.js` ([Matter and motion](matter.md)). The grain of a wide ground, as the first step of its shader's colour: one texture of soil read at three scales and on two lattices turned against it, so that its repeat never shows, neither underfoot nor from the air. It leaves `d1`, `d2` and `d3` (the fine, middle and broad grain), `dryness` (how parched the reach is) and `turned` for the steps after it, and `uvDx`, `uvDy`, `groundX` and `groundY`, how far the texture and the ground run across a pixel, taken before any branch so that a reading left out leaves the others' filtering exact.
+
+```js
+import { groundGrainGLSL } from 'roamwright/rendering/land/ground-grain.js';
+
+const step = groundGrainGLSL({ half: 450 }); // for a land 900 metres wide
+```
+
+**Gives back:** The step's GLSL, for the start of a `map_fragment` layer.
+
+## Basalt columns with joints, lichen and wet runs
+
+`columnRockMaterial` of `rendering/land/column-rock-material.js` ([Matter and motion](matter.md)). The look of columnar basalt and its broken stone near by: grain and grit, the joints across its columns and between them, wet runs down its walls, rain standing on its floors, lichen, and frost at night. For the faces of `geometry/land/column-rock.js`.
+
+```js
+import * as THREE from 'three';
+import { columnRockMaterial } from 'roamwright/rendering/land/column-rock-material.js';
+
+const basalt = columnRockMaterial({ texture });
+scene.add(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 8, 6), basalt));
+```
+
+## Cliffs of layered rock over a whole land, with overhangs and ledges
+
+`createStrataCliffs` of `rendering/land/strata-cliffs.js` ([Groups and places](place.md)). Cliffs of bedded rock over a whole land, tile by tile, finer near the eye.
+
+```js
+import * as THREE from 'three';
+import { createStrataField } from 'roamwright/geometry/land/strata-field.js';
+import { createStrataTiles } from 'roamwright/geometry/land/strata-tiles.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createStrataCliffs } from 'roamwright/rendering/land/strata-cliffs.js';
+
+const [cells, spacing] = [32, 4];
+const field = createStrataField({ seed: 11, cells, spacing });
+const cliffs = createStrataCliffs({
+  ...{ field, tiles: createStrataTiles({ size: cells * spacing, ...field }), half: (cells * spacing) / 2, terrain: groundAt, camera, parent: scene },
+  heights: { data: new Float32Array((cells + 1) ** 2), side: cells, spacing }, // the land's own ground
+  material: () => ({ material, depth: new THREE.MeshDepthMaterial() }),
+});
+```
+
+**Gives back:** `begin()`: shapes the rock and begins the coarse level of every tile, as soon as the ground is coloured; `planned()`: the promise of the plan; `build()`: the promise of the coarse level's meshes, begun once the plan stands; `update()`: each frame's choice of levels and slice of building; `busy()`: whether a box is being built; `ground(x, z)`: the rock's surface where a cliff stands proud of the terrain, else the terrain's height.
+
+## Cobbles, field stones or a rutted earth track for a village's roads
+
+`createStreetSurfaces` of `rendering/land/street-surfaces.js` ([Matter and motion](matter.md)). What the streets of a small place are made of: cobbles in rows, stones as they were found, trodden earth, and earth with the ruts of carts in it, for ribbons laid over the ground (`layRoads`).
+
+```js
+import { createStreetSurfaces } from 'roamwright/rendering/land/street-surfaces.js';
+
+const { cobbles, earth } = createStreetSurfaces(); // each its material and its tone
+```
+
+**Gives back:** Each surface's material, with the colour of the soil it lies on, and the colour of the grass beside a street; `ruts` is made when it is first asked for.
+
+## Earth roads and foot trails that follow the ground from place to place
+
+`layRoads` of `rendering/land/road-ribbons.js` ([Groups and places](place.md)). Earth roads and foot trails as strips laid over the ground.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { layRoads } from 'roamwright/rendering/land/road-ribbons.js';
+
+const road = { w: 4, pts: [[-30, 0], [0, 5], [30, -4]] };
+const [mesh] = layRoads({
+  ...{ roads: [road], parent: scene, ground: groundAt, material: () => material },
+  ...{ soil: () => ({ r: 0.3, g: 0.24, b: 0.17 }), verge: () => ({ r: 0.2, g: 0.25, b: 0.1 }) },
+});
+```
+
+**Gives back:** The roads' meshes, in the order of the roads.
+
+## Fallen stones and blocks at the foot of a cliff
+
+`meshTalusStones` of `rendering/land/strata-talus.js` ([Groups and places](place.md)). The broken stone at the foot of a cliff, copied from a few shapes.
+
+```js
+import * as THREE from 'three';
+import { planTalusStones } from 'roamwright/geometry/land/strata-talus.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { meshTalusStones } from 'roamwright/rendering/land/strata-talus.js';
+
+const stone = new THREE.DodecahedronGeometry(1),
+  shapes = { stone: [stone, stone], block: [stone, stone] }; // each near and far
+const cover = new Uint8Array(33 * 33).fill(200); // how deep the fan lies at each point of the land's grid
+const plan = planTalusStones({ size: 64, grid: { x0: -32, z0: -32, spacing: 2, stride: 33 }, cover, ground: groundAt, random: mulberry32(3) });
+meshTalusStones({ plan, shapes, material, parent: scene, cells: [], groundTint: (cell, out) => out.splice(0, 3, 120, 110, 100) });
+```
+
+## Flagstones and beaten earth in a town's streets, light under its lanterns
+
+`nearestTownGLSL` of `rendering/land/town-streets.js` ([Matter and motion](matter.md)). The ground of towns laid out street by street, as steps of the ground's shader: flagstones in courses where a town is paved, beaten earth with its ruts in the lanes, blown sand over buried ways, pools of lantern light by night, and the trodden earth and rough setts round a town that has no plan. The plans lie side by side in one atlas, each in its own town's frame: paving in red, beaten earth in green, lantern light in blue, and alpha within the walls. A pixel looks on one plan alone, that of the town nearest its triangle.
+
+```js
+import { createStreetAtlas, nearestTownGLSL } from 'roamwright/rendering/land/town-streets.js';
+
+const atlas = createStreetAtlas(2); // room for two towns
+const step = nearestTownGLSL(2);
+```
+
+**Gives back:** The step's GLSL.
 
 ## Footprints, scorched and bloodied earth
 
@@ -365,6 +543,46 @@ const probe = createHeightProbe(renderer, scene, { layer: 9, size: 32, above: 11
   top = await probe.measure(0, 0, 0, 12);
 ```
 
+## Low bushes over a whole landscape seen from the air
+
+`landscapeCover` of `rendering/land/landscape-cover.js` ([Groups and places](place.md)). Low growth over a whole landscape in one draw, for a land seen from the air or as a model.
+
+```js
+import * as THREE from 'three';
+import { landscapeCover } from 'roamwright/rendering/land/landscape-cover.js';
+
+const hills = new THREE.PlaneGeometry(200, 200, 8, 8).rotateX(-Math.PI / 2);
+const bushes = landscapeCover(hills, new THREE.SphereGeometry(), material, { centerX: 0, centerZ: 0, count: 40, radius: 2 });
+```
+
+**Gives back:** Static cover, or null for an empty area.
+
+## No grass where a camp's floor or a road has been laid
+
+`createLaidFloors` of `rendering/land/laid-floors.js` ([Parts](part.md)). The floors laid over a land: where trodden earth, a dried pan or a camp's ground lies, and whether it is there to be seen, so that what grows on the land keeps off it. A set lays its own floor as it is raised and takes it away with it; nothing that grows need be told how wide a set is.
+
+```js
+import { createLaidFloors } from 'roamwright/rendering/land/laid-floors.js';
+
+const floors = createLaidFloors(); // give it to `createGroundDrape` as `floors`
+floors.sync(); // each frame
+const isBare = floors.covers(12, -4, 0.5); // no tuft is to stand here
+```
+
+**Gives back:** - `lay(mesh, floors)`: `mesh` holds these floors, flat numbers four to a floor: its middle's x and z and its radii along them, in world metres. They count while it is shown, and are let go of with it. - `covers(x, z, pick)`: whether a floor lies at (x, z), thinning in from its rim by `pick`, the asker's own number in [0, 1). - `sync()`: called each frame by whoever asks, looks now and then which floors have come and gone. - `watch(changed)`: `changed(x0, z0, x1, z1)` is called for the box of floors that came or went; returns how to stop it.
+
+## Old blue ice with cracks inside it and snow on top
+
+`createIceSheetTexture` of `rendering/land/ice-material.js` ([Matter and motion](matter.md)). Procedural weathered glacial ice material (`MeshStandardMaterial` patched via `onBeforeCompile`): refracted internal crack layers, milky cloud, surface rime, dirt/stain vertex-colour channels, derivative micro-relief cups, internal blue-cyan glow, optional height-based mist fade, and a transparent clear-ice variant.
+
+```js
+import * as THREE from 'three';
+import { createIceMaterial, createIceSheetTexture } from 'roamwright/rendering/land/ice-material.js';
+
+const ice = createIceMaterial({ sheet: createIceSheetTexture({ size: 64 }) });
+scene.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3, 4), ice));
+```
+
 ## Open country in one mesh: turf, bare ground and rock, near by and from the air
 
 `createCountryGroundMaterial` of `rendering/land/country-ground-material.js` ([Matter and motion](matter.md)). The ground of a stretch of open country, one mesh in its vertices' colours: grain and grit underfoot, plants where it is green, bare rock where it is too steep for earth to lie, and the clouds' shadows over all of it.
@@ -378,6 +596,55 @@ const { uniforms, packedShadowGLSL } = createCloudField(),
   grain = new DataTexture(new Uint8Array(4), 1, 1),
   ground = createCountryGroundMaterial({ grain, clouds: { uniforms, shadeGLSL: packedShadowGLSL } });
 ```
+
+## Open ground in the colours I gave its points, with a little grain
+
+`createOpenGroundMaterial` of `rendering/land/open-ground.js` ([Matter and motion](matter.md)). Turf, soil and rock drawn in the colours their vertices carry, with a grain of their own near by.
+
+```js
+import * as THREE from 'three';
+import { createOpenGroundMaterial } from 'roamwright/rendering/land/open-ground.js';
+
+const ground = new THREE.Mesh(geometry, createOpenGroundMaterial());
+```
+
+## Paved streets and squares: flagstones, cobbles, puddles in the rain
+
+`createPavedGroundMaterial` of `rendering/land/paved-ground.js` ([Matter and motion](matter.md)). Procedural paved-ground shader material: stone-by-stone ringed flagstone plazas, coursed flagstone streets with central foot-wear bands, and cobblestone fills with optional beaten-earth patches and after-rain standing puddles. Sub-pixel stones, joints and crowns anti-alias smoothly via `fwidth`.
+
+```js
+import * as THREE from 'three';
+import { createPavedGroundMaterial } from 'roamwright/rendering/land/paved-ground.js';
+
+const paving = createPavedGroundMaterial({ rings: [{ x: 0, z: 0, r: 9, ring: 1.4 }], strips: [{ x0: -4, z0: -22, x1: 4, z1: 22, len: 1.2, course: 0.9, along: 'z', wear: 1.8 }], wet: 0.6 });
+scene.add(new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), paving));
+```
+
+**Shown by:** [scenes.js](../../examples/scenes.js).
+
+## Rock that glitters: crystal, dark volcanic glass, wet stone in a cave
+
+`createCrystalMaterial` of `rendering/land/rock-materials.js` ([Matter and motion](matter.md)). Specialized rock and mineral materials for subterranean and geological sets.
+
+```js
+import * as THREE from 'three';
+import { createCrystalMaterial, createWetStoneMaterial } from 'roamwright/rendering/land/rock-materials.js';
+
+const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), createCrystalMaterial());
+const wall = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 1), createWetStoneMaterial());
+```
+
+## Rock that shows on the steep sides of my hills
+
+`bareRockGLSL` of `rendering/land/bare-rock.js` ([Matter and motion](matter.md)). Bare rock coming through a land's ground where it is too steep for earth to lie, as a step of the ground's shader: the rock of `terrain-rock.js` in the land's own colours, its edge with the turf wandering with the ground's grain, and thin earth and grit at its foot. The step stands in a ground's `map_fragment` layer, where `d1`, `d2` and `d3` are the fine, middle and broad grain, `gTH` is the height of the relief, `steep` how much of the place is rock, and `diffuseColor` the ground's colour.
+
+```js
+import { bareRockGLSL } from 'roamwright/rendering/land/bare-rock.js';
+
+const step = bareRockGLSL('groundNormal', { bedded: true }); // for the ground's shader
+```
+
+**Gives back:** The step's GLSL.
 
 ## Rocks or things strewn over whatever ground a scene is shown on
 
@@ -399,6 +666,30 @@ clearing.userData.tick(); // each frame it is shown
 
 **Gives back:** With its `userData.tick`.
 
+## Rubble on the steep sides of a town's mound
+
+`MOUND_FLANKS` of `rendering/land/mound-flanks.js` ([Matter and motion](matter.md)). The flanks of ground that people have heaped up, as a step of the ground's shader: rubble and packed earth on the steep ground within a town's walls, the sides of a dug ditch and its bank, and the layers of a tel, a mound of towns built one on another: mud brick in courses, the fill of fallen walls, pale ash and a dark burnt floor, each thinning out along the face, with dust washed down over them.
+
+```js
+import { MOUND_FLANKS } from 'roamwright/rendering/land/mound-flanks.js';
+
+material.onBeforeCompile = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + MOUND_FLANKS);
+};
+```
+
+## Sand with the wind's ripples, dust and dry pans on a wide ground
+
+`sheetGrainGLSL` of `rendering/land/sheet-surface.js` ([Matter and motion](matter.md)). The soil of a ground read from a land's sheet, as steps of the ground's shader: its grain at three scales, blown sand with the wind's ripples on it, dry tussocks, hardpan dried into plates, salt with its ridged crust, bare rock with its scree, and dust running over it in a storm. `sheet-ground.js` lays them in order; each reads what those before it leave.
+
+```js
+import { WIND_RIPPLES, dustVeilGLSL, sheetGrainGLSL } from 'roamwright/rendering/land/sheet-surface.js';
+
+const steps = sheetGrainGLSL() + WIND_RIPPLES + dustVeilGLSL();
+```
+
+**Gives back:** The step's GLSL.
+
 ## Scree, grit and pebbles on a rock, seen from near by only
 
 `createLooseStones` of `rendering/land/loose-stones.js` ([Parts](part.md)). The small stones that lie on a rock (`restStones`), drawn only as far as each is seen: a stone comes in over the last part of its reach, growing.
@@ -417,6 +708,30 @@ loose.update(camera.position); // each frame: the camera's place in the group's 
 ```
 
 **Gives back:** `solidFaces` gives the faces of those as large as `least`, laid as they lie, for the ground that is walked on.
+
+## Slopes too steep for grass to show rock in its beds
+
+`terrainRockGLSL` of `rendering/land/terrain-rock.js` ([Matter and motion](matter.md)). Bare rock on a land's ground, on slopes and on sheer faces.
+
+```js
+import * as THREE from 'three';
+import { terrainRockGLSL } from 'roamwright/rendering/land/terrain-rock.js';
+
+const ground = new THREE.MeshStandardMaterial();
+ground.onBeforeCompile = shader => (shader.fragmentShader = terrainRockGLSL + shader.fragmentShader); // its functions, for the ground's own colour to call
+```
+
+## Small stones pressed into bare earth, seen at my feet
+
+`groundGritGLSL` of `rendering/land/ground-grit.js` ([Matter and motion](matter.md)). What bare ground is made of, seen within a few paces: grit, and beds of small stones pressed into it.
+
+```js
+import { groundGritGLSL } from 'roamwright/rendering/land/ground-grit.js';
+
+material.onBeforeCompile = shader => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + groundGritGLSL);
+};
+```
 
 ## The country and the sea past a land's edge, as meshes
 
@@ -463,6 +778,18 @@ import { layDarkMouths } from 'roamwright/rendering/land/dark-mouths.js';
 const pit = placesOnArc({ count: 8, radius: 3, middle: [12, 4] }), cellar = [[0, 0], [5, 0], [5, 3], [0, 3]];
 layDarkMouths(scene, [pit, cellar], { builder: new GeometryBuilder(), groundAt: (x, z) => 0.1 * Math.sin(x) });
 ```
+
+## The ground that splits open and glows
+
+`createGroundCracks` of `rendering/land/ground-cracks.js` ([Parts](part.md)). Cracks splitting the ground outward from a point, drawn by the ground's own lighting: `groundCrackGeometry` binds the arrays of `geometry/land/ground-cracks.js`; `createGroundCrackMaterial` draws each crack only as far as it has run (`front`, metres from the point) and glows hot in its gash behind the front, cooling to dark (`heat`); `createGroundCracks` assembles a mesh with its two uniform handles.
+
+```js
+import { createGroundCracks } from 'roamwright/rendering/land/ground-cracks.js';
+
+const cracks = createGroundCracks({ parent: scene });
+```
+
+**Gives back:** `mesh`, `geometry`, `material`, `front`, `heat`, `dispose`. **Ends:** `dispose()`.
 
 ## The ground, waters and streets of a place from its map, drawn
 
@@ -533,6 +860,18 @@ const rock = createTornRock({}, { noise: createNoise(7), seed: 7 }).whole(); // 
 scene.add(tornRockMesh(rock, columnRockMaterial({ texture }))); // the grain of its stone
 ```
 
+## Tufts, grit and small plants on the ground near by, drawn by the shader
+
+`groundCoverGLSL` of `rendering/land/ground-cover.js` ([Matter and motion](matter.md)). What lies on a ground's soil within a few score metres of the eye, as steps of the ground's shader: the finest grain and its relief, tufts and grit where the land's cover map has plants, bare soil or scree, the bottom of a lake under its water, and the light of lamps. The steps stand in a `map_fragment` layer after `groundGrainGLSL` (`ground-grain.js`).
+
+```js
+import { groundCoverGLSL } from 'roamwright/rendering/land/ground-cover.js';
+
+const step = groundCoverGLSL({ points: 512, size: 900 });
+```
+
+**Gives back:** The step's GLSL.
+
 ## Watered fields drawn on the ground, flooded, sprouting, ripe or fallow
 
 `createIrrigatedFieldSurface` of `rendering/land/irrigated-field-surface.js` ([Parts](part.md)). The look of watered fields (flooded, sprouting, ripe, fallow) on the ground's material, parcel by parcel.
@@ -596,31 +935,3 @@ const country = createWildCountry({ noise: createNoise(7) }),
 ```
 
 **Gives back:** GLSL that declares `uniform sampler2DArray uWildMap`, `uniform sampler2D uWildGrain` and `vec3 wildCountry(vec2 at, vec3 ground, float px, float farmed)`: the ground's colour at world X and Z `at`, in linear light, `ground` its own, `px` the metres a pixel spans and `farmed` how much of its farms lies there, 0 to 1.
-
-## Public, without an example yet
-
-- `rendering/land/bare-rock.js`: Bare rock coming through a land's ground where it is too steep for earth to lie, as a step of the ground's shader: the rock of `terrain-rock.js` in the land's own colours, its edge with the turf wandering with the ground's grain, and thin earth and grit at its foot.
-- `rendering/land/column-rock-material.js`: The look of columnar basalt and its broken stone near by: grain and grit, the joints across its columns and between them, wet runs down its walls, rain standing on its floors, lichen, and frost at night.
-- `rendering/land/ground-cover.js`: What lies on a ground's soil within a few score metres of the eye, as steps of the ground's shader: the finest grain and its relief, tufts and grit where the land's cover map has plants, bare soil or scree, the bottom of a lake under its water, and the light of lamps.
-- `rendering/land/ground-cracks.js`: Cracks splitting the ground outward from a point, drawn by the ground's own lighting: `groundCrackGeometry` binds the arrays of `geometry/land/ground-cracks.js`; `createGroundCrackMaterial` draws each crack only as far as it has run (`front`, metres from the point) and glows hot in its gash behind the front, cooling to dark (`heat`); `createGroundCracks` assembles a mesh with its two uniform handles.
-- `rendering/land/ground-drape.js`: Draped ground-patch material and mesh binder: compiles the procedural surface shader for trodden earth (scuffs, hoof/foot prints, wandering wheel ruts, flat dung), dried cracked clay plates, pooled stains and forest-floor leaf/needle litter, and meshes gathered patches together with instanced loose stones and droppings.
-- `rendering/land/ground-grain.js`: The grain of a wide ground, as the first step of its shader's colour: one texture of soil read at three scales and on two lattices turned against it, so that its repeat never shows, neither underfoot nor from the air.
-- `rendering/land/ground-grit.js`: What bare ground is made of, seen within a few paces: grit, and beds of small stones pressed into it.
-- `rendering/land/ice-material.js`: Procedural weathered glacial ice material (`MeshStandardMaterial` patched via `onBeforeCompile`): refracted internal crack layers, milky cloud, surface rime, dirt/stain vertex-colour channels, derivative micro-relief cups, internal blue-cyan glow, optional height-based mist fade, and a transparent clear-ice variant.
-- `rendering/land/laid-floors.js`: The floors laid over a land: where trodden earth, a dried pan or a camp's ground lies, and whether it is there to be seen, so that what grows on the land keeps off it.
-- `rendering/land/landscape-cover.js`: Low growth over a whole landscape in one draw, for a land seen from the air or as a model.
-- `rendering/land/landscape-grain.js`: Ground textures without the pattern a repeat leaves when a land is seen from above.
-- `rendering/land/mound-flanks.js`: The flanks of ground that people have heaped up, as a step of the ground's shader: rubble and packed earth on the steep ground within a town's walls, the sides of a dug ditch and its bank, and the layers of a tel, a mound of towns built one on another: mud brick in courses, the fill of fallen walls, pale ash and a dark burnt floor, each thinning out along the face, with dust washed down over them.
-- `rendering/land/open-ground.js`: Turf, soil and rock drawn in the colours their vertices carry, with a grain of their own near by.
-- `rendering/land/paved-ground.js`: Procedural paved-ground shader material: stone-by-stone ringed flagstone plazas, coursed flagstone streets with central foot-wear bands, and cobblestone fills with optional beaten-earth patches and after-rain standing puddles.
-- `rendering/land/road-ribbons.js`: Earth roads and foot trails as strips laid over the ground.
-- `rendering/land/rock-materials.js`: Specialized rock and mineral materials for subterranean and geological sets.
-- `rendering/land/sheet-edge.js`: The ground past the edge of a land's sheet, as steps of the ground's shader.
-- `rendering/land/sheet-surface.js`: The soil of a ground read from a land's sheet, as steps of the ground's shader: its grain at three scales, blown sand with the wind's ripples on it, dry tussocks, hardpan dried into plates, salt with its ridged crust, bare rock with its scree, and dust running over it in a storm.
-- `rendering/land/stepped-streets.js`: Streets that climb in steps, laid over the land: the paving of their treads and the stones at their edges, two draws a street, and how high one stands there.
-- `rendering/land/strata-cliffs.js`: Cliffs of bedded rock over a whole land, tile by tile, finer near the eye.
-- `rendering/land/strata-talus.js`: The broken stone at the foot of a cliff, copied from a few shapes.
-- `rendering/land/street-setts.js`: The paving of a town laid on a land's own ground, as steps of the ground's shader: setts laid by hand in swaying courses, flagged footways along the house fronts of its broad avenues with a gutter at their edge, the ruts of the carts, stretches dug up and relaid, courtyards of beaten earth, straw round the stalls; and gardens with turf and gravel walks.
-- `rendering/land/street-surfaces.js`: What the streets of a small place are made of: cobbles in rows, stones as they were found, trodden earth, and earth with the ruts of carts in it, for ribbons laid over the ground (`layRoads`).
-- `rendering/land/terrain-rock.js`: Bare rock on a land's ground, on slopes and on sheer faces.
-- `rendering/land/town-streets.js`: The ground of towns laid out street by street, as steps of the ground's shader: flagstones in courses where a town is paved, beaten earth with its ruts in the lanes, blown sand over buried ways, pools of lantern light by night, and the trodden earth and rough setts round a town that has no plan.

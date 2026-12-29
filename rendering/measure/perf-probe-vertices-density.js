@@ -2,7 +2,12 @@
  * Screen-space triangle density for the opt-in vertex probe. The arithmetic is kept apart from the material trials so its
  * projected-area definition can be tested without a renderer.
  *
+ * ```js
+ * const row = projectTriangleDensity(new THREE.Mesh(geometry, material), camera, { width: 1280, height: 720 });
+ * ```
+ *
  * @level page
+ * @need how many of a mesh's triangles are smaller than a pixel
  * @module
  */
 

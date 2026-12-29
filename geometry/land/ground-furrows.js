@@ -4,7 +4,12 @@
  * between two low lips of the dust it pushed aside, laid along a path on the ground and broken now and then where what was
  * dragged lifted or rolled. Its lips and groove are shaped across it, so they catch the light as low relief. Worker-safe.
  *
+ * ```js
+ * const tracks = groundFurrowArrays({ path: [[0, 0], [3, 1], [7, 0]], ground: groundAt, random: mulberry32(6) });
+ * ```
+ *
  * @level part
+ * @need the tracks of something dragged through the dust: a body, a boat, a log
  * @module
  */
 

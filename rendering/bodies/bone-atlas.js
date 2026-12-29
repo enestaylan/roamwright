@@ -1,7 +1,13 @@
 /**
  * Draws a whole cast's skins from one texture of bones, so that a crowded scene sends its bones once a frame and not once a figure.
  *
+ * ```js
+ * const cast = [0, 1].map(() => createJointedFigure({ joints: { body: [[0, 1, 0], null] }, geometry, material }).group);
+ * const atlas = createBoneAtlas(cast, () => Math.floor(seconds * 60)); // null for a single one, which needs none
+ * ```
+ *
  * @level matter
+ * @need a scene with a large cast that sends all its bones to the card at once
  * @module
  */
 

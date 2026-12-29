@@ -2,7 +2,15 @@
  * The dark spot under whatever stands on the ground, in one draw for them all: without it a foot seems to float where the sun's shadow
  * is too coarse to hold it down.
  *
+ * ```js
+ * const shades = createFootShadows({ scene });
+ * shades.begin(); // each frame
+ * shades.add(1, 0, 2, 0.5, 0, 1); // x, y, z, how broad, how far off squared, how dark
+ * shades.end();
+ * ```
+ *
  * @level part
+ * @need feet, wheels and table legs that seem to float over the ground
  * @module
  */
 

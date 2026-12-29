@@ -1,7 +1,15 @@
 /**
  * Moves the parts of a stage set (doors, lifts, wheels) along a few given places.
  *
+ * ```js
+ * const bridge = new THREE.Group();
+ * const motion = createSetMotion(1, pose => (bridge.rotation.x = pose[0]));
+ * motion.play([[0, -1.4], [4, 0]]); // from up to down in four seconds
+ * motion.tick(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need a door, a lift or a drawbridge that moves through set places
  * @module
  */
 

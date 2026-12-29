@@ -11,7 +11,12 @@
  * key from the ground's key, so a patch laid into the ground later ({@link patchLandMaterial}: maps baked while the land is
  * already drawn) reaches every variant made from it. A patch lets go of the programs the ground and its variants had before.
  *
+ * ```js
+ * patchLandMaterial(material, shader => (shader.uniforms.uScorch = { value: 1 }), '-scorched');
+ * ```
+ *
  * @level matter
+ * @need scorched earth or snow laid over a ground that is made already
  * @module
  */
 

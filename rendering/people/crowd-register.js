@@ -3,7 +3,13 @@
  * assigns seeded tints, caches static ground heights, and appends the group to a world's crowd list,
  * either synchronously (`registerCrowd`) or paced across frames (`registerCrowdPaced`).
  *
+ * ```js
+ * const crowds = [];
+ * registerCrowd(crowds, [{ ax: 0, az: 0, bx: 20, bz: 4, sp: 1.1 }], { tones: [0x667788], x: 10, z: 2, range: 120, kind: 'city', groundAt });
+ * ```
+ *
  * @level place
+ * @need a list of people I placed, given to the crowd that draws them
  * @module
  */
 

@@ -143,6 +143,18 @@ assert.equal(drawnRatio(1366, 768, 1, limit), 1);
 
 **Gives back:** `width`, `height`.
 
+## To suggest a finer picture to a visitor whose device could draw it, and not take it unasked
+
+`offerFor` of `runtime/device/quality-offer.js` ([Parts](part.md)). A preset that a page suggests and never takes by itself: which one, on what device, and what its frames must have shown.
+
+```js
+import { offerFor } from 'roamwright/runtime/device/quality-offer.js';
+
+const offer = offerFor({ kind: 'desktop', handheld: false }); // its `level`; null on a phone, which is offered nothing
+```
+
+**Gives back:** `level`.
+
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js` ([Matter and motion](matter.md)). Tells a page what kind of device it is on, once and in one shape. Everything that behaves differently on a phone takes this description as an option in place of testing the screen for itself.
@@ -152,7 +164,3 @@ import { readDevice } from 'roamwright/runtime/device/device.js';
 
 const { handheld } = readDevice();
 ```
-
-## Public, without an example yet
-
-- `runtime/device/quality-offer.js`: A preset that a page suggests and never takes by itself: which one, on what device, and what its frames must have shown.

@@ -1,7 +1,12 @@
 /**
  * The stuff of one ring that spreads on water: a dark trough behind a bright crest, growing and fading by itself from the moment written with it.
  *
+ * ```js
+ * const ring = createRippleRingMaterial({ time: { value: 0 } });
+ * ```
+ *
  * @level matter
+ * @need a ring that spreads on the water where something fell in
  * @module
  */
 import * as THREE from 'three';

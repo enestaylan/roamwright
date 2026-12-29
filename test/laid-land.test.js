@@ -66,6 +66,24 @@ test('a land may be an oblong that reaches from a hill to its shore', async () =
   land.dispose();
 });
 
+test('steps and a ramp of a house out in the country are laid there, with their rails', () => {
+  const flights = [
+      { from: [200, 0], to: [200, 3], y0: 0, y1: 0.5, width: 1.4, steps: 3, rail: {} },
+      { from: [204, 0], to: [204, 8], y0: 0, y1: 0.5, width: 1.5, isRamp: true },
+      { from: [10, 0], to: [10, 3], y0: 0, y1: 0.5, width: 1.4, steps: 3 },
+    ],
+    country = layCountry({ size: 128, flights, round: { size: 512, cell: 16 } });
+  assert.ok(country.solids.length >= 2);
+  assert.ok(Math.abs(country.heightAt(204, 4) - 0.25) < 0.03, `${country.heightAt(204, 4)}`);
+  assert.ok(country.heightAt(200, 2.7) > 0.3);
+  assert.ok(Math.abs(country.heightAt(204, 30)) < 1e-6);
+  const drawn = country.tiles.flatMap((tile, i) => (Math.hypot(tile.x0 - 202, tile.z0) < 200 ? [...country.buildTile(i).position] : []));
+  assert.ok(
+    drawn.some((y, k) => k % 3 === 1 && Math.abs(y - 0.5) < 0.02 && drawn[k - 1] > 195 && drawn[k - 1] < 210),
+    'they are drawn',
+  );
+});
+
 test('no edge of the country round a land stands up within the land', () => {
   const strip = { points: [[-400, -10], [400, -10], [400, 10], [-400, 10]], y: 9, surface: 'granite', colour: 0x888888 }, // prettier-ignore
     country = layCountry({ size: 128, round: { size: 512, cell: 16, areas: [strip] } });

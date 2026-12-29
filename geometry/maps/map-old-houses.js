@@ -2,7 +2,17 @@
  * The building maker for an old town: a building of a map (`planMapBuildings`) as specs of the house kit, a spec to each block of its
  * plan, and those specs stood in a settlement, plain from afar and built in detail near by.
  *
+ * ```js
+ * const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 },
+ *   footprints = [{ outline: [[0, 0], [12, 0], [12, 9], [0, 9]], height: 8 }];
+ * const { data } = mendMapData({ heights, footprints, streets: [{ kind: 'main', line: [[-60, -6], [60, -6]] }] });
+ * const place = createMapGround({ data, noise: createNoise(2) });
+ * const [house] = planMapBuildings({ footprints: data.footprints, place });
+ * const specs = createOldHouses(OLD_TOWN_LOOK)(house, place); // for the house kit
+ * ```
+ *
  * @level place
+ * @need a real old town of stone and tiled houses, from its map
  * @module
  */
 

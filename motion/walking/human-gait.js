@@ -6,7 +6,12 @@
  * were published, and in radians in what is made of them. Speed is dimensionless, `v / sqrt(g * leg)`, by which short and tall
  * people walk alike (Alexander 1989).
  *
+ * ```js
+ * const { stance } = measuredGait(gaitSpeed(1.4)); // the share of a stride a foot is on the ground
+ * ```
+ *
  * @level matter
+ * @need how a person's hip, knee and ankle bend through a step
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
