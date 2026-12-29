@@ -24,6 +24,7 @@ import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { SLAB } from './building-plan.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
+import { stripedFloor } from './floor-stripes.js';
 import { buildRail } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
@@ -247,8 +248,17 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!room.over) {
-      use(faces, room.floor);
-      for (const piece of gridded(floorOf(room, within))) level(faces, piece, room.y, 1);
+      const { stripes } = room.floor,
+        whole = floorOf(room, within),
+        { own, other } = stripes ? stripedFloor(whole, stripes) : { own: whole, other: [] };
+      for (const [stuff, parts] of [
+        [room.floor, own],
+        [{ ...room.floor, ...stripes }, other],
+      ]) {
+        // prettier-ignore
+        use(faces, stuff);
+        for (const piece of gridded(parts)) level(faces, piece, room.y, 1);
+      }
     }
     const covered = room.isOpenAbove
       ? []
@@ -420,7 +430,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
   for (const rail of railsOf(building)) {
     const [isWithin, isBefore] = [rail.room, rail.before].map(id => rooms[id]?.cell === cell.id);
-    if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined });
+    if (isWithin) buildRail(faces, rail, building.style.rail, { front: isBefore || rail.before === undefined, panes });
     // the closed side of a balcony is lit by what it hangs in
     else if (isBefore && building.style.rail.filled) buildRail(faces, rail, building.style.rail, { back: false });
   }
