@@ -75,15 +75,15 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   });
 
 // Allow for the low, spreading boughs of maples and conifers on both sides of a shelter.
-const BOUGH_REACH = 2.8,
-  fullBoughs = new Set(['blackPine', 'cedar', 'blueSpruce', 'maple']),
-  nearShelter = insideFootprints(
+const byShelters = reach =>
+  insideFootprints(
     STOPS.flatMap(({ shelters }) =>
-      shelters.map(({ x, z, nx, nz, form }) =>
-        rectangleCorners(x, z, form.long + 2 * BOUGH_REACH, form.deep + 2 * BOUGH_REACH, Math.atan2(nx, nz)),
-      ),
+      shelters.map(({ x, z, nx, nz, form }) => rectangleCorners(x, z, form.long + 2 * reach, form.deep + 2 * reach, Math.atan2(nx, nz))),
     ),
   );
+const conifers = new Set(['blackPine', 'cedar', 'blueSpruce', 'spruce']),
+  nearRoof = byShelters(4),
+  nearScreen = byShelters(2.8);
 
 const isClearOf = field => (x, z, away) => field(x, z) < 0 && ROUND.every(([dx, dz]) => field(x + dx * away, z + dz * away) < 0);
 
@@ -152,7 +152,8 @@ export function treePlaces(isOpen, seed, clear = []) {
     numbers = [],
     set = (name, x, z, size) => {
       const form = formOf(name, random());
-      if (!fullBoughs.has(name) || !nearShelter(x, z)) numbers.push(x, 0, z, size, form);
+      if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
+      numbers.push(x, 0, z, size, form);
     },
     sized = size => sizedBy(random, size),
     standing = firstPlaces(isOpen, seed),
