@@ -174,6 +174,7 @@ export const LIGHTS = {
     recipe: { ring: { part: jetRing }, chain: { part: chain, on: 'ring.hub', color: BRASS, detail: 1 } },
   },
   ringChandelier: {
+    hangs: true,
     takesRoom: ({ wide = 2.4, drop = 3 }) => ({ wide, deep: wide, high: drop }),
     title: 'Chandelier of rings',
     bars: false,

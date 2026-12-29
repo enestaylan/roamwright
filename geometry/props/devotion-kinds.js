@@ -34,6 +34,7 @@ export const DEVOTION = {
     recipe: { screen: { part: frettedScreen } },
   },
   starRoundel: {
+    hangs: true,
     takesRoom: ({ wide = 1.2 }) => ({ wide, deep: 0.05, high: wide, back: 0 }),
     title: 'Round of stars',
     recipe: { round: { part: starRoundel } },
@@ -45,6 +46,7 @@ export const DEVOTION = {
     recipe: { rest: { part: bookRest }, book: { part: openBook, on: 'rest.book', wide: 0.32, long: 0.22, thick: 0.03 } },
   },
   beadRow: {
+    hangs: true,
     takesRoom: ({ strings = 7, each = 0.075, long = 0.24 }) => ({ wide: strings * each + 0.06, deep: 0.08, high: long + 0.1, back: 0 }),
     title: 'Strings of beads on pegs',
     recipe: { row: { part: beadRow } },
