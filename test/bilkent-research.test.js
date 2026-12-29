@@ -163,8 +163,14 @@ test('the west aisle and the drive around the garden connect to roads at both en
     assert.ok(marked.some(({ road }) => road === drive));
     for (const plan of Object.values(RESEARCH)) {
       for (const { points } of groundAround(plan, plan.around).grades)
-        for (const [x, z] of points)
-          assert.ok(lineDistance(drive.line, x, z) > drive.width / 2, `${plan.name} pavement on a lane at ${x},${z}`);
+        points.forEach(([ax, az], i) => {
+          const [bx, bz] = points[(i + 1) % points.length];
+          for (const t of [0, 0.25, 0.5, 0.75]) {
+            const x = ax + (bx - ax) * t,
+              z = az + (bz - az) * t;
+            assert.ok(lineDistance(drive.line, x, z) > drive.width / 2, `${plan.name} pavement on a lane at ${x},${z}`);
+          }
+        });
     }
   }
   const boom = BOOMS.find(({ x, z }) => x < -185 && z > 170 && z < 180);

@@ -101,16 +101,13 @@ test('slanted rows keep the full width across a car, with its corners clear of t
             v = z + dz * 2.5 * end + dx * 1.25 * side;
           assert.ok(u >= 0 && u <= 40 && Math.abs(v - 9) >= 3 - 1e-9 && Math.abs(v - 9) <= 9);
         }
-      const edges = marks.filter(({ line: [a, b] }) => {
-        const along = (a[0] - x) * dx + (a[1] - z) * dz,
-          across = (a[0] - x) * dz - (a[1] - z) * dx;
-        return (
-          Math.abs(along + 2.5) < 1e-8 &&
-          Math.abs(Math.abs(across) - 1.25) < 1e-8 &&
-          Math.abs((b[0] - a[0]) * dz - (b[1] - a[1]) * dx) < 1e-8
-        );
-      });
-      assert.equal(edges.length, 2);
+      // Neighbours share a divider. Its midpoint is abreast of the bay along the aisle.
+      const edges = marks.filter(
+        ({ line: [a, b] }) =>
+          Math.abs((a[1] + b[1]) / 2 - z) < 1e-8 && Math.abs(b[0] - a[0] - 5 * dx) < 1e-8 && Math.abs(b[1] - a[1] - 5 * dz) < 1e-8,
+      );
+      for (const side of [-1, 1])
+        assert.ok(edges.some(({ line: [a] }) => Math.abs((a[0] - x) * dz - (a[1] - z) * dx - side * 1.25) < 1e-8));
     }
   }
   const strip = lot(40, 2.4);
