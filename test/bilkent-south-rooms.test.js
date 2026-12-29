@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fa from '../examples/bilkent/buildings/fa.js';
 import fb from '../examples/bilkent/buildings/fb.js';
+import fc from '../examples/bilkent/buildings/fc.js';
 import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -54,6 +55,7 @@ function floorOf(building, room) {
 for (const [name, plan] of [
   ['FA', fa],
   ['FB', fb],
+  ['FC', fc],
 ]) {
   test(`the ${name} numbers fit on the corridor walls beside the doors`, () => {
     const building = readBuilding(plan),
@@ -173,4 +175,61 @@ test('FB has two morning lectures including the class in 310 and five of ten num
     if (['FB-22', 'FB-209', 'FB-309', 'FB-310'].includes(sign)) assert.equal(rows[0].does, 'lecture');
   }
   assert.deepEqual(teaching.sort(), ['FB-115', 'FB-119', 'FB-120', 'FB-209', 'FB-220', 'FB-310', 'FB-314', 'FB-319']);
+});
+
+const FC_CLASSES = ['Z11', 'Z13', 'Z23B', 'Z23C', 'Z23D', '209'];
+const FC_STUDIOS = ['111', '113', '117', '123', '217', '223'];
+
+test('FC keeps the four Z23 suffixes distinct and the classrooms face their teaching walls', () => {
+  const building = readBuilding(fc),
+    directory = signsOf(building),
+    numbers = [...FC_CLASSES, ...FC_STUDIOS, 'Z23A', '109', '120', '220'];
+  assert.deepEqual([...directory.values()].sort(), numbers.map(n => 'FC-' + n).sort());
+  for (const [id, sign] of directory) {
+    const room = building.rooms[id],
+      number = sign.slice(3);
+    assert.equal(room.storey, number[0] === 'Z' ? 0 : Number(number[0]), sign);
+    assert.equal(room.told.doors[0].sign, sign);
+    if (FC_STUDIOS.includes(number)) assert.equal(room.told.use, 'drawingStudio', sign);
+    if (!FC_CLASSES.includes(number)) continue;
+    assert.equal(room.told.serves, 'classroom', sign);
+    const floor = floorOf(building, room),
+      { seats } = fitRoom(building, room, floor, { detail: 2 }),
+      towards = { '+x': Math.PI / 2, '-x': -Math.PI / 2, '+z': 0 }[room.told.towards];
+    assert.ok(seats.length >= 8, sign);
+    for (const seat of seats) {
+      assert.ok(seat.desk > 0.6 && Math.cos(seat.yaw - towards) > 0.95, sign);
+      assert.ok(
+        floor.some(part => insidePolygon(part, seat.x, seat.z)),
+        sign,
+      );
+    }
+  }
+  assert.equal(building.rooms.filter(r => r.told.use === 'washroom').length, 4);
+  assert.equal(building.doors.filter(d => d.isOuter && !d.barred).length, 1);
+  assert.equal(building.doors.filter(d => d.isOuter && d.barred).length, 1);
+});
+
+test('FC runs three lectures per period and trades studio groups after lunch', () => {
+  const building = readBuilding(fc),
+    lessons = new Map();
+  for (const [id, sign] of signsOf(building)) {
+    const { name, storey } = building.rooms[id],
+      number = sign.slice(3),
+      rows = SOUTH_INDOORS.fc.filter(r => (r.storey ?? 0) === storey && r.room === name),
+      parts = readIndoors(building, rows, { seed: 7 }),
+      at = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
+    assert.ok(
+      parts.some(part => part.stays.length && part.doors.length),
+      sign,
+    );
+    assert.ok(at(10) > 0 || at(15) > 0, sign);
+    if (FC_CLASSES.includes(number)) assert.equal(rows[0].does, 'lecture', sign);
+    lessons.set(number, at);
+  }
+  const busy = (rooms, hour) => rooms.filter(number => lessons.get(number)(hour) > 2);
+  for (const hour of [9, 10, 11, 12, 14, 15, 16, 17]) assert.equal(busy(FC_CLASSES, hour).length, 3, String(hour));
+  assert.equal(busy(FC_CLASSES, 13).length, 0);
+  assert.deepEqual(busy(FC_STUDIOS, 10), ['111', '117', '223']);
+  assert.deepEqual(busy(FC_STUDIOS, 15), ['113', '123', '217']);
 });

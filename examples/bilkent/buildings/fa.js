@@ -8,7 +8,7 @@
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
-import { STUDIOS } from '../dress.js';
+import { GLAZED_STUDIOS } from '../dress.js';
 
 const CREAM = 0xe5e6e8,
   GLASS = 0x23322c,
@@ -161,9 +161,7 @@ export default {
     [64.3, 5.1],
   ],
   style: {
-    ...STUDIOS,
-    called: {}, // only the numbers are known
-    doors: { ...STUDIOS.doors, drawingStudio: { color: 0x575958, panes: [1, 1], foot: 0.22, closer: true } },
+    ...GLAZED_STUDIOS,
     floor: LINO,
     wall: {
       surface: 'paint',

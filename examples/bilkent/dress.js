@@ -54,6 +54,13 @@ export const DRESSED = {
 /** The same for the houses of art, design and architecture: their corridors, halls and stairs hung with the students' work. */
 export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON }) };
 
+/** Numbered rooms and the grey metal and glass doors to the drawing studios in the art school. */
+export const GLAZED_STUDIOS = {
+  ...STUDIOS,
+  called: {},
+  doors: { ...STUDIOS.doors, drawingStudio: { color: 0x575958, panes: [1, 1], foot: 0.22, closer: true } },
+};
+
 /** And for a house where one only hears lectures: the same without that work. */
 export const LECTURES = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON, work: false }) };
 

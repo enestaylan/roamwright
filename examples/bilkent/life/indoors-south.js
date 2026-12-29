@@ -3,6 +3,8 @@
  * @module
  */
 
+import { heldAt } from './hours.js';
+
 const NORTH = Math.PI, // which way somebody looks
   EAST = Math.PI / 2,
   WEST = -Math.PI / 2,
@@ -99,16 +101,25 @@ export const SOUTH_INDOORS = {
     { room: 'large', does: 'make', spots: [[37.8, -25.3, WEST], [37.8, -28, WEST]], many: 2, hours: open(8, 20.8), busy: 20, minutes: [90, 240] }, // prettier-ignore
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
     { room: 'court', does: 'look', share: 0.4, hours: open(9.5, 19) },
-    { room: 'north1', does: 'make', share: 0.8, hours: CLASS },
+    // Three classrooms in use each period. The two studio groups trade places after lunch.
+    { room: 'west1', does: 'lecture', share: 0.7, hours: heldAt([0, 1, 5, 7]) },
+    { room: 'north1', does: 'lecture', share: 0.75, hours: heldAt([2, 3, 6, 8]) },
     { room: 'north2', does: 'work', share: 0.8, hours: CLASS },
-    { room: 'south1', does: 'meet', share: 0.7, hours: CLASS },
+    { room: 'north3', does: 'lecture', share: 0.6, hours: heldAt([0, 1, 2, 7]) },
+    { room: 'south2', does: 'lecture', share: 0.65, hours: heldAt([3, 5, 6, 8]) },
+    { room: 'south1', does: 'lecture', share: 0.8, hours: heldAt([0, 2, 5, 6]) },
     { does: 'pass', many: 14 },
-    studio(1, 'large', 0.8),
-    studio(1, 'court', 0.45),
-    { storey: 1, room: 'north1', does: 'doze', seats: ['highStool'], many: 1, hours: JURY },
-    studio(1, 'north1', 0.6, JURY),
+    { storey: 1, room: 'south1', does: 'meet', share: 0.7, hours: CLASS },
+    studio(1, 'north1', 0.7, [[8.5, 0], [8.8, 1], [12.3, 1], [12.5, 0.1], [23.5, 0.1], [24, 0]]), // prettier-ignore
+    studio(1, 'north2', 0.65, open(13.5, 18)),
+    studio(1, 'large', 0.8, open(9, 12.5)),
+    { storey: 1, room: 'north3', does: 'make', share: 0.65, hours: JURY },
+    studio(1, 'court', 0.55, open(13.5, 17.5)),
     { storey: 1, does: 'pass', many: 10 },
-    studio(2, 'large', 0.5, JURY),
+    { storey: 2, room: 'south1', does: 'lecture', share: 0.7, hours: heldAt([1, 3, 7, 8]) },
+    studio(2, 'large', 0.65, open(13.5, 18.5)),
+    { storey: 2, room: 'north3', does: 'make', many: 2, hours: open(14, 17) },
+    studio(2, 'court', 0.6, open(8.5, 12.5)),
     { storey: 2, does: 'pass', many: 6 },
     { storey: 3, room: 'north1', does: 'paint', share: 0.8, hours: CLASS },
     { storey: 3, room: 'large', does: 'look', share: 0.25, hours: open(10, 18) },
