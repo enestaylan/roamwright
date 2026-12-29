@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { softCorners } from '../math/plane/soft-corners.js';
 
 const LAWN = [[0, 0], [30, 0], [30, 20], [0, 20]]; // prettier-ignore
@@ -41,4 +42,42 @@ test('the outer edge of a kerb is rounded off by its nose, and stands no higher 
     isOnCorner ||= Math.abs(z) < 1e-4 && y > 0.149;
   }
   assert.equal(isOnCorner, false);
+});
+
+test('a sunken road rounds the kerb towards the tyres and meets the high walk without a slit', () => {
+  const ground = layGround({
+    heightAt: () => 0,
+    rect: { x0: -8, x1: 8, z0: -8, z1: 8 },
+    areas: [
+      {
+        line: [
+          [-8, 0],
+          [8, 0],
+        ],
+        width: 6,
+        surface: 'asphalt',
+        colour: 0x515151,
+        rise: -0.13,
+        edge: { width: 0.2, nose: 0.03 },
+      },
+    ],
+  });
+  const backs = new Set(),
+    fronts = new Set();
+  for (const { faces } of ground.tiles()) {
+    const { position, normal, kind } = faces.parts();
+    for (let at = 0; at < position.length / 3; at++) {
+      if (kind[4 * at] !== SURFACE.granite) continue;
+      const z = position[at * 3 + 2],
+        y = position[at * 3 + 1];
+      if (Math.abs(z) === 3 && y === 0) backs.add(Math.sign(z));
+      if (Math.abs(Math.abs(z) - 2.8) < 1e-5) assert.ok(y <= -0.0299);
+      if (normal[at * 4 + 1] > 0 && normal[at * 4 + 1] < 127) {
+        assert.ok(Math.abs(z) < 2.83 && z * normal[at * 4 + 2] < 0);
+        fronts.add(Math.sign(z));
+      }
+    }
+  }
+  assert.equal(backs.size, 2);
+  assert.equal(fronts.size, 2);
 });

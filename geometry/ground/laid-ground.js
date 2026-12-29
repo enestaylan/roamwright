@@ -51,7 +51,7 @@ export const GROUND_FIELDS = Object.freeze({
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
+  'edge?': 'edge', // { width, rise, y, surface, colour, wear, nose }: the stone along it, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
 });
 
 const boxOf = points => {
@@ -251,7 +251,9 @@ export function layGround({
         if (edge) {
           const { surface = 'granite', colour = 0x8f8c86, wear = 0.5, nose = 0 } = edge;
           faces.use(SURFACE[surface], paint(faces, colour), wear, (area.seed ?? 0) & 255);
-          buildBeam(faces, beam, nose);
+          // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
+          const inside = nose > 0 && heightOf(area, x, z) < heightOf(beam.there === base ? null : beam.there, x, z);
+          buildBeam(faces, beam, nose, inside);
           continue;
         }
         const inner = heightOf(area, x, z),

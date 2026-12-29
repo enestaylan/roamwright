@@ -121,38 +121,50 @@ export function beamOutline(beam) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What they are added to, its stuff set.
  * @param {Beam} beam
- * @param {number} [nose=0] How far its upper outer edge is rounded off, metres: a kerb that wheels have gone over.
+ * @param {number} [nose=0] How far the exposed upper edge is rounded off, metres.
+ * @param {boolean} [inside=false] Round the lip facing into the area, as on a road below its pavement.
  */
-export function buildBeam(faces, beam, nose = 0) {
+export function buildBeam(faces, beam, nose = 0, inside = false) {
   const { from, to, length, width, low, top, inset, starts } = beam,
     { frame } = wallFrame(from, to, 0),
     along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
   faces.place(frame, faces.view);
   const add = corners => faces.face(corners, along(corners));
   const round = Math.min(nose, width / 2),
-    lipInset = inset.map(distance => (distance * round) / (width || 1));
-  add([[0, low[0], 0], [length, low[1], 0], [0, top[0] - round, 0], [length, top[1] - round, 0]]); // prettier-ignore
+    outer = inside ? 0 : round,
+    inner = inside ? round : 0;
+  add([[0, low[0], 0], [length, low[1], 0], [0, top[0] - outer, 0], [length, top[1] - outer, 0]]); // prettier-ignore
   if (!width) return;
+  // Follow the mitre at each end all the way round the lip, including on a tight bend.
+  const point = (end, depth, down) => {
+    const drawn = (inset[end] * depth) / width;
+    return [end ? length - drawn : drawn, top[end] - down, -depth];
+  };
   if (round) {
-    // two faces shaded as one bend
     const bent = round * (1 - Math.SQRT1_2),
       rows = [
         [0, round, 0, 1],
         [bent, bent, 1, 1],
         [round, 0, 1, 0],
       ]; // `[in, down, how far it looks up, out]` // prettier-ignore
+    const first = inside ? 1 : 0,
+      sign = inside ? -1 : 1;
     for (let k = 0; k < 2; k++) {
       const [[in0, down0, up0, out0], [in1, down1, up1, out1]] = [rows[k], rows[k + 1]],
-        point = (isFar, inward, down) => {
-          const drawn = (lipInset[isFar ? 1 : 0] * inward) / round;
-          return [isFar ? length - drawn : drawn, top[isFar ? 1 : 0] - down, -inward];
-        },
-        corners = [point(false, in0, down0), point(true, in0, down0), point(false, in1, down1), point(true, in1, down1)];
-      faces.face(corners, corners.map(([u, v, out]) => [u + starts, v + out]), [[0, up0, out0], [0, up0, out0], [0, up1, out1], [0, up1, out1]]); // prettier-ignore
+        a = inside ? width - in0 : in0,
+        b = inside ? width - in1 : in1,
+        corners = [point(first, a, down0), point(1 - first, a, down0), point(first, b, down1), point(1 - first, b, down1)],
+        n0 = [0, up0, sign * out0],
+        n1 = [0, up1, sign * out1];
+      faces.face(
+        corners,
+        corners.map(([u, v, out]) => [u + starts, v - sign * out]),
+        [n0, n0, n1, n1],
+      );
     }
   }
-  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], [length - inset[1], top[1], -width], [inset[0], top[0], -width]]); // prettier-ignore
-  add([[lipInset[0], top[0], -round], [length - lipInset[1], top[1], -round], [inset[0], top[0], -width], [length - inset[1], top[1], -width]]); // prettier-ignore
+  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)]); // prettier-ignore
+  add([point(0, outer, 0), point(1, outer, 0), point(0, width - inner, 0), point(1, width - inner, 0)]);
 }
 
 /**
