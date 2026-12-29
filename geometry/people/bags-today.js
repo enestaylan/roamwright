@@ -25,8 +25,8 @@ const HIDE = garmentTag(0.2, KIND.leather),
 
 // A strap round the trunk through a shoulder and the other hip, and the place on it where a bag hangs.
 function slung(on, { at, tilt, wide, colour, side, behind = 0 }) {
-  const { body, wearer, far } = on,
-    line = layStrap(body, wearer, { at, tilt, wide, thick: 0.003, stands: 0.006, colour, tag: HIDE }, far);
+  const { body, wearer, far, upon } = on,
+    line = layStrap(body, wearer, { at, tilt, wide, thick: 0.003, stands: 0.004, colour, tag: HIDE, upon }, far);
   let best = null;
   for (const place of line)
     if (place.at[0] * side > 0 && place.at[2] > -0.05 - behind && place.at[2] < 0.2 - behind * 2 && (!best || place.at[1] < best.at[1]))

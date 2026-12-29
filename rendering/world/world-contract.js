@@ -13,8 +13,8 @@ import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
  * @param {{ elapsed: number, measuring?: boolean }} options.page The state of the page's loop, which rests while `measuring`.
  * @param {() => boolean} options.isShown Whether the visitor is in and has seen the world.
  * @param {(seconds: number) => void} options.draw Draws a frame.
- * @returns {object} `world`, `renderer`, `scene`, `camera`, `state`, `env` (the sky's: null without one), `step(seconds)`, `draw()`, `holdQuality(isHeld)`
- *   and `bench(frames)`, which gives a promise of what a frame costs (`createFrameBench`).
+ * @returns {object} `world`, `renderer`, `scene`, `camera`, `state`, `env` (the sky's: null without one), `step(seconds)`, `draw()`, `holdQuality(isHeld)`,
+ *   `uncapFrames()`, by which every refresh is drawn and not sixty a second, `qualitySteps()` and `memory()` of `createWorldTable`, and `bench(frames)`, which gives a promise of what a frame costs (`createFrameBench`).
  */
 export function worldContract(world, { page, isShown, draw }) {
   const { renderer, scene, camera } = world,
@@ -25,6 +25,7 @@ export function worldContract(world, { page, isShown, draw }) {
       { cardDone } = createGpuTiming(renderer);
     return createFrameBench({ page, step, draw, renderer, cardDone, isReady: isShown });
   };
+  const measured = async () => (await import('./world-table.js')).createWorldTable(world);
   return {
     world,
     renderer,
@@ -50,6 +51,9 @@ export function worldContract(world, { page, isShown, draw }) {
     step,
     draw: () => draw(0),
     holdQuality: isHeld => world.quality?.hold?.('measure', isHeld),
+    uncapFrames: isFree => world.loop.uncap(isFree),
+    qualitySteps: async () => (await measured()).qualitySteps(),
+    memory: async () => (await measured()).memory(),
     bench: async frames => (await (timing ??= makeTiming())).bench(frames),
   };
 }

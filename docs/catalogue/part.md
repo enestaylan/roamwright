@@ -3314,6 +3314,20 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
+## A loading bar that moves with the time a world really takes
+
+`createWorldProgress` of `rendering/world/world-progress.js`. How far a world is while it is made: its steps in their words on the loading bar, the bar as full as the time they really take and never at a stand while one of them runs, and how long each took. A device that is slower than thought is seen to be so by its first steps. The times are kept in the browser, so that the next visit's bar goes by those of this device.
+
+```js
+import { createWorldProgress } from 'roamwright/rendering/world/world-progress.js';
+
+const progress = createWorldProgress({ steps: ['land', 'build', 'settling'], words: { land: 'Laying the land', build: 'Building the place' } });
+progress.show({ show: (step, steps, text, { full, until }) => console.log(`${step} of ${steps}, ${text}: ${full} to ${until}`) });
+progress.tell();
+```
+
+**Gives back:** `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands, and the bar is full; `took`: the times.
+
 ## A long beard with an outline, or a moustache
 
 `beardOutline` of `geometry/people/facial-hair.js`. A beard that has a form of its own, and a moustache: what person-hair.js grows for a beard whose row in hair-cuts.js says its `shape`, and for a look with a `moustache`. A short beard is hair of one length and lies as it grows; a long one is combed, and is known by its outline. So here every lock knows where in that outline it ends, and is drawn there from its root in one sweep: down the cheek, over the jaw, forward from the chin and down. The locks lie in layers of all lengths, wind together a little, and dry out toward their ends.
@@ -3984,18 +3998,29 @@ const post = createPostProcessing({ renderer, camera, scene, fxScene, skyMask, c
 
 **Gives back:** `post` with its targets and materials, and the functions that size, draw and change the chain.
 
+## A picture on the browser's tab for a page or a world
+
+`tabIcon` of `runtime/pages/tab-icon.js`. The small picture on a page's tab: drawn, and written into the page as a data address, so that a browser asks the server for none.
+
+```js
+import { tabIconLink, tabIcon } from 'roamwright/runtime/pages/tab-icon.js';
+
+const link = tabIconLink(tabIcon('tower', { ground: '#1d3b4f', ink: '#ffd577' })); // for a page's head
+```
+
 ## A picture that fits its page and no more pixels than the device can draw
 
-`createViewportSizer` of `rendering/gpu/viewport.js`. The size the picture is drawn at: the page's size, the screen's density and the most pixels a device can afford.
+`createViewportSizer` of `rendering/gpu/viewport.js`. The size the picture is drawn at: the page's own, at the screen's density, and never more than the limit of the device (`runtime/device/picture-limits.js`).
 
 ```js
 import { createViewportSizer } from 'roamwright/rendering/gpu/viewport.js';
 
-const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight, budget: 3.7e6 });
+const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight });
 viewport.resize();
+viewport.setShare(0.75); // from the next sizing on, a level of quality that draws less
 ```
 
-**Gives back:** `drawnSize` gives the picture's size, pixels.
+**Gives back:** `setShare`: the share of each side of the limit that is drawn from the next sizing on; a screen under that keeps its own pixels. `drawnSize`: the picture's size, pixels.
 
 ## A picture that keeps its frame rate on every device
 
@@ -6701,6 +6726,22 @@ import { skullcap } from 'roamwright/geometry/people/skullcap.js';
 skullcap(new GeometryBuilder(), { iron: 0x645f54 });
 ```
 
+## An iron fence round a garden, a park or a monument in a town of today
+
+`buildIronFence` of `geometry/towns/iron-fence.js`. A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { IRON_FENCES, buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+
+const faces = new CityFaces();
+buildIronFence(faces, { line: [[0, 0], [9, 0], [12, 5]] }); // knee-high round a planted bed
+buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[13, 16]] }); // tall and pointed on a low wall, with a way in
+buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
+```
+
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+
 ## An obelisk, a needle of stone or a tall pyramid, whole or withered on all sides but one
 
 `needle` of `geometry/towns/needle-parts.js`. A needle of one stone: an obelisk, or a pyramid drawn out tall. It may be withered by weather or fire on every side but its front, which was dressed smooth and keeps its lines for whatever is cut into it.
@@ -7013,9 +7054,9 @@ quills(into, { count: 3, long: 0.3, feather: 0x1c1c24 }); // a crow's
 bookRow(into, { wide: 0.8 });
 ```
 
-## Bread, fruit, nuts, cans or bottles set out on a shelf in a street
+## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
-`layGoods` of `geometry/towns/cart-goods.js`. What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles. `layGoods` fills a shelf of any size with one of them. Worker-safe.
+`layGoods` of `geometry/towns/cart-goods.js`. What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles, flowers in buckets. `layGoods` fills a shelf of any size with one of them. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -7999,6 +8040,22 @@ grownPlants(into, { ahead: 18, wide: 6, round: true, grows: ['nettle', 'sedge'],
 const orders = plant.orders(); // for the world's plants
 ```
 
+## Ivy, a vine or a creeper on a wall, a fence or a tower in a town of today
+
+`buildIvy` of `geometry/towns/wall-ivy.js`. A creeper on a wall of a town of today, as the town's own faces: leaves that lie over one another on their stems, thick where it has long hold and thin at its rim, with the wall bare between. Told by the wall's own shape, so that it goes round a tower as well as up a fence. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildIvy } from 'roamwright/geometry/towns/wall-ivy.js';
+
+const faces = new CityFaces().place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+buildIvy(faces, { at: (along, up) => ({ point: [along, up, 0], looks: [0, 0, 1] }), long: 8, high: 3 });
+// a vine in autumn, on the lower half of a round tower
+const round = (along, up) => ({ point: [5 * Math.sin(along / 5), up, 5 * Math.cos(along / 5)], looks: [Math.sin(along / 5), 0, Math.cos(along / 5)] });
+buildIvy(faces, { at: round, long: 14, high: 6, share: 0.4, leaf: 0.13, greens: [0x8a2f1c, 0xa4481f, 0x6f5a24] });
+buildIvy(faces, { at: (along, up) => ({ point: [along, up, 0], looks: [0, 0, 1] }), long: 3, high: 2, share: 0.95, hangs: true }); // over a coping, hanging down
+```
+
 ## Jade, amber or alabaster lit from within, a statue or a spirit whose edges shine in the dark
 
 `createLitRimStone` of `rendering/materials/lit-rim-stone.js`. Stone that glows from within: jade, amber or alabaster with a light in it. It is polished and takes the light of its place, gives back a colour of its own out of its depth where one looks straight at it, and is brightest along its rims, where light would come through. So a thing of it reads against the dark from far off.
@@ -8671,7 +8728,7 @@ quality.settle(); // once the first pictures have been drawn: from here the fram
 const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
-**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`.
+**Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool that measures what each gains and loses (`createWorldTable`).
 
 ## Quarters of tall flats on the horizon
 
@@ -9097,6 +9154,25 @@ plots.farmedAt(90, 20); // 1 among its fields, 0 in its yard and past its edge
 
 **Gives back:** `layOut` takes a land's farms; `laid` says whether it has any. `inFarms` says how far a place lies in some plots, 0 to 1, and `within` how far in the land's own; `clearOfYards` how far it lies clear of every yard and garden, 1 everywhere in a land without farms; `farmedAt` how far the parcel it lies on belongs to a farm.
 
+## Small steps of quality all the way from High to Low
+
+`createWholeLadder` of `runtime/device/whole-ladder.js`. The levels all the way from High to Low, one small step of the picture at a time: a ladder between each two presets (`createQualityLadder`), joined at Medium.
+
+```js
+import assert from 'node:assert/strict';
+import { createWholeLadder } from 'roamwright/runtime/device/whole-ladder.js';
+
+const grass = { name: 'grass', settings: [{ grass: 42 }, { grass: 14 }, { grass: 5 }], down: [{ card: 0.3, loss: 3 }, { card: 0.2, loss: 2 }] },
+  glow = { name: 'glow', settings: [{ glow: 1 }, { glow: 0.5 }], down: [{ card: 0.4, loss: 0.3 }] },
+  people = { name: 'people', settings: [{ people: 1 }, { people: 0.5 }], down: [{ card: 1, loss: 5, last: true }] },
+  lamps = { name: 'lamps', settings: [{ lamps: 1 }, { lamps: 0.5 }], down: [{ card: 0.3, loss: 1 }] },
+  ladder = createWholeLadder({ steps: [grass, glow, people, lamps], medium: { grass: 1, people: 0, lamps: 0 } });
+assert.deepEqual(ladder.orders.card, ['low', 'low+card1', 'medium', 'medium+card1', 'high']);
+assert.deepEqual(ladder.figuresOf('low'), { grass: 5, glow: 0.5, people: 0.5, lamps: 0.5 }); // people go at Low itself, with the last step
+```
+
+**Gives back:** One ladder: its `orders` and `names` go from Low to High. `reduced` tells all that a level has at less than High.
+
 ## Smoke, dust and flames by the thousand, moved by the graphics card
 
 `createParticleSystem` of `rendering/effects/particles.js`. Smoke, dust, sparks, flames and mist: thousands of small sprites moved by the graphics card alone, in two draws.
@@ -9413,7 +9489,7 @@ scene.add(steam.mesh);
 onFrame(seconds => steam.update(seconds, 1)); // 1 by day, 0 by night
 ```
 
-**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame, takes the clock and how light it is, 0 by night to 1. **Ends:** `dispose()`. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [times-square/world.js](../../examples/times-square/world.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
@@ -10042,6 +10118,21 @@ deck(1.2, -10); // metres, or -Infinity beside her
 ```
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
+
+## The houses, streets and people of a world follow its level of quality
+
+`createWorldLevels` of `rendering/world/world-levels.js`. What of a world follows its level of quality: whoever raises a part of it says which steps of the ladder the part has something to give up for, and is told each level from then on. A step that nothing in the view would feel is no answer to a slow frame, and Automatic passes it over.
+
+```js
+import { createWorldLevels } from 'roamwright/rendering/world/world-levels.js';
+
+const levels = createWorldLevels();
+levels.follow({ houses: true, mirror: () => env.wet > 0 }, ({ reach }) => view.setReach(reach));
+levels.tell({ reach: 0.7, mirror: false }); // the level that was taken
+levels.idle(); // ['people', 'crowd', 'mirror']: nobody walks here, and no street shines now
+```
+
+**Gives back:** `follow`: `parts` by the names of the steps, each true or a function that says whether there is something to give up now; `told` gets the figures of the level (`QUALITY_LEVELS`), at once and at each change; `crowds`: whom it has in the streets (`createCrowdSystem`), for a tool that weighs what the eye loses; what comes back ends it. `crowds()`: those of all. `idle`: the steps of `FOLLOWED_STEPS`, and others that were followed, with nothing to give up now.
 
 ## The inside of a cave, with its mouth, that people walk and sit in
 
@@ -10725,7 +10816,7 @@ import { createWakes } from 'roamwright/rendering/water/wakes.js';
 const wakes = createWakes();
 ```
 
-**Gives back:** `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
+**Gives back:** `followWake(object, length, beam, velocity, beaten)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
 
 ## The windows, bands and piers of a school, an office, a hospital or a hall as data
 

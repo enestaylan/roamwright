@@ -305,9 +305,13 @@ export function createSettings({
 export const QUALITY_WORDS = Object.freeze({
   name: 'Quality',
   note: suggested =>
-    `Automatic follows what your device holds, and changes with it. A level you choose is kept until you change it. Suggested for this device: ${suggested}.`,
+    'Automatic follows what your device holds at 60 frames a second, and changes with it. A level you choose is kept in this browser until you ' +
+    'change it. Ultra holds nothing back, however slow it is: the page loads again for it, and Automatic never takes it. Suggested for this ' +
+    `device: ${suggested}.`,
   automatic: suggested => `Automatic (${suggested})`,
   reduced: parts => `Reduced now: ${parts.slice(0, 3).join(', ')}${parts.length > 3 ? ` and ${parts.length - 3} more` : ''}.`,
+  chosen: level => `Quality: ${level}, kept until you change it`,
+  followed: 'Quality follows your device',
   levels: Object.freeze({ low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' }),
 });
 
@@ -321,12 +325,12 @@ export const QUALITY_WORDS = Object.freeze({
  *   less than its fullest now, in words, the most missed first (`reduced` of `createQualityLadder`); the row then says so in one line.
  * @param {object} [options]
  * @param {Partial<typeof QUALITY_WORDS>} [options.words] `levels` may name others than low, medium and high.
- * @param {(level: string | null) => void} [options.onChoose] Called after a choice.
+ * @param {(text: string) => void} [options.tell] Shows the visitor a line after a choice, `chosen` or `followed` of the words.
  * @returns {object} A row for {@link createSettings}, by the id `quality`.
  */
 export function qualitySetting(
   { chosenQuality, chooseQuality, suggestedQuality, recommendedQuality = suggestedQuality, reducedNow = () => [] },
-  { words = {}, onChoose = () => {} } = {},
+  { words = {}, tell = () => {} } = {},
 ) {
   const say = { ...QUALITY_WORDS, ...words },
     wordOf = level => say.levels[level] ?? level,
@@ -346,7 +350,7 @@ export function qualitySetting(
     get: chosenQuality,
     set(level) {
       chooseQuality(level);
-      onChoose(level);
+      tell(level ? say.chosen(wordOf(level)) : say.followed);
     },
   };
 }

@@ -149,14 +149,13 @@ const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: P
 
 ## A corner that tells the keys, or a panel that explains the controls
 
-`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is only a finger it tells what a finger does (`touches`), or is not shown. It brings its own style, themed through `--kg-*` custom properties, and takes no clicks.
+`createKeyGuide` of `runtime/pages/key-guide.js`. The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is only a finger it is not shown. It brings its own style, themed through `--kg-*` custom properties, and takes no clicks.
 
 ```js
-import { WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
+import { createControlsPanel, createKeyGuide } from 'roamwright/runtime/pages/key-guide.js';
 
 createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
 createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
-createKeyGuide({ touches: WALK_AND_FLY_TOUCHES }); // the same corner on a phone tells of the thumb and of dragging
 const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
 controls.open();
 ```
@@ -658,17 +657,17 @@ const { first, last } = bootScripts({ keep: 'haven', ready: 'haven', panels: ['m
 
 ## A page with map, search, settings and controls, all at once
 
-`createWorldPage` of `rendering/world/world-page.js`. What stands on the page of a world: its map, its search, its settings, its controls and the buttons that open them, each the engine's own unless its author says otherwise, all shut until the visitor is in.
+`createWorldPage` of `rendering/world/world-page.js`. What stands on the page of a world: the edges of the view (`world-edges.js`: the column of buttons, the compass, the name of the place, the quality, the numbers), its map, its search, its settings and its controls, each the engine's own unless its author says otherwise, all shut until the visitor is in.
 
 ```js
 import { createWorldPage } from 'roamwright/rendering/world/world-page.js';
 
-const page = createWorldPage({ name: 'The valley', places, roads, homes, spaces, visitor, land, sky, quality });
+const page = createWorldPage({ name: 'The valley', camera, places, roads, homes, spaces, visitor, land, sky, quality });
 page.show(); // the visitor is in
 page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 ```
 
-**Gives back:** `element`, hidden until `show()`; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is none; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
+**Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
 ## A panel over the world that opens with a key and shuts with Esc
 
@@ -916,7 +915,7 @@ console.log(marks.length); // 1: where its marker stands, on the ground of that 
 
 ## A visitor who walks and flies, on a desk and on a phone
 
-`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
+`createWalkAndFly` of `motion/visitor/walk-and-fly.js`. Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`) joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under the left thumb, and two buttons rise and sink while one flies. `createKeyGuide` tells these keys on the page.
 
 ```js
 import { createSpaces } from 'roamwright/motion/solids/spaces.js';
@@ -930,7 +929,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A whole world from its data, in one call
 
@@ -949,7 +948,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A wiki of a world, whose articles know their places
 
@@ -1003,6 +1002,20 @@ watch(); // each frame, after the lights are set
 ```
 
 **Gives back:** Asked once a frame, after the lights are set.
+
+## A world's page on a phone, held either way
+
+`standOnStage` of `rendering/world/world-stage.js`. The page a world has to itself, on any device: turned on its side on a phone that is held upright, clear of its notch, filling the screen when asked, and marked for the style with what it is worked by. The sizes and the pointers of a turned page are told by its view.
+
+```js
+import { standOnStage } from 'roamwright/rendering/world/world-stage.js';
+import { readDevice } from 'roamwright/runtime/device/device.js';
+
+const stage = standOnStage({ device: readDevice(), onResize: () => console.log('draw it in another size') });
+console.log(stage.view.width(), stage.view.height()); // as the visitor sees it, however the phone is held
+```
+
+**Gives back:** `view`, `frame`, `dispose`. **Ends:** `dispose()`.
 
 ## A world's title and its drawn background, there before the world's script
 
@@ -1180,7 +1193,7 @@ await loading.run([
 ]);
 ```
 
-**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
+**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `full`, how full the bar is, for a job that knows, and `until`, how full it is at the step's end, which it nears by itself while the step runs, by the `within` milliseconds the step is thought to take; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
 
 ## Long texts that are fetched after the page has shown
 
@@ -1312,7 +1325,7 @@ count.step(2, 2, 'Raising the town'); // step 3
 count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job ends the row, whatever was left out
 ```
 
-**Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
+**Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. A job that knows how full the bar is, from 0 to 1, tells it as `full`; its words may then change within a step. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
 
 ## One way for tools and tests to find a world's scenes and places
 
@@ -1442,6 +1455,23 @@ const [{ paras }] = parseArticle('It stands on [[The Downs|the downs]].');
 console.log(plainArticleParagraph(paras[0])); // 'It stands on the downs.'
 ```
 
+## Sizes and pointers on a page that a phone turns on its side
+
+`createStageView` of `runtime/pages/stage-view.js`. The page a world is drawn in, as its visitor sees it: how wide and high it is and where a finger is on it, also when it is turned on its side on a phone that is held upright (`createStageFrame`). Whatever asks for a size, a pointer or an element's box asks here, and never the browser.
+
+```js
+import { readDevice } from 'roamwright/runtime/device/device.js';
+import { createStageFrame } from 'roamwright/runtime/pages/stage-frame.js';
+import { createStageView } from 'roamwright/runtime/pages/stage-view.js';
+
+const stage = createStageView(),
+  { kind, touch } = readDevice(),
+  frame = createStageFrame({ view: stage.view, isPhone: kind === 'phone', isTouch: touch });
+canvas.addEventListener('pointerdown', event => console.log(stage.pointOf(event), 'of', stage.width(), stage.height()));
+```
+
+**Gives back:** All in the page's own pixels. `view`: what `createStageFrame` keeps; `pointOf`: where a pointer is, from the page's left and top; `rectOf`: an element's box.
+
 ## Slow sums kept in the browser between visits
 
 `createGridCache` of `runtime/workers/grid-cache.js`. Keeps grids of numbers that take long to work out (heights, wear, shade) in the browser between visits, and throws them away when the code that made them changes.
@@ -1469,6 +1499,23 @@ console.log(steps.next().push); // true: the panel is a step of its own
 ```
 
 **Gives back:** `next(stepped)` answers the router's `consumeHistoryMode`: a new step when a panel has opened over the world or the open one turned a page (`stepped`); it also takes back a closed panel's steps. The state it records is `{ over, steps, page }`: the path under the panel, how many steps the panel has taken, and whether this one is a page turned within it. `moved()`: the browser went back or forward by itself and the panels were set to match, so nothing is a new step.
+
+## The compass, the name of the place, the quality, the numbers and a message round the view of a world
+
+`layWorldEdges` of `rendering/world/world-edges.js`. What stands at the edges of the view of every world: the compass and the name of the place at its head, the column of buttons at its left, the small map and the quality at its right with the box of numbers under them, the stick and the buttons to rise and sink by, the keys in a corner, and a short message at its foot. The markup and the style are `runtime/visitor/hud-markup.js`; this joins them to a world.
+
+```js
+import { joinWorldEdges, layWorldEdges } from 'roamwright/rendering/world/world-edges.js';
+import { hudButtons } from 'roamwright/runtime/visitor/hud-buttons.js';
+
+const edges = layWorldEdges({ doc: document, mount: document.body, buttons: hudButtons({ has: ['map', 'fly', 'metrics'] }) });
+edges.at('b-map').addEventListener('click', () => map.toggle());
+const live = joinWorldEdges(edges, { spaces, camera, places, visitor, sky, quality });
+live.update(1 / 60); // each frame
+live.say('The last boat goes at dusk.');
+```
+
+**Gives back:** `at` finds a part by its id, as the head of `hud-markup.js` names them. **Ends:** `dispose()`.
 
 ## The dates of a world that counts its own years
 
@@ -1607,6 +1654,19 @@ console.log(names.pending()); // names still to be drawn, one in a frame
 
 **Gives back:** `tags`, `update`, `pending`, `refresh`, `releaseSpace`, `dispose`. **Ends:** `dispose()`.
 
+## The same buttons at the left of every world
+
+`hudButtons` of `runtime/visitor/hud-buttons.js`. The column of buttons at the left of the view, the same in every world: each with its sign, its key and its words, in one order. A world names those it has something for.
+
+```js
+import { hudButtons } from 'roamwright/runtime/visitor/hud-buttons.js';
+
+hudButtons({ has: ['map', 'search', 'settings', 'fly'] }).map(row => row.id); // ['b-map', 'b-search', 'b-settings', 'b-fly']
+hudButtons({ has: ['wiki'], names: { wiki: 'Wiki: the people of the town' } })[0].name;
+```
+
+**Gives back:** Each with its element's `id`: `b-` before its name, `b-own-1` and on for the world's own without one.
+
 ## The sheet of a whole world, with its places to tap and the names in their order
 
 `atlasMark` of `rendering/maps/map-world-sheet.js`. The sheet of a whole world: painted ground under it, the lands that can be flown framed on it as one shape, routes, places' marks with something to tap on each, the visitor, and the names, the weightiest first and each lesser kind from its own zoom. What the marks and names are is the world's own: they are given as lists.
@@ -1708,6 +1768,22 @@ zoomGraphAt(camera, 2, { px: 320, py: 180, width: 640, height: 360 }); // twice 
 ```
 
 **Gives back:** `x`, `y`, `scale`, `fitScale`.
+
+## To show the level of quality that is drawn, and whether it follows the device
+
+`createQualityLines` of `runtime/visitor/quality-lines.js`. The two lines at the edge of the view that tell the quality: the level that is drawn, and which of the two is on, Automatic or a level chosen by hand.
+
+```js
+import { layWorldEdges } from 'roamwright/rendering/world/world-edges.js';
+import { createQualityLines } from 'roamwright/runtime/visitor/quality-lines.js';
+
+const { at } = layWorldEdges({ doc: document, mount: document.body, buttons: [] }), // or the ids of your own page
+  quality = { chosenQuality: () => null, recommendedQuality: () => 'high', suggestedQuality: () => 'medium' }; // `createQualityFit` has them
+const write = createQualityLines({ at, quality });
+write('medium'); // Quality: Medium / Automatic
+```
+
+**Gives back:** Writes them for the level that is drawn: Low, Medium, High or Ultra by its name.
 
 ## To tell what a thing is when one taps it or looks at it
 

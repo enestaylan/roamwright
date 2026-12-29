@@ -3,7 +3,7 @@
  * `buildings/`); all that is built of it is the engine's.
  * @module
  */
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -133,8 +133,8 @@ function build(world) {
     );
     trees.update();
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
-    world.canvas.dataset.settled = String(stands);
     mirror.draw(drawn++);
+    world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
 }
 
@@ -150,6 +150,6 @@ window.world = await createWorld({
   sky: { hour: views[0].hour, dayMinutes: 48, ...NIGHT },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
-  ...BARE_PAGE,
+  tells: true,
   ...{ houses: false, trees: false, lamps: false },
 });

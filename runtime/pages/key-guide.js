@@ -1,12 +1,11 @@
 /**
  * The keys and the mouse, told in a corner of the page for those who have them: two columns, the keys and what they do. Where there is
- * only a finger it tells what a finger does (`touches`), or is not shown. It brings its own style, themed through `--kg-*` custom
+ * only a finger it is not shown. It brings its own style, themed through `--kg-*` custom
  * properties, and takes no clicks.
  *
  * ```js
  * createKeyGuide(); // the keys of `createWalkAndFly`, at the bottom left
  * createKeyGuide({ keys: [['Space', 'pause'], ['← · →', 'ten seconds back · on']], corner: false });
- * createKeyGuide({ touches: WALK_AND_FLY_TOUCHES }); // the same corner on a phone tells of the thumb and of dragging
  * const controls = createControlsPanel({ key: 'KeyK' }); // the same in a panel, and what a finger does where there is only a finger
  * controls.open();
  * ```
@@ -31,30 +30,23 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
 
 /** And what the bird brings that they fly as (`rendering/animals/visitor-bird.js`): no line longer than those above, which the card is as wide as. */
 export const BIRD_KEYS = Object.freeze([
-  ['V', 'fly by its own eyes'],
   ['X · wheel', 'look about · nearer'],
+  ['V', 'fly by its own eyes'], // last: the letters by themselves are gathered where the first of them stands
 ]);
 
 /** The keys that open the parts of a world's page, for whatever tells of them: the corner, the controls and the title. */
 export const PAGE_KEYS = Object.freeze({
-  wiki: Object.freeze(['I', 'wiki']),
+  wiki: Object.freeze(['P', 'wiki']),
   map: Object.freeze(['M', 'map']),
   search: Object.freeze(['/', 'search']),
   settings: Object.freeze(['O', 'settings']),
 });
 
-/** What a finger does there, in as few words as the keys, for the `touches` of {@link createKeyGuide}. */
-export const WALK_AND_FLY_TOUCHES = Object.freeze([
-  ['Left thumb', 'walk or fly'],
-  ['Drag', 'look round'],
-  ['Arrows, right', 'take off, rise · sink, land'],
-]);
-
 /** What a finger does in a world walked by `createWalkAndFly`, for {@link createControlsPanel}. */
 export const TOUCH_CONTROLS = Object.freeze([
   ['Thumb on the lower left', 'A stick appears under it: push it the way you want to walk or fly'],
   ['Drag anywhere else', 'Look around'],
-  ['The rising arrow', 'Takes off; while flying, the arrows on the right rise and sink, and sinking to the ground walks again'],
+  ['The rising arrow in the column', 'Fly or walk; while flying, the arrows on the right rise and sink'],
   ['× or a tap outside', 'Closes a panel like this one'],
 ]);
 
@@ -89,18 +81,18 @@ export const KEY_GUIDE_CSS = `
   text-align: right;
   white-space: nowrap;
 }
+.kg-keys span {
+  max-width: 22ch; /* a longer line goes on in the next, and the card stays as narrow as the lines of the walking */
+  text-wrap: balance;
+}
 @media (hover: none) and (pointer: coarse) {
-  .kg-keys:not(.kg-touches) {
+  .kg-keys {
     display: none;
-  }
-  /* a phone has no room for both: a card (createInfoCard) on what was tapped takes the foot of the page while it is up */
-  body:has(.ic-card:not([hidden])) .kg-touches {
-    visibility: hidden;
   }
 }
 `;
 
-const MOST_LETTERS = 22; // of what the keys of one line do, so that no line is wider than those of the walking
+const MOST_LETTERS = Math.max(...WALK_AND_FLY_KEYS.map(([, does]) => does.length)); // of what the keys of one line do, so that none is wider than those of the walking
 
 /**
  * Puts the lines that tell of one letter or sign each together, as many to a line as stay short, where the first of them stood: the guide then
@@ -111,7 +103,7 @@ const MOST_LETTERS = 22; // of what the keys of one line do, so that no line is 
  * ```
  *
  * @param {ReadonlyArray<readonly [string, string]>} lines The keys and what they do.
- * @param {number} [most=22] The most letters of what the keys of one line do.
+ * @param {number} [most] The most letters of what the keys of one line do; as many as the longest line of {@link WALK_AND_FLY_KEYS} unless said.
  * @returns {Array<[string, string]>} The other lines as they were.
  */
 export function joinSingleKeys(lines, most = MOST_LETTERS) {
@@ -130,22 +122,17 @@ export function joinSingleKeys(lines, most = MOST_LETTERS) {
  *
  * @param {object} [options]
  * @param {ReadonlyArray<readonly [string, string]>} [options.keys] The keys and what they do, line by line.
- * @param {ReadonlyArray<readonly [string, string]> | null} [options.touches=null] What is told in their place where there is only a finger:
- *   the gestures and what they do. Without them the guide is not shown there.
  * @param {HTMLElement} [options.root] What it is put into; the page's body unless given.
  * @param {boolean | 'bottom left' | 'bottom right'} [options.corner=true] Which corner of `root` it stands in, the bottom left for `true`; with
  *   `false` it flows with what is there.
  * @param {boolean} [options.joined=true] Whether keys of one letter share a line ({@link joinSingleKeys}).
  * @param {string} [options.label='Controls'] Its name for a screen reader.
  * @param {Document} [options.doc]
- * @param {object} [options.host=globalThis] The browser's window, asked whether there is only a finger.
  * @returns {{ element: HTMLElement, tell: (keys: ReadonlyArray<readonly [string, string]>) => void, dispose: () => void }} `tell`
  *   puts other keys in its lines, as when a visitor goes from walking to a boat; hide it with `element.hidden`.
  */
 export function createKeyGuide({
   keys = WALK_AND_FLY_KEYS,
-  touches = null,
-  host = globalThis,
   doc = globalThis.document,
   root = doc.body,
   corner = true,
@@ -153,9 +140,8 @@ export function createKeyGuide({
   label = 'Controls',
 } = {}) {
   addPageStyle(doc, 'kg-style', KEY_GUIDE_CSS);
-  const element = doc.createElement('div'),
-    isTouched = !!touches && hasOnlyFingers(host);
-  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}${isTouched ? ' kg-touches' : ''}`;
+  const element = doc.createElement('div');
+  element.className = `kg-keys${corner ? ' kg-corner' : ''}${corner === 'bottom right' ? ' kg-right' : ''}`;
   element.setAttribute('role', 'note');
   element.setAttribute('aria-label', label);
   function tell(lines) {
@@ -167,7 +153,7 @@ export function createKeyGuide({
         element.append(cell);
       });
   }
-  tell(isTouched ? touches : keys);
+  tell(keys);
   root.append(element);
   return { element, tell, dispose: () => element.remove() };
 }

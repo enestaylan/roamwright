@@ -4,6 +4,7 @@ export { ARRIVAL_AWAY, defersFarShadow, defersSky, drawnInArrival, fitsQuarters,
 export { createNextTask } from './next-task.js';
 export { atOnce, inBreaths, isWork, overFrames } from './in-steps.js';
 export { createSteadyFrames } from './steady-frames.js';
+export { MOST_FRAMES, createFrameCap } from './frame-cap.js';
 export { createFrameLoop, runFramesWhile } from './frame-loop.js';
 export { createWorldLoop } from './world-loop.js';
 export { whenIdle } from './when-idle.js';

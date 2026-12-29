@@ -102,11 +102,14 @@ try {
       window.heldUp = [];
       new PerformanceObserver(list => window.heldUp.push(...list.getEntries())).observe({ type: 'long-animation-frame', buffered: true });
     });
-  await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
   const stands = () =>
     page
       .waitForFunction(
-        () => (window.ROAMWRIGHT ? !!document.querySelector('canvas[data-drawn]') : document.querySelector('canvas')?.width > 300),
+        // a world: once its visitor is in, or its title waits for one
+        () =>
+          window.ROAMWRIGHT
+            ? window.ROAMWRIGHT.state.mode === 'play' || !!document.querySelector('.tt-way')?.offsetParent
+            : document.querySelector('canvas')?.width > 300,
         null,
         { timeout: LOAD },
       )
@@ -164,6 +167,7 @@ try {
       await page[isPhone ? 'touchscreen' : 'mouse'][isPhone ? 'tap' : 'click'](across * width, down * height);
     }
     if (flags.press || flags.tap) await page.waitForTimeout(1000);
+    if (flags.frames === 'free') await page.evaluate(() => globalThis.ROAMWRIGHT?.uncapFrames());
     let frames = '',
       why = [];
     if ('frames' in flags) {

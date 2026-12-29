@@ -72,7 +72,7 @@ test('within a house a name does not show through the wall, however far the plac
 });
 
 test('names keep off the corners of the page, and go under a map', () => {
-  const everywhere = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1200, bottom: 700, width: 1200 }) };
+  const everywhere = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1200, height: 700 }) };
   assert.deepEqual(square({ keepClear: () => [null, everywhere] }).after(2), []);
   let open = false;
   const { after } = square({ mayShow: () => !open });
