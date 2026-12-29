@@ -12074,6 +12074,22 @@ buildHouse({ footprint, height: 230, age: 95, seed: 3, style: spire });
 
 **Gives back:** One of the rows; the nearest where none fits. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
+## Tree stakes and drip irrigation in a garden or along a street
+
+`stakeTree` of `geometry/towns/tree-care.js`. Stakes tied round a young tree and drip lines across a planting bed. Each stands on the finished ground, even on a slope. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stakeTree, dripLines } from 'roamwright/geometry/towns/tree-care.js';
+
+const faces = new CityFaces(), ground = (x, z) => x * 0.04;
+const solid = stakeTree(faces, ground, { x: 1, z: 2 }); // three stays
+stakeTree(faces, ground, { x: 3, z: 2, count: 2, spread: 0.26, high: 0.8 });
+dripLines(faces, ground, { from: [[0, 1], [0, 3]], to: [[4, 1.5], [4, 2.5]] });
+```
+
+**Gives back:** Solid for the stays, for `addHouses`.
+
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 
 `createCoverFit` of `rendering/batches/cover-fit.js`. Fits a land's trees and scrub (`createCellLod`) to where the camera is: now and then as the visitor moves, at once when he turns or changes his lens, and held as they are while a scene's shot lasts, so that no tree changes in the middle of it.
