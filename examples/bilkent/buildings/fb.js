@@ -150,7 +150,7 @@ export default {
     base: { high: 0.8, out: 0.05, surface: 'stone', colour: 0xa79c88 },
     crown: { high: 0.4, out: 0.7, surface: 'metal', colour: 0x4d4038, kind: 'eave' },
   },
-  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c },
+  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
   fronts: [
     ...[
       [38.8, -26],
@@ -200,7 +200,9 @@ export default {
                 high: 1.6,
               },
               { thing: 'paddedBench', places: [[41, -8.8, 0]] },
-              { thing: 'displayScreen', places: [[42, -4, Math.PI / 2]] },
+              { thing: 'modelOnPlinth', places: [[38, -8, 0.4]] },
+              { thing: 'pottedPlant', wide: 0.6, places: [[34.4, 1.4, 0]] },
+              { thing: 'hungScreen', places: [[42, -4, Math.PI / 2]] },
             ],
           },
         },
@@ -263,7 +265,7 @@ export default {
           east2: office,
           east3: office,
           film: { ...studio, ...drawing },
-          hall: { things: [{ thing: 'displayScreen', places: [[38, -4, Math.PI / 2]] }] },
+          hall: { things: [{ thing: 'hungScreen', places: [[38, -4, Math.PI / 2]] }] },
         },
         { signs: 'FB-3' },
       ),
@@ -273,6 +275,7 @@ export default {
 
 /** What stands outside it: eight grey steps between stone planters up to a terrace with red awnings and small tables. */
 export const around = {
+  services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
     {
       outline: [

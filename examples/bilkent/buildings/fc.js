@@ -163,7 +163,7 @@ export default {
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
     crown: { high: 0.5, out: 0.8, surface: 'wood', colour: 0x6b5138, kind: 'eave' },
   },
-  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c },
+  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
   fronts: [
     [38.8, -26],
     [36.6, -18.7],
@@ -276,6 +276,7 @@ const COURT = -0.5,
 
 /** What stands outside it: the column court; a flat roof faced with boards over the door in the corner, four low steps on two sides of the landing, a ramp. */
 export const around = {
+  services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
     ...court.aprons,
     {

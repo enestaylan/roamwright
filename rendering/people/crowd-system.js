@@ -84,6 +84,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {() => THREE.Material} [config.createThingMaterial] Makes what the books, laptops and bags of those who rest are drawn with (`createThingsAtHand`).
  * @param {object} [config.updaterOptions] Additional options forwarded to `createCrowdUpdater`.
  * @param {Function} [config.createFarMaterial] Makes the material of those too far off for bones of their own, forwarded to `createCrowdBatches`.
+ * @param {{ value: THREE.Color } | null} [config.roomLight=null] The light of the rooms those `inRoom` are in (crowd-room-light.js); without it nobody is lit by any.
  * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count` and
  *   `within` if others than usual are wanted (`createCrowdHeads`). Left out, everybody keeps their body's plain one.
  * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`.
@@ -130,6 +131,7 @@ export function createCrowdSystem({
   createThingMaterial,
   updaterOptions = {},
   nearHeads = null,
+  roomLight = null,
 }) {
   const defaultSpace = space ?? spaceKit?.worldSpace ?? { id: 'world', ground: groundAt };
   const resolveSpace = getSpace ?? (() => defaultSpace);
@@ -165,7 +167,8 @@ export function createCrowdSystem({
   if (pickLook) batchConfig.pickLook = pickLook;
   if (pickSkinHair) batchConfig.pickSkinHair = pickSkinHair;
 
-  const heads = nearHeads && createCrowdHeads({ scene, ...nearHeads });
+  const heads = nearHeads && createCrowdHeads({ scene, roomLight, ...nearHeads });
+  if (roomLight) batchConfig.roomLight = roomLight;
   batchConfig.nearHeads = !!heads;
   const batches = createCrowdBatches(batchConfig);
   const resolvedHerdRenderer =

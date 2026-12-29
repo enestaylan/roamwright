@@ -132,7 +132,7 @@ export const around = {
   ],
   ramps: [{ from: [1.6, -13.4], to: [1.6, -2.6], y0: -0.9, y1: 0, width: 1.6, rail: { colour: 0x8b8e90 }, surface: 'concrete' }],
   things: [
-    { thing: 'wallName', text: 'MESCİT', high: 0.42, y: 3.35, places: [[7.6, -0.06, Math.PI]], color: GREEN },
+    { thing: 'wallName', text: 'MESCİT', high: 0.42, y: 2.78, places: [[7.6, -0.06, Math.PI]], color: GREEN },
     { thing: 'bench', places: [[12.8, -0.8, Math.PI]] },
   ],
 };

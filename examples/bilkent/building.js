@@ -1,14 +1,14 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
 // `&hour=` is the hour of its day.
 import { createWorld } from 'roamwright';
-import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
-import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
-import { Mesh } from 'three';
 import { peopleOf } from './life/people.js';
 
 const asked = new URLSearchParams(location.search),
@@ -52,13 +52,9 @@ window.world = await createWorld({
     }),
   build(world) {
     premises = standWorldPremises(world, { plans: [plan] });
-    // the ball of whoever plays, its middle in the mesh's own
-    const leather = new GeometryBuilder();
-    buildThing(leather, 'playBall');
-    ball = new Mesh(leather.build().translate(0, -0.12, 0), premises.kit.inside.cloth);
-    ball.castShadow = true;
-    ball.visible = false;
-    world.worldGroup.add(ball);
+    const glows = aroundGlows(plan);
+    if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
+    ball = createGameBall(world.worldGroup, premises.kit.inside.cloth);
   },
   onFrame(seconds, { canvas, renderer, people }) {
     premises?.update(
@@ -66,12 +62,7 @@ window.world = await createWorld({
       people?.movers.flatMap(({ bodies }) => bodies),
     );
     if (!premises) return;
-    const game = people?.movers.find(mover => mover.ball)?.ball;
-    ball.visible = Boolean(game?.on);
-    if (game) {
-      ball.position.set(game.x, game.y, game.z);
-      ball.rotation.x += seconds * 5;
-    }
+    ball.follow(people?.movers, seconds);
     const [{ told }] = premises.buildings;
     Object.assign(canvas.dataset, { ...told, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures });
   },

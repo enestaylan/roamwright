@@ -255,7 +255,7 @@ game.update(1 / 60, 18); // each frame, at six in the evening
 ball.position.copy(game.ball); // the middle of a ball of 0.24 m, that somebody draws
 ```
 
-**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team.
 
 ## A gate, a row of columns or another piece of building inside a room
 
@@ -2131,6 +2131,35 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 
 **Gives back:** `ready` is kept once they stand, those near only as their own bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
 
+## People in a building's rooms, and a match in its hall
+
+`houseMovers` of `motion/towns/house-movers.js`. Everybody in one house, as movers: those its rows tell of, at its own seats and stations (`peopleIndoors`), and the games played in its halls (`createCourtGame`).
+
+```js
+import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
+
+const rows = [
+  { storey: 0, room: 'reading', does: 'read', many: 6 },
+  { game: { court: { x: 13, z: 20, yaw: 0 }, many: 5, hours: [[18, 0], [18.1, 1], [21, 1], [21.1, 0]] } }, // the court in the plan's metres
+];
+people.add(...houseMovers({ plan, rows, hour: 18.5 }));
+```
+
+**Gives back:** Movers, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+
+## People in a room at night who are as well lit as the room
+
+`crowdRoomLight` of `rendering/people/crowd-room-light.js`. The light of lit rooms on those of a crowd who are in them: a room's lamps are baked into its walls and furniture, and light nobody by themselves. Whoever is `inRoom` gets what they give in the middle of a room of today, much from above, a third of it from the side, little from below.
+
+```js
+import { crowdRoomLight } from 'roamwright/rendering/people/crowd-room-light.js';
+
+const roomLight = crowdRoomLight(); // for `createCrowdSystem({ roomLight })`
+roomLight.value.setRGB(1, 0.9, 0.76).multiplyScalar(0.96); // as bright as the lamps burn: `lightRooms` of a world's people, `lampLight` of a walk-in kit
+```
+
+**Gives back:** The uniform they share: the lamps' colour, as bright as they burn now; black, none.
+
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
 `createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
@@ -2415,7 +2444,20 @@ const rows = [
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
 
-**Gives back:** For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+
+## The ball of a match somebody watches
+
+`createGameBall` of `rendering/people/game-ball.js`. The ball of a game (`createCourtGame`), drawn: it is where the players have it, turns as it flies, and is put away while nobody plays.
+
+```js
+import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
+
+const ball = createGameBall(worldGroup, premises.kit.inside.cloth);
+onFrame(seconds => ball.follow(people.movers, seconds));
+```
+
+**Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
@@ -2765,7 +2807,7 @@ const kit = createWalkInKit({ mirrored: skyTexture });
 kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
 ```
 
-**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes. **Ends:** `dispose()`.
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now. **Ends:** `dispose()`.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 
@@ -2781,7 +2823,7 @@ const { fittings, houses } = planQuarter({ seed: 7 }),
 lightStreets(uniforms, { items: fittings.items, houses }); // every material made with these reads it
 ```
 
-**Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 

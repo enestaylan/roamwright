@@ -108,6 +108,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     world.picture?.shade?.(corners);
     lightBy(world.sky);
     kit.update(seconds, light);
+    world.people?.lightRooms?.(kit.lampLight);
     camera.updateMatrixWorld();
     if (!isAfoot) for (const each of buildings) each.update(seconds, { camera, bodies });
     else {

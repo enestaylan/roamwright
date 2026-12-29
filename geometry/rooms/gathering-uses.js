@@ -69,6 +69,17 @@ export const GATHERING_USES = {
       down: { many: 0.3, of: [['dayPack'], ['clothBag'], ['dayPack', { color: 0x2f4a6a }], ['waterBottle']] },
     },
     { thing: 'noticeBoard', against: 'back', along: 0.5, off: 0, up: 0.9 },
+    {
+      thing: 'table',
+      against: 'back',
+      along: 0.24,
+      told: { wide: 1.4, deep: 0.7 },
+      bears: [
+        ['cardModel', -0.4, 0],
+        ['cardModel', 0.42, 0.05, { shows: 'quarter' }],
+      ],
+      least: 50,
+    },
     { thing: 'stockedShelves', against: 'back', along: 0.02 },
     { thing: 'scrollRack', against: 'back', along: 0.98 },
     { thing: 'easelWithCanvas', against: 'right', along: 0.05, least: 45 },

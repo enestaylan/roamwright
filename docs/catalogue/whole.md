@@ -846,7 +846,7 @@ buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' }
 const table = into.build();
 ```
 
-**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [camps-shelters.js](../../examples/camps-shelters.js).
+**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## A thing built from a few recipes, in a page that is not to load all of them
 
@@ -1474,6 +1474,19 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 ```
 
 **Gives back:** The group, as `peltGeometry` lies.
+
+## The light under a canopy and on a terrace by night
+
+`aroundGlows` of `geometry/premises/around-glows.js`. What the lamps outside a house throw on the ground by night: those in its canopies, on its walls and under the roofs of its terraces, from the `things` of its `around`, for `lightStreets`. Worker-safe.
+
+```js
+import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
+
+const house = { at: [40, 12], turn: 0.3, around: { things: [{ thing: 'doorCanopy', wide: 4, lamps: 2, places: [[6, 0, Math.PI]] }] } };
+lightStreets(uniforms, { items: streetLamps, more: [house].flatMap(plan => aroundGlows(plan)) });
+```
+
+**Gives back:** In the world: one for each lamp, those in a canopy too. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The looks a crowd's people are picked from, by their kind
 

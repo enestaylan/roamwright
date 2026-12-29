@@ -258,7 +258,7 @@ export const isFitted = (building, room) => {
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `raised` (`readRaised`: its use stands up there), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4, thins: boolean }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
  *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
  */
@@ -285,10 +285,10 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
     found = { fits: [], solids: [], occluders: [], lamps: [], seats: [] },
-    add = (made, frame) => {
+    add = (made, frame, thins = false) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
-      found.fits.push({ builders: made.B, matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z) });
+      found.fits.push({ builders: made.B, thins, matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z) });
       found.solids.push(...prismsOf(made.solid, frame));
       for (const each of made.occluders)
         found.occluders.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y, ry: (each.ry ?? 0) + frame.yaw });
@@ -376,12 +376,16 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
     for (const row of things ?? []) {
-      const before = made.solid.length;
+      const { thins } = kindOf('thing', row.thing, { builtIn: THINGS, list }),
+        into = thins ? start() : made, // what is drawn thinner from afar is a mesh of its own
+        measured = thins ? measuring(into, home) : measure,
+        before = into.solid.length;
       for (const place of row.places ?? [undefined]) {
-        furnishRows(made, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
-        if (rules) taken.push(...measure());
+        furnishRows(into, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
+        if (rules) taken.push(...measured());
       }
-      for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
+      for (const each of into.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
+      if (thins) add(into, home, true);
       yield;
     }
     if (rules)

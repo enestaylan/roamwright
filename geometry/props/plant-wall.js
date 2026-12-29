@@ -33,6 +33,7 @@ const HABITS = Object.freeze({
     [0.45, 1],
     [1, 0],
   ], // a leaf's outline: how far along it, and its breadth there
+  GOLDEN = 0.618034, // from one pocket's first leaf to the next's, of the whole order
   APART = [0.15, 0.24, 0.4]; // metres from pocket to pocket: near, across a room, far
 
 /** The plants before a dark board. Joint: `middle`, of its front. */
@@ -64,6 +65,7 @@ export const plantWall = definePart(
     };
     within(into, 'cloth', own, builder => metalBench(builder, own, board).casing([-wide / 2, 0, 0], [wide / 2, high, 0.03]));
     within(into, 'leaf', own, builder => {
+      const leaves = [];
       for (let row = 0; row < up; row++)
         for (let column = 0; column < across; column++) {
           const x = ((column + 0.5 + (row % 2 ? 0.25 : -0.25)) / across - 0.5) * wide + (chance() - 0.5) * apart * 1.2,
@@ -84,9 +86,15 @@ export const plantWall = definePart(
                 Math.max(0.01, y + long * (lift * Math.sin(share * 2.4) - habit.hang * share * share * 0.7)),
                 0.03 + (0.25 + 0.75 * cos) * long * share * 0.8,
               ]);
-            leaf(builder, spine, [cos, 0, -sin * 0.4], long * habit.half, C(tone, 0.14, chance));
+            leaves.push({
+              turn: ((row * across + column) * GOLDEN + i / count) % 1,
+              told: [spine, [cos, 0, -sin * 0.4], long * habit.half, C(tone, 0.14, chance)],
+            });
           }
         }
+      // so that every first part of them lies over the whole wall: `thinWithDistance` draws no more of them from afar
+      leaves.sort((a, b) => a.turn - b.turn);
+      for (const { told } of leaves) leaf(builder, ...told);
     });
     return { middle: standAt(own, [0, high / 2, 0.15], wide, 0.3) };
   },

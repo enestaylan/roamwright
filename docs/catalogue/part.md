@@ -728,6 +728,18 @@ const { lead } = cableCheeks(into, { at: standing(4, 2.9, 0, Math.PI / 2) }); //
 cableBitt(into, { at: standing(3, 2, 0), from: [1.2, 1, 0] });
 ```
 
+## A cafe's terrace, a canteen or a garden with tables and chairs that somebody has sat at
+
+`cafeTables` of `geometry/rooms/cafe-tables.js`. The tables of a coffee house set out: chairs round each, not one as straight as the next and here and there one short, and on some of them what people left. As rows of things, for a room's `things`, for what stands `around` a house, or for `furnishRows`.
+
+```js
+import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+
+const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
+```
+
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js).
+
 ## A camera for a film that says none
 
 `openMaster` of `rendering/camera/open-master.js`. The camera of a film that tells none: it stands back far enough to have the whole cast in the picture, before the most of their faces, and drifts a little. The closer shots (`createSceneCoverage`) then cut in to whoever does something.
@@ -2794,6 +2806,18 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 ```
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
+
+## A hedge, a green wall or a heap of leaves that costs less from afar
+
+`thinWithDistance` of `rendering/premises/thin-with-distance.js`. Draws less of a thing made of many alike pieces the farther one stands from it: a wall of plants with half its leaves from across a hall. Its pieces must lie in the geometry so that every first part of them is spread over the whole, as `plantWall` lays its leaves.
+
+```js
+import { shareAt, thinWithDistance } from 'roamwright/rendering/premises/thin-with-distance.js';
+
+thinWithDistance(new THREE.Mesh(leaves, material)); // all of it up to 6 m, a third of it from 30 m
+```
+
+**Gives back:** The same. A mirror or a second eye draws it by its own distance; its shadow is that of the least share.
 
 ## A helm with a mail visor, greaves, vambraces, gauntlets, a quilted gambeson folded on a stool
 
@@ -8191,6 +8215,17 @@ import { plainBody } from 'roamwright/geometry/vehicles/vehicle-plain-body.js';
 const into = { mesh: new VehicleMesh(), glass: new VehicleMesh(), level: 0 }; // as near as can be
 const { skin } = plainBody(into, { long: 4.2, axles: [0.8, 3.4] });
 plates(into, { at: skin.at, fits: skin, front: 0.45, rear: 0.6 });
+```
+
+## Models of houses in an architect's office or a school, on a table or under glass
+
+`cardModel` of `geometry/props/card-models.js`. A model of a house or of a whole quarter, cut from white card and glued on a board: what stands on the benches and plinths of a school of architecture.
+
+```js
+import { cardModel } from 'roamwright/geometry/props/card-models.js';
+
+cardModel(into, { at: top.at, shows: 'house', seed: 4 }); // storeys on posts, its roof lifted off beside it
+cardModel(into, { wide: 0.9, deep: 0.7, shows: 'quarter', seed: 9 }); // blocks between streets, trees of wire
 ```
 
 ## Moonlight on a floor, a glow in a window, or one lit window far off, without a lamp

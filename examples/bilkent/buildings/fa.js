@@ -166,7 +166,7 @@ export default {
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
   },
-  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c },
+  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
   fronts: [
     [58.5, 6.5],
     [56.9, 12.5],
@@ -211,6 +211,10 @@ export default {
                 y: 0.9,
               },
               { thing: 'glassRefrigerator', places: [[57, 32.6, Math.PI]] },
+              { thing: 'hungScreen', places: [[60.6, 21.4, 0]] },
+              { thing: 'modelOnPlinth', shows: 'quarter', places: [[58, 28.6, 0.2]] },
+              { thing: 'modelOnPlinth', places: [[59.8, 29.6, -0.3]], seed: 5 },
+              { thing: 'pottedPlant', wide: 0.6, places: [[56.4, 19.4, 0], [56.3, 30.6, 1]] }, // prettier-ignore
               { thing: 'footTable', places: [[61.5, 26.4, 0]] },
               {
                 thing: 'tubChair',
@@ -241,7 +245,7 @@ export default {
           south1: seminar,
           south2: drawing,
           south3: drawing,
-          hall: { things: [{ thing: 'displayScreen', places: [[60, 24, Math.PI / 2]] }] },
+          hall: { things: [{ thing: 'hungScreen', places: [[60, 24, Math.PI / 2]] }] },
         },
         { signs: 'FA-1' },
       ),
@@ -301,6 +305,7 @@ export default {
 
 /** What stands outside it: five broad pale steps with a green rail in the middle, a landing, a flat grey roof over the row of doors. */
 export const around = {
+  services: { pipes: 13, boxes: 0.04, seed: 13 },
   aprons: [
     {
       outline: [

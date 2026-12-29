@@ -106,7 +106,7 @@ export function raisedFloor(room, told, within) {
     const deep = (z1 - z0) / strips;
     plankTop(room.B, {
       ...{ at: standing(room.O.x + (x0 + x1) / 2, high, room.O.z + z0 + (i + 0.5) * deep), wide: x1 - x0, deep, thick: BOARD },
-      ...{ wood: [wood], seed: i + 1, detail: room.detail },
+      ...{ wood, seed: i + 1, detail: room.detail },
     });
   }
   for (const { at, wide, many, out } of steps)
@@ -128,7 +128,7 @@ export function raisedFloor(room, told, within) {
     if (!isIn(middle[0] + out[0] * NEXT_TO, middle[1] + out[1] * NEXT_TO)) continue;
     panelling(room.B, {
       at: standing(room.O.x + middle[0] + out[0] * 0.01, 0, room.O.z + middle[1] + out[1] * 0.01, Math.atan2(out[0], out[1])),
-      ...{ wide: to[k] - from[k], high: high - BOARD, panelled: false, kick: 0, wood: [side], detail: room.detail },
+      ...{ wide: to[k] - from[k], high: high - BOARD, panelled: false, kick: 0, wood: side, detail: room.detail },
     });
     if (!wall) continue;
     let begins = from[k];

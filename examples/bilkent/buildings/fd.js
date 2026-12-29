@@ -179,7 +179,7 @@ export default {
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
   },
-  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c },
+  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
   storeys: [
     {
       ...STOREY,
@@ -314,6 +314,7 @@ export default {
 const STEPS = { surface: 'concrete', colour: 0xb7b2a6 };
 /** What stands outside it. */
 export const around = {
+  services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
     {
       outline: [

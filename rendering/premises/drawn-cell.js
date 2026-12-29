@@ -14,6 +14,7 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
+import { thinWithDistance } from './thin-with-distance.js';
 
 const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
 const SLICE = 3; // milliseconds of a frame that furnishing may take
@@ -96,7 +97,7 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
       light.lamps.push(...fitted.lamps);
       const shades = !cell.isSky && footShades(fitted.occluders.map(box => ({ ...box, floor: room.y })));
       if (shades) add(new THREE.Mesh(shades, materials.footShade), false);
-      for (const { builders, matrix } of fitted.fits)
+      for (const { builders, matrix, thins } of fitted.fits)
         for (const [stuff, builder] of Object.entries(builders)) {
           if (!builder.count) continue;
           const geometry = builder.build().applyMatrix4(matrix),
@@ -107,7 +108,8 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
             lightEvenly(geometry);
             lit.push(cornersOf(geometry));
           }
-          add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
+          const mesh = add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
+          if (thins && stuff === 'leaf') thinWithDistance(mesh);
         }
     }
     await yieldFrame();

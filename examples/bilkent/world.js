@@ -4,6 +4,7 @@
  * @module
  */
 import { BARE_PAGE, createWorld } from 'roamwright';
+import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -78,7 +79,7 @@ function build(world) {
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  lightStreets(kit.uniforms, { items: lamps, houses: [] });
+  lightStreets(kit.uniforms, { items: lamps, more: plans.flatMap(plan => aroundGlows(plan)) });
   let stands = false;
   Promise.all([trees.ready, statue.ready]).then(() => (stands = true));
   frame = (seconds, people) => {

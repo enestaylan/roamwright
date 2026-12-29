@@ -30,6 +30,7 @@ export const FURNITURE_STUFFS = Object.freeze({
 
 const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
+  LAMP_TINT = [1, 0.9, 0.76], // of the lamps of `ROOM_LAMPS`, linear
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
 /**
@@ -44,7 +45,7 @@ const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
  * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
- *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes.
+ *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
  */
 export function createWalkInKit({
   mirrored,
@@ -65,6 +66,7 @@ export function createWalkInKit({
       ]),
     ),
     share = { value: outdoors },
+    lampLight = new THREE.Color(0, 0, 0),
     mirror = stuffs.mirror ?? createRoomMirror(),
     indoors = createIndoorKit(
       { city: createCityMaterial(dry), ...own, mirror },
@@ -85,7 +87,11 @@ export function createWalkInKit({
   return {
     ...{ outside, painted, clear, glass, uniforms },
     inside: { ...indoors.materials, clear, flame, footShade },
-    update: (dt, sky) => updateRoomLight(light, dt, sky),
+    lampLight,
+    update(dt, sky) {
+      updateRoomLight(light, dt, sky);
+      lampLight.setRGB(...LAMP_TINT).multiplyScalar(indoors.uniforms.uLampGlow.value);
+    },
     dispose() {
       for (const material of [outside, painted, clear, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
     },

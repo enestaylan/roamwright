@@ -1,10 +1,11 @@
 /**
  * The recipes of what a studio, a workshop and an exhibition have: a drafting table, easels, a photographer's backdrop and lamps, a bench with its vice,
- * machines, a kiln, a potter's wheel, plinths, glass cases, screens and framed pictures.
+ * machines, a kiln, a potter's wheel, plinths, glass cases, screens and framed pictures, models of card.
  *
  * @level whole
  * @module
  */
+import { cardModel } from './card-models.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from './exhibit-parts.js';
 import { backdropSweep, draftingTable, frameEasel, softLight } from './studio-parts.js';
 import { drawnSheet } from './drawn-sheet.js';
@@ -77,6 +78,21 @@ export const STUDIO = {
     title: 'Glass case on its plinth',
     usual: { wide: 0.6 },
     recipe: { block: { part: plinth, high: 0.95 }, glass: { part: vitrine, on: 'block.top', high: 0.4, wide: null, deep: null } },
+  },
+  cardModel: {
+    takesRoom: ({ wide = 0.6, deep = 0.45 }) => ({ wide, deep, high: 0.3 }),
+    title: 'Model of a house in card',
+    bars: false,
+    recipe: { model: { part: cardModel } },
+  },
+  modelOnPlinth: {
+    title: 'Model on a plinth, under glass',
+    usual: { wide: 0.75, deep: 0.6 },
+    recipe: {
+      block: { part: plinth, high: 0.9 },
+      model: { part: cardModel, on: 'block.top', wide: 0.68, deep: 0.53 },
+      glass: { part: vitrine, on: 'block.top', high: 0.36, wide: null, deep: null },
+    },
   },
   showcase: {
     title: 'Tall showcase',
