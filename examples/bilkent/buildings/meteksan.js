@@ -222,10 +222,14 @@ const seats = terrace(
 /** What stands before its doors. */
 export const around = {
   gables: [{ from: [4.15, 8.75], to: [4.15, -2.65], deep: 4.1, under: 3.05, rise: 1.75, beam: 0.42, bars: 11, frames: 4, posts: [0, 0.34, 0.66, 1], colour: YELLOW, wear: 0.4, roof: { surface: 'metal', colour: 0xd9cfa0 } }], // prettier-ignore
-  aprons: [{ outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }], // prettier-ignore
+  aprons: [
+    { outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
+    // the café's terrace
+    { outline: [[0, 16.4], [0, 27.3], [4.4, 27.3], [4.4, 16.4]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
+  ],
   ways: [
     { line: [[2.5, -16], [2.5, -3]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
-    { line: [[2.5, 9], [2.5, 27.3]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
+    { line: [[2.5, 9], [2.5, 16.4]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
   ],
   things: [
     ...seats.things,
