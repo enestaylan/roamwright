@@ -284,7 +284,7 @@ export function createTownGarden(options = {}) {
       kit.wall.box(0, -drop - 0.5, 0, width - 0.6, drop + 0.48, depth - 0.6, color(palette.earth, 0.04, rng));
       kit.stone.box(0, -0.1, 0, width - 1.2, 0.16, WALK, stone);
       kit.stone.box(0, -0.1, 0, WALK, 0.16, depth - 1.2, stone);
-      for (const x of [-quarter, quarter]) kit.stone.box(x, -0.1, 0, WALK * 0.8, 0.16, depth - 1.2, dim(stone, 0.96));
+      for (const x of [-quarter, quarter]) kit.stone.box(x, -0.1, 0, WALK * 0.8, 0.145, depth - 1.2, dim(stone, 0.96));
       kit.stone.box(0, -0.2, 0, RILL + 0.3, 0.32, depth - 2, dim(stone, 0.8));
       if (raised) kit.stone.box((rillEnd - width / 2 + 1) / 2, -0.2, 0, rillEnd + width / 2 - 1, 0.32, RILL + 0.3, dim(stone, 0.8));
       else kit.stone.box(-1, -0.2, 0, width - 4, 0.32, RILL + 0.3, dim(stone, 0.8));
