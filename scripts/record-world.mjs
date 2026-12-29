@@ -1,6 +1,6 @@
 /**
  * Reads what a world tells of itself without making it: its `world.js` runs as it is, and in the place of `createWorld` stands one that writes the
- * options down and ends there. `scripts/world-places.mjs` runs it in a Node of its own.
+ * options down and ends there. `readWorldPlaces` (`scripts/place-pages.mjs`) runs it in a Node of its own.
  *
  *   node scripts/record-world.mjs <world.js>      # one line of JSON: `name`, `places`, `roads`, `names` and `search`, as `addressedPlaces` reads them
  * @module
@@ -31,11 +31,12 @@ registerHooks({
 });
 
 Object.assign(globalThis, { ...fakePage(), window: globalThis });
-globalThis.recordWorld = ({ name, places, roads, names, search }) => {
+const tell = ({ name = '', places = [], roads, names, search }) => {
   const plain = value => (typeof value === 'function' ? undefined : value);
   const line = JSON.stringify({ name, places, roads: plain(roads), names: plain(names), search: plain(search) });
   for (let at = 0, bytes = Buffer.from(line + '\n'); at < bytes.length; ) at += writeSync(1, bytes, at);
   process.exit(0);
 };
+globalThis.recordWorld = tell;
 await import(pathToFileURL(process.argv[2]).href);
-throw new Error(`${process.argv[2]} makes no world with createWorld`);
+tell({}); // a page made without `createWorld` names no places

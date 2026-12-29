@@ -57,7 +57,7 @@ export const wholeName = ({ name, called }) => (called && called !== name ? `${c
  * @param {ReadonlyArray<{ name: string, called?: string, x: number, z: number, reach?: number, line?: number[][], isPiece?: boolean }>} rows The places. `called` is what
  *   the page calls a place whose name is in another language: the address is made from it. `reach` is how far about its middle the place itself goes, metres; a street
  *   has its `line` of `[x, z]` instead.
- *   A row with `isPiece` is one of several that make a thing of one name, as the pieces of a street do: they share an address, which leads to the first.
+ *   A row with `isPiece` is one of several that make a thing of one name, as the pieces of a street do, in whatever spelling: they share an address, which leads to the first.
  * @param {object} [options]
  * @param {string} [options.call='createPlaceAddresses'] Whom an error names.
  * @returns {{ rows: object[], slugOf: (place: object) => string | null, pathOf: (place: object) => string, find: (path: string) => object | null,
@@ -78,7 +78,7 @@ export function createPlaceAddresses(rows, { call = 'createPlaceAddresses' } = {
     if (!slug)
       throw new TypeError(`${call}: "${row.name}" gives no address, which is made of the letters a to z: say what it is \`called\` there`);
     slugs.set(row, slug);
-    if (other && row.isPiece && other.name === row.name) continue;
+    if (other && row.isPiece && (other.name === row.name || (row.line && other.line))) continue; // a street in two spellings is one
     if (other)
       throw new TypeError(
         `${call}: "${other.name}" and "${row.name}" would both be at ${PLACE_FOLDER}/${slug}: give one another name, or say what it is \`called\``,

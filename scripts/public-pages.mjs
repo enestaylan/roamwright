@@ -236,7 +236,7 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
       continue;
     }
     // the page of a place says all of itself already (place-pages.mjs)
-    if (/<meta property="og:url"/.test(html)) {
+    if (/<meta property="og:url"/.test(html) && /<link rel="canonical"/.test(html)) {
       const [title, description] = [titleOf(html), descriptionOf(html)];
       if (html.includes(`<link rel="canonical" href="${urlOf(file)}"`)) listed.push({ path: file, mark: pageMark([title, description]) });
       continue;

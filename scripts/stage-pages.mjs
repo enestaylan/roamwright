@@ -28,12 +28,12 @@ async function writePlaces(root, site, file) {
   const own = path.join(root, path.dirname(file)),
     folder = path.join(site, path.dirname(placeOf(file)));
   if (path.basename(file) !== 'index.html' || !existsSync(path.join(own, 'world.js'))) return;
-  const read = await readWorldPlaces(path.join(own, 'world.js')),
-    at = path.join(folder, 'index.html'),
+  const read = await readWorldPlaces(path.join(own, 'world.js'));
+  if (!read.places.length) return;
+  const at = path.join(folder, 'index.html'),
     html = readFileSync(at, 'utf8'),
     [, address = `${JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).homepage}${path.posix.dirname(placeOf(file))}/`] =
       html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/) ?? [];
-  if (!read.places.length) return;
   if (existsSync(path.join(own, 'pages.js'))) {
     const { PAGES } = await import(pathToFileURL(path.join(own, 'pages.js')));
     writePlacePages({ world: joinPages(read, PAGES), pictures: path.join(own, 'places'), folder, address });

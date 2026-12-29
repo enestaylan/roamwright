@@ -39,7 +39,7 @@ test('the places are read from all that a world names, and the pieces of a stree
     rows = addressedPlaces({
       places: [MILL],
       roads: [{ name: 'Mill Lane', line: lane }, { name: MILL.name, line: lane }, { line: lane }],
-      names: { streets: [{ name: 'Mill Lane', line: lane }, { name: 'High Street', line: [[90, 0], [90, 80]] }] }, // prettier-ignore
+      names: { streets: [{ name: 'Mill Lane', line: lane }, { name: 'High Street', line: [[90, 0], [90, 80]] }, { name: 'High Strèet', line: [[90, 80], [90, 160]] }] }, // prettier-ignore
       search: {
         entries: [
           { name: 'The mills together', kind: 'Works', x: 5, z: 5 },
