@@ -1926,6 +1926,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `waterskin` of `geometry/props/waterskin-part.js`: [its smallest example](geometry-props-s-z.md#a-waterskin-or-a-wineskin-lying-in-a-camp-in-a-boat-or-on-a-saddle-full-or-empty).
 
+## A way on foot across a square or a room round the tables, stands and trees that are in it
+
+`wayRound` of `math/plane/way-round.js`: [its smallest example](math-plane.md#a-way-on-foot-across-a-square-or-a-room-round-the-tables-stands-and-trees-that-are-in-it).
+
 ## A weather vane in the shape of a winged beast or a demon, on a pike at a parapet
 
 `wingedVane` of `geometry/props/winged-vane.js`: [its smallest example](geometry-props-s-z.md#a-weather-vane-in-the-shape-of-a-winged-beast-or-a-demon-on-a-pike-at-a-parapet).

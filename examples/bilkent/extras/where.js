@@ -26,14 +26,14 @@ const rollUp = (words, { ground = WHITE, ink = 0x22303f, disc = 0xbcd6e4 } = {})
 /** The clubs that have a stand out today; their names are those of the university's own list. */
 export const CLUB_STANDS = [
   {
-    ...{ x: -24.4, z: 334.8, turn: -HALF, pick: 0.31 },
+    ...{ x: -25.7, z: 333.6, turn: -HALF, pick: 0.31 },
     stand: {
       ...{ name: 'IEEE BILKENT', says: 'STUDENT BRANCH', tables: 2, cloth: NAVY, heaps: 3, tent: { colour: 0xe9e8e2, rise: 0.2, rails: true }, speaker: true },
       rollUps: [rollUp(['IEEE', 'STUDENT BRANCH', 'BILKENT']), rollUp(['ROBOTS', 'WORKSHOP'], { disc: 0xd9dfe2 })],
     },
   },
   {
-    ...{ x: -20.6, z: 13.1, turn: 0.05, pick: 0.62 },
+    ...{ x: -20.6, z: 12, turn: 0.05, pick: 0.62 },
     stand: {
       ...{ name: 'YOUNG TEMA', says: 'PLANT A TREE WITH US', cloth: 0x2c5a3a, heaps: 4, chair: 0x3a3d40 },
       rollUps: [rollUp(['YOUNG TEMA', 'BILKENT'], { disc: 0x9dbb7c })],
@@ -105,8 +105,8 @@ const SERVICES = [
   { ...CABINET, x: 0.4, z: 111.4, turn: -0.05, size: [0.9, 0.38, 1.25], doors: 1, danger: true, colour: 0x9b9d97 },
   { ...CABINET, x: 128.6, z: -300.6, turn: 0, danger: true, colour: 0x8e8f89, pick: 0.2 },
   { ...CABINET, x: 86.4, z: 25.6, turn: Math.PI, size: [0.9, 0.36, 1.3], doors: 1, colour: 0x5d6a5c, pick: 0.5 },
-  { kind: 'transformer', x: 48.6, z: 92.2, turn: -HALF, label: 'TRANSFORMER 4' },
-  { kind: 'binCage', x: 46.2, z: 86.2, turn: -HALF, size: [2.4, 1.4, 1.8], skirt: 0.55, sacks: 7, colour: 0x1f3b2c, pick: 0.6 },
+  { kind: 'transformer', x: 56.5, z: 91.5, turn: 0, label: 'TRANSFORMER 4' },
+  { kind: 'binCage', x: 53.5, z: 82.5, turn: -HALF, size: [2.4, 1.4, 1.8], skirt: 0.55, sacks: 7, colour: 0x1f3b2c, pick: 0.6 },
   { kind: 'skip', x: 34, z: 92.4, turn: HALF, lids: false, full: 0.8, pick: 0.2 },
   { kind: 'ashPost', x: 50.2, z: -99.4, turn: 0 },
   { kind: 'ashPost', x: 88.6, z: -223.4, turn: 0 },

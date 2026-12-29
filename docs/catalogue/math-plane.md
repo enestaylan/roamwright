@@ -49,6 +49,20 @@ const strips = groundGained({ outline, earlier: [[90, 0], [70, 30], [90, 80]] })
 
 **Gives back:** `u`, `v`, `rot`.
 
+## A way on foot across a square or a room round the tables, stands and trees that are in it
+
+`wayRound` of `math/plane/way-round.js` ([Parts](part.md)). The shortest way over open ground round what stands on it: straight on where nothing is between, else past the edges of the round things in the way, as somebody goes who walks round a table and not over it. Pure, worker-safe.
+
+```js
+import { wayRound } from 'roamwright/math/plane/way-round.js';
+
+const table = [{ x: -0.4, z: 0, r: 0.6 }, { x: 0.4, z: 0, r: 0.6 }];
+wayRound([0, 2], [0, -2], table); // about one of its ends: [[-1.05, 0.27], [-1.05, -0.27], [0, -2]]
+wayRound([3, 2], [3, -2], table); // [[3, -2]]
+```
+
+**Gives back:** The places one goes by, `to` the last; `[to]` alone where the straight way is free, and also where there is none.
+
 ## A way round what lies between two places
 
 `openWay` of `math/plane/open-way.js` ([Matter and motion](matter.md)). The shortest way from place to place over ground that is open only here and there: round an island of a junction, about a pond, between beds. It keeps off the edge where there is room and bends softly.

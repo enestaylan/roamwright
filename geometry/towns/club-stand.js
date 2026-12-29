@@ -90,12 +90,12 @@ export function planClubStand(stand, { x = 0, z = 0, turn = 0, pick = 0.4 } = {}
     parts,
     keepers: [
       ...seats.map(({ u, out, turn: own }) => ({ ...standing(u, out, own), seated: true })),
-      { ...standing(-long / 2 - 0.2, 0.62, 0.5), seated: false },
+      { ...standing(-long / 2 - 0.2, tent ? 1.25 : 0.62, 0.5), seated: false }, // (before the leg of a tent, not in it)
       { ...standing(long * 0.1, -deep / 2 - 0.95, 0.1), seated: false },
     ],
     visitors: [0.24, -0.1, -0.38].map((share, i) => standing(long * share, deep / 2 + 0.6 + (i % 2) * 0.25, Math.PI + askew(0.4))),
     blocks: [
-      ...middles.flatMap(u => [-0.25, 0.25].map(share => ({ ...at(u + share * size[0], 0), r: deep / 2 + 0.15 }))),
+      ...middles.flatMap(u => [-0.36, 0, 0.36].map(share => ({ ...at(u + share * size[0], 0), r: deep / 2 + 0.15 }))),
       ...parts.flatMap(({ kind, where: { u, out } }) => (KEPT[kind] ? [{ ...at(u, out), r: KEPT[kind] }] : [])),
       ...legs,
     ],

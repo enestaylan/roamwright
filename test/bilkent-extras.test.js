@@ -10,9 +10,12 @@ import { EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/b
 import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
+import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { treePlaces } from '../examples/bilkent/planting.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -22,6 +25,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { createPlacePeople } from '../motion/towns/place-people.js';
 import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
 const AT_WALLS = new Set(['cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
@@ -122,6 +126,22 @@ test('the ground under each is level, so that none hangs in the air or sinks', (
   assert.deepEqual(off, []);
 });
 
+test('none stands across the raised stone edge of a lawn', () => {
+  const edges = campusGround(plans).areas.filter(({ edge, points }) => points && edge?.rise > 0.03),
+    crosses = ([ax, az], [bx, bz], [cx, cz], [dx, dz]) => {
+      const sideOf = (px, pz, qx, qz, x, z) => Math.sign((qx - px) * (z - pz) - (qz - pz) * (x - px));
+      return sideOf(ax, az, bx, bz, cx, cz) !== sideOf(ax, az, bx, bz, dx, dz) && sideOf(cx, cz, dx, dz, ax, az) !== sideOf(cx, cz, dx, dz, bx, bz); // prettier-ignore
+    },
+    sides = points => points.map((point, i) => [point, points[(i + 1) % points.length]]);
+  assert.ok(edges.length > 5);
+  const off = EXTRA_ROWS.filter(row =>
+    boxesOf(row).some(({ points }) =>
+      sides(points).some(a => edges.some(({ points: edge }) => sides(edge).some(b => crosses(...a, ...b)))),
+    ),
+  );
+  assert.deepEqual(off.map(named), []);
+});
+
 test('no two stand in one another', () => {
   const off = placed.flatMap(({ row, blocks }, i) =>
     placed
@@ -168,6 +188,27 @@ test('whoever keeps a stand, sells, buys or stops there has ground to stand on',
   assert.ok(people.length > 12);
   assert.deepEqual(people.flatMap(place => wrongAt(place, 0.2, { person: true }).map(what => `${named(place)}: ${what}`)), []); // prettier-ignore
   assert.ok(EXTRA_BLOCKS.length >= EXTRA_ROWS.length);
+});
+
+test('nobody walks through one of them on the way to a seat, a door or a cart', () => {
+  const { surfaceAt, heightAt } = campus,
+    { blocks } = standingOn({ surfaceAt, groundAt: heightAt }),
+    // (a bound first: a thousand people are asked at each step)
+    grounds = EXTRA_ROWS.flatMap(row => boxesOf(row).map(({ points }) => ({ row, points, far: Math.max(...points.map(([x, z]) => Math.hypot(x - row.x, z - row.z))) }))), // prettier-ignore
+    parts = campusOutdoors(heightAt, startRoads(heightAt, () => []), campusGround(plans).flights, blocks), // prettier-ignore
+    through = new Set();
+  for (const part of parts) {
+    if (part.roundTrips) continue; // (those run on the lawns)
+    const people = createPlacePeople({ ...part, hour: 10 });
+    for (let k = 0; k < 300; k++) {
+      people.update(0.2, 10);
+      for (const { out, ax, az } of people.figures)
+        if (out > 0)
+          for (const { row, points, far } of grounds)
+            if (Math.hypot(ax - row.x, az - row.z) <= far && insidePolygon(points, ax, az)) through.add(named(row));
+    }
+  }
+  assert.deepEqual([...through], []);
 });
 
 test('no two faces of one of them lie in one plane and flicker', () => {

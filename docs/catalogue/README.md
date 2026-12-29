@@ -733,6 +733,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wall, a roof, a door or a chimney for a house of my own kind](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind): `drumWall`
 - [a waste bin with a lid or a bag, a wet floor sign, a mop and bucket](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket): `lidBin`
 - [a waterskin or a wineskin lying in a camp, in a boat or on a saddle, full or empty](geometry-props-s-z.md#a-waterskin-or-a-wineskin-lying-in-a-camp-in-a-boat-or-on-a-saddle-full-or-empty): `waterskin`
+- [a way on foot across a square or a room round the tables, stands and trees that are in it](math-plane.md#a-way-on-foot-across-a-square-or-a-room-round-the-tables-stands-and-trees-that-are-in-it): `wayRound`
 - [a weather vane in the shape of a winged beast or a demon, on a pike at a parapet](geometry-props-s-z.md#a-weather-vane-in-the-shape-of-a-winged-beast-or-a-demon-on-a-pike-at-a-parapet): `wingedVane`
 - [a weathervane, a flag's staff or a sign that turns with the wind](motion-weather.md#a-weathervane-a-flags-staff-or-a-sign-that-turns-with-the-wind): `vaneInWind`
 - [a weaver's or a tailor's room: loom, dress form, sewing machine, cloth and yarn](geometry-props-s-z.md#a-weavers-or-a-tailors-room-loom-dress-form-sewing-machine-cloth-and-yarn): `floorLoom`
@@ -1735,7 +1736,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [math/light](math-light.md): 0 components, 7 other modules
 - [math/numbers](math-numbers.md): 4 components, 6 other modules
 - [math/people](math-people.md): 0 components, 5 other modules
-- [math/plane](math-plane.md): 19 components, 12 other modules
+- [math/plane](math-plane.md): 20 components, 12 other modules
 - [math/textures](math-textures.md): 0 components, 13 other modules
 - [motion/acting](motion-acting.md): 12 components, 0 other modules
 - [motion/animals](motion-animals.md): 3 components, 62 other modules
