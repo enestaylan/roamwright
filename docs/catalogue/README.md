@@ -707,6 +707,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [dry stream beds and the trails of herds over a plain](part.md#dry-stream-beds-and-the-trails-of-herds-over-a-plain): `createLandTrails`
 - [dunes laid by one wind, in a sand sea or thinly over a plain](part.md#dunes-laid-by-one-wind-in-a-sand-sea-or-thinly-over-a-plain): `createDuneField`
 - [dust and mud thrown up in the colour of the ground they come from](part.md#dust-and-mud-thrown-up-in-the-colour-of-the-ground-they-come-from): `createGroundAlbedo`
+- [edges without stairs on whoever walks close by](part.md#edges-without-stairs-on-whoever-walks-close-by): `createNearWalkers`
 - [edges, hair and rigging that do not crawl](part.md#edges-hair-and-rigging-that-do-not-crawl): `createTemporalAA`
 - [embers or stones for eyes](part.md#embers-or-stones-for-eyes): `eyeEmbers`
 - [every shader of a group ready before the group is shown](part.md#every-shader-of-a-group-ready-before-the-group-is-shown): `createShaderWarmup`

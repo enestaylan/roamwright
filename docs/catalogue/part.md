@@ -7972,6 +7972,21 @@ groundAlbedo(10, 20, [0, 0, 0]); // the valley's ground as linear light
 
 **Gives back:** Writes the ground's colour at (x, z), in metres of the space the visitor is in, into `out` as linear red, green and blue, 0 to 1, and returns it.
 
+## Edges without stairs on whoever walks close by
+
+`createNearWalkers` of `rendering/people/near-walkers.js`. Who walks near the lens in a frame, and where they were drawn: temporal anti-aliasing carries their points back by their own steps (`carryWalkers`, rendering/picture/taa.js), or what is a dozen pixels further on in each frame would show the hard stairs of one frame alone at its hems and arms.
+
+```js
+import { createNearWalkers } from 'roamwright/rendering/people/near-walkers.js';
+
+const near = createNearWalkers();
+near.begin(); // each frame, before the crowd is laid
+near.note(member, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
+console.log(near.list.length); // 1
+```
+
+**Gives back:** `list`, `begin`, `note`.
+
 ## Edges, hair and rigging that do not crawl
 
 `createTemporalAA` of `rendering/picture/taa.js`. Temporal anti-aliasing: the lens is moved by a fraction of a pixel each frame (eight points of the Halton 2, 3 sequence), so that over a few frames every pixel sees its whole span, and the final pass keeps a running picture of what it saw: last frame's picture, carried to where each pixel's point now stands (by the scene's depth and the lens's own motion), takes a sixteenth of this frame. What last frame's picture holds that this frame's pixel and the eight round it do not (a person who walked on, smoke that drifted, a place first uncovered) is clipped back to the spread of that neighbourhood, so nothing leaves a trail. What moves by itself, as a beast that walks before a lens that stands, is found by its depth, which the running picture keeps beside its light: where a smooth surface lies otherwise than its own slope and the lens's motion tell, it has slid, by as many pixels as the difference is slopes. There the picture is most of all this frame, or it would be a smear of the sixteen before it. Grass blades, leaf edges, roof tiles, railings and glints that crawled and flickered as the lens moved settle. Only the scene is drawn with the lens moved: the names drawn after it, the sky's mask and anything worked out from the lens between frames see it where it stands. The running picture is light before tone mapping, exposed and squashed into 0 to 1 by its brightest channel (SQUASH), so a blinding lamp weighs no more than white and cannot flicker through the clip; the present pass (post-shaders.js) undoes that and tone-maps it.

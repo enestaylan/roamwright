@@ -3,6 +3,8 @@
  * pixels further on in each frame would show the hard stairs of one frame alone at its hems and arms.
  *
  * ```js
+ * import { createNearWalkers } from 'roamwright/rendering/people/near-walkers.js';
+ *
  * const near = createNearWalkers();
  * near.begin(); // each frame, before the crowd is laid
  * near.note(member, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
@@ -10,6 +12,7 @@
  * ```
  *
  * @level part
+ * @need edges without stairs on whoever walks close by
  * @module
  */
 const WITHIN = 28, // metres: past it a step is about a pixel, which the picture's own clip follows
