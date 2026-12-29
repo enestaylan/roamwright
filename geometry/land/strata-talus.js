@@ -1,7 +1,14 @@
 /**
  * Where the stones that fell from a cliff lie.
  *
+ * ```js
+ * const grid = { x0: -100, z0: -100, spacing: 10, stride: 21 }, // a point every 10 m
+ *   cover = new Uint8Array(21 * 21).fill(200); // how much has fallen there, to 255
+ * const stones = planTalusStones({ size: 200, grid, cover, ground: groundAt, random: mulberry32(5) }); // rows by square and kind
+ * ```
+ *
  * @level part
+ * @need fallen stones on the slopes of a land, thick under its cliffs
  * @module
  */
 

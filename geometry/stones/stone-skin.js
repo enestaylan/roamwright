@@ -4,7 +4,12 @@
  * runs through without decals or extra shader programs. Includes helpers for staining wall runs, tower faces and wall
  * stretches near perched points. Worker-safe.
  *
+ * ```js
+ * stainTowerFaces(into, mulberry32(9), { u: 0, v: 0, topY: 24, width: 9, stoneColor: [0.4, 0.37, 0.32], stainColor: [0.1, 0.1, 0.09] });
+ * ```
+ *
  * @level matter
+ * @need streaks of soot, damp or droppings running down a tower or a wall
  * @module
  */
 

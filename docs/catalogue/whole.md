@@ -42,6 +42,14 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `gabledHall` of `geometry/towns/gabled-hall.js`: [its smallest example](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall).
 
+## A cobra, a viper or a slim quick snake that lies along any path
+
+`serpentBody` of `geometry/animals/serpent-body.js`: [its smallest example](geometry-animals.md#a-cobra-a-viper-or-a-slim-quick-snake-that-lies-along-any-path).
+
+## A cog, a rowing boat, a longboat, a galley or a three-master to begin from
+
+`SHIP_PRESETS` of `geometry/ships/ship-presets.js`: [its smallest example](geometry-ships.md#a-cog-a-rowing-boat-a-longboat-a-galley-or-a-three-master-to-begin-from).
+
 ## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
 
 `buildMachine` of `geometry/machines/machine-kinds.js`: [its smallest example](geometry-machines.md#a-crane-a-gate-a-drawbridge-a-lift-or-an-engine-of-war-of-the-engine-or-of-my-own-parts).
@@ -49,6 +57,14 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A creature of my own among the people of a film
 
 `createCastCreatures` of `rendering/animals/cast-creatures.js`: [its smallest example](rendering-animals.md#a-creature-of-my-own-among-the-people-of-a-film).
+
+## A date palm with its fronds and fruit, near and far
+
+`growPalm` of `geometry/plants/plant-palm.js`: [its smallest example](geometry-plants.md#a-date-palm-with-its-fronds-and-fruit-near-and-far).
+
+## A dinosaur or a reptile on two legs, sculpted from numbers
+
+`saurianAtOnce` of `geometry/animals/saurian-body.js`: [its smallest example](geometry-animals.md#a-dinosaur-or-a-reptile-on-two-legs-sculpted-from-numbers).
 
 ## A dragon of my own from a few numbers
 
@@ -72,7 +88,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## A floating mountain of basalt columns that a visitor flies round and lands on
 
-`createTornRock` of `geometry/land/torn-rock.js`: [its smallest example](geometry-land.md#a-floating-mountain-of-basalt-columns-that-a-visitor-flies-round-and-lands-on).
+`createTornRock` of `geometry/land/torn-rock.js`: [its smallest example](geometry-land-s-z.md#a-floating-mountain-of-basalt-columns-that-a-visitor-flies-round-and-lands-on).
 
 ## A food cart, a baker's or a fruit seller's barrow, an ice cream chest, a coffee wagon in a street
 
@@ -81,6 +97,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A footbridge that hangs over a river
 
 `buildSuspensionBridge` of `geometry/towns/landmark-bridge.js`: [its smallest example](geometry-towns-g-l.md#a-footbridge-that-hangs-over-a-river).
+
+## A four-legged hunter or a six-handed climber to make a monster from
+
+`SIX_HANDED` of `geometry/animals/limbed-builds.js`: [its smallest example](geometry-animals.md#a-four-legged-hunter-or-a-six-handed-climber-to-make-a-monster-from).
 
 ## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
 
@@ -118,6 +138,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `screenHorse` of `rendering/animals/screen-horse.js`: [its smallest example](rendering-animals.md#a-horse-for-an-advertisement-on-a-screen).
 
+## A horse or a mule that stands still, saddled or in harness, as one shape
+
+`horseGeometry` of `geometry/animals/animal-horse-body.js`: [its smallest example](geometry-animals.md#a-horse-or-a-mule-that-stands-still-saddled-or-in-harness-as-one-shape).
+
 ## A horse that stands, grazes and walks
 
 `rigHorseAtOnce` of `rendering/animals/animal-horse-figure.js`: [its smallest example](rendering-animals.md#a-horse-that-stands-grazes-and-walks).
@@ -145,6 +169,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
 `tellLandHouses` of `geometry/towns/land-houses.js`: [its smallest example](geometry-towns-g-l.md#a-longhouse-a-keep-a-hut-of-reeds-or-a-round-house-under-turf).
+
+## A monster on any number of legs and arms, sculpted from numbers
+
+`limbedSkins` of `geometry/animals/limbed-body.js`: [its smallest example](geometry-animals.md#a-monster-on-any-number-of-legs-and-arms-sculpted-from-numbers).
 
 ## A person who sits in a vehicle, seen through its windows
 
@@ -174,6 +202,14 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildRoadBridge` of `geometry/towns/landmark-road-bridge.js`: [its smallest example](geometry-towns-g-l.md#a-road-bridge-over-a-harbour-or-a-broad-river-of-today).
 
+## A row of domed brick stores for grain or for the dead
+
+`buildBeehiveStoreRow` of `geometry/towns/beehive-store.js`: [its smallest example](geometry-towns-a-f.md#a-row-of-domed-brick-stores-for-grain-or-for-the-dead).
+
+## A saddle off its horse, or a bit, to lie about or be held
+
+`looseSaddle` of `geometry/props/hand-props.js`: [its smallest example](geometry-props-g-l.md#a-saddle-off-its-horse-or-a-bit-to-lie-about-or-be-held).
+
 ## A scaffold, a gallows or a stage of planks that is kicked away and falls over
 
 `createDroppingScaffold` of `rendering/props/dropping-scaffold.js`: [its smallest example](rendering-props.md#a-scaffold-a-gallows-or-a-stage-of-planks-that-is-kicked-away-and-falls-over).
@@ -182,13 +218,25 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `sweptKind` of `geometry/props/weapon-kinds.js`: [its smallest example](geometry-props-s-z.md#a-scimitar-a-billhook-a-stone-axe-or-a-war-hammer-with-my-own-measures).
 
+## A scorpion, of a hand's length or as large as a dog
+
+`scorpionBody` of `geometry/animals/scorpion.js`: [its smallest example](geometry-animals.md#a-scorpion-of-a-hands-length-or-as-large-as-a-dog).
+
 ## A severed head, a mask or an oracle's head that looks about and blinks
 
 `createBlinkingHead` of `rendering/people/blinking-head.js`: [its smallest example](rendering-people.md#a-severed-head-a-mask-or-an-oracles-head-that-looks-about-and-blinks).
 
+## A shark, a catfish or a shoal's fish, with its fins and its colours
+
+`fishWork` of `geometry/animals/fish-body.js`: [its smallest example](geometry-animals.md#a-shark-a-catfish-or-a-shoals-fish-with-its-fins-and-its-colours).
+
 ## A ship or a boat of my own, built from parts
 
 `buildShip` of `geometry/ships/ship-kinds.js`: [its smallest example](geometry-ships.md#a-ship-or-a-boat-of-my-own-built-from-parts).
+
+## A ship or a boat, plank by plank from near and light from afar
+
+`createShipKit` of `geometry/ships/ship-kit.js`: [its smallest example](geometry-ships.md#a-ship-or-a-boat-plank-by-plank-from-near-and-light-from-afar).
 
 ## A ship with her rigging and her sails
 
@@ -246,9 +294,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildFrom` of `geometry/props/barrel-kind.js`: [its smallest example](geometry-props-a-f.md#a-thing-built-from-a-few-recipes-in-a-page-that-is-not-to-load-all-of-them).
 
+## A toad that sits, in colours of my own
+
+`toadAtOnce` of `geometry/animals/toad-body.js`: [its smallest example](geometry-animals.md#a-toad-that-sits-in-colours-of-my-own).
+
 ## A tool or a weapon, as it is or with a part changed
 
 `buildTool` of `geometry/props/build-tool.js`: [its smallest example](geometry-props-a-f.md#a-tool-or-a-weapon-as-it-is-or-with-a-part-changed).
+
+## A town's garden plants gathered in one list and drawn together
+
+`createPlantList` of `geometry/plants/plant-garden.js`: [its smallest example](geometry-plants.md#a-towns-garden-plants-gathered-in-one-list-and-drawn-together).
 
 ## A town's houses built without holding a frame
 
@@ -257,6 +313,14 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A town's vehicles, my own among them, made without holding up the page
 
 `vehicleJobs` of `geometry/vehicles/vehicle-jobs.js`: [its smallest example](geometry-vehicles.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page).
+
+## A tree of a species of my own, grown from its numbers
+
+`growTree` of `geometry/plants/tree-grow.js`: [its smallest example](geometry-plants.md#a-tree-of-a-species-of-my-own-grown-from-its-numbers).
+
+## A tree the storm threw down, with its root plate torn up
+
+`toppledTree` of `geometry/plants/toppled-tree.js`: [its smallest example](geometry-plants.md#a-tree-the-storm-threw-down-with-its-root-plate-torn-up).
 
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 
@@ -302,6 +366,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createBroadleaf` of `geometry/plants/plant-broadleaf.js`: [its smallest example](geometry-plants.md#an-oak-for-woods-and-meadows-near-and-far).
 
+## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's
+
+`createTrees` of `geometry/plants/plant-trees.js`: [its smallest example](geometry-plants.md#an-oak-a-spruce-an-olive-a-cedar-an-acacia-or-a-burnt-tree-of-the-engines).
+
 ## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
 
 `buildRoundTower` of `geometry/towns/landmark-round-tower.js`: [its smallest example](geometry-towns-g-l.md#an-old-round-tower-among-the-houses-of-a-town-of-today-with-lit-windows-a-gallery-and-a-stair-to-its-door).
@@ -330,6 +398,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createFilmEffects` of `rendering/films/film-effects.js`: [its smallest example](rendering-films.md#dust-sparks-blood-and-smoke-in-a-film-with-nothing-else-set-up).
 
+## Ferns, bracken, moss and fungi under trees, each where it grows
+
+`SHADE_DRIFTS` of `geometry/plants/shade-kinds.js`: [its smallest example](geometry-plants.md#ferns-bracken-moss-and-fungi-under-trees-each-where-it-grows).
+
 ## Figures of my world's people for a cast or a crowd, from my own builder of bodies
 
 `createFigureMaker` of `rendering/people/figure-maker.js`: [its smallest example](rendering-people.md#figures-of-my-worlds-people-for-a-cast-or-a-crowd-from-my-own-builder-of-bodies).
@@ -338,9 +410,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createFlowerBeds` of `rendering/plants/flower-beds.js`: [its smallest example](rendering-plants.md#flowers-planted-in-beds-tubs-or-round-trees-drawn-in-one-call).
 
+## Great redwoods and silver birches of a cold mountain valley
+
+`montaneTree` of `geometry/plants/montane-woods.js`: [its smallest example](geometry-plants.md#great-redwoods-and-silver-birches-of-a-cold-mountain-valley).
+
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
 `perchesOnRoofs` of `geometry/towns/roof-perches.js`: [its smallest example](geometry-towns-m-r.md#gulls-pigeons-or-crows-that-stand-on-the-roofs-of-a-town).
+
+## How an oak or a cedar grows, in numbers, to make another tree from
+
+`CEDAR` of `geometry/plants/tree-species.js`: [its smallest example](geometry-plants.md#how-an-oak-or-a-cedar-grows-in-numbers-to-make-another-tree-from).
 
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
@@ -378,9 +458,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `thingsOnGround` of `rendering/land/things-on-ground.js`: [its smallest example](rendering-land.md#rocks-or-things-strewn-over-whatever-ground-a-scene-is-shown-on).
 
+## Seals or walruses lying on a beach
+
+`sealAtOnce` of `geometry/animals/seal-body.js`: [its smallest example](geometry-animals.md#seals-or-walruses-lying-on-a-beach).
+
 ## Several things as one: an armful, a load on a back, a laid table, a hoard
 
 `buildGroup` of `geometry/props/thing-group.js`: [its smallest example](geometry-props-s-z.md#several-things-as-one-an-armful-a-load-on-a-back-a-laid-table-a-hoard).
+
+## Sheaves stood together to dry in a cut cornfield
+
+`createStook` of `geometry/props/prop-stook.js`: [its smallest example](geometry-props-m-r.md#sheaves-stood-together-to-dry-in-a-cut-cornfield).
 
 ## Smoke out of a town's chimneys, or a camp's fires, with nothing else set up
 
@@ -406,6 +494,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `shopGood` of `geometry/props/shop-goods.js`: [its smallest example](geometry-props-s-z.md#something-for-sale-scent-a-watch-headphones-a-shoe-a-cup-an-ice-cream-glasses-a-handbag-a-ring-a-burger).
 
+## Standing crops on fields: young, ripe, cut or gone over
+
+`DEFAULT_CROP_STANDS` of `geometry/plants/farm-crops.js`: [its smallest example](geometry-plants.md#standing-crops-on-fields-young-ripe-cut-or-gone-over).
+
 ## Straps, blades or a pendant on a person's breast
 
 `chestStrap` of `geometry/people/chest-gear.js`: [its smallest example](geometry-people.md#straps-blades-or-a-pendant-on-a-persons-breast).
@@ -413,6 +505,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The bodies of a city's houses, for a shadow or a small model
 
 `prismsOf` of `geometry/towns/city-prisms.js`: [its smallest example](geometry-towns-a-f.md#the-bodies-of-a-citys-houses-for-a-shadow-or-a-small-model).
+
+## The bodies of one kind of person in a crowd, near and far, made on a worker
+
+`createCrowdLookBuilder` of `geometry/people/crowd-look.js`: [its smallest example](geometry-people.md#the-bodies-of-one-kind-of-person-in-a-crowd-near-and-far-made-on-a-worker).
 
 ## The bodies of who is on a screen are built on a worker
 
@@ -425,6 +521,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The clothes of a world's people hung when it is built, not when they are first seen
 
 `clothesAhead` of `geometry/people/clothes-ahead.js`: [its smallest example](geometry-people.md#the-clothes-of-a-worlds-people-hung-when-it-is-built-not-when-they-are-first-seen).
+
+## The clothes, skins and hair a crowd is made of, to add my own to
+
+`DEFAULT_CROWD_LOOKS` of `geometry/people/crowd-looks.js`: [its smallest example](geometry-people.md#the-clothes-skins-and-hair-a-crowd-is-made-of-to-add-my-own-to).
 
 ## The great buildings of a town from a list, with their guards, lamps, steps and gardens
 
@@ -446,9 +546,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `streetTreeJobs` of `geometry/plants/street-tree-kinds.js`: [its smallest example](geometry-plants.md#the-kinds-of-tree-in-a-town-of-today-grown-without-holding-the-page).
 
+## The list of all swords, axes, spears, bows and other things a hand can hold
+
+`TOOLS` of `geometry/props/tool-kinds.js`: [its smallest example](geometry-props-s-z.md#the-list-of-all-swords-axes-spears-bows-and-other-things-a-hand-can-hold).
+
 ## The looks a crowd's people are picked from, by their kind
 
 `createCrowdDresser` of `geometry/people/crowd-dresser.js`: [its smallest example](geometry-people.md#the-looks-a-crowds-people-are-picked-from-by-their-kind).
+
+## The people of a town of today made on a worker, so that the page never stops for them
+
+`todayJobs` of `geometry/people/crowd-today-jobs.js`: [its smallest example](geometry-people.md#the-people-of-a-town-of-today-made-on-a-worker-so-that-the-page-never-stops-for-them).
 
 ## The pitched roofs and chimneys of a town that nobody flies through
 
@@ -477,3 +585,11 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Water that takes the light of the hour, the rain and the wind
 
 `lightInWater` of `rendering/water/water-light.js`: [its smallest example](rendering-water.md#water-that-takes-the-light-of-the-hour-the-rain-and-the-wind).
+
+## What tool or weapon somebody has with them, by their look
+
+`toolCarried` of `geometry/people/figure-gear.js`: [its smallest example](geometry-people.md#what-tool-or-weapon-somebody-has-with-them-by-their-look).
+
+## Wild flowers and weeds in drifts, as they grow in a meadow
+
+`createDrifts` of `geometry/plants/plant-herb.js`: [its smallest example](geometry-plants.md#wild-flowers-and-weeds-in-drifts-as-they-grow-in-a-meadow).

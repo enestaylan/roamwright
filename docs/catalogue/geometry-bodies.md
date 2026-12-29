@@ -22,6 +22,18 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 
 **Shown by:** [scenes-movement.js](../../examples/scenes-movement.js).
 
+## How tall a grown person stands, and at what height the shoulders and hips are
+
+`FIGURE_HEIGHT` of `geometry/bodies/figure-bones.js` ([Parts](part.md)). The bones every person's figure is skinned to, numbered, and the lengths and heights its builders and poses share.
+
+```js
+import { FIGURE_HEIGHT, SHOULDERS } from 'roamwright/geometry/bodies/figure-bones.js';
+
+const size = 0.96; // of this person, against one of full size
+const shoulder = SHOULDERS * size, // metres from the soles up
+  lintel = FIGURE_HEIGHT * size + 0.25; // a door to walk through upright
+```
+
 ## Wool, leather or mail told apart on one figure's clothes
 
 `garmentTag` of `geometry/bodies/garment-tags.js` ([Matter and motion](matter.md)). What each point of a figure's clothes is made of, as one number its material reads.
@@ -37,5 +49,4 @@ const cloak = garmentTag(KIND.wool); // the number every point of the cloak carr
 - `geometry/bodies/creature-field.js`: A creature's body as one field of distances: its trunk, its muscles, its bones where they lie under the skin and the hollows between them are each a simple solid, and the field melts them together, so that the skin drawn over it (creature-net.js) is one piece from the nose to the hooves, with no part meeting another at an edge.
 - `geometry/bodies/creature-net.js`: The skin drawn over a creature's field (creature-field.js): a net of squares with a point in every cell of a lattice that the skin passes through, each then moved onto the skin itself.
 - `geometry/bodies/eye-tags.js`: The tags a deep eye (creature-iris.js) carries for the figure's material to read (rendering/materials/eye-dark.js).
-- `geometry/bodies/figure-bones.js`: The bones every person's figure is skinned to, numbered, and the lengths and heights its builders and poses share.
 - `geometry/bodies/skin-weights.js`: What a creature's skin follows: every point of it begins with the parts of the body it lies on, and its shares are then spread over the skin from point to neighbour, so that at a shoulder, a hip or the root of a neck the skin gives over a hand's breadth and nowhere folds at a line.

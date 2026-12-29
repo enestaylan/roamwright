@@ -3,7 +3,12 @@
  * entombed silhouette figures accompanying {@link geometry/land/ice-cliff! | geometry/land/ice-cliff}. Pure geometry
  * assembly into `GB` builders; worker-safe.
  *
+ * ```js
+ * buildFallenIceBlocks(createIceCliffField(), into, { x: 0, z: 0 }, { ground: groundAt, random: mulberry32(4), count: 60 });
+ * ```
+ *
  * @level part
+ * @need fallen blocks of ice, a ridge the ice has pushed up, or a figure frozen in it
  * @module
  */
 

@@ -3,7 +3,12 @@
  * smooth twist-free swept tubes that sink gently into ground surfaces and sprout thinner
  * side roots along the parent's path. Pure geometry assembly into a `GB` builder; worker-safe.
  *
+ * ```js
+ * growRootBranch(into, mulberry32(4), [0.4, 0.1, 0], { direction: [1, 0, 0.2], length: 3, radius: 0.14, color: [0.16, 0.11, 0.07], branches: 2, ground: groundAt });
+ * ```
+ *
  * @level part
+ * @need roots that run over the ground from the foot of a tree
  * @module
  */
 

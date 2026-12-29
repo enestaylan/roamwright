@@ -359,6 +359,19 @@ slungCloth(into, { at: seat.at, fits: seat, cloth: 0x8b2f3a });
 slungCloth(into, { at: rest.at, fits: rest, cloth: 0x8b2f3a, sag: 0.02 });
 ```
 
+## A great cross of lashed timbers with the spike that is driven through it
+
+`boundCross` of `geometry/props/bound-cross.js` ([Parts](part.md)). A cross of whole trunks (`boundCross`), an upright and a crossbeam each of several hewn timbers bound side by side, lashed where they meet, and the great spike that holds a body on it (`forgedSpike`). Pure geometry, worker-safe.
+
+```js
+import { boundCross, forgedSpike } from 'roamwright/geometry/props/bound-cross.js';
+
+const { face, beam } = boundCross(into, { seed: 4 });
+forgedSpike(into, [0.6, beam, face + 0.3], [0.6, beam, face - 0.2]); // from its head to its point
+```
+
+**Gives back:** How far its face stands before the upright's middle, and the crossbeam's height.
+
 ## A grenade of clay, a bone whistle, an eel or a small child in somebody's arms
 
 `clayBomb` of `geometry/props/carried-parts.js` ([Parts](part.md)). Small things that change hands in a film: a clay bomb with its wax plug, two of them lashed over their spikes, a whistle cut from a bone, an eel that hangs from a fist, a child in the crook of an arm and one in its wrappings. Each has its middle or the place it is held by at its joint.
@@ -554,6 +567,20 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A sword or a knife of my own, with its hilt and the sheath that fits it
+
+`bladeKind` of `geometry/props/blade-kind.js` ([Parts](part.md)). A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
+
+```js
+import { bladeKind } from 'roamwright/geometry/props/blade-kind.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
+
+const glaive = bladeKind('Glaive', { long: 1.2, wide: 0.1, steel: 0x8a7a62, guard: 0 }, { r: 0.016, stow: 'back' });
+buildTool(into, glaive); // its grip at the origin, its point towards +z
+```
+
+**Gives back:** The row. **Shown by:** [scenes.js](../../examples/scenes.js).
+
 ## A table, a seat or a bed of my own, joined from legs, a back, arms and cushions
 
 `trestles` of `geometry/props/furniture-parts.js` ([Parts](part.md)). What tables and seats are joined from: legs with their rails, a trestle, a top of planks, a back, arms and a cushion. Each stands upright at its joint, x across and its front to +z, and gives back the joints the next part stands on.
@@ -733,6 +760,18 @@ layCoin(into, { at: [0.4, 0, 0], wide: 0.03 }); // one lying on its face
 // a sleeve of them down a forearm, bare on the side that lies against the body
 layCoinRows(into, { stations: [[0, 0.046, 0.047], [-0.14, 0.038, 0.04], [-0.24, 0.028, 0.033]], from: -0.6, to: 3.8, wide: 0.034 });
 coinHeap(into, { wide: 0.7, deep: 0.45, high: 0.06, count: 90 }); // what fills a chest
+```
+
+## Hands and people that find the table beside them, and keep out of it
+
+`furnitureTop` of `geometry/props/furniture-tops.js` ([Parts](part.md)). Where a place's furniture has its tops: the boards of its tables, benches, counters and beds and the bars of its rails, each noted by whatever builds it, so that people keep their bodies out of it and lay their arms on it (figure-at-furniture.js). Every length is metres in the world, `turn` radians about the vertical.
+
+```js
+import { furnitureTop, topsWithin } from 'roamwright/geometry/props/furniture-tops.js';
+
+const tops = [furnitureTop({ x: 2, z: 0, hx: 0.8, hz: 0.5, top: 0.76, under: 0.7 })], // a table 1.6 m by 1 m
+  beside = [];
+if (topsWithin(tops, { x: 1, z: 0, reach: 0.4, low: 0.5, high: 1.1 }, beside)) console.log(beside[0].top);
 ```
 
 ## Ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card
@@ -987,12 +1026,6 @@ import { distantFigure } from 'roamwright/geometry/props/distant-figure.js';
 
 distantFigure(new GeometryBuilder(), { high: 1.8, cloth: 0x57554b, helm: 0x4e5148, spear: 3.4 });
 ```
-
-## Public, without an example yet
-
-- `geometry/props/blade-kind.js`: A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
-- `geometry/props/bound-cross.js`: A cross of whole trunks (`boundCross`), an upright and a crossbeam each of several hewn timbers bound side by side, lashed where they meet, and the great spike that holds a body on it (`forgedSpike`).
-- `geometry/props/furniture-tops.js`: Where a place's furniture has its tops: the boards of its tables, benches, counters and beds and the bars of its rails, each noted by whatever builds it, so that people keep their bodies out of it and lay their arms on it (figure-at-furniture.js).
 
 ## Inner parts that several share
 
