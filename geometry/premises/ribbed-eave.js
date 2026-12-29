@@ -22,7 +22,7 @@ import { C } from '../builder/primitives.js';
 const RIBS = Object.freeze({ every: 1.2, broad: 0.12, deep: 0.28, surface: 'wood', colour: 0x7c5a38 }),
   UNDER = Object.freeze({ surface: 'wood', colour: 0xa47a4c, wear: 0.1 }),
   GLOW = Object.freeze({ colour: 0xffcf94, bright: 0.8, wide: 0.12 }),
-  farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+  distance = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
 const use = (faces, { surface, colour, wear = 0.2 }) => faces.use(SURFACE[surface], C(colour), wear, 13);
 
@@ -31,7 +31,7 @@ function moved(line, by, isClosed) {
   const last = line.length - 1,
     normals = line.map((a, i) => {
       const b = line[i < last ? i + 1 : isClosed ? 0 : last],
-        long = farFrom(a, b) || 1;
+        long = distance(a, b) || 1;
       return i < last || isClosed ? [-(b[1] - a[1]) / long, (b[0] - a[0]) / long] : null;
     });
   return line.map(([x, z], i) => {
@@ -98,28 +98,29 @@ export function layRibbedEave({
             up,
             (x - from[0]) * frame.nx + (z - from[1]) * frame.nz,
           ],
-          [a, b, c, d] = quad;
+          [nearFrom, nearTo, farTo, farFrom] = quad;
         faces.place(frame, OPEN_SKY);
         const along = corners => corners.map(([u, , w]) => [u, w * Math.hypot(1, fall)]),
-          roof = [at(d, low + thick), at(c, low + thick), at(a, high + thick), at(b, high + thick)],
-          seen = [at(a, high), at(b, high), at(d, low), at(c, low)];
+          roof = [at(farFrom, low + thick), at(farTo, low + thick), at(nearFrom, high + thick), at(nearTo, high + thick)],
+          seen = [at(nearFrom, high), at(nearTo, high), at(farFrom, low), at(farTo, low)];
         use(faces, { surface, colour, wear });
         faces.face(roof, along(roof));
-        faces.face([at(d, low - 0.06), at(c, low - 0.06), at(d, low + thick), at(c, low + thick)]);
-        if (!closed && !i) faces.face([at(a, high), at(d, low), at(a, high + thick), at(d, low + thick)]);
-        if (!closed && i === spans - 1) faces.face([at(c, low), at(b, high), at(c, low + thick), at(b, high + thick)]);
+        faces.face([at(farFrom, low - 0.06), at(farTo, low - 0.06), at(farFrom, low + thick), at(farTo, low + thick)]);
+        if (!closed && !i) faces.face([at(nearFrom, high), at(farFrom, low), at(nearFrom, high + thick), at(farFrom, low + thick)]);
+        if (!closed && i === spans - 1) faces.face([at(farTo, low), at(nearTo, high), at(farTo, low + thick), at(nearTo, high + thick)]);
         faces.shade = 0.55;
         use(faces, soffit);
         faces.face(seen, along(seen));
         if (beams) {
           const { every, broad, deep } = beams,
             many = Math.max(1, Math.round(length / every)),
-            [u0, u1] = [Math.min(at(a, 0)[0], at(d, 0)[0]), Math.max(at(b, 0)[0], at(c, 0)[0])];
+            [u0, u1] = [Math.min(at(nearFrom, 0)[0], at(farFrom, 0)[0]), Math.max(at(nearTo, 0)[0], at(farTo, 0)[0])];
           use(faces, beams);
           // over the whole of its outer edge: at a corner those that stand beyond the wall's end are shorter
           for (let k = Math.ceil((u0 / length) * many); k <= Math.floor((u1 / length) * many); k++) {
             const u = (k * length) / many,
-              beyond = u < 0 ? -u / Math.max(1e-6, -at(d, 0)[0]) : u > length ? (u - length) / Math.max(1e-6, at(c, 0)[0] - length) : 0,
+              beyond =
+                u < 0 ? -u / Math.max(1e-6, -at(farFrom, 0)[0]) : u > length ? (u - length) / Math.max(1e-6, at(farTo, 0)[0] - length) : 0,
               [near, far] = [Math.max(0, beyond * out), out - 0.08];
             if (far - near < 0.15) continue;
             const [tn, tf] = [near, far].map(w => y - fall * w),
