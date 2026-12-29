@@ -12,6 +12,7 @@ import { PROWLER } from '../geometry/animals/limbed-builds.js';
 import { BONE } from '../motion/animals/quadruped-rig.js';
 import { herdArrays } from '../rendering/animals/animal-herd-cast.js';
 import { createCreature } from '../rendering/animals/creature-figure.js';
+import { createPool } from '../runtime/workers/pool.js';
 import { creatureHerd } from '../rendering/animals/creature-herd-cast.js';
 import { createHerdSkins } from '../rendering/animals/crowd-herd.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
@@ -173,6 +174,18 @@ test('both go in a herd, near and far, and walk there', () => {
       points = levels.map(level => level.color.length / 3);
     assert.ok(points[0] > points[1] && points[1] > points[2], `${kind}: ${points}`);
     for (const level of levels) assert.ok(level.stride > 0.5 && level.stride < 3, `${kind} goes ${level.stride} m in a stride`);
+  }
+});
+
+test('a world’s workers cast any herd by the job it is told', async () => {
+  const pool = createPool({}),
+    skins = createHerdSkins({ run: (job, input) => pool.run(job, input) });
+  pool.doOnPage({ 'herd poses': () => import('../rendering/animals/creature-herd-cast.js') });
+  for (const kind of ['moorhound', 'goat']) {
+    const look = skins.herdLook(kind);
+    skins.orderHerd(look);
+    await skins.herdsCast();
+    assert.ok(skins.herdPoses(look)?.length > 0, kind);
   }
 });
 

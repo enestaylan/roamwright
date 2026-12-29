@@ -12,10 +12,10 @@ export const WITHERS = 1.5;
 // thickness, carriage 0 level to 1 upright]; head, ear: their size; mane, tail: the hair's length; feather: hair at the heels; a mule
 // also has chest: the breast's width against a horse's; upright: a short mane standing up off the crest; tuft: a thin tail with its
 // long hair only below; mealy: pale points (muzzle, eyes, belly); face: how its skull differs from a riding horse's (horse-skull.js).
-/** The horse builds the kit knows, by name: `horse` (a riding horse), `fineHorse`, `draughtHorse`, `mule` and `ass`; a world tells its own
+/** The horse builds the kit knows, by name: `horse` (a riding horse), `fineHorse`, `draughtHorse`, `mule`, `pack mule` and `ass`; a world tells its own
  * with `defineKind('creature', …)`, each `like` one of these. A build may give the mane and tail
  * an sRGB `hairColour`, omit the saddle and cloth with `seatless`, and hang the stirrups on `leathers` longer or shorter than a
- * person's (1). These trappings are only built when requested. `withered`, 0 to 1, is a horse long dead: its
+ * person's (1). One that is `packed` carries a load on a wooden saddle (cattle-pack.js). These trappings are only built when requested. `withered`, 0 to 1, is a horse long dead: its
  * ribs, spine and hips stand out of a split hide, sinew shows on its legs and its eye sockets are empty. */
 export const HORSE_BUILDS = {
   horse: { size: 1, girth: 1, bone: 1, neck: [1, 1, 0.52], head: 1, ear: 1.15, mane: 1, tail: 1, feather: 0 },
@@ -38,12 +38,20 @@ export const HORSE_BUILDS = {
     face: { profile: 0.15, jowl: 0.08, muzzle: 0.1, brow: 0.06, dry: -0.3 },
   },
 };
+HORSE_BUILDS['pack mule'] = { ...HORSE_BUILDS.mule, packed: true };
 
 /** What a build may say of itself. */
-export const HORSE_WORDS = [...Object.keys(HORSE_BUILDS.mule), 'hairColour', 'seatless', 'leathers', 'withered', 'high'];
+export const HORSE_WORDS = [...Object.keys(HORSE_BUILDS.mule), 'hairColour', 'seatless', 'leathers', 'withered', 'packed', 'high'];
 
 /** The coat of each build where none is asked for, sRGB hex. */
-export const HORSE_COATS = { horse: 0x6a4630, fineHorse: 0x5c3420, draughtHorse: 0x4a3628, mule: 0x5a4636, ass: 0x8a8076 };
+export const HORSE_COATS = {
+  horse: 0x6a4630,
+  fineHorse: 0x5c3420,
+  draughtHorse: 0x4a3628,
+  mule: 0x5a4636,
+  'pack mule': 0x5a4636,
+  ass: 0x8a8076,
+};
 
 /**
  * The numbers of a horse's build, whole (`numbersOf`): for a name nobody knows, a riding horse's.

@@ -64,7 +64,7 @@ function underNeck(x, y, z, drop = 0, high = 0) {
  * @param {number} [o.mouth] -       and at the ends of its sleeves, as wide as the arms unless given.
  * @param {number} [o.blouse=1.05] - How much longer than the trunk it is above the belt.
  * @param {number} [o.long=1.08] - How much longer than the arms its sleeves are; hardly any without cuffs to hold their folds up.
- * @param {boolean} [o.belted=true]
+ * @param {boolean | number} [o.belted=true] - Whether it is drawn in at the waist; a number says how broadly, metres: as broad as the sash over it, or that rides on the loose cloth.
  * @param {boolean} [o.cuffs=true] - Whether its sleeves are bound at the wrist.
  * @param {number[]} [o.open] - Open before: half as wide as this at the neck, at the belt and at the hem.
  * @param {number} [o.ragged=0] - How torn its edges are, 0 to 1.
@@ -106,7 +106,7 @@ function bodice({
     held: (x, y, z) => ROUND_NECK.held * sstep(0.02, 0, underNeck(x, y, z, drop, collar)) * sstep(NECK.z, NECK.z - 0.03, z),
     girt: (x, y) => {
       if (onArm(x, y, fem)) return cuffs && sleeve ? 0.8 * band(sleeve - CUFF - downArm(x, y, fem), CUFF) : 0;
-      return belted ? 0.9 * band(y - BELT_AT, BELT_WIDE) : 0;
+      return belted ? 0.9 * band(y - BELT_AT, belted === true ? BELT_WIDE : belted) : 0;
     },
     ...how,
   };
@@ -123,8 +123,10 @@ function kilt({ fem, hem = 0.62, wide = 1.12, flare = 1.4, ragged = 0, ...how })
   };
 }
 
-/** Trousers: from the waist into the boots, or to where they are cut. ankle: their ease there, where they fall straight over a shoe. */
-function hose({ fem, hem = 0.12, wide = 1.24, ankle = wide, long = 1.07, bound = hem, ragged = 0, ...how }) {
+/** Trousers: from the waist into the boots, or to where they are cut. ankle: their ease there, where they fall straight over a shoe. belted: how broad the sash is
+ * over them, metres, which draws them in as far below the waist. */
+function hose({ fem, hem = 0.12, wide = 1.24, ankle = wide, long = 1.07, bound = hem, belted = 0, ragged = 0, ...how }) {
+  const held = BELT_AT - 0.01 - belted / 2;
   return {
     form: 'body',
     keep: (x, y, z) =>
@@ -133,8 +135,12 @@ function hose({ fem, hem = 0.12, wide = 1.24, ankle = wide, long = 1.07, bound =
         BELT_AT + 0.02 - y,
         armShare(x, y, fem) > 0.02 ? -1 : EVER,
       ),
-    ease: (x, y) => [lerp(lerp(1.06, wide, sstep(BELT_AT, 0.86, y)), ankle, sstep(0.5, 0.16, y)), y < 0.84 ? long : 1.01, 0],
-    girt: (x, y) => 0.9 * Math.max(sstep(BELT_AT - 0.04, BELT_AT - 0.01, y), band(y - bound, 0.03)),
+    ease: (x, y) => [
+      lerp(lerp(1.06, wide, sstep(BELT_AT - belted / 2, 0.86 - belted / 2, y)), ankle, sstep(0.5, 0.16, y)),
+      y < 0.84 ? long : 1.01,
+      0,
+    ],
+    girt: (x, y) => 0.9 * Math.max(sstep(held - 0.03, held, y), band(y - bound, 0.03)),
     ...how,
   };
 }

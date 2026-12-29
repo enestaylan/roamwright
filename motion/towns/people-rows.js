@@ -27,8 +27,10 @@ export const PERSON_FIELDS = Object.freeze({
   z: 'number', // north is -z
   'name?': 'text', // what they are called: the search then finds them
   'rot?': 'number', // the way they face, radians: 0, as they are, faces +z
-  'does?': ['wait', 'talk', 'sell', 'buy', 'sit', 'ground', 'kneel'], // what they do where they stand: `wait` unless given; `ground` is to sit on it
+  'does?': ['wait', 'talk', 'sell', 'buy', 'sit', 'ground', 'kneel'], // what they do where they stand: `wait` unless given; `ground` is to sit on it; or a `movement` the world has told of (`tellTrades`)
   'walk?': 'points', // the points they walk to and back from, `[[x, z], ...]`, stopping at each end
+  'round?': 'boolean', // they go on from the last to where they began, rather than back the same way
+  'phase?': 'number', // how far on they are in that when the world opens, 0 to 1: so several keep a file; by chance unless given
   'kind?': Object.keys(PEOPLES), // what people they are of, or one of your own by its name: `city` unless given
   'look?': 'text', // their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker`
   'skin?': 'number', // their skin's color, `0xrrggbb`
@@ -42,7 +44,8 @@ const UNDYED = Object.freeze([0x8a7a62]),
   PLAIN_LOOK = 'walker', // of a people that has no looks of its own
   BAREHEADED = Object.freeze({ hood: false, helm: false, greyed: 0 }), // whose hair is to be seen, and in its color
   PACE = 1.25, // metres a second
-  STAY = 5; // seconds at each end of a walk
+  STAY = 5, // seconds at each end of a walk
+  SPREAD = 0.618; // of the way from where one of those who pass begins to where the next does
 
 /**
  * @param {object} options
@@ -97,10 +100,39 @@ export function planPeople({ rows, random, looks = DEFAULT_CROWD_LOOKS, kind = '
   return { people, kinds: own };
 }
 
-function walker({ x, z, walk, size = 1 }, random) {
+function walker({ x, z, walk, size = 1, round = false, phase }, random) {
   const points = [[x, z], ...walk].map(([px, pz]) => ({ x: px, z: pz }));
-  points[0].w = points.at(-1).w = STAY;
-  return { ...walkRound(points, PACE, { rng: random, size, retrace: true }), role: 'walk' };
+  if (!round) points[0].w = points.at(-1).w = STAY;
+  const way = walkRound(points, PACE, { rng: random, size, retrace: !round });
+  return { ...way, ...(phase !== undefined && { ph: phase * way.T }), role: 'walk' };
+}
+
+/**
+ * People who go up and down a way: rows for {@link planPeople}, each with a stretch of the way for his own, half of them setting out from its far end.
+ *
+ * ```js
+ * const rows = passersAlong([street, street.map(([x, z]) => [x, z + 1.2])], { count: 30, looks: ['porter', 'merchant'], most: [4, 9] });
+ * ```
+ *
+ * @param {number[][][]} lanes The same way several times, side by side: `[[x, z], ...]`, each with as many points as the others. They take them in turn.
+ * @param {object} options
+ * @param {number} options.count How many go there.
+ * @param {string[]} options.looks What they wear, by turns.
+ * @param {number} [options.stretch=5] How many points of the way one of them goes.
+ * @param {[number, number]} [options.most] Between which points three of four of them begin, so that it is busier there; anywhere unless told.
+ * @returns {{ x: number, z: number, look: string, walk: number[][] }[]}
+ */
+export function passersAlong(lanes, { count, looks, stretch = 5, most }) {
+  return Array.from({ length: count }, (_, i) => {
+    const line = lanes[i % lanes.length],
+      whole = [0, Math.max(0, line.length - stretch)],
+      [least, last] = i % 4 && most ? most : whole,
+      from = Math.min(whole[1], least + Math.floor(((i * SPREAD) % 1) * (last - least))),
+      way = line.slice(from, from + stretch);
+    if (i % 2) way.reverse();
+    const [[x, z], ...walk] = way;
+    return { x, z, look: looks[i % looks.length], walk };
+  });
 }
 
 /**
@@ -116,7 +148,13 @@ function walker({ x, z, walk, size = 1 }, random) {
  * @throws {Error} In one line.
  */
 export function checkPeople(call, rows, { looks = DEFAULT_CROWD_LOOKS, kind = 'city', kinds } = {}) {
-  const peoples = Object.keys(kindsOf('people', { builtIn: PEOPLES, list: kinds }));
+  const peoples = Object.keys(kindsOf('people', { builtIn: PEOPLES, list: kinds })),
+    does = [...PERSON_FIELDS['does?'], ...Object.keys(kindsOf('movement', { list: kinds }))];
   peopleOf(kind, kinds); // (refused in one line if nobody has told of it)
-  return checkWholeRows(call, 'people', rows, { ...PERSON_FIELDS, 'kind?': peoples, 'look?': [...new Set(looks.map(([name]) => name))] });
+  return checkWholeRows(call, 'people', rows, {
+    ...PERSON_FIELDS,
+    'does?': does,
+    'kind?': peoples,
+    'look?': [...new Set(looks.map(([name]) => name))],
+  });
 }
