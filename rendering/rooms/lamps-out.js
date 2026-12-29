@@ -46,7 +46,10 @@ export function lampsCanGoOut(space, { materials: { flame, uniforms }, sites, le
   };
   space.tick = dt => {
     tick(dt);
-    if (isDark) uniforms.uLampGlow.value *= left;
+    if (isDark) {
+      uniforms.uLampGlow.value *= left;
+      if (uniforms.uLampAlone) uniforms.uLampAlone.value *= left;
+    }
   };
   return space;
 }

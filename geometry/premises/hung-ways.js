@@ -135,7 +135,14 @@ export function hangDoor(door, { at, y: base, turn }) {
       [wx, wz] = worldAt(hx, hz),
       [ux, uz] = worldWay(...way),
       [wnx, wnz] = worldWay(inX, inZ);
-    hungLeaf(parts, { at: standing(0, 0, 0, 0), wide: joint.wide, high: joint.high, hand: own, ...leafWords });
+    hungLeaf(parts, {
+      at: standing(0, 0, 0, 0),
+      wide: joint.wide,
+      high: joint.high,
+      hand: own,
+      seed: 1 + Math.round(Math.abs(hx * 37 + hz * 101 + hy * 11)),
+      ...leafWords,
+    }); // no two scratched alike
     moving.push({
       ...{ x: hx, y: hy, z: hz, yaw, hand: own, wide: joint.wide, parts },
       motion:

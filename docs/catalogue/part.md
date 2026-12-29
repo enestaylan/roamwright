@@ -376,6 +376,19 @@ blanketOver(bed); // over one who sleeps, their feet to +z
 blanketOver(bed, { long: 1.5, over: [[0, -0.3, 0.5, 0.7, 0.2], [0.1, 0.35, 0.4, 0.5, 0.16]] }); // over two packs
 ```
 
+## A blind for a window: a roller, slats or upright strips
+
+`windowBlind` of `geometry/props/window-blind.js`. What is drawn before a window of today: a cloth on a roller, level slats that tilt, or strips that hang side by side.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { windowBlind } from 'roamwright/geometry/props/window-blind.js';
+
+windowBlind(new GeometryBuilder(), { wide: 1.2, high: 1.5, drawn: 0.4 }); // a cloth, let down less than half
+windowBlind(new GeometryBuilder(), { wide: 1.2, high: 1.5, make: 'slats', tilt: 0.6, color: 0x9a7650 }); // of wood, half open
+windowBlind(new GeometryBuilder(), { wide: 2.4, high: 2.2, make: 'strips', drawn: 0.5, tilt: 1.2 }); // pushed to one side
+```
+
 ## A board game with cups and stones, a pile of counters or coins, or a playing card with a picture on it
 
 `pitBoard` of `geometry/props/game-parts.js`. What games are played with, on a table, a doorstep or the ground beside a fire: a board with rows of cups, in which seeds or stones are counted round, the round counters that are won and lost, and cards of wood or paper with a picture on them.
@@ -1702,13 +1715,14 @@ ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
-`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster. What is on it comes from its seed, so a wall of them has no two alike.
+`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster, a notice that can be read. What is on it comes from its seed, so a wall of them has no two alike.
 
 ```js
 import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
 
 drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
 drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
 ```
 
 ## A drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches
@@ -2867,6 +2881,25 @@ import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
 
 tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
 ```
+
+## A house among others of which only the entrance hall is worth walking into
+
+`hallOnlyPlan` of `geometry/premises/hall-only-plan.js`. The plan of a house whose entrance hall is all one may walk into: its other rooms are there behind their windows, and the doors to them are shut. Worker-safe.
+
+```js
+import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+
+const plan = hallOnlyPlan({
+  name: 'laboratory',
+  at: [30, -12],
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [4.2, 3.6, 3.6],
+  hall: [6, null, 12, 5],
+  door: { at: [9, 0], wide: 1.8, leaves: 2 },
+}); // as `readBuilding` takes it
+```
+
+**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
 
 ## A house raised while somebody walks by, with no frame lost to it
 
@@ -5086,6 +5119,22 @@ const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
 galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
 ```
 
+## A smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
+
+`ceilingHead` of `geometry/props/service-parts.js`. The small services of a house of today, under its ceilings and along its walls: what warns of smoke, watches or carries the network, grilles for the air, the duct that wires run in, the unit that cools a room, and the bin by the door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
+
+ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
+ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
+airUnit(new GeometryBuilder(), {});
+wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
+```
+
 ## A smooth face of rock before a land's own steep wall
 
 `rolledWall` of `geometry/land/kept-wall.js`. The wall of a height field's own ground, as a rock face laid before it stands where that wall is kept: rolled smooth. The triangles of a sheer wall that runs aslant of its grid stand in teeth, each as wide as a cell; a face that followed them would be toothed too, and one laid clear of them would bury what is built on the wall. So it lies on the foremost of them and bows only a little into the gaps between, as a great wheel rolled along the wall would. Whatever is set on such a wall is seated by the same ground. Plain arithmetic, the same on a page and in a worker.
@@ -6011,6 +6060,19 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
+## A wall under ivy or creeper
+
+`wallCreeper` of `geometry/props/wall-creeper.js`. A creeper that covers a wall: its stems fork up from a foot, and over them its leaves lie like slates, thick in the middle and thin at the rim.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { wallCreeper } from 'roamwright/geometry/props/wall-creeper.js';
+
+const green = new GeometryBuilder();
+wallCreeper(green, { wide: 5, high: 9, top: 0.3 }); // a green cone up the end wall of a house
+wallCreeper(green, { wide: 8, high: 3, top: 1, leaf: [0x8a2f22, 0xa4452a] }); // a whole low wall, red in October
+```
+
 ## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
 
 `piercedWall` of `geometry/props/hall-parts.js`. What gives a hall of several storeys its shape: a wall with openings in tiers, their heads round, pointed, flat or a shallow bow; a skylight over it, round like a barrel or pitched; and the edge of a gallery or a stair, a solid parapet, rails, bars or glass, along any line. Stations, arcades, stores, cloisters, palm houses and schools are made of these.
@@ -6415,6 +6477,19 @@ const camp = new GeometryBuilder();
 const { skein } = mangonelFrame(camp, { long: 3.2, wide: 1.2 });
 throwingArm(camp, { at: skein.at, fits: skein, cup: true });
 ```
+
+## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
+
+`studyTables` of `geometry/rooms/furniture-groups.js`. Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+
+```js
+import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+
+const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
+```
+
+**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
 
@@ -6949,6 +7024,21 @@ import { chainHeap } from 'roamwright/geometry/props/chain-heap.js';
 chainHeap(new GeometryBuilder(), { wide: 2.2, deep: 1, high: 0.5 }); // as long as somebody who lies under it
 chainHeap(new GeometryBuilder(), { wide: 0.7, deep: 0.6, high: 0.2, strands: 6, link: 0.07 }); // what an ox was tied with
 ```
+
+## Chairs and tables that stand on their floor and do not float over it
+
+`footShades` of `rendering/shadows/foot-shades.js`. The soft dark on a floor under furniture that no sun and no baked light is fine enough to show: a field under each thing, as broad as the thing, that fades out round it, fainter the higher its underside is. One mesh for a whole room.
+
+```js
+import * as THREE from 'three';
+import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+
+const room = new THREE.Group();
+const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
+if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
+```
+
+**Gives back:** With four numbers to a colour, the last its strength; null where nothing casts any.
 
 ## Clothes with nobody in them, or on a body of my own
 
@@ -8198,7 +8288,7 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), which doors are shut and not seen through, and which are closed and seen through only by the pane in their leaves (`look.peep`); its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -9241,6 +9331,20 @@ treading.stand(); // the film is over
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
+## The back and the roof of a large house that do not look new from the box
+
+`serviceRows` of `geometry/premises/front-services.js`. What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { serviceRows } from 'roamwright/geometry/premises/front-services.js';
+
+const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
+const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+```
+
+**Gives back:** Rows as a room's `things`, heights over the ground floor.
+
 ## The bed of a dried sea, its old shorelines, salt pans and dunes
 
 `createDryBasin` of `geometry/land/land-dry-basin.js`. A dried sea's basin as a desert: inside a round arc the plain steps down over the sea's old shorelines (level terraces, each ending in a scarp) to the bed. On the bed lie salt pans and gravel round its edge, then streaks of sand, then dunes that grow towards its heart (`land-dunes.js`), with mesas standing out of them: each with sand banked against the side the wind strikes and the ground swept bare behind it. Dry wadis cut through the terraces to the bed.
@@ -9491,6 +9595,24 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
 
 **Gives back:** The site, for the world's list. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
+## The floor plan of the storey one stands on, for a map
+
+`sketchFloor` of `geometry/premises/floor-sketch.js`. The floor of a building as a map draws it: its rooms, its walls with the doors left open, its stairs, in the world. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { sketchFloor, storeyAt } from 'roamwright/geometry/premises/floor-sketch.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+});
+const { rooms, walls } = sketchFloor(building, storeyAt(building, [6, 1.7, 4]));
+```
+
+**Gives back:** Outlines and lines of `[x, z]`, metres of the world; `reach` as the map's `floor` takes it.
+
 ## The floor underfoot and the sounds about, the same question in a land and in a room
 
 `stoneUnder` of `motion/solids/space-conditions.js`. What it is like at a point of a space: the floor underfoot and the sounds about. A land asks its own samplers; a room or a set says it of the whole of itself.
@@ -9526,6 +9648,22 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
 **Gives back:** In the plan's frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of its rooms within the walls, by the room's number.
+
+## The floors of a house that are all but alike, each told in a row
+
+`storeyRooms` of `geometry/premises/storey-pattern.js`. A storey told once and said again with what differs: a pattern of cuts, corridors and stairs that stays, and the rooms that change from floor to floor. All of it is data, so a house of ten floors is one pattern and ten short rows. Worker-safe.
+
+```js
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+import { SEATS } from 'roamwright/motion/crowds/crowd-gather.js';
+
+const FLOOR = { cut: 'z', at: [6, 8.4], parts: [{ cut: 'x', into: 3, parts: [{ slot: 'north', to: 'corridor' }] }, { name: 'corridor' }, { name: 'hall' }] },
+  USES = { classroom: { along: 0.88, sign: '{name}' }, office: { along: 0.3 } };
+storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things: SEATS } }, { uses: USES, use: 'classroom' });
+// the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
+```
+
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 

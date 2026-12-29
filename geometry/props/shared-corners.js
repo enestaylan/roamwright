@@ -90,3 +90,17 @@ export function weld(builder, write) {
 
 const NONE = [NaN, 0, 0, 0, 0, 0, []],
   WHITE = [1, 1, 1];
+
+/**
+ * Writes a thin sheet between four corners that is seen from both its sides: a slat, a strip of cloth, the wall of a bin.
+ *
+ * @param {import('../builder/builder.js').GB} builder The builder.
+ * @param {number[][]} corners Its four corners, `[x, y, z]` metres, counter-clockwise as one looks at its front.
+ * @param {number[]} normal The way its front faces.
+ * @param {number[]} color Linear colour.
+ * @param {number} [tone=1] How bright its front is; its back is a little darker.
+ */
+export function writeSheet(builder, corners, [nx, ny, nz], color, tone = 1) {
+  const both = [1, -1].flatMap(side => corners.map(point => [...point, nx * side, ny * side, nz * side, side > 0 ? tone : tone * 0.94]));
+  writeShared(builder, both, [0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6], color);
+}

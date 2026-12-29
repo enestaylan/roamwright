@@ -8,11 +8,13 @@ import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const campus = layCountry(campusGround(plans));
@@ -38,21 +40,44 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
 });
 
 test('the ground comes up to the doors of the buildings one walks into', () => {
-  const off = [],
-    // a deck of the house's own, or the house beside it, whose door is the same one
-    leadsOn = (plan, x, z) =>
-      (plan.around?.decks ?? []).some(({ outline }) => insidePolygon(outline, x, z)) || plan.name.startsWith('Rektörlük');
+  const off = [];
   for (const plan of plans) {
     const { doors, at, y, turn = 0, name } = readBuilding(plan),
       [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
       const [u, w] = [door.x + door.nx, door.z + door.nz],
         ground = campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
-      if (!leadsOn(plan, u, w) && Math.abs(ground - y - door.y) > 0.5)
+      if (!leadsOn(plan, [u, w], plans) && Math.abs(ground - y - door.y) > 0.5)
         off.push(`${name}: ${u.toFixed(1)}, ${w.toFixed(1)}: ${(ground - y - door.y).toFixed(2)}`);
     }
   }
   assert.deepEqual(off, []);
+});
+
+test('tables and chairs before the houses stand on the land', () => {
+  const off = [];
+  let seen = 0;
+  for (const { at, y, turn = 0, name, around } of plans)
+    for (const { thing, y: over = 0, places = [] } of (around?.things ?? []).flat(3))
+      for (const [u, w] of ['roundTable', 'shellChair'].includes(thing) ? places : []) {
+        const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+          gap = y + over - campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
+        seen++;
+        if (Math.abs(gap) > 0.07) off.push(`${name}: ${thing} ${u.toFixed(1)}, ${w.toFixed(1)}: ${gap.toFixed(2)}`);
+      }
+  assert.deepEqual(off, []);
+  assert.ok(seen > 40, `${seen} looked at`);
+});
+
+test('the walls of every house reach down into the land beside them', () => {
+  for (const plan of plans) {
+    const { outline, at, y, turn = 0, base, name } = readBuilding(plan),
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    for (const [x, z] of outline) {
+      const ground = campus.heightAt(at[0] + x * cos + z * sin, at[1] - x * sin + z * cos);
+      assert.ok(ground - y - base > 0.5 - FOOTING, `${name}: one sees under it at ${x}, ${z}`);
+    }
+  }
 });
 
 test('no steps of the map run through those a house brings with it', () => {
