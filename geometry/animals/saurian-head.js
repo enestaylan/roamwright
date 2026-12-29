@@ -2,7 +2,13 @@
  * The head of a saurian from a table of its own measurements: its skull as parts of the body's field (beast-skull.js, on the saurian's bones), and what is
  * set in it: the eyes under their lids. Its mouth is beast-mouth.js's.
  *
+ * ```js
+ * const skin = new HideBuilder();
+ * tooth(skin, { root: [0, 1, 0], way: [0, -1, 0], bend: [0, 0, -0.25], long: 0.12, thick: 0.02, colour: [0.6, 0.55, 0.42], bone: SAURIAN.jaw });
+ * ```
+ *
  * @level part
+ * @need a fang, a claw or a horn that is bent, stained at its root and pale at its point
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

@@ -3,7 +3,12 @@
  * arena, with gateways through the wall and the seats on the long and short axes. Every part is a box set on the ellipse, so it
  * goes into any geometry builder with the stone of the town it stands in.
  *
+ * ```js
+ * const { arena, gates } = buildAmphitheatre(into, { x: 0, z: 0, y: 0 }); // where one may stand, and the ways in
+ * ```
+ *
  * @level place
+ * @need an arena with its rows of stone seats and gates
  * @module
  */
 

@@ -5,7 +5,14 @@
  * `trim`, `cloth`); where it stands and how it is turned are the caller's (a kit frame, or a builder's matrix). Worker-safe: no DOM,
  * no WebGL.
  *
+ * ```js
+ * const yards = createCraftYards(),
+ *   parts = { wood: new GB(), stone: new GB(), trim: new GB(), cloth: new GB() };
+ * yards.hullInFrame(parts, mulberry32(4), { length: 12 }); // a ship half built
+ * ```
+ *
  * @level place
+ * @need a boatyard, a timber yard, a tannery's racks or a raft of logs
  * @module
  */
 

@@ -4,7 +4,16 @@
  * lintels, soffit ribs, murder holes, raised portcullises, and iron-bound timber doors. Every walk, tower head and
  * stair flight registers a walkable deck so visitors can walk the whole rampart circuit. Worker-safe.
  *
+ * ```js
+ * const { greatWalls, greatGateMouth } = createGreatWalls(),
+ *   fort = createCityFortification({ shapes: createUnitShapes(), greatWalls, greatGateMouth }),
+ *   plan = { yaw: 0, half: 80, depth: 140, wall: 0xb0a088, inland: true, wallWalk: true, gates: [{ side: 'back', u: 0, great: true }] };
+ * const town = fort.cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * fort.cityWalls(town, mulberry32(42));
+ * ```
+ *
  * @level place
+ * @need city walls so thick that people walk along their tops, with great gatehouses
  * @module
  */
 

@@ -41,6 +41,18 @@ roomBelow(yard, { at: ship.deck.at, fits: ship.deck, from: -7, to: -13, floor: 1
 rowersBench(yard, { at: oarDeck.floor.at, high: 0.5, stretcher: [0.8, 0.12] });
 ```
 
+## A cog, a rowing boat, a longboat, a galley or a three-master to begin from
+
+`SHIP_PRESETS` of `geometry/ships/ship-presets.js` ([Wholes](whole.md)). Vessels any world on water might have, as specs for the ship kit (createShipKit): a one-masted cargo boat, an open rowing and sailing boat, a shallow-draught clinker longboat under oars and a single square sail, a three-masted ship, a galley under oars, a war galley of a warm sea, a narrow skiff that carries passengers over a harbour, and a coaster with two lateen sails. A world tells its own kinds with `defineKind('ship', name, spec)`; these are starting points, in metres in the ship's frame (middle on the waterline, bow to -z, starboard +x), colours as sRGB hex.
+
+```js
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+
+const blackCog = { ...SHIP_PRESETS.cog, hull: 0x1c1a18 };
+```
+
+**Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-life.js](../../examples/small-world-life.js).
+
 ## A deck that sailors can work: pin rails, ladders, pumps, bitts
 
 `ladder` of `geometry/ships/ship-deck-gear.js` ([Parts](part.md)). The working gear of a decked ship, each a part: pin rails inside her bulwarks where her ropes come down, their spare line hung in coils; a ladder up to a raised deck; the pumps by her mainmast and the bitts at her bow. All of it stands at her sides and about her masts: the middle of her deck is left clear to walk and work on.
@@ -73,6 +85,22 @@ bulwarks(yard, { at: ship.rail.at, fits: ship.rail });
 ```
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
+
+## A galley's oars that pull together, trail or lie shipped
+
+`oarMatrix` of `geometry/ships/ship-oars.js` ([Parts](part.md)). A galley's sweeps or a boat's oars (a spec's `oars`): every oar run out through its port in her side, lying with its blade on the water at rest, trailed aft when shipped, or pulled/backed through a real five-phase stroke (catch, drive, finish, feather and recovery). Blades enter the water square, lift clear and feather flat on recovery, adapt to hull roll and heave so they never fan air or strike the hull, and carry slight deterministic per-oar timing and height differences across a bank.
+
+```js
+import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
+import { oarMatrix, oarPorts, oarPose } from 'roamwright/geometry/ships/ship-oars.js';
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+
+const spec = SHIP_PRESETS.galley,
+  [port] = oarPorts(spec, shipLines(spec));
+const place = oarMatrix(port, oarPose(port, 1.2)); // of that oar, at a moment of the stroke
+```
+
+**Gives back:** m.
 
 ## A hole stove in a ship's or a boat's side, by a ram, a rock or a shot
 
@@ -180,6 +208,22 @@ buildShip(boat, 'ferry');
 
 **Gives back:** The joints of each part.
 
+## A ship or a boat, plank by plank from near and light from afar
+
+`createShipKit` of `geometry/ships/ship-kit.js` ([Wholes](whole.md)). The ship kit: every vessel of a world built from a spec by the same hull, rig and fittings, near plank by plank or far as a light hull of the same lines and colours. Plain geometry builders, so Web Workers and the page build the same arrays.
+
+```js
+import { createShipKit, oneOf } from 'roamwright/geometry/ships/ship-kit.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { shipParts } = createShipKit(),
+  cog = oneOf('cog', mulberry32(4)); // her hull, deck and sail each a shade of their own
+const near = shipParts(cog), // each stuff she is made of, as plain arrays
+  far = shipParts(cog, { far: true });
+```
+
+**Gives back:** The kit's builders (each documented below), each of which takes a ship by her name or her row (`Ship`, ship-kinds.js). `kinds` is the list it was given. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
 ## A ship's lanterns, flag, fenders, nets and stores
 
 `sternLantern` of `geometry/ships/ship-stores.js` ([Parts](part.md)). What a ship carries that hangs over her side, flies from her masts or is stowed on her deck, each a part: fenders, a flag, her stern lantern and the riding light of one that lies moored, a fishing boat's nets, casks, and coils of line.
@@ -196,6 +240,20 @@ sternLantern(quay, { at: stern.at, fits: stern });
 ```
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
+
+## How high a ship's deck stands and how broad she is, anywhere along her
+
+`shipLines` of `geometry/ships/ship-lines.js` ([Parts](part.md)). A vessel's lines from her spec, as a shipwright draws them: how high her deck and rail stand, how broad she is, how deep her keel lies, the frames her planks are bent round (a floor, a turn of the bilge, sides that lean in over it, hollow ends), and the run of each strake from stem to stern. Her frame: middle at the origin on the waterline, bow to -z, starboard +x, in metres. Plain arithmetic, for workers and the page alike.
+
+```js
+import { shipLines } from 'roamwright/geometry/ships/ship-lines.js';
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+
+const lines = shipLines(SHIP_PRESETS.cog);
+const [deck, half] = [lines.deck(2), lines.half(2)]; // two metres aft of her middle
+```
+
+**Gives back:** deck(z) the deck's height, top(z) the rail's, sheer(z) the height of the fair line her planks run up to (the rail where no castle stands on it; under a castle it sweeps up higher than the castle's own rail does), half(z) half her breadth, keel(z) the keel's depth, frame(z, u) a point [x, y, z] of her starboard side from the keel (u 0) to the rail (u 1), uAt(z, y) the u of a height, inner(z, y) half her breadth inside her planking at a height, strakes(z) the heights at which her strakes lie on the frame at z: a function of a strake's share of the way round her side from keel (0) to sheer (1), so that every strake narrows toward her ends as her side does.
 
 ## Shields along a ship's side, or a beast's head carved on her stem
 
@@ -255,14 +313,22 @@ anchor(quay, { at: new Matrix4().makeTranslation(8, 3, 0), size: 1.6 }); // one 
 
 **Shown by:** [small-world-kinds.js](../../examples/small-world-kinds.js).
 
+## Yards braced round to the wind, as a crew would trim them
+
+`braceFor` of `geometry/ships/ship-trim.js` ([Parts](part.md)). How a square rig is trimmed: how far her yards are braced round for the wind she has, where a point of a yard or of the sail under it lies then, and which way that sail bellies. Used by the rig (ship-rig.js) and by whoever stands on a yard. Bow to -z, metres.
+
+```js
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+import { braceFor } from 'roamwright/geometry/ships/ship-trim.js';
+
+const spec = { ...SHIP_PRESETS.cog, brace: braceFor(0, { x: 1, z: -1 }) }; // the wind over her port quarter
+```
+
+**Gives back:** A spec's `brace`, radians: above 0 with the starboard yardarms hauled aft, for a wind over her port side.
+
 ## Public, without an example yet
 
-- `geometry/ships/ship-kit.js`: The ship kit: every vessel of a world built from a spec by the same hull, rig and fittings, near plank by plank or far as a light hull of the same lines and colours.
-- `geometry/ships/ship-lines.js`: A vessel's lines from her spec, as a shipwright draws them: how high her deck and rail stand, how broad she is, how deep her keel lies, the frames her planks are bent round (a floor, a turn of the bilge, sides that lean in over it, hollow ends), and the run of each strake from stem to stern.
-- `geometry/ships/ship-oars.js`: A galley's sweeps or a boat's oars (a spec's `oars`): every oar run out through its port in her side, lying with its blade on the water at rest, trailed aft when shipped, or pulled/backed through a real five-phase stroke (catch, drive, finish, feather and recovery).
-- `geometry/ships/ship-presets.js`: Vessels any world on water might have, as specs for the ship kit (createShipKit): a one-masted cargo boat, an open rowing and sailing boat, a shallow-draught clinker longboat under oars and a single square sail, a three-masted ship, a galley under oars, a war galley of a warm sea, a narrow skiff that carries passengers over a harbour, and a coaster with two lateen sails.
 - `geometry/ships/ship-timber.js`: Timber as a shipwright works it, for the ship kit: a builder that notes which way the grain of every piece runs, boards between four corners, and timbers swept along a curve (keel, stem, wales, rails) in one piece rather than in straight lengths.
-- `geometry/ships/ship-trim.js`: How a square rig is trimmed: how far her yards are braced round for the wind she has, where a point of a yard or of the sail under it lies then, and which way that sail bellies.
 
 ## Inner parts that several share
 

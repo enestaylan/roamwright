@@ -2,7 +2,12 @@
  * Loose stones long in the weather, worn round between the flats where they broke: the common stones of a land's open ground, and the
  * smaller ones about an outcrop's foot. Pure geometry builders, worker-safe.
  *
+ * ```js
+ * const stone = wornStone(1, 7, { long: 1, high: 0.7, deep: 0.8 }); // about a hundred triangles, a metre long
+ * ```
+ *
  * @level matter
+ * @need a loose stone, rounded by the weather, for a field or a stream
  * @module
  */
 

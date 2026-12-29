@@ -3,7 +3,12 @@
  * corbelled heads, town-frame battlements, iron portcullis lattices, sloped walkable ramp decks, and polyline gate framing.
  * Worker-safe: uses only geometry builders and unit transforms, with no DOM or WebGL globals.
  *
+ * ```js
+ * addRoundTower(into, { x: 0, z: 0, diameter: 8, height: 14, color: [0.22, 0.2, 0.17], cylinder: createUnitShapes().cyl16, loops: 4 });
+ * ```
+ *
  * @level part
+ * @need a round tower, a row of battlements or a portcullis for a castle of my own
  * @module
  */
 

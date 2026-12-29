@@ -7,7 +7,17 @@
  * sheet ordered with the town's pool material by default.
  * Worker-safe: pure geometry builders with no DOM, WebGL or Three.js imports.
  *
+ * ```js
+ * const { buildCanalNetwork } = createCanalNetwork();
+ * const town = {
+ *   ...{ f: townFrame({ id: 'canals', plan: { yaw: 0 }, x: 0, z: 0 }), Y: () => 6, sp: { decks: [] }, orders: [], solid() {} },
+ *   ...{ grey: new GB(), wood: new GB(), iron: new GB() },
+ * };
+ * buildCanalNetwork(town, { canals: [{ id: 'main', pts: [[-50, 20], [10, 20], [50, 40]], width: 9, bridges: [{ s: 52, width: 6.4 }] }] });
+ * ```
+ *
  * @level place
+ * @need canals through a town, with locks, bridges, stairs and boats
  * @module
  */
 

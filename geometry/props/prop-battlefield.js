@@ -3,7 +3,15 @@
  * rendering/animals/animal-horse-still.js's); and the arms strewn over the field, javelins stuck where they fell and shields lying flat.
  * Worker-safe.
  *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   { propFallen } = createBattlefieldProps({ shapes });
+ * propFallen(into, 2, 0, 1, 0.6, [0.25, 0.08, 0.06], mulberry32(4)); // who fell, where, and in what colour
+ * strewArms(into, { ...shapes, ...createFigureUnitShapes() }, mulberry32(3), groundAt, { x: 0, z: 0, rx: 9, rz: 5, javelins: 12, shields: 6, thrown: [0, 1] });
+ * ```
+ *
  * @level place
+ * @need a field after a battle, with the fallen, javelins in the ground and shields
  * @module
  */
 

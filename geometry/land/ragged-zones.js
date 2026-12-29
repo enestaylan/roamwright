@@ -4,7 +4,16 @@
  * ground's colours; {@link createThinning} says which plants stand there, by the same cover: whole inside, then clumps, then single
  * ones. Pure arithmetic over a value noise the world passes in: worker-safe, deterministic for a seed.
  *
+ * ```js
+ * const { vnoise: noise } = createNoise(3),
+ *   coverAt = createRaggedCover({ noise, seed: 3 }),
+ *   stands = createThinning({ noise, hash: createHash(3) });
+ * const wood = { x: 0, z: 0, rx: 120, rz: 80 };
+ * if (stands(90, 40, coverAt([wood], 90, 40))) into.box(90, 2, 40, 0.4, 4, 0.4, [0.1, 0.12, 0.05]); // a tree stands there
+ * ```
+ *
  * @level matter
+ * @need a wood or a meadow whose edge is ragged and thins out, instead of an oval
  * @module
  */
 
