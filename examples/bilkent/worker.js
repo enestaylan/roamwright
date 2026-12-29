@@ -20,6 +20,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import * as graduate from './graduate.js';
+import { company } from './graduate-company.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
 import { founder } from './statue.js';
@@ -37,7 +38,7 @@ attachWorker({
       ...closedJobs(() => closedPlans(Object.keys(BUILDINGS))),
       ...landJobs(() => campusGround(plans)),
       ...statueJobs({ founder }),
-      ...personJobs({ graduate }),
+      ...personJobs({ graduate, ...company }),
     },
     'herd poses': input => herdWork(input),
     ...houseJobs(HOUSES_READ),
