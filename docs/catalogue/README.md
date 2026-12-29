@@ -80,6 +80,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [how finely somebody is drawn at a distance, as a crowd does it](matter.md#how-finely-somebody-is-drawn-at-a-distance-as-a-crowd-does-it): `crowdLevel`
 - [how high the ground stands between the points it was baked at](matter.md#how-high-the-ground-stands-between-the-points-it-was-baked-at): `gridTriangleHeight`
 - [how long the graphics card works on a frame](matter.md#how-long-the-graphics-card-works-on-a-frame): `createGpuTiming`
+- [labels for goods, tins, jars and boxes, without a picture file](matter.md#labels-for-goods-tins-jars-and-boxes-without-a-picture-file): `createLabelSheet`
 - [lamp light on walls as geometry](matter.md#lamp-light-on-walls-as-geometry): `lampWashArrays`
 - [lawns and gravel walks on a town's ground, as the shares of a map](matter.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map): `lawnAt`
 - [leaves and bark for every plant of a page](matter.md#leaves-and-bark-for-every-plant-of-a-page): `askForPlantTextures`
@@ -96,6 +97,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [rows of a grid baked on a worker and put back in their place](matter.md#rows-of-a-grid-baked-on-a-worker-and-put-back-in-their-place): `cutRows`
 - [shadows of leaves, cloth and crowds that have the shape they are drawn in](matter.md#shadows-of-leaves-cloth-and-crowds-that-have-the-shape-they-are-drawn-in): `installShadowDepth`
 - [sheep tracks, tussocks and half-sunk stones on wild ground underfoot](matter.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot): `createNearRelief`
+- [shelves full of goods in a supermarket or a shop at sixty frames a second](matter.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second): `createGoodsStock`
 - [small jobs done in what a frame has to spare](matter.md#small-jobs-done-in-what-a-frame-has-to-spare): `createFrameBudget`
 - [soot, rain runs and trodden earth over a wall or a yard](matter.md#soot-rain-runs-and-trodden-earth-over-a-wall-or-a-yard): `createStainMaterial`
 - [stains, soot and wear on walls and before doors](matter.md#stains-soot-and-wear-on-walls-and-before-doors): `kitWear`
@@ -120,6 +122,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the plan of a maze, whole or in ruins, for hedges or walls](matter.md#the-plan-of-a-maze-whole-or-in-ruins-for-hedges-or-walls): `mazeWalls`
 - [the same picture lit the short way on a phone](matter.md#the-same-picture-lit-the-short-way-on-a-phone): `createLeanLit`
 - [the shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is](matter.md#the-shape-of-a-patch-of-rock-rubble-or-ash-that-lies-on-the-ground-whatever-the-ground-is): `groundBed`
+- [the shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own](matter.md#the-shape-of-a-tin-a-jar-a-bottle-a-bag-or-a-fruit-as-goods-on-a-shelf-have-it-or-one-of-my-own): `formShape`
 - [the texture of a soft round light](matter.md#the-texture-of-a-soft-round-light): `createLightPoolTexture`
 - [the walk of a film's people along a road, in a file or as a group, without working out each leg's seconds](matter.md#the-walk-of-a-films-people-along-a-road-in-a-file-or-as-a-group-without-working-out-each-legs-seconds): `walkSteps`
 - [the wall between two rooms of a plan, or the outline of several pieces together](matter.md#the-wall-between-two-rooms-of-a-plan-or-the-outline-of-several-pieces-together): `overlapsOf`
@@ -210,6 +213,8 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top](part.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top): `tubeFrame`
 - [a change of the picture that nobody sees happen](part.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
 - [a check that the highest quality level holds nothing back](part.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
+- [a checkout with a conveyor belt, a shopping trolley, baskets, the gate of a supermarket](part.md#a-checkout-with-a-conveyor-belt-a-shopping-trolley-baskets-the-gate-of-a-supermarket): `beltCounter`
+- [a chilled cabinet, a refrigerator with glass doors or a freezer chest for a shop](part.md#a-chilled-cabinet-a-refrigerator-with-glass-doors-or-a-freezer-chest-for-a-shop): `coolWall`
 - [a circuit board, a soldering station, drawers for small parts, a lens on an arm, a small robot or a drone](part.md#a-circuit-board-a-soldering-station-drawers-for-small-parts-a-lens-on-an-arm-a-small-robot-or-a-drone): `circuitBoard`
 - [a city that burns below, and its light on every wall and roof](part.md#a-city-that-burns-below-and-its-light-on-every-wall-and-roof): `createFarFires`
 - [a city's or a fort's wall with a sloping face, in bays and courses; a platform or a hill raised by hand, its sides sloping](part.md#a-citys-or-a-forts-wall-with-a-sloping-face-in-bays-and-courses-a-platform-or-a-hill-raised-by-hand-its-sides-sloping): `batteredWall`
@@ -458,6 +463,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a quiver with arrows in it, leaning on a rock, on a peg or on a back](part.md#a-quiver-with-arrows-in-it-leaning-on-a-rock-on-a-peg-or-on-a-back): `quiver`
 - [a rack for arms or cloaks against a wall, a post to strike at; armour that was taken off](part.md#a-rack-for-arms-or-cloaks-against-a-wall-a-post-to-strike-at-armour-that-was-taken-off): `armsFrame`
 - [a radiator, a hose cabinet, an alarm, a socket, a switch or a room's plate for a wall](part.md#a-radiator-a-hose-cabinet-an-alarm-a-socket-a-switch-or-a-rooms-plate-for-a-wall): `radiatorBody`
+- [a rail of clothes, a mannequin in a shop's window](part.md#a-rail-of-clothes-a-mannequin-in-a-shops-window): `clothesRail`
 - [a ramp beside the steps to a door](part.md#a-ramp-beside-the-steps-to-a-door): `layRamp`
 - [a ramp of heaped earth down from a height, a landslide one can walk](part.md#a-ramp-of-heaped-earth-down-from-a-height-a-landslide-one-can-walk): `slumpedRampRows`
 - [a renderer, a scene and a camera to begin a world with](part.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with): `createRenderContext`
@@ -525,6 +531,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stain, a burn, a pool or a drawn shadow of any outline on the ground](part.md#a-stain-a-burn-a-pool-or-a-drawn-shadow-of-any-outline-on-the-ground): `laidOutlines`
 - [a stair or a walk up and round a natural hill, a path cut into a hillside with its retaining walls](part.md#a-stair-or-a-walk-up-and-round-a-natural-hill-a-path-cut-into-a-hillside-with-its-retaining-walls): `hillStair`
 - [a stair, a tunnel or a niche cut through rock](part.md#a-stair-a-tunnel-or-a-niche-cut-through-rock): `createRoomHewn`
+- [a stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet](part.md#a-stand-of-fruit-and-vegetables-a-bed-of-ice-with-fish-a-pile-of-goods-on-a-pallet): `layGoods`
 - [a stand of steps to sit on and look out from: glowing glass, boards or stone](part.md#a-stand-of-steps-to-sit-on-and-look-out-from-glowing-glass-boards-or-stone): `stepStand`
 - [a statue, a scarecrow, a doll or a body broken in pieces on the ground](part.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground): `breakBody`
 - [a storey parted into rooms by a few lines](part.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
@@ -719,6 +726,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [living roots that seize a man, a house or a grave; a burnt body](part.md#living-roots-that-seize-a-man-a-house-or-a-grave-a-burnt-body): `graspingRoots`
 - [lockers, a changing bench, showers, a row of taps or a shoe rack](part.md#lockers-a-changing-bench-showers-a-row-of-taps-or-a-shoe-rack): `lockers`
 - [many dead or sleeping beasts over hilly ground](part.md#many-dead-or-sleeping-beasts-over-hilly-ground): `layBodies`
+- [many goods in a shop or a store without a mesh for each](part.md#many-goods-in-a-shop-or-a-store-without-a-mesh-for-each): `gatherStock`
 - [many things set out in a row, strewn, heaped or stacked](part.md#many-things-set-out-in-a-row-strewn-heaped-or-stacked): `spread`
 - [marks on a road: crossings, lines between lanes, a strip for bicycles](part.md#marks-on-a-road-crossings-lines-between-lanes-a-strip-for-bicycles): `roadMarks`
 - [meat for many, cooked over an open fire](part.md#meat-for-many-cooked-over-an-open-fire): `spitRoast`
@@ -843,6 +851,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones](part.md#the-foundations-of-a-house-or-low-walls-laid-bare-on-uneven-ground-an-old-floor-of-heaved-flagstones): `wallFeet`
 - [the fragments of a broken giant, moon, crystal or berg that float in the air](part.md#the-fragments-of-a-broken-giant-moon-crystal-or-berg-that-float-in-the-air): `splinteredMass`
 - [the frame on which a film cuts, so that nothing drags behind it](part.md#the-frame-on-which-a-film-cuts-so-that-nothing-drags-behind-it): `createShotCuts`
+- [the front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way](part.md#the-front-of-a-shop-in-a-mall-a-roller-shutter-wall-panels-an-open-grid-ceiling-a-sign-that-hangs-over-a-way): `shopFront`
 - [the glow of embers in the ruins of burnt houses](part.md#the-glow-of-embers-in-the-ruins-of-burnt-houses): `emberBeds`
 - [the great gate of a palace or a hall, with its fanlight and arch](part.md#the-great-gate-of-a-palace-or-a-hall-with-its-fanlight-and-arch): `greatGate`
 - [the ground a visitor stands on, its cover, colour and water, asked of a baked land](part.md#the-ground-a-visitor-stands-on-its-cover-colour-and-water-asked-of-a-baked-land): `createLandReaders`
@@ -1111,7 +1120,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a real face on whoever of a crowd stands near](place.md#a-real-face-on-whoever-of-a-crowd-stands-near): `createCrowdHeads`
 - [a real place from its map: heights, shores, streets, house plans](place.md#a-real-place-from-its-map-heights-shores-streets-house-plans): `openMapPlace`
 - [a river's gorge with walls of rock, drifting ice and a bridge from rim to rim](place.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim): `raiseGorge`
-- [a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory](place.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory): `furnishRoom`
+- [a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall](place.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall): `furnishRoom`
 - [a room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards](place.md#a-room-or-a-hallway-that-was-fought-over-a-barricaded-door-splinters-blood-soaked-into-the-boards): `barricade`
 - [a room whose lamps go out, and are lit again](place.md#a-room-whose-lamps-go-out-and-are-lit-again): `lampsCanGoOut`
 - [a room's walls, windows, doors, panelling, floor, ceiling and hearth, told as rows of data](place.md#a-rooms-walls-windows-doors-panelling-floor-ceiling-and-hearth-told-as-rows-of-data): `createRoomShell`
@@ -1120,6 +1129,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a running herd's look, shared by several herds](place.md#a-running-herds-look-shared-by-several-herds): `bindRunLook`
 - [a shelter of rags, an awning over a street, a crumbled wall or a stone fence](place.md#a-shelter-of-rags-an-awning-over-a-street-a-crumbled-wall-or-a-stone-fence): `createCampShelters`
 - [a shipwright's or a timber yard, a corral or boats on a beach, placed in a town's plan](place.md#a-shipwrights-or-a-timber-yard-a-corral-or-boats-on-a-beach-placed-in-a-towns-plan): `raiseTownYards`
+- [a shopping mall, an arcade, a station with a row of shops, out of a list of names](place.md#a-shopping-mall-an-arcade-a-station-with-a-row-of-shops-out-of-a-list-of-names): `shopArcade`
 - [a sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land](place.md#a-sky-a-storm-on-the-horizon-a-bank-of-cloud-or-a-gateway-of-a-realm-unlike-the-land): `createRealmAir`
 - [a small world of its own: a square of ground, the land that runs on round it to the horizon, and its waters](place.md#a-small-world-of-its-own-a-square-of-ground-the-land-that-runs-on-round-it-to-the-horizon-and-its-waters): `createCountryside`
 - [a sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand](place.md#a-sports-hall-a-playing-field-or-a-ring-to-fight-in-with-its-lines-hoops-net-and-a-stand): `playingHall`

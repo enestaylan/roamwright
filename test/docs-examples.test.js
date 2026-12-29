@@ -57,6 +57,7 @@ const AROUND = {
   scene: () => new THREE.Scene(),
   seconds: () => 1.5,
   onFrame: () => work => work(1.5),
+  temporalAA: () => ({ carryHistory() {} }),
   assert: () => assert,
   beetles: () => ({ begin() {}, place() {}, end() {} }),
   town: () => ({ stone: new GB(), Y: groundAt }),

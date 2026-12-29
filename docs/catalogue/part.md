@@ -980,6 +980,31 @@ const levels = { high: { trees: 75, shadowEvery: 2 }, ultra: { trees: 400, shado
 assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
 ```
 
+## A checkout with a conveyor belt, a shopping trolley, baskets, the gate of a supermarket
+
+`beltCounter` of `geometry/props/checkout-parts.js`. Where a shop is left by: the counter with a belt that carries the goods to who sells them, the number over the lane, the arms and posts of the way in, and the basket on wheels. Each stands at its joint, x along it.
+
+```js
+import { beltCounter, laneSign, trolleys } from 'roamwright/geometry/props/checkout-parts.js';
+
+const { mast, belt } = beltCounter(into, { wide: 3.4 }); // the buyers pass at its front, +z
+laneSign(into, { at: mast.at, isOpen: true }); // its joints `faces` take the number: `letterRow`
+trolleys(into, { count: 9 }); // one pushed into the other, the first at the joint
+```
+
+## A chilled cabinet, a refrigerator with glass doors or a freezer chest for a shop
+
+`coolWall` of `geometry/props/cold-parts.js`. What keeps goods cold where people take them: a wall of shelves with cold air falling before it, open or behind glass doors, and a chest one looks down into. Each stands at its joint, x along it and its front to +z.
+
+```js
+import { coolChest, coolWall } from 'roamwright/geometry/props/cold-parts.js';
+import { shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
+
+const { boards } = coolWall(into, { wide: 5, doors: 0 });
+for (const board of boards) shelfGoods(into, { at: board.at, fits: board, goods: 'boxes' });
+coolChest(into, { wide: 2.4, lids: 3 });
+```
+
 ## A circuit board, a soldering station, drawers for small parts, a lens on an arm, a small robot or a drone
 
 `circuitBoard` of `geometry/props/electronics-parts.js`. What lies and stands on a bench where circuits are made: a board with its parts, a station to solder at, a cabinet of small drawers, a lens on an arm; and what comes of it, a robot on wheels and a craft that flies on four or more rotors. Each stands on its joint, its face to +z.
@@ -4516,6 +4541,19 @@ radiatorBody(new GeometryBuilder(), { wide: 1.4, high: 0.6 });
 wallCase(new GeometryBuilder(), { color: 0xb3261e, holds: 'hose', open: 1.2 });
 ```
 
+## A rail of clothes, a mannequin in a shop's window
+
+`clothesRail` of `geometry/props/clothes-parts.js`. What clothes are sold from: a rail on feet or along a wall, with room under it for what hangs there, and a figure that wears them in the window. Each stands at its joint, x along it.
+
+```js
+import { clothesRail, dressForm } from 'roamwright/geometry/props/clothes-parts.js';
+import { shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
+
+const { hung } = clothesRail(into, { wide: 1.6 });
+for (const side of hung) shelfGoods(into, { at: side.at, fits: side, goods: 'hung' });
+dressForm(into, { coat: 0x7a2a3a });
+```
+
 ## A ramp beside the steps to a door
 
 `layRamp` of `geometry/ground/outdoor-ramp.js`. A ramp in the open: up to a door for a wheelchair or a cart, with low walls or a rail at its sides. It answers as a flight of steps does (`outdoor-flight.js`), so `layGround` takes it among its `flights`, where it says `isRamp`. Worker-safe.
@@ -5498,6 +5536,19 @@ hewnPassage(room, { stations }); // a stair of fourteen steps, three metres down
 ```
 
 **Gives back:** `hewnPassage`, `passageAt`.
+
+## A stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet
+
+`layGoods` of `geometry/props/laid-goods.js`. Goods that lie: fruit heaped in crates that lean to whoever buys, loaves in a basket, fish on ice, packs in a freezer; and the stands they lie on.
+
+```js
+import { layGoods, leaningBeds } from 'roamwright/geometry/props/laid-goods.js';
+
+const LEMONS = { form: 'ball', wide: 0.062, high: 0.07, deep: 0.058, color: 0xe6c02f },
+  APPLES = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb3261e };
+const { beds } = leaningBeds(into, { wide: 2.4, rows: 2 });
+beds.forEach((bed, i) => layGoods(into, { at: bed.at, fits: bed, goods: [LEMONS, APPLES], seed: i }));
+```
 
 ## A stand of steps to sit on and look out from: glowing glass, boards or stone
 
@@ -8334,6 +8385,22 @@ layBodies({
 });
 ```
 
+## Many goods in a shop or a store without a mesh for each
+
+`gatherStock` of `geometry/props/stock-rows.js`. Goods told and not drawn: a shelf that is asked for its goods by a room that has a painter for them (`rendering/props/goods-stock.js`) says what stands in each of its rows, and the painter draws all rows of the room at once. Without a painter a shelf draws its goods itself, as anything else is drawn.
+
+```js
+import { Matrix4 } from 'three';
+import { GeometryBuilder } from 'roamwright';
+import { gatherStock, tellRow } from 'roamwright/geometry/props/stock-rows.js';
+
+const builders = gatherStock({ cloth: new GeometryBuilder(), metal: new GeometryBuilder() });
+tellRow(builders, { at: new Matrix4().makeTranslation(0, 1.2, 0) }, { form: 'jar', label: 'honey', size: [0.08, 0.12, 0.08], count: [9, 1, 3] });
+builders.stock; // one row of nine jars, three deep
+```
+
+**Gives back:** The same.
+
 ## Many things set out in a row, strewn, heaped or stacked
 
 `spread` of `geometry/props/spread.js`. Sets things out where there is room for them: in a row on a shelf, strewn over a table, heaped in a bowl, in courses in a hold.
@@ -10174,6 +10241,19 @@ const cuts = createShotCuts({ camera });
 ```
 
 **Gives back:** `inScene`: whether the last ask was in a scene; `poll()`, asked once a frame: whether this frame is a cut; `reset()`: makes the next ask a cut, wherever the camera is.
+
+## The front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way
+
+`shopFront` of `geometry/props/arcade-parts.js`. What a hall of shops is dressed with: the front of a shop in its frame with panes, a way in, its name over it and a shutter; walls of framed panels that are all of unlike sizes; an open grid for a ceiling, with boxes of light under it; boards that hang over a way. Each stands at its joint, x along it and its front to +z.
+
+```js
+import { shopFront } from 'roamwright/geometry/props/arcade-parts.js';
+import { letterRow } from 'roamwright/geometry/props/stroke-letters.js';
+
+const { name } = shopFront(into, { wide: 7, high: 4, door: 2, at: null });
+letterRow(into, { at: name.at, text: 'PAPATYA', high: 0.34, of: 'glow', color: 0xffffff });
+shopFront(into, { wide: 5, high: 3.4, shut: 1 }); // after hours
+```
 
 ## The glow of embers in the ruins of burnt houses
 
