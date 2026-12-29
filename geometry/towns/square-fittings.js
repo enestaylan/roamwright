@@ -16,19 +16,24 @@ const IRON = 0x24272a,
 const ball = (radius, rows = 8) =>
   Array.from({ length: rows + 1 }, (_, i) => [radius * Math.sin((i / rows) * Math.PI), -radius * Math.cos((i / rows) * Math.PI)]);
 
-// Papers side by side and over one another on an upright face: `where` places a block over it.
+// Papers side by side and over one another on an upright face, each on the lowest level that none of those under it has: `where` places a block over it.
 function pasted(random, { wide, from, to, papers }, where) {
   const { min, sqrt } = Math,
-    each = sqrt((wide * (to - from)) / papers);
+    each = sqrt((wide * (to - from)) / papers),
+    done = [];
   for (let i = 0; i < papers; i++) {
     const w = min(wide * 0.9, each * (0.55 + 0.5 * random())) / 2,
       h = min((to - from) * 0.45, w * (1.25 + 0.35 * random())),
       u = (random() - 0.5) * (wide - 2 * w),
-      v = from + h + random() * (to - from - 2 * h);
+      v = from + h + random() * (to - from - 2 * h),
+      under = done.filter(other => Math.abs(other.u - u) < other.w + w && Math.abs(other.v - v) < other.h + h).map(({ level }) => level);
+    let level = 0;
+    while (under.includes(level)) level++;
+    done.push({ u, v, w, h, level });
     where({
       u: [u - w, u + w],
       v: [v - h, v + h],
-      layer: 0.004 + 0.002 * (i % 4),
+      layer: 0.004 + 0.003 * level,
       colour: C(PAPERS[Math.floor(random() * PAPERS.length)]),
       random,
     });
