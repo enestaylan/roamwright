@@ -24,7 +24,7 @@ const BLACK = 0x1c1d21,
 /** The jeans, trousers and scarves among them, each one's own (`seconds` of `dressedPeople`): new denim and faded, black, grey, sand, olive. */
 export const STUDENT_SECONDS = Object.freeze([0x2f3d55, 0x4a5f80, 0x7088a8, 0x25272c, 0x6f7277, 0x9a8b6e, 0x565b43]);
 
-const DRAPED = { knees: 1, between: 0.95 }; // past the knees it falls with the shins, and does not stand out over them
+const DRAPED = { knees: 0.85, between: 0.6 }; // past the knees it falls with the shins, and does not stand out over them
 
 const HE = { waist: 0.016 },
   SHE = { fem: true, waist: 0.013, h: 0.93 },
@@ -123,7 +123,7 @@ export const STUDENT_LOOKS = Object.freeze([
   },
   {
     ...{ name: 'plain dress', ...SHE, does: STAYS, met: { warm: 0.8, cool: 0.1, cold: 0, wet: 0 }, garb: 'gown', hairStyle: 'ponytail', age: 0.07 },
-    wears: [shoes('flat', BLACK), wear('dress', LEGS, { hem: 0.3, hips: 1.02, flare: 1.25, deep: 0.03, folds: 1, strides: DRAPED })],
+    wears: [shoes('flat', BLACK), wear('dress', LEGS, { hem: 0.3, hips: 1.04, flare: 1.4, deep: 0.03, folds: 1, strides: DRAPED })],
   },
   {
     ...{ name: 'cross bag and shirt', ...HE, does: ABOUT, met: { warm: 1, cool: 0.5, cold: 0 }, hairStyle: 'crew', stubble: 1, age: 0.12 },

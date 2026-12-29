@@ -5230,7 +5230,7 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 
 ## A skirt or a dress on somebody who sits
 
-`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind.
+`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down or walks. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind. Of one who walks the leg that is behind pushes it back.
 
 ```js
 import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
