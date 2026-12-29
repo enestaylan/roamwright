@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillGap, footOfDoor, groundThrough, inOneFall, landingsOf, leadToWays, pastSteps } from '../geometry/ground/fitted-ways.js';
+import {
+  fillGap,
+  footOfDoor,
+  groundThrough,
+  inOneFall,
+  landingSlabs,
+  landingsOf,
+  leadToWays,
+  pastSteps,
+} from '../geometry/ground/fitted-ways.js';
 import { steppedPaving } from '../geometry/ground/stepped-paving.js';
 import { doorsOut, placeBefore } from '../geometry/premises/doors-out.js';
-import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const box = (x0, z0, x1, z1) => [
@@ -89,18 +98,42 @@ test('steps meet a level landing at both ends, on land held at points far apart 
     bare = x => x * 0.1, // the land falls across them
     cell = 2,
     worked = workedHeights({ heightAt: bare, grades: landingsOf([flight], { cell }) }),
-    // as a land holds it: between its points, straight
-    held = (x, z) => {
-      const [i, j] = [Math.floor(x / cell), Math.floor(z / cell)],
-        [u, w] = [x / cell - i, z / cell - j],
-        at = (a, b) => worked((i + a) * cell, (j + b) * cell);
-      return (at(0, 0) * (1 - u) + at(1, 0) * u) * (1 - w) + (at(0, 1) * (1 - u) + at(1, 1) * u) * w;
-    };
+    held = heldHeights(worked, cell);
   for (const x of [-4.4, 0, 4.4]) {
     assert.ok(Math.abs(held(x, 0.4)) < 0.05, `head at ${x}: ${held(x, 0.4)}`);
     assert.ok(Math.abs(held(x, -2.6) + 0.93) < 0.05, `foot at ${x}: ${held(x, -2.6)}`);
   }
   assert.ok(Math.abs(held(20, 0) - 2) < 1e-6); // far off the land is as it was
+});
+
+test('a height held at points is right on them and even between them, from any corner', () => {
+  const heightAt = (x, z) => x * x + z,
+    held = heldHeights(heightAt, 2, [1, 0]);
+  assert.equal(held(3, 4), 13);
+  assert.equal(held(4, 4), (9 + 25) / 2 + 4);
+  assert.equal(held(-2, -3), (1 + 9) / 2 - 3);
+});
+
+test('an end of a flight that the ground misses gets a slab as high as it, and one that is met gets none', () => {
+  const flight = { from: [0, 0], to: [0, -2], width: 4, y0: 1, y1: 0 },
+    slabs = landingSlabs([flight], { heightAt: (x, z) => (z > 0 ? 0.8 : 0), long: 1.2 });
+  assert.equal(slabs.length, 1);
+  assert.equal(slabs[0].y, 1);
+  assert.ok(
+    insidePolygon(slabs[0].points, 1.9, 1.1) && !insidePolygon(slabs[0].points, 0, 1.3) && !insidePolygon(slabs[0].points, 0, -0.1),
+  );
+  assert.equal(landingSlabs([flight], { heightAt: (x, z) => (z > 0 ? 1.04 : 0) }).length, 0);
+});
+
+test('two flights that meet at an angle have the wedge between their edges filled, once', () => {
+  const upper = { from: [0, 4], to: [0, 0], width: 4, y0: 1, y1: 0 },
+    [ux, uz] = [Math.sin(0.5), -Math.cos(0.5)],
+    lower = { from: [0, 0], to: [ux * 4, uz * 4], width: 4, y0: 0, y1: -1 },
+    heightAt = (x, z) => (z > 2 ? 1 : z < -2 ? -1 : 0.5), // it misses the ends that meet
+    slabs = landingSlabs([upper, lower], { heightAt });
+  assert.equal(slabs.length, 1);
+  assert.equal(slabs[0].y, 0);
+  assert.ok(insidePolygon(slabs[0].points, -1.8, -0.4), 'on the open side');
 });
 
 test('flights that follow one another share one fall, and the ground between them never climbs again', () => {

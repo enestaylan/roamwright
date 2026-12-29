@@ -8,21 +8,45 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
+import { BOOMS, LOT_LAMPS } from './roads.js';
 import { STATUE } from './square.js';
 import { buildStops } from './stops.js';
 
 const TRAVERTINE = 0xcdbfa4,
+  CAST = 0x3d4143, // black iron as it looks by day
   level = name => LEVELS.find(each => each.name === name);
+
+const BOWLS = '-34.3,27.7 -26.3,28.1';
+const BURNERS = '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6';
+/** What the four floodlights at the statue's foot throw on it by night. */
+export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
+  at: [x, STATUE.y + 0.15, z],
+  to: [STATUE.x, STATUE.y + 3.1, STATUE.z],
+  colour: 0xffdcae,
+  strength: z < STATUE.z ? 5 : 2.6,
+  spread: 0.75,
+  reach: 5,
+}));
+
+/** The light the statue has of the two bowls before it, which fills what the burners at its foot leave dark. */
+export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
+  at: [x, STATUE.y + 4, z],
+  to: [STATUE.x, STATUE.y + 3, STATUE.z],
+  colour: 0xffe2bd,
+  strength: 1.6,
+  spread: 0.9,
+  reach: 9,
+}));
 
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
-  { kind: 'globe', at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92' },
+  { kind: 'globe', colour: CAST, at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69 42,-84 64,-85 -45,428' },
+  { kind: 'bowl', round: 0.27, flutes: 10, colour: CAST, at: BOWLS },
+  { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
-  { kind: 'globe', at: '121,-327.6 124.4,-306 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
-  { kind: 'bowl', at: '-34.6,24.4 -26,24.2' },
-  { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6' },
+  { kind: 'globe', colour: CAST, at: '121,-327.6 124.4,-306 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
   { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
   { kind: 'postBin', to: 'pool', at: '-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
@@ -81,6 +105,12 @@ export function buildThings(faces, groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
+  for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
+  for (const [x, z] of LOT_LAMPS) {
+    const y = groundAt(x, z);
+    buildFitting(faces, { kind: 'globe', globes: 2, colour: 0x8d9091, up: 5.2, x, y, z, pick: pickOf(), ax: 1, az: 0 });
+    lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
+  }
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   return { lamps, solids };
@@ -101,7 +131,11 @@ export function thingsInPaving() {
     patch(-47.4, 40.2, 1.2, 3.4, 0x8d857b, square),
     patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
     ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
-    ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace + 0.002 }),
+    ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace, transverse: true, width: 0.4 }),
+    // On the landings, just clear of the treads. The covers follow the fall of the paving.
+    ...slotDrain(readMapLine('-29.35,193.65 -21.85,194.01'), { transverse: true, width: 0.32 }),
+    ...slotDrain(readMapLine('-30.35,218.65 -22.45,219.03'), { transverse: true, width: 0.32 }),
+    ...slotDrain(readMapLine('-31.3,245.3 -23.35,245.68'), { transverse: true, width: 0.32 }),
     ...slotDrain(readMapLine('-32.3,68.4 -33.2,94.6'), { y: walk + 0.002, width: 0.36 }),
     ...ironCover(-39.7, 18.1, { y: square + 0.003 }),
     ...ironCover(-18.6, 22.8, { y: square + 0.003, round: 0.3 }),
