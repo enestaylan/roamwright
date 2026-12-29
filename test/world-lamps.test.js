@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { lampTexels } from '../math/light/lamp-texels.js';
+import { standUnderLamps } from '../rendering/light/lamp-light.js';
 import { createTreeImpostorMaterial } from '../rendering/batches/tree-impostor.js';
 import { standWorldLamps } from '../rendering/world/world-lamps.js';
 import { createWorld } from '../rendering/world/world.js';
@@ -80,6 +81,24 @@ test('every lit surface takes the light, each keeping what it does to its shader
   assert.equal(basic.customProgramCacheKey(), before);
 });
 
+test('no whole number is reckoned with in what the lamps write into a shader: a graphics card refuses it', () => {
+  const none = { value: null };
+  for (const [kind, more] of [
+    ['on a flat map', {}],
+    ['with heights', { uLampRise: none }],
+    ['among shops', { uGlowColours: none, uSpill: none }],
+  ]) {
+    const shader = {
+      uniforms: {},
+      vertexShader: '',
+      fragmentShader: '#include <common>\nvoid main() {\n#include <lights_fragment_end>\n}',
+    };
+    standUnderLamps(shader, { uNight: none, uLampMap: none, uLampRect: none, uLampColour: none, ...more });
+    const written = shader.fragmentShader.replace(/\/\/.*|^\s*#.*$/gm, '');
+    assert.match(written, /directDiffuse \+=/, kind);
+    assert.deepEqual(written.match(/(?<![\w.\[])\d+(?![\w.\]])\s*[*/+-][^;]*|[*/+-]\s*\d+(?![\w.])[^;]*/g), null, kind);
+  }
+});
 test('what puts its points in the world itself says where, so that the lamps know it: a tree far off is not black by day', () => {
   const { shineOn, parent } = stand({ list: [{ x: 0, z: 0 }] }),
     material = createTreeImpostorMaterial({ headings: 8, tileSize: 64, species: [{}], texture: null, speciesTexture: {} });

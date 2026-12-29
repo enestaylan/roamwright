@@ -1,0 +1,287 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Vector3 } from 'three';
+import { GeometryBuilder } from '../index.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { shareOut, shopArcade } from '../geometry/premises/shop-arcade.js';
+import { displayShelves, GOODS, shelfGoods } from '../geometry/props/goods-shelves.js';
+import { MARKET } from '../geometry/props/market-kinds.js';
+import {
+  FORM_NAMES,
+  formShape,
+  labelAcross,
+  labelSpan,
+  OUTLINE_STEPS,
+  outlineAt,
+  outlineTable,
+  STOCK_FORMS,
+} from '../geometry/props/stock-forms.js';
+import { gatherStock, tellRow } from '../geometry/props/stock-rows.js';
+import { buildThing } from '../geometry/props/thing-kinds.js';
+import { MALL_USES } from '../geometry/rooms/mall-uses.js';
+import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
+
+const STUFFS = ['wood', 'metal', 'polished', 'mirror', 'clear', 'stone', 'cloth', 'flame'],
+  table = () => Object.fromEntries(STUFFS.map(stuff => [stuff, new GeometryBuilder()])),
+  corner = new Vector3();
+
+// Where the corners of a row's block are, in the frame it was told in.
+function boxOf({ matrix, size, count, gap }) {
+  const whole = [(size[0] + gap) * count[0], size[1] * count[1], (size[2] + gap) * count[2]],
+    points = [-0.5, 0.5].flatMap(x =>
+      [0, 1].flatMap(y =>
+        [0, -1].map(z =>
+          corner
+            .set(x * whole[0], y * whole[1], z * whole[2])
+            .applyMatrix4(matrix)
+            .toArray(),
+        ),
+      ),
+    );
+  return [0, 1, 2].map(axis => [Math.min(...points.map(p => p[axis])), Math.max(...points.map(p => p[axis]))]);
+}
+
+test('a good of every form is closed, no larger than a metre, and faces outward', () => {
+  for (const name of FORM_NAMES) {
+    const { position, normal, index } = formShape(STOCK_FORMS[name]);
+    for (let i = 0; i < position.length; i += 3) {
+      assert.ok(Math.abs(position[i]) <= 0.501 && Math.abs(position[i + 2]) <= 0.501 && position[i + 1] >= 0 && position[i + 1] <= 1, name);
+      assert.ok(Math.abs(Math.hypot(normal[i], normal[i + 1], normal[i + 2]) - 1) < 1e-4, `${name}: a normal is one long`);
+    }
+    // what it holds, by its faces: more than nothing means that they look outward
+    let holds = 0;
+    const at = i => position.subarray(index[i] * 3, index[i] * 3 + 3);
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [at(i), at(i + 1), at(i + 2)];
+      holds += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    }
+    assert.ok(holds > 0.08 && holds <= 1.001, `${name} holds ${holds.toFixed(3)}`);
+  }
+});
+
+test('the painted front of a good has the outline of the good', () => {
+  const { data, height } = outlineTable();
+  assert.equal(height, FORM_NAMES.length);
+  FORM_NAMES.forEach((name, row) => {
+    for (let i = 0; i < OUTLINE_STEPS; i++) {
+      const [half, cover] = outlineAt(STOCK_FORMS[name].line, (i + 0.5) / OUTLINE_STEPS),
+        at = (row * OUTLINE_STEPS + i) * 4;
+      assert.ok(Math.abs(data[at] / 255 - half) < 0.003 && Math.round(data[at + 1] / 127.5) === cover, name);
+    }
+    const [from, to] = labelSpan(STOCK_FORMS[name]);
+    assert.ok(from < to, name);
+  });
+});
+
+test('goods told stand on their boards and under the next, whatever the shelf is', () => {
+  let rows = 0;
+  for (const goods of [...Object.keys(GOODS), ['tins', 'bottles', 'boxes']])
+    for (const [wide, high, shelves] of [
+      [1.2, 1.3, 3],
+      [4, 2, 6],
+      [9, 2.4, 7],
+    ]) {
+      // prettier-ignore
+      const into = gatherStock(table()),
+        { boards } = displayShelves(into, { wide, high, shelves, sides: 2, goods, tickets: null, seed: 5 }),
+        levels = boards.map(({ at, high: room }) => [at.elements[13], room]);
+      for (const row of into.stock) {
+        const [[x0, x1], [y0, y1]] = boxOf(row);
+        const hangs = goods === 'hung'; // it reaches up to the rail, the others stand on their board
+        assert.ok(
+          levels.some(([y, room]) => (hangs ? Math.abs(y + room - y1) < 0.02 : Math.abs(y - y0) < 1e-6) && y1 - y0 <= room),
+          `${goods}: ${y0} to ${y1}`,
+        );
+        assert.ok(x0 > -wide / 2 && x1 < wide / 2, `${goods} lie within ${wide} m`);
+        rows++;
+      }
+    }
+  assert.ok(rows > 400, `${rows} rows were looked at`);
+});
+
+test('without a painter a shelf draws its goods itself, and a painter costs no faces', () => {
+  const [drawn, told] = [table(), gatherStock(table())];
+  for (const into of [drawn, told]) shelfGoods(into, { wide: 2, deep: 0.3, high: 0.3, goods: 'tins' });
+  assert.ok(drawn.polished.count > 0);
+  assert.equal(
+    STUFFS.reduce((sum, stuff) => sum + told[stuff].count, 0),
+    0,
+  );
+  assert.ok(told.stock.length > 2);
+  assert.deepEqual(Object.keys(told), STUFFS, 'whoever goes through the builders does not meet the rows');
+});
+
+test('a form or goods that are not there are refused by name', () => {
+  assert.throws(() => tellRow(gatherStock(table()), {}, { form: 'cube', size: [1, 1, 1] }), /no form "cube"/);
+  assert.throws(() => shelfGoods(table(), { goods: 'stars' }), /no goods "stars"/);
+});
+
+test('every thing of a market is built in three forms, on the floor and within the room it says it takes', () => {
+  const FORMS = {
+    longShelves: [{}, { wide: 3, sides: 1 }, { wide: 11, high: 2.3, shelves: 7 }],
+    coolShelves: [{}, { wide: 6, shelves: 4 }, { wide: 1.3, high: 1.5, shelves: 3 }],
+    coolDoors: [{}, { wide: 0.8, doors: 1 }, { wide: 6, doors: 8, high: 2.2 }],
+    coolChest: [{}, { parts: 1, wide: 1.1, lids: false }, { wide: 4, parts: 6 }],
+    fruitStand: [{}, { sides: 2, wide: 4 }, { rows: 4, wide: 1.2 }],
+    breadStand: [{}, { rows: 2 }, { wide: 3.6 }],
+    fishCounter: [{}, { wide: 1.4 }, { wide: 5 }],
+    freshCounter: [{}, { wide: 1.4 }, { wide: 5 }],
+    meatCounter: [{}, { wide: 1.4 }, { wide: 5 }],
+    checkout: [{}, { counter: { wide: 2.4 } }, { counter: { wide: 4.4, wing: 0 }, sign: { isOpen: false } }],
+    shoppingTrolley: [{}, { long: 0.7, high: 0.95 }, { count: 2 }],
+    trolleyRow: [{}, { count: 3 }, { count: 20 }],
+    handBaskets: [{}, { count: 1 }, { count: 14 }],
+    watchedWay: [{}, { wide: 0.9, arms: true }, { wide: 3 }],
+    palletPile: [{}, { wide: 0.8, deep: 0.6 }, { goods: { goods: 'boxes' } }],
+    clothesRail: [{}, { wall: true, wide: 3 }, { shelf: true, high: 1.3 }],
+    dressForm: [{}, { high: 1.2 }, { skirt: 0x222222, hem: 0.2 }],
+    shopFront: [{}, { door: 0, wide: 3 }, { shut: 1, side: true, wide: 12 }],
+  };
+  let built = 0;
+  for (const [name, forms] of Object.entries(FORMS))
+    for (const told of forms) {
+      const into = table(),
+        { usual } = MARKET[name];
+      buildThing(into, name, told);
+      let [low, high] = [Infinity, -Infinity];
+      for (const stuff of STUFFS)
+        for (let i = 1; i < into[stuff].count; i += 3) {
+          low = Math.min(low, into[stuff].positions[i]);
+          high = Math.max(high, into[stuff].positions[i]);
+        }
+      assert.ok(
+        low > -0.011 && (low < 0.03 || told.wall), // on brackets from a wall it hangs
+        `${name} ${JSON.stringify(told)} stands at ${low.toFixed(3)} m`,
+      );
+      const { high: says } = MARKET[name].takesRoom?.({ ...usual, ...told }) ?? {};
+      if (says && !told.counter && name !== 'checkout')
+        assert.ok(high < says + 0.6, `${name} is ${high.toFixed(2)} m high and says ${says}`);
+      built++;
+    }
+  assert.equal(built, Object.keys(FORMS).length * 3);
+});
+
+test('a shop of the mall is fitted out in a small, a deep and a broad room', () => {
+  for (const use of Object.keys(MALL_USES))
+    for (const [wide, deep] of [
+      [5, 6],
+      [6, 14],
+      [16, 9],
+    ]) {
+      // prettier-ignore
+      const room = startRoom(use, { x: 0, z: 0 }, { surfaces: STUFFS });
+      gatherStock(room.B);
+      furnishRoom(room, use, { wide, deep, doors: [[0, deep / 2]] });
+      const parts = STUFFS.reduce((sum, stuff) => sum + room.B[stuff].count, 0);
+      assert.ok(parts > 3000 && room.solid.length > 1, `${use} in ${wide} x ${deep} m has ${room.solid.length} things that stand`);
+    }
+});
+
+test('an arcade shares its length among its shops, each with its front in its own open side', () => {
+  assert.deepEqual(shareOut([{ wide: 6 }, {}, {}], 20), [6, 7, 7]);
+  assert.throws(() => shareOut([{ wide: 16 }, {}, {}], 20), /find no room/);
+  for (const [area, along] of [
+    [[0, 0, 40, 22], 'x'],
+    [[3, -2, 21, 42], 'z'],
+    [[0, 0, 30, 14], 'x'],
+  ]) {
+    // prettier-ignore
+    const [x0, z0, x1, z1] = area,
+      isOne = z1 - z0 === 14,
+      { rooms, shops } = shopArcade({
+        area,
+        walk: { doors: [{ at: along === 'x' ? [x1, (z0 + z1) / 2 + (isOne ? 3 : 0)] : [(x0 + x1) / 2, z1] }] },
+        back: { deep: 6, shops: [{ sign: 'BİR', use: 'shoeShop' }, { sign: 'İKİ', use: 'toyShop' }, { sign: 'ÜÇ', use: 'cafe', wide: 12 }] },
+        ...(!isOne && { front: { deep: 6, shops: [{ sign: 'DÖRT', use: 'homeShop' }, { sign: 'BEŞ', use: 'chemistShop' }] } }),
+      }),
+      building = readBuilding({ name: 'Arcade', outline: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], storeys: [{ height: 6, rooms }] }); // prettier-ignore
+    assert.equal(shops.length, isOne ? 3 : 5);
+    assert.equal(building.rooms.length, shops.length + 1);
+    const walk = building.rooms.find(({ name }) => name === 'walk'),
+      fronts = walk.told.things.filter(({ thing }) => thing === 'shopFront');
+    assert.equal(fronts.length, shops.length);
+    for (const [i, { wide, middle, out }] of shops.entries()) {
+      assert.deepEqual(fronts[i].places[0].slice(0, 2), middle);
+      const yaw = fronts[i].places[0][2];
+      assert.ok(Math.abs(Math.sin(yaw) - out[0]) < 1e-9 && Math.abs(Math.cos(yaw) - out[1]) < 1e-9, 'it looks into the walk');
+      assert.equal(fronts[i].wide, wide);
+    }
+    for (const cell of building.cells) {
+      const { floors } = buildCell(building, cell);
+      for (const room of cell.rooms)
+        assert.ok(fitRoom(building, room, floors.get(room.id), { isStocked: true }).solids.length > 3, room.name);
+    }
+  }
+});
+
+test('what a shop shows at its front stands by the walk, not at its far wall', () => {
+  for (const area of [
+    [0, 0, 40, 22],
+    [0, 0, 22, 40],
+  ]) {
+    // prettier-ignore
+    const [, , wide, long] = area,
+      isX = wide > long,
+      use = [{ thing: 'dressForm', against: 'front', along: 0.5 }],
+      { rooms } = shopArcade({
+        area,
+        walk: { doors: [{ at: isX ? [wide, long / 2] : [wide / 2, long] }] },
+        back: { deep: 7, shops: [{ sign: 'BİR', use }] },
+        front: { deep: 7, shops: [{ sign: 'İKİ', use }] },
+      }),
+      building = readBuilding({ name: 'A', outline: [[0, 0], [0, long], [wide, long], [wide, 0]], storeys: [{ height: 6, rooms }] }), // prettier-ignore
+      middle = (isX ? long : wide) / 2;
+    let seen = 0;
+    for (const cell of building.cells) {
+      const { floors } = buildCell(building, cell);
+      for (const room of cell.rooms.filter(({ told }) => told.use))
+        for (const { builders, matrix } of fitRoom(building, room, floors.get(room.id)).fits)
+          for (const { positions, count } of Object.values(builders)) {
+            if (!count) continue;
+            corner.fromArray(positions).applyMatrix4(matrix);
+            const off = Math.abs((isX ? corner.z : corner.x) - middle);
+            assert.ok(off > 4 && off < 6, `it stands ${off.toFixed(1)} m from the middle of the walk, whose edge is at 4 m`);
+            seen++;
+          }
+    }
+    assert.ok(seen > 1, `${seen} forms were looked at`);
+  }
+});
+
+test('clothes hang from their rail and end over the floor', () => {
+  for (const told of [{}, { wide: 3, wall: true, high: 1.7 }, { high: 1.3, foot: 0.2 }]) {
+    const high = told.high ?? 1.5,
+      into = gatherStock(table());
+    buildThing(into, 'clothesRail', told);
+    assert.ok(into.stock.length > 0);
+    for (const row of into.stock) {
+      const [, [low, top]] = boxOf(row);
+      assert.ok(high - top > 0.01 && high - top < 0.06, `its shoulders are ${(high - top).toFixed(3)} m under the rail`);
+      assert.ok(low > (told.foot ?? 0.34) - 0.01, `its hem is at ${low.toFixed(2)} m`);
+    }
+  }
+});
+
+test('a freezer is well filled, and its goods stay under the lids', () => {
+  for (const told of [{}, { parts: 1, wide: 1.1, lids: false }, { wide: 4, parts: 6 }]) {
+    const into = gatherStock(table());
+    buildThing(into, 'coolChest', told);
+    for (const row of into.stock) {
+      const [, [, top]] = boxOf(row);
+      assert.ok(top > 0.88 - 0.2 && top < 0.88 - 0.04, `they reach ${top.toFixed(2)} m, the rim is at 0.88 m`);
+    }
+  }
+});
+
+test('nearly all of a label is read from before a good, whatever its form', () => {
+  for (const name of FORM_NAMES) {
+    const { round } = STOCK_FORMS[name],
+      sharp = 1 - 2 / round,
+      seen = labelAcross(0.86, sharp) - labelAcross(-0.86, sharp); // what lies further out is seen too aslant
+    assert.ok(seen > 0.85, `${name} shows ${seen.toFixed(2)} of its label`);
+    assert.ok(Math.abs(labelAcross(0, sharp) - 0.5) < 1e-9 && labelAcross(0.5, sharp) > labelAcross(0.3, sharp));
+  }
+});

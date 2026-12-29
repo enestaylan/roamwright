@@ -9,7 +9,7 @@
 
 import { lookWith } from './crowd-either.js';
 import { crowdHands } from './crowd-hands.js';
-import { bendToOwn } from './crowd-own-form.js';
+import { bendToOwn, ofHead } from './crowd-own-form.js';
 import { overCloth } from './hair-over-cloth.js';
 import { BODY_SKIN } from './neck-join.js';
 import { neckWithin } from './neck-within.js';
@@ -111,6 +111,7 @@ function joined(first, second) {
  * @property {number} from - The height above which the body's own skin and hair are left out, and how far `out` to either side (metres, in the
  *   figure as it is modelled).
  * @property {number} out
+ * @property {{ eye: number[], brow: number[] }} sockets - Where the right eye and the right brow turn, metres in the figure as it is modelled.
  * @property {number} open - How far its lids turn from shut to wide open, radians, and which share of that they are drawn down at `rest`.
  * @property {number} rest
  */
@@ -121,16 +122,22 @@ function joined(first, second) {
  * @param {(look: object, seed: number, lod: number) => object} buildBody figure-body.js's.
  * @param {object} look The look, with the `skin` and `hair` of whoever wears it.
  * @param {number} seed The look's.
- * @param {{ locks?: { short: number, hanging: number }, press?: ?function(Float32Array, number): void, lay?: ?function(object): void, fit?: ?function(object): void, hands?: boolean }} [options]
+ * @param {{ locks?: { short: number, hanging: number }, press?: ?function(Float32Array, number): void, lay?: ?function(object): void, fit?: ?function(object): void, own?: ?import('./crowd-own.js').OwnShape, hands?: boolean }} [options]
  *   `locks`: the share of the hair's locks that is kept, by whether it hangs below the ears;
  *   `press`: moves the point that begins at an index of an array of positions to where what is worn on the head leaves room for it;
  *   `lay`: lays the hair on what is worn below it (hair-over-cloth.js);
  *   `fit`: fits the flesh of the neck to the body it stands on (neck-within.js); without it that is the body of a `person`, whose clothes the skin of the neck is cut and drawn in by;
+ *   `own`: their own shape (crowd-own.js), into which face, neck and hair are bent as the crowd's shader bends their body;
  *   `hands`: whether its hands come with it, whose fingers bend.
  * @returns {?CrowdHead} None for one whose look has no near head of its own.
  */
-export function crowdHead(buildBody, look, seed, { locks = LOCKS, press = null, lay = null, fit = null, hands: bend = true } = {}) {
-  const { head, lidA, lidRest = 0 } = buildBody({ ...look, clothedAt: BODY, hands: undefined, handless: true }, seed, 0);
+export function crowdHead(
+  buildBody,
+  look,
+  seed,
+  { locks = LOCKS, press = null, lay = null, fit = null, own = null, hands: bend = true } = {},
+) {
+  const { head, lidA, lidRest = 0, eyeP, browP } = buildBody({ ...look, clothedAt: BODY, hands: undefined, handless: true }, seed, 0);
   if (!head) return null;
   const { kept, foot } = headAndThroat(head.flesh, head.flesh.index),
     neck = only(head.flesh, kept, head.shade),
@@ -142,6 +149,10 @@ export function crowdHead(buildBody, look, seed, { locks = LOCKS, press = null, 
   if (fit) fit(neck.skin);
   if (press) for (const { position } of [neck.skin, hair.skin]) for (let i = 0; i < position.length; i += 3) press(position, i);
   if (lay) lay(hair.skin);
+  if (own) {
+    bendToOwn(neck.skin, own);
+    bendToOwn(hair.skin, own, true);
+  }
   const flesh = hands ? joined(neck, hands) : neck;
   return {
     flesh: flesh.skin,
@@ -156,6 +167,7 @@ export function crowdHead(buildBody, look, seed, { locks = LOCKS, press = null, 
     reach: hands ? { ...head.reach, flesh: Math.max(head.reach.flesh, ARMS) } : head.reach,
     from: foot - BIB.down + BIB.over,
     out: BIB.out - BIB.over,
+    sockets: own ? { eye: ofHead(eyeP, own), brow: ofHead(browP, own) } : { eye: eyeP, brow: browP },
     open: lidA,
     rest: lidRest,
   };
@@ -186,15 +198,11 @@ export function wornHead(buildBody, look, seed) {
   const { own, ...worn } = look.either ? lookWith(look, []) : look;
   if (!showsHead(worn)) return null;
   // (the neck of a `person` is of one form with the near one, and needs no fitting to it)
-  const body = buildBody({ ...worn, hairStyle: 'bald', beard: undefined }, seed, worn.person ? BODY : 0).parts,
-    head = crowdHead(buildBody, worn.person ? worn : { ...worn, person: {}, wears: [] }, seed, {
-      lay: overCloth(body),
-      fit: worn.person ? null : neckWithin(body),
-      hands: false,
-    });
-  if (head && own) {
-    bendToOwn(head.flesh, own);
-    bendToOwn(head.hair, own, true);
-  }
-  return head;
+  const body = buildBody({ ...worn, hairStyle: 'bald', beard: undefined }, seed, worn.person ? BODY : 0).parts;
+  return crowdHead(buildBody, worn.person ? worn : { ...worn, person: {}, wears: [] }, seed, {
+    lay: overCloth(body),
+    fit: worn.person ? null : neckWithin(body),
+    own,
+    hands: false,
+  });
 }

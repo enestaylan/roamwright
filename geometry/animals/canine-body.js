@@ -270,7 +270,9 @@ function* canineParts(look, build, detail, options, finer = detail) {
   const count = Math.round(LOCKS[detail] * Math.min(1.35, build.fur) * (coat.long ? 1 : 0));
   if (count) yield* creatureLocks(builder, sculpted, { count, steps: 2, seed: coat.seed, ...locksOf(hide) });
   yield;
-  const parts = yield* withSkin(sculpted, hide.parted?.beside ?? hide.at, WITHERS, builder.parts(true), hide.parted?.within);
+  // a skin of shares has its patches drawn by its wearer's own coat
+  const { beside = hide.at, within } = (!coat.shared && hide.parted) || {},
+    parts = yield* withSkin(sculpted, beside, WITHERS, builder.parts(true), within);
   if (coat.shared) {
     shareColours(parts, WITHERS, hide.reachOf, hide.partOf);
     parts.aRest = restOf(parts, WITHERS, hide.partOf);

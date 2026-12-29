@@ -9,8 +9,10 @@
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { ROOM, SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
-import { lanternRoof, pyramidRoof, wedgeRoof } from './city-crowns.js';
+import { planeThrough } from '../../math/plane/slopes.js';
+import { lanternRoof, pyramidRoof, standSlopes, wedgeRoof } from './city-crowns.js';
 import { buildHippedRoof } from './city-roof-hipped.js';
+import { roomOn } from './roof-room.js';
 import { LARGE_ROOF, fillLargeRoof, fillTerrace } from './city-roof-plant.js';
 import { buildChimney, buildDormer, buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
@@ -19,6 +21,7 @@ import { LEVEL } from './city-window.js';
 export const PARAPET = Object.freeze({ heavy: 0.55, plain: 0.45, coping: 1, cap: 0.6 });
 const PARAPET_THICK = 0.3;
 const CROWNED = 75; // metres: nobody puts a crown on a lower house
+const APART = 3.4; // metres from the middle of one thing on a roof to the next
 const TERRACES = 30; // metres: a house as high as that has a use for the roofs of its lower parts
 const MANSARD = { height: 2.7, back: 0.95 }; // metres up, and in from the wall's face at its top
 const ROOF_VIEW = { gap: 30, rise: 0 };
@@ -64,7 +67,7 @@ function sidesOf(outline, y) {
 
 // Where things may stand: places spread over a roof, each as far from its edge as asked.
 function placesOn(outline, keep, count, chance) {
-  const inner = insetPolygon(outline, keep);
+  const inner = roomOn(outline, keep) ?? roomOn(outline, keep * 0.55);
   if (!inner) return [];
   const [cx, cz] = polygonCentre(inner),
     places = [];
@@ -77,7 +80,7 @@ function placesOn(outline, keep, count, chance) {
       x = cx + (edge[0] - cx) * far,
       z = cz + (edge[1] - cz) * far;
     if (!insidePolygon(inner, x, z)) continue;
-    if (places.every(place => Math.hypot(place[0] - x, place[1] - z) > 3.4)) places.push([x, z]);
+    if (places.every(place => Math.hypot(place[0] - x, place[1] - z) > APART)) places.push([x, z]);
   }
   return places;
 }
@@ -94,7 +97,17 @@ function thingsFor(work, area, height) {
       : ['vents', 'cooler', 'aerial', 'roofLight', 'vents', 'duct'],
     often = style.uses[0] === 'office' ? 34 : 55;
   for (let i = 0; i < Math.min(14, 1 + area / often); i++) things.push(small[Math.floor(chance(i, 2, 92) * small.length)]);
+  if (style.onRoof) things.push(...keptThere(style.onRoof, Math.min(16, 2 + area / 24), chance));
   return things;
+}
+
+// What those who live below keep there, each as often as its row says.
+function keptThere(rows, count, chance) {
+  const all = rows.reduce((sum, [, often]) => sum + often, 0);
+  return Array.from({ length: Math.floor(count) }, (_, i) => {
+    let left = chance(i, 6, 92) * all;
+    return rows.find(([, often]) => (left -= often) < 0)?.[0] ?? rows[0][0];
+  });
 }
 
 function flatRoof(work, { outline, roles, y, top, highest, crowned = false }) {
@@ -102,6 +115,7 @@ function flatRoof(work, { outline, roles, y, top, highest, crowned = false }) {
     sides = sidesOf(outline, y),
     screen = highest && !crowned && style.parapet,
     floor = top - (screen ? screen[0] + (screen[1] - screen[0]) * chance(0, 6, 95) : PARAPET[style.top]);
+  work.endsAt?.(y + floor);
   wearPart(work, 'roof');
   fillOutline(walls, outline, floor, sides[0].frame);
   sides.forEach(({ frame, length }) => {
@@ -195,6 +209,8 @@ function mansardRoof(work, { outline, roles, y, top }) {
       buildDormer(work, middle, foot, { kind: ROOM.home, seed: (dress.seed + k * 37 + i * 11) & 255, colour: [0.6, 0.57, 0.5] });
     }
   });
+  standSlopes(work, [outline, y + foot], [upper, y + high]);
+  standSlopes(work, [upper, y + high], [lifted, y + high + 0.55]);
   wearPart(work, 'roof');
   fillOutline(walls, lifted, high + 0.55, sides[0].frame);
 }
@@ -216,6 +232,15 @@ function gableRoof(work, plan) {
     ridge = foot + deep * (0.3 + 0.12 * chance(0, 0, 96)),
     { frame, length } = wallFrame(frontLeft, frontRight, y),
     at = ([x, z], v) => [(x - frame.x) * frame.ax + (z - frame.z) * frame.az, v, (x - frame.x) * frame.nx + (z - frame.z) * frame.nz];
+  const corner = ([x, z], v) => [x, y + v, z];
+  work.stands?.({
+    points: outline,
+    y0: y + foot - 0.1,
+    slopes: [
+      planeThrough(corner(frontLeft, foot), corner(frontRight, foot), corner(ridgeLeft, ridge)),
+      planeThrough(corner(backRight, foot), corner(backLeft, foot), corner(ridgeLeft, ridge)),
+    ],
+  });
   walls.place(frame, ROOF_VIEW);
   wearPart(work, 'slate');
   walls.face([at(frontLeft, foot), at(frontRight, foot), at(ridgeLeft, ridge), at(ridgeRight, ridge)]);

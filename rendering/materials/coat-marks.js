@@ -77,7 +77,7 @@ vec3 coatPainted(vec3 share) {
   float fine = length(fwidth(vCoatAt.zy)) + 1e-5;
   vec3 c = vCoatTint;
   c = mix(c, mix(vCoatTint * 0.62, ${vec(COAT_PAINT.black)}, points), clamp(share.g * 2.0 - 1.0, 0.0, 1.0) * mix(0.35, 1.0, points));
-  vec3 under = marks > 4.5 ? vCoatTint * ${vec(COAT_PAINT.stain)} : max(vCoatTint * 1.12, ${vec(COAT_PAINT.cream)});
+  vec3 under = abs(marks - 5.0) < 0.5 ? vCoatTint * ${vec(COAT_PAINT.stain)} : max(vCoatTint * 1.12, ${vec(COAT_PAINT.cream)});
   c = mix(c, under, clamp(1.0 - share.g * 2.0, 0.0, 1.0) * pale);
   if (marks < 0.5) {}
   else if (marks < 1.5) {
@@ -92,6 +92,9 @@ vec3 coatPainted(vec3 share) {
     c = mix(c, ${vec(COAT_PAINT.white)}, clamp(0.36 + 0.5 * flecks, 0.0, 1.0) * mix(0.15, 0.85, trunk));
   } else if (marks < 4.5) {
     c = mix(c, ${vec(COAT_PAINT.white)}, 0.8 * mix(smoothstep(0.17, 0.25, coatNoise(vec2(p.x * 33.0 + x * 24.0, p.y * 33.0))), 0.13, smoothstep(0.01, 0.03, fine)));
+  } else if (marks > 5.5) { // patches of black through a ginger coat, no two of a size
+    float patchy = coatNoise(vec2(p.x * 7.5 + x * 6.0, p.y * 9.0)) + 0.5 * coatNoise(vec2(p.x * 23.0, p.y * 27.0 + x * 19.0));
+    c = mix(c, ${vec(COAT_PAINT.black)}, 0.93 * smoothstep(-0.03, 0.05, patchy));
   }
   c *= 1.0 + 0.22 * coatNoise(vec2(p.x * 4.0 + x * 2.0, p.y * 5.0 + 31.0));
   if (white > 0.0) {
