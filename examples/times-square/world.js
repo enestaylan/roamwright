@@ -43,7 +43,7 @@ const uniforms = cityUniforms(),
 
 let frame = () => {};
 function build(world) {
-  const { worldGroup: group, renderer, ground: heightAt, seed, sky } = world,
+  const { worldGroup: group, renderer, camera, ground: heightAt, seed, sky } = world,
     posts = signalPosts(plan, { heightAt, seed, isStand: isOnFoot }),
     { items, pieces } = placeThings([...fittings, ...things, ...posts], { heightAt, random: mulberry32(seed) }),
     quarter = { plan, houses, landmarks: [], heightAt, pieces, fittings: { items } },
@@ -79,7 +79,7 @@ function build(world) {
     seconds += dt;
     signs.update(seconds, sky.env.day);
     plumes.update(seconds, sky.env.day);
-    horizon.update(seconds);
+    horizon.update(seconds, camera.position.y);
     const stands = city.update(),
       isPeopled = streets.update(dt);
     world.canvas.dataset.settled = String(stands && isPeopled);

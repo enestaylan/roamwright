@@ -14,7 +14,7 @@
  *     parent: worldGroup, glassUniforms: cityGlassUniforms(cityUniforms(), null), grid, own: [-268, 268, -300, 320], water: [river],
  *     houses: planSkyline({ ...grid, seed: 3, inner: 900, reach: 3600, isFree: (x, z) => x > -1450 }),
  *   });
- * horizon.update(seconds); // once a frame
+ * horizon.update(seconds, camera.position.y); // once a frame
  * ```
  *
  * @level place
@@ -37,6 +37,9 @@ import { onCardOnly } from '../gpu/textures.js';
 const TEXELS = 320, // a side of the map of rivers and parks
   SPAN = 260, // metres from the least to the most that a texel of it tells of the way to a shore
   SECTORS = 8, // the houses are so many meshes about the middle, so that those behind the eye are not drawn
+  NEARER = 1700, // metres: farther off a low house is hidden from the street by those before it
+  TALL = 110, // metres: a house as high as that is seen over them
+  OVER_ROOFS = 22, // metres: the height of an eye that sees the low ones too
   WHOLE = 1e5; // metres: inside, where there is no shore
 
 // How far a place lies inside the nearest of some outlines, metres; below nought outside all.
@@ -84,7 +87,8 @@ function areaMap(channels, [cx, cz], reach) {
  * @param {number[][][] | null} [o.city=null] Where the grid of blocks lies; all round if not given. Elsewhere, on the far banks, low houses stand close together.
  * @param {import('../../geometry/towns/city-building.js').HouseSpec[]} [o.houses=[]] Its houses, each a few faces; they are built over the frames after the first picture.
  * @param {() => Promise<void>} [o.breathe] Waited for between two houses, so that the page goes on.
- * @returns {{ ground: THREE.Mesh, ready: Promise<void>, update: (seconds: number) => void, dispose: () => void }} `ready` once all its houses stand; `update` moves its cars.
+ * @returns {{ ground: THREE.Mesh, ready: Promise<void>, update: (seconds: number, eye?: number) => void, dispose: () => void }} `ready` once all its houses stand; `update` moves its
+ *   cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone.
  */
 export function createCityHorizon({
   parent,
@@ -132,17 +136,25 @@ export function createCityHorizon({
     ),
     ground = new THREE.Mesh(new THREE.PlaneGeometry(reach * 2, reach * 2, 24, 24).rotateX(-Math.PI / 2).translate(x, y, z), material),
     group = new THREE.Group(),
+    lows = [], // the meshes that only show to an eye over the near roofs
     [solid, panes] = [createCityMaterial(uniforms), createCityGlass(uniforms, { over: true })];
   ground.receiveShadow = true;
+  // its middle is near the eye, but it lies behind all else: drawn last, only what is seen of it is worked out
+  ground.renderOrder = 2;
   group.add(ground);
   parent.add(group);
 
   // The houses of one sector after another, those of each in one mesh of walls and one of fronts.
   async function build() {
-    const sectors = Array.from({ length: SECTORS }, () => []);
-    for (const house of houses)
-      sectors[Math.floor((Math.atan2(house.z - z, house.x - x) / (Math.PI * 2) + 1) * SECTORS) % SECTORS].push(house);
-    for (const sector of sectors) {
+    // of each sector first what a walker may see between the near houses, or over them, then the rest
+    const sectors = Array.from({ length: SECTORS * 2 }, () => []);
+    for (const house of houses) {
+      const isLow = house.height < TALL && Math.hypot(house.x - x, house.z - z) > NEARER;
+      sectors[(Math.floor((Math.atan2(house.z - z, house.x - x) / (Math.PI * 2) + 1) * SECTORS) % SECTORS) + (isLow ? SECTORS : 0)].push(
+        house,
+      );
+    }
+    for (const [number, sector] of sectors.entries()) {
       const [walls, glass] = [new CityFaces(), new CityFaces()];
       for (const house of sector) {
         buildPlainHouse(house, { walls, glass });
@@ -155,6 +167,8 @@ export function createCityHorizon({
         if (!faces.faces) continue;
         const mesh = cityMesh(faces, stuff);
         mesh.castShadow = false;
+        mesh.renderOrder = 1;
+        if (number >= SECTORS) lows.push(mesh);
         group.add(mesh);
         await breathe();
       }
@@ -163,8 +177,9 @@ export function createCityHorizon({
   return {
     ground,
     ready: build(),
-    update(seconds) {
+    update(seconds, eye = Infinity) {
       uniforms.uSeconds.value = seconds;
+      for (const mesh of lows) mesh.visible = eye > OVER_ROOFS;
     },
     dispose() {
       for (const mesh of group.children) mesh.geometry.dispose();

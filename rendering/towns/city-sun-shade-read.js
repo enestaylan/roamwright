@@ -31,7 +31,9 @@ uniform highp sampler2D uShadeMap; uniform mat4 uShadeAt; uniform vec4 uShadeOn;
 float shadeTexel(ivec2 at, float deep) { return step(deep, texelFetch(uShadeMap, clamp(at, ivec2(0), textureSize(uShadeMap, 0) - 1), 0).r); }
 float townShade(vec3 place, vec3 way) {
   if (uShadeOn.x <= 0.0 || dot(way, uShadeSun) <= 0.0) return 1.0; // what looks away from the sun has none to lose
-  float from = length(place.xz - uShadeOn.yz), here = (1.0 - smoothstep(0.86, 1.0, from / uShadeOn.x)) * smoothstep(uShadeOn.w * 0.7, uShadeOn.w * 0.95, length(place.xz - cameraPosition.xz));
+  vec2 off = place.xz - cameraPosition.xz; float away = dot(off, off);
+  if (away < uShadeOn.w * uShadeOn.w * 0.49) return 1.0;
+  float from = length(place.xz - uShadeOn.yz), here = (1.0 - smoothstep(0.86, 1.0, from / uShadeOn.x)) * smoothstep(uShadeOn.w * 0.7, uShadeOn.w * 0.95, sqrt(away));
   if (here <= 0.0) return 1.0;
   vec3 at = (uShadeAt * vec4(place + way * 1.6 + uShadeSun * 1.2, 1.0)).xyz;
   vec2 spot = at.xy * vec2(textureSize(uShadeMap, 0)) - 0.5, part = fract(spot); ivec2 low = ivec2(floor(spot));
@@ -39,7 +41,7 @@ float townShade(vec3 place, vec3 way) {
   return mix(1.0, lit, here);
 }
 // what looks towards a low sun keeps the glow of the sky there, what looks away loses it
-vec3 unglow(vec3 way) { float to = max(0.0, dot(way.xz, normalize(uShadeSun.xz + vec2(1e-5)))); return mix(uUnglow, vec3(1.0), to * to); }
+vec3 unglow(vec3 way) { if (uUnglow.x == 1.0) return uUnglow; float to = max(0.0, dot(way.xz, normalize(uShadeSun.xz + vec2(1e-5)))); return mix(uUnglow, vec3(1.0), to * to); }
 `;
 
 /**

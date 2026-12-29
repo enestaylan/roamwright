@@ -122,10 +122,10 @@ const grid = { x: 0, z: 0, turn: 0.5, block: [240, 60], streets: [28, 20] },
     parent: worldGroup, glassUniforms: cityGlassUniforms(cityUniforms(), null), grid, own: [-268, 268, -300, 320], water: [river],
     houses: planSkyline({ ...grid, seed: 3, inner: 900, reach: 3600, isFree: (x, z) => x > -1450 }),
   });
-horizon.update(seconds); // once a frame
+horizon.update(seconds, camera.position.y); // once a frame
 ```
 
-**Gives back:** `ready` once all its houses stand; `update` moves its cars. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 

@@ -46,7 +46,7 @@ export const CITY_AIR = Object.freeze({
 
 const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-const PALE = 0.45, // of the sky's blue overhead is white by the time it lies on a wall
+const PALE = 0.56, // of the sky's blue overhead is white by the time it lies on a wall
   NIGHTLY = 0.4, // of the clearing is gone when it is quite dark
   LOW = [0.12, 0.42], // the sine of the sun's height up to which it glows, and from which it does no more
   ROAD = 0.18, // the share of the sun's light a street throws back

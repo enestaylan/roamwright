@@ -160,6 +160,10 @@ const shade = /* glsl */ `
 
 // What a pane mirrors: the sky, or the houses over the way, with their own dark windows, the street below them.
 const mirror = /* glsl */ `
+vec3 plainMirror(vec3 ray, vec3 plain) {
+  vec3 r = reflect(ray, plain), sky = textureLod(uSkyMap, vec2(atan(r.z, r.x) / 6.2831853 + 0.5, asin(clamp(abs(r.y), 0.03, 1.0)) / 3.14159265 + 0.5), 0.0).rgb * uSkyLevel * unglow(r);
+  return mix(uFacing * 0.8, sky, smoothstep(-0.5, 0.35, r.y));
+}
 vec3 mirrored(vec3 ray, vec3 normal, vec3 plain) {
   vec3 r = reflect(ray, normal); float turn = atan(r.z, r.x), over = 1.0 - vSeen.y;
   vec3 sky = textureLod(uSkyMap, vec2(turn / 6.2831853 + 0.5, asin(clamp(abs(r.y), 0.0, 1.0)) / 3.14159265 + 0.5), 0.0).rgb * uSkyLevel * unglow(r);
@@ -191,6 +195,8 @@ vec3 mirrored(vec3 ray, vec3 normal, vec3 plain) {
   return seen;
 }`;
 
+const PLAIN_MIRROR = [700, 1000]; // metres between which a pane goes over from a true mirror to a plain one
+
 const paint = /* glsl */ `
   diffuseColor.rgb = vec3(0.0);
   vec3 paneLight, paneMirror; float paneShare, paneRough = 0.07;
@@ -201,7 +207,10 @@ const paint = /* glsl */ `
     float glass = frontAt(kind, seed, room, plain, ray, texture2D(uDetail, vAlong * 0.017 + seed * 0.13));
     vec3 across = vec3(plain.z, 0.0, -plain.x), normal = normalize(plain + across * (paneHash(pane) - 0.5) * 0.008 + vec3(0.0, (paneHash(pane + 9.0) - 0.5) * 0.008, 0.0));
     diffuseColor.rgb = frontWall; paneLight = frontLight * glass; paneShare = frontShare; paneRough = frontRough;
-    paneMirror = mirrored(ray, normal, plain) * glass * (kind == ${ROOM.front + FRONT_STEPS * FRONT_STEPS - 1} ? coated(paneHash(vec2(mod(seed, 64.0), 2.0))) : vec3(1.0));
+    // a kilometre off nobody tells what a pane mirrors: the sky there and the mean of what stands opposite
+    float off = smoothstep(${PLAIN_MIRROR[0].toFixed(1)}, ${PLAIN_MIRROR[1].toFixed(1)}, distance(vL, cameraPosition)); vec3 seen = off < 1.0 ? mirrored(ray, normal, plain) : vec3(0.0);
+    if (off > 0.0) seen = mix(seen, plainMirror(ray, plain), off);
+    paneMirror = seen * glass * (kind == ${ROOM.front + FRONT_STEPS * FRONT_STEPS - 1} ? coated(paneHash(vec2(mod(seed, 64.0), 2.0))) : vec3(1.0));
   } else {
     float pixel = max(max(fwidth(vAlong.x), fwidth(vAlong.y)), 1e-4), steep = 1.0 - smoothstep(0.35, 0.8, abs(plain.y));
     paneLight = steep > 0.0 ? roomBehind(1.0 - smoothstep(${is('shop')} || ${is('lobby')} ? 0.025 : 0.01, ${is('shop')} || ${is('lobby')} ? 0.12 : 0.05, pixel), normalize(vNormal)) * steep : vec3(0.0);

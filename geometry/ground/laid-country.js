@@ -31,7 +31,8 @@ function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number }} [o.round] The country round it.
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number, isDrawn?: boolean }} [o.round] The country round it; not drawn (`isDrawn: false`)
+ *   where something else lies on it, as a city to the horizon does.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `worked` is the bare land with what is graded, `half` and `whole` how far the land and
  *   the country go from the origin; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each.
@@ -62,7 +63,7 @@ export function layCountry({
     from = name => (coarse ? (x, z) => (Math.max(Math.abs(x), Math.abs(z)) <= half ? ground : coarse.ground)[name](x, z) : ground[name]),
     away = ({ x0, z0, x1, z1 }) => Math.hypot(x0 + x1, z0 + z1),
     tilesOf = laid => (laid ? laid.boxes().map(box => ({ box, laid })) : []).sort((a, b) => away(a.box) - away(b.box)),
-    all = [...tilesOf(ground), ...tilesOf(coarse?.ground)];
+    all = [...tilesOf(ground), ...(round?.isDrawn === false ? [] : tilesOf(coarse?.ground))];
   return {
     ...{ heightAt: from('heightAt'), surfaceAt: from('surfaceAt'), areaAt: from('areaAt'), worked, solids: ground.solids },
     ...{ pools, half, whole: coarse?.half ?? half },
