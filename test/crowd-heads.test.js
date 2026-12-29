@@ -8,11 +8,12 @@ import { createCrowdHeads, crowdHeadsAtFirst } from '../rendering/people/crowd-h
 import { crowdFace, crowdFaceAt } from '../motion/crowds/crowd-face.js';
 import { drawHeadsIn } from '../rendering/people/crowd-heads-shader.js';
 import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { CROWD_BONES } from '../geometry/people/crowd-weld.js';
 import { applyCrowdSkinning } from '../rendering/people/crowd-skinning.js';
 import { personToday } from './posed-people.js';
 
 const PEOPLE = 9,
-  COLOURS = 17 * 3 * 4; // where a row's own colours begin: cloth, skin, hair, each with a number to spare
+  COLOURS = CROWD_BONES * 3 * 4; // where a row's own colours begin: cloth, skin, hair, each with a number to spare
 
 let head, variant, heads, scene, data, ordered, figures, given;
 before(() => {
@@ -202,6 +203,11 @@ test('a body’s plain head is drawn in whether or not a build has squeezed the 
       assert.ok(text.indexOf('vec3 ownHead(vec3 at);') < text.indexOf('ownHead(position)'), 'it is told of before it is asked');
       assert.equal(text.match(/vec3 ownHead\(vec3 at\)\s*\{/g).length, 1, 'and written once');
       assert.equal(text.match(/attribute float aPalette;/g).length, 1);
+      assert.equal(
+        text.match(/attribute float aTag;/g).length,
+        1,
+        'hair of one colour is known in every pass, or its depth alone would hide the near strands',
+      );
     }
 });
 

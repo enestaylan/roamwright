@@ -172,6 +172,7 @@ const PLAIN = {
     fair: [0.92, 0.77, 0.81],
     dark: [1.04, 0.92, 0.98],
     red: [1.01, 0.95, 0.96],
+    blood: [0.99, 0.66, 0.7], // and what is left of it in lips as red as any are (`lipRed` 1)
   },
   EYES = [0x4a331f, 0x3a2717, 0x5b4124, 0x6a5630, 0x59664a, 0x6b7f8a, 0x54718c], // the browns first, then hazel, green, grey and blue
   LIDS = { age: 0.8, hood: 0.35, within: [2.1, 4.7] }, // how much lower years and heavy lids draw them, and what no eye at rest goes past
@@ -222,14 +223,15 @@ function asLives(skin) {
   return luminance > 1e-4 ? hexOf(rgb(skin).map(v => v * more)) : 0x2d2a2c;
 }
 
-/** The colour of someone's lips, of their skin. */
-function lipsOf(skin, dark, woman) {
-  const { under, tone, more } = LIP_ON_BLACK,
+/** The colour of someone's lips, of their skin: `more`, how much more blood is in them than in a sculpture's, 0 to 1. */
+function lipsOf(skin, dark, woman, more = 0) {
+  const { under, tone, more: pale } = LIP_ON_BLACK,
     black = 1 - sstep(...under, light(skin));
   return hexOf(
     rgb(skin).map((v, k) => {
-      const red = v * lerp(LIPS.fair[k], LIPS.dark[k], dark) * (woman ? LIPS.red[k] : 1);
-      return lerp(red, v * tone[k] + more[k] * (woman ? 1.4 : 1), black);
+      const own = lerp(1, LIPS.blood[k], more),
+        red = v * lerp(LIPS.fair[k], LIPS.dark[k], dark) * (woman ? LIPS.red[k] : 1);
+      return own * lerp(red, v * tone[k] + pale[k] * (woman ? 1.4 : 1), black);
     }),
   );
 }
@@ -419,7 +421,7 @@ const withOwn = (face, over) => ({
 
 /**
  * @param {object} look - The look: `fem`, `child`, `features` (the head of their people: people-look.js), `w`, `belly`, `gaunt`, `age`, `skin`, `hair`, `grey` (the share of it gone grey), `eye`, `hairStyle`, `beard`, `stubble`,
- *   `moustache`, `fade` (person-hair.js, HairLook), `measures` (millimetres by the names of face-measures.js, MEASURES), `profile` (true for a natural one of their own, or what is said of it in millimetres by the names of face-profile.js, PROFILE), `weather`, `scar`, `welts` (how many round sores), `wound`, `head`, and `person`, what is known of this one's face (PersonLook) in the place of what is drawn by chance.
+ *   `moustache`, `fade` (person-hair.js, HairLook), `measures` (millimetres by the names of face-measures.js, MEASURES), `profile` (true for a natural one of their own, or what is said of it in millimetres by the names of face-profile.js, PROFILE), `weather`, `scar`, `welts` (how many round sores), `wound`, `head`, and `person`, what is known of this one's face (PersonLook) in the place of what is drawn by chance, with `lipRed`, how much redder the lips are, 0 to 1.
  * @param {number} seed - Whose face it is: the same at every hour and in all their clothes.
  * @returns {import('./person-head.js').PersonLook} Its colours as 0xrrggbb, its `hair` as person-hair.js's HairLook.
  */
@@ -441,7 +443,7 @@ function personOf(look, seed) {
     face = {
       traits,
       skin,
-      lips: lipsOf(skin, dark, kind === 'woman'),
+      lips: lipsOf(skin, dark, kind === 'woman', look.person?.lipRed),
       iris: look.eye ?? eye,
       age,
       weather: look.child ? 0.1 : clamp(0.25 + 0.55 * (look.weather ?? 0.35) + 0.2 * age - (kind === 'woman' ? 0.15 : 0), 0, 1),
