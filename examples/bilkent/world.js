@@ -22,6 +22,7 @@ import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js'
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedBody } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
@@ -67,7 +68,7 @@ let frame = () => {};
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans }),
+    premises = standWorldPremises(world, { plans, kit: { stock: createGoodsStock({ labels: {}, size: 16 }) } }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),

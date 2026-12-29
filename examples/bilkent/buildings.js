@@ -17,6 +17,8 @@ import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
+import * as libraryA from './buildings/library-a.js';
+import * as libraryB from './buildings/library-b.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
 import * as nanotam from './buildings/nanotam.js';
@@ -45,6 +47,8 @@ export const BUILDINGS = {
   'food-court': foodCourt,
   g,
   l,
+  'library-a': libraryA,
+  'library-b': libraryB,
   marmara,
   mescit,
   nanotam,

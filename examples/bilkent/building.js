@@ -8,6 +8,7 @@ import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { peopleOf } from './life/people.js';
 
@@ -55,7 +56,7 @@ window.world = await createWorld({
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {
-    premises = standWorldPremises(world, { plans: [plan] });
+    premises = standWorldPremises(world, { plans: [plan], kit: { stock: createGoodsStock({ labels: {}, size: 16 }) } });
     const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
     ball = createGameBall(world.worldGroup, premises.kit.inside.cloth);

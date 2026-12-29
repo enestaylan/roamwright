@@ -50,6 +50,26 @@ const teaching = (storey, many) => [
  */
 export const INDOORS_HERE = {
   ...SOUTH_INDOORS,
+  'library-a': [
+    { storey: 1, room: 'collection', ...STUDYING },
+    { storey: 2, room: 'reference', ...STUDYING },
+    { storey: 2, room: 'coffee', does: 'eat', share: 0.55, hours: COFFEE },
+    ...offices(['landing'], 2),
+    passes(10, 2),
+    { storey: 3, room: 'studyHall', ...STUDYING },
+    ...offices(['librarian'], 3),
+    passes(5, 3),
+    { storey: 4, room: 'stacks', ...STUDYING },
+    { storey: 4, room: 'northStacks', ...STUDYING },
+  ],
+  'library-b': [
+    ...['early', 'general', 'art', 'humanities'].map((room, storey) => ({ room, storey, ...STUDYING })),
+    passes(7, 1),
+    passes(6, 2),
+    { storey: 2, room: 'artStudy', ...STUDYING },
+    { storey: 3, room: 'mediaCafe', does: 'eat', share: 0.4, hours: COFFEE },
+    ...['group1', 'group5', 'group11'].map(room => ({ storey: 3, room, does: 'meet', share: 0.68, hours: STUDY })),
+  ],
   sa: [
     ...lectures(['Z18', 'Z19', 'Z20', 'Z01', 'Z02', 'Z04']),
     { room: 'Z03', does: 'meet', share: 0.8, hours: heldAt(SEMINARS) },
@@ -185,6 +205,8 @@ const comeInto = (name, { on = 0, ...house }) => ({
  * and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
+  { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
+  { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
   {
     name: 'b',
     ...{ most: 24, middle: [1, -22], reach: 14 },
