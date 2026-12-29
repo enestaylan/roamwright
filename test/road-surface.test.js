@@ -71,6 +71,35 @@ test('an island between roads has a kerb of its own, and one too small for a man
   assert.equal(roadSurface({ roads: [ring(3)] }).kerbs.length, 1);
 });
 
+test('a two-metre median survives rounding at both ends between turns', () => {
+  const roads = [
+    ...[0, 9].map(x => ({
+      line: [
+        [x, 0],
+        [x, 100],
+      ],
+      width: 7,
+      isOneWay: true,
+    })),
+    ...[0, 100].map(z => ({
+      line: [
+        [0, z],
+        [9, z],
+      ],
+      width: 7,
+    })),
+  ];
+  const { kerbs } = roadSurface({ roads }),
+    on = coveredBy(kerbs);
+  assert.equal(kerbs.length, 2);
+  for (let z = 0; z <= 100; z++) {
+    assert.ok(on(3.3, z) && on(5.7, z));
+    if (z >= 9 && z <= 91) assert.ok(!on(4.5, z), String(z));
+    if (z < 3 || z > 97) assert.ok(on(4.5, z));
+  }
+  assert.ok(kerbs.every(line => Math.max(...turns(line, true)) < 0.32));
+});
+
 test('a yard joins the road beside it without a step in the kerb', () => {
   const yard = [[10, 2], [10, 25], [40, 25], [40, 2]], // prettier-ignore
     { areas, kerbs } = roadSurface({ roads: [CROSS[0]], lots: [yard, [...yard].reverse().map(([x, z]) => [x - 60, z])] });
