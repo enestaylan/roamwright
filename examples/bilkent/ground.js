@@ -99,7 +99,7 @@ export function campusGround(plans) {
       width,
       edge: { width: 0.1, colour: 0x8d8981 },
     })),
-    boulevard = { ...ASPHALT, colour: 0xa5a6a4, seed: 0, edge: { ...KERBSTONE, colour: 0xa8a5a3, nose: 0.018 } },
+    boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: { ...KERBSTONE, colour: 0xa8a5a3, nose: 0.018 } },
     streets = roads.map(({ line, width, isLane, isAvenue }) => ({
       ...(isAvenue ? boulevard : { ...ASPHALT, colour: isLane ? 0x5a5b5e : 0x515255, seed: isLane ? 0 : 1, edge: KERBSTONE }),
       line: flat(line),

@@ -5,9 +5,9 @@
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 
-const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.54 },
+const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
-  GUIDE = { surface: 'tactile', colour: 0xbeb3a6, wear: 0.56, seed: 6 },
+  GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
   WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.24 };
 
@@ -36,7 +36,8 @@ export function avenueWalks(roads) {
       kerb = width / 2,
       rows = east
         ? [
-            { line, at: [kerb + 0.8], width: 1.7, ...SLABS },
+            // The flag bond starts at the strip centre. The road cuts off the inward half of the first pair.
+            { line, at: [kerb, kerb + 1.2], width: 0.9, ...SLABS },
             { line, at: [kerb + 0.6], width: 0.3, ...GUIDE },
             { line, at: [kerb + 1.7], width: 0.1, surface: 'granite', colour: 0xa8a5a3, wear: 0.5 },
           ]

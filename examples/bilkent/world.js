@@ -52,7 +52,7 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
-const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']);
+const isHard = new Set(['asphalt', 'marking', 'tactile', 'flags', 'setts', 'granite', 'concrete', 'tile']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {

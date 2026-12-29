@@ -114,3 +114,31 @@ test('the east walk has flags on either side of a ribbed strip and the gate has 
     assert.ok(Math.abs(height(0.001) - height(-0.001) - 0.13) < 0.001);
   }
 });
+
+test('the two flag courses meet the guide at full joints and only the carriageway carries wheel wear', () => {
+  for (const leg of ['north', 'south', 'back']) {
+    const { x, z, aside } = nearestOnLine(legs[leg], ...(leg === 'back' ? [596, -1361] : [1253, -1105])),
+      half = AVENUE.find(road => road.leg === leg).width / 2,
+      at = offset => land.areaAt(x + aside[0] * (half + offset), z + aside[1] * (half + offset));
+    if (leg === 'back') {
+      assert.ok(at(0.5).wear < at(-1).wear);
+      continue;
+    }
+    const guide = at(0.6);
+    assert.equal(guide.seed, 6);
+    assert.equal(guide.width, 0.3);
+    for (const [offset, joint] of [
+      [0.3, 0],
+      [1, 1.2],
+    ]) {
+      const course = at(offset);
+      assert.ok(course.follows);
+      assert.equal(course.seed, 1);
+      assert.ok(Math.abs(nearestOnLine(course.line, x, z).away - half - joint) < 0.001);
+    }
+    assert.deepEqual(
+      [0.449, 0.451, 0.749, 0.751, 1.649, 1.651].map(d => at(d).surface),
+      ['flags', 'tactile', 'tactile', 'flags', 'flags', 'granite'],
+    );
+  }
+});

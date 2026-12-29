@@ -210,7 +210,8 @@ const grounds = /* glsl */ `
     if (h > 0.74) { float inside = 1.0 - smoothstep(-pixel, pixel, edge), tar = 1.0 - smoothstep(0.014, 0.022 + pixel, abs(edge));
       tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
     // hair cracks where the road is old, and here and there the thin line of tar that closed one
-    float old = smoothstep(0.55, 0.7, vast.r), crack = smoothstep(0.88, 0.96, broad.a) * old, sealed = near * smoothstep(0.58, 0.64, vast.g), seal = 0.0;
+    float age = smoothstep(0.08, 0.8, wear), old = smoothstep(0.75, 0.9, vast.r + 0.2 * age);
+    float crack = smoothstep(0.88, 0.96, broad.a) * old * age, sealed = near * age * smoothstep(0.78, 0.84, vast.g + 0.2 * age), seal = 0.0;
     if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a) * sealed;
     tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * seal; cityGloss += seal * 0.18;
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
@@ -222,8 +223,10 @@ const grounds = /* glsl */ `
     vec2 stud = (fract(5.0 * f) - 0.5) * 0.06;
     vec2 rib = vec2((fract(f.x * seed) - 0.5) * pitch, max(0.0, abs(f.y - 0.5) * 0.30 - 0.128));
     float edge = seed < 0.5 ? length(stud) - 0.012 : length(rib) - min(0.014, 0.32 * pitch);
-    float raised = (1.0 - smoothstep(-0.003 - pixel, 0.003 + pixel, edge)) * (1.0 - smoothstep(0.01, 0.035, pixel));
-    tone *= (0.94 + 0.12 * cityHash(floor(c))) * (0.89 + 0.2 * mid.r) * (1.0 - 0.36 * joint + 0.10 * raised);
+    // Looking along a strip, a pixel can span the end of a rib while still resolving its sides.
+    float span = seed < 0.5 || rib.y > 0.0 ? pixel : dq.x;
+    float raised = (1.0 - smoothstep(-0.003 - span, 0.003 + span, edge)) * (1.0 - smoothstep(0.01, 0.035, span));
+    tone *= (0.94 + 0.12 * cityHash(floor(c))) * (0.89 + 0.2 * mid.r) * (1.0 - 0.36 * joint + 0.17 * raised);
     relief = 0.38 * (1.0 - joint) + 0.62 * raised; cityRough = 0.83 - 0.22 * raised * wear; cityStands = 0.008;
   } else if (${is('flags')}) {
     vec2 size = seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
