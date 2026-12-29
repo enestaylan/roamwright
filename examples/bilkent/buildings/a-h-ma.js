@@ -483,7 +483,7 @@ export default {
   ],
   // tiles over each wing and each bay; what lies under none of them is flat
   roof: {
-    ...{ kind: 'pitched', slope: 0.3, eave: 0.6, surface: 'tile', colour: TILES },
+    ...{ kind: 'pitched', slope: 0.3, eave: 0.6, surface: 'pantiles', colour: TILES },
     parts: [
       [
         [0, -48.6],
