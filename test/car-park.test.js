@@ -80,6 +80,9 @@ test('parallel bays follow a directed kerb around the bend and keep the cars fac
   const { bays, fits, marks } = carPark({ points, kerb, bay: [5.6, 2.3] });
   assert.equal(bays.length, 6);
   assert.ok(marks.length >= 7);
+  const unmarked = carPark({ points, kerb, bay: [5.6, 2.3], paint: 0 });
+  assert.deepEqual(unmarked.bays, bays);
+  assert.equal(unmarked.marks.length, 0);
   assert.deepEqual(carPark({ points, kerb, bay: [5.6, 2.3], fits }).bays, bays);
   for (const { x, z, way, yaw } of bays) {
     assert.ok(insidePolygon(points, x, z));

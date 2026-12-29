@@ -144,29 +144,44 @@ function avenueSurface(roads, asphalt) {
 }
 
 // Parallel parking takes the place of the east walk. Follow the outer kerb to the drive behind each row.
-const [library, offices] = LIBRARY_BAYS;
 const besideBays = z => LIBRARY_BAYS.some(({ kerb }) => z < kerb[0][1] && z > kerb.at(-1)[1]);
-const bayWalks = [
-  [[-1.6,-127],[0,-129],[3.6,-131],[4,-132], ...library.kerb,[2.6,-199.5]],
-  [[0,-259.3],[0.5,-265],[1.1,-268], ...offices.kerb,[-2,-380],[-4.5,-383],[-5.1,-386]],
-]; // prettier-ignore
+const SOUTH_WALK = -126,
+  NORTH_WALK = -386;
 
 function parkingWalks() {
-  const guide = { at: [0.32], ...PAINT, width: 0.14 };
-  // The strip is painted on the walk, just behind the kerb, including the approach to the ring stop.
-  return roadMarks([
-    ...bayWalks.flatMap(line => [
-      { line, at: [0.9], width: 2.35, ...WALK },
-      { line, ...guide },
-    ]),
-    {
-      line: [
-        [-0.4, -199.6],
-        [0.09, -257.6],
+  // The two drives interrupt the yellow stripe. The returns use the kerb as laid, including the bends where the parking narrows.
+  const east = roadSheet().kerbs.find(line => line.some(([x, z]) => x > 0 && x < 2 && z < -280 && z > -320)),
+    turn = (south, north) => east.filter(([x, z]) => x > -6 && x < 5 && z <= south && z >= north),
+    lines = [
+      [
+        [-1.65, SOUTH_WALK],
+        [-1.55, -130.2],
+        [-1.3, -131.6],
+        [-0.7, -132.35],
+        [0.4, -132.85],
+        ...turn(-133, -197).filter(([x, z]) => z < -137 || x >= 1.6),
       ],
-      ...guide,
-    },
-  ]).map(row => ({ ...row, ...STONE, edge: false, group: 'paving', follows: true }));
+      turn(-202, -256),
+      [...turn(-262, -384), [-5.08, NORTH_WALK]],
+    ];
+  // The road doubles back on itself at the library crossing. Pave the little tongue between its two edges.
+  const tongue = [
+    [-2, -132],
+    [-2, -137],
+    [2, -137],
+    [2, -134],
+    [3.5, -132],
+    [-0.3, -130],
+  ];
+  return [
+    { points: tongue, ...WALK },
+    ...roadMarks(
+      lines.flatMap(line => [
+        { line, at: [0.9], width: 2.35, ...WALK },
+        { line, at: [0.32], ...PAINT, width: 0.14 },
+      ]),
+    ),
+  ].map(row => ({ ...row, ...STONE, edge: false, group: 'paving', follows: true }));
 }
 
 // The white wall above the wooded slope stops short of the zebra and starts again beyond the bus stop.
@@ -175,11 +190,7 @@ function hillWalk(line, kerb, west, inMiddle) {
     strip = { line, at: [offset], width: 2 + 2 * LIP.width, ...HILL },
     edgeAt = z => (z < -340 || z > -155 ? LIP : z < -239 || z > -216 ? WALL : null);
   return (west ? [LIP, WALL, null] : [LIP]).flatMap(edge => {
-    const gaps = roadGaps(
-      line,
-      offset,
-      (x, z) => inMiddle(x, z) || (west ? edgeAt(z) !== edge : bayWalks.some(walk => z < walk[0][1] && z > walk.at(-1)[1])),
-    );
+    const gaps = roadGaps(line, offset, (x, z) => inMiddle(x, z) || (west ? edgeAt(z) !== edge : z < SOUTH_WALK && z > NORTH_WALK));
     return roadMarks([{ ...strip, gaps }]).map(row => ({ ...row, ...STONE, edge, group: 'paving', follows: true }));
   });
 }

@@ -607,6 +607,28 @@ test('the two strips of parallel parking leave room for the bus and for a walk b
   }
 });
 
+test('the east footway follows both kerb returns and meets the two side drives', () => {
+  for (const [south, north] of [
+    [-122, -136],
+    [-191, -196],
+    [-203, -208],
+    [-251, -255],
+    [-263, -272],
+    [-375, -386],
+  ]) {
+    for (let z = south; z >= north; z -= 0.25) {
+      let x = -5.5;
+      while (x < 6 && isOnRoad(x, z)) x += 0.02;
+      assert.ok(x < 6);
+      for (const d of [0.14, 0.65, 1.45]) {
+        const surface = land.surfaceAt(x + d, z);
+        assert.ok(['flags', 'asphalt', 'marking'].includes(surface), `gap at ${x + d},${z} (${surface})`);
+      }
+    }
+  }
+  for (const z of [-199, -259]) for (const x of [0, 1, 2, 3, 4]) assert.ok(isOnRoad(x, z) && land.heightAt(x, z) === land.bareAt(x, z));
+});
+
 test('the light road surface reaches the kerbs of the bays and the rounded island ends', () => {
   const pale = land.areaAt(46, -847).colour;
   for (const z of [-370, -320, -275, -266, -253, -252, -206, -193, -181, -145]) {
