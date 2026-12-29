@@ -737,6 +737,25 @@ shell(room, {
 
 **Gives back:** `shell`.
 
+## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
+
+`roundPieces` of `geometry/premises/round-loggia.js`. What stands round a corner of a house, or round a point in the open: rings of level ground one lower than the other, flights of steps bent along them, a balcony that rings over them, and a roof on thin columns. A quarter of a round in the corner of two wings, half a round before a door, a whole one as a bandstand. It gives words for the `around` of a plan (docs/walk-in-buildings.md), and each of its parts can be had alone. Worker-safe.
+
+```js
+import { bentSteps, roundLoggia, roundPieces } from 'roamwright/geometry/premises/round-loggia.js';
+
+const middle = { at: [0, 0], from: Math.PI, sweep: Math.PI }; // half a round on the side of -z
+export const around = roundLoggia(middle, {
+  rings: [{ inner: 0, outer: 3, y: 0 }, { inner: 4, outer: 7, y: -0.6 }],
+  steps: [{ outer: 4, inner: 3, y0: -0.6, y1: 0, steps: 4 }],
+  roof: { outer: 6.5, under: 4 },
+  columns: [{ radius: 6, many: 8, foot: -0.6 }],
+});
+export const only = { aprons: roundPieces(middle, { inner: 4, outer: 7 }), flights: [bentSteps(middle, { outer: 4, inner: 3, y0: -0.6, y1: 0 })] };
+```
+
+**Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
+
 ## A round room: a tower's chamber, a cave, a well house
 
 `roundWalls` of `geometry/rooms/room-round.js`. Round rooms made of straight walls: a tower's chamber, a cave, a well house. The ring is planned here and each wall is run by the room kit (`wallRun` of geometry/rooms/room-surfaces.js) or by whatever else builds a wall between two corners. Worker-safe.
