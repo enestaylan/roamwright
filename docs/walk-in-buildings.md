@@ -123,6 +123,8 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 **Floors that are alike** are told once. `storeyRooms(pattern, told, { uses, use, words })` (`geometry/premises/storey-pattern.js`) takes one floor with places left open, `{ slot: 'north', to: 'corridor' }`, and a row of rooms for each, by name or as `[name, use, door]`; whatever else a floor has of its own is told by the room's name, and `{floor}` and `{name}` stand for words in every text:
 
 ```js
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+
 const FLOOR = { cut: 'z', at: [6, 8.4], parts: [{ cut: 'x', into: 3, parts: [{ slot: 'north', to: 'way' }] }, { name: 'way' }, { slot: 'south' }] };
 const floor = (sign, told) => storeyRooms(FLOOR, told, { uses: { office: { use: 'office', sign: '{name}' } }, use: 'office', words: { sign } });
 const storeys = [
@@ -167,7 +169,7 @@ A room that has only its tables and chairs looks like a model of itself. `style:
 ```js
 import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
 
-style: {
+const style = {
   dressing: [
     ...DRESSINGS.today,
     { thing: 'pegRail', at: 'corner', in: ['office'], up: 1.6, beside: 0.3 }, // from the corner of each wall
@@ -177,7 +179,7 @@ style: {
   ],
   called: { classroom: 'Lecture room', office: 'Teacher' }, // the small line on the plates, by use
   things: { wood: 0x6b4a30 }, // what the things of all its rooms are told, as a room's own `style`
-},
+};
 ```
 
 `at` is `'door'`, `'window'`, `'wall'`, `'corner'` or `'ceiling'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
@@ -190,13 +192,13 @@ How chairs were left and what lies on the tables is told in a `use`, by `askew`,
 `style.doors` says how doors look by the use of the room behind them, in the words of a door's `look`; `rooms` is for uses it does not name, `ways` for a door between two corridors:
 
 ```js
-style: {
+const style = {
   door: { color: 0x8d6a45 }, // all of them
   doors: {
     classroom: { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true }, // a strip of glass, a plate at its foot
     ways: { panes: [1, 2], handle: 'pull' },
   },
-},
+};
 ```
 
 Through a closed door with a `peep` one sees only what the strip shows, so a corridor with forty of them costs little more than one with none.

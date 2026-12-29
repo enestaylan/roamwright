@@ -3,6 +3,10 @@
  * round it, fainter the higher its underside is. One mesh for a whole room.
  *
  * ```js
+ * import * as THREE from 'three';
+ * import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+ *
+ * const room = new THREE.Group();
  * const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
  * if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
  * ```

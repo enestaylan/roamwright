@@ -6840,6 +6840,7 @@ chainHeap(new GeometryBuilder(), { wide: 0.7, deep: 0.6, high: 0.2, strands: 6, 
 import * as THREE from 'three';
 import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
 
+const room = new THREE.Group();
 const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
 if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
 ```
@@ -7566,6 +7567,8 @@ const night = { value: 0 }, // 1 when it is dark
 import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
 import { doorPlaces } from 'roamwright/geometry/premises/door-places.js';
 
+const hills = (x, z) => 4 * Math.sin(x / 60) * Math.cos(z / 80),
+  plans = [{ name: 'house', at: [20, 10], outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] }]; // prettier-ignore
 const land = layCountry({ size: 400, cell: 2, heightAt: hills, grades: plans.flatMap(plan => doorPlaces(plan, plans)) });
 ```
 

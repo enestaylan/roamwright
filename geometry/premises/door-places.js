@@ -3,6 +3,11 @@
  * straight into the house beside. Worker-safe.
  *
  * ```js
+ * import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
+ * import { doorPlaces } from 'roamwright/geometry/premises/door-places.js';
+ *
+ * const hills = (x, z) => 4 * Math.sin(x / 60) * Math.cos(z / 80),
+ *   plans = [{ name: 'house', at: [20, 10], outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] }]; // prettier-ignore
  * const land = layCountry({ size: 400, cell: 2, heightAt: hills, grades: plans.flatMap(plan => doorPlaces(plan, plans)) });
  * ```
  *
