@@ -59,6 +59,58 @@ function lookOf({ paint }, chance, seed) {
 const crewOf = ({ crowd, seats }, chance) =>
   crowd ? Math.round(seats.length * (0.14 + 0.36 * chance)) : Math.min(seats.length || 1, chance < 0.62 ? 1 : chance < 0.86 ? 2 : 3);
 
+// A car somebody left: its kind and its look by four draws of 0 to 1.
+function leftCar(parked, { which, shade, own, turned }, list) {
+  const { name } = pickOf(parked, ({ often }) => often, which),
+    look = lookOf(vehicleKind(name, list), shade, own);
+  // some were left with their wheels turned
+  look.steer = turned < 0.3 ? (turned / 0.3 - 0.5) * 0.9 : 0;
+  look.roll = own * 6;
+  return { name, look };
+}
+
+/**
+ * Decides which cars stand in a car park, or in any row of bays.
+ *
+ * @param {{ x: number, z: number, yaw: number }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ * @param {object} options
+ * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres.
+ * @param {number} [options.seed=0] The same seed fills the same bays.
+ * @param {number | ((bay: object) => number)} [options.taken=0.7] The share of the bays that are taken, or how likely each is: more by the doors.
+ * @param {number} [options.backed=0.18] The share that backed in.
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
+ * @returns {ReturnType<typeof standingCars>} The cars, `standing` for `createLineRoad` or `createStreetTrafficView`.
+ */
+export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, list }) {
+  const parked = drivenKinds(list).filter(({ parks }) => parks),
+    random = mulberry32(seed + 71993);
+  return bays.flatMap(bay => {
+    const [here, which, shade, slip, skew, own, turned, way] = Array.from({ length: 8 }, random);
+    if (here > (typeof taken === 'function' ? taken(bay) : taken)) return [];
+    // none stands quite in the middle, nor quite straight
+    const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
+      [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
+      [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
+    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, y: heightAt(x, z), z, yaw: bay.yaw + (way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05 }]; // prettier-ignore
+  });
+}
+
+/**
+ * What cars that stand are to who walks, for `addHouses`.
+ *
+ * @param {ReturnType<typeof standingCars>} standing
+ * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list of kinds.
+ * @returns {{ points: number[][], y0: number, y1: number }[]}
+ */
+export function solidsOfCars(standing, list) {
+  return standing.map(({ name, x, y, z, yaw }) => {
+    const { length, width } = vehicleKind(name, list).street,
+      [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
+      corner = (u, v) => [x + sin * length * u + cos * width * v, z + cos * length * u - sin * width * v];
+    return { points: [corner(-0.5, -0.5), corner(-0.5, 0.5), corner(0.5, 0.5), corner(0.5, -0.5)], y0: y - 0.2, y1: y + 1.45 };
+  });
+}
+
 /**
  * Decides which cars stand in the bays of a plan.
  *
@@ -86,18 +138,13 @@ export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = '
           // each stands the way its side is driven, on both sides the same where all drive one way
           along = !(leg.oneWay || leg.lanes === 1) && side > 0 === (drive === 'right') ? -1 : 1,
           [lx, lz] = section.left,
-          { name } = pickOf(parked, ({ often }) => often, which),
-          look = lookOf(vehicleKind(name, list), shade, own);
-        // some were left with their wheels turned
-        look.steer = turned < 0.3 ? (turned / 0.3 - 0.5) * 0.9 : 0;
-        look.roll = own * 6;
+          left = leftCar(parked, { which, shade, own, turned }, list);
         cars.push({
-          name,
+          ...left,
           x,
           y: heightAt(section.x, section.z) + (STREET_LEVELS.gutter * offset) / leg.half,
           z,
           yaw: Math.atan2(-lz * along, lx * along) + (skew + turned - 1) * 0.045,
-          look,
         });
       }
   });

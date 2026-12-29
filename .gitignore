@@ -4,6 +4,7 @@ node_modules
 .DS_Store
 /AGENTS.md
 examples/*/AGENTS.md
+examples/*/photos/
 /.venv/
 /.ruff_cache/
 /.prettier-cache/
