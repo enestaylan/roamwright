@@ -1,15 +1,17 @@
 /**
  * The recipes of what people work at and with in an office, a school or a shop: desks, cases of drawers, a filing cabinet, steel shelves, screens,
- * keyboards, a laptop, a telephone, a projector with its sheet, and a whole place at a computer.
+ * shelves of files, keyboards, a laptop, a telephone, a projector with its sheet, and a whole place at a computer.
  *
  * @level whole
  * @module
  */
 import { panelEnds, steelCase, uprightShelving } from './desk-parts.js';
 import { deskTelephone, flatScreen, keyPad, laptopBody, mouseOnPad, projectorBody, rollSheet, towerCase } from './screen-parts.js';
+import { shelfGoods } from './goods-shelves.js';
 import { sheetTop, tubeFrame } from './tube-parts.js';
 
 const PLACE = [[0, -0.16], [-0.04, 0.12], [0.31, 0.12], [-0.5, 0]]; // prettier-ignore
+const FILES = [0x23262b, 0x2f4f7a, 0x7a2f2c, 0x8d979c, 0x3f5d49, 0xd8d3c6]; // the backs of box files
 const own = { wide: null, high: null, of: null, color: null }; // no larger for a larger desk, nor of its colour
 
 /** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them. */
@@ -37,6 +39,13 @@ export const DESK_WORK = {
     },
   },
   steelShelves: { title: 'Steel shelves', recipe: { shelves: { part: uprightShelving } } },
+  fileShelves: {
+    title: 'Steel shelves with files',
+    recipe: {
+      shelves: { part: uprightShelving },
+      files: { part: shelfGoods, on: 'shelves.boards', wide: null, deep: null, high: 0.34, goods: 'files', colors: FILES, run: 4, full: 0.82 }, // prettier-ignore
+    },
+  },
   monitor: {
     takesRoom: ({ wide = 0.54, high = 0.32 }) => ({ wide, deep: 0.2, high: high + 0.12, back: 0.13 }),
     title: 'Screen on its foot',

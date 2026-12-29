@@ -496,7 +496,7 @@ People can act in one, and it then finds its camera by itself: [Make a film](mak
 
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
-**The bird one flies as.** In flight the visitor is a golden eagle, small and low in the picture: it is there to show what one is and how large the world is, and is not to be watched. The eye stands still behind it and looks where the visitor looks; the bird keeps its place on open wings, leans a little into a turn, beats softly now and then as it climbs or goes along, and at the lowest glides a hand's breadth over the ground. X, held, looks about it, and the wheel brings the eye nearer.
+**The bird one flies as.** In flight the visitor is a golden eagle and looks out of its eyes: going about in the air is as going about on foot, and of the bird itself only the small head with its bill lies at the foot of the picture. It is there to show what one is, and is not to be watched: it never moves by itself.
 
 ![The golden eagle over the campus of examples/bilkent](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/fly-as-a-bird.jpg)
 
@@ -505,14 +505,12 @@ await createWorld({
   ...place,
   bird: {
     kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
-    size: 0.8, // times its living size; 0.6 unless told
-    eye: { back: 6, up: 1.4 }, // metres behind the visitor's place and above it
-    flight: { bank: 0, glide: [20, 40] }, // it never leans, and beats its wings less often
+    worn: { under: 0.9, before: 1 }, // metres before and under the eyes: nearer, and so larger, than it is unless told
   },
 });
 ```
 
-`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs, the ground and the leaves of trees by coming nearer along its own line. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. The camera is the visitor's own eyes, in flight as on foot; the bird's head only lies in the view, still, whichever way one looks, and `WORN_BIRD` (`rendering/animals/visitor-bird.js`) names where. A film, a named view, a room and a walk show no bird. `createWorld` joins it to the world by `birdIn` and `flyerIn` (`rendering/world/world-flyer.js`): its call goes to the world's sound, and its people look up at it. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird`.
 
 **Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each, and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
@@ -754,6 +752,7 @@ A world is thin: its data, a few recipes that call the engine's parts, and what 
 | `levels`   | an import from the inside of one of the engine's components: what the [catalogue](catalogue/README.md) names is there to be taken                                                 |
 | `code`     | code that any world could use: it names nothing of this world and takes none of its data, or it stands in several modules                                                         |
 | `shape`    | a shape, mesh, material, shader or movement made by hand: take a part or a kind of the engine, or [tell a new one](make-a-new-kind.md). `check shape --table` shows it by folders |
+| `page`     | a title, map, settings, keys, sound button or quality of its own: [every world has one page](make-a-page.md#one-page-for-every-world), and changes it by words, colors and data   |
 | `readable` | a module that does not say what it is for, an export without a comment, a name that is no word                                                                                    |
 
 `npx roamwright check src/mill.js` shows every place in a file. A world that was there before the check starts with `npx roamwright check --start`: what is still to mend is kept in lists, which only shrink (`--lower`).

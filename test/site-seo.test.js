@@ -210,6 +210,11 @@ test('pageFaults names every page that cannot be found or does not say what it i
   assert.deepEqual(pageFaults(site, undefined, { address }), ['quay/index.html: no other page leads to it']);
   page('index.html', 'Coastland', { heading: `<h1>Here</h1><a href="${address}quay/?at=noon#top">Quay</a><a href="/gone/">Gone</a>` });
   assert.deepEqual(pageFaults(site, undefined, { address }), ['a link leads to https://example.com/gone/, which is not there']);
+  // a page found at another site is shown here, and an old address may send on to it
+  page('mill/index.html', 'Mill', { url: 'https://elsewhere.org/mill/' });
+  put(site, 'old-mill/index.html', `<link rel="canonical" href="${address}mill/"><meta http-equiv="refresh" content="0; url=../mill/">`);
+  assert.deepEqual(pageFaults(site, undefined, { address }), ['a link leads to https://example.com/gone/, which is not there']);
+  for (const name of ['mill', 'old-mill']) rmSync(path.join(site, name), { recursive: true });
   list('', 'mill/', 'settings/');
   page('light/index.html', 'Quay', { heading: '' });
   page('pier/index.html', 'Pier', { heading: '<h1>A</h1><h1>B</h1>', description: 'Words on quay/index.html.' });

@@ -8,14 +8,16 @@
 import * as THREE from 'three';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
+import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
-import { footShades } from '../shadows/foot-shades.js';
+import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
 const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
+const WORN = { each: 0.8, least: 0.05, most: 0.26 }; // of a floor's wear: how much light its busiest path takes for it, from where on, and at the most
 const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked out beforehand
 const SLICE = 3; // milliseconds of a frame that furnishing may take
 const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
@@ -52,10 +54,11 @@ function lightEvenly(geometry) {
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods on its shelves, and @param {THREE.Matrix4} [o.frame] what leads from the building's frame to the world.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
- * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame.
+ * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, or its next turn of one.
+ * @param {(input: object, transfer: ArrayBuffer[]) => Promise<{ sky: Float32Array, lamp: Float32Array }>} [o.bakeWorker] Works out its light off the page (`bakeInteriorLightAsync`); without one the page does it, a slice at a time.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, dispose: () => void }} `light` is what its baked light is worked out from.
  */
-export function drawCell({ building, cell, materials, stock = null, frame, list, onSolids, yieldFrame = nextFrameOrTurn }) {
+export function drawCell({ building, cell, materials, stock = null, frame, list, onSolids, yieldFrame = nextFrameOrTurn, bakeWorker }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
@@ -76,6 +79,12 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
     lit.push(cornersOf(shell.geometry));
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
+  // where most feet have gone, by how worn the floor is
+  for (const room of cell.isSky ? [] : cell.rooms) {
+    const dark = Math.min(WORN.most, (room.floor?.wear ?? 0) * WORN.each),
+      worn = dark > WORN.least && wornWays(walkedLines(building, room, floors.get(room.id) ?? []), { floor: room.y, dark });
+    if (worn) add(new THREE.Mesh(worn, materials.footShade), false).receiveShadow = false;
+  }
 
   async function goOn() {
     for (const room of cell.rooms) {
@@ -129,7 +138,11 @@ export function drawCell({ building, cell, materials, stock = null, frame, list,
     const context = prepareInteriorBake(light);
     light.context = context;
     for (const { geometry, position, normal } of lit) {
-      const { sky, lamp } = await bakeInteriorLightAsync({ position, normal }, { ...light, context, yieldFrame });
+      await yieldFrame(); // the small ones are done here at once, and there are many
+      const { sky, lamp } = await bakeInteriorLightAsync(
+        { position, normal },
+        { ...light, context, yieldFrame, budgetMs: SLICE, bakeWorker },
+      );
       if (isGone) return;
       turnLight(sky, building.turn);
       for (const [name, values] of [...(cell.isSky ? [] : [['aInteriorSky', sky]]), ['aInteriorLamp', lamp]]) {

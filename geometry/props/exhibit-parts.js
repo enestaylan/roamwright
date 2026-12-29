@@ -101,6 +101,16 @@ export const vitrine = definePart(
   },
 );
 
+// The inks of prints and posters of the last hundred years.
+const PALETTES = [
+  [0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f],
+  [0x2f4a3e, 0xe2d5b5, 0xc0672f, 0x20302b],
+  [0x31507a, 0xe8c86a, 0xb5422f, 0xe9e4d6],
+  [0xb98b3e, 0x3a2f2a, 0xe6ddc6, 0x6d8a84],
+  [0x7a2e3a, 0xe0b9a0, 0x28343f, 0xd8a24a],
+  [0x5d7f8c, 0xf0e6d0, 0xd06a4a, 0x26323a],
+];
+
 /** A frame with its picture, mounted in a card or filled to the edge. Its joint is the middle of its back, on a wall. Joint: `face`. */
 export const framedPicture = definePart(
   'framedPicture',
@@ -114,7 +124,7 @@ export const framedPicture = definePart(
     mount: [0.07, 0, 0.5, 'm'], // the card round the picture
     shows: [['fields', 'sketch', 'land', 'poster']],
     paper: [0xf3f0e6],
-    inks: [[0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f]],
+    inks: [PALETTES], // the colours of one, or several lists of them of which its seed picks one
   },
   (into, own) => {
     const { wide, high, frame, of, broad, thick, mount, shows, paper, inks, detail } = own;

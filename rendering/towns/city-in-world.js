@@ -31,6 +31,7 @@ import { cityGlassUniforms, createCityGlass } from './city-glass.js';
 import { cityUniforms, createCityMaterial } from './city-material.js';
 import { cityMesh } from './city-mesh.js';
 import { createLampDrizzle } from './lamp-drizzle.js';
+import { standingHouse } from '../../geometry/towns/city-solids.js';
 import { createCityQuarterView } from './city-quarter-view.js';
 import { createWetStreetMirror } from './city-wet-mirror.js';
 import { createCitySunShade } from './city-sun-shade.js';
@@ -105,7 +106,7 @@ export function standCityQuarter({
       ...(workers && { makeHouse: orderCityHouses(workers) }),
       Batch: createPieceBatch({ renderer, camera }),
     }),
-    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed, crowns: spaces?.crowns }) : null,
+    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
     air = createCityAir({ sky, uniforms: glassUniforms, ...airOptions }),
     mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
     shade = shadeOptions && createCitySunShade({ renderer, uniforms, houses: [...houses, ...beyond], ...shadeOptions }),
@@ -127,9 +128,12 @@ export function standCityQuarter({
   lightStreets(uniforms, { items: fittings.items, houses });
   addHouses(
     spaces,
-    (isSolid ? [...houses, ...landmarks] : []).flatMap(
-      one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }],
-    ),
+    !isSolid
+      ? []
+      : [
+          ...houses.flatMap(one => one.solids?.(one) ?? standingHouse(one, { sunk: FOOT })),
+          ...landmarks.flatMap(one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }]),
+        ],
   );
   return {
     ...{ uniforms, glassUniforms, view, air, raised: view.raised },
