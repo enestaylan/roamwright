@@ -33,7 +33,7 @@ const FULL = 105, // metres of a full football field, by which a smaller one's c
   MAST = { high: 9, colour: 0x8d9296, rows: 1, heads: 2 },
   AROUND = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; // prettier-ignore
 
-/** The games a court may be for. */
+/** What `ballCourt` takes as `game`: each has a floor, lines and what one plays at of its own. */
 export const COURT_GAMES = Object.freeze(Object.keys(FLOORS));
 
 /**
