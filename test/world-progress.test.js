@@ -70,3 +70,11 @@ test('the title waits for whoever is in sight, and a tool that draws stills for 
   assert.equal(progress.isRaising(), false);
   assert.equal(tell({ all: 1, inSight: 1 }), true);
 });
+
+test('the title does not wait for those in sight once all stand, though they were counted a frame before', () => {
+  const { progress } = open();
+  progress.raised({ 'Calling the people': { all: 0.4, inSight: 0.5 } });
+  assert.equal(progress.isRaising(), true);
+  assert.equal(progress.raised({ 'Calling the people': { all: 1, inSight: 0.5 } }), true);
+  assert.equal(progress.isRaising(), false);
+});
