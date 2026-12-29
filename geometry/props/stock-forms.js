@@ -32,6 +32,9 @@ export const STOCK_FORMS = Object.freeze({
   bottle: { round: 2, line: [[0, 0.88, body], [0.03, 1, body], [0.2, 1, label], [0.52, 1, body], [0.62, 0.92, body], [0.76, 0.42, body], [0.89, 0.36, body], [0.895, 0.44, lid], [1, 0.42, lid]] }, // prettier-ignore
   jug: { round: 4, line: [[0, 0.94, body], [0.04, 1, body], [0.14, 1, label], [0.66, 1, body], [0.76, 0.9, body], [0.86, 0.42, body], [0.865, 0.5, lid], [1, 0.46, lid]] }, // prettier-ignore
   tub: { round: 2, line: [[0, 0.8, label], [0.84, 0.96, lid], [0.86, 1, lid], [0.97, 1, lid], [1, 0.95, lid]] }, // prettier-ignore
+  // open above: its `lid` is the dark one sees into
+  mug: { round: 2, line: [[0, 0.86, label], [0.05, 0.96, label], [0.12, 1, label], [0.95, 1, label], [0.985, 0.98, label], [1, 0.9, lid]] }, // prettier-ignore
+  tumbler: { round: 2, line: [[0, 0.72, label], [0.03, 0.76, label], [0.84, 0.98, label], [0.86, 1, lid], [0.93, 1, lid], [0.95, 0.88, lid], [1, 0.84, lid]] }, // prettier-ignore
   tray: { round: 7, line: [[0, 0.86, body], [0.35, 0.96, label], [0.96, 1, label], [1, 0.97, label]] }, // prettier-ignore
   bag: { round: 3.2, line: [[0, 0.9, label], [0.05, 0.98, label], [0.4, 1, label], [0.9, 0.95, label], [0.93, 0.97, body], [1, 0.98, body]] }, // prettier-ignore
   pack: { round: 6, line: [[0, 0.93, label], [0.06, 1, label], [0.94, 1, label], [1, 0.93, label]] }, // prettier-ignore

@@ -1,7 +1,12 @@
 /**
  * The words and numbers of an on-screen readout of performance; drawing the box is the page's own.
  *
+ * ```js
+ * const kept = createPerfBoxState();
+ * ```
+ *
  * @level page
+ * @need a small box on the screen with the frames a second and what they cost
  * @module
  */
 

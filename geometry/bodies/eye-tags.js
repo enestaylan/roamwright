@@ -1,7 +1,12 @@
 /**
  * The tags a deep eye (creature-iris.js) carries for the figure's material to read (rendering/materials/eye-dark.js).
  *
+ * ```js
+ * const open = PUPIL_TAG.from + 0.5 * PUPIL_TAG.span; // the tag of a point it reaches at half dark
+ * ```
+ *
  * @level matter
+ * @need a pupil that opens in the dark on an eye I built myself
  * @module
  */
 

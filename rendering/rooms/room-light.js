@@ -5,7 +5,13 @@
  * its world's hour without ever being lit twice. Dust hangs in its air and shows only where the sun comes in by a window
  * (`createSunbeamMotes`), parted by whoever walks through it.
  *
+ * ```js
+ * const bounds = { x0: -3, x1: 3, y0: 0, y1: 3, z0: -2.5, z1: 2.5 };
+ * const light = createRoomLightRuntime({ id: 'cellar', bounds, uniforms: createRoomMaterials().uniforms }); // `updateRoomLight` takes it each frame
+ * ```
+ *
  * @level place
+ * @need a room whose light follows the hour outside, with dust that drifts in the sunbeams
  * @module
  */
 

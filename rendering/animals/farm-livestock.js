@@ -3,7 +3,13 @@
  * (living herds are motion/herds/pen-flocks.js and rendering/animals/crowd-herd.js): cast by a pool's workers, or over the page's frames where no pool is
  * given, never while a frame waits. A land that knows what its farms want orders them while it loads (`castFarmBeasts`); whatever else is asked for is cast when it is asked for.
  *
+ * ```js
+ * const livestock = createLivestockCache();
+ * const cow = await livestock.cattleGeometry(true, 0, 'cow'); // grazing, seen from far
+ * ```
+ *
  * @level whole
+ * @need a yoked ox, a grazing cow or a dead sheep that stays as it is
  * @module
  */
 

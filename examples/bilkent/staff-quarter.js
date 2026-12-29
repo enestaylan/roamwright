@@ -15,6 +15,7 @@ import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
+import { isOfStaff } from './road-looks.js';
 import { bareLand } from './levels.js';
 
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
@@ -76,7 +77,7 @@ const FENCES = [
     container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-463.8,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
     bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
-    bench: '107.6,-526.6,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
+    bench: '110.4,-525,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
   MORE = { carpetBeam: [{ carpet: 0x7a2a2c }, {}, { carpet: 0x8a6a4a }, {}], swings: [{ seats: 3 }] };
 
@@ -129,7 +130,9 @@ const nearestOn = ([ax, az], [bx, bz], x, z) => {
 // The roads of the quarter with a pavement of grey blocks to both sides, laid under them from edge to edge.
 const BESIDE = 1.6, // metres
   streets = ROUND_ROADS.filter(({ line }) => line.some(at => isInQuarter(...at))),
-  PAVEMENTS = streets.filter(({ isLane }) => !isLane).map(({ line, width }) => ({ line, width: width + BESIDE * 2 }));
+  PAVEMENTS = streets
+    .filter(({ isLane, line }) => !isLane && !line.every(isOfStaff)) // the lanes among the houses in the north have their own kind
+    .map(({ line, width }) => ({ line, width: width + BESIDE * 2 }));
 
 /** @param {{ line: number[][], isLane?: boolean }} road Its line `[x, y, z]` a point. @returns {number} How much broader than itself the land is level across it, metres: for its pavements, where it has them. */
 export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z]) => isInQuarter(x, z)) ? BESIDE * 2 + 0.8 : 1);
@@ -279,27 +282,7 @@ const walls = [...STAFF_ROWS, ...corner].map(({ line }) => readMapLine(line)),
     return near;
   },
   fromHouse = (x, z) => Math.min(...ALL.map(points => (Math.hypot(points[0][0] - x, points[0][1] - z) > 60 ? 60 : offWalls(points, x, z)))), // prettier-ignore
-  isOnWay = (x, z, spare) => WAYS.some(line => awayFrom(line, x, z) < spare),
-  KINDS = [['maple', 4], ['ash', 4], ['blackPine', 3], ['cedar', 1.5], ['blueSpruce', 1.5], ['crimson', 0.6]], // prettier-ignore
-  APART = 8.4; // metres between two trees of a garden
-
-/** @returns {{ kind: string, x: number, z: number, size: number }[]} The trees of the gardens: near the houses, never in a window. */
-export function gardenTrees() {
-  const random = mulberry32(4711),
-    whole = KINDS.reduce((sum, [, often]) => sum + often, 0),
-    [x0, z0, x1, z1] = QUARTER,
-    trees = [];
-  for (let gx = x0; gx < x1; gx += APART)
-    for (let gz = z0; gz < z1; gz += APART) {
-      const [x, z, luck, size] = [gx + random() * APART * 0.8, gz + random() * APART * 0.8, random(), random()];
-      let left = random() * whole;
-      const kind = KINDS.find(([, often]) => (left -= often) < 0)?.[0] ?? 'ash',
-        off = fromHouse(x, z);
-      if (off < 3.4 || off > 24 || luck > 0.72 || isOnWay(x, z, 1.8) || Math.hypot(x - PLAY[0], z - PLAY[1]) < 9.5) continue;
-      trees.push({ kind, x, z, size: 0.42 + 0.5 * size });
-    }
-  return trees;
-}
+  isOnWay = (x, z, spare) => WAYS.some(line => awayFrom(line, x, z) < spare);
 
 /** @param {(x: number, z: number) => number} groundAt The land, metres. @param {(x: number, z: number) => boolean} isOpen Whether something may grow there. @returns {{ names: string[], rows: number[][] }[]} Shrubs along the walls and the fences, as `standRows` of `createPlantBeds` takes them. */
 export function gardenShrubs(groundAt, isOpen) {
@@ -349,13 +332,13 @@ const pavementOf = ({ line, width }, side, out = BESIDE / 2) =>
 
 // From each door of the market, by where it is along its front, over its pavement to the road's.
 const MARKET_DOORS = [
-  { along: -0.9, busy: 16 },
-  { along: 7, busy: 16 },
-  { along: 21.6, busy: 8 },
+  { along: -0.9, busy: 7 },
+  { along: 7, busy: 7 },
+  { along: 21.6, busy: 4 },
 ].map(({ along, busy }) => {
   const [cos, sin] = [Math.cos(market.turn), Math.sin(market.turn)],
     put = x => [market.at[0] + x * cos + along * sin, market.at[1] - x * sin + along * cos];
-  return { busy, line: [put(0.9), put(7)] };
+  return { busy, yaw: Math.atan2(cos, -sin), line: [put(0.9), put(7)] };
 });
 // Where people walk along the roads: both pavements, and the lanes, which have none.
 const ALONG = [
@@ -398,9 +381,10 @@ export const STAFF_LAMPS = PAVEMENTS.flatMap(road => {
 /** Its doors for the same, where each path meets its house, and those of the market. */
 export const staffDoors = [
   ...WAYS.map(([[x, z], [outX, outZ]]) => ({ x: (x + outX) / 2, z: (z + outZ) / 2, busy: 1 })),
-  ...MARKET_DOORS.map(({ line: [[x, z]], busy }) => ({
+  ...MARKET_DOORS.map(({ line: [[x, z]], busy, yaw }) => ({
     x,
     z,
+    yaw,
     busy,
     hours: [
       [8, 0],

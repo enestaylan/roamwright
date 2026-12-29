@@ -3,7 +3,12 @@
  * asynchronously before drawing and firing optional impact-dust and launch-foley callbacks
  * with zero per-frame allocations.
  *
+ * ```js
+ * const volleys = createTroopVolleys({ group: worldGroup, camera });
+ * ```
+ *
  * @level place
+ * @need arrows and javelins that fly between two hosts and raise dust where they land
  * @module
  */
 

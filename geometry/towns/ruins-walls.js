@@ -3,7 +3,12 @@
  * tumbled fallen blocks at the foot, and optional surrounding rubble heaps and box colliders.
  * Pure geometry assembly into a `GB` builder; worker-safe.
  *
+ * ```js
+ * buildRuinWall(into, mulberry32(4), { ax: 6, az: -4, bx: 10, bz: 4, tall: 2.4, ground: groundAt });
+ * ```
+ *
  * @level part
+ * @need a broken stone wall with its fallen blocks at its foot
  * @module
  */
 

@@ -4,7 +4,13 @@
  * panning brings cells in ahead of the viewport edge, and tracks camera pose so held shots only
  * refresh frustum visibility when the camera actually moves or turns past its margin.
  *
+ * ```js
+ * const view = createPaddedFrustum(8)(camera); // 8 degrees wider than the picture
+ * const isSeen = view.intersectsSphere(new THREE.Sphere(new THREE.Vector3(0, 0, -20), 4));
+ * ```
+ *
  * @level matter
+ * @need to know which parts of a place the camera can see, a little before they come in
  * @module
  */
 import * as THREE from 'three';

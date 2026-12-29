@@ -12,7 +12,13 @@
  * across it, so the tile's seams are seamless, and a world kilometres from its origin keeps the phase exact in 32-bit
  * floats (at 50 km a short wave's phase, written out in radians, would round to steps of a tenth of a radian).
  *
+ * ```js
+ * const at = waterWarp(4, 2, seconds, [0, 0]);
+ * const gust = waterGust(at[0], at[1], seconds); // 0.5 to 1.1
+ * ```
+ *
  * @level matter
+ * @need how high and how fast the waves of a lake run in the wind
  * @module
  */
 

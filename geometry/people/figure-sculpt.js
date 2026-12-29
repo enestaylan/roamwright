@@ -4,7 +4,12 @@
  * `tagCol` (the skin) is tagged 1; a colour the builder's `tags` names keeps its tag; else the loft's crease, of its kind.
  * One shared instance: `setCoarseness(level)` sets how coarse every loft and sculpt is cut until it is set again.
  *
+ * ```js
+ * loft(into, 0, 0, 0, [[1.1, 0.2, 0.14, 0, 0, [0.2, 0.1, 0.05], 0, 0, 1], [1.4, 0.24, 0.16, 0, 0, [0.2, 0.1, 0.05], 0, 0, 1]], 16); // rings from the waist up: height, half its breadth and depth
+ * ```
+ *
  * @level matter
+ * @need cloth, leather or armour of my own shaped round somebody's body
  * @module
  */
 import { createSculptor } from '../shapes/sculpt.js';

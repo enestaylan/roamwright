@@ -3,7 +3,12 @@
  * turns: they turn where they are, the turn running through them from the fore side back, so none ever comes nearer another than when they
  * set out. Neighbours keep about a body's length apart, as herring and minnows do (an estimate).
  *
+ * ```js
+ * const shoal = createShoal({ count: 40, length: 0.2 });
+ * ```
+ *
  * @level whole
+ * @need small fish that turn together as one shoal
  * @module
  */
 

@@ -2,7 +2,13 @@
  * Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner,
  * and whether a line crosses itself. Checks of coasts, lakes and field edges use it; nothing drawn does.
  *
+ * ```js
+ * const [line] = traceZero((x, z) => Math.hypot(x, z) - 60, { x0: -100, z0: -100, size: 200 }, 4);
+ * const { run, corner } = measureOutline(line.points, line); // its longest straight run, metres, and its sharpest turn, degrees
+ * ```
+ *
  * @level matter
+ * @need to find where a coast or a field's edge runs dead straight and looks drawn by hand
  * @module
  */
 

@@ -1,7 +1,14 @@
 /**
  * Absolute-time district fires. The street plan can stay loaded while its meshes come and go.
  *
+ * ```js
+ * const houses = [{ x: 0, z: 0, ignite: 0, links: [1] }, { x: 9, z: 0, links: [0] }]; // the first catches at once, and can set the other alight
+ * const plan = planDistrictFire(houses, { wind: [0.5, 0] });
+ * const { heat, smoke } = sampleDistrictFire(plan[1], plan[1].start + 20, {});
+ * ```
+ *
  * @level place
+ * @need which house of a town catches fire when, with the wind behind it
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

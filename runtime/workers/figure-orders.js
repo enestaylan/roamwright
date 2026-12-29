@@ -4,7 +4,12 @@
  * crowd's look) is likely to be seen and is bound when it has come, a few a frame; the page never waits for one in a frame.
  * Where workers cannot be had, or an order fails, the page builds the bodies itself.
  *
+ * ```js
+ * const { orderBodies } = createBodyOrders({ pooled: () => false, ready() {}, run: async () => [] }); // a page's own pool is `createWorkerPool`'s
+ * ```
+ *
  * @level whole
+ * @need people whose bodies are built off the page before anybody sees them
  * @module
  */
 const COST = 0.25, // a body is a quarter of an ordinary job (runtime/workers/pool.js, run): it goes to a worker with little to do, past the long jobs

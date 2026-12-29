@@ -232,6 +232,19 @@ import { roundFood } from 'roamwright/geometry/props/round-food.js';
 roundFood(new GeometryBuilder(), { wide: 0.09, high: 0.08, color: 0xc77f2a });
 ```
 
+## A graveyard: a tomb with a dome, a skeleton in an open grave
+
+`createTombProps` of `geometry/props/prop-tombs.js` ([Groups and places](place.md)). The dead and what holds them, for any graveyard: a house tomb under its dome, and a skeleton lying in its grave, whole or pulled apart. Built into a builder's `stone` (tomb) or any builder (bones), at a point and a bearing of the builder's own. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createTombProps } from 'roamwright/geometry/props/prop-tombs.js';
+
+const tombs = createTombProps({ shapes: createUnitShapes() });
+```
+
+**Gives back:** `houseTomb(builders, random, x, y, z, side, yaw, hue)`, a tomb `side` metres a side (its stone sRGB `hue`, a pale limestone if not given), and `skeleton(builder, random, x, y, z, yaw, scatter)`, `scatter` (0..1) how far it is pulled apart.
+
 ## A great old furrowed trunk, of wood or of stone; a face carved in a tree or in a standing stone
 
 `furrowedTrunk` of `geometry/props/old-trunk-parts.js` ([Parts](part.md)). Trunks as old as a wood: thick, furrowed from foot to crown and turned on themselves, living or long since stone; and a face cut into one, or into a standing stone, brows and eyes, a nose and the folds of its cheeks. Each is as round as what it is cut into.
@@ -255,6 +268,20 @@ import { plantWall } from 'roamwright/geometry/props/plant-wall.js';
 
 plantWall(new GeometryBuilder(), { wide: 6, high: 3, kinds: ['fern', 'broad'], full: 0.8 });
 ```
+
+## A heavy plank door with iron bands
+
+`createDoorProps` of `geometry/props/prop-door.js` ([Parts](part.md)). A door's leaf of planks bound with black iron, hung in a doorway a world builds. Worker-safe.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createDoorProps } from 'roamwright/geometry/props/prop-door.js';
+import { createHash } from 'roamwright/math/numbers/random.js';
+
+const { strappedDoor } = createDoorProps({ shapes: createUnitShapes(), hash: createHash(3) });
+```
+
+**Gives back:** `strappedDoor(builder, R, x, z, width, height, colour)`: the leaf into one builder, its hinge at (x, z) of the builder's frame (the west jamb), metres; `colour` of its planks, sRGB hex, dark oak unless told.
 
 ## A lathe, a milling machine or a grinder for a machine shop
 
@@ -600,6 +627,19 @@ const into = new GeometryBuilder();
 feltTent(into, { wide: 6.2, wall: 1.6, rise: 1.3, door: 0x8a3a24 });
 ```
 
+## An arrow, a crossbow bolt or a throwing knife
+
+`buildArrowGeometry` of `geometry/props/projectile-shapes.js` ([Wholes](whole.md)). Procedural ballistic projectile meshes: broadhead arrows, steel-bodied crossbow quarrels, and double-edged throwing knives. Local origin sits right behind the striking point with `+z` pointing forward into the target and `-z` extending back along the shaft or grip.
+
+```js
+import { buildArrowGeometry, buildKnifeGeometry } from 'roamwright/geometry/props/projectile-shapes.js';
+
+const arrow = buildArrowGeometry();
+const knife = buildKnifeGeometry();
+```
+
+**Gives back:** Built arrow geometry.
+
 ## An optical table with lenses, mirrors and a beam on it, a microscope of today or of brass
 
 `holedSlab` of `geometry/props/optics-parts.js` ([Parts](part.md)). What one looks and measures with: a slab full of threaded holes on heavy legs, what is screwed down on it to hold a lens, a mirror or a lamp, and a microscope.
@@ -710,6 +750,18 @@ paintedLine(into, arcOf(1.8), { wide: 0.05, closed: true, lies: true }, [1, 1, 1
 
 **Gives back:** The points.
 
+## Sacks of grain or flour, standing or lying in a heap
+
+`sackLying` of `geometry/props/prop-sacks.js` ([Parts](part.md)). A sack of grain: the one shape every sack and bale is drawn from. Standing, it is a metre tall (its tuft included) on a flat bottom, a metre across and 0.72 deep (sized where it is put): a boxy body that bellies out low where the grain settles, shoulders drawn in by the folds of the cloth to a neck tied off with a cord, and the gathered mouth flaring above the tie. Open, it ends in a rolled rim with the grain standing in it. Lying, it is the same turned on its side and pressed flatter by what lies on it. Worker-safe.
+
+```js
+import { sackLying, sackStanding } from 'roamwright/geometry/props/prop-sacks.js';
+
+const cloth = [0.45, 0.36, 0.22];
+sackStanding(into, cloth, { x: 0, y: 0, z: 0, ry: 0.3, tall: 0.9, wide: 0.5 });
+sackLying(into, cloth, { x: 0.8, y: 0, z: 0, ry: 1.2, long: 0.9, wide: 0.5, high: 0.3 });
+```
+
 ## Sand or gravel raked in rings round a pool or a stone, a garden of dry stones
 
 `rakedSand` of `geometry/props/raked-sand.js` ([Parts](part.md)). Fine sand on a floor of stone, raked or blown into low ripples that run in rings round a pool, a stone or a tree, here and there swept away.
@@ -719,6 +771,16 @@ import { rakedSand } from 'roamwright/geometry/props/raked-sand.js';
 
 rakedSand(into, { from: 5.2, rings: 14, within: 8.7 }); // round a pool, on a square of flagstones 17.4 m wide
 rakedSand(into, { from: 0.8, rings: 9, gone: 0, sand: 0xd8d0c0 }); // round a stone in a garden of gravel
+```
+
+## Scaffolding round a building that is being built
+
+`buildPoleScaffold` of `geometry/props/prop-scaffold.js` ([Parts](part.md)). Scaffolds of timber and poles, to stand on or to build at.
+
+```js
+import { buildPoleScaffold } from 'roamwright/geometry/props/prop-scaffold.js';
+
+buildPoleScaffold(into);
 ```
 
 ## Sheaves stood together to dry in a cut cornfield
@@ -801,11 +863,3 @@ import { pressedFruit } from 'roamwright/geometry/props/pressed-fruit.js';
 
 pressedFruit(into, { random: mulberry32(41), shapes: createUnitShapes() });
 ```
-
-## Public, without an example yet
-
-- `geometry/props/projectile-shapes.js`: Procedural ballistic projectile meshes: broadhead arrows, steel-bodied crossbow quarrels, and double-edged throwing knives.
-- `geometry/props/prop-door.js`: A door's leaf of planks bound with black iron, hung in a doorway a world builds.
-- `geometry/props/prop-sacks.js`: A sack of grain: the one shape every sack and bale is drawn from.
-- `geometry/props/prop-scaffold.js`: Scaffolds of timber and poles, to stand on or to build at.
-- `geometry/props/prop-tombs.js`: The dead and what holds them, for any graveyard: a house tomb under its dome, and a skeleton lying in its grave, whole or pulled apart.

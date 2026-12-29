@@ -1,7 +1,15 @@
 /**
  * Ribbons of light that run through the air from one place to another: a spell, a beam, a charge.
  *
+ * ```js
+ * const streams = createEnergyStreamPool({ capacity: 2 });
+ * scene.add(streams.group);
+ * const beam = streams.acquire();
+ * beam.update((along, out) => out.set(8 * along, 1.5 + Math.sin(along * 3), 0), 0, 1, 0.1, 1); // its path, the part of it that shines, its breadth and strength
+ * ```
+ *
  * @level part
+ * @need a beam of magic between two people
  * @module
  */
 

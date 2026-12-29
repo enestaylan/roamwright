@@ -74,6 +74,7 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
  * @param {number} [house.y] Its ground floor, metres; by the land under it (`floorOnSlope`) unless told.
  * @param {number[][]} [house.doors] Where its shut doors are, in the world; one in the middle of its longest wall unless told.
+ * @param {{ wide?: number, high?: number, leaves?: number, look?: object }} [house.door] What they are like, 1.8 m wide with two leaves unless told; `look` as `buildShutDoor` has it.
  * @param {object} o
  * @param {Record<string, object>} o.looks The kinds of fronts there are, each as `front` of a plan has it, with `ground`, the front of the ground floor alone, if that is another. An `entrance` gives a shut glazed door its `wide` and `high` in metres, `panes`, `bar` and `frame` as for a window. For a stretch
  *   also: `only`, the storeys that have its windows, 0 the ground floor, and `isBelow`, whether they go on down into the cellars.
@@ -81,7 +82,7 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @returns {object} A plan for `readBuilding`.
  */
 export function houseBody(
-  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], bent, y, doors },
+  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], bent, y, doors, door },
   { looks, groundAt, foot = FOOT },
 ) {
   const points = bent ? bentOutline(told, { spacing: bent, straight: 9, corner: 0.45 }) : told,
@@ -114,6 +115,7 @@ export function houseBody(
             ...DOOR,
             wide: front.entrance?.wide ?? DOOR.wide,
             ...(front.entrance?.high && { high: front.entrance.high }),
+            ...door,
             at,
           })),
         }),

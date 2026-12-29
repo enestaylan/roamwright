@@ -152,6 +152,25 @@ train.end();
 
 **Gives back:** `makeVehicles(group, n, kind, R, options)`: up to n vehicles of a kind of `CARTS` or of the world's own into the group, `options` as `propVehicle` takes them. It gives `beasts`, where those that draw it stand, each `{ x, z }` in metres from its middle, `joint('pole', 'tip')`, where a joint of a part is, for `pointOnVehicle`, and what draws the vehicles in a frame: `begin()`, then for each `follow(placeAt, travel, casts)`, which lays it on its way (`layOnWay`) and returns how it lies, the same object each time, or `vehicle(x, y, z, yaw, travel, casts)` where it stands level, and `end()`. `travel` is the metres it has rolled, `casts: false` one outside the shadow's reach.
 
+## Carts, riders and walkers who travel the roads between towns
+
+`createRoadTrafficRenderer` of `rendering/vehicles/road-traffic.js` ([Groups and places](place.md)). Road convoy rendering and lifecycle controller paired with `createRoadTraffic`: registers convoy travellers into a world's crowd system, lazily raises instanced horses, oxen, carts and wagons when the viewer approaches, warms vehicle shaders before first draw, and updates every convoy member per frame with zero allocations.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createRoadTrafficRenderer } from 'roamwright/rendering/vehicles/road-traffic.js';
+
+const traffic = createRoadTrafficRenderer({
+  ...{ entries: [['lane', 'caravan']], specs: { caravan: { pace: 0.9, members: [['walker', 0, 0.8], ['walker', 2.6, 1.9]] } } },
+  ...{ roads: [{ id: 'lane', pts: [[-140, 0], [140, 0]] }], ground: groundAt, group: worldGroup, camera, random: mulberry32(7) },
+  addCrowd: list => ({ list }), // `createCrowdLifecycle`'s in a page
+});
+traffic.tick(dt); // each frame
+```
+
+**Gives back:** `tick`, `convoys`.
+
 ## Many vehicles drawn at once, plainer the farther they are
 
 `createVehicleFleet` of `rendering/vehicles/vehicle-fleet.js` ([Groups and places](place.md)). Draws a town's vehicles: every kind in five levels of detail, all of one material, each level of a kind in one draw; near by with panes one sees through and people in their seats. What stands and what drives is handed in each frame; nothing is made while it runs but those people, one a frame at the start.
@@ -263,10 +282,6 @@ const seconds = traffic.update(dt, false);
 ```
 
 **Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `setReach`: `reach` times this, for a slower device. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds.
-
-## Public, without an example yet
-
-- `rendering/vehicles/road-traffic.js`: Road convoy rendering and lifecycle controller paired with `createRoadTraffic`: registers convoy travellers into a world's crowd system, lazily raises instanced horses, oxen, carts and wagons when the viewer approaches, warms vehicle shaders before first draw, and updates every convoy member per frame with zero allocations.
 
 ## Inner parts that several share
 

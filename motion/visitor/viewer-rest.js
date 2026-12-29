@@ -3,7 +3,13 @@
  * kept either way (so that it is not let go and asked for again at an edge) depends on the way the viewer came; once at rest, a stream
  * can drop its margins and hold what is within reach of where the viewer stands, the same on every visit.
  *
+ * ```js
+ * const isAtRest = createViewerRest({ ms: 1500 });
+ * const rests = isAtRest(eye.x, eye.y, eye.z, performance.now());
+ * ```
+ *
  * @level matter
+ * @need to know that the visitor has stopped, before heavy work is done
  * @module
  */
 

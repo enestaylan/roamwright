@@ -2,7 +2,13 @@
  * What lies on a ground's soil within a few score metres of the eye, as steps of the ground's shader: the finest grain and its relief,
  * tufts and grit where the land's cover map has plants, bare soil or scree, the bottom of a lake under its water, and the light of lamps.
  * The steps stand in a `map_fragment` layer after `groundGrainGLSL` (`ground-grain.js`).
+ *
+ * ```js
+ * const step = groundCoverGLSL({ points: 512, size: 900 });
+ * ```
+ *
  * @level matter
+ * @need tufts, grit and small plants on the ground near by, drawn by the shader
  * @module
  */
 

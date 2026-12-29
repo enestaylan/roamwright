@@ -3,7 +3,14 @@
  * origins), protects headroom on tight master lenses, computes continuous gallop ground tremor,
  * applies narrow-screen pullback, drives stage lights, depth-of-field, shadow focus, and cut events.
  *
+ * ```js
+ * const shots = createSceneShots({ camera, getSpace: () => ({ id: 'world', ground: groundAt }) });
+ * const film = { A: { x: 0, y: 0, z: 0 }, t: 0, p: new THREE.Vector3(), l: new THREE.Vector3(), rig: camera.clone(), blend: 1 };
+ * shots.shoot(film, { cam: [[0, 0, 4, 1.7, 0, 0, 1.5]] }, 0); // from second 0: where it stands from the scene's middle, and what it looks at
+ * ```
+ *
  * @level world
+ * @need a film's camera that follows the shots I wrote for a scene
  * @module
  */
 

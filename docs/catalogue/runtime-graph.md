@@ -136,6 +136,18 @@ const page = createGraphPage({
 page.choose('lantern');
 ```
 
+## A graph's page in another language
+
+`GRAPH_WORDS` of `runtime/graph/graph-words.js` ([A page](page.md)). The words a graph's page says of itself, in English. A world in another language, or with other names for things, gives its own.
+
+```js
+import { GRAPH_WORDS } from 'roamwright/runtime/graph/graph-words.js';
+
+const words = { ...GRAPH_WORDS, search: 'Suche' };
+```
+
+**In `GRAPH_WORDS`:** `search`, `nothing`, `upTo`, `since`, `open`, `openAs`, `close`, `kinds`, `drawing`, `laying`, `failed`, `zoomIn`, `zoomOut`, `fit`, `ties`, `tieList`, `tree`, `treeList`, `timeline`, `timelineList`, `more`, `undated`, `chart`, `chartTable`, `others`.
+
 ## A large graph that opens at once, laid out by the build
 
 `packGraph` of `runtime/graph/graph-pack.js` ([A page](page.md)). A graph as a build writes it out and a page reads it: thousands of nodes, each with the place the build laid it out at (`layoutInput` and `layOutGraph`), and tens of thousands of links, whose few kinds, words and sources are named once each and pointed at by number. Plain data, for a module of its own that is fetched when the graph first opens. What the page shows of the kinds (names, colours) is not in it.
@@ -248,6 +260,28 @@ tides.ticks(10, 12, 6); // round dates between the years 10 and 12, at most six
 ```
 
 **Shown by:** [small-world-wiki.js](../../examples/small-world-wiki.js).
+
+## The look of a graph of people and places, drawn in a page
+
+`addGraphViewStyle` of `runtime/graph/graph-style.js` ([A page](page.md)). The stylesheets of a graph: of the drawing alone (`graph-view.js`), and of the page round it (`graph-page.js`). They take their colours from the look every page of a world shares (`page-theme.js`), so a world recolours them with `theme`, or by setting `--rw-*`.
+
+```js
+import { addGraphViewStyle } from 'roamwright/runtime/graph/graph-style.js';
+
+addGraphViewStyle(document);
+```
+
+## The look of the family trees, timelines and charts in a page
+
+`FIGURE_STYLE` of `runtime/graph/figure-style.js` ([A page](page.md)). The stylesheet of the drawings that stand in a page: ties, a family tree, a timeline, a journey, a chart, a small map. It takes its colours from the look every page of a world shares (`page-theme.js`), so a world recolours them with `theme`, or by setting `--rw-*`.
+
+```js
+import { FIGURE_STYLE } from 'roamwright/runtime/graph/figure-style.js';
+
+const { id, css } = FIGURE_STYLE;
+```
+
+**In `FIGURE_STYLE`:** `id`, `css`.
 
 ## To drag, pinch and press a drawing
 
@@ -447,9 +481,3 @@ console.log(width, height, places.get('wren'), lines.length);
 **Made of:**
 
 - `runtime/graph/tree-rows.js`: Which row of a tree everybody stands in, and in what order, so that few lines cross: the first half of `tree-layout.js`.
-
-## Public, without an example yet
-
-- `runtime/graph/figure-style.js`: The stylesheet of the drawings that stand in a page: ties, a family tree, a timeline, a journey, a chart, a small map.
-- `runtime/graph/graph-style.js`: The stylesheets of a graph: of the drawing alone (`graph-view.js`), and of the page round it (`graph-page.js`).
-- `runtime/graph/graph-words.js`: The words a graph's page says of itself, in English.

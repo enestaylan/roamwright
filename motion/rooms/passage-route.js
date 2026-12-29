@@ -1,7 +1,14 @@
 /**
  * Contacts and routes over cuts made with buildPassage.
  *
+ * ```js
+ * const half = 1.3,
+ *   cut = buildPassage({ stations: [{ x: 0, z: 0, floor: 0, half }, { x: 0, z: 10, floor: 1.2, half }] });
+ * const way = createPassageRoute([createPassageSurface(cut)]);
+ * ```
+ *
  * @level place
+ * @need somebody who crawls or walks through a tunnel, his hands on its floor
  * @module
  */
 import { orientFrames, passagePoint } from '../../geometry/towns/passage-path.js';

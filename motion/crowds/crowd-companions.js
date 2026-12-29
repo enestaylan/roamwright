@@ -7,7 +7,13 @@
  * Nobody follows anybody: each of a group has a line of its own beside the way they share, and its clock, so that a record is
  * whole by itself in a worker, at any share of the crowd and at any hour.
  *
+ * ```js
+ * const folk = Array.from({ length: 40 }, (_, i) => ({ ax: (i % 8) * 5, az: i, bx: (i % 8) * 5 + 20, bz: i, sp: 1.2, ph: i * 0.7, s: 1 })); // each to and fro
+ * const groups = gatherCompanions(folk, 9); // so many of them go together now
+ * ```
+ *
  * @level part
+ * @need people of a town who walk in twos and families and stop together to talk
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

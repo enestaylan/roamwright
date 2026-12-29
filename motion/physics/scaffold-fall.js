@@ -1,7 +1,13 @@
 /**
  * A scaffold that comes down: a platform on its legs that goes over its ladder's foot.
  *
+ * ```js
+ * const fall = createScaffoldFall(1.35);
+ * const lean = fall.at(0.8); // radians, so long after it began
+ * ```
+ *
  * @level part
+ * @need a scaffold that collapses
  * @module
  */
 import { createTopple } from './topple.js';

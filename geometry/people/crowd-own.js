@@ -4,7 +4,12 @@
  * end of a person's row of the pose texture, from which the crowd's vertex shader bends the one body all of a look share
  * (rendering/people/crowd-own-shader.js). Pure arithmetic; worker-safe.
  *
+ * ```js
+ * const [coat, hat, shoes] = choicesOf(createHash(3), 41, [['blue', 'brown'], ['cap', 'hood', 'none'], ['boots', 'clogs']]); // a number into each
+ * ```
+ *
  * @level part
+ * @need no two people of a crowd with the same face, build, hair and clothes
  * @module
  */
 

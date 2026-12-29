@@ -1,7 +1,13 @@
 /**
  * Insects whose wings are covered in scales, their wings spread: a thick furred moth and a slim butterfly.
  *
+ * ```js
+ * const wings = geometryOf(butterflyBody());
+ * const small = geometryOf(mothBody({ far: true }));
+ * ```
+ *
  * @level part
+ * @need a moth or a butterfly with its wings spread
  * @module
  */
 

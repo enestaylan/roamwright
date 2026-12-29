@@ -30,7 +30,14 @@ export const views = [
   { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5 },
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
+  { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5 },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
+  // the staff's quarter in its wood, its courts, its children's park, the slope with its glasshouse
+  { name: 'quarter', eye: [115, 85, -435], look: [178, 0, -700], hour: 10, fly: true },
+  { name: 'tennis', eye: [118, 1.7, -615], look: [150, 2, -650], hour: 16 },
+  { name: 'playground', eye: [77, 1.7, -708], look: [60, 1.5, -712], hour: 11 },
+  { name: 'glasshouse', eye: [286, 1.7, -418], look: [272, 2.5, -430], hour: 10 },
+  { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16 },
 ];
 
 /**
@@ -44,15 +51,20 @@ export const spots = {
   'statue-man': { place: 'statue-man', x: -33.4, z: 25, yaw: 2.5, free: 2.1 },
 };
 
-const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
-  round = value => Math.round(value * 10) / 10;
-
-// what the map says of a house nobody walks into yet
+// what is told of a house that is not walked into
 const TOLD = {
+  Anaokulu:
+    'The kindergarten under the staff’s quarter: a long house with a red roof, its yard with slides and huts beside the glasshouse.',
+  Sera: 'The glasshouse under the slope: white bars, propped vents and roses along its foot.',
+  'Müzik ve Bale Okulu': 'The school of music and ballet, among the houses of the staff.',
+  'Ahmed Adnan Saygun Araştırma Merkezi': 'The hall against the school of music, where its pupils give their concerts.',
   UNICEF: 'The committee house with four pairs of white-framed windows above the entrance.',
   'Öğrenci Dekanlığı': 'U: the Dean of Students, clubs and advice, in the long house with the glazed hall at its end.',
   '2. Lojman': 'One of the houses for the staff: brown windows, deep balconies, red hipped roofs among pines.',
 };
+
+const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
+  round = value => Math.round(value * 10) / 10;
 
 /** Houses that only stand around the campus, by their names: read from near by alone, metres. */
 const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Meteksan$)/, far: 130 };
@@ -94,5 +106,30 @@ export const places = [
   { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
   { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
   { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  {
+    name: 'Merkez Lojmanlar',
+    x: 122,
+    z: -760,
+    reach: 60,
+    kind: 'district',
+    desc: 'The staff’s quarter: houses of three and four storeys under red roofs, deep in their wood on the hill north of the campus.',
+  },
+  {
+    name: 'Merkez Lojmanlar Çocuk Parkı',
+    x: 60,
+    z: -709,
+    reach: 12,
+    kind: 'district',
+    desc: 'The children’s park of the staff’s quarter: a climbing frame, a toy house and benches under the pines.',
+  },
+  { name: 'Tenis Kortları', x: 147, z: -643, reach: 18, kind: 'district', desc: 'Two red courts among the houses of the staff.' },
+  {
+    name: 'Sera Otoparkı',
+    x: 298,
+    z: -570,
+    reach: 45,
+    kind: 'district',
+    desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
+  },
   ...buildings,
 ];

@@ -2,7 +2,12 @@
  * Instanced troop mounts, baggage cattle herds, lances, and ox-drawn wagons: poses cast on worker pools
  * or over the page's frames, drawn by rendering/animals/pose-beasts.js, and rider seat-bounce/lean readouts.
  *
+ * ```js
+ * const mounts = createTroopMounts(); // its beasts are cast at the first `orderBeasts()`, or as a troop asks for them
+ * ```
+ *
  * @level place
+ * @need horses under a troop of riders, and the ox carts behind them
  * @module
  */
 

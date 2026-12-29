@@ -10,7 +10,12 @@
  * walker drifts to its left, which way it turns, on which side the wind or another person is) is multiplied by `acrossOf(actor)`
  * on its way to the bones, and a place on the body (`a.lx` out to a side) on its way to the world.
  *
+ * ```js
+ * const { hand, left } = armOn(actor, -1); // the arm on the side of -x as the body faces +z
+ * ```
+ *
  * @level part
+ * @need left and right not to be mixed up when a body is mirrored or turned
  * @module
  */
 import { Quaternion } from 'three';

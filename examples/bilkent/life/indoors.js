@@ -3,6 +3,7 @@
  * @module
  */
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 
 const WORKDAY = [[8, 0], [8.5, 1], [17.4, 1], [18, 0]], // prettier-ignore
@@ -87,7 +88,7 @@ export const INDOORS_HERE = {
         ...before([-8.2, 14.9], [-5.2, 14.9], 2, 0),
         ...[[-2.2, 11.4, Math.PI / 2], [-3.9, 12.8, Math.PI / 2]],
       ],
-      aisles: [
+      along: [
         [[-1.6, -0.9], [-5.7, -0.9], [-5.7, -6.7], [-13.6, -6.7], [-13.6, 11], [-5.7, 11], [-5.7, -0.9]],
         ...[-3.8, -1.4, 1, 3.4, 5.8, 8.2].map(z => [[-13.6, z], [-5.7, z]]),
         ...[5.15, 7.25].map(z => [[-5.7, z], [-1.25, z]]),
@@ -104,6 +105,7 @@ export const INDOORS_HERE = {
     { room: 'office', does: 'work', many: 1, hours: OFFICES },
     { does: 'pass', many: 7 },
   ], // prettier-ignore
+  'coffee-house': coffeeHouseRows,
   ...SOUTH_INDOORS,
   'a-h-ma': alongAll([22, 18, 14, 8]),
   l: alongAll([16, 10]),
@@ -201,6 +203,9 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
   COFFEE_TILL_LATE = [[8.4, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
   OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
 
+/** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
+export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
+
 // All of a house, however many storeys it has; `teachers` are how many hold a lesson there at once.
 const all = (name, { teachers = 0, ...house }) => {
   const rows = INDOORS_HERE[name];
@@ -217,6 +222,7 @@ const all = (name, { teachers = 0, ...house }) => {
  * them teach, how far from the house's own place they are where that is not all of it, and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
+  { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
     name: 'food-court',
     ...{ most: 125, middle: [26, 30], reach: 24 },

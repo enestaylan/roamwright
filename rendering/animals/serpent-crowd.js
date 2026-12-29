@@ -2,7 +2,14 @@
  * A crowd of snakes, each on a path of its own that its whole body follows: told where to go, it winds its way there; told to rise, it
  * lifts its neck and looks. And a swarm of them that pours after a moving place.
  *
+ * ```js
+ * const snakes = createSerpentSwarm({ bodies: { near: serpentBody(SNAKES.viper) }, count: 8, length: 0.9, spread: 2, eye, material: () => new THREE.MeshStandardMaterial() });
+ * scene.add(snakes.mesh);
+ * snakes.flow(seconds, 0, 0, 0, groundAt);
+ * ```
+ *
  * @level place
+ * @need a nest of snakes that wind over the ground after somebody
  * @module
  */
 

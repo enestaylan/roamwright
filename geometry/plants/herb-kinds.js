@@ -1,7 +1,12 @@
 /**
  * The flowers and weeds `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
  *
+ * ```js
+ * const tall = { ...HERBS.poppy, high: 0.9 };
+ * ```
+ *
  * @level whole
+ * @need poppies, daisies, thistles and other wild flowers, or one of my own
  * @module
  */
 import { linear } from './plant-parts.js';

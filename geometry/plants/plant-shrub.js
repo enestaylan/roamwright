@@ -4,7 +4,13 @@
  * numbers (`geometry/plants/shrub-kinds.js`), so a world adds its own. Far off the same crown stands in fewer, larger leaves on its
  * boughs. Drawn by `rendering/plants/plant-material.js`. Worker-safe.
  *
+ * ```js
+ * const bush = shrubGeometry(SHRUBS.thorn, { seed: 7 });
+ * const far = shrubGeometry(SHRUBS.thorn, { seed: 7, far: true });
+ * ```
+ *
  * @level whole
+ * @need a thorn bush, a hedge or a bramble
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

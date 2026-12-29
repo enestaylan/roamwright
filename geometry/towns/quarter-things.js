@@ -2,7 +2,12 @@
  * What stands in the streets of a quarter whose ground is the world's own: what a world puts there row by row, and lanterns on the walls of its houses, as
  * the fittings and pieces `createCityQuarterView` draws. The sister of `planFittings`, which furnishes a plan of streets with kerbs. Worker-safe.
  *
+ * ```js
+ * const { items, pieces } = placeThings([{ kind: 'crate', x: 2, z: 1 }], { heightAt: groundAt, random: mulberry32(3) });
+ * ```
+ *
  * @level place
+ * @need pots, crates, brooms and lanterns at the doors of a street's houses
  * @module
  */
 

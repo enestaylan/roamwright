@@ -1,7 +1,12 @@
 /**
  * Scaffolds of timber and poles, to stand on or to build at.
  *
+ * ```js
+ * buildPoleScaffold(into);
+ * ```
+ *
  * @level part
+ * @need scaffolding round a building that is being built
  * @module
  */
 

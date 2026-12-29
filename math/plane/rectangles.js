@@ -2,7 +2,12 @@
  * Turned rectangles on the ground plan: how far a point is from one, where its corners are, and whether two overlap. For houses, carts
  * and anything else that is placed as a box seen from above.
  *
+ * ```js
+ * const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
+ * ```
+ *
  * @level matter
+ * @need to know whether two houses or carts, turned as they stand, overlap
  * @module
  */
 

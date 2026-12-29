@@ -1,7 +1,12 @@
 /**
  * An earth road as a strip that lies on the ground.
  *
+ * ```js
+ * const ribbon = roadRibbon({ pts: [[0, 0], [40, 6], [90, 0]], w: 4 }, { ground: groundAt, soil: () => [0.2, 0.15, 0.1], verge: () => [0.12, 0.14, 0.06], wear: () => 1 });
+ * ```
+ *
  * @level part
+ * @need a country road or a footpath worn into the ground
  * @module
  */
 
