@@ -13,9 +13,11 @@ import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { tileGeometryWork } from '../batches/frustum-tiles.js';
 import { createFineAndCoarse } from '../batches/near-and-far.js';
+import { footShades } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
+const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
 const PIECE = 30, // square metres of a wide room's floor whose things are drawn together
   LEAST = 3000, // and as many triangles of a stuff at least
   FINE_ONLY = ['flame', 'mirror'], // stuffs with no coarse form
@@ -66,7 +68,7 @@ function lightEvenly(geometry) {
 export function drawCell({ building, cell, materials, list, onSolids, coarse = NEVER, yieldFrame = nextFrameOrTurn }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
-    light = { bounds, windows, lamps: [...lamps], occluders: [...occluders] },
+    light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
     lit = [],
     handing = coarse.from > 0 && !cell.isSky ? createFineAndCoarse({ reach: coarse.from, band: coarse.band }) : null;
   let isGone = false;
@@ -137,6 +139,8 @@ export function drawCell({ building, cell, materials, list, onSolids, coarse = N
       onSolids?.(fitted.solids);
       light.occluders.push(...fitted.occluders);
       light.lamps.push(...fitted.lamps);
+      const shades = !cell.isSky && footShades(fitted.occluders.map(box => ({ ...box, floor: room.y })));
+      if (shades) add(new THREE.Mesh(shades, materials.footShade), false);
       for (const { builders, coarse: twins, matrix } of fitted.fits)
         for (const stuff of Object.keys(builders)) {
           if (!twins || FINE_ONLY.includes(stuff)) {

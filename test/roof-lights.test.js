@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildOutside } from '../geometry/premises/building-outside.js';
-import { SLAB, readBuilding } from '../geometry/premises/building-plan.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { SLAB } from '../geometry/premises/plan-rooms.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';

@@ -24,8 +24,8 @@ const SHUT = 0.02, // radians, or shares of its way
  * @param {object} o.door Of `readBuilding`.
  * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
- * @returns {{ group: THREE.Group, door: object, motions: object[], isShut: () => boolean, lightBy: (lights: (object | null)[]) => void, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
- *   `isShut` says whether nobody sees through it now; `lightBy` takes the light (`drawCell`) of the room on either side of it, a and b, null for one that is not there, and for
+ * @returns {{ group: THREE.Group, door: object, motions: object[], isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
+ *   `isShut` says whether nobody sees through it now, `isClosed` whether its leaves stand in their case; `lightBy` takes the light (`drawCell`) of the room on either side of it, a and b, null for one that is not there, and for
  *   out of doors.
  */
 export function drawDoor({ door, building, materials }) {
@@ -118,9 +118,11 @@ export function drawDoor({ door, building, materials }) {
       mesh.geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
     }
   }
+  const isClosed = () => door.barred || motions.every(({ angle }) => Math.abs(angle) < SHUT);
   return {
     ...{ group, door, motions, lightBy },
-    isShut: () => !isOpenToSight && (door.barred || motions.every(({ angle }) => Math.abs(angle) < SHUT)),
+    isShut: () => !isOpenToSight && isClosed(),
+    isClosed,
     step(dt, bodies) {
       let hasMoved = false;
       for (const each of motions) hasMoved = each.step(dt, bodies) || hasMoved;

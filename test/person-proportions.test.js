@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createBuild } from '../geometry/people/body-build.js';
 import { createWearer } from '../geometry/people/garment-sew.js';
+import { neckNumbers } from '../geometry/people/neck-form.js';
 import { ontoBody } from '../geometry/people/neck-join.js';
 
 const TOP = 1.8, // metres: how tall a middling person stands, their crown at this height
@@ -50,7 +51,7 @@ test('the foot of a neck passes onto the shoulders of whoever has it, without a 
     [1.26, 0, 1.14],
     [0.95, 1, 0.9],
   ]) {
-    const { onto } = ontoBody(createBuild({ w, fem, neck }));
+    const { onto } = ontoBody(createBuild({ w, fem, neck: neckNumbers({ w, proportions: { neck } }, fem) }));
     for (const turn of [0, 0.8, 1.57, 2.4, 3.14]) {
       let last = null;
       for (let down = 0; down < 60; down++) {

@@ -19,10 +19,11 @@
 import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
+import { lampsOnLevel } from '../../math/light/interior-bake.js';
 import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
-import { lineCrossing, polygonArea } from '../../math/plane/polygon.js';
+import { lineCrossing, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
-import { SLAB } from './building-plan.js';
+import { SLAB } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { stripedFloor } from './floor-stripes.js';
 import { buildRail } from './level-faces.js';
@@ -31,17 +32,39 @@ import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
+  REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
+  CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
   POST = 0.05, // the bars of a glass wall
   PANE_WIDE = 1.5,
   LAMP = [1.2, 0.3], // metres of a flat lamp
-  LAMP_LOW = 0.6, // metres under the ceiling at which its light is reckoned, so that the ceiling round it is lit evenly
+  LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
-  LAMP_HANGS = 3.4, // metres over the floor up to which a lamp needs no more light and reach than it has; one of a high hall is given more
+  DOWN = 0.85, // of the light of a lamp in a ceiling, what goes down only
+  LEVEL = 1, // how bright the lamps of a room make its tables in the mean, whatever its height and however many they are: some 400 lux
+  STRONGEST = 10, // and no lamp gives more than this for it: a deep shaft with one lamp is dim at its foot
+  WORKTOP = 0.8, // metres over the floor
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
+const FAR_MET = 1; // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
+const FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
 const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+// Where the faces of two walls meet that follow each other round a room, each `offset` within its line `a` to `b`: one point, or a step from `before` to `after`.
+function facesMeet(first, next, point = Infinity) {
+  const [wayP, wayQ] = [first, next].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
+    moved = ({ a, b, offset }, point) => {
+      const long = farFrom(a, b);
+      return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
+    },
+    met = lineCrossing(moved(first, first.a), wayP, moved(next, next.a), wayQ),
+    isAlong = wayP[0] * wayQ[0] + wayP[1] * wayQ[1] > 0;
+  // two in one line that stand differently far in are joined by a step, and so are two that all but are in one: their faces would meet far out of the house
+  return met && farFrom(met, first.b) < (isAlong ? FAR_MET : point)
+    ? { before: met, after: met }
+    : { before: moved(first, first.b), after: moved(next, next.a) };
+}
 
 /**
  * The walls of a room as it sees them from within, corner to corner.
@@ -77,19 +100,19 @@ export function innerWalls({ walls }, room) {
         })
         .sort((p, q) => p.u0 - q.u0);
     });
-    return pieces.map((piece, i) => {
-      const meet = (p, q) => {
-        const [wayP, wayQ] = [p, q].map(({ a, b }) => [b[0] - a[0], b[1] - a[1]]),
-          moved = ({ a, b, offset }, point) => {
-            const long = farFrom(a, b);
-            return [point[0] + ((b[1] - a[1]) / long) * offset, point[1] - ((b[0] - a[0]) / long) * offset];
-          };
-        // two in one line that stand differently far in are joined by a step
-        return lineCrossing(moved(p, p.a), wayP, moved(q, q.a), wayQ) ?? { before: moved(p, p.b), after: moved(q, q.a) };
-      };
-      const [start, end] = [meet(pieces.at(i - 1), piece), meet(piece, pieces[(i + 1) % pieces.length])];
-      return { ...piece, inner: [start.after ?? start, end.before ?? end] };
-    });
+    // where the plan narrows to a point, a wall lies whole within the thickness of the next, and its face would run backwards: that one goes, and those beside it meet
+    for (;;) {
+      const facesTo = point =>
+          pieces.map((piece, i) => ({
+            ...piece,
+            inner: [facesMeet(pieces.at(i - 1), piece, point).after, facesMeet(piece, pieces[(i + 1) % pieces.length], point).before],
+          })),
+        runsBack = ({ a, b, inner: [from, to] }) => (b[0] - a[0]) * (to[0] - from[0]) + (b[1] - a[1]) * (to[1] - from[1]) < 0,
+        long = facesTo(Infinity).map(face => (runsBack(face) ? farFrom(face.a, face.b) : Infinity)),
+        least = Math.min(...long); // of the two sides of a narrow place the shorter
+      if (least === Infinity || pieces.length < 4) return facesTo(FAR_POINT);
+      pieces.splice(long.indexOf(least), 1);
+    }
   });
 }
 
@@ -207,6 +230,20 @@ function buildGlassWall(faces, { across: [u0, u1], up: [v0, v1], holes, colour, 
 }
 
 // How high the floor lies that a room's lamps shine on: its own, or that of the room it is over.
+// How bright lamps make a room at the height of its tables, in the mean over what lies under its ceiling.
+function levelUnder(lamps, covered, y) {
+  let [sum, many] = [0, 0];
+  for (const part of covered) {
+    const [x, z] = polygonCentre(part);
+    for (const [ax, az] of part)
+      for (const share of [0.15, 0.45, 0.75]) {
+        sum += ((lampsOnLevel(lamps, x + (ax - x) * share, y, z + (az - z) * share) * polygonArea(part)) / part.length) * share;
+        many += (polygonArea(part) / part.length) * share;
+      }
+  }
+  return Math.max(1e-3, sum / (many || 1));
+}
+
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -238,7 +275,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       above = rooms.filter(each => each.under === room),
       hung = room.ceiling?.high ?? room.height - SLAB,
       lid = room.y + Math.min(hung, room.height - SLAB),
-      top = above.length || room.isOpenAbove ? room.y + room.height : lid,
+      top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins, a slab's thickness under its floor
       foot = room.over ? room.y - SLAB : room.y,
       loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
       outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
@@ -357,6 +394,13 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
       return;
     }
+    // how high over the floor each corner is, for what rubs a wall; and less light where two walls meet, or a wall and its ceiling
+    const [u0, u1] = across,
+      seen = (u, v) => [
+        Math.max(0.004, Math.min(1, (v - room.y) / REACH)),
+        (Math.min(u - u0, u1 - u) < CORNER.wide ? CORNER.light : 1) * (top - v < CORNER.wide ? CORNER.top : 1),
+      ];
+    faces.seen = seen;
     const { dado } = stuff,
       band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
     if (dado) {
@@ -365,6 +409,26 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     use(faces, stuff);
     wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
+    faces.seen = null;
+    if (stuff.skirting && !room.over) {
+      // the board along the foot of the wall, up to each doorway
+      const { high = 0.1, out: thick = 0.014, ...own } = stuff.skirting === true ? {} : stuff.skirting,
+        doorways = holes.filter(({ v0 }) => v0 < room.y + 0.05).sort((a, b) => a.u0 - b.u0);
+      use(faces, { ...stuff, ...own });
+      let left = across[0];
+      const board = to => {
+        for (let u = left, count = Math.ceil((to - left) / FIELD), i = 0; i < count && to - left > 0.01; i++) {
+          const next = left + ((to - left) * (i + 1)) / count;
+          faces.slab([u, next], [room.y, room.y + high], [offset, offset + thick], SIDE.front + SIDE.top + (i ? 0 : SIDE.left) + (i + 1 < count ? 0 : SIDE.right)); // prettier-ignore
+          u = next;
+        }
+      };
+      for (const { u0, u1 } of doorways) {
+        board(Math.min(u0 - 0.06, across[1]));
+        left = Math.max(left, u1 + 0.06);
+      }
+      board(across[1]);
+    }
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
         back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);
@@ -374,44 +438,20 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
   }
   function hangLamps(room, covered, lid) {
-    const { every, colour, power } = room.lamps,
+    const { colour, power } = room.lamps,
       shine = C(colour),
-      stronger = Math.max(1, (lid - lowestUnder(room)) / LAMP_HANGS),
-      hung = [];
-    for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
-      const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
-        [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
-        [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))];
-      if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
-      for (let i = 0; i < across; i++)
-        for (let k = 0; k < down; k++) {
-          const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
-            z = z0 + ((z1 - z0) * (k + 0.5)) / down,
-            [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
-          if (!convexHas(part, x, z) || hung.some(lamp => farFrom(lamp, [x, z]) < every * 0.6)) continue;
-          hung.push([x, z]);
-          faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
-          faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
-          faces.slab(
-            [-long / 2 - 0.03, long / 2 + 0.03],
-            [lid - 0.05, lid],
-            [-wide / 2 - 0.03, wide / 2 + 0.03],
-            SIDE.all - SIDE.top - SIDE.bottom,
-          );
-          faces.use(SURFACE.signal, shine, 0, 0);
-          faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
-          lamps.push({
-            x,
-            y: lid - LAMP_LOW * Math.sqrt(stronger),
-            z,
-            r: shine[0],
-            g: shine[1],
-            b: shine[2],
-            power: 1.6 * power * Math.sqrt(stronger),
-            range: LAMP_REACH * Math.min(2, stronger),
-          });
-        }
+      places = lampPlaces(room, covered),
+      deep = lid - lowestUnder(room),
+      lit = places.map(({ x, z }) => ({ x, y: lid - LAMP_LOW, z, power: 1, range: Math.max(LAMP_REACH, deep * 2.2), down: DOWN })),
+      strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP));
+    for (const { x, z, long, wide } of places) {
+      faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+      faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
+      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      faces.use(SURFACE.signal, shine, 0, 0);
+      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
     }
+    for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
   }
 
   for (const stair of stairs) {
@@ -435,6 +475,31 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     else if (isBefore && building.style.rail.filled) buildRail(faces, rail, building.style.rail, { back: false });
   }
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
+}
+
+/**
+ * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
+ *
+ * @param {{ lamps: { every: number } }} room Of `readBuilding`, one that has lamps.
+ * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
+ * @returns {{ x: number, z: number, long: number, wide: number }[]} The middle of each, and its size along x and z, metres.
+ */
+export function lampPlaces({ lamps: { every } }, covered) {
+  const hung = [];
+  for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
+    const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
+      [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
+      [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
+      [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
+    if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
+    for (let i = 0; i < across; i++)
+      for (let k = 0; k < down; k++) {
+        const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
+          z = z0 + ((z1 - z0) * (k + 0.5)) / down;
+        if (convexHas(part, x, z) && !hung.some(lamp => farFrom([lamp.x, lamp.z], [x, z]) < every * 0.6)) hung.push({ x, z, long, wide });
+      }
+  }
+  return hung;
 }
 
 const convexHas = (part, x, z) =>

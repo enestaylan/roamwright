@@ -1,0 +1,75 @@
+/**
+ * The recipes of the small services of a house of today: blinds, what hangs under a ceiling, a duct for wires, an air conditioner indoors, a card reader, a bin.
+ *
+ * @level whole
+ * @module
+ */
+import { drawnSheet } from './drawn-sheet.js';
+import { projectorBody } from './screen-parts.js';
+import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from './service-parts.js';
+import { onWall } from './spread.js';
+import { wallBox } from './wall-fittings.js';
+import { windowBlind } from './window-blind.js';
+
+const underCeiling = ({ wide = 0.12, deep = wide, drop = 0.06 }) => ({ wide, deep, high: drop });
+
+/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} By name, as `buildThing` takes them; what hangs under a ceiling has its joint there. */
+export const SERVICES = {
+  windowBlind: {
+    title: 'Blind',
+    bars: false,
+    takesRoom: ({ wide = 1.2, high = 1.5 }) => ({ wide, deep: 0.1, high, back: 0 }),
+    recipe: { blind: { part: windowBlind } },
+  },
+  smokeDetector: {
+    title: 'Smoke detector',
+    bars: false,
+    takesRoom: underCeiling,
+    usual: { light: 0xd8362a },
+    recipe: { head: { part: ceilingHead } },
+  },
+  domeCamera: {
+    title: 'Camera under a ceiling',
+    bars: false,
+    takesRoom: underCeiling,
+    usual: { wide: 0.13, drop: 0.045, dome: 0.045 },
+    recipe: { head: { part: ceilingHead } },
+  },
+  radioPoint: {
+    title: 'Network’s radio under a ceiling',
+    bars: false,
+    takesRoom: underCeiling,
+    usual: { wide: 0.2, drop: 0.035, light: 0x4aa3ff },
+    recipe: { head: { part: ceilingHead } },
+  },
+  ceilingGrille: {
+    title: 'Air grille',
+    bars: false,
+    takesRoom: ({ wide = 0.6, deep = 0.6 }) => ({ wide, deep, high: 0.03 }),
+    recipe: { grille: { part: airGrille } },
+  },
+  wireDuct: { title: 'Duct with sockets', bars: false, takesRoom: onWall(2.4, 0.06, 0.1), recipe: { duct: { part: wireDuct } } },
+  airUnit: { title: 'Air conditioner', bars: false, takesRoom: onWall(0.86, 0.22, 0.29), recipe: { unit: { part: airUnit } } },
+  cardReader: {
+    title: 'Card reader',
+    bars: false,
+    usual: { color: 0x26292c },
+    takesRoom: onWall(0.08, 0.03, 0.12),
+    recipe: { box: { part: wallBox, front: 'reader', wide: 0.08, high: 0.12, thick: 0.025 } },
+  },
+  hungProjector: {
+    title: 'Projector under a ceiling',
+    bars: false,
+    usual: { wide: 0.34, drop: 0.35 },
+    takesRoom: ({ wide = 0.34, drop = 0.35 }) => ({ wide, deep: wide * 0.8, high: drop + wide * 0.32 }),
+    recipe: { body: { part: projectorBody, hung: true } },
+  },
+  wasteBin: { title: 'Waste bin', usual: { wide: 0.26, high: 0.32 }, recipe: { bin: { part: wasteBin } } },
+  wallSheet: {
+    title: 'Poster',
+    bars: false,
+    usual: { wide: 0.594, high: 0.841, shows: 'poster' },
+    takesRoom: onWall(0.594, 0.01, 0.841),
+    recipe: { sheet: { part: drawnSheet } },
+  },
+};
