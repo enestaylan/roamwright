@@ -121,7 +121,8 @@
     "licenses",
     "LICENSE",
     "README.md",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "!examples/*/photos"
   ],
   "scripts": {
     "test": "node scripts/run-tests.mjs --without=scripts/runner-tests.txt test/*.test.js tools/*.test.cjs scripts/*.test.mjs",
