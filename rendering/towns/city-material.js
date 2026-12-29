@@ -96,10 +96,42 @@ export function darkMap() {
 }
 
 /**
+ * Small cubes laid in flat fans that lie over one another as scales, as in a square, for `setts` of the seeds 4 to 7: one row for each seed. A row changes what it names and has the rest from here.
+ *
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number }}
+ */
+export const SETT_FANS = Object.freeze({
+  wide: 0.8, // metres across a fan
+  sett: 0.056, // the side of a stone, metres
+  joint: 0.006, // metres between two
+  low: 0.6, // how far under a fan's middle its rings have their own, of half its breadth: 0 whole rings, 1 flat arcs
+  dark: 0.34, // how much darker a joint is than the stones, 0 to 1
+  relief: 0.003, // metres the stones stand over the joints
+  spread: 0.3, // how much lighter and darker one stone is than the next, 0 to 1
+  hues: 0.5, // how far they go from warm to cold, 0 to 1
+});
+const FANS = 4; // the seeds that name one
+
+/**
+ * The numbers of the fans as the ground's material reads them (`uSettFans`).
+ *
+ * @param {Partial<typeof SETT_FANS>[]} [rows=[]] At most four, for the seeds 4, 5, 6 and 7.
+ * @returns {THREE.Vector4[]}
+ */
+export const settFans = (rows = []) =>
+  Array.from({ length: FANS }, (_, i) => ({ ...SETT_FANS, ...rows[i] })).flatMap(
+    ({ wide, sett, joint, low, dark, relief, spread, hues }) => [
+      new THREE.Vector4(wide / 2, sett, joint / 2, low),
+      new THREE.Vector4(dark, relief, spread, hues),
+    ],
+  );
+
+/**
  * What the light of a town does to all its materials, as uniforms that they share.
  *
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
+ * @param {Partial<typeof SETT_FANS>[]} [o.fans] What changes of the fans of setts, as {@link settFans} takes them.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
@@ -113,10 +145,11 @@ export function darkMap() {
  *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else;
  *   and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail() } = {}) {
+export function cityUniforms({ detail = createCityDetail(), fans } = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
+    uSettFans: { value: settFans(fans) },
     uLampMap: { value: dark },
     uLampRect: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLampColour: { value: new THREE.Vector3(...LAMPS) },

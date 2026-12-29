@@ -30,7 +30,7 @@ const KERB = 0.13, // metres
   },
   PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
   STONES = {
-    sett: { surface: 'setts', colour: 0x8f8b86, seed: 2 },
+    sett: { surface: 'setts', colour: 0x8f8b86, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     asphalt: { surface: 'asphalt', colour: 0x66676a },
   };

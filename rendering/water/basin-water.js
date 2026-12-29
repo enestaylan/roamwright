@@ -17,8 +17,10 @@
  * @module
  */
 import * as THREE from 'three';
+import { waterJetArrays } from '../../geometry/land/water-jet.js';
 import { convexParts } from '../../math/plane/polygon-cut.js';
 import { GRAVITY } from '../../motion/physics/free-fall.js';
+import { createThrownDrops } from './thrown-drops.js';
 import { createWaterJets } from './water-jets.js';
 
 const MOST_RINGS = 24, // places whose rings the water knows
@@ -38,7 +40,7 @@ export const BASIN_WATER = Object.freeze({
  * @param {number} [number=0] Its own, for the way it leans.
  * @returns {object}
  */
-export function jetThrown({ x, y, z, high, thick, toX, toZ }, number = 0) {
+export function jetThrown({ x, y, z, high, thick, toX, toZ, drops }, number = 0) {
   const lean = number * 2.4,
     [dx, dz] = toX === undefined ? [Math.sin(lean) * LEAN, Math.cos(lean) * LEAN] : [toX - x, toZ - z],
     up = Math.sqrt(2 * GRAVITY * high),
@@ -46,7 +48,7 @@ export function jetThrown({ x, y, z, high, thick, toX, toZ }, number = 0) {
   return {
     ...{ x, y, z, thick, foot: y, seed: number + 1 },
     ...{ speed: Math.hypot(up, away), rises: Math.atan2(up, away), turn: Math.atan2(dx, dz) },
-    ...{ spreads: 0.05, breaks: high * 0.5 },
+    ...{ spreads: 0.05, breaks: high * 0.5, ...(drops && { drops }) },
   };
 }
 
@@ -164,14 +166,18 @@ diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgo
  * @param {number} [o.color] @param {number} [o.clear] @param {number} [o.wind] As {@link BASIN_WATER}.
  * @param {THREE.Material} [o.material] The world's own water in place of this one's.
  * @param {{ value: number }} [o.time] A clock of the world's own, seconds.
+ * @param {Partial<import('./thrown-drops.js').THROWN_DROPS>} [o.spray] The drops of the jets that say how many they have (`drops`), as `createThrownDrops` takes them: such a jet is white water that breaks and falls back, the others are whole.
  * @returns {{ mesh: THREE.Mesh | null, jets: THREE.Mesh[], strikes: object[], setJets: (on: boolean) => void, update: (seconds: number) => void, dispose: () => void }} `strikes`: where the jets
  *   fall in, for a sound there; `setJets` turns the fountain off and on.
  */
-export function createBasinWater({ parent = null, basins, color, clear, wind, material = null, time = { value: 0 } }) {
+export function createBasinWater({ parent = null, basins, color, clear, wind, material = null, time = { value: 0 }, spray }) {
   const sheets = basins.map(({ water }) => water).filter(Boolean),
     thrown = basins.flatMap(({ jets }) => jets ?? []).map(jetThrown),
-    fountain = thrown.length ? createWaterJets({ parent, jets: thrown, time }) : null,
-    strikes = fountain?.strikes ?? [],
+    [whole, broken] = [thrown.filter(({ drops }) => !drops), thrown.filter(({ drops }) => drops)],
+    fountain = whole.length ? createWaterJets({ parent, jets: whole, time }) : null,
+    drops = broken.length ? createThrownDrops({ parent, jets: broken, time, look: spray }) : null,
+    jets = [...(fountain?.meshes ?? []), ...(drops ? [drops.mesh] : [])],
+    strikes = [...(fountain?.strikes ?? []), ...waterJetArrays(broken).strikes],
     stuff = material ?? createBasinWaterMaterial({ color, clear, wind, time, strikes }),
     mesh = sheets.length ? new THREE.Mesh(sheetGeometry(sheets), stuff) : null;
   if (mesh) {
@@ -180,9 +186,9 @@ export function createBasinWater({ parent = null, basins, color, clear, wind, ma
     parent?.add(mesh);
   }
   return {
-    ...{ mesh, strikes, jets: fountain?.meshes ?? [] },
+    ...{ mesh, strikes, jets },
     setJets(on) {
-      for (const jet of fountain?.meshes ?? []) jet.visible = on;
+      for (const jet of jets) jet.visible = on;
       const { uRingCount } = stuff.userData.uniforms ?? {};
       if (uRingCount) uRingCount.value = on ? Math.min(MOST_RINGS, strikes.length) : 0;
     },
@@ -191,6 +197,7 @@ export function createBasinWater({ parent = null, basins, color, clear, wind, ma
     },
     dispose() {
       fountain?.dispose();
+      drops?.dispose();
       mesh?.removeFromParent();
       mesh?.geometry.dispose();
       if (!material) stuff.dispose();

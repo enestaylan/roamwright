@@ -23,6 +23,7 @@ uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain;
+uniform vec4 uSettFans[8];
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -40,6 +41,19 @@ float cityJoints(vec2 f, vec2 size, float halfWide, float pixel) {
   vec2 e = min(f, 1.0 - f) * size;
   float near = max(cityJoint(e.x, halfWide, pixel), cityJoint(e.y, halfWide, pixel)), mean = 2.0 * halfWide * (1.0 / size.x + 1.0 / size.y);
   return mix(near, mean, smoothstep(0.25, 0.7, pixel / min(size.x, size.y)));
+}
+// small cubes in fans that lie over one another as scales, row over row by half a fan: where in its stone a point is, and which stone it is. laid: half a fan, a stone, half a joint, how low its rings' middle is
+void cityFans(vec2 q, vec4 laid, out vec2 f, out vec2 stone) {
+  float half_ = laid.x, row = floor(q.y / half_), low = laid.w * half_; vec2 at = vec2(0.0), fan = vec2(0.0);
+  for (int i = 0; i < 2; i++) {
+    float r = row + float(i), aside = mod(r, 2.0) * half_, n = floor((q.x - aside) / (2.0 * half_) + 0.5);
+    at = vec2(q.x - aside - n * 2.0 * half_, q.y - r * half_); fan = vec2(n, r);
+    if (dot(at, at) <= half_ * half_) break;
+  }
+  // rings from its rim inward; whole stones in each, laid across the joints of the last. The rim is round its own middle, the rings round one lower down
+  float out_ = half_ + low, ring = (out_ - length(at + vec2(0.0, low))) / laid.y, k = floor(ring), mid = max(out_ - (k + 0.5) * laid.y, laid.y * 0.5),
+    along = atan(at.x, at.y + low) * max(3.0, floor(6.2831853 * mid / laid.y + 0.5)) / 6.2831853 - 0.5 * mod(k, 2.0);
+  f = vec2(fract(along), fract(ring)); stone = vec2(floor(along) + 31.0 * fan.x, k + 53.0 * fan.y);
 }
 `;
 
@@ -218,6 +232,15 @@ const grounds = /* glsl */ `
     tone *= 1.0 - 0.28 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('setts')}) {
+    if (seed > 3.5 && seed < 7.5) {
+      int row = 2 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1]; vec2 f, one;
+      cityFans(q + 0.012 * (mid.rg - 0.5), laid, f, one);
+      float joint = cityJoints(f, vec2(laid.y), laid.z, pixel), far = smoothstep(0.3, 1.1, pixel / laid.y), h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5;
+      // flat stones, each its own; grit in the joints; and over many metres where feet have cleaned it and where rain lies
+      vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.94 + 0.12 * fine.g);
+      tone *= mix(stone, vec3(0.992), far) * mix(vec3(1.0), vec3(1.0 - look.x) * vec3(1.03, 1.0, 0.94), joint) * (0.84 + 0.32 * broad.r) * (0.93 + 0.14 * mid.r);
+      relief = 1.0 - joint; cityRough = 0.8; cityStands = look.y;
+    } else {
     // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows
     vec2 size = vec2(0.2, 0.11), c = q.xy / size;
     if (seed == 2.0) {
@@ -229,6 +252,7 @@ const grounds = /* glsl */ `
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.009, pixel), far = smoothstep(0.3, 1.1, pixel / size.y), h = cityHash(floor(c));
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
+    }
   } else if (${is('granite')}) {
     float c = max(q.x, q.y) == q.x ? q.x / 0.92 : q.y / 0.92, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 0.92, 0.005, pixel);
     tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - 0.6 * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;

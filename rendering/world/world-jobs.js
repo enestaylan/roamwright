@@ -14,12 +14,21 @@
  * @need a world's workers do work of its own besides
  * @module
  */
+import { partsArrays } from '../../geometry/plants/foliage.js';
+import { growKind } from '../../geometry/plants/plant-trees.js';
 import { crowdJobs } from '../../geometry/people/crowd-jobs.js';
 import { paintNaturalCover } from '../../geometry/land/natural-cover.js';
 import { buildingTextureFills } from '../../math/textures/building-textures.js';
 import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
+
+// A tree of `growKind` with its picture for the distance: the longest step of a wood, and no page need take it.
+function grownTree({ name, ...told }) {
+  const { near, far } = growKind(name, told),
+    light = partsArrays(far);
+  return { near: partsArrays(near), row: bakeTreeImpostorRow({ geometry: light }), far: light };
+}
 
 /** @returns {Record<string, Function>} The jobs by name, for `attachWorker`. */
 export const worldJobs = () => ({
@@ -28,4 +37,5 @@ export const worldJobs = () => ({
   'building texture': ({ name, seed }) => fillPixels(buildingTextureFills({ seed })[name]),
   'natural cover': paintNaturalCover,
   'tree picture': tree => bakeTreeImpostorRow(tree),
+  'grown tree': grownTree,
 });

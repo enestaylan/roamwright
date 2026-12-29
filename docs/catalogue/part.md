@@ -10349,6 +10349,21 @@ const wakes = createWakes();
 
 **Gives back:** `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
 
+## The white water of a fountain, a hydrant or a burst main, as drops that fly and fall back
+
+`createThrownDrops` of `rendering/water/thrown-drops.js`. Water thrown up as a fountain throws it: no smooth rod but a crowd of drops, close and white where they leave the nozzle, torn apart as they rise, slow at the top and falling back as beads, each splashing up small ones where it strikes. Every drop flies as a thrown thing does; the card works out where each is, so a hundred jets are one draw.
+
+```js
+import * as THREE from 'three';
+import { createThrownDrops } from 'roamwright/rendering/water/thrown-drops.js';
+
+const time = { value: 0 },
+  drops = createThrownDrops({ parent: new THREE.Group(), jets: [{ x: 0, y: 0.4, z: 0, speed: 6, rises: Math.PI / 2, foot: 0.4, thick: 0.08 }], time });
+time.value += 1 / 60; // each frame
+```
+
+**Gives back:** `mesh`, `count`, `dispose`. **Ends:** `dispose()`. **Costs:** One draw; four corners a drop.
+
 ## The windows, bands and piers of a school, an office, a hospital or a hall as data
 
 `planFront` of `geometry/premises/front-plan.js`. The front of a large building told as data: which windows it has in which storey, singly, in groups or as one long band, over one floor or two, sunk or flush; its piers, fins and bays; its foot and its crown. From that the holes in each of its walls are planned, the same for whoever draws the wall from the street, whoever draws the room behind it, and what stops a walker. Worker-safe.

@@ -25,10 +25,37 @@ import {
   SPRUCE_FORMS,
   THORN,
   THORN_FORMS,
+  TREE_KINDS,
   WILLOW,
 } from './tree-species.js';
 
 const VARIANT = 1013; // between the seed streams of a kind's variants
+
+/**
+ * One tree of a kind by its name, here or on a worker: the maples, ashes, pines and spruces of streets and lawns, and those of woods.
+ *
+ * ```js
+ * import { growKind } from 'roamwright/geometry/plants/plant-trees.js';
+ * import { partsGeometry } from 'roamwright/geometry/plants/foliage.js';
+ *
+ * const { near } = growKind('maple', { form: 1, greens: [0x7a2c2e, 0x8a3432, 0x6b2528] }); // a young one with leaves of copper red
+ * partsGeometry(near);
+ * ```
+ *
+ * @param {keyof typeof TREE_KINDS} name
+ * @param {{ form?: number, seed?: number, greens?: number[] }} [o] Which of its forms, counted round; another tree of the same form; and its leaves' colours, sRGB, in place of its own.
+ * @returns {{ near: object, far: object }} Parts for `partsGeometry`, its foot at the origin, y up.
+ * @throws {TypeError} In one line, for a kind there is not.
+ */
+export function growKind(name, { form = 0, seed = 0, greens } = {}) {
+  if (!Object.hasOwn(TREE_KINDS, name))
+    throw new TypeError(`growKind: there is no tree "${name}", only: ${Object.keys(TREE_KINDS).join(', ')}`);
+  const { species, forms, stream } = TREE_KINDS[name],
+    grown = { ...species, ...forms[form % forms.length] },
+    { near, far } = growTree({ ...grown, ...(greens && { leaf: { ...grown.leaf, greens } }) }, seed + stream + form * VARIANT);
+  return { near, far };
+}
+
 /**
  * The kit's trees, each kind grown (tree-grow.js) from its species' numbers (tree-species.js) and the world's seed.
  * @param {object} [o]

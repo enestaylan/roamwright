@@ -21,7 +21,7 @@ export const SURFACE = Object.freeze({
   metal: 5,
   asphalt: 6,
   flags: 7,
-  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3
+  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in fans laid as scales where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
   marking: 10,
   felt: 11,

@@ -8,6 +8,8 @@
 
 import * as THREE from 'three';
 import { TRS } from '../../geometry/builder/primitives.js';
+import { geometryOfParts, partsGeometry } from '../../geometry/plants/foliage.js';
+import { growKind } from '../../geometry/plants/plant-trees.js';
 import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
@@ -38,8 +40,26 @@ const onPage = far =>
 
 /**
  * A kind of tree: whole, and in a lighter form.
- * @typedef {{ near: THREE.BufferGeometry, far: THREE.BufferGeometry }} TreeKind
+ * @typedef {{ near: THREE.BufferGeometry, far: THREE.BufferGeometry, row?: object }} TreeKind With its picture (`row`), if that was taken where it was grown.
  */
+
+/**
+ * A kind of tree that a world's workers grow (`worldJobs`), with its picture: the page has nothing long to do.
+ *
+ * @param {{ pooled: () => boolean, run: (job: string, input: object) => Promise<object> } | null} workers The world's; without any, or where the page has none, the page grows it.
+ * @param {string} name As `growKind` takes it. @param {{ form?: number, seed?: number, greens?: number[] }} [told]
+ * @returns {() => TreeKind | Promise<TreeKind>} One of the `kinds` of {@link standPlaceTrees}.
+ */
+export const grownTreeKind = (workers, name, told) =>
+  workers?.pooled()
+    ? async () => {
+        const { near, far, row } = await workers.run('grown tree', { name, ...told });
+        return { near: geometryOfParts(near), far: geometryOfParts(far), row };
+      }
+    : () => {
+        const { near, far } = growKind(name, told);
+        return { near: partsGeometry(near), far: partsGeometry(far) };
+      };
 
 /**
  * Stand a place's trees: those that were measured, and the woods made up on its open ground.
@@ -47,7 +67,7 @@ const onPage = far =>
  * @param {object} options
  * @param {THREE.Object3D} options.parent - Where the meshes are added.
  * @param {THREE.PerspectiveCamera} options.camera - The viewer.
- * @param {(TreeKind | (() => TreeKind))[]} options.kinds - The trees of the country, or functions that grow them, called a frame apart.
+ * @param {(TreeKind | (() => TreeKind | Promise<TreeKind>))[]} options.kinds - The trees of the country, or functions that grow them, called a frame apart, or have a worker do it (`grownTreeKind`).
  *   A wood is mostly of one kind, those that stand beside each other in this list mixing most; a measured tree is of the first.
  * @param {THREE.Material} options.material - What they are drawn with.
  * @param {number} [options.seed=0] - Their turns and shades.
@@ -90,9 +110,9 @@ export function standPlaceTrees(place, { parent, camera, kinds, material, seed =
   }
   // The kinds and their pictures: the only long steps there are, each in a frame of its own.
   async function grownKinds() {
-    const forms = await overFrames(grow());
+    const forms = await Promise.all(await overFrames(grow()));
     // seen from so far off that the lighter form is as good a sitter
-    return { forms, rows: await Promise.all(forms.map(({ far }) => bakeRow(far))) };
+    return { forms, rows: await Promise.all(forms.map(({ far, row }) => row ?? bakeRow(far))) };
   }
   function* stand({ forms: grown, rows }, asked) {
     const group = new THREE.Group(), // the meshes of the cells, which the level of detail takes out again

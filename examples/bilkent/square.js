@@ -11,7 +11,7 @@ import { LEVELS } from './levels.js';
 export const STATUE = { x: -30.3, z: 28.3, y: 0.48 };
 
 const level = name => LEVELS.find(each => each.name === name),
-  FANS = { surface: 'setts', colour: 0x9c948b, seed: 2, wear: 0.45, group: 'paving' },
+  FANS = { surface: 'setts', colour: 0x9c948b, seed: 4, wear: 0.45, group: 'paving' },
   BAND = { surface: 'granite', colour: 0xb09d92, wear: 0.35, group: 'paving' },
   GREY = { width: 0.45, surface: 'granite', colour: 0x8d8c88, wear: 0.4 };
 
@@ -77,7 +77,7 @@ export function squareBasins() {
     ring = (count, r, high) =>
       Array.from({ length: count }, (_, i) => {
         const turn = (i / count) * 2 * Math.PI;
-        return { x: x + Math.cos(turn) * r, z: z + Math.sin(turn) * r, high, thick: 0.05 };
+        return { x: x + Math.cos(turn) * r, z: z + Math.sin(turn) * r, high, thick: 0.05, drops: 380 };
       });
   return [
     {
@@ -95,12 +95,12 @@ export function squareBasins() {
       rise: 0.4,
       depth: 0.5,
       rim: GREY,
-      jets: [{ x: -30.8, z: 49.8, high: 0.35, thick: 0.16 }],
+      jets: [{ x: -30.8, z: 49.8, high: 0.45, thick: 0.16, drops: 320 }],
     },
     { points: readMapLine(WATERS.channel), y: level('walk').y, rise: 0.1, depth: 0.25, rim: { ...GREY, width: 0.25 } },
     {
       ...{ points: roundOutline(x, z, 6.1), y: level('science').y, rise: 0.4, depth: 0.55, rim: GREY },
-      jets: [...ring(6, 2.3, 1.9), { x, z, high: 3.2, thick: 0.08 }],
+      jets: [...ring(6, 2.3, 1.9), { x, z, high: 3.2, thick: 0.08, drops: 700 }],
     },
   ];
 }
