@@ -18,6 +18,7 @@
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { buildFrom } from './barrel-kind.js';
+import { CAFE } from './cafe-kinds.js';
 import { CAMP } from './camp-kinds.js';
 import { CARRIED } from './carried-kinds.js';
 import { CLOTH } from './cloth-kinds.js';
@@ -71,6 +72,7 @@ export const THINGS = {
   ...STOCKED,
   stall: STREET.stall,
   ...LIGHTS,
+  ...CAFE,
   ...CAMP,
   ...CARRIED,
   ...COOKSHOP,

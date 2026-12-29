@@ -2,7 +2,13 @@
  * A land's roads indexed in square cells, for what must keep off them (a meadow's tufts, field walls) and what stands back from them
  * (a village's houses): built once for a land and kept while it stands.
  *
+ * ```js
+ * const onRoad = indexRoads([{ pts: [[-50, 0], [50, 0]], w: 6 }]);
+ * const taken = onRoad(12, 4, 2); // within two metres of the road's edge
+ * ```
+ *
  * @level part
+ * @need to know at once whether a place lies on a road, for grass, walls and houses that keep off
  * @module
  */
 

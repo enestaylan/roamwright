@@ -4,7 +4,15 @@
  * pooled stains and forest-floor leaf/needle litter, and meshes gathered patches together with
  * instanced loose stones and droppings.
  *
+ * ```js
+ * const { drape, groundPatches } = createGroundDrape();
+ * const patches = groundPatches();
+ * await drape(patches, { x0: 0, z0: 0, Y: groundAt }, mulberry32(23), 0, 6, 8, 5, [0.42, 0.36, 0.28]); // its middle, its breadth and depth, its colour
+ * patches.mesh(scene);
+ * ```
+ *
  * @level part
+ * @need a patch of trodden earth, mud or a stain laid over the ground
  * @module
  */
 

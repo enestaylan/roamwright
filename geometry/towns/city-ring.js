@@ -4,7 +4,12 @@
  * optional perimeter curtain wall with bastion towers and avenue gates into transferable typed
  * arrays (`cityRingArrays`) or a Three.js `BufferGeometry` (`cityRingGeometry`).
  *
+ * ```js
+ * const ring = createCityRing({ seed: 7, innerRadius: 120, outerRadius: 280, blockSpacing: 40 });
+ * ```
+ *
  * @level place
+ * @need a city that goes on to the horizon round the part I built
  * @module
  */
 import * as THREE from 'three';

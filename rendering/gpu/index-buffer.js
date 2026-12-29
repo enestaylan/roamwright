@@ -1,7 +1,12 @@
 /**
  * Moves triangles' vertex numbers from one place on the graphics card to another without bringing them back to the page.
  *
+ * ```js
+ * const moveIndices = createIndexOffsetter(renderer); // (source, target, from, to, count, vertexOffset)
+ * ```
+ *
  * @level matter
+ * @need triangles moved about within the card's memory
  * @module
  */
 

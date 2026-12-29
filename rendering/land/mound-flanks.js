@@ -5,7 +5,15 @@
  *
  * It reads `street` (the plan of a town laid out, alpha within its walls), `telK` (how much of the place is a tel), `base` (the ground's
  * colour), `gWN` (its normal), `d2` (its middle grain), `land` (1 on dry ground) and `uLaid` (`LAID_MESH` in `sheet-ground.js`).
+ *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + MOUND_FLANKS);
+ * };
+ * ```
+ *
  * @level matter
+ * @need rubble on the steep sides of a town's mound
  * @module
  */
 

@@ -21,7 +21,10 @@ const PAINTS = [
   [0x635249, 0xbe943d, 0x4e6671, 0x84a194],
 ];
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what a studio, a workshop and an exhibition have, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const STUDIO = {
   draftingTable: { title: 'Drafting table', recipe: { table: { part: draftingTable } } },
   frameEasel: {

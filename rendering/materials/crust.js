@@ -1,11 +1,18 @@
 /**
  * Ground that has dried and cracked into plates, as a part of a shader.
  *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + crustGLSL); // `crustCracks`
+ * };
+ * ```
+ *
  * @level matter
+ * @need a dried lake or mud that has cracked into plates
  * @module
  */
 
-// Derivative-filtered drying plates. Coordinates count plates and warp is a smooth signed vector.
+/** Derivative-filtered drying plates. Coordinates count plates and warp is a smooth signed vector. */
 export const crustGLSL = /* glsl */ `
       // a cell's number is wrapped before it is hashed: far from the world's middle it ran to tens of thousands, sin() was asked
       // for the sine of millions, and a graphics card that takes sines quickly and roughly (iOS) laid the cells out in fans and rows

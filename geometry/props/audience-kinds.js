@@ -16,7 +16,10 @@ const OF_ITS_ROW = { wide: null, radius: null },
   AT_DESK = { part: tipSeats, deep: 0.4, high: 0.44, back: -0.255, sit: 0.08, tipped: 0 },
   WRITING = { part: rowDesk, deep: 0.4, high: 0.75, out: 0.335 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what an audience and whoever speaks to it have, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const AUDIENCE = {
   foldingSeats: {
     takesRoom: ({ wide = 2.2 }) => ({ wide: wide + 0.08, deep: 0.56, high: 0.85 }),

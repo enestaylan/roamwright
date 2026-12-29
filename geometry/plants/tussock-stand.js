@@ -3,7 +3,14 @@
  * hollows where water lies longest and thin on the rises, several plants of unlike age and height about an old one, and a few
  * stragglers beyond. Worker-safe.
  *
+ * ```js
+ * const strewn = instanceArrays(200);
+ * for (let i = 0; i < 200; i++) strewn.matrices.set(new THREE.Matrix4().makeTranslation(i % 20, 0, i / 20).elements, i * 16);
+ * const { matrices } = gatherTussocks(strewn, { noise: createNoise(3).vnoise, ground: groundAt });
+ * ```
+ *
  * @level place
+ * @need bunch grass of dry open land, in patches with bare ground between
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

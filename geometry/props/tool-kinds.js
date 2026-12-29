@@ -2,7 +2,12 @@
  * The engine's tools and weapons and whatever else a hand holds, each a recipe of parts (tool-parts.js, held-parts.js) and how it is
  * carried. `buildTool` (build-tool.js) builds one of these, or a world's own (`defineKind('tool', name, row)`, runtime/kinds/kinds.js).
  *
+ * ```js
+ * buildTool(into, { ...TOOLS.spear, title: 'A long spear' }); // or by its name: buildTool(into, 'spear')
+ * ```
+ *
  * @level whole
+ * @need the list of all swords, axes, spears, bows and other things a hand can hold
  * @module
  */
 import { arrowHead, fletching } from './arrow-parts.js';

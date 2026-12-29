@@ -11,7 +11,12 @@
  * bones. Metres, seconds and radians; the tables (ground-ways.js) are in figure units (a person 1.8 m tall), so one of another
  * size goes as their own length has it.
  *
+ * ```js
+ * const change = new GroundChange(); // one for each person
+ * ```
+ *
  * @level part
+ * @need how the hands, the knees and the head go when somebody gets up off the floor
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

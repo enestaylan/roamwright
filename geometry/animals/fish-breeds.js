@@ -7,7 +7,12 @@
  * of 2025; 83 to 95 soft rays in its anal fin: FishBase. The shark's pectoral fins, 18 to 21 parts of its length: the FAO catalogue.
  * The rest is estimated from photographs.
  *
+ * ```js
+ * const pike = { ...SHOALER, id: 'pike' }; // the snout at z = 1, the tips of the tail at -1
+ * ```
+ *
  * @level part
+ * @need a shark, a catfish or a shoal's small fish, or numbers for a fish of my own
  * @module
  */
 

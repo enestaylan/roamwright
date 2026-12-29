@@ -42,6 +42,7 @@ const TRIES = 30, // for each tree
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
+ * @param {() => (THREE.DirectionalLight | null | undefined)} [options.sun] The light whose shadows they cast, `() => sky.sun`: fewer are then drawn into its map (`standPlaceTrees`).
  * @param {object | Function | null} [options.wind=null] The wind they stand in, or what gives it, as `createTreeMaterial` takes it; they stand still without one.
  * @returns {{ update: (seconds?: number) => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
  *   frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many
@@ -61,6 +62,7 @@ export function standWorldTrees({
   seed = 0,
   workers = null,
   wind = null,
+  sun,
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
@@ -103,6 +105,7 @@ export function standWorldTrees({
       material,
       seed,
       workers,
+      sun,
     },
   );
   return {

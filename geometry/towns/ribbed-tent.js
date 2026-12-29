@@ -2,7 +2,12 @@
  * A long low tent over pairs of half-arches that stop short of meeting: bent poles, bone or whale rib, with worn cloth laid from
  * one to the next, a peak over the gap, one end closed and the other open.
  *
+ * ```js
+ * buildRibbedTent({ wood: into, cloth: into }, mulberry32(4), { length: 12, width: 7 });
+ * ```
+ *
  * @level whole
+ * @need a long tent of worn cloth over bent poles or whale ribs
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

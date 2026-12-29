@@ -7,7 +7,13 @@
  * the head over it, for the people near the eye only. Each looks at where the others stood on the last step, so the order they are
  * moved in does not matter, and nothing is allocated as it runs.
  *
+ * ```js
+ * const company = createCrowdCompany();
+ * company.begin(seconds, dt, eye.x, eye.z, true); // each frame, before its people are placed
+ * ```
+ *
  * @level place
+ * @need a crowd that makes way for the visitor and looks up as he passes
  * @module
  */
 import { sineHash } from '../../math/numbers/random.js';

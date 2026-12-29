@@ -1,7 +1,13 @@
 /**
  * The stylesheets of a graph: of the drawing alone (`graph-view.js`), and of the page round it (`graph-page.js`). They take their colours from the look every page of a world shares (`page-theme.js`), so a world recolours them with `theme`, or by setting `--rw-*`.
  * @module
+ *
+ * ```js
+ * addGraphViewStyle(document);
+ * ```
+ *
  * @level page
+ * @need the look of a graph of people and places, drawn in a page
  */
 
 import { addPageStyle, themed } from '../pages/page-theme.js';

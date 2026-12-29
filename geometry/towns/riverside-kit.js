@@ -6,7 +6,15 @@
  * (`RiversidePlan`), a town's kit is filled: what reads from afar in its `stone`, near detail in its `wood`, the decks one
  * walks on in its walk floors. Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const { hut, netFrame, stiltShack } = createRiversideKit();
+ * hut(city, mulberry32(7), -10, 20, 0); // at (u, v) of the town's frame, turned by nothing
+ * netFrame(city, mulberry32(8), -10, 32, 0.1);
+ * stiltShack(city, mulberry32(9), 10, 18, 2.4, 0.3); // its deck at 2.4 m
+ * ```
+ *
  * @level place
+ * @need a fishing village's shore: huts, drying nets, shacks on stilts and plank ways
  * @module
  */
 

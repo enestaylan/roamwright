@@ -1,7 +1,14 @@
 /**
  * Old window glass: small panes in lead, each a little uneven.
  *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + quarryGlass);
+ * };
+ * ```
+ *
  * @level matter
+ * @need old windows of small panes in lead
  * @module
  */
 

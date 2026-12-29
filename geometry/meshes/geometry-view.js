@@ -29,7 +29,9 @@ function releaseRetainedArrays() {
   retainedArrays = null;
 }
 
-// Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
+/**
+ * Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
+ */
 function releaseArray() {
   if (!this.array) return;
   this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
@@ -97,12 +99,12 @@ function releaseUploadedGeometryBuffer(attr, isIndex) {
   else if (!globalThis.__roamwrightRetainPositions) attr.array = null;
 }
 
-// The callback of a geometry's points: their array goes, and where the card keeps them is remembered.
+/** The callback of a geometry's points: their array goes, and where the card keeps them is remembered. */
 function releasePositionArray() {
   releaseUploadedGeometryBuffer(this, false);
 }
 
-// The same for a geometry's index.
+/** The same for a geometry's index. */
 function releaseIndexArray() {
   releaseUploadedGeometryBuffer(this, true);
 }

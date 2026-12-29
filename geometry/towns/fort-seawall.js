@@ -4,7 +4,13 @@
  * fire-basket lighthouses flanking every harbour mouth or ending a straight mole.
  * Worker-safe.
  *
+ * ```js
+ * const { moleRun } = createSeawall();
+ * moleRun(city, mulberry32(4), 0, { pts: [[0, 0], [0, -60]], top: 3 }, [0.45, 0.4, 0.3]); // from the shore out, its top 3 m over the sea
+ * ```
+ *
  * @level place
+ * @need moles that close a harbour against the sea, with a light at the mouth
  * @module
  */
 

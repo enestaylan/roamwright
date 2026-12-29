@@ -32,6 +32,8 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {number} [o.hour=12] The hour the page begins at.
  * @param {object} o.crowds How they are dressed: the options of `dressedPeople`, and `clothes`, the colours of their clothes.
  * @param {(groundAt: (x: number, z: number) => number, line: object | null) => object[]} [o.outdoors] Who is out of doors: options of `createPlacePeople`, a part of the place each. `line` is what `startLine` gave.
+ * @param {(groundAt: (x: number, z: number) => number, hour: number) => object[]} [o.games] Who plays out of doors: movers of their own, as `createTagGame` and `createCourtGame` give them, each with
+ *   `seen`, metres past them to which they are drawn.
  * @param {import('../../motion/towns/house-people.js').HouseWithPeople[]} [o.houses=[]] The houses with people in them and behind their counters; the world's worker does `houseJobs` of them.
  * @param {{ posts: object[], seed?: number, seen?: number }[]} [o.posts=[]] Who works out of doors (`createPosts`), and metres past them to which they are drawn: 160, unless given.
  * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
@@ -41,7 +43,18 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @returns {{ people: object, show: (world: object, uniforms: object) => { line: object | null, ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
  *   `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit.
  */
-export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], posts = [], beasts = [], without = [], startLine, showLine }) {
+export function createPlaceLife({
+  hour = 12,
+  crowds,
+  outdoors,
+  games,
+  houses = [],
+  posts = [],
+  beasts = [],
+  without = [],
+  startLine,
+  showLine,
+}) {
   const { clothes, ...dressed } = crowds;
   let [line, buses, everybody] = [null, null, []],
     giveWorkers;
@@ -53,11 +66,16 @@ export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], post
     line = startLine?.(groundAt, onFoot) ?? null;
     everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ free, waitsFor: line?.isDriven, ...options, hour }));
     const behind = housePosts(houses),
-      working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
-        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, free, hour, ...told }), seen }),
+      working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN, inRooms: true }] : [])].map(
+        ({ seen = POSTS_SEEN, inRooms = false, ...told }) => ({
+          ...createPosts({ heightAt: groundAt, free, hour, ...told }),
+          seen,
+          inRooms,
+        }), // (the rooms' lamps light who is behind a counter)
       );
     return [
       ...everybody,
+      ...(games?.(groundAt, hour) ?? []),
       ...createHousePeople(houses, { workers, hour }),
       ...houses.flatMap(({ plan, games = [] }) => houseGames(plan, games, hour)),
       ...working,

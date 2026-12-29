@@ -15,6 +15,7 @@
  * ```
  *
  * @level place
+ * @need layouts for classrooms, laboratories and offices that I can change before furnishing a room
  * @module
  */
 

@@ -25,7 +25,7 @@ import { acrossAt, alongAt, beam, jointOn, turned, uprightAt, within, woodOf } f
 export const MACHINE_STUFFS = Object.freeze({ wood: 0x7a6a56, iron: 0x3f3f42, rope: 0x9a8a66, stone: 0x8a8275 });
 const { wood: WOOD, iron: IRON, rope: ROPE, stone: STONE } = MACHINE_STUFFS;
 
-/** The ways out of a joint that looks down, up, or to +x and -x. */
+/** The ways out of a joint: `DOWN`, `UP`, to +x (`LEFT`), to -x (`RIGHT`) and to -z (`BACK`). */
 export const DOWN = new Matrix4().makeRotationX(Math.PI / 2),
   UP = new Matrix4().makeRotationX(-Math.PI / 2),
   LEFT = new Matrix4().makeRotationY(Math.PI / 2),

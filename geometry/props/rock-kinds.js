@@ -15,7 +15,10 @@ import { GROWTH } from './growth-kinds.js';
 import { ledgedStone, stone, stones } from './rock-parts.js';
 import { spread } from './spread.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>} Rock as it lies about, and as people have set it up. */
+/**
+ * Rock as it lies about, and as people have set it up.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ */
 export const ROCK = {
   boulder: { title: 'Boulder', usual: { wide: 1.4 }, recipe: { stone: { part: stone } } },
   rock: { title: 'Broken rock', usual: { wide: 1.1, made: 'broken' }, recipe: { stone: { part: stone } } },

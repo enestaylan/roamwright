@@ -5,7 +5,12 @@
  * to the next, and a line of letters that runs. One function gives the colour of a place of a picture at a time; the screens draw with it
  * (`screens.js`), and the light they throw is reckoned with it (`screen-light.js`), so both always show the same.
  *
+ * ```js
+ * const { length } = SCREEN_SHOTS;
+ * ```
+ *
  * @level matter
+ * @need something that moves on the screens of a town of today
  * @module
  */
 

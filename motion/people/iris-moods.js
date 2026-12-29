@@ -2,7 +2,13 @@
  * Eyes whose colour goes with their owner's mood: a colour for each mood that has one, eased from one to the next. The face's pose
  * (figure-head.js) turns it and the flesh's material takes it in the place of the iris's own (rendering/materials/person-skin.js, `uIris`).
  *
+ * ```js
+ * const iris = createIrisMoods({ calm: 0x5a7a9a, anger: 0xc04020 });
+ * iris.ease('anger', dt); // each frame; `iris.tint` is the colour
+ * ```
+ *
  * @level part
+ * @need eyes that change colour as somebody grows angry
  * @module
  */
 import { SRGB2LIN } from '../../math/numbers/color.js';

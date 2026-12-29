@@ -5,7 +5,20 @@
  * port's fort (one corner tower, barracks, a well and trough, lamps at the doors and two watch fires). Every piece goes
  * through the caller's town-house placer and wall, gateway and prop builders, so a world keeps its own houses and colours.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [], keep: { u: 0, v: 100, w: 90, d: 80, col: 0xd0c0a0, dome: 0x5080a0 } },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const houses = createTownHouses({ houseKit: createHouseKit({ shapes: createUnitShapes() }) }),
+ *   placed = [];
+ * const { palaceHouse } = createTownPalace({
+ *   ...{ placeHouse: (kit, random, u, v, spec) => placed.push({ u, v, ...spec }), pick: pickR, props: {} },
+ *   palette: { fired: [0xb08050, 0xa07048], domes: [0x5080a0], timber: [0x604020] },
+ * });
+ * palaceHouse(town, mulberry32(3), 0, 10, { w: 30, d: 20, n: 2 }); // one of its halls, ten metres behind the keep's middle
+ * ```
+ *
  * @level place
+ * @need a palace, a keep or a fort for whoever rules a town
  * @module
  */
 

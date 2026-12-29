@@ -6,7 +6,13 @@
  * for it (`nearDetailAt`). Once the visitor has long been far away they are let go, and built again on the next approach. A place only
  * names how its near meshes are made (`buildOnApproach`).
  *
+ * ```js
+ * const approach = createSettlementApproach({ camera, ground: groundAt, standing: land => land === 'world' });
+ * approach.approachTick(); // each frame; `buildOnApproach` tells it of a town
+ * ```
+ *
  * @level place
+ * @need a town that is built in detail only when somebody heads for it
  * @module
  */
 

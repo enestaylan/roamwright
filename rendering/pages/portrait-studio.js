@@ -3,7 +3,13 @@
  * URLs over a soft radial studio backdrop. Preserves and restores the actor's scene parent,
  * transform, visibility, LOD flags, and renderer target/clear state cleanly.
  *
+ * ```js
+ * const linear = new Uint8Array(4).fill(255);
+ * const seen = convertPortraitPixels(linear, 1, new Uint8ClampedArray(4)); // of one read back from the card
+ * ```
+ *
  * @level page
+ * @need a small picture of each person's face for a page
  * @module
  */
 import * as THREE from 'three';

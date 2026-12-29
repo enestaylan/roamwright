@@ -1,7 +1,13 @@
 /**
  * Pure sizing, texture discovery, and subtree inspection helpers for `pre-show.js`.
  *
+ * ```js
+ * const things = new THREE.Group().add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: texture })));
+ * const textures = collectSubtreeTextures(things);
+ * ```
+ *
  * @level part
+ * @need all the textures and shapes a part of the scene will send to the card
  * @module
  */
 

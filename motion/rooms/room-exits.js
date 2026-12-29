@@ -3,7 +3,13 @@
  * asks at a doorway goes out by that door, to where it leads, and one who asks anywhere else goes back the way they came. Pure:
  * no meshes and no page; it is told who the visitor is and says by which door they go.
  *
+ * ```js
+ * const { leave, roomExits } = createRoomExits({ visitor: player, eye: () => 1.6, space: () => 'cellar', playing: () => false, back() {} });
+ * leave(); // the key or the button that leaves a place
+ * ```
+ *
  * @level place
+ * @need a visitor who asks at a doorway to go out by it
  * @module
  */
 

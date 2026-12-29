@@ -41,13 +41,13 @@ test('no eye stands so far out of its socket that a ring lies under it', () => {
 });
 
 // The middle colour of a head's skin on the brow and the cheeks, linear.
-function skinOf(position, colour, count, eye, read) {
+function skinOf(position, colour, count, eye, read, part = null) {
   const sum = [0, 0, 0, 0];
   for (let i = 0; i < count; i++) {
     const [x, y, z] = [position[i * 3], position[i * 3 + 1] - eye[1], position[i * 3 + 2]].map(v => v * 1000),
       brow = Math.abs(x) < 34 && y > 36 && y < 50,
       cheek = Math.abs(x) > 24 && Math.abs(x) < 46 && y > -44 && y < -22;
-    if (z < 55 || !(brow || cheek)) continue;
+    if (z < 55 || !(part === 'cheek' ? cheek : brow || cheek)) continue;
     for (let k = 0; k < 3; k++) sum[k] += read(i, k, colour);
     sum[3]++;
   }
@@ -70,4 +70,15 @@ test('a face far off is as light as the same one near, and of the same colour', 
         `${skin.toString(16)}: ${off.map(v => v.toFixed(3))} beside ${close.map(v => v.toFixed(3))}`,
       );
   }
+});
+
+test('blood flushes a cheek, and it stays the skin that was given', () => {
+  const { buildBody } = createFigureBuilder({}),
+    skin = 0xe3b999,
+    given = [16, 8, 0].map(at => ((((skin >> at) & 255) / 255 + 0.055) / 1.055) ** 2.4),
+    { head, eyeP } = buildBody({ ...LOOK, skin }, 7, 0),
+    { position, color } = head.flesh,
+    near = skinOf(position, color, position.length / 3, eyeP, (i, k, c) => (c[i * 4 + k] / 255) ** 2, 'cheek'),
+    shares = near.map((v, k) => v / given[k]);
+  assert.ok(Math.min(...shares) / Math.max(...shares) > 0.93, `red, green and blue of the skin given: ${shares.map(v => v.toFixed(2))}`);
 });

@@ -2,7 +2,13 @@
  * The shape of mountain relief: the figures every range, escarpment and field of hills is given, and the landforms a world lays
  * out for them. `createMountainRanges` (`mountain-ranges.js`) builds a field from both.
  *
+ * ```js
+ * const range = { x: 200, z: -400, rx: 900, rz: 250, axis: 0.4, h: 600, rough: 0.8 };
+ * const [bearing, half, wide] = ellipseAxis(range); // its long axis
+ * ```
+ *
  * @level part
+ * @need a mountain range, an escarpment or hills where I want them on a land
  * @module
  */
 

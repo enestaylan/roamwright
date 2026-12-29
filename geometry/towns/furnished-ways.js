@@ -187,6 +187,8 @@ const BULKS = {
   cabinet: row => ({ ...cabinetSize(row), behind: 0 }),
   stop: ({ long = STOP_FORM.long, deep = STOP_FORM.deep }) =>
     long > 0 ? { wide: long, deep: 0.5, high: 2.3, behind: deep / 2 - 0.2 } : null,
+  binNiche: ({ wide = 2.3, deep = 1.15, high = 1.35 }) => ({ wide, deep, high, behind: 0 }),
+  kiosk: ({ wide = 2.5, deep = 1.7, high = 2.2 }) => ({ wide, deep, high, behind: 0 }),
   wayBoard: ({ wide = 1.7 }) => ({ wide: wide + 0.12, deep: 0.12, high: 1.8, behind: 0 }),
   wordPanel: ({ wide = 1, posts = 2 }) => (posts > 1 ? { wide, deep: 0.12, high: 1.8, behind: 0 } : null),
 };

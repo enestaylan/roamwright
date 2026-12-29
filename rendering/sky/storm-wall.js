@@ -3,7 +3,13 @@
  * downwind and torn by multi-scale drifting tiling noise, lit from sky and sun by day or night, with an inside-wall
  * dust-density readout for atmospheric thickening.
  *
+ * ```js
+ * const storm = createStormWall({ parent: scene, x: -700, z: -400, radius: 800, height: 260 });
+ * storm.update(seconds, 1);
+ * ```
+ *
  * @level part
+ * @need a sandstorm or a blizzard that comes over the horizon like a wall
  * @module
  */
 

@@ -5,7 +5,14 @@
  * berm skirt pushed out around the footprint, and pools a ring of standing water returned as a
  * still-water order (`{ mesh, mat: 'pool', shadow: false }`). Worker-safe.
  *
+ * ```js
+ * const from = into.count; // what was built before stays as it is
+ * into.box(10, 3, 0, 5, 6, 5, [0.3, 0.28, 0.25]);
+ * settleBuilder(into, { pivot: [10, 0, 0], depth: 0.6, axis: [0, 1], angle: 0.08, from });
+ * ```
+ *
  * @level part
+ * @need a house or a tower sunk and leaning, after it was built upright
  * @module
  */
 

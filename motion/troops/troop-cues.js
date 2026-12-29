@@ -2,7 +2,14 @@
  * A host's troops told what to do by a scene's timeline: march, fight, fall, rise, cheer, take a role, show, hide, or come out of a
  * gate one by one. The troops' records and their stepping are troop-director.js's; this only sets them going.
  *
+ * ```js
+ * const spec = { n: 12, wide: 4, gap: [1.1, 1.3], kind: 'spear', body: 'north', at: [0, 0], face: [0, 20] };
+ * const line = { name: 'line', spec, ...musterTroop(spec, mulberry32(4)), at: { x: 0, z: 0 }, yaw: 0, visible: true };
+ * applyTroopCue({ troops: { line } }, [2, 'cue', 'siege', 'go', 'line', 0, 30, 20], { x: 0, z: 0 }, 2); // to (0, 30) in 20 s
+ * ```
+ *
  * @level place
+ * @need a troop told by a film to march, fight, fall or cheer
  * @module
  */
 

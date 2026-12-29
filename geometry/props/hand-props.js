@@ -2,7 +2,12 @@
  * A horse's bit and saddle: things a hand is given that are no tools (props/tool-kinds.js), each a part with its grip at
  * the origin.
  *
+ * ```js
+ * looseSaddle(into, { at: new THREE.Matrix4().makeTranslation(0, 0.9, 0) });
+ * ```
+ *
  * @level whole
+ * @need a saddle off its horse, or a bit, to lie about or be held
  * @module
  */
 

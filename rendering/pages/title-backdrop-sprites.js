@@ -3,7 +3,12 @@
  * multi-octave 1D value noise, sky gradients, cumulus cloud banks, sunlit mountain ranges with
  * snow bands, and a finishing wash/veil for legible foreground typography.
  *
+ * ```js
+ * const cloud = createCanvasSprite(200, 80, (pen, wide, high) => pen.fillRect(0, 0, wide, high));
+ * ```
+ *
  * @level page
+ * @need clouds and mountains painted for a title's picture
  * @module
  */
 

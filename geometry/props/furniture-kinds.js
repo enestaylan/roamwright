@@ -30,7 +30,10 @@ const LEANS = 0.07, // metres
   withBack = ({ wide, deep, high }) => ({ wide, deep: deep + LEANS, high, back: deep / 2 + LEANS });
 const chairLegs = { part: legs, leg: 0.042, inset: 0, apron: 0.055, rails: 'box', thick: 0.03 };
 
-/** @type {Object<string, { title: string, usual?: object, takesRoom?: Function, recipe: object }>} What people sit on, eat from and keep their goods in. */
+/**
+ * What people sit on, eat from and keep their goods in.
+ * @type {Object<string, { title: string, usual?: object, takesRoom?: Function, recipe: object }>}
+ */
 export const FURNITURE = {
   table: {
     title: 'Table',

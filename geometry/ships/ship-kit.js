@@ -2,7 +2,15 @@
  * The ship kit: every vessel of a world built from a spec by the same hull, rig and fittings, near plank by plank or far as a
  * light hull of the same lines and colours. Plain geometry builders, so Web Workers and the page build the same arrays.
  *
+ * ```js
+ * const { shipParts } = createShipKit(),
+ *   cog = oneOf('cog', mulberry32(4)); // her hull, deck and sail each a shade of their own
+ * const near = shipParts(cog), // each stuff she is made of, as plain arrays
+ *   far = shipParts(cog, { far: true });
+ * ```
+ *
  * @level whole
+ * @need a ship or a boat, plank by plank from near and light from afar
  * @module
  */
 import * as THREE from 'three';

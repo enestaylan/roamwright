@@ -16,7 +16,10 @@ import { plankTop } from './plank-top.js';
 import { candle } from './small-parts.js';
 import { strungLine } from './strung-line.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what rooms for work and for guests have beside their chairs, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const WORKROOM = {
   meetingTable: { title: 'Table to meet at', recipe: { table: { part: shapedTable } } },
   paddedChair: {

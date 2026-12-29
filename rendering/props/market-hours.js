@@ -4,7 +4,19 @@
  * out of view or when the clock jumps, and nearby covered stalls are drawn in instanced meshes
  * pre-allocated with their space so shader programs warm behind the loading bar.
  *
+ * ```js
+ * const { kitNew, kitAt } = createHouseKit({ shapes: createUnitShapes() }),
+ *   { kitStatic, instancedOf } = createHouseKitMeshes();
+ * const { addStalls, updateMarkets } = createMarketHours({
+ *   ...{ camera, getFrame: () => frame, clockTurned: () => false, isOpen: rank => rank < 0.4 },
+ *   ...{ kitNew, kitAt, kitStatic, instancedOf },
+ * });
+ * addStalls([[10, 0, -10, 0.2], [25, 0, -12, -0.4]], { id: 'town', group: scene }); // x, y, z and the way each faces
+ * updateMarkets(); // each frame
+ * ```
+ *
  * @level place
+ * @need market stalls that are covered at night and opened in the morning
  * @module
  */
 import { stallCover as ropedCanvas } from '../../geometry/props/stall-cover.js';

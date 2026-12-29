@@ -281,7 +281,7 @@ export function signsOf(building) {
 // Leave room for the light fitting itself as well as the pool of light just below it.
 function lampSpace(room, covered, height) {
   if (!room.lamps) return [];
-  return lampPlaces(room, covered).map(({ x, z, long, wide }) => {
+  return lampPlaces(room, covered).map(({ x, z, long, wide, high = height }) => {
     const dx = Math.max(LAMP, long / 2),
       dz = Math.max(LAMP, wide / 2);
     return {
@@ -290,8 +290,8 @@ function lampSpace(room, covered, height) {
           [x - dx, z - dz],
           [x + dx, z + dz],
         ],
-        height - 0.4,
-        height + 1,
+        high - 0.4,
+        high + 1,
       ),
       isPassed: true,
     };
@@ -318,6 +318,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   const use = servedBy(room),
     style = { ...building.style.things, ...room.told.style },
     lid = ceilingOf(room),
+    lidAt = (x, z) => (room.lid ? room.lid.at(x, z) - room.y : lid),
     covered = ceilingParts(building, room, within),
     stretches = stretchesOf(building, room),
     hasStair = building.stairs.some(({ room: below, above }) => below === room.id || above === room.id),
@@ -343,7 +344,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   let higher;
   function supportAt(x, z) {
     const here = part => insidePolygon(part, x, z);
-    if (covered.some(here)) return lid;
+    if (covered.some(here)) return lidAt(x, z);
     if (!higher) {
       higher = [];
       for (const upper of building.rooms) {
@@ -351,10 +352,11 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
         const parts = ceilingParts(building, upper),
           height = upper.y + ceilingOf(upper);
         full.push(...lampSpace(upper, parts, height));
-        higher.push({ parts, height: height - room.y });
+        higher.push({ parts, height, lid: upper.lid });
       }
     }
-    return higher.find(({ parts }) => parts.some(here))?.height;
+    const over = higher.find(({ parts }) => parts.some(here));
+    if (over) return (over.lid?.at(x, z) ?? over.height) - room.y;
   }
 
   for (const [index, rule] of rules.entries()) {
@@ -397,7 +399,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
               : [y, y + Math.max(high, 0.02)],
         // (what stands along a wall takes the wall behind it too: nothing hangs there that one could not see)
         area = boxRound(lies && at === 'wall' ? [...corners, ...[-wide / 2, wide / 2].map(u => [x + u * cos - (back + OFF_WALL) * sin, z - u * sin - (back + OFF_WALL) * cos])] : corners, room.y + low + 0.001, room.y + top - 0.001); // prettier-ignore
-      if ((top > (tests.ceiling ?? lid) + 0.01 && !tests.climbs) || low < -0.01) return false;
+      if ((top > (tests.ceiling ?? lidAt(x, z)) + 0.01 && !tests.climbs) || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
       const before =
           lies && at !== 'door' && boxRound(CORNERS.map(([side, ahead]) => [side * (wide / 2 + SHOULDERS), ahead * (deep - back + PAST)]).map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), room.y + 0.1, room.y + 1.8), // prettier-ignore
@@ -539,7 +541,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       for (let i = 0; i < across; i++)
         for (let k = 0; k < down; k++) {
           const [x, z] = [x0 + ((x1 - x0) * (i + 0.5)) / across, z0 + ((z1 - z0) * (k + 0.5)) / down];
-          CEILING_SHIFTS.some(([dx, dz]) => isUnder(x + dx, z + dz) && put(x + dx, z + dz, 0, lid, {}, { hangs: true, isInside: true })); // prettier-ignore
+          CEILING_SHIFTS.some(([dx, dz]) => isUnder(x + dx, z + dz) && put(x + dx, z + dz, 0, lidAt(x + dx, z + dz), {}, { hangs: true, isInside: true })); // prettier-ignore
         }
     }
   }

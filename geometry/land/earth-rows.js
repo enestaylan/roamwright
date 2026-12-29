@@ -3,7 +3,13 @@
  * plain, a slope at the foot of a wall, a bank a road is carried on, a ridge along a line, a drift and a mound. `layEarthRows`
  * (earth-forms.js) lays the ground over them. Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const rows = rampRows({ from: [0, 0], to: [40, 0], wide: [8, 14], level: [8.5, 0.2], ground: groundAt });
+ * layEarthRows(into, rows, () => [0.22, 0.16, 0.1]);
+ * ```
+ *
  * @level part
+ * @need a siege ramp, a rampart, a barrow or a dune laid out on a land
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

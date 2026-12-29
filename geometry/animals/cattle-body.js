@@ -3,7 +3,13 @@
  * (cattle-anatomy.js) and what is laid on it: its eyes, ears and horns, its long hair, a caravan's load. Arithmetic only, so a pool's workers can
  * build it ahead of need. rendering/animals/animal-cattle-figure.js puts it on its skeleton.
  *
+ * ```js
+ * const [near, far] = atOnce(cattleSkinsWork('cow', [1, 0]));
+ * const shape = geometryOf(near);
+ * ```
+ *
  * @level part
+ * @need the body of a cow, a sheep, a goat or a camel made on a worker, near and far
  * @module
  */
 

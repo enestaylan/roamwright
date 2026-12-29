@@ -1,7 +1,13 @@
 /**
  * Coverage-preserving alpha mipmap generation and transparent-border colour dilation for foliage and cutout atlases.
  *
+ * ```js
+ * const leaf = new Uint8Array(4 * 4 * 4).fill(255);
+ * const sizes = buildCoveragePreservingMipmaps(leaf, 4, 4); // 4, 2 and 1 texels wide
+ * ```
+ *
  * @level matter
+ * @need leaves and grass that do not grow thin far away
  * @module
  */
 
