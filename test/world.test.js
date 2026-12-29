@@ -605,7 +605,7 @@ function fileOf(call, folders) {
     createSettings: 'runtime/pages/settings-panel',
     createControlsPanel: 'runtime/pages/key-guide',
     createKeyGuide: 'runtime/pages/key-guide',
-    createPageButtons: 'runtime/pages/page-buttons',
+    hudButtons: 'runtime/visitor/hud-buttons',
   };
   assert.ok(names[call], call);
   return names[call];

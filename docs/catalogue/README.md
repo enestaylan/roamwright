@@ -1212,7 +1212,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [an arrival behind the dark whose first view is spread over frames](world.md#an-arrival-behind-the-dark-whose-first-view-is-spread-over-frames): `movesPeople`
 - [another sky on another day: clear, veiled, a broken deck, tall heaps](world.md#another-sky-on-another-day-clear-veiled-a-broken-deck-tall-heaps): `createSkyKinds`
 - [buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet](world.md#buildings-of-a-plans-kind-that-nobody-goes-into-neighbours-a-skyline-of-a-campus-what-is-not-told-from-within-yet): `standClosedHouses`
-- [buttons on the page for what the keys do](world.md#buttons-on-the-page-for-what-the-keys-do): `createPageButtons`
+- [buttons on the page for what the keys do](world.md#buttons-on-the-page-for-what-the-keys-do): `pageButtonsHtml`
 - [clouds whose shadows lie under them](world.md#clouds-whose-shadows-lie-under-them): `createCloudField`
 - [clouds with depth for a few thousand pixels a frame](world.md#clouds-with-depth-for-a-few-thousand-pixels-a-frame): `createCloudDome`
 - [far shadows and the open sky's shade drawn by turns, never two in a frame](world.md#far-shadows-and-the-open-skys-shade-drawn-by-turns-never-two-in-a-frame): `createShadeTurns`

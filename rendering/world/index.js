@@ -2,6 +2,8 @@
 
 export { createWorld } from './world.js';
 export { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
+export { joinWorldEdges, layWorldEdges } from './world-edges.js';
+export { standOnStage } from './world-stage.js';
 export { PAGE_WORDS, createWorldPage } from './world-page.js';
 export { FILM_WORDS, createWorldFilms, raiseWorldStage } from './world-films.js';
 export { standHomes } from './world-homes.js';

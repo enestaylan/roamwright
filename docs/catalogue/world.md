@@ -487,15 +487,13 @@ standClosedHouses({ plans: [shed], kit, parent: scene });
 
 ## Buttons on the page for what the keys do
 
-`createPageButtons` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
+`pageButtonsHtml` of `runtime/pages/page-buttons.js`. A column of small buttons at the page's left edge, one for each thing a key opens, so that a visitor with only fingers has them too. On a low page they shrink until all of them fit.
 
 ```js
-import { PAGE_ICONS, createPageButtons } from 'roamwright/runtime/pages/page-buttons.js';
+import { PAGE_ICONS, pageButtonsHtml } from 'roamwright/runtime/pages/page-buttons.js';
 
-createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, press: () => {} }] });
+document.body.insertAdjacentHTML('beforeend', pageButtonsHtml([{ id: 'b-settings', name: 'Settings', key: 'O', icon: PAGE_ICONS.settings }]));
 ```
-
-**Gives back:** Hide it with `element.hidden`. **Ends:** `dispose()`.
 
 ## Clouds whose shadows lie under them
 
