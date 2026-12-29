@@ -7,7 +7,8 @@
  */
 import { AUDIENCE } from './audience-kinds.js';
 import { ENTRANCE } from './entrance-kinds.js';
-import { DEVOTION, SHOP } from './shop-kinds.js';
+import { DEVOTION } from './devotion-kinds.js';
+import { SHOP } from './shop-kinds.js';
 import { MONUMENT } from './monument-kinds.js';
 import { SPORT } from './sport-kinds.js';
 import { STUDIO } from './studio-kinds.js';

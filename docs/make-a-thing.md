@@ -698,7 +698,7 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 | To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup` |
 | To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                                                |
 | In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `footTable`, `highTable`, `tubChair`, `sortingBins`                                                                                                                |
-| In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                                                                                                                                                                                                  |
+| In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`, `frettedScreen`, `starRoundel`, `foldedPier`, `ringChandelier`, `bookRest`, `beadRow`                                                                                                                                           |
 | By a door of today        | `doormat`, `coolingBox`, `extinguisher`                                                                                                                                                                                                                                      |
 | In every room of today    | `windowBlind`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`                                                                                                                   |
 
@@ -719,6 +719,10 @@ Their parts, for things of your own:
 | `geometry/props/goods-shelves.js`  | `shelfGoods`, `displayShelves`                                                             |
 | `geometry/props/shop-parts.js`     | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine`          |
 | `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                |
+| `geometry/props/star-work.js`      | `frettedScreen`, `starRoundel`                                                             |
+| `geometry/props/folded-pier.js`    | `foldedPier`                                                                               |
+| `geometry/props/ring-lights.js`    | `ringChandelier`                                                                           |
+| `geometry/props/reading-rest.js`   | `bookRest`, `beadRow`                                                                      |
 | `geometry/props/doorside-parts.js` | `doormat`, `coolingBox`, `extinguisher`                                                    |
 | `geometry/props/window-blind.js`   | `windowBlind`                                                                              |
 | `geometry/props/service-parts.js`  | `ceilingHead`, `airGrille`, `wireDuct`, `airUnit`, `wasteBin`                              |

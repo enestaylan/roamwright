@@ -296,6 +296,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a floor of patterned stone in a temple, a hall or a tomb, whole or damaged](part.md#a-floor-of-patterned-stone-in-a-temple-a-hall-or-a-tomb-whole-or-damaged): `figuredFloor`
 - [a floor or a deck of planks that follows the ground under it](part.md#a-floor-or-a-deck-of-planks-that-follows-the-ground-under-it): `buildPlankedFloor`
 - [a floor that rises in rows, for a lecture hall, a cinema or a stand, with steps up its aisles](part.md#a-floor-that-rises-in-rows-for-a-lecture-hall-a-cinema-or-a-stand-with-steps-up-its-aisles): `rowsPlan`
+- [a folding rest for a book, or strings of beads on pegs](part.md#a-folding-rest-for-a-book-or-strings-of-beads-on-pegs): `bookRest`
 - [a folding stool or chair, or cloth slung between two rails](part.md#a-folding-stool-or-chair-or-cloth-slung-between-two-rails): `crossedLegs`
 - [a footpath that fades on rock, in a bog and at the water](part.md#a-footpath-that-fades-on-rock-in-a-bog-and-at-the-water): `createTrailWear`
 - [a frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters](part.md#a-frame-of-posts-and-braces-boards-for-a-wall-a-floor-or-a-lean-to-a-ladder-a-wrecks-splinters): `timberFrame`
@@ -365,8 +366,10 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a land or a place raised in a fixed order, part of it by workers](part.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers): `inTurn`
 - [a land's ground baked on every core](part.md#a-lands-ground-baked-on-every-core): `createLandBake`
 - [a land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge](part.md#a-lands-ground-read-from-its-sheet-desert-or-green-country-with-towns-tels-fields-rock-a-shore-and-what-lies-past-its-edge): `createSheetGround`
+- [a large chandelier: rings of globes or candles, or hoops of light, under a high ceiling](part.md#a-large-chandelier-rings-of-globes-or-candles-or-hoops-of-light-under-a-high-ceiling): `ringChandelier`
 - [a large mesh sent to the graphics card over several frames](part.md#a-large-mesh-sent-to-the-graphics-card-over-several-frames): `createHandOver`
 - [a lathe, a milling machine or a grinder for a machine shop](part.md#a-lathe-a-milling-machine-or-a-grinder-for-a-machine-shop): `turningLathe`
+- [a lattice or fretted screen, a folding screen, a grille of stars, or a round of stars on a wall](part.md#a-lattice-or-fretted-screen-a-folding-screen-a-grille-of-stars-or-a-round-of-stars-on-a-wall): `frettedScreen`
 - [a lean-to or a porch roofed with thatch, reeds or palm leaves](part.md#a-lean-to-or-a-porch-roofed-with-thatch-reeds-or-palm-leaves): `thatchSlope`
 - [a leg or an arm that ends where I say, with its knee or elbow pointing where I say](part.md#a-leg-or-an-arm-that-ends-where-i-say-with-its-knee-or-elbow-pointing-where-i-say): `limbTo`
 - [a leg, with a foot on it](part.md#a-leg-with-a-foot-on-it): `leg`
@@ -427,6 +430,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a picture on the browser's tab for a page or a world](part.md#a-picture-on-the-browsers-tab-for-a-page-or-a-world): `tabIcon`
 - [a picture that fits its page and no more pixels than the device can draw](part.md#a-picture-that-fits-its-page-and-no-more-pixels-than-the-device-can-draw): `createViewportSizer`
 - [a picture that keeps its frame rate on every device](part.md#a-picture-that-keeps-its-frame-rate-on-every-device): `createQualityFit`
+- [a pier or a column clad in folded panels, for a hall](part.md#a-pier-or-a-column-clad-in-folded-panels-for-a-hall): `foldedPier`
 - [a pilaster, a cornice or a beam seated in a cliff's face](part.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face): `wallSeat`
 - [a pillar of light over a place the visitor may go to](part.md#a-pillar-of-light-over-a-place-the-visitor-may-go-to): `createWaypointBeacons`
 - [a place along a canal, and which way it runs there](part.md#a-place-along-a-canal-and-which-way-it-runs-there): `canalSampleAt`

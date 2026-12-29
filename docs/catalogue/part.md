@@ -2237,6 +2237,20 @@ raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: t
 
 **Gives back:** The stretches between the aisles and the ways themselves, `from` and `to` as shares of half the breadth; `place` the point at a depth and a share.
 
+## A folding rest for a book, or strings of beads on pegs
+
+`bookRest` of `geometry/props/reading-rest.js`. Two small things by a place where people sit down and read or are quiet: a low rest of two crossed boards that holds an open book, and a row of pegs with strings of beads.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { beadRow, bookRest } from 'roamwright/geometry/props/reading-rest.js';
+
+const into = new GeometryBuilder();
+const { book } = bookRest(into, { high: 0.3 }); // an open book lies at `book`
+bookRest(into, { wide: 0.6, deep: 0.4, high: 1.05 }); // for one who stands and sings
+beadRow(into, { strings: 9 }); // its back at the wall
+```
+
 ## A folding stool or chair, or cloth slung between two rails
 
 `crossedLegs` of `geometry/props/folding-parts.js`. What folding seats are joined from: two pairs of legs that cross on a pin, and the cloth slung between their rails. A stool takes the legs and a seat, a chair has them run on into a back.
@@ -3228,6 +3242,20 @@ const { uniforms, shadowGLSL } = createCloudField(),
 
 **Gives back:** - `streets`, the atlas of its towns (`createStreetAtlas`); - `uniformsOf(sheet, { waterLevel, wind, dunes, isInner, fields })`, a sheet's own uniforms: the sea's level, the wind's direction `[x, z]`, a belt of `dunes` past its western edge (`{ z, within: [inner, outer], tone }`, `tone` in sRGB bytes), whether it lies past another sheet's edge and takes the outer land's look along its rims, and the fields' uniforms; - `material(uniforms, look)`, the material of a sheet or of a mesh laid on it: `key` (a different one for every look), `grain` (the soil's texture), `laid` (a name of ``tones` (`SHEET_TONES`), `flags` (`FLAGSTONES`), `wet`, how much darker the sea leaves its strand (0.5), `beddedStone`, `snowy`, `openPlain`, `beach` and `country` (`{ glsl, step, uniforms, drawWith ``); - `fill(uniforms, sheet)`, which packs a baked sheet into its maps once, and returns whether it did; - `readBorder(sheet, options)`, which gives the country past the edge the look of the land's border (`borderLook`).
 
+## A large chandelier: rings of globes or candles, or hoops of light, under a high ceiling
+
+`ringChandelier` of `geometry/props/ring-lights.js`. A chandelier of rings, one over another, hung on rods that gather under the ceiling: with small globes, with candles, or with one line of light round each ring.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { ringChandelier } from 'roamwright/geometry/props/ring-lights.js';
+
+const into = new GeometryBuilder(); // its joint is where it hangs
+ringChandelier(into, { wide: 9, rings: 3, apart: 0.7, drop: 8 }); // under the dome of a great hall
+ringChandelier(into, { wide: 1.4, rings: 2, apart: 0.35, drop: 2.2, of: 'candles' }); // in a manor
+ringChandelier(into, { wide: 1.8, rings: 1, drop: 1.6, of: 'strip', color: 0x2b2d2f }); // over a table of today
+```
+
 ## A large mesh sent to the graphics card over several frames
 
 `createHandOver` of `runtime/workers/hand-over.js`. Hands buffers to the graphics card a part at a time, so that a large mesh that has just been built does not hold the frame that first draws it.
@@ -3252,6 +3280,21 @@ const into = new GeometryBuilder();
 turningLathe(into, { wide: 2.4, metal: 0x4f6b5a }); // a long one, green
 uprightMill(into, { high: 1.9, table: 1.1 });
 postGrinder(into);
+```
+
+## A lattice or fretted screen, a folding screen, a grille of stars, or a round of stars on a wall
+
+`frettedScreen` of `geometry/props/star-work.js`. Work of straight bars and lines that cross into figures: a lattice screen of one leaf or of many that fold, and a round of stars for a wall.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { frettedScreen, starRoundel } from 'roamwright/geometry/props/star-work.js';
+
+const into = new GeometryBuilder();
+frettedScreen(into, { wide: 4, high: 1.6, leaves: 4, fold: 0.3 }); // stands folded, and by itself
+frettedScreen(into, { wide: 0.6, high: 0.9, pattern: 'diamond', each: 0.12 }); // the grille of a confessional
+frettedScreen(into, { wide: 2, high: 2, pattern: 'square', each: 0.25, foot: 0 }); // what a rose climbs up
+starRoundel(into, { wide: 1.2, points: 16, skip: 6 }); // its back at the wall, its middle at the joint
 ```
 
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
@@ -4122,6 +4165,20 @@ fit.startQuality();
 
 **Gives back:** `cardTime` is called round each drawn frame, `chooseQuality` when a visitor picks a preset by hand; `levelNow` is the level in use, a preset or one of the ladder's; `suggestedQuality` the preset Automatic draws with, and `recommendedQuality` what to tell a visitor would suit the device, which may be the one of `offers`; the rest starts, stops and reads the fit.
 
+## A pier or a column clad in folded panels, for a hall
+
+`foldedPier` of `geometry/props/folded-pier.js`. A pier clad in panels set in folds: its plan runs in and out along its front and its back, and its courses of panels stand a little off a dark core, so that every joint is a line of shadow.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { foldedPier } from 'roamwright/geometry/props/folded-pier.js';
+
+const into = new GeometryBuilder();
+foldedPier(into, { wide: 2, deep: 0.8, high: 9, folds: 4 }); // timber, in a hall of prayer or of music
+foldedPier(into, { wide: 1.2, deep: 0.5, high: 3.4, folds: 3, course: 0, of: 'iron', color: 0x8b8e91 }); // sheets as high as the storey
+foldedPier(into, { wide: 1.6, deep: 0.7, high: 7, folds: 3, spreads: 0.4, of: 'stone', color: 0xd8ccb4 }); // broader at its head
+```
+
 ## A pilaster, a cornice or a beam seated in a cliff's face
 
 `wallSeat` of `geometry/land/wall-seat.js`. Where a stone sits in a wall of the land: how far in the rock begins behind the length of a pilaster, a cornice or a beam's end, so that it goes into the wall all along and stands out of it evenly, however the wall leans and curves. `faceOpening` is for what is cut into it. Plain arithmetic.
@@ -4438,7 +4495,9 @@ rowedCarpet(into, { wide: 12, deep: 9.6, each: 1.2, places: 0.6 }); // rows with
 rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a runner down a corridor
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+wallNiche(into, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 }); // a head of small cells, tier over tier, in a surround that narrows upwards
 speakingSteps(into, { steps: 7 });
+speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
 ```
 
 ## A prisoner grown into a wall, a statue that struggles out of the stone, or a beast held by roots
