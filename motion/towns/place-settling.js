@@ -15,10 +15,8 @@ import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { drawnOf } from '../../math/numbers/random.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { footWay } from './pavement-ways.js';
+import { STANDING } from './seat-measures.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
-
-/** The ways to stay somewhere on one's feet. */
-export const STANDING = new Set(['talk', 'wait', 'phone']);
 
 /**
  * Where one stands to come to rest on a spot.
@@ -77,6 +75,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     figure.role = rest;
     figure.perch = spot.perch ?? 0;
     figure.table = spot.table ?? 0;
+    figure.tilt = spot.tilt ?? null;
     if (STANDING.has(rest)) return;
     figure.ax = spot.x;
     figure.az = spot.z;

@@ -79,7 +79,7 @@ function initCrowdMembers(list, tones, from, to, { space, groundAt, hash, beasts
   }
 }
 
-function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform }) {
+function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform, without }) {
   return {
     list,
     beasts,
@@ -90,6 +90,7 @@ function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, press
     range,
     kind,
     uniform,
+    without,
     space,
     hours: '',
     near: false,
@@ -119,6 +120,7 @@ function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, press
  * @param {boolean} [options.pressShadow=true] Whether group members cast shadows when rendered in the packed press tier.
  * @param {import('../../motion/crowds/crowd-kinds.js').People | null} [options.people=null] The row of its people, whose `pace` and `apart` its members take.
  * @param {string} [options.uniform=kind] Whose uniformed looks they wear (`geometry/people/crowd-dresser.js`), keeping their kind's bearing.
+ * @param {string[]} [options.without=[]] Looks, by name, that nobody among them has by chance: what is not worn where they are.
  * @returns {object} Registered crowd record.
  */
 export function registerCrowd(
@@ -137,13 +139,14 @@ export function registerCrowd(
     press = 0,
     pressShadow = true,
     uniform = kind,
+    without = [],
     people = null,
   },
 ) {
   if (!beasts) joinTalks(list);
   if (people) giveManner(list, people);
   initCrowdMembers(list, tones, 0, list.length, { space, groundAt, hash, beasts, shift: beasts ? 0 : crowdShift(hash, { cx: x, cz: z }) });
-  const crowd = makeCrowdEntry(list, x, z, range, kind, { beasts, space, press, pressShadow, uniform });
+  const crowd = makeCrowdEntry(list, x, z, range, kind, { beasts, space, press, pressShadow, uniform, without });
   crowds.push(crowd);
   return crowd;
 }
@@ -174,6 +177,7 @@ export async function registerCrowdPaced(
     press = 0,
     pressShadow = true,
     uniform = kind,
+    without = [],
     people = null,
     breathe = async () => {},
     slice = 1000,
@@ -187,7 +191,7 @@ export async function registerCrowdPaced(
     initCrowdMembers(list, tones, i, Math.min(list.length, i + step), { space, groundAt, hash, beasts, shift });
     if (i + step < list.length) await breathe();
   }
-  const crowd = makeCrowdEntry(list, x, z, range, kind, { beasts, space, press, pressShadow, uniform });
+  const crowd = makeCrowdEntry(list, x, z, range, kind, { beasts, space, press, pressShadow, uniform, without });
   crowds.push(crowd);
   return crowd;
 }

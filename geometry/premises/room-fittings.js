@@ -239,7 +239,7 @@ export const isFitted = (building, room) => {
  * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
  * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
+ *   `{ thing, x, y, z, yaw, desk, tipped }`, `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -278,6 +278,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           y: seat.y + frame.y,
           yaw: seat.yaw + frame.yaw,
           desk: deskOf(seat, made.tops),
+          tipped: !!seat.tipped,
         });
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },

@@ -132,3 +132,19 @@ test('who is told a look by its name has that, and works in the street by their 
   assert.ok(!STREET_TRADES.some(({ name }) => name === named({ role: 'walk', look: 'nobody here' })));
   assert.throws(() => tradesOf('juggler'), /Unknown trade/);
 });
+
+test('a look that is not worn at a place is nobody’s there by chance, but whose row names it', () => {
+  const today = todaysCrowd({ looks: wardrobeOf({ city: 'turkish' }) }),
+    { looks, dress } = createCrowdDresser({ looks: today.looks, byRole: today.byRole }),
+    everyone = group => {
+      const { lookOf } = dress({ kind: 'city', ...group });
+      return new Set(
+        today.byRole.walk.map((_, n) => looks[lookOf({ role: 'walk' }, 0, (_index, _salt, list) => list[n % list.length])][0]),
+      );
+    },
+    [some] = today.byRole.walk;
+  assert.ok(everyone({}).has(some));
+  const others = everyone({ without: [some] });
+  assert.ok(!others.has(some) && others.size > 3);
+  assert.equal(looks[dress({ kind: 'city', without: [some] }).lookOf({ role: 'walk', look: some }, 0, first)][0], some);
+});

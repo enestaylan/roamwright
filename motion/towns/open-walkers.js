@@ -26,6 +26,7 @@ import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { FROM_WALLS, createFootLayer, footNet } from './foot-net.js';
+import { stepOver } from './foot-steps.js';
 import { footPlace, footWay } from './pavement-ways.js';
 import { PARTIES, lookAbout, standingParty } from './standing-parties.js';
 import { createGaze, leadGaze, lookAlongRoad, lookAtGoods, lookBeside } from './street-gaze.js';
@@ -216,18 +217,15 @@ export function createOpenWalkers({
     footPlace(way, walker.gone + walking.ahead, spot);
     const [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
       off = Math.hypot(dx, dz),
-      before = figure.ground,
       paced = pace * dt;
     if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * 7);
     const moved = Math.min(paced, off);
     figure.ax += (dx / (off || 1)) * moved;
     figure.az += (dz / (off || 1)) * moved;
     walker.gone += off < walking.ahead * 1.2 ? paced : paced * 0.4;
-    figure.ground = heightAt(figure.ax, figure.az);
-    figure.travel += moved;
     figure.speed = pace;
     figure.talk = null;
-    const steep = moved > 1e-4 ? clamp((figure.ground - before) / moved, 0, 0.5) : 0;
+    const steep = stepOver(figure, moved, heightAt);
     walker.slowed += (1 / (1 + walking.uphill * steep) - walker.slowed) * Math.min(1, dt * 2);
   }
 
@@ -301,7 +299,13 @@ export function createOpenWalkers({
     const next = Math.min(1, way.x.length - 1),
       yaw = Math.atan2(way.x[next] - way.x[0], way.z[next] - way.z[0]);
     // (no two in step)
-    return figureOf(way.x[0], way.z[0], yaw, habit, { onGround: false, speed: pace, travel: random() * STRIDE, gaze: createGaze() });
+    return figureOf(way.x[0], way.z[0], yaw, habit, {
+      onGround: false,
+      footing: heightAt,
+      speed: pace,
+      travel: random() * STRIDE,
+      gaze: createGaze(),
+    });
   }
   for (let i = 0; i < count; i++) {
     const habit = drawnOf(walking.habits, random()),

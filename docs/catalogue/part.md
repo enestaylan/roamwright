@@ -8732,6 +8732,26 @@ settleToTalk(sitter, { phase: 1.2 });
 talkInTurn(sitter, 12.5, { phase: 1.2 }); // each frame, with the seconds of the scene
 ```
 
+## People who go round posts, walls, rails and benches
+
+`blocksOf` of `motion/towns/foot-blocks.js`. What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
+
+const blocks = blocksOf(
+  [
+    { points: [[0, 0], [0, 0.2], [6, 0.2], [6, 0]], y0: 0, y1: 1.1 }, // a wall of 6 m
+    ...layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 8, z1: 8 }, areas: [], flights: [{ from: [2, 5], to: [2, 2], y0: 0, y1: 0.9, width: 5, steps: 6, rail: { at: [0.5] } }] }).solids,
+  ],
+  { heightAt: () => 0 },
+); // `blocks` of `createPlacePeople`
+const heightAt = heightOnFloors(() => 0, [{ points: [[0, 5], [0, 8], [4, 8], [4, 5]], y0: -0.2, y1: 0.8, floor: true }]); // over a landing before a door: 0.8 at 2, 6
+```
+
+**Gives back:** One for a post, a row of them along what is longer, and along each side of what is broad. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`. Who is out of doors at which hour, and whether the visitor has just turned the clock.
@@ -8775,6 +8795,21 @@ settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
 ```
 
 **Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
+
+## People who sit on uneven ground, on steps and at edges, and never on air
+
+`spotsOnGround` of `motion/towns/spots-on-ground.js`. Fits the places where people come to rest to the ground as it lies there: whoever sits on a lawn leans with its slope, whoever sits on a step, a wall or a bench has their feet on what is before it, and a place that would hold somebody up in the air, half over an edge or inside a wall is left out.
+
+```js
+import { rowAlong } from 'roamwright/motion/towns/place-spots.js';
+import { spotsOnGround } from 'roamwright/motion/towns/spots-on-ground.js';
+
+const heightAt = (x, z) => (z > 0 ? 0 : 0.45); // a wall to sit on, whose edge runs along x
+const stays = rowAlong({ line: [[0, 0], [9, 0]], y: 0.45, back: 0.3, rest: 'ground' });
+const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their feet are on the ground before it
+```
+
+**Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
 
 ## People with four arms, or six
 
@@ -9675,7 +9710,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 

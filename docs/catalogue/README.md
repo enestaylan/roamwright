@@ -745,9 +745,11 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [paint, tattoos or a pattern on the skin of a body](part.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
 - [palms a flood takes, a wood a blast lays flat](part.md#palms-a-flood-takes-a-wood-a-blast-lays-flat): `createFallingTrees`
 - [people round a fire who talk with one another, without a crowd or a film](part.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film): `settleToTalk`
+- [people who go round posts, walls, rails and benches](part.md#people-who-go-round-posts-walls-rails-and-benches): `blocksOf`
 - [people who keep hours, and change places at once when the visitor turns the clock](part.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
 - [people who read, write, eat, lie on the grass, sit cross-legged, lean at a wall](part.md#people-who-read-write-eat-lie-on-the-grass-sit-cross-legged-lean-at-a-wall): `restPose`
 - [people who sit down, lie down and get up again](part.md#people-who-sit-down-lie-down-and-get-up-again): `standsBefore`
+- [people who sit on uneven ground, on steps and at edges, and never on air](part.md#people-who-sit-on-uneven-ground-on-steps-and-at-edges-and-never-on-air): `spotsOnGround`
 - [people with four arms, or six](part.md#people-with-four-arms-or-six): `growArms`
 - [people, beasts or machines of my world on its screens, posters and advertisements, moving](part.md#people-beasts-or-machines-of-my-world-on-its-screens-posters-and-advertisements-moving): `createScreenCast`
 - [places a land keeps as they are, off which its fields and its rain stay](part.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay): `createClearings`

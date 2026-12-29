@@ -32,6 +32,8 @@ const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
   NECK = [1.53, -0.025], // and the head on the chest: height and depth
   EYES = [0.1, 0.09], // the eyes from there, up and ahead
   EYES_LEAD = 0.5, // the share of a look down that the head goes; the eyes do the rest
+  LEDGE = 0.04, // metres lower than whoever sits on the ground their feet stand, from which on that is a step or an edge,
+  ON_STEP = 0.48, // and how far before the hips an ankle is there at the most: the next step down but one is no deeper
   THIGH = [0.082, 0.062]; // metres from the middle of a thigh to its top, at the hip and at the knee
 
 /** All the ways a crowd's people rest. */
@@ -258,7 +260,8 @@ function legsOf(body, rest, n, { perch = 0 }) {
     inRoot = ([x, y, z]) => [x, y * cos + z * sin, z * cos - y * sin],
     posed = body.legs.map(({ side, at }, i) => {
       const { ankle, knee, foot } = legs[i],
-        [out, up, before] = ankle.map(v => v * size),
+        [out, up, far] = ankle.map(v => v * size),
+        before = rest === 'ground' && perch > LEDGE ? Math.min(far, ON_STEP * size) : far,
         to = inRoot([at[0] + side * out, up - perch - hips[0] * size, before]),
         { turns, bend } = limbTo({ long: [thigh, shin], from: [at[0], hipHeight, 0], to: [to[0], to[1] + hipHeight, to[2]], joint: inRoot([side * knee[0], knee[1], knee[2]]) }); // prettier-ignore
       // a sole that is flat undoes all that turns it on the way

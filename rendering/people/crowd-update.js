@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { FALLEN } from '../../motion/walking/body-poses.js';
 import { clamp, TAU } from '../../math/numbers/scalar.js';
-import { placeAt, placement } from '../../geometry/builder/placement.js';
+import { placeAt, placeBankedAt, placement } from '../../geometry/builder/placement.js';
 import { holdAt } from '../../motion/crowds/crowd-hold.js';
 import { headAtHalt, peckAt } from '../../motion/herds/crowd-herd.js';
 import { createHoursAway } from '../../motion/crowds/crowd-hours.js';
@@ -332,6 +332,8 @@ export function createCrowdUpdater({
         motion.stepping = member.stepping;
         motion.ground = 0;
         if (speed > 0 && (member.ground === undefined || member.onGround)) motion.ground = gradeAhead(member, here, currentSpace);
+        motion.footing = member.footing;
+        motion.y = y;
         motion.focus = focus;
         motion.x = x;
         motion.z = z;
@@ -354,8 +356,16 @@ export function createCrowdUpdater({
     place.s = scale;
     place.ry = member.dir;
     place.rx = -FALLEN.tilt * member.fall;
+    // (who rests on a slope lies as it does, more and more as they come to rest)
+    const { tilt } = member,
+      lay = tilt ? placeBankedAt : placeAt;
+    if (tilt) {
+      const lies = Math.min(1, member.settled);
+      place.rx += tilt.pitch * lies;
+      place.rz = tilt.roll * lies;
+    } else place.rz = 0;
     if (drawColour) {
-      placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
+      lay(batch.mesh.instanceMatrix.array, batch.count * 16, place);
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);
       if (member.lod && (member.lays || member.bag)) things?.show(member, place);
       batch.rows.array[batch.count * 2] = poseRow;
@@ -376,7 +386,7 @@ export function createCrowdUpdater({
     }
     if (casts && batch.shadowRows) {
       const si = batch.shadowCount++;
-      placeAt(batch.shadow.instanceMatrix.array, si * 16, place);
+      lay(batch.shadow.instanceMatrix.array, si * 16, place);
       batch.shadowRows.array[si * 2] = poseRow;
       batch.shadowRows.array[si * 2 + 1] = member.row;
     }

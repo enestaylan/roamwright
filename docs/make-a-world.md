@@ -307,6 +307,10 @@ const people = {
 };
 ```
 
+**On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
+
+**What is worn where.** Looks are drawn by chance, by how often each is met. A mover may name those that are not worn there (`without: ['summer dress']`), and `createPlacePeople` those that a few of its people have (`wears: ['gown', 'gown']`, one each, in other company each), so that what is rare in a town is met a known number of times and in known places.
+
 **Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
 
 ```js

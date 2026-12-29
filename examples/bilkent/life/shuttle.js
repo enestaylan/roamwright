@@ -34,15 +34,15 @@ export const showShuttle = ({ worldGroup: group, workers }, uniforms, { buses })
 /**
  * Who waits at a stop, for `stays` of `createPlacePeople`.
  *
- * @param {number} nth Which of `STOPS`. @param {number} door The number of the door they wait for.
+ * @param {number} nth Which of `STOPS`. @param {number} door The number of the door they wait for. @param {(x: number, z: number) => number} groundAt The ground's height, metres.
  * @returns {object[]}
  */
-export function waitForBus(nth, door) {
+export function waitForBus(nth, door, groundAt) {
   const { sits, stands } = waitingAt(STOPS[nth]),
     own = { door, roofed: true, minutes: [2, 6], busy: 7 },
     pairs = spots => Array.from({ length: Math.ceil(spots.length / TWOS) }, (_, i) => spots.slice(i * TWOS, (i + 1) * TWOS));
   return [
-    ...pairs(sits).map(spots => ({ ...own, spots, rest: 'sit', at: AT_STOP })),
-    ...stands.filter((_, i) => i % 3 === 0).map((spot, i) => ({ ...own, spots: [spot], rest: i % 2 ? 'wait' : 'phone' })),
+    ...pairs(sits.map(({ at, ...spot }) => ({ ...spot, y: groundAt(...at) }))).map(spots => ({ ...own, spots, rest: 'sit', at: AT_STOP })),
+    ...stands.filter((_, i) => i % 3 === 0).map(({ x, z, yaw }, i) => ({ ...own, spots: [{ x, z, yaw }], rest: i % 2 ? 'wait' : 'phone' })),
   ];
 }

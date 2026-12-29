@@ -70,12 +70,12 @@ export const PADS = STOPS.map(({ pad }) => ({ width: PAD.width, line: written(pa
 /**
  * Where one waits at a stop.
  * @param {typeof STOPS[number]} stop
- * @returns {{ sits: object[], stands: object[] }} Spots in the world, looking at the road.
+ * @returns {{ sits: object[], stands: object[] }} Spots in the world, looking at the road; `at` is the middle of the shelter, which stands level there.
  */
 export function waitingAt({ shelters }) {
   const spots = kind =>
     shelters.flatMap(({ x, z, ax, az, nx, nz, form }) =>
-      stopPlaces(form)[kind].map(([u, v]) => ({ x: x + ax * u + nx * v, z: z + az * u + nz * v, yaw: Math.atan2(nx, nz) })),
+      stopPlaces(form)[kind].map(([u, v]) => ({ x: x + ax * u + nx * v, z: z + az * u + nz * v, yaw: Math.atan2(nx, nz), at: [x, z] })),
     );
   return { sits: spots('sits'), stands: spots('stands') };
 }

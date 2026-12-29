@@ -9,7 +9,7 @@ import { standHousePeople } from 'roamwright/motion/towns/house-people.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { INDOORS_HERE } from './indoors.js';
-import { campusOutdoors } from './outdoors.js';
+import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { showShuttle, startShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
 
@@ -27,12 +27,19 @@ const DRESS = {
 /**
  * Whoever is about on the campus, in its canteens and on its shuttle.
  *
- * @param {number} hour The hour the page begins at.
+ * @param {number} hour The hour the page begins at. @param {object[]} flights The steps of its ground (`campusGround`).
  * @returns {ReturnType<typeof createPlaceLife>}
  */
-export const campusLife = hour =>
+export const campusLife = (hour, flights) =>
   createPlaceLife({
-    ...{ hour, crowds: { ...DRESS, clothes: CLOTHES }, outdoors: campusOutdoors, houses: HOUSES_READ, beasts: BEASTS },
+    ...{
+      hour,
+      crowds: { ...DRESS, clothes: CLOTHES },
+      outdoors: (groundAt, shuttle) => campusOutdoors(groundAt, shuttle, flights),
+      houses: HOUSES_READ,
+      beasts: BEASTS,
+    },
+    without: HEADSCARVES,
     ...{ startLine: startShuttle, showLine: showShuttle },
     posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
   });
@@ -46,5 +53,5 @@ export const campusLife = hour =>
 export const peopleOf = (name, plan, hour) =>
   !!INDOORS_HERE[name] && {
     ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
-    movers: () => standHousePeople(plan, INDOORS_HERE[name], { hour }),
+    movers: () => standHousePeople(plan, INDOORS_HERE[name], { hour }).map(mover => ({ ...mover, without: HEADSCARVES })),
   };

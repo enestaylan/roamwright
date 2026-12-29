@@ -36,10 +36,11 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
  * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets the buses of a line going (`createBusLine`); `onFoot` is whoever is out of doors, for whom they brake.
  * @param {(world: object, uniforms: object, line: object) => object} [o.showLine] Draws them (`createLineBuses`).
+ * @param {string[]} [o.without=[]] Looks, by name, that nobody has by chance; who `wears` one (`createPlacePeople`) has it.
  * @returns {{ people: object, show: (world: object, uniforms: object) => { ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
  *   `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit.
  */
-export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], posts = [], beasts = [], startLine, showLine }) {
+export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], posts = [], beasts = [], without = [], startLine, showLine }) {
   const { clothes, ...dressed } = crowds;
   let [line, buses, everybody] = [null, null, []],
     giveWorkers;
@@ -54,7 +55,7 @@ export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], post
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
         ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, hour, ...told }), seen }),
       );
-    return [...everybody, ...createHousePeople(houses, { workers, hour }), ...working];
+    return [...everybody, ...createHousePeople(houses, { workers, hour }), ...working].map(mover => Object.assign(mover, { without }));
   }
   return {
     people: { ...(clothes && { clothes }), createCrowds: dressedPeople(dressed), movers, beasts: () => beasts },

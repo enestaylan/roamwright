@@ -88,6 +88,7 @@ export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
     const [x, z, yaw] = keeper.spots[keeper.spot],
       isThere = steps.creep(figure, x, z, dt);
     if (keeper.y !== undefined) figure.ground = keeper.y;
+    else figure.footing = heightAt;
     if (!isThere) {
       figure.role = 'walk';
       return;

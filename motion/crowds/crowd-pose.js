@@ -48,6 +48,10 @@ import { foldSkirt } from '../people/seated-skirt.js';
 import { beckonPose, cyclePose, phonePose, snapPose } from './crowd-today-poses.js';
 
 // Whoever is off their feet, or in the thick of a fight, does not start at a blast.
+const STOREY = 0.7, // metres of height from which on it is not their floor
+  LEVEL = 0.004, // how much of it is no unevenness,
+  REACHES = 0.45, // as far before and behind them
+  HALF_WAY = 0.2; // and to their sides as they step
 const NO_START = new Set([...AT_REST, 'kneel', 'ride', 'cycle', 'hang', 'writhe', 'crank', 'fight']);
 // How far one member's walk strays from its style, as shares either way (and radians for `lean`): no two of a crowd walk alike.
 const VARIETY = { arms: 0.2, sway: 0.3, hips: 0.25, lift: 0.15, narrow: 0.3, elbow: 0.3, lean: 0.015 };
@@ -98,6 +102,8 @@ export function crowdMotion() {
     aside: 0, // and the share it goes to the side: + is that of +X, for one who faces +Z
     stepping: 0, // how far they step on the spot, to turn (0 to 1)
     ground: 0,
+    footing: null, // on uneven ground its height, metres, at a place of the world, and `y` how high they are put
+    y: 0,
     focus: undefined,
     x: 0,
     z: 0,
@@ -237,6 +243,21 @@ export function createCrowdPoser({
     rotation.z += clamp(much * aside, -BLOWN.most, BLOWN.most);
   }
 
+  // The ground under a place of the body, for its feet: nothing of it once they are seated, nor of a floor of another storey.
+  const _under = { heightAt: null, x: 0, y: 0, z: 0, sin: 0, cos: 1, scale: 1, share: 1 };
+  function tread(ahead, aside) {
+    const { heightAt, x, y, z, sin, cos, scale, share } = _under,
+      on = ahead * scale,
+      by = -aside * scale, // (drawn mirrored)
+      up = heightAt(x + sin * on + cos * by, z + cos * on - sin * by) - y;
+    return Math.abs(up) > STOREY ? 0 : (up * share) / scale;
+  }
+  const isUneven = () =>
+    Math.abs(tread(REACHES, 0)) > LEVEL ||
+    Math.abs(tread(-REACHES, 0)) > LEVEL ||
+    Math.abs(tread(0, HALF_WAY)) > LEVEL ||
+    Math.abs(tread(0, -HALF_WAY)) > LEVEL;
+
   return function crowdPose(member, variant, row, motion, data) {
     const { t, phase, speed, focus } = motion,
       { lidA, cloak, rig, holds, tall = 1 } = variant,
@@ -254,6 +275,14 @@ export function createCrowdPoser({
     _go.aside = -motion.aside; // (drawn mirrored)
     _go.stepping = motion.stepping;
     _go.ground = motion.ground;
+    _go.tread = null;
+    const stands = AT_REST.has(focus) ? 1 - (member.settled ?? 1) : 1;
+    if (motion.footing && stands > 0 && !dancing && !member.fall) {
+      Object.assign(_under, { heightAt: motion.footing, x: motion.x, y: motion.y, z: motion.z, scale, share: stands });
+      _under.sin = Math.sin(motion.yaw);
+      _under.cos = Math.cos(motion.yaw);
+      _go.tread = isUneven() ? tread : null;
+    }
     _go.crouch = START_CROUCH * start;
     _go.runs = !dancing;
     const { walking } = walk.begin(_go, manner, body),

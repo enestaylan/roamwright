@@ -77,8 +77,8 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {() => ?{ x: number, y: number, z: number }} [options.flyer] Where the visitor flies as a bird, at whom those near look up; null while they do not.
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
- * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
- *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). Looks named in `without` nobody among them has by chance.
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
  *   cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's
  *   own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.
@@ -132,8 +132,8 @@ export function standWorldPeople({
       kinds: own.kinds,
     });
   const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
-  for (const { figures, middle, reach, seen = SEEN_WITHIN } of moved)
-    crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
+  for (const { figures, middle, reach, seen = SEEN_WITHIN, without } of moved)
+    crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind, without });
   const beastsHere = beasts?.({ groundAt, seed }) ?? [];
   if (beastsHere.length) {
     const spots = beastsHere.flatMap(({ places }) => places),

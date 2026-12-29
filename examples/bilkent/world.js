@@ -33,7 +33,7 @@ import { buildThings, floatingThere, flowersAt, strewnThere } from './things.js'
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
   ground = campusGround(plans),
-  life = campusLife(views[0].hour),
+  life = campusLife(views[0].hour, ground.flights),
   outlines = HOUSES.map(({ line }) => readMapLine(line));
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };

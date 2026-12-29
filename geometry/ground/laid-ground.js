@@ -32,6 +32,7 @@ import { layRamp } from './outdoor-ramp.js';
 const FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
   BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
+  TWIST = 0.04, // metres a square is out of true from which on what is cut of it is laid in two halves
   SLOPE = 0.5; // metres either side at which the lie of the ground is read
 
 /** What an area may say of itself. */
@@ -127,7 +128,7 @@ export function layGround({
 }) {
   const pieces = new Map(), // what lies where, by squares
     rims = new Map(), // what stands on it
-    beds = new Map(), // and where a rim lies flush in it, and no ground under that
+    beds = new Map(), // and where a rim lies in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
   function file(into, part, row) {
@@ -147,7 +148,7 @@ export function layGround({
     return null;
   }
 
-  // The land is level across each of its squares, as it is drawn: two pieces of a square then meet without a gap.
+  // Each square of the land is two level halves, as it is drawn: two pieces of a square then meet without a gap.
   const nodes = new Map();
   function node(i, j) {
     const key = i * 65536 + j;
@@ -161,12 +162,19 @@ export function layGround({
       i = Math.floor(u),
       j = Math.floor(v),
       a = u - i,
-      b = v - j;
-    return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
+      b = v - j,
+      [right, far] = [node(i + 1, j), node(i, j + 1)];
+    if (a + b <= 1) return node(i, j) * (1 - a - b) + right * a + far * b;
+    return node(i + 1, j + 1) * (a + b - 1) + right * (1 - b) + far * (1 - a);
+  }
+  // How far the square that begins there is out of true.
+  function twistAt(x, z) {
+    const [i, j] = [Math.round((x - rect.x0) / cell), Math.round((z - rect.z0) / cell)];
+    return Math.abs(node(i, j) + node(i + 1, j + 1) - node(i + 1, j) - node(i, j + 1));
   }
   const areaAt = (x, z) => at(pieces, x, z)?.area ?? null,
     heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
-    heightAt = (x, z) => at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => (at(rims, x, z) ?? at(beds, x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   for (const area of areas) {
@@ -225,14 +233,11 @@ export function layGround({
   }
   for (const area of areas) {
     if (!area.edge) continue;
-    if (!(area.edge.y !== undefined || area.edge.rise > STANDS)) {
-      for (const beam of beamsOf(area)) file(beds, beamOutline(beam), {});
-      continue;
-    }
+    const stands = area.edge.y !== undefined || area.edge.rise > STANDS;
     for (const beam of beamsOf(area)) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
-      file(rims, beamOutline(beam), {
+      file(stands ? rims : beds, beamOutline(beam), {
         topAt: (x, z) =>
           y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
       });
@@ -295,7 +300,9 @@ export function layGround({
     return over;
   }
   function laySquare(faces, x, z) {
-    let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
+    const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
+      isCut = twistAt(x, z) > TWIST && overSquare(pieces, x, z).size > 0;
+    let left = isCut ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
     for (const { part, area, lies } of [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order)) {
       left = left.flatMap(each => {

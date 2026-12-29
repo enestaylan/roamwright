@@ -30,7 +30,7 @@ const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ..
  * @param {string} name Which look.
  * @returns {{ near: object, variant: object, armsAt: number, pose: (o: object) => Float64Array, placed: (bone: number, at: number[]) => number[], held: () => ?object, figure: () => ?object }} `near`: the near body's arrays; `variant`: what the crowd
  *   keeps of the look; `armsAt`: how far out its arms hang; `pose` gives its points for a figure and
- *   what they are at: `ph`, `t`, `speed`, `phase`, `focus`; `placed` where the last of those poses brings a point of a bone; `held` what lies in the hands in it (`layThing`), if anything does; `figure` who was posed.
+ *   what they are at: `ph`, `t`, `speed`, `phase`, `focus`, and the `footing` under them, a height at any place about them; `placed` where the last of those poses brings a point of a bone; `held` what lies in the hands in it (`layThing`), if anything does; `figure` who was posed.
  */
 export function personToday(buildBody, name) {
   const look = looks.get(name),
@@ -73,8 +73,8 @@ export function personToday(buildBody, name) {
     figure: () => posed,
     placed: (bone, [x, y, z]) =>
       [0, 4, 8].map(axis => bone * 12 + axis).map(at => row[at] * x + row[at + 1] * y + row[at + 2] * z + row[at + 3]),
-    pose({ ph = 1, t = 0, speed = 0, phase = 0, focus, rain, ...member }) {
-      Object.assign(motion, { t, phase, speed, focus, rain, kind: 'city' });
+    pose({ ph = 1, t = 0, speed = 0, phase = 0, focus, rain, footing = null, ...member }) {
+      Object.assign(motion, { t, phase, speed, focus, rain, footing, kind: 'city' });
       posed = new CrowdFigure({ ph, s: 1, stride: 1.32, ...member });
       poser(posed, variant, 0, motion, row);
       lays = posed.lays?.kind || posed.lays?.also ? posed.lays : null;

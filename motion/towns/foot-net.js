@@ -20,6 +20,9 @@ import { cellKey } from '../../math/plane/cell-key.js';
 const MEET = 0.8, // metres at which two points of the map's lines are one
   SAME = 0.1, // and at which they are drawn as one
   NARROWED = 7, // times a way that runs into a wall is drawn in
+  FELT = 0.1, // metres between two places at which a way's height is asked for,
+  OFF_BRINK = 0.4, // and how far from a brink it ends
+  ASIDE = [0.3, 0.25], // how much higher or lower one may walk than the middle of the way: metres, and more for each metre one is from it
   LAID = 1.25, // metres between two points of a way on foot
   CELL = 4; // metres to a side of the cells in which what stands in the way is filed
 
@@ -79,6 +82,43 @@ function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
   const s = ((ax - px) * vz - (az - pz) * vx) / turn,
     t = ((ax - px) * uz - (az - pz) * ux) / turn;
   return s >= 0 && s <= 1 && t >= 0 && t <= 1 ? [px + ux * s, pz + uz * s] : null;
+}
+
+/**
+ * Ways of a map as one can walk them: where one goes over a brink that has no step, or into what is no ground, it ends before it on both sides.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways
+ * @param {(x: number, z: number) => number} heightAt The ground's height, metres: on stairs, the step's.
+ * @param {number} [most=0.5] The highest step anybody takes, metres.
+ * @returns {T[]} Each whole, or in as many pieces as are left of it.
+ */
+export function waysOnFoot(ways, heightAt, most = 0.5) {
+  return ways.flatMap(way => {
+    const pieces = [[way.line[0]]];
+    for (let i = 1; i < way.line.length; i++) {
+      const [[ax, az], [bx, bz]] = [way.line[i - 1], way.line[i]],
+        long = Math.hypot(bx - ax, bz - az),
+        many = Math.ceil(long / FELT),
+        at = metres => [ax + ((bx - ax) * metres) / long, az + ((bz - az) * metres) / long];
+      let was = heightAt(ax, az),
+        from = 0; // where the piece at hand begins on this side
+      for (let k = 1; k <= many; k++) {
+        const here = (long * k) / many,
+          height = heightAt(...at(here));
+        if (Math.abs(height - was) > most) {
+          // (a second brink close by lies in what is left out already)
+          if (here - OFF_BRINK > from) pieces.at(-1).push(at(here - OFF_BRINK));
+          from = Math.min(long, here + OFF_BRINK);
+          pieces.push([at(from)]);
+        }
+        was = height;
+      }
+      if (from < long) pieces.at(-1).push([bx, bz]);
+    }
+    const left = pieces.filter(({ length }) => length > 1);
+    return pieces.length === 1 ? [way] : left.map(line => ({ ...way, line }));
+  });
 }
 
 /**
@@ -263,27 +303,38 @@ function filedBlocks(blocks) {
  * @param {number} [o.walls=FROM_WALLS] Metres kept from the edges of a way.
  * @returns {{ put: (way: import('./pavement-ways.js').FootWay, x: number, z: number) => void, lay: (way: import('./pavement-ways.js').FootWay, link: object, from: number, to: number, aside: number) => void,
  *   again: (way: import('./pavement-ways.js').FootWay) => void }} `put` leads a way on to a point; `lay` along a link from one share of it to another, `aside` of its half
- *   width to the right of its middle, -1 to 1; `again` begins it anew where it ended.
+ *   width to the right of its middle, -1 to 1; `again` begins it anew where it ended; `clear` moves a point `{ x, z }` out of whatever stands there.
  */
 export function createFootLayer({ heightAt, isFree = () => true, blocks = [], walls = FROM_WALLS }) {
   const filed = filedBlocks(blocks);
-  function put(way, x, z) {
-    // round what stands in the way; pushed off one thing it may stand in the next, of another cell
+  // Off whatever stands at a place, `spare` metres nearer to it than ways are laid. Pushed off one thing it may stand in the next, of another cell.
+  function clear(at, spare = 0) {
+    let { x, z } = at;
     for (let here = filed.at(x, z), k = 0; k < here.length; k++) {
       const n = here[k],
         block = blocks[n],
         dx = x - block.x,
         dz = z - block.z,
         off = Math.hypot(dx, dz) || 1e-3;
-      if (off >= block.r) continue;
-      x = block.x + (dx / off) * block.r;
-      z = block.z + (dz / off) * block.r;
+      const r = block.r - spare;
+      if (off >= r) continue;
+      x = block.x + (dx / off) * r;
+      z = block.z + (dz / off) * r;
       const next = filed.at(x, z);
       if (next === here) continue;
       here = next;
       k = here.findIndex(other => other > n) - 1;
       if (k < -1) break;
     }
+    at.x = x;
+    at.z = z;
+    return at;
+  }
+  const _at = { x: 0, z: 0 };
+  function put(way, x, z) {
+    _at.x = x;
+    _at.z = z;
+    ({ x, z } = clear(_at)); // round what stands in the way
     const last = way.x.length - 1,
       gone = last < 0 ? 0 : Math.hypot(x - way.x[last], z - way.z[last]);
     if (last >= 0 && gone < 0.05) return;
@@ -328,8 +379,10 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
         const s = clamp((long * k) / many, first - past, end - past);
         if (s < 0 || s > long) continue;
         let by = asideAt(s);
-        // drawn in towards the middle from a wall
-        for (let n = 0; n < NARROWED && !isFree(x0 + ux * s - uz * by, z0 + uz * s + ux * by); n++) by *= 0.72;
+        const middle = heightAt(x0 + ux * s, z0 + uz * s),
+          isOpen = (x, z) => isFree(x, z) && Math.abs(heightAt(x, z) - middle) < ASIDE[0] + ASIDE[1] * Math.abs(by);
+        // drawn in towards the middle from a wall, and from a brink
+        for (let n = 0; n < NARROWED && !isOpen(x0 + ux * s - uz * by, z0 + uz * s + ux * by); n++) by *= 0.72;
         put(way, x0 + ux * s - uz * by, z0 + uz * s + ux * by);
       }
       past += long;
@@ -341,5 +394,5 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
     way.x.length = way.y.length = way.z.length = way.at.length = 0;
     if (begins) put(way, ...begins);
   }
-  return { put, lay, again };
+  return { put, lay, again, clear };
 }

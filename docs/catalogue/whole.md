@@ -1712,7 +1712,7 @@ const place = dress({ kind: 'pilots' }).lookOf({}, 0, (index, salt, list) => lis
 looks[place][1].gear; // ['torch']
 ```
 
-**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`.
+**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`. Of the looks named in `without` nobody in it is given one by chance; whose row names one has it still.
 
 ## The severed head of a person of my own
 

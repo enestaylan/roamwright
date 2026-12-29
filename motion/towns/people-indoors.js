@@ -27,7 +27,7 @@ import { buildCell } from '../../geometry/premises/room-faces.js';
 import { joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
-import { MOST_SEATS_APART, SEAT_HEIGHT } from './seat-measures.js';
+import { MOST_SEATS_APART, SEAT_HEIGHT, STOOL_RING } from './seat-measures.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
 export const INDOORS = Object.freeze({
@@ -202,7 +202,9 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       for (const row of here.filter(({ room: name }) => name === room.name)) {
         const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does, minutes: [5, 20] };
         if (!own) throw new Error(`peopleIndoors: nobody knows how to "${row.does}"; there are ${Object.keys(doings).join(', ')}`);
-        const seats = fitted.seats.filter(({ thing }) => !KEPT_OUT.has(thing) && (!row.seats || row.seats.includes(thing))),
+        const seats = fitted.seats.filter(
+            ({ thing, tipped }) => !tipped && !KEPT_OUT.has(thing) && (!row.seats || row.seats.includes(thing)),
+          ),
           wanted = Math.min(seats.length, row.many ?? Math.round(seats.length * (row.share ?? 0.5))),
           [frame] = lines;
         count += wanted;
@@ -210,8 +212,10 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         for (const party of parties(seats, random)) {
           sizes[party.length - 1]++;
           const spots = party.map(seat => {
+            const over = seat.y - SEAT_HEIGHT - y, // how high their feet are over the room's floor, on a chair a little higher than most or on a stool
+              perch = room.told.hall ? 0 : over > STOOL_RING + 0.03 ? STOOL_RING : over;
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
-            return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
+            return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { perch, table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
           }); // prettier-ignore
           stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
