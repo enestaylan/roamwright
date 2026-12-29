@@ -16,6 +16,7 @@
  * @module
  */
 
+import { slackenAtBorder } from './soft-border.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { BODY_TERMINAL, GRAVITY } from '../physics/free-fall.js';
 import { resolveFlightCeiling, resolveFlightEnvelope } from '../solids/spaces.js';
@@ -159,6 +160,18 @@ export function createPlayer(spatial, options = {}) {
     return (g2 - groundHeight) / slopeProbe <= maxSlope;
   }
 
+  // whoever walks or flies toward the end of a land that has a soft border slackens before it
+  const border = { cx: 0, cz: 0, bx: 0, bz: 0, round: false };
+  function slacken(space, pace) {
+    if (!space.softBorder) return;
+    border.cx = space.cx;
+    border.cz = space.cz;
+    border.bx = space.bx ?? space.bound;
+    border.bz = space.bz ?? space.bound;
+    border.round = !!space.round;
+    slackenAtBorder(player, border, space.softBorder, pace);
+  }
+
   function keepWithin(space) {
     if (space.round) {
       const rx = player.x - space.cx,
@@ -193,6 +206,7 @@ export function createPlayer(spatial, options = {}) {
     player.vx += (wantX - player.vx) * ease;
     player.vy += (wantY - player.vy) * ease;
     player.vz += (wantZ - player.vz) * ease;
+    slackenAtBorder(player, env, space.softBorder, speed);
     const previousFeet = player.y - eye;
     from.x = player.x;
     from.y = player.y;
@@ -268,6 +282,7 @@ export function createPlayer(spatial, options = {}) {
     const ease = 1 - Math.exp(-deltaSeconds * (inAir ? airEase : walkEase));
     player.vx += (wantX - player.vx) * ease;
     player.vz += (wantZ - player.vz) * ease;
+    slacken(space, speed);
     const before = player.grounded ? groundUnder(space) : 0,
       wasX = player.x,
       wasZ = player.z;

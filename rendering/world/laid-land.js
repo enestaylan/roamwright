@@ -43,11 +43,13 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2] As `layGround` takes them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
+ * @param {number} [o.softBorder=0] Metres before that over which whoever goes on out grows slower, so that they stand without a wall (`slackenAtBorder`).
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
  *   across, in squares of `cell` (16); `areas` its own, `hem` how far its finer middle hangs down at the seam (2).
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if
  *   not given, the water at `seaLevel` is another's to draw.
+ * @param {number} [o.rim=size/2] How far from the middle the haze closes over the land's end, metres; farther where a country is drawn beyond it (`createFarCountry`).
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
@@ -71,6 +73,8 @@ export async function createLaidLand({
   bound,
   roads = [],
   round = null,
+  rim,
+  softBorder = 0,
   seaLevel = null,
   sea = null,
   uniforms = cityUniforms(),
@@ -111,7 +115,7 @@ export async function createLaidLand({
   return {
     ...{ mesh, water, uniforms, roads, seaLevel },
     ...{ groundAt: laid.heightAt, surfaceAt: laid.surfaceAt, areaAt: laid.areaAt, solids: laid.solids, strikes: water.strikes },
-    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
+    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND), rim, softBorder },
     // the hour and the weather, where the world has a sky
     update(elapsed, air) {
       clock.value = elapsed;

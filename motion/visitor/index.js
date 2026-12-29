@@ -6,3 +6,4 @@ export { VISITOR_PACE, createWalkAndFly } from './walk-and-fly.js';
 export { createViewerRest } from './viewer-rest.js';
 export { createGroundLookahead } from './ground-lookahead.js';
 export { askBy, createPad } from './walk-keys.js';
+export { slackenAtBorder } from './soft-border.js';

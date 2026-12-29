@@ -745,6 +745,27 @@ const elevation = 12 + mountains.heightAt(80, 25);
 const looseRock = mountains.surface.scree;
 ```
 
+## A real country round a place out to the horizon, built beside the page
+
+`farCountryJobs` of `geometry/towns/far-country.js`. All that is built of a real country round a place, in parts that several workers make at once: its relief, the picture of its ground, its quarters, its woods, the lamps along its roads and the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
+
+```js
+import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
+import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
+import { attachWorker } from 'roamwright/runtime/workers/worker.js';
+
+// the worker's script:
+attachWorker({ jobs: { ...worldJobs(), ...farCountryJobs(() => ({
+  hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
+  reach: 12000,
+  heightAt: (x, z) => Math.sin(x / 900) * 40,
+  covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
+  houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },
+})) } });
+```
+
+**Gives back:** The job `far country` for `attachWorker`. Its parts: `land`, the rows `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps` and `crests`. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+
 ## A real face on whoever of a crowd stands near
 
 `createCrowdHeads` of `rendering/people/crowd-heads.js`. The near heads and hands of a crowd: the few people nearest the eye are drawn with the head and the hands a known person has (geometry/people/figure-person.js: skin, eyes, the strands of the hair, fingers that bend: crowd-hands.js), and everybody else with their body's plain ones. Each head stands on its body's own row of the poses, so that it goes with every step; it blinks, looks and speaks (motion/crowds/crowd-face.js). Heads are made elsewhere when somebody comes near (`order`), sent to the card one a frame, come in grain by grain while the plain head is drawn in under them (crowd-heads-shader.js), and are let go when others need the room.
@@ -2832,6 +2853,26 @@ const building = readBuilding({
 
 **Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
 
+## The ground of a real region out to the horizon: its woods, fields, quarters and roads where the map has them
+
+`landCoverPicture` of `geometry/land/land-cover-picture.js`. The colours of a wide land as one picture, from what the map says lies on it: woods, fields, quarters, works, bare earth and water in their true outlines, roads in their breadth, and between them open grassland, greener in the hollows, bare on the steep and on the ribs. Drawn once, by the row, so that several workers may share it. Worker-safe.
+
+```js
+import { landCoverPicture } from 'roamwright/geometry/land/land-cover-picture.js';
+import { midwardSheet } from 'roamwright/math/land/drawn-in-picture.js';
+
+const sheet = midwardSheet({ size: 512, reach: 9000 }),
+  picture = landCoverPicture({
+    sheet,
+    heightAt: (x, z) => Math.sin(x / 700) * 50,
+    covers: { wood: [[[500, 0], [2500, 200], [900, 2400]]], homes: [[[-2000, 0], [-900, 0], [-900, 900]]] },
+    roads: [{ width: 11, lines: [[[-9000, 300], [9000, -200]]] }],
+  });
+const rows = picture.paint(0, 512); // RGBA, sRGB; its alpha is how much light the ground has at night, and under `WET` water
+```
+
+**Gives back:** The rows from `from` up to `to`, and what lies at a place.
+
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
 `planBaredTown` of `geometry/towns/bared-town.js`. What is left of a town once the sand or the sea has gone from over it: a grid of blocks with the plans of their houses, a great building here and there that filled its block, canals beside every few streets between their banks, and the stubs of the bridges. Lines on the ground and nothing else, for `wallFeet` (`footing-parts.js`) and a road's builder. Plain arithmetic, for workers and the page alike.
@@ -2895,6 +2936,20 @@ beams.draw(true);
 ```
 
 **Gives back:** `ready` is kept once the card can draw it: a dusk that waits for it holds no frame. Once a frame `begin`, then `put` for every vehicle: its middle and the way it heads (`yaw`, 0 towards +z), its breadth and length in metres, and how bright its lamps are, `turn` 1 for the left indicator and -1 for the right; then `draw`, before the scene; not `on` by day, when nothing is drawn or read. **Ends:** `dispose()`.
+
+## The hills and valleys round a real place, out to the horizon, from few numbers
+
+`nestedHeights` of `geometry/maps/nested-heights.js`. The height of a wide land from several grids of measured heights, fine in the middle and coarser round it: at the edge of each it goes over, unseen, into the next.
+
+```js
+import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
+
+const square = (side, step) => ({ columns: side, rows: side, x0: (-step * (side - 1)) / 2, z0: (-step * (side - 1)) / 2, spacing: step, values: new Float32Array(side * side) });
+const { heightAt } = nestedHeights([square(21, 50), square(41, 400)]);
+heightAt(5200, -300);
+```
+
+**Gives back:** Metres; past the last grid the land goes on as at its edge. `reach` is how far that lies from the origin. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 
@@ -3109,6 +3164,23 @@ build(faces, panes);
 
 **Gives back:** All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
+## The quarters of a real city round a place, each house where the map has it, out to the horizon
+
+`buildFarHouses` of `geometry/towns/far-houses.js`. Whole quarters of a city seen from one to thirteen kilometres off, each house in its true place: thousands of plain bodies as copies of one, told by their middle, their sides, their storeys and their look; the few whose shape one still makes out as walls along their own outline; mosques with dome and minarets. What makes them houses, their rows of windows and balconies, the shader draws (`createFarHouses`, rendering/towns/far-houses.js). Worker-safe: arrays only.
+
+```js
+import { buildFarHouses } from 'roamwright/geometry/towns/far-houses.js';
+
+const { copies, walls } = buildFarHouses({
+  boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }],
+  outlines: [{ points: [[1500, 0], [1560, 0], [1560, 40], [1530, 40], [1530, 20], [1500, 20]], storeys: 5, look: 'public' }],
+  squares: [{ x: 6000, z: 0, side: 150, count: 14, size: 10, storeys: 3, turn: 0.3 }],
+  heightAt: () => 0,
+});
+```
+
+**Gives back:** The files of both, and where the houses stand, as `landCoverPicture` takes them.
+
 ## The rest of a town of today, seen round its quarter and over its river
 
 `quarterBounds` of `geometry/towns/city-skyline.js`. What stands round a quarter of a town of today: where the quarter ends, and the houses beyond it and over its river. Worker-safe.
@@ -3258,6 +3330,19 @@ water.update(1 / 60); // each frame, the seconds since the last
 
 **Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`.
 
+## The woods and planted slopes round a place, out to the horizon
+
+`planFarWoods` of `geometry/plants/far-woods.js`. The trees of a wide land seen from its middle: close together where one makes out each of them, and farther off one crown for ever more trees, so that a wood is a wood at a hundred metres as at eight thousand. Woods stand where the land's cover has them; on open slopes young trees stand in rows, as they were planted, in patches. Worker-safe.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+
+const [trees] = planFarWoods({ kindAt: x => (x > 900 ? 'wood' : null), heightAt: () => 0, from: 400, to: 6000 });
+trees.places; // x, y, z and the breadth of each crown
+```
+
+**Gives back:** File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves.
+
 ## Things and houses from rows of data in one group that is shown, hidden or moved as one
 
 `createStoodGroup` of `rendering/props/stood-group.js`. What rows of data stand on a set, in one group of its own: houses and things together, made a few at a time so that frames can be drawn between them. For a scene's set to show, to hide and to hang where it will.
@@ -3272,6 +3357,20 @@ const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 0, z: 0 }
 ```
 
 **Gives back:** The group, hung nowhere yet.
+
+## Thousands of far houses with windows, by day and at night
+
+`createFarHouses` of `rendering/towns/far-houses.js`. Draws the houses of `buildFarHouses`: quarters by the thousand in a few draws, with rows of windows and balconies that melt into the colour of the wall as they grow smaller than a dot, and windows alight at night, more of them in the evening than toward morning.
+
+```js
+import { buildFarHouses } from 'roamwright/geometry/towns/far-houses.js';
+import { createFarHouses } from 'roamwright/rendering/towns/far-houses.js';
+
+const quarters = createFarHouses({ parent: worldGroup, uniforms: { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } } });
+quarters.add(buildFarHouses({ boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }], heightAt: () => 0 }));
+```
+
+**Gives back:** `add` takes what `buildFarHouses` gave. **Ends:** `dispose()`.
 
 ## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
 
@@ -3527,6 +3626,20 @@ const { wood, lush } = open.at(120, -80, {}); // plant a tree where `wood` is hi
 ```
 
 **Gives back:** The plan, plain data: two bytes to a point, how far it is a wood's ground and how lush it lies, each about the middle of its range. **Costs:** Some 20 to 50 ms for a land 4 km across (161 points a side), once, and a worker may do it; two bytes to a point of a coarse grid. Reading a place costs two noises.
+
+## Woods on the hills round a place
+
+`createFarCrowns` of `rendering/plants/far-crowns.js`. Draws the trees of `planFarWoods`: thousands of plain crowns, torn at the rim, darker underneath, no two the same, fading with the haze.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+import { createFarCrowns } from 'roamwright/rendering/plants/far-crowns.js';
+
+const woods = createFarCrowns({ parent: worldGroup });
+planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 3000 }).forEach(woods.add);
+```
+
+**Gives back:** `group`, `add`, `dispose`. **Ends:** `dispose()`.
 
 ## Woods, farms or ice that run on past the edge of a land's map to the haze
 

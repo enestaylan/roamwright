@@ -84,12 +84,14 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [lawns and gravel walks on a town's ground, as the shares of a map](matter.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map): `lawnAt`
 - [leaves and bark for every plant of a page](matter.md#leaves-and-bark-for-every-plant-of-a-page): `askForPlantTextures`
 - [leaves and bark painted on a worker](matter.md#leaves-and-bark-painted-on-a-worker): `plantPixels`
+- [lines worked out beforehand kept in a data file](matter.md#lines-worked-out-beforehand-kept-in-a-data-file): `packLines`
 - [long work that lets the page draw between its steps](matter.md#long-work-that-lets-the-page-draw-between-its-steps): `nextFrame`
 - [many lamps in a street, of which each wall is lit only by those that reach it](matter.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
 - [many long jobs at once that together may not hold a frame](matter.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame): `createSharedTurns`
 - [no more than sixty frames a second on a screen that shows more](matter.md#no-more-than-sixty-frames-a-second-on-a-screen-that-shows-more): `createFrameCap`
 - [one geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry](matter.md#one-geometrys-buffers-shared-by-several-meshes-or-arrays-made-on-a-worker-turned-into-a-geometry): `geometryView`
 - [one long piece of work spread over frames, or done at once where nobody waits](matter.md#one-long-piece-of-work-spread-over-frames-or-done-at-once-where-nobody-waits): `atOnce`
+- [one picture for a land many kilometres wide, sharp where one stands](matter.md#one-picture-for-a-land-many-kilometres-wide-sharp-where-one-stands): `midwardSheet`
 - [one skinned body from two, or what of it goes with a bone](matter.md#one-skinned-body-from-two-or-what-of-it-goes-with-a-bone): `shareOn`
 - [one wind for the trees, the sails and the smoke](matter.md#one-wind-for-the-trees-the-sails-and-the-smoke): `createWind`
 - [open country in one mesh: turf, bare ground and rock, near by and from the air](matter.md#open-country-in-one-mesh-turf-bare-ground-and-rock-near-by-and-from-the-air): `createCountryGroundMaterial`
@@ -370,6 +372,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lamp's shadow drawn again only when something near it has moved](part.md#a-lamps-shadow-drawn-again-only-when-something-near-it-has-moved): `createCasterMotion`
 - [a lamp's shadow of walls and furniture for the price of what moves](part.md#a-lamps-shadow-of-walls-and-furniture-for-the-price-of-what-moves): `createStaticPointShadow`
 - [a land or a place raised in a fixed order, part of it by workers](part.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers): `inTurn`
+- [a land out to the horizon in one draw](part.md#a-land-out-to-the-horizon-in-one-draw): `paintedLand`
 - [a land's ground baked on every core](part.md#a-lands-ground-baked-on-every-core): `createLandBake`
 - [a land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge](part.md#a-lands-ground-read-from-its-sheet-desert-or-green-country-with-towns-tels-fields-rock-a-shore-and-what-lies-past-its-edge): `createSheetGround`
 - [a large mesh sent to the graphics card over several frames](part.md#a-large-mesh-sent-to-the-graphics-card-over-several-frames): `createHandOver`
@@ -875,6 +878,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the keys and the stick a visitor walks and flies by](part.md#the-keys-and-the-stick-a-visitor-walks-and-flies-by): `createPad`
 - [the lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs](part.md#the-lamps-of-a-school-an-office-a-shop-a-workshop-a-station-ceiling-lights-spots-shades-exit-signs): `lightCase`
 - [the land made to come up to every door of a house, and paths that begin at its steps](part.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps): `doorsOut`
+- [the land round a finer one, one mesh to the horizon without a seam between coarse and fine](part.md#the-land-round-a-finer-one-one-mesh-to-the-horizon-without-a-seam-between-coarse-and-fine): `ringLand`
 - [the largest box in a room of any outline, and its bays](part.md#the-largest-box-in-a-room-of-any-outline-and-its-bays): `boxesOfRoom`
 - [the legs, feelers, eyes and hairs of an animal in a shell](part.md#the-legs-feelers-eyes-and-hairs-of-an-animal-in-a-shell): `chain`
 - [the level of quality that this graphics card holds, and the visitor's own over it](part.md#the-level-of-quality-that-this-graphics-card-holds-and-the-visitors-own-over-it): `createLevelFit`
@@ -1133,6 +1137,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a quarter of a town on fire, seen from above it](place.md#a-quarter-of-a-town-on-fire-seen-from-above-it): `burnRows`
 - [a quay with bollards and tyres, a ferry's landing before it and the walls behind it](place.md#a-quay-with-bollards-and-tyres-a-ferrys-landing-before-it-and-the-walls-behind-it): `createQuayside`
 - [a range of mountains](place.md#a-range-of-mountains): `createMountainRanges`
+- [a real country round a place out to the horizon, built beside the page](place.md#a-real-country-round-a-place-out-to-the-horizon-built-beside-the-page): `farCountryJobs`
 - [a real face on whoever of a crowd stands near](place.md#a-real-face-on-whoever-of-a-crowd-stands-near): `createCrowdHeads`
 - [a real place from its map: heights, shores, streets, house plans](place.md#a-real-place-from-its-map-heights-shores-streets-house-plans): `openMapPlace`
 - [a river's gorge with walls of rock, drifting ice and a bridge from rim to rim](place.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim): `raiseGorge`
@@ -1247,10 +1252,12 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the deep of the sea, a void or a dream with nothing in it to stand on](place.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on): `createEmptyDark`
 - [the edge of a river or a harbour of today: its wall, its railing or its bollards and tyres](place.md#the-edge-of-a-river-or-a-harbour-of-today-its-wall-its-railing-or-its-bollards-and-tyres): `buildEmbankment`
 - [the furniture of a room told in a plan](place.md#the-furniture-of-a-room-told-in-a-plan): `fitRoom`
+- [the ground of a real region out to the horizon: its woods, fields, quarters and roads where the map has them](place.md#the-ground-of-a-real-region-out-to-the-horizon-its-woods-fields-quarters-and-roads-where-the-map-has-them): `landCoverPicture`
 - [the ground plan of a buried town laid bare: streets, houses, canals, bridges](place.md#the-ground-plan-of-a-buried-town-laid-bare-streets-houses-canals-bridges): `planBaredTown`
 - [the ground, the bounds and the map of a quarter of a town of today](place.md#the-ground-the-bounds-and-the-map-of-a-quarter-of-a-town-of-today): `quarterLand`
 - [the ground, waters and streets of a place from its map, drawn](place.md#the-ground-waters-and-streets-of-a-place-from-its-map-drawn): `drawPlaceGround`
 - [the headlamps of a town's traffic thrown on its streets](place.md#the-headlamps-of-a-towns-traffic-thrown-on-its-streets): `createStreetBeams`
+- [the hills and valleys round a real place, out to the horizon, from few numbers](place.md#the-hills-and-valleys-round-a-real-place-out-to-the-horizon-from-few-numbers): `nestedHeights`
 - [the houses of a place from its map, stood where the viewer goes](place.md#the-houses-of-a-place-from-its-map-stood-where-the-viewer-goes): `standPlaceTown`
 - [the lanes of a town's streets, and which leads into which](place.md#the-lanes-of-a-towns-streets-and-which-leads-into-which): `streetLanes`
 - [the light of a house's door lamps and glazed entrance on the ground by night](place.md#the-light-of-a-houses-door-lamps-and-glazed-entrance-on-the-ground-by-night): `glowsOutside`
@@ -1264,6 +1271,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the people of a house made by a worker while the page is open](place.md#the-people-of-a-house-made-by-a-worker-while-the-page-is-open): `createLatePeople`
 - [the pools of street lamps, shop windows and signs on a town's ground by night](place.md#the-pools-of-street-lamps-shop-windows-and-signs-on-a-towns-ground-by-night): `lightStreets`
 - [the porch, the steps, the colonnade and the canopy of a house told beside its plan](place.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan): `layAround`
+- [the quarters of a real city round a place, each house where the map has it, out to the horizon](place.md#the-quarters-of-a-real-city-round-a-place-each-house-where-the-map-has-it-out-to-the-horizon): `buildFarHouses`
 - [the rest of a town of today, seen round its quarter and over its river](place.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river): `quarterBounds`
 - [the round of a tram or a bus through a town, and its stops](place.md#the-round-of-a-tram-or-a-bus-through-a-town-and-its-stops): `junctionsAlong`
 - [the same face for somebody in all their clothes and years, and faces for everybody else](place.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else): `giveKnownPeople`
@@ -1273,7 +1281,9 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the traffic lights of a town, lit](place.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today, or a few unlike trees in its gardens](place.md#the-trees-along-the-pavements-of-a-town-of-today-or-a-few-unlike-trees-in-its-gardens): `createStreetTrees`
 - [the water and the jets of a fountain, a basin or a pool of any outline](place.md#the-water-and-the-jets-of-a-fountain-a-basin-or-a-pool-of-any-outline): `createBasinWater`
+- [the woods and planted slopes round a place, out to the horizon](place.md#the-woods-and-planted-slopes-round-a-place-out-to-the-horizon): `planFarWoods`
 - [things and houses from rows of data in one group that is shown, hidden or moved as one](place.md#things-and-houses-from-rows-of-data-in-one-group-that-is-shown-hidden-or-moved-as-one): `createStoodGroup`
+- [thousands of far houses with windows, by day and at night](place.md#thousands-of-far-houses-with-windows-by-day-and-at-night): `createFarHouses`
 - [thousands of planned plants or stones turned into instanced batches, leaning and tinted](place.md#thousands-of-planned-plants-or-stones-turned-into-instanced-batches-leaning-and-tinted): `copiesInCells`
 - [tiers of benches round a floor, for a council, a lecture or a play](place.md#tiers-of-benches-round-a-floor-for-a-council-a-lecture-or-a-play): `ringTiers`
 - [to find the soldiers or the horses of one sort among a scene's troops](place.md#to-find-the-soldiers-or-the-horses-of-one-sort-among-a-scenes-troops): `holdsSort`
@@ -1290,6 +1300,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [wild country to the horizon at the price of one small map](place.md#wild-country-to-the-horizon-at-the-price-of-one-small-map): `createWildCountryMap`
 - [windmills whose sails turn in the wind](place.md#windmills-whose-sails-turn-in-the-wind): `createHouseMovers`
 - [woods and patches of lush or parched grass that follow my hills and streams](place.md#woods-and-patches-of-lush-or-parched-grass-that-follow-my-hills-and-streams): `layOpenCountry`
+- [woods on the hills round a place](place.md#woods-on-the-hills-round-a-place): `createFarCrowns`
 - [woods, farms or ice that run on past the edge of a land's map to the haze](place.md#woods-farms-or-ice-that-run-on-past-the-edge-of-a-lands-map-to-the-haze): `createOuterCountry`
 - [yards and gardens behind the houses of an old town, instead of bare ground](place.md#yards-and-gardens-behind-the-houses-of-an-old-town-instead-of-bare-ground): `planBackYards`
 
@@ -1311,6 +1322,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a page that comes back when the graphics card has dropped it](world.md#a-page-that-comes-back-when-the-graphics-card-has-dropped-it): `watchContextLost`
 - [a page that measures itself, wound on to a second of a film and held there](world.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there): `createProbeFilm`
 - [a quarter of a town of today in a world of its own, by one call](world.md#a-quarter-of-a-town-of-today-in-a-world-of-its-own-by-one-call): `standCityQuarter`
+- [a real country round a world, out to the horizon](world.md#a-real-country-round-a-world-out-to-the-horizon): `createFarCountry`
 - [a reflection on misty water that stays sharp, and does not jump between two waters in a held shot](world.md#a-reflection-on-misty-water-that-stays-sharp-and-does-not-jump-between-two-waters-in-a-held-shot): `withoutMist`
 - [a sky with clouds, a sun and far ridges](world.md#a-sky-with-clouds-a-sun-and-far-ridges): `createSky`
 - [a sky with its day and night, clouds, haze, wind and rain in one call](world.md#a-sky-with-its-day-and-night-clouds-haze-wind-and-rain-in-one-call): `createWorldSky`

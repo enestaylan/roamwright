@@ -956,6 +956,19 @@ const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for 
 plantPixels(0); // the pixels of the first bark
 ```
 
+## Lines worked out beforehand kept in a data file
+
+`packLines` of `math/plane/packed-lines.js`. Lines written as short text, for what a place has worked out once and never changes: the way from each point to the next in whole steps, a figure or two for each number. A tenth of the same lines as numbers of a script, and read in no time. Pure arithmetic, worker-safe.
+
+```js
+import { packLines, readPackedLines } from 'roamwright/math/plane/packed-lines.js';
+
+const text = packLines([[[0, 0], [1.25, 0.5]]]); // two points, to the millimetre
+const [line] = readPackedLines(text); // [[0, 0], [1.25, 0.5]]
+```
+
+**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
+
 ## Long work that lets the page draw between its steps
 
 `nextFrame` of `runtime/frames/frame-yield.js`. Waits that give the page back its frame: for the next frame, or until that frame can be seen. For long jobs on the page's own thread.
@@ -1046,6 +1059,21 @@ atOnce(paintHouses(houses)); // the same work, for a test or a build
 ```
 
 **Gives back:** What it returns.
+
+## One picture for a land many kilometres wide, sharp where one stands
+
+`midwardSheet` of `math/land/drawn-in-picture.js`. The picture of a wide land laid so that its middle has the most of the dots: near the middle a dot is two metres, at the horizon twenty. What lies on the land is drawn into it by its outlines and lines in metres. Plain arrays, worker-safe.
+
+```js
+import { drawArea, drawLine, midwardSheet } from 'roamwright/math/land/drawn-in-picture.js';
+
+const sheet = midwardSheet({ size: 256, reach: 9000, near: 900 }),
+  kinds = new Uint8Array(256 * 256);
+drawArea(sheet, kinds, [[-300, 0], [400, 0], [0, 900]], 3);
+drawLine(sheet, kinds, [[-9000, 200], [9000, -500]], 24, 255);
+```
+
+**Gives back:** `dotAt` may lie outside the picture; `dotSize` is how many metres a dot there is.
 
 ## One skinned body from two, or what of it goes with a bone
 

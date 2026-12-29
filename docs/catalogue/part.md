@@ -3224,6 +3224,21 @@ await raise();
 
 **Gives back:** Runs them in their order, each after the last has settled; it fails with the first that does.
 
+## A land out to the horizon in one draw
+
+`paintedLand` of `rendering/land/painted-land.js`. Draws a land many kilometres wide from one picture that is finest in its middle (`landCoverPicture`): near by with grain and small ribs of its own, its water shining, its streets glowing at night; and the hills of its horizon, each line of them paler than the one before it.
+
+```js
+import { ringLand } from 'roamwright/geometry/land/ring-land.js';
+import { paintedLand } from 'roamwright/rendering/land/painted-land.js';
+
+const uniforms = { uNight: { value: 0 }, uShown: { value: 1 } },
+  dots = new Uint8Array(4 * 64 * 64).fill(200);
+worldGroup.add(paintedLand({ ...ringLand({ hole, reach: 9000, heightAt }), dots, size: 64, sheet: [900, Math.log(11), 0, 0], uniforms }).mesh);
+```
+
+**Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
+
 ## A land's ground baked on every core
 
 `createLandBake` of `runtime/workers/land-bake.js`. Baking a land's ground on every core. A bake is rows of arithmetic over noise, each row worked out from the land's layout alone: the rows are handed to a pool's workers a band at a time, whichever worker is free taking the next, and each band is put in its place as it comes back (`grid-rows.js`). The numbers are the same to the last bit whoever works them out, so where there are no workers, or one fails, the page bakes the rows itself, a few between two frames. Whole-grid stages that follow the rows (rain's wear, horizon angles) go to one worker the same way, and the finished grids are kept between visits (`grid-cache.js`).
@@ -10590,6 +10605,18 @@ const grades = doorsOut(plan).map(door => placeBefore(door));
 ```
 
 **Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+
+## The land round a finer one, one mesh to the horizon without a seam between coarse and fine
+
+`ringLand` of `geometry/land/ring-land.js`. The net of a wide land seen from its middle: rings round a hole, close together at the hole and wider and wider apart, so that every square of it is about as large in the picture. The hole is an oblong, along whose very edge the first ring runs, and the last ring is a circle. Worker-safe.
+
+```js
+import { ringLand } from 'roamwright/geometry/land/ring-land.js';
+
+const { positions, normals, index } = ringLand({ hole: { x0: -400, z0: -400, x1: 400, z1: 400 }, reach: 9000, heightAt: (x, z) => Math.sin(x / 900) * 40 });
+```
+
+**Gives back:** `positions`, `normals`, `index`, `rings`, `spokes`.
 
 ## The largest box in a room of any outline, and its bays
 

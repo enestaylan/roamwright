@@ -9,6 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
+import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
@@ -21,6 +22,7 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { COUNTRY } from './around/hold.js';
 import { closedBody } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { BAYS, takenAt } from './car-parks.js';
@@ -93,6 +95,14 @@ function build(world) {
     parked = createLineRoad({ lines: [], standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
   const buses = life.show(world, kit.glass);
+  const country = createFarCountry({
+    parent: group,
+    workers,
+    uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake },
+    renderer,
+    camera,
+  });
+  world.followLevel({ houses: true }, country.setLevel);
   let stands = false,
     clock = 0;
   Promise.all([trees.ready, parked.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true));
@@ -101,6 +111,7 @@ function build(world) {
     premises.update(seconds, others);
     graduate.update(seconds, others);
     trees.update();
+    country.update(seconds);
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
@@ -111,13 +122,13 @@ window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
-  land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
+  land: given => createLaidLand({ ...given, ...ground, rim: COUNTRY.rim, softBorder: COUNTRY.softBorder, builders: given.workers }),
   map: drawMap,
   // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
-  sky: { hour: views[0].hour, dayMinutes: 96 },
+  sky: { hour: views[0].hour, dayMinutes: 96, sees: COUNTRY.sees },
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
-  context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew
+  context: { near: 0.18, far: 21000 }, // near enough that no wall is cut away before whoever leans on it and looks askew
   tells: true,
   ...{ houses: false, trees: false, lamps: false },
 });

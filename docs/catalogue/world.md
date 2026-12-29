@@ -257,6 +257,21 @@ await createWorld({
 
 **Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
+## A real country round a world, out to the horizon
+
+`createFarCountry` of `rendering/towns/far-country.js`. The country round a place, seen and never walked: its hills, fields, woods, quarters and lamps out to the horizon and the mountains behind it, as the workers build them from what is told of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`, `createFarCrowns` and `createLightPoints`, any of which a world may use alone.
+
+```js
+import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
+
+const country = createFarCountry({ parent: world.worldGroup, workers: world.workers, uniforms: { uNight, uAwake }, renderer: world.renderer, camera: world.camera });
+world.levels.follow({ houses: true }, country.setLevel);
+// every frame:
+country.update(seconds);
+```
+
+**Gives back:** `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there and the lamps too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
 `withoutMist` of `rendering/mirrors/mirror-pass.js`. What goes on round a mirror's own pass, and when it may change hands. The mist over water is lowered to where the light's folded path sees it and the picture's depth softening is let go, so the reflection is as sharp as the thing reflected; and in a scene the mirror stays with the water it was given to until a cut, so that a held shot never shows its reflection changing hands.

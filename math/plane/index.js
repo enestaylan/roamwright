@@ -18,3 +18,4 @@ export { createCentripetalProfile, uniformSpline } from './curve.js';
 export { frontageBays } from './frontage.js';
 export { createMapWindow } from './map-window.js';
 export { wingsOf } from './wings.js';
+export { packLines, readPackedLines } from './packed-lines.js';

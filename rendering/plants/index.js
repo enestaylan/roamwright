@@ -10,3 +10,4 @@ export { createShadeTrees } from './plant-shade-trees.js';
 export { createTreading } from './treading.js';
 export { createRegrowth } from './regrowth.js';
 export { createFallingTrees } from './falling-trees.js';
+export { createFarCrowns } from './far-crowns.js';

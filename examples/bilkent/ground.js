@@ -12,6 +12,7 @@ import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
+import { COUNTRY } from './around/hold.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -132,7 +133,7 @@ export function campusGround(plans) {
     flights: [...flights, ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: squareBasins(),
-    round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x8d8c55, wear: 0.6, seed: 4 }, hem: 5 },
+    round: { size: COUNTRY.hole.x1 * 2, cell: 16, base: { surface: 'grass', colour: COUNTRY.colour, wear: 0.6, seed: 4 }, hem: 5 },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({
       name,
       width,

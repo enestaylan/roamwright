@@ -212,6 +212,34 @@ The example's district is 25 km², with 3,900 houses and 48,000 trees: [`from-ma
 
 One sheet of ground holds the whole place, and a pool holds one place at a time. That is enough for some tens of square kilometres. Loading ground ahead of a traveller, and letting go of what lies behind, is not there yet.
 
+## The country round it
+
+A place of a kilometre stands in a country that goes on. That country is seen and never walked, so it is told and built otherwise: coarse heights, outlines of what covers the land, roads as lines, and each house by its middle, its sides and its storeys. For a city of 60,000 houses out to 13 km that is 260 KB of text (`packLines`), which only the workers read.
+
+```text
+// worker.js: among its jobs
+...farCountryJobs(() => ({
+  hole: { x0: -640, z0: -640, x1: 640, z1: 640 }, // where your own land lies
+  reach: 12800,
+  heightAt: nestedHeights([fine, wide]).heightAt,
+  covers: { wood, homes, farm, water }, // outlines, metres
+  roads: [{ width: 22, lamps: 42, lines }],
+  houses: { boxes, outlines, squares },
+  crests, // the mountains behind it all
+}))
+
+// your page
+const country = createFarCountry({ parent: world.worldGroup, workers: world.workers, uniforms, renderer, camera });
+world.followLevel({ houses: true }, country.setLevel); // a slow device lets go of the farthest first
+```
+
+- **It comes after the first picture**, out of the haze, so nobody waits for it.
+- **Tell the sky how far one sees** (`sky: { sees: 13000 }`), let the haze close behind the last hill (`land: { rim }`) and set the lens far enough (`context: { far }`).
+- **Both lands meet** where `heightAt` gives your own land's height at the hole's edge, and in `colour`, the colour your land has there.
+- **Nobody runs against its border**: with `land: { bound: 470, softBorder: 45 }` whoever goes on out grows slower and stands, walking or flying.
+
+The parts serve alone too: `ringLand` and `paintedLand` for a wide land in one draw, `buildFarHouses` and `createFarHouses` for quarters, `planFarWoods` and `createFarCrowns` for woods.
+
 ## Whose data it is
 
 Open map data is free to use, not free of terms. The engine cannot know where your numbers came from, so the notes are yours to keep:
