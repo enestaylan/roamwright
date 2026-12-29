@@ -83,18 +83,14 @@ const LOOK = {
 };
 const vec = v => `vec3(${v.map(literal).join(', ')})`;
 
-// How many cells of the skin have a spot at a place of it: few, or of a crowd's freckled people many over the nose and the cheeks, by the sixteen kinds of skin there are.
-const spotted = freckled => `
+// How many cells of the skin have a spot at a place of it, of a crowd's freckled people: many over the nose and the cheeks, by the sixteen kinds of skin there are.
+const FEW = literal(LOOK.spot.share),
+  freckles = share => `
 float spotted(vec2 at, float marks, float hand) {
-  float few = ${literal(LOOK.spot.share)};
-  ${
-    freckled
-      ? `vec2 off = (at - vec2(${LOOK.freckles.at.map(literal).join(', ')})) / vec2(${LOOK.freckles.about.map(literal).join(', ')});
-  few = mix(few, ${literal(LOOK.freckles.share)}, step(marks + 0.5, ${literal(16 * freckled)}) * (hand > 0.5 ? 0.4 : exp(-dot(off, off))));`
-      : ''
-  }
-  return few;
-}`;
+  vec2 off = (at - vec2(${LOOK.freckles.at.map(literal).join(', ')})) / vec2(${LOOK.freckles.about.map(literal).join(', ')});
+  return mix(${FEW}, ${literal(LOOK.freckles.share)}, step(marks + 0.5, ${literal(16 * share)}) * (hand > 0.5 ? 0.4 : exp(-dot(off, off))));
+}`,
+  SPOTS = `skinMark(own, ${literal(LOOK.spot.cell)}, `;
 
 const DECLARATIONS = `/* glsl */
 #define LIT_FROM ${literal(LOOK.from)}
@@ -172,7 +168,7 @@ const COLOUR = `/* glsl */
           diffuseColor.rgb *= 1.0 + 2.1 * drift * ${vec(LOOK.drift.tint)};
           float bare = (1.0 - lip) * (1.0 - root) * (1.0 - palm) * smoothstep(-110.0, -103.0, at.y), // (under the chin the coordinate is drawn out)
              pale = smoothstep(0.03, 0.2, diffuseColor.g);
-          diffuseColor.rgb *= 1.0 - skinMark(own, ${literal(LOOK.spot.cell)}, spotted(at, marks, hand), vec2(0.45, 1.3), marks, pixel) * bare * pale * ${vec(LOOK.spot.dark)};
+          diffuseColor.rgb *= 1.0 - ${SPOTS}${FEW}, vec2(0.45, 1.3), marks, pixel) * bare * pale * ${vec(LOOK.spot.dark)};
           diffuseColor.rgb *= 1.0 - skinMark(own + 5.0, ${literal(LOOK.mole.cell)}, ${literal(LOOK.mole.share)}, vec2(0.5, 1.25), marks, pixel) * bare * ${vec(LOOK.mole.dark)};
           // fine red veins where the weather reaches the skin: beside the nose and over the cheeks
           float ridge = 1.0 - abs(textureGrad(uSkinGrain, own / ${literal(LOOK.vein.wide)}, ax / ${literal(LOOK.vein.wide)}, ay / ${literal(LOOK.vein.wide)}).a - 0.5) * 22.0;
@@ -386,8 +382,8 @@ function personSkin({ wear, freckled = 0 }) {
   return {
     vertexDeclarations: '\nattribute vec4 aFace; attribute float aTag; varying vec4 vFace; varying float vFlesh;',
     vertexAssign: ` vFace = aFace; vFlesh = aTag; ${COLOUR_KEPT}`,
-    declarations: `${wear.declarations}\n${DECLARATIONS}${spotted(freckled)}`,
-    color: `${COLOUR}\n${keptClean(wear.color, 0.55)}`,
+    declarations: `${wear.declarations}\n${DECLARATIONS}${freckled ? freckles(freckled) : ''}`,
+    color: `${freckled ? COLOUR.replace(SPOTS + FEW, SPOTS + 'spotted(at, marks, hand)') : COLOUR}\n${keptClean(wear.color, 0.55)}`,
     normal: NORMAL,
     roughness: 'roughnessFactor = clamp(gRough + gWearRough, 0.04, 0.95);',
     lights: LIGHTS,
