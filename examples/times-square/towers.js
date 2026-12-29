@@ -4,9 +4,12 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { houseLook } from 'roamwright/geometry/towns/city-building.js';
+import { homesOf, houseLook } from 'roamwright/geometry/towns/city-building.js';
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { towerStyle } from 'roamwright/geometry/towns/tower-styles.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { GRID } from './horizon.js';
 import { FAR_TOWERS, HOUSES, STREETS } from './map.js';
 
 const TODAY = 2026,
@@ -54,10 +57,11 @@ function houseOf([name, height, built, looks, line, masses = []], index) {
     { style, use = height > 34 ? 'office' : index % 3 ? 'home' : 'shop', year } = NAMED[name] ?? {},
     sides = [...looks].map(look => SIDES[look]),
     age = TODAY - (year ?? (built || (height > 80 ? 1978 : 1900 + ((index * 37) % 55)))),
-    top = masses.length ? Math.max(...masses.map(([up]) => up)) : height;
+    top = masses.length ? Math.max(...masses.map(([up]) => up)) : height,
+    seed = index * 7919 + 11;
   return {
-    ...{ footprint, x, z, y: KERB, height: top, sides, age, use, seed: index * 7919 + 11 },
-    ...(style && { style }),
+    ...{ footprint, x, z, y: KERB, height: top, sides, age, use, seed },
+    style: style ?? towerStyle({ height: top, age }, mulberry32(seed + 1)),
     views: sides.map(side => VIEWS[side]),
     ...(masses.length && {
       tiers: [
@@ -74,25 +78,14 @@ export const houses = HOUSES.map((row, index) => {
   return { ...house, look: houseLook(house) };
 });
 
-/** The same for those who walk and fly, and for the map: every mass by its outline, its foot and its height. */
-export const homes = houses.flatMap(({ footprint, x, z, y, height, tiers = [{ top: height }] }) =>
-  tiers.map(({ top, outline = footprint }) => ({ x, z, y, h: top, outline })),
-);
-
-const lines = STREETS.map(({ line }) => readMapLine(line)),
-  nearLine = (line, x, z) =>
-    line.slice(1).some(([bx, bz], i) => {
-      const [ax, az] = line[i],
-        t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
-      return Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t) < 14;
-    }),
-  nearHouse = ({ footprint }, x, z) => footprint.some(([px, pz]) => Math.hypot(px - x, pz - z) < 13) || insidePolygon(footprint, x, z);
-
 /** The city round them, on the same grid of streets, with the towers of its skyline. */
 export const beyond = planSkyline({
-  ...{ seed: 12, x: -3, z: 4, turn: -0.506, block: [245, 60], streets: [27, 19.6], reach: 900, inner: 180, lots: [48, 90] },
-  heights: [30, 105],
-  tall: { share: 0.24, heights: [110, 215] },
-  isFree: (x, z) => !lines.some(line => nearLine(line, x, z)) && !houses.some(house => nearHouse(house, x, z)),
+  ...{ ...GRID, seed: 12, reach: 900, inner: 180, lots: [48, 90] },
+  heights: [14, 88],
+  tall: { share: 0.3, heights: [95, 225] },
+  isFree: clearGround({ roads: STREETS.map(({ width, line }) => ({ width, line: readMapLine(line) })), houses }),
   towers: FAR_TOWERS.map(([x, z, height, year]) => ({ x, z, height, wide: height > 280 ? 34 : 42, age: year ? TODAY - year : 6 })),
 });
+
+/** All of them for those who walk and fly, and for the map. */
+export const homes = homesOf([...houses, ...beyond]);

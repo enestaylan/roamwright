@@ -1,6 +1,6 @@
 /** What has a name in Istanbul today: the best places to stand, by their keys, and what the map shows. @module */
 
-/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 7 lead there. The visit opens at the first. */
+/** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
   { name: 'street', eye: [-42.6, 1.7, -52.6], look: [3.6, 27, -0.5], hour: 16.9 },
   { name: 'lane', eye: [20.5, 1.7, 21.4], look: [3.6, 30, -0.5], hour: 16.4 },
@@ -8,7 +8,9 @@ export const views = [
   { name: 'wall', eye: [24.5, 1.7, -27], look: [3.6, 26, -0.5], hour: 9.5 },
   { name: 'steps', eye: [47, 1.7, 8], look: [3.6, 24, -0.5], hour: 16.2 },
   { name: 'gallery', eye: [1.9, 42.6, 8.9], look: [-176, 10, 964], hour: 17.3, fly: true },
-  { name: 'bridge', eye: [12, 7, 432], look: [-458, 40, 883], hour: 17.9, fly: true },
+  { name: 'bridge', eye: [62, 8.4, 372], look: [20, 6, 440], hour: 17, fly: true },
+  { name: 'quay', eye: [-60, 1.7, 412], look: [20, 6, 440], hour: 11 },
+  { name: 'market', eye: [-20, 1.7, 417], look: [-60, 1, 408], hour: 10 },
 ];
 
 /** What the map names and a tap or a long look tells of: the square and its streets, the bridge, the mosques across the water. */

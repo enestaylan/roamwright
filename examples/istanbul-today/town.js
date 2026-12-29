@@ -6,8 +6,10 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { SQUARE } from '../galata-ground/map.js';
-import { FRONTS } from './fronts.js';
-import { things, trees } from './square.js';
+import { FRONTS, WORN } from './fronts.js';
+import { BLOCKS_BELOW, GROVE_GROUND, HEAD_SQUARE, QUAY } from './karakoy.js';
+import { quayThings, quayTrees } from './quay.js';
+import { players, things, trees } from './square.js';
 import { OUTLINES } from './outlines.js';
 import { TRADES } from './words.js';
 
@@ -15,10 +17,10 @@ const SEED = 7;
 
 // What the map does not say of a house: how such houses are here.
 const KINDS = [
-  { weight: 9, use: 'home', style: 'apartment', ages: [90, 145], storeys: [4, 6] },
-  { weight: 2, use: 'home', style: { like: 'apartment', roof: 'hip', walling: { over: ['none'] }, extras: { balconies: 0.3, awnings: 0.4 } }, ages: [70, 120], storeys: [3, 4] }, // prettier-ignore
+  { weight: 9, use: 'home', style: { like: 'apartment', ...WORN }, ages: [90, 145], storeys: [4, 6] },
+  { weight: 2, use: 'home', style: { like: 'apartment', ...WORN, roof: 'hip', walling: { over: ['none'] }, extras: { balconies: 0.3, awnings: 0.4 } }, ages: [70, 120], storeys: [3, 4] }, // prettier-ignore
   { weight: 1, use: 'home', style: 'infill', ages: [5, 30], storeys: [4, 6] },
-  { weight: 1, use: 'home', style: 'slab', ages: [40, 60], storeys: [4, 6] },
+  { weight: 1, use: 'home', style: { like: 'slab', ...WORN }, ages: [40, 60], storeys: [4, 6] },
 ];
 
 const told = line => {
@@ -34,12 +36,19 @@ const told = line => {
 export function planTown({ heightAt, map }) {
   return planMappedQuarter({
     houses: [...FRONTS.map(front => ({ ...front, outline: readMapLine(front.outline) })), ...OUTLINES.map(told)],
+    blocks: BLOCKS_BELOW,
     streets: map.streets.map(({ line, width = 5 }) => ({ line, width })),
-    squares: [readMapLine(SQUARE)],
+    squares: [readMapLine(SQUARE), HEAD_SQUARE, QUAY, GROVE_GROUND],
     heightAt,
     seed: SEED,
     defaults: { kinds: KINDS },
-    ...{ things, trees, lanterns: { every: 16 } },
+    ...{
+      things: [...things, ...quayThings],
+      trees: [...trees, ...quayTrees],
+      lanterns: { every: 16 },
+      small: { every: 3.4, others: players },
+      underfoot: {},
+    },
     trade: { trades: TRADES, places: [] },
   });
 }

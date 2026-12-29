@@ -314,6 +314,16 @@ const oak = new THREE.MeshStandardMaterial({ vertexColors: true }),
 
 **Gives back:** The copy; the same one for the same material, distance, side and band.
 
+## A neck of my own on a person, slight or a wrestler's, smooth or corded, young or old
+
+`neckNumbers` of `geometry/people/neck-form.js`. The neck of every person, near or far, by numbers: the column that leans from the shoulders to the skull, the two bands from behind the ears to the pit of the throat, the cords of the nape with the furrow between them, the slopes to the shoulders, the voice box, the hollows over the collarbones and the last vertebra. The sculpted head (head-form.js) and the sculpted body (body-form.js) are both made with a middling one, so that they are one there; what a person's own differs by is neck-shape.js's to put on their body, their clothes and the skin of their head.
+
+```js
+import { neckNumbers, neckParts } from 'roamwright/geometry/people/neck-form.js';
+
+const wrestler = neckParts(neckNumbers({ w: 1.15, proportions: { neck: 1.2, muscle: 1.2 } }, 0)); // parts for createCreatureField
+```
+
 ## A painting on a wall, flat or bent to a round one
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
@@ -515,6 +525,19 @@ const store = createQualityStore('meadow');
 
 **Gives back:** `keepTrial(name)` marks a preset as being tried while its page is shown, null when it is hidden or left: a page lost meanwhile leaves the mark, and the next store in the tab reads the preset as too much for the device. `keptTooMuch()` gives that preset for a week: another version of the world, or fewer other pages open, may fit. `keepOffer(name)` keeps that a preset of `byHand` may be suggested here, null that it may not: a word for the settings, which opens no page. One a page was lost with is not offered for that week either. `opensAt` is the preset no page opens below by itself, if there is one.
 
+## A wall, a road or a row of boats that follows a shore
+
+`shoreLine` of `geometry/ground/shore-line.js`. The line that runs beside a shore, so many metres in from the water's edge or out on it: a harbour's wall, the outline of the quarter behind it, boats beside one another with their bows to the land. It asks only how far a point is from the water, so the shore may come from a map, an outline (`outlineDistance`) or a rule. Worker-safe.
+
+```js
+import { shoreLine } from 'roamwright/geometry/ground/shore-line.js';
+
+const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
+const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
+```
+
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js`. Round bodies among the faces of a town of today, lying, leaning or standing: a wheel, a can, a pipe on its side, a ring. (What stands upright and is large, a dome or a baluster, is `CityFaces.turned`.) Worker-safe.
@@ -539,7 +562,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
-**Shown by:** [bilkent/life/worker.js](../../examples/bilkent/life/worker.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
 ## An outline cut into convex pieces, or by another outline
 
@@ -602,7 +625,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -617,6 +640,19 @@ const stride = 65,
 ```
 
 **Gives back:** For each point 1 at the face down to 0 where no stone reaches.
+
+## Bronze, marble or granite of a statue that has stood in the rain for years
+
+`createMonumentMaterial` of `rendering/materials/monument-material.js`. What monuments are made of, as years in the open leave it: bronze that has gone green where rain runs down it and shines where hands touch it, copper that is green all over, marble and limestone with grey under every fold, polished or rough granite, gilding. The weather finds its own places: it lies on what faces the sky, runs down what is upright, keeps in hollows and leaves edges bright. For anything that stands still.
+
+```js
+import * as THREE from 'three';
+import { createMonumentMaterial } from 'roamwright/rendering/materials/monument-material.js';
+
+const geometry = new THREE.CapsuleGeometry(0.4, 1.2);
+const lion = new THREE.Mesh(geometry, createMonumentMaterial('marble', { age: 0.8 }));
+const bull = new THREE.Mesh(geometry, createMonumentMaterial('bronze', { touched: [{ x: 0, y: 1.1, z: 2.2, r: 0.3 }] })); // its nose, in the world
+```
 
 ## Brown water where a river runs into the sea
 
@@ -713,6 +749,8 @@ const heightAt = workedHeights({
 });
 ```
 
+**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/land.js](../../examples/istanbul-today/land.js).
+
 ## Hills that throw their shadow over a wide land when the sun is low
 
 `bakeHorizonAngles` of `geometry/land/horizon-angles.js`. Precomputes 8-azimuth terrain horizon elevation angles (by default out to 740 m) for km-scale low-sun mountain shadows. Pure math/geometry helper safe to run inside Web Workers with zero Three.js dependencies.
@@ -771,7 +809,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact.
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -1131,7 +1169,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -1148,7 +1186,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## The grain and the marks of skin, one image for everybody
 

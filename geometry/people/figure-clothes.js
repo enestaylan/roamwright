@@ -6,6 +6,8 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
+import { AXIS } from './neck-form.js';
+import { NECK_FORE, onNeck } from './neck-shape.js';
 import { HANGS, garmentTag } from '../bodies/garment-tags.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
 import { loft } from './figure-sculpt.js';
@@ -321,39 +323,27 @@ function dressBody(fig) {
     mantle(fig, 'hood', C(look.hood === true ? look.cloak || look.c1 : look.hood)); // the cape the hood falls onto
   else if (!look.bare && !lod) neckline(fig);
 }
-// A collar: the neck's opening of what is worn, standing a little off the neck. The neck's half-width at heights, as the head
-// builds it (figure-head-features.js, neck), for a neck of girth 1; how far under the trunk's top a collar begins and how far behind
-// the trunk's middle it stands. A collar of a kind goes `over` the trunk's top by so much, stands `off` the neck, and may be
-// `open` before (radians to each side of the middle).
-const NECK = [
-    [1.498, 0.071],
-    [1.532, 0.0625],
-    [1.562, 0.058],
-    [1.6, 0.0565],
-  ],
-  COLLAR = { under: 0.014, back: -0.012, sides: 20 };
+// A collar: the neck's opening of what is worn, standing a little off the neck: how far under the trunk's top it begins, and how far off the neck its
+// foot lies at the least. A collar of a kind goes `over` the trunk's top by so much, stands `off` the neck, and may be `open` before (radians to each
+// side of the middle).
+const COLLAR = { under: 0.014, foot: 0.006, sides: 20 };
 function collar(fig, { over, off, open = 0 }, colour) {
-  const { body, trunk, fem, w } = fig,
+  const { body, trunk, neckAt } = fig,
     top = trunk.neckY + over,
-    at = NECK.findIndex(n => n[0] >= top),
-    [low, high] = at < 0 ? [NECK[NECK.length - 1], NECK[NECK.length - 1]] : [NECK[Math.max(0, at - 1)], NECK[at]],
-    neck = lerp(low[1], high[1], high[0] > low[0] ? (top - low[0]) / (high[0] - low[0]) : 0) * (fem ? 0.85 : 1) * (0.8 + 0.2 * w),
-    edge = (y, r) => [y, r, r * 0.98, 0, COLLAR.back, colour, 0];
-  loft(
-    body,
-    0,
-    0,
-    0,
-    [trunk.ring(trunk.neckY - COLLAR.under, 1.03, colour), edge(top, neck + off), edge(top - 0.002, neck + 0.001)],
-    COLLAR.sides,
-    {
-      joined: true,
-      crease: SMOOTH,
-      kind: fig.cloth,
-      a0: Math.PI / 2 + open,
-      a1: Math.PI / 2 + 2 * Math.PI - open,
-      tint: (p, a, ring) => (ring[0] === top - 0.002 ? 0.7 : 1), // the shade inside it
+    edge = (y, stands) => [y, 0.07, 0.07, 0, AXIS + NECK_FORE, colour, 0, 0, 1, stands];
+  loft(body, 0, 0, 0, [trunk.ring(trunk.neckY - COLLAR.under, 1.03, colour), edge(top, off), edge(top - 0.002, 0.001)], COLLAR.sides, {
+    joined: true,
+    crease: SMOOTH,
+    kind: fig.cloth,
+    a0: Math.PI / 2 + open,
+    a1: Math.PI / 2 + 2 * Math.PI - open,
+    lay: (p, a, ring) => {
+      const [x, , z] = p;
+      onNeck(neckAt, p, a, ring[9] ?? COLLAR.foot);
+      // its foot lies on the trunk, and where the neck stands out behind that, round the neck
+      if (ring[9] === undefined && Math.hypot(p[0], p[2]) < Math.hypot(x, z)) p.splice(0, 3, x, p[1], z);
     },
-  );
+    tint: (p, a, ring) => (ring[0] === top - 0.002 ? 0.7 : 1), // the shade inside it
+  });
 }
 export { CUIRASS, dressBody };

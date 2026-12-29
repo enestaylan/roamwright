@@ -9,10 +9,12 @@
 
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { buildWashing } from './city-balconies.js';
 import { groundAt, wallFoot } from './city-footing.js';
 import { LEVEL } from './city-window.js';
 import { SHOP_TRADES, nameShop } from './shop-trades.js';
 import { layWriting, textWidth } from './sign-letters.js';
+import { layTag } from './wall-tags.js';
 import { C } from '../builder/primitives.js';
 
 const CABLE = [0.05, 0.05, 0.052],
@@ -100,6 +102,14 @@ function tiePlate({ walls, dress }, u, v) {
   }
 }
 
+// A name or two sprayed low on the wall between the openings of the lowest storey, as high as an arm reaches.
+function sprayFoot({ walls, dress, chance }, wall, bays, high) {
+  const at = 1 + Math.floor(chance(9, 2, 6) * Math.max(1, bays.length - 2)),
+    u = bays[at] === undefined ? wall.length * 0.3 : (bays[at] + (bays[at - 1] ?? 0)) / 2;
+  if (high < 2.4 || u < 0.6 || u > wall.length - 0.9) return;
+  layTag(walls, { u: u - 0.35, v: groundAt(wall, u) + 0.9 + 0.5 * chance(9, 3, 6), wide: 0.7, high: 0.3, seed: dress.seed + at });
+}
+
 /**
  * Hangs on a front what it has gathered; farther off only the pipes.
  *
@@ -122,14 +132,18 @@ export function hangOnFront(work, wall, { floors, bays, crown }) {
   if (court && length > 12) buildRainPipe(work, ends[1], [footAt(ends[1]), crown - 0.15], piped);
   if (level !== LEVEL.near || age < 30 || style.front === 'grid') return;
   if (wall.foot === 0) cables(work, length, first - 0.28, chance);
-  const plates = dress.wall.surface === SURFACE.brick && age > 85;
+  const plates = dress.wall.surface === SURFACE.brick && age > 85,
+    { dishes = 0.025, vents = 0.14, washing = 0, tags = 0 } = style.marks ?? {};
+  if (tags && wall.foot === 0 && chance(9, 1, salt + 6) < tags) sprayFoot(work, wall, bays, first);
   for (let k = 0; k + 1 < floors.length; k++)
     for (let bay = 1; bay < bays.length - 1; bay++) {
       const luck = chance(k, bay, salt + 6);
       if (plates && k % 2 === 1 && bay % 2 === 1) tiePlate(work, bays[bay], floors[k] + 0.1);
       else if (style.front !== 'openings') continue;
-      else if (luck < (court ? 0.1 : 0.025)) dish(work, bays[bay], floors[k] + 1.5);
-      else if (luck > 0.86) vent(work, bays[bay], floors[k] + 2.35);
+      else if (luck < (court ? Math.max(0.1, dishes) : dishes)) dish(work, bays[bay], floors[k] + 1.5);
+      else if (washing && !dress.has.balconies && !dress.has.oriels && chance(k, bay, salt + 7) < washing)
+        buildWashing(work, [bays[bay] - 0.95, bays[bay] + 0.95], floors[k] - 0.3, 0.02, n => chance(k * 40 + bay, n, salt + 7));
+      else if (luck > 1 - vents) vent(work, bays[bay], floors[k] + 2.35);
     }
 }
 
@@ -156,7 +170,7 @@ function fadedSign({ walls, dress, level, painted = SHOP_TRADES }, [u0, u1], [v0
       high: tall,
       out: 0.05,
       pen: 0.17,
-      steps: level === LEVEL.near ? 8 : 4,
+      steps: [8, 4, 2][level],
     });
   }
 }

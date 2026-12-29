@@ -41,6 +41,8 @@ export const OPEN_WALKING = Object.freeze({
   rest: Object.freeze([5, 24]),
   looksUp: 0.55, // of those who come by a sight, how many stop for it,
   shows: 0.6, //   and of them how many take a picture of it
+  kneels: 0.14, //   and of those who stay there how many do so from a knee
+  poses: 0.3, // of the pictures taken by those who stay before a sight, how many are of the friends they came with, who stand before it
   queues: 2.4, // metres back from a crossing within which those stand who wait to cross
   looks: 1.1, // seconds one looks along the road before they step onto it, and at least so many until the next car,
   gap: 6,
@@ -341,9 +343,35 @@ export function createOpenWalkers({
       if (!isOpen(ax, az) || !isOnWay(ax, az)) continue;
       const gaze = createGaze();
       Object.assign(gaze, { heed: 1, yaw: 0, pitch: -clamp(Math.atan2(up, off) * 0.7, 0, 0.75) });
-      figureOf(ax, az, Math.atan2(x - ax, z - az) + (random() - 0.5) * 0.3, random() < walking.shows ? 'snap' : 'wait', { gaze });
+      const toSight = Math.atan2(x - ax, z - az),
+        shows = random() < walking.shows,
+        figure = figureOf(ax, az, toSight + (random() - 0.5) * 0.3, shows ? 'snap' : 'wait', { gaze });
       stood++;
+      if (!shows) continue;
+      if (random() < walking.kneels) figure.manner = 'knee';
+      if (random() < walking.poses) stood += poseBefore(figure, toSight);
     }
+  // One, two or three friends between who takes the picture and the sight, looking back at them.
+  function poseBefore(figure, toSight) {
+    const count = 1 + Math.floor(random() * 2.4),
+      off = 2.1 + random() * 0.9,
+      yaw = toSight + Math.PI,
+      stand = Array.from({ length: count }, (_, i) => {
+        const aside = (i - (count - 1) / 2) * 0.52;
+        return [
+          figure.ax + Math.sin(toSight) * off + Math.cos(toSight) * aside,
+          figure.az + Math.cos(toSight) * off - Math.sin(toSight) * aside,
+        ];
+      });
+    if (!stand.every(([px, pz]) => isOpen(px, pz))) return 0;
+    figure.yaw = toSight;
+    figure.gaze.pitch *= 0.3; // the sight behind them is to be in it too
+    for (const [px, pz] of stand) {
+      const gaze = Object.assign(createGaze(), { heed: 1, yaw: 0, pitch: 0 });
+      figureOf(px, pz, yaw + (random() - 0.5) * 0.35, 'wait', { gaze, home: figure.home });
+    }
+    return count;
+  }
   function isOnWay(x, z) {
     // (nobody stops on a crossing to look)
     return links.some(

@@ -23,7 +23,8 @@ const CELL = 70, // metres of the town drawn or left out together
   RENDER = [0xcdbd9d, 0xbfa984, 0xd6cbb2],
   WINDOWS = { bare: true, windowWide: 0.78, windowHigh: 1.15 },
   TILES = [0xc08a68, 0xa97a5e, 0xa08872, 0xbd9674, 0x94765f, 0xc48462, 0x8f8068],
-  RUBBLE = [0xa39885, 0x958a78, 0xb0a590];
+  RUBBLE = [0xa39885, 0x958a78, 0xb0a590],
+  DRESSED = [0x9a8f7b, 0x8c8270, 0xa89a80]; // the stones of doors and sills, as old as the wall
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */
 export const TOWER_1580 = Object.freeze({
@@ -69,14 +70,16 @@ function alongWall([x, z], { line } = WALL) {
 function houseOf(chance, isNear) {
   const isStone = chance() < 0.34,
     plaster = chance() < 0.25,
-    ground = { wall: pickR(chance, RUBBLE), lit: 0.15, bare: true },
-    roof = { roof: pickR(chance, TILES) };
+    ground = { wall: pickR(chance, RUBBLE), trim: pickR(chance, DRESSED), lit: 0.15, bare: true },
+    roof = { roof: pickR(chance, TILES), patched: chance() * 0.14, moss: 0.25 + chance() * 0.6 };
   if (isStone)
     return { kind: 'tallStone', parts: { ground: { ...ground, storeys: chance() < 0.4 ? 3 : 2, arched: chance() < 0.6 }, roof } };
   if (chance() < 0.1) return { kind: 'lowStone', parts: { ground, roof } };
+  const stack = chance() < 0.4 ? { stack: null } : {}; // many cook over a brazier
   return {
     kind: 'overhung',
     parts: {
+      ...stack,
       ground,
       upper: {
         storeys: chance() < 0.3 ? 2 : 1,
@@ -97,13 +100,14 @@ function houseOf(chance, isNear) {
  * Builds it all into the world, with what stops a walker.
  *
  * @param {object} world What `createWorld` gives `build`.
- * @returns {object}
+ * @returns {{ solids: object[], flues: number[][] }} What stops a walker, and the mouths of the chimneys, `[x, y, z]`.
  */
 export function raiseTown(world) {
   const houses = createHouseKit({ shapes: createUnitShapes() }),
     kits = new Map(),
     ground = (x, z) => world.ground(x, z) ?? 0,
     solids = [],
+    flues = [],
     siteAt = (x, z) => {
       const cell = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
       if (!kits.has(cell)) kits.set(cell, houses.kitNew());
@@ -184,9 +188,16 @@ export function raiseTown(world) {
     const isNear = fromTower(x, z) < NEAR,
       front = ground(x + (Math.sin(turn) * deep) / 2, z + (Math.cos(turn) * deep) / 2),
       at = new Matrix4().makeRotationY(turn).setPosition(x, front, z);
-    stand(
-      oldTownHouse(siteAt(x, z), { at, wide, deep, seed: Math.floor(chance() * 1e6), detail: isNear ? 0 : 1, ...houseOf(chance, isNear) }),
-    );
+    const house = oldTownHouse(siteAt(x, z), {
+      at,
+      wide,
+      deep,
+      seed: Math.floor(chance() * 1e6),
+      detail: isNear ? 0 : 1,
+      ...houseOf(chance, isNear),
+    });
+    stand(house);
+    if (house.flue) flues.push(house.flue.at.elements.slice(12, 15));
   }
 
   const drawn = createHouseKitMeshes({ materials: world.stuffs.materials });
@@ -197,5 +208,5 @@ export function raiseTown(world) {
       round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
     ),
   );
-  return { solids };
+  return { solids, flues };
 }

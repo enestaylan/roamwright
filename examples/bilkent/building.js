@@ -37,7 +37,7 @@ window.world = await createWorld({
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
   sky: { hour, dayMinutes: 0 },
   people: peopleOf(name, plan, hour),
-  workers: { script: new URL('./life/worker.js', import.meta.url) },
+  workers: { script: new URL('./worker.js', import.meta.url) },
   trees: false,
   land: given =>
     createLaidLand({

@@ -107,3 +107,18 @@ export function createFenceWait() {
     });
   };
 }
+
+/**
+ * Waits, without holding the page up, until the card has done all it was given so far: a first frame is seen only then, for the card fits each program to
+ * what it draws into as it first draws with it.
+ *
+ * @param {THREE.WebGLRenderer} renderer
+ * @returns {Promise<void>} At once where the renderer has no card behind it, and after four seconds however it stands.
+ */
+export function cardFinishes(renderer) {
+  const gl = renderer.getContext?.();
+  if (typeof gl?.fenceSync !== 'function' || typeof gl.clientWaitSync !== 'function') return Promise.resolve();
+  const waiting = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  return createFenceWait()(gl, waiting);
+}
