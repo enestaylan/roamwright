@@ -24,6 +24,7 @@ import { floodShader } from '../light/flood-light.js';
 import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
 import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
+import { layTownShade, sunShadeRead, sunShadeUniforms } from './city-sun-shade-read.js';
 import { screenLightRead, screenLightUniforms } from '../light/screen-light-read.js';
 
 const DETAIL = 256; // texels a side
@@ -138,7 +139,7 @@ export const settFans = (rows = []) =>
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] What changes of the fans of setts, as {@link settFans} takes them.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
- *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object }} `uWet`: 0 dry
+ *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uIndoors: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
  *   strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
  *   `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and
@@ -148,7 +149,10 @@ export const settFans = (rows = []) =>
  *   ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`);
  *   `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred;
  *   `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else;
- *   and the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`).
+ *   `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them;
+ *   `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`);
+ *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
+ *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
 export function cityUniforms({ detail = createCityDetail(), fans } = {}) {
   const dark = darkMap();
@@ -171,7 +175,11 @@ export function cityUniforms({ detail = createCityDetail(), fans } = {}) {
     uMirrorOn: { value: 0 },
     uPolish: { value: 0 },
     uPlain: { value: 0 },
+    uIndoors: { value: 0 },
+    uSkylight: { value: new THREE.Vector3(1.5, 1.24, 0.96) },
+    uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
+    ...sunShadeUniforms(dark),
   };
 }
 
@@ -192,13 +200,25 @@ export const WET_GROUND_READS = Object.freeze({
 
 const glslOf = number => number.toFixed(4);
 
+/**
+ * What the sky does not give a wall the houses opposite throw back, warmer and dimmer: the statement that says so to a shader after its lights, which knows `uSkylight`, `uUnglow`, `uShadeSun` and `uNight`.
+ *
+ * @param {string} sky The share of the sky the point sees, as the shader knows it.
+ * @returns {string} Shader text.
+ */
+export const backLight = sky => /* glsl */ `{
+    float open = ${sky} * (0.55 + 0.45 * ${sky});
+    reflectedLight.indirectDiffuse *= mix(vec3(0.62, 0.53, 0.44), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
+  }`;
+
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
 const lightOf = floods => /* glsl */ `
 #include <lights_fragment_end>
   {
-    float open = citySky * (0.55 + 0.45 * citySky);
-    // what the sky does not give the houses opposite throw back, warmer and dimmer
-    reflectedLight.indirectDiffuse *= mix(vec3(0.62, 0.53, 0.44), vec3(1.0), open) * mix(vec3(1.5, 1.24, 0.96), vec3(1.1, 1.0, 0.88), uNight);
+    ${layTownShade('vL', 'normalize(vLN)')}
+    ${backLight('citySky')}
+    // by night a roof lies over the lamps, and under a dark sky
+    reflectedLight.indirectDiffuse *= 1.0 - 0.62 * uNight * step(0.7, vLN.y) * smoothstep(6.0, 14.0, vL.y - vStreet);
     // low over a wet street the houses are mirrored, not the sky
     float mirroredUp = reflect(normalize(vL - cameraPosition), normalize(vLN)).y;
     reflectedLight.indirectSpecular *= mix(0.2, 1.0, citySky * citySky) * (vLN.y > 0.9 ? mix(0.4, 1.0, cityWetness) : 1.0) * mix(0.3, 1.0, smoothstep(0.03, 0.5, abs(mirroredUp) + citySky - 0.75));
@@ -257,7 +277,7 @@ export function createCityMaterial(uniforms, { over = false, floods } = {}) {
     cacheKey: flooded ? `city-surface-flooded-${floods.length}` : 'city-surface',
     uniforms: flooded ? { ...uniforms, ...flooded.uniforms } : uniforms,
     vertex: cityVertex,
-    declarations: projectedVaryings + cityDeclarations + screenLightRead + (flooded ? flooded.declarations : ''),
+    declarations: projectedVaryings + cityDeclarations + screenLightRead + sunShadeRead + (flooded ? flooded.declarations : ''),
     color: cityColour,
     normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}`,
     finish(shader) {

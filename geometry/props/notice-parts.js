@@ -21,6 +21,7 @@ import { drawnSheet } from './drawn-sheet.js';
 import { timber } from './timber.js';
 
 const BACK = 0.018, // metres of the board itself
+  LEAST_NOTICE = 0.05, // square metres of a sheet that is written on to be read
   ASKEW = 0.035; // radians a sheet may hang from upright
 
 // Where the sheets hang: columns filled from the top, each as wide as its widest sheet.
@@ -78,12 +79,32 @@ export const noticeBoard = definePart(
       ],
     ], // of the sheets, metres
     shows: [['words', 'words', 'poster', 'fields', 'plan']],
+    texts: [[]], // notices to be read, rows parted by \n, each on a sheet of its own; the other sheets show something
     papers: [[0xf3f0e6, 0xf3f0e6, 0xf2e39a, 0xbfd9e6, 0xf0c3b4]],
     pins: [[0xb03a2e, 0x2f5f9a, 0xd8b23a]],
   },
   (into, own) => {
-    const { wide, high, surface, frame, of, rim, glazed, stands, roofed, roof, heading, full, sizes, shows, papers, pins, seed, detail } =
-        own,
+    const {
+        wide,
+        high,
+        surface,
+        frame,
+        of,
+        rim,
+        glazed,
+        stands,
+        roofed,
+        roof,
+        heading,
+        full,
+        sizes,
+        shows,
+        texts,
+        papers,
+        pins,
+        seed,
+        detail,
+      } = own,
       up = own.up ?? (stands ? 0.95 : 0),
       chance = mulberry32(seed),
       strip = heading === null ? 0 : 0.12,
@@ -127,9 +148,11 @@ export const noticeBoard = definePart(
             );
           }
       });
-    const sheets = [];
+    const sheets = [],
+      unread = [...texts];
     if (detail < 2)
       for (const { x, y, ...size } of pinned(inWide, inHigh, full, sizes, chance)) {
+        const text = size.wide * size.high >= LEAST_NOTICE ? (unread.splice(Math.floor(chance() * unread.length), 1)[0] ?? null) : null;
         const turned = standAt(own, [x, up + rim + y, front + 0.001 + 0.004 * chance()]).at;
         turned.multiply(
           turned
@@ -142,6 +165,7 @@ export const noticeBoard = definePart(
           at: turned,
           bone: own.bone,
           shows,
+          text,
           paper: papers[Math.floor(chance() * papers.length)],
           seed: Math.floor(chance() * 1e6),
           detail,

@@ -29,14 +29,14 @@
  */
 
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
-import { insetPolygon, insidePolygon, polygonCentre } from '../../math/plane/polygon.js';
+import { insetPolygon, insidePolygon, polygonCentre, polygonDepth } from '../../math/plane/polygon.js';
 import { CityFaces, OPEN_SKY, wallFrame } from '../builder/city-surface.js';
 import { buildFront, divideFront } from './city-facade.js';
 import { buildGroundFloor } from './city-ground-floor.js';
-import { blockDepth } from './city-lots.js';
 import { buildRoof } from './city-roof.js';
 import { CITY_STYLES, dressHouse, pickStyle } from './city-styles.js';
 import { LEVEL } from './city-window.js';
+import { massesOf } from './tower-masses.js';
 
 /**
  * One part of a house that is given and not drawn by rule.
@@ -77,6 +77,7 @@ const LEAST_TIER = 6; // metres from the edge to the middle of a part that steps
 // The parts of a house one over another, each stepped back from the one below: [{ outline, foot, top, roles }].
 function tiersOf({ footprint, height, sides, tiers: given }, style, dress) {
   if (given) return givenTiers({ footprint, sides, given });
+  if (style.masses) return massesOf({ footprint, height, sides }, style.masses, dress.seed);
   const tiers = [{ outline: footprint, foot: 0, top: height, roles: sides }],
     most = style.setbacks ?? 0,
     glass = style.front === 'curtain',
@@ -88,7 +89,7 @@ function tiersOf({ footprint, height, sides, tiers: given }, style, dress) {
         below.outline,
         below.roles.map(role => (role === 'party' ? 0 : step)),
       );
-    if (!outline || blockDepth(outline) < LEAST_TIER) break;
+    if (!outline || polygonDepth(outline) < LEAST_TIER) break;
     const share = glass ? (i === 0 ? 0.16 : 0.62) : 0.5 + (i * 0.42) / wanted,
       foot = below.foot + (height - below.foot) * share;
     if (foot - below.foot < 12 || height - foot < 9) break;
@@ -127,6 +128,27 @@ export function houseLook({ use = 'home', age = 60, seed = 0, height, style }, s
 }
 
 /**
+ * The parts of a house one over another, without building it.
+ *
+ * @param {HouseSpec} spec The house.
+ * @returns {{ outline: number[][], foot: number, top: number }[]} Of each its outline, the height it begins at and that it ends at, over the house's foot.
+ */
+export function housePartsOf(spec) {
+  const { style, dress } = houseLook(spec);
+  return tiersOf({ ...spec, sides: spec.sides ?? spec.footprint.map(() => 'street') }, style, dress);
+}
+
+/**
+ * What of some houses stands in the way of whoever walks or flies, and what a map draws of them: each part by its outline and its height.
+ *
+ * @param {HouseSpec[]} houses The houses.
+ * @returns {{ x: number, z: number, y: number, h: number, outline: number[][] }[]} As the `homes` of a `createWorld`: a middle, the height of its foot and
+ *   how far it rises over that, metres.
+ */
+export const homesOf = houses =>
+  houses.flatMap(house => housePartsOf(house).map(({ outline, top }) => ({ x: house.x, z: house.z, y: house.y ?? 0, h: top, outline })));
+
+/**
  * Builds one house.
  *
  * @param {HouseSpec} spec The house.
@@ -148,12 +170,15 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       style,
       level,
       age,
+      height: spec.height,
       trades: spec.trades,
       painted: spec.painted,
       chance: (storey, bay, salt) => hash(storey, bay, salt),
     },
     tiers = tiersOf(whole, style, dress),
     workOf = tier => {
+      if (tier.front || tier.joined)
+        return { ...work, style: { ...style, front: tier.front ?? style.front, ...(tier.joined && { top: 'flush' }) } };
       if (!tier.style) return work;
       const own = houseLook({ ...spec, style: tier.style }, styles);
       return { ...work, style: own.style, dress: own.dress };
@@ -169,6 +194,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       if (foot === 0 && wall.role !== 'party') buildGroundFloor(own, wall, divideFront(own, wall).floors[0]);
       buildFront(own, wall);
     });
+    if (given.joined) return;
     buildRoof(own, { outline, roles, y, top, highest: spec.tiers ? !bare : tier === tiers.length - 1 });
   });
   return { walls: work.walls.parts(), glass: work.glass.parts(), style: name };

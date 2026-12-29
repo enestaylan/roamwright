@@ -406,7 +406,7 @@ import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 attachWorker({ port: self, jobs: { ...worldJobs(), 'my town': ({ seed }) => ({ seed }) } });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/life/worker.js](../../examples/bilkent/life/worker.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
 ## An address for each place, that the browser's Back and Forward follow
 

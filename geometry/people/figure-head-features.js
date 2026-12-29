@@ -1,6 +1,6 @@
 /**
  * What a figure's head carries besides its skin (figure-head.js sculpts the skull and face): the balls of the eyes, brows and lashes,
- * ears, teeth, and the neck it turns on.
+ * ears and teeth.
  *
  * @level part
  * @module
@@ -14,7 +14,6 @@ import { C } from '../builder/primitives.js';
 import { faceAt } from './face-grid.js';
 import { HEAD_BONES } from '../bodies/figure-bones.js';
 import { SEAM } from './head-lines.js';
-import { loft } from './figure-sculpt.js';
 import { triangle } from '../shapes/sculpt.js';
 
 const MILLIMETRE = 0.001,
@@ -314,82 +313,4 @@ function teeth(fig, head) {
   body.M = null;
 }
 
-const BANDAGE_LINEN = 0xd8cdb4; // an unbleached linen bandage
-
-/**
- * The neck: a column from the collar up into the skull that turns with the head, with the two muscles that run from behind the ears to
- * the pit of the throat, and the throat between them; darker under the jaw, and corded with age. A look's `bandage` winds a band of
- * cloth round it.
- *
- * @param {object} fig The figure being built: its look, its builder and its measures.
- */
-function neck(fig) {
-  const { body, skin, fem, w, age, L: look } = fig,
-    k = (fem ? 0.85 : 1) * (0.8 + 0.2 * w),
-    ring = (y, rx, rz, cz, shade, bone, other, weight) => [y, rx * k, rz * k, 0, cz, skin, bone, other, weight, shade],
-    round = a => Math.abs(Math.atan2(Math.cos(a), Math.sin(a))), // the angle round from the front of the throat: PI at the nape
-    soft = (v, at, wide) => Math.exp(-((v - at) * (v - at)) / (wide * wide)),
-    tagged = body.tagCol;
-  body.tagCol = null; // the rings are shaded, so the builder cannot tell them for skin by their colour
-  body.tv = 1;
-  loft(
-    body,
-    0,
-    0,
-    0,
-    [
-      ring(1.498, 0.071, 0.066, -0.012, 1, 0),
-      ring(1.532, 0.0625, 0.062, -0.012, 1, 0),
-      ring(1.562, 0.058, 0.0605, -0.014, 0.94, 0, HEAD_BONES.head, 0.7),
-      ring(1.594, 0.0565, 0.061, -0.017, 0.82, HEAD_BONES.head, 0, 0.65),
-      ring(1.626, 0.058, 0.062, -0.02, 0.7, HEAD_BONES.head),
-      ring(1.662, 0.056, 0.058, -0.022, 0.62, HEAD_BONES.head),
-    ],
-    20,
-    {
-      fold: (v, a) => {
-        const at = round(a),
-          cord = lerp(0.24, 1.8, Math.pow(v, 1.15));
-        return (
-          1 +
-          0.06 * soft(at, cord, 0.28) * sstep(0.02, 0.2, v) * sstep(1, 0.72, v) +
-          (fem ? 0.012 : 0.05) * soft(at, 0, 0.3) * soft(v, 0.5, 0.2) -
-          0.035 * soft(at, 0, 0.26) * soft(v, 0.1, 0.16) +
-          0.035 * age * soft(at, 0.2, 0.1) * sstep(0.15, 0.4, v) +
-          // the nape: two cords of muscle either side of a hollow that deepens up to the skull, spreading at the foot to the shoulders
-          (fem ? 0.045 : 0.08) * soft(at, lerp(2.3, 2.66, v), 0.32) * sstep(1, 0.7, v) +
-          (fem ? 0.05 : 0.11) * soft(at, 2.35, 0.6) * sstep(0.42, 0, v) -
-          0.07 * soft(at, Math.PI, 0.26) * sstep(0.12, 0.6, v)
-        );
-      },
-      // the jaw's shadow lies on the throat below it; behind, only the hollow of the nape is a little darker
-      tint: (p, a, r) => {
-        const at = round(a);
-        return lerp(r[9], 1, sstep(1.5, 2.3, at)) - 0.12 * soft(at, Math.PI, 0.3) * sstep(1.53, 1.59, p[1]);
-      },
-    },
-  );
-  body.tv = 0;
-  body.tagCol = tagged;
-  if (look.bandage) {
-    // a bandage wound round the throat (the look's `bandage`: true for linen, or its colour), a little proud of the neck
-    const cloth = C(look.bandage === true ? BANDAGE_LINEN : look.bandage),
-      band = (y, rx, rz, bone, other, weight) => [y, rx * k, rz * k, 0, -0.013, cloth, bone, other, weight];
-    loft(
-      body,
-      0,
-      0,
-      0,
-      [
-        band(1.52, 0.066, 0.063, 0),
-        band(1.527, 0.0715, 0.0685, 0),
-        band(1.562, 0.068, 0.0675, 0, HEAD_BONES.head, 0.7),
-        band(1.586, 0.0665, 0.0675, HEAD_BONES.head, 0, 0.65),
-        band(1.593, 0.0605, 0.064, HEAD_BONES.head, 0, 0.65),
-      ],
-      16,
-    );
-  }
-}
-
-export { browsAndLashes, ear, eyeballs, neck, oneEye, teeth };
+export { browsAndLashes, ear, eyeballs, oneEye, teeth };

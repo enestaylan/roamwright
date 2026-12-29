@@ -1,14 +1,14 @@
 /**
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
- *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]]
+ *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
- * its shapes hold. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did, and `--profile` which functions the page's
- * time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
+ * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
@@ -38,6 +38,34 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
 });
 const told = new Set();
 let browser;
+
+// What a stretch of a cpu profile was spent in: the functions with the most time under them, in milliseconds, and how much of it was their own.
+function spentIn({ nodes, samples, timeDeltas }, [from, to] = [0, Infinity], count = 16) {
+  const byId = new Map(nodes.map(node => [node.id, node])),
+    parents = new Map(nodes.flatMap(({ id, children = [] }) => children.map(child => [child, id]))),
+    spent = new Map();
+  let at = 0;
+  const nameOf = ({ functionName, url, lineNumber }) =>
+    `${functionName || 'a function'}${url ? ` ${url.split('/').at(-1)}:${lineNumber + 1}` : ''}`;
+  samples.forEach((sample, i) => {
+    at += timeDeltas[i] / 1000;
+    if (at < from || at > to) return;
+    const time = timeDeltas[i] / 1000,
+      names = new Set();
+    for (let id = sample; id; id = parents.get(id)) names.add(nameOf(byId.get(id).callFrame));
+    for (const name of names) {
+      const sum = spent.get(name) ?? { all: 0, self: 0 };
+      sum.all += time;
+      if (name === nameOf(byId.get(sample).callFrame)) sum.self += time;
+      spent.set(name, sum);
+    }
+  });
+  return [...spent]
+    .filter(([name]) => !/^\((root|idle)/.test(name))
+    .sort(([, a], [, b]) => b.all - a.all)
+    .slice(0, count)
+    .map(([name, { all, self }]) => `  ${all.toFixed(0)} ms, ${self.toFixed(0)} its own: ${name}`);
+}
 try {
   const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
     base = 'http://localhost:' + startup.match(/ port (\d+)/)[1] + '/';
@@ -51,7 +79,17 @@ try {
       ...(isPhone && { deviceScaleFactor: 2, isMobile: true, hasTouch: true }),
     }),
     page = await context.newPage();
-  page.on('pageerror', error => told.add('error: ' + error.message));
+  // with the nearest places it came through
+  page.on('pageerror', error =>
+    told.add(
+      'error: ' +
+        (error.stack ?? error.message)
+          .split('\n')
+          .slice(0, 4)
+          .join(' ')
+          .replace(/https?:\/\/[^/]+/g, ''),
+    ),
+  );
   page.on('console', message => {
     if (['error', 'warning'].includes(message.type()) && !message.text().includes('ReadPixels'))
       told.add(message.type() + ': ' + message.text());
@@ -83,30 +121,8 @@ try {
   if (profiler) await profiler.send('Profiler.enable');
   async function tellTimes(name) {
     if (!profiler) return;
-    const { profile } = await profiler.send('Profiler.stop'),
-      nodes = new Map(profile.nodes.map(node => [node.id, { ...node, self: 0 }])),
-      sums = new Map();
-    profile.samples.forEach((id, i) => (nodes.get(id).self += profile.timeDeltas[i] / 1000));
-    const walk = (node, above) => {
-      const { functionName, url, lineNumber } = node.callFrame,
-        key = `${functionName || 'a function'} (${url.split('/').pop()}:${lineNumber + 1})`,
-        sum = sums.get(key) ?? { self: 0, all: 0 },
-        all = (node.children ?? []).reduce((total, id) => total + walk(nodes.get(id), new Set(above).add(key)), node.self);
-      sums.set(key, sum);
-      sum.self += node.self;
-      if (!above.has(key)) sum.all += all;
-      return all;
-    };
-    walk(nodes.get(profile.nodes[0].id), new Set());
-    for (const by of ['self', 'all'])
-      console.log(
-        `${name}: ms ${by === 'self' ? 'by itself' : 'with all it calls'}: ${[...sums]
-          .filter(([key]) => !/^\((idle|root)/.test(key))
-          .sort(([, a], [, b]) => b[by] - a[by])
-          .slice(0, by === 'self' ? 14 : 40)
-          .map(([key, sum]) => `${sum[by].toFixed(0)} ${key}`)
-          .join(', ')}`,
-      );
+    const { profile } = await profiler.send('Profiler.stop');
+    console.log([`${name}: time went to`, ...spentIn(profile, undefined, 45)].join('\n'));
     await profiler.send('Profiler.start');
   }
   let isOpen = false;
@@ -148,25 +164,38 @@ try {
       await page[isPhone ? 'touchscreen' : 'mouse'][isPhone ? 'tap' : 'click'](across * width, down * height);
     }
     if (flags.press || flags.tap) await page.waitForTimeout(1000);
-    let frames = '';
-    if ('frames' in flags)
-      frames = await page.evaluate(
-        () =>
-          new Promise(done => {
-            const from = performance.now();
-            let count = 0,
-              last = from,
-              longest = 0;
-            const tick = now => {
-              count++;
-              longest = Math.max(longest, now - last);
-              last = now;
-              if (now - from < 3000) requestAnimationFrame(tick);
-              else done(` ${((count * 1000) / (now - from)).toFixed(1)} frames a second, the longest ${longest.toFixed(0)} ms`);
-            };
-            requestAnimationFrame(tick);
-          }),
-      );
+    let frames = '',
+      why = [];
+    if ('frames' in flags) {
+      const watch = 'why' in flags ? await context.newCDPSession(page) : null;
+      await watch?.send('Profiler.enable');
+      await watch?.send('Profiler.start');
+      const began = await page.evaluate(() => performance.now()),
+        { rate, longest, at } = await page.evaluate(
+          () =>
+            new Promise(done => {
+              const from = performance.now();
+              let count = 0,
+                last = from,
+                longest = 0,
+                at = from; // when the longest was over
+              const tick = now => {
+                count++;
+                if (now - last > longest) [longest, at] = [now - last, now];
+                last = now;
+                if (now - from < 3000) requestAnimationFrame(tick);
+                else done({ rate: (count * 1000) / (now - from), longest, at });
+              };
+              requestAnimationFrame(tick);
+            }),
+        );
+      frames = ` ${rate.toFixed(1)} frames a second, the longest ${longest.toFixed(0)} ms`;
+      if (watch) {
+        const { profile } = await watch.send('Profiler.stop');
+        why = spentIn(profile, [at - longest - began, at - began]);
+        await watch.detach();
+      }
+    }
     if (flags.frames === 'free')
       frames += await page.evaluate(() => {
         const shapes = new Set(),
@@ -188,6 +217,7 @@ try {
         console.log(line);
     const data = await page.evaluate(() => ({ ...document.querySelector('canvas[data-drawn], canvas')?.dataset }));
     console.log(`${name}:${frames} ${JSON.stringify(data)}`);
+    for (const line of why) console.log(line);
   }
 } finally {
   for (const line of told) console.log(line); // of a page that never stood, too: it says why
