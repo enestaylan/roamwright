@@ -618,7 +618,7 @@ standWorldLamps({ parent: worldGroup, camera, renderer, groundAt, list: [{ x: 4,
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
 
-## The address of every place of a `createWorld` world, and the way to a place from wherever it was asked for
+## The address of every place of a world, and the way to a place from wherever it was asked for
 
 `createWorldAddresses` of `rendering/world/world-addresses.js` ([A world](world.md)). The addresses of a world that `createWorld` makes: each of its places at `location/<its name>/` behind the page's own folder, the bar that follows the visitor there, and the way to a place, which is one and the same from an address, the search, the map, a number key and the browser's Back and Forward.
 
