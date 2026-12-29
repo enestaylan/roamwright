@@ -87,14 +87,15 @@ function ownAisles(points, [, deep], aisle) {
  * @param {object} o
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given.
+ * @param {boolean} [o.parallel=false] Park along the aisles, as in a narrow roadside lot. Give the bay length along the kerb first, then its width, default 5.6 by 2.4 m.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
  * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] As {@link CAR_PARK}. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
  * @returns {{ bays: { x: number, z: number, yaw: number, way: number[] }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
  *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
  */
-export function carPark({ points, aisles, isFree = () => true, rise, fits: told = null, ...more }) {
+export function carPark({ points, aisles, parallel = false, isFree = () => true, rise, fits: told = null, ...more }) {
   const { bay: asked, aisle, paint, colour, wear } = { ...CAR_PARK, ...more },
-    strip = aisles?.length ? null : stripOf(points, asked[1]),
+    strip = parallel ? (more.bay ?? [ALONG, 2.4]) : aisles?.length ? null : stripOf(points, asked[1]),
     bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
     [wide, deep] = bay,
     ways = aisles?.length ? aisles : ownAisles(points, bay, aisle),
@@ -136,5 +137,7 @@ export function carPark({ points, aisles, isFree = () => true, rise, fits: told 
         if (isOpen) divide(first + count * wide);
       }
     }
+  // Check the rectangles across the aisle first, then give the direction of the car itself to the caller.
+  if (strip) for (const spot of bays) spot.way = [spot.way[1], -spot.way[0]];
   return { bays, fits: noted, marks: roadMarks(lines.map(row => ({ ...row, width: paint, colour, wear, rise }))) };
 }

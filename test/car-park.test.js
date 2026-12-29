@@ -69,3 +69,29 @@ test('gullies lie at both kerbs of a road, never outside it', () => {
   const sides = new Set(iron.filter(({ points }) => points.length === 4).map(({ points }) => Math.sign(points[0][1])));
   assert.equal(sides.size, 2);
 });
+
+test('parallel bays on both sides of a mapped aisle face along it, also from recorded fits', () => {
+  const lotPlan = {
+    points: lot(24, 12),
+    aisles: [
+      {
+        line: [
+          [0, 6],
+          [24, 6],
+        ],
+        width: 5,
+      },
+    ],
+    parallel: true,
+  };
+  const parked = carPark(lotPlan);
+  assert.equal(parked.bays.length, 8);
+  for (const {
+    yaw,
+    way: [x, z],
+  } of parked.bays) {
+    assert.equal(Math.abs(x), 1);
+    assert.ok(Math.abs(z) < 1e-6 && Math.abs(Math.sin(yaw) - x) < 1e-6);
+  }
+  assert.deepEqual(carPark({ ...lotPlan, fits: parked.fits }), parked);
+});

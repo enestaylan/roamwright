@@ -86,6 +86,7 @@ function buildWindow(faces, hole, wall, seed, floor) {
  *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
+ *   `entrance`: a barred door with a glazed frame, its `panes`, `bar` and `frame` as for a window;
  *   `balconies`: `FrontBalconies` (`front-balconies.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
@@ -109,6 +110,11 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     wallRound(faces, { across: [0, length], up: [rows[k], high], holes });
   });
   for (const hole of holes) {
+    // A closed house has only the painted lobby behind its door. Frame it where that pane stands.
+    if (hole.door?.barred && words.entrance) {
+      buildWindow(faces, { ...words.entrance, ...hole, sunk: words.thick }, wall, own, levels[hole.storey]);
+      continue;
+    }
     if (hole.kind !== 'window') {
       faces.shade = IN_SHADE;
       paintedWith(faces, wall, own);

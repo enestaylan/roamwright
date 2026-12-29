@@ -146,7 +146,7 @@ A shop that says no `wide` shares what the others leave. `walk.dress` changes th
 
 ## Closed houses
 
-What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.
+What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. To frame a closed lobby, give a look in `houseBody` an `entrance: { wide: 3, high: 2.5, panes: [4, 1], bar: 0.1, frame: 0x513932 }`. It uses the same glazing bars as a window and stays shut. A house gets its rooms later by moving its plan from one list to the other.
 
 A hundred of them take a page a second or more to build. Workers can do it while the page lays its land: give `closedJobs(() => plans)` (`geometry/premises/closed-squares.js`) to the worker's `attachWorker`, call `beginClosedHouses(pool)` first of all in the page, and hand what it gives to `standClosedHouses` as `begun`. A share that no worker built is built by the page.
 

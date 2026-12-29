@@ -54,3 +54,14 @@ test('a study drawn on a poster fills the sheet and keeps on it, its title writt
   });
   assert.ok(titled.drawn > bare.drawn + 100);
 });
+
+test('a board over a doorway has no posts and its lettering faces the street', () => {
+  const faces = new CityFaces();
+  buildFitting(faces, { kind: 'nameBoard', depth: 0.7, lines: ['HALL'], x: 0, y: 2.6, z: 0, ax: 0, az: 1, pick: 0.3 });
+  const { position } = faces.parts(),
+    xs = position.filter((_, i) => i % 3 === 0),
+    ys = position.filter((_, i) => i % 3 === 1);
+  assert.ok(Math.abs(Math.min(...ys) - 2.6) < 1e-5);
+  assert.equal(Math.max(...xs), 0);
+  assert.ok(Math.min(...xs) < -0.7 && Math.min(...xs) > -0.71);
+});
