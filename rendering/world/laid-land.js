@@ -47,7 +47,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  *   laid as grass, and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number, cover?: object }} [o.round] The country round it, `cover` how its own grass is worn or coloured, laid in the same way but coarser: `size` metres
  *   across, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2), `later` how far
  *   from the origin a tile lies, metres, that is only laid when all else stands and the visitor already looks about.
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if

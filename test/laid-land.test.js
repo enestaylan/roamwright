@@ -115,6 +115,22 @@ test('grass that is covered has the colour of its cover, from place to place', (
   assert.ok(redsOf({ covered: true }).size > 12, 'no edge between the two');
 });
 
+test('the country round a land has a cover of its own', () => {
+  const straw = { x: 120, z: 0, radius: 20, soft: 12, dry: 1, damp: 0, tones: { straw: 0xa04020 } },
+    cover = createNaturalCover({ country: 'lawn', areas: [straw] }),
+    grass = { surface: 'grass', colour: 0x5c7a3a, covered: true },
+    colours = round => {
+      const country = layCountry({ size: 64, base: grass, round: { size: 512, cell: 16, base: grass, ...round } }),
+        found = new Set();
+      country.tiles.forEach((_, i) => {
+        const { faces, paint } = country.buildTile(i).parts();
+        for (let k = 0; k < faces * 4; k++) found.add(paint[k * 4]);
+      });
+      return found.size;
+    };
+  assert.ok(colours({ cover }) > colours({}) + 5, 'no soft edge out in the country');
+});
+
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {
   const options = { size: 128, heightAt: (x, z) => x * 0.03 + z * 0.01, round: { size: 512, cell: 16 } },
     jobs = landJobs(() => options),
