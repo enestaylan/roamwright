@@ -160,9 +160,9 @@ const surface = /* glsl */ `
       vec2 lies = vec2(vPlace.z + vPlace.x * 0.83, vPlace.y) + seed * 37.0; float patches = softNoise(lies * vec2(1.1, 1.7)) * 0.65 + softNoise(lies * vec2(3.7, 4.3)) * 0.35, thrown = 0.0;
       if (vMark.y != vMark.z) for (int i = 0; i < 2; i++) {
         vec2 off = vPlace.zy - vec2(i == 0 ? vMark.y : vMark.z, 0.3); off.x *= off.x < 0.0 ? 0.6 : 1.15;
-        thrown = max(thrown, smoothstep(0.95, 0.3, length(off) + 0.7 * (patches - 0.5)));
+        thrown = max(thrown, 1.0 - smoothstep(0.32, 0.96, length(off) + 0.52 * (0.5 - patches) + 0.28 * (0.5 - cloud)));
       }
-      float low = smoothstep(0.95, 0.25, vPlace.y + 0.9 * (0.5 - patches)) * smoothstep(0.25, 0.7, patches);
+      float low = (1.0 - smoothstep(0.25, 0.9, vPlace.y + 0.6 * (0.5 - patches))) * smoothstep(0.16, 0.78, patches + 0.35 * (cloud - 0.5));
       dust = clamp(dust + uDirt * mix(0.45, 1.0, years) * (0.05 * patches + 0.7 * low + 0.7 * thrown * (0.55 + 0.45 * cloud)) * (1.0 - 0.4 * uWet), 0.0, 0.8);
     }
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.125, 0.105), dust); coatShare *= 1.0 - dust; bodyMetal *= 1.0 - dust;

@@ -102,3 +102,18 @@ test('a cab carries the plates of a car for hire, any other its own', () => {
   assert.deepEqual([...plateOf('taxi')], [VEHICLE_PLATE.hired]);
   assert.deepEqual([...plateOf('saloon')], [VEHICLE_PLATE.own]);
 });
+
+test('road spray follows the first and last axles on every painted panel, even at a door seam', () => {
+  for (const name of ['taxi', 'tallTaxi', 'lorry']) {
+    const { face, mark, shape } = buildVehicle(name),
+      [front, rear] = [shape.axles[0], shape.axles.at(-1)].map(axle => Math.fround(shape.length / 2 - axle));
+    let painted = 0;
+    for (let i = 0; i < face.length; i++) {
+      if (face[i] !== VEHICLE_FACE.paint && face[i] !== VEHICLE_FACE.second && face[i] !== VEHICLE_FACE.gloss) continue;
+      assert.equal(mark[i * 3 + 1], front, name);
+      assert.equal(mark[i * 3 + 2], rear, name);
+      painted++;
+    }
+    assert.ok(painted > 0, name);
+  }
+});
