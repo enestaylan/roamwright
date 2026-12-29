@@ -43,6 +43,16 @@ export function worldFolder({ pathname, protocol = 'http:' }) {
   return pathname.match(OF_PLACE)?.[1] ?? pathname.match(/^(.*\/)(?:index\.html)?$/)?.[1] ?? null;
 }
 
+// A picture is looked for again beside the page's address when that changes: what stands in the page goes on meaning the file it did.
+function holdPictures(doc) {
+  const whole = address => new URL(address, doc.baseURI).href;
+  for (const each of doc?.querySelectorAll?.('img[src], source[srcset]') ?? [])
+    for (const name of ['srcset', 'src']) {
+      const address = each.getAttribute(name);
+      if (address && !/[\s,]/.test(address)) each.setAttribute(name, whole(address)); // (of a list each would have to be mended)
+    }
+}
+
 /**
  * Makes it.
  *
@@ -130,6 +140,7 @@ export function createAddressBar({
     return (shown = last ? places.pathOf(last) : '');
   }
 
+  holdPictures(doc);
   const router = createUrlRouter({
     basePath: base,
     addressOf,

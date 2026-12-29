@@ -225,7 +225,7 @@ export function placePage(world, place, { address, image = null }) {
     card:
       `<section id="t-route" class="tt-card"><span><a href="../../">${escapeHtml(world.name)}</a>` +
       `${world.index ? ` · <a href="../../places/">${escapeHtml(world.index.name)}</a>` : ''}</span>` +
-      `<h1>${escapeHtml(name)}</h1><div class="tt-text">${native ? `<p${world.language ? ` lang="${escapeHtml(world.language)}"` : ''}>${escapeHtml(native)}</p>` : ''}` +
+      `<h1>${escapeHtml(name)}</h1><div class="tt-text">${native ? `<p${world.language ? ` lang="${escapeHtml(world.language)}"` : ''}>${escapeHtml(native)}.</p>\n` : ''}` +
       `${linesOf(page?.text ?? (place.desc ? [place.desc] : []))}</div>` +
       `${links && `<nav aria-label="Other places"><p><b>${world.index ? 'Close by' : 'Places'}</b> ${links}</p></nav>`}</section>`,
   };

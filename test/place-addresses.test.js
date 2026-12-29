@@ -5,6 +5,7 @@ import { createPlaceStands } from '../motion/visitor/place-stands.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createAddressBar, worldFolder } from '../runtime/pages/address-bar.js';
 import { addressSlug, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
+import { createWorldAddresses } from '../rendering/world/world-addresses.js';
 import { addressedPlaces } from '../rendering/world/world-places.js';
 import { fakePage } from '../tools/fake-page.mjs';
 
@@ -156,6 +157,18 @@ test('a page opened at the address of a place begins there, and one of no place 
   assert.deepEqual(lost.told.said, ['There is no place called “the new mill” here.']);
 });
 
+test('a picture that stands in the page keeps its file when the address changes', () => {
+  const picture = attributes => ({ getAttribute: name => attributes[name] ?? null, setAttribute: (name, to) => (attributes[name] = to), attributes }), // prettier-ignore
+    all = [picture({ src: './title.webp' }), picture({ srcset: 'tall.webp' }), picture({ srcset: 'a.webp 1x, b.webp 2x' })],
+    host = fakePage('https://example.com/town/?r=location/the-old-mill');
+  Object.assign(host.document, { baseURI: 'https://example.com/town/', querySelectorAll: () => all });
+  createAddressBar({ name: 'The town', places: createPlaceAddresses([MILL]), where: () => null, lead() {}, host });
+  assert.deepEqual(
+    all.map(({ attributes }) => Object.values(attributes)[0]),
+    ['https://example.com/town/title.webp', 'https://example.com/town/tall.webp', 'a.webp 1x, b.webp 2x'],
+  );
+});
+
 test('what lies over the view has its own address, and what stands behind the # leads nowhere', () => {
   let open = null;
   const went = [],
@@ -202,6 +215,22 @@ test('one is set down before a place just over the ground, clear of walls and tr
   const tree = createPlaceStands({ spaces: land(), towards: { x: 100, z: 0 }, isFree: (x, z, room) => Math.hypot(x - 12, z) > room })(MILL);
   assert.ok(Math.hypot(tree.eye[0] - 12, tree.eye[2]) > 2.6, 'nor in a tree');
   assert.equal(createPlaceStands({ spaces: land(), isFree: () => false })(MILL), null);
+});
+
+test('a house with a door is met there, what has a view and no door in that view, and what is several houses at no door of theirs', () => {
+  const doorOf = place => (place.x === 0 ? { x: 9, y: 0, z: 0, nx: 1, nz: 0 } : null),
+    stood = [],
+    world = {
+      ...{ spaces: land(), premises: { doorOf } },
+      views: { standAt: ({ name }) => name },
+      visitor: { hover: stand => stood.push(stand) },
+    },
+    views = ['mill', 'well', 'all'].map((name, i) => ({ name, place: ['The old mill', 'The well', 'The mills'][i], eye: [0, 1.7, 0], look: [1, 1.7, 0] })), // prettier-ignore
+    given = { places: [MILL, { name: 'The well', x: 60, z: 0 }], search: { entries: [{ name: 'The mills', x: 0, z: 0 }] }, views: { views } },
+    { goTo } = createWorldAddresses(world, { given, name: 'The town', start: {}, isIn: () => true, host: { location: { pathname: '/town.html' } } }); // prettier-ignore
+  for (const row of [MILL, given.places[1], given.search.entries[0]]) goTo(row);
+  assert.deepEqual(stood[0].eye.map(Math.round), [20, 2, 0], 'before the door, not where the view stands');
+  assert.deepEqual(stood.slice(1), ['well', 'all']);
 });
 
 test('a house is met at its main door, a street in its middle', () => {

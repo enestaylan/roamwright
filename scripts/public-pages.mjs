@@ -328,7 +328,7 @@ const notFoundPage = address => `<!doctype html>
     <script>
       // a place that a world does not have: the world says so itself
       const [, world, name] = location.pathname.match(/^(.*\\/)location\\/([^/]+)\\/?$/) ?? [];
-      if (name) location.replace(\`\${world}?r=location/\${name}\`);
+      if (name) location.replace(\`\${world}?r=location/\${name}\${location.search.replace('?', '&')}\`);
     </script>
     <style>
       :root {

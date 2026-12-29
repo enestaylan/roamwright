@@ -36,6 +36,7 @@ const MARGIN = 120, // metres the map shows about its places
   NAMED = /(\s(?:src|href|srcset)=")(?![a-z][\w+.-]*:|\/|#|")/g,
   SCRIPT = /(<script\b[^>]*>)([\s\S]*?<\/script>)/g,
   OWN_HEAD = /<title>[^<]*<\/title>\s*|<meta\s+name="description"[^>]*>\s*|<link\s+rel="canonical"[^>]*>\s*/g,
+  TITLE_PICTURE = /(<div class="tt-picture"[^>]*>)<picture>[\s\S]*?<\/picture>/,
   WAYS = '<div id="t-enter"'; // on a title: the words of the place stand over the ways in
 
 /**
@@ -119,17 +120,20 @@ export function mapSvg({ houses = [], roads = [], greens = [], waters = {} }, [w
  * The world's own page, as it stands at the address of a place.
  *
  * @param {string} html The page of the world, as `makePages` wrote it.
- * @param {{ head: string, card: string }} words As `placePage` gives them.
+ * @param {{ head: string, card: string, picture?: string | null }} words As `placePage` gives them; `picture`, the address of one of the place, for a title that shows one.
  * @returns {string}
  */
-export function openedAt(html, { head, card }) {
+export function openedAt(html, { head, card, picture = null }) {
   const deeper = markup => markup.replace(NAMED, '$1../../'),
     parts = html.replace(OWN_HEAD, '').split(SCRIPT), // every third part is what stands in a script, which is left as it is
     page = parts.map((part, i) => (i % 3 === 2 ? part : deeper(part))).join(''),
     worded = page.includes(WAYS)
       ? page.replace(/<h1( class="tt-name">[\s\S]*?)<\/h1>/, '<p$1</p>').replace(WAYS, () => card + WAYS)
       : page.replace(/<noscript>\s*<h1>[\s\S]*?<\/noscript>|(?=<\/body>)/, () => `<noscript>${card}</noscript>`);
-  return worded.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head);
+  const pictured = picture
+    ? worded.replace(TITLE_PICTURE, (_, before) => `${before}<img src="${picture}" alt="" fetchpriority="high" />`)
+    : worded;
+  return pictured.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head);
 }
 
 /**
@@ -154,7 +158,10 @@ export function writePlacePages({ world, folder, address, pictures, image = null
     const at = `${PLACE_FOLDER}/${place.slug}/`,
       { title, description, head, card } = placePage(world, place, { address, image });
     mkdirSync(path.join(folder, at), { recursive: true });
-    writeFileSync(path.join(folder, at, 'index.html'), openedAt(bare, { head, card }));
+    writeFileSync(
+      path.join(folder, at, 'index.html'),
+      openedAt(bare, { head, card, picture: index && place.page ? `../../places/${place.slug}.webp` : null }),
+    );
     written.push({ path: at, words: [title, description, place.page?.text ?? place.desc ?? ''] });
   }
   if (!index) return written;

@@ -42,7 +42,7 @@ const ADDRESS = 'https://example.com/town/',
   PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Millbrook</title><meta name="description" content="A town."><link rel="canonical" href="${ADDRESS}">
 <link rel="modulepreload" href="made-1/world.js"><script type="importmap">{"imports":{"x":"./x.js","href=\"y":"z"}}</script></head>
-<body><h1 class="tt-name">Millbrook</h1><img src="../logo.svg"><div id="t-enter"><button>Enter</button></div><a href="https://example.com/">out</a><script type="module" src="made-1/world.js"></script></body></html>
+<body><h1 class="tt-name">Millbrook</h1><img src="../logo.svg"><div class="tt-picture"><picture><source srcset="tall.webp" /><img src="wide.webp" /></picture></div><div id="t-enter"><button>Enter</button></div><a href="https://example.com/">out</a><script type="module" src="made-1/world.js"></script></body></html>
 `;
 
 function emptySite(t) {
@@ -77,13 +77,19 @@ test('each place of a world has the world itself at its address, found and told 
   );
   assert.ok(mill.includes('src="../../../logo.svg"') && mill.includes('href="https://example.com/">out'));
   assert.ok(mill.includes('{"imports":{"x":"./x.js","href=\"y":"z"}}'), 'a script stays as it is');
-  assert.ok(mill.includes('stands &lt;here&gt;') && mill.includes('<p lang="tr">Değirmen</p>'));
+  assert.ok(mill.includes('stands &lt;here&gt;') && mill.includes('<p lang="tr">Değirmen.</p>'));
   assert.ok(mill.includes('"latitude":40,"longitude":30') && mill.includes(`${ADDRESS}places/mill.webp`));
   assert.equal(mill.match(/<h1/g).length, 1, 'the heading is the place');
   assert.ok(mill.indexOf('<h1>The mill</h1>') < mill.indexOf('<div id="t-enter"'), 'its words stand over the way in');
   assert.ok(mill.indexOf('href="../the-ferry/"') < mill.indexOf('href="../pond/"'), 'the nearest neighbour comes first');
 
+  assert.ok(
+    mill.includes('<div class="tt-picture"><img src="../../places/mill.webp"') && !mill.includes('wide.webp'),
+    'its title shows the place',
+  );
+
   const ferry = read('location/the-ferry');
+  assert.ok(ferry.includes('srcset="../../tall.webp"') && ferry.includes('src="../../wide.webp"'));
   assert.ok(ferry.includes('<title>The ferry (İskele) · Millbrook in 3D</title>'), 'one without a word in `pages.js` tells of itself');
   assert.ok(ferry.includes('crosses &lt;twice&gt; a day'));
 });

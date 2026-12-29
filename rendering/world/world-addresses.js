@@ -53,14 +53,16 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   }
   const placeOf = view => [...byPlace.keys()].find(row => byPlace.get(row) === view) ?? null;
 
+  // What several houses are together, as the search finds it, has no door of its own.
+  const doorOf = place => (place.isPiece ? null : (world.premises?.doorOf?.(place) ?? null));
   let standAt = null; // once there is a land
   function standOf(place) {
     const view = byPlace.get(place);
-    if (view && world.views?.standAt) return world.views.standAt(view);
+    if (view && !doorOf(place) && world.views?.standAt) return world.views.standAt(view);
     standAt ??= createPlaceStands({
       spaces: world.spaces,
       towards: views[0] ? { x: views[0].eye[0], z: views[0].eye[2] } : start,
-      doorOf: each => world.premises?.doorOf?.(each) ?? null,
+      doorOf,
       isFree,
     });
     return standAt(place);
