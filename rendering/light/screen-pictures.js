@@ -305,8 +305,9 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   int set = three_.x < 0.0 ? int(shotHash(s * 77.0) * ${float(PALETTES - 0.001)}) : int(three_.x);
   vec3 a = uScreenPalettes[set * 3], b = uScreenPalettes[set * 3 + 1], c = uScreenPalettes[set * 3 + 2];
   // which of the kinds it may show: the next at each cut
-  int may = int(one.w + 0.5), many = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) many += (may >> i) & 1;
-  int left = int(mod(shot + two.w, float(many)) + 0.5), kind = 0; for (int i = 0; i < ${SCREEN_SHOTS.length}; i++) if (((may >> i) & 1) == 1) { if (left == 0) { kind = i; break; } left--; }
+  int choice = int(mod(shot + two.w, one.w) + 0.5);
+  vec4 pictures = texelFetch(uScreens, ivec2(${5 + SCREEN_SIDES} + choice / 4, panel), 0);
+  int kind = int(pictures[choice % 4]);
   // its own name, which it changes for the next one when all do; or one of the few it is given
   float name = three_.z < 0.0 ? mod(three_.y + floor((shot * two.x - two.y) / ${float(NAMED)}), -three_.z) : three_.y + floor(shotHash(one.z * 9.0 + (three_.z > 1.5 ? floor(s * 3.0) : 0.0)) * three_.z);
   if ((kind == 12 && uScreenCastCounts.x < 0.5) || ((kind == 13 || kind == 14) && uScreenCastCounts.y < 0.5) || (kind == 15 && uScreenCastCounts.z < 0.5)) kind = kind == 12 ? 5 : kind == 13 ? 7 : kind == 14 ? 0 : 3; // nobody has come to be filmed
