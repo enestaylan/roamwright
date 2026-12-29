@@ -56,7 +56,7 @@ export const ATELIER_USES = {
   // each at a board of their own, looking to the wall where work is hung and spoken of; models are built at the back
   drawingStudio: [
     {
-      ...{ thing: 'drawingPlace', along: [0.5, 0.62], rows: [6, 5], beside: 0.5, aisle: 0.95, way: 0.9 },
+      ...{ thing: 'drawingPlace', along: [0.5, 0.62], rows: [6, 5], beside: 0.36, aisle: 0.95, way: 0.9 },
       ...{ seats: 'highStool', sides: 1, many: 1, askew: 0.9, strewn: 0.35, fewer: 0.12 },
       down: { many: 0.35, of: BAGS },
     },

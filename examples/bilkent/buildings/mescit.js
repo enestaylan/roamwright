@@ -9,7 +9,7 @@
  */
 const CREAM = 0xcdc6a4,
   BROWN = 0x6b4a38,
-  GREEN = 0x2f6b4f,
+  GREEN = 0x3a7d5c,
   OAK = 0xa9804f,
   PAVING = 0xbdb6a8,
   QIBLA = 0.3316, // radians from the way of the long walls towards the east

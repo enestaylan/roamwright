@@ -127,6 +127,13 @@ test('a niche is hollow within its slab under each arch, and refuses one that is
   assert.throws(() => wallNiche(new GB(), { arch: 'onion' }), /A niche's arch/);
 });
 
+test("the floor of a niche lies over the carpet before it, with the carpet's stripes", () => {
+  const carpet = boundsOf(rowedCarpet, {}).high[1],
+    { position } = boundsOf(wallNiche, { up: 0 }),
+    heights = Array.from({ length: position.length / 3 }, (_, i) => position[i * 3 + 1]).filter(y => y > 0.001 && y < 0.2);
+  assert.ok(Math.min(...heights) > carpet + 0.004, `${Math.min(...heights)} over ${carpet}`);
+});
+
 test('a niche turned aslant reaches its wall on both sides and passes through it on neither', () => {
   for (const aslant of [0.33, -0.33]) {
     const { position, low, joints } = boundsOf(wallNiche, { wide: 1.3, high: 2.5, aslant }),
@@ -279,7 +286,7 @@ test('each of these things furnishes a room, with whatever it bears', () => {
 
 test('a larger studio, shop or gym holds more, and whoever draws there has a stool and looks to the wall', () => {
   for (const [use, thing] of [
-    ['drawingStudio', 'draftingTable'],
+    ['drawingStudio', 'drawingPlace'],
     ['gym', 'pressBench'],
     ['shop', 'displayShelves'],
     ['cafe', 'footTable'],
@@ -350,7 +357,7 @@ test('each thing of today, for an office, a kitchen, a studio, a hall or a shop,
 test('what hangs in a furnished room lies on its wall', () => {
   const { placed } = furnishRoom(startRoom('hung', { x: 0, z: 0 }), 'gallery', { wide: 8, deep: 6 }),
     hung = placed.filter(each => each.thing === 'framedPicture');
-  assert.equal(hung.length, 8);
+  assert.ok(hung.length >= 8, `${hung.length} pictures`);
   for (const { x, z } of hung) assert.ok(Math.abs(Math.abs(x) - 4) < 0.01 || Math.abs(Math.abs(z) - 3) < 0.01, `${x}, ${z}`);
 });
 

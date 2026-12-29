@@ -714,6 +714,7 @@ const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], s
   [room] = building.rooms,
   { floors } = buildCell(building, building.cells[0]);
 const [main, ...bays] = boxesOfRoom(building, room, floors.get(room.id));
+wallLessOf(main, floors.get(room.id)); // [] here: each of its sides stands before a wall
 ```
 
 **Gives back:** The largest first; the others are at least two metres each way. `yaw` turns a box's +z to the wall of the room's first door; the `doors` in its own frame.

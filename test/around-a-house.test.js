@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Matrix4, MeshBasicMaterial, PerspectiveCamera } from 'three';
+import { Matrix4, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
 
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
@@ -10,7 +10,7 @@ import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids, railsOf } from '../geometry/premises/building-solids.js';
-import { boxesOfRoom } from '../geometry/premises/room-boxes.js';
+import { boxesOfRoom, wallLessOf } from '../geometry/premises/room-boxes.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
@@ -169,6 +169,37 @@ test('a room with a bay is furnished in two boxes, the larger first', () => {
   const [main, bay] = boxes.map(({ wide, deep }) => wide * deep);
   assert.ok(main > 60 && bay > 10, `${main} and ${bay} square metres`);
   assert.ok(fitRoom(house, room, floors.get(room.id)).solids.length > 0);
+});
+
+test('where a room goes on into its bay there is no wall, and nothing hangs there', () => {
+  const plan = {
+      name: 'Studio',
+      outline: [[0, 0], [0, 8], [12, 8], [12, 0], [8, 0], [8, -3], [4, -3], [4, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: { name: 'studio', use: [{ thing: 'wallClock', against: 'back', up: 2.3, off: 0, flat: true }], doors: [{ at: [6, 8] }] },
+        },
+      ],
+    },
+    studio = readBuilding(plan),
+    [room] = studio.rooms,
+    floor = buildCell(studio, studio.cells[0]).floors.get(room.id),
+    [main, bay] = boxesOfRoom(studio, room, floor),
+    across = box => wallLessOf(box, floor).map(({ x, z, hx }) => [box.x + x - hx, box.x + x + hx, box.z + z]); // its door looks along +z: nothing is turned
+  for (const box of [main, bay]) {
+    const mouth = across(box).filter(([from, to]) => to - from > 1); // a bay's box reaches a little into the room: its sides are open there too
+    assert.equal(mouth.length, 1);
+    const [[from, to, z]] = mouth;
+    assert.ok(Math.abs(from - 4.2) < 0.4 && Math.abs(to - 7.8) < 0.4 && Math.abs(z) < 0.6, `${from} to ${to} at ${z}`);
+  }
+  const clocks = fitRoom(studio, room, floor, { isMarked: true }).fits.flatMap(({ builders, matrix, marks }) =>
+    marks
+      .filter(({ name }) => name === 'wallClock')
+      .map(({ from }) => new Vector3().fromArray(builders.cloth.positions, from.cloth * 3).applyMatrix4(matrix)),
+  );
+  assert.equal(clocks.length, 2);
+  for (const { x, z } of clocks) assert.ok(z < -2 || x < 4.2 || x > 7.8, `a clock hangs in the air at ${x}, ${z}`);
 });
 
 test('two houses wall to wall are walked through by a door both have', () => {

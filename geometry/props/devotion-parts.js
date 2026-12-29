@@ -220,7 +220,7 @@ export const wallNiche = definePart(
     });
     within(into, of, own, builder => {
       const [corners, triangles] = [[], []],
-        floor = Math.max(up, 0.012), // over what lies on the floor it stands on
+        floor = Math.max(up, 0.02), // over the carpet that lies before it, stripes and all
         backOf = s => front - Math.sqrt(Math.max(0, 1 - s * s)) * hollow;
       for (const s of across) {
         const [x, z] = [s * half, backOf(s)],

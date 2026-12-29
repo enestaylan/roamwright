@@ -729,7 +729,7 @@ export const around = {
       places: [[87.72, 43, Math.PI / 2]],
     },
     { thing: 'wallName', letters: { text: 'MA', high: 0.6, out: 0.05, color: 0x4a4642 }, y: 7.2, places: [[82.05, 46.08, 0]] },
-    { thing: 'wallName', letters: { text: 'A', high: 0.6, out: 0.05, color: 0xd9d8d2 }, y: 3, places: [[-1.9, -30.88, 0]] },
+    { thing: 'wallName', letters: { text: 'A', high: 0.6, out: 0.05, color: 0xd9d8d2 }, y: 3, places: [[-1.5, -30.95, Math.PI]] },
     { thing: 'wallName', letters: { text: 'H', high: 0.6, out: 0.05, color: 0xd9d8d2 }, y: 3, places: [[37.4, -24.02, 0.82]] },
     {
       thing: 'doorCanopy',

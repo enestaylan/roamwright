@@ -39,7 +39,23 @@ const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb32
 // Words painted or lit on a joint, no larger than it has room for.
 const words = (on, more) => ({ part: letterRow, on, text: 'A', high: 0.2, fit: 1.4, ...more });
 const upright = { wide: null, deep: null, high: null },
-  runOf = ({ wide = 2.5, deep = 0.95, high = 2.05 }) => ({ wide, deep, high, back: deep / 2 + 0.02 });
+  runOf = ({ wide = 2.5, deep = 0.95, high = 2.05, doors = 0 }) => ({
+    wide,
+    deep: deep + (doors ? 0.07 : 0.04),
+    high,
+    back: deep / 2 + 0.02,
+  }), // handles stand out before its doors
+  caseOf = ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep: deep + 0.04, high, back: deep / 2 + 0.02 }), // a counter's top stands out on both sides
+  bedsOf = ({ wide = 2.4, deep = 0.62, rows = 2, low = 0.42, step = 0.26, lean = 0.3, sides = 1 }) => {
+    const total = rows * deep * Math.cos(lean) * sides;
+    return { wide, deep: total + 0.05, high: low + (rows - 1) * step + deep * Math.sin(lean) + 0.13 };
+  },
+  trolleysOf = ({ count = 1, every = 0.24, long = 0.92, wide = 0.56, high = 1.02 }) => ({
+    wide: wide + 0.03,
+    deep: (count - 1) * every + long + 0.03,
+    high,
+    back: 0.02,
+  }); // its joint is under the handle
 
 /**
  * The recipes of a supermarket and of a hall of shops, by name, as `buildThing` takes them.
@@ -74,6 +90,7 @@ export const MARKET = {
   },
   fruitStand: {
     title: 'Stand of fruit and vegetables',
+    takesRoom: bedsOf,
     usual: { wide: 2.4, rows: 2 },
     recipe: {
       stand: { part: leaningBeds },
@@ -82,12 +99,13 @@ export const MARKET = {
   },
   breadStand: {
     title: 'Stand of bread',
+    takesRoom: bedsOf,
     usual: { wide: 1.8, rows: 3, deep: 0.5, crateColor: 0x8a6238, low: 0.5, step: 0.3, lean: 0.35 },
     recipe: { stand: { part: leaningBeds }, goods: { part: layGoods, on: 'stand.beds', ...FITTED, goods: LOAF, piled: 1 } },
   },
   fishCounter: {
     title: 'Fish on ice',
-    takesRoom: ({ wide = 2.4, deep = 1.05, high = 0.86 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    takesRoom: caseOf,
     usual: { wide: 2.4, deep: 1.05, high: 0.86 },
     recipe: {
       case: { part: counterCase, opened: 0.86, shelves: 0, color: 0xdfe4e4 },
@@ -99,7 +117,7 @@ export const MARKET = {
   // cheese, olives, salads: in pans under glass
   freshCounter: {
     title: 'Counter of cheese and olives',
-    takesRoom: ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    takesRoom: caseOf,
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, opened: 0.74, shelves: 0, color: 0xe4e2dc },
@@ -116,7 +134,7 @@ export const MARKET = {
   },
   meatCounter: {
     title: 'Counter of meat',
-    takesRoom: ({ wide = 2.4, deep = 0.95, high = 0.92 }) => ({ wide, deep, high, back: deep / 2 + 0.02 }),
+    takesRoom: caseOf,
     usual: { wide: 2.4, deep: 0.95, high: 0.92 },
     recipe: {
       case: { part: counterCase, shelves: 0, color: 0xe4e2dc },
@@ -136,10 +154,15 @@ export const MARKET = {
       goods: { part: shelfGoods, on: 'counter.belt', wide: 0.8, deep: 0.26, high: 0.3, run: 1, goods: ['boxes', 'bottles', 'tins'] },
     },
   },
-  shoppingTrolley: { title: 'Shopping trolley', recipe: { trolley: { part: trolleys } } },
-  trolleyRow: { title: 'Row of trolleys', usual: { count: 8 }, recipe: { trolley: { part: trolleys } } },
+  shoppingTrolley: { title: 'Shopping trolley', takesRoom: trolleysOf, recipe: { trolley: { part: trolleys } } },
+  trolleyRow: { title: 'Row of trolleys', takesRoom: trolleysOf, usual: { count: 8 }, recipe: { trolley: { part: trolleys } } },
   handBaskets: { title: 'Pile of baskets', recipe: { baskets: { part: handBaskets } } },
-  watchedWay: { title: 'Posts that watch a way out', barsBy: ['way.posts'], recipe: { way: { part: watchedWay } } },
+  watchedWay: {
+    title: 'Posts that watch a way out',
+    takesRoom: ({ wide = 1.6, deep = 0.4, high = 1.55, thick = 0.035 }) => ({ wide: wide + thick + 0.18, deep: deep + 0.1, high }),
+    barsBy: ['way.posts'],
+    recipe: { way: { part: watchedWay } },
+  },
   palletPile: {
     title: 'Goods on a pallet',
     usual: { wide: 1.2, deep: 0.8 },
@@ -180,7 +203,11 @@ export const MARKET = {
       },
     },
   },
-  dressForm: { title: 'Figure in a window', recipe: { figure: { part: dressForm } } },
+  dressForm: {
+    title: 'Figure in a window',
+    takesRoom: ({ high = 1.78 }) => ({ wide: high * 0.31, deep: 0.34, high }),
+    recipe: { figure: { part: dressForm } },
+  },
   patchPanels: { title: 'Wall of framed panels', bars: false, usual: { wide: 4, high: 3 }, recipe: { panels: { part: patchPanels } } },
   gridCeiling: { title: 'Open grid ceiling', bars: false, recipe: { grid: { part: gridCeiling } } },
   glowBox: { title: 'Box of light', bars: false, recipe: { box: { part: glowBox } } },

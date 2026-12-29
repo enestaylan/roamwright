@@ -75,7 +75,11 @@ export const ENTRANCE = {
       board: { part: noticeBoard, stands: true, both: true, of: 'iron', frame: 0x8b9094, surface: 0xb08a5c, rim: 0.04, full: 0.8 },
     },
   },
-  bendingPost: { title: 'Post that bends', recipe: { post: { part: bendingPost } } },
+  bendingPost: {
+    takesRoom: ({ wide = 0.08, foot = 0.2, high = 0.75 }) => ({ wide: Math.max(wide, foot), deep: Math.max(wide, foot), high }),
+    title: 'Post that bends',
+    recipe: { post: { part: bendingPost } },
+  },
   doormat: { title: 'Door mat', bars: false, recipe: { mat: { part: doormat } } },
   coolingBox: {
     takesRoom: ({ wide = 0.8, high = 0.55 }) => ({ wide: wide + 0.18, deep: 0.43, high, back: 0 }),

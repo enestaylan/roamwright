@@ -501,7 +501,7 @@ export const around = {
       text: 'GÜZEL SANATLAR, TASARIM VE MİMARLIK FAKÜLTESİ',
       high: 0.3,
       y: 3.25,
-      places: [[1.24, 13, -Math.PI / 2]],
+      places: [[1.24, 11.35, -Math.PI / 2]], // in the middle of its wall, which it nearly fills
       color: BLUE,
     },
     { thing: 'bench', places: [[-11.4, 13.4, 0]], y: -1.71 },
@@ -515,11 +515,11 @@ export const street = -2.5;
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
   { name: 'loggia', eye: [-24, -0.9, -8], look: [-2, 4.6, 14] },
-  { name: 'steps', eye: [-13.4, -0.1, 7], look: [0, 1.8, 16.4] },
+  { name: 'steps', eye: [-12.7, -0.5, 3.3], look: [-0.5, 2, 15.5] },
   { name: 'east', eye: [66, -0.7, 44], look: [40, 5, 14] },
   { name: 'south', eye: [18, 3.6, 82], look: [-6, 7, 56] },
   { name: 'hall', eye: [-5.1, 1.7, 19.3], look: [6, 1.6, 17.5] },
-  { name: 'foyer', eye: [-3.1, 5.65, 28.55], look: [-3, 2.3, 18] },
+  { name: 'foyer', eye: [-3.1, 5.75, 28], look: [-3, 2.9, 18] },
   { name: 'balcony', eye: [0.2, 5.7, 7.6], look: [-9, 4.6, 14] },
   { name: 'coffee house', eye: [6.6, 1.6, 20.4], look: [13, 1.2, 14.6] },
   { name: 'terrace', eye: [25.4, 1.8, 30], look: [15, 1.2, 40] },

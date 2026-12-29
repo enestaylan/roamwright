@@ -56,7 +56,12 @@ export const ATELIER = {
     recipe: { board: { part: noticeBoard } },
   },
   planChest: { title: 'Chest of plan drawers', recipe: { chest: { part: planChest } } },
-  cuttingMat: { title: 'Cutting mat', bars: false, recipe: { mat: { part: cuttingSheet } } },
+  cuttingMat: {
+    title: 'Cutting mat',
+    bars: false,
+    takesRoom: ({ wide = 0.6, deep = 0.45 }) => ({ wide: wide * 1.2, deep: deep * 1.1, high: 0.03 }),
+    recipe: { mat: { part: cuttingSheet } },
+  },
   pencilPot: { title: 'Pot of pencils', bars: false, recipe: { pot: { part: pencilPot } } },
   brushPot: { title: 'Pot of brushes', bars: false, usual: { holds: 'brushes', count: 9, radius: 0.05, high: 0.12, pot: 0xc9ccd0 }, recipe: { pot: { part: pencilPot } } }, // prettier-ignore
   clayTools: {
@@ -65,12 +70,22 @@ export const ATELIER = {
     usual: { holds: 'tools', pot: 0xa9643f },
     recipe: { pot: { part: pencilPot } },
   },
-  paintKit: { title: 'Palette and tubes', bars: false, recipe: { kit: { part: paintKit } } },
+  paintKit: {
+    title: 'Palette and tubes',
+    bars: false,
+    takesRoom: ({ wide = 0.4, deep = 0.3 }) => ({ wide: wide * 1.5, deep: deep * 1.5, high: 0.05, back: deep / 2 }),
+    recipe: { kit: { part: paintKit } },
+  },
   lightTable: { title: 'Light table', recipe: { table: { part: lightTable } } },
-  armLamp: { title: 'Lamp on sprung arms', bars: false, recipe: { lamp: { part: armLamp } } },
+  armLamp: {
+    title: 'Lamp on sprung arms',
+    bars: false,
+    takesRoom: ({ reach = 0.42, high = 0.46 }) => ({ wide: reach * 1.44 + 0.15, deep: 0.15, high }),
+    recipe: { lamp: { part: armLamp } },
+  },
   drawingPlace: {
     title: 'Drafting table with its lamp',
-    takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide, deep, high: high + 0.55 }),
+    takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide: wide + 0.14, deep: deep + 0.03, high: high + 0.55 }), // its lamp's elbow stands out past the table
     recipe: {
       table: { part: draftingTable, shows: ['plan', 'elevation', 'axonometric'] },
       file: {
@@ -96,23 +111,35 @@ export const ATELIER = {
     usual: { draped: 0xe9e3d3, long: 0.55 },
     recipe: { form: { part: tailorsForm } },
   },
-  sewingMachine: { title: 'Sewing machine', recipe: { machine: { part: sewingMachine } } },
+  sewingMachine: {
+    title: 'Sewing machine',
+    takesRoom: ({ wide = 0.42 }) => ({ wide: wide * 1.34, deep: wide * 0.48, high: 0.32 }),
+    recipe: { machine: { part: sewingMachine } },
+  },
   clothRolls: { title: 'Rolls of cloth', recipe: { rolls: { part: clothRolls } } },
   yarnCones: { title: 'Cones of yarn', bars: false, recipe: { cones: { part: yarnCones } } },
   etchingPress: {
     title: 'Etching press',
-    takesRoom: ({ wide = 0.75, bed = 1.45, high = 1.3 }) => ({ wide: wide + 0.65, deep: bed * 1.28, high: high + 0.05 }),
+    takesRoom: ({ wide = 0.75, bed = 1.45, high = 1.3 }) => ({ wide: wide + 0.65, deep: bed * 1.04, high: high + 0.05, back: bed * 0.37 }),
     recipe: { press: { part: etchingPress } },
   },
   screenTable: { title: 'Screen printing table', recipe: { table: { part: screenTable } } },
-  dryingRack: { title: 'Drying rack', recipe: { rack: { part: dryingRack } } },
+  dryingRack: {
+    title: 'Drying rack',
+    takesRoom: ({ wide = 0.95, deep = 0.68, high = 1.5 }) => ({ wide: wide + 0.03, deep: deep + 0.07, high }),
+    recipe: { rack: { part: dryingRack } },
+  },
   widePrinter: {
     title: 'Wide printer',
-    takesRoom: ({ wide = 1.35, high = 1.05 }) => ({ wide, deep: 0.95, high }),
+    takesRoom: ({ wide = 1.35, high = 1.05 }) => ({ wide, deep: 0.8, high, back: 0.29 }),
     recipe: { printer: { part: widePrinter } },
   },
   laserCutter: { title: 'Laser cutter', recipe: { cutter: { part: laserCutter } } },
-  enlarger: { title: 'Enlarger', recipe: { enlarger: { part: enlarger } } },
+  enlarger: {
+    title: 'Enlarger',
+    takesRoom: ({ wide = 0.46, high = 0.95 }) => ({ wide, deep: wide * 1.15, high }),
+    recipe: { enlarger: { part: enlarger } },
+  },
   plasterHead: { title: 'Plaster head', recipe: { cast: { part: plasterCast } } },
   plasterHand: { title: 'Plaster hand', recipe: { cast: { part: plasterCast, shows: 'hand' } } },
   plasterSolids: { title: 'Plaster solids to draw', bars: false, recipe: { cast: { part: plasterCast, shows: 'solids' } } },
@@ -126,6 +153,7 @@ export const ATELIER = {
   modelInMaking: {
     title: 'Model being made',
     bars: false,
+    takesRoom: () => ({ wide: 0.72, deep: 0.5, high: 0.25 }),
     recipe: { mat: { part: cuttingSheet }, model: { part: cardModel, on: 'mat.top', wide: 0.42, deep: 0.3 } },
   },
 };
