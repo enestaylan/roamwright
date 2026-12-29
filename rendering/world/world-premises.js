@@ -75,10 +75,10 @@ function createMirroredSky() {
 }
 
 // The doors that lead in from the open, one of each house the main one: the widest, and of those the lowest.
-function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
+function lightDoors({ worldGroup: parent, camera, spaces }, plans, buildings, look) {
   const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity)),
-    doors = plans.flatMap(plan => {
-      const own = doorsOut(plan, { houses: plans.filter(other => other !== plan) }),
+    doors = plans.flatMap((plan, i) => {
+      const own = doorsOut(plan, { building: buildings[i].building, houses: plans.filter(other => other !== plan) }),
         main = own.reduce(
           (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
           null,
@@ -120,7 +120,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...more,
     }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
-    lights = doorLights && lightDoors(world, plans, doorLights),
+    lights = doorLights && lightDoors(world, plans, buildings, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };

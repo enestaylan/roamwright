@@ -40,7 +40,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
     if (!known.has(house))
       known.set(
         house,
-        doorsOut(house.plan).filter(each => !houseAt(standsBefore(each))),
+        doorsOut(house.plan, { building: house.building }).filter(each => !houseAt(standsBefore(each))),
       ); // one may lead into the house beside it
     return known.get(house);
   };
