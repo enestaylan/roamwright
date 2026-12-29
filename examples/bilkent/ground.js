@@ -11,12 +11,14 @@ import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { avenueCorners, avenuePaint, avenueWalks } from './center/avenue.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
-const KERB = 0.13, // metres
+const HALF = 416, // metres from the square to the edge of the fine paving
+  KERB = 0.13, // metres
   ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
   FOREST = { surface: 'grass', colour: 0x5d6b39, wear: 0.7, seed: 5 },
@@ -87,8 +89,26 @@ export function campusGround(plans) {
       ...rounds.flatMap(({ grades }) => grades),
     ],
     around = [...graded(roads, 1.5, 9), ...graded(legs, 0.6, 6)];
+  // A way that crosses the edge belongs on both grids. Keep the same line and grade on either side.
+  const outside = ({ line, width }) => line.some(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) + width / 2 >= HALF),
+    inside = ({ line, width }) => line.some(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) - width / 2 <= HALF),
+    walks = paths.map(({ line, width, surface }) => ({
+      ...PAVERS,
+      ...STONES[surface],
+      line: flat(line),
+      width,
+      edge: { width: 0.1, colour: 0x8d8981 },
+    })),
+    boulevard = { ...ASPHALT, colour: 0x828485, seed: 0, edge: { ...KERBSTONE, colour: 0xa29e98, nose: 0.025 } },
+    streets = roads.map(({ line, width, isLane, isAvenue }) => ({
+      ...(isAvenue ? boulevard : { ...ASPHALT, colour: isLane ? 0x5a5b5e : 0x515255, seed: isLane ? 0 : 1, edge: KERBSTONE }),
+      line: flat(line),
+      width,
+    })),
+    avenue = roads.flatMap(({ isAvenue, leg, width }, i) => (isAvenue ? [{ leg, width, line: streets[i].line }] : [])),
+    crossings = roadMarks(zebras());
   return {
-    ...{ size: 832, cell: CELL, bound: 470, heightAt: bareLand },
+    ...{ size: 2 * HALF, cell: CELL, bound: 2050, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x7d8748, wear: 0.5, seed: 4 },
     grades: [
       ...around,
@@ -106,23 +126,10 @@ export function campusGround(plans) {
     areas: [
       ...each(WOODS, FOREST),
       ...each(LAWNS, LAWN),
-      ...paths.map(({ line, width, surface }) => ({
-        ...PAVERS,
-        ...STONES[surface],
-        line: flat(line),
-        width,
-        edge: { width: 0.1, colour: 0x8d8981 },
-      })),
+      ...walks.filter(inside),
       ...each(PARKING, { ...ASPHALT, colour: 0x5e5f61, seed: 0, edge: KERBSTONE }),
-      ...roads.map(({ line, width, isLane }) => ({
-        ...ASPHALT,
-        colour: isLane ? 0x5a5b5e : 0x515255,
-        seed: isLane ? 0 : 1,
-        line: flat(line),
-        width,
-        edge: KERBSTONE,
-      })),
-      ...roadMarks(zebras()),
+      ...streets.filter(inside),
+      ...crossings,
       { ...PAVERS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
       ...each(BEDS, BED),
       ...squareAreas(),
@@ -132,7 +139,19 @@ export function campusGround(plans) {
     flights: [...flights, ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: squareBasins(),
-    round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x8d8c55, wear: 0.6, seed: 4 }, hem: 5 },
+    round: {
+      size: 4800,
+      cell: 16,
+      base: { surface: 'grass', colour: 0x858458, wear: 0.6, seed: 4 },
+      hem: 5,
+      areas: [
+        ...walks.filter(outside),
+        ...avenueWalks(avenue),
+        ...avenueCorners(avenue, boulevard),
+        ...streets.filter(outside),
+        ...avenuePaint(avenue, -KERB),
+      ],
+    },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({
       name,
       width,
