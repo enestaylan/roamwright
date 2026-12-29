@@ -8,7 +8,7 @@ import { nearestOnLine } from 'roamwright/geometry/ground/path-field.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { isInTown, outsideWall, shoreAt } from './ground.js';
-import { ABOUT, BEFORE_DOORS, FOUNTAINS, GATES, HALLS, LANES, LANTERN, seed, WALL } from './place.js';
+import { ABOUT, BEFORE_DOORS, FOUNTAINS, GATEHOUSE, GATES, HALLS, LANES, LANTERN, seed, WALL } from './place.js';
 
 /** What stands about, with its breadth and depth. */
 export const STANDING_ABOUT = ABOUT.map(([thing, x, z, yaw, words = {}]) => ({ thing, x, z, yaw, words, ...roomOf(THINGS[thing], words) }));
@@ -48,7 +48,7 @@ export const AT_THE_DOORS = planBeforeDoors({
 // Two within each gate, where the guard sits.
 const atTheGates = GATES.flatMap(({ at: [x, z], wide }) => {
   const [ax, az] = nearestOnLine(WALL.line, x, z).aside,
-    out = WALL.thick / 2 + LANTERN.out;
+    out = (WALL.thick + GATEHOUSE.deeper) / 2 + LANTERN.out;
   return [-1, 1].map(side => {
     const along = side * (wide / 2 + 0.9);
     return { x: x - ax * out - az * along, z: z - az * out + ax * along, up: 2.5, yaw: Math.atan2(-ax, -az), out: LANTERN.out };

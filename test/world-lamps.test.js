@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { lampTexels } from '../math/light/lamp-texels.js';
+import { createTreeImpostorMaterial } from '../rendering/batches/tree-impostor.js';
 import { standWorldLamps } from '../rendering/world/world-lamps.js';
 import { createWorld } from '../rendering/world/world.js';
 import { fakePage } from '../tools/fake-page.mjs';
@@ -77,6 +78,20 @@ test('every lit surface takes the light, each keeping what it does to its shader
   assert.match(compiled(own).fragmentShader, /\/\/ A$/);
   assert.equal(new Set([plain, own, other].map(material => material.customProgramCacheKey())).size, 3, 'a program for each');
   assert.equal(basic.customProgramCacheKey(), before);
+});
+
+test('what puts its points in the world itself says where, so that the lamps know it: a tree far off is not black by day', () => {
+  const { shineOn, parent } = stand({ list: [{ x: 0, z: 0 }] }),
+    material = createTreeImpostorMaterial({ headings: 8, tileSize: 64, species: [{}], texture: null, speciesTexture: {} });
+  parent.add(new THREE.Mesh(new THREE.PlaneGeometry(), material));
+  shineOn(parent);
+  const shader = { uniforms: {}, ...THREE.ShaderLib.standard };
+  material.onBeforeCompile(shader, null);
+  const said = shader.vertexShader.indexOf('#define STANDS_IN_WORLD impWorldPos'),
+    read = shader.vertexShader.indexOf('vStands = STANDS_IN_WORLD;');
+  assert.ok(said > shader.vertexShader.indexOf('vec3 impWorldPos ='), 'said where it is known');
+  assert.ok(read > said, 'and read after that');
+  assert.match(shader.vertexShader, /vTurned = TURNED_IN_WORLD;[^}]*\}\s*$/, 'at the end of the shader');
 });
 
 test('a world has lamps where it asks for them, dark by day and lit by night, and nobody walks through a post', async () => {

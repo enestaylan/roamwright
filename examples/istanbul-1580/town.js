@@ -23,7 +23,22 @@ import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { outsideWall } from './ground.js';
-import { DITCH, FOUNTAINS, GATES, GRAVES, HALLS, SEA_WALL, seed, SHORE, SLOPE, SQUARES, TRACKS, TRODDEN, WALL } from './place.js';
+import {
+  DITCH,
+  FOUNTAINS,
+  GATEHOUSE,
+  GATES,
+  GRAVES,
+  HALLS,
+  SEA_WALL,
+  seed,
+  SHORE,
+  SLOPE,
+  SQUARES,
+  TRACKS,
+  TRODDEN,
+  WALL,
+} from './place.js';
 import { AT_THE_DOORS, fromTower, LANTERNS, PLOTS, STANDING_ABOUT, YARDS } from './plots.js';
 import { CAUSEWAYS, EDGE, LOTS, QUAY, QUAY_ROAD, STAGES, STRAND } from './quay.js';
 
@@ -135,7 +150,7 @@ export function raiseTown(world) {
 
   stand(greatTower(siteAt(TOWER.x, TOWER.z), { at: new Matrix4().makeTranslation(TOWER.x, TOWER.foot, TOWER.z), seed, ...TOWER_1580 }));
 
-  const gates = GATES.map(({ at, wide, high }) => ({ at: nearestOnLine(WALL.line, ...at).along, wide, high, over: 2.6, ajar: 1.25 })),
+  const gates = GATES.map(({ at, wide, high }) => ({ at: nearestOnLine(WALL.line, ...at).along, wide, high, ...GATEHOUSE })),
     { long } = nearestOnLine(WALL.line, 0, 0),
     towers = [];
   for (let at = 20, k = 0; at < long - 10; at += 33, k++)

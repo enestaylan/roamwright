@@ -48,6 +48,9 @@ export const GATES = Object.freeze([
   { name: 'The small gate of the tower', at: [47, 2.6], wide: 2.6, high: 4.2 },
 ]);
 
+/** What both gates are besides: how much thicker and higher than the wall, metres, and how far their leaves stand open, radians. */
+export const GATEHOUSE = Object.freeze({ deeper: 1.6, over: 2.6, ajar: 1.25 });
+
 /** The unfenced burial ground before the ditch, among cypresses, and the track through it to the north. */
 export const GRAVES = Object.freeze({
   // prettier-ignore

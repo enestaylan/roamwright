@@ -23,9 +23,9 @@ export const BEACH = Object.freeze({
   name: 'the beach',
   points: [...along(-3), ...along(27).reverse()],
   soft: 4,
-  dry: 0.7,
+  dry: 0.9,
   stony: 0.75,
-  worn: 0.5,
+  worn: 0.85,
 });
 const WORN = 7; // metres over which the end of a paved way is lost in the ground: they lie within the gate and under the stage
 /** The paved ways from the gates to the stage nearest each. */

@@ -194,7 +194,9 @@ export function createTreeImpostorMaterial(atlas, options = {}) {
         gl_Position = projectionMatrix * mvPosition;
         if (aImpostorMeta.x <= 0.0 || aImpostorPos.w <= 0.0) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-        }`,
+        }
+#define STANDS_IN_WORLD impWorldPos
+#define TURNED_IN_WORLD worldFwd`,
       )
       .replace(
         '#include <worldpos_vertex>',
