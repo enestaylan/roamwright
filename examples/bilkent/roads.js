@@ -148,6 +148,9 @@ export function avenue() {
   });
 }
 
+/** Ankara registrations for parked and moving cars. Each question mark draws a letter and each hash a digit. */
+export const PLATES = ['06 ?? ###', '06 ??? ##', '06 ? ####'];
+
 /** Share of the bays taken in each car park, from the quietest to the busiest. */
 export const PARKED_SHARE = [0.25, 0.5];
 

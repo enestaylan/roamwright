@@ -13,7 +13,7 @@ import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
 import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
-import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { BAYS, PARKED_SHARE, PLATES } from '../examples/bilkent/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -23,6 +23,7 @@ import { KINDS } from '../examples/bilkent/data/planting.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
+import { createVehicleMaterial } from '../rendering/vehicles/vehicle-material.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { createSignals, SIGNAL } from '../motion/towns/signal-phases.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
@@ -804,6 +805,11 @@ test('the light road surface reaches the kerbs of the bays and the rounded islan
       if (area.surface === 'asphalt') assert.equal(area.colour, pale, `at ${x},${z}`);
     }
   }
+});
+
+test('the fleet material accepts all campus registrations', () => {
+  assert.ok(PLATES.length && PLATES.every(plate => plate.startsWith('06 ')));
+  createVehicleMaterial({}, { plates: PLATES }).dispose();
 });
 
 test('parked cars leave the library kerb, bus door and running lanes clear', () => {

@@ -45,7 +45,7 @@ import { campusGround, crossings, doorsOfCampus } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { BAYS, BY_ROADS, avenue, strewnByRoads, PARKED_SHARE, weedsByRoads } from './roads.js';
+import { BAYS, BY_ROADS, avenue, strewnByRoads, PARKED_SHARE, PLATES, weedsByRoads } from './roads.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, ROUNDED, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -77,8 +77,6 @@ const isTrodden = land => {
 };
 // a globe's light is a lantern's to the map of lights
 const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
-// of Ankara, nearly all of them; `?` and `#` are each car's own
-const PLATES = ['06 ?? ###', '06 ??? ##', '06 ?? ###', '06 ??? ##', '06 ? ####', '06 ?? ###', '06 ??? ##', '06 ?? ####'];
 const isOutside = (x, z) => !builtAt(x, z);
 const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
