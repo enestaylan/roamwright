@@ -487,7 +487,11 @@ export async function createWorld(options = {}) {
         bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup, name: id }),
         onKey: event => world.views?.press?.(event) || press(event),
         onChange: () => world.page?.edges.fly?.show(),
-        onMouse: isTaken => world.page && (world.page.edges.at('cross').hidden = !isTaken),
+        onMouse(isTaken, isByBrowser) {
+          if (!world.page) return;
+          world.page.edges.at('cross').hidden = !isTaken;
+          if (isByBrowser) world.page.mouseFreed();
+        },
       }) ?? null;
     world.bird = world.visitor?.bird ?? null;
     world.films =
@@ -538,6 +542,7 @@ export async function createWorld(options = {}) {
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),
       machines: world.machines?.machines,
       kinds,
+      indoors: () => world.premises,
       quality: makes.quality && given.quality !== false ? quality : null,
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),

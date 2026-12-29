@@ -39,6 +39,10 @@ export const SURFACE = Object.freeze({
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
   rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
+  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving
+  grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
+  chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
+  gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 
 /**

@@ -23,6 +23,7 @@ import { PAGE_KEYS, TOUCH_CONTROLS, WALK_AND_FLY_KEYS, createControlsPanel, crea
 import { hasOnlyFingers } from '../../runtime/device/device.js';
 import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
 import { createKeyTable } from '../../runtime/pages/key-table.js';
+import { createStepBack } from '../../runtime/pages/step-back.js';
 import { addTabIcon } from '../../runtime/pages/tab-icon.js';
 import { addPageStyle } from '../../runtime/pages/page-theme.js';
 import { hudButtons } from '../../runtime/visitor/hud-buttons.js';
@@ -97,6 +98,8 @@ export const PAGE_WORDS = Object.freeze({
  * @param {object | null} [options.quality=null] A `createWorldQuality`: the settings then have the picture.
  * @param {object | null} [options.sound=null] A `createWorldSound`: the settings then have the sound.
  * @param {object | null} [options.films=null] A `createWorldFilms`: the search then finds them.
+ * @param {() => ({ isIn: () => boolean, leave: () => boolean } | null | undefined)} [options.indoors] The buildings one walks into (`standWorldPremises`): with nothing over the world,
+ *   Esc and the button that then stands on the page take the visitor out of the one they are in.
  * @param {import('three').PerspectiveCamera} options.camera The visitor's: the compass turns with it.
  * @param {string} [options.id='world'] Under which the browser keeps what the visitor set.
  * @param {boolean | object | Function} [options.map] For `createWorldMap`.
@@ -115,7 +118,7 @@ export const PAGE_WORDS = Object.freeze({
  * @param {object} [options.host=globalThis] The browser's window.
  * @param {HTMLElement} [options.mount]
  * @returns {object} `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are
- *   told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `press(event)`, which says whether a key was the page's;
+ *   told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `mouseFreed()` for a mouse the browser gave back, which counts as Esc; `press(event)`, which says whether a key was the page's;
  *   `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`.
  * @throws {TypeError} In one line, for a place or a part that is wrong.
  */
@@ -134,6 +137,7 @@ export function createWorldPage({
   quality = null,
   sound = null,
   films = null,
+  indoors = () => null,
   camera,
   stage = null,
   numbers = {},
@@ -301,7 +305,15 @@ export function createWorldPage({
     all = { wiki, map, search, settings: settings || null, controls, guide, buttons: column ? { element: at('btns') } : null };
 
   // ── What the keys and the buttons do ──
-  const isOver = () => [map, settings, controls, wiki].some(panel => panel?.isOpen?.()),
+  const opened = () => [search, map, settings, controls, wiki].find(panel => panel?.isOpen?.()),
+    isOver = () => !!opened(),
+    leave = () => !!indoors()?.leave(),
+    // what Esc puts away, the topmost first, and then the building
+    back = createStepBack({
+      steps: [() => isOver() && (opened().close(), true), byKey => byKey && leave()],
+      isFreeing: () => !element.hidden && !isOver() && !films?.isPlaying(),
+      host,
+    }),
     turnDay = () => void edges.day?.toggle(),
     fly = () => void edges.fly?.toggle(),
     keysOfPage = createKeyTable({
@@ -310,6 +322,7 @@ export function createWorldPage({
         { key: 'F3', does: edges.toggleNumbers },
         ...(edges.day ? [{ key: 'KeyN', in: 'world panel', does: turnDay }] : []),
         ...(edges.fly ? [{ key: 'KeyF', in: 'world', does: fly }] : []),
+        { key: 'Escape', in: 'world panel', does: () => back.step() },
       ],
     }),
     // the two switches hear their own
@@ -321,6 +334,7 @@ export function createWorldPage({
       full: () => stage.frame.toggleFullScreen(() => edges.say(say.noFullScreen)),
       sound: edges.toggleSound,
       controls: () => controls.toggle(),
+      leave,
     };
   for (const [part, press] of Object.entries(presses)) at(`b-${part}`)?.addEventListener('click', press);
   for (const { id: row, press } of column ?? []) if (press) at(row).addEventListener('click', press);
@@ -337,6 +351,7 @@ export function createWorldPage({
     edges: { ...edges, at },
     ...all,
     press: keysOfPage.press,
+    mouseFreed: back.mouseFreed,
     readOut(reading) {
       if (quality) edges.tellQuality(quality.getName());
       edges.readOut(reading);
@@ -352,6 +367,7 @@ export function createWorldPage({
     update(seconds, day = 1) {
       if (element.hidden) return;
       edges.update(seconds);
+      at('b-leave').hidden = !indoors()?.isIn();
       map?.setDay?.(day);
       map?.update?.(seconds);
     },

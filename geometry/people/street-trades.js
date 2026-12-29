@@ -1,7 +1,7 @@
 /**
  * Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a
- * player with a long-necked lute, one in a cap and one in a scarf, and anglers with their rods. They are met only where a world puts them, by the part they have there: a seat whose `role`
- * is `serve`, `sell`, `play` or `fish` (`createOpenWalkers`' `seats`).
+ * player with a long-necked lute, one in a cap and one in a scarf, anglers with their rods, police with belt and cap, and who sells tickets in red to those who pass. They are met only where a world puts them, by the
+ * part they have there: a seat whose `role` is `serve`, `sell`, `play`, `fish`, `guard` or `hawk`, or whose `look` names them (`createOpenWalkers`' `seats`).
  *
  * ```js
  * import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
@@ -12,13 +12,15 @@
  * ```
  *
  * @level part
- * @need a waiter with a tray, a street seller, a street musician or an angler among a town's people
+ * @need a waiter with a tray, a street seller, a street musician, a police officer, a ticket seller or an angler among a town's people
  * @module
  */
 
 import { shoes, wear } from './looks-today.js';
 
-const [INK, WHITE, WALNUT, MAPLE, SILVER, DENIM] = [0x1d1f24, 0xd9d8d2, 0x6b3a1e, 0xa8642c, 0xb4b6b8, 0x2f3d55];
+const [INK, WHITE, WALNUT, MAPLE, SILVER, DENIM, NIGHT, TICKETS] = [
+  0x1d1f24, 0xd9d8d2, 0x6b3a1e, 0xa8642c, 0xb4b6b8, 0x2f3d55, 0x1a2032, 0xb5181e,
+];
 
 /** The rows ({@link geometry/people/looks-today!TodayLook}), each with the one part it is met in. */
 export const STREET_TRADES = Object.freeze([
@@ -64,6 +66,42 @@ export const STREET_TRADES = Object.freeze([
       ['lute', MAPLE],
       ['flat cap', 0x33353a],
     ],
+  },
+  {
+    name: 'police officer',
+    does: ['guard'],
+    waist: 0.02,
+    hairStyle: 'crew',
+    age: 0.45,
+    w: 1.06,
+    wears: [shoes('boot', INK), wear('trousers', NIGHT), wear('buttoned shirt', NIGHT)],
+    has: [
+      ['duty belt', INK],
+      ['service cap', NIGHT],
+    ],
+  },
+  {
+    name: 'officer in the cold',
+    does: ['guard'],
+    fem: true,
+    waist: 0.013,
+    h: 0.95,
+    hairStyle: 'bun',
+    age: 0.35,
+    wears: [shoes('boot', INK), wear('trousers', NIGHT), wear('buttoned shirt', NIGHT), wear('jacket', NIGHT, { open: false, hem: 1.0 })],
+    has: [
+      ['duty belt', INK],
+      ['service cap', NIGHT],
+    ],
+  },
+  {
+    name: 'ticket seller',
+    does: ['hawk'],
+    waist: 0.018,
+    hairStyle: 'fade',
+    age: 0.25,
+    wears: [shoes('sneaker', WHITE), wear('jeans', INK), wear('crew tee', INK), wear('jacket', TICKETS, { open: false })],
+    has: [['cap', TICKETS]],
   },
   {
     name: 'angler in a cap',

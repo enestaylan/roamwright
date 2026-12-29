@@ -51,8 +51,16 @@ function sampleFinest(gl, most) {
   if (grazing) gl.texParameterf = (target, name, value) => set.call(gl, target, name, name === grazing ? most : value);
 }
 
+// A value that is one over a whole face (`flat varying`) is read at the face's first corner. Metal and Direct3D know no other way: asked for the
+// last corner, which is WebGL's own rule, the browser there writes a turned copy of the index buffer before every single draw.
+function readFlatAtFirst(gl) {
+  const first = gl.getExtension('WEBGL_provoking_vertex');
+  first?.provokingVertexWEBGL(first.FIRST_VERTEX_CONVENTION_WEBGL);
+}
+
 /**
  * Create a shadow-enabled renderer, a perspective camera and a group for world objects.
+ * What a shader varies `flat` is a face's own value: its corners carry it alike, or its first corner decides.
  * Size the renderer to the canvas and update the camera aspect ratio before rendering.
  * @param {HTMLCanvasElement} canvas - Drawing surface for the WebGL renderer.
  * @param {object} [options]
@@ -97,6 +105,7 @@ export function createRenderContext(
   renderer.extensions.has('WEBGL_multi_draw');
   renderer.extensions.has('KHR_parallel_shader_compile');
   renderer.extensions.has('EXT_texture_norm16');
+  readFlatAtFirst(renderer.getContext());
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(fov, 1, near, far);
   camera.rotation.order = rotationOrder;
