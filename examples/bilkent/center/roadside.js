@@ -4,11 +4,13 @@
  * @module
  */
 import { OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
+import { acrossRoad } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { medianFittings, placeThings } from 'roamwright/geometry/towns/quarter-things.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { AVENUE } from '../data/avenue.js';
+import { signalCrossings } from './junctions.js';
 
 const carriageways = AVENUE.map(road => ({ ...road, line: readMapLine(road.line) })),
   { out, back, south, north } = Object.fromEntries(carriageways.map(road => [road.leg, road])),
@@ -68,4 +70,40 @@ export function avenueLamps(heightAt) {
     }),
   ];
   return placeThings(rows, { heightAt, random: mulberry32(157) }).items;
+}
+
+// The mast on the splitter by the shopping centre. The small board at the park gives the choice of two ways.
+const ISLANDS = [
+  { kind: 'lightMast', x: 745, z: -1443.3, up: 18, coat: 0xc0bdb6, heads: 6, ax: 1, az: 0 },
+  { kind: 'islandSign', x: 735.3, z: -1410.1, ax: 0.44, az: 0.898, fork: true },
+  { kind: 'islandSign', x: 748.2, z: -1437.7, ax: 0.85, az: -0.527 },
+  { kind: 'islandSign', x: 762.1, z: -1433.6, ax: -0.45, az: -0.893 },
+  { kind: 'islandSign', x: 1024, z: -1656, ax: 0.77, az: 0.638 },
+  { kind: 'islandSign', x: 1050, z: -1690, ax: 0.8, az: -0.6 },
+];
+const HEAD = { kind: 'signal', coat: 0x4c7158, housing: 0xe38651, button: 0xf4bc4c, figures: true, up: 3.5, end: 0 };
+
+/**
+ * @param {Function} heightAt The finished pavement.
+ * @returns {object[]} Posts for the two signal junctions. Heads look back at the stop line and across at the opposite end of the zebra.
+ */
+export function junctionPosts(heightAt) {
+  const posts = ISLANDS.slice();
+  for (const road of carriageways) {
+    for (const crossing of signalCrossings(road)) {
+      const {
+        light,
+        stop,
+        bare,
+        aside: [a, b],
+      } = crossing;
+      if (light == null) continue;
+      const feet = acrossRoad(crossing, road.width + 1.1, bare ? 1.1 : road.arm === 'park out' ? -1.8 : stop ? 1.8 : -1.8);
+      for (const [i, [x, z]] of feet.entries()) {
+        const side = i ? 1 : -1;
+        posts.push({ ...HEAD, leg: light, side, x, z, ax: -b * side, az: a * side, only: bare ? 'drive' : stop ? undefined : 'walk' });
+      }
+    }
+  }
+  return posts.map(post => ({ ...post, view: OPEN_SKY, pick: 0.5, y: heightAt(post.x, post.z) }));
 }

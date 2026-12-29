@@ -9,7 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { STATUE } from './square.js';
-import { avenueLamps, gateWarning } from './center/roadside.js';
+import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
 
 const TRAVERTINE = 0xcdbfa4,
@@ -66,15 +66,20 @@ export const ROUNDED = [
  * Builds all that stands.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
- * @returns {{ lamps: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
+ * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt) {
   const lamps = avenueLamps(groundAt),
+    junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
-  for (const post of [...lamps, gateWarning(groundAt)]) {
+  for (const post of [...lamps, ...junctions, gateWarning(groundAt)]) {
     buildFitting(faces, post);
     const { x, y, z, up } = post;
-    solids.push({ points: roundOutline(x, z, post.twin ? 0.11 : 0.04), y0: y - 0.2, y1: y + (up ?? 2.4) });
+    solids.push({
+      points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),
+      y0: y - 0.2,
+      y1: y + (up ?? 2.4),
+    });
   }
   let count = 0;
   const pickOf = () => (++count * 0.618) % 1;
@@ -89,7 +94,7 @@ export function buildThings(faces, groundAt) {
     }
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
-  return { lamps, solids };
+  return { lamps, junctions, solids };
 }
 
 const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({

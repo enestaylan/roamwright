@@ -1177,6 +1177,8 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces();
 buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
@@ -3447,7 +3449,7 @@ scene.add(lamps.mesh);
 lamps.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`.
+**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
