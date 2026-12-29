@@ -99,7 +99,7 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  *   of the world's own, and `[x, z, how many, metres they stray]` for each place where some are at home.
  * @param {number} [o.heads=8] How many of the nearest have a head of their own; 0 for none.
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
- * @param {number} [o.casts=70] Metres within which they throw shadows.
+ * @param {number} [o.casts=70] Metres within which they throw shadows, times the `detail` of the level.
  * @param {number} [o.away=0.45] The share of them that is at home by night.
  * @param {() => boolean} [o.isMet] Whether the eye is somebody in the street, whom people look at and walk round; if not said, whenever it is no higher than a head.
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} o.pool Workers that make their bodies and heads (`createStreetPeople`).
@@ -188,7 +188,7 @@ export function createStreetLife({
     updaterOptions: {
       ...(getWind && { getWind }),
       ...(getRain && { getRain }),
-      getCastWithin: () => casts,
+      getCastWithin: () => casts * fineness,
       getCrowdQuality: () => about,
       getDetailScale: () => fineness,
       getAwayShare: () => (dark ? away : 0),

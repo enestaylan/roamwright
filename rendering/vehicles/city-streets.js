@@ -47,6 +47,8 @@ function pageAlone() {
   return pool;
 }
 
+const WHOLE_HEADS = 24; // people near by with a head of their own on the level that holds nothing back: all that a street shows by their faces
+
 /**
  * @param {object} o
  * @param {object} o.world What `createWorld` hands to `build`. Without `workers` the page makes them all itself, which holds it for some seconds.
@@ -89,6 +91,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
       ...{ ...drawn, plan, heightAt, items: fittings.items, sun: sky.sun, getWind: () => sky.wind?.wind },
       ...{ signals, traffic: driven, poseOf },
       ...(open && { walkers }),
+      ...(level.detail > 1 && { heads: WHOLE_HEADS }),
       ...people,
     });
     life.follow(level);
