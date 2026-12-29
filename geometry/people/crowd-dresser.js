@@ -87,9 +87,10 @@ export const lookSeed = index => 481 + index * 29;
  * @param {string} [options.bearer=DEFAULT_CROWD_BEARER] The bearer's look where a people has none of its own.
  * @param {((group: object, member: object, index: number, pick: Function) => number) | null} [options.pickLook=null] Picks a member's look in
  *   place of the peoples' rows.
- * @returns {{ looks: Array<[string, object, number?]>, dress: (group: { kind: string, uniform?: string }) => CrowdDress }} `looks` is the table,
+ * @returns {{ looks: Array<[string, object, number?]>, dress: (group: { kind: string, uniform?: string, without?: string[] }) => CrowdDress }} `looks` is the table,
  *   a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned.
  *   A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`.
+ *   Of the looks named in `without` nobody in it is given one by chance; whose row names one has it still.
  */
 export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES, bearer = DEFAULT_CROWD_BEARER, pickLook = null }) {
   const table = looks.slice(),
@@ -114,7 +115,7 @@ export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES,
     };
   };
 
-  function dressOf(kind, uniform) {
+  function dressOf(kind, uniform, without) {
     const own = peopleOf(kind, kinds),
       worn = peopleOf(uniform, kinds),
       { skin: _skin, hair: _hair, ...words } = wordsOfPeople(kind, kinds);
@@ -132,7 +133,9 @@ export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES,
     let manyArmed = false;
     // a list's places in the table, looked up when it is first picked from: a table need not hold looks that nobody wears
     const picked = (list, which) => {
-      const names = list.map((look, n) => nameOf(look, `${which} ${n + 1}`));
+      const all = list.map((look, n) => nameOf(look, `${which} ${n + 1}`)),
+        others = all.filter(name => !without.includes(name)),
+        names = others.length ? others : all;
       manyArmed ||= names.some(name => isManyArmed(table[at.get(name)]));
       let places = null;
       return () => (places ??= names.map(indexOf));
@@ -155,15 +158,15 @@ export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES,
   }
 
   function dress(group) {
-    const { kind, uniform = kind } = group;
+    const { kind, uniform = kind, without = [] } = group;
     if (pickLook)
       return {
         lookOf: (member, index, pick) => pickLook(group, member, index, pick),
         palette: colours(peopleOf(kind, kinds), peopleOf(uniform, kinds)),
         manyArmed: table.some(isManyArmed),
       };
-    const key = `${kind} ${uniform}`;
-    if (!dressed.has(key)) dressed.set(key, dressOf(kind, uniform));
+    const key = [kind, uniform, ...without].join(' | ');
+    if (!dressed.has(key)) dressed.set(key, dressOf(kind, uniform, without));
     return dressed.get(key);
   }
 

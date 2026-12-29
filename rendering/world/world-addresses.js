@@ -34,7 +34,8 @@ export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'words']);
  * @param {object} [options.words] Over `ADDRESS_WORDS`.
  * @param {object} options.host The browser's window.
  * @returns {{ list: ReturnType<typeof createPlaceAddresses>, bar: ReturnType<typeof createAddressBar> | null, goTo: (to: { name: string, x: number, z: number }) => void,
- *   begin: () => void, seen: (view: { place?: string } | null) => void, start: () => void, dispose: () => void }} `goTo` leads to whatever was found or picked, a place or not; `begin` sets the visitor
+ *   view: () => string | null, begin: () => void, seen: (view: { place?: string } | null) => void, start: () => void, dispose: () => void }} `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at,
+ *   where the place its address says has one; `begin` sets the visitor
  *   down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is
  *   null for a page behind which no address can stand (`worldFolder`).
  */
@@ -100,6 +101,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
       else world.visitor.arrive(to);
       bar?.travelled(place);
     },
+    view: () => byPlace.get(bar?.opened)?.name ?? null,
     begin() {
       if (bar?.opened && world.visitor) lead(bar.opened);
     },

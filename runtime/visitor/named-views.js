@@ -35,6 +35,7 @@ export const VIEW_FIELDS = Object.freeze({
   'fly?': 'boolean',
   'begins?': 'boolean',
   'place?': 'text', // the place it is the view of, by its name: whoever travels there stands here
+  'free?': 'object',
 });
 
 /**
@@ -70,6 +71,15 @@ export function checkViews(call, views) {
         throw new TypeError(`${call}: views[${i}] ("${name}"): ${field} is [x, up, z] in metres (it is ${JSON.stringify(view[field])})`);
   });
   return views;
+}
+
+/**
+ * @param {Window} [host=globalThis]
+ * @returns {?string} The view that the page's address names, if it names one.
+ */
+export function viewInAddress(host = globalThis) {
+  const found = host.location?.hash?.match(NAMED);
+  return found ? decodeURIComponent(found[1]) : null;
 }
 
 /**
@@ -157,14 +167,11 @@ export function createNamedViews({
     if (view.begins) take();
     return true;
   }
-  function named() {
-    const found = host.location?.hash?.match(NAMED);
-    return found ? decodeURIComponent(found[1]) : null;
-  }
   const standAt = ({ eye, look, level }) => {
     const heightOf = point => Object.values(lay(point, level, {}));
     return { eye: heightOf(eye), look: heightOf(look) };
   };
+  const named = () => viewInAddress(host);
   // The visit begins in the air, a little over where a walker's eyes would be, unless its first view says `fly: false`.
   function open() {
     if (go(named())) return;

@@ -576,6 +576,19 @@ const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 }
 
 **Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
+## A way round what lies between two places
+
+`openWay` of `math/plane/open-way.js`. The shortest way from place to place over ground that is open only here and there: round an island of a junction, about a pond, between beds. It keeps off the edge where there is room and bends softly.
+
+```js
+import { openWay } from 'roamwright/math/plane/open-way.js';
+
+const isOpen = ([x, z]) => Math.hypot(x, z) > 3 && Math.hypot(x, z) < 12; // a ring of road
+openWay({ from: [-8, 0], to: [8, 0.5], isOpen }); // points round it, from the one to the other; null where there is no way
+```
+
+**Gives back:** Its points about a metre apart, `from` and `to` with them.
+
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js`. Round bodies among the faces of a town of today, lying, leaning or standing: a wheel, a can, a pipe on its side, a ring. (What stands upright and is large, a dome or a baluster, is `CityFaces.turned`.) Worker-safe.
@@ -626,6 +639,8 @@ import { convexParts, cutBy } from 'roamwright/math/plane/polygon-cut.js';
 const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow outline as convex ones
 const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
 ```
+
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Arrays that never stand twice in memory
 
@@ -1768,7 +1783,7 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
@@ -1782,7 +1797,22 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+
+## Whether anything built flickers because two faces lie in one plane
+
+`createPlaneFinder` of `geometry/meshes/one-plane.js`. Faces that lie over each other in one plane, or nearer to each other than the card's depth can tell from where they are seen: there each pixel is now of the one and now of the other, and the place flickers as one moves. Bodies go in as triangles, pairs of faces come out with their place and size. Worker-safe.
+
+```js
+import { createPlaneFinder } from 'roamwright/geometry/meshes/one-plane.js';
+
+const finder = createPlaneFinder({ reach: 60 });
+finder.add({ name: 'table', position: tableCorners, look: 0x8a5a33 });
+finder.add({ name: 'cloth', position: clothCorners, look: 0xffffff });
+for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join(' and '), at, area, gap);
+```
+
+**Gives back:** `add` takes a body: its `name`; its `position`, three numbers a corner, and its `index`, if it has one; `matrix`, sixteen numbers that lay it, if any; `look`, the colour of its faces as one number, or `lookAt(corner)` that gives the colour at one; `stuff`, what it is of, and `light`, by what it is lit: two faces of one stuff, colour and light may lie over each other unseen; `isDouble`, seen from both sides; `lift`, how many steps of the depth buffer it is drawn nearer than it lies (a material's `polygonOffset`); `group`, bodies of one group are not held against each other. `find` gives the pairs, the largest first: `{ bodies, stuffs, lights, colours, at, from, to, wide, area, gap, normal, places }`, `at` a point of the largest shared piece, `from` and `to` the corners of the box round all of them, `gap` the least distance in metres, `area` all they share in square metres, `places` how many pieces it is in.
 
 ## Whether the page is on a phone, asked once
 
