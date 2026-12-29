@@ -44,6 +44,7 @@ export const GROUND_FIELDS = Object.freeze({
   'holes?': 'outlines',
   surface: Object.keys(SURFACE),
   colour: 'colour',
+  'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
   'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes, of 5 pale and grey ones mixed; `precast` of `plankSeed` as planks of granite; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
   'turn?': 'number', // radians its pattern is turned by
@@ -90,7 +91,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
  * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
  *   `growGrass` the same, and the blades stand where the ground is green.
- * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
+ * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`, and `covered` as an area has it. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go

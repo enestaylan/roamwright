@@ -1,7 +1,12 @@
 /**
  * Teams that work a field row by row: a plough, a harrow, a line of reapers.
  *
+ * ```js
+ * const team = fieldTeamAt({ xW: 0, xE: 60, zA: 2, spacing: 2, pace: 1, ease: 2, turn: 4 }, seconds, {});
+ * ```
+ *
  * @level place
+ * @need a plough or a line of reapers that work a field row by row
  * @module
  */
 

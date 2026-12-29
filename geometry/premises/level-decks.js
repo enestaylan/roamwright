@@ -20,13 +20,15 @@ import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
 import { WORN, buildBlock, buildRail, joinRails, nearestSide } from './level-faces.js';
+import { layFascia, layFlushLamps } from './porch-fittings.js';
 
 const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }),
   RAIL = Object.freeze({ high: 1.05, colour: 0x55585c, hand: 0x7a5534 }),
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
   ROUND = 20; // sides of a round pier
 
-const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear }) => faces.use(SURFACE[surface], C(colour), wear, 17);
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, seed = 17 }) =>
+  faces.use(SURFACE[surface], C(colour), wear, seed);
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round
@@ -77,11 +79,14 @@ function climbing({ from: [ax, az], to: [bx, bz], high }, foot) {
  * @param {{ from: number[], to: number[], high: number }} [porch.climb] Its top climbs `high` metres from the place `from` to the place `to`, over its `thick`; its underside stays level.
  * @param {{ surface: string, colour?: number, wear?: number }} [porch.ceiling] What its underside is lined with: boards under tiles.
  * @param {number[]} [porch.about] The middle of the round it is one piece of, `[x, z]`: its brims are lit as one bend.
+ * @param {{ near: number[], lines?: string[], letter?: number, middle?: number, ink?: number, surface?: string, colour?: number, wear?: number, over?: number }} [porch.fascia] A board with
+ *   raised letters along the side nearest to the point `near`, as `layFascia` has it; `over`, metres it goes on over and under that brim (0.02).
+ * @param {{ places: number[][], size?: number, deep?: number, colour?: number }} [porch.lamps] Round lamps flush under it, as `layFlushLamps` has them.
  * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
  */
 export function layPorch(porch) {
-  const { y = 0, under = 3, thick = 0.4, piers = null, climb = null, ceiling = null, about = null } = porch,
+  const { y = 0, under = 3, thick = 0.4, piers = null, climb = null, ceiling = null, about = null, fascia = null, lamps = null } = porch,
     outline = cleanOutline(porch.outline),
     low = y + under,
     top = climb ? climbing(climb, low + thick) : low + thick,
@@ -103,6 +108,18 @@ export function layPorch(porch) {
       }
       if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, ...piers });
       for (const points of stands) buildBlock(faces, points, [y, low]);
+      if (fascia) {
+        const { near, over = 0.02, ...board } = fascia,
+          { side } = nearestSide(outline, near);
+        layFascia(faces, {
+          ...board,
+          from: outline[side],
+          to: outline[(side + 1) % outline.length],
+          low: low - over,
+          high: low + thick + over,
+        });
+      }
+      if (lamps) layFlushLamps(faces, { ...lamps, y: low });
     },
   };
 }
@@ -122,8 +139,8 @@ function brimOf(outline, free, thick) {
  * @param {object} deck
  * @param {number[][]} deck.outline `[[x, z], ...]`, metres.
  * @param {number} [deck.y=0] The height one walks at. @param {number} [deck.thick=0.3]
- * @param {{ high?: number, colour?: number, hand?: number, glass?: boolean }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top; `glass: true` puts panes
- *   between its posts in place of bars.
+ * @param {{ high?: number, colour?: number, hand?: number, upright?: boolean, glass?: boolean }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top, `upright` stands its bars on end.
+ *   Use `glass: true` for panes between its posts in place of bars.
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
  * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.

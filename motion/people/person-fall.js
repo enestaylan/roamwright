@@ -3,7 +3,12 @@
  * the strength and the aims of motion/people/fall-acting.js. No Three.js: motion/people/figure-fall.js puts a figure's bones on it.
  * Metres, seconds, radians; y up.
  *
+ * ```js
+ * const fall = new PersonFall(); // one for each who falls
+ * ```
+ *
  * @level part
+ * @need to work out how one person falls, from the first stumble to lying still
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

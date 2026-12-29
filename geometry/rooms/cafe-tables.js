@@ -3,9 +3,10 @@
  * things, for a room's `things`, for what stands `around` a house, or for `furnishRows`.
  *
  * ```js
- * import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+ * import { cafeTables, tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
  *
  * const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
+ * const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
  * ```
  *
  * @level part
@@ -72,4 +73,39 @@ export function cafeTables({
       ),
     })),
   ].filter(row => row.places.length);
+}
+
+const SIDES = [0, Math.PI, Math.PI / 2, -Math.PI / 2]; // of a square table, those across from each other first
+
+/**
+ * One table where a plan has it, with its chairs drawn up to it, none quite as straight as the next.
+ *
+ * @param {number[]} at `[x, z]`, metres.
+ * @param {object} [o]
+ * @param {number} [o.wide=0.8] The table's breadth. @param {number} [o.deep] And its depth, of one with four sides; a round one has none, and its chairs evenly about it.
+ * @param {number} [o.chairs=3] @param {number} [o.turn=0] Radians.
+ * @param {number} [o.apart=0.24] Metres from the table's edge to the middle of a chair.
+ * @param {{ thing: string }} [o.table] The row of the table without its places. @param {{ thing: string }} [o.chair] And that of a chair.
+ * @param {{ thing: string, y: number }[]} [o.bears=[]] What stands on it, each a little off its middle.
+ * @returns {{ thing: string, places: number[][] }[]} Rows of things: the table, its chairs, and what it bears. Each place of a chair looks at the table.
+ */
+export function tableWithChairs(
+  [x, z],
+  { wide = 0.8, deep, chairs = 3, turn = 0, apart = 0.24, table = { thing: 'roundTable' }, chair = { thing: 'chair' }, bears = [] } = {},
+) {
+  const isRound = deep === undefined,
+    places = Array.from({ length: isRound ? chairs : Math.min(chairs, SIDES.length) }, (_, i) => {
+      const angle = turn + (isRound ? (i * 2 * Math.PI) / chairs : SIDES[i]),
+        half = (isRound || i > 1 ? wide : deep) / 2,
+        far = half + apart + 0.05 * Math.sin(i * 7 + x);
+      return [x + Math.sin(angle) * far, z + Math.cos(angle) * far, angle + Math.PI + 0.14 * Math.sin(i * 5 + z)];
+    });
+  return [
+    { ...table, wide, ...(isRound ? {} : { deep }), places: [[x, z, turn]] },
+    { ...chair, places },
+    ...bears.map((thing, i) => ({
+      ...thing,
+      places: [[x + 0.2 * wide * Math.cos(i * 2.4 - 0.6), z + 0.2 * wide * Math.sin(i * 2.4 - 0.6)]],
+    })),
+  ];
 }

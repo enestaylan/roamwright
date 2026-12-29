@@ -8,6 +8,19 @@ title: rendering/effects
 
 Every module of `rendering/effects/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A beam of magic between two people
+
+`createEnergyStreamPool` of `rendering/effects/energy-stream.js` ([Parts](part.md)). Ribbons of light that run through the air from one place to another: a spell, a beam, a charge.
+
+```js
+import { createEnergyStreamPool } from 'roamwright/rendering/effects/energy-stream.js';
+
+const streams = createEnergyStreamPool({ capacity: 2 });
+scene.add(streams.group);
+const beam = streams.acquire();
+beam.update((along, out) => out.set(8 * along, 1.5 + Math.sin(along * 3), 0), 0, 1, 0.1, 1); // its path, the part of it that shines, its breadth and strength
+```
+
 ## A camp's fire, a chimney's smoke, mist over a marsh
 
 `createParticleEmitters` of `rendering/effects/particle-emitters.js` ([Parts](part.md)). What sends particles up without end: mist over the ground, columns of smoke, fires.
@@ -61,6 +74,47 @@ update(seconds, 1); // wholly open
 
 **Gives back:** The tear, and what is called each frame with the time and how far it is open, 0 to 1; at 0 it is not drawn.
 
+## A magic gate that is filled with mist or standing water
+
+`createPortalVeil` of `rendering/effects/portal-veil.js` ([Parts](part.md)). A gateway's veil (`createPortalVeil`): a round-headed wall of mist that fills an arch and swirls about its middle, slowly and for ever: a sealed gate into another realm, a wizard's veil, a door made of weather. Or (`kind: 'water'`) a wall of standing water held back in the opening by a power: a river or a sea stopped where it stands, deep and dark at its foot, lit from a surface above by threads of light that drift across it, silt hanging in it, and a skin that runs slowly down its face. With `curl` its top leans over, as a wave's does before it breaks; several, one behind another, are a wave of mist. One draw, no texture.
+
+```js
+import { createPortalVeil } from 'roamwright/rendering/effects/portal-veil.js';
+
+const veil = createPortalVeil({ width: 2.4, height: 3.2 });
+scene.add(veil.mesh);
+veil.update(seconds);
+```
+
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
+
+## A magic shield: a dome of clear air over people in a storm
+
+`createCalmDome` of `rendering/effects/calm-dome.js` ([Parts](part.md)). A dome of still air (`createCalmDome`): a translucent half sphere over a circle of ground, added to the picture so that it brightens what lies behind it rather than hiding it: a spell's circle of calm, a shield's shell, the glass of a conservatory. Hidden when made; its keeper shows it.
+
+```js
+import { createCalmDome } from 'roamwright/rendering/effects/calm-dome.js';
+
+const dome = createCalmDome({ parent: scene, radius: 5, at: { x: 0, y: 0, z: 0 } });
+dome.visible = true;
+```
+
+**Gives back:** The dome, hidden until shown.
+
+## A meteor, or a ball of fire that falls out of the sky
+
+`createFallingFire` of `rendering/effects/falling-fire.js` ([Parts](part.md)). A ball of fire that falls slantwise out of the sky: its glare and the smoke of its track, which widens and thins the longer it hangs, and the cloud of steam (or dust) that climbs from where it goes in. Every moment is worked out from the seconds since it was first seen, so a scene may be sought or shown again.
+
+```js
+import { createFallingFire } from 'roamwright/rendering/effects/falling-fire.js';
+
+const meteor = createFallingFire({ from: [0, 100, 0], to: [50, 0, 0], seconds: 3 });
+scene.add(meteor.group);
+meteor.update(seconds); // since it was let go
+```
+
+**Gives back:** `update` takes the seconds since it was first seen. **Ends:** `dispose()`.
+
 ## A net, a cage or a web of fire, thrown over somebody by a spell
 
 `createFireNet` of `rendering/effects/fire-net.js` ([Parts](part.md)). A net of fire thrown over somebody or something by a power: strands of flame knotted into a mesh of diamonds, hung in rings from its foot to its head and drawn in wherever a ring is told narrower, with tongues that lick from its knots. All of it flickers, and is drawn in three goes.
@@ -74,6 +128,21 @@ net.update(1 / 60);
 ```
 
 **Gives back:** Its group, and what makes it flicker: called each frame with the seconds since the last.
+
+## A pool of blood or oil on a floor
+
+`createBloodPool` of `rendering/effects/blood-pool.js` ([Parts](part.md)). Procedural dark liquid / blood pools lying flat on a floor or soaked into the ground: uneven organic rim, thin and brighter at the edge, deeper and darker at the heart, with polygon offset so pools sit cleanly over floors and terrain without z-fighting.
+
+```js
+import { createBloodPool } from 'roamwright/rendering/effects/blood-pool.js';
+
+const { bloodPool } = createBloodPool();
+const pool = bloodPool();
+pool.position.set(0, 0.01, 0);
+scene.add(pool);
+```
+
+**Gives back:** `POOL_PLANE`, `bloodMap`, `bloodPoolMaterial`, `bloodPool`, `bloodPools`. **Shown by:** [scenes-fallen.js](../../examples/scenes-fallen.js).
 
 ## A shape that stirs behind dark glass, a hanging cloth in a drowned room
 
@@ -89,6 +158,22 @@ drift(1 / 60); // each frame, with its seconds
 ```
 
 **Gives back:** Moves it on by a frame.
+
+## A streak of light behind a sword as it is swung
+
+`createBladeTrailPool` of `rendering/effects/blade-trails.js` ([Parts](part.md)). Pooled additive ribbon trails that follow the outer edge of swinging blades and fade out over a brief lifetime without per-frame allocation.
+
+```js
+import * as THREE from 'three';
+import { createBladeTrailPool } from 'roamwright/rendering/effects/blade-trails.js';
+
+const trails = createBladeTrailPool({ scene, duration: 0.22 });
+const trail = trails.acquire(); // when a stroke begins
+trails.push(trail, new THREE.Vector3(0, 1.2, 0.3), new THREE.Vector3(0.2, 1.9, 0.9)); // each frame of it: the hilt and the point
+trails.update(dt);
+```
+
+**Gives back:** `acquire`, `push`, `update`, `clear`, `dispose`, `trails`. **Ends:** `dispose()`. **Shown by:** [scenes.js](../../examples/scenes.js).
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -114,6 +199,36 @@ river.update(3); // each frame, the seconds
 ```
 
 **Gives back:** `dispose` leaves shapes and materials to their owner. **Ends:** `dispose()`.
+
+## A sword that burns in a fighter's hand
+
+`createBladeBurn` of `rendering/effects/blade-burn.js` ([Parts](part.md)). Fire that runs along a held blade: a sorcerous sword alight in a fighter's hand, its burst kind thrown out at points along the blade every frame for as long as it burns, so the flames go wherever the blade swings. Allocates nothing while it runs.
+
+```js
+import { createBladeBurn } from 'roamwright/rendering/effects/blade-burn.js';
+
+const sparks = [];
+const blades = createBladeBurn({ burst: (kind, x, y, z, count) => sparks.push({ kind, x, y, z, count }), lengthOf: () => 1 }); // a page's own bursts, and how long each blade is
+blades.start(actor, 'darkFire', 2, { rate: 30 }); // for two seconds
+blades.update(dt); // each frame
+```
+
+**Gives back:** `start`, `stop`, `update`, `clear`, `burning`.
+
+## A town that burns house by house as the wind carries the fire
+
+`createDistrictFire` of `rendering/effects/district-fire.js` ([Groups and places](place.md)). A sampled district, with two particle batches and a bounded set of ground pools.
+
+```js
+import * as THREE from 'three';
+import { applyFireDamage, createDistrictFire } from 'roamwright/rendering/effects/district-fire.js';
+import { planDistrictFire } from 'roamwright/runtime/towns/district-fire.js';
+
+const house = { standing: new THREE.Mesh(geometry, material), height: 6 };
+const sites = [{ x: 0, z: 0, y: 0, h: 6, size: 6, ignite: 0, fuel: 1 }];
+const fire = createDistrictFire({ parent: scene, sites, plan: planDistrictFire(sites), apply: (_, state) => applyFireDamage(house, state) });
+fire.sample(20); // twenty seconds after it broke out
+```
 
 ## A wall of sorcery or energy that stands up across a road or before an army
 
@@ -160,6 +275,21 @@ const burst = createParticleBursts({ spawn, put, pools, groundColor: () => [0.3,
 - `rendering/effects/particle-dark-fire.js`: A fire that burns black, for the particle system: tongues and threads of darkness round a body, which give no light and darken what stands behind them.
 - `rendering/effects/particle-light-bursts.js`: The flash and the sparks of a burst, as particles; no real light is lit.
 
+## Blood, tar or lava that creeps over a floor and fills its hollows
+
+`createCreepingPool` of `rendering/effects/creeping-pool.js` ([Parts](part.md)). A thick liquid creeping over an uneven floor (`createCreepingPool`), and the heavy drops that feed it (`createHeavyDrip`). The pool finds the low places first, so its edge runs ahead along the joints of a paving and leaves the raised stones as islands till it is deep enough; its rim stands up round and catches the light. The drops swell where they gather, let go, and fall as slowly as they are told to; each sends a ring over the pool.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createCreepingPool } from 'roamwright/rendering/effects/creeping-pool.js';
+
+const pool = createCreepingPool({ at: [1, 2], reach: 3, ground: groundAt });
+scene.add(pool.mesh);
+pool.update(0.4); // how far it has crept, 0 to 1
+```
+
+**Gives back:** `update` sets how far it has crept and the seconds since a drop last fell in it; `covers` gives the creep that reaches a point. **Ends:** `dispose()`.
+
 ## Blood, water or oil that drips from a hand, a blade or a roof's edge
 
 `createFallingDrops` of `rendering/effects/falling-drops.js` ([Parts](part.md)). Drops that gather, one by one, at places that may move, a hand's fingertips, a blade's point, an eaves' edge, swell there, let go and fall to what is under them, then gather again.
@@ -205,6 +335,20 @@ torch.update(1 / 60);
 ```
 
 **Gives back:** Their group, and what makes them lick: called each frame with the seconds since the last.
+
+## Fish that rise and leave rings on a lake
+
+`createWaterRises` of `rendering/effects/effects-water-rises.js` ([Groups and places](place.md)). Water-surface fish rises and expanding ripple rings near the viewer: each rise spawns concentric GPU-expanded rings on open deep water, and a share of rises also launch a fish that throws itself clear of the surface, its tail still beating and the water streaming off it, and plunges back where the rings start.
+
+```js
+import * as THREE from 'three';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createWaterRises } from 'roamwright/rendering/effects/effects-water-rises.js';
+
+const rises = createWaterRises({ parent: scene, camera, time: { value: 0 }, ground: () => -3, waterLevel: 0, random: mulberry32(7), material: () => new THREE.MeshStandardMaterial() });
+```
+
+**Gives back:** `rings`, `fish`, `water`, `update`.
 
 ## Fog or blown snow that closes round a place
 
@@ -323,6 +467,23 @@ const particles = createParticleSystem({ scene, pointScale: { value: 600 }, scen
 
 - `rendering/effects/particle-writer.js`: Writes new particles into the buffers the graphics card reads, only those that changed.
 
+## Smoke, dust or a swarm that the wind carries off at once
+
+`createBlownOff` of `rendering/effects/blown-off.js` ([Matter and motion](matter.md)). What the wind takes off all at once: the dust about a ship's prow, a smoke, a swarm. It lifts, draws away faster and faster, and is out of sight after a few seconds; it can be put back.
+
+```js
+import * as THREE from 'three';
+import { createBlownOff } from 'roamwright/rendering/effects/blown-off.js';
+
+const dust = new THREE.Group(); // what hangs in the air
+scene.add(dust);
+const blown = createBlownOff(dust, { lasts: 6 });
+blown.set(true); // it goes
+blown.step(dt); // each frame
+```
+
+**Gives back:** What sends it off or puts it back, whether it has been sent, and what moves it.
+
 ## Smoke, fires and mist driven once a frame by the sky and the wind
 
 `createEffectsFrame` of `rendering/effects/effects-frame.js` ([Parts](part.md)). Per-frame particle effects driver: synchronises sky, sun, fog, and wind uniforms for particle shaders, runs the effect-site schedule (`createSiteSchedule`), applies camera shake (`shakeCamera`), runs optional post-step hooks (e.g. smoke shadows), and flushes the additive and alpha particle pools. Zero per-frame allocations.
@@ -349,6 +510,18 @@ scene.add(snow);
 function frame(seconds) {
   snow.position.x = (snow.position.x + seconds * 7) % 20;
 }
+```
+
+## Something that falls from the sky into the sea and sends out a wave
+
+`createSkyImpact` of `rendering/effects/sky-impact.js` ([Parts](part.md)). An absolute-time falling light, spray and breaking wave. The camera never owns the effect. Its only job is projecting the world positions.
+
+```js
+import { createImpactPath } from 'roamwright/motion/physics/sky-impact.js';
+import { createSkyImpact } from 'roamwright/rendering/effects/sky-impact.js';
+
+const impact = createSkyImpact({ path: createImpactPath(), parent: scene });
+impact.update(7); // seconds on the film's clock, forwards or backwards
 ```
 
 ## Steam from a manhole, a pipe, a food cart
@@ -490,21 +663,6 @@ coils.update(12.5, 1); // each frame: the second, and how much of the column has
 ```
 
 **Gives back:** `update` places them for the second `t`: `filled` is the share of the way up to which any are seen, 0 for none, and `bare` shows only the second shape. It allocates nothing.
-
-## Public, without an example yet
-
-- `rendering/effects/blade-burn.js`: Fire that runs along a held blade: a sorcerous sword alight in a fighter's hand, its burst kind thrown out at points along the blade every frame for as long as it burns, so the flames go wherever the blade swings.
-- `rendering/effects/blade-trails.js`: Pooled additive ribbon trails that follow the outer edge of swinging blades and fade out over a brief lifetime without per-frame allocation.
-- `rendering/effects/blood-pool.js`: Procedural dark liquid / blood pools lying flat on a floor or soaked into the ground: uneven organic rim, thin and brighter at the edge, deeper and darker at the heart, with polygon offset so pools sit cleanly over floors and terrain without z-fighting.
-- `rendering/effects/blown-off.js`: What the wind takes off all at once: the dust about a ship's prow, a smoke, a swarm.
-- `rendering/effects/calm-dome.js`: A dome of still air (`createCalmDome`): a translucent half sphere over a circle of ground, added to the picture so that it brightens what lies behind it rather than hiding it: a spell's circle of calm, a shield's shell, the glass of a conservatory.
-- `rendering/effects/creeping-pool.js`: A thick liquid creeping over an uneven floor (`createCreepingPool`), and the heavy drops that feed it (`createHeavyDrip`).
-- `rendering/effects/district-fire.js`: A sampled district, with two particle batches and a bounded set of ground pools.
-- `rendering/effects/effects-water-rises.js`: Water-surface fish rises and expanding ripple rings near the viewer: each rise spawns concentric GPU-expanded rings on open deep water, and a share of rises also launch a fish that throws itself clear of the surface, its tail still beating and the water streaming off it, and plunges back where the rings start.
-- `rendering/effects/energy-stream.js`: Ribbons of light that run through the air from one place to another: a spell, a beam, a charge.
-- `rendering/effects/falling-fire.js`: A ball of fire that falls slantwise out of the sky: its glare and the smoke of its track, which widens and thins the longer it hangs, and the cloud of steam (or dust) that climbs from where it goes in.
-- `rendering/effects/portal-veil.js`: A gateway's veil (`createPortalVeil`): a round-headed wall of mist that fills an arch and swirls about its middle, slowly and for ever: a sealed gate into another realm, a wizard's veil, a door made of weather.
-- `rendering/effects/sky-impact.js`: An absolute-time falling light, spray and breaking wave.
 
 ## Inner parts that several share
 

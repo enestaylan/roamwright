@@ -1,7 +1,12 @@
 /**
  * Paths that wander: a winding line from a start and a heading, for cracks, roots, rivulets and trails.
  *
+ * ```js
+ * const path = wanderingPath(mulberry32(5), [0, 0, 0], [1, 0, 0], 12, { step: 0.5, curl: 0.4 });
+ * ```
+ *
  * @level matter
+ * @need a crack, a root or a trail that winds along
  * @module
  */
 

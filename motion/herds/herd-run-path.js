@@ -2,7 +2,12 @@
  * The ways the beasts of a herd run take (herd-run.js): each adult's curve from where it comes from to its place in the ring, how it weaves
  * and settles on it, and how a foal keeps to its mother's flank.
  *
+ * ```js
+ * const x = bezier(0, 20, 60, 80, 0.5); // halfway along
+ * ```
+ *
  * @level part
+ * @need the bend a running herd takes to get from one place to another
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';

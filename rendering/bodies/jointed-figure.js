@@ -1,7 +1,13 @@
 /**
  * Puts a skinned mesh on a skeleton from a table of joints: the common half of every creature that is not a person.
  *
+ * ```js
+ * const { group, bones } = createJointedFigure({ joints: { body: [[0, 1, 0], null], arm: [[0.4, 1.2, 0], 'body'] }, geometry, material });
+ * bones.arm.rotation.z = 0.5;
+ * ```
+ *
  * @level part
+ * @need a creature or a machine of my own on bones, from a table of its joints
  * @module
  */
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cafeTables } from '../geometry/rooms/cafe-tables.js';
+import { cafeTables, tableWithChairs } from '../geometry/rooms/cafe-tables.js';
 
 test('every table has its chairs drawn up to it, and what lies on one is within its edge', () => {
   const places = Array.from({ length: 12 }, (_, i) => [i * 3, (i % 3) * 3]),
@@ -19,4 +19,22 @@ test('every table has its chairs drawn up to it, and what lies on one is within 
   assert.ok(of('teaGlass').length >= 12);
   for (const place of of('teaGlass')) assert.ok(off(place) < 0.4);
   assert.deepEqual(cafeTables({ places, seed: 4 }), cafeTables({ places, seed: 4 }));
+});
+
+test('a table a plan has stands with its chairs drawn up to it, each looking at it', () => {
+  for (const [told, many] of [
+    [{ chairs: 3 }, 3],
+    [{ chairs: 4, wide: 1.2, deep: 0.7, turn: 0.4 }, 4],
+  ]) {
+    // prettier-ignore
+    const [table, chairs, cup] = tableWithChairs([2, 1], { ...told, bears: [{ thing: 'paperCup', y: 0.74 }] });
+    assert.deepEqual(table.places[0].slice(0, 2), [2, 1]);
+    assert.equal(chairs.places.length, many);
+    for (const [x, z, yaw] of chairs.places) {
+      const far = Math.hypot(x - 2, z - 1);
+      assert.ok(far > 0.5 && far < 1);
+      assert.ok((Math.sin(yaw) * (2 - x) + Math.cos(yaw) * (1 - z)) / far > 0.95);
+    }
+    assert.ok(Math.hypot(cup.places[0][0] - 2, cup.places[0][1] - 1) < 0.35);
+  }
 });

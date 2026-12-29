@@ -4,7 +4,14 @@
  *
  * The meshes stand by the eye and each animal is put down from there (rendering/batches/eye-origin.js).
  *
+ * ```js
+ * const motion = swimMotion(SWIMS.tail),
+ *   { form, colours } = fishKind('herring');
+ * const fish = createMovingCrowd({ bodies: { near: smallFish(form, false, colours) }, material, motion, values: { aSwim: 4 }, count: 80 });
+ * ```
+ *
  * @level whole
+ * @need crabs, snakes or small fish by the hundred that crawl and swim in one draw
  * @module
  */
 

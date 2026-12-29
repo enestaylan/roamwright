@@ -2,7 +2,13 @@
  * The stylesheet of the drawings that stand in a page: ties, a family tree, a timeline, a journey, a chart, a small map. It takes its colours from the look
  * every page of a world shares (`page-theme.js`), so a world recolours them with `theme`, or by setting `--rw-*`.
  * @module
+ *
+ * ```js
+ * const { id, css } = FIGURE_STYLE;
+ * ```
+ *
  * @level page
+ * @need the look of the family trees, timelines and charts in a page
  */
 
 import { themed } from '../pages/page-theme.js';

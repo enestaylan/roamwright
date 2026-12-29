@@ -2,7 +2,13 @@
  * The moves a film's shot may make when it steps aside (shot-sight-solver.js): which there are, what they turn about, and how one is
  * laid on a camera. Lengths are metres, angles radians. Pure: no Three.js objects.
  *
+ * ```js
+ * const [least] = movesOf(SHOT_SIGHT_BOUNDS, 1);
+ * applyShotAdjustment({ x: 0, y: 1.6, z: 5 }, { x: 0, y: 1.5, z: 0 }, least);
+ * ```
+ *
  * @level world
+ * @need the small steps aside a camera may try, the least first
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

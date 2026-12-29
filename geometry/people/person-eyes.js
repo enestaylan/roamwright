@@ -3,7 +3,12 @@
  * the red flesh at the inner corner, and how the upper lid turns to shut. Every sheet closes on its neighbour, so no lid leaves a
  * gap at any turn.
  *
+ * ```js
+ * const turned = lidShare(0.5); // how far the lid has come when the eye is half shut
+ * ```
+ *
  * @level part
+ * @need eyes that blink with the lid drawn over the ball
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

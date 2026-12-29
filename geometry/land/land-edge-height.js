@@ -2,7 +2,14 @@
  * How high the country past a land's edge lies as it is drawn: in which triangle of its grid (`landEdgeGrid`) a place falls, and the height
  * there. What walks, stands or looks out there asks this, and not the land's own hills. Worker-safe.
  *
+ * ```js
+ * const sheet = { x0: -600, z0: -600, size: 1200, spacing: 12 };
+ * const grid = landEdgeGrid({ sheet, groundAt: x => (x < 100 ? 10 : -6), sea: 0 }); // the country round the land
+ * const height = landEdgeHeightAt(grid, -1500, 300);
+ * ```
+ *
  * @level part
+ * @need how high the country beyond my map lies, to stand a far tree or a tower there
  * @module
  */
 

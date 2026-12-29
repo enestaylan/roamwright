@@ -3,14 +3,15 @@
  * after a few seconds; it can be put back.
  *
  * ```js
- * import { createBlownOff } from 'roamwright/rendering/effects/blown-off.js';
- *
- * const dust = createBlownOff(cloud, { lasts: 6 }); // `cloud`, the group it hangs in
- * dust.set(true); // it goes
- * dust.step(delta); // in every frame
+ * const dust = new THREE.Group(); // what hangs in the air
+ * scene.add(dust);
+ * const blown = createBlownOff(dust, { lasts: 6 });
+ * blown.set(true); // it goes
+ * blown.step(dt); // each frame
  * ```
  *
  * @level matter
+ * @need smoke, dust or a swarm that the wind carries off at once
  * @module
  */
 

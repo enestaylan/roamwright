@@ -565,7 +565,7 @@ const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12,
 
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]]; // prettier-ignore
-const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]);
+const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, -(Math.PI / 4 + 0.05 * Math.sin(i * 7))]);
 const DARK = { surface: 'metal', colour: 0x474c50 };
 
 // The first two roofs cover the tables, the third the delivery door on the lower level.

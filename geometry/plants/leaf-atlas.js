@@ -3,7 +3,12 @@
  * leaf's tone and its coverage, with mipmaps that keep each tile's share of covered texels. Worker-safe: plain arithmetic, no DOM or
  * WebGL.
  *
+ * ```js
+ * const { levels } = leafCardAtlas(256); // and its smaller copies
+ * ```
+ *
  * @level matter
+ * @need leaves for a tree's twigs without an image file
  * @module
  */
 

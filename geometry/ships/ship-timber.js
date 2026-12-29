@@ -4,7 +4,13 @@
  * builder notes is read by the timber surface (rendering/materials/timber-surface.js), which draws grain, seams and fastenings by it; any
  * other material leaves it unread. Plain arrays, for workers and the page alike.
  *
+ * ```js
+ * const timbers = new TimberBuilder();
+ * sweepTimber(timbers, [[0, 0, -6], [0, -0.4, 0], [0, 0.6, 6]], { breadth: 0.24, depth: 0.3, colour: [0.3, 0.2, 0.12] });
+ * ```
+ *
  * @level matter
+ * @need planks, beams and a keel whose grain runs along the wood
  * @module
  */
 import { cross, unit } from '../../math/numbers/vectors.js';

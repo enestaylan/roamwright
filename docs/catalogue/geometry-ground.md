@@ -263,6 +263,19 @@ const areas = [
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
+## An old street whose asphalt was dug up and patched
+
+`roadMends` of `geometry/ground/road-mends.js` ([Parts](part.md)). Where a road was dug up and mended, as areas for a laid ground: squares and short lengths of newer or older asphalt, and now and then a narrow trench from kerb to kerb where a pipe was laid. They lie on the road's own area and under its marks. Worker-safe.
+
+```js
+import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
+
+const mends = roadMends({ line: [[0, 0], [80, 0]], width: 7 }, { seed: 4 }); // after the road's own area in `layGround`, before `roadMarks`
+console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
+```
+
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
 `strewPaving` of `geometry/ground/strewn-paving.js` ([Parts](part.md)). What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
@@ -576,6 +589,19 @@ graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 
 **Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
+## To find where a coast or a field's edge runs dead straight and looks drawn by hand
+
+`traceZero` of `geometry/ground/outline-measure.js` ([Matter and motion](matter.md)). Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself. Checks of coasts, lakes and field edges use it; nothing drawn does.
+
+```js
+import { measureOutline, traceZero } from 'roamwright/geometry/ground/outline-measure.js';
+
+const [line] = traceZero((x, z) => Math.hypot(x, z) - 60, { x0: -100, z0: -100, size: 200 }, 4);
+const { run, corner } = measureOutline(line.points, line); // its longest straight run, metres, and its sharpest turn, degrees
+```
+
+**Gives back:** A line that leaves the square is not closed.
+
 ## To know where a walker bumps into a shape
 
 `footOutlines` of `geometry/ground/foot-outlines.js` ([Parts](part.md)). What of a shape stands in a walker's way: the outlines on the ground of all that is between their knees and the top of their head, each piece that stands apart from the others by itself. So one goes through between the posts of a gate and under a crane's jib, and round its feet. Worker-safe.
@@ -632,7 +658,7 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
@@ -650,7 +676,3 @@ const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3
 // round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
 const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
 ```
-
-## Public, without an example yet
-
-- `geometry/ground/outline-measure.js`: Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself.

@@ -3,7 +3,12 @@
  * Everybody's hand is this one: a known person's, in living flesh beside their head's (person-flesh.js), and that of a body of the plain
  * kind (figure-hands.js), near by and far off.
  *
+ * ```js
+ * const depth = handLines({ age: 0.8, weather: 0.6 }); // 0 smooth to 1 deeply lined
+ * ```
+ *
  * @level part
+ * @need what a hand looks like by age, weather and work
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

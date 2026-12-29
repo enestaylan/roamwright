@@ -3,7 +3,14 @@
  * with its ruts in the lanes, blown sand over buried ways, pools of lantern light by night, and the trodden earth and rough setts round a
  * town that has no plan. The plans lie side by side in one atlas, each in its own town's frame: paving in red, beaten earth in green,
  * lantern light in blue, and alpha within the walls. A pixel looks on one plan alone, that of the town nearest its triangle.
+ *
+ * ```js
+ * const atlas = createStreetAtlas(2); // room for two towns
+ * const step = nearestTownGLSL(2);
+ * ```
+ *
  * @level matter
+ * @need flagstones and beaten earth in a town's streets, light under its lanterns
  * @module
  */
 

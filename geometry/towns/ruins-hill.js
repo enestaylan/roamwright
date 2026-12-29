@@ -3,7 +3,12 @@
  * exposed older masonry courses along slumped flanks, near-range scree, and draped standing pools
  * and sinkhole mouths. Pure geometry assembly, worker-safe.
  *
+ * ```js
+ * buildHillRuin(Object.assign(city, { orders: [] }), mulberry32(23), { hill: { u: 0, v: 40, r: 30 }, shape: { tumbled: 18, rooms: 2 } });
+ * ```
+ *
  * @level place
+ * @need a hilltop with what is left of a fort: fallen blocks, a leaning tower, footings
  * @module
  */
 

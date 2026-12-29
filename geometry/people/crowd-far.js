@@ -2,7 +2,12 @@
  * Simplified distant and remote crowd figure impostors shared across all crowd kinds
  * when baking faraway walk clips (`bakeCrowdWalks`).
  *
+ * ```js
+ * const figure = farCrowdFigure('distant');
+ * ```
+ *
  * @level whole
+ * @need people of very few triangles for a crowd far away
  * @module
  */
 

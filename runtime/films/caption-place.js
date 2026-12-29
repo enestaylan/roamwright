@@ -6,7 +6,13 @@
  * Worker-safe and DOM-free: reads plain camera/bone matrices and pixel rectangles, writing into reusable scratch buffers
  * with zero per-frame allocations.
  *
+ * ```js
+ * const placer = createCaptionPlacer();
+ * const { place } = placer.update({ screen: { width: 1280, height: 720 }, captionSize: { width: 500, height: 90 }, faces: [{ x: 640, y: 640, tall: 120 }], time: 0 });
+ * ```
+ *
  * @level world
+ * @need a film's caption that never lies over a face
  * @module
  */
 

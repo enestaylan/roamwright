@@ -5,7 +5,12 @@
  *
  * Lengths and the frame are hand-bones.js's.
  *
+ * ```js
+ * const [x, y, z] = heldAt(0.2, 1, 0.016); // where the middle of a rod 32 mm thick lies in a left hand that hangs
+ * ```
+ *
  * @level part
+ * @need fingers that close round a cup, a sword hilt or a book
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

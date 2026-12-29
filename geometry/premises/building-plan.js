@@ -20,10 +20,11 @@ import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { readLift, stopsOf, withShafts } from './plan-lifts.js';
-import { cutRooms, SLAB } from './plan-rooms.js';
+import { ceilingOf, cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
 import { readRoofLights } from './roof-lights.js';
+import { ceilingUnder, readSlopes } from './sloped-roof.js';
 import { inStair, toWalls } from './stair-well.js';
 
 /** What a room has that says nothing of it. */
@@ -59,7 +60,14 @@ export function readBuilding(plan) {
   const lamps = plan.style?.lamps === null ? null : { ...ROOM_STYLE.lamps, ...plan.style?.lamps },
     style = { ...ROOM_STYLE, ...plan.style, lamps, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
     stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
-    outline = cleanOutline(plan.outline);
+    outline = cleanOutline(plan.outline),
+    isSloped = roof.kind === 'sloped',
+    // over the storey that is on top
+    over = {
+      ...{ ...ROOF, ...roof },
+      ...(roof.parts === 'wings' && { parts: wingsOf(cleanOutline(plan.storeys.at(-1).outline ?? plan.outline)) }),
+      ...(isSloped && readSlopes(roof, who)),
+    };
   let level = 0;
   for (let i = 0; i < cellars; i++) level -= plan.storeys[i].height;
   const base = level,
@@ -83,9 +91,10 @@ export function readBuilding(plan) {
         };
       if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
       level += told.height;
+      const isTop = index === plan.storeys.length - 1;
       storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
         const { told: words } = room;
-        return Object.assign(room, {
+        const read = Object.assign(room, {
           ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
           ...{ y: storey.y, height: told.height, isSky: words.sky === true, over: words.over ?? null, holes: [], wells: [], taken: [] },
           ...{
@@ -101,6 +110,11 @@ export function readBuilding(plan) {
                   : words.lamps && { ...ROOM_STYLE.lamps, ...style.lamps, ...words.lamps },
           },
         });
+        if (read.ceiling?.follows && !(read.ceiling.follows === 'roof' && isSloped && isTop))
+          throw new TypeError(`${read.where}: a ceiling follows the 'roof', a sloped one right over it`);
+        // what its walls, its boards and its beams end at
+        read.lid = read.ceiling?.follows ? ceilingUnder(over, storey.y + ceilingOf(read)) : null;
+        return read;
       });
       for (const room of storey.rooms) rooms.push(Object.assign(room, { id: rooms.length }));
       const floors = storey.rooms.reduce((sum, room) => sum + room.area, 0),
@@ -124,10 +138,12 @@ export function readBuilding(plan) {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
+      if (room.rooflights.length && ['pitched', 'gabled'].includes(roof.kind) && !storeys[i + 1])
         throw new TypeError(`${room.where}: a roof light is for a flat roof`);
     }
   });
+  if (roof.kind === 'gabled' && storeys.at(-1).outline.length !== 4)
+    throw new TypeError(`${who}: a gabled roof goes over four corners, and its top storey has ${storeys.at(-1).outline.length}`);
   const outside = frontsOf({ storeys, front, fronts, cellars }),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
   const stairs = storeys.flatMap(storey =>
@@ -158,8 +174,7 @@ export function readBuilding(plan) {
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level, grounded },
     lifts: stopsOf(shafts, { storeys, doors }),
-    // over the storey that is on top
-    roof: { ...ROOF, ...roof, ...(roof.parts === 'wings' && { parts: wingsOf(storeys.at(-1).outline) }) },
+    roof: over,
   };
 }
 

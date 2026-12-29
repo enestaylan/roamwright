@@ -36,7 +36,7 @@ const rows = bankReeds({ box: [-40, 40, 10, 24], ground: heightAt, wet: (x, z, y
 
 ## A clipped hedge along a path, a bush in flower or ivy up a wall
 
-`hedgeAlong` of `geometry/plants/plant-ways.js` ([Parts](part.md)). The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. Worker-safe.
+`hedgeAlong` of `geometry/plants/plant-ways.js` ([Parts](part.md)). The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. All the green about a house from rows of data is `plantOut` (`geometry/plants/house-green.js`). Worker-safe.
 
 ```js
 import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
@@ -74,6 +74,46 @@ const palm = partsGeometry(near);
 
 **Gives back:** Parts for `partsGeometry`.
 
+## A fallen tree with its roots in the air, or a stump
+
+`growFallen` of `geometry/plants/tree-deadwood.js` ([Wholes](whole.md)). What a wood keeps of its dead: a trunk blown down with its root plate torn up, and the stump of one felled or snapped. Each is grown as its living kind is (tree-grow.js), so it wears that kind's bark. Worker-safe.
+
+```js
+import { growFallen, growStump } from 'roamwright/geometry/plants/tree-deadwood.js';
+import { OAK } from 'roamwright/geometry/plants/tree-species.js';
+
+const { near } = growFallen(OAK, 5, { length: 8 });
+const stump = growStump(OAK, 6);
+```
+
+**Gives back:** Parts for `partsGeometry`.
+
+## A garden wall whose plaster has fallen off in places
+
+`gardenBoundary` of `geometry/plants/garden-boundary.js` ([Groups and places](place.md)). A lime-rendered garden wall in the house kit. The broken render and the exposed stone tile the same face: only the thickness of the missing plaster separates the two surfaces.
+
+```js
+import { gardenBoundary } from 'roamwright/geometry/plants/garden-boundary.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+gardenBoundary(kit, { length: 6, height: 2.2, drop: 0.4, plaster: [0.7, 0.66, 0.55], stone: [0.35, 0.3, 0.24], rng: mulberry32(3) });
+```
+
+## A kitchen garden: cabbages, onions, gourds and beans in rows
+
+`vegetableGeometry` of `geometry/plants/plant-vegetable.js` ([Wholes](whole.md)). What a kitchen garden grows, plant by plant, and a bed of any kind set out as people plant it. A kind is a row of numbers (`VEGETABLES`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { VEGETABLES, bedGeometry, vegetableGeometry } from 'roamwright/geometry/plants/plant-vegetable.js';
+
+const cabbage = vegetableGeometry(VEGETABLES.cabbage);
+const bed = bedGeometry('onion', { detail: 1 });
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`.
+
+**In `VEGETABLES`:** `cabbage`, `onion`, `gourd`.
+
 ## A place for each fern, cushion of moss or length of seaweed about the walker
 
 `createSetOut` of `geometry/plants/plant-set-out.js` ([Groups and places](place.md)). Places for plants a pace apart in the patch about the walker (`rendering/plants/plant-tuft-patch.js`): a fern, a cushion of moss, a length of tide wrack. The patch's rings have cells of their own, so what stands by the cell changes from ring to ring, which grass can and a plant known by itself cannot; these places are the same in every ring, one to a cell of the coarsest. Worker-safe.
@@ -89,6 +129,24 @@ if (inCell(12, -4, 0.45, spot)) into.box(spot.x, groundAt(spot.x, spot.z), spot.
 ```
 
 **Gives back:** Whether a place lies in cell (ix, iz) of the ring whose cells are `cell` metres wide; if so where, a number of its own, 0 to 1, and a turn go into `out`.
+
+## A plant by its name, with its lighter versions for afar
+
+`plantModels` of `geometry/plants/plant-models.js` ([Wholes](whole.md)). Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers, vegetables, the flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
+
+```js
+import { plantModels } from 'roamwright/geometry/plants/plant-models.js';
+
+const { near, far, distant } = plantModels('reed');
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`; one too low to be made out far off has no `distant` of its own.
+
+**Made of:**
+
+- `geometry/plants/plant-succulent.js`: Succulents grown from the root: joints of cactus each springing from the rim of another, rosettes of thick toothed leaves in their spiral with a flower mast, ribbed branches that curve up from a short trunk, and mats of small ribbed globes.
+- `geometry/plants/succulent-kinds.js`: The kinds of succulent `geometry/plants/plant-succulent.js` grows, each a row of numbers.
+- `geometry/plants/succulent-parts.js`: What a succulent is grown from: a thorn, a thick toothed leaf, a mast of flowers and a ribbed column.
 
 ## A planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
 
@@ -137,6 +195,24 @@ const shape = partsGeometry(parts);
 ```
 
 **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
+
+## A thorn bush, a hedge or a bramble
+
+`shrubGeometry` of `geometry/plants/plant-shrub.js` ([Wholes](whole.md)). Shrubs grown from the root: stems that fork into boughs, boughs into twigs, and on the twigs leaves in their order, spines, buds and flowers, over a crown with gaps in it, dead wood among the living and litter or blown sand at the foot. A kind is a row of numbers (`geometry/plants/shrub-kinds.js`), so a world adds its own. Far off the same crown stands in fewer, larger leaves on its boughs. Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { shrubGeometry } from 'roamwright/geometry/plants/plant-shrub.js';
+import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
+
+const bush = shrubGeometry(SHRUBS.thorn, { seed: 7 });
+const far = shrubGeometry(SHRUBS.thorn, { seed: 7, far: true });
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`, its root at the origin.
+
+**Made of:**
+
+- `geometry/plants/shrub-cords.js`: The crown of a shrub whose shoots are clothed in leaves or spines too small to be told apart, as heather's and gorse's are (`cords` in `geometry/plants/shrub-kinds.js`).
 
 ## A town's garden plants gathered in one list and drawn together
 
@@ -218,6 +294,26 @@ rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random
 groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
 rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
 ```
+
+## A wood, a grove, a planted slope or undergrowth within an outline
+
+`standWoods` of `geometry/plants/wood-stands.js` ([Parts](part.md)). The trees and shrubs of woods that are given by their outlines: which kinds mix in what shares, how close they stand, by chance or in the rows they were planted in. Kinds keep together in small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
+
+```js
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+
+const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
+  plants = standWoods(
+    [
+      { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.8, 1.2] },
+      { points: hill, kinds: { bush: 1 }, apart: 2.4, size: [0.5, 1], kept: 0.4 }, // its undergrowth, between the stems of what is told before it
+    ],
+    { isOpen: (x, z) => x > 6, seed: 3 },
+  );
+plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
+```
+
+**Gives back:** Each plant; `stand` is the number of its row.
 
 ## An oak for woods and meadows, near and far
 
@@ -301,6 +397,19 @@ const kind = pick(null, 12, 40, 0.3); // what grows there, or null
 
 **In `SHADE_DRIFTS`:** `shieldFern`, `bracken`, `moss`, `brownCap`, `paleCap`.
 
+## Ferns, moss and mushrooms under trees
+
+`shadeGeometry` of `geometry/plants/plant-shade.js` ([Wholes](whole.md)). What grows in damp shade: ferns whose fronds stand in a shuttlecock about the root, bracken with one broad frond to a stem, moss in cushions, and fungi in troops. A kind is a row of numbers (`geometry/plants/shade-kinds.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { shadeGeometry } from 'roamwright/geometry/plants/plant-shade.js';
+import { SHADE_PLANTS } from 'roamwright/geometry/plants/shade-kinds.js';
+
+const fern = shadeGeometry(SHADE_PLANTS.shieldFern);
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`; null where a kind is too low to be made out so far off (`seenTo`).
+
 ## Grass over the open country of a world that has no fields there
 
 `createOpenGrass` of `geometry/plants/open-grass.js` ([Groups and places](place.md)). The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Four to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw, and `OPEN_GRASS.bunches`, the same on ground as `createNaturalCover` tells it, green where it is damp; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
@@ -351,6 +460,24 @@ const tree = partsGeometry(near);
 
 **Gives back:** Parts for instancing or impostor capture.
 
+## Hedges and shrubs round a house from rows of data
+
+`plantOut` of `geometry/plants/house-green.js` ([Groups and places](place.md)). All the green about a house from rows of data: hedges along lines, thujas, bushes and clipped shrubs one by one, with what of them stands in one's way. Worker-safe.
+
+```js
+import { createPlantList } from 'roamwright/geometry/plants/plant-garden.js';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
+
+const list = createPlantList();
+const solids = plantOut(list, [
+  { hedge: [[0, 0], [8, 0], [9, 5]], wide: 0.8, tall: 1.7, leaf: 0x38492a },
+  { shrub: 'thuja', leaf: 0x5a6a35, places: [[-2, 1, 1.1, 2.6]] },
+]);
+solids.length; // three: the two lengths of the hedge and the thuja
+```
+
+**Gives back:** What stands in the way of whoever walks there, for `addHouses`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## How an oak or a cedar grows, in numbers, to make another tree from
 
 `CEDAR` of `geometry/plants/tree-species.js` ([Wholes](whole.md)). The kit's tree species as numbers: how each kind's bole, crown, shoots, wood and leaves grow (tree-grow.js). A caller may pass its own. Metres throughout. Where a number was measured its source stands beside it; the others are estimates from photographs of standing trees. Worker-safe.
@@ -382,6 +509,31 @@ const across = TUFT_SHAPE.spread * 2 * 0.4; // metres, of one stood at 0.4 of it
 
 - `geometry/plants/plant-crop.js`: What a sown field grows, a tuft to a cell: wheat and barley in ear, flax in flower and in seed, and the stubble the reapers leave.
 
+## Ivy up a wall, or flowers that hang from a balcony
+
+`creeperGeometry` of `geometry/plants/plant-creeper.js` ([Wholes](whole.md)). What climbs and what hangs, each by its own habit: ivy that creeps up a wall by its rootlets, forking as it goes, its leaves laid over one another like slates to face the light; a trailer that falls over an edge; what winds round a pole, always the same way; and a vine on its stake, an old bent trunk with this year's canes. A kind is a row of numbers (`geometry/plants/creeper-kinds.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { CREEPERS } from 'roamwright/geometry/plants/creeper-kinds.js';
+import { creeperGeometry } from 'roamwright/geometry/plants/plant-creeper.js';
+
+const ivy = creeperGeometry(CREEPERS.ivy);
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`.
+
+## Ivy, bindweed or beans, or a climbing plant of my own
+
+`CREEPERS` of `geometry/plants/creeper-kinds.js` ([Wholes](whole.md)). What `geometry/plants/plant-creeper.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+
+```js
+import { CREEPERS } from 'roamwright/geometry/plants/creeper-kinds.js';
+
+const kinds = Object.keys(CREEPERS);
+```
+
+**In `CREEPERS`:** `ivy`, `trailer`, `bindweed`, `bean`, `grapevine`.
+
 ## Leaves and bark painted on a worker
 
 `plantPixels` of `geometry/plants/plant-pixels.js` ([Matter and motion](matter.md)). The pixels of the plant textures (rendering/materials/plant-textures.js) as work for a worker. Worker-safe: plain arithmetic.
@@ -392,6 +544,18 @@ import { plantPixels } from 'roamwright/geometry/plants/plant-pixels.js';
 const jobs = { 'plant texture': plantPixels }; // for `attachWorker`, asked for by `paintPlantTexturesBy`
 plantPixels(0); // the pixels of the first bark
 ```
+
+## Leaves for a tree's twigs without an image file
+
+`leafCardAtlas` of `geometry/plants/leaf-atlas.js` ([Matter and motion](matter.md)). The leaf atlas of the plant kit's leaf cards (geometry/plants/leaf-cards.js): tiles of leaves drawn in code, each texel two bytes, the leaf's tone and its coverage, with mipmaps that keep each tile's share of covered texels. Worker-safe: plain arithmetic, no DOM or WebGL.
+
+```js
+import { leafCardAtlas } from 'roamwright/geometry/plants/leaf-atlas.js';
+
+const { levels } = leafCardAtlas(256); // and its smaller copies
+```
+
+**Gives back:** `size`, `levels`.
 
 ## Leaves or fine twigs on the ends of a bare tree's boughs
 
@@ -408,6 +572,43 @@ addTipSprays(parts, { tips }, (x, y, z, out) => out.splice(0, 3, 0.1, 0.17, 0.05
 ```
 
 **Gives back:** The cards written.
+
+## Poppies, daisies, thistles and other wild flowers, or one of my own
+
+`HERBS` of `geometry/plants/herb-kinds.js` ([Wholes](whole.md)). The flowers and weeds `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+
+```js
+import { HERBS } from 'roamwright/geometry/plants/herb-kinds.js';
+
+const tall = { ...HERBS.poppy, high: 0.9 };
+```
+
+**In `HERBS`:** `poppy`, `cornflower`, `daisy`, `buttercup`, `yarrow`, `tansy`, `clover`, `dandelion`, `plantain`, `thistle`, `nettle`, `asphodel`, `rockDaisy`, `everlasting`, `seaLavender`, `anemone`, `globeThistle`, `foxglove`, `willowherb`, `harebell`, `cowParsley`, `cottonGrass`, `lavender`, `petunia`, `pinkPetunia`, `whitePetunia`.
+
+## Reeds at the edge of a pond
+
+`marshGeometry` of `geometry/plants/plant-marsh.js` ([Wholes](whole.md)). What grows in and beside water, each by its own habit: reed that carries its leaves up the culm under a drooping plume, reedmace with sword leaves about a brown cob, rushes that are all round stems, sedge arching out of its stool, lilies lying on the surface, and weed: living on the rocks between the tides, dead along the strand. A kind is a row of numbers (`geometry/plants/marsh-kinds.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { MARSH_PLANTS } from 'roamwright/geometry/plants/marsh-kinds.js';
+import { marshGeometry } from 'roamwright/geometry/plants/plant-marsh.js';
+
+const reeds = marshGeometry(MARSH_PLANTS.reed, { seed: 4 });
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`.
+
+## Reeds, rushes, water lilies or a water plant of my own
+
+`MARSH_PLANTS` of `geometry/plants/marsh-kinds.js` ([Wholes](whole.md)). What `geometry/plants/plant-marsh.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+
+```js
+import { MARSH_PLANTS } from 'roamwright/geometry/plants/marsh-kinds.js';
+
+const kinds = Object.keys(MARSH_PLANTS);
+```
+
+**In `MARSH_PLANTS`:** `reed`, `reedmace`, `rush`, `sedge`, `lily`, `rockweed`, `strandline`.
 
 ## Roots that run over the ground from the foot of a tree
 
@@ -442,7 +643,7 @@ const wood = plantGroves({ plots: [{ points: [[0, 0], [20, 0], [20, 30], [0, 30]
 plants[0]; // { x, z, kind: 'lime', size, turn }
 ```
 
-**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Sheaves standing in rows on reaped fields, or the trees of a planted grove
 
@@ -506,7 +707,7 @@ const bark = barkTint(0x5a4634), // each takes a point and writes its colour
 
 ## The kinds of tree in a park, a campus or a garden, each told from the others
 
-`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
 
 ```js
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
@@ -518,9 +719,9 @@ const { linden } = growStreetTrees(['linden'], { kinds: PARK_TREES, seed: 7 });
 const { near, far } = linden[form.index]; // for `geometryOfParts`
 ```
 
-**Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
-**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`.
+**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `greenCedar`.
 
 ## The kinds of tree in a town of today, grown without holding the page
 
@@ -564,6 +765,30 @@ const firs = [at]; // among the matrices of the standing ones
 
 **Gives back:** Where the model goes.
 
+## Which bushes there are, or a bush of my own
+
+`SHRUBS` of `geometry/plants/shrub-kinds.js` ([Wholes](whole.md)). The kinds of shrub `geometry/plants/plant-shrub.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+
+```js
+import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
+
+const kinds = Object.keys(SHRUBS);
+```
+
+**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `bush`, `clipped`, `thuja`.
+
+## Which leaves the engine can hang on a tree: broad, round, narrow, needles
+
+`tileLeaves` of `geometry/plants/leaf-tiles.js` ([Matter and motion](matter.md)). What each tile of the leaf atlas shows (geometry/plants/leaf-atlas.js paints them): the leaves of a twig as numbers, each kind's own shape, size and way of sitting on its twig. Worker-safe: plain arithmetic.
+
+```js
+import { LEAF_CARD_TILES, tileLeaves } from 'roamwright/geometry/plants/leaf-tiles.js';
+
+const leaves = tileLeaves(LEAF_CARD_TILES.broad);
+```
+
+**In `LEAF_CARD_TILES`:** `broad`, `round`, `narrow`, `needle`, `broadBough`, `roundBough`, `narrowBough`, `needleBough`, `oak`, `cedar`, `feather`, `frond`, `oakBough`, `cedarBough`, `featherBough`, `twigs`.
+
 ## Wild flowers and weeds in drifts, as they grow in a meadow
 
 `createDrifts` of `geometry/plants/plant-herb.js` ([Wholes](whole.md)). Flowers and weeds as whole plants: a rosette at the root, stalks that carry their leaves in the order of their kind, buds, open heads and spent ones. A kind is a row of numbers (`geometry/plants/herb-kinds.js`), so a world adds its own; `createDrifts` says where each grows, in stands some tens of paces across. Drawn by `rendering/plants/plant-material.js`. Worker-safe.
@@ -577,27 +802,6 @@ const thick = driftOf('poppy', 12, 40); // 0 to 1
 ```
 
 **Gives back:** `driftOf`: the share of the ground a kind takes at a point. `pick`: which of `kinds` stands there, or null for none, `own` being the cell's own number in [0, 1).
-
-## Public, without an example yet
-
-- `geometry/plants/creeper-kinds.js`: What `geometry/plants/plant-creeper.js` grows, each a row of numbers.
-- `geometry/plants/garden-boundary.js`: A lime-rendered garden wall in the house kit.
-- `geometry/plants/herb-kinds.js`: The flowers and weeds `geometry/plants/plant-herb.js` grows, each a row of numbers.
-- `geometry/plants/leaf-atlas.js`: The leaf atlas of the plant kit's leaf cards (geometry/plants/leaf-cards.js): tiles of leaves drawn in code, each texel two bytes, the leaf's tone and its coverage, with mipmaps that keep each tile's share of covered texels.
-- `geometry/plants/leaf-tiles.js`: What each tile of the leaf atlas shows (geometry/plants/leaf-atlas.js paints them): the leaves of a twig as numbers, each kind's own shape, size and way of sitting on its twig.
-- `geometry/plants/marsh-kinds.js`: What `geometry/plants/plant-marsh.js` grows, each a row of numbers.
-- `geometry/plants/plant-creeper.js`: What climbs and what hangs, each by its own habit: ivy that creeps up a wall by its rootlets, forking as it goes, its leaves laid over one another like slates to face the light; a trailer that falls over an edge; what winds round a pole, always the same way; and a vine on its stake, an old bent trunk with this year's canes.
-- `geometry/plants/plant-marsh.js`: What grows in and beside water, each by its own habit: reed that carries its leaves up the culm under a drooping plume, reedmace with sword leaves about a brown cob, rushes that are all round stems, sedge arching out of its stool, lilies lying on the surface, and weed: living on the rocks between the tides, dead along the strand.
-- `geometry/plants/plant-models.js`: Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers, vegetables, the flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it.
-  - `geometry/plants/plant-succulent.js`: Succulents grown from the root: joints of cactus each springing from the rim of another, rosettes of thick toothed leaves in their spiral with a flower mast, ribbed branches that curve up from a short trunk, and mats of small ribbed globes.
-  - `geometry/plants/succulent-kinds.js`: The kinds of succulent `geometry/plants/plant-succulent.js` grows, each a row of numbers.
-  - `geometry/plants/succulent-parts.js`: What a succulent is grown from: a thorn, a thick toothed leaf, a mast of flowers and a ribbed column.
-- `geometry/plants/plant-shade.js`: What grows in damp shade: ferns whose fronds stand in a shuttlecock about the root, bracken with one broad frond to a stem, moss in cushions, and fungi in troops.
-- `geometry/plants/plant-shrub.js`: Shrubs grown from the root: stems that fork into boughs, boughs into twigs, and on the twigs leaves in their order, spines, buds and flowers, over a crown with gaps in it, dead wood among the living and litter or blown sand at the foot.
-  - `geometry/plants/shrub-cords.js`: The crown of a shrub whose shoots are clothed in leaves or spines too small to be told apart, as heather's and gorse's are (`cords` in `geometry/plants/shrub-kinds.js`).
-- `geometry/plants/plant-vegetable.js`: What a kitchen garden grows, plant by plant, and a bed of any kind set out as people plant it.
-- `geometry/plants/shrub-kinds.js`: The kinds of shrub `geometry/plants/plant-shrub.js` grows, each a row of numbers.
-- `geometry/plants/tree-deadwood.js`: What a wood keeps of its dead: a trunk blown down with its root plate torn up, and the stump of one felled or snapped.
 
 ## Inner parts that several share
 

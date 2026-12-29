@@ -8,6 +8,29 @@ title: geometry/maps
 
 Every module of `geometry/maps/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A real old town of stone and tiled houses, from its map
+
+`createOldHouses` of `geometry/maps/map-old-houses.js` ([Groups and places](place.md)). The building maker for an old town: a building of a map (`planMapBuildings`) as specs of the house kit, a spec to each block of its plan, and those specs stood in a settlement, plain from afar and built in detail near by.
+
+```js
+import { planMapBuildings } from 'roamwright/geometry/maps/map-buildings.js';
+import { mendMapData } from 'roamwright/geometry/maps/map-check.js';
+import { createMapGround } from 'roamwright/geometry/maps/map-ground.js';
+import { OLD_TOWN_LOOK, createOldHouses } from 'roamwright/geometry/maps/map-old-houses.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 },
+  footprints = [{ outline: [[0, 0], [12, 0], [12, 9], [0, 9]], height: 8 }];
+const { data } = mendMapData({ heights, footprints, streets: [{ kind: 'main', line: [[-60, -6], [60, -6]] }] });
+const place = createMapGround({ data, noise: createNoise(2) });
+const [house] = planMapBuildings({ footprints: data.footprints, place });
+const specs = createOldHouses(OLD_TOWN_LOOK)(house, place); // for the house kit
+```
+
+**Gives back:** Gives a building's specs for the house kit (`genHouse` of `createHouseKit`): plain numbers and names, so a worker can build them. The greatest block carries the building's height, its wings stand lower; a church has a tower over its door.
+
+**In `OLD_TOWN_LOOK`:** `walls`, `stone`, `roofs`, `hip`, `chimney`, `steep`, `house`, `hall`.
+
 ## A real place from its map: heights, shores, streets, house plans
 
 `openMapPlace` of `geometry/maps/map-place.js` ([Groups and places](place.md)). A place made from map data, on the page: its ground, the country past it, and what stands in it, a tile at a time. Workers lay the place out and work the ground, the houses and the woods out of it (`mapPlaceJobs`), so that a district of several kilometres a side comes to stand while the page goes on drawing; the page keeps the ground's sheet and asks for the rest as it is wanted.
@@ -50,6 +73,25 @@ plan.nodes.length; // 4: one junction and three ends
 
 **Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
+## Every building of a real town's map with its height, its front and the blocks it is made of
+
+`planMapBuildings` of `geometry/maps/map-buildings.js` ([Groups and places](place.md)). The buildings of a map, made ready for whatever builds them. A map knows a building as an outline and, with luck, a height; a building maker needs to know which way it faces, what blocks it is made of, where its floor lies on a slope, and which of its walls a neighbour covers. `works that out of the plans, the streets and the ground, and makes up from a seed what the data leaves out. {@link raiseMapBuildings` hands each building to the maker the world chooses for it.
+
+```js
+import { planMapBuildings } from 'roamwright/geometry/maps/map-buildings.js';
+import { mendMapData } from 'roamwright/geometry/maps/map-check.js';
+import { createMapGround } from 'roamwright/geometry/maps/map-ground.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 },
+  footprints = [{ outline: [[0, 0], [12, 0], [12, 9], [0, 9]], height: 8 }];
+const { data } = mendMapData({ heights, footprints, streets: [{ kind: 'main', line: [[-60, -6], [60, -6]] }] });
+const place = createMapGround({ data, noise: createNoise(2) });
+const [house] = planMapBuildings({ footprints: data.footprints, place }); // its front, its storeys and its blocks
+```
+
+**Gives back:** One for each footprint, in their order.
+
 ## Smooth ground out of a coarse grid of measured heights
 
 `createRasterGround` of `geometry/maps/map-heights.js` ([Groups and places](place.md)). The ground of a real place from a grid of measured heights: what a survey, a satellite or somebody with a pencil gives, a height every ten to a hundred metres.
@@ -77,6 +119,19 @@ const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a sma
 ```
 
 **Gives back:** The points. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/country.js](../../examples/bilkent/country.js).
+
+## Terraces, banks and cuttings that a coarse height file has smoothed away
+
+`holdHeights` of `geometry/maps/held-heights.js` ([Parts](part.md)). The land of a height file held to what is known better: levels measured at single spots or along lines, as those of a terrace, a road or a car park that a file with a height every thirty metres has smoothed away. The land goes exactly through each of them, and back to the file's own heights away from them. Worker-safe.
+
+```js
+import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
+
+const heightAt = holdHeights((x, z) => 0.1 * x, [{ line: [[20, -30], [20, 30]], y: [-4, -3] }, { x: 60, z: 0, y: 6 }], { reach: 25 }); // prettier-ignore
+console.log(heightAt(20, -30), heightAt(60, 0), heightAt(-40, 0)); // -4, 6 and the file's own -4
+```
+
+**Gives back:** The land's height, metres. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## The faults of a real place's map data found and put right
 
@@ -127,11 +182,18 @@ bollards[0]; // where the first stands, and the turn that looks out over the wat
 
 **Gives back:** Where each bollard stands, and the turn that looks out over the water: for lamps, boats and cranes. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
 
-## Public, without an example yet
+## Trees on the open ground of a map that knows only houses and streets
 
-- `geometry/maps/map-buildings.js`: The buildings of a map, made ready for whatever builds them.
-- `geometry/maps/map-old-houses.js`: The building maker for an old town: a building of a map (`planMapBuildings`) as specs of the house kit, a spec to each block of its plan, and those specs stood in a settlement, plain from afar and built in detail near by.
-- `geometry/maps/map-woods.js`: Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house.
+`mapTrees` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
+
+```js
+import { mapTrees } from 'roamwright/geometry/maps/map-woods.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+
+const trees = mapTrees({ square: { x0: 0, z0: 0, size: 200 }, noise: createNoise(4), isOpen: () => true, heightAt: () => 30 }); // x, y, z, size and kind of each
+```
+
+**Gives back:** Five numbers to a tree: x, y, z, its size, and a number from 0 to 1 to choose its kind by; a wood is mostly of one kind.
 
 ## Inner parts that several share
 

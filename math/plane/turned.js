@@ -2,7 +2,13 @@
  * Places told from another place: a point of a frame turned about a spot of the ground, and the ground read from a spot of its own.
  * Pure and worker-safe.
  *
+ * ```js
+ * const ofHouse = turnedAbout(40, -12, 0.6);
+ * const [x, z] = ofHouse(2, 4); // two metres along its front and four out
+ * ```
+ *
  * @level matter
+ * @need the place of a door or a chair told from the house it belongs to, however that is turned
  * @module
  */
 

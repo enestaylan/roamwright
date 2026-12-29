@@ -4,7 +4,14 @@
  * column stands against it, and faces that meet share their corners. Several bodies that run into one another, each with its
  * columns leaning its own way, make a mountain. Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const area = { x0: -8, x1: 8, z0: -8, z1: 8 },
+ *   within = (x, y, z) => 7 - Math.hypot(x, z); // above 0 in the rock
+ * const { position, normal } = columnRock({ area, y0: 0, y1: 12, within, random: mulberry32(5) });
+ * ```
+ *
  * @level part
+ * @need basalt columns: a cliff or a causeway of six-sided pillars
  * @module
  */
 

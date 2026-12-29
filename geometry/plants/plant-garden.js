@@ -29,6 +29,7 @@ const _drift = [1, 1, 1];
 export const GARDEN_PLANT_SEEN = Object.freeze({
   bush: 320,
   clipped: 260,
+  thuja: 260,
   blossom: 200,
 });
 const SEEN = 170;

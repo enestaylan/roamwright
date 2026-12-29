@@ -3,12 +3,14 @@
  * places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph. Pure arithmetic in metres on the ground plane, [x, z].
  *
  * ```js
+ * const road = wayThrough([[0, 0], [40, 5], [90, -10]]);
+ * const strip = stripBeside([[0, 0], [40, 5], [90, -10]], 3); // the ground along its right side
  * const line = [[0, 0], [2, 1], [4, 1]];
  * const border = stripBeside(line, 1.5, { from: 1, smooth: true }); // half a metre of flowers
  * ```
  *
- * @need a route by distance, a row of places along it or a strip beside it
  * @level matter
+ * @need a point so many metres along a road, and which way the road goes there
  * @module
  */
 import { lerp } from '../numbers/scalar.js';

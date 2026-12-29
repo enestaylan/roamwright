@@ -8,6 +8,23 @@ title: rendering/plants
 
 Every module of `rendering/plants/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A garden's borders, reeds by a pond and pots on a sill, each plant by its name
+
+`createPlantBeds` of `rendering/plants/plant-beds.js` ([Groups and places](place.md)). Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
+
+```js
+import { Group } from 'three';
+import { createPlantBeds, standGarden } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+
+const beds = createPlantBeds({ material: createSmallPlants().shrubBatchMaterial });
+const [bush, reed] = beds.modelsOf(['bush', 'reed']); // each near and far
+const sway = standGarden(new Group(), [{ names: ['ivy'], rows: [[0, 0, 0, 1, 0]] }]);
+sway(2); // seconds since the start
+```
+
+**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## A meadow that is trodden bare where a camp stands and grows over again when it has gone
 
 `createRegrowth` of `rendering/plants/regrowth.js` ([Parts](part.md)). Ground that is bare for a time and then grown over again: the strips a camp, a market or a field of battle keeps clear while it stands. The grass over each is laid afresh as it is trodden bare or grows again, and only there.
@@ -48,19 +65,19 @@ updatePackedWoods(grove, camera); // each frame, before it is drawn
 
 - `rendering/plants/packed-forms.js`: What the eye is shown of a packed wood (`packed-wood.js`): which form each tree is drawn in, by its own distance, one packed instanced mesh to a form.
 
-## Beds of flowers and shrubs that move in the wind and take the light of street lamps
+## Dead leaves that the wind blows over a street in autumn
 
-`standGarden` of `rendering/plants/plant-beds.js` ([Groups and places](place.md)). Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
+`createBlownLeaves` of `rendering/plants/blown-leaves.js` ([Groups and places](place.md)). Withered leaves that a breeze sends over paving: each lies, skitters a little way in short hops as a gust takes it, turning as it goes, and lies again. All of it is worked out from the seconds given, so a scene may be sought or shown again.
 
 ```js
-import { Group } from 'three';
-import { standGarden } from 'roamwright/rendering/plants/plant-beds.js';
+import { createBlownLeaves } from 'roamwright/rendering/plants/blown-leaves.js';
 
-const sway = standGarden(new Group(), [{ names: ['ivy'], rows: [[0, 0, 0, 1, 0]] }]);
-sway(2); // seconds since the start
+const leaves = createBlownLeaves({ count: 40, seed: 4 });
+scene.add(leaves.mesh);
+leaves.update(seconds);
 ```
 
-**Gives back:** Give it the elapsed time in seconds each frame. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
 
 ## Far trees drawn as pictures of themselves, one atlas for all who plant the same kinds
 
@@ -131,6 +148,38 @@ meadow.update(); // each frame
 
 **Gives back:** `tuftPatch(home, ground, place, rings)`, which returns a patch. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js).
 
+## Grass, corn and shrubs that bend in the wind and part before whoever walks through
+
+`createSmallPlants` of `rendering/plants/plant-material.js` ([Wholes](whole.md)). The one material of every small plant (`geometry/plants/plant-parts.js`): grass and corn, flowers, shrubs, reeds. It gives blades and stalks their width (never thinner than about a pixel, however far), tints and dries each part, shades a plant from its foot to its tips, lets the sun through its leaves, bends it in the shared wind and under a foot by how limber it is.
+
+```js
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+
+const { material: grass, shrubMaterial } = createSmallPlants();
+```
+
+**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
+## Hundreds of bushes in one draw, each detailed only near the eye
+
+`standPlants` of `rendering/plants/plant-stand.js` ([Parts](part.md)). Planted shrubs and tufts drawn as one: a stand of hundreds, or a whole land's, is one draw (`plant-batch.js`), each plant near or far by the eye's own distance from it, and none that is out of sight.
+
+```js
+import * as THREE from 'three';
+import { shrubGeometry } from 'roamwright/geometry/plants/plant-shrub.js';
+import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+import { standPlants } from 'roamwright/rendering/plants/plant-stand.js';
+
+const bush = { near: shrubGeometry(SHRUBS.sage), far: shrubGeometry(SHRUBS.sage, { far: true }) };
+const matrices = new Float32Array(20 * 16);
+for (let i = 0; i < 20; i++) new THREE.Matrix4().setPosition(i * 3, 0, 0).toArray(matrices, i * 16);
+const stand = standPlants([{ matrices, colours: new Float32Array(60).fill(1), models: [bush] }], { material: createSmallPlants().shrubBatchMaterial, group: scene });
+stand.choose(camera); // each frame
+```
+
+**Gives back:** The batch, or null where there is no plant. As a cell's `stand` it takes its distances from a level of detail (`createCellLod`).
+
 ## Palms a flood takes, a wood a blast lays flat
 
 `createFallingTrees` of `rendering/plants/falling-trees.js` ([Parts](part.md)). A stand of trees that a wind, a flood or a blast takes: they wave the harder it blows, then go over one after another, the way it runs, each as long about it as its height makes it, and lie. A few shapes are shared by all of them.
@@ -151,6 +200,23 @@ palms.at(2.5, 1); // two and a half seconds after it struck
 
 **Gives back:** `at` sets them `run` seconds after the strike (before it, less than 0), waving with `wind`, 0 to 1. They go down towards +z of the group.
 
+## Single shade trees in courtyards, gardens and on a village green
+
+`createShadeTrees` of `rendering/plants/plant-shade-trees.js` ([Parts](part.md)). Shade trees of courtyards, gardens, estates and village greens: the caller's own grown trees, planted one by one where a builder asked, each turned, stretched and tinted its own way.
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createShadeTrees } from 'roamwright/rendering/plants/plant-shade-trees.js';
+
+const cells = [];
+const { buildShadeTrees } = createShadeTrees({ ground: groundAt, group: worldGroup, material: () => material, standColourDrift: () => [1, 1, 1], addCell: cell => cells.push(cell) });
+const lime = { near: new THREE.ConeGeometry(0.4, 1), far: new THREE.ConeGeometry(0.4, 1, 5), impostor: null }; // a metre tall
+buildShadeTrees([[0, 0, 7], [12, 4, 9]], [{ upTo: 20, scale: 1, models: [lime] }]); // x, z and how tall
+```
+
+**Gives back:** `buildShadeTrees(planted, kinds)`: stands the trees planted, `[x, z, size, y?]` each, and hands their cells to `addCell`. A tree is of the first of `kinds`, `{ upTo, scale, models }`, whose `upTo` its size does not pass; `scale` is what a size of 1 makes of the kind's models, `{ near, far, impostor }` each, dealt out among the trees.
+
 ## Tall grass that does not hide a film's people
 
 `createTreading` of `rendering/plants/treading.js` ([Parts](part.md)). Grass that gives way: it lies flat where a film's people stand and along the line its camera looks, so that no screen of blades hides them, and wherever a visitor walks it lies down and rises again behind them.
@@ -165,6 +231,23 @@ treading.stand(); // the film is over
 ```
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
+
+## The trees of a real city, along its streets and in its parks
+
+`standPlaceTrees` of `rendering/plants/place-trees.js` ([Groups and places](place.md)). The trees of a place made from map data (`openMapPlace`), each drawn by how far off it stands: whole near by, in a lighter form farther out, and beyond as a picture of itself. Tens of thousands over a district are a handful of draws.
+
+```js
+import * as THREE from 'three';
+import { openMapPlace } from 'roamwright/geometry/maps/map-place.js';
+import { standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
+
+const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+const place = await openMapPlace({ data: { heights, streets: [{ kind: 'main', line: [[-300, -40], [0, 20], [300, 0]] }] }, seed: 7 });
+const trees = standPlaceTrees(place, { parent: scene, camera, material, kinds: [{ near: new THREE.ConeGeometry(2, 7), far: new THREE.ConeGeometry(2, 7, 5) }] });
+trees.update(); // each frame
+```
+
+**Gives back:** `update`, for each frame; `setReach`, how many times as far they keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), in the thickest wood too, never nearer than usual; `grown`, when the kinds are grown and their pictures taken, after which no step is long; `ready`, when all trees stand, with how many. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 
@@ -225,14 +308,6 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 ```
 
 **Gives back:** The boulders' meshes, one to a rock of the family.
-
-## Public, without an example yet
-
-- `rendering/plants/blown-leaves.js`: Withered leaves that a breeze sends over paving: each lies, skitters a little way in short hops as a gust takes it, turning as it goes, and lies again.
-- `rendering/plants/place-trees.js`: The trees of a place made from map data (`openMapPlace`), each drawn by how far off it stands: whole near by, in a lighter form farther out, and beyond as a picture of itself.
-- `rendering/plants/plant-material.js`: The one material of every small plant (`geometry/plants/plant-parts.js`): grass and corn, flowers, shrubs, reeds.
-- `rendering/plants/plant-shade-trees.js`: Shade trees of courtyards, gardens, estates and village greens: the caller's own grown trees, planted one by one where a builder asked, each turned, stretched and tinted its own way.
-- `rendering/plants/plant-stand.js`: Planted shrubs and tufts drawn as one: a stand of hundreds, or a whole land's, is one draw (`plant-batch.js`), each plant near or far by the eye's own distance from it, and none that is out of sight.
 
 ## Inner parts that several share
 

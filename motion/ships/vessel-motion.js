@@ -13,7 +13,13 @@
  *   Faltinsen, *Sea Loads on Ships and Offshore Structures* (§3.2).
  * - Wind heel & outward turning heel: Rawson & Tupper (Vol. 1, Ch. 4) and IMO Weather Criterion.
  *
+ * ```js
+ * const hull = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 }));
+ * const { heave, pitch, roll } = solveHullMotion(0, 0, seconds, 0, hull);
+ * ```
+ *
  * @level part
+ * @need a ship that rolls, pitches and heaves as one of her size does
  * @module
  */
 import { clamp, sstep, TAU } from '../../math/numbers/scalar.js';

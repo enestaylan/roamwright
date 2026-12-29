@@ -1,7 +1,13 @@
 /**
  * One list of triangles shared by everything built of four-cornered faces, which then need none of their own.
  *
+ * ```js
+ * const corners = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * 3), 3));
+ * checkQuadGeometry(corners, 0, 4); // throws where they are not whole faces
+ * ```
+ *
  * @level matter
+ * @need walls and signs of four corners that share one list of triangles
  * @module
  */
 

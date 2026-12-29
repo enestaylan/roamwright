@@ -2,7 +2,12 @@
  * A limbed beast with wings (geometry/animals/limbed-wing.js) as one of a flock seen from afar (rendering/animals/flocks.js): its own skin, light, with its wings spread and
  * its legs laid back, in place of a shape drawn for the distance.
  *
+ * ```js
+ * const shape = atOnce(limbedFlier(DRAKE, { manner: DRAKE_MANNER })); // for a flock: `createFlock`
+ * ```
+ *
  * @level place
+ * @need winged monsters far off in the sky, light enough for a whole flock
  * @module
  */
 import * as THREE from 'three';

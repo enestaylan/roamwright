@@ -2,7 +2,12 @@
  * Running melee duels: schedules brisk flurries of exchanges between two fighters while keeping
  * them circling, measuring weapon distance, and pressing/yielding ground without stepping into obstacles.
  *
+ * ```js
+ * const { startDuel, updateDuels } = createMeleeDuels({ startAttack() {}, hash: createHash(3), duelMeasure: () => 1.6 });
+ * ```
+ *
  * @level part
+ * @need two swordsmen who circle, close in and trade blows for as long as I like
  * @module
  */
 
