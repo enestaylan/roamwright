@@ -11,6 +11,7 @@
  * cargoLot(into, { of: 'casks', wide: 3, deep: 2 }); // for a ship that waits
  * cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn, three deep
  * cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
+ * cargoLot(into, { aside: 13, of: 'casks', wide: 3, deep: 2, covered: true }); // under a sail, against the rain
  * ```
  *
  * @level whole
@@ -21,6 +22,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { assembleFitted } from '../builder/assemble.js';
 import { groundUnder, placedPart } from '../builder/placed-part.js';
+import { lashedCover } from '../props/lashed-cover.js';
 import { THINGS } from '../props/thing-kinds.js';
 import { uprightJoint } from './house-parts.js';
 
@@ -50,6 +52,8 @@ export const cargoLot = placedPart(
     deep: [1.6, 0.2, 40, 'm'],
     high: [2, 1, 8], // how many lie on one another at most, where such things do
     full: [0.85, 0, 1], // the share of the places that are taken
+    covered: [false], // it lies under sailcloth, tied down, but for a few that stand before it
+    cloth: [0xa39677],
     solid: [true],
   },
   (into, own) => {
@@ -59,6 +63,7 @@ export const cargoLot = placedPart(
       chance = mulberry32(own.seed * 17 + 3),
       under = groundUnder(into, own),
       foot = under(0, 0);
+    if (own.covered) return underCloth();
     let held = null, // the places taken in the layer below; nothing lies on air
       top = foot;
     for (let layer = 0; layer < Math.min(own.high, layers); layer++) {
@@ -92,5 +97,24 @@ export const cargoLot = placedPart(
       top: uprightJoint(own, [0, top, 0], { wide: own.wide, deep: own.deep }),
       solids: own.solid && held ? [uprightJoint(own, [0, foot, 0], { wide: own.wide, deep: own.deep })] : [],
     };
+
+    // The cloth over all of it, and a few that stand before it uncovered.
+    function underCloth() {
+      const tall = Math.min(own.high, layers) * high + 0.06,
+        [wide, deep] = [own.wide + 0.5, own.deep + 0.4],
+        put = (x, z) => ({
+          at: uprightJoint(own, [x, under(x, z), z], {}, (chance() - 0.5) * 2 * turned).at,
+          bone: own.bone,
+          detail: own.detail,
+        });
+      lashedCover(into, { ...put(0, 0), at: uprightJoint(own, [0, foot, 0]).at, wide, deep, high: tall, cloth: own.cloth, creases: 0.8, seed: own.seed }); // prettier-ignore
+      for (let x = -own.wide / 2 + each[0] / 2, i = 0; x < own.wide / 2; x += each[0], i++)
+        if (chance() < own.full * 0.5)
+          assembleFitted(into, recipe, { ...usual, ...words, ...put(x, deep / 2 + each[1] * 0.45), seed: own.seed + i });
+      return {
+        top: uprightJoint(own, [0, foot + tall, 0], { wide, deep }),
+        solids: own.solid ? [uprightJoint(own, [0, foot, 0], { wide, deep })] : [],
+      };
+    }
   },
 );

@@ -35,6 +35,7 @@ import { HALL } from './hall-kinds.js';
 import { HALL_SHAPES } from './hall-room-kinds.js';
 import { LABORATORY } from './lab-kinds.js';
 import { LIGHTS } from './light-kinds.js';
+import { MARKET } from './market-kinds.js';
 import { PREMISES } from './premises-kinds.js';
 import { REMAINS } from './remains-kinds.js';
 import { RUINS } from './ruin-kinds.js';
@@ -61,6 +62,7 @@ export const THINGS = {
   ...SICKROOM,
   ...HALL_SHAPES,
   ...GATHERING,
+  ...MARKET,
   ...VESSELS,
   ...SMALL,
   ...STOCKED,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
 import { CARGO, cargoLot } from '../geometry/towns/cargo-lot.js';
+import { aboutLandings, planBerths, planLandings, standPlanks } from '../geometry/towns/landing-plan.js';
 import { landingStage } from '../geometry/towns/landing-stage.js';
 
 const houses = createHouseKit({ shapes: createUnitShapes() });
@@ -25,6 +26,8 @@ test('a lot is heaped of whatever goods, as broad and as high as told, and nothi
   assert.ok(Math.abs(one.top - 0.45) < 0.08 && Math.abs(three.top - 1.35) < 0.08, `${one.top}, ${three.top}`);
   assert.ok(built(cargoLot, { of: 'casks', wide: 4, deep: 3, high: 1 }).triangles > 3 * built(cargoLot, { of: 'casks', wide: 1, deep: 1, high: 1 }).triangles); // prettier-ignore
   assert.equal(built(cargoLot, { of: 'jars', full: 0 }).solids.length, 0, 'where nothing lies nothing stops one');
+  const [open, under] = [false, true].map(covered => built(cargoLot, { of: 'casks', wide: 3, deep: 2, high: 2, covered }));
+  assert.ok(under.triangles < open.triangles && Math.abs(under.top - open.top) < 0.4 && under.solids.length === 1, 'under sailcloth');
   assert.throws(() => built(cargoLot, { of: 'gold' }), /there is no "gold"/);
 });
 
@@ -39,4 +42,32 @@ test("a merchant's stage, a fisherman's jetty and a bare pier are the same thing
   for (const [{ end }, long] of [[merchant, 16], [fisher, 7], [bare, 30]]) assert.ok(Math.abs(end.at.elements[14] - long) < 1e-6); // prettier-ignore
   for (const { at, wide, deep } of merchant.solids.filter(({ round }) => !round))
     assert.ok(Math.abs(at.elements[12]) + wide / 2 > 0.4 && deep > 0, 'the way along its middle stays free');
+});
+
+test('a vessel lies alongside with planks up to her rail, and porters go in a file between her and the gate', () => {
+  const shoreAt = (_x, z) => 50 - z,
+    landings = planLandings({
+      stages: [
+        { x: 0, long: 22, wide: 4, berth: { ship: 'lateenCoaster', side: -1 } },
+        { x: 40, long: 9, wide: 2 },
+      ],
+      ...{ shoreAt, heightAt: (x, z) => shoreAt(x, z) / 8, out: () => 200, isNorth: true },
+    }),
+    { moored, planks } = planBerths(landings),
+    [, x, z] = moored[0],
+    along = (z - landings[0].z) * Math.cos(landings[0].turn);
+  assert.equal(moored.length, 1);
+  assert.ok(Math.abs(x) > 4 && Math.abs(x) < 8 && along > 5 && along < 22, `beside the stage: ${x}, ${along}`);
+  for (const plank of planks) {
+    const head = plank.x + Math.sin(plank.turn) * plank.long;
+    assert.ok(Math.sign(head) === Math.sign(x) && Math.abs(head) > 2.5 && Math.abs(head) < Math.abs(x), `up to her: ${head}`);
+  }
+  assert.ok(built(site => (standPlanks(planks, () => site), {}), {}).triangles > 50);
+
+  const rows = aboutLandings(landings, { gates: [[4, 10]], porter: ['a', 'b'], file: 6, seed: 2 });
+  assert.equal(rows.length, 12);
+  const file = rows.slice(0, 6),
+    phases = file.map(({ phase }) => phase).toSorted((a, b) => a - b);
+  assert.ok(file.every(({ round, walk }) => round && walk.length === 7) && phases[5] - phases[0] > 0.6, 'spread along their round');
+  assert.ok(Math.min(...file[0].walk.map(([, pz]) => pz), file[0].z) < 6, 'they go on into the town');
 });

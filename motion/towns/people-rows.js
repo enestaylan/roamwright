@@ -27,8 +27,10 @@ export const PERSON_FIELDS = Object.freeze({
   z: 'number', // north is -z
   'name?': 'text', // what they are called: the search then finds them
   'rot?': 'number', // the way they face, radians: 0, as they are, faces +z
-  'does?': ['wait', 'talk', 'sell', 'buy', 'sit', 'ground', 'kneel'], // what they do where they stand: `wait` unless given; `ground` is to sit on it
+  'does?': ['wait', 'talk', 'sell', 'buy', 'sit', 'ground', 'kneel'], // what they do where they stand: `wait` unless given; `ground` is to sit on it; or a `movement` the world has told of (`tellTrades`)
   'walk?': 'points', // the points they walk to and back from, `[[x, z], ...]`, stopping at each end
+  'round?': 'boolean', // they go on from the last to where they began, rather than back the same way
+  'phase?': 'number', // how far on they are in that when the world opens, 0 to 1: so several keep a file; by chance unless given
   'kind?': Object.keys(PEOPLES), // what people they are of, or one of your own by its name: `city` unless given
   'look?': 'text', // their clothes and cut of hair, by a name of the crowd's looks: as their people wear, else `walker`
   'skin?': 'number', // their skin's color, `0xrrggbb`
@@ -97,10 +99,11 @@ export function planPeople({ rows, random, looks = DEFAULT_CROWD_LOOKS, kind = '
   return { people, kinds: own };
 }
 
-function walker({ x, z, walk, size = 1 }, random) {
+function walker({ x, z, walk, size = 1, round = false, phase }, random) {
   const points = [[x, z], ...walk].map(([px, pz]) => ({ x: px, z: pz }));
-  points[0].w = points.at(-1).w = STAY;
-  return { ...walkRound(points, PACE, { rng: random, size, retrace: true }), role: 'walk' };
+  if (!round) points[0].w = points.at(-1).w = STAY;
+  const way = walkRound(points, PACE, { rng: random, size, retrace: !round });
+  return { ...way, ...(phase !== undefined && { ph: phase * way.T }), role: 'walk' };
 }
 
 /**
@@ -116,7 +119,13 @@ function walker({ x, z, walk, size = 1 }, random) {
  * @throws {Error} In one line.
  */
 export function checkPeople(call, rows, { looks = DEFAULT_CROWD_LOOKS, kind = 'city', kinds } = {}) {
-  const peoples = Object.keys(kindsOf('people', { builtIn: PEOPLES, list: kinds }));
+  const peoples = Object.keys(kindsOf('people', { builtIn: PEOPLES, list: kinds })),
+    does = [...PERSON_FIELDS['does?'], ...Object.keys(kindsOf('movement', { list: kinds }))];
   peopleOf(kind, kinds); // (refused in one line if nobody has told of it)
-  return checkWholeRows(call, 'people', rows, { ...PERSON_FIELDS, 'kind?': peoples, 'look?': [...new Set(looks.map(([name]) => name))] });
+  return checkWholeRows(call, 'people', rows, {
+    ...PERSON_FIELDS,
+    'does?': does,
+    'kind?': peoples,
+    'look?': [...new Set(looks.map(([name]) => name))],
+  });
 }
