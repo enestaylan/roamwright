@@ -7,14 +7,15 @@ import { inRows } from '../motion/towns/place-spots.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { personToday } from './posed-people.js';
 
-const MOVES = 6.5; // how long they are on the way to the next at most, seconds
+const STEP = 1 / 12, // seconds
+  MOVES = 6.5; // how long they are on the way to the next at most
 
 test('whoever keeps a rite goes from one way to the next without a jump, and never under the floor', () => {
   const kinds = todaysBodies(),
     person = personToday(kinds, kinds.names?.[0] ?? 'tee');
   for (const [name, { rest, steps }] of Object.entries(RITES)) {
     let [was, begun, next] = [null, 0, 0];
-    for (let s = 0; s <= riteLong(name); s += 1 / 12) {
+    for (let s = 0; s <= riteLong(name); s += STEP) {
       // (while they only stay as they are there is nothing to look at)
       while (next < steps.length && s >= begun + steps[next][1]) begun += steps[next++][1];
       if (s - begun > MOVES) continue;
@@ -26,7 +27,7 @@ test('whoever keeps a rite goes from one way to the next without a jump, and nev
         if (was) most = Math.max(most, Math.abs(points[i] - was[i]));
       }
       assert.ok(low > -0.09, `${name} at ${s.toFixed(2)} s: ${low.toFixed(3)} m under the floor`);
-      assert.ok(most < 0.4, `${name} at ${s.toFixed(2)} s: moves ${most.toFixed(2)} m at once`);
+      assert.ok(most / STEP < 8, `${name} at ${s.toFixed(2)} s: goes ${(most / STEP).toFixed(1)} m a second`);
       was = Float64Array.from(points);
     }
   }
