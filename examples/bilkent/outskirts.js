@@ -106,7 +106,9 @@ export const plainPlans = groundAt =>
     };
   });
 
-const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
+// pale with sun and dust as the campus's own (`ASPHALT`), but for the one road that was laid anew not long ago
+const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
+  FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
   COURTS = {
     tennis: { surface: 'paint', colour: 0x5a7f94, wear: 0.4 },
     basketball: { surface: 'paint', colour: 0x9a6a58, wear: 0.5 },
@@ -119,8 +121,8 @@ const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
 export const cityAreas = () => [
   ...farWoods().map(points => ({ ...WOOD, points })),
   ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 3 })),
-  ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, colour: 0x6a6a69, points: line })),
-  ...FAR_ROADS.map(({ line, width }) => ({ ...STRIP, colour: 0x5a5b5d, line, width })),
+  ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, points: line })),
+  ...FAR_ROADS.map(({ name, line, width }) => ({ ...(name === '1600. Cadde' ? FRESH : STRIP), line, width })),
 ];
 
 /** @returns {object[]} Courts and pitches, as areas that want a fine ground. */
