@@ -201,3 +201,37 @@ test('grass tufts clear both flush and raised stonework, even across the edge of
     land.dispose();
   }
 });
+
+test('tufts clear the ends and sides of unedged paving, including a lawn cut into it', () => {
+  const land = layCountry({
+    size: 64,
+    areas: [
+      {
+        line: [
+          [-6, 3],
+          [7.9, 3],
+        ],
+        width: 2,
+        surface: 'flags',
+        edge: false,
+      },
+      {
+        line: [
+          [-2, 3],
+          [2, 3],
+        ],
+        width: 3,
+        surface: 'grass',
+        edge: false,
+      },
+    ],
+  });
+  assert.equal(land.growsAt(8.2, 4.35, 0.5), false);
+  assert.equal(land.growsAt(8.3, 4.4, 0.5), true);
+  assert.equal(land.growsAt(4, 1.6, 0.5), false);
+  assert.equal(land.growsAt(4, 1.6), true);
+  assert.equal(land.growsAt(1.7, 3, 0.5), false);
+  assert.equal(land.growsAt(2, 3, 0.5), false);
+  assert.equal(land.growsAt(0, 3, 0.5), true);
+  assert.equal(land.growsAt(0, 4.1, 0.5), true);
+});
