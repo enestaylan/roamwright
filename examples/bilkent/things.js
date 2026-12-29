@@ -9,6 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { STATUE } from './square.js';
+import { avenueLamps } from './center/lamps.js';
 import { buildStops } from './stops.js';
 
 const TRAVERTINE = 0xcdbfa4,
@@ -68,8 +69,13 @@ export const ROUNDED = [
  * @returns {{ lamps: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt) {
-  const lamps = [],
+  const lamps = avenueLamps(groundAt),
     solids = buildStops(faces, groundAt);
+  for (const lamp of lamps) {
+    buildFitting(faces, lamp);
+    const { x, y, z, up } = lamp;
+    solids.push({ points: roundOutline(x, z, 0.11), y0: y - 0.2, y1: y + up });
+  }
   let count = 0;
   const pickOf = () => (++count * 0.618) % 1;
   for (const { kind, at, to, solid, ...words } of STANDING)

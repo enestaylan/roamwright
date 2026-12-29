@@ -256,6 +256,17 @@ On asphalt, `wear` sets how far cracks and their tar repairs have spread. Try `{
 
 For a strip of tactile paving along a walk, use `roadMarks([{ line: [[0, 0], [0, 9], [2, 12]], width: 0.3, surface: 'tactile', seed: 6, colour: 0xd4b880 }])`. Each 30 cm square has six raised ribs along the way. Choose one to eight ribs with `seed`, or zero for warning studs, as on a crossing's `plates`. On a line, `follows: true` turns the surface with each bend and counts metres along the way. This is the default for tactile paving.
 
+For lights between two carriageways, `medianFittings` in `geometry/towns/quarter-things.js` spaces posts along the first and faces each pair of arms across the gap. `from` sets the first station in metres. Use `isFree(x, z)` to leave out turns. Pass the rows to `placeThings`, then the items to `buildFitting` and `lightStreets`. The latter casts one pool from each lens. It uses a single channel on streets lit in one colour, with the same resolution as a full colour map.
+
+```js
+import { medianFittings, placeThings } from 'roamwright/geometry/towns/quarter-things.js';
+
+const road = { line: [[0, 0], [0, 100]], width: 7 }; // prettier-ignore
+const opposite = { line: [[10, 100], [10, 0]], width: 7 }; // prettier-ignore
+const rows = medianFittings(road, opposite, { from: 12, every: 36, item: { kind: 'lamp', up: 10, arm: 3, twin: true, bow: 0.6 } });
+const { items } = placeThings(rows, { heightAt: () => 0, random: () => 0.6 });
+```
+
 All of that is **one call as well**: `standCitySquare` (`rendering/world/city-square.js`) takes the streets, the houses and rows of whatever else there is, and leaves out what it is not told of. At eye level a square lives by what its rows say: a `wedgeBench` (`stone-bench.js`), a `newsstand`, `paperBoxes`, a `callPillar`, a `subwayStair` over its `stairHole`, a `pavementShed`, a `steamStack`, `crowdFence` (`geometry/towns/avenue-things.js`), and `tallSigns` in glass tubes down the fronts. `frontFlags` hangs flags there that `flags` keeps moving in the wind, `kerbBags(pavements, { count: [2, 6], isFree })` lays bags around the kerbs and keeps crossings clear, and `atCart(cart, { queue: 6 })` gives a cart six metres of people who wait. `softCorners` takes the points of a map round a corner on a curve, and `edge: { nose: 0.03 }` rounds the exposed edge of a kerb towards the lower ground, whether it belongs to the road or to the raised walk. `traffic: { habits: { plates: 'threeFour', dirt: 0.8 } }` letters the plates as New York does and leaves the cars unwashed. `wornStreets` lays plates, covers and grates and the silt along the kerbs (its `areas` go before the pavements); `quarter: { damp, polish, dazzles }` wets the ground here and there, lets it mirror the lamps, and has the shops shout, with lit pictures over their shelves and one large thing on each plinth. `dealShops` with `SQUARE_TRADES` gives them what visitors buy. `flocks` are pigeons that fly up before whoever walks through them, and `sound` lets the traffic be heard, from the cars that hoot:
 
 ```js

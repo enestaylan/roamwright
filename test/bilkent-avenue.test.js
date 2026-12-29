@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
+import { avenueLamps } from '../examples/bilkent/center/lamps.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
@@ -139,6 +140,32 @@ test('the two flag courses meet the guide at full joints and only the carriagewa
     assert.deepEqual(
       [0.449, 0.451, 0.749, 0.751, 1.649, 1.651].map(d => at(d).surface),
       ['flags', 'tactile', 'tactile', 'flags', 'flags', 'granite'],
+    );
+  }
+});
+
+test('paired lights stand on the median clear of the turns, from Engineering to the east gate', () => {
+  const lamps = avenueLamps(land.heightAt),
+    roads = AVENUE.map(({ line, width }) => ({ line: readMapLine(line), width }));
+  for (const { x, y, z, twin, ax, az } of lamps) {
+    assert.ok(twin);
+    assert.equal(y, land.heightAt(x, z));
+    assert.ok(Math.abs(Math.hypot(ax, az) - 1) < 1e-6);
+    assert.ok(
+      roads.every(({ line, width }) => nearestOnLine(line, x, z).away >= width / 2 + 0.25),
+      [x, z].join(),
+    );
+    assert.equal(land.surfaceAt(x, z), 'grass', [x, z].join());
+  }
+  for (const [x, z, swept] of [
+    [46, -847, false],
+    [649, -1385, false],
+    [1253, -1105, true],
+    [1402, -17, true],
+  ]) {
+    assert.ok(
+      lamps.some(item => !!item.bow === swept && Math.hypot(item.x - x, item.z - z) < 29),
+      [x, z].join(),
     );
   }
 });

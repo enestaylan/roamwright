@@ -7,9 +7,12 @@ import { quarterBounds, skylineHouses } from '../geometry/towns/city-skyline.js'
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { FERRY } from '../geometry/vehicles/ferry.js';
 import { createCityFerry } from '../rendering/towns/city-ferry.js';
+import { glowTexels } from '../math/light/lamp-texels.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
-import { lightStreets } from '../rendering/towns/street-light-map.js';
+import { medianFittings } from '../geometry/towns/quarter-things.js';
+import { buildFitting } from '../geometry/towns/street-fittings.js';
+import { lampsOf, lightStreets } from '../rendering/towns/street-light-map.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createStreetTrees } from '../rendering/towns/street-trees.js';
 
@@ -138,4 +141,68 @@ test('a ferry floats on the river, inside its walls, wherever she is', () => {
     assert.ok(Math.abs(mesh.position.y - river.level) < 0.1);
     assert.ok(mesh.position.z - FERRY.beam / 2 > river.edge && mesh.position.z + FERRY.beam / 2 < river.edge + river.wide);
   }
+});
+
+test('one-colour streets keep the same light in every row, including overlapping pools and windows across bands', () => {
+  const more = [
+      { x: 1, z: 7, reach: 55 },
+      { x: 2, z: 5, to: [2, 65], out: [1, 0], reach: 18 },
+      { x: 2, z: 62, strength: 0.42 },
+    ],
+    full = glowTexels(more),
+    own = cityUniforms(),
+    palette = own.uGlowColours.value.clone();
+  lightStreets(own, { items: [], more });
+  const mono = own.uLampMap.value;
+  assert.equal(mono.format, THREE.RedFormat);
+  assert.deepEqual(
+    mono.image.data,
+    full.data.filter((_, i) => i % 4 === 0),
+  );
+  assert.ok(own.uGlowColours.value.elements.every(value => value === 0));
+  assert.ok(mono.image.data[64 * full.width + 75] > 0);
+  lightStreets(own, { items: [], more: [...more, { x: 0, z: 0, channel: 3 }] });
+  assert.equal(own.uLampMap.value.format, THREE.RGBAFormat);
+  assert.deepEqual(own.uGlowColours.value, palette);
+  mono.dispose();
+  own.uLampMap.value.dispose();
+});
+
+test('twin street lamps throw their two pools from the centres of the lenses on the sloping road', () => {
+  for (const form of [{}, { twin: true, up: 10, arm: 3.1 }, { twin: true, up: 11, arm: 2.5, bow: 0.75 }]) {
+    const item = { kind: 'lamp', pick: 0.6, ax: 0.6, az: -0.8, x: 21, z: 3, y: -16, ...form },
+      faces = new CityFaces(),
+      lights = lampsOf([item]);
+    buildFitting(faces, item);
+    const { kind, position } = faces.parts();
+    let heads = 0;
+    for (let i = 0; i < position.length / 3; i += 4) {
+      if (kind[i * 4] !== SURFACE.lamp) continue;
+      const centre = [0, 1, 2].map(axis => [0, 1, 2, 3].reduce((sum, k) => sum + position[(i + k) * 3 + axis] / 4, 0));
+      assert.ok(lights.some(({ x, y, z }) => Math.hypot(centre[0] - x, centre[1] - y, centre[2] - z) < 1e-5));
+      heads++;
+    }
+    assert.equal(heads, form.twin ? 2 : 1);
+    assert.equal(lights.length, heads);
+    assert.ok(lights.every(({ high }) => high > 8 && high < 12));
+  }
+});
+
+test('median fittings split the space between unlike kerbs, leaving out turns and narrow gaps', () => {
+  const road = { line: [[0, 0], [0, 80]], width: 6 }, // prettier-ignore
+    other = { line: [[12, 80], [12, 0]], width: 10 }, // prettier-ignore
+    options = { every: 20, from: 5, isFree: (x, z) => z !== 25 },
+    rows = medianFittings(road, other, options);
+  assert.deepEqual(
+    rows.map(({ x, z }) => [x, z]),
+    [
+      [5, 5],
+      [5, 45],
+      [5, 65],
+    ],
+  );
+  assert.ok(rows.every(row => row.twin && row.yaw === -Math.PI / 2));
+  assert.equal(medianFittings(road, other, { ...options, inset: 1 })[0].x, 4);
+  assert.deepEqual(medianFittings(road, { ...other, width: 18 }, options), []);
+  assert.throws(() => medianFittings(road, other, { every: 0 }), RangeError);
 });

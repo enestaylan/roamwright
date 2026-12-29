@@ -74,7 +74,7 @@ export function lampTexels(lamps, { texel = 1.5, reach = 8, strength = 1, height
 
 const WINDOW_FALL = 1.9; // metres before a window at which its light has fallen to half
 const BEHIND = 0.25; // metres behind a window's glass that still catch its light, for the map's texels are coarse
-const CHANNELS = 4;
+const ROWS = 64; // sum a band at a time, so a long road never needs a second full map of floats
 
 // How bright a place before a window is: brightest at the glass and less with the square of the way, dim to one side.
 function windowLight({ x, z, to, out, reach }, px, pz) {
@@ -103,9 +103,10 @@ function lampLight({ x, z, height, reach }, px, pz) {
  * @param {readonly Glow[]} glows What shines, at least one.
  * @param {object} [o]
  * @param {number} [o.texel] - Metres to a texel (0.75).
- * @returns {{ data: Uint8Array, width: number, height: number, rect: number[] }} As {@link lampTexels} gives it, four bytes a texel.
+ * @param {boolean} [o.compact=false] Store one byte per texel if all light is in channel zero.
+ * @returns {{ data: Uint8Array, width: number, height: number, rect: number[] }} As {@link lampTexels} gives it, four bytes per texel unless compacted.
  */
-export function glowTexels(glows, { texel = 0.75 } = {}) {
+export function glowTexels(glows, { texel = 0.75, compact = false } = {}) {
   const whole = glows.map(glow => ({ channel: 0, strength: 1, reach: 27, height: 7, ...glow })),
     span = [Infinity, Infinity, -Infinity, -Infinity];
   for (const { x, z, to = [x, z], reach } of whole) {
@@ -117,17 +118,31 @@ export function glowTexels(glows, { texel = 0.75 } = {}) {
   const [x0, z0, x1, z1] = span,
     width = Math.ceil((x1 - x0) / texel),
     height = Math.ceil((z1 - z0) / texel),
-    light = new Float32Array(width * height * CHANNELS),
+    channels = compact && whole.every(glow => glow.channel === 0) ? 1 : 4,
+    stride = width * channels,
+    data = new Uint8Array(stride * height),
+    light = new Float32Array(stride * Math.min(ROWS, height)),
     cell = (metres, from) => Math.floor((metres - from) / texel);
   for (const glow of whole) {
-    const { x, z, to, channel, strength, reach } = glow,
-      [tx, tz] = to ?? [x, z],
-      lightAt = to ? windowLight : lampLight;
-    for (let j = Math.max(0, cell(Math.min(z, tz) - reach, z0)); j <= Math.min(height - 1, cell(Math.max(z, tz) + reach, z0)); j++)
-      for (let i = Math.max(0, cell(Math.min(x, tx) - reach, x0)); i <= Math.min(width - 1, cell(Math.max(x, tx) + reach, x0)); i++)
-        light[(j * width + i) * CHANNELS + channel] += strength * lightAt(glow, x0 + (i + 0.5) * texel, z0 + (j + 0.5) * texel);
+    const { x, z, to, reach } = glow,
+      [tx, tz] = to ?? [x, z];
+    glow.left = Math.max(0, cell(Math.min(x, tx) - reach, x0));
+    glow.right = Math.min(width - 1, cell(Math.max(x, tx) + reach, x0));
+    glow.first = Math.max(0, cell(Math.min(z, tz) - reach, z0));
+    glow.last = Math.min(height - 1, cell(Math.max(z, tz) + reach, z0));
   }
-  const data = new Uint8Array(light.length);
-  for (let i = 0; i < data.length; i++) data[i] = Math.round(255 * Math.min(1, light[i]));
+  for (let start = 0; start < height; start += ROWS) {
+    const end = Math.min(start + ROWS, height);
+    light.fill(0);
+    for (const glow of whole) {
+      if (glow.last < start || glow.first >= end) continue;
+      const lightAt = glow.to ? windowLight : lampLight;
+      for (let j = Math.max(start, glow.first); j < end && j <= glow.last; j++)
+        for (let i = glow.left; i <= glow.right; i++)
+          light[(j - start) * stride + i * channels + glow.channel] +=
+            glow.strength * lightAt(glow, x0 + (i + 0.5) * texel, z0 + (j + 0.5) * texel);
+    }
+    for (let i = 0; i < (end - start) * stride; i++) data[start * stride + i] = Math.round(255 * Math.min(1, light[i]));
+  }
   return { data, width, height, rect: [x0, z0, 1 / (width * texel), 1 / (height * texel)] };
 }

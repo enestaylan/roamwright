@@ -8,6 +8,7 @@
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
  * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
@@ -47,7 +48,7 @@ export const FITTING_SETBACK = Object.freeze({ post: 0.55, tree: 0.95, front: 0.
 /** Half the side of the open ground round a street tree, metres. */
 export const PIT_HALF = 0.62;
 
-const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
+const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket: 3.9, reach: 0.75 };
 
 /**
  * One thing on a pavement.
@@ -59,6 +60,10 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
+ * @property {number} [up] Height in metres of a lamp post (8.2), or where a bracket hangs.
+ * @property {number} [arm] How far a street lamp reaches from its pole, in metres (1.7).
+ * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
+ * @property {boolean} [twin] A second lamp on the other side of the pole, over the opposite carriageway.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
  */
@@ -196,17 +201,21 @@ export function planFittings(plan, { heightAt, seed = 0, stands = [] }) {
   return { items, trees };
 }
 
-function lampPost(faces, { pick }) {
-  const { post, arm } = LAMP,
-    paint = pick < 0.5 ? GALVANISED : STEEL;
+function lampPost(faces, { pick, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0 }) {
+  const paint = pick < 0.5 ? GALVANISED : STEEL;
   faces.use(SURFACE.metal, paint, 0.5);
-  faces.drum([0, 0, 0], 0.9, [0.11, 0.1], 8, false);
-  faces.drum([0, 0.9, 0], post - 0.9, [0.085, 0.05], 8, false);
-  faces.bar([0, post - 0.15, 0], [0, post + 0.12, arm - 0.5], 0.032);
-  faces.use(SURFACE.metal, IRON, 0.3);
-  faces.slab([-0.16, 0.16], [post + 0.1, post + 0.19], [arm - 0.62, arm + 0.1], SIDE.all - SIDE.bottom);
-  faces.use(SURFACE.lamp, WARM, 0);
-  faces.slab([-0.13, 0.13], [post + 0.095, post + 0.12], [arm - 0.58, arm + 0.06], SIDE.bottom);
+  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, up], [0, up]], { sides: 10 }); // prettier-ignore
+  for (const side of twin ? [1, -1] : [1]) {
+    faces.use(SURFACE.metal, paint, 0.5);
+    const sections = bow ? 6 : 1,
+      point = t => [0, up + 0.12 - (bow ? bow * (1 - t) ** 2 : 0.27 * (1 - t)), side * (arm - 0.5) * t];
+    for (let i = 0; i < sections; i++) faces.bar(point(i / sections), point((i + 1) / sections), 0.032);
+    const centre = side * (arm - LAMP.inset);
+    faces.use(SURFACE.metal, IRON, 0.3);
+    faces.slab([-0.16, 0.16], [up + 0.1, up + 0.19], [centre - 0.36, centre + 0.36], SIDE.all - SIDE.bottom);
+    faces.use(SURFACE.lamp, WARM, 0);
+    faces.slab([-0.13, 0.13], [up + LAMP.lens, up + 0.12], [centre - 0.32, centre + 0.32], SIDE.bottom);
+  }
 }
 
 function lantern(faces) {
@@ -484,14 +493,16 @@ export function buildFitting(faces, item) {
  * Where the light of a lamp comes from.
  *
  * @param {Fitting} item A `lamp`, a `lantern`, a `bracket` or a `stop`.
+ * @param {number} [side=1] For a twin lamp, −1 gives the second head.
  * @returns {{ x: number, y: number, z: number }} The place, metres.
  */
-export function lampLight(item) {
+export function lampLight(item, side = 1) {
   if (item.kind === 'bracket') {
     const { up = LAMP.bracket } = item;
     return { x: item.x - item.az * LAMP.reach, y: item.y + up - 0.2, z: item.z + item.ax * LAMP.reach };
   }
   if (item.kind === 'stop') return { x: item.x, y: item.y + (item.high ?? STOP_FORM.high), z: item.z };
   if (item.kind === 'lantern') return { x: item.x, y: item.y + LAMP.low + 0.2, z: item.z };
-  return { x: item.x - item.az * (LAMP.arm - 0.25), y: item.y + LAMP.post, z: item.z + item.ax * (LAMP.arm - 0.25) };
+  const reach = side * ((item.arm ?? LAMP.arm) - LAMP.inset);
+  return { x: item.x - item.az * reach, y: item.y + (item.up ?? LAMP.post) + LAMP.lens, z: item.z + item.ax * reach };
 }

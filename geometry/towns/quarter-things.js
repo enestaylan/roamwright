@@ -6,6 +6,8 @@
  * @module
  */
 
+import { nearestOnLine, placesAlong } from '../../math/plane/along-line.js';
+
 const TILE = 40, // metres a side of what is drawn or left out at once
   LEAST_WALL = 3, // metres of a front that bears a lantern
   CORNER = 0.35; // and how far from its end it hangs
@@ -33,6 +35,41 @@ export function placeThings(rows, { heightAt, random, kind = 'fittings', tile = 
       return { kind, of, x: (i + 0.5) * tile, z: (j + 0.5) * tile, wide: tile };
     }),
   };
+}
+
+/**
+ * Fittings in the reservation between two carriageways. Each looks across the first road, midway between the facing kerbs.
+ * Leave openings and islands clear with `isFree`. For a wide lawn, `inset` limits the distance from the first kerb.
+ * @param {{ line: number[][], width: number }} road The first centre line and carriageway width, metres.
+ * @param {{ line: number[][], width: number }} opposite The road across the reservation.
+ * @param {object} [o]
+ * @param {object} [o.item] What stands there, as `buildFitting` takes it. A twin street lamp by default.
+ * @param {number} [o.every=36] Metres between posts.
+ * @param {number} [o.from=0] Metres from the start of the first road to the first post.
+ * @param {number} [o.inset] At most this far into the median, metres.
+ * @param {number} [o.room=0.25] Metres clear of either kerb.
+ * @param {(x: number, z: number) => boolean} [o.isFree] True where a post may stand.
+ * @returns {object[]} Rows for {@link placeThings}.
+ */
+export function medianFittings(
+  road,
+  opposite,
+  { item = { kind: 'lamp', twin: true }, every = 36, from = 0, inset = Infinity, room = 0.25, isFree = () => true } = {},
+) {
+  if (!(every > 0)) throw new RangeError('medianFittings: spacing must be positive');
+  const rows = [];
+  for (const point of placesAlong(road.line, () => every, from)) {
+    const other = nearestOnLine(opposite.line, point.x, point.z),
+      gap = other.away - (road.width + opposite.width) / 2,
+      back = Math.min(gap / 2, inset);
+    if (back < room || !other.away) continue;
+    const share = (road.width / 2 + back) / other.away,
+      x = point.x + (other.x - point.x) * share,
+      z = point.z + (other.z - point.z) * share;
+    if (!isFree(x, z) || nearestOnLine(road.line, x, z).away < road.width / 2 + room) continue;
+    rows.push({ ...item, x, z, yaw: Math.atan2(point.x - other.x, point.z - other.z) });
+  }
+  return rows;
 }
 
 /**

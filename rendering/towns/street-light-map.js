@@ -32,9 +32,12 @@ const REACH = 27; // metres from the foot of a street lamp to where its light is
 export const lampsOf = items =>
   items
     .filter(({ kind }) => ['lamp', 'lantern', 'bracket'].includes(kind))
-    .map(item => {
-      const { x, y, z } = lampLight(item);
-      return { x, y, z, high: y - item.y, kind: item.kind };
+    .flatMap(item => {
+      const head = side => {
+        const { x, y, z } = lampLight(item, side);
+        return { x, y, z, high: y - item.y, kind: item.kind };
+      };
+      return item.kind === 'lamp' && item.twin ? [head(1), head(-1)] : [head(1)];
     });
 
 /**
@@ -56,7 +59,16 @@ export function lightStreets(uniforms, { items, houses = [], more = [], reach = 
     shelters = items
       .filter(({ kind, long = STOP_FORM.long, lit = true }) => kind === 'stop' && long > 0 && lit)
       .map(item => ({ x: item.x, z: item.z, ...SHELTER })),
-    map = glowTexels([...lamps, ...shelters, ...houses.flatMap(house => houseGlows(house)), ...more]);
+    colours = uniforms.uGlowColours,
+    map = glowTexels([...lamps, ...shelters, ...houses.flatMap(house => houseGlows(house)), ...more], { compact: !!colours });
+  // A red texture reads back with alpha one. Silence the unused sign lights until a colour map takes its place.
+  if (colours && map.data.length === map.width * map.height) {
+    colours.palette ??= colours.value;
+    colours.value = colours.palette.clone().multiplyScalar(0);
+  } else if (colours?.palette) {
+    colours.value = colours.palette;
+    colours.palette = null;
+  }
   uniforms.uLampMap.value = lampMapTexture(map);
   uniforms.uLampRect.value.fromArray(map.rect);
 }
