@@ -1,6 +1,7 @@
 /**
  * The ways a builder plants with a list of plants (`createPlantList`, `geometry/plants/plant-garden.js`): a hedge along a line, ivy up a wall, a
- * creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. Worker-safe.
+ * creeper hanging down one, a whole wall latticed with both, a bush in flower in a bed, a small tree. All the green about a house from rows of data is `plantOut`
+ * (`geometry/plants/house-green.js`). Worker-safe.
  *
  * ```js
  * const plant = createPlantList();
@@ -25,7 +26,7 @@ const HEDGE_LONG = 1.9, // metres of a hedge one clipped plant fills, and the br
 export const AS_GROWN = Object.freeze([1, 1, 1]);
 
 /**
- * Lays a clipped hedge along a line.
+ * Lays a clipped hedge along a line. One taller than its breadth allows is laid in courses, one on the other, so that its leaves keep their size.
  * @param {(name: string, tone: number[], matrix: import('three').Matrix4) => void} plant - Takes each length of it.
  * @param {[number, number]} from - x and z of one end.
  * @param {[number, number]} to - And of the other.
@@ -39,16 +40,19 @@ export function hedgeAlong(plant, [ax, az], [bx, bz], { ground, tones = [AS_GROW
   const long = Math.hypot(bx - ax, bz - az),
     size = wide / HEDGE_WIDE,
     lengths = Math.max(1, Math.round(long / (HEDGE_LONG * size))),
-    turn = Math.atan2(-(bz - az), bx - ax);
+    turn = Math.atan2(-(bz - az), bx - ax),
+    courses = Math.max(1, Math.round(tall / (HEDGE_TALL * size * 1.25))),
+    each = tall / courses;
   for (let i = 0; i < lengths; i++) {
     const t = (i + 0.5) / lengths,
       x = ax + (bx - ax) * t,
       z = az + (bz - az) * t;
-    plant(
-      'clipped',
-      tones[Math.floor(t * tones.length)],
-      TRS(x, ground(x, z) - 0.04, z, size, tall / HEDGE_TALL, size, turn + (i % 2 ? Math.PI : 0)),
-    );
+    for (let course = 0; course < courses; course++)
+      plant(
+        'clipped',
+        tones[Math.floor(t * tones.length)],
+        TRS(x, ground(x, z) - 0.04 + course * each, z, size, each / HEDGE_TALL, size, turn + ((i + course) % 2 ? Math.PI : 0)),
+      );
   }
 }
 

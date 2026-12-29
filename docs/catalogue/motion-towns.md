@@ -72,7 +72,7 @@ const staff = createPosts({
 staff.update(1 / 60, 12); // each frame, at noon
 ```
 
-**Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
+**Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A place that is busy at the change of a lesson, at noon and when offices close
 
@@ -84,6 +84,8 @@ import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
 const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
+
+**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js).
 
 ## A teacher before a class
 
@@ -288,7 +290,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on.
+**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js), [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## People on foot in lanes without cars, over a square, before a sight, over the crossings of a real map
 
@@ -398,6 +400,7 @@ const rooms = { cut: 'z', at: [9], parts: [
 const rows = [
   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
   { does: 'pass', many: 12 }, // along the corridor
+  // { room: 'cafe', does: 'wait', line: [[2, 4], [6, 4]], serves: 25 }, a queue from its counter back
 ];
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
@@ -454,7 +457,7 @@ const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
 const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
 ```
 
-**Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## The people of a house made by a worker while the page is open
 
