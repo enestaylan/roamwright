@@ -5,8 +5,9 @@ import test from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
-import { flickersOf, flickersOfAll, rememberTogether } from '../tools/one-plane.mjs';
+import { bodiesOfFaces, flickersOf, flickersOfAll, rememberTogether } from '../tools/one-plane.mjs';
 
 const LEAST = 0.005; // square metres: a smaller piece nobody sees
 
@@ -126,4 +127,23 @@ test('nor have those that nobody walks into, whose windows have a slab for a sil
       file,
     );
   }
+});
+
+test('the edging of a pavement drawn a finger off a kerb does not lie in its top', () => {
+  const road = [[-10, 0], [-10, 6], [10, 6], [10, 0]], // prettier-ignore
+    ground = layGround({
+      heightAt: () => 0,
+      rect: { x0: -16, z0: -16, x1: 16, z1: 16 },
+      areas: [
+        { points: [[-10, -4], [-10, 0.02], [10, 0.02], [10, -4]], surface: 'flags', colour: 0xa7a49c, edge: { width: 0.1, colour: 0x8d857b } }, // prettier-ignore
+        { points: road, rise: -0.12, surface: 'asphalt', colour: 0x55555a, group: 'road', edge: false },
+      ],
+      kerbs: [{ line: road, group: 'road', width: 0.18, surface: 'granite', colour: 0xb7a597 }],
+    }),
+    finder = createPlaneFinder();
+  for (const { faces } of ground.tiles()) for (const body of bodiesOfFaces(faces, 'ground')) finder.add(body);
+  assert.deepEqual(
+    finder.find().filter(({ area, gap, normal }) => area > 0.01 && gap < 0.001 && normal[1] > 0.5),
+    [],
+  );
 });
