@@ -1,13 +1,21 @@
 /**
  * What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper
- * that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
+ * that comes down a wall and runs out over the floor, cameras, lamps on stands or hung from a grid.
  *
  * ```js
- * import { backdropSweep, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
+ * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ * import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
  *
  * const { board } = draftingTable(into, { tilt: 0.35 }); // a `drawnSheet` lies on it by that joint
  * frameEasel(into, { high: 2.2 });
  * backdropSweep(into, { wide: 2.7, paper: 0xdedbd4 });
+ * cameraBody(into, { bodyWidth: 0.08, length: 0.05, finder: false, grip: false }); // compact camera
+ * cameraBody(into, { length: 0.46, grip: false }); // long lens by a hide
+ * buildThing(into, 'studioCamera', { high: 1.45, live: true });
+ * buildThing(into, 'studioCamera', { high: 0.5, wide: 0.42, bodyWidth: 0.09, grip: false }); // tabletop
+ * buildThing(into, 'studioCamera', { high: 1.8, length: 0.5, finder: false }); // at a race
+ * softLight(into, { hung: true, high: 0.5, aim: -0.8 });
+ * softLight(into, { tube: 0.05, tall: 1.4, aim: 0, light: 0xaaddff });
  * softLight(into, { high: 2.1, aim: -0.5, lit: true });
  * ```
  *
@@ -23,6 +31,7 @@ import { drawnSheet } from './drawn-sheet.js';
 import { WOODEN } from './plank-top.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { writeShared } from './shared-corners.js';
+import { turnedAt } from './turned.js';
 import { timber } from './timber.js';
 
 /** A table whose board tilts, a rule across it on its cords and a sheet pinned to it. One sits at +z. Joints: `board`, the board's face; `place`. */
@@ -217,14 +226,16 @@ export const backdropSweep = definePart(
   },
 );
 
-/** A lamp in a box of cloth on a stand, turned down or up as told. Joint: `light`, the middle of its face. */
+/** A soft box or luminous tube on a stand or suspended from above. Joint: `light`, the middle of its face. */
 export const softLight = definePart(
   'softLight',
   {
     wide: [0.8, 0.1, 4, 'm'],
     tall: [null, 0.1, 4, 'm'], // null, as it is wide
     deep: [0.36, 0.03, 2, 'm'],
-    high: [2, 0.2, 8, 'm'], // of its middle
+    high: [2, 0.2, 8, 'm'], // distance of its middle from the floor, or down from its support if hung
+    hung: [false],
+    tube: [0, 0, 0.3, 'm'], // diameter of a tube lamp in place of the cloth box
     aim: [-0.4, -1.5, 1.5, 'radians'], // under 0, down
     foot: [0.48, 0.1, 2, 'm'], // how far its legs reach
     lit: [true],
@@ -236,7 +247,8 @@ export const softLight = definePart(
   (into, own) => {
     const { wide, deep, high, aim, foot, lit, cloth, light, unlit, metal } = own,
       tall = own.tall ?? wide,
-      head = standAt(own, [0, high, 0]).at.multiply(new Matrix4().makeRotationX(-aim)),
+      y = own.hung ? -high : high,
+      head = standAt(own, [0, y, 0]).at.multiply(new Matrix4().makeRotationX(-aim)),
       on = { ...own, at: head },
       ring = (share, z) =>
         [
@@ -245,68 +257,215 @@ export const softLight = definePart(
           [1, 1],
           [-1, 1],
         ].map(([a, b]) => [(a * wide * share) / 2, (b * tall * share) / 2, z]);
-    within(into, 'cloth', on, builder => {
-      const [back, front] = [ring(0.22, 0.02), ring(1, deep)],
-        corners = [],
-        triangles = [],
-        color = C(cloth);
-      for (let i = 0; i < 4; i++) {
-        const next = (i + 1) % 4,
-          [nx, ny] = [
-            [0, -1],
-            [1, 0],
-            [0, 1],
-            [-1, 0],
-          ][i];
-        for (const inner of [false, true]) {
-          const at = corners.length,
-            sign = inner ? -1 : 1;
-          for (const [x, y, z] of [back[i], back[next], front[next], front[i]])
-            corners.push([x, y, z, nx * sign, ny * sign, 0, inner ? 0.6 : 1]);
-          triangles.push(...(inner ? [at, at + 1, at + 2, at, at + 2, at + 3] : [at, at + 2, at + 1, at, at + 3, at + 2]));
-        }
-      }
-      writeShared(builder, corners, triangles, color);
-      for (let i = 0; i < 4; i++)
-        timber(
-          builder,
-          front[i],
-          front[(i + 1) % 4],
-          { wide: 0.03, thick: 0.03, ease: 0, step: Infinity, end: 1, across: [0, 0, 1] },
-          color,
+    if (own.tube) {
+      const radius = own.tube / 2;
+      within(into, lit ? 'glow' : 'cloth', on, builder =>
+        metalBench(builder, own, lit ? light : unlit).tube(
+          [
+            [0, -tall / 2, deep],
+            [0, tall / 2, deep],
+          ],
+          { thick: own.tube },
+        ),
+      );
+      within(into, 'iron', on, builder => {
+        const { tube } = metalBench(builder, own, metal);
+        tube(
+          [
+            [0, 0, -0.02],
+            [0, 0, deep],
+          ],
+          { thick: 0.024 },
         );
-    });
-    within(into, lit ? 'glow' : 'cloth', on, builder =>
-      builder.box(0, -tall / 2 + 0.01, deep - 0.012, wide - 0.02, tall - 0.02, 0.004, C(lit ? light : unlit)),
-    );
-    within(into, 'iron', on, builder =>
-      metalBench(builder, own, metal).tube(
-        [
-          [0, 0, -0.22],
-          [0, 0, 0.03],
-        ],
-        { thick: 0.13 },
-      ),
-    );
+        for (const sign of [-1, 1])
+          tube(
+            [
+              [0, (sign * tall) / 2, deep],
+              [0, sign * (tall / 2 + radius), deep],
+            ],
+            { thick: own.tube * 1.1 },
+          );
+      });
+    } else {
+      within(into, 'cloth', on, builder => {
+        const [back, front] = [ring(0.22, 0.02), ring(1, deep)],
+          corners = [],
+          triangles = [],
+          color = C(cloth);
+        for (let i = 0; i < 4; i++) {
+          const next = (i + 1) % 4,
+            [nx, ny] = [
+              [0, -1],
+              [1, 0],
+              [0, 1],
+              [-1, 0],
+            ][i];
+          for (const inner of [false, true]) {
+            const at = corners.length,
+              sign = inner ? -1 : 1;
+            for (const [x, y, z] of [back[i], back[next], front[next], front[i]])
+              corners.push([x, y, z, nx * sign, ny * sign, 0, inner ? 0.6 : 1]);
+            triangles.push(...(inner ? [at, at + 1, at + 2, at, at + 2, at + 3] : [at, at + 2, at + 1, at, at + 3, at + 2]));
+          }
+        }
+        writeShared(builder, corners, triangles, color);
+        for (let i = 0; i < 4; i++)
+          timber(
+            builder,
+            front[i],
+            front[(i + 1) % 4],
+            { wide: 0.03, thick: 0.03, ease: 0, step: Infinity, end: 1, across: [0, 0, 1] },
+            color,
+          );
+      });
+      within(into, lit ? 'glow' : 'cloth', on, builder =>
+        builder.box(0, -tall / 2 + 0.01, deep - 0.012, wide - 0.02, tall - 0.02, 0.004, C(lit ? light : unlit)),
+      );
+      within(into, 'iron', on, builder =>
+        metalBench(builder, own, metal).tube(
+          [
+            [0, 0, -0.22],
+            [0, 0, 0.03],
+          ],
+          { thick: 0.13 },
+        ),
+      );
+    }
     within(into, 'iron', own, builder => {
       const { tube } = metalBench(builder, own, metal),
         hub = Math.min(0.75, high * 0.36);
+      if (own.hung) {
+        tube(
+          [
+            [0, 0, 0],
+            [0, y, 0],
+          ],
+          { thick: 0.029 },
+        );
+        return;
+      }
       tube(
         [
-          [0, 0.12, -0.06],
-          [0, high - 0.05, -0.06],
+          [0, 0.12, 0],
+          [0, high, 0],
         ],
         { thick: 0.026 },
       );
       for (const turn of [0.3, 0.3 + (Math.PI * 2) / 3, 0.3 + (Math.PI * 4) / 3])
         tube(
           [
-            [0, hub, -0.06],
-            [Math.cos(turn) * foot, 0.012, -0.06 + Math.sin(turn) * foot],
+            [0, hub, 0],
+            [Math.cos(turn) * foot, 0.012, Math.sin(turn) * foot],
           ],
           { thick: 0.02 },
         );
     });
-    return { light: { ...standAt(own, [0, high, 0], wide), at: head.clone().multiply(new Matrix4().makeTranslation(0, 0, deep)) } };
+    return {
+      light: { ...standAt(own, [0, y, 0], own.tube || wide), at: head.clone().multiply(new Matrix4().makeTranslation(0, 0, deep)) },
+    };
+  },
+);
+
+/**
+ * A camera facing +z, from a bare body with a short lens to a studio camera with viewfinder and pan handle.
+ * Joints: `lens` on the front element and `shoe` for an accessory.
+ */
+export const cameraBody = definePart(
+  'cameraBody',
+  {
+    bodyWidth: [0.16, 0.04, 0.6, 'm'], // breadth of the body
+    length: [0.2, 0.02, 1.5, 'm'], // lens, ahead of the body
+    grip: [true],
+    finder: [true],
+    live: [false],
+    color: [0x222327],
+    glass: [0x263642],
+    tally: [0xeb4432],
+  },
+  (into, own) => {
+    const { bodyWidth: size, length, grip, finder, live, color, glass, tally, detail } = own,
+      half = size / 2,
+      axis = size * 0.81,
+      front = size * 0.62,
+      rim = size * 0.4,
+      shoe = size * (finder ? 2.18 : 1.32);
+    within(into, 'iron', own, builder => {
+      const { casing, tube } = metalBench(builder, own, color);
+      tube(
+        [
+          [0, 0, 0],
+          [0, size * 0.35, 0],
+        ],
+        { thick: Math.max(size * 0.91, own.fits?.wide ?? 0) },
+      );
+      casing([-half, size * 0.32, -size], [half, size * 1.32, front]);
+      const lens = new Matrix4().makeRotationX(Math.PI / 2).setPosition(0, axis, front);
+      // The focus rings stand proud of the barrel. Carry the hood beyond the front glass.
+      const profile = detail
+        ? [
+            [0.8, 0],
+            [0.8, 0.78],
+          ]
+        : [
+            [0.8, 0],
+            [0.8, 0.12],
+            [0.9, 0.14],
+            [0.9, 0.33],
+            [0.8, 0.35],
+            [0.8, 0.49],
+            [0.93, 0.5],
+            [0.93, 0.69],
+            [0.8, 0.7],
+            [0.8, 0.78],
+          ];
+      turnedAt(
+        builder,
+        lens,
+        [...profile, [1, 0.84], [1, 1], [0.9, 1], [0.78, 0.88]].map(([r, z]) => [rim * r, length * z]),
+        { sides: [20, 12, 8][detail] },
+        C(color),
+      );
+      if (finder) {
+        casing([-size * 0.1, size * 1.32, -size * 0.55], [size * 0.1, size * 1.54, -size * 0.35]);
+        casing([-size * 0.59, size * 1.47, -size * 0.61], [size * 0.59, size * 2.18, -size * 0.31]);
+      }
+      if (grip) {
+        tube(
+          [
+            [0, size * 0.2, 0],
+            [size * 0.87, size * 0.2, 0],
+            [size * 1.13, -size * 0.53, -size * 2.21],
+          ],
+          { thick: size * 0.1, bend: 0.03 },
+        );
+        tube(
+          [
+            [size * 1.13, -size * 0.53, -size * 2.21],
+            [size * 1.22, -size * 0.78, -size * 2.97],
+          ],
+          { thick: size * 0.19 },
+        );
+      }
+      if (!detail) {
+        casing([-half * 0.86, size * 0.44, -size * 1.33], [half * 0.86, size * 1.2, -size], { tone: 0.7 });
+        for (let i = 0; i < 6; i++) {
+          const z = size * (0.29 - i * 0.16);
+          casing([half, size * 0.56, z], [half + 0.004, size * 1.03, z + size * 0.07], { tone: 0.4 });
+        }
+      }
+    });
+    within(into, 'polished', own, builder => {
+      const { tube, casing } = metalBench(builder, own, glass);
+      tube(
+        [
+          [0, axis, front + length * 0.85],
+          [0, axis, front + length * 0.885],
+        ],
+        { thick: rim * 1.58 },
+      );
+      if (finder) casing([-half, size * 1.54, -size * 0.63], [half, size * 2.11, -size * 0.61]);
+    });
+    if (live) within(into, 'glow', own, builder => builder.box(0, size * 1.24, front + 0.002, size * 0.24, size * 0.08, 0.004, C(tally)));
+    return { lens: standAt(own, [0, axis, front + length * 0.885]), shoe: standAt(own, [0, shoe, finder ? -size * 0.45 : 0]) };
   },
 );

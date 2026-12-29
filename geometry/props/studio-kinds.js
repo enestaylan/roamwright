@@ -7,7 +7,8 @@
  */
 import { cardModel } from './card-models.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from './exhibit-parts.js';
-import { backdropSweep, draftingTable, frameEasel, softLight } from './studio-parts.js';
+import { splayedLegs } from './fire-parts.js';
+import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from './studio-parts.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
 import { onWall } from './spread.js';
@@ -34,8 +35,38 @@ export const STUDIO = {
     bars: false,
     recipe: { sweep: { part: backdropSweep } },
   },
+  studioCamera: {
+    title: 'Camera on a tripod',
+    usual: { wide: 1, high: 1.38 },
+    takesRoom: ({ wide = 1, high = 1.38, bodyWidth = 0.16, length = 0.2 }) => {
+      const back = Math.max(wide / 2, bodyWidth * 3.1);
+      return {
+        wide: Math.max(wide, bodyWidth * 2.7),
+        deep: back + Math.max(wide / 2, bodyWidth * 0.62 + length),
+        back,
+        high: high + bodyWidth * 2.18,
+      };
+    },
+    recipe: {
+      legs: { part: splayedLegs, head: 0.1, thick: 0.034, color: 0x25262a },
+      camera: { part: cameraBody, on: 'legs.top' },
+    },
+  },
   softLight: {
-    takesRoom: ({ wide = 0.8, high = 2 }) => ({ wide: wide + 0.14, deep: 1.08, high: high + 0.4 }),
+    takesRoom: ({ wide = 0.8, high = 2, tall, tube = 0, deep = 0.36, foot = 0.48, aim = -0.4, hung = false }) => {
+      const reach = hung ? 0 : foot + 0.01,
+        half = ((tall ?? wide) + tube) / 2,
+        along = Math.cos(aim),
+        across = Math.abs(Math.sin(aim)),
+        back = Math.max(reach, 0.23, half * across - deep * along + tube / 2),
+        front = Math.max(reach, half * across + deep * along + tube / 2);
+      return {
+        wide: Math.max(tube ? tube * 1.1 : wide + 0.04, reach * 2),
+        deep: back + front,
+        back,
+        high: high + half * along + deep * across,
+      };
+    },
     title: 'Lamp in a soft box',
     recipe: { lamp: { part: softLight } },
   },

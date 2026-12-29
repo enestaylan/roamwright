@@ -255,7 +255,7 @@ test('FF has all 26 teaching numbers and the media lab on the right floors', () 
     const { told, storey } = building.rooms[id];
     assert.equal(storey, sign.includes('B') ? 0 : sign[3] === 'Z' ? 1 : 1 + Number(sign[3]), sign);
     assert.equal(told.doors[0].sign, sign);
-    if (FF_STUDIOS.includes(sign)) assert.match(told.use, /Studio$|^pottery$/, sign);
+    if (FF_STUDIOS.includes(sign)) assert.match(told.serves ?? told.use, /Studio$/, sign);
     if (FF_HALLS.includes(sign)) assert.equal(told.hall.kind, 'auditorium', sign);
     if (FF_CLASSES.includes(sign)) assert.equal(told.serves, 'classroom', sign);
     if (FF_LABS.includes(sign)) assert.equal(told.serves ?? told.use, 'computerRoom', sign);
@@ -264,6 +264,54 @@ test('FF has all 26 teaching numbers and the media lab on the right floors', () 
   assert.ok(ground.some(room => room.told.serves === 'gallery'));
   assert.ok(ground.some(room => room.told.use === 'cafe' && room.told.raised));
   assert.equal(building.rooms.filter(room => room.told.use === 'washroom').length, 3);
+});
+
+test('the two FF production studios keep their double doors and centre aisles free', () => {
+  const building = readBuilding(ff);
+  for (const [id, sign] of signsOf(building)) {
+    if (!['FFB-008', 'FF-B11'].includes(sign)) continue;
+    const room = building.rooms[id],
+      floor = floorOf(building, room),
+      door = building.doors.find(d => d.a === id || d.b === id),
+      { fits, lamps, solids, seats } = fitRoom(building, room, floor, { isMarked: true }),
+      parts = fits.flatMap(f => f.marks),
+      count = name => parts.filter(p => p.name === name).length,
+      video = sign === 'FFB-008';
+    assert.equal(count('studioCamera'), video ? 2 : 1);
+    assert.ok(count('doorCurtain') >= 2);
+    assert.equal(door.wide, 1.6);
+    if (video) {
+      assert.equal(room.lamps, null);
+      assert.equal(count('spotRail'), 7);
+      assert.equal(lamps.length, 26);
+      assert.ok(lamps.every(lamp => lamp.y - room.y > 2.4 && lamp.y - room.y < room.ceiling.high));
+      assert.equal(count('mixingDesk'), 2);
+      assert.equal(count('computerPlace'), 2);
+      assert.ok(parts.filter(p => p.name === 'softLight' && p.told.tube).length >= 10);
+    } else {
+      assert.equal(count('rollScreen'), 1);
+      assert.equal(count('hungProjector'), 1);
+      assert.equal(count('backdrop'), 1);
+      assert.equal(count('tabletChair'), 18);
+      // Bags can take a chair out of use. Leave room for the afternoon class.
+      assert.ok(seats.filter(s => s.thing === 'tabletChair').length >= 12);
+    }
+    const clear = (x, z, half) => {
+      for (const dx of [-half, 0, half])
+        for (const dz of [-half, 0, half]) {
+          assert.ok(
+            floor.some(part => insidePolygon(part, x + dx, z + dz)),
+            sign,
+          );
+          assert.ok(!solids.some(s => insidePolygon(s.points, x + dx, z + dz)), sign + ' blocked at ' + [x + dx, z + dz]);
+        }
+    };
+    for (let step = 1; step <= 21; step++) clear(door.x, door.z + (video ? -1 : 1) * step * 0.58, 0.45);
+    for (const row of SOUTH_INDOORS.ff.filter(row => !row.storey && row.room === room.name)) {
+      for (const [x, z] of row.spots ?? []) clear(x, z, 0.24);
+    }
+  }
+  assert.ok(building.rooms.some(r => !r.storey && r.told.use === 'pottery'));
 });
 
 test('FF exhibits stand clear of visitors and the entrance under three lit tracks', () => {
@@ -357,6 +405,8 @@ test('FF alternates classrooms, labs and auditoria and keeps the jury studio wor
   assert.equal(busy([...FF_CLASSES, ...FF_HALLS, ...FF_LABS], 13), 0);
   assert.equal(busy(FF_STUDIOS, 10), 5);
   assert.equal(busy(FF_STUDIOS, 15), 5);
+  assert.ok(lessons.get('FFB-008')(10) > 2 && lessons.get('FFB-008')(15) === 0);
+  assert.ok(lessons.get('FF-B11')(15) > 2 && lessons.get('FF-B11')(10) === 0);
   assert.ok(lessons.get('FF-107')(22) > 0);
 });
 

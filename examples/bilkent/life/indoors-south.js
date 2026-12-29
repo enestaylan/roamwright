@@ -103,9 +103,23 @@ export const SOUTH_INDOORS = {
     studio(1, 'north3', 0.6, open(8.5, 12.5)),
     { storey: 1, does: 'pass', many: 14 },
     { room: 'north2', does: 'work', hours: open(10, 17), seats: ['swivelChair'], many: 2 },
-    { room: 'north1', does: { listen: 1 }, works: 'make', seats: ['throwingWheel', 'stool'], share: 0.4, hours: open(8.5, 12.5) },
-    { room: 'north1', does: 'make', seats: ['workBench'], share: 0.7, hours: open(8.5, 12.5) },
-    { room: 'studio1', does: 'make', share: 0.7, hours: open(13.5, 18) },
+    // Two cameras, one performer and a crew at the sound and editing desks.
+    {
+      room: 'north1',
+      does: 'look',
+      minutes: [20, 50],
+      spots: [
+        [3.04, -0.92, 2.56],
+        [8.38, 0.6, -2.98],
+      ],
+      many: 2,
+      hours: open(8.5, 12.5),
+    },
+    { room: 'north1', does: 'make', spots: [[7.21, -7.13, 0]], many: 1, hours: open(8.5, 12.5) },
+    { room: 'north1', does: 'work', seats: ['swivelChair'], many: 3, hours: open(8.5, 12.5) },
+    { room: 'studio1', does: { listen: 1 }, seats: ['tabletChair'], share: 0.46, hours: open(13.5, 18) },
+    { room: 'studio1', does: 'work', seats: ['swivelChair'], many: 2, hours: open(13.5, 18) },
+    { room: 'studio3', does: 'make', seats: ['workBench'], many: 2, hours: open(8.5, 12.5) },
     { room: 'east1', does: 'make', share: 0.7, hours: CLASS },
     // Three of six classrooms and one or two of the three auditoria have a lecture in each period.
     { room: 'north3', ...taughtBy(0), share: 0.57, hours: heldAt([0, 1, 5, 7]) },

@@ -366,6 +366,20 @@ lights the room from each lamp on the track. `bakedLight` takes a joint name (`j
 `colour`, `power` per bulb, `range` in metres and the fraction shining `down` from 0 to 1. A joint can be a single
 place or a list. The lights go into the room bake when its fittings are built.
 
+A `studioCamera` points along +z. Its `splayedLegs` take the tripod height (`high`) and spread (`wide`).
+The `cameraBody` on their `top` takes `bodyWidth`, lens `length`, a `grip`, a `finder` and a `live` tally light.
+Use its `lens` to line up a shot or attach a microphone to its `shoe`. A `softLight` can hang from above
+(`hung: true`, `high` metres down from the fixing) or carry a luminous `tube` of a given diameter in place
+of the box. Give it `tall` for the length and `aim: 0` for an upright tube.
+
+```js
+const shoot = [
+  { thing: 'studioCamera', high: 1.4, length: 0.23, live: true, places: [[3, 2, 0]] },
+  { thing: 'softLight', y: 4, high: 0.6, hung: true, bars: false, bakedLight: { joint: 'light' }, places: [[2, 2, 0.4]] },
+  { thing: 'softLight', tube: 0.05, high: 1.5, tall: 1.1, aim: 0, light: 0x99ccee, places: [[3, 6, Math.PI]] },
+];
+```
+
 **Things that belong together** are set down as one by `geometry/rooms/furniture-groups.js`: `lounge`, `studyTables`, `seatedRound`, `porterDesk`, and `coffeeHouse` as a use; `terrace` gives tables under parasols before a house, as rows for its `things` and its `parasols`. Benches along a wall leave a passage to the wall opposite; a potted plant bars the way only by its pot.
 
 **A lamp's `light` is a strength** (a small flame's is 0.3), its colour is `tint`: a strength over 200 is refused as a colour set in the wrong place, for it would burn the whole hall white. By day the lamps of a room where no window's light reaches burn on, the others are out.

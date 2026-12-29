@@ -26,7 +26,7 @@ import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geom
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
 import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
 import { ballHoop, courtNet, playTable, wallBars } from '../geometry/props/sport-parts.js';
-import { draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
+import { cameraBody, draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { benchVice, kiln, workBench } from '../geometry/props/workshop-parts.js';
@@ -447,4 +447,33 @@ test('a caged rack keeps the retaining bars outside the balls and within its foo
     { deep } = roomOf(THINGS.ballRack, options);
   assert.ok(drawn > boundsOf(ballRack, { ...options, caged: false }).drawn);
   for (const edge of [-low[2], high[2]]) assert.ok(edge > options.ball / 2 && edge <= deep / 2 + 1e-6);
+});
+
+test('camera lenses stay on the tripod axis and their shoes on top at each distance', () => {
+  for (const detail of [0, 1, 2]) {
+    for (const [bodyWidth, length, finder, grip] of [
+      [0.08, 0.05, false, false],
+      [0.16, 0.2, true, true],
+      [0.14, 0.46, true, false],
+    ]) {
+      const options = { bodyWidth, length, finder, grip, detail };
+      const { low, high, joints } = boundsOf(cameraBody, options);
+      assert.ok(near(at(joints.shoe).y, high[1]) && near(high[2], bodyWidth * 0.62 + length));
+      assert.ok(at(joints.lens).z < high[2] && at(joints.lens).z > high[2] - length * 0.2);
+      assert.ok(grip ? low[1] < 0 : near(low[1], 0));
+      const { camera, legs } = buildThing(new GB(), 'studioCamera', { ...options, high: 1.45 });
+      assert.ok(near(at(legs.top).y, 1.45));
+      assert.ok(at(camera.lens).distanceTo(at(joints.lens).add(at(legs.top))) < 1e-6);
+    }
+  }
+});
+
+test('a soft box hangs from its fixing and a tube stands upright on its feet', () => {
+  for (const detail of [0, 1, 2]) {
+    const hung = boundsOf(softLight, { hung: true, high: 0.55, aim: -0.7, detail }),
+      tube = boundsOf(softLight, { tube: 0.05, tall: 1.4, high: 1.5, aim: 0, deep: 0.17, foot: 0.26, detail });
+    assert.ok(near(hung.high[1], 0) && hung.low[1] > -1.3 && at(hung.joints.light).y < -0.55);
+    assert.ok(near(tube.low[1], 0, 0.015) && near(tube.high[1], 2.225));
+    assert.ok(near(at(tube.joints.light).z, 0.17) && near(at(tube.joints.light).y, 1.5));
+  }
 });

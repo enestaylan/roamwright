@@ -7,7 +7,7 @@
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
-import { MEDIA_LAB } from '../data/ff-media.js';
+import { MEDIA_LAB, SCREENING, VIDEO } from '../data/ff-media.js';
 import { terrace } from '../around/ff-terrace.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS, STUDIO_PASSAGE } from '../dress.js';
 import {
@@ -299,13 +299,13 @@ export default {
       rooms: roomsTold(
         WALLS,
         {
-          north1: { use: 'pottery' },
+          north1: VIDEO,
           north2: MEDIA_LAB,
           north3: NORTH_AUDITORIUM,
           north4: { use: 'modelShop' },
           film: WEST_AUDITORIUM,
           cafe: { use: 'supplyRoom', floor: BARE },
-          studio1: { use: 'sculptureStudio' },
+          studio1: SCREENING,
           studio2: { use: 'printShop' },
           studio3: { use: 'pottery' },
           south1: { use: 'photoStudio' },
@@ -626,7 +626,9 @@ export const views = [
   { name: 'coffee house', eye: [6.6, 1.6, 20.4], look: [13, 1.2, 14.6] },
   { name: 'terrace', eye: [25.4, 1.8, 30], look: [15, 1.2, 40] },
   { name: 'round roof', eye: [34, 1.4, 48], look: [20, 1.6, 34] },
-  { name: 'pottery', eye: [8, -2.4, 4.4], look: [2, -3.2, -8] },
+  { name: 'video studio', eye: [4.03, -2.54, -0.65], look: [6.9, -2.5, -6.63] },
+  { name: 'screening', eye: [20, -2.43, 14.23], look: [20, -2.17, 23] },
+  { name: 'pottery', eye: [35.7, -2.4, 9.06], look: [35.4, -3.2, 18] },
   { name: 'painting studio', eye: [2, 9.9, 4.4], look: [12, 9.1, -8] },
 ];
 
@@ -643,12 +645,13 @@ export const place = {
 export const known = [
   'outline, the two roofs, the doors in the inner corner and the door on the east (map)',
   'the round loggia of tall thin columns with a ring of a balcony; five bent steps of dark andesite, a landing of setts, four more, then six or seven to the door; green rails; black doors of glass in a row 6 m wide',
-  'the hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; 26 teaching room numbers and their floors, and the Media Archaeology Lab in FFB-007',
+  'the hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; 26 teaching room numbers and their floors, the Media Archaeology Lab in FFB-007, and the two production studios in FFB-008 and FF-B11',
   'beige walls, upright pairs of windows, a dark eave under red tiles, blind panels and a tall strip of glass on the south',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
   'the partitions, seats and room positions, the uses of 201 and 202, and the rooms outside the directory',
+  'the arrangement of the editing desks, and the workroom furniture beside the screening in FF-B11',
   'the door from the upper hall to the balcony',
   'how many columns, their height, how the roof of the loggia ends',
   'that the coffee house opens on the round roof on the south-east, and what stands under it',

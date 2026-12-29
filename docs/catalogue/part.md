@@ -6028,14 +6028,22 @@ scene.add(createPerson(words, todaysPeople()).group);
 
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
-`draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
+`draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, cameras, lamps on stands or hung from a grid.
 
 ```js
-import { backdropSweep, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from 'roamwright/geometry/props/studio-parts.js';
 
 const { board } = draftingTable(into, { tilt: 0.35 }); // a `drawnSheet` lies on it by that joint
 frameEasel(into, { high: 2.2 });
 backdropSweep(into, { wide: 2.7, paper: 0xdedbd4 });
+cameraBody(into, { bodyWidth: 0.08, length: 0.05, finder: false, grip: false }); // compact camera
+cameraBody(into, { length: 0.46, grip: false }); // long lens by a hide
+buildThing(into, 'studioCamera', { high: 1.45, live: true });
+buildThing(into, 'studioCamera', { high: 0.5, wide: 0.42, bodyWidth: 0.09, grip: false }); // tabletop
+buildThing(into, 'studioCamera', { high: 1.8, length: 0.5, finder: false }); // at a race
+softLight(into, { hung: true, high: 0.5, aim: -0.8 });
+softLight(into, { tube: 0.05, tall: 1.4, aim: 0, light: 0xaaddff });
 softLight(into, { high: 2.1, aim: -0.5, lit: true });
 ```
 
