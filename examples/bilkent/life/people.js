@@ -20,17 +20,14 @@ const CLOTHES = [
   ...[0x6f8aa8, 0xa7b7c9, 0xc9b7a0, 0xb5a78f, 0x7d2f34, 0x55705a, 0x4a5240, 0xb98a3a, 0x7a4b38, 0x5b4a63, 0xc99a9c, 0x3c7078],
 ];
 // (the whole page has one season)
+const wearsHeadscarf = ({ wears }) => wears.some(({ cut }) => cut === 'headscarf');
 const DRESS = {
-  looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }),
-  ...{ characters: STAFF_LOOKS, city: 'turkish', seconds: STUDENT_SECONDS },
-};
-// the few headscarves of the campus are out of doors
-const IN_THE_HOUSES = {
-  ...DRESS,
+  // the few headscarves of the campus are out of doors
   looks: wardrobeOf({
     ...{ season: 'warm', city: 'turkish' },
-    looks: STUDENT_LOOKS.filter(({ wears }) => !wears.some(({ cut }) => cut === 'headscarf')),
+    looks: STUDENT_LOOKS.map(look => (wearsHeadscarf(look) ? { ...look, onlyOutside: true } : look)),
   }),
+  ...{ characters: STAFF_LOOKS, city: 'turkish', seconds: STUDENT_SECONDS },
 };
 
 /**
@@ -60,7 +57,7 @@ export function peopleOf(name, plan, hour, which = 0) {
     rows = Array.isArray(told?.[0]) ? told[which] : told;
   return rows
     ? {
-        ...{ clothes: CLOTHES, createCrowds: dressedPeople(IN_THE_HOUSES) },
+        ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
         movers: () => houseMovers({ plan, rows, usual: name in SOUTH_INDOORS ? USUALLY : undefined, hour, seed: 7 }),
       }
     : false;

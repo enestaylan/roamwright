@@ -158,8 +158,14 @@ export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city,
       for (let i = 0; i < Math.max(1, Math.round(weight * PARTS)); i++) (byRole[role] ??= []).push(name);
   // whoever plays a part nobody here has is dressed as those who walk
   byRole.other = byRole.walk ?? looks.map(({ name }) => name);
+  // and of each part those who may be met in a house too, where that is not everybody
+  const outside = new Set(looks.filter(({ onlyOutside }) => onlyOutside).map(({ name }) => name));
+  for (const [role, names] of outside.size ? Object.entries(byRole) : []) {
+    const within = names.filter(name => !outside.has(name));
+    if (within.length) byRole[`${role} indoors`] = within;
+  }
   return {
-    looks: looks.map(({ name, does, met: _met, weight: _weight, ...look }) => [
+    looks: looks.map(({ name, does, met: _met, weight: _weight, onlyOutside: _only, ...look }) => [
       name,
       {
         person: {},

@@ -132,3 +132,22 @@ test('who is told a look by its name has that, and works in the street by their 
   assert.ok(!STREET_TRADES.some(({ name }) => name === named({ role: 'walk', look: 'nobody here' })));
   assert.throws(() => tradesOf('juggler'), /Unknown trade/);
 });
+
+test('a look met only out of doors is on nobody who is in a room, whatever they do there', () => {
+  const { looks, byRole } = todaysCrowd({ looks: TODAY_LOOKS.map(look => ({ ...look, onlyOutside: look.does.includes('phone') })) }),
+    outside = new Set(TODAY_LOOKS.filter(({ does }) => does.includes('phone')).map(({ name }) => name)),
+    place = createCrowdDresser({ looks, byRole }).dress({ kind: 'city' }),
+    worn = member =>
+      Array.from({ length: 400 }, (_, i) => looks[place.lookOf(member, i, (index, _salt, list) => list[index % list.length])][0]);
+  for (const role of ['walk', 'sit', 'talk', 'draw'])
+    assert.ok(
+      worn({ role, inRoom: true }).every(name => !outside.has(name)),
+      role,
+    );
+  assert.ok(worn({ role: 'phone' }).every(name => outside.has(name)));
+  const same = todaysCrowd().byRole;
+  assert.ok(
+    Object.keys(same).every(role => !role.endsWith('indoors')),
+    'nothing is told twice where all are met everywhere',
+  );
+});

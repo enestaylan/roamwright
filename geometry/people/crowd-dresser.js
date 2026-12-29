@@ -71,7 +71,7 @@ export const lookSeed = index => 481 + index * 29;
 /**
  * What a crowd's members are dressed by.
  * @typedef {object} CrowdDress
- * @property {(member: { role?: string, held?: any }, index: number, pick: (index: number, salt: number, list: number[]) => number) => number} lookOf
+ * @property {(member: { role?: string, held?: any, inRoom?: boolean }, index: number, pick: (index: number, salt: number, list: number[]) => number) => number} lookOf
  *   A member's look, by its place in the table.
  * @property {{ skins?: number[], hair?: number[], second?: number[] }} palette Its people's own colours; what is left out is the crowd's.
  * @property {boolean} [manyArmed] Whether they have more than two arms, whose bones take a second row of the pose texture.
@@ -83,7 +83,7 @@ export const lookSeed = index => 481 + index * 29;
  * @param {object} options
  * @param {Array<[string, object]>} options.looks The looks, each `[name, figureLookSpec]`; it is copied, and the copy grows.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world.
- * @param {Record<string, string[]>} [options.byRole=DEFAULT_CROWD_ROLES] Civilians' looks by the part they play, with `other`.
+ * @param {Record<string, string[]>} [options.byRole=DEFAULT_CROWD_ROLES] Civilians' looks by the part they play, with `other`; `'sit indoors'` and the like for whoever is in a room, where those differ.
  * @param {string} [options.bearer=DEFAULT_CROWD_BEARER] The bearer's look where a people has none of its own.
  * @param {((group: object, member: object, index: number, pick: Function) => number) | null} [options.pickLook=null] Picks a member's look in
  *   place of the peoples' rows.
@@ -146,7 +146,9 @@ export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES,
       // (one of whom a look is told has that, where there is such a one)
       lookOf: (member, index, pick) => {
         if (member.held) return indexOf(bearing);
-        return at.has(member.look) ? indexOf(member.look) : pick(index, 38, (byPart.get(member.role) ?? others)());
+        if (at.has(member.look)) return indexOf(member.look);
+        const within = role => (member.inRoom ? byPart.get(`${role} indoors`) : undefined);
+        return pick(index, 38, (within(member.role) ?? byPart.get(member.role) ?? within('other') ?? others)());
       },
       palette: colours(own, worn),
       manyArmed,
