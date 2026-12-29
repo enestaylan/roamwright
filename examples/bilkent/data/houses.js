@@ -243,8 +243,8 @@ export const HOUSES = [
     file: 'sports-hall',
     name: 'Merkez Spor Salonu',
     y: 10.1,
-    storeys: [4.2, 5.3],
-    colour: 0x86805f,
+    storeys: [4.2, 4.3, 3.7],
+    colour: 0x9f9689,
     line: '-87.2,250.9 -89.5,292.1 -45,294.6 -42.7,253.4',
   },
   {

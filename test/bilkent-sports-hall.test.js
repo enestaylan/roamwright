@@ -1,0 +1,68 @@
+// The court is a single tall room. The gallery and the gym have a lower roof along its east side.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import plan, { around } from '../examples/bilkent/buildings/sports-hall.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+
+const hall = readBuilding({ ...plan, at: [0, 0], turn: 0, y: 0 });
+const slabs = buildingSolids(hall).filter(s => s.floor);
+const levels = (x, z) =>
+  slabs
+    .filter(s => insidePolygon(s.points, x, z))
+    .map(s => s.y1)
+    .sort((a, b) => a - b);
+
+test('the court is clear to its high roof and the plant stands on the two different roof levels', () => {
+  const court = hall.cells.find(c => c.rooms[0].name === 'court');
+  const { lamps } = buildCell(hall, court);
+  assert.ok(lamps.length && lamps.every(l => l.y > hall.top - 1));
+  assert.deepEqual(levels(13, 20.6), [0, hall.top]);
+  const [ground, gallery, low] = levels(27.6, 19);
+  assert.equal(ground, 0);
+  assert.equal(gallery, 4.2);
+  assert.ok(hall.top - low > 3);
+  const house = HOUSES.find(h => h.file === 'sports-hall');
+  assert.ok(Math.abs(house.storeys.reduce((a, h) => a + h, 0) - hall.top) < 0.001);
+  const vents = around.things.filter(t => t.thing === 'ventHood' || t.thing === 'roofUnit');
+  for (const t of vents) for (const [x, z] of t.places) assert.equal(levels(x, z).at(-1), t.y);
+  assert.ok(vents.some(t => t.y === low && t.y + t.high > hall.top));
+});
+
+test('the four west grids lie between piers and no drain runs across a pane', () => {
+  const wall = hall.fronts.find(f => f.from[0] === 0 && f.to[0] === 0);
+  const pitch = wall.length / 4;
+  assert.equal(wall.holes.length, 4);
+  const pipes = around.things.filter(t => t.thing === 'drainpipe').flatMap(t => t.places);
+  for (const [i, h] of wall.holes.entries()) {
+    assert.deepEqual(h.panes, [6, 2]);
+    assert.ok(h.v0 > 5 && h.v1 - h.v0 > 2);
+    assert.ok(h.u0 > i * pitch + wall.words.piers.width / 2 && h.u1 < (i + 1) * pitch - wall.words.piers.width / 2);
+    assert.ok(pipes.every(([x, z]) => x !== 0 || z + 0.06 < h.u0 || z - 0.06 > h.u1));
+  }
+});
+
+test('the four east doors open on the correct side of the street level with rails along each flight', () => {
+  const doors = hall.doors.filter(d => d.isOuter && !d.barred);
+  assert.equal(doors.length, 4);
+  for (const door of doors) {
+    const level = [...around.decks, ...around.areaways].find(a => insidePolygon(a.outline, door.x + door.nx, door.z + door.nz));
+    assert.equal(level.y, door.y);
+  }
+  for (const flight of around.flights) assert.ok(flight.rail.at.length >= 2);
+});
+
+test('each full-height bay fits between partitions and the upper bench rests on its level paving', () => {
+  const east = hall.fronts.find(f => f.from[0] === 44.6 && f.to[0] === 44.6);
+  const bays = east.holes.filter(h => h.kind === 'window' && h.storey === 1);
+  assert.equal(bays.length, 4);
+  assert.ok(bays.every(h => h.u1 - h.u0 > 4 && h.v1 - h.v0 > 3.6));
+  const bench = around.things.find(t => t.thing === 'slattedBench');
+  const seat = bench.places[0];
+  const apron = around.aprons.find(a => insidePolygon(a.outline, seat.x, seat.z));
+  assert.equal(apron.y, seat.y);
+  for (const side of [-1, 1]) assert.ok(insidePolygon(apron.outline, seat.x, seat.z + side * 0.93));
+});
