@@ -87,5 +87,5 @@ export const BEASTS = [
   { kind: 'cat', coat: 0xf4eee4, places: [{ x: 40.4, z: -98.2, yaw: 2.6, rest: 'lie', seconds: 150 }, { x: 42.8, z: -95.4, yaw: 0.6, rest: 'sit', seconds: 60 }] },
   { kind: STREET_DOG, places: [{ x: -53.9, z: 21.4, yaw: 1.35, rest: 'lie' }] },
   { kind: STREET_DOG, places: [{ x: -55.3, z: 24.3, yaw: 2.5, rest: 'side' }] },
-  { kind: STREET_DOG, places: [{ x: -38.5, z: 4.1, yaw: 0.2, rest: 'curl' }] },
+  { kind: STREET_DOG, places: [{ x: -38.5, z: 4.1, yaw: 3.3, rest: 'curl' }] },
 ]; // prettier-ignore

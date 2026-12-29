@@ -53,9 +53,9 @@ const CROUCH = 0, // the channels of a canine's bearing, each eased towards its 
   // on its side: how far it is rolled over, how high its root then is against its shoulders' breadth, how far its neck and its tail come down to the
   // ground and its neck is bowed, radians, how far ahead its feet are and how far the upper ones come down, in lengths of the leg
   ASLEEP = { roll: 1.6, high: 1.68, neck: 0.25, bow: 0.1, tail: 0.1, fore: 0.42, hind: 0.2, down: 0.1 },
-  // curled up: how far the forehand and the quarters are each bent round, how far it leans over, how far the neck goes round and down and the head on, and
-  // each joint of the tail round, radians, and how far it sinks, in leg lengths
-  CURLED = { bend: 1.08, roll: -0.05, neck: 1.95, bow: 1.25, tail: 0.6, falls: 0.35, sinks: 0.02, fore: 0.4, hind: 0.1, paws: 0.55 },
+  // curled up: how far the forehand and the quarters are each bent round, how far it leans over, how far the neck goes round and down, each joint of the tail
+  // round, how far that hangs, how high its forepaws are and how far its forelegs are turned under its chin; radians, and leg lengths
+  CURLED = { bend: 1.08, roll: -0.05, neck: 1.95, bow: 1.25, tail: 0.6, falls: 0.35, high: 0.13, arms: 0.7 },
   BACK_OVER_ROOT = 0.2, // how far the top of the back is over the body's root, in leg lengths
   NOSE_LIFT = 0.004, // how far the nose goes up as it works, in leg lengths
   EYES_LEAD = 0.55, // how much of what the head has still to turn the eyes are ahead of it
@@ -63,6 +63,7 @@ const CROUCH = 0, // the channels of a canine's bearing, each eased towards its 
   _want = new Float32Array(CHANNELS),
   _over = new Quaternion(),
   AHEAD = new Vector3(0, 0, 1),
+  UP = new Vector3(0, 1, 0),
   _manner = restingManner(),
   _frame = { x: 0, y: 0, z: 0, yaw: 0, s: 1, ground: null };
 
@@ -192,7 +193,7 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
   manner.pitch = tip + 0.1 * state[CROUCH] * (1 - limp) - 0.3 * reach - LYING.pitch * lie * (1 - laid);
   manner.dy =
     -0.26 * legLength * state[CROUCH] -
-    (floor + (LYING.sinks + CURLED.sinks * curl) * legLength) * lie -
+    (floor + LYING.sinks * legLength) * lie -
     (sy * Math.cos(tip) - sz * Math.sin(tip) - sy) -
     (a.cur ? a.cur[6] : 0);
   // on its back: turned over about its root, which comes down to the back's height over its root, so the back lies on the ground
@@ -213,7 +214,6 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
   manner.dz -= 0.1 * legLength * stretching;
   manner.chest = -0.22 * reach + 0.1 * Math.sin(t * 29) * worry - 0.006 * breath + 0.1 * stretching;
   manner.hips = 0.2 * reach;
-  manner.bend = over * CURLED.bend * curl;
   manner.roll += over * CURLED.roll * curl;
   const rootY = joints[0][1] + manner.dy,
     rootZ = joints[0][2] + manner.dz;
@@ -224,13 +224,10 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
       // the leg's pivot as the body will carry it
       oy = joints[rigLeg.bone][1] - joints[0][1],
       oz = joints[rigLeg.bone][2] - joints[0][2],
-      round = joints[rigLeg.bone][2] - joints[hind ? BONE.hips : BONE.chest][2], // how far from where its girdle is bent round
       py = rootY + oy * Math.cos(manner.pitch) - oz * Math.sin(manner.pitch),
-      pz = rootZ + oy * Math.sin(manner.pitch) + (oz - round * (1 - Math.cos(manner.bend))) * Math.cos(manner.pitch),
+      pz = rootZ + oy * Math.sin(manner.pitch) + oz * Math.cos(manner.pitch),
       len = rigLeg.len[0] + rigLeg.len[1] + rigLeg.len[2],
-      odd = k % 2 ? 1 : -1,
-      // where the girdle is bent round, the leg stands under it still
-      aside = (Math.sin(manner.bend) * Math.abs(round) + over * curl * (hind ? CURLED.hind : CURLED.fore) * legLength) * odd;
+      odd = k % 2 ? 1 : -1;
     leg.w = leg.out = 0;
     // sitting, the hocks rest on the ground just behind the hips with the paws tucked ahead of them; lying, paws stretch further forward
     const up = hind && k === (habit.side > 0 ? 3 : 2) ? scratching : 0,
@@ -243,9 +240,9 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
         pz + (0.19 + 0.12 * sit) * legLength + odd * 0.02 * legLength,
         -1.3,
         0,
-        (0.1 + 0.03 * sit) * legLength + aside,
+        (0.1 + 0.03 * sit) * legLength,
       );
-    else hold(leg, lie * (1 - laid), 0, pz + (LYING.paws - CURLED.paws * curl) * legLength + odd * 0.03 * legLength, -1.3, 0, aside);
+    else hold(leg, lie * (1 - laid), CURLED.high * curl * legLength, pz + LYING.paws * legLength + odd * 0.03 * legLength, -1.3, 0);
     // asleep on its side: every leg loose ahead of the belly, the two upper ones hanging down over the others
     hold(
       leg,
@@ -288,6 +285,12 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
   frame.s = a.group.scale.y;
   frame.ground = free && !dead && !supine ? ground : null;
   stepRig(rig, frame, dt, manner);
+  if (curl > 0) {
+    // bent round to a side: the forehand and the quarters each turned under it, and their legs with them
+    bones[BONE.chest].quaternion.premultiply(_over.setFromAxisAngle(UP, over * CURLED.bend * curl));
+    bones[BONE.hips].quaternion.premultiply(_over.setFromAxisAngle(UP, -over * CURLED.bend * curl));
+    for (const k of [0, 1]) bones[LEGS[k]].quaternion.premultiply(_over.setFromAxisAngle(UP, over * CURLED.arms * curl));
+  }
   if (laid > 0) {
     // it goes over about its own length, which comes to lie half its breadth over the ground
     const [root] = bones;
