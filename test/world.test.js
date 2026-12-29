@@ -491,7 +491,7 @@ test('a wrong option is told in one line, before anything is made', async () => 
   );
   await wrong(
     { roads: [{ name: 'Mill road', line, of: 'cobbles' }] },
-    /roads\[0\] \("Mill road"\): there is no field "of", only: line, name, width, surface/,
+    /roads\[0\] \("Mill road"\): there is no field "of", only: line, name, width, surface, riser/,
   );
   await wrong(
     { houses: [{ x: 0, z: 9, stories: 3 }] },

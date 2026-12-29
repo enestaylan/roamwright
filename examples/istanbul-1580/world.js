@@ -16,9 +16,9 @@ import { farCityParts } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
-import { LANES, name, OLD_CITY, PLACES, seed, TRACKS, VIEWS } from './place.js';
+import { LANES, name, OLD_CITY, PLACES, seed, SQUARES, TRACKS, VIEWS } from './place.js';
 import { openForTrees } from './plots.js';
-import { ON_THE_QUAY, QUAY } from './quay.js';
+import { BEACH, CAUSEWAYS, ON_THE_QUAY, QUAY } from './quay.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -44,7 +44,16 @@ function standFarCity({ halls, shore }, { stuffs, worldGroup }) {
 const world = await createWorld({
   ...{ name, seed, places: PLACES, views: VIEWS },
   ...BARE_PAGE,
-  roads: near.map(({ line, width }) => ({ line, width: Math.max(1.6, width - 0.8), surface: 'fieldstones' })),
+  roads: [
+    ...near.map(({ line, width, riser }) => ({
+      line,
+      width: Math.max(1.6, width - (riser ? 0.3 : 0.8)),
+      surface: 'fieldstones',
+      ...(riser && { riser }),
+    })),
+    ...SQUARES.map(({ line, width }) => ({ line, width: width * 0.6, surface: 'fieldstones' })),
+    ...CAUSEWAYS,
+  ],
   land: {
     size: SIZE,
     heightAt,
@@ -57,8 +66,9 @@ const world = await createWorld({
     areas: [
       { name: 'the slope before the wall', x: -10, z: -140, radius: 120, soft: 60, dry: 0.62, stony: 0.3 },
       { name: 'the graves', x: -10, z: -96, radius: 30, soft: 14, dry: 0.4, worn: 0.3 },
-      { name: 'the town, trodden by all', points: TOWN, soft: 8, dry: 0.55, stony: 0.2, worn: 0.62 },
-      { name: 'the yard of the tower', x: 2, z: 2, radius: 20, worn: 0.85 },
+      { name: 'the town, trodden by all', points: TOWN, soft: 8, dry: 0.55, stony: 0.4, worn: 0.62 },
+      { name: 'the yard of the tower', x: 2, z: 2, radius: 20, stony: 0.45, worn: 0.8 },
+      BEACH,
     ],
   },
   stuffs: { looks: { rubble: { scale: 0.72 } } }, // stones that a man can lift

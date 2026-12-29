@@ -21,9 +21,9 @@ import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { outsideWall } from './ground.js';
-import { DITCH, FOUNTAINS, GATES, GRAVES, HALLS, SEA_WALL, seed, SHORE, SLOPE, TRACKS, TRODDEN, WALL } from './place.js';
-import { fromTower, PLOTS, STANDING_ABOUT, YARDS } from './plots.js';
-import { STAGES } from './quay.js';
+import { DITCH, FOUNTAINS, GATES, GRAVES, HALLS, SEA_WALL, seed, SHORE, SLOPE, SQUARES, TRACKS, TRODDEN, WALL } from './place.js';
+import { AT_THE_DOORS, fromTower, PLOTS, STANDING_ABOUT, YARDS } from './plots.js';
+import { CAUSEWAYS, QUAY, STAGES } from './quay.js';
 
 const CELL = 70, // metres of the town drawn or left out together
   NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
@@ -32,6 +32,8 @@ const CELL = 70, // metres of the town drawn or left out together
   WINDOWS = { bare: true, windowWide: 0.78, windowHigh: 1.15 },
   TILES = [0xc08a68, 0xa97a5e, 0xa08872, 0xbd9674, 0x94765f, 0xc48462, 0x8f8068],
   RUBBLE = [0xa39885, 0x958a78, 0xb0a590],
+  TIMBER = [0x8a7a66, 0x7a6a57, 0x94846e, 0x6e5d4b], // of posts and struts, grey with weather
+  COURSES = [null, null, { from: 1, every: 1.05, high: 0.26 }, { from: 1.2, every: 1.7, high: 0.2 }, { from: 2.3, every: 3.1, high: 0.3 }], // of brick in the rubble, or none
   DRESSED = [0x9a8f7b, 0x8c8270, 0xa89a80]; // the stones of doors and sills, as old as the wall
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */
@@ -62,7 +64,7 @@ export const TOWER_1580 = Object.freeze({
 function houseOf(chance, isNear) {
   const isStone = chance() < 0.34,
     plaster = chance() < 0.25,
-    ground = { wall: pickR(chance, RUBBLE), trim: pickR(chance, DRESSED), lit: 0.15, bare: true },
+    ground = { wall: pickR(chance, RUBBLE), trim: pickR(chance, DRESSED), lit: 0.3, bare: true, courses: pickR(chance, COURSES) },
     roof = { roof: pickR(chance, TILES), patched: chance() * 0.14, moss: 0.25 + chance() * 0.6 };
   if (isStone)
     return { kind: 'tallStone', parts: { ground: { ...ground, storeys: chance() < 0.4 ? 3 : 2, arched: chance() < 0.6 }, roof } };
@@ -80,6 +82,8 @@ function houseOf(chance, isNear) {
         wall: pickR(chance, plaster ? RENDER : BOARDS),
         struts: pickR(chance, ['curved', 'straight', 'beams']),
         lattice: 0.7,
+        lit: 0.55,
+        wood: pickR(chance, TIMBER),
         ...WINDOWS,
         ...(isNear && chance() < 0.4 && { bay: { wide: 2.4 + chance(), out: 0.5 } }),
       },
@@ -163,8 +167,19 @@ export function raiseTown(world) {
   }
   openGraves(siteAt(0, -90), { ...GRAVES, seed });
   strewGround(siteAt, { ...SLOPE, groundAt: ground, but: isKeptFree, seed });
-  strewGround(siteAt, { ...TRODDEN, groundAt: ground, but: (x, z) => fromTower(x, z) < 10, seed: seed + 4 });
-  strewGround(siteAt, { ...SHORE, groundAt: ground, but: (x, z) => outsideWall(x, z) < 2 || ground(x, z) < 0.25, seed: seed + 5 });
+  strewGround(siteAt, {
+    ...TRODDEN,
+    groundAt: ground,
+    but: (x, z) => fromTower(x, z) < 10 || nearestOnRoads(SQUARES, x, z).away < 1.8,
+    seed: seed + 4,
+  });
+  strewGround(siteAt, {
+    ...SHORE,
+    stones: { ...SHORE.stones, beside: { line: QUAY.line, side: 0, to: SHORE.stones.to } },
+    groundAt: ground,
+    but: (x, z) => outsideWall(x, z) < 2 || ground(x, z) < 0.25 || nearestOnRoads(CAUSEWAYS, x, z).away < 1.5,
+    seed: seed + 5,
+  });
 
   for (const {
     name: _,
@@ -186,7 +201,7 @@ export function raiseTown(world) {
     ...words
   } of FOUNTAINS)
     stand(wallFountain(siteAt(x, z), { at: new Matrix4().makeRotationY(turn).setPosition(x, ground(x, z), z), seed, ...words }));
-  for (const { thing, x, z, yaw, words, wide, deep } of STANDING_ABOUT) {
+  for (const { thing, x, z, yaw, words, wide, deep } of [...STANDING_ABOUT, ...AT_THE_DOORS]) {
     standOnGround(siteAt(x, z), thing, { x, y: ground(x, z), z, yaw, ...words });
     solids.push({ x, z, halfWide: wide / 2, halfDeep: deep / 2, turn: yaw });
   }

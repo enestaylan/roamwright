@@ -2,11 +2,12 @@
 import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
 import { roomOf } from 'roamwright/geometry/props/spread.js';
 import { planBackYards } from 'roamwright/geometry/towns/back-yards.js';
+import { planBeforeDoors } from 'roamwright/geometry/towns/before-doors.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { isInTown, outsideWall, shoreAt } from './ground.js';
-import { ABOUT, FOUNTAINS, GATES, HALLS, LANES, seed } from './place.js';
+import { ABOUT, BEFORE_DOORS, FOUNTAINS, GATES, HALLS, LANES, seed } from './place.js';
 
 /** What stands about, with its breadth and depth. */
 export const STANDING_ABOUT = ABOUT.map(([thing, x, z, yaw, words = {}]) => ({ thing, x, z, yaw, words, ...roomOf(THINGS[thing], words) }));
@@ -34,6 +35,15 @@ const ALL = planCloseRows({
 });
 /** Where each house stands, close along the lanes: `{ x, z, wide, deep, turn }`. */
 export const PLOTS = ALL.filter(plot => !plot.isEmpty);
+/** What stands before their doors, where one can walk: rows as {@link STANDING_ABOUT} has them. */
+export const AT_THE_DOORS = planBeforeDoors({
+  plots: PLOTS.filter(({ x, z }) => fromTower(x, z) < 125),
+  things: BEFORE_DOORS,
+  share: 0.42,
+  deep: 0.62,
+  but: (x, z) => nearestOnRoads(LANES, x, z).away < 1.2, // where two lanes meet, the way stays free
+  seed,
+});
 /** The yards behind them, and those on plots nobody has built on. */
 export const YARDS = planBackYards({ plots: ALL, lanes: LANES, within: isInTown, keepOff: TAKEN, deep: [2.8, 12] });
 

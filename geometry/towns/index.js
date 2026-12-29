@@ -17,6 +17,7 @@ export { DEFAULT_SCORCH_PALETTE, addEmberSkin, buildBreachFan, buildRubbleMound 
 export { CRATER_PALETTE, buildCraterBowl, buildFallenBoulder } from './ruins-crater.js';
 export { craterDip } from '../land/crater-profile.js';
 export { roadRibbon } from './road-ribbon.js';
+export { STEPPED_STREET, steppedStreet } from './stepped-street.js';
 export { bridgeSpanPath, bridgeSpanPaths, planBridgeFrame, planRoadBridges } from './road-bridges.js';
 export {
   ARCH_BRIDGE_DEFAULTS,

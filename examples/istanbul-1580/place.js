@@ -89,14 +89,19 @@ export const ABOUT = Object.freeze([
   ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
 ]); // prettier-ignore
 
+/** What people keep before their houses, a bench oftener than the rest. */
+export const BEFORE_DOORS = Object.freeze(['bench', 'bench', 'jars', 'jars', 'barrel', 'basket', 'basket', 'openSack', 'crate', 'bucket', 'stool', 'amphora', 'logBasket', 'handledCrate']); // prettier-ignore
+
 // When the crier calls to the mosque: at noon, in the afternoon and at sunset; people stand before it from a little earlier until it has filled.
 const CALLED = [[11.4, 0], [11.9, 1], [12.7, 0.2], [13.6, 0], [15.2, 0], [15.7, 1], [16.4, 0], [18, 0], [18.4, 1], [19, 0]], // prettier-ignore
-  MARKET = [[6, 0], [7.5, 1], [11, 0.9], [13, 0.4], [16, 0.8], [18, 0.3], [19, 0]]; // prettier-ignore
+  MARKET = [[6, 0], [7.5, 1], [11, 0.9], [13, 0.4], [16, 0.8], [18, 0.3], [19, 0]], // prettier-ignore
+  LANE = [[6.5, 0], [8, 0.8], [12, 0.6], [14, 0.8], [17, 1], [19, 1], [20.2, 0]]; // prettier-ignore
 /** Where people stop and talk, by the hour: `count` of them round `x, z`. */
 export const MEETINGS = Object.freeze([
   ...[[13.6, 6.8, 3], [14.4, 11.6, 2], [17.4, 13.8, 3], [22.6, 9.8, 2], [11.2, 13.4, 4], [8.6, 8.8, 2]].map(([x, z, count]) => ({ x, z, count, hours: MARKET })),
   ...[[31.4, 51.2, 4], [29.8, 48.6, 3], [32.6, 54.4, 3], [31.8, 45.4, 2]].map(([x, z, count]) => ({ x, z, count, hours: CALLED })),
   ...[[-2, 18.2, 3], [-13.4, 9.6, 2], [4.6, 17.6, 2], [-2.4, 25.2, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i, hours: 0.6 })),
+  ...[[0.6, 79.5, 4], [5.4, 76, 2], [7.4, 66, 3], [62.2, 60, 2], [63, 96, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i * 1.3, hours: LANE })), // at the doors
   { x: -8.6, z: 17.2, count: 3, rest: 'cross', hours: [[13, 0], [14, 1], [18, 1], [19.5, 0]], at: { chat: 3 } }, // in the shade of the tower
 ]); // prettier-ignore
 /** The lines at the fountains, from the spout back; each fills a jar. */
@@ -138,7 +143,7 @@ export const TRODDEN = Object.freeze({
 
 /** The trodden shore between the harbour wall and the water: stones of the beach, and weeds at the wall's foot. */
 export const SHORE = Object.freeze({
-  stones: { count: 900, size: [0.06, 0.42], area: [-290, 370, 240, 442] },
+  stones: { count: 1500, size: [0.1, 0.5], to: 15 }, // within so many metres of the way along it
   // prettier-ignore
   brush: [
     { at: [-62, 407], wide: 40, deep: 3, grows: ['nettle', 'bunchGrass', 'plantain'], count: 90, size: 0.4 },
@@ -170,7 +175,8 @@ export const TRACKS = Object.freeze([
 ]);
 
 const NOT_YET = /Fırçacı|Serdar|Hendek|Hendeği|Galip Dede|Şahkapısı|Meşrutiyet|Belediye|Kamondo/, // the ditch, the graves and all beyond, and what was cut through later
-  MOST = 4.2; // metres: no lane of the old town was broader
+  MOST = 4.2, // metres: no lane of the old town was broader
+  STEPPED = 'Yüksekkaldırım Caddesi'; // its name says so: the high pavement
 
 /** More lanes, which no map tells: the made ground of the harbour behind its wall, and the hollow under the tower. */
 export const GUESSED = Object.freeze([
@@ -357,6 +363,7 @@ export const LANES = Object.freeze([
     name: called,
     width: Math.min(MOST, width * 0.6),
     line: readMapLine(line),
+    ...(called === STEPPED && { riser: 0.15 }),
   })),
   ...GUESSED,
 ]);

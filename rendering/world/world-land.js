@@ -22,6 +22,7 @@ import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { createNaturalGround } from '../land/natural-ground.js';
 import { createOpenGroundMaterial } from '../land/open-ground.js';
 import { layRoads } from '../land/road-ribbons.js';
+import { laySteppedStreets } from '../land/stepped-streets.js';
 import { createStreetSurfaces } from '../land/street-surfaces.js';
 import { createSimpleWater } from '../water/water-simple.js';
 
@@ -31,6 +32,7 @@ export const ROAD_FIELDS = Object.freeze({
   'name?': 'text', // for the map and the search
   'width?': 'number', // metres: 5 unless given
   'surface?': ['earth', 'cobbles', 'fieldstones'], // `earth` unless given
+  'riser?': 'number', // metres: it climbs in long low steps, each about so high; as smooth as the land unless given
 });
 
 /** How wide a road is that does not say, metres. */
@@ -72,8 +74,8 @@ function outsideOf(points) {
  * @param {number | null} [options.sea=null] The height of a sea, metres; null for none.
  * @param {number} [options.bound] How far from the middle the visitor gets, metres; not quite to the land's edge if not given.
  * @param {number} [options.rim=size/2] How far from the middle the haze closes over the land's end, metres; 0 where the world lays lands of its own beyond it.
- * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' }[]} [options.roads=[]] Roads, `width` 5 m and of
- *   earth if they do not say.
+ * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones', riser?: number }[]} [options.roads=[]]
+ *   Roads, `width` 5 m and of earth if they do not say; one with a `riser` climbs in steps about so high (`steppedStreet`).
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {THREE.Material} [options.material] What the ground is drawn with instead.
  * @param {{ pooled: () => boolean, run: Function } | null} [options.workers=null] A pool (`createWorldWorkers`) that paints the ground's map.
@@ -129,7 +131,8 @@ export function createWorldLand({
       colorAt: colorAt ?? (natural ? paint : undefined),
       material: natural ? natural.material : (material ?? createOpenGroundMaterial()),
     }),
-    groundAt = heightfieldSampler(mesh.geometry, height);
+    onLand = heightfieldSampler(mesh.geometry, height);
+  let groundAt = onLand;
   mesh.matrixAutoUpdate = false;
   parent.add(mesh);
 
@@ -144,8 +147,12 @@ export function createWorldLand({
         // an end that meets another road, or the road's own beginning, goes on into it
         wornAt = ([x, z]) => (isRing || nearestOnRoads(others, x, z).away <= width ? 0 : WORN_END),
         way = { pts: line, w: width, surface: laid, fadeStart: wornAt(first), fadeEnd: wornAt(last) };
-      layRoads({ roads: [way], parent, ground: groundAt, soil: () => tone, verge: () => verge });
+      layRoads({ roads: [way], parent, ground: onLand, soil: () => tone, verge: () => verge });
     }
+    const streets = roads
+      .filter(({ riser }) => riser)
+      .map(({ line, width = ROAD_WIDTH, riser, surface = 'earth' }) => ({ line, width, riser, surface: laidWith[surface] }));
+    if (streets.length) groundAt = laySteppedStreets({ streets, parent, ground: onLand, size, stone: laidWith.cobbles.tone, seed });
   }
   let water = null;
   if (sea !== null) {
@@ -156,7 +163,7 @@ export function createWorldLand({
       segs: 300,
       middle: size,
       level: sea,
-      depthAt: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) > size / 2 ? 20 : Math.max(0, sea - groundAt(x, z))),
+      depthAt: (x, z) => (Math.max(Math.abs(x), Math.abs(z)) > size / 2 ? 20 : Math.max(0, sea - onLand(x, z))),
       shallowColor: shallows,
       deepColor: deep,
     });
