@@ -165,7 +165,7 @@ export function campusGround(plans) {
     marketRoad = roads.filter(({ line }) => isBy(flat(line), [203, -390], 3)),
     fixed = [
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
-      ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
+      ...LEVELS.map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),

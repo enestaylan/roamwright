@@ -13,6 +13,7 @@ import { insidePolygon } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { DEAN_PARK } from '../examples/bilkent/data/map.js';
 import { bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -93,6 +94,25 @@ test('the car park opposite the market holds the road level to its eastern edge'
   for (const z of [-400, -390, -380, -370]) {
     const rise = land.heightAt(217, z) - land.heightAt(207, z);
     assert.ok(Math.abs(rise) < 0.3, `market terrace at ${z} rises ${rise} m in 10 m`);
+  }
+});
+
+test('the bays in the recess of the student deans lie level, and their driveway comes down to them evenly', () => {
+  const lot = readMapLine(DEAN_PARK),
+    bays = BAYS.filter(({ x, z }) => insidePolygon(lot, x, z));
+  assert.ok(bays.length >= 3, `${bays.length} bays`);
+  for (const {
+    x,
+    z,
+    way: [a, b],
+  } of bays) {
+    const at = (along, aside) => land.heightAt(x + a * along - b * aside, z + b * along + a * aside);
+    for (const v of [-0.8, 0, 0.8]) assert.ok(Math.abs(at(-2, v) - at(2, v)) / 4 < 0.05, `along the bay at ${told([x, z])}`);
+    for (const u of [-1.4, 0, 1.4]) assert.ok(Math.abs(at(u, -0.75) - at(u, 0.75)) / 1.5 < 0.05, `across the bay at ${told([x, z])}`);
+  }
+  for (let x = 92; x < 124; x++) {
+    const slope = Math.abs(land.heightAt(x + 1, -360) - land.heightAt(x, -360));
+    assert.ok(slope < 0.13, `the driveway at ${x} has a slope of ${slope}`);
   }
 });
 
