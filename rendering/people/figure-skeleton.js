@@ -331,6 +331,7 @@ function assembleFigure(own, look, kind, far, near, seed) {
     mount.mesh.layers.set(1);
     group.add(mount.mesh);
   }
+  let habits = null;
   return {
     group: group,
     hi: mesh,
@@ -358,7 +359,10 @@ function assembleFigure(own, look, kind, far, near, seed) {
           bone.slice(far.moreArms.from + place * far.moreArms.each, far.moreArms.from + place * far.moreArms.each + ARM_BONES),
         )
       : [],
-    habits: kind === 'human' ? habitsClear(HABITS, figureBody((near ?? far).geo), sx, handSizeOf(look)) : null, // what its hands do at rest, clear of its own body
+    // what its hands do at rest, clear of its own body: worked out for whoever asks, since it takes longer than all the rest and somebody may be told habits of their own
+    get habits() {
+      return (habits ??= kind === 'human' ? habitsClear(HABITS, figureBody((near ?? far).geo), sx, handSizeOf(look)) : null);
+    },
     armClear: Math.max(far.clear || 0, near?.clear || 0), // how far out its arms hang at rest to clear what it wears, near by and far off (person-dress.js)
     capeOut: far.capeOut || 0, // how far out the sides of its cloak hang at the least (body-build.js, eased)
     sheaths: far.sheaths || null, // where a blade it wears lies put away, which it draws along its length

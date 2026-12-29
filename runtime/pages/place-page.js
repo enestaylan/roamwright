@@ -21,7 +21,10 @@ import { breadcrumbs, pageHead } from './page-head.js';
 
 /** The size of a place's picture, pixels: the card of a shared link has the same shape. */
 export const PLACE_PICTURE = Object.freeze({ width: 1200, height: 675 });
-const NEAR = 3; // how many neighbours a page leads to
+const NEAR = 3, // how many neighbours a page leads to
+  NAMED_HEIGHT = 700, // pixels: the map with names on a screen of a desk
+  NAME_LETTER = 6.8, // pixels a letter of a name takes there
+  NAME_HEIGHT = 14;
 
 /** The one style of these pages. A world's `theme` changes its colours: `ground`, `text`, `quiet`, `accent`. */
 export const PLACE_PAGE_STYLE = `
@@ -55,8 +58,27 @@ h2{font-size:24px;font-weight:500;margin:44px 0 14px}
 .list img{display:block;width:100%;height:auto;border-radius:10px}
 .list b{display:block;margin-top:8px;font-weight:500;font-size:19px;color:var(--accent)}
 .list span{color:var(--quiet);font-size:15px;line-height:1.4;display:block}
-footer{margin:56px 0 30px;padding-top:18px;border-top:1px solid #ffffff1f;font-size:13px;color:var(--quiet)}
-@media(max-width:760px){.told{grid-template-columns:1fr;gap:26px}.map .names{display:none}}
+footer{margin:40px 0 20px;padding-top:12px;border-top:1px solid #ffffff1f;font-size:12px;line-height:1.5;color:var(--quiet)}
+footer p{margin:0 0 4px}
+.all{max-width:1360px}
+.all nav{padding:10px 0 6px;font-size:13px}
+.all footer{margin:14px 0 10px;padding-top:8px}
+.all h1{font-size:26px;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:12px}
+.top p{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--quiet)}
+.top .go{position:static;flex:none;padding:8px 16px;font-size:14px}
+.both{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
+.both .map{width:min(38vw,calc((100vh - 170px)*var(--shape)));min-width:300px}
+.both .names{font-size:11.5px;left:14px;top:-2px}
+.both .map a.west .names{right:14px}
+.both .map a{width:11px;height:11px;margin:-6px 0 0 -6px}
+.both .list{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:12px 14px}
+.both .list img{border-radius:7px}
+.both .list b{margin-top:4px;font-size:14.5px;line-height:1.25}
+.both .list span{font-size:12px;line-height:1.3}
+@media(max-width:760px){.told{grid-template-columns:1fr;gap:26px}.map .names{display:none}.wrap{padding:0 14px}
+.top{display:block}.top .go{display:inline-block;margin-top:8px}.both{grid-template-columns:1fr;gap:14px}
+.both .map{width:min(100%,calc(46vh*var(--shape)));min-width:0;margin:0 auto}.both .list{grid-template-columns:1fr 1fr;gap:12px 10px}}
 `;
 
 const metres = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz),
@@ -72,20 +94,42 @@ function geoOf({ globe }, [x, z]) {
   };
 }
 
+/**
+ * On which side of its mark each name stands, and how far up or down, so that none runs over another or past the map's edge: judged on a map
+ * `NAMED_HEIGHT` high, a name taking the first of its stands that is free.
+ */
+function standNames(places, [left, top, right, bottom]) {
+  const scale = NAMED_HEIGHT / (bottom - top),
+    wide = (right - left) * scale,
+    taken = [];
+  return places.map(({ at: [x, z], name }) => {
+    const long = name.length * NAME_LETTER,
+      [markX, markY] = [(x - left) * scale, (z - top) * scale],
+      stands = [1, -1].flatMap(side => [0, -1, 1].map(row => ({ side, up: row * (NAME_HEIGHT - 4) }))),
+      boxed = stands.map(({ side, up }) => ({ side, up, from: side > 0 ? markX + 9 : markX - 9 - long, y: markY + up })),
+      isFree = ({ from, y }) =>
+        from > 2 && from + long < wide - 2 && taken.every(t => Math.abs(t.y - y) >= NAME_HEIGHT || from > t.to || from + long < t.from),
+      stand = boxed.find(isFree) ?? boxed[0];
+    taken.push({ from: stand.from, to: stand.from + long, y: stand.y });
+    return stand;
+  });
+}
+
 /** The small map with a mark for each place, `here` the greater one. `up` leads to the folder of the pages. */
 function mapHtml({ places }, { box: [left, top, right, bottom], up, here = null, named = false }) {
   const share = (value, from, to) => `${(((value - from) / (to - from)) * 100).toFixed(2)}%`,
-    marks = places.map(place => {
+    stands = named ? standNames(places, [left, top, right, bottom]) : [],
+    marks = places.map((place, i) => {
       const [x, z] = place.at,
         name = escapeHtml(place.name),
-        kinds = [place === here && 'here', x > (left + right) / 2 && 'west'].filter(Boolean).join(' ');
+        kinds = [place === here && 'here', stands[i]?.side < 0 && 'west'].filter(Boolean).join(' ');
       return (
         `<a href="${up}${place.slug}/"${kinds && ` class="${kinds}"`} style="left:${share(x, left, right)};top:${share(z, top, bottom)}"` +
-        ` title="${name}" aria-label="${name}">${named ? `<span class="names">${name}</span>` : ''}</a>`
+        ` title="${name}" aria-label="${name}">${named ? `<span class="names"${stands[i].up ? ` style="margin-top:${stands[i].up}px"` : ''}>${name}</span>` : ''}</a>`
       );
     }),
     [width, height] = [Math.round(right - left), Math.round(bottom - top)];
-  return `<div class="map"><img src="${up}map.svg" width="${width}" height="${height}" alt="Map">${marks.join('')}</div>`;
+  return `<div class="map" style="--shape:${(width / height).toFixed(3)}"><img src="${up}map.svg" width="${width}" height="${height}" alt="Map">${marks.join('')}</div>`;
 }
 
 /** Places as cards that lead to their pages. */
@@ -110,10 +154,11 @@ const footHtml = ({ note = '', credits = [] }) =>
     .map(({ text, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`)
     .join(' · ')}</p></footer>`;
 
-function wholePage(world, { head, way, body }) {
+/** A page from its head on: `wide` for the page of all the places, which shows the map beside them on one screen. */
+function wholePage(world, { head, way, body, wide = false }) {
   return (
     `<!doctype html>\n<html lang="en">\n<head><meta charset="utf-8">${head}<meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<style>${PLACE_PAGE_STYLE.replace(/\n/g, '')}${themeOf(world)}</style></head>\n<body><div class="wrap">\n<nav>${way}</nav>\n<main>\n${body}\n</main>\n` +
+    `<style>${PLACE_PAGE_STYLE.replace(/\n/g, '')}${themeOf(world)}</style></head>\n<body><div class="wrap${wide ? ' all' : ''}">\n<nav>${way}</nav>\n<main>\n${body}\n</main>\n` +
     `${footHtml(world)}\n</div></body>\n</html>\n`
   );
 }
@@ -180,7 +225,7 @@ ${listHtml(near, '../')}`,
 }
 
 /**
- * The page of all the places: the map with their names, and each with its picture.
+ * The page of all the places, on one screen: the map with their names, and beside it each with its small picture.
  *
  * @param {object} world As for `placePageHtml`; its `index` has `name`, `title`, `description`, `heading`, `text` and `picture`, the named view it shows.
  * @param {{ address: string, box: number[] }} site
@@ -217,14 +262,11 @@ export function placesPageHtml(world, { address, box }) {
   return wholePage(world, {
     head,
     way: `<a href="../">${escapeHtml(world.name)}</a> › ${escapeHtml(index.name)}`,
-    body: `<a class="view" href="../#view=${encodeURIComponent(index.picture)}"><img src="index.webp" width="${PLACE_PICTURE.width}" height="${
-      PLACE_PICTURE.height
-    }" fetchpriority="high" alt="${escapeHtml(picture.alt)}"><span class="go">Fly over it, in 3D</span></a>
-<h1>${escapeHtml(index.heading)}</h1>
-${linesOf(index.text)}
-<h2>The map</h2>
-${mapHtml(world, { box, up: '', named: true })}
-<h2>The places</h2>
-${listHtml(places, '')}`,
+    wide: true,
+    body: `<div class="top"><div><h1>${escapeHtml(index.heading)}</h1>
+${linesOf(index.text)}</div>
+<a class="go" href="../#view=${encodeURIComponent(index.picture)}">Fly over it, in 3D</a></div>
+<div class="both">${mapHtml(world, { box, up: '', named: true })}
+${listHtml(places, '')}</div>`,
   });
 }

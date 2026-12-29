@@ -1527,7 +1527,7 @@ const jobs = personJobs(people);
 const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
 ```
 
-**Gives back:** The job, for `attachWorker`. It gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## Something dragged on a chain behind a horse, a cart or a person
 

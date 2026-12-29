@@ -62,7 +62,7 @@ The movements are `walk`, `run`, `stand`, `sit`, `ground`, `kneel`, `ride`, `han
 
 ## Somebody who stands and heeds you
 
-For one who stands where a visitor comes close, `feet` keeps both feet flat on their places while the weight goes from the one leg to the other, and `createAttention` (`motion/people/person-attention.js`) lays over the movement what they mind: breath, blinks, a look at one thing and another and after whoever passes, and for a visitor who comes near the eyes, then the head, then the shoulders, with a nod and a smile.
+For one who stands where a visitor comes close, `feet` keeps both feet flat on their places while the weight goes from the one leg to the other, `rests` says how far over onto that leg they rest (1 as people do on the whole, 1.5 at their ease), and `createAttention` (`motion/people/person-attention.js`) lays over the movement what they mind: breath, blinks, a look at one thing and another and after whoever passes, and for a visitor who comes near the eyes, then the head, then the shoulders, with a nod and a smile. The eyes stay on them through the nod, and go down further than the head does to somebody lower, so that no brow or frame of glasses hides them.
 
 ```js
 import { createAttention } from 'roamwright/motion/people/person-attention.js';
@@ -70,7 +70,7 @@ import { createPerson } from 'roamwright/rendering/people/person.js';
 
 const guide = createPerson({ seed: 4 }),
   heeds = createAttention(guide.figure, { near: 4, sights: [{ x: 3, y: 5, z: 9 }] });
-guide.move('stand', { feet: { ahead: 0.06 } });
+guide.move('stand', { feet: { ahead: 0.06 }, rests: 1.3 });
 
 function frame(seconds, eye, others) {
   guide.update(seconds, eye);
@@ -78,7 +78,20 @@ function frame(seconds, eye, others) {
 }
 ```
 
-Somebody in clothes of their own takes seconds to make. `personJobs` (`rendering/people/person-jobs.js`) has a worker do it, so that the page goes on. `standPerson` (`rendering/people/standing-person.js`) puts them in a place of a world of `createWorld`: `at` says where and which way they face, `make` who they are and how they stand, `heeds` what they look at, and `room` how far round them nobody walks.
+Somebody in clothes of their own takes seconds to make. `personJobs` (`rendering/people/person-jobs.js`) has a worker do it, so that the page goes on. `standPerson` (`rendering/people/standing-person.js`) puts them in a place of a world of `createWorld`: `at` says where and which way they face, `make` who they are and how they stand, `heeds` what they look at, and `room` how far round them nobody walks. The worker paints their skin and their shapes go to the card a part in each frame, so no frame is held as they arrive.
+
+By night they are lit by the lamps they stand beside, each from its own side, so that a face has a bright cheek and a dark one: `lamps: { uniforms, beside: [{ x: 2, y: 3.5, z: 1 }] }`, with the uniforms of a town (`cityUniforms`), whose map of lamps falls on them too. Without a town `lampsBeside` (`rendering/light/lamps-beside.js`) does it for any object:
+
+```js
+import * as THREE from 'three';
+import { lampsBeside } from 'roamwright/rendering/light/lamps-beside.js';
+
+const uNight = { value: 0 }, // 0 by day to 1: yours to turn as it grows dark
+  stall = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 1), new THREE.MeshStandardMaterial());
+lampsBeside([{ x: 1.5, y: 2.6, z: 1, colour: 0xffd9a6, light: 14, reach: 12 }], { uNight }).shineOn(stall);
+```
+
+Only what is told stands in that light: it is no light of the scene, which every surface would pay for.
 
 ## A movement of your own
 

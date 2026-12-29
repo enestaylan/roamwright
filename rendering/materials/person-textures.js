@@ -32,7 +32,7 @@ function paintPersonTexturesBy(request) {
   painter = request;
 }
 /** Kept when both images, if asked for so far, have their pixels. */
-const personTexturesPainted = () => Promise.all(painting.splice(0));
+const personTexturesPainted = () => Promise.all(painting);
 
 // One of the two images, empty until its pixels come: from the application's worker, or from here where there is none or it fails.
 function skinTexture(what, across, up, wrap) {
