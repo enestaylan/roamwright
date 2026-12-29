@@ -384,7 +384,7 @@ export default {
       windows: { at: [4.05], width: 1, group: 4, gap: 0.22, sill: 1, head: 2.6, panes: [1, 1], frame: DARK },
     },
   ],
-  roof: { kind: 'pitched', slope: 0.26, eave: 0.7, surface: 'tile', colour: 0xb0573a, parts: [[[-27.9, -73.1], [-27.9, -38.2], [5.6, -38.2], [5.6, -73.1]]] }, // prettier-ignore
+  roof: { kind: 'pitched', slope: 0.26, eave: 0.7, surface: 'pantiles', colour: 0xb0573a, parts: [[[-27.9, -73.1], [-27.9, -38.2], [5.6, -38.2], [5.6, -73.1]]] }, // prettier-ignore
   storeys: [health, ground, top],
 };
 
