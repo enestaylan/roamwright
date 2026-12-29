@@ -29,6 +29,8 @@ export const ONE_PLANE = Object.freeze({
 
 const COS = 0.99995, // of the angle under which two planes count as one: half a degree
   COLOUR = 6, // of 255: colours nearer than this are one to the eye
+  LARGE = 1, // metres: a larger triangle lies in the cells of a finer grid, or everything small would be held against every wall
+  FINER = 3, // by how many levels
   LOWEST = -7, // the smallest cell has a side of 2 ** LOWEST metres
   HIDES = 0.012, // metres before a face within which another hides it
   LOOKS_OUT = 1.2; // metres to which one looks out from a face, for whether it can be seen
@@ -72,7 +74,7 @@ const isNearColour = (one, other) => {
  * @param {Partial<typeof ONE_PLANE>} [options] Of {@link ONE_PLANE}, what is otherwise.
  * @returns {{ add: (body: object) => void, find: () => object[], triangles: number }} `add` takes a body: its `name`; its `position`, three numbers a corner, and its `index`, if it has
  *   one; `matrix`, sixteen numbers that lay it, if any; `look`, the colour of its faces as one number, or `lookAt(corner)` that gives the colour at one; `stuff`, what it is of, and `light`, by what it is lit: two faces of one stuff, colour and light
- *   may lie over each other unseen; `isDouble`, seen from both sides; `lift`, how many steps of the depth buffer it is drawn nearer than it lies (a material's `polygonOffset`).
+ *   may lie over each other unseen; `isDouble`, seen from both sides; `lift`, how many steps of the depth buffer it is drawn nearer than it lies (a material's `polygonOffset`); `group`, bodies of one group are not held against each other.
  *   `find` gives the pairs, the largest first: `{ bodies, stuffs, lights, colours, at, from, to, wide, area, gap, normal, places }`, `at` a point of the largest shared piece, `from` and `to` the corners of the box round all of them, `gap` the least distance in metres, `area` all they share in square metres, `places` how many pieces it is in.
  */
 export function createPlaneFinder(options = {}) {
@@ -99,10 +101,11 @@ export function createPlaneFinder(options = {}) {
     light = 0,
     isDouble = false,
     lift = 0,
+    group = null,
   }) {
-    const body = bodies.push({ name, stuff, light, isDouble, lift }) - 1,
+    const body = bodies.push({ name, stuff, light, isDouble, lift, group }) - 1,
       many = index ? index.length : position.length / 3,
-      m = matrix ?? null;
+      laid = matrix;
     for (let i = 0; i + 2 < many; i += 3) {
       if ((count + 1) * 9 > corners.length) {
         corners = roomier(corners, count * 18);
@@ -116,10 +119,10 @@ export function createPlaneFinder(options = {}) {
           x = position[from],
           y = position[from + 1],
           z = position[from + 2];
-        if (m) {
-          corners[at + k * 3] = m[0] * x + m[4] * y + m[8] * z + m[12];
-          corners[at + k * 3 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13];
-          corners[at + k * 3 + 2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+        if (laid) {
+          corners[at + k * 3] = laid[0] * x + laid[4] * y + laid[8] * z + laid[12];
+          corners[at + k * 3 + 1] = laid[1] * x + laid[5] * y + laid[9] * z + laid[13];
+          corners[at + k * 3 + 2] = laid[2] * x + laid[6] * y + laid[10] * z + laid[14];
         } else for (let c = 0; c < 3; c++) corners[at + k * 3 + c] = position[from + c];
       }
       const ax = corners[at + 3] - corners[at],
@@ -164,7 +167,7 @@ export function createPlaneFinder(options = {}) {
         high[i * 3 + c] = Math.max(a, b, d) + widest;
         size = Math.max(size, high[i * 3 + c] - low[i * 3 + c]);
       }
-      levels[i] = levelOf(size);
+      levels[i] = size > LARGE ? levelOf(size) - FINER : levelOf(size);
       used.add(levels[i]);
       cellsOf(i, levels[i], () => entries++);
     }
@@ -195,15 +198,17 @@ export function createPlaneFinder(options = {}) {
 
     // What two triangles share where they lie nearer to each other than one sees apart.
     function meet(i, k) {
-      const [pi, pk] = [i * 4, k * 4],
+      for (let c = 0; c < 3; c++) if (low[i * 3 + c] > high[k * 3 + c] || high[i * 3 + c] < low[k * 3 + c]) return;
+      const pi = i * 4,
+        pk = k * 4,
         cos = planes[pi] * planes[pk] + planes[pi + 1] * planes[pk + 1] + planes[pi + 2] * planes[pk + 2];
       if (Math.abs(cos) < COS) return;
       const [one, two] = [bodies[owners[i]], bodies[owners[k]]];
+      if (one.group !== null && one.group === two.group) return;
       if (cos < 0 && !one.isDouble && !two.isDouble) return; // back to back: never seen together
       if (one.lift !== two.lift) return;
       if (one.stuff === two.stuff && one.light === two.light && isNearColour(looks[i], looks[k])) return;
-      for (let c = 0; c < 3; c++) if (low[i * 3 + c] > high[k * 3 + c] || high[i * 3 + c] < low[k * 3 + c]) return;
-      const [nx, ny, nz, d] = [planes[pi], planes[pi + 1], planes[pi + 2], planes[pi + 3]],
+      const [nx, ny, nz, across] = [planes[pi], planes[pi + 1], planes[pi + 2], planes[pi + 3]],
         [ax, ay, az] = [Math.abs(nx), Math.abs(ny), Math.abs(nz)],
         // the two axes the plane is laid flat along
         [u, v, flat] = ax >= ay && ax >= az ? [1, 2, ax] : ay >= az ? [2, 0, ay] : [0, 1, az],
@@ -211,7 +216,7 @@ export function createPlaneFinder(options = {}) {
       let isOff = 0;
       for (let c = 0; c < 3; c++) {
         const at = k * 9 + c * 3,
-          off = nx * corners[at] + ny * corners[at + 1] + nz * corners[at + 2] - d;
+          off = nx * corners[at] + ny * corners[at + 1] + nz * corners[at + 2] - across;
         poly[c * 3] = corners[at + u];
         poly[c * 3 + 1] = corners[at + v];
         poly[c * 3 + 2] = off;
@@ -254,17 +259,17 @@ export function createPlaneFinder(options = {}) {
         gap = Math.min(gap, Math.abs(poly[c * 3 + 2]));
       }
       const at = [0, 0, 0],
-        w = 3 - u - v;
+        rest = 3 - u - v;
       at[u] = x;
       at[v] = y;
-      at[w] = (d - [nx, ny, nz][u] * x - [nx, ny, nz][v] * y) / [nx, ny, nz][w];
-      const key = `${Math.min(owners[i], owners[k])}|${Math.max(owners[i], owners[k])}|${Math.round(nx * 20)}|${Math.round(ny * 20)}|${Math.round(nz * 20)}|${Math.round(d * 50)}`,
+      at[rest] = (across - [nx, ny, nz][u] * x - [nx, ny, nz][v] * y) / [nx, ny, nz][rest];
+      const key = `${Math.min(owners[i], owners[k])}|${Math.max(owners[i], owners[k])}|${Math.round(nx * 20)}|${Math.round(ny * 20)}|${Math.round(nz * 20)}|${Math.round(across * 50)}`,
         pair = found.get(key) ?? { i, k, area: 0, largest: 0, gap: Infinity, places: 0, spots: [], low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity] }; // prettier-ignore
       for (let c = 0; c < many; c++) {
         const point = [0, 0, 0];
         point[u] = poly[c * 3];
         point[v] = poly[c * 3 + 1];
-        point[w] = (d - [nx, ny, nz][u] * point[u] - [nx, ny, nz][v] * point[v]) / [nx, ny, nz][w];
+        point[rest] = (across - [nx, ny, nz][u] * point[u] - [nx, ny, nz][v] * point[v]) / [nx, ny, nz][rest];
         for (let axis = 0; axis < 3; axis++) {
           pair.low[axis] = Math.min(pair.low[axis], point[axis]);
           pair.high[axis] = Math.max(pair.high[axis], point[axis]);
@@ -299,12 +304,12 @@ export function createPlaneFinder(options = {}) {
     const tried = new Int32Array(count).fill(-1);
     let turn = 0;
     function looksOut([px, py, pz], [nx, ny, nz], own) {
-      const side = Math.abs(ny) < 0.9 ? [-nz, 0, nx] : [1, 0, 0],
-        long = Math.hypot(...side),
-        [sx, sy, sz] = side.map(value => value / long),
+      const level = Math.abs(ny) < 0.9 ? [-nz, 0, nx] : [1, 0, 0],
+        long = Math.hypot(...level),
+        [sx, sy, sz] = level.map(value => value / long),
         [tx, ty, tz] = [ny * sz - nz * sy, nz * sx - nx * sz, nx * sy - ny * sx],
         start = [px - nx * widest * 1.5, py - ny * widest * 1.5, pz - nz * widest * 1.5]; // from a hair behind, or what lies on the very face would not hide it
-      for (const [n, s, t] of [
+      for (const [out, side, up] of [
         [1, 0, 0],
         [0.5, 0.86, 0],
         [0.5, -0.86, 0],
@@ -316,7 +321,7 @@ export function createPlaneFinder(options = {}) {
         [0.2, -0.7, -0.7],
       ]) {
         // prettier-ignore
-        const way = [nx * n + sx * s + tx * t, ny * n + sy * s + ty * t, nz * n + sz * s + tz * t];
+        const way = [nx * out + sx * side + tx * up, ny * out + sy * side + ty * up, nz * out + sz * side + tz * up];
         let [nearest, isBack] = [LOOKS_OUT, false];
         turn++;
         for (const level of sorted) {
@@ -331,13 +336,14 @@ export function createPlaneFinder(options = {}) {
             visitCell(level, x, y, z, k => {
               if (tried[k] === turn || own.includes(k)) return;
               tried[k] = turn;
-              const p = k * 4,
-                down = planes[p] * way[0] + planes[p + 1] * way[1] + planes[p + 2] * way[2];
+              const plane = k * 4,
+                down = planes[plane] * way[0] + planes[plane + 1] * way[1] + planes[plane + 2] * way[2];
               if (Math.abs(down) < 1e-6) return;
-              const far = (planes[p + 3] - planes[p] * start[0] - planes[p + 1] * start[1] - planes[p + 2] * start[2]) / down;
+              const far =
+                (planes[plane + 3] - planes[plane] * start[0] - planes[plane + 1] * start[1] - planes[plane + 2] * start[2]) / down;
               if (far < 0 || far >= nearest) return;
               // what looks the same way in the same plane hides nothing
-              if (planes[p] * nx + planes[p + 1] * ny + planes[p + 2] * nz > 0.99 && Math.abs(planes[p] * px + planes[p + 1] * py + planes[p + 2] * pz - planes[p + 3]) < widest * 1.5) return; // prettier-ignore
+              if (planes[plane] * nx + planes[plane + 1] * ny + planes[plane + 2] * nz > 0.99 && Math.abs(planes[plane] * px + planes[plane + 1] * py + planes[plane + 2] * pz - planes[plane + 3]) < widest * 1.5) return; // prettier-ignore
               const point = start.map((value, c) => value + way[c] * far);
               for (let c = 0; c < 3; c++) {
                 const a = k * 9 + c * 3,
@@ -345,9 +351,9 @@ export function createPlaneFinder(options = {}) {
                   e = [corners[b] - corners[a], corners[b + 1] - corners[a + 1], corners[b + 2] - corners[a + 2]],
                   q = [point[0] - corners[a], point[1] - corners[a + 1], point[2] - corners[a + 2]];
                 if (
-                  planes[p] * (e[1] * q[2] - e[2] * q[1]) +
-                    planes[p + 1] * (e[2] * q[0] - e[0] * q[2]) +
-                    planes[p + 2] * (e[0] * q[1] - e[1] * q[0]) <
+                  planes[plane] * (e[1] * q[2] - e[2] * q[1]) +
+                    planes[plane + 1] * (e[2] * q[0] - e[0] * q[2]) +
+                    planes[plane + 2] * (e[0] * q[1] - e[1] * q[0]) <
                   0
                 )
                   return;
@@ -359,7 +365,7 @@ export function createPlaneFinder(options = {}) {
             });
           }
         }
-        if (nearest >= LOOKS_OUT || (!isBack && nearest * n > HIDES)) return true;
+        if (nearest >= LOOKS_OUT || (!isBack && nearest * out > HIDES)) return true;
       }
       return false;
     }

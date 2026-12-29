@@ -15,23 +15,34 @@ import { quadIndices } from '../geometry/meshes/quad-parts.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
-import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { DOOR_STUFFS, hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { gatherStock } from '../geometry/props/stock-rows.js';
+import { furnish } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 
 const NAMES = Object.keys(SURFACE),
-  WITHIN = 40, // metres from which a thing in a room is seen at the most
-  WITHOUT = 150; // and the outside of a house
+  WITHIN = 35, // metres from which a thing in a room is seen at the most
+  WITHOUT = 110, // and the outside of a house
+  THINGS_WITHIN = 25; // and what a thing is made of
 
 const bytes = (r, g, b) => (r << 16) | (g << 8) | b,
   byte = value => Math.max(0, Math.min(255, Math.round(value * 255)));
 
-// Faces of a town, those of one stuff as a body of their own.
+/**
+ * Faces of a town as bodies, those of one stuff as one.
+ *
+ * @param {CityFaces} faces
+ * @param {string} name What the bodies are called.
+ * @param {object} [more={}] What else `createPlaneFinder` is told of each: its `light`.
+ * @returns {object[]}
+ */
 export function bodiesOfFaces(faces, name, more = {}) {
   const parts = faces.parts(),
     kinds = new Map();
   for (let i = 0; i < parts.faces; i++) {
-    const kind = parts.kind[i * 16] + 256 * parts.kind[i * 16 + 1] + 65536 * parts.paint[i * 16 + 3];
+    const kind = parts.kind[i * 16];
     if (!kinds.has(kind)) kinds.set(kind, []);
     kinds.get(kind).push(i);
   }
@@ -42,7 +53,7 @@ export function bodiesOfFaces(faces, name, more = {}) {
     const { paint, position } = parts;
     return {
       name,
-      stuff: `${NAMES[kind & 255]}${process.env.SEEDS ? ` ${kind >> 8}` : ''}`,
+      stuff: `${NAMES[kind]}`,
       position,
       index,
       lookAt: i => bytes(paint[i * 4], paint[i * 4 + 1], paint[i * 4 + 2]),
@@ -51,26 +62,72 @@ export function bodiesOfFaces(faces, name, more = {}) {
   });
 }
 
-// What a builder of three-cornered faces holds.
-function bodyOfBuilder(builder, name, stuff, more) {
+/**
+ * What a builder of three-cornered faces holds, as one body, or as one for each thing set down in it.
+ *
+ * @param {import('../geometry/builder/builder.js').GB} builder
+ * @param {string} name What the bodies are called.
+ * @param {string} stuff What they are of.
+ * @param {object} [o]
+ * @param {object[] | null} [o.marks=null] The things, as `startRoom` writes them down.
+ * @returns {object[]} What else is told goes on to each: its `light`, its `matrix`.
+ */
+export function bodiesOfBuilder(builder, name, stuff, { marks = null, ...more } = {}) {
   const geometry = builder.build(),
     position = geometry.getAttribute('position'),
     colour = geometry.getAttribute('color'),
-    index = geometry.index?.array ?? null;
-  return {
-    ...{ name, stuff, position: position.array, index },
-    lookAt: colour ? i => bytes(byte(colour.getX(i)), byte(colour.getY(i)), byte(colour.getZ(i))) : () => 0xffffff,
-    ...more,
-  };
+    index = geometry.index?.array ?? null,
+    whole = {
+      ...{ name, stuff, position: position.array, index },
+      lookAt: colour ? i => bytes(byte(colour.getX(i)), byte(colour.getY(i)), byte(colour.getZ(i))) : () => 0xffffff,
+      ...more,
+    };
+  if (!marks?.length) return [whole];
+  const own = new Int32Array(position.count).fill(-1),
+    parts = marks.map(() => []);
+  marks.forEach(({ from, to }, i) => own.fill(i, from[stuff], to[stuff]));
+  const rest = [];
+  for (let i = 0; i < (index?.length ?? position.count); i += 3) {
+    const corners = index ? [index[i], index[i + 1], index[i + 2]] : [i, i + 1, i + 2];
+    (parts[own[corners[0]]] ?? rest).push(...corners);
+  }
+  return [...parts, rest].flatMap((part, i) =>
+    part.length ? [{ ...whole, index: part, ...(marks[i] && { name: `${name}: ${marks[i].name}`, group: marks[i] }) }] : [],
+  );
 }
 
 // What of its things and rooms stands in a building's frame.
 const bodiesOfFits = (fits, name, more) =>
-  fits.flatMap(({ builders, matrix }) =>
+  fits.flatMap(({ builders, matrix, marks }) =>
     Object.entries(builders)
       .filter(([, builder]) => builder.count)
-      .map(([stuff, builder]) => bodyOfBuilder(builder, name, stuff, { matrix: matrix.elements, ...more })),
+      .flatMap(([stuff, builder]) => bodiesOfBuilder(builder, name, stuff, { matrix: matrix.elements, marks, ...more })),
   );
+
+/**
+ * Things by themselves, each in every way it was set down (`marks` of `fitRoom`).
+ *
+ * @param {{ name: string, told: object }[]} marks
+ * @param {{ list?: object, told?: Set<string> }} [o] The world's own kinds of things; those that were already seen, which it fills.
+ * @yields {{ reach: number, bodies: object[] }}
+ * @returns {Generator<{ reach: number, bodies: object[] }>}
+ */
+export function* lotsOfThings(marks, { list, told = new Set() } = {}) {
+  for (const { name, told: words } of marks) {
+    const key = `${name} ${JSON.stringify({ ...words, seed: 0 })}`;
+    if (told.has(key)) continue;
+    told.add(key);
+    const room = startRoom(name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
+    gatherStock(room.B);
+    try {
+      furnish(room, name, { ...words, bars: false }, list);
+    } catch {
+      continue; // told in a way that another gives, as what it stands on
+    }
+    const bodies = Object.entries(room.B).flatMap(([stuff, builder]) => (builder.count ? bodiesOfBuilder(builder, name, stuff) : []));
+    yield { reach: THINGS_WITHIN, bodies, isAlone: true, words };
+  }
+}
 const asGlass = body => ({ ...body, stuff: 'clear' });
 
 function bodiesOfDoor(door, building) {
@@ -80,7 +137,7 @@ function bodiesOfDoor(door, building) {
     own = (parts, called, more) =>
       Object.entries(parts)
         .filter(([, builder]) => builder.count)
-        .map(([stuff, builder]) => bodyOfBuilder(builder, called, stuff, { light: name, ...more }));
+        .flatMap(([stuff, builder]) => bodiesOfBuilder(builder, called, stuff, { light: name, ...more }));
   return [
     ...own(still, name),
     ...moving.flatMap(({ x, y, z, yaw, parts }) => {
@@ -95,11 +152,19 @@ function bodiesOfDoor(door, building) {
  * each of its rooms with its doors and its furniture.
  *
  * @param {object} plan
- * @param {{ isBare?: boolean, list?: object }} [o] Without its furniture; the world's own kinds of things.
+ * @param {{ isBare?: boolean, list?: object, told?: Set<string> }} [o] Without its furniture; the world's own kinds of things; the things seen before, which are not looked at again.
  * @yields {{ reach: number, bodies: object[] }} `reach`: from how far off one sees it at the most, metres.
+ * @returns {Generator<{ reach: number, bodies: object[] }>}
  */
-export function* lotsOfBuilding(plan, { isBare = false, list } = {}) {
-  const building = readBuilding(plan),
+export function* lotsOfBuilding(plan, { isBare = false, list, told } = {}) {
+  const marks = [],
+    before = [], // the things that stand round it
+    fitted = (...asked) => {
+      const { fits } = fitRoom(...asked);
+      for (const each of fits) marks.push(...(each.marks ?? []));
+      return fits;
+    },
+    building = readBuilding(plan),
     { faces, painted } = buildOutside(building),
     outside = [
       ...bodiesOfFaces(faces, 'outside', { light: 'open' }),
@@ -125,20 +190,30 @@ export function* lotsOfBuilding(plan, { isBare = false, list } = {}) {
     build(solid, panes);
     outside.push(...bodiesOfFaces(solid, 'around', { light: 'open' }), ...bodiesOfFaces(panes, 'glass around', { light: 'open' }).map(asGlass)); // prettier-ignore
     if (things.length && !isBare)
-      outside.push(...bodiesOfFits(fitRoom({ ...building, stairs: [], walls: [] }, room, [], { list }).fits, 'around', { light: 'open' }));
+      before.push(
+        ...bodiesOfFits(fitted({ ...building, stairs: [], walls: [] }, room, [], { list, isMarked: true }), 'around', { light: 'open' }),
+      );
   }
   yield { reach: WITHOUT, bodies: outside };
-  yield { reach: WITHIN, bodies: [...outside, ...doors.flatMap(({ bodies }) => bodies), ...cells.flatMap(({ bodies }) => bodies)] };
+  if (before.length) yield { reach: WITHIN, bodies: [...outside, ...before] };
+  const drawnWithRooms = outside.filter(({ name }) => name !== 'windows'); // a pane with a painted room is drawn only while the true one is not there
+  yield { reach: WITHIN, bodies: [...drawnWithRooms, ...doors.flatMap(({ bodies }) => bodies), ...cells.flatMap(({ bodies }) => bodies)] };
   if (isBare) return;
   for (const { cell, floors, bodies } of cells) {
     const things = cell.rooms.flatMap(room =>
-      bodiesOfFits(fitRoom(building, room, floors.get(room.id), { list, isStocked: true }).fits, `in ${room.name}`, { light: cell.id }),
+      bodiesOfFits(fitted(building, room, floors.get(room.id), { list, isStocked: true, isMarked: true }), `in ${room.name}`, {
+        light: cell.id,
+      }),
     );
     if (!things.length) continue;
     const own = doors.filter(({ door }) => cell.rooms.some(({ id }) => id === door.a || id === door.b)).flatMap(door => door.bodies);
     yield { reach: WITHIN, bodies: [...bodies, ...own, ...things] };
   }
+  yield* lotsOfThings(marks, { list, told });
 }
+
+// Whether nobody sees it who sees a thing where it stands: the soles of its feet.
+const isUnder = ({ at, normal }) => normal[1] < -0.9 && Math.abs(at[1]) < 0.01;
 
 /**
  * The faces of a building that flicker.
@@ -147,18 +222,24 @@ export function* lotsOfBuilding(plan, { isBare = false, list } = {}) {
  * @param {object} [o] As `lotsOfBuilding` and `createPlaneFinder` take them.
  * @param {boolean} [o.isBare=false]
  * @param {object} [o.list]
+ * @param {Set<string>} [o.told]
  * @returns {{ triangles: number, pairs: object[] }} `pairs` as `createPlaneFinder` gives them, each once.
  */
-export function flickersOf(plan, { isBare, list, ...more } = {}) {
+export function flickersOf(plan, { isBare, list, told, ...more } = {}) {
   const pairs = [],
-    isTold = ({ at, normal }) =>
-      pairs.some(pair => pair.normal[1] * normal[1] > -0.1 && Math.hypot(...at.map((value, axis) => value - pair.at[axis])) < 0.01);
+    isTold = ({ at, normal, bodies }) =>
+      pairs.some(
+        pair =>
+          bodies.every(name => pair.bodies.includes(name)) &&
+          pair.normal[1] * normal[1] > -0.1 &&
+          Math.hypot(...at.map((value, axis) => value - pair.at[axis])) < 0.01,
+      );
   let triangles = 0;
-  for (const { reach, bodies } of lotsOfBuilding(plan, { isBare, list })) {
+  for (const { reach, bodies, isAlone } of lotsOfBuilding(plan, { isBare, list, told })) {
     const finder = createPlaneFinder({ reach, ...more });
     for (const body of bodies) finder.add(body);
     triangles += finder.triangles;
-    pairs.push(...finder.find().filter(pair => !isTold(pair)));
+    pairs.push(...finder.find().filter(pair => !isTold(pair) && !(isAlone && isUnder(pair))));
   }
   return { triangles, pairs: pairs.sort((a, b) => b.area - a.area) };
 }
@@ -174,10 +255,22 @@ const lineOf = ({ bodies, stuffs, colours, at, area, gap, normal, places, from, 
     ` (${places})`,
   ].join(' ');
 
-const plansOf = async module => {
+/**
+ * The plans a file holds, each with what stands round it.
+ *
+ * @param {string | URL} module Its address.
+ * @returns {Promise<object[]>}
+ */
+export const plansOf = async module => {
   const told = await import(module);
   return (told.plans ?? [told.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [told.around].flat()[i] }))).filter(({ storeys }) => storeys);
 }; // prettier-ignore
+
+function tell({ name, triangles, pairs, seconds, wrong }) {
+  const area = pairs.reduce((sum, pair) => sum + pair.area, 0).toFixed(2);
+  console.log(`\n${name}: ${wrong ?? `${pairs.length} pairs, ${area} m2 (${triangles} triangles, ${seconds.toFixed(1)} s)`}`);
+  for (const pair of pairs) console.log(lineOf(pair));
+}
 
 async function main(args) {
   const word = (name, usual) => (args.includes(name) ? args[args.indexOf(name) + 1] : usual),
@@ -192,16 +285,14 @@ async function main(args) {
     Array.from({ length: Math.min(Number(word('--workers', Math.min(2, availableParallelism()))), wanted.length) }, async () => {
       const worker = new Worker(new URL(import.meta.url), { workerData: { module, options } }),
         ask = i => new Promise((done, fail) => (worker.once('message', done), worker.once('error', fail), worker.postMessage(i)));
-      for (let next = wanted.shift(); next; next = wanted.shift()) all.push(await ask(next.i));
+      for (let next = wanted.shift(); next; next = wanted.shift()) {
+        const told = await ask(next.i);
+        all.push(told);
+        tell(told);
+      }
       await worker.terminate();
     }),
   );
-  for (const { name, triangles, pairs, seconds, wrong } of all) {
-    console.log(
-      `\n${name}: ${wrong ?? `${pairs.length} pairs, ${pairs.reduce((sum, { area }) => sum + area, 0).toFixed(2)} m2 (${triangles} triangles, ${seconds.toFixed(1)} s)`}`,
-    );
-    for (const pair of pairs ?? []) console.log(lineOf(pair));
-  }
   console.log(
     `\n${all.reduce((sum, { pairs = [] }) => sum + pairs.length, 0)} pairs in ${all.length} buildings, ${((performance.now() - began) / 1000).toFixed(1)} s`,
   );
@@ -209,11 +300,12 @@ async function main(args) {
 }
 
 if (!isMainThread && workerData?.module) {
-  const plans = await plansOf(workerData.module);
+  const plans = await plansOf(workerData.module),
+    told = new Set();
   parentPort.on('message', i => {
     const began = performance.now();
     try {
-      const { triangles, pairs } = flickersOf(plans[i], workerData.options);
+      const { triangles, pairs } = flickersOf(plans[i], { ...workerData.options, told });
       parentPort.postMessage({ name: plans[i].name, triangles, pairs, seconds: (performance.now() - began) / 1000 });
     } catch (error) {
       parentPort.postMessage({ name: plans[i].name, wrong: error.stack, pairs: [], triangles: 0, seconds: 0 });
