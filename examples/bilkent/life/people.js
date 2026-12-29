@@ -5,9 +5,11 @@
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
-import { standHousePeople } from 'roamwright/motion/towns/house-people.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { housePosts, standHousePeople } from 'roamwright/motion/towns/house-people.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
+import { CENTER, CENTER_STAFF } from './center.js';
 import { INDOORS_HERE } from './indoors.js';
 import { campusOutdoors } from './outdoors.js';
 import { showShuttle, startShuttle } from './shuttle.js';
@@ -37,6 +39,10 @@ export const campusLife = hour =>
     posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
   });
 
+// Those of a house in one list, or in several who keep to ways of their own; and who works there.
+const LISTS = { ...Object.fromEntries(Object.entries(INDOORS_HERE).map(([name, rows]) => [name, [rows]])), center: CENTER },
+  STAFF = { center: CENTER_STAFF };
+
 /**
  * Whoever is in one house, for the same.
  *
@@ -44,7 +50,10 @@ export const campusLife = hour =>
  * @returns {object | false} False where nobody is told of yet.
  */
 export const peopleOf = (name, plan, hour) =>
-  !!INDOORS_HERE[name] && {
+  !!LISTS[name] && {
     ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
-    movers: () => standHousePeople(plan, INDOORS_HERE[name], { hour }),
+    movers: () => [
+      ...LISTS[name].flatMap((rows, i) => standHousePeople(plan, rows, { hour, seed: 7 + i })),
+      ...(STAFF[name] ? [createPosts({ posts: housePosts([{ plan, staff: STAFF[name] }]), heightAt: () => plan.y ?? 0, hour })] : []),
+    ],
   };

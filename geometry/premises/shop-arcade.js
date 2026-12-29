@@ -78,7 +78,8 @@ function roomOf(shop, walk, height, own) {
  * @param {{ deep: number, shops: object[] }} [o.back] The row at the lower z (or x), and @param {{ deep: number, shops: object[] }} [o.front] that at the higher. A shop: `sign` over its front, `use` (one of `ROOM_USES`) or its own
  *   words of a room as `room`, `wide`, `name`, `door` and `along` (the breadth and place of its way in), `high`, `brow`, `browColor`, `side` (a box that stands out), `lit`, `shut`, `front` (any other word of the thing `shopFront`, or null for none).
  * @param {number} [o.height=6] The storey's.
- * @returns {{ rooms: object, shops: { name: string, sign: string, middle: number[], out: number[], wide: number, deep: number }[] }} `rooms` for a storey, or for a part of one; of each shop the `middle` of its front, the way it looks and its size.
+ * @returns {{ rooms: object, shops: { name: string, sign: string, middle: number[], out: number[], wide: number, deep: number }[], rows: { back: ?object, walk: object, front: ?object } }} `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on
+ *   past the walk; of each shop the `middle` of its front, the way it looks and its size.
  */
 export function shopArcade({
   area: [x0, z0, x1, z1],
@@ -109,7 +110,7 @@ export function shopArcade({
       cuts = [];
     let at = from;
     const parts = row.shops.map((shop, i) => {
-      const name = shop.name ?? `${side}${i + 1}`,
+      const name = shop.name ?? `${walkName}${side === 'back' ? 'Back' : 'Front'}${i + 1}`, // (a storey may have several walks)
         wide = widths[i],
         u = at + wide / 2,
         tall = shop.high ?? own.front;
@@ -173,5 +174,8 @@ export function shopArcade({
   const passage = { name: walkName, ...walk, things: [...fronts, ...dressed, ...things] },
     parts = [rows[0], passage, rows[2]].filter(Boolean),
     at = [back && walkLow, front && walkHigh].filter(line => line !== undefined && line !== null && line !== false);
-  return { rooms: parts.length === 1 ? passage : { cut: isX ? 'z' : 'x', at, parts }, shops: laid };
+  return {
+    ...{ rooms: parts.length === 1 ? passage : { cut: isX ? 'z' : 'x', at, parts }, shops: laid },
+    rows: { back: rows[0] || null, walk: passage, front: rows[2] || null },
+  };
 }

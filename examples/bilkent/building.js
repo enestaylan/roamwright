@@ -6,6 +6,7 @@ import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { peopleOf } from './life/people.js';
 
@@ -30,6 +31,7 @@ const asked = new URLSearchParams(location.search),
   })),
   [{ eye, look }] = views;
 let premises;
+const stock = file.labels && createGoodsStock({ labels: file.labels }); // of a house with shops
 
 window.world = await createWorld({
   tells: true,
@@ -49,11 +51,12 @@ window.world = await createWorld({
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {
-    premises = standWorldPremises(world, { plans: [plan] });
+    premises = standWorldPremises(world, { plans: [plan], ...(stock && { kit: { stock } }) });
     const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
   },
-  onFrame(seconds, { canvas, renderer, people }) {
+  onFrame(seconds, { canvas, renderer, people, camera }) {
+    stock?.update(camera);
     premises?.update(
       seconds,
       people?.movers.flatMap(({ bodies }) => bodies),

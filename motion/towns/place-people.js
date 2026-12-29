@@ -167,7 +167,10 @@ export function createPlacePeople({
     );
 
   // ── Where to ──
-  const drawn = (places, isOpen) => drawByHour(places.filter(isOpen), hour, random);
+  const drawn = (places, isOpen, weigh) => drawByHour(places.filter(isOpen), hour, random, weigh),
+    // Where one stays long fewer come for as many to be there; as all are set down at once, as many are put there as are to be.
+    lasts = ({ told: { minutes: [from, to] = manners.minutes } }) => (from + to) / 2,
+    fills = place => (isPlacing ? place.busy * lasts(place) : place.busy);
   const doorFor = party => drawn(doorways, place => place !== party.at) ?? doorways[0],
     isDry = ({ told }) => !isWet || told.roofed;
   function stayFor(party) {
@@ -175,7 +178,7 @@ export function createPlacePeople({
       const { spots, rest = 'sit' } = place.told;
       return place !== party.at && !place.taken && spots.length >= party.size && spots.length <= party.size + 2 && isDry(place) && (party.settles || STANDING.has(rest)) && (rest !== 'talk' || party.size > 1);
     }; // prettier-ignore
-    return drawn(stayPlaces, isFor);
+    return drawn(stayPlaces, isFor, fills);
   }
   const queueFor = party =>
     party.size > 2

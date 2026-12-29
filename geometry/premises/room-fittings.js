@@ -361,12 +361,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       stretches = room.round && things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [], // around a house there are none
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
-    for (const row of things ?? []) {
-      const before = made.solid.length;
+    for (const { unmanned, ...row } of things ?? []) {
+      const before = made.solid.length,
+        stood = made.stands.length;
       for (const place of row.places ?? [undefined]) {
         furnishRows(made, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
         if (rules) taken.push(...measure());
       }
+      if (unmanned) made.stands.length = stood;
       for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
       yield;
     }

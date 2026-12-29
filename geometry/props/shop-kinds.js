@@ -22,6 +22,9 @@ const roomOfLine = (line, high) => {
   return { wide, deep, high };
 };
 
+// What one does before the shelves of a shop, on whichever side of them there is room to stand.
+const BROWSED = ['front', 'back'].map(side => ({ side, does: { browse: 5, choose: 2, rest: 2 } }));
+
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const SHOP = {
   displayShelves: {
@@ -32,6 +35,7 @@ export const SHOP = {
       back: sides === 2 ? deep + 0.01 : 0.02,
     }),
     title: 'Shop shelves',
+    stands: BROWSED,
     recipe: { shelves: { part: displayShelves } },
   },
   bookDisplay: {
@@ -42,6 +46,7 @@ export const SHOP = {
       back: sides === 2 ? deep + 0.01 : 0.02,
     }),
     title: 'Shelves of books',
+    stands: BROWSED,
     usual: { goods: 'books', sides: 2, metal: 0x8a6a48 },
     recipe: { shelves: { part: displayShelves } },
   },
@@ -64,6 +69,7 @@ export const SHOP = {
   },
   shopCounter: {
     title: 'Counter to pay at',
+    stands: [{ side: 'front', apart: 1.1, does: { rest: 5, phone: 0.5 } }],
     usual: { wide: 1.6, deep: 0.65, high: 0.95 },
     recipe: { case: { part: counterCase }, till: { part: till, on: 'case.top', wide: 0.4, deep: 0.42, high: 0.44 } },
   },

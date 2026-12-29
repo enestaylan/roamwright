@@ -198,6 +198,21 @@ HANDS.choose = {
     ...{ next: { hand: 'right', trunk: [0.13, 1.36, 0.52] }, looks: [0.03, 1.22, 0.34], thing: { kind: 'tin', hand: 'cup' } },
   },
 };
+// along a rail of coats or a row of backs, one after another
+HANDS.browse = {
+  lean: {
+    ...{ left: null, right: { trunk: [0.2, 1.16, 0.48], held: 'flat' } },
+    ...{ next: { hand: 'right', trunk: [-0.04, 1.22, 0.52] }, looks: [0.05, 1.12, 0.6], lean: 0.04 },
+  },
+};
+// out of the carton at one's belt onto the shelf
+HANDS.fill = {
+  lean: {
+    left: { trunk: [0.16, 1.02, 0.36], held: 'flat' },
+    right: { trunk: [0.1, 1.04, 0.36], held: 'facing', grasp: 'cup' },
+    ...{ next: { hand: 'right', trunk: [0.1, 1.38, 0.53] }, lean: 0.08, looks: [0, 1.15, 0.5], thing: { kind: 'tin', hand: 'cup' } },
+  },
+};
 HANDS.scan = {
   lean: {
     left: { trunk: [0.24, 1.02, 0.34], held: 'flat' },
