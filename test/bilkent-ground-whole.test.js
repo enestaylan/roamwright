@@ -270,9 +270,35 @@ test('both ends of the stair from the west road to the car park are paved all th
           pz = z + side * d * across + off * width * along;
         const road = isOnRoad(px, pz);
         met ||= road;
-        assert.equal(land.surfaceAt(px, pz), road ? 'asphalt' : 'granite', told([px, pz]));
+        const { surface, group } = land.areaAt(px, pz);
+        if (road) assert.ok((group === 'road' && surface === 'asphalt') || (group === 'marks' && surface === 'marking'), told([px, pz]));
+        else {
+          assert.equal(group, 'paving', told([px, pz]));
+          assert.equal(surface, side < 0 ? 'asphalt' : 'granite', told([px, pz]));
+        }
       }
       assert.ok(met, told([x, z]));
+    }
+  }
+});
+
+test('the west path of the prayer house meets the stair level and stays paved around its turn', () => {
+  const {
+      from: [x, z],
+      to: [tx, tz],
+      width,
+      y0,
+    } = ground.flights.find(({ from: [a, b] }) => Math.hypot(a - 130, b - 194) < 1),
+    run = Math.hypot(x - tx, z - tz),
+    dx = (x - tx) / run,
+    dz = (z - tz) / run;
+  for (const q of [-0.42, 0, 0.42]) {
+    for (let d = 0.01; d <= 4; d += 0.05) {
+      const a = x + d * dx - q * width * dz,
+        b = z + d * dz + q * width * dx;
+      if (isOnRoad(a, b)) break;
+      assert.equal(land.areaAt(a, b)?.group, 'paving', told([a, b]));
+      if (d < 1.2) assert.ok(Math.abs(land.heightAt(a, b) - y0) < 0.015, told([a, b]));
     }
   }
 });

@@ -4140,7 +4140,7 @@ prop.userData.tick();
 `leadToWays` of `geometry/ground/fitted-ways.js`. Ways fitted to what stands round them: from the foot of a door's steps to the next way there is, past the houses between; and steps, a gate or a bridge as broad as the gap they stand in. A map draws the lines of paths and knows neither. Worker-safe.
 
 ```js
-import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+import { fillGap, leadToWays, splitAtSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 
 const { paths, ways } = leadToWays({
   doors: [{ x: 6, z: 8, nx: 0, nz: 1, width: 2 }], // where, and the way out of it
@@ -4148,6 +4148,9 @@ const { paths, ways } = leadToWays({
   houses: [[[0, 0], [0, 8], [12, 8], [12, 0]]],
 });
 paths[0].line; // [[6, 8], [6, 11], [6, 20]]; `ways[0].line` has that last point too, so that `gradeWays` joins the two
+
+const walk = splitAtSteps([{ line: [[0, 0, 0], [0, 0, 3], [4, 0, 3], [4, 1, 5]], width: 2 }]);
+walk.paths[0].line; // the whole bend, up to the stairs at [4, 0, 3]
 
 const beds = [[[-9, 0], [-9, 9], [-4, 9], [-4, 0]], [[5, 0], [5, 9], [9, 9], [9, 0]]];
 fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[0.5, 3], [0.5, 5]], width: 9 }

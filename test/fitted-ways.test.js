@@ -10,6 +10,7 @@ import {
   leadToWays,
   pastSteps,
   stairAprons,
+  splitAtSteps,
 } from '../geometry/ground/fitted-ways.js';
 import { steppedPaving } from '../geometry/ground/stepped-paving.js';
 import { doorsOut, placeBefore } from '../geometry/premises/doors-out.js';
@@ -71,9 +72,36 @@ test('one comes out of a door over its paving and its steps to their foot', () =
     { points: box(3, 8, 9, 10), y: 1 },
     { points: box(3, 10, 9, 12), y: 0.4, width: 6 },
   ]);
-  assert.ok(foot.z >= 12 && foot.z < 12.6, String(foot.z));
+  assert.equal(foot.z, 12);
   assert.deepEqual([foot.width, foot.y], [6, 0.4], 'as broad as the steps, and as high as their foot');
   assert.ok(footOfDoor({ x: 6, z: 8, ...south }, []).out < 0.1);
+});
+
+test('a door path meets a narrow skew edge exactly, ignores a grazing corner and stops at the survey limit', () => {
+  const door = { x: 0, z: 0, ...south, y: 1, width: 2 },
+    strip = {
+      points: [
+        [-1, 2],
+        [-1, 2.1],
+        [1, 2.3],
+        [1, 2.2],
+      ],
+      y: 0,
+      width: 3,
+    },
+    corner = {
+      points: [
+        [0, 4],
+        [1, 5],
+        [1, 3],
+      ],
+      y: 5,
+    },
+    foot = footOfDoor(door, [strip, corner]);
+  assert.ok(Math.abs(foot.z - 2.2) < 1e-9);
+  assert.deepEqual([foot.y, foot.width], [0, 3]);
+  assert.equal(footOfDoor(door, [strip], 2.15).out, 2.15);
+  assert.equal(footOfDoor(door, [strip], 2).y, door.y);
 });
 
 test('steps are as broad as the place between two beds, and keep their breadth at an open side', () => {
@@ -221,7 +249,7 @@ test('a way to a door begins past the steps its house brings beside it, and neve
     back = { from: [4, 0], to: [0.5, 0], width: 7, y0: -6.4, y1: -7.4 };
   const past = pastSteps(foot, [back, on]);
   assert.deepEqual([past.y, past.width, past.nx, past.z], [-5.4, 3, -1, -3]);
-  assert.ok(past.x < -5.5);
+  assert.equal(past.x, -5.5);
   assert.equal(pastSteps(foot, [back]), foot);
   assert.equal(pastSteps(foot, [{ ...on, y0: -9, y1: -7 }]), foot); // they begin on another level
   assert.equal(pastSteps({ ...foot, y: undefined }, [on]).x, 0);
@@ -236,4 +264,47 @@ test('paving reaches a skew kerb across the whole stair but stays away from a si
   assert.ok(!insidePolygon(areas[0].points, 1.1, 5.2));
   assert.equal(stairAprons([flight], road, 2).length, 0);
   assert.equal(stairAprons([flight], (x, z) => x > -0.2 && z > 5).length, 0);
+});
+
+test('paving stays whole around bends between steep sections in either direction', () => {
+  const line = [
+      [0, 0, 0],
+      [0, 0.5, 1],
+      [0, 0.5, 2],
+      [2, 0.7, 2],
+      [2, 0, 3],
+      [2, -1, 4],
+      [5, -1, 4],
+    ],
+    way = { line, width: 3 },
+    { paths, steps } = splitAtSteps([way], 0.1);
+  assert.deepEqual(
+    paths.map(row => row.line),
+    [line.slice(1, 4), line.slice(5)],
+  );
+  assert.deepEqual(
+    steps.map(row => row.line),
+    [line.slice(0, 2), line.slice(3, 5), line.slice(4, 6)],
+  );
+  assert.ok([...paths, ...steps].every(row => row.width === 3));
+  assert.deepEqual(splitAtSteps([way], 1), { paths: [way], steps: [] });
+});
+
+test('a path landing levels the selected end only and covers a dip without carrying it into the path', () => {
+  const flight = { from: [0, 0], to: [0, 2], y0: 1, y1: 2, width: 3 },
+    feet = [{ x: 0, z: 0 }],
+    grades = landingsOf([flight], { feet, cell: 2 });
+  assert.equal(grades.length, 1);
+  assert.equal(grades[0].y, 1);
+  assert.ok(insidePolygon(grades[0].points, 0, -1));
+  assert.ok(!insidePolygon(grades[0].points, 0, 2.1));
+  assert.deepEqual(landingsOf([flight], { feet: [] }), []);
+  assert.deepEqual(
+    landingsOf([flight], { feet: [{ x: 0, z: 2 }] }).map(g => g.y),
+    [2],
+  );
+  const slabs = landingSlabs([flight], { feet, heightAt: (x, z) => (z < -0.25 ? 1 : 0.9) });
+  assert.equal(slabs.length, 1);
+  assert.equal(slabs[0].y, 1);
+  assert.deepEqual(landingSlabs([flight], { feet, heightAt: () => 0.9 }), []);
 });

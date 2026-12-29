@@ -175,13 +175,17 @@ export function campusGround(plans) {
         doors: doors.flat(),
         edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
       }),
+      ...landingsOf(asked.own, { feet: asked.feet, cell: CELL, blend: 5 }),
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     aprons = stairAprons(flights, isOnRoad).map(area => ({ ...LANDING, ...area })),
-    slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
+    slabs = [
+      ...landingSlabs(flights, { heightAt: laid }),
+      ...landingSlabs(asked.own, { heightAt: laid, feet: asked.feet, off: 0.015 }),
+    ].map(slab => ({
       ...slab,
       ...LANDING,
     })),
