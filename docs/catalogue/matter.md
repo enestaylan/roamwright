@@ -655,6 +655,7 @@ uniforms.uWet.value = 1; // it has rained
 ```
 
 **Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uDamp`: how much its ground shows of a day's use when it has not rained, 0 to 1: patches hosed or spilt that have not dried, gum and stains; none unless set; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -805,7 +806,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+**Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js), [stage.js](../../examples/stage.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -944,6 +945,8 @@ askForPlantTextures(what => pool.run('plant texture', what), { fine: true });
 await plantTexturesPainted();
 ```
 
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## Leaves and bark painted on a worker
 
 `plantPixels` of `geometry/plants/plant-pixels.js`. The pixels of the plant textures (rendering/materials/plant-textures.js) as work for a worker. Worker-safe: plain arithmetic.
@@ -1079,6 +1082,23 @@ const { at, anchor, path, metres } = createMapWindow({ x: 100, y: 40, span: 200 
 at(200, 140); // [0, 0], the middle
 metres(5); // 100
 ```
+
+## Roads of a map laid evenly over a slope, with both carriageways at one height
+
+`gradeRoads` of `geometry/ground/graded-roads.js`. The heights of a net of roads: even along their length, smooth over what the land does in short waves, and the two carriageways of one road side by side at one height. A road goes before all that joins it: the paths that come up to it are graded after it, with its heights as their pins (`gradeWays`).
+
+```js
+import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
+
+const roads = gradeRoads({
+  heightAt: (x, z) => x * 0.05 + Math.sin(z * 0.2),
+  roads: [{ line: [[0, 0], [0, 90]], isOneWay: true }, { line: [[10, 90], [10, 0]], isOneWay: true }],
+});
+roads[0].line; // [[0, y, 0], [0, y, 6], ...]
+roadHeights(roads)(1, 30); // the first one's there
+```
+
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Rows of a grid baked on a worker and put back in their place
 

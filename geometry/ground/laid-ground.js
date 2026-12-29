@@ -43,14 +43,14 @@ export const GROUND_FIELDS = Object.freeze({
   surface: Object.keys(SURFACE),
   colour: 'colour',
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in flat fans (`SETT_FANS`)
   'turn?': 'number', // radians its pattern is turned by
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
   'rise?': 'number', // or how much higher than the land it lies
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // { width, rise, y, surface, colour, wear }: the stone along it, `rise` metres over the higher side or its top at `y`; without one, a bare step
+  'edge?': 'edge', // `false` for nothing at all, where `kerbs` run along it; or { width, rise, y, surface, colour, wear }: the stone along it, `rise` metres over the higher side or its top at `y`; without one, a bare step
 });
 
 const boxOf = points => {
@@ -102,24 +102,31 @@ function patternOf({ turn = 0, about }, lies, near) {
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
+ * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
+ *   `growGrass` the same, and the blades stand where the ground is green.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
+ * @param {{ line: number[][], closed?: boolean, group: string, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
+ *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
- * @param {{ x0: number, z0: number, x1: number, z1: number }} [options.within] What is laid finely elsewhere, and left out here; its sides must fall on this ground's own squares.
- * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, to close the seam to a coarser ground round it.
+ * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
+ *   sides must fall on the lines of this ground's own squares.
+ * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[] }} `heightAt(x, z)` is where one stands, on a step and
+ * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
- *   flights' rails, as `createSpaces().addSolids` takes them.
+ *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, as `Beam`s (area-edges.js).
  */
 export function layGround({
   heightAt: land,
   rect,
   areas,
+  cover = null,
   base = { surface: 'grass', colour: 0x7a8052, wear: 0.4 },
   flights = [],
   holes = [],
+  kerbs = [],
   cell = 2,
   within = null,
   skirt = 0,
@@ -196,9 +203,36 @@ export function layGround({
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
+  // where a line from place to place crosses the lines of the land's squares, metres along it: there alone its height bends
+  function crossings(from, to) {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]),
+      found = [];
+    for (const axis of [0, 1]) {
+      const [a, b] = [from[axis], to[axis]],
+        first = axis ? rect.z0 : rect.x0;
+      if (Math.abs(b - a) < 1e-6) continue;
+      for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
+        found.push(((first + k * cell - a) / (b - a)) * length);
+    }
+    return found.sort((a, b) => a - b);
+  }
+
   // ── What stands along the edges ──
+  const kerbed = kerbs.map(({ line, closed = true, group, ...edge }) => {
+    const row = { group, edge: { rise: 0, ...edge }, isKerb: true };
+    lines.set(row, [{ line, closed }]);
+    return row;
+  });
+  const edged = [...areas.filter(({ edge }) => edge !== false), ...kerbed],
+    spans = new Map(edged.map(area => [area, boxOf(lines.get(area).flatMap(({ line }) => line))]));
   const groupOf = area => area?.group ?? area,
+    inners = new Map(),
     beams = new Map();
+  // what a kerb goes round lies all at one height under the land
+  const innerOf = ({ group }) => {
+    if (!inners.has(group)) inners.set(group, areas.find(area => groupOf(area) === group) ?? null);
+    return inners.get(group);
+  };
   function beamsOf(area) {
     let list = beams.get(area);
     if (list) return list;
@@ -208,22 +242,28 @@ export function layGround({
       beamsAlong({
         ...{ line, closed, width },
         beyond(x, z, inX, inZ) {
-          const there = areaAt(x, z);
-          if (areaAt(inX, inZ) !== area || there?.isHole || there?.stepAt) return null;
+          const there = areaAt(x, z),
+            inner = areaAt(inX, inZ);
+          if (area.isKerb)
+            return !inner || groupOf(inner) !== area.group || there?.isHole || there?.stepAt || (there && groupOf(there) === area.group)
+              ? null
+              : (there ?? base);
+          if (inner !== area || there?.isHole || there?.stepAt) return null;
           const isOne = there && groupOf(there) === groupOf(area) && Math.abs(heightOf(there, x, z) - heightOf(area, x, z)) < STANDS;
           return isOne ? null : (there ?? base);
         },
         levels(there, x, z) {
-          const inner = heightOf(area, x, z),
+          const inner = heightOf(area.isKerb ? innerOf(area) : area, x, z),
             outer = heightOf(there === base ? null : there, x, z);
           return [Math.min(inner, outer), y ?? Math.max(inner, outer) + rise];
         },
+        bends: crossings,
       }),
     );
     beams.set(area, list);
     return list;
   }
-  for (const area of areas) {
+  for (const area of edged) {
     if (!area.edge) continue;
     if (!(area.edge.y !== undefined || area.edge.rise > STANDS)) {
       for (const beam of beamsOf(area)) file(beds, beamOutline(beam), {});
@@ -239,10 +279,13 @@ export function layGround({
     }
   }
   // whether a place is laid finely elsewhere
-  const isElsewhere = (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
+  const isElsewhere =
+    typeof within === 'function' ? within : (x, z) => within && x >= within.x0 && x < within.x1 && z >= within.z0 && z < within.z1;
   function buildEdges(faces, box) {
-    for (const area of areas) {
-      const { edge } = area;
+    for (const area of edged) {
+      const { edge } = area,
+        own = spans.get(area);
+      if (own.x1 < box.x0 || own.x0 > box.x1 || own.z1 < box.z0 || own.z0 > box.z1) continue;
       for (const beam of beamsOf(area)) {
         const x = (beam.from[0] + beam.to[0]) / 2,
           z = (beam.from[1] + beam.to[1]) / 2;
@@ -271,16 +314,18 @@ export function layGround({
       long = Math.hypot(dx, 1, dz);
     return [-dx / long, 1 / long, -dz / long];
   }
+  const lain = [0, 0, 0, 0];
   function layPiece(faces, part, area, lies) {
     const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
+      wornAt = cover && surface === 'grass' ? (x, z) => cover.at(x, z, lain)[3] : () => 0,
       placed = patternOf(area ?? base, lies, part[0]),
-      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z)]);
+      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
     // two triangles at a time, round its first corner
     for (let i = 1; i + 1 < corners.length; i += 2) {
       const start = faces.claim();
-      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along], k) =>
-        faces.corner(start + k, point, lie, along, [0, 1]),
+      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) =>
+        faces.corner(start + k, point, lie, along, seen),
       );
     }
   }
@@ -323,16 +368,7 @@ export function layGround({
           beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
           topAt = u => beside(heightAt, u, -BESIDE),
           footAt = u => beside(floorAt, u, BESIDE),
-          crossings = [0, 1].flatMap(axis => {
-            const [a, b] = [from[axis], to[axis]],
-              first = axis ? rect.z0 : rect.x0,
-              lines = [];
-            if (Math.abs(b - a) < 1e-6) return lines;
-            for (let k = Math.ceil((Math.min(a, b) - first) / cell); first + k * cell < Math.max(a, b); k++)
-              lines.push(((first + k * cell - a) / (b - a)) * length);
-            return lines;
-          }),
-          stops = [0, ...crossings.filter(u => u > 0.01 && u < length - 0.01).sort((a, b) => a - b), length];
+          stops = [0, ...crossings(from, to).filter(u => u > 0.01 && u < length - 0.01), length];
         const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
         if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
         faces.place(frame, OPEN_SKY);
@@ -364,6 +400,15 @@ export function layGround({
       faces.use(SURFACE[base.surface], paint(faces, base.colour), base.wear ?? 0.4);
       faces.face([[0, a - skirt, 0], [length, b - skirt, 0], [0, a, 0], [length, b, 0]]); // prettier-ignore
     };
+    if (within)
+      for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
+        for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
+          if (isElsewhere(x, z)) continue;
+          row([x, z + cell], [x + cell, z + cell], isElsewhere(x, z + cell));
+          row([x + cell, z], [x, z], isElsewhere(x, z - cell));
+          row([x + cell, z + cell], [x + cell, z], isElsewhere(x + cell, z));
+          row([x, z], [x, z + cell], isElsewhere(x - cell, z));
+        }
     for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
       row([x, rect.z1], [x + cell, rect.z1], box.z1 === rect.z1);
       row([x + cell, rect.z0], [x, rect.z0], box.z0 === rect.z0);
@@ -401,6 +446,7 @@ export function layGround({
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),
+    edgesOf: area => (area.edge ? beamsOf(area) : []),
     boxes,
     buildBox,
     *tiles() {

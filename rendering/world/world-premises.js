@@ -94,13 +94,14 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
  * @param {object} [o.list] The world's own kinds of things. @param {object} [o.reach] As `createWalkInBuilding` takes it.
  * @param {object | false} [o.doorLights] The light that tells the doors one can go in by, on unless `false`: a `look` of its own for `createDoorLights`.
+ * @param {(hour: number) => number[]} [o.awake] The share of homes and of offices alight at an hour, as `awakeAt` (city-glass.js) gives it, which it is unless given: a place where one works late.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
  * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
  *   map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
  *   says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`.
  */
-export function standWorldPremises(world, { plans, kit: more = {}, list, reach, doorLights = {}, eye = 1.7 }) {
+export function standWorldPremises(world, { plans, kit: more = {}, list, reach, doorLights = {}, awake = awakeAt, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
     mirrored = createMirroredSky(),
     kit = createWalkInKit({ mirrored: mirrored.texture, ...LIGHT, ...(land?.uniforms && { uniforms: land.uniforms }), ...more }),
@@ -119,7 +120,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uDaylight.value = between(DAYLIGHT, day);
     kit.glass.uFacing.value = between(FACING, day);
     kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;
-    kit.glass.uAwake.value = awakeAt(kit.glass.uHour.value);
+    kit.glass.uAwake.value = awake(kit.glass.uHour.value);
   }
   function update(seconds, bodies = []) {
     const player = visitor?.player,

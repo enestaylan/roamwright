@@ -11,6 +11,9 @@
 import { roomier } from '../../math/numbers/array-room.js';
 import { sphereOf } from '../meshes/geometry-view.js';
 
+/** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
+export const GLOSS = 254;
+
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
 export const SURFACE = Object.freeze({
   paint: 0,
@@ -21,7 +24,7 @@ export const SURFACE = Object.freeze({
   metal: 5,
   asphalt: 6,
   flags: 7,
-  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3
+  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in fans laid as scales where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
   marking: 10,
   felt: 11,
@@ -47,10 +50,22 @@ export const SURFACE = Object.freeze({
 
 /**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
- * museum's rooms or a restaurant's are. From `front` on it is no room but a whole front seen from afar, whose number tells how large its windows are
- * (`frontKind`, geometry/towns/city-far-front.js).
+ * museum's rooms or a restaurant's are; a `school` has pale rooms behind blinds of cloth and of slats, each drawn its own way, and lamps that burn by day in some.
+ * From `front` on it is no room but a whole front seen from afar, whose number tells how large its windows are (`frontKind`, geometry/towns/city-far-front.js).
  */
-export const ROOM = Object.freeze({ home: 0, office: 1, shop: 2, curtain: 3, stair: 4, lobby: 5, store: 6, rail: 7, hall: 8, front: 31 });
+export const ROOM = Object.freeze({
+  home: 0,
+  office: 1,
+  shop: 2,
+  curtain: 3,
+  stair: 4,
+  lobby: 5,
+  store: 6,
+  rail: 7,
+  hall: 8,
+  school: 9,
+  front: 31,
+});
 
 /** How many sizes of window a front from afar can tell apart, each way: they fill the numbers that `ROOM` leaves. */
 export const FRONT_STEPS = 15;

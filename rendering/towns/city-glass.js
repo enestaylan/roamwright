@@ -47,7 +47,7 @@ ${shopGoods}${shopDazzle}vec4 paneSolid; // a curtain wall's panel or bar betwee
 const shade = /* glsl */ `
   int kind = int(vMade.x + 0.5); float seed = floor(vMade.y + 0.5);
   vec2 who = cell + seed * vec2(1.0, 7.0); float a = paneHash(who), b = paneHash(who + 19.3), c = paneHash(who + 47.7), e = paneHash(who + 71.1);
-  bool works = ${is('office')} || ${is('curtain')} || ${is('lobby')} || ${is('store')};
+  bool works = ${is('office')} || ${is('school')} || ${is('curtain')} || ${is('lobby')} || ${is('store')};
   // whoever is in goes from room to room, so a window is dark for a while and lit again; the people of one storey of an office stay late
   // together and leave together, and a few lamps burn all night
   float turn = works ? fract(uHour * (0.16 + 0.1 * paneHash(vec2(cell.y, seed + 5.0))) + mix(c, paneHash(vec2(cell.y, seed + 3.0)), 0.75)) : fract(uHour * (0.3 + 0.55 * a) + c);
@@ -56,15 +56,17 @@ const shade = /* glsl */ `
   if (${is('shop')} || ${is('lobby')}) lit = ${is('shop')} ? mix(0.5, 1.0, uNight) : mix(0.22, 1.0, uNight);
   if (${is('stair')}) lit = mix(0.15, 0.7, uNight);
   if (${is('store')}) lit = max(lit, uNight * step(0.45, paneHash(vec2(seed, 3.0)))); // on the ground floor somebody closes up yet, or a lamp is left on
+  if (${is('school')}) lit = mix(step(0.5, c) * 0.5, awake, uNight); // a lesson is held by lamplight at noon too
   if (${is('hall')}) lit = mix(0.12, 1.0, uNight) * mix(1.0, 0.14, shut); // full of light all evening, until it is shut
   lit *= mix(1.0, lampSeen(), step(0.02, uNight));
   bool side = tm == tt.x, flat_ = tm == tt.y, back = tm == tt.z;
   vec3 warm = works ? (${is('lobby')} || ${is('store')} ? vec3(1.0, 0.84, 0.62) : officeLamp(paneHash(vec2(seed, cell.y)))) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.84, 0.62), e);
   bool watches = (${is('home')}) && e > 0.94; // by nothing but the light of a screen
   // no two rooms have the same lamps, which tells by night, when a window is nothing but its light
-  if (${is('home')} || ${is('office')} || ${is('curtain')}) warm *= mix(1.0, 0.22 + 1.15 * e * e + 0.25 * b, uNight);
+  if (${is('home')} || ${is('office')} || ${is('school')} || ${is('curtain')}) warm *= mix(1.0, 0.22 + 1.15 * e * e + 0.25 * b, uNight);
   if (watches) { warm = vec3(0.42, 0.5, 0.66); lit *= 0.7; }
   vec3 paper = works ? mix(vec3(0.62, 0.63, 0.62), vec3(0.5, 0.52, 0.55), b) : mix(mix(vec3(0.62, 0.55, 0.44), vec3(0.45, 0.52, 0.5), step(0.4, a)), vec3(0.6, 0.42, 0.34), step(0.8, a));
+  if (${is('school')}) paper = mix(vec3(0.72, 0.7, 0.64), vec3(0.6, 0.64, 0.64), b);
   if (${is('shop')}) paper = mix(vec3(0.42, 0.37, 0.3), vec3(0.2, 0.23, 0.25), step(0.55, a));
   if (${is('lobby')}) paper = mix(vec3(0.3, 0.27, 0.23), vec3(0.2, 0.2, 0.21), step(0.5, b));
   bool loud = ${is('shop')} && uDazzle > 0.5 && uPlain < 0.5; vec3 shine = vec3(0.0);
@@ -88,7 +90,7 @@ const shade = /* glsl */ `
         vec2 l = at - vec2(ROOM.x * 0.2 + 2.15, 1.4); float hood = step(abs(l.y), 0.16) * step(abs(l.x), 0.24 - 0.5 * (l.y + 0.16)), stem = step(abs(l.x), 0.015) * step(l.y, 0.0);
         if (hood + stem > 0.0) { there = 1.0; thing = vec3(0.65, 0.55, 0.4); glow = max(glow, hood * lit * 3.2); }
       }
-    } else if (${is('office')} || ${is('curtain')}) {
+    } else if (${is('office')} || ${is('school')} || ${is('curtain')}) {
       vec2 desk = vec2(mod(at.x + a * 1.6, 1.7), at.y); there = max(boxAt(desk, vec2(0.05, 0.68), vec2(1.55, 0.76)), max(boxAt(desk, vec2(0.5, 0.86), vec2(1.1, 1.24)), boxAt(desk, vec2(0.62, 0.0), vec2(0.98, 0.66))));
       thing = desk.y > 0.8 ? vec3(0.03) : desk.y > 0.67 ? vec3(0.5, 0.42, 0.32) : vec3(0.06, 0.07, 0.09);
       if (desk.y > 0.88 && desk.y < 1.22 && paneHash(floor((at.xx + a * 1.6) / 1.7) + who) > 0.55) glow = max(glow, there * 0.6 * lit);
@@ -150,6 +152,12 @@ const shade = /* glsl */ `
     else if (a < 0.52) hung = step(0.09 + 0.12 * b, open);
     else if (a < 0.8) { hung = step(1.0 - (0.2 + 0.55 * b * b), g.y); fold = 1.0; } // a blind part of the way down
     cloth *= mix(1.0, fold, 0.75);
+  } else if (${is('school')}) {
+    // by turns a roller blind of pale cloth, slats hung across the window, slats pushed to one side, and nothing: each room as whoever sits there left it
+    float low = 1.0 - 0.9 * e * e; vec3 linen = mix(vec3(0.74, 0.69, 0.57), vec3(0.6, 0.63, 0.63), step(0.55, c));
+    if (b < 0.34) { hung = step(low, g.y); cloth = linen * (0.94 + 0.06 * sin(g.x * ROOM.x * 9.0)); thin = 0.1; }
+    else if (b < 0.6) { hung = step(low, g.y); float slat = abs(fract(g.y * ROOM.y / 0.045) - 0.5) * 2.0; cloth = mix(vec3(0.6), mix(vec3(0.42), vec3(0.78), slat), fine); thin = 0.28; }
+    else if (b < 0.76) { hung = step(g.x, 0.22 + 0.5 * a); float strip = abs(fract(g.x * ROOM.x / 0.11) - 0.5) * 2.0; cloth = linen * mix(0.86, mix(0.62, 1.0, strip), fine); thin = 0.12; }
   } else if (${is('office')} || ${is('curtain')}) {
     // each pane has its own blind, whatever room it belongs to, and most of a storey's are alike
     float panes = ${is('curtain')} ? 2.0 : ROOM.x > 5.0 ? 4.0 : 1.0; vec2 pane = vec2(floor(p.x * panes), cell.y) + seed * 1.7;
@@ -158,7 +166,7 @@ const shade = /* glsl */ `
   vec3 before = cloth * (uDaylight * (0.1 + 0.9 * sky) * 0.34 + warm * lit * (0.12 + 0.42 * uNight));
   seen = mix(seen, before, hung * (1.0 - thin));
   // from afar a room is a dark hole with a little of its own colour
-  seen = mix(seen, mix(seen, day * 0.16 + warm * lit * 0.24, ${is('shop')} || ${is('lobby')} ? 0.2 : 0.6), 1.0 - fine);
+  seen = mix(seen, mix(seen, day * 0.16 + warm * lit * 0.24, ${is('shop')} || ${is('lobby')} ? 0.2 : ${is('school')} ? 0.5 * (1.0 - hung) : 0.6), 1.0 - fine);
   // a curtain wall: solid between the storeys, thin bars between the panes
   paneSolid = vec4(0.0);
   if (${is('curtain')}) {
@@ -227,12 +235,12 @@ const paint = /* glsl */ `
     paneLight = steep > 0.0 ? roomBehind(1.0 - smoothstep(${is('shop')} || ${is('lobby')} ? 0.025 : 0.01, ${is('shop')} || ${is('lobby')} ? 0.12 : 0.05, pixel), normalize(vNormal)) * steep : vec3(0.0);
     // no two panes hang quite true, and old glass is not flat
     vec2 id = ${is('curtain')} ? floor(vec2(vAlong.x / (vSeen.x * ${(MOST / 2).toFixed(2)}), vAlong.y / (vPaint.a * ${MOST.toFixed(1)}))) : vec2(floor(vAlong.y / 1.3), 0.0);
-    float loose = ${is('curtain')} ? 0.004 : ${is('office')} ? 0.004 : ${is('home')} ? 0.012 : 0.003; vec2 lean = vec2(paneHash(id + seed), paneHash(id + seed + 9.0)) - 0.5;
+    float loose = ${is('curtain')} ? 0.004 : ${is('office')} || ${is('school')} ? 0.004 : ${is('home')} ? 0.012 : 0.003; vec2 lean = vec2(paneHash(id + seed), paneHash(id + seed + 9.0)) - 0.5;
     vec4 wave = texture2D(uDetail, vAlong * 0.31 + seed * 0.13);
     // rolled glass is a little wavy, float glass bends only near its edges
     vec2 bow = sin(vAlong * vec2(2.1, 2.9) + seed); lean = lean * loose * 2.0 + bow * loose * (${is('home')} ? 0.5 : 0.3);
     vec3 across = vec3(plain.z, 0.0, -plain.x), normal = normalize(plain + across * lean.x + vec3(0.0, lean.y, 0.0));
-    float grazing = 1.0 - clamp(-dot(ray, normal), 0.0, 1.0), least = ${is('curtain')} ? 0.5 : ${is('office')} ? 0.26 : ${is('lobby')} ? 0.14 : 0.1;
+    float grazing = 1.0 - clamp(-dot(ray, normal), 0.0, 1.0), least = ${is('curtain')} ? 0.5 : ${is('office')} ? 0.26 : ${is('school')} ? 0.16 : ${is('lobby')} ? 0.14 : 0.1;
     paneShare = least + (1.0 - least) * pow(grazing, 5.0);
     paneMirror = mirrored(ray, normal, plain) * (${is('curtain')} ? coated(paneHash(vec2(seed, 2.0))) : vec3(1.0));
     { vec3 bent = reflect(ray, normal); paneMirror += (${is('office')} || ${is('curtain')} ? 0.2 : 0.45) * screenLightAt(vL + bent * 7.0, bent); } // the screens over the way, out of focus

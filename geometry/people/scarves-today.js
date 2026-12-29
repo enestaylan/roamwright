@@ -325,21 +325,31 @@ export const SCARVES_TODAY = Object.freeze({
     veil(on);
     underBand(on);
   },
-  /** A tie. */
+  /** A tie; `up`, metres its knot sits higher, under a collar that stands higher; `within`, how much deeper the
+   *  knot sits between the points of a stiff collar. */
   tie: on => {
-    const tag = garmentTag(0, KIND.silk);
+    const tag = garmentTag(0, KIND.silk),
+      { up = 0, within = 0 } = on.clothing;
     strip(on, {
       x: () => 0,
       // what is seen of it narrows with the opening of the jacket over it
       half: y => Math.min(lerp(0.013, 0.032, sstep(1.44, 1.2, y)), lerp(0.007, 0.032, sstep(1.1, 1.22, y))),
-      from: 1.462,
+      from: 1.462 + up,
       to: 1.07,
       tag,
       // the closed jacket holds it to the shirt
       lean: 0.6,
-      off: y => lerp(-0.014, 0.004, sstep(1.1, 1.2, y)),
+      off: y => lerp(-0.014, 0.004, sstep(1.1, 1.2, y)) - within * sstep(1.4, 1.46, y),
     });
     // its knot fills the collar
-    strip(on, { x: () => 0, half: y => lerp(0.012, 0.022, sstep(1.434, 1.472, y)), from: 1.483, to: 1.43, tag, off: 0.015, thick: 0.011 });
+    strip(on, {
+      x: () => 0,
+      half: y => lerp(0.012, 0.022, sstep(1.434, 1.472, y - up)),
+      from: 1.483 + up,
+      to: 1.43 + up,
+      tag,
+      off: 0.015 - within,
+      thick: 0.011,
+    });
   },
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { landJobs, layCountry } from '../geometry/ground/laid-country.js';
+import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -96,4 +97,36 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.ok(trianglesOf(own) > 0);
   assert.equal(trianglesOf(shared), trianglesOf(own));
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
+});
+
+test('grass is worn where feet have trodden it, and blades grow on grass alone', async () => {
+  const lawn = [[-20, -20], [-20, 20], [20, 20], [20, -20]], // prettier-ignore
+    cover = createNaturalCover({ country: 'lawn', ways: [{ line: [[-20, 0], [20, 0]], width: 2 }] }), // prettier-ignore
+    given = { size: 64, base: { surface: 'asphalt', colour: 0x555555 }, areas: [{ points: lawn, surface: 'grass', colour: 0x5c7a3a }] },
+    parent = new THREE.Group(),
+    land = await createLaidLand({ ...given, parent, breathe: async () => {}, cover });
+  assert.equal(land.cover(), cover);
+  assert.equal(land.growsAt(5, 9), true);
+  assert.equal(land.growsAt(28, 9), false);
+  land.dispose();
+  // how worn each corner of the grass is drawn
+  const wornBy = more => {
+    const country = layCountry({ ...given, ...more }),
+      seen = { on: [], off: [] };
+    for (let i = 0; i < country.tiles.length; i++) {
+      const { faces, position, kind } = country.buildTile(i);
+      for (let corner = 0; corner < faces * 4; corner++) {
+        const [x, , z] = position.subarray(corner * 3, corner * 3 + 3);
+        if (Math.abs(x) > 18 || Math.abs(z) > 18) continue;
+        if (Math.abs(z) < 0.5) seen.on.push(kind[corner * 4 + 2]);
+        else if (Math.abs(z) > 6) seen.off.push(kind[corner * 4 + 2]);
+      }
+    }
+    return seen;
+  };
+  const { on, off } = wornBy({ cover }),
+    mean = all => all.reduce((sum, one) => sum + one, 0) / all.length;
+  assert.ok(on.length && off.length, `${on.length} corners on the way, ${off.length} off it`);
+  assert.ok(mean(on) > mean(off) + 60, `${mean(on)} on the way, ${mean(off)} off it`);
+  assert.equal(Math.max(...wornBy({}).on), 0, 'without a cover no grass is worn');
 });

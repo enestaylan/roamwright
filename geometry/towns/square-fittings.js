@@ -1,12 +1,12 @@
 /**
  * What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights, bare
- * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls. `buildFitting` (street-fittings.js) makes each by its name.
+ * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park. `buildFitting` (street-fittings.js) makes each by its name.
  *
  * @level part
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
 const IRON = 0x24272a,
@@ -37,11 +37,29 @@ function pasted(random, { wide, from, to, papers }, where) {
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const SQUARE_FITTINGS = Object.freeze({
+  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of white and `colour`; `box` is the colour of what it turns on. */
+  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, box = 0xd9a92e }) {
+    const at = 0.92, // metres over the ground
+      along = s => [0.24 + s * Math.cos(open), at + s * Math.sin(open), 0],
+      bands = Math.max(2, Math.round(long / 0.5));
+    faces.use(SURFACE.metal, C(box), 0.35, GLOSS);
+    faces.slab([-0.18, 0.18], [0, 1.08], [-0.15, 0.15], SIDE.all);
+    faces.use(SURFACE.metal, C(IRON), 0.4);
+    faces.slab([-0.2, 0.2], [1.08, 1.12], [-0.17, 0.17], SIDE.all);
+    faces.bar([-0.5, at - 0.26 * Math.sin(open), 0], along(0), 0.05); // the weight at its short end
+    for (let i = 0; i < bands; i++) {
+      faces.use(SURFACE.metal, C(i % 2 ? colour : 0xe8e6e0), 0.3, GLOSS);
+      faces.bar(along((i * long) / bands), along(((i + 1) * long) / bands), 0.035);
+    }
+    if (open) return;
+    faces.use(SURFACE.metal, C(IRON), 0.4);
+    faces.slab([long + 0.1, long + 0.17], [0, at + 0.04], [-0.05, 0.05], SIDE.all); // the fork it lies in
+  },
   /** `globes` 1 or 2, `up` metres to their middle, `round` one's radius, `colour` of the post. */
   globe(faces, { globes = 1, up = 3.12, round = 0.24, colour = IRON }) {
     const reach = globes > 1 ? round + 0.2 : 0,
       top = globes > 1 ? up - round - 0.28 : up - round + 0.02;
-    faces.use(SURFACE.metal, C(colour), 0.3);
+    faces.use(SURFACE.metal, C(colour), 0.3, GLOSS);
     faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.05], [0.105, 0.09], [0.105, 0.34], [0.05, 0.46], [0.04, 0.5], [0.032, top]], { sides: 12 }); // prettier-ignore
     for (const side of globes > 1 ? [-1, 1] : [0]) {
       if (side) {
@@ -53,10 +71,37 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.use(SURFACE.lamp, LIT, 0);
     for (const side of globes > 1 ? [-1, 1] : [0]) faces.turned([side * reach, up, 0], ball(round, 9), { sides: 16 });
   },
-  /** A post with a bowl that throws its light up. */
-  bowl(faces, { up = 3.5, colour = IRON }) {
-    faces.use(SURFACE.metal, C(colour), 0.35);
-    faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, up - 0.5], [0.16, up - 0.4], [0.34, up - 0.08], [0.36, up], [0.3, up]], { sides: 14 }); // prettier-ignore
+  /**
+   * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius; with `flutes` its shaft is a cast one, so many ribs round it, on a
+   * foot in steps, with rings where its lengths meet.
+   */
+  bowl(faces, { up = 3.5, round = 0.36, flutes = 0, colour = IRON }) {
+    faces.use(SURFACE.metal, C(colour), 0.35, GLOSS);
+    if (flutes) {
+      const neck = up - round * 1.35;
+      faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.05], [0.175, 0.07], [0.175, 0.16], [0.13, 0.2], [0.105, 0.3], [0.085, 0.42], [0.1, 0.45], [0.1, 0.49], [0.062, 0.52]], { sides: 20 }); // prettier-ignore
+      faces.turned(
+        [0, 0, 0],
+        [
+          [0.056, 0.5],
+          [0.044, neck],
+        ],
+        { sides: 12 },
+      );
+      for (let i = 0; i < flutes; i++) {
+        const angle = (i / flutes) * Math.PI * 2,
+          [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+        faces.bar([sin * 0.057, 0.52, cos * 0.057], [sin * 0.045, neck - 0.04, cos * 0.045], 0.0085);
+      }
+      for (const v of [1.05, neck - 0.05]) faces.turned([0, v, 0], [[0.05, 0], [0.078, 0.012], [0.082, 0.03], [0.078, 0.048], [0.05, 0.06]], { sides: 16 }); // prettier-ignore
+      // the bowl is cast thin, with a bead under its rim
+      faces.turned([0, up - round * 1.3, 0], [[0.05, 0], [0.075, 0.02], [0.2, 0.09], [0.42, 0.26], [0.68, 0.56], [0.88, 0.94], [0.97, 1.2], [1.03, 1.22], [1.03, 1.28], [0.98, 1.3], [0.9, 1.28], [0.8, 1.0]].map(([r, v]) => [Math.max(0.045, r * round), v * round]), { sides: 24 }); // prettier-ignore
+      faces.use(SURFACE.lamp, LIT, 0);
+      // a low dome of milk glass over the rim
+      faces.turned([0, up - round * 0.02, 0], [[round * 0.9, 0], [round * 0.8, round * 0.2], [round * 0.5, round * 0.36], [0, round * 0.42]], { sides: 18 }); // prettier-ignore
+      return;
+    }
+    faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, up - 0.5], [0.16, up - 0.4], [round - 0.02, up - 0.08], [round, up], [round - 0.06, up]], { sides: 14 }); // prettier-ignore
     faces.use(SURFACE.lamp, LIT, 0);
     faces.turned(
       [0, up - 0.02, 0],

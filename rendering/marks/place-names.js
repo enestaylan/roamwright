@@ -26,7 +26,7 @@ import * as THREE from 'three';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { DEFAULT_MAP_FONT } from '../maps/map-glyphs.js';
 
-const TAG = { wide: 512, high: 96, middle: 256, line: 44 }; // a name's canvas, its middle and the height its text is set at, pixels
+const TAG = { wide: 512, high: 96, middle: 256, line: 44, next: 46 }; // a name's canvas, its middle and the height its text is set at, pixels, and how much taller a second line makes it
 
 /**
  * Default `[maxRange, minRange, heightAboveGround, scale, priority]` tuples for open-land place kinds.
@@ -50,6 +50,24 @@ export const DEFAULT_SMALL_TAG_STYLES = Object.freeze({
 
 const HALO = 'rgba(4,6,8,.9)';
 const TEXT_W = 468;
+
+/**
+ * A name in the lines it is written in: one where it fits, else two of about one length, parted between words, so that no letter is squeezed thin.
+ *
+ * @param {string} text
+ * @param {(part: string) => number} widthOf How broad a part of it is written.
+ * @param {number} most How broad a line may be.
+ * @returns {string[]}
+ */
+export function nameLines(text, widthOf, most) {
+  const words = text.split(' ');
+  if (widthOf(text) <= most || words.length < 2) return [text];
+  const longest = lines => Math.max(...lines.map(widthOf));
+  return words
+    .slice(1)
+    .map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+    .reduce((best, lines) => (longest(lines) < longest(best) ? lines : best));
+}
 
 function edged(ctx, stroke) {
   ctx.shadowBlur = 22;
@@ -173,7 +191,9 @@ export function createPlaceNames({
     const face = (loc.kind === 'district' ? 'italic ' : '') + (cap ? '400 38px ' : '400 44px ') + font;
     measure ??= host.document.createElement('canvas').getContext('2d');
     measure.font = face;
-    return { text, font: face, w: measure.measureText(text).width };
+    const widthOf = part => measure.measureText(part).width,
+      lines = cap ? [text] : nameLines(text, widthOf, TEXT_W);
+    return { lines, font: face, w: Math.max(...lines.map(widthOf)) };
   }
 
   function tagKind(loc, small) {
@@ -200,24 +220,27 @@ export function createPlaceNames({
     const loc = t.loc;
     const c = t.sp.material.map.image;
     const context = c.getContext('2d');
-    const { text, font: face, w: width } = tagText(loc);
+    const { lines, font: face, w: width } = tagText(loc),
+      last = TAG.line + (lines.length - 1) * TAG.next;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.lineJoin = 'round';
     context.shadowColor = HALO;
     context.font = face;
-    context.save();
-    context.translate(TAG.middle, TAG.line);
-    if (width > TEXT_W) context.scale(TEXT_W / width, 1);
-    edged(context, () => context.strokeText(text, 0, 0));
-    context.fillStyle = loc.kind === 'landmark' ? '#f3ecd9' : loc.kind === 'district' ? '#cfe9e2' : '#ffffff';
-    context.fillText(text, 0, 0);
-    context.restore();
-    if (hasDoorway(loc)) drawDoorwayMark(context, Math.max(18, TAG.middle - Math.min(width, TEXT_W) / 2 - 26), TAG.line);
+    lines.forEach((text, i) => {
+      context.save();
+      context.translate(TAG.middle, TAG.line + i * TAG.next);
+      if (width > TEXT_W) context.scale(TEXT_W / width, 1);
+      edged(context, () => context.strokeText(text, 0, 0));
+      context.fillStyle = loc.kind === 'landmark' ? '#f3ecd9' : loc.kind === 'district' ? '#cfe9e2' : '#ffffff';
+      context.fillText(text, 0, 0);
+      context.restore();
+    });
+    if (hasDoorway(loc)) drawDoorwayMark(context, Math.max(18, TAG.middle - Math.min(width, TEXT_W) / 2 - 26), last);
     if (loc.kind === 'landmark') {
-      edged(context, () => context.strokeRect(TAG.middle - 1.5, 74, 3, 18));
+      edged(context, () => context.strokeRect(TAG.middle - 1.5, last + 30, 3, 18));
       context.fillStyle = '#62e6cb';
-      context.fillRect(TAG.middle - 1.5, 74, 3, 18);
+      context.fillRect(TAG.middle - 1.5, last + 30, 3, 18);
     }
     t.sp.material.map.needsUpdate = true;
     t.drawn = true;
@@ -238,8 +261,10 @@ export function createPlaceNames({
     const kind = tagKind(loc, small);
     const canvas = host.document.createElement('canvas');
     canvas.width = TAG.wide;
-    canvas.height = TAG.high;
-    loc.tw = Math.min(1, tagText(loc).w / TEXT_W);
+    const { w: width, lines } = tagText(loc);
+    canvas.height = TAG.high + (lines.length - 1) * TAG.next;
+    const tall = canvas.height / TAG.high; // of a name in one line
+    loc.tw = Math.min(1, width / TEXT_W);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
@@ -255,7 +280,7 @@ export function createPlaceNames({
       }),
     );
     sprite.center.set(0.5, 0);
-    sprite.scale.set((nameHeight * kind[3] * TAG.wide) / TAG.high, nameHeight * kind[3], 1);
+    sprite.scale.set((nameHeight * kind[3] * TAG.wide) / TAG.high, nameHeight * kind[3] * tall, 1);
     sprite.renderOrder = 19;
     sprite.visible = false;
     onSpriteCreated(sprite);
@@ -272,6 +297,7 @@ export function createPlaceNames({
       want: 0,
       d: 0,
       tw: loc.tw,
+      tall,
       y: own.ground(x, z) + kind[2],
       pr: kind[4],
       drawn: false,
@@ -372,7 +398,7 @@ export function createPlaceNames({
         const t = tags[i];
         if (t.want < 0.02) continue;
         _v.set(t.x, t.y, t.z).project(camera);
-        const tall = (2 * nameHeight * t.T[3] * grow) / lens;
+        const tall = (2 * nameHeight * t.T[3] * grow * t.tall) / lens;
         const half = (nameHeight * t.T[3] * grow * t.tw * TEXT_W) / 96 / (lens * asp);
         if (
           _v.z > 1 ||
@@ -395,7 +421,10 @@ export function createPlaceNames({
         const by1 = (1 - _v.y) * halfH;
         let ok = n < maxVisible && !isBlocked(bx0, by0, bx1, by1);
         for (let j = 0; j < n && ok; j++) {
-          if (Math.abs(tagBox[j * 2] - _v.x) * Math.max(asp, 0.9) < 0.36 * grow && Math.abs(tagBox[j * 2 + 1] - _v.y) < 0.11 * grow) {
+          if (
+            Math.abs(tagBox[j * 2] - _v.x) * Math.max(asp, 0.9) < 0.36 * grow &&
+            Math.abs(tagBox[j * 2 + 1] - _v.y) < 0.11 * grow * t.tall
+          ) {
             ok = false;
           }
         }
@@ -429,7 +458,7 @@ export function createPlaceNames({
         t.sp.material.opacity = t.a;
         t.sp.material.color.setScalar(lift);
         t.sp.position.set(t.x, t.y, t.z);
-        t.sp.scale.set((height * TAG.wide) / TAG.high, height, 1);
+        t.sp.scale.set((height * TAG.wide) / TAG.high, height * t.tall, 1);
       }
     }
   }

@@ -25,6 +25,7 @@ import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
 import { walkerAsked } from '../people/crowd-batches.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 import { creaseTile } from '../materials/sewn-clothes.js';
+import { createStreetPeopleMaterial, streetHeadMaterials } from '../towns/street-people-material.js';
 
 const HAIR_GLOSS = 1, // clean and dry (person-strands.js)
   STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
@@ -55,10 +56,12 @@ function headMaterials() {
  * @param {number[]} [options.hair] Their hair instead.
  * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
  *   none. Without workers nobody does.
+ * @param {ReturnType<typeof import('../towns/city-material.js').cityUniforms>} [options.lamps] What the ground they walk on shares of its light (`createLaidLand`'s `uniforms`): by
+ *   night its lamps, windows and doors shine on them too.
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
-export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
+export function dressedPeople({ looks, city, skins, hair, nearHeads = {}, lamps }) {
   const told = looks.map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
@@ -73,8 +76,8 @@ export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
       workers.run(TODAY_JOBS.creases).then(creaseTile, () => {}); // the page paints what no worker could
     }
     const crowd = createCrowdSystem({
-        createColourMaterial: () => clothMaterial(),
-        createFarMaterial: () => clothMaterial({ far: true }),
+        createColourMaterial: () => (lamps ? createStreetPeopleMaterial(lamps) : clothMaterial()),
+        createFarMaterial: () => (lamps ? createStreetPeopleMaterial(lamps, { far: true }) : clothMaterial({ far: true })),
         ...options,
         ...dressed,
         pickSkinHair:
@@ -91,7 +94,7 @@ export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
         }),
         nearHeads: pooled &&
           nearHeads && {
-            createMaterials: headMaterials,
+            createMaterials: lamps ? streetHeadMaterials(lamps) : headMaterials,
             order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }),
             prepare: () => personTexturesPainted(),
             ...nearHeads,

@@ -7,6 +7,7 @@ import { createSoundPlaces, isBetween } from '../runtime/sound/sound-places.js';
 import { streetSounds } from '../runtime/sound/street-sounds.js';
 import { SOUND_BEDS, createSoundscape } from '../runtime/sound/soundscape.js';
 import { placeListenerAt } from '../runtime/sound/spatial-audio.js';
+import { soundFromFirstTouch } from '../runtime/sound/world-sound.js';
 
 // A stand-in for the Web Audio API that keeps every node made, what it is connected to, and every value set or scheduled.
 function param(value) {
@@ -521,4 +522,20 @@ test('horns come from the cars that drive, and a street without tables or sirens
     streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
     ['carHorn', 'siren', 'glass'],
   );
+test('a sound the visitor has already touched the page for waits for the first picture, and never begins in a world that has gone', async () => {
+  const muted = [],
+    sound = { mute: is => muted.push(is) },
+    host = { navigator: { userActivation: { hasBeenActive: true } }, addEventListener() {}, removeEventListener() {} };
+  let shown;
+  const after = new Promise(resolve => (shown = resolve));
+  soundFromFirstTouch(sound, host, { after });
+  assert.deepEqual(muted, []);
+  const end = soundFromFirstTouch({ mute: is => muted.push(`gone ${is}`) }, host, { after });
+  end();
+  shown();
+  await after;
+  await null;
+  assert.deepEqual(muted, ['gone true', false]);
+  soundFromFirstTouch(sound, host);
+  assert.deepEqual(muted, ['gone true', false, false], 'at once where nothing is waited for');
 });

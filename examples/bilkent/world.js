@@ -6,6 +6,10 @@
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
+import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
+import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
@@ -14,26 +18,34 @@ import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { standPerson } from 'roamwright/rendering/people/standing-person.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
+import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
+import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
-import { closedBody } from './bodies.js';
+import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
+import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
+import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { peopleOfCampus } from './life/people.js';
+import { BAYS, avenue, strewnByRoads, takenAt } from './roads.js';
 import { founder } from './statue.js';
-import { buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
+import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
-const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
-  ground = campusGround(plans),
-  outlines = HOUSES.map(({ line }) => readMapLine(line));
+const ground = campusGround(plans),
+  light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
+  outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>
@@ -55,19 +67,37 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
-let frame = () => {};
+let begun = null, // the houses nobody walks into, in the workers' hands
+  frame = () => {},
+  clock = 0;
+
+// Studios, laboratories and the readers' rooms are lit till late, and empty toward midnight (`awakeAt` has how the homes go).
+const awake = hour => [awakeAt(hour)[0], Math.max(awakeAt(hour)[1], 0.78 * (1 - sstep(21, 24.5, hour)) * sstep(6, 8.5, hour))];
+// The nights of a hill beside a city of five million: the sky low down warm with its lamps, and a moon that does not whiten the walls.
+const NIGHT = {
+  palette: { nightHor: [0.036, 0.034, 0.045], moon: [0.78, 0.78, 0.84], ambNight: [0.25, 0.24, 0.27] },
+  day: { lighting: { moonStrength: 0.26, twilightFill: 2.1 } },
+};
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans }),
+    premises = standWorldPremises(world, { plans, awake }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
+    outskirts = new CityFaces(),
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
-  standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
+  const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
+  buildQuarters(outskirts, land.groundAt);
+  const quarters = cityMesh(outskirts, kit.outside);
+  quarters.castShadow = false; // a kilometre off
+  group.add(quarters);
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  group.add(
+    createStrewnPaving({ ...strewnByRoads(), groundAt: land.groundAt, isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt' }).group,
+  );
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);
@@ -75,21 +105,39 @@ function build(world) {
     createStrewnPaving({
       ...floatingThere(),
       groundAt: () => pool.y + pool.rise - pool.depth * (1 - pool.full),
-      isOpen: (x, z) => insidePolygon(inPool, x, z) && land.surfaceAt(x, z) === 'concrete',
+      isOpen: (x, z) => insidePolygon(inPool, x, z) && land.surfaceAt(x, z) === 'tile',
     }).group,
   );
-  const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
+  const statue = createStatue({
+    ...founder,
+    floods: [...FLOODS, ...FILLING],
+    night: kit.uniforms.uNight,
+    shape: world.workers.run('statue shape', { name: 'founder' }),
+  });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
   const graduate = standPerson(world, graduateStands);
-  lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
-  let stands = false;
-  Promise.all([trees.ready, statue.ready, graduate.ready]).then(() => (stands = true));
+  // the library is not walked into yet, but it is lit till late
+  const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
+    glows = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt }));
+  lightStreets(kit.uniforms, { items: lamps, houses: [], more: [...glows, ...plans.flatMap(plan => glowsOutside(plan))], strength: 2.6 });
+  // what the lamps lay on the paving comes back up on the walls beside it
+  kit.uniforms.uSpill.value = 1.3;
+  const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+    { renderer, scene, camera, workers } = world,
+    parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
+  addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
+  const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
+  let stands = false,
+    drawn = 0;
+  Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
     trees.update();
+    parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
+    mirror.draw(drawn++);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
 }
@@ -97,10 +145,13 @@ function build(world) {
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
-  people: peopleOfCampus(views[0].hour),
-  land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
+  people: peopleOfCampus(views[0].hour, light),
+  land(given) {
+    begun = beginClosedHouses(given.workers);
+    return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
+  },
   map: drawMap,
-  sky: { hour: views[0].hour, dayMinutes: 48 },
+  sky: { hour: views[0].hour, dayMinutes: 48, ...NIGHT },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
   tells: true,

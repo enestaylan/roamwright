@@ -99,6 +99,8 @@ const people = {
 
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.
 
+A hundred of them take a page a second or more to build. Workers can do it while the page lays its land: give `closedJobs(() => plans)` (`geometry/premises/closed-squares.js`) to the worker's `attachWorker`, call `beginClosedHouses(pool)` first of all in the page, and hand what it gives to `standClosedHouses` as `begun`. A share that no worker built is built by the page.
+
 `examples/bilkent/index.html` is a campus made so: some buildings have rooms, the rest stand closed on their true outlines.
 
 Between the two lies a house of which only the entrance hall is walked into: `hallOnlyPlan({ outline, storeys, hall, door })` (`geometry/premises/hall-only-plan.js`) makes its plan, the rooms round the hall shut and there behind their windows.
@@ -116,6 +118,7 @@ Between the two lies a house of which only the entrance hall is walked into: `ha
 | a building seen from afar only     | `buildOutside(readBuilding(plan))` (`building-outside.js`)                                                                                                             |
 | the ground before its doors        | `groundAround(plan, around)` (`around-house.js`): areas and flights for `layGround`, levels for `workedHeights`                                                        |
 | its light on the ground by night   | `glowsOutside(plan)` (`geometry/premises/glows-outside.js`): its door lamps, the lamps of its courts and its glazed fronts, `more` for `lightStreets`                  |
+| its light on the ground by night   | `frontGlows(building)` (`front-glows.js`): what falls out of its doors and low windows, for `more` of `lightStreets`                                                   |
 | a question what is seen from where | `createRoomSight(readBuilding(plan))` (`room-sight.js`)                                                                                                                |
 
 All of it but the pictures runs in a worker and in Node. A plan is plain data, with no functions in it. Metres everywhere, heights upwards; a plan has its own frame, `[x, z]`, x to the right (east when it is not turned), z towards the reader (south). Colours are `0xrrggbb`.

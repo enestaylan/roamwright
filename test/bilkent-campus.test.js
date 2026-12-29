@@ -12,6 +12,7 @@ import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
@@ -37,6 +38,38 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
   }
+});
+
+test('every road is level across, and its kerb stands in the ground on either side of it', () => {
+  const { areas, rect, cell } = campusGround(plans),
+    ground = layGround({ heightAt: campus.worked, rect, areas, cell }),
+    off = [];
+  let seen = 0;
+  for (const road of areas.filter(({ surface, line, edge, rise }) => surface === 'asphalt' && line && edge && rise))
+    for (const { from, to, low, top, width } of ground.edgesOf(road)) {
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+        [nx, nz] = [(to[1] - from[1]) / long, (from[0] - to[0]) / long];
+      if (long < 0.3) continue;
+      for (const share of [0.1, 0.5, 0.9]) {
+        const at = out => [from[0] + (to[0] - from[0]) * share + nx * out, from[1] + (to[1] - from[1]) * share + nz * out],
+          [foot, head] = [low, top].map(([a, b]) => a + (b - a) * share),
+          sides = [-0.02, width + 0.02]
+            .map(at)
+            .filter(place => !ground.areaAt(...place)?.stepAt && !(ground.areaAt(...place)?.edge?.rise > 0)),
+          beside = sides.map(place => ground.heightAt(...place)),
+          across = Math.abs(ground.heightAt(...at(0.4)) - ground.heightAt(...at(road.width - 0.4))) / road.width;
+        if (!sides.length) continue;
+        seen++;
+        const where = `${at(0).map(n => n.toFixed(1))}`;
+        if (foot > Math.min(...beside) + 0.03)
+          off.push(`${where}: the foot is ${(foot - Math.min(...beside)).toFixed(2)} m over the ground`);
+        if (Math.max(...beside) > head + 0.06) off.push(`${where}: the ground is ${(Math.max(...beside) - head).toFixed(2)} m over it`);
+        if (head > Math.max(...beside) + 0.2) off.push(`${where}: it stands ${(head - Math.max(...beside)).toFixed(2)} m over the ground`);
+        if (across > 0.1 && ground.areaAt(...at(road.width - 0.4)) === road) off.push(`${where}: it falls ${across.toFixed(2)} across`);
+      }
+    }
+  assert.deepEqual(off, []);
+  assert.ok(seen > 5000, `${seen} looked at`);
 });
 
 test('the ground comes up to the doors of the buildings one walks into', () => {

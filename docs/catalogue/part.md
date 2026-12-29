@@ -794,6 +794,22 @@ flicker(hearth, 3.2); // how bright it is just then
 
 **Gives back:** `sourceOf`, `flicker`, `hourShare`.
 
+## A car park: bays painted in rows, and where the cars stand in them
+
+`carPark` of `geometry/ground/car-park.js`. A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
+
+```js
+import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
+  { bays, marks } = carPark({ points: lot });
+console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
+```
+
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## A card of a fortune teller's or a gambler's pack, with a sign of my own on it
 
 `paintedCard` of `geometry/props/painted-card.js`. Painted cards as things: one with its sign on it, lying or standing, and a pack with its backs up. The painting itself is `buildCardEmblem` of `geometry/props/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
@@ -1133,6 +1149,21 @@ import { lamedHelm } from 'roamwright/geometry/people/lamed-helm.js';
 const { buildBody } = createFigureBuilder({ worn: figure => lamedHelm(figure, { metal: 0xa08250, lames: { many: 5 } }) });
 const champion = buildBody({ garb: 'armor', helm: 1 }, 2, 0);
 ```
+
+## A closed house of today on its true outline, told in one row
+
+`houseBody` of `geometry/premises/house-body.js`. The plan of a house nobody walks into, from what a map knows of it: its outline, its storeys and the kind of its fronts. It stands with its feet deep in a slope, may have cellars the slope leaves open, stretches of wall with a front of their own, and shut doors.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { houseBody } from 'roamwright/geometry/premises/house-body.js';
+
+const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3 }, crown: { kind: 'parapet', high: 0.4 } } },
+  plan = houseBody({ points: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [3, 3, 3], colour: 0xd8cfba, look: 'flats' }, { looks, groundAt: (x, z) => z * 0.05 });
+readBuilding(plan); // as `standClosedHouses` builds it
+```
+
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
 
 ## A cloth spread on the ground, a banner pinned to it
 
@@ -1731,19 +1762,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
 
-## A drain across a square, a gully's cover or a manhole in paving
+## A drain across a square, a gully by a kerb, a gully's cover or a manhole in paving or a road
 
 `slotDrain` of `geometry/ground/drains.js`. What lies flush in paving: a drain with its slot along pale slabs, a round or a square cover of iron. Areas for `layGround`, laid over what is there.
 
 ```js
-import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { ironCover, kerbIron, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 
 const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface: 'flags', colour: 0x9a948b };
-layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
+const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour: 0x55565a };
+layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
 
@@ -7769,6 +7801,21 @@ worked.workAt(60, 40, 900, 0); // how far (60, 40), 900 m inland on level ground
 
 **Gives back:** `layOut` says whether only the land's farms are worked, or its whole plain. `workAt` says how far a place is a worked parcel and leaves its `worked` and `riverD` in the record, which `write` puts into point k of a sheet's `worked` channel. `fieldAt` is the parcel read back: the fields' `field`, its `k` how far the place is one. `riverBytes` is the channel's steps to a metre of `riverReach`.
 
+## Fields, plots of young wood and lone trees in open country round a place
+
+`countryPatches` of `geometry/land/country-patches.js`. What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`.
+
+```js
+import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+
+const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
+  grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
+  patches = countryPatches({ seed: 61, count: 40, near: 460, far: 1400, grounds });
+countryTrees({ seed: 17, reach: 1600, inside, planted: patches.filter((_, i) => i % 3 === 2), roads: [] }); // [{ x, z, isPlanted, size }, ...]
+```
+
+**Gives back:** Areas with their `points`; the later lie over the earlier. **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
+
 ## Fire on something that is carried, thrown or put down
 
 `createHeldFlames` of `rendering/effects/held-flames.js`. Flames on a thing that is carried, thrown or set down in a film: a torch in a hand, a burning spear, an arrow alight, a watch fire's coals. Each tongue is a small shape that adds its light to what is behind it and licks from its own root, so it goes with whatever holds it; a fire that stays where it burns has the world's particles instead (`fireOnCoals`, runtime/towns/effect-sites.js).
@@ -8214,6 +8261,25 @@ ladder.figuresOf('medium+card1'); // { glow: 0.5, grass: 42 }: the glow is the f
 
 **Gives back:** `orders`: every level from the lowest, for each side. `placeOf`, `figuresOf`: the settings and figures of a level, null for a preset off the ladder. `timesOf`: how many times what `from` costs `to` is reckoned to cost, the steps that are `idle` in this place left out, or null where it is not known. `reduced`: what a level has at less than the upper preset, in words, the most missed first.
 
+## Light out of doors and windows on the ground before a house by night
+
+`frontGlows` of `geometry/premises/front-glows.js`. What light falls out of a house's doors and low windows by night onto the ground before them, as `lightStreets` (rendering/towns/street-light-map.js) takes it as `more`.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
+
+const building = readBuilding({
+  name: 'Hut',
+  outline: [[0, 0], [0, 6], [8, 6], [8, 0]],
+  storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6], wide: 1 }] } }],
+  front: { windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } },
+});
+frontGlows(building); // [{ x, z, to, out, channel, strength, reach }, ...]
+```
+
+**Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## Light winding in the faces of a crystal, a gate or a gem as large as a house
 
 `createFacetLights` of `rendering/light/facet-light.js`. Light that moves in cut crystal: on each facet it winds down into a dark hole, in bands of every colour, as if one looked along a shaft inside the stone. All facets are one shape, each in a tint of its own. One draw, no texture; it needs no lamp.
@@ -8318,7 +8384,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -8829,6 +8895,20 @@ const loop = createFrameLoop({ step, render, fit: quality.timing });
 ```
 
 **Gives back:** `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which names a ladder's too; `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`; `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool that measures what each gains and loses (`createWorldTable`).
+
+## Quarters of tall flats on the horizon
+
+`buildFarFlats` of `geometry/towns/far-flats.js`. Blocks of flats a kilometre off, as a city's edge is seen from outside it: each a dark body with a pale band of balconies round every storey, which is all one sees of it from there. Of nearer ones `planQuarter` (city-quarter.js) has the houses.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFarFlats } from 'roamwright/geometry/towns/far-flats.js';
+
+const faces = new CityFaces();
+buildFarFlats(faces, { quarters: [{ x: -900, z: 300, over: [200, 300], count: 20, storeys: [8, 14] }], groundAt: () => 0, seed: 29 });
+```
+
+**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
 
 ## Reed walls and thatch for a hut
 
@@ -11508,7 +11588,7 @@ const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 
-**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** The share of rooms alight at home, then in offices, 0 to 1: homes fill towards evening and go to bed round midnight, offices empty as they do, but for who works late and who cleans; before the sun is up the first are at breakfast, and the offices fill after them. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Winged monkeys, or an ape with a bat's wings
 
