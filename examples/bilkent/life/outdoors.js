@@ -255,7 +255,7 @@ export function campusOutdoors(groundAt, shuttle) {
   return PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
-      doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
+      doors = [...entrances.filter(({ x, z, area }) => (area ? area === name : isIn(within, x, z))), ...openEnds(own)];
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,

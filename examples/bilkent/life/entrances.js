@@ -15,7 +15,9 @@ const READING = [[7.5, 0.2], [9, 0.4], [16.5, 0.5], [18.5, 1], [22.5, 1], [23.5,
 
 /** By how much each is used, `x,z`, and when: the ones of the library, the refectory and the lecture blocks the most. */
 const ENTRANCES = [
-  { busy: 8, hours: READING, at: '46.9,-103.3 45.4,-128' },
+  { busy: 8, hours: READING, at: '46.9,-103.3' },
+  // Both the square and the green reach this narrow passage. Only one stream can pass the benches.
+  { busy: 3, hours: READING, at: '45.4,-128', area: 'library green' },
   { busy: 6, hours: EATING, at: '-48.3,314.6 -70.48,22.8' },
   { busy: 4, hours: TEACHING, at: '-60,155.3 22.3,115.2' },
   { busy: 3, hours: TEACHING, at: '-78.2,53.1 -84.7,122.1 9.4,111.2 34.4,32.7 52.2,130.2 33.1,278.3 -48.5,336.6' },
@@ -27,14 +29,14 @@ const houses = HOUSES.map(house => ({ ...house, outline: readMapLine(house.line)
 
 /**
  * Each with the wall it stands in.
- * @type {{ x: number, z: number, yaw: number, busy: number, hours: [number, number][], house: object }[]} `yaw` is the way one looks who comes out, radians, 0 to the south.
+ * @type {{ x: number, z: number, yaw: number, busy: number, area?: string, hours: [number, number][], house: object }[]} `yaw` is the way one looks who comes out, radians, 0 to the south.
  */
-export const entrances = ENTRANCES.flatMap(({ busy, hours, at }) =>
+export const entrances = ENTRANCES.flatMap(({ busy, hours, at, area }) =>
   readMapLine(at).map(([x, z]) => {
     const [{ house, off, ...door }] = houses
       .map(each => ({ house: each, ...doorInWall(each.outline, [x, z]) }))
       .sort((a, b) => a.off - b.off);
     if (off > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
-    return { ...door, busy, hours, house };
+    return { ...door, busy, hours, house, area };
   }),
 );
