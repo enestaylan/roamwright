@@ -54,6 +54,8 @@ export function buildBlock(faces, outline, [low, top]) {
   });
 }
 
+const FOOT = -SLAB - 0.014; // metres: how far a closed parapet goes down, a little under the ceiling below, for in one plane with it the two would flicker
+
 /**
  * A rail of steel posts and bars under a wooden hand, along the edge of a floor.
  *
@@ -79,11 +81,12 @@ export function buildRail(
     for (let i = 0; i < lengths; i++) {
       const [u0, u1] = [i, i + 1].map(k => (length * k) / lengths);
       // the lower one covers the edge of the floor to its underside: ending over it, it would throw a frayed shadow there
-      faces.slab([u0, u1], [-SLAB, 0.08], [-0.1, 0.012], sides + (front ? SIDE.bottom : 0));
+      faces.slab([u0, u1], [FOOT, 0.08], [-0.1, 0.012], sides + (front ? SIDE.bottom : 0));
       faces.slab([u0, u1], [0.08, high - 0.02], [-0.1, 0.012], sides);
     }
     // round where it turns: two sheets that meet at an angle leave a wedge open between them
-    for (const [y0, y1] of [[-SLAB, 0.08], [0.08, high - 0.02]]) faces.drum([0, y0, -0.044], y1 - y0, [0.056, 0.056], 8, false); // prettier-ignore
+    for (const [y0, y1] of [[FOOT, 0.08], [0.08, high - 0.02]]) faces.drum([0, y0, -0.044], y1 - y0, [0.056, 0.056], 8, false); // prettier-ignore
+    faces.drum([0, FOOT, -0.044], 0.004, [0.001, 0.056], 8, false); // and closed from below
   } else {
     faces.use(SURFACE.metal, C(colour), 0.2, 0);
     const posts = Math.max(1, Math.round(length / 1.4));
