@@ -25,6 +25,7 @@ export const LIFT_RUN = Object.freeze({
   waits: 2.8, // seconds they stand open when nobody is in them
 });
 
+const SOON = 0.6; // seconds the doors still stand once one within has chosen
 const LEVEL = 0.001; // metres from a stop at which it stands there
 
 /**
@@ -32,8 +33,8 @@ const LEVEL = 0.001; // metres from a stop at which it stands there
  *
  * @param {{ stops: number[], at?: number }} lift `stops`, the heights of its storeys, metres, from the lowest; `at`, at which it stands first.
  * @param {Partial<typeof LIFT_RUN>} [tuning]
- * @returns {{ y: number, speed: number, open: number, at: number, goal: number | null, calls: Set<number>, call: (stop: number) => void, step: (dt: number, who?: { aboard?: boolean, inWay?: boolean }) => boolean }}
- *   `y` is the height of its floor now, `open` the share its doors stand apart, 0 to 1, and `at` the stop it stands at or left last; `goal` is the one it goes to. `step` is told whether somebody is
+ * @returns {{ y: number, speed: number, open: number, at: number, goal: number | null, calls: Set<number>, call: (stop: number, o?: { isAboard?: boolean }) => void, step: (dt: number, who?: { aboard?: boolean, inWay?: boolean }) => boolean }}
+ *   `y` is the height of its floor now, `open` the share its doors stand apart, 0 to 1, and `at` the stop it stands at or left last; `goal` is the one it goes to. `call` has it come to a stop, or go to it for one who `isAboard`. `step` is told whether somebody is
  *   `aboard` and whether somebody stands in the doors, and says whether anything moved.
  */
 export function createLiftRun({ stops, at = 0 }, tuning) {
@@ -43,13 +44,14 @@ export function createLiftRun({ stops, at = 0 }, tuning) {
   let left = 0, // seconds its doors still stand open
     way = 1; // up, or down
 
-  function call(stop) {
+  function call(stop, { isAboard = false } = {}) {
     if (!(stop in stops)) throw new RangeError(`A lift with ${stops.length} stops has none numbered ${stop}`);
     if (run.goal === null && stop === run.at) {
       left = Math.max(left, waits);
       return;
     }
     calls.add(stop);
+    if (isAboard) left = Math.min(left, SOON);
     // on its way it stops there too, if it still can
     const ahead = (stops[stop] - run.y) * way;
     if (run.goal !== null && ahead > run.speed ** 2 / (2 * gathers) + LEVEL && ahead < Math.abs(stops[run.goal] - run.y)) run.goal = stop;

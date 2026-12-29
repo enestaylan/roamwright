@@ -1,5 +1,5 @@
-// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate`; the gate house is
-// seen `from=gate|sky|round|arches|bay|bridge|over`. Arrow keys walk. Without
+// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate|lift`; the gate house is
+// seen `from=gate|sky|round|arches|bay|bridge|over`, that with three lifts `from=lifts|call|cabin|goods|rides`. Arrow keys walk. Without
 // `from` a visitor goes in by the revolving door by themselves, which is the test.
 import * as THREE from 'three';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -33,6 +33,11 @@ const PLACES = {
   bay: [[6.4, 1.7, 12.6], [-1, 1, 6.5]],
   bridge: [[23, 2.2, -14], [12, 3.6, -2]],
   over: [[8, 5.3, 1.2], [15, 4.6, 8]],
+  lifts: [[8, 1.7, 9.4], [6.6, 1.5, 0]],
+  call: [[4.3, 1.6, 4.3], [4.15, 1.1, 2]],
+  cabin: [[3, 1.65, 1.4], [3.4, 1.25, 3]],
+  goods: [[11.2, 1.7, 4.8], [11.2, 1.1, 0]],
+  rides: [[7.2, 1.65, 1.1], [7.2, 1.5, 6]],
 }; // prettier-ignore
 
 const asked = new URLSearchParams(location.search),
@@ -127,6 +132,7 @@ function step(dt) {
   building.update(dt, { camera, bodies: [body], visitor: body });
   twin?.update(dt, { camera, bodies: [body] });
   slowest = Math.max(slowest, performance.now() - before);
+  if (body.y !== player.y - 1.7) player.y = body.y + 1.7;
   if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
 }
 function report() {

@@ -114,6 +114,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
       for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body });
       // a door that turns takes them along
+      if (body.y !== player.y - eye) player.y = body.y + eye; // a lift bore them up
       if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
     }
   }

@@ -13,22 +13,24 @@ const WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] },
   LEAST = 1.2, // metres of a shaft's side: in less nobody turns round
   WALL = 0.075, // half a wall, which stands in the shaft
   AIR = 0.05, // metres round the cabin
-  SILL = 0.06, // metres from the wall's line to the cabin's own door
+  SILL = 0.14, // metres from the wall's line to the cabin's own door, which goes clear of the wall between two storeys
   SHAFT = { surface: 'concrete', colour: 0x8d8b86, wear: 0.4 },
-  LANDING = { color: 0xb4b8ba, of: 'iron', handle: 'none', panes: null };
+  WIDEST = 0.9, // metres of a door, where the shaft leaves it room
+  // a landing's leaves: bare steel, whatever the house's other doors have on them
+  LANDING = { color: 0xb4b8ba, of: 'iron', handle: 'none', panes: null, peep: null, grille: 0, kick: 0, closer: false, light: 0 };
 
 /**
  * Reads one lift.
  *
  * @param {object} told Its row in the plan: `area`, `[x0, z0, x1, z1]`, all its shaft takes with the walls to their middle; `door`, the side one goes in by; `wide` and `high` of that door; `from`
- *   and `to`, the names of the storeys it goes between, from the lowest to the highest if not said; `look`, that of its landing doors.
+ *   and `to`, the names of the storeys it goes between, from the lowest to the highest if not said; `look`, that of its landing doors; `cabin`, what `liftCabin` is told.
  * @param {{ index: number, names: string[], who: string }} o Its number, the names of the storeys and the building's, for an error.
- * @returns {object} `name`, `outline`, `middle`, `way`, the `first` and `last` storey, what its `cabin` measures within (`wide`, `deep`, and how far its middle stands `back` from the shaft's), and
- *   `sill`, metres from the shaft's middle to the line of the wall its doors stand in.
+ * @returns {object} `name`, `outline`, `middle`, `way`, the `first` and `last` storey, what its `cabin` measures within (`wide`, `deep`, `high`, and how far its middle stands `back` from the shaft's) and
+ *   is `told`, and `sill`, metres from the shaft's middle to the line of the wall its doors stand in.
  * @throws {TypeError | RangeError}
  */
 export function readLift(told, { index, names, who }) {
-  const { area, door = '+z', wide = 0.9, high = 2.1, look = {}, from = names[0], to = names.at(-1) } = told,
+  const { area, door = '+z', high = 2.1, look = {}, cabin = {}, from = names[0], to = names.at(-1) } = told,
     way = WAYS[door],
     where = `${who}, lift ${index + 1}`;
   if (!way) throw new TypeError(`${where}: its door is to ${Object.keys(WAYS).join(', ')} (it is ${JSON.stringify(door)})`);
@@ -39,12 +41,15 @@ export function readLift(told, { index, names, who }) {
     [z0, z1] = [area[1], area[3]].sort((a, b) => a - b),
     [across, along] = way[0] ? [z1 - z0, x1 - x0] : [x1 - x0, z1 - z0];
   if (Math.min(across, along) < LEAST) throw new RangeError(`${where}: its shaft is ${LEAST} m each way at the least`);
-  const deep = along - WALL - AIR - SILL;
+  const deep = along - WALL - AIR - SILL,
+    most = (across - WALL * 2) / 2, // its leaves draw back beside it, within the shaft
+    wide = told.wide ?? Math.min(WIDEST, most);
+  if (wide > most) throw new RangeError(`${where}: a door ${wide} m wide needs a shaft ${(wide * 2 + WALL * 2).toFixed(2)} m across`);
   return {
     ...{ name: `lift${index + 1}`, where, first, last, way, wide, high, look },
     outline: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], // prettier-ignore
     middle: [(x0 + x1) / 2, (z0 + z1) / 2],
-    cabin: { wide: across - 2 * (WALL + AIR), deep, back: along / 2 - SILL - deep / 2 },
+    cabin: { wide: across - 2 * (WALL + AIR), deep, high: high + 0.12, back: along / 2 - SILL - deep / 2, told: cabin },
     sill: along / 2,
   };
 }

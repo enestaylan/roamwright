@@ -16,10 +16,12 @@
  * @module
  */
 import { GB } from '../builder/builder.js';
-import { standing } from '../props/craft.js';
+import { standing, within } from '../props/craft.js';
 import { glazedFront } from '../props/glazed-front.js';
 import { doorCase, hungLeaf } from '../props/hung-doors.js';
+import { buttonPlate } from '../props/lift-parts.js';
 import { doorDrum, revolvingWings } from '../props/revolving-parts.js';
+import { metalBench, STEEL } from '../props/sheet-metal.js';
 
 /** The stuffs doors are built of, a builder for each. */
 export const DOOR_STUFFS = Object.freeze(['wood', 'metal', 'polished', 'mirror', 'clear', 'stone', 'cloth', 'flame']);
@@ -29,6 +31,9 @@ export const DOOR_LOOK = Object.freeze({
   inner: Object.freeze({ color: 0x8a6a48, handle: 'lever' }),
   outer: Object.freeze({ color: 0x2b2e31, of: 'iron', panes: Object.freeze([1, 1]), handle: 'pull' }),
 });
+
+const CALLED = { off: 0.2, up: 1.12 }, // metres from a lift's opening to the middle of the plate one calls it by, and over the floor
+  REACHES = 0.1; // metres its landing's sill goes in to meet the cabin's
 
 const LEAF_WORDS = [
   'thick',
@@ -69,9 +74,9 @@ export function isSeenThrough(door) {
  *
  * @param {object} door Of `readBuilding`: where it stands (`x`, `z`), the way it faces (`nx`, `nz`), its `opening`, its `wall`, its `kind`, whether it is `barred`, and its `ways`; its `look` is told to its leaves and its case (`hungLeaf`, `doorCase`, `doorDrum`).
  * @param {{ at: number[], y: number, turn: number }} building Where it stands.
- * @returns {{ still: Record<string, GB>, moving: { x: number, y: number, z: number, yaw: number, hand: number, parts: Record<string, GB>, motion: object }[], kind: string }} `still`
+ * @returns {{ still: Record<string, GB>, moving: { x: number, y: number, z: number, yaw: number, hand: number, parts: Record<string, GB>, motion: object }[], kind: string, plate?: object }} `still`
  *   in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what
- *   `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world.
+ *   `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world; `plate`, of a lift's door, the joints of the plate it is called by.
  */
 export function hangDoor(door, { at, y: base, turn }) {
   const { x, y, z, nx, nz, opening, wall, kind, hand = 1, barred, glazed } = door,
@@ -126,6 +131,7 @@ export function hangDoor(door, { at, y: base, turn }) {
       face = door.swings === 'both' || kind === 'sliding' ? 0 : 1;
     joints = doorCase(still, { at: placed, wide: opening.wide, high: opening.high, deep, leaves, hand, face, ...kept(look, ['of', 'color', 'metal', 'glass', 'jamb', 'trim', 'light']) }).leaves; // prettier-ignore
   }
+  const plate = door.lift ? landing(still, door, { yaw, wide: opening.wide }) : null;
   for (const joint of joints) {
     const parts = builders(),
       { elements } = joint.at,
@@ -157,7 +163,23 @@ export function hangDoor(door, { at, y: base, turn }) {
           : { x: wx, z: wz, y: y + base, ux, uz, nx: wnx, nz: wnz, width: joint.wide, height: joint.high, swings: door.swings, barred },
     });
   }
-  return { still, moving, kind };
+  return { still, moving, kind, plate };
+}
+// What a lift has at each storey beside its doors: a plate with a button and the storey it is at, on the side one comes from, and a sill.
+function landing(still, { x, y, z, wall: { thick } }, { yaw, wide }) {
+  const placed = standing(x, y, z, yaw);
+  within(still, 'iron', { at: placed }, builder =>
+    metalBench(builder, { seed: 1, detail: 0 }, STEEL).casing([-wide / 2, -0.03, 0], [wide / 2, 0.003, REACHES]),
+  );
+  const [side, back] = [wide / 2 + CALLED.off, -thick / 2];
+  return buttonPlate(still, {
+    at: standing(
+      x + Math.cos(yaw) * side + Math.sin(yaw) * back,
+      y + CALLED.up,
+      z - Math.sin(yaw) * side + Math.cos(yaw) * back,
+      yaw + Math.PI,
+    ),
+  });
 }
 // The middle of the doorway a leaf hangs in.
 const middleOf = ({ x, z, ax, az, ways }, hx, hz) => {

@@ -32,6 +32,7 @@ import { cityMesh } from '../towns/city-mesh.js';
 import { drawAround } from './drawn-around.js';
 import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
+import { drawLift } from './drawn-lift.js';
 
 /** How far off things are done, metres. */
 export const WALK_IN = Object.freeze({
@@ -55,9 +56,9 @@ export const WALK_IN = Object.freeze({
  * @param {object} [o.list] The world's own kinds of things.
  * @param {Partial<typeof WALK_IN>} [o.reach] Of {@link WALK_IN}, what is otherwise.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built.
- * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object }) => void,
+ * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], lifts: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object }) => void,
  *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
- *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
+ *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
  *   those whose walls had to be built in the frame that showed them, and whether the eye is in one of them.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
@@ -71,6 +72,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     courts = cells.filter(({ isSky, rooms }) => isSky && rooms.some(room => room.told.things)).map(({ id }) => id), // what stands in them is seen from all round
     built = new Map(), // the rooms there are, by their numbers, the last seen at the end
     hung = new Map(), // the doors, likewise
+    raised = new Map(), // the lifts one has come near to, by their names
     takeAway = [],
     told = { seen: 0, built: 0, shells: 0, within: false },
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
@@ -172,7 +174,33 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     lightDoor(each);
     stands.add(each.group);
     hung.set(door.id, each);
+    if (door.lift) liftOf(door.lift).dress(each);
     return each;
+  }
+  function liftOf(name) {
+    if (!raised.has(name)) {
+      const lift = building.lifts.find(each => each.name === name),
+        drawn = drawLift({ lift, materials: kit.inside, base: y, toWorld });
+      stands.add(drawn.group);
+      for (const each of drawn.fields) hold(each, takeAway);
+      raised.set(name, { ...drawn, cell: building.rooms.find(room => room.name === name).cell });
+    }
+    return raised.get(name);
+  }
+  const looks = { from: [0, 0, 0], way: [0, 0, 0] },
+    ahead = new THREE.Vector3();
+  // The lifts run, and bear up whoever stands in them.
+  function runLifts(dt, bodies, visitor, camera) {
+    const people = bodies.map(({ x, y: up, z, vx, vz, radius }) => {
+      const [px, pz] = toPlan([x, z]);
+      return { x: px, y: up - y, z: pz, vx: vx * cos - vz * sin, vz: vx * sin + vz * cos, radius };
+    });
+    camera.getWorldDirection(ahead);
+    [looks.way[0], looks.way[1], looks.way[2]] = [ahead.x * cos - ahead.z * sin, ahead.y, ahead.x * sin + ahead.z * cos];
+    for (const lift of raised.values()) {
+      const { rose, aboard } = lift.step(dt, people, visitor && looks);
+      if (rose) for (const person of aboard) bodies[people.indexOf(person)].y += rose;
+    }
   }
 
   const eye = new THREE.Vector3(),
@@ -201,6 +229,10 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       told.seen = 0;
       told.within = false;
       return;
+    }
+    if (raised.size) {
+      [looks.from[0], looks.from[1], looks.from[2]] = [ex, ey, ez];
+      runLifts(dt, bodies, visitor, camera);
     }
     for (const each of hung.values()) each.step(dt, bodies);
     if (visitor)
@@ -239,6 +271,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       const each = hung.get(door.id);
       if (each) each.group.visible = isSeen || (door.isOuter && home === null);
     }
+    for (const { group: cabin, cell } of raised.values()) cabin.visible = seen.has(cell);
     keepFew(seen);
     told.seen = [...seen].filter(id => built.has(id)).length;
     told.built = built.size;
@@ -277,13 +310,16 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     get doors() {
       return [...hung.values()];
     },
+    get lifts() {
+      return [...raised.values()];
+    },
     async settle() {
       while (works.size) await Promise.all(works);
     },
     dispose() {
       isGone = true;
       for (const id of [...built.keys()]) letGo(id);
-      for (const each of hung.values()) each.dispose();
+      for (const each of [...hung.values(), ...raised.values()]) each.dispose();
       for (const remove of takeAway) remove();
       beside?.dispose();
       for (const mesh of [outside, behind, before, ...above.map(({ mesh }) => mesh)]) mesh.geometry.dispose();

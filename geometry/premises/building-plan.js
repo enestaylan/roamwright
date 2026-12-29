@@ -18,6 +18,7 @@
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
+import { readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
 import { readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
@@ -40,11 +41,12 @@ const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt
 /**
  * Reads a plan.
  *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `storeys`, `front`, `fronts`, `roof`, `style`.
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`.
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
- *   fronts: object[], stairs: object[], roof: object, base: number, top: number }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
+ *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
  *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
- *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`.
+ *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
+ *   (`stopsOf`).
  * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
  */
 export function readBuilding(plan) {
@@ -58,6 +60,8 @@ export function readBuilding(plan) {
   let level = 0;
   for (let i = 0; i < cellars; i++) level -= plan.storeys[i].height;
   const base = level,
+    names = plan.storeys.map((told, index) => String(told.name ?? index - cellars)),
+    shafts = (plan.lifts ?? []).map((told, index) => readLift(told, { index, names, who })),
     rooms = [],
     storeys = plan.storeys.map((told, index) => {
       const own = told.outline ? cleanOutline(told.outline) : outline,
@@ -74,7 +78,7 @@ export function readBuilding(plan) {
         };
       if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
       level += told.height;
-      storey.rooms = cutRooms(told.rooms, own, where).map(room => {
+      storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
         const { told: words } = room;
         return Object.assign(room, {
           ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
@@ -145,6 +149,7 @@ export function readBuilding(plan) {
     });
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
+    lifts: stopsOf(shafts, { storeys, doors }),
     roof: { ...ROOF, ...roof },
   };
 }

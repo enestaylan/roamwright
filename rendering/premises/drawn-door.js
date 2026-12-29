@@ -24,12 +24,12 @@ const SHUT = 0.02, // radians, or shares of its way
  * @param {object} o.door Of `readBuilding`.
  * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
- * @returns {{ group: THREE.Group, door: object, motions: object[], isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
+ * @returns {{ group: THREE.Group, door: object, motions: object[], plate?: object, isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
  *   `isShut` says whether nobody sees through it now, `isClosed` whether its leaves stand in their case; `lightBy` takes the light (`drawCell`) of the room on either side of it, a and b, null for one that is not there, and for
- *   out of doors.
+ *   out of doors; `plate` is what `hangDoor` says of a lift's.
  */
 export function drawDoor({ door, building, materials }) {
-  const { still, moving, kind } = hangDoor(door, building),
+  const { still, moving, kind, plate } = hangDoor(door, building),
     group = new THREE.Group(),
     meshes = [],
     isOpenToSight = isSeenThrough(door),
@@ -120,7 +120,7 @@ export function drawDoor({ door, building, materials }) {
   }
   const isClosed = () => door.barred || motions.every(({ angle }) => Math.abs(angle) < SHUT);
   return {
-    ...{ group, door, motions, lightBy },
+    ...{ group, door, motions, plate, lightBy },
     isShut: () => !isOpenToSight && isClosed(),
     isClosed,
     step(dt, bodies) {
