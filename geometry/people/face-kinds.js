@@ -61,7 +61,7 @@ const SORTS = {
   LOWERED = 0.35, // how much lower than wide awake the upper lids of someone who thinks of nothing lie (millimetres)
   SMILES = { share: 0.34, by: [0.35, 0.95], beam: 0.4 }, // how many smile a little, how much, and how far it reaches the cheeks
   // how much blood shows in the cheeks, the nose and the ears of the palest beside what a skin of their shade has at least (person-skin-colour.js), and from which skin on
-  BLOOD = { by: [1.15, 1.9], from: [0.28, 0.5] },
+  BLOOD = { by: [1.1, 1.7], from: [0.28, 0.5] },
   STRAYS = 0.5; // how far one's own brows lie off their kind's (millimetres)
 
 const oneOf = (kinds, chance) => Object.values(kinds)[Math.floor(chance() * Object.keys(kinds).length)];
