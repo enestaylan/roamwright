@@ -73,6 +73,43 @@ test('a kerb has asphalt on one side and none on the other, all the way round', 
   assert.deepEqual(wrong, []);
 });
 
+// On a climb the inner edge of a hairpin lies at another point of the slope than its outer one.
+const HAIRPIN = 6; // metres, the radius
+test('every road lies level from kerb to kerb, and none has a hump', () => {
+  const [tilted, humps] = [[], []];
+  for (const { line, width } of ROUND_ROADS) {
+    const across = width / 2 - 0.3,
+      heights = [], // a metre apart
+      ways = [],
+      places = [];
+    let skip = 0;
+    for (let i = 1; i < line.length; i++) {
+      const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
+        long = Math.hypot(x1 - x0, z1 - z0),
+        way = [(x1 - x0) / long, (z1 - z0) / long];
+      for (; skip < long; skip++) {
+        const place = [x0 + way[0] * skip, z0 + way[1] * skip];
+        places.push(place);
+        ways.push(way);
+        heights.push(land.heightAt(...place));
+      }
+      skip -= long;
+    }
+    places.forEach(([x, z], i) => {
+      const [dx, dz] = ways[i],
+        [from, to] = [ways[Math.max(0, i - 3)], ways[Math.min(ways.length - 1, i + 3)]],
+        turn = Math.abs(Math.atan2(from[0] * to[1] - from[1] * to[0], from[0] * to[0] + from[1] * to[1])),
+        side = off => land.heightAt(x - dz * off, z + dx * off),
+        slope = Math.abs(side(across) - side(-across)) / (2 * across);
+      if (slope > (turn > 6 / HAIRPIN ? 0.1 : 0.06)) tilted.push(`${told([x, z])}: ${(slope * 100).toFixed(1)} %`);
+      if (i < 4 || i + 4 >= heights.length) return;
+      const hump = Math.abs(heights[i] - (heights[i - 4] + heights[i + 4]) / 2);
+      if (hump > 0.15) humps.push(`${told([x, z])}: ${hump.toFixed(2)} m`);
+    });
+  }
+  assert.deepEqual([tilted, humps], [[], []]);
+});
+
 test('no steps, no path, no bed and no house lies on a road', () => {
   const found = new Map(),
     ONE = 0.5; // metres from look to look

@@ -27,8 +27,8 @@ const CELL = 12, // metres, of the squares what is near is filed in
 
 const easeIn = share => share * share * (3 - 2 * share);
 
-// How far a point lies from a graded shape, and its height there, into `out`.
-function reachOf(grade, x, z, out) {
+// How far a point lies from a graded shape, and its height there, into `out`; of a line only the `pieces` that come near its square are asked.
+function reachOf({ grade, pieces }, x, z, out) {
   const { points, line, y } = grade;
   if (points) {
     out.y = typeof y === 'function' ? y(x, z) : y;
@@ -38,8 +38,9 @@ function reachOf(grade, x, z, out) {
     return (out.away = near);
   }
   let near = Infinity;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const [a, b] = [line[i], line[i + 1]],
+  for (const i of pieces) {
+    const a = line[i],
+      b = line[i + 1],
       d = toStretch(a, b, x, z, 0, 2);
     if (d >= near) continue;
     near = d;
@@ -72,26 +73,27 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
   for (const grade of grades) {
     const { points, line, width = 0, blend = BLEND } = grade,
       far = (grade.bank ? Math.max(blend, WIDEST_BANK) : blend) + flatOf(grade) + width / 2,
-      add = (x0, z0, x1, z1) => {
+      add = (x0, z0, x1, z1, piece) => {
         for (let i = Math.floor((x0 - far) / CELL); i <= Math.floor((x1 + far) / CELL); i++)
           for (let j = Math.floor((z0 - far) / CELL); j <= Math.floor((z1 + far) / CELL); j++) {
-            const key = i * 8192 + j,
-              list = cells.get(key);
-            if (!list) cells.set(key, [grade]);
-            else if (list.at(-1) !== grade) list.push(grade);
+            const key = i * 8192 + j;
+            let list = cells.get(key);
+            if (!list) cells.set(key, (list = []));
+            if (list.at(-1)?.grade !== grade) list.push({ grade, pieces: [] });
+            list.at(-1).pieces.push(piece);
           }
       };
     if (points) {
       const xs = points.map(p => p[0]),
         zs = points.map(p => p[1]);
-      add(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+      add(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), 0);
     } else
       for (let i = 0; i + 1 < line.length; i++) {
         const [a, b] = [line[i], line[i + 1]];
-        add(Math.min(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[0], b[0]), Math.max(a[2], b[2]));
+        add(Math.min(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[0], b[0]), Math.max(a[2], b[2]), i);
       }
   }
-  for (const list of cells.values()) list.sort((a, b) => !!b.first - !!a.first);
+  for (const list of cells.values()) list.sort((a, b) => !!b.grade.first - !!a.grade.first);
   const out = { away: 0, y: 0 };
   return (x, z) => {
     const list = cells.get(Math.floor(x / CELL) * 8192 + Math.floor(z / CELL));
@@ -103,9 +105,9 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
       free = 1, // how much what is not a road counts here: nothing right beside one
       land;
     for (let i = 0; i < list.length; i++) {
-      const grade = list[i];
+      const { grade } = list[i];
       if (isHeld && !grade.first) continue;
-      const away = reachOf(grade, x, z, out),
+      const away = reachOf(list[i], x, z, out),
         off = Math.max(0, away - flatOf(grade));
       let blend = grade.blend ?? BLEND;
       if (grade.bank && off < WIDEST_BANK)
