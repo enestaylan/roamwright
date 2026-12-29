@@ -21,12 +21,12 @@ const GAP = 0.02, // metres between the back of a thing and the wall
  * @param {object} room One of its `rooms`.
  * @param {object} row As `furnishRows` takes it, in the plan's own metres.
  * @param {object} [list] The world's own kinds of things.
- * @returns {object} The row, or one like it whose `places` are moved. What hangs, and what one walks through, is left where it is.
+ * @returns {object} The row, or one like it whose `places` are moved. What hangs, what one walks through and what stands out of doors is left where it is.
  */
 export function offWalls(building, room, row, list) {
   const { thing, places, y = 0, ...told } = row,
     kind = kindOf('thing', thing, { builtIn: THINGS, list });
-  if (!places || y > STANDS || kind.hangs || kind.bars === false) return row;
+  if (!room.round || !places || y > STANDS || kind.hangs || kind.bars === false) return row;
   const { wide, deep, back = deep / 2 } = roomOf(kind, told),
     walls = stretchesOf(building, room);
   return {

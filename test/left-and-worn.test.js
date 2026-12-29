@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
+import { offWalls } from '../geometry/premises/off-walls.js';
 import { leftAtSeats } from '../geometry/premises/room-dressing.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
@@ -65,6 +66,12 @@ test('a bench a plan has put into a wall stands before it', () => {
   assert.ok(seatAt(0.3) > 0.5, `${seatAt(0.3)} m from the outside of the wall`);
   assert.ok(Math.abs(seatAt(0.3) - seatAt(0.4)) < 0.001);
   assert.ok(Math.abs(seatAt(2) - 2) < 0.02);
+});
+
+test('what stands out of doors, where there are no walls, stays where it is told', () => {
+  const building = hall(),
+    row = { thing: 'beamSeats', places: [[3, -4, 0]] };
+  assert.equal(offWalls(building, { id: null, told: {} }, row), row);
 });
 
 test('a blind throws no shade on the wall it hangs before, a cupboard does', () => {
