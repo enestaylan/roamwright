@@ -211,8 +211,22 @@ function gapsOf(line) {
 // half as wide, half as deep and as high as what one cannot walk through, metres
 const BARS = { swings: [1.9, 0.5, 2.2], slide: [1.7, 0.35, 1.4], seesaw: [1.6, 0.2, 0.8], sandpit: [1.6, 1.6, 0.25], container: [0.9, 0.6, 1.3], bicycles: [1.1, 0.8, 1], postBin: [0.2, 0.2, 1], bench: [0.9, 0.3, 0.8], carpetBeam: [1, 0.08, 1.6], nameBoard: [0.9, 0.1, 2] }; // prettier-ignore
 
+// The places along a line, one in so many metres.
+const stopsEvery = (line, apart) =>
+  line.slice(1).flatMap(([bx, bz], i) => {
+    const [ax, az] = line[i],
+      many = Math.ceil(Math.hypot(bx - ax, bz - az) / apart);
+    return Array.from({ length: many + 1 }, (_, n) => ({ x: ax + ((bx - ax) * n) / many, z: az + ((bz - az) * n) / many }));
+  });
+
 // `x,z,turn` each, turned by eighths of a circle.
 const placesOf = list => list.split(' ').map(place => place.split(',').map(Number));
+
+/** Where all that stands, `{ x, z }` each, its fences by a point in every two metres: nothing else is set there. */
+export const yardPlaces = [
+  ...Object.values(YARD).flatMap(list => placesOf(list).map(([x, z]) => ({ x, z }))),
+  ...FENCES.flatMap(row => stopsEvery(readMapLine(row), 2)),
+];
 
 /**
  * Builds what stands in the gardens and yards.
@@ -284,7 +298,7 @@ const walls = [...STAFF_ROWS, ...corner].map(({ line }) => readMapLine(line)),
   fromHouse = (x, z) => Math.min(...ALL.map(points => (Math.hypot(points[0][0] - x, points[0][1] - z) > 60 ? 60 : offWalls(points, x, z)))), // prettier-ignore
   isOnWay = (x, z, spare) => WAYS.some(line => awayFrom(line, x, z) < spare);
 
-/** @param {(x: number, z: number) => number} groundAt The land, metres. @param {(x: number, z: number) => boolean} isOpen Whether something may grow there. @returns {{ names: string[], rows: number[][] }[]} Shrubs along the walls and the fences, as `standRows` of `createPlantBeds` takes them. */
+/** @param {(x: number, z: number) => number} groundAt The land, metres. @param {(x: number, z: number) => boolean} isOpen Whether something may grow there. @returns {{ names: string[], rows: Float32Array }[]} Shrubs along the walls and the fences, as `standRows` of `createPlantBeds` takes them. */
 export function gardenShrubs(groundAt, isOpen) {
   const random = mulberry32(1307),
     low = [],
@@ -303,8 +317,8 @@ export function gardenShrubs(groundAt, isOpen) {
       }
     });
   };
-  const bush = (x, y, z) => low.push([x, y, z, 0.55 + 0.65 * random(), random() * 6.28, of(greens)]),
-    rose = (x, y, z) => blossoms.push([x, y, z, 0.6 + 0.4 * random(), random() * 6.28, of(pinks)]),
+  const bush = (x, y, z) => low.push(x, y, z, 0.55 + 0.65 * random(), random() * 6.28, ...of(greens)),
+    rose = (x, y, z) => blossoms.push(x, y, z, 0.6 + 0.4 * random(), random() * 6.28, ...of(pinks)),
     any = (x, y, z) => (random() < 0.2 ? rose : bush)(x, y, z);
   for (const points of walls) for (const side of [-1, 1]) along([...points, points[0]], side * 1.05, 1.5, 0.42, any);
   for (const row of FENCES) {
@@ -315,8 +329,8 @@ export function gardenShrubs(groundAt, isOpen) {
   for (const [x, z] of readMapLine('122.55,-433.12 123.38,-433.8 124.15,-434.12 116.72,-427.86 116.15,-427.31 115.36,-426.83'))
     if (isOpen(x, z)) bush(x, groundAt(x, z), z);
   return [
-    { names: ['bush', 'bush', 'bush'], rows: low },
-    { names: ['blossom', 'blossom'], rows: blossoms },
+    { names: ['bush', 'bush', 'bush'], rows: Float32Array.from(low) },
+    { names: ['blossom', 'blossom'], rows: Float32Array.from(blossoms) },
   ];
 }
 

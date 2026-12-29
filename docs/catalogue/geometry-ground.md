@@ -637,7 +637,7 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
-**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 

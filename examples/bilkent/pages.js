@@ -1,6 +1,6 @@
 /**
- * What the world's pages tell of the campus and of each place on it that people look for: `scripts/place-pages.mjs` writes a page of its own for each,
- * under `places/`, with its picture taken from the world and a way in at that very spot. Its `view` is one of `place.js`.
+ * What the world's pages tell of the campus and of each place on it that people look for: `scripts/place-pages.mjs` puts these words on the
+ * page at that place's address, which its `slug` is, and its picture, taken from the view that `place.js` has of it, beside them. Every other place has a page too, by its name alone.
  *
  * What is told of a building is what can be seen of it; nothing is told of courses, hours or people, which change.
  * @module
@@ -18,10 +18,10 @@ const UNIVERSITY = {
   address: { '@type': 'PostalAddress', addressLocality: 'Ankara', addressCountry: 'TR' },
 };
 
-/** The places people look for, each with a page of its own; the first is the one the visit opens at. */
+/** The places people look for; the first is the one the visit opens at. */
 const PLACES = [
   {
-    ...{ slug: 'ihsan-dogramaci-statue', view: 'statue', at: [-30.3, 28.3] },
+    slug: 'ihsan-dogramaci-statue',
     name: 'İhsan Doğramacı Statue',
     native: 'İhsan Doğramacı Heykeli',
     title: 'İhsan Doğramacı statue, Bilkent University, in 3D',
@@ -34,7 +34,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'main-square', view: 'terrace', at: [-30, 18] },
+    slug: 'main-square',
     name: 'Main Square',
     native: 'Ana Meydan',
     title: 'Bilkent main square and its pool in 3D',
@@ -47,7 +47,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'library', view: 'library-door', at: [46, -118] },
+    slug: 'library',
     name: 'Bilkent Library',
     native: 'Kütüphane',
     title: 'Bilkent University Library in 3D, main campus',
@@ -60,7 +60,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'faculty-of-science', view: 'science', at: [-62, 156] },
+    slug: 'faculty-of-science',
     name: 'Faculty of Science',
     native: 'Fen Fakültesi (SA, SB)',
     title: 'Bilkent Faculty of Science: SA, SB and the fountain in 3D',
@@ -73,7 +73,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'faculty-of-law', view: 'law', at: [-93, 35] },
+    slug: 'faculty-of-law',
     name: 'Faculty of Law',
     native: 'Hukuk Fakültesi (B)',
     title: 'Bilkent Faculty of Law (B Building) in 3D',
@@ -86,7 +86,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'faculty-of-economics', view: 'economics', at: [50, 143] },
+    slug: 'faculty-of-economics',
     name: 'Economics, Administrative and Social Sciences',
     native: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H) and İşletme Fakültesi (MA)',
     title: 'Bilkent economics and business buildings (A, H, MA) in 3D',
@@ -99,7 +99,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'faculty-of-education', view: 'education', at: [63, 65] },
+    slug: 'faculty-of-education',
     name: 'Faculty of Education',
     native: 'Eğitim Fakültesi (G)',
     title: 'Bilkent Faculty of Education (G Building) in 3D',
@@ -112,7 +112,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'faculty-of-engineering', view: 'engineering', at: [150, -318] },
+    slug: 'faculty-of-engineering',
     name: 'Faculty of Engineering',
     native: 'Mühendislik Fakültesi (EA, EB, EE)',
     title: 'Bilkent Faculty of Engineering: EA, EB and EE in 3D',
@@ -125,7 +125,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'art-design-and-architecture', view: 'architecture', at: [-6, 368] },
+    slug: 'art-design-and-architecture',
     name: 'Art, Design and Architecture',
     native: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FA, FB, FC, FD, FF)',
     title: 'Bilkent Art, Design and Architecture (F buildings) in 3D',
@@ -138,7 +138,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'rectorate', view: 'rectorate', at: [70, -250] },
+    slug: 'rectorate',
     name: 'Rectorate',
     native: 'Rektörlük (EA)',
     title: 'Bilkent University Rectorate (EA Building) in 3D',
@@ -151,7 +151,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'food-court', view: 'food-court', at: [-69, 334] },
+    slug: 'food-court',
     name: 'Food Court and Bookshop',
     native: 'Yemek Alanı, Kitabevi',
     title: 'Bilkent food court and bookshop, main campus, in 3D',
@@ -164,7 +164,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'marmara-canteen', view: 'canteen', at: [126, -165] },
+    slug: 'marmara-canteen',
     name: 'Marmara Canteen',
     native: 'Marmara Yemekhanesi',
     title: 'Marmara canteen (Yemekhane), Bilkent, in 3D',
@@ -177,7 +177,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'sports-hall', view: 'sports', at: [-65, 272] },
+    slug: 'sports-hall',
     name: 'Main Sports Hall',
     native: 'Merkez Spor Salonu',
     title: 'Bilkent main sports hall (Merkez Spor Salonu) in 3D',
@@ -190,7 +190,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'starbucks', view: 'coffee-house', at: [1039, -1574] },
+    slug: 'starbucks',
     name: 'Starbucks by the lights',
     native: 'Bilkent Park Starbucks',
     title: 'Starbucks by the lights, Bilkent, Ankara, in 3D',
@@ -203,7 +203,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'mayfest-lawn', view: 'lawn', at: [261, 86] },
+    slug: 'mayfest-lawn',
     name: 'Mayfest Lawn',
     native: 'Şenlik Çim Alanı',
     title: 'Mayfest lawn, Bilkent University, in 3D',

@@ -219,14 +219,18 @@ function* indicesOf({ tiles, first }, { share, of, isLater }) {
  * The tiles of a land as work for a page's workers.
  *
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
- * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
+ * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a
+ *   large one: where its trees stand, how high its walls. They are given `land`, to be called when a job runs.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`.
  */
-export function landJobs(options) {
+export function landJobs(options, others = () => ({})) {
   let country = null;
+  const land = () => (country ??= layCountry(options()));
   return {
+    ...others(land),
     [TILES]({ share, of, isLater = false }) {
-      country ??= layCountry(options());
-      const built = [];
+      const country = land(),
+        built = [];
       for (const i of indicesOf(country, { share, of, isLater })) {
         const faces = country.buildTile(i);
         if (faces.faces) built.push(faces.parts());
