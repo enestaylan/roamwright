@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
-import { buildExtras, EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
+import { EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
@@ -15,12 +15,13 @@ import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const AT_WALLS = new Set(['cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
   EVERYWHERE = [-1e4, -1e4, 1e4, 1e4],
   campus = layCountry(campusGround(plans)),
-  built = buildExtras((x, z) => campus.heightAt(x, z)),
+  placed = EXTRA_ROWS.map(row => ({ row, blocks: roundPlacesOf(row) })),
   named = place => `${place.kind ?? 'one of its people'} at ${place.x.toFixed(1)}, ${place.z.toFixed(1)}`;
 
 const nearLine = (line, x, z) =>
@@ -68,7 +69,7 @@ function wrongAt({ x, z }, r, { wall = false, person = false } = {}) {
 }
 
 test('nothing stands in a house, in water, on a road or a stair, before a door or in another thing', () => {
-  const off = built.placed.flatMap(({ row, blocks }) => {
+  const off = placed.flatMap(({ row, blocks }) => {
     const wall = AT_WALLS.has(row.kind);
     return [...new Set(blocks.flatMap(block => wrongAt(block, Math.min(0.5, block.r * 0.7), { wall })))].map(
       what => `${named(row)}: ${what}`,
@@ -78,7 +79,7 @@ test('nothing stands in a house, in water, on a road or a stair, before a door o
 });
 
 test('the ground under each is level, so that none hangs in the air or sinks', () => {
-  const off = built.placed.flatMap(({ row, blocks }) => {
+  const off = placed.flatMap(({ row, blocks }) => {
     const heights = blocks.map(({ x, z }) => campus.heightAt(x, z)),
       most = Math.max(...heights) - Math.min(...heights);
     return most > 0.16 ? [`${named(row)}: ${most.toFixed(2)} m from end to end`] : [];
@@ -87,8 +88,8 @@ test('the ground under each is level, so that none hangs in the air or sinks', (
 });
 
 test('no two stand in one another', () => {
-  const off = built.placed.flatMap(({ row, blocks }, i) =>
-    built.placed
+  const off = placed.flatMap(({ row, blocks }, i) =>
+    placed
       .slice(i + 1)
       .flatMap(other =>
         blocks.some(a => other.blocks.some(b => Math.hypot(a.x - b.x, a.z - b.z) < (a.r + b.r) * 0.8))
