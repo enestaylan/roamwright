@@ -15,9 +15,12 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { PARKING, ROADS } from './data/map.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
+import { ESTATE_WAYS } from './estates/houses.js';
+import { STREET_WAYS } from './estates/streets.js';
+import { isInEstates } from './estates/wood.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([]);
+export const MADE = new Set([...ESTATE_WAYS, ...STREET_WAYS]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -114,7 +117,7 @@ const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
 
 /** @returns {object[]} The woods, tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
 export const cityAreas = () => [
-  ...CITY_WOODS.map(line => ({ ...WOOD, points: readMapLine(line) })),
+  ...farWoods().map(points => ({ ...WOOD, points })),
   ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 3 })),
   ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, colour: 0x6a6a69, points: line })),
   ...FAR_ROADS.map(({ line, width }) => ({ ...STRIP, colour: 0x5a5b5d, line, width })),
@@ -149,5 +152,5 @@ export function lakes(heightAt) {
   };
 }
 
-/** The woods past the campus, outlines read, for whoever plants them. */
-export const farWoods = () => CITY_WOODS.map(readMapLine);
+/** The woods past the campus, outlines read, for whoever plants them; those of the estates are in `estates/wood.js`. */
+export const farWoods = () => CITY_WOODS.map(readMapLine).filter(points => !points.every(isInEstates));

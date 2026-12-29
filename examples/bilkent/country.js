@@ -8,6 +8,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFarFlats } from 'roamwright/geometry/towns/far-flats.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { estateGround, isInEstates } from './estates/wood.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
 
 /** The campus's own land, metres: laid finely, down to past the dormitories. */
@@ -34,7 +35,7 @@ const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OU
 export const isBeyond = point => isOut(point);
 
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
-export const countryAreas = () => [...patches, ...cityAreas()];
+export const countryAreas = () => [...patches.filter(({ points }) => !points.some(isInEstates)), estateGround(), ...cityAreas()];
 
 let around = null;
 /** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
@@ -50,7 +51,9 @@ function standAround() {
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
     planted: [...patches.filter((_, i) => i % GROUNDS.length === PLANTED), ...farWoods().map(points => ({ points }))],
     inside: (x, z) =>
-      !isOut([x, z], 10) || outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
+      !isOut([x, z], 10) ||
+      isInEstates([x, z]) ||
+      outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
   });
 }
 

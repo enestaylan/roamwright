@@ -17,6 +17,8 @@ import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { PAVED, STREETS, streetAreas } from './estates/streets.js';
+import { estateCover } from './estates/wood.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -224,6 +226,7 @@ export function campusGround(plans) {
       { ...BASALT, wide: 1.75, low: 0.3 },
       { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
       { ...BASALT, pattern: 'rows' },
+      PAVED,
     ],
     water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
@@ -240,13 +243,18 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...ways, ...asphalt].filter(isOver),
+      ways: [...[...courts(), ...ways, ...asphalt].filter(isOver), ...streetAreas()],
+      cover: createNaturalCover({
+        ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
+        areas: estateCover(),
+      }),
       hem: 5,
     },
     roads: [
       ...ROUND_ROADS.map(({ name, width, line }) => ({ name, width, line })),
       ...PATHS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
       ...FAR_ROADS,
+      ...STREETS,
     ],
     walls: WALLS.map(line => readMapLine(line)),
   };

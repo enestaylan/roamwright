@@ -68,10 +68,10 @@ function* spread(points, apart, random) {
 /**
  * Where every tree stands.
  *
- * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed
+ * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed @param {object[]} [more] Others, `{ kind, x, z, size }`.
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
-export function treePlaces(isOpen, seed) {
+export function treePlaces(isOpen, seed, more = []) {
   const random = mulberry32(seed * 7 + 3),
     numbers = [],
     set = (name, x, z, size) => {
@@ -94,22 +94,23 @@ export function treePlaces(isOpen, seed) {
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of more) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), and the `seed` of it all.
- * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
+ * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {Promise<object[]>} [more] Trees that are set elsewhere, `{ kind, x, z, size }`.
  * @returns {{ update: () => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
+export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen, more) {
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
   const leaves = plantTexturesPainted();
   return standPlaceTrees(
-    { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
+    { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed, await more)) },
     {
       ...{ parent, camera, seed },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),

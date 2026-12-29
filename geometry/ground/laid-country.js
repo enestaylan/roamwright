@@ -48,20 +48,41 @@ function squaresUnder(ways, kerbs, cell) {
   return { squares, has: (x, z) => squares.has(keyOf(x, z)) };
 }
 
+// The side of a coarse square is one straight line from corner to corner. What is laid finer beside it follows that line there, or its own points between the corners would stand over it, a dark
+// sliver as long as the square.
+function alongSquares(heightAt, cell, isFiner) {
+  const isOn = value => Math.abs(value / cell - Math.round(value / cell)) < 1e-9,
+    between = (from, to, share) => from * (1 - share) + to * share;
+  return (x, z) => {
+    const [onX, onZ] = [isOn(x), isOn(z)];
+    if (onX === onZ) return heightAt(x, z); // a corner, or within a square
+    const at = onX ? z : x,
+      from = Math.floor(at / cell) * cell,
+      share = (at - from) / cell,
+      middle = from + cell / 2,
+      isSeam = onX
+        ? !isFiner(x - cell / 2, middle) || !isFiner(x + cell / 2, middle)
+        : !isFiner(middle, z - cell / 2) || !isFiner(middle, z + cell / 2);
+    if (!isSeam) return heightAt(x, z);
+    return onX ? between(heightAt(x, from), heightAt(x, from + cell), share) : between(heightAt(from, z), heightAt(from + cell, z), share);
+  };
+}
+
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2 }, heightAt, inner) {
+function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], hem = 2, cover = null }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
     rect = { x0: -half, z0: -half, x1: half, z1: half };
   for (const side of Object.values(inner))
     if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
   const { squares, has } = squaresUnder(ways, kerbs, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
-    laid = { heightAt, rect, base, skirt: hem },
+    laid = { heightAt, rect, base, cover, skirt: hem },
     ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
   if (!ways.length && !kerbs.length) return { half, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
+      heightAt: alongSquares(heightAt, cell, (x, z) => has(x, z) || isInner(x, z)),
       areas: [...areas, ...ways],
       kerbs,
       cell: fine,

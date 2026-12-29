@@ -35,6 +35,10 @@ import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
+import { ESTATE_HOUSES } from './estates/houses.js';
+import { standEstates } from './estates/stand.js';
+import { estateBays } from './estates/streets.js';
+import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
 import { PLAIN } from './outskirts.js';
@@ -48,7 +52,11 @@ import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } f
 const ground = campusGround(plans),
   light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, light),
-  outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+  outlines = [
+    ...HOUSES.map(({ line }) => readMapLine(line)),
+    ...PLAIN.map(({ points }) => points),
+    ...ESTATE_HOUSES.map(({ outline }) => outline),
+  ];
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>
@@ -91,7 +99,11 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
+    trees = plantCampus(
+      world,
+      (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)),
+      orderTrees(world.workers),
+    );
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   buildQuarters(outskirts, land.groundAt);
@@ -131,7 +143,11 @@ function build(world) {
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: [...fronts, ...hung], strength: 2.6 });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
-  const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+  const cars = [
+      ...carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+      ...carsInBays(estateBays(), { heightAt: land.groundAt, seed: 6, taken: ({ taken }) => taken }),
+    ],
+    estates = standEstates(world, kit),
     { renderer, scene, camera, workers } = world,
     parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
@@ -141,13 +157,16 @@ function build(world) {
     ball = createGameBall(group, kit.inside.cloth);
   let stands = false,
     drawn = 0;
-  Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]).then(() => (stands = true));
+  Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready, estates.ready]).then(
+    () => (stands = true),
+  );
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update();
+    estates.update();
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
