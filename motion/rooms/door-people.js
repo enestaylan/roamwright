@@ -3,7 +3,13 @@
  * doors' swing (`door-swing.js`), and the hand a person lays on the leaf that opens for them (`createDoorHands`). Neither makes
  * anything in a frame once each person has been met.
  *
+ * ```js
+ * const bodies = createDoorBodies({ actors: [actor], space: () => 'hall', visitor: () => eye });
+ * const { list, count } = bodies(dt); // each frame, for the doors that swing
+ * ```
+ *
  * @level place
+ * @need doors that open for the people of the world too, their hand on the handle
  * @module
  */
 import * as THREE from 'three';

@@ -1,7 +1,13 @@
 /**
  * The rhythm of a spoken line worked out from its text: when the mouth moves and when it rests, with no sound to go by.
  *
+ * ```js
+ * const line = compileSpeechCadence('The gate is shut until morning.');
+ * const beat = nextSpeechStress(0.5, 0.4, 'The gate is shut until morning.', 3); // when the hand comes down
+ * ```
+ *
  * @level part
+ * @need a mouth that moves with the words of a line, though there is no sound
  * @module
  */
 

@@ -512,6 +512,20 @@ test('a batch of shade draws the cells whose shade falls into view first, and ho
   assert.equal(counts(null)[0], 6, 'and with no light given all of it is drawn');
 });
 
+test('of a cell as wide as a whole wood each copy is asked by itself whether its shade falls into view', () => {
+  // 161 copies in a row through the eye, which looks along it
+  const wood = makeCell(-80, 161, { r: 81, cy: 0 }),
+    lod = createCellLod({ square: 500, compact: true, instanceJitter: 0.2 }),
+    camera = makeCamera(0, 2, 0, 100, 2, 0);
+  lod.batch([wood], new THREE.Group());
+  lod.update([wood], 0, 0, 1000, 200, 1, 2, 1, { camera, shadowRange: 60, lightDirection: { x: 0, y: 1, z: 0 }, frustumPad: 3 });
+  const [mesh] = lod.shadowBatches,
+    along = Array.from({ length: mesh.userData.aroundCount }, (_, k) => mesh.instanceMatrix.array[k * 16 + 12]);
+  assert.equal(along.length, 121, 'all within the reach are held for the passes from above');
+  assert.ok(mesh.count > 55 && mesh.count < 75, `${mesh.count} drawn: those ahead`);
+  assert.ok(Math.min(...along.slice(0, mesh.count)) > -10 && Math.max(...along.slice(mesh.count)) < 1);
+});
+
 test('copies of a cut-out material cast cut out in the near form and whole in the far one, and whole in a coarse pass', () => {
   const leaves = new THREE.MeshStandardMaterial();
   leaves.userData.shadowCut = 'leaves';

@@ -1,7 +1,14 @@
 /**
  * Optional intermediate joints in a figure's forearms and shins, as they hang and move (geometry/people/figure-folds.js binds the skin to them).
  *
+ * ```js
+ * const bones = Array.from({ length: 16 }, () => new THREE.Bone()); // a figure's own
+ * const joints = hangFolds(bones, [0.05, 0, 0, 0], THREE.Bone); // the left forearm gives by 5 cm
+ * poseFolds(joints); // each frame
+ * ```
+ *
  * @level part
+ * @need a broken arm that swings, or a leg that gives halfway
  * @module
  */
 

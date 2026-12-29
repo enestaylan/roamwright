@@ -3,7 +3,13 @@
  * (`growSightBvh` a little at a time), `querySightBvh` asks it. Of a mesh as large as a city only the triangles near the lines to be asked are kept.
  * Pure: no Three.js, no DOM.
  *
+ * ```js
+ * const tree = buildSightBvh([-1, 0, 5, 1, 0, 5, 0, 2, 5]);
+ * const far = querySightBvh(tree, { ...createSightRay(), to: 20 }, 2); // metres, or -1
+ * ```
+ *
  * @level matter
+ * @need to know quickly whether a heavy mesh stands between the eye and a thing
  * @module
  */
 import { coneHitsTriangle, createSightRay } from './sight-rays.js';

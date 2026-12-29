@@ -51,6 +51,28 @@ createPageDrawing({
 });
 ```
 
+## A legend for a chart or a family tree in a page
+
+`legendHtml` of `runtime/pages/page-drawing-markup.js` ([A page](page.md)). What drawings in a page have in common, as text: a legend, and the same in words folded under them. Shared by family trees, timelines and charts; for a page a build writes, or a drawing of one's own.
+
+```js
+import { legendHtml } from 'roamwright/runtime/pages/page-drawing-markup.js';
+
+const html = legendHtml([{ name: 'Nobles', color: '#a04030' }, { name: 'Traders', color: '#3060a0' }]);
+```
+
+**Gives back:** '' for less than two: the drawing's own name says what one is.
+
+## A name with brackets or an ampersand in it put safely into a page
+
+`escapeHtml` of `runtime/pages/html-text.js` ([Matter and motion](matter.md)). Text made safe to stand in HTML, for every page that is put together as a string (a wiki, a graph's card, a static page), so that a name with a sign in it neither breaks the page nor runs as code.
+
+```js
+import { escapeHtml } from 'roamwright/runtime/pages/html-text.js';
+
+const safe = escapeHtml('Salt & Rope <inn>');
+```
+
 ## A page for each place of a world, for readers and for search engines
 
 `placePage` of `runtime/pages/place-page.js` ([A page](page.md)). What the pages that tell of a world's places say. Each place has the world itself for a page (`location/<its name>/`), opened there, with its words on the title and in its head: they are what a search engine finds of a world that is otherwise one drawn page. One plain page more shows them all, on a map and as a list.
@@ -78,6 +100,17 @@ stage.dispose(); // when the world is taken off the page
 ```
 
 **Gives back:** `fit`, `refit`, `fullScreenElement`, `requestFullScreen`, `toggleFullScreen`, `dispose`. **Ends:** `dispose()`.
+
+## A page that the picture fills, with nothing that scrolls
+
+`PAGE_BUTTON_CSS` of `runtime/pages/page-base.js` ([A page](page.md)). The ground every page round a world stands on: the picture fills it, nothing scrolls or zooms, lengths are measured from the page and not from the screen (`cqw`, `cqh`), so that a page turned on its side for a phone keeps its layout, and the edges a notch or a bar takes are told as `--st`, `--sr`, `--sb` and `--sl`. The classes of the body it answers to (`turned`, `framed`, `side-clear`) are those of `createStageFrame`.
+
+```js
+import { PAGE_BASE_CSS, PAGE_BUTTON_CSS } from 'roamwright/runtime/pages/page-base.js';
+
+const style = document.createElement('style');
+style.textContent = PAGE_BASE_CSS + PAGE_BUTTON_CSS;
+```
 
 ## A page's own errors and warnings, kept without asking anyone
 
@@ -469,9 +502,3 @@ console.log(log.readLog('error').length); // kept over the next visits too
 ```
 
 **Gives back:** `noteLog` adds an entry, `readLog(kind)` gives them all or those of one kind, `clearLog` empties the log, `save` writes it at once, `setLogPlace` takes a function that says where the visitor is, and `beforeLogRead` one that is called before the log is read.
-
-## Public, without an example yet
-
-- `runtime/pages/html-text.js`: Text made safe to stand in HTML, for every page that is put together as a string (a wiki, a graph's card, a static page), so that a name with a sign in it neither breaks the page nor runs as code.
-- `runtime/pages/page-base.js`: The ground every page round a world stands on: the picture fills it, nothing scrolls or zooms, lengths are measured from the page and not from the screen (`cqw`, `cqh`), so that a page turned on its side for a phone keeps its layout, and the edges a notch or a bar takes are told as `--st`, `--sr`, `--sb` and `--sl`.
-- `runtime/pages/page-drawing-markup.js`: What drawings in a page have in common, as text: a legend, and the same in words folded under them.

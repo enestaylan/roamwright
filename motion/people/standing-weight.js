@@ -8,7 +8,12 @@
  * It is worked out from the clock and the person alone, so nothing is kept between frames, one person stands the same way at
  * every visit, and no two shift together.
  *
+ * ```js
+ * const side = standingWeight(seconds, 0.4); // 1 on one, -1 on the other
+ * ```
+ *
  * @level part
+ * @need somebody who stands with the weight on one leg and then on the other
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

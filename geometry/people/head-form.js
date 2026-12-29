@@ -6,7 +6,12 @@
  *
  * Millimetres from the middle of the head, level with the pupils: x to the person's left, y up, z forward.
  *
+ * ```js
+ * const out = headForm.distance(0, 0, 200); // millimetres from the skin, below 0 within
+ * ```
+ *
  * @level matter
+ * @need the sculpted human head as a shape, to measure or to build on
  * @module
  */
 import { drawnToFace, drawnToSides } from './face-depths.js';

@@ -1,7 +1,13 @@
 /**
  * A limbed beast held in one pose and drawn without its bones: bound, asleep, or dead where it fell. What moves by itself is motion/animals/limbed-pose.js's.
  *
+ * ```js
+ * const beast = createLimbedFigure({ build: PROWLER, manner: LIMBED_MANNERS.prowler, prepared: atOnce(limbedSkins(PROWLER, {})), material });
+ * const dead = posedBeast(stillLimbed(beast, { turns: { neck: [0.6, 0, 0] } })); // plain geometry, its bones gone
+ * ```
+ *
  * @level whole
+ * @need a monster that lies dead, sleeps or hangs in chains
  * @module
  */
 import * as THREE from 'three';

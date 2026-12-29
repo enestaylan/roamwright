@@ -2,7 +2,14 @@
  * The acts a figure can do in one world: the engine's own (figure-acts.js) and those the world has told of with
  * `defineKind('movement', name, { act })`. The cast's bodies and the look ahead of a film take them from here, so that a world's own
  * gesture is foreseen as it is played.
+ *
+ * ```js
+ * const { table } = createActTable();
+ * const names = Object.keys(table);
+ * ```
+ *
  * @level part
+ * @need a movement of my own added to those people can do
  * @module
  */
 import { kindsOf, toldKind } from '../../runtime/kinds/kinds.js';

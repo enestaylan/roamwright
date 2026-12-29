@@ -263,6 +263,18 @@ import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
 tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
 ```
 
+## A jar, a bowl, a barrel or a table leg from its outline
+
+`hollow` of `geometry/props/turned.js` ([Matter and motion](matter.md)). What is made round: thrown on a wheel, turned on a lathe, blown, beaten, put together from staves. Each from a profile, the outline of its side from the foot to the rim; and the bent rod of a handle.
+
+```js
+import { hollow } from 'roamwright/geometry/props/turned.js';
+
+const wall = hollow([[0.1, 0, 0.8], [0.18, 0.15, 1], [0.12, 0.32, 1]], 0.01); // up the outside and down within
+```
+
+**Gives back:** The whole of it.
+
 ## A landing stage on piles, or a track of logs over a bog
 
 `buildTimberDeck` of `geometry/props/timber-deck.js` ([Parts](part.md)). Floors of timber on piles, and a track of logs over soft ground.
@@ -286,6 +298,17 @@ import { lookoutBasket, sternSweep } from 'roamwright/geometry/props/ship-lookou
 const into = new GeometryBuilder();
 lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor seventeen metres up
 sternSweep(into, { from: [0, 3.4, 8], to: [0, -0.8, 13] }); // from the helmsman's hands to under the water
+```
+
+## A market stall that is shut for the night under a cloth
+
+`stallCover` of `geometry/props/stall-cover.js` ([Wholes](whole.md)). A market stall's night cover, by itself: a page lays it over stalls that its workers have built.
+
+```js
+import { stallCover } from 'roamwright/geometry/props/stall-cover.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+stallCover(kit, mulberry32(3));
 ```
 
 ## A mask, a bandage, a dressing or a padded cap that nobody wears yet; blood or wine soaked into a shirt; a skull broken in
@@ -326,6 +349,16 @@ import { silkNest } from 'roamwright/geometry/props/silk-nest-part.js';
 
 const { boughs } = bole(into, { high: 4, boughs: 7, top: 'whole' });
 for (const { at } of boughs) silkNest(into, { at, long: 0.7, odds: 0.5 }); // in every other fork
+```
+
+## A plank or a tile with softly lit edges and few corners
+
+`writeSheet` of `geometry/props/shared-corners.js` ([Matter and motion](matter.md)). Writes the faces of a shape into a builder with the corners they share kept once, so that light runs smoothly over an eased edge and a board of many faces holds fewer corners than a plain box.
+
+```js
+import { writeSheet } from 'roamwright/geometry/props/shared-corners.js';
+
+writeSheet(into, [[0, 1, 0], [1, 1, 0], [1, 1, 0.1], [0, 1, 0.1]], [0, 1, 0], [0.4, 0.3, 0.2]); // seen from both sides
 ```
 
 ## A pot, a jar or a cask of my own shape among a building's parts
@@ -915,6 +948,16 @@ import { spitRoast } from 'roamwright/geometry/props/spit-roast.js';
 spitRoast(into, { x: -2.8, z: -1.6, shapes: createUnitShapes() });
 ```
 
+## Planks, posts and boards that look sawn, with darker ends
+
+`timber` of `geometry/props/timber.js` ([Matter and motion](matter.md)). Sawn wood: a board or a post between two points, and a flat piece of any outline. Their edges are eased as a plane or long use leaves them, their cut ends are darker than their sides, and their tone runs a little unevenly from end to end. A forged iron strap and a dressed stone slab are made the same way.
+
+```js
+import { timber } from 'roamwright/geometry/props/timber.js';
+
+timber(into, [0, 0, 0], [0, 2.4, 0], { wide: 0.14, thick: 0.14 }, [0.36, 0.25, 0.15]);
+```
+
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
 
 `windDrift` of `geometry/props/wind-drift.js` ([Parts](part.md)). Sand or snow that the wind has laid against something or over it: a low mound with a long flank to the wind and a short one behind its crest, thinning to nothing at its edge, on the ground under it.
@@ -1109,6 +1152,18 @@ rolledUmbrella(into, { at: places[0].at, lean: 0.12, cloth: 0x7a2430 });
 rolledUmbrella(into, { long: 0.62, handle: 'knob' }); // a lady's
 ```
 
+## What lies on the stalls of an old market: fruit, bread, fish, cloth, copper, pots
+
+`MARKET_GOODS` of `geometry/props/stall-kinds.js` ([Wholes](whole.md)). The recipes of what is sold on a market place of old, and what it is weighed and counted at: heaps in round baskets, bread, bolts of cloth, copper, goods laid out on a cloth on the ground, and the table of whoever takes the toll. `MARKET_GOODS` says by trade what lies on a stall's counter and what stands before it (`planMarket`, geometry/towns/market-rows.js).
+
+```js
+import { MARKET_GOODS } from 'roamwright/geometry/props/stall-kinds.js';
+
+const goods = Object.keys(MARKET_GOODS);
+```
+
+**In `MARKET_GOODS`:** `fruit`, `greens`, `bread`, `fish`, `spices`, `cloth`, `pots`, `copper`, `corn`.
+
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 
 `slatPanel` of `geometry/props/slat-parts.js` ([Parts](part.md)). Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
@@ -1119,14 +1174,6 @@ import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
 
 slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
 ```
-
-## Public, without an example yet
-
-- `geometry/props/shared-corners.js`: Writes the faces of a shape into a builder with the corners they share kept once, so that light runs smoothly over an eased edge and a board of many faces holds fewer corners than a plain box.
-- `geometry/props/stall-cover.js`: A market stall's night cover, by itself: a page lays it over stalls that its workers have built.
-- `geometry/props/stall-kinds.js`: The recipes of what is sold on a market place of old, and what it is weighed and counted at: heaps in round baskets, bread, bolts of cloth, copper, goods laid out on a cloth on the ground, and the table of whoever takes the toll.
-- `geometry/props/timber.js`: Sawn wood: a board or a post between two points, and a flat piece of any outline.
-- `geometry/props/turned.js`: What is made round: thrown on a wheel, turned on a lathe, blown, beaten, put together from staves.
 
 ## Inner parts that several share
 

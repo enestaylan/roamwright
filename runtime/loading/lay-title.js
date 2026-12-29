@@ -2,15 +2,14 @@
  * Lays a world's title over its page: the words, their style and the bar that tells how far the world has come. A build of the site writes
  * the same into the page itself (`scripts/make-pages.mjs`), where it is seen with the page's first bytes; there `layTitle` only finds it.
  *
- * ```js
- * import { layTitle } from 'roamwright/runtime/loading/lay-title.js';
+ * @module
  *
- * const title = layTitle({ name: 'Haven', sub: 'A small town by the water', theme: { accent: '#ffb25a' } });
- * title.querySelector('.ld-bar span').textContent; // 'Opening the page'
+ * ```js
+ * const page = layTitle({ name: 'Harbour' });
  * ```
  *
- * @module
  * @level page
+ * @need a title over the page while my world loads
  */
 import { PAGE_BASE_CSS } from '../pages/page-base.js';
 import { addTabIcon, tabIcon } from '../pages/tab-icon.js';

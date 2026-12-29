@@ -344,7 +344,7 @@ export async function createWorld(options = {}) {
     if (makes.trees) {
       await begin('trees');
       const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
-      world.trees = makes.trees({ ...shared, ...lot, wind: () => world.sky?.wind }); // which blows once there is a sky
+      world.trees = makes.trees({ ...shared, ...lot, wind: () => world.sky?.wind, sun: () => world.sky?.sun }); // once there is a sky
     }
     if (makes.sky) {
       await begin('sky');

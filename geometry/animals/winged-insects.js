@@ -1,7 +1,13 @@
 /**
  * Insects with clear, veined wings, their wings spread: a fly, a wasp and a dragonfly; and every flier's body by its kind.
  *
+ * ```js
+ * const dragonfly = geometryOf(dragonflyBody());
+ * const fly = geometryOf(FLIER_BODIES.fly({ far: true }));
+ * ```
+ *
  * @level part
+ * @need a fly, a wasp or a dragonfly with clear veined wings
  * @module
  */
 

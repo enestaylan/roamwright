@@ -2,7 +2,12 @@
  * Frustum, planar-reflection, and directional shadow-box visibility tests for instanced crowds,
  * reusing internal scratch matrices and vectors with zero per-frame allocations.
  *
+ * ```js
+ * const visibility = createCrowdVisibility(); // `createCrowdUpdater` asks it, for each frame
+ * ```
+ *
  * @level place
+ * @need to know who of a crowd is in the picture, in the water's mirror or throws a shadow into it
  * @module
  */
 

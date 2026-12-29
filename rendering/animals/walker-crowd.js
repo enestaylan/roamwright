@@ -2,7 +2,16 @@
  * A crowd of small animals on legs (spiders, beetles, ants, scorpions, lizards) that are only told where they are: each one's steps come
  * of how far it has gone since it was last put down, so its feet hold the ground however it is moved, and it stands when it stops.
  *
+ * ```js
+ * const beetles = createWalkerCrowd({ ...insectCrowd('beetle'), count: 3, eye, material: () => new THREE.MeshStandardMaterial() });
+ * scene.add(beetles.mesh);
+ * beetles.begin(seconds); // each frame
+ * for (let i = 0; i < 3; i++) beetles.place(i, i, 0, seconds * 0.2, 0, 0.1); // x, y, z, the way it faces, its length
+ * beetles.end();
+ * ```
+ *
  * @level place
+ * @need many beetles or crabs whose legs step true wherever I move them
  * @module
  */
 

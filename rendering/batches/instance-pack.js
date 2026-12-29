@@ -4,7 +4,13 @@
  * the shade that falls into view, a mirror that draws only what its water shows, and the coarse passes that see a batch in
  * another form.
  *
+ * ```js
+ * const near = packedMesh(geometry, material, 200, true); // room for 200, each with a colour
+ * copyInstance(copiesOf(near), 0, { matrices: new THREE.Matrix4().toArray(), colours: [1, 0.9, 0.8] }, 0);
+ * ```
+ *
  * @level part
+ * @need only the copies that are near packed into one draw
  * @module
  */
 import * as THREE from 'three';

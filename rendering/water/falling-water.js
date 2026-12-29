@@ -3,7 +3,15 @@
  * ({@link createFallingWaterSheets}), in one material. Its marks are carried down by the water itself: each place knows how many
  * seconds ago its water left the lip, so they start close together, are drawn out as it gains speed, and never repeat.
  *
+ * ```js
+ * const falls = createWaterfalls({
+ *   ...{ parent: scene, ground: (x, z) => (x < 0 ? 4 : 0) },
+ *   rivers: [{ points: Array.from({ length: 20 }, (_, i) => [i - 10, 0]), levels: Array.from({ length: 20 }, (_, i) => (i < 10 ? 5 : 0.6)), width: 3 }],
+ * });
+ * ```
+ *
  * @level part
+ * @need a waterfall in a river, with its white water, wet rock and mist
  * @module
  */
 

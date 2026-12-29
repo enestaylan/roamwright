@@ -1,7 +1,13 @@
 /**
  * The words a graph's page says of itself, in English. A world in another language, or with other names for things, gives its own.
  * @module
+ *
+ * ```js
+ * const words = { ...GRAPH_WORDS, search: 'Suche' };
+ * ```
+ *
  * @level page
+ * @need a graph's page in another language
  */
 
 /** Each may be replaced by the `words` of a page or a view; those with a number or a name in them are functions. */

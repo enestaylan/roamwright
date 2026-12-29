@@ -1,7 +1,14 @@
 /**
  * The arc of something thrown or shot, and how it sticks in what it hits.
  *
+ * ```js
+ * const at = new THREE.Vector3(),
+ *   way = new THREE.Vector3();
+ * sampleBallisticFlight(at, way, new THREE.Vector3(0, 1.6, 0), new THREE.Vector3(0, 0, 40), 0.5, 1.8); // half way through 1.8 seconds
+ * ```
+ *
  * @level matter
+ * @need an arrow or a stone that flies in an arc and lands where I say
  * @module
  */
 

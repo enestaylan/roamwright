@@ -1,7 +1,13 @@
 /**
  * Notices when a page has been slow for a while, not for one frame, so that it can step its quality down.
  *
+ * ```js
+ * const pacing = createFramePacingMonitor({ minimumFps: 30, onSlow: fps => {} });
+ * pacing.sample(16.7); // each frame, the milliseconds it took
+ * ```
+ *
  * @level world
+ * @need to notice that a page has been slow for a while and draw less
  * @module
  */
 

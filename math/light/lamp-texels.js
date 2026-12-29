@@ -2,7 +2,12 @@
  * A town's lamps as a map of texels square to the world: each lamp's pool of light falling off with the square of the distance to its
  * reach, added together and held to 1, as bytes. Worker-safe.
  *
+ * ```js
+ * const { data, width, height } = lampTexels([0, 0, 18, 4], { reach: 9 }); // the lamps' x and z, one after another
+ * ```
+ *
  * @level part
+ * @need pools of light on the ground under a town's lamps, without a light for each
  * @module
  */
 

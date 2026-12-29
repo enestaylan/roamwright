@@ -3,7 +3,12 @@
  * stalks their width (never thinner than about a pixel, however far), tints and dries each part, shades a plant from its foot to
  * its tips, lets the sun through its leaves, bends it in the shared wind and under a foot by how limber it is.
  *
+ * ```js
+ * const { material: grass, shrubMaterial } = createSmallPlants();
+ * ```
+ *
  * @level whole
+ * @need grass, corn and shrubs that bend in the wind and part before whoever walks through
  * @module
  */
 import * as THREE from 'three';

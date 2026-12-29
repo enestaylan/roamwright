@@ -2,7 +2,15 @@
  * A host called together: every troop of a set mustered where it stands, with what the whole of it needs counted: riders, lancers, cattle,
  * wagons and a world's own beasts.
  *
+ * ```js
+ * const troops = { spears: { n: 28, wide: 7, gap: [1.1, 1.3], kind: 'raider', body: 'south', at: [0, 8] } };
+ * const host = musterHost({ id: 'world' }, 'siege', [{ originX: 0, originZ: 0, troops }], {
+ *   ...{ seed: 4, standardOf: () => null, rangedPattern: /archer/, beastKinds: {} },
+ * });
+ * ```
+ *
  * @level place
+ * @need an army of several troops, and how many riders and wagons it has
  * @module
  */
 

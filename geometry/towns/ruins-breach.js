@@ -2,7 +2,13 @@
  * Siege and collapse rubble geometry: smouldering rubble mounds and wall-breach talus fans with
  * optional cleared passageways. Pure geometry assembly into `GB` builders; worker-safe.
  *
+ * ```js
+ * const builders = { rock: into, stone: into, wood: into };
+ * buildBreachFan({ builders, random: mulberry32(4), centre: { x: 0, z: 0 }, wallRadius: 60, deg: 25, half: 8, heightMax: 4 });
+ * ```
+ *
  * @level part
+ * @need a heap of smoking rubble, or a wall that has come down in a breach
  * @module
  */
 

@@ -2,7 +2,13 @@
  * Prices sub-pixel simplification and off-screen triangle submission by displayed-frame turns. An opt-in diagnostic, never a
  * camera-dependent production geometry path.
  *
+ * ```js
+ * const sampler = createFrameSampler({ getFrame: () => 1 });
+ * const measure = () => measureNearDensity(sampler, { renderer, scene, camera, getFrame: () => 1, tell: console.log });
+ * ```
+ *
  * @level page
+ * @need whether my meshes have more triangles than the screen has pixels for
  * @module
  */
 

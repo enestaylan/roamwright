@@ -5,7 +5,17 @@
  * Places in a step are metres from the scene's anchor; a height or a point is written as `runtime/films/scene-script.js` reads it.
  * An actor, a prop or a place is named by its id.
  *
+ * ```js
+ * const shown = [],
+ *   coverage = { coverArrival() {}, coverCue() {}, coverPose() {}, coverQuiet() {} };
+ * const performer = createScenePerformer({
+ *   ...{ playback: { t: 0, A: { x: 0, y: 0, z: 0 } }, actors: {}, figures: {}, coverage, combat: {}, effects: {}, air: {}, crowds: {} },
+ *   ...{ points: { height: y => y }, props: { show: name => shown.push(name) }, getSpace: () => ({ id: 'world' }) },
+ * });
+ * ```
+ *
  * @level world
+ * @need a script's steps carried out: walk there, take the cup, turn round, say this
  * @module
  */
 import * as THREE from 'three';

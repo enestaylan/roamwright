@@ -2,7 +2,13 @@
  * A world's seeded hash and value noise in GLSL, to the bit what `createHash` and `createNoise` give on the page: whole-number
  * arithmetic, so that what a shader draws from them is where the page plants, walks and builds. A shader may take the block from
  * several of its parts: it declares itself once.
+ *
+ * ```js
+ * const glsl = worldNoiseGLSL(7); // of the world with seed 7
+ * ```
+ *
  * @level matter
+ * @need noise in a shader that agrees with the noise the page builds by
  * @module
  */
 

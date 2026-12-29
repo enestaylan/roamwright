@@ -3,7 +3,17 @@
  * and string courses, runoff stains, wall weeds, buttresses, drainage spouts, open parapets, street lamps, and square
  * pyramid-roofed end towers. Pairs with `fort-terrace-plan.js` and `fort-terrace-gates.js`. Worker-safe.
  *
+ * ```js
+ * const line = (tier, z) => Math.sin(z * 0.01) * 4,
+ *   ground = x => (x > 2 ? 7 : 1); // the terrace over it, and the street under it
+ * const frame = createTerraceFrame({ tierBand: (tier, z) => [line(tier, z), line(tier, z) + 4] });
+ * const tier = planTerrace({ index: 0, frame, tierLine: line, centerZ: 0, inside: (x, z) => Math.abs(z) < 70, ground, gatePlaces: [0], keep: [] });
+ * const { tierLook, buildFace } = createTerraceWall({ frame, shapes: createUnitShapes() });
+ * buildFace(tier, { Y: ground, SB: createKitFrame().kitNew() }, tierLook(tier, { stoneHex: 0xa69a82, roofHex: 0xc67051 }));
+ * ```
+ *
  * @level place
+ * @need a high retaining wall along a terrace, old, patched and with plants in its joints
  * @module
  */
 

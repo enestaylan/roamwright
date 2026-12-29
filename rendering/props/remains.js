@@ -3,7 +3,16 @@
  * instance with its own colour, so a field or a trench of thousands of bones is a few draw calls and a few kilobytes of
  * instances instead of a merged mesh of every vertex.
  *
+ * ```js
+ * const remains = createRemains(),
+ *   tone = [0.8, 0.78, 0.72];
+ * femur(remains, createUnitShapes(), [0, 0.05, 0], [0.5, 0.05, 0.3], { radius: 0.03, tone });
+ * skull(remains, createUnitShapes(), { x: 0, y: 0.1, z: -1, scale: 0.15, yaw: 2.1, tone, dark: [0.05, 0.04, 0.04] });
+ * remainsMeshes(remains, { parent: scene, material });
+ * ```
+ *
  * @level place
+ * @need thousands of bones and skulls on an old battlefield, in a few draws
  * @module
  */
 

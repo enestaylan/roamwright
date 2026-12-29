@@ -1,7 +1,12 @@
 /**
  * Bends a person's leg so that the foot comes to a place, and lifts the heel of a leg left behind.
  *
+ * ```js
+ * const far = bentLegLength({ thigh: 0.45, shin: 0.44 }, 0.6); // from the hip to the ankle
+ * ```
+ *
  * @level matter
+ * @need a knee bent so that the foot stands on the step
  * @module
  */
 

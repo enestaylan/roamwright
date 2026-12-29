@@ -3,7 +3,12 @@
  * street-and-room grid with domed broken-end caps and fallen brick clods, plus curved potsherds
  * and crumbled brick fragments strewn over the top and flanks. Pure geometry assembly, worker-safe.
  *
+ * ```js
+ * const { walls, sherds } = buildMoundRuins({ x: 10, z: -8, r: 18, h: 4 }, 5101, false, groundAt); // plain arrays, for a worker too
+ * ```
+ *
  * @level place
+ * @need a mound where a town lies buried, with stumps of walls and potsherds
  * @module
  */
 

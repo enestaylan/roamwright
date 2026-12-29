@@ -2,7 +2,12 @@
  * Combat reactions for actors not directly in a melee exchange: bystander flinches away from nearby
  * blows, asymmetric knee-buckling death collapses, and sustained bracing under beam impacts.
  *
+ * ```js
+ * const reactions = createMeleeReactions({ actorList: [actor], getSpaceId: () => 'world', getElapsed: () => seconds, fightFx });
+ * ```
+ *
  * @level part
+ * @need people near a fight who flinch, and one who is hit and goes to his knees
  * @module
  */
 

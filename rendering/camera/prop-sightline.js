@@ -1,7 +1,12 @@
 /**
  * Tells a camera whether something somebody carries or sits at hides what it looks at.
  *
+ * ```js
+ * const hides = createPropSightline({ jug: { obj: new THREE.Object3D(), s: 1 } }, { jug: 0.2 });
+ * ```
+ *
  * @level world
+ * @need whether a pole or a jug somebody holds hides the face in the picture
  * @module
  */
 

@@ -6,7 +6,13 @@
  * visit. Drawn here, those are built behind the screen. A second into play the triangles are hidden: a quarter raised later has its
  * pipelines built already, or built as its first block is.
  *
+ * ```js
+ * const warm = createPackedMaterialWarmer({ loading: () => true });
+ * warm(worldGroup, material); // a triangle nobody sees, in the material the town's houses are drawn with
+ * ```
+ *
  * @level place
+ * @need blocks of a town that appear without a hitch, their shaders built behind the loading screen
  * @module
  */
 

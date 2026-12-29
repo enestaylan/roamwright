@@ -19,6 +19,19 @@ const pen = canvas.getContext('2d');
 drawMapCompass(pen, 20, 20, 1);
 ```
 
+## A legend beside my map whose rows switch its layers
+
+`mapLegendRows` of `rendering/maps/map-legend.js` ([A page](page.md)). The legends beside a map's sheets: rows of a glyph and a label (each row of a land's legend a switch for the layer it names), the colours of a land's ground read off its own sheet, and the first names of its rivers or roads.
+
+```js
+import { mapLegendRows } from 'roamwright/rendering/maps/map-legend.js';
+
+const list = document.createElement('div');
+list.innerHTML = mapLegendRows([{ id: 'roads', label: 'Roads' }, { id: 'water', label: 'Water' }], 'button');
+```
+
+**Gives back:** The rows' markup.
+
 ## A list of a world's places, found by name, each with a way there
 
 `createPlaceList` of `rendering/maps/map-list.js` ([A page](page.md)). A map's list of places: a card for each, in groups under headings, with a way there and a way to its mark on the sheet, and a field that finds them by near spelling and half-typed words. `createWorldMap` holds one; it can stand in any panel of a page's own.
@@ -55,6 +68,18 @@ console.log(map.view, map.state.zoom);
 
 - `rendering/maps/stroke-settler.js`: Has the browser draw what a hidden canvas was given.
 
+## A map that is dragged, pinched and tapped
+
+`bindMapInput` of `rendering/maps/map-input.js` ([A page](page.md)). Interactive map canvas sizing and pointer/pinch/wheel/tap controller.
+
+```js
+import { bindMapInput } from 'roamwright/rendering/maps/map-input.js';
+
+const input = bindMapInput(canvas, { onPan(dx, dy) {}, onZoom(factor) {}, onTap(x, y) {} });
+```
+
+**Gives back:** `dispose`. **Ends:** `dispose()`.
+
 ## A map with search, legend, ways to every place and a small one in the corner
 
 `createWorldMap` of `rendering/maps/world-map.js` ([A page](page.md)). A world's map, whole: the sheet of its land that is dragged, pinched and tapped, a card for whatever was picked with a way there, a legend whose rows are switches, a list of places found by name, and a small round map in the corner that turns with the visitor. A world gives it its land, its places and its visitor.
@@ -78,6 +103,18 @@ map.update(seconds); // once a frame
 - `rendering/maps/map-warmer.js`: Paints a map's world sheet ahead of its first opening, while the page is idle: its relief on a worker, its letters and glyphs once, then the whole sheet into the closed canvas in small steps.
 - `rendering/maps/world-map-style.js`: The style of a world's map (`rendering/maps/world-map.js`): its tabs, sheet, card, legends, list of places and mini-map, in the page's look (`runtime/pages/page-theme.js`), with a layout for a phone on its side.
 
+## A pin on the map where I tapped, and an arrow where I stand
+
+`paintMapPick` of `rendering/maps/map-signs.js` ([A page](page.md)). High-contrast map overlay signs drawn last over every map sheet: the picked-place pulsing pin and the visitor's breathing position beacon with directional sight cone.
+
+```js
+import { paintMapPick, paintMapVisitor } from 'roamwright/rendering/maps/map-signs.js';
+
+const pen = canvas.getContext('2d');
+paintMapPick(pen, 200, 120, 1, 'The mill');
+paintMapVisitor(pen, 160, 140, 1, 0.6);
+```
+
 ## A small map of a place or a journey, in an article
 
 `createPlaceMap` of `rendering/maps/place-map.js` ([A page](page.md)). A small map in an article: the land round a place, or the way of a journey, with what lies there named and linked. It is a picture of the world's own land, painted once by the parts the large map is painted by, and the same stands under it in words.
@@ -97,6 +134,19 @@ createPlaceMap({
 ```
 
 **Gives back:** `painted`: when the picture stands. **Costs:** One picture, painted when it is shown; the land's sheet of at most 512 x 512 points is made once for all of them. **Shown by:** [small-world-wiki.js](../../examples/small-world-wiki.js).
+
+## A small round map in the corner that shows where I am and where to go
+
+`paintMiniMap` of `rendering/maps/map-mini.js` ([A page](page.md)). The mini-map: a small round of the land about the visitor, north up, with the mark they are led to pinned to its rim when it lies further off, and the visitor's sign at its middle. Where there is no land to show (a room, a place of its own) it writes that place's name instead.
+
+```js
+import { paintMiniMap } from 'roamwright/rendering/maps/map-mini.js';
+
+const view = { land: null, x0: 0, z0: 0, k: 1, w: 0, h: 0, u: 1, mini: true };
+const rim = paintMiniMap(canvas, view, { centre: { x: 100, z: -40, yaw: 0.5 }, land: { id: 'valley' }, reach: 200, paintSheet() {}, waypoint: { x: 400, z: 0 } });
+```
+
+**Gives back:** Metres from the middle to the rim.
 
 ## Coasts, mountains and woods on the sheet of a whole world
 
@@ -198,13 +248,17 @@ console.log(roadHeadingNear(roads, 10, 2)); // the way the road runs there, for 
 
 **Gives back:** `dx`.
 
-## Public, without an example yet
+## What I may tell of a place so that the map shows it
 
-- `rendering/maps/map-input.js`: Interactive map canvas sizing and pointer/pinch/wheel/tap controller.
-- `rendering/maps/map-legend.js`: The legends beside a map's sheets: rows of a glyph and a label (each row of a land's legend a switch for the layer it names), the colours of a land's ground read off its own sheet, and the first names of its rivers or roads.
-- `rendering/maps/map-mini.js`: The mini-map: a small round of the land about the visitor, north up, with the mark they are led to pinned to its rim when it lies further off, and the visitor's sign at its middle.
-- `rendering/maps/map-signs.js`: High-contrast map overlay signs drawn last over every map sheet: the picked-place pulsing pin and the visitor's breathing position beacon with directional sight cone.
-- `rendering/maps/place-kinds.js`: The kinds of place a map shows, and what the row of a place holds.
+`PLACE_KINDS` of `rendering/maps/place-kinds.js` ([Matter and motion](matter.md)). The kinds of place a map shows, and what the row of a place holds.
+
+```js
+import { PLACE_KINDS } from 'roamwright/rendering/maps/place-kinds.js';
+
+const kinds = Object.keys(PLACE_KINDS);
+```
+
+**In `PLACE_KINDS`:** `city`, `landmark`, `district`, `region`.
 
 ## Inner parts that several share
 

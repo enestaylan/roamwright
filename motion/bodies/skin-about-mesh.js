@@ -7,7 +7,13 @@
  * body's own metres; the mesh's place joins in the model-view matrix, which Three.js forms in doubles on the CPU. What is drawn is the
  * same; only the rounding goes.
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'wolf', h: 0.7 }, material);
+ * skinAboutMesh(dog.hi.skeleton, dog.hi);
+ * ```
+ *
  * @level matter
+ * @need people far from the middle of a great world who do not tremble
  * @module
  */
 

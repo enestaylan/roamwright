@@ -1,7 +1,13 @@
 /**
  * Static geometry for a partly tilled and irrigated field. Worker-safe.
  *
+ * ```js
+ * const field = createWorkedField({ bounds: { x0: 0, x1: 22, z0: 0, z1: 5 }, spacing: 1.4, frontAt: () => 16, earthTones: [0x887350, 0x967b56], furrowTone: 0x574331 });
+ * field.buildRidges(into, { Y: groundAt }, mulberry32(61));
+ * ```
+ *
  * @level place
+ * @need a field half ploughed, with its furrows, clods and wet ground
  * @module
  */
 import * as THREE from 'three';

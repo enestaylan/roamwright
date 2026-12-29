@@ -1,7 +1,14 @@
 /**
  * Frees what a place held on the graphics card when it is left, and leaves alone what other places share.
  *
+ * ```js
+ * const crate = new THREE.Mesh(markSharedGeometry(geometry), material); // other places draw with this shape too: it stays
+ * worldGroup.add(crate);
+ * disposeMeshRoots([worldGroup]);
+ * ```
+ *
  * @level matter
+ * @need to free the memory of a place that the visitor has left
  * @module
  */
 

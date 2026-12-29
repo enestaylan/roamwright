@@ -4,12 +4,17 @@
  * runs over the whole as over one skin. Half of it is held; the other half is its mirror. Worker-safe.
  *
  * ```js
- * const shell = createCutShell({ place, nodes, sides: ['side', 'top', 'front', 'rear'] });
- * shell.cut(p => Math.hypot(p.s - 1, p.y - 0.4) - 0.3, 0.05);
- * shell.emit(mesh, p => (Math.hypot(p.s - 1, p.y - 0.4) < 0.3 ? HOLE : PAINT));
+ * const place = ([across, up, back], out) => Object.assign(out, { x: across * 0.8, y: 0.8 + up * 0.5, s: 2 + back * 2 });
+ * const line = [-1, -0.5, 0, 0.5, 1];
+ * const shell = createCutShell({ place, nodes: [[0, 0.5, 1], line, line], sides: ['side', 'top', 'front', 'rear'] });
+ * const wheel = p => Math.hypot(p.s - 1, p.y - 0.4) - 0.3; // metres from the edge of the wheel's opening
+ * const PAINT = { face: 0 };
+ * shell.cut(wheel, 0.05);
+ * shell.emit(new VehicleMesh(), p => (wheel(p) < 0 ? null : PAINT), { lay: ({ x, y, s }, half) => [x * half, y, s] });
  * ```
  *
  * @level matter
+ * @need a car's or a machine's body of smooth sheet metal, with doors and windows cut into it
  * @module
  */
 

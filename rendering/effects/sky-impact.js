@@ -2,7 +2,13 @@
  * An absolute-time falling light, spray and breaking wave. The camera never
  * owns the effect. Its only job is projecting the world positions.
  *
+ * ```js
+ * const impact = createSkyImpact({ path: createImpactPath(), parent: scene });
+ * impact.update(7); // seconds on the film's clock, forwards or backwards
+ * ```
+ *
  * @level part
+ * @need something that falls from the sky into the sea and sends out a wave
  * @module
  */
 import * as THREE from 'three';

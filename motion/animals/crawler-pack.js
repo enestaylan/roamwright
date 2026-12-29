@@ -5,7 +5,13 @@
  * {@link createWallCrawlerMotion} drives crawlers that dash a little way along a vertical wall and wait. Worker-safe
  * arithmetic only (no Three.js dependency) and zero per-frame allocations.
  *
+ * ```js
+ * const pack = createCrawlerPackMotion();
+ * const lizards = createWallCrawlerMotion({ count: 6, height: 3 });
+ * ```
+ *
  * @level place
+ * @need rats or ants that run along with somebody, or lizards that dash up a wall
  * @module
  */
 

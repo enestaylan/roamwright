@@ -2,7 +2,15 @@
  * Generic walled-port quarter, keep, street-sand drift, avenue palm, waterfront and distant-roof
  * builders for town passes. Worker-safe (no DOM or WebGL).
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const orders = [{ mesh: into, mat: 'stone', shadow: true }, { mesh: new GB(), mat: 'stone', seen: { x: 0, z: 0, range: 60 } }];
+ * const { far, close } = ordersOf(orders, true, false); // what is always drawn, and what only from near
+ * ```
+ *
  * @level place
+ * @need a whole quarter of a walled port, with only its roofs drawn from afar
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
