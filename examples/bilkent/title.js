@@ -12,7 +12,7 @@ export const TITLE = {
   picture: {
     src: './title.webp',
     from: { eye: [-26.5, 2, 15.7], look: [-24.7, 3.1, 25.7], hour: 14, fov: 42 },
-    tall: { src: './title-tall.webp', from: { eye: [-26.9, 1.7, 15.7], look: [-28.75, 4.6, 25], hour: 14, fov: 62 } },
+    tall: { src: './title-tall.webp', from: { eye: [-26.9, 1.7, 15.7], look: [-29.2, 4.6, 25], hour: 14, fov: 62 } },
   },
   // the colours of that sky and square until the picture has come
   look: {

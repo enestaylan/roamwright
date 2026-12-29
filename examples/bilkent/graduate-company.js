@@ -1,10 +1,11 @@
 /**
- * The students the graduate stands with at each of his places: who they are, what they wear and hold, and where about him they stand. All are between 19 and 24.
+ * Whom the graduate stands with at each of his places: students of 19 to 24, and at two of them a professor; what they wear and hold, and where about him they stand.
  * @module
  */
 import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
 import { todaysPeople, youngToday } from 'roamwright/geometry/people/young-today.js';
 import { createPerson } from 'roamwright/rendering/people/person.js';
+import { wearGlasses } from 'roamwright/rendering/people/glasses.js';
 import { sewnClothes } from 'roamwright/rendering/materials/sewn-clothes.js';
 
 const WHITE = 0xd9d8d2,
@@ -60,14 +61,36 @@ const WORDS = {
   },
 }; // prettier-ignore
 
+/** The professors who stand with them at times, in the words of `createPerson`, and the glasses they wear. */
+const PROFESSORS = {
+  'professor of economics': {
+    ...{ seed: 118, faceSeed: 4409, age: 56, size: 1.77 / 1.8, hairStyle: 'receding', beard: 'short', hair: 0x8f8b86, skin: 0xd3a283, eye: 0x4a3420 },
+    ...{ grip: true, leftGrip: true, belly: 0.012 },
+    wears: [shoes('oxford', 0x4a3222), wear('buttoned shirt', 0x9fb2c8, { hem: 0.97 }), wear('trousers', 0x7d7058), wear('blazer', 0x2a3140)],
+  },
+  'professor of engineering': {
+    ...{ seed: 131, faceSeed: 2213, age: 49, size: 1.67 / 1.8, fem: true, waist: 0.013, hairStyle: 'lob', hair: 0x5d4f45, skin: 0xdfb294, eye: 0x4f3b26 },
+    ...{ grip: true, leftGrip: true, features: { spread: 0.55 } },
+    wears: [shoes('loafer', BLACK), wear('trousers', 0x3a3d45), wear('crew tee', WHITE, { hem: 0.97, sleeve: 0, wide: 1.02, hips: 1.01, deep: 0, stands: 0.006 }), wear('blazer', 0x574b43)],
+  },
+}; // prettier-ignore
+const GLASSES = { frame: 0x1a1714, tint: 0xf4f4f0, tintAbove: 0xf0f0ec };
+
 const people = todaysPeople();
 
 /** Them for `personJobs`. */
-export const students = Object.fromEntries(Object.entries(WORDS).map(([name, words]) => [name, { person: youngToday(words), people }]));
+export const company = Object.fromEntries([
+  ...Object.entries(WORDS).map(([name, words]) => [name, { person: youngToday(words), people }]),
+  ...Object.entries(PROFESSORS).map(([name, person]) => [name, { person, people }]),
+]);
 
-const student = (name, at, own) => ({
+const one = (name, at, own) => ({
   name,
-  make: bodies => createPerson(students[name].person, { ...people, bodies, material: sewnClothes() }),
+  make(bodies) {
+    const made = createPerson(company[name].person, { ...people, bodies, material: sewnClothes() });
+    if (PROFESSORS[name]) wearGlasses(made, GLASSES);
+    return made;
+  },
   at,
   ...own,
 });
@@ -83,29 +106,31 @@ export const HIMSELF = {
   stands: { rests: 1.35, feet: { ahead: 0.07, apart: 0.008, out: 0.2 }, steps: 0.8 },
 };
 
-/** Who stands with him, by the names of his `spots`: metres to his left and ahead of him. Those by the statue leave the side open from which one comes. */
+/** Who stands with him, by the names of his `spots`: metres to his left and ahead of him. Those by the statue leave the side open from which one comes, so that he is seen whole. */
 export const COMPANY = {
   'statue-man': {
     talk: { seed: 0.37 },
     with: [
-      student('curls', [0.98, 0.5], { holds: { right: 'cup' }, rests: ['hang', 'pocket', 'hang'], tells: 1.2, smiles: 0.45 }),
-      student('tee', [-1.0, 0.42], { rests: ['hang', 'pocket', 'folded', 'belt'], smiles: 0.3 }),
-      student('tail', [-0.62, 1.2], { holds: { left: 'telephone' }, rests: ['hang', 'belt'], smiles: 0.5 }),
+      one('curls', [1.04, 0.3], { holds: { right: 'cup' }, rests: ['hang', 'pocket', 'hang'], tells: 1.2, smiles: 0.45 }),
+      one('tee', [-1.02, 0.4], { rests: ['hang', 'pocket', 'folded', 'belt'], smiles: 0.3 }),
+      one('tail', [0.56, 1.24], { holds: { left: 'telephone' }, rests: ['hang', 'belt'], smiles: 0.5 }),
     ],
   },
   'man-economics': {
     talk: { seed: 0.62 },
     with: [
-      student('shirt', [-0.68, 0.98], { holds: { left: ['cup', { sleeve: { color: 0x2f5a46 } }] }, rests: ['hang', 'belt'], smiles: 0.4 }),
-      student('pack', [0.72, 0.94], { holds: { right: 'strap' }, rests: ['hang', 'pocket'], smiles: 0.3 }),
+      one('shirt', [-0.9, 0.72], { holds: { left: ['cup', { sleeve: { color: 0x2f5a46 } }] }, rests: ['hang', 'belt'], smiles: 0.4 }),
+      one('pack', [0.94, 0.58], { holds: { right: 'strap' }, rests: ['hang', 'pocket'], smiles: 0.3 }),
+      one('professor of economics', [0.1, 1.4], { rests: ['behind', 'pocket', 'folded'], says: 1.3, stands: { steps: 0.6 }, smiles: 0.35 }),
     ],
   },
   'man-rectorate': {
     talk: { seed: 0.81 },
     with: [
-      student('jersey', [0.92, 0.62], { holds: { right: 'cup' }, rests: ['hang', 'pocket'], tells: 0.8, smiles: 0.25 }),
-      student('cardigan', [0.16, 1.32], { rests: ['hang', 'folded', 'before'], tells: 1.2, smiles: 0.45 }),
-      student('hood', [-0.86, 0.78], { holds: { left: 'telephone' }, rests: ['hang', 'pocket'], smiles: 0.4 }),
+      one('jersey', [1.02, 0.36], { holds: { right: 'cup' }, rests: ['hang', 'pocket'], tells: 0.8, smiles: 0.25 }),
+      one('cardigan', [0.64, 1.27], { rests: ['hang', 'folded', 'before'], tells: 1.2, smiles: 0.45 }),
+      one('professor of engineering', [-0.32, 1.46], { rests: ['before', 'folded', 'hang'], says: 1.2, smiles: 0.4 }),
+      one('hood', [-1.02, 0.62], { holds: { left: 'telephone' }, rests: ['hang', 'pocket'], smiles: 0.4 }),
     ],
   },
 };
