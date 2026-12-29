@@ -1118,6 +1118,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [the vehicles of a street of today, and one of my own among them](whole.md#the-vehicles-of-a-street-of-today-and-one-of-my-own-among-them): `vehicleKind`
 - [to change one part of a ship there is, or to know a ship of parts by her measures](whole.md#to-change-one-part-of-a-ship-there-is-or-to-know-a-ship-of-parts-by-her-measures): `shipRecipe`
 - [to stop a visitor at the walls and pillars of a building and let them up its steps](whole.md#to-stop-a-visitor-at-the-walls-and-pillars-of-a-building-and-let-them-up-its-steps): `standingGround`
+- [trees and shrubs of streets, parks and woods grown by species](whole.md#trees-and-shrubs-of-streets-parks-and-woods-grown-by-species): `growKind`
 - [water that takes the light of the hour, the rain and the wind](whole.md#water-that-takes-the-light-of-the-hour-the-rain-and-the-wind): `lightInWater`
 - [where shoppers stand before shelves, where a seller stands behind a counter, where a line forms at a till](whole.md#where-shoppers-stand-before-shelves-where-a-seller-stands-behind-a-counter-where-a-line-forms-at-a-till): `standsOf`
 

@@ -38,3 +38,22 @@ test('leaves of another colour are asked for by their greens, and a tree nobody 
   assert.ok(tone([0x7a2c2e, 0x8a3432]) > tone() * 1.5);
   assert.throws(() => growKind('beanstalk'), /no tree "beanstalk"/);
 });
+
+test('the poplars rise well above their spread and the juniper covers the ground, near and far', () => {
+  for (const [name, form] of [
+    ['poplar', 0],
+    ['poplar', 1],
+    ['juniper', 0],
+  ]) {
+    const { near, far } = growKind(name, { form, seed: 11 });
+    for (const parts of [near, far]) {
+      const geometry = partsGeometry(parts);
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox,
+        span = Math.max(max.x - min.x, max.z - min.z);
+      assert.ok(min.y < 0, 'foot in the ground');
+      if (name === 'poplar') assert.ok(max.y > 13 && max.y > span * 1.9, `${max.y} high by ${span}`);
+      else assert.ok(max.y > 0.65 && max.y < 1.55 && span > 1.65 * max.y, `${max.y} high by ${span}`);
+    }
+  }
+});
