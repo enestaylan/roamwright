@@ -62,10 +62,10 @@ export const wholeName = ({ name, called }) => (called && called !== name ? `${c
  * @param {string} [options.call='createPlaceAddresses'] Whom an error names.
  * @returns {{ rows: object[], slugOf: (place: object) => string | null, pathOf: (place: object) => string, find: (path: string) => object | null,
  *   isPlace: (path: string) => boolean, rowOf: (to: { name: string, x: number, z: number }) => object | null,
- *   at: (x: number, z: number, options?: { last?: object | null, within?: number, keeps?: number }) => object | null }} `rows`: those that have an address of
+ *   at: (x: number, z: number, options?: { last?: object | null, within?: number, keeps?: number, only?: (place: object) => boolean }) => object | null }} `rows`: those that have an address of
  *   their own; `find`: the place an address names, null if none does; `isPlace`: whether an address is of the places' folder at all; `rowOf`: the
  *   place that something found by a search or on a map is; `at`: the place a point is at: the smallest that reaches over it, else the nearest within
- *   `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6).
+ *   `within` metres (35) of what it reaches, and still `last` until another is nearer by `keeps` metres (6); `only` says which of them count there, unless all do.
  * @throws {TypeError} In one line, for two places of one address and for a name that gives none.
  */
 export function createPlaceAddresses(rows, { call = 'createPlaceAddresses' } = {}) {
@@ -98,11 +98,12 @@ export function createPlaceAddresses(rows, { call = 'createPlaceAddresses' } = {
   const isPlace = path => path.split('/').find(Boolean) === PLACE_FOLDER;
   const rowOf = ({ name, x, z }) => own.find(row => row.name === name && Math.hypot(row.x - x, row.z - z) < 1) ?? null;
 
-  function at(x, z, { last = null, within = WITHIN, keeps = KEEPS } = {}) {
+  function at(x, z, { last = null, within = WITHIN, keeps = KEEPS, only = () => true } = {}) {
     let inside = null,
       near = null,
       least = within;
     for (const row of rows) {
+      if (!only(row)) continue;
       const { reach = 0, line } = row,
         away = line ? nearestOnLine(line, x, z).away + BESIDE : Math.hypot(row.x - x, row.z - z) - reach;
       if (away <= 0) {

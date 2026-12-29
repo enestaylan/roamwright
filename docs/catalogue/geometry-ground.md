@@ -340,7 +340,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## How far any place lies from a town's wall or a lake's shore
 
@@ -681,7 +681,7 @@ const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
 built(1, 1); // inside a house
 ```
 
-**Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/country.js](../../examples/bilkent/country.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
