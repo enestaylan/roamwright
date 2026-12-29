@@ -8,6 +8,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
+import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
@@ -42,6 +43,7 @@ const OVER_PAVING = [
   { width: 3, line: '46.3,16.4 58.5,16.5 82.3,16.7 104,18' }, // the car park by L
   { width: 3, line: '-4.5,68.7 0.1,69 28,71.7 38.3,79.5 52.8,98.5 90.7,102.1' }, // the lane by G
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
+  ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
   { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
   { width: 3, line: '252,112 256,126 258,139.6' },
@@ -56,7 +58,7 @@ const PARTS = [
     lawns: [
       { count: 6, area: '-66,13 -57,13 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
-      { count: 11, area: '44,-92 70,-84 97,-85 97,-77 62,-77 43,-81' },
+      GREEN_LAWN,
       { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
       { count: 9, area: '4,128 19,130 19,196 4,196' },
     ],
@@ -65,8 +67,7 @@ const PARTS = [
   {
     ...{ name: 'library green', within: [-2, -234, 118, -100], count: 150 }, // between the library, the rectorate and the refectory
     lawns: [
-      { count: 22, area: '101,-133 102,-150 71,-166 67,-160 92,-118' },
-      { count: 9, area: '103,-155 105,-184 90,-198 85,-194 73,-169' },
+      ...PLACE_LAWNS,
       { count: 6, area: '30,-172 60,-185 78,-190 66,-170 45,-172' },
     ],
     rings: '96,-119 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
@@ -224,7 +225,7 @@ export function campusOutdoors(groundAt, shuttle) {
     ],
     trees = treesHere(),
     [boarding, alighting] = shuttle.doors;
-  return PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
+  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
       doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
@@ -236,6 +237,7 @@ export function campusOutdoors(groundAt, shuttle) {
         ...flightStays(within, groundAt),
         ...ringStays(rings),
         ...withHim(within),
+        ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100),
         ...lawnStays(lawns, trees, groundAt),
         ...(isSquare
           ? [...rimStays(), ...bowlStays(), ...ringStays(crowded).map(stay => ({ ...stay, busy: 4 })), ...waitForBus(0, doors.length)]
@@ -253,4 +255,5 @@ export function campusOutdoors(groundAt, shuttle) {
       ...{ count, seed: 40 + i },
     };
   });
+  return [...parts, terracePeople()];
 }

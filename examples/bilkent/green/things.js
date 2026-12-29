@@ -23,6 +23,7 @@ const LAMPS =
     '30.2,-75.4 49,-74.4 68,-72.8 86.6,-71.4 104.4,-69.6 3.4,-88 1.2,-104 6,-78 53.6,-89.6 64.8,-83.2 77.6,-87.6 86.8,-98.4 95,-108',
   BINS = '29.4,-76 66.6,-76.2 87,-75.2 104.6,-73 61.4,-86.4 91,-168.6 84.8,-184.4 107.4,-181.4 76.6,-188 92.6,-197.8';
 
+const pickOf = i => (i * 0.618) % 1;
 const wrap = turn => ({ ax: Math.cos(turn), az: Math.sin(turn) });
 
 /** Everything that stands there as `buildFitting` takes it, but for its height. */
@@ -40,6 +41,11 @@ const STANDING = [
   ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', x, z, ...wrap(0) })),
 ];
 
+/** The café's tables as they stand, for whoever sits at them (`tableSeats`). */
+export const CAFE_TABLES = STANDING.flatMap(({ ax, az, ...set }, i) =>
+  set.kind === 'tables' ? [{ ...set, turn: Math.atan2(az, ax), pick: pickOf(i) }] : [],
+);
+
 /** What people walk round here: `r` metres about each. */
 export const GREEN_ROUNDED = STANDING.filter(({ kind }) => kind !== 'parasol').map(({ kind, x, z, isCube, long = 0 }) => ({
   ...{ x, z },
@@ -52,6 +58,6 @@ export const GREEN_ROUNDED = STANDING.filter(({ kind }) => kind !== 'parasol').m
  * @returns {object[]} The lamps, as `lightStreets` takes them.
  */
 export function buildGreenThings(faces, groundAt) {
-  STANDING.forEach(({ isCube, ...thing }, i) => buildFitting(faces, { ...thing, y: groundAt(thing.x, thing.z), pick: (i * 0.618) % 1 }));
+  STANDING.forEach(({ isCube, ...thing }, i) => buildFitting(faces, { ...thing, y: groundAt(thing.x, thing.z), pick: pickOf(i) }));
   return STANDING.filter(({ kind }) => kind === 'globe').map(({ x, z }) => ({ kind: 'lantern', x, y: groundAt(x, z), z, ax: 1, az: 0 }));
 }

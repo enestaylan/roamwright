@@ -13,6 +13,9 @@ const TRAVERTINE = 0xcdb793,
   LEAF = { color: 0x7e868a, panes: true },
   GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, doors: [0.125, 0.375, 0.625, 0.875] };
 
+/** The glass door from the lower hall to the terrace, in the plan's frame. */
+export const TERRACE_DOOR = [21.7, -13.9];
+
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
 // black and red chairs by turns at long tables, the dark bench along the side of the counters
@@ -366,7 +369,7 @@ export default {
             name: 'lowerHall',
             use: 'refectory',
             style: TABLES,
-            doors: [{ at: [21.7, -13.9], wide: 1.8, high: 2.3, leaves: 2, look: LEAF, name: 'terrace' }],
+            doors: [{ at: TERRACE_DOOR, wide: 1.8, high: 2.3, leaves: 2, look: LEAF, name: 'terrace' }],
             columns: { every: [7, 8], wide: 0.45 },
             // where one washes one's hands before the counters, under the mirrors
             things: [
@@ -549,16 +552,18 @@ const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2,
   flatRoof = (from, to) => ({
     ...{ outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 }, // prettier-ignore
     piers: {
-      places: [0.03, 0.35, 0.67, 0.97].map(share => [25.3, from + (to - from) * share]),
+      places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]),
       size: [0.12, 0.12],
       surface: 'metal',
       colour: 0x3a3d3f,
     },
   }),
+  TABLES_THERE = [
+    ...PARASOLS.map(([x, z]) => [x - 0.15, z + 0.75]),
+    ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
+  ],
   onTerrace = cafeTables({
-    ...{
-      places: [...PARASOLS.map(([x, z]) => [x - 0.15, z + 0.75]), ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.9, z])],
-    },
+    places: TABLES_THERE,
     ...{ table: 'table', chair: 'wovenChair', off: 0.42, paints: [null], wide: 0.85, seed: 11 },
     bears: [['tableStand', 0.8], ['teaGlass', 0.9], ['paperCup', 0.4], ['mealTray', 0.3], ['waterBottle', 0.3]], // prettier-ignore
   }).map(row => ({
@@ -566,6 +571,11 @@ const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2,
     ...(row.thing === 'table' && { deep: 0.85, wood: 0x6b665f }),
     ...(row.thing === 'wovenChair' && { cane: 0x2a2725, metal: 0x232323 }),
   }));
+
+/** The chairs of each table there, `[x, z, yaw]`. */
+export const TERRACE_CHAIRS = TABLES_THERE.map(([x, z]) =>
+  onTerrace.find(({ thing }) => thing === 'wovenChair').places.filter(([u, w]) => Math.hypot(u - x, w - z) < 1.2),
+);
 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
