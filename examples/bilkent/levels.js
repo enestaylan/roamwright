@@ -154,7 +154,7 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
     onRoad = roadHeights(roads),
     ways = [
       ...led.ways.filter(({ isRoad }) => !isRoad),
-      ...led.paths.map(path => ({ ...path, isDoors: true })),
+      ...led.paths.map(path => ({ ...path, line: atKerbs(path.line, onRoad).map(({ at }) => at), isDoors: true })),
       ...climbs.flatMap(row => besideRoads(row, onRoad)),
     ],
     byRoad = [2.5, 3.5].map(spare => roadHeights(roads, spare)), // a pavement along it too, and the foot of steps
@@ -164,7 +164,7 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
-    pins = [...ends, ...kerbs, ...feet, ...pinsOf(ways)],
+    pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
     steps = graded.filter(({ isFlight }) => isFlight).map(row => offRoads(row, onRoad)),
     // a path to a door has steps where it is steep, and is a path between them
@@ -184,12 +184,12 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
   };
 }
 
-// Steps the map has right over a road: they end at its kerb and go on from the other.
+// The corners of a line, and between them the last places before each road it comes to and the first after it.
 const STEP = 0.5; // metres
-function besideRoads(row, onRoad) {
-  const places = row.line.flatMap(([bx, bz], i) => {
+function atKerbs(line, onRoad) {
+  const places = line.flatMap(([bx, bz], i) => {
       if (!i) return [{ at: [bx, bz], isCorner: true }];
-      const [ax, az] = row.line[i - 1],
+      const [ax, az] = line[i - 1],
         count = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / STEP));
       return Array.from({ length: count }, (_, k) => {
         const share = (k + 1) / count;
@@ -197,14 +197,27 @@ function besideRoads(row, onRoad) {
       });
     }),
     isOff = places.map(({ at }) => onRoad(...at) === null);
-  if (!isOff[0] || !isOff.at(-1) || !isOff.includes(false)) return [row];
+  return places
+    .map((place, i) => ({ ...place, isOff: isOff[i], isLast: isOff[i] && (isOff[i - 1] === false || isOff[i + 1] === false) }))
+    .filter(({ isCorner, isLast }) => isCorner || isLast);
+}
+
+// Steps the map has right over a road: they end at its kerb and go on from the other.
+function besideRoads(row, onRoad) {
+  const places = atKerbs(row.line, onRoad),
+    isOff = places.map(place => place.isOff);
+  // a straight flight that begins on a road is moved off it whole, with all its steps: `offRoads`
+  if (!places.some(({ isLast }) => isLast) || (row.line.length === 2 && isOff[0] !== isOff.at(-1))) return [row];
   const parts = [];
-  places.forEach(({ at, isCorner }, i) => {
+  places.forEach(({ at, isLast }, i) => {
     if (!isOff[i]) return;
-    if (!isOff[i - 1]) parts.push([]);
-    if (isCorner || !isOff[i - 1] || !isOff[i + 1]) parts.at(-1).push(at);
+    // from one kerb to the next one lies the road, corner or none
+    if (!isOff[i - 1] || (isLast && places[i - 1].isLast && onRoad(...middleOf(at, places[i - 1].at)) !== null)) parts.push([]);
+    parts.at(-1).push(at);
   });
-  return parts.map(line => ({ ...row, line, count: undefined, rise: bareLand(...line.at(-1)) - bareLand(...line[0]) }));
+  return parts
+    .filter(line => line.length > 1)
+    .map(line => ({ ...row, line, count: undefined, rise: bareLand(...line.at(-1)) - bareLand(...line[0]) }));
 }
 
 // Steps the map has from the middle of a road begin at its edge: they are moved off it whole.
