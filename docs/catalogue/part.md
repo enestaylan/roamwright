@@ -833,6 +833,24 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 
 **Gives back:** `position`, `normal`, `color`, `index`.
 
+## A cash machine, a vending machine, parcel lockers, a charging post for cars, a box for returned books
+
+`layScreen` of `geometry/towns/wall-machines.js`. Machines that stand at a wall or in a row out of doors and serve whoever comes by: one that gives cash, one that sells cans and snacks behind glass, lockers that parcels are left in, a post that charges cars, a box books are given back through. Kinds of `buildFitting`; their backs are at the frame's origin, so that a row with its place on a wall and its way out of it stands them there. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layScreen } from 'roamwright/geometry/towns/wall-machines.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'cashMachine', x: 0, name: 'ATM', colour: 0x1f5fa8 });
+buildFitting(faces, { ...at, kind: 'vendingMachine', x: 2, sells: 'cans' });
+buildFitting(faces, { ...at, kind: 'parcelLockers', x: 5, columns: 6 });
+buildFitting(faces, { ...at, kind: 'returnBox', x: 8, name: 'BOOK RETURN' });
+layScreen(faces, { v: 1.4, out: 0.6, wide: 0.4, high: 0.3 }); // a screen on a machine of your own
+```
+
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
 `cleftCavern` of `geometry/rooms/cleft-cavern.js`. A cave that stands out of the foot of a hill or a cliff and is walked into through a split in its rock, taller than it is wide. It is one closed body: an outer skin, broken and stepped in ledges, whose back runs on into the hill; an inner skin, a rounded vault; and the ragged sides of the split that join the two. Both skins share one grid, so the split is the same cells left out of each and its sides meet them exactly. The split looks to +z. Plain arrays, the same on a page and in a worker.
@@ -2453,6 +2471,23 @@ const { hinges } = gateway(wall, { wide: 3.4, high: 3 });
 for (const fits of hinges) leaf(wall, { at: fits.at, fits, iron: 0x2f3033 }); // both, shut
 ```
 
+## A gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post
+
+`layTableCloth` of `geometry/towns/stand-parts.js`. The parts of a stand that a club, a firm or a town sets up for a day in a square: a folding table under a cloth that falls to the ground, what lies on it, a tent on four legs, a banner that rolls out of its case, a flag shaped like a feather, a cloth tied between two poles, a notice on its post, a folding chair, a loudspeaker on a tripod. Kinds of `buildFitting`; `buildClubStand` (club-stand.js) makes a whole stand of them. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layTableCloth } from 'roamwright/geometry/towns/stand-parts.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'marketTent', x: 0, size: [3, 3] });
+buildFitting(faces, { ...at, kind: 'rollUp', x: 3, print: { ground: 0x17406e, words: [{ text: 'CONCERT', at: 0.8, high: 0.1, colour: 0xffffff }] } });
+buildFitting(faces, { ...at, kind: 'polesBanner', x: 8, long: 5, print: { ground: 0xf2f1ec, words: [{ text: 'SPRING FAIR', at: 0.3, high: 0.4 }] } });
+layTableCloth(faces, { long: 2, deep: 0.8, high: 0.76, colour: 0x7c2f28 }); // a cloth alone, over a table of your own
+```
+
 ## A gesture of my own that a person does once
 
 `defineAct` of `motion/people/define-act.js`. A one-off gesture or blow passes through moments with anticipation, follow-through, and shoulder-to-elbow-to-wrist lag while keeping exact cue, sheath, and grasp timing. Its moments name the parts of a gesture (figure-gestures.js): angles in radians, the hips' sink and shift in figure units.
@@ -3153,6 +3188,24 @@ const place = { shapes: createUnitShapes(), groundAt, random: mulberry32(5) };
 dryingRack(into, { x: 4, z: -9, turn: 0.2, ...place });
 peggedHide(into, { x: 0, z: -5, turn: 0.4, ...place });
 boilingPit(into, { x: 2, z: 1, ...place });
+```
+
+## A hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash
+
+`layDanger` of `geometry/towns/service-things.js`. What serves the houses of a town and stands about them unseen: hydrants, cabinets of the light, the telephone and the traffic, small houses for a transformer with its warning, cages for the bins, skips, posts for ash and cigarette ends. Kinds of `buildFitting`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layDanger } from 'roamwright/geometry/towns/service-things.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'hydrant', x: 0, form: 'pillar' });
+buildFitting(faces, { ...at, kind: 'cabinet', x: 2, size: [1.2, 0.4, 1.3], doors: 2, danger: true });
+buildFitting(faces, { ...at, kind: 'transformer', x: 6 });
+buildFitting(faces, { ...at, kind: 'binCage', x: 11, colour: 0x2f4a38 });
+layDanger(faces, { v: 1.5, out: 1.27 }); // the plate alone, where one of your own needs it
 ```
 
 ## A kind of bird of my own
@@ -4525,6 +4578,25 @@ import { sitPose } from 'roamwright/motion/walking/body-poses.js';
 
 const body = bindBody(skeletonOf({ high: 4 })); // a giant
 sitPose(body, 0, 0.5); // breath at rest, looking half to one side
+```
+
+## A poster, a banner's print, a notice or a name on a cloth, with words of my own
+
+`layPrint` of `geometry/towns/printed-face.js`. A printed surface of a town's faces: a roll-up banner's sheet, a cloth hung between two poles, the front of a table's cloth, a notice on its post. It has a ground, bands of colour, simple shapes for a picture, words, and lines of small print; and it lies on any surface that is told, flat, leaning or hollowed by the wind. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 1, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+layPrint(faces, {
+  ground: 0xf2f1ec,
+  bands: [{ from: 0, to: 0.2, colour: 0x24507a }],
+  shapes: [{ disc: [0.5, 0.55, 0.3], colour: 0xe0a626 }],
+  words: [{ text: 'CHESS SOCIETY', at: 0.85, high: 0.07 }, { text: 'JOIN US', at: 0.08, high: 0.05, colour: 0xffffff }],
+  lines: [{ from: 0.24, to: 0.34, count: 4 }],
+}, { wide: 0.85, high: 2 });
 ```
 
 ## A pot, a jar or a cask of my own shape among a building's parts
@@ -7378,6 +7450,21 @@ const lying = [...fallenDrift({ count: 40, x: [-12, -4], z: [-24, 24], groundAt,
 ```
 
 **Gives back:** Where each lies, for a shape that lies on its side with its lowest point at the origin. One at a time, so that whoever lays them may draw what else each is like from the same numbers.
+
+## Bicycles in their stands, electric scooters left on a pavement
+
+`layBicycle` of `geometry/towns/parked-cycles.js`. Bicycles and kick scooters as they stand about a town, a school or a campus: locked to a hoop, leaning on their stands, one against another. Each is a form of a few numbers, built about its frame's origin with its nose along the frame. The one somebody rides is `buildVehicle`'s (`geometry/vehicles/bicycle.js`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+
+const faces = new CityFaces();
+faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
+layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
+layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
+layKickScooter(faces, { paint: 0x6fae3a });
+```
 
 ## Birds that sit in the crown of a tree
 

@@ -27,6 +27,19 @@ restoreBoneRest(jaw); // back to where it was
 
 **Gives back:** The remembered rest position.
 
+## A box with rounded corners among a town's faces: a cabinet, a machine, a crate
+
+`softBox` of `geometry/builder/city-soft.js`. Boxes of a town's faces with soft edges: sheet metal bent round, cast plastic, a crate worn at its corners. Nothing people make and use for years keeps a sharp edge. Worker-safe.
+
+```js
+import { softBox } from 'roamwright/geometry/builder/city-soft.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.metal, [0.2, 0.24, 0.2], 0.5);
+softBox(faces, { wide: 1.2, deep: 0.4, from: 0.1, to: 1.3, round: 0.03 });
+```
+
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`. Broken rock as it falls and lies: blocks parted along flat joints with their corners chipped, many small to few large, sunk in what they lie on and leaning on one another. Pure arithmetic, worker-safe.
@@ -1211,6 +1224,18 @@ import { cutRows, pasteRows } from 'roamwright/runtime/workers/grid-rows.js';
 const heights = new Float32Array(65 * 65),
   band = cutRows([heights], 65, 0, 8); // on the worker
 pasteRows([heights], 65, 0, band); // on the page
+```
+
+## Several things of a town's faces side by side, each turned its own way
+
+`standTurned` of `geometry/builder/city-frame.js`. A smaller frame within that of a town's faces: whatever is made of several things that stand each its own way (bicycles at their stand, chairs about a table) is built one by one, each about its own middle. Worker-safe.
+
+```js
+import { standTurned } from 'roamwright/geometry/builder/city-frame.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+for (const u of [-1, 1]) standTurned(faces, { u, turn: u * 0.4 }, () => faces.slab([-0.2, 0.2], [0, 0.5], [-0.2, 0.2]));
 ```
 
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in

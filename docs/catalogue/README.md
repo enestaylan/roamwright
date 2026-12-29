@@ -15,6 +15,7 @@ Not every module stands here yet; the [API reference](https://enestaylan.github.
 What everything is made of and moved by: skin, stone, cloth, wood, water, light; chance, a curve, a spring.
 
 - [a bone of a beast by its name, to hang something on or to move](matter.md#a-bone-of-a-beast-by-its-name-to-hang-something-on-or-to-move): `rememberBoneRest`
+- [a box with rounded corners among a town's faces: a cabinet, a machine, a crate](matter.md#a-box-with-rounded-corners-among-a-towns-faces-a-cabinet-a-machine-a-crate): `softBox`
 - [a broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own](matter.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own): `brokenRock`
 - [a case of sheet metal, a pipe bent to a line, for a kitchen, a laboratory, a rack or a chair of my own](matter.md#a-case-of-sheet-metal-a-pipe-bent-to-a-line-for-a-kitchen-a-laboratory-a-rack-or-a-chair-of-my-own): `metalBench`
 - [a cheap material for the people of a crowd who are far off](matter.md#a-cheap-material-for-the-people-of-a-crowd-who-are-far-off): `createFarCrowdMaterial`
@@ -101,6 +102,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [roads that meet with round corners, and one unbroken kerb along them all](matter.md#roads-that-meet-with-round-corners-and-one-unbroken-kerb-along-them-all): `roadSurface`
 - [roofs, chimneys and wedges that nobody flies through, cheaper than their faces](matter.md#roofs-chimneys-and-wedges-that-nobody-flies-through-cheaper-than-their-faces): `solidUnder`
 - [rows of a grid baked on a worker and put back in their place](matter.md#rows-of-a-grid-baked-on-a-worker-and-put-back-in-their-place): `cutRows`
+- [several things of a town's faces side by side, each turned its own way](matter.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way): `standTurned`
 - [shadows of leaves, cloth and crowds that have the shape they are drawn in](matter.md#shadows-of-leaves-cloth-and-crowds-that-have-the-shape-they-are-drawn-in): `installShadowDepth`
 - [sheep tracks, tussocks and half-sunk stones on wild ground underfoot](matter.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot): `createNearRelief`
 - [shelves full of goods in a supermarket or a shop at sixty frames a second](matter.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second): `createGoodsStock`
@@ -210,6 +212,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a car park: bays painted in rows, and where the cars stand in them](part.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them): `carPark`
 - [a card of a fortune teller's or a gambler's pack, with a sign of my own on it](part.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it): `paintedCard`
 - [a carved pillar](part.md#a-carved-pillar): `incisedColumnArrays`
+- [a cash machine, a vending machine, parcel lockers, a charging post for cars, a box for returned books](part.md#a-cash-machine-a-vending-machine-parcel-lockers-a-charging-post-for-cars-a-box-for-returned-books): `layScreen`
 - [a cave one walks into through a split in the rock, standing out of a hillside](part.md#a-cave-one-walks-into-through-a-split-in-the-rock-standing-out-of-a-hillside): `cleftCavern`
 - [a cave's mouth or a gate that has to be found, marked by light](part.md#a-caves-mouth-or-a-gate-that-has-to-be-found-marked-by-light): `createGateLight`
 - [a cave's or a gate's mouth that leads to another place, in something that moves or stands still](part.md#a-caves-or-a-gates-mouth-that-leads-to-another-place-in-something-that-moves-or-stands-still): `createGateInRock`
@@ -322,6 +325,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door](part.md#a-gargoyle-or-a-stone-beast-on-a-pillar-a-statue-of-a-robed-figure-what-is-left-of-a-fallen-colossus-masks-carved-up-a-doorway-a-coiled-serpent-carved-on-a-wall-the-arms-and-horns-of-a-great-idol-beasts-carved-round-a-door): `grotesque`
 - [a garment of my own, told once and worn by anybody](part.md#a-garment-of-my-own-told-once-and-worn-by-anybody): `garmentOf`
 - [a gate, a portcullis, a drawbridge or a barrier of my own](part.md#a-gate-a-portcullis-a-drawbridge-or-a-barrier-of-my-own): `gateway`
+- [a gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post](part.md#a-gazebo-a-roll-up-banner-a-feather-flag-a-banner-between-two-poles-a-table-under-a-cloth-with-leaflets-a-notice-on-a-post): `layTableCloth`
 - [a gesture of my own that a person does once](part.md#a-gesture-of-my-own-that-a-person-does-once): `defineAct`
 - [a giant, or a people heavier than others, who is not just a large man](part.md#a-giant-or-a-people-heavier-than-others-who-is-not-just-a-large-man): `giantBuild`
 - [a giant's or a buried statue's finger rising out of sand, snow or water](part.md#a-giants-or-a-buried-statues-finger-rising-out-of-sand-snow-or-water): `colossusFinger`
@@ -371,6 +375,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a huge moon low over the land, or one that comes up out of the dark](part.md#a-huge-moon-low-over-the-land-or-one-that-comes-up-out-of-the-dark): `createHungMoon`
 - [a hull of planks, large or small, that decks, masts and oars can stand on](part.md#a-hull-of-planks-large-or-small-that-decks-masts-and-oars-can-stand-on): `hull`
 - [a hunt's meat, hides and bones being worked in the open](part.md#a-hunts-meat-hides-and-bones-being-worked-in-the-open): `dryingRack`
+- [a hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash](part.md#a-hydrant-a-street-cabinet-a-transformer-house-with-a-warning-plate-a-cage-for-the-bins-a-skip-a-post-for-ash): `layDanger`
 - [a kind of bird of my own](part.md#a-kind-of-bird-of-my-own): `birdKind`
 - [a ladder to lean, a globe, a lectern, a wooden panel for a wall, a slate of debts, a keg's tap, a poker and tongs, or a plate on its edge](part.md#a-ladder-to-lean-a-globe-a-lectern-a-wooden-panel-for-a-wall-a-slate-of-debts-a-kegs-tap-a-poker-and-tongs-or-a-plate-on-its-edge): `lectern`
 - [a lake or a pool in a cavern with a light under it](part.md#a-lake-or-a-pool-in-a-cavern-with-a-light-under-it): `createLitLake`
@@ -468,6 +473,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a porch on piers over a door, or a terrace that stands free of the ground](part.md#a-porch-on-piers-over-a-door-or-a-terrace-that-stands-free-of-the-ground): `layPorch`
 - [a portico, a colonnade or a curved screen of columns](part.md#a-portico-a-colonnade-or-a-curved-screen-of-columns): `layColonnade`
 - [a pose of a figure that sits, kneels, rides, hangs or lies](part.md#a-pose-of-a-figure-that-sits-kneels-rides-hangs-or-lies): `sitPose`
+- [a poster, a banner's print, a notice or a name on a cloth, with words of my own](part.md#a-poster-a-banners-print-a-notice-or-a-name-on-a-cloth-with-words-of-my-own): `layPrint`
 - [a pot, a jar or a cask of my own shape among a building's parts](part.md#a-pot-a-jar-or-a-cask-of-my-own-shape-among-a-buildings-parts): `vessel`
 - [a pot, a tankard or a carved cup](part.md#a-pot-a-tankard-or-a-carved-cup): `revolveProfile`
 - [a pouch or a satchel at a belt](part.md#a-pouch-or-a-satchel-at-a-belt): `pouch`
@@ -665,6 +671,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [barnacles, mussels or other growth on the hull of a ship that has long been at sea](part.md#barnacles-mussels-or-other-growth-on-the-hull-of-a-ship-that-has-long-been-at-sea): `hullShells`
 - [beams of light that stream out of a hand, a lamp, a gem or a gate, or tongues of cold fire along something](part.md#beams-of-light-that-stream-out-of-a-hand-a-lamp-a-gem-or-a-gate-or-tongues-of-cold-fire-along-something): `shaftsAbout`
 - [beasts or soldiers lying where they fell at the foot of a cliff](part.md#beasts-or-soldiers-lying-where-they-fell-at-the-foot-of-a-cliff): `fallenDrift`
+- [bicycles in their stands, electric scooters left on a pavement](part.md#bicycles-in-their-stands-electric-scooters-left-on-a-pavement): `layBicycle`
 - [birds that sit in the crown of a tree](part.md#birds-that-sit-in-the-crown-of-a-tree): `crownRoosts`
 - [blood, dust, sparks and splashes thrown out at one moment](part.md#blood-dust-sparks-and-splashes-thrown-out-at-one-moment): `createParticleBursts`
 - [blood, paint or mud sprayed over the walls and the ceiling of a room or a cave](part.md#blood-paint-or-mud-sprayed-over-the-walls-and-the-ceiling-of-a-room-or-a-cave): `createSprayStain`
@@ -1014,6 +1021,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a cask, a crate, a stall, a tent or a torch on open ground, in a page's first load](whole.md#a-cask-a-crate-a-stall-a-tent-or-a-torch-on-open-ground-in-a-pages-first-load): `standInStreet`
 - [a cast whose people have homes: on the ground, in a room, or aboard what moves](whole.md#a-cast-whose-people-have-homes-on-the-ground-in-a-room-or-aboard-what-moves): `actorNameSeed`
 - [a church with a gabled roof and a bell over its door, a barn, a school or a guildhall](whole.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall): `gabledHall`
+- [a club's stand on a campus, an information stand in a square, a table of a fair with people at it](whole.md#a-clubs-stand-on-a-campus-an-information-stand-in-a-square-a-table-of-a-fair-with-people-at-it): `buildClubStand`
 - [a crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts](whole.md#a-crane-a-gate-a-drawbridge-a-lift-or-an-engine-of-war-of-the-engine-or-of-my-own-parts): `buildMachine`
 - [a creature of my own among the people of a film](whole.md#a-creature-of-my-own-among-the-people-of-a-film): `createCastCreatures`
 - [a dragon of my own from a few numbers](whole.md#a-dragon-of-my-own-from-a-few-numbers): `drakeBuild`

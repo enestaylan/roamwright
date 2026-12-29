@@ -131,6 +131,25 @@ gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2,
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
+
+`buildClubStand` of `geometry/towns/club-stand.js`. A stand that a club, a charity or a party of friends sets up in a square for a day: tables in a row under cloths with its name, leaflets on them, chairs behind, banners that roll out of their cases at its sides, a tent over it or none, a loudspeaker, feather flags. Its parts are those of `stand-parts.js`; it tells where those who keep it stand and sit, and where those stop who ask. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildClubStand } from 'roamwright/geometry/towns/club-stand.js';
+
+const faces = new CityFaces();
+const { keepers, visitors } = buildClubStand(
+  faces,
+  { name: 'CHESS SOCIETY', cloth: 0x1f3f2f, tent: null, rollUps: [{ print: { words: [{ text: 'PLAY', at: 0.7, high: 0.1 }] } }] },
+  { x: 4, z: -2, turn: 0.3 },
+);
+keepers[0]; // { at: [x, y, z], turn, seated }
+```
+
+**Gives back:** In the world: where its people are, those who sit first, where people stop at it, and how much ground it takes, `[along, across]`.
+
 ## A crane, a gate, a drawbridge, a lift or an engine of war, of the engine or of my own parts
 
 `buildMachine` of `geometry/machines/machine-kinds.js`. The engine's machines, each a recipe of the parts in this folder with how those move and what they do by themselves, and the one call that builds one where it stands: one of these, or a world's own. What draws them working is `createMachines` (rendering/machines/machines.js), and `createMovingWhole` (rendering/vehicles/moving-whole.js) for one alone.
