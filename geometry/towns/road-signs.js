@@ -5,12 +5,14 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { signFace } from 'roamwright/geometry/towns/road-signs.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces(),
  *   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
  * buildFitting(faces, { ...here, kind: 'roadSign', face: 'giveWay', x: 0 });
  * buildFitting(faces, { ...here, kind: 'roadSign', face: ['hump', 'keepRight'], plate: 'SLOW', x: 2 }); // one over the other
+ * buildFitting(faces, { ...here, kind: 'roadSign', drawing: signFace('stop', { text: 'HALT' }), x: 3.5 }); // a face of the world's own
  * buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library', arrow: 'left' }, { text: 'Garden Market', arrow: 'ahead', colour: 0x2c7a52 }] });
  * buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
  * buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
@@ -113,6 +115,19 @@ function wordsIn(faces, text, [u0, u1], [v0, v1], out, share = 0.6) {
   layWriting(faces, text, { u: (u0 + u1 - textWidth(text) * high) / 2, v: (v0 + v1 - high) / 2, high, out, pen: 0.15, steps: 4 });
 }
 
+/**
+ * A face of {@link SIGN_FACES}, for a sign of the world's own that differs in a colour, a size or a word.
+ *
+ * @param {string} name Which.
+ * @param {object} [own={}] What is other on it, by the names a face has: `text`, `ground`, `size` ...
+ * @returns {object} For a `roadSign`'s `drawing`.
+ */
+export function signFace(name, own = {}) {
+  const known = SIGN_FACES[name];
+  if (!known) throw new RangeError(`No sign has the face "${name}". It is one of: ${Object.keys(SIGN_FACES).join(', ')}`);
+  return { ...known, ...own };
+}
+
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const ROAD_SIGNS = Object.freeze({
   /** One sign or several on a post: `face` a name of {@link SIGN_FACES} or a row of them from the top down, `text` what stands in the middle of one that has words (another tongue's word for stop), `plate` what a small board under them says, a line or several, with `plateArrow` 'left' or 'right' under that, `up` metres to the middle of the first; `drawing` a face of the world's own. */
@@ -120,9 +135,7 @@ export const ROAD_SIGNS = Object.freeze({
     faces,
     { face = 'noParking', drawing, text, plate = '', plateArrow = null, up = 2.35, colour = STEEL, plateColour = BLUE, plateInk = WHITE },
   ) {
-    const shown = drawing ? [drawing] : [face].flat().map(name => SIGN_FACES[name]);
-    if (shown.some(sign => !sign))
-      throw new RangeError(`No sign has the face "${face}". It is one of: ${Object.keys(SIGN_FACES).join(', ')}`);
+    const shown = drawing ? [drawing] : [face].flat().map(name => signFace(name));
     let at = up;
     shown.forEach((sign, i) => {
       const { shape, size, ground, layers, ink = BLACK, high = 0.6, text: own } = sign,

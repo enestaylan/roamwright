@@ -36,9 +36,9 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
   at: [x, STATUE.y + 3.8, z],
   to: [STATUE.x, STATUE.y + 3, STATUE.z],
   colour: 0xffe2bd,
-  strength: 3,
+  strength: 2.4,
   spread: 0.9,
-  reach: 11,
+  reach: 9,
 }));
 
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */

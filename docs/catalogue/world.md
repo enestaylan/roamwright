@@ -716,25 +716,6 @@ console.log(walls.faces, panes.faces, houses[0].y1);
 
 **Gives back:** For each square its two bodies, as `cityMesh` takes them, and its houses as `addHouses` does, all in the world. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
-## Many houses that stay shut, built away from the page
-
-`closedSquares` of `geometry/premises/closed-squares.js`. The outsides of houses nobody goes into, as arrays: all that lie in one square of the land joined to one body of walls and one of panes. A page makes them itself, or has its workers do it while it lays its land. Worker-safe.
-
-```js
-import { closedSquares } from 'roamwright/geometry/premises/closed-squares.js';
-
-const shed = {
-  name: 'Shed',
-  at: [30, -12],
-  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
-  storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8, barred: true }] } }],
-};
-const [{ walls, panes, houses }] = closedSquares([shed]);
-console.log(walls.faces, panes.faces, houses[0].y1);
-```
-
-**Gives back:** For each square its two bodies, as `cityMesh` takes them, and its houses as `addHouses` does, all in the world. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
-
 ## One look for everything that stands round the world
 
 `applyPageTheme` of `runtime/pages/page-theme.js`. The look that everything round a world shares (its map, panels, title, wiki, graphs): a few colours, two typefaces, sizes and spacing. A page reads each as a custom property `--rw-<name>` with the default beside it, so that nothing has to be set, one word recolours every page, and a world's own stylesheet can set the same properties instead.

@@ -1136,7 +1136,7 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
-## A street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
@@ -2099,6 +2099,27 @@ const wall = [
   fromWall = polyField(wall, 10, 60); // read sixty metres round it and more
 fromWall(0, 0); // metres, less than nought inside
 ```
+
+## Lamps, signs, bins and benches along a road, a path, an avenue or a campus
+
+`furnishWays` of `geometry/towns/furnished-ways.js`. What stands along roads and paths, set out by rule: lamps every so many metres, bins, benches, signs that whoever drives by can read, twin lamps on the island between two carriageways. Each road names what it has; every thing stands behind the kerb, off crossings, junctions and whatever else a world keeps clear. The rows are told to `buildFitting` (street-fittings.js) or built by squares with `buildInSquares`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildInSquares, furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
+
+const rows = furnishWays({
+  ways: [{ line: [[0, 0], [200, 0]], width: 7, things: [
+    { kind: 'roadLamp', every: 30, side: 1, back: 0.5 },
+    { kind: 'roadSign', face: 'noParking', every: 70, side: 1, back: 0.5, looks: 'traffic' },
+    { kind: 'bench', every: 45, side: -1, back: 2.4 },
+  ] }],
+  seed: 4,
+});
+const squares = buildInSquares(rows, { heightAt: () => 0 }); // each a `CityFaces`, for `cityMesh`
+```
+
+**Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Lanes that wind between huts or tents, and which way each door faces
 

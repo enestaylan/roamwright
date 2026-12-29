@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildInSquares, furnishWays, joinedWays, solidsOfRows } from '../geometry/towns/furnished-ways.js';
 import { ROAD_LAMPS, roadLampLights } from '../geometry/towns/road-lamps.js';
-import { ROAD_SIGNS, SIGN_FACES } from '../geometry/towns/road-signs.js';
+import { ROAD_SIGNS, SIGN_FACES, signFace } from '../geometry/towns/road-signs.js';
 import { layWriting, textWidth } from '../geometry/towns/sign-letters.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { lampsOf } from '../rendering/towns/street-light-map.js';
@@ -40,6 +40,8 @@ test('a road lamp is as high as it says, and its light hangs over the road', () 
 test('every lamp and every face of a sign can be built', () => {
   for (const kind of Object.keys(ROAD_LAMPS)) assert.ok(built({ kind }).faces > 10, kind);
   for (const face of Object.keys(SIGN_FACES)) assert.ok(built({ kind: 'roadSign', face, text: '30' }).faces > 10, face);
+  assert.throws(() => built({ kind: 'roadSign', face: 'hmp' }), /It is one of: noParking/);
+  assert.ok(built({ kind: 'roadSign', drawing: signFace('stop', { text: 'DUR' }) }).faces > 10);
   assert.ok(built({ kind: 'roadSign', face: ['hump', 'keepRight'] }).faces > built({ kind: 'roadSign', face: 'hump' }).faces);
 });
 

@@ -195,6 +195,18 @@ const table = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMate
 stillCastersFor(renderer).markStill(table); // a cached lamp's shadow keeps it
 ```
 
+## A line or an outline with fewer points
+
+`leanLine` of `math/plane/lean-line.js`. A line with the points it can do without: what is drawn along a finely cut curve seldom needs every point of it.
+
+```js
+import { leanLine } from 'roamwright/math/plane/lean-line.js';
+
+leanLine([[0, 0], [5, 0.01], [10, 0]], 0.02); // [[0, 0], [10, 0]]
+```
+
+**Gives back:** Points of the line, its two ends among them.
+
 ## A lit window or a lamp's glass, for next to nothing
 
 `glowMesh` of `rendering/light/glow-mesh.js`. Things that glow without lighting anything: window panes, lamp glass, pools of light on the ground. Equal ones share a material, so many cost little.

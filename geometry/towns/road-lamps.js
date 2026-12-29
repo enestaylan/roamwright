@@ -4,6 +4,7 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { roadLampLights } from 'roamwright/geometry/towns/road-lamps.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces(),
@@ -12,6 +13,7 @@
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
  * buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
  * buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
+ * const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
  * ```
  *
  * @level part
