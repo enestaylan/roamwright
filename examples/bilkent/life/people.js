@@ -17,6 +17,8 @@ export const CLOTHES = [
 ];
 // (the whole page has one season)
 const wearsHeadscarf = ({ wears }) => wears.some(({ cut }) => cut === 'headscarf');
+// most are fair and many of them blond; hardly anybody is dark
+const PEOPLES = { blond: 38, fair: 46, olive: 14, eastern: 0.6, brown: 0.7, black: 0.7 };
 /** The wardrobe for the campus and each house on its own. */
 export const DRESS = {
   // the few headscarves of the campus are out of doors
@@ -24,7 +26,7 @@ export const DRESS = {
     ...{ season: 'warm', city: 'turkish' },
     looks: STUDENT_LOOKS.map(look => (wearsHeadscarf(look) ? { ...look, onlyOutside: true } : look)),
   }),
-  ...{ characters: STAFF_LOOKS, city: 'turkish', seconds: STUDENT_SECONDS },
+  ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
 /**

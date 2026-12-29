@@ -19,17 +19,23 @@ const FAST_UPSCALE_SHARPEN = Math.pow(2, -0.25);
 
 /**
  * Make the grade's uniforms, shared by the final and present passes and the names drawn after them, none graded yet.
- * @param {{ vignette: number, saturation: number }} look - The grade's look (`post-shaders.js`'s `look`).
+ * @param {{ vignette: number, saturation: number, open?: number }} look - The grade's look (`post-shaders.js`'s `look`).
  * @returns {import('./post.js').PostGrade}
  */
 export function createGrade(look) {
   return {
     uVig: { value: look.vignette },
     uSat: { value: look.saturation },
+    ...(look.open && { uOpen: { value: look.open } }),
     uTime: { value: 0 },
     uGraded: { value: 0 },
     uScreenPx: { value: new THREE.Vector2(1, 1) },
   };
+}
+
+// The passes share the grade with the labels, apart from the labels’ screen size and on/off switch.
+function passGrade({ uVig, uSat, uOpen, uTime }) {
+  return { uVig, uSat, ...(uOpen && { uOpen }), uTime };
 }
 
 /**
@@ -50,9 +56,7 @@ export function createPresentMaterial(shaders, grade, { upscale = false } = {}) 
       tDepth: { value: null },
       uPx: { value: new THREE.Vector2(1, 1) },
       uSharp: { value: upscale ? FAST_UPSCALE_SHARPEN : STEADY_SHARPEN },
-      uVig: grade.uVig,
-      uSat: grade.uSat,
-      uTime: grade.uTime,
+      ...passGrade(grade),
     },
   });
 }
@@ -110,9 +114,7 @@ function createFinalMaterial(chain, taa) {
       tDof: { value: dof.target.texture },
       uDof: dof.material.uniforms.uDof,
       uEye: { value: new THREE.Vector3(chain.referenceLogLuminance, chain.adaptationStrength, chain.maxExposureStops) },
-      uVig: grade.uVig,
-      uSat: grade.uSat,
-      uTime: grade.uTime,
+      ...passGrade(grade),
       ...chain.temporalAA.taaUniforms,
     },
   });

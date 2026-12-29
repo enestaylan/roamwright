@@ -121,9 +121,9 @@ const keyOf = (i, j) => i * 8192 + j;
  *   sides must fall on the lines of this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres.
- *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
+ *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
 export function layGround({
@@ -218,10 +218,11 @@ export function layGround({
       }
       return area.crown ? floor + crownHeight(area.crown, x, z) : floor;
     },
-    heightAt = (x, z) => {
+    rimAt = (x, z) => {
       layEdges(tileX(x), tileZ(z));
-      return at(rims, x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
-    };
+      return at(rims, x, z);
+    },
+    heightAt = (x, z) => rimAt(x, z)?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -605,6 +606,7 @@ export function layGround({
     bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
     growsAt,
+    laidAt: (x, z) => (rimAt(x, z) || at(beds, x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),

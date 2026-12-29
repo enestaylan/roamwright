@@ -1699,6 +1699,22 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 
 **Gives back:** The group, as `peltGeometry` lies.
 
+## The kinds of tree in a park, a campus or a garden, each told from the others
+
+`treeForms` of `geometry/plants/park-tree-kinds.js`. The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, willow, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+
+```js
+import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
+import { growStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
+
+const { forms, pick } = treeForms();
+const form = forms[Math.floor(pick('linden', 0.6) * forms.length)]; // name and index within the kind
+const { linden } = growStreetTrees(['linden'], { kinds: PARK_TREES, seed: 7 });
+const { near, far } = linden[form.index]; // for `geometryOfParts`
+```
+
+**Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## The kinds of tree in a town of today, grown without holding the page
 
 `streetTreeJobs` of `geometry/plants/street-tree-kinds.js`. The trees of a town of today by name, a plane pruned high over the walk, a tall weedy one, a light locust, a small round one, a cypress, and how a town's are grown: on its workers before it is shown, for a crown is some tens of milliseconds' work. `rendering/towns/street-trees.js` plants them. Worker-safe.
@@ -1711,7 +1727,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed: 7 }); // for `createStreetTrees`
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## The looks a crowd's people are picked from, by their kind
 

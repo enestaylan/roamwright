@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { TUFT_SHAPE } from '../../geometry/plants/plant-tuft.js';
 import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
+import { createLaidCover } from '../../geometry/ground/laid-cover.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -44,7 +45,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2] As `layGround` takes them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
  * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on what is
- *   laid as grass clear of paving and edging by a tuft’s spread (`growsAt(x, z)`), and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it grass is a colour.
+ *   laid as grass clear of paving and edging by a tuft’s spread (`growsAt(x, z)`), and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
@@ -55,9 +56,11 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
  * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 7: a row for each of them (`SETT_FANS`, city-material.js).
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
+ * @param {object | false} [o.turf] Changes to `LAID_TURF`, how the grass of its areas of `grass` stands (`createLaidCover`), which a world with a sky grows about the visitor; false for none.
+ * @param {number} [o.seed=0] Other patches in it; the world's own unless given.
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
- * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, bareAt: Function, growsAt?: Function, map: object, surfaceAt: Function, areaAt: Function, solids: object[], strikes: object[], seaLevel: number | null,
+ * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, bareAt: Function, map: object, surfaceAt: Function, areaAt: Function, cover?: () => object, growsAt?: Function, solids: object[], strikes: object[], seaLevel: number | null,
  *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], farther: Promise<void>, update: (elapsed: number, air?: object) => void, dispose: () => void }>} What `createWorldLand` gives, and
  *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`;
  *   `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther` when what `round.later` puts off lies too.
@@ -85,6 +88,8 @@ export async function createLaidLand({
   uniforms = cityUniforms({ fans }),
   material = createCityMaterial(uniforms),
   water: look = {},
+  turf = {},
+  seed = 0,
   builders = null,
   breathe = createBreather(),
 }) {
@@ -127,10 +132,11 @@ export async function createLaidLand({
   const clock = { value: 0 },
     water = createBasinWater({ ...look, parent: mesh, basins: pools, time: clock });
   parent.add(mesh);
+  const grass = turf && (cover ?? createLaidCover({ laidAt: laid.laidAt, turf, seed }));
   return {
     ...{ mesh, water, pools, uniforms, roads, seaLevel, farther },
     // the grass a world grows on it by itself: only where grass is laid
-    ...(cover && { cover: () => cover, growsAt: (x, z) => laid.growsAt(x, z, TUFT_SHAPE.spread) }),
+    ...(grass && { cover: () => grass, growsAt: (x, z) => laid.growsAt(x, z, TUFT_SHAPE.spread) }),
     map: { ground: laid.bareAt }, // a relief of a kilometre shows no kerb
     ...{
       bareAt: laid.bareAt,

@@ -14,6 +14,7 @@ import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outsk
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { PARK_TREES } from '../geometry/plants/park-tree-kinds.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
@@ -525,6 +526,7 @@ test('no edge line or paving crosses a drive or a break in the hill median', () 
 
 test('both banks screen the housing and leave the walks, side mouths and stops open', () => {
   const trees = hillTrees([], (x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z)));
+  for (const { kind } of trees) assert.ok(PARK_TREES[kind], kind);
   for (const { x, z } of trees) {
     assert.ok(!isOnRoad(x, z));
     assert.ok(STOPS.every(stop => Math.hypot(x - stop.x, z - stop.z) >= 5));

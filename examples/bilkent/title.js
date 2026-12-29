@@ -8,11 +8,11 @@ export const TITLE = {
   sub: 'The founder’s square and the faculties on their hill',
   light: 'night',
   theme: { accent: '#ffd49a' },
-  // he and the statue stand in both, under the words
+  // the statue straight from the front in both, and the graduate in neither
   picture: {
     src: './title.webp',
-    from: { eye: [-26.5, 2, 15.7], look: [-24.7, 3.1, 25.7], hour: 14, fov: 42 },
-    tall: { src: './title-tall.webp', from: { eye: [-26.9, 1.7, 15.7], look: [-29.2, 4.6, 25], hour: 14, fov: 62 } },
+    from: { eye: [-30.3, 1.9, 13], look: [-30.3, 3.9, 28.3], hour: 14, fov: 46, without: ['graduate'] },
+    tall: { src: './title-tall.webp', from: { eye: [-30.3, 1.9, 10], look: [-30.3, 4.4, 28.3], hour: 14, fov: 58, without: ['graduate'] } },
   },
   // the colours of that sky and square until the picture has come
   look: {
