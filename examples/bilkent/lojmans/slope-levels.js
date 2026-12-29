@@ -3,9 +3,7 @@
  * the boulevard, the yard by the glasshouse six metres over it. Read from photographs, good to about a metre.
  * @module
  */
-import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-
-/** What `holdHeights` takes: lines level or evenly falling, metres over the square. */
+/** Rows for `holdHeights`, each a `line`, `x,z x,z ...`, that is level or falls evenly from its first height to its second, metres over the square. */
 export const SLOPE_LEVELS = [
   { line: '277,-621 278,-524', y: [-63.4, -62.4] }, // the great car park, its two sides and its middle
   { line: '314,-618 312,-524', y: [-63.2, -62.2] },
@@ -28,4 +26,4 @@ export const SLOPE_LEVELS = [
   { line: '393,-690 393,-640 397,-579', y: [-53.6, -44.4] }, // the boulevard
   { line: '397,-579 384,-530 354,-454', y: [-44.4, -46.3] },
   { line: '354,-454 329,-388', y: [-46.3, -51] },
-].map(({ line, y }) => ({ line: readMapLine(line), y }));
+];

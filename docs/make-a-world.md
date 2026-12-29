@@ -745,6 +745,18 @@ const court = playCourt({ game: 'tennis', at: [40, -20], turn: 0.3, count: 2 }),
 world.worldGroup.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
+**A children's park** is one row: its floors of sand or slabs at their heights, its fence with a gate, its painted walls, and what stands in it. `playYardLand` gives the land its levels and floors, `buildPlayYard` builds the rest from `buildPlayFrame`, `buildToyHouse` and the fittings of a street.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayYard, playYardLand } from 'roamwright/geometry/towns/play-yard.js';
+
+const sand = { points: [[0, 0], [12, 0], [12, 9], [0, 9]], surface: 'unpaved', colour: 0xc3b394 },
+  yard = { y: 2, floors: [sand], frames: [{ at: [4, 4] }], houses: [{ at: [10, 6] }], things: [{ kind: 'bench', at: [6, 8] }] },
+  { grades, areas } = playYardLand(yard), // go to the land
+  { panels, solids } = buildPlayYard(new CityFaces(), yard, { groundAt: () => 2 });
+```
+
 **A glasshouse** is told by its middle, its length and how many gables stand side by side: `buildGlasshouse` gives its frame, vents and foot to the town's faces, its panes for `createSheetGlass`, and places for what grows inside. The same glass serves for a shelter or a wind screen.
 
 ```js

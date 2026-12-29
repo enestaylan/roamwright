@@ -1172,6 +1172,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a park, a wood or an orchard inside an outline, or trees among a far town's houses](place.md#a-park-a-wood-or-an-orchard-inside-an-outline-or-trees-among-a-far-towns-houses): `standGroves`
 - [a picket line before a camp](place.md#a-picket-line-before-a-camp): `buildPicketLine`
 - [a planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything](place.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything): `plantBed`
+- [a playground or a children's park in a quarter, a park or a school's yard](place.md#a-playground-or-a-childrens-park-in-a-quarter-a-park-or-a-schools-yard): `playYardLand`
 - [a port in a cleft of a cliff, or the sea cliff a whole town stands on](place.md#a-port-in-a-cleft-of-a-cliff-or-the-sea-cliff-a-whole-town-stands-on): `raiseCleftHarbour`
 - [a quarter of a town of today drawn, near and far](place.md#a-quarter-of-a-town-of-today-drawn-near-and-far): `createCityQuarterView`
 - [a quarter of a town of today on its real map, on a slope](place.md#a-quarter-of-a-town-of-today-on-its-real-map-on-a-slope): `planMappedQuarter`

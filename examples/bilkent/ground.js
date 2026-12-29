@@ -12,13 +12,14 @@ import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
-import { playgroundLand } from './lojmans/playground.js';
+import { PLAYGROUND } from './lojmans/playground.js';
 import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
@@ -164,7 +165,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     tennis = courtGround(bareLand),
     slope = slopeGround(bareLand),
-    play = playgroundLand(bareLand),
+    play = playYardLand({ ...PLAYGROUND, y: bareLand(56, -706) }),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),

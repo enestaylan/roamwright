@@ -80,7 +80,11 @@ function fileHeight(x, z) {
  * @param {number} x Metres east. @param {number} z Metres south.
  * @returns {number} Metres over the square.
  */
-export const bareLand = holdHeights(fileHeight, SLOPE_LEVELS, { reach: 40 });
+export const bareLand = holdHeights(
+  fileHeight,
+  SLOPE_LEVELS.map(({ line, y }) => ({ line: readMapLine(line), y })),
+  { reach: 40 },
+);
 
 const nearestTo = (points, x, z) =>
   points.reduce((near, [bx, bz], i) => {

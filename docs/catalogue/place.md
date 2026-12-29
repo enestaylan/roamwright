@@ -671,6 +671,28 @@ plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }
 
 **Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
+## A playground or a children's park in a quarter, a park or a school's yard
+
+`playYardLand` of `geometry/towns/play-yard.js`. A children's park: floors of slabs and of sand, each level at its own height, a path in from the street, low walls of painted plaster, a mesh fence with its gate, and in it whatever a row names: frames to climb on, toy houses, benches, a bin, a board. `says what it asks of the land, {@link buildPlayYard` builds what stands there. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayYard, playYardLand } from 'roamwright/geometry/towns/play-yard.js';
+
+const yard = {
+    y: 2,
+    floors: [{ points: [[0, 0], [12, 0], [12, 9], [0, 9]], surface: 'unpaved', colour: 0xc3b394 }],
+    fence: { line: [[-1, -1], [13, -1], [13, 10], [-1, 10]], gates: [{ at: 4, width: 1.5, open: 1.4 }] },
+    frames: [{ at: [4, 4] }],
+    houses: [{ at: [10, 6], turn: 0.5 }],
+    things: [{ kind: 'bench', at: [6, 8], turn: 0 }],
+  },
+  { grades, areas } = playYardLand(yard), // for `createLaidLand`
+  { panels, solids } = buildPlayYard(new CityFaces(), yard, { groundAt: () => 2 });
+```
+
+**Gives back:** What it asks of the land and lays on it. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
 ## A port in a cleft of a cliff, or the sea cliff a whole town stands on
 
 `raiseCleftHarbour` of `geometry/towns/town-cliffs.js`. The rock a port stands in, built into the town's kit: the harbour that is a cleft cut through its cliff in place of a quay (geometry/towns/cleft-harbour.js), with the net slung over it, and the sea cliff along its front. The faces go into builders of their own (`kit.strata`, `kit.cliff`), to be drawn as the land's rock and not the town's stone; the hawsers and what hangs on them into `kit.rig`, drawn near and far alike.
@@ -1165,7 +1187,7 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A swarm of lights that gathers from many places and goes out in one
 

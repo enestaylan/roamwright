@@ -1377,7 +1377,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## The faces of a town of today as a mesh of their own
 

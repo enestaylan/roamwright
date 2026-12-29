@@ -975,7 +975,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
@@ -1186,7 +1186,7 @@ buildToyHouse(faces, { at: [17, -2], turn: 1.2 });
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { weave: 'square', colour: 0xf2f2ee }));
 ```
 
-**Gives back:** The white mesh at the back of its decks for `createWireMesh`, and what bars the way, for `addHouses`. **Shown by:** [bilkent/lojmans/playground.js](../../examples/bilkent/lojmans/playground.js).
+**Gives back:** The white mesh at the back of its decks for `createWireMesh`, and what bars the way, for `addHouses`.
 
 ## A cloak to throw on and cast off
 

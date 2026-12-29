@@ -1,8 +1,9 @@
-/** What children climb on: a frame whose decks one reaches and stands on, and a toy house. */
+/** What children play on: a frame whose decks one reaches and stands on, a toy house, and the park they stand in. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildPlayFrame, buildToyHouse } from '../geometry/towns/play-frame.js';
+import { buildPlayYard, playYardLand } from '../geometry/towns/play-yard.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const boundsOf = faces => {
@@ -36,4 +37,22 @@ test('a toy house is no larger than told but for its eaves', () => {
     [[x0, x1], [, y1]] = boundsOf(faces);
   assert.ok(x0 > 2.1 && x1 < 3.9 && y1 < 2.8 && y1 > 2.5);
   assert.ok(insidePolygon(solids[0].points, 3, 3) && !insidePolygon(solids[0].points, 4, 3));
+});
+
+test('a park has its floors at their levels, and is shut but for its gate', () => {
+  const square = [[0, 0], [12, 0], [12, 9], [0, 9]], // prettier-ignore
+    yard = {
+      y: 2,
+      floors: [{ points: square, fall: 0.5, surface: 'unpaved', colour: 0xc3b394 }],
+      fence: { line: square, gates: [{ at: 4, width: 1.5, open: 1.5 }] },
+      walls: [{ line: [[2, 2], [5, 2]], colour: 0xffffff, high: [1, 0.5] }], // prettier-ignore
+      frames: [{ at: [6, 5], bridge: 0 }],
+      things: [{ kind: 'bench', at: [9, 7] }],
+    },
+    { grades, areas } = playYardLand(yard),
+    { solids } = buildPlayYard(new CityFaces(), yard, { groundAt: () => 1.5 }),
+    isBarred = (x, z) => solids.some(({ points }) => insidePolygon(points, x, z));
+  assert.equal(grades[0].y, 1.5);
+  assert.ok(areas.length === 1 && !('fall' in areas[0]));
+  assert.ok(isBarred(2, 0) && !isBarred(4.8, 0) && isBarred(3, 2));
 });
