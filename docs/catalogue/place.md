@@ -3238,7 +3238,7 @@ const { copies, walls } = buildFarHouses({
 });
 ```
 
-**Gives back:** The files of both, and where the houses stand, as `landCoverPicture` takes them.
+**Gives back:** The files of both; where the houses stand, as `landCoverPicture` takes them; and the near ones as `addHouses` (motion/solids/house-solids.js) takes them.
 
 ## The rest of a town of today, seen round its quarter and over its river
 

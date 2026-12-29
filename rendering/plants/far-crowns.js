@@ -56,8 +56,9 @@ float crownNoise(vec3 p) {
 export function createFarCrowns({ parent, uniforms: { uShown = { value: 1 } } = {}, conifer = 0x48533b, leafy = 0x66704a }) {
   const group = new THREE.Group(),
     bodies = [
-      [9, 6],
-      [6, 4],
+      [8, 5],
+      [6, 3],
+      [4, 3],
     ].map(([sides, rings]) => {
       const { positions, normals, index } = farCrownBody(sides, rings);
       return {
@@ -88,7 +89,7 @@ export function createFarCrowns({ parent, uniforms: { uShown = { value: 1 } } = 
     group,
     add({ file, places, looks }) {
       const geometry = new THREE.InstancedBufferGeometry(),
-        body = bodies[file.startsWith('0') ? 0 : 1],
+        body = bodies[Math.min(parseInt(file, 10) || 0, bodies.length - 1)],
         box = new THREE.Box3(),
         point = new THREE.Vector3();
       geometry.setAttribute('position', body.position);
