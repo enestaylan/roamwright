@@ -26,7 +26,7 @@ const FELT = 0x77736b,
   GUTTER = 0.14, // metres it is wide and deep
   ZINC = 0x8f959a,
   CAP = 0.075, // metres, half the breadth of a capping tile
-  STACK = Object.freeze({ wide: 0.62, deep: 0.5, high: 0.85, surface: 'render', colour: 0xd9d2c0 }), // of a chimney, over the roof beside it
+  STACK = Object.freeze({ wide: 0.62, deep: 0.5, high: 0.85, surface: 'render', colour: 0xd9d2c0, cap: 0xa9a49a, pots: 0xa35a40 }), // of a chimney, over the roof beside it
   use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
 
 // What of a convex piece lies where a linear measure of the place is under nought.
@@ -156,11 +156,11 @@ function capHips(faces, caps, { roof, heightAt }) {
  * Chimneys on such a roof, each with its cap and two pots.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge of its broadest wing, or where they stand, `[[x, z], ...]`; `pieces`, the convex outlines the roof is laid over.
+ * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge of its broadest wing, or where they stand, `[[x, z], ...]`; `roof.stack`: how one is, `wide`, `deep`, `high` over the roof, `surface`, `colour`, and the colours of its `cap` and `pots`; `pieces`, the convex outlines the roof is laid over.
  */
 export function buildChimneys(faces, { top, roof, pieces }) {
   const { chimneys, slope } = roof,
-    { wide, deep, high, surface, colour } = { ...STACK, ...roof.stack },
+    { wide, deep, high, surface, colour, cap, pots } = { ...STACK, ...roof.stack },
     // the height of the roof over a point, metres: of the highest where two wings lie over one another
     over = (x, z) =>
       pieces
@@ -180,9 +180,9 @@ export function buildChimneys(faces, { top, roof, pieces }) {
       box = (half, side, v0, v1) => faces.slab([x - half, x + half], [v0, v1], [z - side, z + side], SIDE.all);
     use(faces, { surface, colour, wear: 0.6 });
     box(wide / 2, deep / 2, top, head);
-    use(faces, { surface: 'concrete', colour: 0xa9a49a, wear: 0.6 });
+    use(faces, { surface: 'concrete', colour: cap, wear: 0.6 });
     box(wide / 2 + 0.06, deep / 2 + 0.06, head, head + 0.08);
-    use(faces, { surface: 'render', colour: 0xa35a40, wear: 0.6 });
+    use(faces, { surface: 'render', colour: pots, wear: 0.6 });
     for (const s of [-1, 1]) faces.drum([x + (s * wide) / 4, head + 0.08, z], 0.26, [0.09, 0.075], 9, true);
   }
 }

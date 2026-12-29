@@ -18,7 +18,7 @@ const SPARE = 0.35, // metres past the edge of an opening within which a thing i
 
 /**
  * @param {{ x: number, y: number, z: number, w: number, h: number, nx: number, ny?: number, nz: number }} opening Its middle, breadth and height, metres, and the way into the room, a unit.
- * @param {THREE.Box3} box Round a thing, in the same frame. @param {{ x: number, y: number, z: number }} to Towards the light, a unit.
+ * @param {THREE.Box3} box Round a thing, in the same frame, from `min` to `max`. @param {{ x: number, y: number, z: number }} to Towards the light, a unit.
  * @returns {boolean} Whether light that comes in by the opening may fall on something of the box: never false where it does.
  */
 export function isLitBy({ x, y, z, w, h, nx, ny = 0, nz }, { min, max }, to) {

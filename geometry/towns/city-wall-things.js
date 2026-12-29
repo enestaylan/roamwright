@@ -62,7 +62,7 @@ function cables({ walls, dress }, length, v, chance) {
 
 /**
  * A dish for the television on its arm, looking up and to one side.
- * @param {import('./city-window.js').HouseWork} work The front's frame set. @param {number} u Metres along it. @param {number} v And up, its middle.
+ * @param {import('./city-window.js').HouseWork} work The front's frame set: its `walls`, and `dress`, of which the seed is read. @param {number} u Metres along it. @param {number} v And up, its middle.
  */
 export function hangDish({ walls, dress }, u, v) {
   walls.use(SURFACE.metal, ZINC, 0.5, dress.seed);

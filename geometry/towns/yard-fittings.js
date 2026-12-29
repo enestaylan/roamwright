@@ -18,7 +18,32 @@ import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
 const STEEL = 0x8b8f90,
-  LINEN = [0xe8e6e0, 0xdcdfe4, 0x5f7d9c, 0xb9474a, 0xd8c08a, 0x3d4654, 0x9db59a, 0xc98a9a];
+  LINEN = [0xe8e6e0, 0xdcdfe4, 0x5f7d9c, 0xb9474a, 0xd8c08a, 0x3d4654, 0x9db59a, 0xc98a9a],
+  // what they are made of besides the colours each is asked for in
+  STUFF = Object.freeze({
+    trodden: 0x6f5b42,
+    deck: 0x8c6f4d,
+    yellow: 0xe0a52a,
+    spring: 0x33373a,
+    beak: 0xd2562a,
+    sand: 0xc9b083,
+    boards: 0x86694a,
+    post: 0x6a7a72,
+    line: 0xa9a9a2,
+    concrete: 0xaaa59a,
+    paving: 0xc4bfb2,
+    iron: 0x7d8183,
+    zinc: 0xa9adad,
+    slot: 0x2b2d2f,
+    bin: 0x8a9094,
+    lid: 0x24282a,
+    rail: 0x8b8f90,
+    plate: 0xf1efe8,
+    number: 0x20262b,
+    legs: 0x6d7174,
+    beam: 0x5a5f58,
+    papers: [0xeae6da, 0xd9c14a, 0xc9574a],
+  });
 
 const pipe = (faces, from, to, thick, sides = 8) => {
   const way = to.map((n, k) => n - from[k]),
@@ -46,7 +71,7 @@ export const YARD_FITTINGS = Object.freeze({
       faces.use(SURFACE.paint, C(seat), 0.5);
       faces.slab([u - 0.26, u + 0.26], [v - 0.035, v], [out - 0.1, out + 0.1], SIDE.all);
       // trodden hollow under it
-      faces.use(SURFACE.soil, C(0x6f5b42), 0.8);
+      faces.use(SURFACE.soil, C(STUFF.trodden), 0.8);
       faces.slab([u - 0.4, u + 0.4], [0, 0.012], [-0.3, 0.3], SIDE.top);
     }
   },
@@ -65,7 +90,7 @@ export const YARD_FITTINGS = Object.freeze({
       pipe(faces, [deck[0] - 0.62, 0, out], [deck[0], high, out], 0.024);
     }
     for (let v = 0.24; v < high; v += 0.24) pipe(faces, [deck[0] - 0.62 * (1 - v / high), v, -0.28], [deck[0] - 0.62 * (1 - v / high), v, 0.28], 0.016, 6); // prettier-ignore
-    faces.use(SURFACE.wood, C(0x8c6f4d), 0.6);
+    faces.use(SURFACE.wood, C(STUFF.deck), 0.6);
     faces.slab(deck, [high - 0.05, high], [-0.27, 0.27], SIDE.all);
     // the chute: down steeply and level at its foot, its rims turned up
     const line = [[deck[1], high], [deck[1] + 0.25, high - 0.1], [foot - 0.75, 0.42], [foot - 0.35, 0.27], [foot, 0.24]]; // prettier-ignore
@@ -90,7 +115,7 @@ export const YARD_FITTINGS = Object.freeze({
   seesaw(faces, { long = 3, colour = 0x3a7a4c }) {
     const lean = 0.19,
       at = (u, up) => [u * Math.cos(lean) - up * Math.sin(lean), 0.52 + u * Math.sin(lean) + up * Math.cos(lean), 0];
-    painted(faces, 0xe0a52a);
+    painted(faces, STUFF.yellow);
     for (const out of [-0.18, 0.18]) pipe(faces, [0, 0.52, 0], [0, -0.1, out], 0.035);
     pipe(faces, [0, 0.52, -0.16], [0, 0.52, 0.16], 0.04);
     painted(faces, colour);
@@ -106,7 +131,7 @@ export const YARD_FITTINGS = Object.freeze({
   },
   /** A beast to ride on a coiled spring, its body two boards cut round. */
   rider(faces, { colour = 0xe9b52c }) {
-    faces.use(SURFACE.metal, C(0x33373a), 0.5);
+    faces.use(SURFACE.metal, C(STUFF.spring), 0.5);
     for (let i = 0; i < 26; i++) {
       const point = k => [Math.cos(k * 1.15) * 0.085, 0.02 + k * 0.0145, Math.sin(k * 1.15) * 0.085];
       faces.bar(point(i), point(i + 1), 0.013);
@@ -116,18 +141,18 @@ export const YARD_FITTINGS = Object.freeze({
     round(0, 0.6, 0.22, 0.09);
     round(0.24, 0.84, 0.13, 0.08);
     round(-0.2, 0.66, 0.12, 0.075);
-    faces.use(SURFACE.paint, C(0xd2562a), 0.2);
+    faces.use(SURFACE.paint, C(STUFF.beak), 0.2);
     round(0.39, 0.82, 0.05, 0.05);
-    painted(faces, 0x33373a);
+    painted(faces, STUFF.spring);
     pipe(faces, [0.13, 0.8, -0.2], [0.13, 0.8, 0.2], 0.014, 6);
     pipe(faces, [0.05, 0.44, -0.2], [0.05, 0.44, 0.2], 0.014, 6);
   },
   /** Sand within a frame of old boards one can sit on; `wide` each way. */
   sandpit(faces, { wide = 3 }) {
     const half = wide / 2;
-    faces.use(SURFACE.soil, C(0xc9b083), 0.25);
+    faces.use(SURFACE.soil, C(STUFF.sand), 0.25);
     faces.slab([-half, half], [-0.05, 0.1], [-half, half], SIDE.top);
-    faces.use(SURFACE.wood, C(0x86694a), 0.7);
+    faces.use(SURFACE.wood, C(STUFF.boards), 0.7);
     for (const s of [-1, 1]) {
       faces.slab([-half - 0.12, half + 0.12], [-0.1, 0.25], [s * half - 0.1, s * half + 0.1], SIDE.all);
       faces.slab([s * half - 0.1, s * half + 0.1], [-0.1, 0.24], [-half, half], SIDE.all);
@@ -137,14 +162,14 @@ export const YARD_FITTINGS = Object.freeze({
   clothesLines(faces, { long = 5, washing = 0.6, pick }) {
     const random = mulberry32(Math.floor(pick * 9973) + 29),
       high = 1.85;
-    painted(faces, 0x6a7a72, 0.6);
+    painted(faces, STUFF.post, 0.6);
     for (const u of [-long / 2, long / 2]) {
       pipe(faces, [u, -0.2, 0], [u, high, 0], 0.03);
       pipe(faces, [u, high - 0.04, -0.6], [u, high - 0.04, 0.6], 0.02, 6);
     }
     for (const out of [-0.55, -0.2, 0.2, 0.55]) {
       const sag = u => high - 0.04 - 0.07 * (1 - (2 * u / long) ** 2); // prettier-ignore
-      faces.use(SURFACE.metal, C(0xa9a9a2), 0.3);
+      faces.use(SURFACE.metal, C(STUFF.line), 0.3);
       for (let i = 0; i < 6; i++) {
         const [a, b] = [i, i + 1].map(k => -long / 2 + (long * k) / 6);
         faces.bar([a, sag(a), out], [b, sag(b), out], 0.003);
@@ -171,32 +196,32 @@ export const YARD_FITTINGS = Object.freeze({
   stairDoor(faces, { flats = 8, wide = 1.8, up = 2.4, pick = 0.5 }) {
     const random = mulberry32(Math.floor(pick * 1e6) + 83),
       half = wide / 2 + 0.3;
-    faces.use(SURFACE.concrete, C(0xaaa59a), 0.6);
+    faces.use(SURFACE.concrete, C(STUFF.concrete), 0.6);
     faces.slab([-half, half], [-0.4, -0.03], [-0.05, 1.05], SIDE.all);
-    faces.use(SURFACE.concrete, C(0xc4bfb2), 0.55);
+    faces.use(SURFACE.concrete, C(STUFF.paving), 0.55);
     faces.slab([-half - 0.1, half + 0.1], [up, up + 0.11], [-0.05, 1.1], SIDE.all);
-    faces.use(SURFACE.metal, C(0x7d8183), 0.5);
+    faces.use(SURFACE.metal, C(STUFF.iron), 0.5);
     faces.slab([-half - 0.12, half + 0.12], [up + 0.07, up + 0.14], [1.08, 1.12], SIDE.all); // the sheet round its edge
     faces.use(SURFACE.lamp, [0.95, 0.86, 0.68], 0.25);
     faces.drum([0, up - 0.07, 0.45], 0.08, [0.09, 0.12], 12, true);
     // the bells, a steel plate with a button to each
     const rows = Math.ceil(flats / 2),
       right = wide / 2 + 0.24;
-    faces.use(SURFACE.metal, C(0xa9adad), 0.35, GLOSS);
+    faces.use(SURFACE.metal, C(STUFF.zinc), 0.35, GLOSS);
     faces.slab([right - 0.08, right + 0.08], [1.25, 1.42 + rows * 0.045], [0, 0.02], SIDE.all);
-    faces.use(SURFACE.paint, C(0x2b2d2f), 0.2);
+    faces.use(SURFACE.paint, C(STUFF.slot), 0.2);
     for (let i = 0; i < flats; i++) faces.slab([right - 0.055 + (i % 2) * 0.075, right - 0.02 + (i % 2) * 0.075], [1.28 + Math.floor(i / 2) * 0.045, 1.305 + Math.floor(i / 2) * 0.045], [0.02, 0.026], SIDE.noBack); // prettier-ignore
     // the letter boxes, some with a paper in their slot
     const columns = Math.ceil(flats / 3),
       left = -wide / 2 - 0.22 - columns * 0.3;
     for (let i = 0; i < flats; i++) {
       const [u, v] = [left + (i % columns) * 0.3, 1.02 + Math.floor(i / columns) * 0.24];
-      painted(faces, 0x8a9094, 0.35 + 0.4 * random());
+      painted(faces, STUFF.bin, 0.35 + 0.4 * random());
       faces.slab([u, u + 0.285], [v, v + 0.225], [0, 0.13], SIDE.all);
-      faces.use(SURFACE.paint, C(0x24282a), 0.2);
+      faces.use(SURFACE.paint, C(STUFF.lid), 0.2);
       faces.slab([u + 0.05, u + 0.235], [v + 0.16, v + 0.178], [0.13, 0.133], SIDE.noBack);
       if (random() < 0.3) {
-        faces.use(SURFACE.paint, C([0xeae6da, 0xd9c14a, 0xc9574a][Math.floor(random() * 3)]), 0.2);
+        faces.use(SURFACE.paint, C(STUFF.papers[Math.floor(random() * 3)]), 0.2);
         faces.slab([u + 0.07, u + 0.2], [v + 0.165, v + 0.173], [0.1, 0.19], SIDE.all);
       }
     }
@@ -225,11 +250,11 @@ export const YARD_FITTINGS = Object.freeze({
         faces.face([at(u0, k + 1), at(u1, k + 1), at(u0, k), at(u1, k)], null, [looks(k + 1), looks(k + 1), looks(k), looks(k)]);
     }
     const post = wide / 2 + 0.75;
-    painted(faces, 0x8b8f90, 0.45);
+    painted(faces, STUFF.rail, 0.45);
     pipe(faces, [post, -0.3, 0], [post, 2.3, 0], 0.03);
-    faces.use(SURFACE.paint, C(0xf1efe8), 0.4);
+    faces.use(SURFACE.paint, C(STUFF.plate), 0.4);
     faces.slab([post - 0.3, post + 0.3], [1.72, 2.26], [0.03, 0.045], SIDE.all);
-    faces.use(SURFACE.paint, C(0x20262b), 0.25);
+    faces.use(SURFACE.paint, C(STUFF.number), 0.25);
     lines.forEach((text, i) => {
       const size = Math.min(0.15, 0.5 / textWidth(text));
       layWriting(faces, text, { u: post - (textWidth(text) * size) / 2, v: 2.06 - i * 0.22, high: size, out: 0.048 });
@@ -242,7 +267,7 @@ export const YARD_FITTINGS = Object.freeze({
       foot = depth ? 0 : 1.05,
       out = depth ?? 0.055;
     if (!depth) {
-      painted(faces, 0x6d7174, 0.5);
+      painted(faces, STUFF.legs, 0.5);
       for (const u of [-wide / 2 + 0.08, wide / 2 - 0.08]) pipe(faces, [u, -0.3, 0], [u, foot + high + 0.05, 0], 0.028);
     }
     faces.use(SURFACE.paint, C(colour), 0.35);
@@ -260,7 +285,7 @@ export const YARD_FITTINGS = Object.freeze({
   },
   /** The beam one hangs a carpet over to beat it, with one left on it where `carpet` gives its colour. */
   carpetBeam(faces, { wide = 1.9, carpet = null }) {
-    painted(faces, 0x5a5f58, 0.7);
+    painted(faces, STUFF.beam, 0.7);
     for (const u of [-wide / 2, wide / 2]) pipe(faces, [u, -0.2, 0], [u, 1.55, 0], 0.03);
     pipe(faces, [-wide / 2, 1.55, 0], [wide / 2, 1.55, 0], 0.032);
     if (carpet === null) return;
