@@ -21,6 +21,7 @@ import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
+import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { layBarrelRoof } from './barrel-roof.js';
 import { openTop } from './building-solids.js';
@@ -150,7 +151,7 @@ export function buildOutside(building) {
     painted = new CityFaces(),
     panes = [],
     last = storeys.length - 1,
-    hasPitches = roof.kind === 'pitched' || roof.kind === 'barrel' || roof.kind === 'gable',
+    hasPitches = ['pitched', 'gabled', 'barrel'].includes(roof.kind),
     isSloped = roof.kind === 'sloped',
     // a wall ends at the underside of the slope over it
     underRoof = (x, z) => {
@@ -240,20 +241,22 @@ export function buildOutside(building) {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const pitches = i === last && hasPitches ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    const pitches = i === last && hasPitches ? roof.parts : [];
     for (const piece of pitches) {
       if (roof.kind === 'pitched') pitch(faces, piece, { top, roof, within: storey.outline });
-      else {
+      else if (roof.kind === 'gabled') {
+        gabledRoof(faces, piece, { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
+      } else {
         const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3, slab } = roof.ends ?? {};
         use(faces, roof);
         layBarrelRoof(faces, piece, {
           ...roof,
-          ridged: roof.kind === 'gable',
           top,
           ends: { surface: SURFACE[surface], colour: C(colour), wear, seed: stuffSeed({ surface, slab }) },
         });
       }
     }
+    if (pitches.length) faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
     for (const piece of pitches.reduce(

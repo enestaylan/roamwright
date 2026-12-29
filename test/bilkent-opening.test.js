@@ -13,7 +13,7 @@ import { freeBefore } from '../rendering/world/open-ground.js';
 
 const told = campusGround(laidPlans),
   campus = layCountry(told),
-  standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }),
+  standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads),
   [opening] = views;
 
 test('nobody walks, stands or sits before the statue as the campus opens, for half a minute, and then they come', () => {

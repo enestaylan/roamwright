@@ -342,6 +342,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `plantBed` of `geometry/plants/planted-bed.js`: [its smallest example](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything).
 
+## A playground or a children's park in a quarter, a park or a school's yard
+
+`playYardLand` of `geometry/towns/play-yard.js`: [its smallest example](geometry-towns-m-r.md#a-playground-or-a-childrens-park-in-a-quarter-a-park-or-a-schools-yard).
+
 ## A plough or a line of reapers that work a field row by row
 
 `fieldTeamAt` of `motion/towns/field-teams.js`: [its smallest example](motion-towns.md#a-plough-or-a-line-of-reapers-that-work-a-field-row-by-row).
@@ -534,9 +538,9 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPropDig` of `rendering/props/prop-dig.js`: [its smallest example](rendering-props.md#a-street-dug-up-for-repair).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
 
-`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-or-a-glazed-notice-board-for-a-street-a-square-a-park-or-a-campus).
+`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-niche-for-a-houses-bins-or-a-roof-over-parked-cars-for-a-street-a-square-a-park-or-a-campus).
 
 ## A street that climbs a hill in steps
 
@@ -545,6 +549,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A swarm of lights that gathers from many places and goes out in one
 
 `createDrawnLights` of `rendering/light/drawn-lights.js`: [its smallest example](rendering-light.md#a-swarm-of-lights-that-gathers-from-many-places-and-goes-out-in-one).
+
+## A tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights
+
+`playCourt` of `geometry/towns/play-court.js`: [its smallest example](geometry-towns-m-r.md#a-tennis-court-a-basketball-court-or-a-pitch-out-of-doors-with-its-fence-net-and-floodlights).
 
 ## A tent of canvas to go into, a soldier's or an officer's
 
@@ -841,6 +849,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Carts, riders and walkers who travel the roads between towns
 
 `createRoadTrafficRenderer` of `rendering/vehicles/road-traffic.js`: [its smallest example](rendering-vehicles.md#carts-riders-and-walkers-who-travel-the-roads-between-towns).
+
+## Children who run about and play in a yard, a park or a street
+
+`createTagGame` of `motion/towns/tag-game.js`: [its smallest example](motion-towns.md#children-who-run-about-and-play-in-a-yard-a-park-or-a-street).
 
 ## City walls so thick that people walk along their tops, with great gatehouses
 

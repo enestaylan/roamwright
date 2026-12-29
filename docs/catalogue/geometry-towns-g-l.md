@@ -102,6 +102,25 @@ const frame = { world: (u, v) => [u, -v] },
 buildGangway(into, frame, decks, { x: 2, width: 2.1, profile: [[0, 2], [8, 4], [11, 3]], boards: [0.4, 0.3, 0.2], rail: [0.2, 0.2, 0.2] });
 ```
 
+## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
+
+`buildGlasshouse` of `geometry/towns/glasshouse.js` ([Parts](part.md)). A glasshouse, as a nursery, a park's gardeners or a botanic garden have: one or more gabled spans side by side on a low foot of concrete, with thin bars between the panes, timber or iron at the eaves, the ridges and half-way up, and vents hung at the top that stand open. The frame is faces of the town; the panes are told as panels, which `createSheetGlass` (rendering/towns/sheet-glass.js) draws, so that one sees what grows inside. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGlasshouse, glasshouseBeds } from 'roamwright/geometry/towns/glasshouse.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+
+const faces = new CityFaces(),
+  form = { at: [40, -12], turn: 0.1, spans: 2, long: 28 },
+  { panes, solids } = buildGlasshouse(faces, form),
+  rows = glasshouseBeds(form); // where plants grow in it
+scene.add(cityMesh(faces, kit.outside), createSheetGlass(panes, { uniforms }));
+```
+
+**Gives back:** Its glass, and what one cannot walk through (`addHouses`). **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+
 ## A great domed hall in a town of today
 
 `buildDomedHall` of `geometry/towns/landmark-hall.js` ([Wholes](whole.md)). A great domed hall for a town of today: a square of tall windows, half domes leaning on it from four sides, a ring of small windows under the great dome, and four slender towers with galleries. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -239,6 +258,21 @@ const { kits } = houses.housesFromSpecs([hall]);
 **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
 
 **In `KEEP`:** `title`, `oneStream`, `recipe`, `words`.
+
+## A niche for bins, a roof over parked cars or a kiosk at the edge of a quiet street, and any of a street's things turned to a place
+
+`lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { lookingAt } from 'roamwright/geometry/towns/lane-fittings.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces();
+buildFitting(faces, lookingAt({ kind: 'binNiche', x: 4, z: 2, y: 0, to: [0, 0] })); // open to the street at `to`
+```
+
+**Gives back:** The row with its way, `ax` and `az`. **Shown by:** [bilkent/lojmans/street-things.js](../../examples/bilkent/lojmans/street-things.js).
 
 ## A piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall
 
@@ -478,9 +512,9 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
 
-**In `IRON_FENCES`:** `bed`, `park`, `hoops`.
+**In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 
 ## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
 import { barrelHeight } from '../geometry/premises/barrel-roof.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { planFront } from '../geometry/premises/front-plan.js';
@@ -68,9 +69,7 @@ test('a barrel roof rises over its middle and hangs over its long sides, and wha
 });
 
 test('a gabled roof has a ridge the way it is told, and may lie behind a parapet', () => {
-  near(barrelHeight(5, 10, 2, true), 2);
-  near(barrelHeight(2.5, 10, 2, true), 1);
-  const roof = { kind: 'gable', rise: 2, eave: 0.5, over: 0.2 },
+  const roof = { kind: 'gabled', rise: 2, eave: 0.5, verge: 0.2 },
     along = outsideOf({ roof }),
     across = outsideOf({ roof: { ...roof, along: [0, 1] } });
   near(along[1][1], 5, 0.02);
@@ -78,7 +77,22 @@ test('a gabled roof has a ridge the way it is told, and may lie behind a parapet
   const crown = { kind: 'parapet', high: 2.6 },
     front = { windows: null, crown };
   near(outsideOf({ front, roof })[1][1], 5, 0.02);
-  assert.ok(outsideOf({ front, roof: { ...roof, eave: -0.3, over: -0.3, parapet: true } })[1][1] > 5.5);
+  assert.ok(outsideOf({ front, roof: { ...roof, eave: -0.3, verge: -0.3, parapet: true } })[1][1] > 5.5);
+});
+
+test('a stepped roof carries a visitor on each ridge or vault, across the short side as well', () => {
+  const parts = [[[0, 0], [0, 10], [13, 10], [13, 0]], [[13, 0], [13, 10], [30, 10], [30, 0]]]; // prettier-ignore
+  for (const kind of ['gabled', 'barrel']) {
+    const roof = { kind, parts, rise: 2, along: [0, 1] },
+      plan = readBuilding(house({ roof })),
+      tops = buildingSolids(plan).filter(({ floor, y1 }) => floor && y1 > 4.8);
+    near(outsideOf({ roof })[1][1], 5, 0.02);
+    for (const x of [6.5, 21.5]) {
+      const ridge = tops.find(({ points }) => points.every(([u]) => Math.abs(u - x) < 1.5));
+      assert.ok(ridge && ridge.y1 <= 5);
+      assert.deepEqual(boundsOf(ridge.points.flatMap(([u, v]) => [u, 0, v]))[2], [0, 10]);
+    }
+  }
 });
 
 test('a winding fire stair, bars and solar panels keep to the room they are told', () => {

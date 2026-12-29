@@ -16,7 +16,7 @@
  * @need a building of several storeys whose rooms one walks into, out of a plan as data
  * @module
  */
-import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { readLift, stopsOf, withShafts } from './plan-lifts.js';
@@ -138,10 +138,17 @@ export function readBuilding(plan) {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && (roof.kind ?? 'flat') !== 'flat' && !storeys[i + 1])
+      if (room.rooflights.length && ['pitched', 'gabled', 'barrel'].includes(roof.kind) && !storeys[i + 1])
         throw new TypeError(`${room.where}: a roof light is for a flat roof`);
     }
   });
+  // Keep the order of a span's corners: the two slopes may have different colours.
+  const spans = over.parts ?? [storeys.at(-1).outline];
+  if (roof.kind === 'pitched') over.parts = spans.flatMap(convexParts);
+  if (roof.kind === 'gabled' || roof.kind === 'barrel') {
+    over.parts = spans.map(cleanOutline);
+    if (over.parts.some(part => part.length !== 4)) throw new TypeError(`${who}: each part of a ${roof.kind} roof needs four corners`);
+  }
   const outside = frontsOf({ storeys, front, fronts, cellars }),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
   const stairs = storeys.flatMap(storey =>

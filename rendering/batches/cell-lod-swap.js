@@ -7,7 +7,16 @@
  * @module
  */
 import * as THREE from 'three';
-import { MODE_ALL_FAR, MODE_ALL_IMPOSTOR, MODE_MIXED, TIER_FAR, TIER_IMPOSTOR, TIER_NEAR } from './cell-lod-cell.js';
+import {
+  CASTS_AROUND,
+  CASTS_IN_VIEW,
+  MODE_ALL_FAR,
+  MODE_ALL_IMPOSTOR,
+  MODE_MIXED,
+  TIER_FAR,
+  TIER_IMPOSTOR,
+  TIER_NEAR,
+} from './cell-lod-cell.js';
 import {
   commitMirrorBounds,
   commitShade,
@@ -254,11 +263,11 @@ export function packShadowVisible(lod, batchIndex) {
   for (const inView of [true, false]) {
     for (const cell of members) {
       const at = cell.lod;
-      if (!at?.shadowCount || at.shadowSeen !== inView) continue;
+      if (!at?.shadowCount || (inView && !at.shadowSeen) || (!inView && at.shadowSeen && at.shadowAll)) continue;
       const limit = Math.min(at.activeLimit || at.total, cell.farN),
         source = { matrices: at.sourceMatrix.array };
       for (let k = 0; k < limit; k++) {
-        if (!at.shadowAll && !at.shadowMask[k]) continue;
+        if (!at.shadowAll && !(at.shadowSeen ? at.shadowMask[k] === (inView ? CASTS_IN_VIEW : CASTS_AROUND) : at.shadowMask[k])) continue;
         const to = solid && drawnFar(at, k) ? 1 : 0;
         copyInstance(targets[to], ends[to]++, source, k);
       }

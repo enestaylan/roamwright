@@ -10,8 +10,8 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
 
-/** The campus's own land, metres: laid finely, down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
-export const LAND = { x0: -608, z0: -416, x1: 416, z1: 736 };
+/** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
+export const LAND = { x0: -608, z0: -960, x1: 416, z1: 736 };
 const INNER = 416, // from where on the country's patches lie
   OUTER = 2340, // how far out something may lie
   // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows

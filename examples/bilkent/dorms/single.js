@@ -17,14 +17,14 @@ const FIRST = 3.4, // metres
   PANE = { every: 2.95, width: 1.12, sill: 0.95, head: 2.1, panes: [2, 1], bar: 0.1, frame: RUST, room: 'home', sunk: 0.12 },
   BARRED = { every: 4.4, width: 2.9, sill: 0.45, head: 2.95, panes: [5, 3], bar: 0.055, frame: 0x1b1c1d, room: 'school', sunk: 0.2 },
   TILES = {
-    kind: 'gable',
+    kind: 'gabled',
     rise: 1.7,
     eave: 0.35,
-    over: 0.12,
+    verge: 0.12,
     surface: 'tiles',
     colour: 0xa95540,
     wear: 0.35,
-    ends: { surface: 'render', colour: 0xd9d6cb },
+    gable: { surface: 'render', colour: 0xd9d6cb },
   };
 
 const FRONT = {

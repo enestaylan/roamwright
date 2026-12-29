@@ -49,7 +49,7 @@ const row = (number, at, y, { ink, out }) =>
     fronts: walls.flatMap(({ near, long }) => strips(near, long)),
     roof: {
       // red tiles in three pieces side by side, low behind the parapet, their ridges in line with the row
-      ...{ kind: 'gable', parapet: true, along: [1, 0], rise: 1.5, eave: -0.28, over: 0, surface: 'tiles', colour: 0xb0603f, wear: 0.4 },
+      ...{ kind: 'gabled', parapet: true, along: [1, 0], rise: 1.5, eave: -0.28, verge: 0, surface: 'tiles', colour: 0xb0603f, wear: 0.4 },
       parts: [[0, 6.65, 0], [6.65, 16.1, 3.8], [16.1, 22.8, 0]].map(([x0, x1, z]) => [[x0, -13.7], [x0, z], [x1, z], [x1, -13.7]]), // prettier-ignore
       houses: [[8.4, -6.4], [14.6, -4.2]].map(at => ({ at, wide: 1.1, deep: 0.9, high: 2.5, surface: 'render', colour: 0x8d5a44 })), // prettier-ignore
     },

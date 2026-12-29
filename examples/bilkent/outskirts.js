@@ -18,6 +18,7 @@ import { WAYS_HERE } from './coffee-house/grounds.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
 import { STANDS_FOR } from './dorms/numbers.js';
+import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([...STANDS_FOR, ...WAYS_HERE]);
@@ -27,7 +28,8 @@ export const FINE = [];
 
 const SEEN = 470, // metres from the square, within which one walks beside the kerbs
   EAST = 60, // and so much farther to the east, where the road bends down to the works,
-  SOUTH = 320; // and to the south
+  SOUTH = 320, // to the south,
+  NORTH = 490; // and to the north, where the staff live
 const fine = FINE.map(readMapLine),
   // those that the campus's own roads run into, too: no kerb goes across their mouths
   met = new Set([
@@ -61,7 +63,7 @@ export function roadSheet() {
 }
 /** @returns {number[][][]} The kerbs worked out anew, which takes a second: for `worked.js`. */
 export const workKerbs = () =>
-  roadSurface({ ...SHEET, isFine: (x, z) => x > -SEEN && x < SEEN + EAST && z > -SEEN && z < SEEN + SOUTH }).kerbs;
+  roadSurface({ ...SHEET, isFine: (x, z) => x > -SEEN && x < SEEN + EAST && z > -SEEN - NORTH && z < SEEN + SOUTH }).kerbs;
 
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
@@ -126,7 +128,10 @@ export const cityAreas = () => [
 
 /** @returns {object[]} Courts and pitches, as areas that want a fine ground; those by the dormitories are built in full (`dorms/sports-ground.js`). */
 export const courts = () =>
-  PITCHES.filter(row => !isOfGround(row)).map(({ game, line }) => ({ ...COURTS[game], points: readMapLine(line) }));
+  PITCHES.filter(row => !isOfGround(row) && !isTennis(readMapLine(row.line)[0])).map(({ game, line }) => ({
+    ...COURTS[game],
+    points: readMapLine(line),
+  }));
 
 /**
  * @param {(x: number, z: number) => number} heightAt The bare land.

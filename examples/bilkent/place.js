@@ -29,6 +29,12 @@ export const views = [
   { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5 },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
   { name: 'dormitories', eye: [-178, 1.7, 632], look: [-196, 6, 604], hour: 10 },
+  // the staff's quarter in its wood, its courts, its children's park, the slope with its glasshouse
+  { name: 'quarter', eye: [115, 85, -435], look: [178, 0, -700], hour: 10, fly: true },
+  { name: 'tennis', eye: [118, 1.7, -615], look: [150, 2, -650], hour: 16 },
+  { name: 'playground', eye: [77, 1.7, -708], look: [60, 1.5, -712], hour: 11 },
+  { name: 'glasshouse', eye: [286, 1.7, -418], look: [272, 2.5, -430], hour: 10 },
+  { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16 },
 ];
 
 /**
@@ -40,6 +46,15 @@ export const spots = {
   'man-economics': { x: 1.4, z: 118.9, yaw: -1.3, free: 2.1 }, // on the wide paving that leads to the west door of A, clear of the stairs and of the way to T
   'man-rectorate': { x: 90.5, z: -229, yaw: 1, free: 2.1 }, // on the paving six metres before the revolving doors of EA, aside of the way to them
   'statue-man': { place: 'statue-man', x: -33.4, z: 25, yaw: 2.5, free: 2.1 },
+};
+
+// what is told of a house that is not walked into
+const TOLD = {
+  Anaokulu:
+    'The kindergarten under the staff’s quarter: a long house with a red roof, its yard with slides and huts beside the glasshouse.',
+  Sera: 'The glasshouse under the slope: white bars, propped vents and roses along its foot.',
+  'Müzik ve Bale Okulu': 'The school of music and ballet, among the houses of the staff.',
+  'Ahmed Adnan Saygun Araştırma Merkezi': 'The hall against the school of music, where its pupils give their concerts.',
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
@@ -58,6 +73,7 @@ const buildings = [...HOUSES, ...PLAIN]
       kind: 'landmark',
       reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
       ...(AROUND.are.test(name) && { far: AROUND.far }),
+      ...(TOLD[name] && { desc: TOLD[name] }),
       ...BUILDINGS[file]?.place,
     };
   });
@@ -90,5 +106,30 @@ export const places = [
   { name: 'Basketball courts', x: -487, z: 692, reach: 22, kind: 'landmark' },
   { name: 'Tennis courts', x: -446, z: 693, reach: 17, kind: 'landmark' },
   { name: 'Indoor tennis', x: -416, z: 697, reach: 17, kind: 'landmark' },
+  {
+    name: 'Merkez Lojmanlar',
+    x: 122,
+    z: -760,
+    reach: 60,
+    kind: 'district',
+    desc: 'The staff’s quarter: houses of three and four storeys under red roofs, deep in their wood on the hill north of the campus.',
+  },
+  {
+    name: 'Merkez Lojmanlar Çocuk Parkı',
+    x: 60,
+    z: -709,
+    reach: 12,
+    kind: 'district',
+    desc: 'The children’s park of the staff’s quarter: a climbing frame, a toy house and benches under the pines.',
+  },
+  { name: 'Tenis Kortları', x: 147, z: -643, reach: 18, kind: 'district', desc: 'Two red courts among the houses of the staff.' },
+  {
+    name: 'Sera Otoparkı',
+    x: 298,
+    z: -570,
+    reach: 45,
+    kind: 'district',
+    desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
+  },
   ...buildings,
 ];

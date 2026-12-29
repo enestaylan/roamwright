@@ -7,6 +7,9 @@ import { doorsHere } from '../examples/bilkent/dorms/life.js';
 import { buildSportsGround } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
+import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
+import { buildSchool } from '../examples/bilkent/lojmans/school.js';
+import { buildSlope } from '../examples/bilkent/lojmans/slope.js';
 import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
@@ -23,6 +26,8 @@ import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
+import { buildInSquares } from '../geometry/towns/furnished-ways.js';
+import { buildPlayYard } from '../geometry/towns/play-yard.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { housePosts } from '../motion/towns/house-people.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
@@ -31,7 +36,7 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  CAMPUS = { x0: -550, z0: -345, x1: 320, z1: 690 },
+  CAMPUS = { x0: -550, z0: -960, x1: 330, z1: 690 },
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -130,15 +135,19 @@ function drawOutside() {
   const things = new CityFaces();
   buildThings(things, campus.heightAt);
   buildSportsGround(things, campus.heightAt);
+  buildSchool(things, campus.heightAt);
+  buildSlope(things, campus.heightAt);
+  buildPlayYard(things, PLAYGROUND, { groundAt: campus.heightAt, bareAt: campus.heightAt });
   outside.add(things, 'thing');
 
-  const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }),
-    parts = campusOutdoors(
-      campus.heightAt,
-      startRoads(campus.heightAt, () => []),
-      told.flights,
-      standing.blocks,
-    );
+  const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads);
+  for (const square of buildInSquares(standing.furnished, { heightAt: campus.heightAt })) outside.add(square, 'thing');
+  const parts = campusOutdoors(
+    campus.heightAt,
+    startRoads(campus.heightAt, () => []),
+    told.flights,
+    standing.blocks,
+  );
 
   return { campus, outside, parts, standing: standing.blocks };
 }

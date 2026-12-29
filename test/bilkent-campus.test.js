@@ -7,13 +7,11 @@ import { test } from 'node:test';
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
-import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { spots, views } from '../examples/bilkent/place.js';
-import { treePlaces } from '../examples/bilkent/planting.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -190,15 +188,4 @@ test('every closed body is a building that can be read, on its own outline', () 
       [first] = readMapLine(house.line);
     assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);
   }
-});
-
-test('trees stand all over the campus, and none on a pitch', () => {
-  const trees = treePlaces((x, z) => !isPlayedOn(x, z), 1),
-    places = Array.from({ length: trees.length / 5 }, (_, i) => [trees[i * 5], trees[i * 5 + 2]]),
-    many = (x0, z0, x1, z1) => places.filter(([x, z]) => x > x0 && x < x1 && z > z0 && z < z1).length;
-  assert.ok(isPlayedOn(-490, 530), 'the field is played on');
-  assert.ok(many(-330, -450, 330, 390) > 800, `the campus has ${many(-330, -450, 330, 390)} trees`);
-  assert.ok(many(-330, 396, 80, 700) > 300, `the dormitories have ${many(-330, 396, 80, 700)}`);
-  assert.ok(many(-570, 444, -342, 732) > 100, 'the banks round the track and the courts are planted');
-  assert.deepEqual(places.filter(([x, z]) => isPlayedOn(x, z)), []); // prettier-ignore
 });

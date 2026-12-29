@@ -45,7 +45,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
     chance = mulberry32(seed * 6101 + 5),
     bareSides = bare.map(point => nearestSide(outline, point).side),
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
-    eave = roof.kind === 'flat' ? 0 : roof.eave * 0.85,
+    eave = ['pitched', 'gabled', 'barrel'].includes(roof.kind) ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
   for (const front of fronts) {
     const { from, to, holes, levels, storeys: own } = front,

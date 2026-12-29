@@ -25,6 +25,7 @@ import { C } from '../builder/primitives.js';
 import { buildPlainHouse } from '../towns/plain-house.js';
 import { buildOutside } from './building-outside.js';
 import { readBuilding } from './building-plan.js';
+import { buildShutDoor } from './shut-doors.js';
 
 const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the walls
   JOB = 'closed houses',
@@ -99,12 +100,25 @@ function joined(bodies) {
   return { ...all, faces, sphere: sphereOf(all.position) };
 }
 
+// The case and the leaves of its doors, before the pane that `buildOutside` hangs in each.
+function shutDoors(faces, { fronts }) {
+  for (const { from, to, words, holes, number = 0 } of fronts)
+    for (const hole of holes) {
+      if (hole.kind !== 'door' || hole.door.kind === 'open') continue;
+      const { leaves, look } = hole.door;
+      faces.place(wallFrame(from, to, 0).frame);
+      faces.seed = (number * 17 + 5) & 255;
+      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, wall: words.wall });
+    }
+}
+
 function closedHouse(plan) {
   const building = readBuilding(plan),
     { name, at, y, turn, outline, base, top } = building,
     { faces, painted } = buildOutside(building),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   line(faces, building);
+  shutDoors(faces, building);
   return {
     walls: setDown(faces.parts(), building),
     panes: painted.faces ? setDown(painted.parts(), building) : null,
