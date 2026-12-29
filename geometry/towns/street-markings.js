@@ -138,9 +138,9 @@ export function markStreet(faces, leg, { heightAt, seed = 0, drive = 'right', sk
     paint = painterOf(faces, leg, heightAt, sky),
     [begin, end] = linesOf(leg);
   if (surface === 'asphalt') {
-    faces.use(SURFACE.marking, leg.centre === 'double' ? MARKINGS.yellow : MARKINGS.white, 0.35 + random() * 0.3, 1);
+    faces.use(SURFACE.marking, leg.centre === 'double' ? MARKINGS.yellow : MARKINGS.white, 0.35 + random() * 0.3, 0);
     if (end - begin > 6) paintLines(paint, leg, begin, end);
-    faces.use(SURFACE.marking, MARKINGS.white, 0.3 + random() * 0.4, 2);
+    faces.use(SURFACE.marking, MARKINGS.white, 0.3 + random() * 0.4, 0);
     paintBays(paint, leg);
     crossings.forEach((span, i) => span && paintCrossing(paint, leg, i, drive));
   }

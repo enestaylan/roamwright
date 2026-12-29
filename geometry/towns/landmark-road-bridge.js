@@ -140,7 +140,7 @@ export function buildRoadBridge(spec, options = {}) {
     for (const rail of [-2.42, -0.98, 0.98, 2.42]) strip(SURFACE.metal, STEEL, [0.035, rail + 0.04], [0.035, rail - 0.04], 0.1);
 
   if (!isFar) {
-    walls.use(SURFACE.marking, [0.8, 0.8, 0.76], 0.6);
+    walls.use(SURFACE.marking, [0.8, 0.8, 0.76], 0.6, 0);
     const lanes = Math.max(1, Math.round((road - track - 0.4) / LANE));
     for (const side of [1, -1])
       for (let lane = trams ? 1 : 0; lane < lanes; lane++) {

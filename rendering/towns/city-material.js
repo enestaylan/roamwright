@@ -98,9 +98,9 @@ export function darkMap() {
 }
 
 /**
- * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, for `setts` of the seeds 4 to 7: one row for each seed. A row changes what it names and has the rest from here.
+ * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or six-sided pavers, for `setts` of the seeds 4 to 7: one row for each seed. A row changes what it names and has the rest from here.
  *
- * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings', trim: number, length: number, moss: number }}
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons', trim: number, length: number, moss: number }}
  */
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
@@ -115,12 +115,12 @@ export const SETT_FANS = Object.freeze({
   band: 0.35, // the breadth of such a band, metres
   pale: 1.12, // how much lighter its stone is than the setts
   rosy: 0.4, // warmth of the strips flanking the centre course, 0 to 1
-  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin
+  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad
   trim: 0.22, // each flank as a share of the full band width, 0 to less than half
   length: 0.65, // approximate length of a stone in the centre course, metres
   moss: 0, // growth between stones on worn ground, 0 to 1
 });
-const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3 },
+const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3, hexagons: 4 },
   FANS = 4; // the seeds that name one
 
 /**
