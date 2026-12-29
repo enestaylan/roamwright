@@ -219,6 +219,9 @@ test('the AO pass uses bounded horizon taps with 4x4 Bayer rotation, distance gu
   assert.match(occlusionShader(), /if \(dist < 90\.0\)/);
   assert.match(occlusionShader(), /const float RING\[8\]/);
   assert.match(occlusionShader(), /sinBias/);
+  // what lies further off than the taps reach on the screen does not shade: an arm held before the chest leaves no smear beside it
+  assert.match(occlusionShader(), /near = min\(rad, reach\)/);
+  assert.equal(occlusionShader().match(/1\.0 - smoothstep\(near, near \* 2\.0, len\)/g).length, 2);
   assert.match(AO_BLUR_FS, /if \(z0 >= 240\.0\)/, 'bilateral AO blur early-outs on sky pixels');
   assert.match(AO_BLUR_FS, /exp2\(/, 'bilateral AO blur uses safe squared exponential weights');
   assert.match(AO_BLUR_FS, /gl_FragColor = vec4\(aoS \/ wS, z0, 0\.0, 1\.0\)/, 'bilateral AO blur keeps exact linear depth in .g');

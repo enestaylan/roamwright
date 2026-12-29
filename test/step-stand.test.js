@@ -74,6 +74,7 @@ test('people sit on its steps, by parties, each on their own step and looking ou
   assert.ok(sat.length > 80 && sat.length < stand.seats({ taken: 1, seed: 3 }).length);
   for (const { x, y, z, yaw, perch } of sat) {
     assert.ok(Math.abs(ground.heightAt(x, z) - y) < 1e-6, `${x}, ${z}`);
-    assert.ok(Math.abs(ground.heightAt(x, z + 0.45) - (y - perch)) < 1e-6 && Math.abs(yaw) < 0.3);
+    assert.ok(Math.abs(ground.heightAt(x, z + 0.45) - (y - perch)) < 1e-6 && Math.abs(yaw) < 0.66);
   }
+  for (const what of ['yaw', 'role', 'at']) assert.ok(new Set(sat.map(one => one[what])).size > 1, `all alike in ${what}`);
 });

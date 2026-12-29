@@ -13,18 +13,7 @@
  * @need a page that comes back when the graphics card has dropped it
  * @module
  */
-import { CHOICES, presetOf } from './quality-store.js';
-
-/**
- * Returns the next lower quality preset in `levels`, or the lowest if already at the bottom; from a level of a ladder, the preset it stands on.
- *
- * @param {string} name Current quality level name.
- * @param {ReadonlyArray<string>} [levels=CHOICES] Ordered preset names from lowest to highest.
- * @returns {string}
- */
-export function lowerQualityLevel(name, levels = CHOICES) {
-  return levels.includes(name) ? levels[Math.max(0, levels.indexOf(name) - 1)] : presetOf(name);
-}
+import { CHOICES, lowerQualityLevel } from './quality-store.js';
 
 /**
  * Watches a WebGL canvas for `webglcontextlost` and schedules automatic recovery.

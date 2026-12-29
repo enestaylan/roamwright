@@ -65,8 +65,8 @@ test('an ironed shirt says so to its material, and is cut as any other', () => {
 });
 
 test('square shoulders stand higher at their ends, and the hands hang where they hung', () => {
-  const square = bodyOf({ proportions: { square: 0.03 } }),
-    common = bodyOf({ proportions: { square: 0 } }),
+  const square = bodyOf({ proportions: { square: 1.75 } }),
+    common = bodyOf({ proportions: { square: 1 } }),
     heightAt = ({ position }, from, to) => {
       let most = 0;
       for (let i = 0; i < position.length; i += 3)

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { farNet } from '../geometry/people/far-face.js';
 import { hangBeard } from '../geometry/people/far-beard.js';
-import { beardOutline, growMoustache } from '../geometry/people/facial-hair.js';
+import { beardOutline } from '../geometry/people/beard-outline.js';
+import { growShapedBeard } from '../geometry/people/facial-hair.js';
+import { growMoustache } from '../geometry/people/moustache.js';
 import { BEARDS, beard, hairlineAt } from '../geometry/people/hair-cuts.js';
 import { FleshMesh, STRANDS } from '../geometry/people/flesh-mesh.js';
 import { headMesh } from '../geometry/people/head-mesh.js';
@@ -52,6 +54,11 @@ test('a fade shortens the sides and keeps the top', () => {
   assert.ok(long(70, 30, 0) > 1 && long(70, 30, 0) < plain.long(70, 30, 0));
 });
 
+test('the side the top is combed over to is clipped as high as it is told', () => {
+  const at = over => cutOf({ cut: 'combed', combed: 'left', fade: { from: 98, to: 0, least: 1, sides: 8, over } }).long(60, 60, 0);
+  assert.ok(at(6) < at(34) - 3, `${at(6)} and ${at(34)} mm`);
+});
+
 test('a squared hairline runs level across the brow and turns down at its corners', () => {
   const { line } = cutOf({ cut: 'short', hairline: { square: 1 } }),
     at = degrees => hairlineAt(degrees) + line(degrees);
@@ -77,6 +84,23 @@ test('the side hair is combed to is the person`s own, whichever way the figure i
 test('a sideburn joins a beard to the hair of the temple only where it is asked for', () => {
   const beside = [66, 4, 22];
   assert.ok(beard(...beside, { burns: 1 }) > beard(...beside, {}) + 0.3);
+});
+
+test("a barber's line runs evenly over the cheek, and does not hang through", () => {
+  // how high the beard is half as thick as it gets, along the cheek
+  const lineOf = parts =>
+      Array.from({ length: 21 }, (_, i) => {
+        const at = ((36 + i * 1.4) * Math.PI) / 180;
+        let y = 0;
+        while (y > -90 && beard(80 * Math.sin(at), y, 80 * Math.cos(at), parts) < 0.5) y -= 0.25;
+        return y;
+      }),
+    // how much its steps differ from one to the next
+    unrest = line => line.slice(2).reduce((sum, y, i) => sum + Math.abs(y - 2 * line[i + 1] + line[i]), 0),
+    grown = lineOf({}),
+    cut = lineOf({ even: 1, sag: 0 });
+  assert.ok(unrest(cut) < unrest(grown) * 0.6, `${unrest(cut)} against ${unrest(grown)}`);
+  assert.ok(cut[10] > grown[10] + 3, 'it stands higher in the middle of the cheek');
 });
 
 test('what a beard is behind the ear is told apart from its front', () => {
@@ -119,6 +143,48 @@ test('a moustache is as long, as broad and as high at its tips as it is told', (
   assert.deepEqual([long, tips], [70, 12]);
 });
 
+// Where the hairs lie that something grows, in the face's own millimetres.
+function hairsOf(grow, own, warp = (p, out) => Object.assign(out, p)) {
+  const points = [];
+  let seed = 1;
+  const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+    set = (p, out) => {
+      points.push([p[0], p[1]]);
+      return Object.assign(out, p);
+    },
+    colour = [0.1, 0.1, 0.1];
+  grow({ mesh: new FleshMesh(90000, STRANDS), warp, set, chance, before: new Set() }, { mesh: headMesh() }, { colour, ...own }, own);
+  return points;
+}
+
+test('a combed beard closes to one rounded end, and one that is not hangs side by side', () => {
+  // how much of its breadth is left at its end
+  const kept = close => {
+    const points = hairsOf(growShapedBeard, {
+        long: 90,
+        full: 12,
+        lift: 0.6,
+        bend: 0.7,
+        parts: {},
+        shape: { ...BEARDS.broad.shape, close },
+      }),
+      low = points.reduce((least, [, y]) => Math.min(least, y), 0),
+      breadth = (from, to) => {
+        const there = points.filter(([, y]) => y >= low + from && y < low + to);
+        return there.reduce((sum, [x]) => sum + Math.abs(x), 0) / there.length;
+      };
+    return breadth(0, 25) / breadth(40, 65);
+  };
+  const [closed, open] = [kept(1), kept(0)];
+  assert.ok(closed < open - 0.02, `${closed} and ${open}`);
+});
+
+test('a tall moustache covers the red of the upper lip all across the mouth, and a common one leaves it bare', () => {
+  const overLip = covers =>
+    hairsOf(growMoustache, { long: 60, covers, dense: 3 }).filter(([x, y]) => Math.abs(x) < 16 && y < -66 && y > -76).length;
+  assert.ok(overLip(14) > 2 * overLip(0), `${overLip(14)} and ${overLip(0)} points`);
+});
+
 test('over a smile a moustache rises in one sweep, and does not fold where the skin is drawn up', () => {
   // the skin lifted by 20 mm beside the corners of the mouth, and nowhere else
   const smile = (p, out) => {
@@ -127,23 +193,12 @@ test('over a smile a moustache rises in one sweep, and does not fold where the s
       out[2] = p[2];
       return out;
     },
-    highest = warp => {
-      const mesh = new FleshMesh(24000, STRANDS),
-        points = [];
-      let seed = 1;
-      const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
-        set = (p, out) => {
-          points.push([p[0], p[1]]);
-          return Object.assign(out, p);
-        };
-      growMoustache(
-        { mesh, warp, set, chance, before: new Set() },
-        { mesh: headMesh() },
-        { colour: [0.1, 0.1, 0.1] },
-        { long: 60, wide: 1.4 },
-      );
-      return Math.max(...points.filter(([x]) => Math.abs(x) > 20 && Math.abs(x) < 36).map(([, y]) => y));
-    },
+    highest = warp =>
+      Math.max(
+        ...hairsOf(growMoustache, { long: 60, wide: 1.4 }, warp)
+          .filter(([x]) => Math.abs(x) > 20 && Math.abs(x) < 36)
+          .map(([, y]) => y),
+      ),
     still = highest((p, out) => Object.assign(out, p)),
     risen = highest(smile) - still;
   assert.ok(risen > 2 && risen < 14, `${risen} mm`);

@@ -550,7 +550,7 @@ const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
 const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
 ```
 
-**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -654,7 +654,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uDamp`: how much its ground shows of a day's use when it has not rained, 0 to 1: patches hosed or spilt that have not dried, gum and stains; none unless set; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -838,7 +838,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -905,6 +905,23 @@ await cardDone();
 ```
 
 **Gives back:** `cardBlocks`, `cardDone`, `cardWork`, `timeCard`.
+
+## Labels for goods, tins, jars and boxes, without a picture file
+
+`createLabelSheet` of `rendering/props/label-sheet.js`. The labels of a shop's goods, drawn by code from words and colours on one sheet: made-up brands, prices on a shelf's edge, the skin of a fruit.
+
+```js
+import { createLabelSheet } from 'roamwright/rendering/props/label-sheet.js';
+
+const sheet = createLabelSheet({
+  honey: { title: 'Dere', words: 'Çam balı', ground: 0xf2c14e, ink: 0x3b2412, picture: 'drop' },
+  apple: { skin: [0xb3261e, 0xe0a83a] },
+  price: { price: '24,90' },
+});
+sheet.indexOf('honey'); // 1: the first of a sheet is plain
+```
+
+**Gives back:** The sheet is `across` cells wide and high; cell 0 is plain. **Ends:** `dispose()`.
 
 ## Lamp light on walls as geometry
 
@@ -1174,6 +1191,20 @@ const relief = createNearRelief({ vnoise: createNoise(7).vnoise, hash2: createHa
 
 **Gives back:** The relief at a place over ground of baked height `height`, in metres. `mask` holds how much relief each grid point has (0 to 255) and `normals` three numbers to a point; nought where the ground is not wild or the mask is empty.
 
+## Shelves full of goods in a supermarket or a shop at sixty frames a second
+
+`createGoodsStock` of `rendering/props/goods-stock.js`. The goods of a shop, thousands of them, for a handful of draws. The rows a room's shelves tell (`geometry/props/stock-rows.js`) are blocks whose fronts are painted with goods, all of one room in one draw; within an arm's few lengths of the eye the first of each row stand there as shapes, with a block of the others behind them. Both come from one outline and one sheet of labels, so that nothing changes as one comes near.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+
+const stock = createGoodsStock({ labels: { honey: { title: 'Dere', words: 'Çam balı', ground: 0xf2c14e } } }),
+  kit = createWalkInKit({ mirrored: skyTexture, stock }); // the rooms of its buildings are now filled by it
+```
+
+**Gives back:** `dress` is told those materials once a kit has made them read a room's light. `stand` gives a set of rows: its `mesh`, drawn in the frame `matrix` leaves them in; `corners`, where and how their light is asked; `light(sky, lamp)`, told what came of it; `dispose`. `near` is the group of the shapes, in the world's frame, and `world` leads there from the frame of the mesh. **Ends:** `dispose()`.
+
 ## Small jobs done in what a frame has to spare
 
 `createFrameBudget` of `runtime/frames/frame-budget.js`. Shares what a frame has to spare among jobs that would rather be done now than later: uploads, small builds, detail near the eye. Each asks before it runs, and is refused when the frame is full.
@@ -1296,6 +1327,19 @@ import { paintPersonTexturesBy, personTexturesPainted } from 'roamwright/renderi
 
 paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it out, and the page paints them
 await personTexturesPainted();
+```
+
+## The height one stands at on bridges, quays and stairs over the ground
+
+`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+
+const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+heightAt(1, -2); // 3
 ```
 
 ## The heights of paths between counted flights of steps
@@ -1478,6 +1522,18 @@ const random = mulberry32(7),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
 
+## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
+
+`formShape` of `geometry/props/stock-forms.js`. The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted front that stands for a whole row of them farther off (`rendering/props/goods-stock.js`), so that nothing changes its shape as one comes near.
+
+```js
+import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
+
+const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
+```
+
+**Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
+
 ## The texture of a soft round light
 
 `createLightPoolTexture` of `rendering/light/light-pool-texture.js`. The picture of a soft round light: white, and clearer from its middle out to its edge. For a pool of lamplight on the ground, a glow in the air, or whatever else is brightest in the middle.
@@ -1605,7 +1661,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js), [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## Whether the page is on a phone, asked once
 

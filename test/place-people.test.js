@@ -42,6 +42,44 @@ test('a day of lessons is full between two of them', () => {
   assert.ok(Math.abs(shareAt([[2, 0], [22, 1]], 0) - 0.5) < 1e-9); // prettier-ignore
 });
 
+test('as the hour empties a place those too many get up and go in, one after another', () => {
+  const people = square({ day: { out: [[12, 1], [12.05, 0.2]], stay: 0.8 } }), // prettier-ignore
+    { out: full, staying } = people.told();
+  let most = 0,
+    before = full;
+  for (let i = 0; i < 3000; i++) {
+    people.update(1 / 30, 12 + i / 30000);
+    if (i % 30) continue;
+    const { out } = people.told();
+    most = Math.max(most, before - out);
+    before = out;
+  }
+  assert.ok(staying > 20, `${staying} of ${full} stayed`);
+  assert.ok(before < 0.45 * full, `${before} of ${full} are left`);
+  assert.ok(most < 0.15 * full, `${most} were gone within a second`);
+});
+
+test('as the hour calls them out a place is full in seconds, and as it ends who walks turns in by the nearest door', () => {
+  const people = square({ day: { out: [[12, 0.1], [12.01, 1], [12.1, 1], [12.11, 0.05]], stay: 0.5 } }), // prettier-ignore
+    out = () => people.told().out,
+    run = (seconds, hour) => {
+      for (let i = 0; i < 30 * seconds; i++) people.update(1 / 30, hour);
+    };
+  run(5, 12);
+  const few = out();
+  run(20, 12.05);
+  const many = out();
+  assert.ok(few < 20 && many > 80, `${few}, and 20 seconds later ${many}`);
+  const before = people.figures.map(({ ax, az }) => [ax, az]);
+  people.update(1 / 30, 12.15);
+  assert.ok(
+    people.figures.every(({ ax, az }, i) => Math.hypot(ax - before[i][0], az - before[i][1]) < 0.2 || people.figures[i].out === 0),
+    'nobody jumps as they turn',
+  );
+  run(35, 12.15);
+  assert.ok(out() < 0.25 * many, `${out()} of ${many} are left`);
+});
+
 test('people come, stay and go by the hour, and nobody jumps or walks through another', () => {
   const people = square(),
     was = people.figures.map(({ ax, az }) => [ax, az, 0]);
@@ -117,4 +155,14 @@ test('the same seed gives the same people, and a place without two doors is refu
   const at = people => people.figures.map(({ ax, az }) => [ax, az]);
   assert.deepEqual(at(square()), at(square()));
   assert.throws(() => square({ doors: [] }), /two or more/);
+});
+
+test('those who sit on an edge that rises sit higher the farther along it they are', () => {
+  const rows = rowAlong({ line: [[0, 0], [10, 0]], y: [0.2, 1.2], perch: [0.4, 0.6], seed: 4 }), // prettier-ignore
+    spots = rows.flatMap(row => row.spots.map(spot => ({ ...row, ...spot })));
+  assert.ok(spots.length > 5);
+  for (const { x, y, perch } of spots) {
+    assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
+    assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
+  }
 });

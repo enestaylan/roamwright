@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
+import { createBeastMaterial } from '../materials/beast-coat.js';
 import { drawClothes } from '../materials/clothes-surface.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
@@ -51,9 +52,11 @@ function headMaterials() {
 /**
  * @param {object} options
  * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} options.looks Who there is, each with how often it is met (`weight`).
+ * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} [options.characters=[]] Looks besides, worn only by whoever's row names one: a uniform, a costume.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`, geometry/people/peoples-today.js).
  * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
  * @param {number[]} [options.hair] Their hair instead.
+ * @param {number[]} [options.seconds] What they wear in a look's second colour (`CROWD_SECOND`): trousers, say, in a few blues and browns.
  * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
  *   none. Without workers nobody does.
  * @param {ReturnType<typeof import('../towns/city-material.js').cityUniforms>} [options.lamps] What the ground they walk on shares of its light (`createLaidLand`'s `uniforms`): by
@@ -61,15 +64,15 @@ function headMaterials() {
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
-export function dressedPeople({ looks, city, skins, hair, nearHeads = {}, lamps }) {
-  const told = looks.map(({ name, ...look }) => [name, look]);
+export function dressedPeople({ looks, characters = [], city, skins, hair, seconds, nearHeads = {}, lamps }) {
+  const told = [...looks, ...characters].map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
-    const table = todaysCrowd({ looks, city, kinds }).looks;
+    const table = todaysCrowd({ looks, characters, city, kinds }).looks;
     createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderAhead(...walkerAsked(table, kinds));
   }
   function createCrowds({ workers = null, kinds, ...options }) {
-    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, kinds }),
+    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, characters, city, kinds }),
       pooled = !!workers?.pooled();
     if (pooled) {
       paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));
@@ -78,6 +81,8 @@ export function dressedPeople({ looks, city, skins, hair, nearHeads = {}, lamps 
     const crowd = createCrowdSystem({
         createColourMaterial: () => (lamps ? createStreetPeopleMaterial(lamps) : clothMaterial()),
         createFarMaterial: () => (lamps ? createStreetPeopleMaterial(lamps, { far: true }) : clothMaterial({ far: true })),
+        herdMaterial: createBeastMaterial,
+        ...(seconds && { seconds }),
         ...options,
         ...dressed,
         pickSkinHair:

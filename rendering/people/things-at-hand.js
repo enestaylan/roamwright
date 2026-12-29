@@ -85,6 +85,7 @@ export function createThingsAtHand({ parent, createMaterial = () => new MeshStan
     show(member, place) {
       const { lays, bag, settled, ph } = member;
       if (lays?.kind) put(lays.kind, ph, place, lays.m);
+      if (lays?.also) put(lays.also, ph, place, lays.n);
       if (!bag || settled < 1) return;
       const turn = Math.sin(ph * 5) * 0.7,
         side = ph % 2 < 1 ? 1 : -1;

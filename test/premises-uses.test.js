@@ -72,8 +72,26 @@ test('who works in the laboratory looks at the board, and the board hangs in the
     board = placed.find(({ thing }) => thing === 'whiteboard');
   assert.ok(Math.abs(board.x) < 0.01 && board.z < -5);
   const stools = placed.filter(({ thing }) => thing === 'highStool');
-  assert.ok(stools.length > 12 && stools.every(({ yaw }) => Math.cos(yaw) < -0.99));
-  assert.equal(count(placed, 'oscilloscope') * 2, stools.length);
+  assert.ok(
+    stools.length > 12 && stools.every(({ yaw }) => Math.cos(yaw) < -0.9),
+    'pushed back a little askew, and still before the board',
+  );
+  assert.equal(count(placed, 'oscilloscope') * 2 + count(placed, 'solderStation') * 2, stools.length);
+});
+
+test('a shop of machines has room to walk about each of them, and nothing stands in another', () => {
+  for (const [wide, deep, lathes] of [
+    [7, 6, 1],
+    [14, 9, 4],
+  ]) {
+    const placed = furnished('machineShop', wide, deep, { doors: [[0, deep / 2]] });
+    assert.ok(count(placed, 'turningLathe') >= lathes, `${count(placed, 'turningLathe')} lathes in ${wide} m by ${deep}`);
+    assert.ok(count(placed, 'uprightMill') >= 1 && count(placed, 'viceBench') >= 1);
+    const heavy = placed.filter(({ thing }) => ['turningLathe', 'uprightMill', 'bandSaw', 'columnDrill', 'postGrinder'].includes(thing));
+    for (const [i, one] of heavy.entries())
+      for (const other of heavy.slice(i + 1))
+        assert.ok(Math.hypot(one.x - other.x, one.z - other.z) > 0.7, `${one.thing} and ${other.thing}`);
+  }
 });
 
 test('what a desk bears stands on the desk, and not on the drawers under it', () => {
@@ -82,4 +100,17 @@ test('what a desk bears stands on the desk, and not on the drawers under it', ()
     [x, y] = phone.joints.phone.top.at.elements.slice(12);
   assert.ok(Math.abs(Math.abs(x - desk.x) - 0.72 * 0.8) < 0.01, `${x} is where its row says`);
   assert.ok(y > desk.joints.top.top.at.elements[13], `${y} is over the desk`);
+});
+
+test('seats stand as far under their table as a row says', () => {
+  const out = tuck => {
+    const placed = furnished(
+        [{ thing: 'table', along: [0.5, 0.5], seats: 'armchair', sides: 1, many: 1, ...(tuck !== undefined && { tuck }) }],
+        6,
+        6,
+      ),
+      [table, seat] = ['table', 'armchair'].map(name => placed.find(({ thing }) => thing === name));
+    return Math.hypot(seat.x - table.x, seat.z - table.z);
+  };
+  assert.ok(Math.abs(out() - out(0.1) - 0.22) < 1e-6);
 });

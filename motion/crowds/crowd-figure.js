@@ -37,6 +37,7 @@ export class CrowdFigure {
     // Those who go together (crowd-companions.js): the group's number (0: alone), their place on the way it shares, how far their
     // own line lies from it, how a child runs ahead, and how they stand and talk at its halts.
     this.group = src.group ?? 0;
+    this.kin = src.kin ?? 0; // whom they are out with, by a number: nobody is dressed as one of those (crowd-own.js; 0: anybody)
     this.wayPh = src.wayPh;
     this.groupX = src.groupX ?? 0;
     this.groupZ = src.groupZ ?? 0;

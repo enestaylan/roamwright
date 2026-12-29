@@ -55,7 +55,8 @@ const UPPER_ROOM = [
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
 ];
 
-const STRIPES = { colour: 0x6f6e6b, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
+const BOARDS = { surface: 'wood', colour: 0xdcae78 }, // over the upper room and both gates
+  STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
   WORN = { dado: { high: 1.15, surface: 'wood', colour: 0xa9794c, wear: 0.5 } }, // where chairs and trolleys rub the walls
   TILED = { surface: 'tile', colour: 0xefe9da, wear: 0.3, dado: null },
   KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6, stripes: null };
@@ -413,7 +414,7 @@ export default {
             cut: 'z',
             at: [-37.75, -31.75, -7.75],
             parts: [
-              { name: 'northVoid', over: 'northHall', sides: { quietRoom: 'glass' } },
+              { name: 'northVoid', over: 'northHall', ceiling: BOARDS, sides: { quietRoom: 'glass' } },
               {
                 name: 'service',
                 doors: [
@@ -431,7 +432,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              { name: 'southVoid', over: 'southHall', sides: { upperRoom: 'open' } },
+              { name: 'southVoid', over: 'southHall', ceiling: BOARDS, sides: { upperRoom: 'open' } },
             ],
           },
           {
@@ -448,8 +449,8 @@ export default {
                 name: 'upperRoom',
                 use: UPPER_ROOM,
                 style: { ...TABLES, paddedBench: { wide: 3 } },
-                floor: { colour: 0x8f8e8a, stripes: { ...STRIPES, colour: 0x5f5e5c } },
-                ceiling: { surface: 'wood', colour: 0xdcae78 },
+                floor: { colour: 0x8f8e8a, stripes: { ...STRIPES, colour: 0x7a7975 } },
+                ceiling: BOARDS,
                 lamps: null,
                 rooflights: { at: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide, LIGHTS.long]), lining: 0xe4ddcd },
                 things: [

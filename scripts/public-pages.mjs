@@ -62,7 +62,7 @@ const attribute = (tag, name) => wordsOf(first(tag, new RegExp(`\\s${name}="([^"
  */
 export function landingCards(html) {
   const cards = new Map();
-  for (const [, href, inside] of html.matchAll(/<a href="(examples\/[^"?#]+)[^"]*">([\s\S]*?)<\/a>/g)) {
+  for (const [, href, inside] of html.matchAll(/<a href="((?!docs\/)[\w-]+\/[^"?#:]+\.html)[^"]*">([\s\S]*?)<\/a>/g)) {
     const image = first(inside, /(<img[^>]*>)/);
     if (!image || cards.has(href)) continue;
     cards.set(href, {
@@ -174,17 +174,20 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     pictureOf = card => ({ url: address + card.picture, ...pictureSize(at(card.picture)), alt: card.alt }),
     homeName = { name: NAME, url: address },
     listed = [];
-  const write = (file, html, { title, description, image, data, canonical = file, findable = true, mark }) => {
+  const write = (file, html, { title, description, image, data, canonical: named, findable = true, mark }) => {
+    // a page that names an address at another site is found there, and only shown here
+    const elsewhere = first(html, /<link rel="canonical" href="(https:[^"]+)"/),
+      canonical = named ?? (elsewhere || file);
     const head = pageHead({
       title,
       description,
-      url: urlOf(canonical),
+      url: canonical === elsewhere ? elsewhere : urlOf(canonical),
       siteName: NAME,
       image,
       data,
       listed: findable,
     });
-    const bare = html.replace(/<title>[^<]*<\/title>/, '').replace(/\s*<meta\s+name="description"[^>]*>/, '');
+    const bare = html.replace(/<title>[^<]*<\/title>/, '').replace(/\s*<(?:meta\s+name="description"|link rel="canonical")[^>]*>/g, '');
     writeFileSync(
       at(file),
       bare.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head + (HAS_TAB_ICON.test(html) ? '' : tabIconLink())),
@@ -192,6 +195,8 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     if (canonical === file && findable) listed.push({ path: file, mark: pageMark([title, description, mark]) });
   };
 
+  const leadsTo = (html, file) =>
+    new URL(first(html, /http-equiv="refresh" content="[^"]*url=([^"]*)"/), address + file).href.replace(/index\.html$/, '');
   const titleOf = html => wordsOf(first(html, /<title>([^<]*)/)),
     descriptionOf = html => wordsOf(first(html, /<meta\s+name="description"\s+content="([^"]*)"/)),
     home = { title: titleOf(landing), description: descriptionOf(landing) };
@@ -220,14 +225,14 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     },
   );
 
-  const pagesIn = folder =>
-    walkFiles(at(folder))
+  const pages = walkFiles(site)
       .map(file => path.relative(site, file).split(path.sep).join('/'))
-      .filter(file => file.endsWith('.html'));
-  for (const file of pagesIn('examples')) {
+      .filter(file => file.endsWith('.html')),
+    isReference = file => file.startsWith('docs/');
+  for (const file of pages.filter(name => name.includes('/') && !isReference(name))) {
     const html = readFileSync(at(file), 'utf8');
     if (/<meta http-equiv="refresh"/.test(html)) {
-      writeFileSync(at(file), html.replace('</title>', `</title><link rel="canonical" href="${address}">`));
+      writeFileSync(at(file), html.replace('</title>', `</title><link rel="canonical" href="${leadsTo(html, file)}">`));
       continue;
     }
     const card = cards.get(file) ?? { ...cover, name: titleOf(html).replace(` · ${NAME}`, ''), text: descriptionOf(html) }; // (a page the landing page only links to)
@@ -246,7 +251,7 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     });
   }
 
-  const reference = pagesIn('docs'),
+  const reference = pages.filter(isReference),
     files = new Set(reference),
     referenceName = { name: 'API reference', url: urlOf('docs/index.html') },
     toldBy = new Map(), // how many pages say a description: one comment may stand over a whole row of constants
@@ -301,7 +306,7 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
   writeFileSync(at(PAGE_DATES), JSON.stringify(dates));
   writeFileSync(at('sitemap.xml'), sitemapText(listed.map(page => ({ url: urlOf(page.path), day: dates[page.path][1] }))));
   writeFileSync(at('404.html'), notFoundPage(address));
-  assertPagesFound(site, file => file === 'index.html' || /^(?:examples|docs)\//.test(file), { address: isWhole ? address : undefined });
+  assertPagesFound(site, file => file !== '404.html', { address: isWhole ? address : undefined });
   return listed.length;
 }
 

@@ -32,6 +32,7 @@ const nothing = () =>
 function standInForPage() {
   for (const name of PAGE) Object.defineProperty(globalThis, name, { value: nothing(), configurable: true, writable: true });
   globalThis.location ??= new URL('http://localhost/');
+  globalThis.addEventListener ??= () => {}; // the window and the global object are one in a browser
   globalThis.requestAnimationFrame ??= draw => setImmediate(draw);
   globalThis.cancelAnimationFrame ??= clearImmediate;
   globalThis.devicePixelRatio ??= 1;

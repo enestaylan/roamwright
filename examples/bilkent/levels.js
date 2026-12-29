@@ -17,6 +17,7 @@ import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, STEPS, WATERS } from './data/map.js';
 import { NEAR_ROADS, roadSheet } from './outskirts.js';
+import { PADS } from './stops.js';
 
 const RISER = 0.155, // metres of a step
   LONG = 9, // metres past which a flight has landings, and climbs what the land does
@@ -147,7 +148,7 @@ export function gradeCampus({ own = [], feet = [], level = [] } = {}) {
       const { from, to, y0, y1 } = ownOf(line, own) ?? {};
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
-    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read(PATHS)],
+    drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read([...PATHS, ...PADS])],
     leadsOn = ({ line }) => !level.some(points => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
     climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already

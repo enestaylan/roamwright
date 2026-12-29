@@ -10,6 +10,7 @@
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { blinkAt } from '../animals/creature-eyes.js';
+import { earHears } from '../animals/creature-face.js';
 import { herdFeet, plantFeet, stepFeet } from '../animals/herd-feet.js';
 import { towards } from './pace-step.js';
 import { GRAVITY } from '../physics/free-fall.js';
@@ -161,15 +162,17 @@ function strideShare(speed, pace) {
 /**
  * Lays the poses a beast shows now into a mix.
  * @param {object} step Its step, brought to this frame.
- * @param {{ rests: Array<[number, number]>, walk: [number, number], shut?: Int16Array }} rows Its table's rows of poses, each `[first, count]`: the ways it
+ * @param {{ rests: Array<[number, number]>, walk: [number, number], shut?: Int16Array, hears?: Int16Array }} rows Its table's rows of poses, each `[first, count]`: the ways it
  *   rests from standing to the full of each, and the stride. Going on with its nose at the grass its body is as it grazes, and only its legs walk. `shut`: each
- *   pose's twin with its eyes shut, where it has one (animal-herd-cast.js).
+ *   pose's twin with its eyes shut, where it has one, and `hears`: its twin with its head and its ears turned to something it hears (animal-herd-cast.js).
  * @param {import('../bodies/pose-mix.js').PoseMix} mix
  * @param {boolean} [quick=false] Its head's own curve stands as it is told (a pecking bird).
  */
 export function layStep(step, rows, mix, quick = false) {
   mix.begin();
   layBody(step, rows, mix, quick);
+  const hears = rows.hears ? earHears(step.clock, step.seed % 1, 0) : 0;
+  if (hears > 0) mix.turnOver(rows.hears, hears);
   const shut = rows.shut ? blinkAt(step.clock, step.seed % 1, 0.5) : 0;
   if (shut > 0) mix.turnOver(rows.shut, shut);
 }

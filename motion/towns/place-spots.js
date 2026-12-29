@@ -10,6 +10,7 @@
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  * ];
+ * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
  *
  * @level part
@@ -17,7 +18,7 @@
  * @module
  */
 import { nearestSide } from '../../geometry/premises/level-faces.js';
-import { mulberry32 } from '../../math/numbers/random.js';
+import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 
 const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
@@ -28,15 +29,16 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
 
 /**
  * @typedef {object} Stay Where people come to rest, one or a few together.
- * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, table?: number, aside?: number }[]} spots Each one's place and the way they face, radians, 0 to +z;
+ * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, table?: number, aside?: number, at?: Record<string, number> }[]} spots Each one's place and the way they face, radians, 0 to +z;
  *   `y` the height they rest on, metres (the ground's if left out), `perch` how much lower their feet stand; `table` how high the table before them is, and
- *   `aside` on which side of the chair they come to it, metres to their left.
+ *   `aside` on which side of the chair they come to it, metres to their left; `at` what this one does, where the others do something else.
  * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
  * @property {Record<string, number>} [at] What they do there, each with how often (`PASTIMES`, people/pastimes.js).
  * @property {number[]} [minutes] How long they stay, from and to.
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
  * @property {boolean} [roofed=false] Whether it is dry there in the rain.
+ * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */
 
 /**
@@ -81,7 +83,7 @@ export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
  *
  * @param {object} o What a `Stay` has, and besides
  * @param {number[][]} o.line `[x, z]` points of the edge.
- * @param {number} o.y Its height, metres. @param {number} [o.perch=0] How much lower the feet stand.
+ * @param {number | number[]} o.y Its height, metres; `[from, to]` for an edge that rises. @param {number | number[]} [o.perch=0] How much lower the feet stand, in the same way.
  * @param {number} [o.apart=0.62] Metres from one to the next of those who sit together, and `between` two groups.
  * @param {number} [o.between=1.5]
  * @param {number} [o.back=0] Metres their spot is behind the edge.
@@ -90,6 +92,7 @@ export function onBench({ x, z, yaw, count = 2, apart = 0.84, ...stay }) {
  */
 export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back = 0, seed = 0, ...stay }) {
   const random = mulberry32(seed + 4127),
+    along = (given, share) => (Array.isArray(given) ? lerp(...given, share) : given),
     stays = [];
   for (let i = 1; i < line.length; i++) {
     const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
@@ -101,7 +104,7 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
       const spots = [],
         many = 1 + Math.floor(random() * 3);
       for (let n = 0; n < many && at < long - apart / 2; n++, at += apart)
-        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y, perch, yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
+        spots.push({ x: x0 + ux * at - Math.sin(yaw) * back, z: z0 + uz * at - Math.cos(yaw) * back, y: along(y, (i - 1 + at / long) / (line.length - 1)), perch: along(perch, (i - 1 + at / long) / (line.length - 1)), yaw: yaw + (many > 1 ? (n - (many - 1) / 2) * -0.18 : 0) });
       stays.push({ spots, ...stay });
       at += between * lerp(0.6, 1.4, random());
     }
@@ -166,9 +169,30 @@ export function onFlight({ from, to, y0, y1, steps, width, count, kept = 0.45, s
   return stays;
 }
 
+/**
+ * Who is at such places all day: of each group so many of its spots are taken, and each there does one of the things that are done there.
+ *
+ * @param {Stay[]} stays The groups.
+ * @param {object} [o]
+ * @param {number} [o.taken=0.6] The share of the groups that are there; of one that is there the most part has come.
+ * @param {number} [o.seed=0]
+ * @returns {{ x: number, y?: number, z: number, yaw: number, role: string, at: string, perch?: number }[]} For the `seats` of `createOpenWalkers` (open-walkers.js).
+ */
+export function seatsOf(stays, { taken = 0.6, seed = 0 } = {}) {
+  const random = mulberry32(seed + 5519);
+  return stays.flatMap(({ spots, rest = 'sit', at = {} }) => {
+    if (random() > taken) return [];
+    return spots.flatMap(spot => {
+      const [comes, chance] = [random(), random()];
+      return comes > 0.85 && spots.length > 1 ? [] : [{ ...spot, role: rest, at: drawnOf(at, chance) }];
+    });
+  });
+}
+
 /** How people are about a lawn, unless told: how they rest, in how many, and what they do. */
 export const ON_LAWNS = Object.freeze([
   { rest: 'cross', count: [3, 5], wide: 0.75, weight: 3, at: { chat: 5, eat: 1, phone: 1 } },
+  { rest: 'cross', count: [3, 4], wide: 0.8, weight: 0.3, at: { listen: 4, chat: 2, phone: 0.5 }, first: { play: 1 } }, // who has a guitar with them
   { rest: 'cross', count: [1, 2], wide: 0.7, weight: 2, at: { read: 2, type: 2, write: 1, chat: 2, phone: 1 } },
   { rest: 'lie', count: [1, 2], wide: 0.35, weight: 2, at: { read: 2, rest: 3 }, side: true },
   { rest: 'prone', count: [1, 2], wide: 0.35, weight: 1.6, at: { read: 3, type: 2, write: 1, chat: 1 }, side: true },
@@ -182,7 +206,7 @@ export const ON_LAWNS = Object.freeze([
  * @param {number[][]} o.area `[x, z]` corners. @param {number} o.count How many groups.
  * @param {number} [o.apart=3.2] Metres between the middles of two.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can rest there.
- * @param {typeof ON_LAWNS} [o.ways=ON_LAWNS] `side`: they are side by side and look the same way, not in a ring.
+ * @param {typeof ON_LAWNS} [o.ways=ON_LAWNS] `side`: they are side by side and look the same way, not in a ring; `first`: what the first of them does alone.
  * @param {number} [o.facing] The way those side by side look, more or less, radians: at a view, or away from the sun.
  * @param {number} [o.seed=0]
  * @returns {Stay[]}
@@ -204,22 +228,22 @@ export function strewn({ area, count, apart = 3.2, isFree = () => true, ways = O
     if (!isInside(x, z) || !isFree(x, z) || middles.some(([mx, mz]) => Math.hypot(mx - x, mz - z) < apart)) continue;
     let left = random() * whole;
     const way = ways.find(({ weight }) => (left -= weight) <= 0) ?? ways[0],
-      { rest, wide, at, side } = way,
+      { rest, wide, at, side, first } = way,
       [few, most] = way.count,
       many = few + Math.floor(random() * (most - few + 1)),
       turn = facing === undefined ? random() * TAU : facing + (random() - 0.5) * 1.6;
     middles.push([x, z]);
-    stays.push(
-      side
-        ? {
-            spots: Array.from({ length: many }, (_, i) => {
-              const off = (i - (many - 1) / 2) * 2 * (wide + 0.03);
-              return { x: x + Math.cos(turn) * off, z: z - Math.sin(turn) * off, yaw: turn + (random() - 0.5) * 0.3 };
-            }),
-            ...{ rest, at, ...stay },
-          }
-        : ringOf({ x, z, count: many, wide, turn, rest, at, ...stay }),
-    );
+    const group = side
+      ? {
+          spots: Array.from({ length: many }, (_, i) => {
+            const off = (i - (many - 1) / 2) * 2 * (wide + 0.03);
+            return { x: x + Math.cos(turn) * off, z: z - Math.sin(turn) * off, yaw: turn + (random() - 0.5) * 0.3 };
+          }),
+          ...{ rest, at, ...stay },
+        }
+      : ringOf({ x, z, count: many, wide, turn, rest, at, ...stay });
+    if (first) group.spots[0].at = first;
+    stays.push(group);
   }
   return stays;
 }

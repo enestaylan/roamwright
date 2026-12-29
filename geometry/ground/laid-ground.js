@@ -32,7 +32,9 @@ import { layRamp } from './outdoor-ramp.js';
 const FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
   BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
-  SLOPE = 0.5; // metres either side at which the lie of the ground is read
+  SLOPE = 0.5, // metres either side at which the lie of the ground is read
+  CROOKED = 0.02, // metres the four corners of a square of the land may lie off one plane before its pieces are fitted to each other
+  MET = 1e-3; // metres within which a corner lies on another piece's side
 
 /** What an area may say of itself. */
 export const GROUND_FIELDS = Object.freeze({
@@ -357,11 +359,11 @@ export function layGround({
     return [-dx / long, 1 / long, -dz / long];
   }
   const lain = [0, 0, 0, 0];
-  function layPiece(faces, part, area, lies) {
+  function layPiece(faces, { part, area, lies }, points = part) {
     const { surface, colour, wear = 0.4, seed = 0 } = area ?? base,
       wornAt = cover && surface === 'grass' ? (x, z) => cover.at(x, z, lain)[3] : () => 0,
       placed = patternOf(area ?? base, lies, part[0]),
-      corners = part.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
+      corners = points.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
     // two triangles at a time, round its first corner
     for (let i = 1; i + 1 < corners.length; i += 2) {
@@ -369,6 +371,30 @@ export function layGround({
       [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) =>
         faces.corner(start + k, point, lie, along, seen),
       );
+    }
+  }
+  // Where the land of a square is crooked, two pieces, or one and the stones along its edge, meet in no straight line: each has the other's corners there too, or there is a slit between them.
+  function layWelded(faces, laid, edges) {
+    const beside = [...laid, ...edges];
+    for (const piece of laid) {
+      const points = piece.part.flatMap((from, i) => {
+        const [to, on] = [piece.part[(i + 1) % piece.part.length], []],
+          [ax, az] = [to[0] - from[0], to[1] - from[1]],
+          long = Math.hypot(ax, az) || 1;
+        for (const { part } of beside)
+          for (const [x, z] of part) {
+            const along = ((x - from[0]) * ax + (z - from[1]) * az) / long,
+              off = Math.abs((x - from[0]) * az - (z - from[1]) * ax) / long;
+            if (off < MET && along > MET && along < long - MET && !on.some(other => Math.abs(other.along - along) < MET))
+              on.push({ along, point: [x, z] });
+          }
+        return [from, ...on.sort((a, b) => a.along - b.along).map(({ point }) => point)];
+      });
+      if (points.length === piece.part.length) layPiece(faces, piece);
+      else {
+        const middle = [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
+        layPiece(faces, piece, [middle, ...points, points[0]]);
+      }
     }
   }
   // what of a file lies in the square that begins here
@@ -383,31 +409,36 @@ export function layGround({
   }
   function laySquare(faces, x, z) {
     let left = [[[x, z], [x, z + cell], [x + cell, z + cell], [x + cell, z]]]; // prettier-ignore
-    for (const { part } of overSquare(beds, x, z)) left = left.flatMap(each => cutBy(each, part).outside);
-    const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order);
+    const edges = [...overSquare(beds, x, z)];
+    for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
+    const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order),
+      laid = [];
     if (held.size)
       for (const { part, group } of sheetsOver(x, z))
         left = left.flatMap(each => {
           const { inside, outside } = cutBy(each, part);
-          if (inside) layOver(faces, [inside], over, group);
+          if (inside) layOver(laid, [inside], over, group);
           return outside;
         });
-    layOver(faces, left, over);
+    layOver(laid, left, over);
+    const [a, b, c, d] = [drawnLand(x, z), drawnLand(x + cell, z), drawnLand(x, z + cell), drawnLand(x + cell, z + cell)];
+    if (laid.length + edges.length > 1 && Math.abs(a + d - b - c) > CROOKED) layWelded(faces, laid, edges);
+    else for (const piece of laid) layPiece(faces, piece);
   }
   // pieces of a square, by what lies over them; what kerbs hold in only within its own
-  function layOver(faces, whole, over, group = null) {
+  function layOver(laid, whole, over, group = null) {
     let left = whole;
     const since = begins.get(group) ?? 0;
     for (const { part, area, lies, order } of over) {
       if (order < since || (held.has(area.group) && area.group !== group)) continue;
       left = left.flatMap(each => {
         const { inside, outside } = cutBy(each, part);
-        if (inside && !area.isBare && !area.stepAt) layPiece(faces, inside, area, lies);
+        if (inside && !area.isBare && !area.stepAt) laid.push({ part: inside, area, lies });
         return outside;
       });
       if (!left.length) return;
     }
-    for (const each of left) layPiece(faces, each, held.get(group) ?? null);
+    for (const each of left) laid.push({ part: each, area: held.get(group) ?? null });
   }
   // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
   // but for the sides where a wall of its own stands.

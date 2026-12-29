@@ -14,12 +14,13 @@ The lists behind [Make a world](../make-a-world.md): the fields of each row, the
 
 In `roads`.
 
-| Field           | Holds                        | What it is                                   |
-| --------------- | ---------------------------- | -------------------------------------------- |
-| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, `[[x, z], ...]`, metres |
-| `name`          | words                        | for the map and the search                   |
-| `width`         | number                       | metres: 5 unless given                       |
-| `surface`       | `earth`, `cobbles`           | `earth` unless given                         |
+| Field           | Holds                             | What it is                                                                                  |
+| --------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
+| `line` (needed) | `[[x, z], ...]`, two or more      | its points in order, `[[x, z], ...]`, metres                                                |
+| `name`          | words                             | for the map and the search                                                                  |
+| `width`         | number                            | metres: 5 unless given                                                                      |
+| `surface`       | `earth`, `cobbles`, `fieldstones` | `earth` unless given                                                                        |
+| `riser`         | number                            | metres: it climbs in long low steps, each about so high; as smooth as the land unless given |
 
 ### An area of the land
 
@@ -75,10 +76,13 @@ In `houses`.
 
 In `lamps`, or `lamps.list`.
 
-| Field        | Holds  | What it is                    |
-| ------------ | ------ | ----------------------------- |
-| `x` (needed) | number | where its post stands, metres |
-| `z` (needed) | number | north is -z                   |
+| Field        | Holds  | What it is                                                                                         |
+| ------------ | ------ | -------------------------------------------------------------------------------------------------- |
+| `x` (needed) | number | where its post stands, metres                                                                      |
+| `z` (needed) | number | north is -z                                                                                        |
+| `up`         | number | how high over the ground its flame is, metres; as high as the posts are unless told                |
+| `yaw`        | number | for one that hangs on a wall (`planDoorLanterns`): the way that looks, radians from +z towards +x, |
+| `out`        | number | and how far before it the flame is, metres                                                         |
 
 ### A place
 
@@ -248,13 +252,14 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createBuildingStuffs` of `rendering/towns/building-stuffs.js`.
 
-| Option    | What it is                                                                                |
-| --------- | ----------------------------------------------------------------------------------------- |
-| `seed`    | Another seed, other stones in the walls.                                                  |
-| `age`     | 0, a town just built, to 1, one long weathered in a damp air: the moss on its stone.      |
-| `looks`   | Over `STUFF_LOOKS`, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones. |
-| `dust`    | The dust of its streets on the feet of its walls, linear, as GLSL.                        |
-| `surface` | More for `createSurfaceMaterialFactory`: a world's own cloud shadows, lamps ...           |
+| Option      | What it is                                                                                                                                                                                                        |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seed`      | Another seed, other stones in the walls.                                                                                                                                                                          |
+| `age`       | 0, a town just built, to 1, one long weathered in a damp air: the moss on its stone.                                                                                                                              |
+| `looks`     | Over `STUFF_LOOKS`, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones, `{ rubble: { tex: 'limed rubble' } }` for walls whose joints are full of pale lime (the tiles: `buildingTextureFills`). |
+| `dust`      | The dust of its streets on the feet of its walls, linear, as GLSL.                                                                                                                                                |
+| `lamplight` | What colours the light of all windows, sRGB hex: white leaves it, amber for a town that burns oil and tallow.                                                                                                     |
+| `surface`   | More for `createSurfaceMaterialFactory`: a world's own cloud shadows, lamps ...                                                                                                                                   |
 
 ### houses
 
@@ -283,14 +288,16 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldLamps` of `rendering/world/world-lamps.js`.
 
-| Option  | What it is                                                             |
-| ------- | ---------------------------------------------------------------------- |
-| `list`  | Where they stand: rows of `LAMP_FIELDS`. Along the roads unless given. |
-| `every` | Metres of road from one to the next, on its two sides in turn.         |
-| `color` | Of their light, sRGB hex.                                              |
-| `light` | How brightly the ground is lit under one.                              |
-| `reach` | Metres its light goes.                                                 |
-| `iron`  | The colors of the posts and the burners.                               |
+| Option  | What it is                                                                                                         |
+| ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `list`  | Where they stand: rows of `LAMP_FIELDS`. Along the roads unless given.                                             |
+| `every` | Metres of road from one to the next, on its two sides in turn.                                                     |
+| `color` | Of their light, sRGB hex.                                                                                          |
+| `light` | How brightly the ground is lit under one.                                                                          |
+| `reach` | Metres its light goes.                                                                                             |
+| `posts` | Whether a lamp on a post stands there; else its light alone, for a lantern or a torch of its own that hangs there. |
+| `halo`  | How broad the glow about such a light is, metres.                                                                  |
+| `iron`  | The colors of the posts and the burners.                                                                           |
 
 ### trees
 
@@ -319,17 +326,18 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                                                                                                             |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                       |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                       |
-| `clothes`      | Colours of their clothes.                                                                                                                                              |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                               |
-| `clearAt`      | Whether one may stand there.                                                                                                                                           |
-| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                          |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                        |
-| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.     |
-| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). |
+| Option         | What it is                                                                                                                                                                                                                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                                                                                                                                                                       |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                                                                                                                                                                       |
+| `clothes`      | Colours of their clothes.                                                                                                                                                                                                                                                                                              |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                                                                                                                                                                               |
+| `clearAt`      | Whether one may stand there.                                                                                                                                                                                                                                                                                           |
+| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                          |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                        |
+| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                     |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).                                                                                                                                                 |
+| `beasts`       | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does. |
 
 ### sky
 
@@ -366,6 +374,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`     | Under which the visitor's choice is kept in the browser.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `level`    | The level it holds, whatever the device; without it the level fits itself.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `opens`    | The level it opens on at a desk until the visitor chooses another, or Automatic; a phone opens on what suits it.                                                                                                                                                                                                                                                                                                                                                                                                |
 | `levels`   | Over `QUALITY_LEVELS`, level by level.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `phone`    | The same on a phone, over what its ladder gives (`PHONE_STEPS`).                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `ladder`   | How Automatic goes between Low and High, one part of the picture at a time. `steps`: parts of the world's own, with what each gains and loses, or others in place of those of `PHONE_STEPS` and `DESK_STEPS` by the same name; their figures come to `onLevel`. `medium`: where Medium stands on them, their last setting unless said. `order`: the parts to give back first; `pin`: the setting a part keeps; `opensWithin`: the megabytes over Medium a page may open with; false for the three levels alone. |
@@ -388,27 +397,27 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createVisitorBird` of `rendering/animals/visitor-bird.js`.
 
-| Option     | What it is                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's.             |
-| `look`     | Its own colours over its kind's.                                                                                                     |
-| `size`     | How many times as large as its kind it is.                                                                                           |
-| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                                      |
-| `eye`      | Changes to `FOLLOWING_EYE`, whose distances are else taken by the bird's span: how far behind, how high, how much its horizon leans. |
-| `flight`   | Changes to `STEERED_FLIGHT`.                                                                                                         |
-| `onStroke` | Told of each stroke of its wings, 0 to 1: how hard.                                                                                  |
-| `onCall`   | Told when it calls, which is seldom.                                                                                                 |
+| Option     | What it is                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's. |
+| `look`     | Its own colours over its kind's.                                                                                         |
+| `size`     | How many times as large as its kind it is: small, for it stands near the eye and shows only what one is.                 |
+| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                          |
+| `eye`      | Changes to `FOLLOWING_EYE`: how far behind, how high.                                                                    |
+| `flight`   | Changes to `STEERED_FLIGHT`.                                                                                             |
+| `onStroke` | Told of each stroke of its wings, 0 to 1: how hard.                                                                      |
+| `onCall`   | Told when it calls, which is seldom.                                                                                     |
 
 ### views
 
 `createNamedViews` of `runtime/visitor/named-views.js`.
 
-| Option    | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), and `fly` whether one sets off on the wing; by the height of the eye if it does not say. |
-| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Option    | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), `fly` whether one sets off on the wing; by the height of the eye if it does not say; and `begins` that one sets off at once, with no camera that drifts before. |
+| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ### tells
 
@@ -469,6 +478,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `theme`    | Its colours and letters over those of the light, by the names of `PAGE_THEME`.              |
 | `look`     | Other properties of its style by their full names, as `--tt-size`.                          |
 | `backdrop` | The picture behind it, for `createTitleBackdrop`: `layers`, `seed` ...; `false` for none.   |
+| `picture`  | A picture of the world in the backdrop's place (`titleText`).                               |
 | `waits`    | Whether the visitor presses to come in; else the title goes by itself.                      |
 | `onChoose` | Called in the visitor's own click, which is when a page may begin sound or fill the screen. |
 | `onFail`   | Called when the world could not be made; a text it gives is said in place of `failed`.      |

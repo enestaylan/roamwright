@@ -115,6 +115,7 @@ function sideOfHead(f) {
  * @property {number[]} [teeth] - The teeth's colour.
  * @property {boolean} [filed=false]
  * @property {number} [earHollow=1] - How dark the opening of the ear is.
+ * @property {number} [noseHollow=0] - How much of the sun is kept out of the nostrils, 0 to 1: at 0 a high sun lights them red from within, as thin bright skin has it.
  * @property {number} [earSize=1]
  * @property {number} [earFlare=0]
  * @property {number} [earLobe=0]
@@ -287,6 +288,7 @@ function earOf(add, flesh, side, { warp, person, lines }) {
   for (let i = 0; i < corners.length; i += 3) flesh.triangle(first + corners[i], first + corners[i + 1], first + corners[i + 2]);
 }
 
+const SHUT_IN = [0.35, 0.75, 0.94, 0.98, 1]; // how much of the light from without does not come in to each ring of a nostril, from its rim inward
 function nostril(add, flesh, side, { mesh, warp, person }) {
   const loop = mesh.loops.nostril.map(i => [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]]),
     rows = nostrilForm([...loop, loop[0]]).map(r => r.map(p => mirrored(p, side)));
@@ -294,7 +296,7 @@ function nostril(add, flesh, side, { mesh, warp, person }) {
     add(
       at,
       n,
-      person.skin.map((v, k) => v * [0.7, 0.42, 0.38][k]),
+      person.skin.map((v, k) => v * [0.7, 0.42, 0.38][k] * (1 - (person.noseHollow ?? 0) * SHUT_IN[r])),
       0,
       0,
       [120, 60, 24, 8, 3][r],

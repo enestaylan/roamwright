@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createScriptFoley } from '../runtime/sound/foley-script.js';
 import { createStrideFoley } from '../runtime/sound/foley-strides.js';
 import { createSoundPlaces, isBetween } from '../runtime/sound/sound-places.js';
+import { streetSounds } from '../runtime/sound/street-sounds.js';
 import { SOUND_BEDS, createSoundscape } from '../runtime/sound/soundscape.js';
 import { placeListenerAt } from '../runtime/sound/spatial-audio.js';
 import { soundFromFirstTouch } from '../runtime/sound/world-sound.js';
@@ -461,6 +462,7 @@ test('a town is heard by its horns, bells, strings and singing, each with its ow
     return host.made.slice(before).filter(({ kind }) => kind === 'oscillator');
   };
   assert.equal(reeds(() => sound.shipHorn(1, { pitch: 120, blasts: [1, 0.5] })).length, 6, 'three reeds a blast');
+  assert.equal(reeds(() => sound.siren(1, { every: 0.5, long: 3 })).length, 1, 'one reed that wails');
   const once = reeds(() => sound.bell(1, { pitch: 900, strokes: 1 })),
     thrice = reeds(() => sound.bell(1, { pitch: 900, strokes: 3 }));
   assert.equal(thrice.length, once.length * 3);
@@ -523,4 +525,19 @@ test('a sound the visitor has already touched the page for waits for the first p
   assert.deepEqual(muted, ['gone true', false]);
   soundFromFirstTouch(sound, host);
   assert.deepEqual(muted, ['gone true', false, false], 'at once where nothing is waited for');
+});
+
+test('horns come from the cars that drive, and a street without tables or sirens has only them', () => {
+  const traffic = { vehicles: [{ x: 5 }, { x: 9 }], behind: car => ({ x: car.x, z: 2 }) },
+    [horn, ...more] = streetSounds({ traffic: () => traffic, heightAt: () => 3 }),
+    { taps, pitch } = horn.with(() => 0.9),
+    [x, y, z] = horn.at();
+  assert.deepEqual(more, []);
+  assert.ok([5, 9].includes(x) && y === 4 && z === 2);
+  assert.ok(taps.length && pitch > 300 && pitch < 560);
+  assert.equal(streetSounds({}).at(0).at(), null, 'nobody drives yet');
+  assert.deepEqual(
+    streetSounds({ sirens: [[0, 3, 0]], tables: [[1, 1, 1]] }).map(({ voice }) => voice),
+    ['carHorn', 'siren', 'glass'],
+  );
 });

@@ -126,3 +126,25 @@ test('a small map under its articles shows the land that the world’s own map h
   for (let i = 0; i < 50 && !canvas.getContext('2d').calls.drawImage; i++) await new Promise(done => setTimeout(done, 5));
   assert.ok(canvas.getContext('2d').calls.drawImage, 'the land is painted');
 });
+
+test('Esc puts away what lies over the world, and then takes the visitor out of the building they are in', t => {
+  const host = Object.assign(fakePage(), { devicePixelRatio: 1 });
+  let isIn = true;
+  const page = createWorldPage({
+    camera: new THREE.PerspectiveCamera(),
+    ...{ name: 'V', spaces: createSpaces({ id: 'v', ground: () => 0, bound: 200 }), places: PLACES, host, guide: false },
+    land: { groundAt: () => 0, seaLevel: null, size: 400 },
+    indoors: () => ({ isIn: () => isIn, leave: () => isIn && !(isIn = false) }),
+  });
+  t.after(() => page.dispose());
+  page.show();
+  page.update(1 / 60);
+  assert.equal(page.edges.at('b-leave').hidden, false);
+  const esc = () => page.press({ code: 'Escape', key: 'Escape', target: {}, preventDefault() {} });
+  page.map.open();
+  assert.deepEqual([esc(), page.map.isOpen(), isIn], [true, false, true]);
+  assert.deepEqual([esc(), isIn], [true, false]);
+  assert.equal(esc(), false, 'out of doors it is nobody’s');
+  page.update(1 / 60);
+  assert.equal(page.edges.at('b-leave').hidden, true);
+});
