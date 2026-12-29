@@ -4,6 +4,7 @@
  * `file` in `data/houses.js` then goes.
  * @module
  */
+import { REACH } from './levels.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
@@ -51,7 +52,10 @@ export const BUILDINGS = {
   v,
 };
 
-/** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
+/** The plan of every one of them, each with what stands round it. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>
   [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })),
 );
+
+/** Those with land under them: for the ground (`campusGround`) and for `standWorldPremises`. One beyond the land has only its own page (`building.html`) till the land goes there. */
+export const standing = plans.filter(({ at }) => Math.max(...at.map(Math.abs)) < REACH);

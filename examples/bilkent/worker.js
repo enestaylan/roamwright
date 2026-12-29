@@ -12,7 +12,7 @@ import { personJobs } from 'roamwright/rendering/people/person-jobs.js';
 import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
 import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
 import { attachWorker } from 'roamwright/runtime/workers/worker.js';
-import { plans } from './buildings.js';
+import { standing } from './buildings.js';
 import * as graduate from './graduate.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
@@ -25,7 +25,7 @@ attachWorker({
       ...worldJobs(),
       ...todayJobs(),
       ...vehicleJobs(),
-      ...landJobs(() => campusGround(plans)),
+      ...landJobs(() => campusGround(standing)),
       ...statueJobs({ founder }),
       ...personJobs({ graduate }),
     },

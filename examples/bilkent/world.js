@@ -20,7 +20,7 @@ import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedBody } from './bodies.js';
-import { BUILDINGS, plans } from './buildings.js';
+import { BUILDINGS, standing } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
@@ -32,7 +32,7 @@ import { founder } from './statue.js';
 import { buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
-  ground = campusGround(plans),
+  ground = campusGround(standing),
   life = campusLife(views[0].hour),
   outlines = HOUSES.map(({ line }) => readMapLine(line));
 
@@ -61,7 +61,7 @@ let frame = () => {};
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans }),
+    premises = standWorldPremises(world, { plans: standing }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
@@ -84,7 +84,7 @@ function build(world) {
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
   const graduate = standPerson(world, graduateStands);
-  lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
+  lightStreets(kit.uniforms, { items: lamps, houses: [], more: standing.flatMap(plan => glowsOutside(plan)) });
   const buses = life.show(world, kit.glass);
   let stands = false;
   Promise.all([trees.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true));
