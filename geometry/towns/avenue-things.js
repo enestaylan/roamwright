@@ -5,7 +5,7 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { stairHole } from 'roamwright/geometry/towns/avenue-things.js';
+ * import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces(),
@@ -13,6 +13,7 @@
  * buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
  * buildFitting(faces, stair);
  * const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
+ * const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
  * ```
  *
  * @level part
@@ -134,6 +135,17 @@ export function stairHole({ x, z, ax, az, long = STAIR.long, wide = STAIR.wide, 
     y: -down,
     open: true,
   };
+}
+
+/**
+ * What keeps a visitor out of a {@link AVENUE_THINGS | subwayStair}, for `addHouses`: its hall leads nowhere, so they stand at its railings and at its mouth and look down.
+ *
+ * @param {{ x: number, z: number, ax: number, az: number, y?: number, long?: number, wide?: number, down?: number }} item Its row, as {@link stairHole} takes it, and its `y`.
+ * @returns {{ points: number[][], y0: number, y1: number }}
+ */
+export function stairSolid({ y = 0, ...item }) {
+  const { points, y: foot } = stairHole(item);
+  return { points, y0: y + foot, y1: y + STAIR.rail };
 }
 
 /** What each kind is built by: the faces, their frame set, and the row of what is told of it. */

@@ -47,7 +47,7 @@ const TABLE = 0.8, // metres up: where cups are heard
  * @param {object} o.plan Its streets, as `standCityQuarter`'s quarter has them. @param {object[]} o.houses Its houses. @param {object[]} [o.beyond=[]] Those round it, in their plainest form.
  * @param {object[]} [o.things=[]] What stands in it, as rows for `placeThings`. @param {object[]} [o.strewn=[]] Small things, which are made only as one comes near.
  * @param {(x: number, z: number) => boolean} [o.isStand] Whether something or somebody may stand at a place; posts and people keep to it.
- * @param {{ build: (walls: object, panes: object) => void, solids: object[] }[]} [o.stands=[]] Steps to sit on and the like (`stepStand`).
+ * @param {{ build?: (walls: object, panes: object) => void, solids: object[] }[]} [o.stands=[]] Steps to sit on and the like (`stepStand`); `solids` alone for what one of the `things` keeps visitors out of (`stairSolid`).
  * @param {object | null} [o.screens] `rows` of screens, with what else `createLitScreens` takes of `words`, `lines` and light; null for none.
  * @param {{ rows: object[], wind?: number[] } | null} [o.steam] Where it rises, as `createSteam` takes it. @param {object | null} [o.horizon] The city beyond, as `createCityHorizon` takes it.
  * @param {object[]} [o.flocks=[]] Birds that stand about in it, as rows of `createStandingFlocks`. @param {number[][]} [o.sirens=[]] `[x, y, z]` places where one hears a siren go by.
@@ -87,7 +87,7 @@ export function standCitySquare({
     city = standCityQuarter({ world, quarter, beyond, uniforms, glassUniforms, ...quarterOptions }),
     [walls, panes] = [new CityFaces(), new CityFaces()];
   for (const stand of stands) {
-    stand.build(walls, panes);
+    stand.build?.(walls, panes);
     addHouses(spaces, stand.solids, { room: STEP_ROOM });
   }
   const { rows, ...shown } = screens ?? {},

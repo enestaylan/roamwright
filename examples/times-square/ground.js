@@ -4,7 +4,7 @@ import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { BLOCKS, CROSSINGS, PLAZAS, STREETS } from './map.js';
-import { holes, wearOf } from './pavement.js';
+import { holes, stairRoom, wearOf } from './pavement.js';
 import { isOnFoot } from './streets.js';
 import { houses } from './towers.js';
 
@@ -87,11 +87,12 @@ function lampRows() {
 // What years of use have left on it, near where one walks.
 const NEAR = 260,
   builtAt = createOutlineField(houses.map(({ footprint }) => footprint)),
+  openAt = createOutlineField([stairRoom]),
   isNear = ([x, z]) => Math.hypot(x, z) < NEAR,
   worn = wearOf({
     pavements: [...BLOCKS, ...PLAZAS].map(readMapLine).filter(points => points.some(isNear)),
     roads: STREETS.map(({ line, width }) => ({ line: readMapLine(line), width: width * 0.7 })),
-    isPavement: (x, z) => isNear([x, z]) && isOnFoot(x, z) && builtAt(x, z) < 0,
+    isPavement: (x, z) => isNear([x, z]) && isOnFoot(x, z) && builtAt(x, z) < 0 && openAt(x, z) < 0,
     isRoad: (x, z) => isNear([x, z]) && !isOnFoot(x, z),
   });
 /** The iron and the litter of the streets, rows for `placeThings` that are made as one comes near. */

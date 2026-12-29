@@ -14,6 +14,7 @@ import { SIRENS, blocks, characters, flocks, sights, staying, steam, things } fr
 import { GRID, OWN, farHouses, island, parks, water } from './horizon.js';
 import { fittings, ground, redSteps, strewn } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
+import { stairs } from './pavement.js';
 import { places, views } from './place.js';
 import { lines, screens, tall, words } from './signs.js';
 import { isOnFoot, plan, ways } from './streets.js';
@@ -34,7 +35,7 @@ const uniforms = cityUniforms(),
 let square = null;
 const build = world => {
   square = standCitySquare({
-    ...{ world, plan, houses, beyond, uniforms, material, strewn, isStand: isOnFoot, stands: [redSteps] },
+    ...{ world, plan, houses, beyond, uniforms, material, strewn, isStand: isOnFoot, stands: [redSteps, stairs] },
     things: [...fittings, ...things, ...tall],
     screens: { rows: screens, words, lines },
     ...{ steam: { rows: steam, wind: [-0.35, 0.5] }, flocks, sirens: SIRENS },

@@ -3,7 +3,7 @@
  * by the ticket booth, a stair down to the trains, a shed under a house being mended, police. Places by the open map where it has them, else estimates.
  * @module
  */
-import { stairHole } from 'roamwright/geometry/towns/avenue-things.js';
+import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
 import { wornStreets } from 'roamwright/geometry/towns/worn-streets.js';
 import { rowAlong, seatsOf } from 'roamwright/motion/towns/place-spots.js';
 
@@ -31,8 +31,13 @@ export const goods = [
   ...at('pavementShed', [[57.4, -83.4, WEST]], { size: [17, 3.8] }),
   ...at('steamStack', [[1.7, -22.6]]),
 ];
+const stair = { ...STAIR, ax: Math.cos(STAIR.yaw), az: -Math.sin(STAIR.yaw) };
 /** Where the ground is open under a stair: for `createLaidLand`. */
-export const holes = [stairHole({ ...STAIR, ax: Math.cos(STAIR.yaw), az: -Math.sin(STAIR.yaw) })];
+export const holes = [stairHole(stair)];
+/** Where no iron lies for its sake: 1.6 m more to every side than it is long and wide. */
+export const stairRoom = stairHole({ ...stair, long: 9.2, wide: 4.9 }).points;
+/** What keeps visitors out of it, one of the `stands` of `standCitySquare`. */
+export const stairs = { solids: [stairSolid(stair)] };
 
 /**
  * The wear of the streets: silt along the kerbs, iron in the pavements and the road.

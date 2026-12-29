@@ -3655,7 +3655,7 @@ net.update(1 / 60);
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { stairHole } from 'roamwright/geometry/towns/avenue-things.js';
+import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces(),
@@ -3663,6 +3663,7 @@ const faces = new CityFaces(),
 buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
 buildFitting(faces, stair);
 const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
+const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
 ```
 
 **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).

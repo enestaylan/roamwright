@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { CityFaces } from '../geometry/builder/city-surface.js';
-import { AVENUE_THINGS, stairHole } from '../geometry/towns/avenue-things.js';
+import { AVENUE_THINGS, stairHole, stairSolid } from '../geometry/towns/avenue-things.js';
 import { placeThings } from '../geometry/towns/quarter-things.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { STREET_IRON, strewIron } from '../geometry/towns/street-iron.js';
@@ -11,6 +11,8 @@ import { tableGroups, tableGuests } from '../geometry/towns/table-groups.js';
 import { wornStreets } from '../geometry/towns/worn-streets.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { addHouses } from '../motion/solids/house-solids.js';
+import { createSpaces } from '../motion/solids/spaces.js';
 import { rowAlong, seatsOf } from '../motion/towns/place-spots.js';
 import { standingParty } from '../motion/towns/standing-parties.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
@@ -94,4 +96,13 @@ test('whoever looks down a stair to the trains sees steps, tiles and a lamp from
           assert.ok(ray.intersectObject(mesh).length, `open to the sky from ${eye.toArray()} through ${u} ${out}`);
         }
   }
+});
+
+test('a visitor comes to the railings of a stair to the trains and its mouth, and no further', () => {
+  const spaces = createSpaces({ id: 'land', bound: 200, ground: () => 0.15 });
+  addHouses(spaces, [stairSolid({ x: 0, y: 0.15, z: 0, ax: 1, az: 0 })]);
+  const isShut = (from, to) => spaces.overhead.wall(...from, ...to, 0.15);
+  assert.ok(isShut([-4, 0], [-3.2, 0]), 'in at its mouth');
+  assert.ok(isShut([0, 2], [0, 1]), 'over its railing');
+  assert.ok(!isShut([-4, 0], [-4, 1]), 'past it');
 });
