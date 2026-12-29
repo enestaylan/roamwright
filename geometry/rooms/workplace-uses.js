@@ -1,6 +1,6 @@
 /**
  * Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for
- * `furnishRoom`; its front wall, +z, has the door and its back wall the board. Told less room they hold less.
+ * `furnishRoom`; its front wall, +z, has the door and its back wall the board. Office desks bring their own swivel chair within reach of the keyboard. Told less room they hold less.
  *
  * ```js
  * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
@@ -21,6 +21,9 @@
 // What lies on a desk of today when whoever sat there has gone.
 const DESK = [['papers'], ['cup'], ['book'], ['openBook'], ['mug']];
 
+// Place the chair with the desk so the distance to the keyboard stays the same in a deeper office.
+const AT_DESK = { seats: 'swivelChair', sides: 1, many: 1, tuck: -0.04, askew: 0.35 };
+
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
  *
@@ -32,6 +35,7 @@ export const WORKPLACES = {
       thing: 'officeDesk',
       along: [0.5, 0.32],
       yaw: Math.PI, // whoever works at it sees the door
+      ...AT_DESK,
       left: { many: 1.4, of: DESK },
       bears: [
         ['monitor', -0.2, -0.3],
@@ -40,7 +44,6 @@ export const WORKPLACES = {
         ['papers', 0.42, 0.3],
       ],
     },
-    { thing: 'swivelChair', along: [0.5, 0.06], askew: 1 },
     { thing: 'fileShelves', against: 'left', along: 0.3 },
     { thing: 'filingCabinet', against: 'right', along: 0.2 },
     { thing: 'shellChair', against: 'left', along: 0.85, off: 0.1 },
@@ -52,10 +55,7 @@ export const WORKPLACES = {
         thing: 'officeDesk',
         along: [u, v],
         yaw: Math.PI,
-        seats: 'swivelChair',
-        sides: 1,
-        many: 1,
-        askew: 1,
+        ...AT_DESK,
         bears: [
           ['monitor', -0.2, -0.3],
           ['keyboard', -0.2, 0.35],
