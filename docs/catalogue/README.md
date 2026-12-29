@@ -965,6 +965,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a swarm of butterflies or wasps among the cast of a film](whole.md#a-swarm-of-butterflies-or-wasps-among-the-cast-of-a-film): `createSwarmActor`
 - [a sword on a table, a spear leaning on a wall, tools on their pegs](whole.md#a-sword-on-a-table-a-spear-leaning-on-a-wall-tools-on-their-pegs): `looseTool`
 - [a table, a chest, a jug: any furniture or small thing, as it is or with a part changed](whole.md#a-table-a-chest-a-jug-any-furniture-or-small-thing-as-it-is-or-with-a-part-changed): `buildThing`
+- [a tall lit sign with a name from top to foot that stands out from a house, as a theatre's, a diner's or a hotel's](whole.md#a-tall-lit-sign-with-a-name-from-top-to-foot-that-stands-out-from-a-house-as-a-theatres-a-diners-or-a-hotels): `buildTallSign`
 - [a thing built from a few recipes, in a page that is not to load all of them](whole.md#a-thing-built-from-a-few-recipes-in-a-page-that-is-not-to-load-all-of-them): `buildFrom`
 - [a tool or a weapon, as it is or with a part changed](whole.md#a-tool-or-a-weapon-as-it-is-or-with-a-part-changed): `buildTool`
 - [a town's houses built without holding a frame](whole.md#a-towns-houses-built-without-holding-a-frame): `cityHouseJobs`

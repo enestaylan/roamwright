@@ -7,7 +7,7 @@
  * const faces = new CityFaces();
  * buildTallSign(faces, { name: 'DINER', high: 5, crown: 'arrow' }); // local: it stands out along +u from the wall at u = 0
  * buildTallSign(faces, { name: 'HOTEL', high: 9, wide: 1.3, paint: 0x1c2a3a, light: 0x59d0ff, bulbs: 0, crown: 'none' }); // plain and tall, one colour of light
- * const rows = tallSigns(houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24, isFree: (x, z) => x > 0 }); // rows for `placeThings`
+ * const rows = tallSigns(houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24, beside: screenRows }); // rows for `placeThings`
  * ```
  *
  * @level whole
@@ -15,6 +15,7 @@
  * @module
  */
 
+import { pointSegmentDistance } from '../../math/light/sight-rays.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
@@ -140,25 +141,33 @@ function edgeBulbs(faces, { ends: [left, right], foot, top, every, out }) {
   for (const [u, v] of spots) faces.slab([u - half, u + half], [v - half, v + half], [out, out + half], SIDE.front);
 }
 
+const at = ([x, z]) => [x, 0, z];
+
 /**
  * Hangs them along the fronts of a town that have shops.
  *
  * @param {Parameters<typeof shopsOf>[0][]} houses Houses with their looks. @param {object} o
  * @param {readonly string[]} o.names What they say. @param {number} [o.every=24] About so many metres of front to a sign. @param {number} [o.seed=1]
- * @param {(x: number, z: number) => boolean} [o.isFree] Whether one may hang at a place: not before a screen or a window that is to be seen.
+ * @param {{ line: number[][], up: number[] }[]} [o.beside=[]] What else hangs on the fronts, as rows of screens have it: along which `line` and between which heights. @param {number} [o.apart=3] Metres kept from it.
  * @returns {object[]} Rows for `placeThings`, of the kind `tallSign`.
  */
-export function tallSigns(houses, { names, every = 24, seed = 1, isFree = () => true }) {
+export function tallSigns(houses, { names, every = 24, seed = 1, beside = [], apart = 3 }) {
   const random = mulberry32(seed);
+  let next = 0; // the names go round, so that none hangs twice in one street
+  const isTaken = (x, z, top) =>
+    beside.some(
+      ({ line, up: [low, high] }) =>
+        low < top && high > FOOT && line.some((to, i) => i && pointSegmentDistance(at([x, z]), at(line[i - 1]), at(to)) < apart),
+    );
   return houses.flatMap(house =>
     shopsOf(house).flatMap(({ frame, length, units }) =>
       units.flatMap(({ u0, u1, deal }) => {
         if (random() > (u1 - u0) / every || length < 5) return [];
         const [x, z] = [frame.x + frame.ax * (u0 + 0.12), frame.z + frame.az * (u0 + 0.12)],
-          name = random() < 0.5 && deal.sign.length < 8 ? deal.sign : names[Math.floor(random() * names.length)],
+          name = random() < 0.5 && deal.sign.length < 8 ? deal.sign : names[next++ % names.length],
           room = (house.height ?? 12) - FOOT - 1,
           high = Math.min(room, name.length * (0.62 + random() * 0.3) + 0.6);
-        if (high < name.length * 0.45 || !isFree(x, z)) return [];
+        if (high < name.length * 0.45 || isTaken(x, z, FOOT + high + 2)) return [];
         const crown = CROWNS[Math.floor(random() * CROWNS.length)];
         return [{ kind: 'tallSign', x, z, ax: frame.nx, az: frame.nz, name, high, wide: 0.8 + random() * 0.4, crown, pick: random() }];
       }),

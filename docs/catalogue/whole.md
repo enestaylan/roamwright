@@ -848,6 +848,22 @@ const table = into.build();
 
 **Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
+## A tall lit sign with a name from top to foot that stands out from a house, as a theatre's, a diner's or a hotel's
+
+`buildTallSign` of `geometry/towns/tall-sign.js`. Tall signs that stand out from the front of a house and are read by who comes along the street: a case of painted sheet on brackets, a name in glass tubes from top to foot on both its sides, bulbs round its edge, and an arrow, a disc or a star over it. `makes one, {@link tallSigns` hangs them along the fronts of a town. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildTallSign, tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
+
+const faces = new CityFaces();
+buildTallSign(faces, { name: 'DINER', high: 5, crown: 'arrow' }); // local: it stands out along +u from the wall at u = 0
+buildTallSign(faces, { name: 'HOTEL', high: 9, wide: 1.3, paint: 0x1c2a3a, light: 0x59d0ff, bulbs: 0, crown: 'none' }); // plain and tall, one colour of light
+const rows = tallSigns(houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24, beside: screenRows }); // rows for `placeThings`
+```
+
+**Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+
 ## A thing built from a few recipes, in a page that is not to load all of them
 
 `buildFrom` of `geometry/props/barrel-kind.js`. The barrel's recipe, and the call that builds a thing from a few recipes. A house kit stands barrels by its walls and is in a page's first load: it takes these two, and the furniture, vessels and lamps of `thing-kinds.js` are fetched with the first place that has any.

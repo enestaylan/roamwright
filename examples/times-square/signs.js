@@ -4,6 +4,7 @@
  * @module
  */
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
+import { tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
 import { HOUSES } from './map.js';
 import { houses } from './towers.js';
 
@@ -100,3 +101,9 @@ export const lines = [
   'New moon on Thursday, bring a lamp',
   'The orchestra plays in the park at eight',
 ];
+
+/** Tall signs in glass tubes between the screens, rows for `placeThings`. */
+export const tall = tallSigns(houses, {
+  names: 'JAZZ DINER ARCADE HOTEL HATS REVUE TAILOR LOUNGE CAFE BILLIARDS RECORDS THEATRE GRILL PIANO BOWLING NOODLES'.split(' '),
+  ...{ every: 28, seed: 4, beside: screens },
+});

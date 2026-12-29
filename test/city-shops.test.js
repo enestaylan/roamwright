@@ -18,16 +18,17 @@ const finite = array => array.every(Number.isFinite);
 
 const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
-test('every letter from A to Z is drawn, and each is another one', () => {
-  assert.equal(new Set(ALPHABET.map(letter => JSON.stringify(writeText(letter)))).size, 26);
-  for (const letter of ALPHABET) {
+test('every letter from A to Z and every digit is drawn, and each is another one', () => {
+  const signs = [...ALPHABET, ...'0123456789'];
+  assert.equal(new Set(signs.map(letter => JSON.stringify(writeText(letter)))).size, 36);
+  for (const letter of signs) {
     const faces = new CityFaces();
     layWriting(faces, letter, { u: 0, v: 0, high: 0.4, out: 0.02 });
     const { position } = faces.parts();
     assert.ok(faces.faces > 0 && finite([...position]), `letter ${letter}`);
     for (let i = 1; i < position.length; i += 3) assert.ok(position[i] > -0.1 && position[i] < 0.5, `letter ${letter} leaves its line`);
   }
-  assert.throws(() => writeText('OLD 7'), RangeError);
+  assert.throws(() => writeText('OLD ?'), RangeError);
 });
 
 test('a text is as broad as it says', () => {
