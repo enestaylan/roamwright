@@ -374,7 +374,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
 ```
 
-**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Triangles between scattered points: a net, a ground, a map
 
@@ -400,7 +400,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Inner parts that several share
 

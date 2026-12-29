@@ -15,7 +15,22 @@ import { ROAD_FIELDS } from './world-land.js';
 import { PLACE_FIELDS } from '../maps/place-kinds.js';
 import { WORLD_PARTS } from './world-parts.js';
 
-const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],
+const DATA = [
+    'name',
+    'seed',
+    'roads',
+    'places',
+    'addresses',
+    'start',
+    'styles',
+    'kinds',
+    'keys',
+    'words',
+    'canvas',
+    'host',
+    'build',
+    'onFrame',
+  ],
   START_FIELDS = ['x', 'z', 'up', 'look', 'fly'];
 
 const byNumber = (given, field) => (typeof given === 'number' || Array.isArray(given) ? { [field]: given } : given);
@@ -74,6 +89,7 @@ export function worldData(options) {
     films: byNumber(options.films ?? false, 'films'),
     views: Array.isArray(options.views) ? { views: options.views } : (options.views ?? false),
     tells: options.tells ?? false,
+    addresses: options.addresses === true ? {} : (options.addresses ?? {}),
     bird: typeof options.bird === 'string' ? { kind: options.bird } : options.bird,
   };
   checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);
