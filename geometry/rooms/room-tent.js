@@ -4,7 +4,17 @@
  * lamps. It is pitched in a room just started (`startRoom` of `room-frame.js`) and hands back what the room's finish asks of a
  * shell, so that a world only lays the furniture. It stands apart from the room kit, so that only a room that is a tent loads it.
  *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   houses = createHouseKit({ shapes }),
+ *   kit = createRoomKit(),
+ *   { propPavilion: pavilion } = createProps({ houseKit: houses, shapes, vnoise: createNoise(1).vnoise, hash: createHash(1) });
+ * const { pitchTent } = createRoomTent({ kit, houses, pavilion });
+ * const inside = pitchTent(kit.startRoom('tent', { x: 0, z: 0 }), mulberry32(3), { side: 9, depth: 8 });
+ * ```
+ *
  * @level place
+ * @need the inside of a tent, to walk into
  * @module
  */
 import { C, createUnitShapes, stick } from '../builder/primitives.js';

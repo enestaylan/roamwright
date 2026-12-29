@@ -1,7 +1,14 @@
 /**
  * Plants as plain arrays: stems, sprays of leaves and other shapes gathered into one model that is then copied many times.
  *
+ * ```js
+ * const parts = shapeParts();
+ * addShape(parts, new THREE.ConeGeometry(0.1, 0.6, 5), new THREE.Matrix4(), (x, y, z, out) => out.splice(0, 3, 0.1, 0.2, 0.05), 1);
+ * const shape = partsGeometry(parts);
+ * ```
+ *
  * @level matter
+ * @need a small plant or shape of my own put together once and copied many times
  * @module
  */
 

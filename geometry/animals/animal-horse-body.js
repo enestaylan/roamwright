@@ -1,7 +1,12 @@
 /**
  * The body of a horse, a mule or an ass: its builds, its skin near and far, and the joints it moves by.
  *
+ * ```js
+ * const horse = horseGeometry(0x6a4630, { build: 'draughtHorse', tack: false });
+ * ```
+ *
  * @level whole
+ * @need a horse or a mule that stands still, saddled or in harness, as one shape
  * @module
  */
 

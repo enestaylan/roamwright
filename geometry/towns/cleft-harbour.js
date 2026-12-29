@@ -10,7 +10,15 @@
  * z = -v; land-town-ground.js), reading the town's ground for the height of each rim, and returns the causeways as walkable
  * decks. Worker-safe; deterministic for a seed.
  *
+ * ```js
+ * const cleft = createCleft({ pts: [[0, -40], [0, 20], [-30, 90], [-20, 170]], width: 40 }),
+ *   parts = { face: new GB(), stone: new GB(), wood: new GB() };
+ * const ground = (u, v) => (cleft.measure(u, v).outside > 0 ? 24 : -9); // the town on its cliffs, 24 m up
+ * buildCleftHarbour(parts, cleft, { level: () => 24, ground, water: 0, look: { huts: { count: 6, seed: 2 } } });
+ * ```
+ *
  * @level place
+ * @need a harbour in a cleft of the cliffs, with ledges, huts and nets over the water
  * @module
  */
 

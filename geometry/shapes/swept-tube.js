@@ -1,7 +1,13 @@
 /**
  * Tubes along a curved path: a trunk, a tentacle, a pipe, a rope.
  *
+ * ```js
+ * const points = [[0, 0, 0], [0.2, 0.6, 0], [0.7, 1, 0.2], [1.4, 1.1, 0.6]];
+ * sweepTube(into, points, { sides: 10, radius: along => 0.12 * (1 - 0.6 * along), color: [0.28, 0.2, 0.13] });
+ * ```
+ *
  * @level matter
+ * @need a bent pipe, a rope, a branch or a tentacle along a curve
  * @module
  */
 

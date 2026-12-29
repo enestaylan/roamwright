@@ -230,6 +230,17 @@ import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
 tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
 ```
 
+## A landing stage on piles, or a track of logs over a bog
+
+`buildTimberDeck` of `geometry/props/timber-deck.js` ([Parts](part.md)). Floors of timber on piles, and a track of logs over soft ground.
+
+```js
+import { buildTimberDeck } from 'roamwright/geometry/props/timber-deck.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+buildTimberDeck(into, { width: 3, length: 8, top: 0.6, bottom: -1.5 }, mulberry32(4));
+```
+
 ## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
 
 `lookoutBasket` of `geometry/props/ship-lookout.js` ([Parts](part.md)). What a ship's people rig up for themselves: a wide basket about a mast for a lookout, higher or broader than any crow's nest she was built with, and a long sweep over her stern to steer her by. Neither asks for a hull of the engine's: each stands wherever it is put, so that a tree, a tower or a raft can have one.
@@ -986,6 +997,23 @@ const into = new GeometryBuilder();
 for (let i = 0; i < 8; i++) splinteredMass(into, { at: standing(9 * Math.sin(i), i, 9 * Math.cos(i), i, 0.4), broad: 3, stone: 0x9fc4cf, seed: i + 1 });
 ```
 
+## The list of all swords, axes, spears, bows and other things a hand can hold
+
+`TOOLS` of `geometry/props/tool-kinds.js` ([Wholes](whole.md)). The engine's tools and weapons and whatever else a hand holds, each a recipe of parts (tool-parts.js, held-parts.js) and how it is carried. `buildTool` (build-tool.js) builds one of these, or a world's own (`defineKind('tool', name, row)`, runtime/kinds/kinds.js).
+
+```js
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
+import { TOOLS } from 'roamwright/geometry/props/tool-kinds.js';
+
+buildTool(into, { ...TOOLS.spear, title: 'A long spear' }); // or by its name: buildTool(into, 'spear')
+```
+
+**Shown by:** [scenes.js](../../examples/scenes.js).
+
+**Made of:**
+
+- `geometry/props/work-tools.js`: The tools of a trade, a smith's, a carpenter's, a digger's and a reaper's, as rows of `TOOLS` (tool-kinds.js): each a recipe of parts and how it is held.
+
 ## The nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag
 
 `stickNest` of `geometry/props/stick-nest.js` ([Parts](part.md)). A nest of sticks on the ground or a height, of any size: a mound, stems woven round it from its foot to its rim, and a hollow of trodden earth within the rim. What lies in it, eggs, bones, a hoard, is set at its joint `hollow`.
@@ -1065,10 +1093,7 @@ slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // bef
 - `geometry/props/shared-corners.js`: Writes the faces of a shape into a builder with the corners they share kept once, so that light runs smoothly over an eased edge and a board of many faces holds fewer corners than a plain box.
 - `geometry/props/stall-cover.js`: A market stall's night cover, by itself: a page lays it over stalls that its workers have built.
 - `geometry/props/stall-kinds.js`: The recipes of what is sold on a market place of old, and what it is weighed and counted at: heaps in round baskets, bread, bolts of cloth, copper, goods laid out on a cloth on the ground, and the table of whoever takes the toll.
-- `geometry/props/timber-deck.js`: Floors of timber on piles, and a track of logs over soft ground.
 - `geometry/props/timber.js`: Sawn wood: a board or a post between two points, and a flat piece of any outline.
-- `geometry/props/tool-kinds.js`: The engine's tools and weapons and whatever else a hand holds, each a recipe of parts (tool-parts.js, held-parts.js) and how it is carried.
-  - `geometry/props/work-tools.js`: The tools of a trade, a smith's, a carpenter's, a digger's and a reaper's, as rows of `TOOLS` (tool-kinds.js): each a recipe of parts and how it is held.
 - `geometry/props/turned.js`: What is made round: thrown on a wheel, turned on a lathe, blown, beaten, put together from staves.
 
 ## Inner parts that several share

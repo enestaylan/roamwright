@@ -2,7 +2,12 @@
  * The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, child, heavy, skull), and the skull that caps,
  * helmets, hoods and hair lie over (`SKULL`). A world adds heads of its own peoples beside these (figure-body.js, `heads`).
  *
+ * ```js
+ * const broadJawed = { ...HEAD_PRESETS.woman, jaw: 0.6, brow: 0.3 };
+ * ```
+ *
  * @level part
+ * @need the shape of a man's, a woman's, a child's or a heavy face, to vary for my own people
  * @module
  */
 import { headFn } from './head-shape.js';

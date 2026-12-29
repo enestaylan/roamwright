@@ -3,7 +3,14 @@
  * degrees or metres with a few words about it. {@link readMapFeatures} sorts them into shores, rivers, lakes, streets, houses,
  * trees and quays and leaves what it does not know. The world loads the file; nothing is fetched here.
  *
+ * ```js
+ * const street = { type: 'LineString', coordinates: [[0, 0], [40, 12]] };
+ * const { data, unread } = readMapFeatures({ features: [{ geometry: street, properties: { highway: 'residential' } }] });
+ * const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a smaller file
+ * ```
+ *
  * @level place
+ * @need streets, rivers and houses out of a GeoJSON file of a real place
  * @module
  */
 

@@ -2,7 +2,13 @@
  * What a land's rivers and lakes are cut to: how wide a valley, how steep a bank, how high a levee, how deep a gorge. A world changes any of
  * it where it makes its waters (`createLandWaters`).
  *
+ * ```js
+ * const shape = { reach: 120, fordDepth: 0.3 }; // over LAND_WATERS_SHAPE's, as createLandWaters takes it
+ * const ford = shape.fordDepth ?? LAND_WATERS_SHAPE.fordDepth;
+ * ```
+ *
  * @level matter
+ * @need how wide a river's valley is and how steep its banks, to change them for my land
  * @module
  */
 

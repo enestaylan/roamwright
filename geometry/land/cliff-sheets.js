@@ -9,7 +9,14 @@
  *    floor profile for flyers, and a carved switchback cliff stair (`buildSwitchbackStair`).
  * Pure geometry builders; worker-safe.
  *
+ * ```js
+ * const { vnoise: noise } = createNoise(5);
+ * const butte = createBeddedButte({ half: 40, ends: 12, height: 20, noise, hash: createHash(5) });
+ * const rock = await butte.build({ x: 0, z: 0 }, groundAt, async () => {}); // the last lets the page draw between two stretches
+ * ```
+ *
  * @level part
+ * @need a great cliff in beds of stone, with ledges to stand on and a stair up it
  * @module
  */
 
