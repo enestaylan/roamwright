@@ -227,7 +227,7 @@ const grounds = /* glsl */ `
     float joint = cityJoints(f, size, 0.0035, pixel), h = cityHash(id + seed), far = smoothstep(0.3, 1.0, pixel / size.x);
     tone *= mix((h < 0.44 ? 0.56 : 1.0) * (0.9 + 0.22 * fract(h * 13.0)), 0.8, far) * (0.8 + 0.36 * broad.r) * (0.86 + 0.26 * mid.r) * (0.9 + 0.2 * fine.g) * (1.0 - 0.6 * joint);
     float coin = step(0.6, fract(h * 29.0)) * (1.0 - smoothstep(0.02, 0.021 + pixel, length((f - vec2(0.5, 0.15 + 0.7 * fract(h * 41.0))) * size))) * (1.0 - far);
-    body = mix(body * tone, vec3(0.6, 0.59, 0.57), coin); tone = vec3(1.0); cityMetal = coin; relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = mix(0.8, 0.24, coin); cityStands = 0.005;
+    body = mix(body * tone, vec3(0.36, 0.355, 0.35), coin); tone = vec3(1.0); cityMetal = coin; relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = mix(0.8, 0.36, coin); cityStands = 0.005;
   } else if (${is('grate')}) {
     // deep bars close together and a thin rod across them every so often: nothing but dark between, and seen flat it is all steel
     vec2 size = vec2(0.032, 0.1), f = fract(q / size); float bar = cityJoint(min(f.x, 1.0 - f.x) * size.x, 0.0055, pixel), rod = cityJoint(min(f.y, 1.0 - f.y) * size.y, 0.004, pixel) * 0.8;
@@ -328,7 +328,10 @@ export const cityColour = /* glsl */ `
     float rained = uWet;
     if (level && uDamp > 0.0 && kind != ${SURFACE.grate}) {
       // what was hosed, dripped or poured out and has not dried yet, and what feet have trodden into the ground all about: gum old and new, and spills with a darker rim
-      float low = broad.g * 0.5 + vast.b * 0.32 + mid.b * 0.18; low -= kind == ${SURFACE.asphalt} ? 0.025 : 0.0; rained = max(rained, uDamp * smoothstep(0.625, 0.7, low));
+      // a wet place here and there, each round its own middle and frayed at its edge; most of the ground is dry
+      vec2 cell = floor(place / 13.0); float drawn = cityHash(cell + 53.0), reach = 1.1 + 3.4 * fract(drawn * 71.0);
+      vec2 off = place - (cell + 0.36 + 0.28 * vec2(fract(drawn * 17.0), fract(drawn * 43.0))) * 13.0; off.y *= 1.0 + 1.2 * fract(drawn * 29.0);
+      rained = max(rained, uDamp * step(0.7, drawn) * smoothstep(0.0, 0.16, 1.0 - length(off) / reach + 1.5 * (broad.g - 0.5) + 0.5 * (mid.b - 0.5)));
       if (pixel < 0.02 && (kind == ${SURFACE.flags} || kind == ${SURFACE.precast} || kind == ${SURFACE.concrete})) {
         float near = 1.0 - smoothstep(0.008, 0.02, pixel);
         vec2 at = place * 4.3, own_ = floor(at); float one = cityHash(own_ + 31.0), size = 0.012 + 0.014 * fract(one * 23.0); vec2 lies = (fract(at) - 0.25 - 0.5 * vec2(fract(one * 7.0), fract(one * 57.0))) / 4.3;

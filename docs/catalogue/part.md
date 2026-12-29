@@ -2577,7 +2577,7 @@ const { top } = haft(into, { ahead: 0.6, wood: 0x8a6a44 }); // where a head stan
 
 ## A harbour's horns, a tram's bell, a lute, and singing from far off
 
-`noteOver` of `runtime/sound/sound-town.js`. The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn, a glass set down, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
+`noteOver` of `runtime/sound/sound-town.js`. The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
 
 ```js
 import { noteOver } from 'roamwright/runtime/sound/sound-town.js';
@@ -8911,10 +8911,12 @@ float(12.5, ships[1].position);
 `dealShops` of `geometry/towns/quarter-houses.js`. What the houses of a quarter owe each other, however it was planned: no two neighbours alike, and no two shops side by side that sell the same. Worker-safe.
 
 ```js
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
 import { dealShops } from 'roamwright/geometry/towns/quarter-houses.js';
 import { SQUARE_TRADES } from 'roamwright/geometry/towns/shop-trades.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 
+const { houses } = planQuarter({ seed: 7 });
 dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRAND'], apart: 26 }); // each house now has its `trades`, for `buildHouse`
 ```
 

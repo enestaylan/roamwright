@@ -854,12 +854,13 @@ const table = into.build();
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
 import { buildTallSign, tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
 
 const faces = new CityFaces();
 buildTallSign(faces, { name: 'DINER', high: 5, crown: 'arrow' }); // local: it stands out along +u from the wall at u = 0
 buildTallSign(faces, { name: 'HOTEL', high: 9, wide: 1.3, paint: 0x1c2a3a, light: 0x59d0ff, bulbs: 0, crown: 'none' }); // plain and tall, one colour of light
-const rows = tallSigns(houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24, beside: screenRows }); // rows for `placeThings`
+const rows = tallSigns(planQuarter({ seed: 7 }).houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24 }); // rows for `placeThings`
 ```
 
 **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).

@@ -7,7 +7,7 @@
  * const faces = new CityFaces();
  * buildTallSign(faces, { name: 'DINER', high: 5, crown: 'arrow' }); // local: it stands out along +u from the wall at u = 0
  * buildTallSign(faces, { name: 'HOTEL', high: 9, wide: 1.3, paint: 0x1c2a3a, light: 0x59d0ff, bulbs: 0, crown: 'none' }); // plain and tall, one colour of light
- * const rows = tallSigns(houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24, beside: screenRows }); // rows for `placeThings`
+ * const rows = tallSigns(planQuarter({ seed: 7 }).houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24 }); // rows for `placeThings`
  * ```
  *
  * @level whole
@@ -79,7 +79,8 @@ export function buildTallSign(
   faces.use(SURFACE.metal, sheet, 0.35);
   faces.slab(ends, [foot, top], [-thick, thick], SIDE.all);
 
-  const { frame, view } = faces;
+  const before = [faces.frame, faces.view],
+    [frame, view] = before;
   for (const way of [1, -1]) {
     // the far side is written from its own left
     const turned = u => (way > 0 ? u : -u),
@@ -89,7 +90,7 @@ export function buildTallSign(
     if (over) crownFaces(faces, over, turned, { out: thick * 0.6, sheet, tube });
     if (bulbs) edgeBulbs(faces, { ends: ends.map(turned).sort((a, b) => a - b), foot, top, every: bulbs, out: thick + 0.004 });
   }
-  faces.place(frame, view);
+  faces.place(...before);
 }
 
 // The letters one under another, as large as the case lets them be.

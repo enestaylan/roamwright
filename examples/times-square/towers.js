@@ -24,7 +24,7 @@ const SHOPS = { ground: 6, grounds: [['shop', 1]] }; // at the foot of what stan
 const metal = (...colours) => ['metal', colours],
   dark = { like: 'glass', walls: [metal(0x3a4145, 0x343a3e)], trim: metal(0x24292c), frames: [0x191c1f], setbacks: 0 },
   light = { like: 'glass', walls: [metal(0x9aa1a3, 0x868e92)], trim: metal(0xb4b9ba), frames: [0x7e8688], setbacks: 0 },
-  brown = { like: 'walkup', walls: [['brick', [0x7a5542, 0x6b4a3a]]], extras: { fireStair: 0 } };
+  brown = { like: 'walkup', walls: [['brick', [0x7a5542, 0x6b4a3a]]], extras: { fireStair: 0, awnings: 1 } };
 
 // The ways of building of the houses that have a name in the map file, with their use and the year that the map does not know.
 const NAMED = {

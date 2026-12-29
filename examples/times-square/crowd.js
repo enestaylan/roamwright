@@ -59,12 +59,18 @@ export const steam = [
   { x: 1.7, y: 3, z: -22.6, wide: 0.5, high: 6, seconds: 7, much: 1.5 },
 ];
 
+/** Where a siren goes by behind the houses, now and then. */
+export const SIRENS = [[90, 3, -30], [-120, 3, 60], [40, 3, 190], [-10, 3, -260]]; // prettier-ignore
+
+/** Pigeons, where there is something to peck. */
+export const flocks = [[21, -91, 26, 5], [5, -66, 18, 4], [-3, -9, 16, 4], [-14, 60, 22, 5], [-44, 118, 18, 5]].map(([x, z, count, reach]) => ({ x, z, count, reach })); // prettier-ignore
+
 // One who plays to the public: where, which costume, and which way.
 const PLAYERS = [
   { x: 30.4, z: -104, yaw: -0.4, role: 'beckon' },
   { x: 28.6, z: -103, yaw: 0.2, role: 'beckon' },
   { x: 32.6, z: -108.6, yaw: -2, role: 'beckon' },
-  { x: 10.4, z: -52, yaw: 0.6, role: 'beckon' },
+  { x: 7.6, z: -43.6, yaw: 0.6, role: 'beckon' },
   { x: -15.4, z: 48, yaw: 2.4, role: 'beckon' },
   { x: -17, z: 49.6, yaw: 2, role: 'beckon' },
   { x: -42, z: 102, yaw: 0.9, role: 'beckon' },

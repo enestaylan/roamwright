@@ -2245,6 +2245,21 @@ piers[0].footprint; // four corners, the first side along the shore
 
 **Gives back:** The decks, and the sheds on them. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js).
 
+## Pigeons in a square that fly up when somebody walks through them
+
+`createStandingFlocks` of `rendering/animals/standing-flocks.js`. Birds that stand about where people leave crumbs, pigeons in a square or sparrows by the tables: each flock pecks round its place until someone comes too near, goes up all together, turns once or twice over the roofs' foot and comes down again. By night most of them are at roost.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
+
+const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5 }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
+scene.add(flocks.group);
+flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it is
+```
+
+**Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1.
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -2749,6 +2764,21 @@ kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLi
 ```
 
 **Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes. **Ends:** `dispose()`.
+
+## The noise of a city's streets: horns, a siren far off, cups at the tables
+
+`streetSounds` of `runtime/sound/street-sounds.js`. What is heard in the streets of a large town of today, as rows for `createSoundPlaces`: horns out of the traffic, each from the car that sounds it, a siren that goes by behind the houses, cups at the tables outside.
+
+```js
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+import { streetSounds } from 'roamwright/runtime/sound/street-sounds.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
+  streets = { traffic: null }; // `fillCityStreets`, once it is there
+const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt: () => 0, sirens: [[90, 3, -30]], tables: [[4, 0.8, 9]] }));
+places.play(sound, 18.5); // as `also` of `createWorldSound`
+```
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 

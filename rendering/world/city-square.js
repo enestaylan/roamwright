@@ -5,12 +5,14 @@
  *
  * ```js
  * import { createWorld } from 'roamwright';
+ * import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
  * import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
  *
+ * const { plan, houses } = planQuarter({ seed: 7 });
  * let square = null;
  * await createWorld({
  *   name: 'The square',
- *   build: world => void (square = standCitySquare({ world, plan, houses, things: [{ kind: 'bin', x: 4, z: 9 }], screens: { rows, words: ['OROLO'] } })),
+ *   build: world => void (square = standCitySquare({ world, plan, houses, things: [{ kind: 'bin', x: 4, z: 9 }], sirens: [[90, 3, -30]] })),
  *   onFrame: dt => square?.update(dt),
  * });
  * ```
@@ -24,6 +26,9 @@ import { placeThings } from '../../geometry/towns/quarter-things.js';
 import { signalPosts } from '../../geometry/towns/street-fittings.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
+import { createStandingFlocks } from '../animals/standing-flocks.js';
+import { createSoundPlaces } from '../../runtime/sound/sound-places.js';
+import { streetSounds } from '../../runtime/sound/street-sounds.js';
 import { createSteam } from '../effects/steam.js';
 import { createLitScreens } from '../light/lit-screens.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
@@ -33,7 +38,8 @@ import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { fillCityStreets } from '../vehicles/city-streets.js';
 
-const STEP_ROOM = 0.2; // metres kept from the sides of what one sits on
+const TABLE = 0.8, // metres up: where cups are heard
+  STEP_ROOM = 0.2; // metres kept from the sides of what one sits on
 
 /**
  * @param {object} o
@@ -44,11 +50,12 @@ const STEP_ROOM = 0.2; // metres kept from the sides of what one sits on
  * @param {{ build: (walls: object, panes: object) => void, solids: object[] }[]} [o.stands=[]] Steps to sit on and the like (`stepStand`).
  * @param {object | null} [o.screens] `rows` of screens, with what else `createLitScreens` takes of `words`, `lines` and light; null for none.
  * @param {{ rows: object[], wind?: number[] } | null} [o.steam] Where it rises, as `createSteam` takes it. @param {object | null} [o.horizon] The city beyond, as `createCityHorizon` takes it.
+ * @param {object[]} [o.flocks=[]] Birds that stand about in it, as rows of `createStandingFlocks`. @param {number[][]} [o.sirens=[]] `[x, y, z]` places where one hears a siren go by.
  * @param {object} [o.quarter] More for `standCityQuarter`: `air`, `mirrors`, `polish`, `damp`, `dazzles`, `shade`, `isSolid`.
  * @param {object} [o.streets] `traffic`, `walkers` and `people` for `fillCityStreets`.
  * @param {(square: { signs: object | null, glassUniforms: object }) => Promise<void> | void} [o.onPeopled] Called once those who walk there are made: time for what may come last, as a cast for the screens.
  * @param {object} [o.uniforms] What its surfaces share (`cityUniforms()`), where the land has them too. @param {object} [o.material] The material of the land, for its steps and rims.
- * @returns {{ city: object, streets: object, signs: object | null, update: (dt: number) => boolean }} `update` once a frame with its seconds; true once all in reach stands and walks.
+ * @returns {{ city: object, streets: object, signs: object | null, sound: (sound: object) => void, update: (dt: number) => boolean }} `sound` lets its streets be heard, as `also` of `createWorldSound`; `update` once a frame with its seconds; true once all in reach stands and walks.
  */
 export function standCitySquare({
   world,
@@ -62,6 +69,8 @@ export function standCitySquare({
   screens = null,
   steam = null,
   horizon = null,
+  flocks = [],
+  sirens = [],
   quarter: quarterOptions = {},
   streets: { walkers, ...life } = {},
   onPeopled = () => {},
@@ -85,18 +94,24 @@ export function standCitySquare({
     signs = rows ? createLitScreens(rows, { ...shown, renderer, uniforms, faces: walls }) : null,
     plumes = steam && createSteam(steam.rows, { uniforms, wind: steam.wind }),
     far = horizon && createCityHorizon({ parent: group, glassUniforms, ...horizon });
+  const birds = flocks.length ? createStandingFlocks(flocks, { heightAt, lens: camera, random: mulberry32(seed + 1) }) : null;
   for (const part of [signs, plumes]) if (part) group.add(part.mesh);
+  if (birds) group.add(birds.group);
   if (walls.faces) group.add(cityMesh(walls, material));
   if (panes.faces) group.add(cityMesh(panes, createCityGlass(glassUniforms)));
   const streets = fillCityStreets({ world, city, quarter, ...life, ...(walkers && { walkers: { isStand, ...walkers } }) });
+  const tables = things.filter(({ kind }) => kind === 'tables').map(({ x, z }) => [x, heightAt(x, z) + TABLE, z]),
+    heard = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt, sirens, tables }));
   streets.ready.then(() => onPeopled({ signs, glassUniforms }));
   let seconds = 0;
   return {
     ...{ city, streets, signs },
+    sound: scape => heard.play(scape, sky.getHour()),
     update(dt) {
       seconds += dt;
       signs?.update(seconds, sky.env.day);
       plumes?.update(seconds, sky.env.day);
+      birds?.update(dt, sky.env.day);
       far?.update(seconds, camera.position.y);
       const isStanding = city.update(),
         isPeopled = streets.update(dt),

@@ -10,7 +10,7 @@ import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { castScreens } from './actors.js';
-import { blocks, characters, sights, staying, steam, things } from './crowd.js';
+import { SIRENS, blocks, characters, flocks, sights, staying, steam, things } from './crowd.js';
 import { GRID, OWN, farHouses, island, parks, water } from './horizon.js';
 import { fittings, ground, redSteps, strewn } from './ground.js';
 import { CREDITS, STREETS } from './map.js';
@@ -22,9 +22,9 @@ import { beyond, homes, houses } from './towers.js';
 const uniforms = cityUniforms(),
   material = createCityMaterial(uniforms),
   // of its rooms at least so many are lit all night, for nobody sleeps here; the towers' shaded sides look at the open sky
-  AIR = { late: 0.34, light: { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42] } }, // prettier-ignore
+  AIR = { late: 0.42, light: { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42], rooms: 2.4 } }, // prettier-ignore
   // the screens light the haze over the square far up, and under a cloud all of it
-  SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.022, 0.021, 0.034], nightHor: [0.1, 0.09, 0.11], ovNight: [0.21, 0.175, 0.18] }, // prettier-ignore
+  SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.062, 0.054, 0.072], nightHor: [0.2, 0.17, 0.185], ovNight: [0.3, 0.25, 0.25] }, // prettier-ignore
   // by night the worn plates and the asphalt mirror the screens; by day gum, spills and what was hosed show on them
   GROUND = { polish: 0.5, damp: 0.6, dazzles: true, mirrors: { x0: -150, x1: 130, back: -240, edge: 250 } },
   TRAFFIC = { count: 190, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street' },
@@ -37,7 +37,7 @@ const build = world => {
     ...{ world, plan, houses, beyond, uniforms, material, strewn, isStand: isOnFoot, stands: [redSteps] },
     things: [...fittings, ...things, ...tall],
     screens: { rows: screens, words, lines },
-    steam: { rows: steam, wind: [-0.35, 0.5] },
+    ...{ steam: { rows: steam, wind: [-0.35, 0.5] }, flocks, sirens: SIRENS },
     horizon: { grid: GRID, own: OWN, houses: farHouses, water, parks, city: [island] },
     quarter: { air: AIR, ...GROUND, shade: { houses: [...houses, ...beyond, ...farHouses] }, isSolid: false },
     streets: { traffic: TRAFFIC, walkers: { ways, sights, blocks, count: 640, seats: staying(world.ground) }, people: PEOPLE },
@@ -55,6 +55,7 @@ window.world = await createWorld({
   houses: () => ({ homes }),
   map: { colours: MAP_COLOURS, credits: [...CREDITS] },
   sky: { hour: views[0].hour, dayMinutes: 48, sees: 7500, palette: SKY },
+  sound: { surfaceAt: () => 'stone', also: sound => square?.sound(sound) },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
   ...{ trees: false, people: false, lamps: false },

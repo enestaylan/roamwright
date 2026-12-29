@@ -251,6 +251,30 @@ await createWorld({
 
 On such ground stands **a true square of a town of today**: `roadMarks` (`geometry/ground/road-marks.js`) paints its lines and crossings, `stepStand` (`geometry/towns/step-stand.js`) builds a flight of steps to sit on, `buildHouse` (`geometry/towns/city-building.js`) raises each house from its own plan, in one mass or in `tiers`, and `planSkyline` (`geometry/towns/skyline.js`) lays the city beyond. `createLitScreens` (`rendering/light/lit-screens.js`) hangs moving pictures on any front, and the place has its light from them by night. `footWays` (`geometry/towns/foot-ways.js`) makes the ways people walk of the map's own blocks and crossings, and `mapCrossings` tells the traffic lights of them: `createOpenWalkers` (`motion/towns/open-walkers.js`) then waits at the kerb for its light, and cars wait for who is on the road. The steps' own `seats` are where people sit, `plushCostume` (`geometry/people/costume-heads.js`) dresses who plays to the public, and `createSteam` (`rendering/effects/steam.js`) rises from manholes and food carts. [`examples/times-square/`](https://github.com/enestaylan/roamwright/tree/main/examples/times-square) is one, small enough to read. Where the numbers are open data, `map: { credits: [{ text, url }] }` names whose they are at the foot of the open map.
 
+All of that is **one call as well**: `standCitySquare` (`rendering/world/city-square.js`) takes the streets, the houses and rows of whatever else there is, and leaves out what it is not told of. At eye level a square lives by what its rows say: a `wedgeBench`, a `newsstand`, `paperBoxes`, a `callPillar`, a `subwayStair` over its `stairHole`, a `pavementShed`, a `steamStack`, `crowdFence` (`geometry/towns/avenue-things.js`), and `tallSigns` in glass tubes down the fronts. `wornStreets` lays plates, covers and grates and the silt along the kerbs; `quarter: { damp, polish, dazzles }` wets the ground here and there, lets it mirror the lamps, and has the shops shout, with lit pictures over their shelves and one large thing on each plinth. `dealShops` with `SQUARE_TRADES` gives them what visitors buy. `flocks` are pigeons that fly up before whoever walks through them, and `sound` lets the traffic be heard, from the cars that hoot:
+
+```js
+import { createWorld } from 'roamwright';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
+
+const { plan, houses } = planQuarter({ seed: 7 }); // or the streets and houses of a map
+let square = null;
+await createWorld({
+  name: 'The square',
+  build: world =>
+    void (square = standCitySquare({
+      ...{ world, plan, houses },
+      things: [{ kind: 'newsstand', x: 4, z: 9, yaw: 1.1, name: 'NEWS' }, { kind: 'wedgeBench', x: -6, z: 2, yaw: 1.1 }], // prettier-ignore
+      quarter: { damp: 0.6, polish: 0.5, dazzles: true },
+      flocks: [{ x: 0, z: 6, count: 20, reach: 5 }],
+      sirens: [[90, 3, -30]],
+    })),
+  sound: { surfaceAt: () => 'stone', also: sound => square?.sound(sound) },
+  onFrame: dt => square?.update(dt),
+});
+```
+
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 
 **The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour (`lessonHours` empties the lecture rooms at the change); rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay. A world takes them as `movers`:

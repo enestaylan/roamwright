@@ -139,17 +139,19 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 
 ```js
 import { createWorld } from 'roamwright';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
 import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
 
+const { plan, houses } = planQuarter({ seed: 7 });
 let square = null;
 await createWorld({
   name: 'The square',
-  build: world => void (square = standCitySquare({ world, plan, houses, things: [{ kind: 'bin', x: 4, z: 9 }], screens: { rows, words: ['OROLO'] } })),
+  build: world => void (square = standCitySquare({ world, plan, houses, things: [{ kind: 'bin', x: 4, z: 9 }], sirens: [[90, 3, -30]] })),
   onFrame: dt => square?.update(dt),
 });
 ```
 
-**Gives back:** `update` once a frame with its seconds; true once all in reach stands and walks. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `sound` lets its streets be heard, as `also` of `createWorldSound`; `update` once a frame with its seconds; true once all in reach stands and walks. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
 
 ## A map, a list or a search that takes the visitor to a point, on this land or another
 

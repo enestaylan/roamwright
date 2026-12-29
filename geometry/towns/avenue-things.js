@@ -26,6 +26,12 @@ import { layWriting, textWidth } from './sign-letters.js';
 
 const IRON = C(0x2b2f31),
   STEEL = C(0x9a9c9c),
+  CONCRETE = C(0x7f7c75),
+  TILES = C(0xd8d5ca),
+  CURB = C(0x8b8880),
+  TUBES = C(0x8b8f91),
+  PLANKS = C(0x8d7a5c),
+  SHADE = C(0x15171a), // under a seat
   WHITE = [0.8, 0.79, 0.75],
   DARK = [0.012, 0.012, 0.013],
   LIT = [1, 0.93, 0.8],
@@ -159,13 +165,13 @@ export const AVENUE_THINGS = Object.freeze({
     const [u, out] = [long / 2, wide / 2],
       steps = Math.ceil(down / STAIR.rise),
       deep = Math.min(0.29, long / steps);
-    faces.use(SURFACE.concrete, C(0x7f7c75), 0.8);
+    faces.use(SURFACE.concrete, CONCRETE, 0.8);
     for (let k = 0; k < steps; k++) {
       const [from, up] = [-u + k * deep, -(k + 1) * STAIR.rise];
       faces.slab([from, from + deep], [up - 0.02, up], [-out, out], SIDE.top);
       faces.face([[from, up, -out], [from, up, out], [from, up + STAIR.rise, -out], [from, up + STAIR.rise, out]]); // prettier-ignore
     }
-    faces.use(SURFACE.tile, C(0xd8d5ca), 0.6, 15);
+    faces.use(SURFACE.tile, TILES, 0.6, 15);
     for (const side of [-1, 1]) {
       const [a, b] = side < 0 ? [-u, u] : [u, -u];
       faces.face([[a, -down, side * out], [b, -down, side * out], [a, 0, side * out], [b, 0, side * out]]); // prettier-ignore
@@ -173,7 +179,7 @@ export const AVENUE_THINGS = Object.freeze({
     faces.use(SURFACE.paint, DARK, 0);
     faces.face([[u, -down, out], [u, -down, -out], [u, 0, out], [u, 0, -out]]); // prettier-ignore
     // a kerb of stone, and the railing on it but where one goes in
-    faces.use(SURFACE.granite, C(0x8b8880), 0.6);
+    faces.use(SURFACE.granite, CURB, 0.6);
     for (const side of [-1, 1])
       faces.slab([-u, u + 0.16], [0, 0.16], side < 0 ? [-out - 0.16, -out] : [out, out + 0.16], SIDE.all - SIDE.bottom);
     faces.slab([u, u + 0.16], [0, 0.16], [-out, out], SIDE.all - SIDE.bottom);
@@ -209,7 +215,7 @@ export const AVENUE_THINGS = Object.freeze({
   pavementShed(faces, { size: [long, deep] = [12, 3], high = 3, paint = 0x2f5a46 }) {
     const [u, out] = [long / 2, deep / 2],
       bays = Math.max(1, Math.round(long / 2.4));
-    faces.use(SURFACE.steel, C(0x8b8f91), 0.7);
+    faces.use(SURFACE.steel, TUBES, 0.7);
     for (let i = 0; i <= bays; i++) {
       const at = -u + (long * i) / bays;
       for (const side of [-1, 1]) {
@@ -222,7 +228,7 @@ export const AVENUE_THINGS = Object.freeze({
       }
       faces.slab([at - 0.05, at + 0.05], [high, high + 0.16], [-out, out], SIDE.all);
     }
-    faces.use(SURFACE.wood, C(0x8d7a5c), 0.7);
+    faces.use(SURFACE.wood, PLANKS, 0.7);
     faces.slab([-u, u], [high + 0.16, high + 0.22], [-out, out], SIDE.all);
     faces.use(SURFACE.paint, C(paint), 0.6);
     faces.slab([-u, u], [high + 0.1, high + 1.15], [out, out + 0.03], SIDE.all);
@@ -251,7 +257,7 @@ export const AVENUE_THINGS = Object.freeze({
       [u, out] = [wide / 2, deep / 2];
     faces.use(SURFACE.metal, STEEL, 0.25);
     faces.slab([-u, u], [0, 0.7], [-out, out], SIDE.all);
-    faces.use(SURFACE.paint, C(0x15171a), 0.1);
+    faces.use(SURFACE.paint, SHADE, 0.1);
     faces.slab([-u, u], [0.7, high], [-out, out], SIDE.all);
     for (const side of [1, -1]) {
       const face = ([u0, v0, u1, v1], off) => {

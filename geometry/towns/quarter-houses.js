@@ -3,6 +3,7 @@
  * the same. Worker-safe.
  *
  * ```js
+ * const { houses } = planQuarter({ seed: 7 });
  * dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRAND'], apart: 26 }); // each house now has its `trades`, for `buildHouse`
  * ```
  *
