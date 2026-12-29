@@ -59,6 +59,35 @@ const crosses = (from, to, houses) =>
   );
 
 /**
+ * Where one stands who has gone on from a door over steps that the house brings beside it, up to a street or down to a yard: a way to that door begins there, and not
+ * with steps of its own next to them.
+ *
+ * @param {ReturnType<typeof footOfDoor>} foot Its `y` is how high one stands there; without it, it comes back as it is.
+ * @param {{ from: number[], to: number[], width: number, y0?: number, y1?: number }[]} flights The house's own.
+ * @param {{ near?: number, level?: number }} [o] Metres from the foot to where such steps begin, at most (`near`, 8), and metres that this may lie higher or lower than the foot (`level`, 0.15).
+ * @returns {ReturnType<typeof footOfDoor>} The foot at the other end of the nearest of them that leads on the way the door looks, looking on from it; the same foot where there are none.
+ */
+export function pastSteps(foot, flights, { near = 8, level = 0.15 } = {}) {
+  if (foot.y === undefined) return foot;
+  // not those one has just come by, which lead back to the door
+  const isOnward = (from, to) => (to[0] - from[0]) * foot.nx + (to[1] - from[1]) * foot.nz > 0.5 * apart(from, to);
+  const [first] = flights
+    .filter(({ y0, y1 }) => y0 !== undefined && y1 !== undefined)
+    .flatMap(({ from, to, y0, y1, width }) => [
+      { from, to, y0, y1, width },
+      { from: to, to: from, y0: y1, y1: y0, width },
+    ])
+    .map(flight => ({ ...flight, away: apart(flight.from, [foot.x, foot.z]) }))
+    .filter(({ away, y0, from, to }) => away < near && Math.abs(y0 - foot.y) < level && isOnward(from, to))
+    .sort((a, b) => a.away - b.away);
+  if (!first) return foot;
+  const { from, to, y1, width } = first,
+    long = apart(from, to) || 1,
+    [nx, nz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
+  return { ...foot, x: to[0] + nx * OFF, z: to[1] + nz * OFF, nx, nz, y: y1, width };
+}
+
+/**
  * @param {object} options
  * @param {{ x: number, z: number, nx: number, nz: number, width?: number }[]} options.doors Where each path begins, and the way out of it ({@link footOfDoor}).
  * @param {{ line: number[][], width?: number }[]} options.ways The ways there are, `[x, z]` points.

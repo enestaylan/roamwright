@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillGap, footOfDoor, groundThrough, inOneFall, leadToWays, landingsOf } from '../geometry/ground/fitted-ways.js';
+import { fillGap, footOfDoor, groundThrough, inOneFall, landingsOf, leadToWays, pastSteps } from '../geometry/ground/fitted-ways.js';
 import { steppedPaving } from '../geometry/ground/stepped-paving.js';
 import { doorsOut, placeBefore } from '../geometry/premises/doors-out.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
@@ -179,4 +179,16 @@ test('the doors out of a turned house stand in the world, a level place before e
   const { points, y } = placeBefore(door, { half: 1, deep: 3 });
   assert.equal(y, 2);
   assert.ok(insidePolygon(points, 50, 4) && !insidePolygon(points, 47, 4) && !insidePolygon(points, 50, 5.5));
+});
+
+test('a way to a door begins past the steps its house brings beside it, and never goes back up those one has come by', () => {
+  const foot = { x: 0, z: 0, nx: -1, nz: 0, y: -7.4 },
+    on = { from: [-0.5, -3], to: [-5.5, -3], width: 3, y0: -7.4, y1: -5.4 },
+    back = { from: [4, 0], to: [0.5, 0], width: 7, y0: -6.4, y1: -7.4 };
+  const past = pastSteps(foot, [back, on]);
+  assert.deepEqual([past.y, past.width, past.nx, past.z], [-5.4, 3, -1, -3]);
+  assert.ok(past.x < -5.5);
+  assert.equal(pastSteps(foot, [back]), foot);
+  assert.equal(pastSteps(foot, [{ ...on, y0: -9, y1: -7 }]), foot); // they begin on another level
+  assert.equal(pastSteps({ ...foot, y: undefined }, [on]).x, 0);
 });

@@ -6,7 +6,7 @@ import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
-import { footOfDoor, landingsOf } from 'roamwright/geometry/ground/fitted-ways.js';
+import { footOfDoor, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -73,7 +73,7 @@ export function campusGround(plans) {
     ),
     { roads, paths, flights } = gradeCampus({
       own: rounds.flatMap(round => round.flights),
-      feet: doors.flatMap((each, i) => each.map(door => footOfDoor(door, laidBefore(rounds[i], door)))),
+      feet: doors.flatMap((each, i) => each.map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights))),
     }),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
