@@ -59,7 +59,7 @@ shuttle.update(1 / 60);
 const [{ x, z, yaw, open }] = shuttle.buses; // for `createLineBuses` (rendering/vehicles/line-buses.js)
 ```
 
-**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
+**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it.
 
 ## A bus that opens its doors at a stop, in the colours of its line
 
@@ -126,7 +126,7 @@ const life = createPlaceLife({
 const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
 ```
 
-**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A car for an advertisement on a screen
 
@@ -247,7 +247,7 @@ crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
 
-**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd system handle with `crowds`, `near` (who walks near the lens, `createNearWalkers`), `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A far shore or skyline of roofs, domes and towers
 
@@ -1213,7 +1213,7 @@ const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }` (`isStation` where one stands, runs or lies: a running belt, a mat), `y` the height of the seat and `board` that of its writing arm or desk, or 0.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of its writing arm or desk, or 0.
 
 ## A thing stood on open ground, its shade under it
 
@@ -1695,6 +1695,44 @@ const room = startRoom('vault', { x: 0, z: 0 });
 lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: half a lit room's light four metres off
 ```
 
+## Cars and buses that drive about a real place among its people
+
+`createRoadLife` of `motion/towns/road-life.js`. All that drives on the roads of a place, minding each other and whoever is on foot: cars at will on its planned roads and the buses of a line on their round. A car stops behind a bus at its stop or goes by in the other lane, both stop for whoever is on the road, and people wait at the kerb while something comes.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { createRoadLife } from 'roamwright/motion/towns/road-life.js';
+
+const roads = planRoads({ roads: [{ line: [[-200, 0], [200, 0]], width: 7 }], leadsOn: () => true }), // geometry/maps/road-plan.js
+  people = [],
+  life = createRoadLife({ roads, count: 6, heightAt: () => 0, onFoot: () => people, seed: 3 });
+life.update(1 / 60, 12.5); // each frame, the seconds that have passed
+life.traffic; // for `createLineRoad({ traffic, ... })`, which draws it
+life.isDriven(4, 1.7); // for `waitsFor` of `createPlacePeople`
+```
+
+**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
+## Cars on the roads of a real map, one-way carriageways and scraps of road among them
+
+`planRoads` of `geometry/maps/road-plan.js`. The roads of a real map as a plan that is driven on: where they meet, which carriageway goes which way, how many lanes each has, and the places at which one slows: bends, humps and crossings. `streetLanes` (motion/towns/street-lanes.js) makes the lanes of it, as of the plan of an invented town. A map breaks a road wherever anything changes and joins two carriageways by scraps of a few metres: here the pieces of a road are one again, and what lies within a few metres is one junction. Worker-safe.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
+
+const roads = [
+  { line: [[0, -200], [0, 0]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // the carriageway south,
+  { line: [[0, 0], [0, 200]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // which the map has in two
+  { line: [[-150, 0], [0, 0]], width: 6 }, // a side road, both ways
+];
+const plan = planRoads({ roads, slows: [{ x: 0, z: 90, pace: 5 }], leadsOn: ([x, z]) => Math.abs(z) > 190 || x < -140 }),
+  net = streetLanes(plan, { through: true }); // for `createStreetTraffic`
+plan.nodes.length; // 4: one junction and three ends
+```
+
+**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
 ## Cars that drive about a town, keep their distance and stop at the lights
 
 `createStreetTraffic` of `motion/towns/street-traffic.js`. Drives vehicles on the lanes of a town (`street-lanes.js`): each keeps its distance from the one ahead, slows for bends, stops for lights, for people on a crossing and where another street goes first, and enters a junction only when it can leave it again. Trams and buses go their rounds and wait at stops. The same seed and the same steps give the same traffic.
@@ -1710,7 +1748,7 @@ const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSig
 traffic.update(1 / 60, seconds); // each frame
 ```
 
-**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
+**Gives back:** `update` drives everything on; `bodies` is where each stands with its length and breadth, for the `watch` of whatever else is on the roads; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
 
 ## Cars, buses and a tram on a road or a bridge of a map, without a street plan
 
@@ -1759,7 +1797,7 @@ traffic.update(1 / 60, 12.5); // each frame, the seconds that have passed
 traffic.vehicles.length; // for `createStreetTrafficView({ fleet, traffic, heightAt })`
 ```
 
-**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`). **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`).
 
 ## Carts and wagons that roll along a road
 
@@ -2154,7 +2192,7 @@ const rows = furnishWays({
 const squares = buildInSquares(rows, { heightAt: () => 0 }); // each a `CityFaces`, for `cityMesh`
 ```
 
-**Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## Lanes that wind between huts or tents, and which way each door faces
 
@@ -2454,7 +2492,7 @@ roomLight.value.setRGB(1, 0.9, 0.76).multiplyScalar(0.96); // as bright as the l
 
 ## People in every room of a house without a row for each
 
-`restOfHouse` of `motion/towns/rest-of-house.js`. Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time.
+`restOfHouse` of `motion/towns/rest-of-house.js`. Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time. What rooms of one use may hold is dealt out among them: of a lesson, two who read, a lesson and nobody, half of the classrooms have a lesson.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -2472,6 +2510,24 @@ const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told,
 ```
 
 **Gives back:** More rows.
+
+## People meeting outside the doors of a school, theatre or office
+
+`doorGroups` of `motion/towns/door-groups.js`. Small groups beside entrances. They come through their own door, leave the approach clear while they wait, talk or sit and go back in. Each door has its own hours and its own crowd, so distant ones need no steps. Give the doors of neighbouring houses together to keep groups clear of one another.
+
+```js
+import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const groups = doorGroups({
+  doors: [{ x: 0, z: 0, nx: 0, nz: 1, groups: 4 }],
+  heightAt: () => 0,
+  hours: [[7, 0], [9, 1], [17, 1], [20, 0]],
+});
+const visitors = groups.map(group => createPlacePeople({ ...group, hour: 10 }));
+```
+
+**Gives back:** Options for `createPlacePeople`, one per door with room for a group. Doors with no ground at the sill are left out. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
@@ -3001,6 +3057,22 @@ deep.motes.rotation.y = 0.1; // they drift as the world says
 
 **Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
+## The doors, seats and queues reachable on a network of footpaths
+
+`layPlaces` of `motion/towns/place-layout.js`. Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+
+```js
+import { layPlaces } from 'roamwright/motion/towns/place-layout.js';
+
+const layout = layPlaces({
+  ways: [{ line: [[0, 0], [10, 0]] }],
+  doors: [{ x: 0, z: 0 }, { x: 10, z: 0 }],
+  heightAt: () => 0,
+});
+```
+
+**Gives back:** The routes and their destinations, the middle of the place and how far it reaches.
+
 ## The edge of a river or a harbour of today: its wall, its railing or its bollards and tyres
 
 `buildEmbankment` of `geometry/towns/city-embankment.js`. The wall of a river or a dock through a town of today: great blocks down into the water, a string-course and a coping over them, an iron railing, and what keepers and boats need along it: stairs down to a landing, ladders in their recesses, mooring rings, fenders and the mouths of drains. A quay where boats are worked has bollards and tyres in the place of the railing. Worker-safe.
@@ -3036,7 +3108,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -3249,7 +3321,7 @@ places.play(sound, 18.5); // as `also` of `createWorldSound`
 
 ## The people in the houses of a place, by the plans of those houses
 
-`houseJobs` of `motion/towns/house-people.js`. Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open; without one the page does.
+`houseJobs` of `motion/towns/house-people.js`. Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open, once somebody comes near the house; without one the page does.
 
 ```js
 import { createHousePeople, houseJobs } from 'roamwright/motion/towns/house-people.js';
@@ -3278,7 +3350,7 @@ const people = createLatePeople({
 }); // one of the `movers` of `standWorldPeople`
 ```
 
-**Gives back:** `ready` once they are there.
+**Gives back:** `ready` once they are there; whoever asks for it has them told.
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 

@@ -89,6 +89,33 @@ export function layAround(building, around) {
   };
 }
 
+const THING_HIGH = 0.8; // as far up as it is in anybody's way
+
+/**
+ * What bars the way round a house, in the world, before anything of it is built: its posts, its walls and its rails, and of its things those whose size is told.
+ *
+ * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
+ * @param {object} around As `layAround` takes it.
+ * @param {Record<string, [number, number]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres: `{ bench: [1.8, 0.6] }`.
+ * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
+ */
+export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  const things = (around.things ?? []).flatMap(({ thing, places = [], y: foot = 0 }) => {
+    const [wide, deep] = sizes[thing] ?? [];
+    if (!wide) return [];
+    return places.map(([px, pz, yaw = 0]) => {
+      const [c, s] = [Math.cos(yaw), Math.sin(yaw)],
+        points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
+      return { points, y0: foot, y1: foot + THING_HIGH };
+    });
+  });
+  return [...layAround({ outline, name }, { ...around, services: undefined }).solids, ...things].map(({ points, y0, y1, ...solid }) => ({
+    ...solid,
+    ...{ y0: y0 + y, y1: y1 + y, points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]) },
+  }));
+}
+
 // How far it is from a point on to the house, metres.
 function wayToHouse(outline, [x, z], [ux, uz]) {
   let near = Infinity;

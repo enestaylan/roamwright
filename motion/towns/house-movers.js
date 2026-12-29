@@ -21,8 +21,7 @@
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createCourtGame } from './court-game.js';
-import { peopleIndoors } from './people-indoors.js';
-import { createPlacePeople } from './place-people.js';
+import { standHousePeople } from './house-people.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
@@ -58,15 +57,9 @@ export function houseGames({ at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 }, g
  */
 export function houseMovers({ plan, rows, usual, hour, seed = 1 }) {
   const seated = rows.filter(({ game }) => !game),
-    games = rows.flatMap(({ game }) => game ?? []),
-    building = readBuilding(plan);
+    games = rows.flatMap(({ game }) => game ?? []);
   const everybody = [
-    ...peopleIndoors(building, usual ? [...seated, ...restOfHouse(building, seated, usual, seed)] : seated, { seed }).map(
-      ({ seen, ...options }) => ({
-        ...createPlacePeople({ ...options, hour }),
-        seen,
-      }),
-    ),
+    ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, { hour, seed }),
     ...houseGames(plan, games, hour),
   ];
   return everybody.map(mover => ({ ...mover, inRooms: true })); // the rooms' lamps light them

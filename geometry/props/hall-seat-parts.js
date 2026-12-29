@@ -246,7 +246,7 @@ export const rowDesk = definePart(
           { turn } = alongRow(radius, along);
         timber(
           builder,
-          place(along, 0, post),
+          place(along, 0.012, post),
           place(along, high - thick, post),
           { wide: 0.045, thick: 0.045, ease, step: Infinity, tones: [0.8, 1] },
           colour,

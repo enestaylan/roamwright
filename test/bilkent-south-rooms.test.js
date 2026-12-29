@@ -8,11 +8,13 @@ import fd from '../examples/bilkent/buildings/fd.js';
 import ff from '../examples/bilkent/buildings/ff.js';
 import v from '../examples/bilkent/buildings/v.js';
 import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
+import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { dressRoom, signsOf } from '../geometry/premises/room-dressing.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { houseJobs } from '../motion/towns/house-people.js';
 import { readIndoors } from '../motion/towns/people-indoors.js';
 import { shareAt } from '../motion/towns/place-hours.js';
 
@@ -425,6 +427,32 @@ test('the art school passages seat the groups between classes clear of the thres
       const parts = readIndoors(building, [row], { seed: 7 });
       const at = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
       assert.ok(at(10) > 0 && at(23) === 0, where + ' at ten ' + at(10));
+    }
+  }
+});
+
+test('south houses have figures for the upper floors, the teachers of each period and both food queues', () => {
+  const read = houseJobs(HOUSES_READ)['people indoors'];
+  for (const { name, file, most, teachers, rows } of HOUSES_READ) {
+    if (!((file ?? name) in SOUTH_INDOORS)) continue;
+    const parts = read(name),
+      needed = parts.reduce((sum, part) => sum + part.count, 0),
+      posts = parts.flatMap(part => part.posts ?? []),
+      classes = rows.filter(row => row.does === 'lecture');
+    // Each floor takes its figures before the hour decides which of them come out.
+    assert.ok(needed > 0 && needed <= most, `${name} needs ${needed} of ${most}`);
+    if (name === 'food-court') assert.equal(parts.flatMap(part => part.queues).length, 2);
+    assert.equal(posts.length, classes.length, name);
+    for (const { look, hours } of posts) {
+      assert.ok(posts.filter(post => post.look === look).length <= teachers[look], look);
+      assert.ok(
+        classes.some(row => row.teacher === look && row.hours === hours),
+        name,
+      );
+    }
+    if (name === 'v') {
+      const present = hour => posts.filter(post => shareAt(post.hours, hour) > 0.5).length;
+      assert.deepEqual([9, 10, 11, 12, 13, 14, 15, 16, 17].map(present), [2, 2, 2, 2, 0, 2, 2, 2, 2]);
     }
   }
 });

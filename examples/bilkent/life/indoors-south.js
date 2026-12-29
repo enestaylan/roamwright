@@ -3,10 +3,15 @@
  * @module
  */
 
-import { heldAt } from './hours.js';
+import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { lessonHours } from 'roamwright/motion/towns/place-hours.js';
+
+// Fifty-minute classes start at half past the hour. The fifth period is lunch.
+const heldAt = periods => lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, periods });
+
+const taughtBy = who => ({ does: 'lecture', teacher: TEACHERS[who], minutes: [70, 160] });
 
 const NORTH = Math.PI, // which way somebody looks
-  EAST = Math.PI / 2,
   WEST = -Math.PI / 2,
   /** Open from one hour to another, people coming and going by little and little. */
   open = (from, to, share = 1) => [[from, 0], [from + 0.3, share], [to - 0.4, share], [to, 0]], // prettier-ignore
@@ -28,6 +33,7 @@ const NORTH = Math.PI, // which way somebody looks
     minutes: [5, 24],
     hours: open(8.3, 20.5),
   }),
+  SHOP = open(8.2, 21),
   studio = (storey, room, share, hours = CLASS) => ({ storey, room, does: 'draw', seats: ['highStool'], share, hours });
 
 /**
@@ -85,7 +91,14 @@ export const SOUTH_INDOORS = {
     { storey: 1, room: 'cafe', does: 'make', spots: [[13.9, 10.45, 0, 0.5]], many: 1, hours: open(8, 20.6), busy: 20, minutes: [90, 240] },
     { storey: 1, room: 'north1', does: 'look', share: 0.45, hours: open(10, 18) },
     // The project jury faces the screens. The second drawing group comes after lunch.
-    { storey: 1, room: 'film', does: 'lecture', seats: ['shellChair'], share: 0.8, hours: open(9, 12.5) },
+    {
+      storey: 1,
+      room: 'film',
+      ...taughtBy(3),
+      seats: ['shellChair'],
+      share: 0.8,
+      hours: open(9, 12.5),
+    },
     studio(1, 'studio1', 0.8, open(13.5, 18)),
     studio(1, 'north3', 0.6, open(8.5, 12.5)),
     { storey: 1, does: 'pass', many: 14 },
@@ -94,19 +107,19 @@ export const SOUTH_INDOORS = {
     { room: 'studio1', does: 'make', share: 0.7, hours: open(13.5, 18) },
     { room: 'east1', does: 'make', share: 0.7, hours: CLASS },
     // Three of six classrooms and one or two of the three auditoria have a lecture in each period.
-    { room: 'north3', does: 'lecture', share: 0.57, hours: heldAt([0, 1, 5, 7]) },
-    { room: 'film', does: 'lecture', share: 0.64, hours: heldAt([2, 3, 6, 8]) },
-    { room: 'south2', does: 'lecture', share: 0.7, hours: heldAt([0, 2, 5, 6]) },
+    { room: 'north3', ...taughtBy(0), share: 0.57, hours: heldAt([0, 1, 5, 7]) },
+    { room: 'film', ...taughtBy(1), share: 0.64, hours: heldAt([2, 3, 6, 8]) },
+    { room: 'south2', ...taughtBy(2), share: 0.7, hours: heldAt([0, 2, 5, 6]) },
     { does: 'pass', many: 10 },
     studio(2, 'north1', 0.6, open(8.5, 12.5)),
     studio(2, 'north3', 0.75, open(13.5, 18)),
     studio(2, 'studio1', 0.7, open(8.5, 12.5)),
     studio(2, 'studio2', 0.75, [[13.4, 0], [13.7, 1], [17.5, 1], [19, 0.55], [23.5, 0.35], [24, 0]]), // prettier-ignore
     { storey: 2, room: 'studio2', does: 'doze', seats: ['highStool'], many: 2, hours: open(19, 23.5) },
-    { storey: 2, room: 'studio3', does: 'lecture', share: 0.67, hours: heldAt([0, 1, 6, 7]) },
-    { storey: 2, room: 'east1', does: 'lecture', share: 0.8, hours: heldAt([2, 3, 5, 8]) },
-    { storey: 2, room: 'film', does: 'lecture', share: 0.7, hours: heldAt([1, 3, 5, 6]) },
-    { storey: 2, room: 'east2', does: 'lecture', share: 0.72, hours: heldAt([0, 2, 7, 8]) },
+    { storey: 2, room: 'studio3', ...taughtBy(0), share: 0.67, hours: heldAt([0, 1, 6, 7]) },
+    { storey: 2, room: 'east1', ...taughtBy(1), share: 0.8, hours: heldAt([2, 3, 5, 8]) },
+    { storey: 2, room: 'film', ...taughtBy(2), share: 0.7, hours: heldAt([1, 3, 5, 6]) },
+    { storey: 2, room: 'east2', ...taughtBy(3), share: 0.72, hours: heldAt([0, 2, 7, 8]) },
     { storey: 2, does: 'pass', many: 8 },
     { storey: 3, room: 'cafe', does: 'meet', share: 0.5, hours: open(9, 12) },
     { storey: 3, room: 'south1', does: 'meet', share: 0.6, hours: open(14, 17) },
@@ -116,8 +129,8 @@ export const SOUTH_INDOORS = {
     { storey: 3, room: 'studio3', does: 'work', share: 0.58, hours: heldAt([2, 3, 5, 6]) },
     { storey: 3, room: 'east1', does: 'work', share: 0.65, hours: heldAt([0, 1, 7, 8]) },
     { storey: 3, room: 'film', does: 'work', share: 0.74, hours: heldAt([1, 3, 7, 8]) },
-    { storey: 3, room: 'east2', does: 'lecture', share: 0.76, hours: heldAt([1, 2, 6, 7]) },
-    { storey: 3, room: 'east3', does: 'lecture', share: 0.64, hours: heldAt([0, 3, 5, 8]) },
+    { storey: 3, room: 'east2', ...taughtBy(0), share: 0.76, hours: heldAt([1, 2, 6, 7]) },
+    { storey: 3, room: 'east3', ...taughtBy(1), share: 0.64, hours: heldAt([0, 3, 5, 8]) },
     { storey: 3, does: 'pass', many: 6 },
   ],
   fc: [
@@ -135,12 +148,12 @@ export const SOUTH_INDOORS = {
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
     { room: 'court', does: 'look', share: 0.4, hours: open(9.5, 19) },
     // Three classrooms in use each period. The two studio groups trade places after lunch.
-    { room: 'west1', does: 'lecture', share: 0.7, hours: heldAt([0, 1, 5, 7]) },
-    { room: 'north1', does: 'lecture', share: 0.75, hours: heldAt([2, 3, 6, 8]) },
+    { room: 'west1', ...taughtBy(0), share: 0.7, hours: heldAt([0, 1, 5, 7]) },
+    { room: 'north1', ...taughtBy(1), share: 0.75, hours: heldAt([2, 3, 6, 8]) },
     { room: 'north2', does: 'work', share: 0.8, hours: CLASS },
-    { room: 'north3', does: 'lecture', share: 0.6, hours: heldAt([0, 1, 2, 7]) },
-    { room: 'south2', does: 'lecture', share: 0.65, hours: heldAt([3, 5, 6, 8]) },
-    { room: 'south1', does: 'lecture', share: 0.8, hours: heldAt([0, 2, 5, 6]) },
+    { room: 'north3', ...taughtBy(2), share: 0.6, hours: heldAt([0, 1, 2, 7]) },
+    { room: 'south2', ...taughtBy(3), share: 0.65, hours: heldAt([3, 5, 6, 8]) },
+    { room: 'south1', ...taughtBy(0), share: 0.8, hours: heldAt([0, 2, 5, 6]) },
     { does: 'pass', many: 14 },
     { storey: 1, room: 'south1', does: 'meet', share: 0.7, hours: CLASS },
     studio(1, 'north1', 0.7, [[8.5, 0], [8.8, 1], [12.3, 1], [12.5, 0.1], [23.5, 0.1], [24, 0]]), // prettier-ignore
@@ -149,7 +162,7 @@ export const SOUTH_INDOORS = {
     { storey: 1, room: 'north3', does: 'make', share: 0.65, hours: JURY },
     studio(1, 'court', 0.55, open(13.5, 17.5)),
     { storey: 1, does: 'pass', many: 10 },
-    { storey: 2, room: 'south1', does: 'lecture', share: 0.7, hours: heldAt([1, 3, 7, 8]) },
+    { storey: 2, room: 'south1', ...taughtBy(1), share: 0.7, hours: heldAt([1, 3, 7, 8]) },
     studio(2, 'large', 0.65, open(13.5, 18.5)),
     { storey: 2, room: 'north3', does: 'make', many: 2, hours: open(14, 17) },
     studio(2, 'court', 0.6, open(8.5, 12.5)),
@@ -160,7 +173,7 @@ export const SOUTH_INDOORS = {
   ],
   fb: [
     { room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21.5) },
-    { room: 'film', does: 'lecture', share: 0.55, hours: [[13.4, 0], [13.7, 0.7], [16.5, 0.7], [16.7, 0], [18.7, 0], [19, 1], [21.4, 1], [21.6, 0]] }, // prettier-ignore
+    { room: 'film', ...taughtBy(0), share: 0.55, hours: [[13.4, 0], [13.7, 0.7], [16.5, 0.7], [16.7, 0], [18.7, 0], [19, 1], [21.4, 1], [21.6, 0]] }, // prettier-ignore
     { room: 'north3', does: { listen: 5, chat: 2, type: 2 }, minutes: [15, 60], share: 0.7, hours: JURY },
     { room: 'north1', does: 'make', share: 0.8, hours: CLASS },
     { room: 'east1', does: 'work', share: 0.75, hours: CLASS },
@@ -172,15 +185,15 @@ export const SOUTH_INDOORS = {
     { storey: 1, room: 'east2', does: 'paint', share: 0.7, hours: CLASS },
     { storey: 1, room: 'east3', does: 'draw', seats: ['highStool'], many: 2, hours: JURY },
     { storey: 1, does: 'pass', many: 6 },
-    { storey: 2, room: 'theatre', does: 'lecture', share: 0.65, hours: CLASS },
+    { storey: 2, room: 'theatre', ...taughtBy(1), share: 0.65, hours: CLASS },
     { storey: 2, room: 'north1', does: 'work', many: 1, hours: open(13.67, 17.5) },
     { storey: 2, room: 'north3', does: 'make', many: 2, hours: JURY },
     { storey: 2, room: 'east1', does: 'draw', seats: ['highStool'], many: 2, hours: JURY },
     { storey: 2, room: 'east2', does: 'paint', share: 0.6, hours: CLASS },
     { storey: 2, room: 'east3', does: 'draw', seats: ['highStool'], many: 1, hours: JURY },
     { storey: 2, does: 'pass', many: 5 },
-    { storey: 3, room: 'theatre', does: 'lecture', share: 0.7, hours: open(13.5, 17.5) },
-    { storey: 3, room: 'north1', does: 'lecture', share: 0.6, hours: CLASS },
+    { storey: 3, room: 'theatre', ...taughtBy(2), share: 0.7, hours: open(13.5, 17.5) },
+    { storey: 3, room: 'north1', ...taughtBy(3), share: 0.6, hours: CLASS },
     { storey: 3, room: 'north2', does: 'work', share: 0.7, hours: CLASS },
     studio(3, 'east1', 0.65),
     { storey: 3, room: 'east2', does: 'paint', many: 2, hours: JURY },
@@ -208,7 +221,7 @@ export const SOUTH_INDOORS = {
     { storey: 2, room: 'middle1', does: 'draw', seats: ['highStool'], many: 2, hours: JURY },
     { storey: 2, room: 'south1', does: 'meet', share: 0.7, hours: CLASS },
     { storey: 2, does: 'pass', many: 5 },
-    { storey: 3, room: 'south2', does: 'lecture', share: 0.7, hours: CLASS },
+    { storey: 3, room: 'south2', ...taughtBy(0), share: 0.7, hours: CLASS },
     { storey: 3, room: 'northWest', does: 'paint', many: 1, hours: JURY },
     { storey: 3, room: 'southWest', does: 'paint', share: 0.8, hours: CLASS },
     { storey: 3, does: 'pass', many: 4 },
@@ -247,8 +260,20 @@ export const SOUTH_INDOORS = {
   ],
   // lectures all day in the four halls, never in all of them at once
   v: [
-    { room: 'west', does: 'lecture', seats: ['lectureRows'], share: 0.65, hours: heldAt([0, 2, 6, 8]) },
-    { room: 'east', does: 'lecture', seats: ['lectureRows'], share: 0.58, hours: heldAt([1, 3, 5, 7]) },
+    {
+      room: 'west',
+      ...taughtBy(2),
+      seats: ['lectureRows'],
+      share: 0.65,
+      hours: heldAt([0, 2, 6, 8]),
+    },
+    {
+      room: 'east',
+      ...taughtBy(0),
+      seats: ['lectureRows'],
+      share: 0.58,
+      hours: heldAt([1, 3, 5, 7]),
+    },
     { room: 'hall', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 19) },
     { room: 'hall', does: 'wait', seats: ['highStool', 'paddedBench'], share: 0.65, hours: open(8.3, 21) },
     { room: 'corner', does: { chat: 4, phone: 2, read: 2, type: 1 }, minutes: [8, 40], share: 0.7, hours: open(8.6, 20) },
@@ -269,8 +294,22 @@ export const SOUTH_INDOORS = {
     },
     { storey: 1, room: 'reading', does: 'study', many: 6, hours: open(10, 20) },
     { storey: 1, does: 'pass', many: 5 },
-    { storey: 2, room: 'west', does: 'lecture', seats: ['lectureRows'], share: 0.55, hours: heldAt([1, 2, 5, 8]) },
-    { storey: 2, room: 'east', does: 'lecture', seats: ['lectureRows'], share: 0.7, hours: heldAt([0, 3, 6, 7]) },
+    {
+      storey: 2,
+      room: 'west',
+      ...taughtBy(3),
+      seats: ['lectureRows'],
+      share: 0.55,
+      hours: heldAt([1, 2, 5, 8]),
+    },
+    {
+      storey: 2,
+      room: 'east',
+      ...taughtBy(1),
+      seats: ['lectureRows'],
+      share: 0.7,
+      hours: heldAt([0, 3, 6, 7]),
+    },
     { storey: 2, room: 'seminar', does: 'meet', many: 8, hours: heldAt([0, 3, 7, 8]) },
     { storey: 2, room: 'hall', does: 'wait', share: 0.6, hours: open(8.3, 21) },
     { storey: 2, does: 'pass', many: 12 },
@@ -280,24 +319,67 @@ export const SOUTH_INDOORS = {
   ],
   'food-court': [
     [
-      { room: 'hall', does: 'eat', share: 0.9, hours: MEALS },
-      { room: 'corner', does: { chat: 5, phone: 2, read: 1, type: 2 }, minutes: [10, 50], share: 0.6, hours: open(9.5, 22, 0.9) },
+      { room: 'hall', does: 'eat', share: 0.92, minutes: [14, 40], hours: MEALS },
+      { room: 'corner', does: { eat: 6, chat: 5, phone: 2, read: 1, type: 2 }, minutes: [14, 40], share: 0.8, hours: open(9.5, 22, 0.9) },
       { room: 'plants', does: { chat: 3, phone: 3, eat: 2 }, minutes: [5, 25], share: 0.5, hours: open(9.5, 21) },
       { room: 'redHall', does: 'eat', share: 0.45, hours: [[11.7, 0], [12.2, 1], [14.3, 1], [14.7, 0.1], [18, 0.1], [18.7, 0.9], [21.6, 0.7], [22, 0]] }, // prettier-ignore
       { room: 'students', does: 'meet', share: 0.55, seats: ['tubChair', 'shellChair'], hours: open(10, 19.4) },
       { room: 'servery', line: [[17.55, 23], [17.55, 29.4]], serves: 9, many: 9, hours: MEALS }, // prettier-ignore
       { room: 'servery', line: [[17.55, 36.2], [17.55, 40.4]], serves: 18, many: 5, hours: COFFEE }, // prettier-ignore
-      {
-        ...{ room: 'servery', does: 'make', many: 5, busy: 20, minutes: [90, 240], hours: open(8, 21) },
-        spots: [20.6, 23.2, 25.6, 27.8, 36.2].map(z => [15.75, z, EAST]),
-      },
       { does: 'pass', many: 26 },
     ],
     [
-      { room: 'books', does: 'look', many: 7, hours: open(9, 18.4), spots: [[25.6, 1.25, NORTH], [26.3, 1.3, NORTH], [32.8, 1.25, NORTH], [23.4, 7.2, WEST], [23.4, 12.1, WEST], [25.1, 12.6, NORTH], [32.7, 4.3, 0], [27.4, 6.4, NORTH], [30, 4.9, NORTH], [35.6, 16.5, 0]] }, // prettier-ignore
-      { room: 'books', does: 'make', many: 1, busy: 20, minutes: [90, 240], hours: open(8.8, 18.6), spots: [[38.55, 13.6, WEST]] },
-      { room: 'books', line: [[36.75, 13.6], [35.6, 12.2]], serves: 30, many: 2, hours: open(9, 18.2) }, // prettier-ignore
-      { does: 'pass', many: 4 },
+      // along the shelves, each a hand's reach from the backs of the books or the paper
+      {
+        room: 'books',
+        does: 'browse',
+        many: 3,
+        hours: SHOP,
+        spots: [
+          [25.4, 1.27, NORTH],
+          [28.2, 1.27, NORTH],
+          [33.4, 1.27, NORTH],
+          [23.27, 12, WEST],
+          [25, 4.5, 0],
+          [33, 4.5, 0],
+          [35.2, 6.32, NORTH],
+          [27.1, 12.52, NORTH],
+        ],
+      },
+      // over the new books that lie open on the tables
+      {
+        room: 'books',
+        does: 'leaf',
+        many: 1,
+        hours: SHOP,
+        spots: [
+          [29.7, 3.63, NORTH],
+          [29.9, 6.03, NORTH],
+          [30.1, 12.43, NORTH],
+          [30.3, 14.83, NORTH],
+        ],
+      },
+      {
+        room: 'books',
+        does: 'show',
+        many: 2,
+        hours: SHOP,
+        spots: [
+          [32.5, 9, NORTH],
+          [31.95, 8.62, 1.9],
+        ],
+      },
+      {
+        room: 'books',
+        line: [
+          [36.75, 13.6],
+          [35.6, 12.2],
+        ],
+        serves: 30,
+        many: 1,
+        hours: SHOP,
+      },
+      { does: 'pass', many: 2 },
     ],
   ],
   'sports-hall': [

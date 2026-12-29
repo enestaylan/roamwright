@@ -500,7 +500,7 @@ export default {
               {
                 thing: 'plinth',
                 places: [
-                  [-5, 20.4, 0],
+                  [-4.5, 20.4, 0],
                   [6.4, 12, 0],
                 ],
               },

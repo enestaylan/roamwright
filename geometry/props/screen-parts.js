@@ -30,6 +30,7 @@ const BLACK = 0x17181a,
   DRIVE = 0x3b3e42,
   LENS = 0x2a2b2d,
   BEAM = 0xf4f8ff,
+  STEP = 0.0006, // metres from one piece to the piece it lies on
   GLOW = 0.3; // how bright a lit page is beside a flame, which the builder of what glows is made for
 
 // The colours of what a screen shows: its ground, the bar over it, and what lies on it.
@@ -47,7 +48,7 @@ function flatPieces(builder, pieces, z, bright) {
   for (const [i, [x, y, wide, high, color]] of pieces.entries()) {
     const first = corners.length,
       tone = C(color).map(value => value * bright),
-      depth = z + i * 0.00012;
+      depth = z + Math.min(i, 2) * STEP; // what lies on the ground lies side by side, but for the third, which may cross the second
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) corners.push([x + (sx * wide) / 2, y + (sy * high) / 2, depth, 0, 0, 1, tone]); // prettier-ignore
     triangles.push(first, first + 1, first + 2, first, first + 2, first + 3);
   }
@@ -126,13 +127,13 @@ export const flatScreen = definePart(
     within(into, of, placed, builder =>
       metalBench(builder, own, color).casing([-wide / 2, -high / 2, -thick / 2], [wide / 2, high / 2, thick / 2]),
     );
-    face(into, placed, wide - rim * 2, high - rim * 2, thick / 2 + 0.0006);
+    face(into, placed, wide - rim * 2, high - rim * 2, thick / 2 + 0.0008);
     if (foot !== 'none')
       within(into, of, own, builder => {
         const { casing, plate } = metalBench(builder, own, color);
         if (foot === 'wall') return casing([-wide * 0.2, -high * 0.2, 0], [wide * 0.2, high * 0.2, 0.03], { against: BEHIND });
         plate([0, 0.006, -0.05], [0, rise + high * 0.45, -0.03], 0.045, 0.016);
-        if (detail < 2) casing([-0.12, 0, -0.13], [0.12, 0.008, 0.07]);
+        if (detail < 2) casing([-0.12, 0, -0.13], [0.12, 0.011, 0.07]);
       });
     return { face: standAt(placed, [0, 0, thick / 2]) };
   },
@@ -227,7 +228,7 @@ function flatLying(builder, pieces, y) {
     triangles = [];
   for (const [i, [x, z, wide, deep, color]] of pieces.entries()) {
     const first = corners.length;
-    for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) corners.push([x + (sx * wide) / 2, y + i * 0.0002, z + (sz * deep) / 2, 0, 1, 0, C(color)]); // prettier-ignore
+    for (const [sx, sz] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) corners.push([x + (sx * wide) / 2, y + Math.min(i, 2) * STEP, z + (sz * deep) / 2, 0, 1, 0, C(color)]); // prettier-ignore
     triangles.push(first, first + 1, first + 2, first, first + 2, first + 3);
   }
   writeShared(builder, corners, triangles, [1, 1, 1]);

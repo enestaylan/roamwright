@@ -341,7 +341,7 @@ export default {
       rooms: roomsTold(
         UPPER,
         {
-          north1: { use: 'classroom' },
+          north1: { use: 'classroom', towards: '+x' },
           north2: { use: 'computerRoom' },
           north3: drawing,
           east1: drawing,

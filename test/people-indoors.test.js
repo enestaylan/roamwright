@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
+import { beforeClass } from '../motion/towns/before-class.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { restOfHouse } from '../motion/towns/rest-of-house.js';
 import { shareAt } from '../motion/towns/place-hours.js';
@@ -243,4 +244,30 @@ test('rooms no row tells of have people by their use, some of them none, and tho
   assert.deepEqual(restOfHouse(building, [], usual), [{ does: 'study', share: 0.2, storey: 0, room: 'class' }]);
   const chosen = Array.from({ length: 30 }, (_, seed) => restOfHouse(building, [], { classroom: [usual.classroom, null] }, seed).length);
   assert.ok(chosen.includes(0) && chosen.includes(1));
+});
+
+test('a lesson has somebody before it, who faces those who sit and writes on the board they look at', () => {
+  const rest = { classroom: [{ does: 'lecture', share: 0.6, teacher: 'teacher in a shirt' }, null] },
+    [storey] = peopleIndoors(building, restOfHouse(building, [], rest, 1).length ? restOfHouse(building, [], rest, 1) : restOfHouse(building, [], rest, 0)), // prettier-ignore
+    [post] = storey.posts,
+    seats = storey.stays.flatMap(({ spots }) => spots),
+    ahead = ({ x, z, yaw }, to) => (to.x - x) * Math.sin(yaw) + (to.z - z) * Math.cos(yaw),
+    [speaks] = post.spots,
+    board = post.spots.find(([, , , at]) => at === 'board');
+  assert.equal(post.look, 'teacher in a shirt');
+  assert.equal(post.y, 2);
+  assert.ok(board);
+  const [front, wall] = [speaks, board].map(([x, z]) => ({ x, z }));
+  for (const seat of seats) {
+    assert.ok(ahead(seat, front) > 0.8 && ahead(seat, wall) >= ahead(seat, front) - 0.6);
+    assert.ok(ahead({ ...front, yaw: speaks[2] }, seat) > 0.8 && ahead({ ...wall, yaw: board[2] }, seat) < 0);
+  }
+  assert.deepEqual(beforeClass({ seats: [0, 1, 2, 3].map(n => ({ x: Math.sin(n * 1.57), z: Math.cos(n * 1.57), yaw: n * 1.57 })), solids: [], floor: [[[-4, -4], [4, -4], [4, 4], [-4, 4]]] }), []); // prettier-ignore
+});
+
+test('of the rooms of one use as many hold a lesson as the list has it', () => {
+  const rooms = Array.from({ length: 12 }, (_, id) => ({ id, storey: id % 3, name: `r${id}`, told: { use: 'classroom' } })),
+    lessons = seed => restOfHouse({ rooms }, [], { classroom: [{ does: 'lecture' }, null] }, seed).map(({ room }) => room);
+  for (const seed of [0, 1, 2, 3]) assert.equal(lessons(seed).length, 6);
+  assert.notDeepEqual(lessons(1).sort(), lessons(2).sort());
 });

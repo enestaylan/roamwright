@@ -120,6 +120,31 @@ test('people come, stay and go by the hour, and nobody jumps or walks through an
   assert.ok(people.told().out < 20);
 });
 
+test('who comes to the open end of a way while somebody looks turns round there, and nobody gathers or leaps', () => {
+  const people = createPlacePeople({
+      ways: [{ line: [[-30, 0], [30, 0]], width: 5 }],
+      doors: [{ x: -30, z: 0 }, { x: 30, z: 0 }],
+      heightAt: () => 0,
+      ...{ count: 40, hour: 12, seed: 3 },
+    }), // prettier-ignore
+    at = people.figures.map(({ ax, az }) => [ax, az]);
+  let [most, turned] = [0, 0];
+  for (let i = 0; i < 3000; i++) {
+    const was = people.figures.map(({ out, home }) => out === 1 && home < 0);
+    people.update(0.1, 12); // `out` stays 1 at an open end as long as it is in view
+    let stand = 0;
+    people.figures.forEach(({ ax, az, out, home, speed }, n) => {
+      if (was[n]) assert.ok(Math.hypot(ax - at[n][0], az - at[n][1]) < 0.4, 'nobody leaps in view');
+      if (was[n] && home > 0) turned++;
+      if (out === 1 && !(speed > 0.05)) stand++;
+      at[n] = [ax, az];
+    });
+    if (i > 200) most = Math.max(most, stand);
+  }
+  assert.ok(turned > 40, `${turned} turned round`);
+  assert.ok(most <= 16, `${most} stand at the two ends`);
+});
+
 test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
   const people = square({ hour: 9.42 }); // between two lessons
   people.update(1 / 30, 9.42);
@@ -165,4 +190,16 @@ test('those who sit on an edge that rises sit higher the farther along it they a
     assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
     assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
   }
+});
+
+test('selected periods fill the room in order and leave it empty through the break', () => {
+  const day = { first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 };
+  const hours = lessonHours({ ...day, periods: [5, 0, 1, 5] });
+  assert.ok(hours.every(([at], i) => !i || at > hours[i - 1][0]));
+  assert.deepEqual(
+    [8, 9, 9.35, 10, 11, 13, 14, 17, 23].map(h => shareAt(hours, h)),
+    [0, 1, 0, 1, 0, 0, 1, 0, 0],
+  );
+  assert.equal(shareAt(lessonHours({ ...day, periods: [], during: 0.4 }), 9), 0);
+  assert.equal(shareAt(lessonHours({ ...day, periods: [0], during: 0.4 }), 9), 0.4);
 });

@@ -334,7 +334,7 @@ export default {
           middle1: painting,
           middle2: drawing,
           south1: office,
-          south2: { use: 'classroom' },
+          south2: { use: 'classroom', towards: '+x' },
           south3: drawing,
           hall: {
             things: [

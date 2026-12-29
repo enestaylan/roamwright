@@ -380,9 +380,10 @@ test('a band goes on along as many cellars as it is told, and no further down', 
     for (let i = 0; i < faces.faces * 4; i++) if (faces.position[i * 3 + 2] > 0.19) ups.add(Math.round(faces.position[i * 3 + 1]));
     return [...ups].sort((a, b) => a - b);
   };
-  assert.deepEqual(rowsOf(0), [0, 3, 6]);
-  assert.deepEqual(rowsOf(1), [-3, 0, 3, 6]);
-  assert.deepEqual(rowsOf(9), [-6, -3, 0, 3, 6]);
+  // it lies over the floors, so nothing of it is left at the top of the wall, 6
+  assert.deepEqual(rowsOf(0), [0, 3]);
+  assert.deepEqual(rowsOf(1), [-3, 0, 3]);
+  assert.deepEqual(rowsOf(9), [-6, -3, 0, 3]);
 });
 
 test('over a ceiling that hangs low nobody looks through the house: a high hall has its walls past it, a high window a board behind its top', () => {

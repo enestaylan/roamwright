@@ -26,6 +26,7 @@ import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { FROM_WALLS, createFootLayer, footNet } from './foot-net.js';
+import { stepOver } from './foot-steps.js';
 import { footPlace, footWay } from './pavement-ways.js';
 import { PARTIES, lookAbout, standingParty } from './standing-parties.js';
 import { createGaze, leadGaze, lookAlongRoad, lookAtGoods, lookBeside } from './street-gaze.js';
@@ -76,6 +77,7 @@ const STRIDE = 1.4,
  *   traffic (`createStreetTraffic`, whose `peopleOn` is this one's `on`). Nobody waits at a kerb without it.
  * @param {number} o.count How many walk, those who go beside another among them.
  * @param {number} [o.talking] How many knots of two or three stand and talk.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they go round it, or wait before it where no way leads round, and nobody told of by chance stands in it.
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof OPEN_WALKING} [o.walking]
  * @returns {{ figures: object[], walkers: object[], on: (id: number) => number, update: (dt: number, seconds: number) => void, middle: { x: number, z: number } }} As
@@ -91,6 +93,7 @@ export function createOpenWalkers({
   isStand = isFree,
   seats = [],
   streets = null,
+  free = null,
   count,
   talking = Math.round(count / 14),
   seed = 0,
@@ -98,7 +101,7 @@ export function createOpenWalkers({
 }) {
   const random = mulberry32(seed + 71993),
     { nodes, links } = footNet(ways),
-    { lay: layOn, again } = createFootLayer({ heightAt, isFree, blocks, walls: walking.walls }),
+    { lay: layOn, again, bend } = createFootLayer({ heightAt, isFree, blocks, walls: walking.walls, free }),
     along = links.map(({ busy, crosses }) => (crosses === undefined ? busy : 0)), // nobody is set down on a road
     whole = along.reduce((sum, busy) => sum + busy, 0),
     crossing = new Map(), // by crossing: how many are on it or about to be
@@ -118,6 +121,7 @@ export function createOpenWalkers({
   function lay(way, link, from, to, aside) {
     again(way);
     layOn(way, link, from, to, aside);
+    if (free) bend(way, Math.abs(aside));
   }
 
   // From the end of one street on into another, and back only where there is no other.
@@ -214,20 +218,21 @@ export function createOpenWalkers({
   function goOn(walker, figure, pace, dt) {
     const { way } = walker;
     footPlace(way, walker.gone + walking.ahead, spot);
+    if (free?.holds(spot.x, spot.z)) {
+      figure.speed = 0;
+      return;
+    }
     const [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
       off = Math.hypot(dx, dz),
-      before = figure.ground,
       paced = pace * dt;
     if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * 7);
     const moved = Math.min(paced, off);
     figure.ax += (dx / (off || 1)) * moved;
     figure.az += (dz / (off || 1)) * moved;
     walker.gone += off < walking.ahead * 1.2 ? paced : paced * 0.4;
-    figure.ground = heightAt(figure.ax, figure.az);
-    figure.travel += moved;
     figure.speed = pace;
     figure.talk = null;
-    const steep = moved > 1e-4 ? clamp((figure.ground - before) / moved, 0, 0.5) : 0;
+    const steep = stepOver(figure, moved, heightAt);
     walker.slowed += (1 / (1 + walking.uphill * steep) - walker.slowed) * Math.min(1, dt * 2);
   }
 
@@ -264,14 +269,14 @@ export function createOpenWalkers({
     const isOver = links[walker.link].crosses !== undefined,
       pace = Math.max(walker.pace * walker.slowed, isOver && streets ? walking.over : 0);
     goOn(walker, figure, pace, dt);
-    figure.role = walker.habit === 'phone' ? 'phone' : 'walk';
+    figure.role = walker.habit === 'phone' ? 'phone' : figure.speed ? 'walk' : 'wait';
     lookBeside(figure.gaze, friend ? walker.leans : 0, seconds, own, dt);
     const length = way.at.at(-1);
     if (other) {
       const share = walker.gone / (length || 1),
         behind = share * (friend.way.at.at(-1) || 0) - friend.gone;
       goOn(friend, other, clamp(pace + 1.2 * behind, 0.2, 2.2), dt);
-      other.role = 'walk';
+      other.role = other.speed ? 'walk' : 'wait';
       lookBeside(other.gaze, -walker.leans, seconds, own + 3, dt);
     }
     if (walker.gone < length - walking.ahead * 0.5 - walker.short) return;
@@ -301,7 +306,13 @@ export function createOpenWalkers({
     const next = Math.min(1, way.x.length - 1),
       yaw = Math.atan2(way.x[next] - way.x[0], way.z[next] - way.z[0]);
     // (no two in step)
-    return figureOf(way.x[0], way.z[0], yaw, habit, { onGround: false, speed: pace, travel: random() * STRIDE, gaze: createGaze() });
+    return figureOf(way.x[0], way.z[0], yaw, habit, {
+      onGround: false,
+      footing: heightAt,
+      speed: pace,
+      travel: random() * STRIDE,
+      gaze: createGaze(),
+    });
   }
   for (let i = 0; i < count; i++) {
     const habit = drawnOf(walking.habits, random()),
@@ -313,6 +324,12 @@ export function createOpenWalkers({
     walker.to = links[walker.link].ends[walker.goal];
     if (isTwo) walker.friend = walkerOf(i + 1, 'walk', walker.own);
     setOut(walker);
+    for (let tries = 0; free?.holds(walker.way.x[0], walker.way.z[0]) && tries < TRIES; tries++) {
+      Object.assign(walker, { link: anyLink(), share: random() });
+      walker.to = links[walker.link].ends[walker.goal];
+      for (const { way } of [walker, walker.friend ?? walker]) way.x.length = way.y.length = way.z.length = way.at.length = 0;
+      setOut(walker);
+    }
     const figure = putDown(walker);
     walkers.push(walker);
     if (!isTwo) continue;
@@ -322,7 +339,8 @@ export function createOpenWalkers({
 
   // ── Who stays where they are ──
   for (const { x, y, z, yaw, role = 'sit', ...more } of seats) figureOf(x, z, yaw, role, y === undefined ? more : { ground: y, ...more });
-  const isOpen = (x, z) => isFree(x, z) && isStand(x, z) && blocks.every(block => Math.hypot(x - block.x, z - block.z) > block.r);
+  const isOpen = (x, z) =>
+    isFree(x, z) && isStand(x, z) && blocks.every(block => Math.hypot(x - block.x, z - block.z) > block.r) && !free?.holds(x, z);
   const standers = []; // those who look about where they stand
   for (const sight of sights) {
     const {
