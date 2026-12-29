@@ -73,22 +73,24 @@ const field = createOutlineField(LEVEL_HERE.map(({ points }) => points));
 /** @param {number} x @param {number} z @returns {boolean} Whether a place lies on one of them: nothing grows there. */
 export const isPlayedOn = (x, z) => field(x, z) >= -1;
 
-/** The ways over them, rows as `WAYS_HERE` has them: once round the track, and in from the path that comes to it. */
+/** The ways over them, rows as `WAYS_HERE` has them: once round the track, and in from the two paths that come to it. */
 export const WAYS_THERE = (() => {
   const ring = drawnIn(5).flatMap(([x, z], i, all) => {
       const [bx, bz] = all[(i + 1) % all.length],
         many = Math.ceil(Math.hypot(bx - x, bz - z) / 8);
       return Array.from({ length: many }, (_, k) => [x + ((bx - x) * k) / many, z + ((bz - z) * k) / many]);
     }),
-    first = ring.reduce(
-      (best, [x, z], i) => (Math.hypot(x + 449, z - 512) < Math.hypot(ring[best][0] + 449, ring[best][1] - 512) ? i : best),
-      0,
-    ),
-    round = [...ring.slice(first), ...ring.slice(0, first + 1)],
+    nearest = ([x, z]) => {
+      const far = ring.map(([rx, rz]) => Math.hypot(rx - x, rz - z));
+      return ring[far.indexOf(Math.min(...far))];
+    },
     written = points => points.map(point => point.map(v => v.toFixed(1)).join(',')).join(' ');
   return [
-    { width: 6, line: written(round) },
-    { width: 2.4, line: written([[-446.6, 511], round[0]]) },
+    { width: 6, line: written([...ring, ring[0]]) },
+    ...[
+      [-446.6, 511],
+      [-462, 472],
+    ].map(from => ({ width: 2.4, line: written([from, nearest(from)]) })),
   ];
 })();
 
