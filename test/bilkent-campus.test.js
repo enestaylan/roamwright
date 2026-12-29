@@ -10,13 +10,15 @@ import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { spots, views } from '../examples/bilkent/place.js';
+import { places, spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
+import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
 const campus = layCountry(campusGround(plans));
 
@@ -24,6 +26,10 @@ test('every file of a building is on the campus, in place of a closed body', () 
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
   assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
   assert.deepEqual(files.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+});
+
+test('the page takes every place that has a name', () => {
+  assert.equal(checkWholeRows('createWorld', 'places', places, PLACE_FIELDS), places);
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
