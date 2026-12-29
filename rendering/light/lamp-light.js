@@ -37,7 +37,7 @@ const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turne
 // How the light of lamps and shops stands round somebody in a street. `apart`: how far off to each side the map is asked where it is brighter, and `read` in
 // which of its smaller pictures, so that light has one side it comes from and a face its nose, sockets and cheeks. `aside`: how low it comes from
 // there. `least`: what goes round to the far side. `eyes`: the light from which on an eye has got used to it, and sees no more of it than form.
-const ROUND = { apart: 2.5, read: 1.5, aside: 1.9, least: 0.24, most: 1.05, eyes: 2.6 };
+const ROUND = { apart: 2.5, read: 1.5, aside: 1.9, least: 0.3, most: 1, eyes: 2.6 };
 
 // Low over a street the shops' windows and signs shine on whoever goes by, and the sky over a town is never quite dark.
 const LIT_AMONG_SHOPS = /* glsl */ `
@@ -47,7 +47,7 @@ const LIT_AMONG_SHOPS = /* glsl */ `
           vec2 side = vec2(dot(east - west, told) / (dot(east + west, told) + 0.05), dot(south - north, told) / (dot(south + north, told) + 0.05));
           vec3 comes = normalize(vec3(side.x * ${ROUND.aside.toFixed(1)}, 0.8, side.y * ${ROUND.aside.toFixed(1)}));
           falls *= (${ROUND.least} + ${ROUND.most} * max(0.0, 0.3 + 0.7 * dot(turned, comes))) / (1.0 + dot(falls, told) / ${ROUND.eyes.toFixed(1)});
-          falls += vec3(0.34, 0.34, 0.42) * (0.6 + 0.4 * over);`;
+          falls += vec3(0.42, 0.42, 0.5) * (0.6 + 0.4 * over);`;
 // what the lamps and the shops lay on the ground at a place of their map, seen from a little off
 const LAMPS_OVER = /* glsl */ `
 vec3 lampsOver(vec2 spot) {
@@ -65,7 +65,7 @@ const FORMED_BY_STREET = /* glsl */ `
             vec3 sunward = inverseTransformDirection(directionalLights[0].direction, viewMatrix);
             sided = dot(turned.xz, sunward.xz) / max(length(sunward.xz), 0.05);
           #endif
-          reflectedLight.indirectDiffuse *= mix(0.52, 1.2, smoothstep(-0.95, 0.65, over)) * (1.0 + 0.3 * sided);`;
+          reflectedLight.indirectDiffuse *= mix(0.66, 1.16, smoothstep(-0.95, 0.65, over)) * (1.0 + 0.3 * sided);`;
 const DUSK = [0.15, 0.65]; // how dark it is as the first and the last flame is lit
 
 /**
