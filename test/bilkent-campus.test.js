@@ -47,7 +47,7 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
       const [u, w] = [door.x + door.nx, door.z + door.nz],
         ground = campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
-      if (!leadsOn(plan, [u, w], plans) && Math.abs(ground - y - door.y) > 0.5)
+      if (!leadsOn(plan, [u, w], plans, door.y) && Math.abs(ground - y - door.y) > 0.5)
         off.push(`${name}: ${u.toFixed(1)}, ${w.toFixed(1)}: ${(ground - y - door.y).toFixed(2)}`);
     }
   }

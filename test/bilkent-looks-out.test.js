@@ -16,7 +16,7 @@ const told = ({ room, storey, from, at, what }) =>
 for (const plan of plans.filter(({ storeys }) => storeys)) {
   const building = readBuilding(plan);
   test(`${plan.name}: from each room and through each door a look ends within the house or on a pane`, () => {
-    const isLed = ({ x, z, nx, nz }) => leadsOn(plan, [x + nx, z + nz], plans);
+    const isLed = ({ x, z, nx, nz, y }) => leadsOn(plan, [x + nx, z + nz], plans, y);
     assert.deepEqual(looksOut(building, { leadsOn: isLed }).map(told), []);
   });
   test(`${plan.name}: no edge over a drop is without a wall or a rail`, () => {

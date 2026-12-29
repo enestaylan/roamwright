@@ -453,6 +453,10 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 | `bridges`    | a covered way from house to house: `{ from, to, y, wide, high, glazed or (wall and windows) or open, name }`. The house it is written at says `y`; each of the two houses has a door of its own there, `kind: 'open'`                                                                                                                                                                                                                                                                        |
 
 - One word for one thing: what is walked on or passed under is `surface`, `colour`, `wear`, as everywhere in a plan. Things have the words of their kind (`color`).
+  For a glazed bridge, `dado` gives the height of solid panels. To put a barrel skylight over it, give `high` up to the foot of the arch and `vault: { rise: 1.2, every: 1.5, bars: 6, rib: 0.08 }`. Its uprights and ribs line up. The arch rises half the width by default. A flyer meets the curved roof from above and below. With `layBridge` alone, furnish the returned `things` as well as building the walls. `layAround` includes them automatically.
+
+`leadsOn(plan, before, houses, over)` takes the sill height over the ground floor as `over` (default zero). A door below the span still gets a path from `doorsOut`.
+
 - A part that belongs to two houses stands in the `around` of one of them.
 - Creepers and plants are not in it.
 

@@ -78,7 +78,11 @@ export function layAround(building, around) {
     made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
-    things: [...(around.things ?? []), ...(around.services ? serviceRows(building, around.services) : [])],
+    things: [
+      ...made.flatMap(part => part.things ?? []),
+      ...(around.things ?? []),
+      ...(around.services ? serviceRows(building, around.services) : []),
+    ],
     build(faces, panes) {
       for (const each of made) each.build(faces, panes);
     },
