@@ -15,7 +15,7 @@
  * @need a porch on piers over a door, or a terrace that stands free of the ground
  * @module
  */
-import { SURFACE } from '../builder/city-surface.js';
+import { SURFACE, tileSeed } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
@@ -26,7 +26,8 @@ const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
   ROUND = 20; // sides of a round pier
 
-const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear }) => faces.use(SURFACE[surface], C(colour), wear, 17);
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, tile }) =>
+  faces.use(SURFACE[surface], C(colour), wear, surface === 'tile' ? tileSeed(tile) : 17);
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round
@@ -77,7 +78,7 @@ function climbing({ from: [ax, az], to: [bx, bz], high }, foot) {
  * @param {{ from: number[], to: number[], high: number }} [porch.climb] Its top climbs `high` metres from the place `from` to the place `to`, over its `thick`; its underside stays level.
  * @param {{ surface: string, colour?: number, wear?: number }} [porch.ceiling] What its underside is lined with: boards under tiles.
  * @param {number[]} [porch.about] The middle of the round it is one piece of, `[x, z]`: its brims are lit as one bend.
- * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
+ * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.tile=0.1] Side of a tile, metres. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
  */
 export function layPorch(porch) {
@@ -126,7 +127,7 @@ function brimOf(outline, free, thick) {
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
  * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.
- * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]
+ * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.tile=0.1] Side of a tile, metres. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]
  * @returns {ReturnType<typeof layPorch>}
  */
 export function layDeck(deck) {

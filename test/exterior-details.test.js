@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, tileSeed } from '../geometry/builder/city-surface.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { standing } from '../geometry/props/craft.js';
 import { roomOf } from '../geometry/props/spread.js';
@@ -77,4 +77,28 @@ test('a shade splays at its free ends but never over the opening through it', ()
     [...edge].sort((a, b) => a - b),
     [-3, 20, 40, 63],
   );
+});
+
+test('tile joints keep their spacing round a corner and skipped uprights leave the next finish in place', () => {
+  assert.deepEqual([undefined, 0.006, 0.123, 4].map(tileSeed), [10, 2, 12, 255]);
+  const wall = { surface: 'tile', tile: 0.14 },
+    words = { wall, thick: 0.3, piers: { every: 2, ends: false, finishes: { 2: { surface: 'panel' } } } },
+    holes = [{ kind: 'door', u0: 1, u1: 3, v0: 0, v1: 2.1 }];
+  for (const number of [1, 11]) {
+    const faces = new CityFaces();
+    buildFront(faces, { number, from: [0, 0], to: [8, 0], levels: [0, 3], holes, words }, { foot: 0, crowned: false });
+    const piers = new Map();
+    for (let i = 0; i < faces.faces * 4; i++) {
+      const surface = faces.kind[4 * i];
+      if (surface === SURFACE.tile) assert.equal(faces.kind[4 * i + 1], 14);
+      if (faces.position[3 * i + 2] > 0.1) piers.set(Math.round(faces.position[3 * i]), surface);
+    }
+    assert.deepEqual(
+      piers,
+      new Map([
+        [4, SURFACE.panel],
+        [6, SURFACE.tile],
+      ]),
+    );
+  }
 });

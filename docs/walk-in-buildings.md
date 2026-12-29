@@ -392,6 +392,10 @@ The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/
 
 ## The front
 
+On a front, porch or deck, `{ surface: 'tile', tile: 0.15 }` lays 15 cm squares. The default is 10 cm. The side is rounded to centimetres between 2 and 255 (`tileSeed` in `geometry/builder/city-surface.js`).
+
+To clad one pier differently, use `piers: { every: 6, finishes: { 0: { surface: 'panel', colour: 0xa9abaa } } }`. Count from zero at the left as seen from outside, including omitted ends and piers skipped at doors. The same applies to fins.
+
 `{ wall: { surface, colour, wear }, thick: 0.35, margin: 1.1, windows, piers, bands, base, crown, storeys }`
 
 | Word            | What it is                                                                                                                                                                                                                                                                                                                                                              |

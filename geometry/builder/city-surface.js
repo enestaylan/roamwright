@@ -78,6 +78,15 @@ const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
 
+/**
+ * On tiled faces the material reads the seed as a length. Keep the joints at the same spacing round corners.
+ * @param {number} [tile=0.1] Side of a square tile, metres.
+ * @returns {number} Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them.
+ */
+export function tileSeed(tile = 0.1) {
+  return Math.max(2, Math.min(255, Math.round(tile * 100)));
+}
+
 /** The seed of `granite` that is laid as kerbs: single stones with open joints, some chipped, and no soot at their foot. */
 export const KERB_STONES = 250;
 
