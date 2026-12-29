@@ -15,11 +15,27 @@
 
 import { houseGlows } from '../../geometry/towns/city-shops.js';
 import { lampLight } from '../../geometry/towns/street-fittings.js';
+import { STOP_FORM } from '../../geometry/towns/street-stop.js';
 import { glowTexels } from '../../math/light/lamp-texels.js';
 import { lampMapTexture } from '../light/lamp-maps.js';
 
 const SHADED = 0.6; // a street lamp throws its light down, so its pool is narrower than a bare lamp's of that height: a share of it
+const SHELTER = { height: 2.3, reach: 9, strength: 0.6 }; // the light under the roof of a stop
 const REACH = 27; // metres from the foot of a street lamp to where its light is lost
+
+/**
+ * Where the lamps shine among what stands in a town's streets.
+ *
+ * @param {readonly import('../../geometry/towns/street-fittings.js').Fitting[]} items What stands there (`planQuarter(...).fittings.items`).
+ * @returns {{ x: number, y: number, z: number, high: number, kind: string }[]} The place of each light, metres, and how `high` it hangs over the ground.
+ */
+export const lampsOf = items =>
+  items
+    .filter(({ kind }) => ['lamp', 'lantern', 'bracket'].includes(kind))
+    .map(item => {
+      const { x, y, z } = lampLight(item);
+      return { x, y, z, high: y - item.y, kind: item.kind };
+    });
 
 /**
  * Lets the street lamps, shops and signs of a town light its streets.
@@ -33,13 +49,14 @@ const REACH = 27; // metres from the foot of a street lamp to where its light is
  * @param {number} [town.reach=27] How far a lamp's light reaches over the ground, metres.
  */
 export function lightStreets(uniforms, { items, houses = [], more = [], reach = REACH }) {
-  const lamps = items
-      .filter(({ kind }) => ['lamp', 'lantern', 'bracket'].includes(kind))
-      .map(item => {
-        const { x, y, z } = lampLight(item);
-        return { x, z, height: Math.max(2.4, (y - item.y) * SHADED), reach, strength: item.kind === 'lamp' ? 1 : 0.9 };
-      }),
-    map = glowTexels([...lamps, ...houses.flatMap(house => houseGlows(house)), ...more]);
+  const lamps = lampsOf(items).map(({ x, z, high, kind }) => ({
+      ...{ x, z, height: Math.max(2.4, high * SHADED), reach },
+      strength: kind === 'lamp' ? 1 : 0.9,
+    })),
+    shelters = items
+      .filter(({ kind, long = STOP_FORM.long, lit = true }) => kind === 'stop' && long > 0 && lit)
+      .map(item => ({ x: item.x, z: item.z, ...SHELTER })),
+    map = glowTexels([...lamps, ...shelters, ...houses.flatMap(house => houseGlows(house)), ...more]);
   uniforms.uLampMap.value = lampMapTexture(map);
   uniforms.uLampRect.value.fromArray(map.rect);
 }

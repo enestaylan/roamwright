@@ -31,7 +31,7 @@ const plan = more => ({
 test('all four lean out: the foot stays, the top is wider on every side, corners closed', () => {
   const crown = { kind: 'none' },
     building = readBuilding(plan({ front: { lean: Math.atan(0.1), crown } }));
-  near(reachAt(building, -2, 0.001), [0, 12, 0, 8]);
+  near(reachAt(building, -9, 0.001), [0, 12, 0, 8]);
   near(reachAt(building, 4.99, 5.02), [-0.5, 12.5, -0.5, 8.5]);
 });
 
