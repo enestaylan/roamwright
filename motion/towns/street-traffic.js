@@ -63,6 +63,7 @@ const TRAIL = 6; // pieces a vehicle remembers behind it: enough for a long tram
  * @property {boolean} braking Whether its brake lights are on.
  * @property {'left' | 'right' | 'on' | 'back' | null} turning Which way it means to turn, once near the junction.
  * @property {number} waits Seconds it still stands at a stop.
+ * @property {boolean} isOut Whether it is away from the map: it is not drawn.
  */
 
 /**
@@ -79,6 +80,10 @@ const TRAIL = 6; // pieces a vehicle remembers behind it: enough for a long tram
  *   Trams and buses: how many go a round (`roundThrough`), and where they stop, by lane, metres along it.
  * @param {(id: number) => number} [options.peopleOn] How many people are on a crossing, by its number, or about to step onto it.
  * @param {typeof DRIVING} [options.driving] How they are driven.
+ * @param {(seconds: number) => number} [options.busy] The share of `count` that is about at a time, 0 to 1, by the clock `update` is told. Whoever
+ *   drives out of the map stays away while there are more; it takes a net with ways out of it. All are about if not said.
+ * @param {() => Iterable<{ x: number, z: number, yaw: number, v: number, length: number }>} [options.others] What else drives on these lanes and is moved by
+ *   another: a shuttle on its line. `x`, `z` is its middle, `yaw` the way it goes, radians, 0 to +z. Nobody drives into it.
  * @returns {{ vehicles: Vehicle[], update: (dt: number, seconds: number) => void, onCrossing: (id: number) => number,
  *   behind: (vehicle: Vehicle, back: number, out: object) => object, near: (id: number) => number }} `update` drives everything on;
  *   `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so
@@ -93,6 +98,8 @@ export function createStreetTraffic({
   rounds = [],
   peopleOn = () => 0,
   driving = DRIVING,
+  busy = null,
+  others = null,
 }) {
   const random = mulberry32(seed + 4177),
     { lanes, links, crossings } = net,
@@ -102,7 +109,16 @@ export function createStreetTraffic({
     linkState = links.map(() => ({ ...stateOf(), users: 0 })),
     held = new Map([...crossings.keys()].map(id => [id, 0])),
     vehicles = [],
-    state = piece => (piece.links ? laneState[piece.id] : linkState[piece.id]);
+    state = piece => (piece.links ? laneState[piece.id] : linkState[piece.id]),
+    entrances = busy
+      ? [...new Set(links.filter(({ isAway }) => isAway).map(({ to }) => to))].map(id => links.find(link => link.isAway && link.to === id))
+      : [],
+    outside = [], // who is away from the map
+    lightOf = ({ light, leg, reversed }, seconds) =>
+      light === null ? SIGNAL.go : light ? signals.at(...light, seconds) : signals.at(leg, reversed ? 0 : 1, seconds),
+    isLit = ({ node, from }) => (lanes[from].light === undefined ? signals.has(node) : lanes[from].light !== null),
+    into = lanes.map(({ id }) => links.filter(link => link.to === id && !link.isAway));
+  let isDue = 0; // when the next of them may come in, seconds
 
   function setOut(kind, lane, distance, round = null, step = 0) {
     const vehicle = {
@@ -116,6 +132,7 @@ export function createStreetTraffic({
       braking: false,
       turning: null,
       waits: 0,
+      isOut: false,
       served: false,
       round,
       step,
@@ -148,7 +165,9 @@ export function createStreetTraffic({
     // a rider keeps to the near side; who drives goes straight on more often than not
     let left = 0;
     const goesOn = vehicle.kind.keepsOn && open.some(id => links[id].turn === 'on'),
-      weight = id => (links[id].turn === 'on' ? 3 : goesOn ? 0 : links[id].turn === 'left' ? (vehicle.kind.slender ? 0.3 : 1) : 1.2);
+      weight = id =>
+        (links[id].often ?? 1) *
+        (links[id].turn === 'on' ? 3 : goesOn ? 0 : links[id].turn === 'left' ? (vehicle.kind.slender ? 0.3 : 1) : 1.2);
     for (const id of open) left += weight(id);
     left *= random();
     for (const id of open) if ((left -= weight(id)) <= 0) return links[id];
@@ -233,13 +252,72 @@ export function createStreetTraffic({
     }
   }
 
+  // What another moves on the same lanes: only what goes the same way and lies before one, within its breadth.
+  const foreign = [],
+    ABREAST = 2.2,
+    here = {};
+  function lookRound(vehicle) {
+    placeOn(vehicle.piece, vehicle.s, here);
+    for (const { x, z, yaw, v, length } of foreign) {
+      const [ox, oz] = [x - here.x, z - here.z];
+      if (Math.abs(ox) > driving.sight || Math.abs(oz) > driving.sight) continue;
+      const gap = ox * here.dx + oz * here.dz - length / 2,
+        aside = Math.abs(ox * here.dz - oz * here.dx),
+        along = Math.sin(yaw) * here.dx + Math.cos(yaw) * here.dz;
+      if (gap < -length || gap >= ahead.gap || aside > ABREAST + Math.max(0, gap) * 0.06 || along < 0.3) continue;
+      ahead.gap = gap;
+      ahead.v = v * along;
+    }
+  }
+  const mostAt = ({ every, most }, s) => most[Math.min(most.length - 1, Math.max(0, Math.floor(s / every)))];
+
+  // Who is about, but for the rounds.
+  const about = () => vehicles.length - outside.length - vehicles.filter(({ round }) => round).length;
+  function leave(vehicle) {
+    const { on } = state(vehicle.piece);
+    on.splice(on.indexOf(vehicle), 1);
+    if (vehicle.admitted) laneState[vehicle.piece.to].due -= vehicle.kind.length + driving.gap;
+    // all it still holds behind it is free
+    const { travelled } = vehicle;
+    vehicle.travelled = Infinity;
+    letGo(vehicle);
+    vehicle.travelled = travelled;
+    for (const each of [...laneState, ...linkState]) if (each.left === vehicle) each.left = null;
+    vehicle.isOut = true;
+    vehicle.admitted = false;
+    outside.push(vehicle);
+  }
+  function comeIn(seconds) {
+    if (!outside.length || !entrances.length || seconds < isDue || about() >= Math.floor(count * busy(seconds))) return;
+    isDue = seconds + 0.5 + random() * 2;
+    const link = entrances[Math.floor(random() * entrances.length)],
+      lane = lanes[link.to],
+      own = laneState[lane.id],
+      last = own.on.at(-1);
+    if (own.due > 0 || (last && last.s - last.kind.length < driving.gap + 8)) return;
+    const vehicle = outside.shift();
+    Object.assign(vehicle, {
+      piece: lane,
+      s: 0,
+      v: lane.pace * 0.7,
+      isOut: false,
+      admitted: false,
+      arrived: Infinity,
+      served: false,
+      turning: null,
+      waits: 0,
+    });
+    vehicle.trail.fill(link);
+    vehicle.next = nextFor(vehicle);
+    own.on.push(vehicle);
+  }
+
   // Whether a vehicle at the head of its lane may go onto its link now.
   function admits(vehicle, seconds) {
     const lane = vehicle.piece,
       link = vehicle.next,
       to = lanes[link.to],
-      end = lane.reversed ? 0 : 1,
-      light = signals.at(lane.leg, end, seconds),
+      light = lightOf(lane, seconds),
       away = lane.stop - vehicle.s;
     if (light === SIGNAL.stop) return false;
     if (light === SIGNAL.amber && (vehicle.v * vehicle.v) / (2 * vehicle.kind.brakes) < away) return false;
@@ -256,19 +334,27 @@ export function createStreetTraffic({
     for (const id of link.crosses) {
       const other = lanes[links[id].from],
         first = headOf(other);
+      if (!first && other.rank > lane.rank && comesTo(other) < driving.give && seconds - vehicle.arrived <= driving.patience) return false;
       if (!first || first === vehicle || first.next !== links[id] || first.admitted || first.waits > 0) continue;
       const otherAway = other.stop - first.s;
-      if (otherAway > driving.give || signals.at(other.leg, other.reversed ? 0 : 1, seconds) !== SIGNAL.go) continue;
+      if (otherAway > driving.give || lightOf(other, seconds) !== SIGNAL.go) continue;
       const patient = seconds - vehicle.arrived > driving.patience,
-        turnsOver = link.turn === 'left' && links[id].turn !== 'left' && other.rank >= lane.rank && signals.has(link.node);
+        turnsOver = link.turn === 'left' && links[id].turn !== 'left' && other.rank >= lane.rank && isLit(link);
       if (other.rank > lane.rank || turnsOver) {
         if (!patient && (first.v > 0.4 || first.arrived <= vehicle.arrived)) return false;
-      } else if (other.rank === lane.rank && first.arrived < vehicle.arrived - 0.01 && first.v < 0.4 && !signals.has(link.node))
-        return false;
+      } else if (other.rank === lane.rank && first.arrived < vehicle.arrived - 0.01 && first.v < 0.4 && !isLit(link)) return false;
     }
     return true;
   }
   const headOf = lane => laneState[lane.id].on[0];
+  // How far from the junction ahead of an empty lane the next is who comes into it, metres.
+  function comesTo(lane) {
+    let least = Infinity;
+    if (lane.stop < driving.give)
+      for (const link of into[lane.id])
+        for (const { s, v } of linkState[link.id].on) if (v > 1) least = Math.min(least, lane.stop + link.length - s);
+    return least;
+  }
 
   function admit(vehicle) {
     const lane = vehicle.piece,
@@ -334,10 +420,11 @@ export function createStreetTraffic({
   function drive(vehicle, dt, seconds) {
     const { piece, kind } = vehicle,
       onLane = Boolean(piece.links);
-    let pace = Math.min(kind.pace, piece.pace * vehicle.eager),
+    let pace = Math.min(kind.pace, (piece.paces ? mostAt(piece.paces, vehicle.s) : piece.pace) * vehicle.eager),
       press = 0,
       stop = Infinity; // metres to a place it has to stop at
     lookAhead(vehicle);
+    if (foreign.length) lookRound(vehicle);
     if (ahead.gap < driving.sight) press = pressing(vehicle, ahead.gap, ahead.v);
     if (onLane) {
       const away = piece.stop - vehicle.s;
@@ -350,12 +437,13 @@ export function createStreetTraffic({
         if (away < reach && headFor(vehicle) && admits(vehicle, seconds)) admit(vehicle);
         else stop = away + driving.gap; // the rule leaves its gap before what it stops for; before a line none is wanted
       }
-      const at = vehicle.round?.stops.get(piece.id);
+      const at = vehicle.round?.stops.get(piece.id) ?? piece.halt?.at,
+        stay = piece.halt?.stay ?? driving.dwell;
       if (at !== undefined && !vehicle.served) {
         const off = at - vehicle.s;
         if (off > -0.6) stop = Math.min(stop, off + driving.gap);
         if (off < 0.9 && vehicle.v < 0.25) {
-          if (vehicle.waits <= 0) vehicle.waits = driving.dwell[0] + random() * (driving.dwell[1] - driving.dwell[0]);
+          if (vehicle.waits <= 0) vehicle.waits = stay[0] + random() * (stay[1] - stay[0]);
           vehicle.waits -= dt;
           if (vehicle.waits <= 0) {
             vehicle.waits = 0;
@@ -377,6 +465,7 @@ export function createStreetTraffic({
     vehicle.s += v * dt;
     vehicle.travelled += v * dt;
     if (vehicle.s >= piece.length) moveOn(vehicle);
+    if (busy && vehicle.piece.isAway && about() > count * busy(seconds)) leave(vehicle);
     if (vehicle.clearing.length) letGo(vehicle);
   }
   // Whether nobody but who may be passed stands between a vehicle and the junction.
@@ -399,13 +488,25 @@ export function createStreetTraffic({
       }
   };
 
+  // at an hour when few are about the rest begin outside
+  let begun = !entrances.length;
+  function begin(seconds) {
+    begun = true;
+    const most = Math.floor(count * busy(seconds)),
+      free = vehicles.filter(({ round }) => !round);
+    for (const vehicle of free.slice(most)) leave(vehicle);
+  }
+
   return {
     vehicles,
     update(dt, seconds) {
+      if (!begun) begin(seconds);
+      if (busy) comeIn(seconds);
+      if (others) foreign.splice(0, Infinity, ...others());
       const steps = Math.max(1, Math.ceil(dt / driving.longest));
       for (let step = 0; step < steps; step++) {
         const now = seconds - (dt * (steps - 1 - step)) / steps;
-        for (const vehicle of vehicles) drive(vehicle, dt / steps, now);
+        for (const vehicle of vehicles) if (!vehicle.isOut) drive(vehicle, dt / steps, now);
         for (const { on } of laneState) if (on.length > 1) inOrder(on);
         for (const { on } of linkState) if (on.length > 1) inOrder(on);
       }
