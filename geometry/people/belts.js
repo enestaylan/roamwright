@@ -5,7 +5,7 @@
  */
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
-import { layStrap } from './figure-straps.js';
+import { layStrap, lineRound } from './figure-straps.js';
 import { addBeltCharms } from './trinkets.js';
 import { BELT_AT } from './wardrobe.js';
 
@@ -13,8 +13,19 @@ import { BELT_AT } from './wardrobe.js';
 const BELT = { wide: 0.045, thick: 0.005, buckle: 0x8a7a55, tongue: 0.1, bar: 0.0055 };
 /** What the figure's material is told a strap is made of. */
 const HIDE = garmentTag(0.3, KIND.leather);
-/** And what a sash is: how broad and thick, in how many turns, how far its end hangs, and where that is, as a share of the way round from the front. */
-const SASH = { wide: 0.1, thick: 0.009, turns: 4, end: 0.16, side: 0.14 },
+/** And what a sash is: how broad and thick, in how many turns, how far its end hangs, and where that is, as a share of the way round from the front; its two `ends` lie
+ * a little aside of each other, one shorter. */
+const SASH = {
+    wide: 0.1,
+    thick: 0.009,
+    turns: 4,
+    end: 0.2,
+    side: 0.14,
+    ends: [
+      { aside: -0.018, long: 1, lean: 0.05 },
+      { aside: 0.016, long: 0.78, lean: -0.06 },
+    ],
+  },
   WOVEN = garmentTag(0.3, KIND.wool);
 const SHAPES = plainUnitShapes(),
   STRAP = { wide: 0.05, thick: 0.005, at: 1.24, tilt: [0.74, 0.67] };
@@ -101,22 +112,31 @@ function laySash({ body, wearer, clothing, upon, far }) {
       far,
     );
   if (far || !end || !line.length) return line;
-  const { at: hip, out } = line[Math.round(line.length * SASH.side)],
-    turned = Math.atan2(out[0], out[2]);
+  const side = Math.round(line.length * SASH.side),
+    from = line[side].at,
+    down = [0, at - end * 0.6, 0],
+    // what is worn stands further out below: the end lies on it
+    below = lineRound(wearer, { at: down, tilt: [0, 1, 0], wide: end * 0.5, upon }, line.length)[side]?.at ?? from,
+    turned = Math.atan2(line[side].out[0], line[side].out[2]),
+    [away, lower] = [from, below].map(p => p[0] * Math.sin(turned) + p[2] * Math.cos(turned)),
+    slope = Math.max(0, (lower - away) / (end * 0.6));
   body.tv = WOVEN;
-  for (const [aside, long, lean] of [
-    [-0.016, 1, 0.05],
-    [0.014, 0.78, -0.07],
-  ])
-    // prettier-ignore
+  for (const { aside, long, lean } of SASH.ends) {
+    const falls = end * long,
+      out = thick + slope * falls;
     body.add(
       SHAPES.box,
       dye.map(part => part * 0.92),
       TRS(
-        ...[hip[0] + out[0] * thick * 1.2 + Math.cos(turned) * aside, hip[1] - end * long, hip[2] + out[2] * thick * 1.2 - Math.sin(turned) * aside],
-        ...[wide * 0.42, end * long, 0.006, lean, turned, 0],
+        ...[
+          from[0] + Math.sin(turned) * out + Math.cos(turned) * aside,
+          at - falls,
+          from[2] + Math.cos(turned) * out - Math.sin(turned) * aside,
+        ],
+        ...[wide * 0.42, falls, 0.006, turned, -Math.atan(slope), lean],
       ),
     );
+  }
   body.tv = 0;
   return line;
 }

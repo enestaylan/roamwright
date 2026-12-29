@@ -123,8 +123,10 @@ function kilt({ fem, hem = 0.62, wide = 1.12, flare = 1.4, ragged = 0, ...how })
   };
 }
 
-/** Trousers: from the waist into the boots, or to where they are cut. ankle: their ease there, where they fall straight over a shoe. */
-function hose({ fem, hem = 0.12, wide = 1.24, ankle = wide, long = 1.07, bound = hem, ragged = 0, ...how }) {
+/** Trousers: from the waist into the boots, or to where they are cut. ankle: their ease there, where they fall straight over a shoe. belted: how broad the sash is
+ * over them, metres, which draws them in as far below the waist. */
+function hose({ fem, hem = 0.12, wide = 1.24, ankle = wide, long = 1.07, bound = hem, belted = 0, ragged = 0, ...how }) {
+  const held = BELT_AT - 0.01 - belted / 2;
   return {
     form: 'body',
     keep: (x, y, z) =>
@@ -133,8 +135,12 @@ function hose({ fem, hem = 0.12, wide = 1.24, ankle = wide, long = 1.07, bound =
         BELT_AT + 0.02 - y,
         armShare(x, y, fem) > 0.02 ? -1 : EVER,
       ),
-    ease: (x, y) => [lerp(lerp(1.06, wide, sstep(BELT_AT, 0.86, y)), ankle, sstep(0.5, 0.16, y)), y < 0.84 ? long : 1.01, 0],
-    girt: (x, y) => 0.9 * Math.max(sstep(BELT_AT - 0.04, BELT_AT - 0.01, y), band(y - bound, 0.03)),
+    ease: (x, y) => [
+      lerp(lerp(1.06, wide, sstep(BELT_AT - belted / 2, 0.86 - belted / 2, y)), ankle, sstep(0.5, 0.16, y)),
+      y < 0.84 ? long : 1.01,
+      0,
+    ],
+    girt: (x, y) => 0.9 * Math.max(sstep(held - 0.03, held, y), band(y - bound, 0.03)),
     ...how,
   };
 }
