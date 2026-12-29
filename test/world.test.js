@@ -155,6 +155,32 @@ test('a title that the page opened on is taken as it stands', async () => {
   assert.equal(opened.parentNode, null);
 });
 
+test('the search on the title opens over it, holds it, and leads there once the visitor is in', async () => {
+  const world = await createWorld({ ...street, places: [{ name: 'The well', x: 12, z: 6 }], title: { waits: true } });
+  run(9);
+  const element = world.title.element,
+    button = element.querySelector('.tt-search');
+  button.click();
+  await settled();
+  assert.equal(world.search.isOpen(), true);
+  assert.equal(world.search.box.box.parentNode, element.parentNode, 'over the title');
+  const isIn = world.title.choose('Enter');
+  await settled();
+  assert.equal(button.hidden, false, 'it stays while the way is gone');
+  assert.equal(world.title.isOpen(), true, 'nobody is taken from their search');
+  const went = [];
+  world.visitor.arrive = to => void went.push(to.name);
+  void world.search.go(world.search.entries.find(({ name }) => name === 'The well'));
+  assert.deepEqual(went, [], 'not before the visitor is in');
+  assert.equal(await isIn, true);
+  await settled();
+  assert.deepEqual(went, ['The well']);
+  world.dispose();
+  const bare = await createWorld({ ...street, search: false, title: { waits: true } });
+  assert.equal(bare.title.element.querySelector('.tt-search'), null);
+  bare.dispose();
+});
+
 test('a world that cannot be made says so on its title, with a button that loads the page again', async t => {
   t.mock.method(console, 'error', () => {});
   const loads = [];
