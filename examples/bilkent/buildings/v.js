@@ -223,13 +223,7 @@ export default {
             },
             { thing: 'laptop', places: [[19.8, 1.3, 0]], y: 1.08 },
             { thing: 'standingNotices', places: [[24, 1.6, 0.5]] },
-            {
-              thing: 'drinksCabinet',
-              places: [
-                [10.2, 4.9, Math.PI],
-                [11.2, 4.9, Math.PI],
-              ],
-            },
+            { thing: 'drinksCabinet', places: [[27.7, 5.1, Math.PI]] },
             {
               thing: 'pottedPlant',
               places: [

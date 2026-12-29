@@ -2267,6 +2267,27 @@ roomLight.value.setRGB(1, 0.9, 0.76).multiplyScalar(0.96); // as bright as the l
 
 **Gives back:** The uniform they share: the lamps' colour, as bright as they burn now; black, none.
 
+## People in every room of a house without a row for each
+
+`restOfHouse` of `motion/towns/rest-of-house.js`. Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
+import { restOfHouse } from 'roamwright/motion/towns/rest-of-house.js';
+
+const plan = { name: 'School', outline: [[0, 0], [0, 12], [18, 12], [18, 0]], storeys: [{ height: 3.4, rooms: { cut: 'z', at: [9], parts: [
+    { name: 'one', use: 'classroom', doors: ['way'] },
+    { name: 'way', use: 'studyCorridor', doors: [{ at: [0, 10.5] }] },
+  ] } }] },
+  building = readBuilding(plan),
+  told = [{ does: 'pass', many: 6 }],
+  usual = { classroom: [{ does: 'lecture', share: 0.6 }, { does: 'study', share: 0.2 }, null] }; // a lecture, a few who read, or nobody
+const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told, usual)]);
+```
+
+**Gives back:** More rows.
+
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
 `createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.

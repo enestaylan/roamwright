@@ -668,7 +668,7 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
 
-What lies about in the studios are things like any other: `cuttingMat`, `pencilPot`, `brushPot`, `clayTools`, `paintKit` and `modelInMaking` for a table, `toolBoard` and `pinUpWall` for a wall, `drawingPlace` (a drafting table with its `armLamp`), `planChest`, `lightTable`, `widePrinter`, `laserCutter`; `floorLoom`, `sewingMachine`, `dressForm`, `drapedForm`, `clothRolls` and `yarnCones`; `etchingPress`, `screenTable`, `dryingRack` and `enlarger`; and in plaster `plasterHead` (`of: 'woman'`), `plasterHand`, `plasterSolids` and `castOnPlinth`.
+What lies about in the studios are things like any other: `cuttingMat`, `pencilPot`, `brushPot`, `clayTools`, `paintKit` and `modelInMaking` for a table, `toolBoard` and `pinUpWall` for a wall, `drawingPlace` (a drafting table with its `armLamp`), `planChest`, `lightTable`, `widePrinter`, `laserCutter`; `floorLoom`, `sewingMachine`, `dressForm`, `drapedForm`, `clothRolls` and `yarnCones`; `etchingPress`, `screenTable`, `dryingRack` and `enlarger`; and in plaster `plasterHead`, `plasterHand`, `plasterSolids` and `castOnPlinth`, which a world with people may have cast from life (`LIFE_CASTS`, `geometry/people/life-casts.js`).
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -931,7 +931,8 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 | `geometry/props/atelier-parts.js`         | `toolBoard`, `planChest`, `cuttingSheet`, `pencilPot`, `paintKit`, `lightTable`, `armLamp`                                                     |
 | `geometry/props/print-parts.js`           | `etchingPress`, `screenTable`, `dryingRack`, `widePrinter`, `laserCutter`, `enlarger`                                                          |
 | `geometry/props/textile-parts.js`         | `floorLoom`, `dressForm`, `sewingMachine`, `clothRolls`, `yarnCones`                                                                           |
-| `geometry/people/plaster-cast.js`         | `plasterCast`: a head, a hand or solids to draw after                                                                                          |
+| `geometry/props/plaster-parts.js`         | `plasterCast`: a head, a hand or solids to draw after                                                                                          |
+| `geometry/people/life-casts.js`           | `lifeCast`: a head or a hand taken from life; `LIFE_CASTS` for `defineKind`                                                                    |
 | `geometry/props/writing-parts.js`         | `clayTablet`, `rodBundle`                                                                                                                      |
 | `geometry/props/meal-parts.js`            | `fish`, `roastFowl`, `slicedMeat`, `meatOnBone`, `drumstick`, `driedMeat`, `clayCrust`, `inside`, `meatFork`                                   |
 | `geometry/props/game-parts.js`            | `pitBoard`, `counters`, `card`, `cardSpill`, `knucklebone`                                                                                     |

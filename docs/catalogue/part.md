@@ -684,6 +684,21 @@ building.doors[0].b; // null: it leads out of doors
 
 **Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
+## A bust or a cast hand as true as a living one
+
+`lifeCast` of `geometry/people/life-casts.js`. Casts in plaster taken from life, for a school of art, a museum or a sculptor's yard: a head on its neck and block, with the face the people of the world have, and a hand that stands up from its wrist. `LIFE_CASTS` are the engine's plaster kinds made so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
+
+```js
+import { LIFE_CASTS, lifeCast } from 'roamwright/geometry/people/life-casts.js';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+lifeCast(new GeometryBuilder(), { shows: 'head', of: 'woman' });
+for (const [name, row] of Object.entries(LIFE_CASTS)) defineKind('thing', name, row, { replace: true });
+```
+
+**Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
 `roomBelow` of `geometry/ships/ship-rooms.js`. What lies under a ship's decks: a room between two bulkheads, floored, lined and beamed out to her own sides, with the masts' heels coming down through it; and the bench a rower sits on. A room is told where it begins and ends and how high its floor lies; its breadth, its sides and what is over it come of her hull, so that it fits any ship.
@@ -4252,14 +4267,14 @@ clippedPlant(into, { at: soil.at, shape: 'spiral', high: 1.4, wide: 0.7 });
 
 ## A plaster bust, a cast hand or drawing solids for a studio, a museum or a study
 
-`plasterCast` of `geometry/people/plaster-cast.js`. What is drawn after in a school of art, cast in plaster: a head on its neck and block, sculpted as a living one is, a hand that stands up from its wrist, and the plain solids every beginner draws first, a cube, a ball, a cone, a cylinder and a prism.
+`plasterCast` of `geometry/props/plaster-parts.js`. What is drawn after in a school of art, cast in plaster: a head on its neck and block as an old sculptor cuts one, a hand that stands up from its wrist, and the plain solids every beginner draws first, a cube, a ball, a cone, a cylinder and a prism. Cast from a living head and hand they are in `geometry/people/life-casts.js`.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
-import { plasterCast } from 'roamwright/geometry/people/plaster-cast.js';
+import { plasterCast } from 'roamwright/geometry/props/plaster-parts.js';
 
 const into = new GeometryBuilder();
-plasterCast(into, { shows: 'head', of: 'woman' });
+plasterCast(into, { shows: 'head' });
 plasterCast(into, { shows: 'solids', seed: 3 }); // set out for a class
 ```
 
@@ -11338,7 +11353,7 @@ import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 defineKind('tool', 'sledge', { title: 'Sledge', recipe: { ...TOOLS.hammer.recipe, head: { ...TOOLS.hammer.recipe.head, size: 1.6 } } });
 ```
 
-**Shown by:** [scenes-movement.js](../../examples/scenes-movement.js), [scenes-room.js](../../examples/scenes-room.js).
+**Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [scenes-movement.js](../../examples/scenes-movement.js).
 
 ## To walk many figures of my own skeleton, told how fast each goes and where in its stride it is
 

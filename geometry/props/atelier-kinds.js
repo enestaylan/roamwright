@@ -5,11 +5,11 @@
  * @level whole
  * @module
  */
-import { plasterCast } from '../people/plaster-cast.js';
 import { armLamp, cuttingSheet, lightTable, paintKit, pencilPot, planChest, toolBoard } from './atelier-parts.js';
 import { cardModel } from './card-models.js';
 import { plinth } from './exhibit-parts.js';
 import { noticeBoard } from './notice-parts.js';
+import { plasterCast } from './plaster-parts.js';
 import { dryingRack, enlarger, etchingPress, laserCutter, screenTable, widePrinter } from './print-parts.js';
 import { draftingTable } from './studio-parts.js';
 import { onWall } from './spread.js';
