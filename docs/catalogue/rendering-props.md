@@ -8,6 +8,20 @@ title: rendering/props
 
 Every module of `rendering/props/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A camp of hundreds of tents that is light from far off and full of things near by
+
+`stakeInstances` of `rendering/props/camp-parts.js` ([Groups and places](place.md)). Staged camp parts for large encampments: static unique props drawn as far forms beyond their near range and raised in full on approach, repeated props (tents, shelters, wagons, horses) drawn via an instanced near/far window (`createInstanceWindow`), instanced rampart stakes, and era/visibility switching with fire-site management.
+
+```js
+import * as THREE from 'three';
+import { stakeInstances } from 'roamwright/rendering/props/camp-parts.js';
+
+const stakes = [[0, 0, 0], [0.2, 1.4, 0], 0.05, 0.9, [2, 0, 0], [2.1, 1.3, 0.1], 0.05, 0.8]; // each its foot, its tip, how thick and how pale
+stakeInstances(part, stakes, new THREE.Group(), { material });
+```
+
+**Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
+
 ## A chain between two things that both move
 
 `createHangingChain` of `rendering/props/hanging-chain.js` ([Parts](part.md)). A chain of iron links hanging between points (`createHangingChain`): one instanced mesh of a link, drawn along every span between `begin()` and `finish()`, each link turned along the span's sagging curve and the alternate ones a quarter round, so the chain reads as links and not a rod. The caller writes a span's ends into `from` and `to` and calls `addSpan()`: nothing is made in a frame.
@@ -44,6 +58,21 @@ chains.bind(0, 3, 0.7, 2, { round: 0.14, tilt: 0.45 });
 
 **Gives back:** `bind(i, x, y, z, collar)` lays the chain `i` to a place in `parent`'s space, its ring there turned by `collar`: `{ round, yaw, tilt }`, times a link's size and radians. `free(i)` leaves of it only what runs on behind its hold. **Ends:** `dispose()`.
 
+## A column that crumbles to rubble where it stands
+
+`createCrumble` of `rendering/props/crumble.js` ([Parts](part.md)). A column (or any upright round shaft) that crumbles where it stands: its stone turns to chunks that let go from the top down, fall under their weight, tumbling and wearing away to dust as they go, and settle in a low heap round its foot. One instanced mesh, built once; the frame's update writes the chunks' matrices and allocates nothing.
+
+```js
+import { createCrumble } from 'roamwright/rendering/props/crumble.js';
+
+const column = createCrumble({ radius: 0.6, height: 7, material });
+scene.add(column.mesh);
+column.start();
+column.update(dt); // each frame, until it lies there
+```
+
+**Gives back:** The chunks; `update` returns whether anything still moves.
+
 ## A god's or a warren's storm, chains lashing the sea or a field out of the clouds
 
 `createChainStorm` of `rendering/props/chain-storm.js` ([Wholes](whole.md)). A storm of chains: one after another they lash down out of a cloud ahead, here and there over an arc, some near and some far, for as long as it goes on. The chains are `createLashingChains`' (lashing-chains.js), and one may be sent at a place of the world's own between them.
@@ -60,6 +89,20 @@ storm.still();
 ```
 
 **Gives back:** `chains`, `rage`, `still`, `update`.
+
+## A ploughman behind his two oxen in a field
+
+`createPloughTeam` of `rendering/props/farm-plough.js` ([Groups and places](place.md)). Plough team and ploughman assembly: pairs two yoked oxen (`THREE.InstancedMesh`) with timber plough gear (`geometry/props/prop-plough.js`) and lazily sculpts and poses the ploughman behind the stilts when the camera first approaches within visibility range.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createLivestockCache } from 'roamwright/rendering/animals/farm-livestock.js';
+import { createPloughTeam } from 'roamwright/rendering/props/farm-plough.js';
+
+const ox = await createLivestockCache().cattleGeometry(false, 0, 'ox');
+const team = createPloughTeam({ oxen: ox, camera, random: mulberry32(42), buildFigure: () => actor });
+scene.add(team);
+```
 
 ## A prop that is moved by a scene's cues: lifted, tipped, opened, set down again
 
@@ -106,6 +149,24 @@ update(3); // seconds from its beginning
 ```
 
 **Gives back:** The prop, its parts in their order, and what puts them where they are so long after its beginning; any moment may be asked for, in any order.
+
+## A roof or a wall that falls in, beam by beam and stone by stone
+
+`createLoosePieces` of `rendering/props/loose-pieces.js` ([Parts](part.md)). Things put together of many parts that come down in those parts: the beams and boards of a roof, the courses of a wall, the tiles over them. Each part is let go when its turn comes, falls and tumbles as the box it fills, strikes and stays where it comes to lie, and what lies bears what comes after it (motion/physics/broken-fall.js). The frame's step allocates nothing.
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createLoosePieces } from 'roamwright/rendering/props/loose-pieces.js';
+
+const beams = [0, 1, 2].map(z => new THREE.Mesh(new THREE.BoxGeometry(4, 0.2, 0.2).translate(0, 3, z), material));
+scene.add(...beams);
+const roof = createLoosePieces({ meshes: beams, ground: groundAt });
+roof.go(i => ({ after: 0.1 * i, spin: [0.6, 0, 0] }));
+roof.step(dt); // each frame
+```
+
+**Gives back:** `go` lets them fall: `how` says of each part how many seconds after the first it goes (0), and at what speed (x, y, z in metres a second) and spin (radians a second); `step` moves them on and answers whether any still moves; `settle` lays them as they would come to lie; `reset` puts them back.
 
 ## A roof, a floor or a bridge that gives way under someone
 
@@ -184,6 +245,23 @@ web.update(0.5); // half spun
 
 **Gives back:** The threads, and what moves them, to be called each frame.
 
+## A statue or a jar that breaks with dust and noise where the pieces land
+
+`createDustyBreaking` of `rendering/props/breaking-dust.js` ([Wholes](whole.md)). The dust, the spray and the sound of a thing that breaks (breaking-thing.js): each blow raises them as hard as it strikes and as much as what struck is big, the whole pieces more than their stones, and stones that strike together raise one cloud between them.
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createDustyBreaking } from 'roamwright/rendering/props/breaking-dust.js';
+
+const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.5, 1.2, 12, 6), material);
+scene.add(jar);
+const breaking = createDustyBreaking({ burst() {}, sound() {} }); // a page's own bursts and sounds
+const broken = breaking({ meshes: [jar], parent: scene, ground: groundAt, material });
+```
+
+**Gives back:** Makes ready one thing. It takes what `createBreakingThing` takes but `struck`, and: `water`, the height in the world of the water it may fall into, none by default; `dust` and `spray`, the kinds of burst it raises on land and in water, 'stoneDust' and 'spray' by default. Its `step(dt)` is called each frame.
+
 ## A street dug up for repair
 
 `createPropDig` of `rendering/props/prop-dig.js` ([Groups and places](place.md)). A street dug up for repair: a dark hollow ringed by a lip of thrown earth, spoil heaps, the lifted cobbles stacked by the hole, crates, a plank, a shovel, a pick and a barrow. Its centre is the hole; it is built round the origin, as meshes.
@@ -215,6 +293,24 @@ scene.add(propDig(mulberry32(5)));
 ```
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
+
+## A tower, a statue or a wall that breaks and comes down in pieces
+
+`createBreakingThing` of `rendering/props/breaking-thing.js` ([Wholes](whole.md)). A standing thing of stone that comes down: it leans, breaks across where it is weak, its pieces turn over as they fall, strike, go to blocks and rubble by size, and what lies bears what comes after it. It heaps up and stays. How long that takes is its height's doing (motion/physics/topple.js, motion/physics/broken-fall.js); the stones are the one maker's (geometry/stones/stones.js).
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createBreakingThing } from 'roamwright/rendering/props/breaking-thing.js';
+
+const tower = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3).translate(0, 6, 0).toNonIndexed(), material);
+scene.add(tower);
+const fall = createBreakingThing({ meshes: [tower], parent: scene, ground: groundAt, material });
+fall.go({ way: [0, 1] });
+fall.step(dt); // each frame, false once it lies
+```
+
+**Gives back:** `ready` cuts it beforehand, some tens of milliseconds that the first `go` else takes; `go` lets it lean toward `way` (x, z), `from` radians out of balance, sent over at `push` radians a second and thrown up at `lift` metres a second as it breaks; `step` moves it on and answers whether it still moves; `settle` lays it down as it would come to lie; `carry` moves a point that stood on its top, given as it was in the parent's frame, to where that is now, and answers false once the top has gone to stones; `reset` stands it up again; `phase` is 'stands', 'leans', 'falls' or 'lies'. **Ends:** `dispose()`.
 
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 
@@ -281,6 +377,20 @@ lines.rampart(works, { at, camp: { width: 60, depth: 40 }, gates: ['front'], ran
 await lines.raiseWorks(works, part.group, async () => {});
 ```
 
+## Chains that strike down out of the sky
+
+`createLashingChains` of `rendering/props/lashing-chains.js` ([Parts](part.md)). Chains that lash down out of a sky (`createLashingChains`): each a line of huge iron links that snaps down from a point in the clouds to strike a point below, cracks there, and draws back up whipping as it goes, as a god's storm, a spell's bonds or a titan's flail would. All the chains are one instanced mesh of a link; a chain at rest draws nothing. The caller sends each strike (`strike`) and is told when it lands (`onStrike`), to raise its spray, dust or thunder; `update(seconds)` moves them.
+
+```js
+import { createLashingChains } from 'roamwright/rendering/props/lashing-chains.js';
+
+const chains = createLashingChains({ parent: scene });
+chains.strike([0, 60, 0], [4, 0, 2]);
+chains.update(seconds); // each frame
+```
+
+**Gives back:** `strike` returns false when every chain is already lashing. **Ends:** `dispose()`.
+
 ## Dice or coins cast, that must fall as told
 
 `createThrownThings` of `rendering/props/thrown-things.js` ([Parts](part.md)). Small things thrown out of a hand on to a table or a floor: they fall, bounce twice, lower each time, then spin and skid to where they lie. Dice, knucklebones, coins, stones of a game. Where each comes to rest is given, so that what was thrown can be read.
@@ -299,6 +409,19 @@ update(seconds); // from the throw on
 ```
 
 **Gives back:** The things, and what puts them where they are so long after the throw began.
+
+## Draught beasts that have dropped along the road of an army or a caravan
+
+`placeFallenBeasts` of `rendering/props/camp-layout.js` ([Groups and places](place.md)). Camp and road-march rendering helpers: instanced fallen draught beasts rolled onto their sides along a route or halt using `placeInstances`.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createLivestockCache } from 'roamwright/rendering/animals/farm-livestock.js';
+import { placeFallenBeasts } from 'roamwright/rendering/props/camp-layout.js';
+
+const ox = await createLivestockCache().cattleGeometry(false, 0, 'ox', true);
+placeFallenBeasts({ geometry: ox, material, parent: scene, spot: { x0: 0, z0: 0, Y: groundAt }, spots: [[1, 2, 0.4], [9, 3, 2.1]] });
+```
 
 ## Labels for goods, tins, jars and boxes, without a picture file
 
@@ -335,6 +458,28 @@ layBodies({
   random: mulberry32(4),
 });
 ```
+
+## Market stalls that are covered at night and opened in the morning
+
+`createMarketHours` of `rendering/props/market-hours.js` ([Groups and places](place.md)). Market stall hours: covers each market stall's wares with a roped canvas overnight and uncovers them in the morning, each stall on its own deterministic rank of the day. Stalls flip only while out of view or when the clock jumps, and nearby covered stalls are drawn in instanced meshes pre-allocated with their space so shader programs warm behind the loading bar.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createMarketHours } from 'roamwright/rendering/props/market-hours.js';
+import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
+
+const { kitNew, kitAt } = createHouseKit({ shapes: createUnitShapes() }),
+  { kitStatic, instancedOf } = createHouseKitMeshes();
+const { addStalls, updateMarkets } = createMarketHours({
+  ...{ camera, getFrame: () => frame, clockTurned: () => false, isOpen: rank => rank < 0.4 },
+  ...{ kitNew, kitAt, kitStatic, instancedOf },
+});
+addStalls([[10, 0, -10, 0.2], [25, 0, -12, -0.4]], { id: 'town', group: scene }); // x, y, z and the way each faces
+updateMarkets(); // each frame
+```
+
+**Gives back:** `addStalls`, `updateMarkets`, `markets`. **Shown by:** [small-world.js](../../examples/small-world.js).
 
 ## Shelves full of goods in a supermarket or a shop at sixty frames a second
 
@@ -396,15 +541,18 @@ const set = createSetFrame({ space: { ground: groundAt }, origin: { x: 0, z: 0 }
 
 **Gives back:** The group, hung nowhere yet.
 
-## Public, without an example yet
+## Thousands of bones and skulls on an old battlefield, in a few draws
 
-- `rendering/props/breaking-dust.js`: The dust, the spray and the sound of a thing that breaks (breaking-thing.js): each blow raises them as hard as it strikes and as much as what struck is big, the whole pieces more than their stones, and stones that strike together raise one cloud between them.
-- `rendering/props/breaking-thing.js`: A standing thing of stone that comes down: it leans, breaks across where it is weak, its pieces turn over as they fall, strike, go to blocks and rubble by size, and what lies bears what comes after it.
-- `rendering/props/camp-layout.js`: Camp and road-march rendering helpers: instanced fallen draught beasts rolled onto their sides along a route or halt using `placeInstances`.
-- `rendering/props/camp-parts.js`: Staged camp parts for large encampments: static unique props drawn as far forms beyond their near range and raised in full on approach, repeated props (tents, shelters, wagons, horses) drawn via an instanced near/far window (`createInstanceWindow`), instanced rampart stakes, and era/visibility switching with fire-site management.
-- `rendering/props/crumble.js`: A column (or any upright round shaft) that crumbles where it stands: its stone turns to chunks that let go from the top down, fall under their weight, tumbling and wearing away to dust as they go, and settle in a low heap round its foot.
-- `rendering/props/farm-plough.js`: Plough team and ploughman assembly: pairs two yoked oxen (`THREE.InstancedMesh`) with timber plough gear (`geometry/props/prop-plough.js`) and lazily sculpts and poses the ploughman behind the stilts when the camera first approaches within visibility range.
-- `rendering/props/lashing-chains.js`: Chains that lash down out of a sky (`createLashingChains`): each a line of huge iron links that snaps down from a point in the clouds to strike a point below, cracks there, and draws back up whipping as it goes, as a god's storm, a spell's bonds or a titan's flail would.
-- `rendering/props/loose-pieces.js`: Things put together of many parts that come down in those parts: the beams and boards of a roof, the courses of a wall, the tiles over them.
-- `rendering/props/market-hours.js`: Market stall hours: covers each market stall's wares with a roped canvas overnight and uncovers them in the morning, each stall on its own deterministic rank of the day.
-- `rendering/props/remains.js`: Draws remains gathered by `createRemains` (`geometry/props/remains.js`): one `THREE.InstancedMesh` to a shape, each piece an instance with its own colour, so a field or a trench of thousands of bones is a few draw calls and a few kilobytes of instances instead of a merged mesh of every vertex.
+`remainsMeshes` of `rendering/props/remains.js` ([Groups and places](place.md)). Draws remains gathered by `createRemains` (`geometry/props/remains.js`): one `THREE.InstancedMesh` to a shape, each piece an instance with its own colour, so a field or a trench of thousands of bones is a few draw calls and a few kilobytes of instances instead of a merged mesh of every vertex.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createRemains } from 'roamwright/geometry/props/remains.js';
+import { remainsMeshes } from 'roamwright/rendering/props/remains.js';
+
+const remains = createRemains(),
+  tone = [0.8, 0.78, 0.72];
+femur(remains, createUnitShapes(), [0, 0.05, 0], [0.5, 0.05, 0.3], { radius: 0.03, tone });
+skull(remains, createUnitShapes(), { x: 0, y: 0.1, z: -1, scale: 0.15, yaw: 2.1, tone, dark: [0.05, 0.04, 0.04] });
+remainsMeshes(remains, { parent: scene, material });
+```

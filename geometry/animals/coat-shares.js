@@ -3,7 +3,12 @@
  * shares: how light it is, whether it belongs to the dark points or to the pale parts, and how soon it turns white on a beast with white on it; beside
  * them, for the pattern to lie still on a body that moves, where the corner was before the beast was posed. Bare skin, horn and eyes keep their colours.
  *
+ * ```js
+ * const hair = isHair(0.4); // whether a corner's tag is of its coat, and so takes each beast's own colour
+ * ```
+ *
  * @level matter
+ * @need one skin for a whole herd whose beasts are all of other colours
  * @module
  */
 

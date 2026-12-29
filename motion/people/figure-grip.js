@@ -5,7 +5,15 @@
  * closing or opening: a hand at rest costs a comparison a frame, and a figure whose fingers do not bend has none.
  * Lengths are figure units (a figure of full size stands 1.8 m), times seconds.
  *
+ * ```js
+ * const bones = Array.from({ length: 16 }, () => new THREE.Bone());
+ * const grip = newGrip(bones, 0, { side: 1, girth: 1, radius: 0 });
+ * gripOn(grip, 0.016); // round a hilt of 32 mm
+ * easeGrip(grip, dt); // each frame
+ * ```
+ *
  * @level part
+ * @need fingers that close round a sword, a rope or a telephone
  * @module
  */
 import * as THREE from 'three';

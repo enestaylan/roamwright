@@ -6,7 +6,13 @@
  * out from the sides, the trunk's lean forward, how far the body is down on the ground (0 standing, 1 lying), how far the
  * figure's origin is lowered (in figure units: a figure of full size stands 1.8 m), and the thighs forward. Angles are radians.
  *
+ * ```js
+ * const poses = Object.keys(FIGURE_POSES);
+ * const rate = easeRateOf('idle', 'sit');
+ * ```
+ *
  * @level matter
+ * @need to know which poses a person has, or how fast they go from one to another
  * @module
  */
 

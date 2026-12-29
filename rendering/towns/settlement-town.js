@@ -3,7 +3,15 @@
  * otherwise, and roofs; gable ends in plaster of their walls' colour under roofs drawn as `eaves`), each part able to be hidden on its
  * own while a detailed block stands over it (`createQuarterStream`), and a whole-town mesh for the distance.
  *
+ * ```js
+ * const { Town } = createTowns({ shapes: createUnitShapes(), farMaterial: () => material, gableMaterial: () => material });
+ * const town = new Town(material, material); // what its walls and its roofs are drawn with
+ * town.add('box', 0, 0, 0, 8, 6, 7, 0.2, [0.7, 0.6, 0.5]); // x, y, z, breadth, height, depth, turn, colour
+ * town.build(scene);
+ * ```
+ *
  * @level place
+ * @need a whole town seen from far off, hundreds of buildings in a few draws
  * @module
  */
 

@@ -2,7 +2,16 @@
  * Roosting, orbiting, gathering, and scattering behaviours for bird flocks over landmarks, plus hearth chimney smoke selection
  * from building roofs. Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
  *
+ * ```js
+ * const flock = { mesh: new THREE.Group(), update() {}, reach: height => height }; // a page's own is `createBirdFlock`'s
+ * const crows = createFlockCloud(flock, { start: 120, ring: 40, gathered: 6, floor: 2, low: 5, wheel: 10 });
+ * crows.show();
+ * crows.gather();
+ * crows.tick(dt, 0, 0, 0, 1); // each frame: about (0, 0, 0)
+ * ```
+ *
  * @level place
+ * @need crows that wheel over a tower, settle on it and scatter at a noise
  * @module
  */
 

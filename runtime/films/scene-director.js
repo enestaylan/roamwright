@@ -5,7 +5,16 @@
  *
  * A scene costs a visitor who only walks or flies nothing: all it needs is asked for when it is to be played, never ahead of it.
  *
+ * ```js
+ * const director = createSceneDirector({
+ *   ...{ playback: { ev: null, t: 0 }, cues: { advance() {} }, runStep() {}, page: { mode: 'play' } },
+ *   ...{ places: { spaces: {} }, sets: {}, cast: {}, fetchScript: async () => {}, prepareProps: async () => {} },
+ *   ...{ passage: {}, stage: {}, visitor: player, curtain: createCurtain({ element: () => document.body }) },
+ * });
+ * ```
+ *
  * @level world
+ * @need to play a film in the world and put the visitor back where he was
  * @module
  */
 import { captionIndexAt } from './scene-zones.js';

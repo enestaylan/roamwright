@@ -1,7 +1,14 @@
 /**
  * A raised water taking the earth forms of earth-forms.js (ramps, banks, ridges) as its level rises and falls.
  *
+ * ```js
+ * const bank = [[[0, 2, 0], [4, 2, 0]], [[0, 0.5, 6], [4, 0.5, 6]]];
+ * const { at } = drowning(bank, { ground: groundAt });
+ * const rows = at(1.2); // with the water at 1.2 m
+ * ```
+ *
  * @level part
+ * @need banks, ramps and fords that go under as the water rises
  * @module
  */
 

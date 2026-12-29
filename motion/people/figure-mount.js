@@ -5,7 +5,12 @@
  * (figure-mount-up.js). The horse is the engine's (rendering/animals/animal-horse-figure.js, motion/animals/animal-bearing.js): an actor's
  * `mount` is { y: the saddle's height in metres, H: the horse's figure }. Speeds are metres a second, angles radians.
  *
+ * ```js
+ * const mounts = createFigureMount({ ground: groundAt });
+ * ```
+ *
  * @level part
+ * @need a rider who moves with the horse under him and leans into its turns
  * @module
  */
 import * as THREE from 'three';

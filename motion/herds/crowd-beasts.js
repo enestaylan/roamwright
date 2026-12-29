@@ -8,6 +8,7 @@
  * ```
  *
  * @level place
+ * @need dogs, cats and hens in the streets and yards of a town
  * @module
  */
 

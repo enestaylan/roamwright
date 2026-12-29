@@ -3,7 +3,14 @@
  * that what grows on the land keeps off it. A set lays its own floor as it is raised and takes it away with it; nothing that
  * grows need be told how wide a set is.
  *
+ * ```js
+ * const floors = createLaidFloors(); // give it to `createGroundDrape` as `floors`
+ * floors.sync(); // each frame
+ * const isBare = floors.covers(12, -4, 0.5); // no tuft is to stand here
+ * ```
+ *
  * @level part
+ * @need no grass where a camp's floor or a road has been laid
  * @module
  */
 

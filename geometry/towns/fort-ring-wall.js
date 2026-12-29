@@ -3,7 +3,19 @@
  * stepped rubble breaks, battered footing, intact (crenellated and optionally roofed) or ruined round towers with
  * protruding timbers, and a portcullis gatehouse. Worker-safe.
  *
+ * ```js
+ * const random = mulberry32(4),
+ *   stuffs = Object.fromEntries(['stone', 'cloth', 'roof', 'wood', 'iron', 'rubble'].map(name => [name, new GB()]));
+ * const site = {
+ *   ...{ city: { x: 0, z: 0 }, wallRadius: 120, rng: random, ground: groundAt, space: { id: 'ring', grid: new Map() }, use: () => stuffs, cell: stuffs },
+ *   ...{ between: (a, b) => a + random() * (b - a), charcoal: () => [0.01, 0.01, 0.01], wallDamage: () => 0, stoneCol: () => [0.15, 0.13, 0.1] },
+ * };
+ * const towers = [[0, 0.55, false], [90, 1, true], [180, 1, true]]; // degrees round it, how much of each still stands, and whether it has a roof
+ * buildRingFortification(site, { towers, shapes: createUnitShapes(), rubbleStone: createRubbleStone() });
+ * ```
+ *
  * @level place
+ * @need a round city wall with its towers, whole or breached by a siege
  * @module
  */
 

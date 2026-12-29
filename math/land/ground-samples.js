@@ -3,7 +3,13 @@
  * road. Pure and worker-safe: the caller says where the ground is dry, where the settlements and ways are, and the
  * module lays a lattice over the window and keeps one point of each kind per block of it.
  *
+ * ```js
+ * const place = { x: 0, z: 0, radius: 80 };
+ * const stand = approachPoint({ settlement: place, dry: (x, z) => groundAt(x, z) > -3, ways: [{ pts: [[120, 0], [400, 60]] }] }); // on the road into it
+ * ```
+ *
  * @level matter
+ * @need spots spread over a whole land from which to look whether it is right
  * @module
  */
 

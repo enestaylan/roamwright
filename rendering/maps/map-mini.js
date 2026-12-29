@@ -3,7 +3,13 @@
  * when it lies further off, and the visitor's sign at its middle. Where there is no land to show (a room, a place of its
  * own) it writes that place's name instead.
  *
+ * ```js
+ * const view = { land: null, x0: 0, z0: 0, k: 1, w: 0, h: 0, u: 1, mini: true };
+ * const rim = paintMiniMap(canvas, view, { centre: { x: 100, z: -40, yaw: 0.5 }, land: { id: 'valley' }, reach: 200, paintSheet() {}, waypoint: { x: 400, z: 0 } });
+ * ```
+ *
  * @level page
+ * @need a small round map in the corner that shows where I am and where to go
  * @module
  */
 import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';

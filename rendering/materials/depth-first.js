@@ -2,7 +2,13 @@
  * Depth before colour, for things whose pieces lie many deep before one another and are cut out by their shader, as the leaves of a crown:
  * the depth of all of them is drawn first by a shader that only cuts, and the costly one then lights the foremost alone.
  *
+ * ```js
+ * const crown = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial(), 40);
+ * scene.add(crown, depthFirstMesh(crown));
+ * ```
+ *
  * @level part
+ * @need a tree's crown of thousands of leaves that costs less to draw
  * @module
  */
 

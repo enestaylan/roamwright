@@ -1,7 +1,13 @@
 /**
  * Low growth over a whole landscape in one draw, for a land seen from the air or as a model.
  *
+ * ```js
+ * const hills = new THREE.PlaneGeometry(200, 200, 8, 8).rotateX(-Math.PI / 2);
+ * const bushes = landscapeCover(hills, new THREE.SphereGeometry(), material, { centerX: 0, centerZ: 0, count: 40, radius: 2 });
+ * ```
+ *
  * @level place
+ * @need low bushes over a whole landscape seen from the air
  * @module
  */
 

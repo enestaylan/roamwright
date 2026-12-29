@@ -6,7 +6,13 @@
  * Plain arrays, so a worker or a Node tool can split as well as the main thread: the triangles are reordered within one index
  * so that each tile is one run of it, and the vertices are left as they are (every tile reads the same attribute buffers).
  *
+ * ```js
+ * const ground = new THREE.PlaneGeometry(1000, 1000, 100, 100);
+ * const { index, tiles } = tileTriangles(ground.index.array, ground.attributes.position.array, { maxTriangles: 2000 });
+ * ```
+ *
  * @level matter
+ * @need a great mesh of which only what is in view is drawn
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

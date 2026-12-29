@@ -1,7 +1,12 @@
 /**
  * Interactive map canvas sizing and pointer/pinch/wheel/tap controller.
  *
+ * ```js
+ * const input = bindMapInput(canvas, { onPan(dx, dy) {}, onZoom(factor) {}, onTap(x, y) {} });
+ * ```
+ *
  * @level page
+ * @need a map that is dragged, pinched and tapped
  * @module
  */
 import { fitMapDimensions } from '../../runtime/maps/map-view.js';

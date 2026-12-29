@@ -4,7 +4,12 @@
  * moving lead, and bucketing each creature into its distance level of detail and stride moment.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
  *
+ * ```js
+ * const flood = createCarpetFlight({ count: 300, length: 30, width: 4 });
+ * ```
+ *
  * @level place
+ * @need a flood of rats or locusts that pours along the ground
  * @module
  */
 

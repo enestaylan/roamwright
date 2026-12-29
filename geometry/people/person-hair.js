@@ -4,7 +4,14 @@
  * and as its weight takes it, and lies on whatever it meets; the material (rendering/materials/person-strands.js) draws the single hairs
  * across each lock and lets its tips run out one by one. Plain numbers, so that a worker can grow it.
  *
+ * ```js
+ * const head = { mesh: headMesh(), warp: headWarp({}), lidShare };
+ * const set = (at, out) => Object.assign(out, at); // from the head's own measure into the figure's
+ * const hair = growPersonHair({ colour: [0.2, 0.1, 0.05], brow: 0.4 }, head, set, mulberry32(4)).parts();
+ * ```
+ *
  * @level part
+ * @need brows, lashes, hair and a beard that grow out of a face seen close to
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

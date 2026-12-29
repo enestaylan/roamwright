@@ -4,7 +4,14 @@
  * `Matrix4` and each corner into a `Vector3` (a far batch of tens of thousands of copies held its builder's task 10-20 ms
  * over Three's loops).
  *
+ * ```js
+ * const stones = new THREE.InstancedMesh(geometry, material, 2);
+ * for (const i of [0, 1]) stones.setMatrixAt(i, new THREE.Matrix4().setPosition(6 * i, 0, 0));
+ * const { min, max } = computeInstancedBox(stones);
+ * ```
+ *
  * @level matter
+ * @need how much room many copies of one thing take together
  * @module
  */
 

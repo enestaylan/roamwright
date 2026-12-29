@@ -9,7 +9,14 @@
  *
  * Works on numbers alone: it draws nothing and asks nothing of the picture. Places and heights are metres, headings radians, times seconds.
  *
+ * ```js
+ * const forecast = createSceneForecast({ ground: groundAt, heightAt: () => 0, actors: { keeper: actor } });
+ * const script = { dur: 8, cast: { keeper: { p: [0, 0] } }, steps: [[1, 'move', 'keeper', 0, 6, 2]] };
+ * const { x, z } = forecast.open(script, { x: 0, y: 0, z: 0 }).at(3).cast.keeper; // at the third second
+ * ```
+ *
  * @level world
+ * @need where everybody of a film will stand at any second, for the camera
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

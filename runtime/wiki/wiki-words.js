@@ -1,7 +1,13 @@
 /**
  * The words a wiki's page says of itself, in English. A world in another language, or with other names for things, gives its own.
  * @module
+ *
+ * ```js
+ * const words = { ...WIKI_WORDS, close: 'Schließen' };
+ * ```
+ *
  * @level page
+ * @need a wiki in another language
  */
 
 /** Each may be replaced by the `words` of a wiki; those with a number or a name in them are functions. */

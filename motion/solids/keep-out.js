@@ -3,7 +3,12 @@
  * way, so that no speed jumps through a face, and goes on along the face it meets. Among buildings (`motion/solids/solid-shell.js`) a
  * slow body comes as near as its own breadth, and so through a door; a fast one keeps further off.
  *
+ * ```js
+ * const solids = createKeepOut();
+ * ```
+ *
  * @level matter
+ * @need a flying camera or a bird that does not go through towers and mountains
  * @module
  */
 

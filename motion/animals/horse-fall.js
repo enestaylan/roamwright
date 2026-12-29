@@ -7,7 +7,12 @@
  * How fast the legs give, how much a barrel springs and how long a struck beast kicks are estimates; the rest is gravity.
  * No Three.js; metres, seconds and radians.
  *
+ * ```js
+ * const fall = new HorseFall(); // one for each horse
+ * ```
+ *
  * @level part
+ * @need a horse that is shot or stumbles and goes down
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';

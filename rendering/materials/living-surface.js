@@ -10,7 +10,12 @@
  * All of it is drawn from the crumple field the garments already read (`uCrumple`, its blue channel a tile of soft ridges), and
  * every scale of it is gone before it would be finer than a pixel.
  *
+ * ```js
+ * const { declarations, skin, cloth } = livingSurface(); // stages for a figure's shader
+ * ```
+ *
  * @level matter
+ * @need skin with pores, a beast's coat and worn cloth that look real close to
  * @module
  */
 import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';

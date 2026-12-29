@@ -1,7 +1,17 @@
 /**
  * Small fish that swim in the vertex shader: a crowd of them wherever they are put, and a shoal that goes as one along a path.
  *
+ * ```js
+ * const herring = createFishShoal({
+ *   ...{ kind: 'herring', count: 60, speed: 1, eye, material: () => new THREE.MeshStandardMaterial() },
+ *   path: (t, out) => ((out[0] = Math.sin(t / 9) * 8), (out[1] = -2), (out[2] = Math.cos(t / 9) * 8)),
+ * });
+ * scene.add(herring.mesh);
+ * herring.update(seconds);
+ * ```
+ *
  * @level whole
+ * @need a shoal of small fish that swims along a path
  * @module
  */
 

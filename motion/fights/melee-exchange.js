@@ -3,7 +3,12 @@
  * winged stoops), steel-on-steel hit-stop compression, defender recoil and pushback, blade trails,
  * and post-pose contact IK locking weapons and shields at the shared clash point.
  *
+ * ```js
+ * const exchanges = createMeleeExchanges({ hash: createHash(3) });
+ * ```
+ *
  * @level part
+ * @need one blow that meets the other's blade, throws him back and ends in the right place
  * @module
  */
 

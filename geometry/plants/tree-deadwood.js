@@ -2,7 +2,13 @@
  * What a wood keeps of its dead: a trunk blown down with its root plate torn up, and the stump of one felled or snapped. Each is grown
  * as its living kind is (tree-grow.js), so it wears that kind's bark. Worker-safe.
  *
+ * ```js
+ * const { near } = growFallen(OAK, 5, { length: 8 });
+ * const stump = growStump(OAK, 6);
+ * ```
+ *
  * @level whole
+ * @need a fallen tree with its roots in the air, or a stump
  * @module
  */
 

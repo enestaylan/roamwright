@@ -5,7 +5,17 @@
  * near skin lazily without blocking a frame (drawing the middle skin meanwhile), and skips matrix uploads
  * on frames where the near set is unchanged.
  *
+ * ```js
+ * const skin = new THREE.BoxGeometry(0.5, 1.5, 2);
+ * const line = createStaticBeastLod({
+ *   groups: [{ matrices: [0, 2, 4].map(x => new THREE.Matrix4().setPosition(x, 0.75, 0)), material, near: async () => skin, mid: skin, far: skin }],
+ *   ...{ camera, parent: scene },
+ * });
+ * line.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need horses at a picket line that are detailed only near the visitor
  * @module
  */
 

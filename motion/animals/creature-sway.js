@@ -4,7 +4,12 @@
  * each hang from bones of their own, which are weights on springs: they come to rest pointing at the ground whatever the neck under
  * them does, swing on past it when it stops, lift as the body drops from under them and stream back at speed.
  *
+ * ```js
+ * const horse = { sway: createSway(), maneSide: 1 }; // kept by the beast for `swayCreature`
+ * ```
+ *
  * @level part
+ * @need a mane and a tail that swing, and shoulders that slide under the hide
  * @module
  */
 

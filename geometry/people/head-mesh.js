@@ -3,7 +3,12 @@
  * lips, the line where they meet and the rims of the nostrils, and between the rings as many as the form needs, joined into one
  * surface from the crown to the root of the neck. It is open at the eyes, the mouth and the nostrils, whose edges turn inward.
  *
+ * ```js
+ * const name = headName(2); // what its mesh is kept by
+ * ```
+ *
  * @level part
+ * @need the points of the human head, laid along its lids and lips
  * @module
  */
 import { delaunay } from '../../math/plane/delaunay.js';

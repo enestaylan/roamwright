@@ -50,6 +50,14 @@ test('an island between two carriageways stays, also where roads cross it at bot
   assert.ok(isOnRoad(-50, 4.55) && isOnRoad(50, 4.55), 'one drives across at both ends');
 });
 
+test('a road that ends in the open keeps its breadth to its end, whichever way it runs', () => {
+  const line = [[0, 0], [0, 40], [0, 41.5]]; // prettier-ignore
+  for (const points of [line, line.toReversed()]) {
+    const isOnRoad = coveredBy(roadSurface({ roads: [{ line: points, width: 6 }] }).kerbs);
+    for (const z of [3, 20, 39]) assert.ok(isOnRoad(2.8, z) && isOnRoad(-2.8, z), `narrower at ${z}`);
+  }
+});
+
 test('roads that go on in one another are one chain, and a side road is another', () => {
   const chains = chainRoads([
     { line: [[0, 0], [10, 0]] }, // prettier-ignore

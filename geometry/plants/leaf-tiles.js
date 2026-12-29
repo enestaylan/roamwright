@@ -2,7 +2,12 @@
  * What each tile of the leaf atlas shows (geometry/plants/leaf-atlas.js paints them): the leaves of a twig as numbers, each kind's own shape,
  * size and way of sitting on its twig. Worker-safe: plain arithmetic.
  *
+ * ```js
+ * const leaves = tileLeaves(LEAF_CARD_TILES.broad);
+ * ```
+ *
  * @level matter
+ * @need which leaves the engine can hang on a tree: broad, round, narrow, needles
  * @module
  */
 

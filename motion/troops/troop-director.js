@@ -4,7 +4,14 @@
  * and volley targeting, and scene cue dispatch (`go`, `fight`, `fall`, `rise`, `role`, `show`,
  * `hide`). Zero Three.js dependencies and zero per-frame allocations.
  *
+ * ```js
+ * const member = { hx: 0, hz: 0, ax: 0, az: 0, yaw: 0 };
+ * sendTroopMember(member, { x: 5, z: 5, start: 0, duration: 4, yawEnd: 0.5 });
+ * const canFight = standsReady({ kind: 'trooper' });
+ * ```
+ *
  * @level place
+ * @need ranks of soldiers who march, meet the enemy and fall
  * @module
  */
 

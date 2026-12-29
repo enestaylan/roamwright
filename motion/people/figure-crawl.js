@@ -2,7 +2,13 @@
  * The solve runs in unscaled, yaw-local figure units. The contacts stay
  * in world metres, including on a child's rig or a narrow build.
  *
+ * ```js
+ * turnPalms(actor); // flat on the ground, for one on hands and knees
+ * releaseCrawl(actor); // as they come back to their feet
+ * ```
+ *
  * @level part
+ * @need somebody who crawls over steps and rough ground on hands and knees
  * @module
  */
 import { Euler, Quaternion, Vector3 } from 'three';

@@ -2,7 +2,12 @@
  * The plan of a columnar rock: cooling columns seen from their ends, five- to seven-sided cells that leave no gap between them.
  * Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const { cells } = columnCells({ area: { x0: -6, x1: 6, z0: -6, z1: 6 }, spacing: 1.2, random: mulberry32(3) });
+ * ```
+ *
  * @level matter
+ * @need the six-sided pattern of basalt or dried mud on the ground
  * @module
  */
 

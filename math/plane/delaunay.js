@@ -3,7 +3,12 @@
  * best shaped the points allow. Points are added one at a time, each found by walking from the last one's triangle, so points
  * near one another in the list are quick to add.
  *
+ * ```js
+ * const triangles = delaunay([0, 0, 10, 0, 10, 8, 0, 8, 4, 5]); // x and y of each point
+ * ```
+ *
  * @level matter
+ * @need triangles between scattered points: a net, a ground, a map
  * @module
  */
 

@@ -1,7 +1,16 @@
 /**
  * Which corner of the picture is free for a caption: the faces turned to the lens as boxes on the screen, the slots a caption can stand in, and the best of them.
  *
+ * ```js
+ * const place = chooseCaptionPlace({
+ *   screen: { width: 1280, height: 720 },
+ *   captionSize: { width: 500, height: 90 },
+ *   faces: [{ x: 640, y: 640, tall: 120 }], // somebody low in the middle
+ * });
+ * ```
+ *
  * @level matter
+ * @need which corner of the picture is free of faces
  * @module
  */
 
