@@ -217,7 +217,7 @@ function write(faces, { wide, high, lines, ground, gilt }, { foot, deep, seed, s
   stone(1.05);
   faces.slab([-wide / 2 - 0.09, wide / 2 + 0.09], [foot - 0.09, foot + high + 0.09], [deep, deep + 0.05]);
   faces.use(SURFACE.paint, C(ground), 0.35);
-  faces.slab([-wide / 2, wide / 2], [foot, foot + high], [deep, deep + 0.056], SIDE.front);
+  faces.slab([-wide / 2, wide / 2], [foot, foot + high], [deep, deep + 0.062], SIDE.front);
   faces.use(SURFACE.paint, C(gilt), 0.25);
   const tall = high / lines;
   for (let line = 0; line < lines; line++)
@@ -225,7 +225,7 @@ function write(faces, { wide, high, lines, ground, gilt }, { foot, deep, seed, s
       const own = n => chance(line, i, n),
         long = 0.05 + 0.13 * own(1),
         up = foot + tall * (line + 0.3 + 0.14 * own(2)),
-        out = [deep, deep + 0.066];
+        out = [deep, deep + 0.074];
       if (own(3) < 0.42) faces.slab([u, u + 0.017], [up - tall * 0.05, up + tall * (0.3 + 0.22 * own(4))], out);
       else faces.slab([u, u + long * 0.85], [up, up + 0.02 + 0.012 * own(5)], out);
       if (own(6) < 0.4) faces.slab([u + 0.02, u + 0.04], [up + tall * 0.33, up + tall * 0.33 + 0.02], out);

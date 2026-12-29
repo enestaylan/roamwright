@@ -279,6 +279,68 @@ function checkSmoothShadedSurfaces(renderer) {
   return `sphere ${told(sphereAO, sphereLum)}; capsule ${told(capsuleAO, capsuleLum)}; corner ${creaseAO}`;
 }
 
+// Wires thinner than a pixel before a still lens: some of the lens's steps miss them. How many
+// dots of sixteen frames jump by twelve steps of 255 or more, which the eye sees as flicker; a soft change of a few steps it does not.
+function restlessness(renderer, taa) {
+  const width = 160,
+    height = 96,
+    camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100),
+    scene = new THREE.Scene(),
+    wire = new THREE.BoxGeometry(0.004, 6, 0.004),
+    dark = new THREE.MeshBasicMaterial({ color: 0x050505 });
+  scene.background = new THREE.Color(0.5, 0.5, 0.5);
+  for (let i = 0; i < 12; i++) {
+    const mesh = new THREE.Mesh(wire, dark);
+    mesh.position.set(i * 0.4 - 2.2, 0, -4);
+    mesh.rotation.z = 0.04 + i * 0.09;
+    scene.add(mesh);
+  }
+  const skyMask = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial());
+  skyMask.material.uniforms = { tDepth: { value: null }, uPx: { value: new THREE.Vector2() } };
+  let clock = 0;
+  const pipeline = createPostProcessing({
+    renderer,
+    scene,
+    camera,
+    fxScene: new THREE.Scene(),
+    skyMask,
+    getFrame: () => clock,
+    taa: { now: () => (clock += 16), ...taa },
+    createComposer: target => new EffectComposer(renderer, target),
+  });
+  pipeline.setPost(true, 0, true);
+  pipeline.post.scale = 1;
+  pipeline.sizePost(width, height);
+  pipeline.post.final.uniforms.uAO.value = 0;
+  const gl = renderer.getContext(),
+    shot = () => {
+      const rgba = new Uint8Array(width * height * 4);
+      pipeline.post.composer.render(1 / 60);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+      return rgba;
+    };
+  for (let i = 0; i < 40; i++) shot();
+  let last = shot(),
+    jumps = 0;
+  for (let i = 0; i < 16; i++) {
+    const next = shot();
+    for (let k = 1; k < next.length; k += 4) if (Math.abs(next[k] - last[k]) >= 12) jumps++;
+    last = next;
+  }
+  pipeline.setPost(false);
+  wire.dispose();
+  dark.dispose();
+  return jumps;
+}
+
+function checkThinLines(renderer) {
+  const kept = restlessness(renderer, {}),
+    clipped = restlessness(renderer, { thinFrames: 0 });
+  check(clipped > 100, `The wires do not tell the two apart (${clipped})`);
+  check(kept < clipped * 0.4, `Wires thinner than a pixel flicker: ${kept} jumps, ${clipped} where nothing keeps them`);
+  return `${kept} jumps, ${clipped} where nothing keeps them`;
+}
+
 export function run(canvas) {
   const width = 160,
     height = 96;
@@ -397,6 +459,7 @@ export function run(canvas) {
     );
     checkMaterialResponse(renderer, camera);
     results.push('Dim light and reflected textile light passed');
+    results.push('Thin wires stay in a still picture (' + checkThinLines(renderer) + ')');
     results.push('Shaded sphere and capsule stayed smooth (' + checkSmoothShadedSurfaces(renderer) + ')');
     return results.join('\n');
   } finally {

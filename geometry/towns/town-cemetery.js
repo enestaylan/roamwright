@@ -77,7 +77,7 @@ export function createTownCemetery({
           middleU,
           y - 0.6,
           -middleV,
-          len + cfg.wallThickness,
+          len + cfg.wallThickness - 0.03, // at a corner its end lies inside the other wall's face
           cfg.wallHeight + 0.6,
           cfg.wallThickness,
           dim(col, 0.9 + random() * 0.06),
