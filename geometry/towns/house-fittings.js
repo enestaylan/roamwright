@@ -148,7 +148,7 @@ export const HOUSE_FITTINGS = Object.freeze({
     const count = Math.max(1, Math.round(long / every));
     faces.use(SURFACE.wood, C(colour), 0.55);
     for (let i = 0; i < count; i++) {
-      const u = (long * (i + 0.5)) / count;
+      const u = (long * (i + 0.5)) / count + 0.03; // beside the side of a window, not in its plane
       faces.bar([u, -down, 0], [u, -0.09, out], thick);
       faces.slab([u - thick, u + thick], [-0.1, -0.004], [0, out + 0.12], SIDE.all);
     }
