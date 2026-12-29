@@ -433,13 +433,14 @@ export const around = {
       ],
       y: -1.8, // the road and the lawn fall away under it
       under: 6.4,
+      ceiling: { surface: 'paint', colour: WHITE },
       thick: 1.1,
       surface: 'concrete',
       colour: PIER,
       piers: {
         places: [
-          [4.4, -3.8],
-          [4.4, 3.9],
+          [3.4, -3.9],
+          [3.4, 3.9],
           [15, -3.8],
           [15, 3.9],
         ],
@@ -450,6 +451,8 @@ export const around = {
     },
   ],
   flights: [{ from: [3.4, 0], to: [2.2, 0], y0: -0.6, y1: 0, width: 7, steps: 4, colour: 0x3f4043 }],
+  // The dark approach fills the porch to the kerb. It follows the street's fall across the entrance (north/04).
+  ways: [{ line: [[2.2, 0], [10, 0]], width: 8.6, surface: 'setts', seed: 3, follows: true, colour: 0x4d4d54, wear: 0.16 }], // prettier-ignore
   aprons: [
     {
       outline: [
@@ -465,7 +468,7 @@ export const around = {
   ],
   ramps: [{ from: [1.3, -13.4], to: [1.3, -4.2], y0: -0.6, y1: 0, width: 1.6, wall: { high: 0.9, surface: 'concrete', colour: CREAM } }],
   things: [
-    { thing: 'wallName', text: 'EA', high: 0.35, color: 0x1d1c1b, y: 1.6, places: [[4.82, 3.9, EAST]] },
+    { thing: 'wallName', letters: { text: 'EA', high: 0.28, out: 0.04, color: 0x262429 }, y: 1.6, places: [[3.81, 3.9, EAST]] },
     { thing: 'flagpole', high: 9, stripes: [0xffffff], places: [[19, -7, 0]] },
     { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, places: [[19, -9.4, 0]] },
   ],
