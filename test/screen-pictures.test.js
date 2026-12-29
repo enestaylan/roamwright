@@ -71,9 +71,8 @@ test('a sheet takes no more than it has room for', () => {
   assert.throws(() => createScreenCast({ faces: many(1), things: many(room) }, { pixels: 8 }), /There is room for 16/);
 });
 
-test('every picture has a name of its own, a place among the bits of the table and a branch that draws it', () => {
+test('every picture has a name of its own, a place in the table and a branch that draws it', () => {
   assert.equal(new Set(SCREEN_SHOTS).size, SCREEN_SHOTS.length);
-  assert.ok(SCREEN_SHOTS.length <= 24); // a float keeps no more bits
   const drawn = new Set([...screenPictures.matchAll(/kind == (\d+)/g)].map(([, kind]) => Number(kind)));
   assert.deepEqual(
     SCREEN_SHOTS.map((_, i) => i).filter(i => !drawn.has(i)).length <= 1, // the last is what is left over
@@ -170,4 +169,28 @@ test('workers build a person and a horse for a screen, each near by and from afa
     [close, away] = screenHorseJobs()['screen horse']({ hex: 0x5a3420 });
   assert.ok(corners(near) > corners(far) && corners(far) > 0);
   assert.ok(corners(close) > corners(away) && corners(away) > 0);
+});
+
+test('a panel can read each distinct shot directly in the order of the picture catalogue', () => {
+  withScreenSheet(() => {
+    for (const shots of [SCREEN_SHOTS, ['roll', 'land', 'sparks', 'land', 'sea', 'city'], ['eye']]) {
+      const rows = [
+        {
+          line: [
+            [0, 0],
+            [20, 0],
+          ],
+          up: [4, 12],
+          show: { shots },
+        },
+      ];
+      const screens = createScreens(rows, { words: ['Quay'] });
+      const { data } = screens.uniforms.uScreens.value.image;
+      const expected = SCREEN_SHOTS.flatMap((name, index) => (shots.includes(name) ? [index] : []));
+      const first = (5 + SCREEN_SIDES) * 4;
+      assert.equal(data[3], expected.length);
+      assert.deepEqual(Array.from(data.subarray(first, first + expected.length)), expected);
+      screens.dispose();
+    }
+  });
 });
