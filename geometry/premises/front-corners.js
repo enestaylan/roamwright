@@ -3,7 +3,9 @@
  * off on the line where the two meet. Else their ends lie over each other in one plane at every corner, and flicker. Worker-safe.
  *
  * ```js
- * const { fronts } = readBuilding(plan),
+ * const faces = new CityFaces(),
+ *   outline = [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   { fronts } = readBuilding({ name: 'House', outline, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [4, 0] }] } }] }),
  *   [front] = fronts,
  *   { at } = neighbourOf(front, fronts, 0, false);
  * faces.place(wallFrame(front.from, front.to, 0).frame);

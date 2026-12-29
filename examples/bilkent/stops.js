@@ -2,14 +2,18 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
 import { ROADS } from './data/map.js';
 
 const lineOf = i => readMapLine(ROADS[i].line);
 
-/** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
-export const RING = [...lineOf(52), ...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53)];
+const TURNS = '-180.7,336.5 -177.6,341.2 -172.5,341.4 -168.6,338.8', // where it comes back at the south end, before the island there
+  same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2,
+  around = [...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53).slice(0, -1), ...readMapLine(TURNS), ...lineOf(52).slice(1)];
+/** The way the shuttle goes round, `[x, z]`, bent as the roads are: down past the library, round by the rectorate and back up past the car parks. */
+export const RING = smoothRoads([{ line: around.filter((point, i) => !i || !same(point, around[i - 1])), width: 7 }])[0].line;
 
 const TUNUS = '-64.4,-44.1',
   STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 -2.3,-153.9`,
@@ -72,12 +76,12 @@ export const PADS = STOPS.map(({ pad }) => ({ width: PAD.width, line: written(pa
 /**
  * Where one waits at a stop.
  * @param {typeof STOPS[number]} stop
- * @returns {{ sits: object[], stands: object[] }} Spots in the world, looking at the road.
+ * @returns {{ sits: object[], stands: object[] }} Spots in the world, looking at the road; `at` is the middle of the shelter, which stands level there.
  */
 export function waitingAt({ shelters }) {
   const spots = kind =>
     shelters.flatMap(({ x, z, ax, az, nx, nz, form }) =>
-      stopPlaces(form)[kind].map(([u, v]) => ({ x: x + ax * u + nx * v, z: z + az * u + nz * v, yaw: Math.atan2(nx, nz) })),
+      stopPlaces(form)[kind].map(([u, v]) => ({ x: x + ax * u + nx * v, z: z + az * u + nz * v, yaw: Math.atan2(nx, nz), at: [x, z] })),
     );
   return { sits: spots('sits'), stands: spots('stands') };
 }

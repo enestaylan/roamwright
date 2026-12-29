@@ -3,9 +3,10 @@
  * and now of the other, and the place flickers as one moves. Bodies go in as triangles, pairs of faces come out with their place and size. Worker-safe.
  *
  * ```js
- * const finder = createPlaneFinder({ reach: 60 });
- * finder.add({ name: 'table', position: tableCorners, look: 0x8a5a33 });
- * finder.add({ name: 'cloth', position: clothCorners, look: 0xffffff });
+ * const finder = createPlaneFinder({ reach: 60 }),
+ *   squareAt = (y, side) => [0, y, 0, 0, y, side, side, y, side, 0, y, 0, side, y, side, side, y, 0]; // two triangles, seen from above
+ * finder.add({ name: 'table', position: squareAt(0.75, 1), look: 0x8a5a33 });
+ * finder.add({ name: 'cloth', position: squareAt(0.75, 0.6), look: 0xffffff });
  * for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join(' and '), at, area, gap);
  * ```
  *
