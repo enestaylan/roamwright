@@ -10,7 +10,9 @@
  * plain.dispose();
  * const lit = createWorldWarmup({ ...options, picture }); // a street with shafts of light and names over the shops
  * await lit.all();
- * await lit.link(scene.children[0]); // a single object added to the scene later
+ * const shop = new THREE.Mesh(geometry, material); // a single object added to the scene later
+ * scene.add(shop);
+ * await lit.link(shop);
  * lit.dispose();
  * ```
  *

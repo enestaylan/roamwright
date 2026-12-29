@@ -8901,6 +8901,7 @@ const { distance } = createSolidField(rock.field), // of its solid: how far any 
 `createWorldWarmup` of `rendering/world/world-warmup.js`. All that a world's first picture is drawn with, linked before it is drawn: what stands in the scene, its shadows, the passes over the picture, the mask its shafts of light are cast from and the names over it. `createWorld` asks for it twice: as soon as all is built, while textures and trees are still on their way from the workers, and again when they are there; what is linked by then costs nothing the second time.
 
 ```js
+import * as THREE from 'three';
 import { createShaderWarmup } from 'roamwright/rendering/loading/shader-warmup.js';
 import { createWorldWarmup } from 'roamwright/rendering/world/world-warmup.js';
 
@@ -8910,7 +8911,9 @@ await plain.all(); // a landscape drawn straight to the screen
 plain.dispose();
 const lit = createWorldWarmup({ ...options, picture }); // a street with shafts of light and names over the shops
 await lit.all();
-await lit.link(scene.children[0]); // a single object added to the scene later
+const shop = new THREE.Mesh(geometry, material); // a single object added to the scene later
+scene.add(shop);
+await lit.link(shop);
 lit.dispose();
 ```
 
