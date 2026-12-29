@@ -102,6 +102,27 @@ test('two houses on one storey have their own people, and one goes out of a hous
     assert.ok(createPlacePeople({ ...part, hour: 12 }).told().staying > 0);
     assert.ok(part.stays.every(({ spots: [{ x }] }) => x < 10 === part.doors[0].x < 10));
   }
+  // A row of people on their feet has no seat or approach, but still belongs to just one of the two ways in.
+  const standing = peopleIndoors(parted, [
+    { room: 'clinic', does: 'wait', stands: [[4, 7]], share: 1 },
+    {
+      room: 'cafe',
+      does: 'wait',
+      stands: [
+        [16, 7],
+        [14, 7],
+      ],
+      share: 1,
+      busy: 3,
+    },
+  ]);
+  assert.equal(standing.length, 2);
+  for (const { doors, stays, count } of standing) {
+    const clinic = doors[0].x < 10;
+    assert.equal(count, clinic ? 1 : 2);
+    assert.equal(stays.length, count);
+    assert.ok(stays.every(({ spots: [{ x }], busy }) => x < 10 === clinic && (clinic || busy === 3)));
+  }
 });
 
 test('whoever comes to a table together sits at one table, across it, and never back to back', () => {
