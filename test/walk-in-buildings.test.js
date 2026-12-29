@@ -321,3 +321,32 @@ test('where a wall goes on as an open side, the end of the wall that comes in be
   assert.ok(half > 0.02);
   assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
 });
+
+test('what hangs is set on the face of a wall when it is told inside it, and what stands is left where it is', () => {
+  const picture = { thing: 'framedPicture', wide: 1, high: 0.8, y: 1.4 },
+    building = readBuilding({
+      name: 'One room',
+      outline: [[0, 0], [0, 8], [10, 8], [10, 0]], // prettier-ignore
+      storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [5, 8], wide: 1 }] } }],
+    }),
+    [room] = building.rooms,
+    floor = buildCell(building, building.cells[room.cell]).floors.get(room.id),
+    // how far from the line of the wall z = 0 what is told at `z` begins
+    fromLine = (thing, z, yaw = 0) => {
+      const told = { dressing: null, things: [{ ...thing, places: [[5, z, yaw]] }] },
+        { fits } = fitRoom(building, { ...room, told }, floor, { detail: 2 });
+      let least = Infinity;
+      for (const { builders, matrix } of fits)
+        for (const builder of Object.values(builders).filter(({ count }) => count)) {
+          const { array } = builder.build().applyMatrix4(matrix).attributes.position;
+          for (let i = 2; i < array.length; i += 3) least = Math.min(least, array[i]);
+        }
+      return least;
+    };
+  const onFace = fromLine(picture, 0.35);
+  assert.ok(onFace > 0.3, 'the wall is 0.35 thick, all of it within the outline');
+  for (const z of [0, 0.075, 0.2]) assert.ok(Math.abs(fromLine(picture, z) - onFace) < 0.001, `told at ${z}`);
+  assert.ok(fromLine(picture, 2) > 1.9, 'one that is told out in the room stays there');
+  assert.ok(Math.abs(fromLine(picture, 0.2, Math.PI) - onFace) > 0.05, 'nor does one that looks into the wall move');
+  assert.ok(fromLine({ thing: 'doormat' }, 0.2) < 0.2, 'a mat may lie in a doorway');
+});

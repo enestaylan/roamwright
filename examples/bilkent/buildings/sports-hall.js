@@ -205,7 +205,7 @@ export default {
               { to: 'court', at: [26, 37.5], wide: 1.8, leaves: 2, look: { panes: true } },
             ],
             things: [
-              { thing: 'noticeBoard', y: 0.9, wide: 2.4, places: [[29.08, 11.5, RIGHT]] },
+              { thing: 'noticeBoard', y: 0.9, wide: 2.4, places: [[29.08, 12, RIGHT]] },
               {
                 thing: 'hoseCabinet',
                 y: 0.7,
@@ -375,7 +375,16 @@ export default {
                     places: [[33.4, 40.946, Math.PI]],
                   },
                   { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [37.9, 38.6].map(x => [x, 40.946, Math.PI]) },
-                  { thing: 'framedPicture', wide: 0.6, high: 0.45, y: 1.6, places: [27.4, 28.2, 29, 29.8].map(z => [29.32, z, LEFT]) },
+                  {
+                    thing: 'framedPicture',
+                    wide: 0.6,
+                    high: 0.45,
+                    y: 1.6,
+                    places: [30.3, 31.1].flatMap(x => [
+                      [x, 25.34, 0],
+                      [x - 0.1, 40.946, Math.PI],
+                    ]),
+                  },
                   // low shelves with what is lent out, and plants, part off the corner one waits in
                   { thing: 'bookDisplay', high: 1.1, shelves: 3, metal: 0xd9d9d4, edge: 0x2f5f9a, places: [[35.3, 33.2, LEFT]] },
                   {
@@ -814,12 +823,12 @@ export const street = LAND;
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
   { name: 'street', eye: [62, 3.9, 0], look: [44, 5, 20] },
-  { name: 'door', eye: [47.4, 3.7, 30.4], look: [45.3, 1, 37.5] },
+  { name: 'door', eye: [47.4, 3.8, 33.6], look: [44.8, 0.9, 38.2] },
   { name: 'lower doors', eye: [45.9, 1.6, 40.8], look: [44.9, 1.3, 34] },
   { name: 'upper door', eye: [55, 4, 13.5], look: [44, 5.8, 11.2] },
   { name: 'from the south', eye: [56, 3.9, 47], look: [44.6, 4.4, 28] },
   { name: 'lane', eye: [-9, 4, -9], look: [4, 4.6, 8] },
-  { name: 'entrance', eye: [43, 1.7, 31], look: [34, 1.3, 39.5] },
+  { name: 'entrance', eye: [43.2, 1.7, 33.7], look: [34, 1.2, 37.4] },
   { name: 'corridor', eye: [27.6, 1.7, 31], look: [27.4, 1.4, 10] },
   { name: 'court', eye: [3, 1.8, 38], look: [20, 2, 12] },
   { name: 'gallery', eye: [27.4, 5.9, 30], look: [12, 0.5, 18] },

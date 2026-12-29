@@ -160,7 +160,7 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 
 - `cut: 'x'` cuts by lines of equal x, `cut: 'z'` of equal z. `at` holds the lines in the plan's own metres, so one line may be checked against the map. A slanting one: `{ line: [[x, z], [x, z]], parts: [left, right] }`, as one looks from the first point to the second.
 - Cuts run to the outline, whatever its shape, and lie in the **middle** of the inner walls. An outer wall lies wholly within the outline.
-  So what hangs on a wall stands that far from its line: half of 0.15 m on an inner wall, the **whole** of `front.thick` (0.35 m) on an outer one. Nearer, it is inside the wall and nobody sees it.
+  So what hangs on a wall stands that far from its line: half of 0.15 m on an inner wall, the **whole** of `front.thick` (0.35 m) on an outer one. What is told nearer, with its back inside the wall and `y` over 0.3, is set on the wall's face.
 - Rooms that no cut gives: `rooms: [{ name, outline: [[x, z], ...] }, ...]`, which together fill the storey.
 
 **Floors that are alike** are told once. `storeyRooms(pattern, told, { uses, use, words })` (`geometry/premises/storey-pattern.js`) takes one floor with places left open, `{ slot: 'north', to: 'corridor' }`, and a row of rooms for each, by name or as `[name, use, door]`; whatever else a floor has of its own is told by the room's name, and `{floor}` and `{name}` stand for words in every text:

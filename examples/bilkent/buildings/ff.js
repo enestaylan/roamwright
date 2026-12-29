@@ -168,21 +168,9 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
       thing: 'noticeBoard',
       wide: 1.8,
       y: 0.95,
-      places: [
-        [-7.66, 18.9, LEFT],
-        [-6.4, 17.65, 0],
-      ],
+      places: [[-7.66, 18.6, LEFT]],
     },
-    {
-      thing: 'framedPicture',
-      shows: 'plan',
-      wide: 0.84,
-      high: 1.18,
-      broad: 0,
-      mount: 0,
-      y: 1,
-      places: [10.6, 11.6, 12.6].map(z => [8.86, z, RIGHT]),
-    },
+    { thing: 'noticeBoard', wide: 1.4, y: 0.95, places: [[-6.98, 17.65, 0]] },
     { thing: 'radiator', places: [[1.614, 9, LEFT]] },
     {
       thing: 'pottedPlant',
@@ -193,9 +181,14 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
       ],
     },
     { thing: 'extinguisher', y: 0.45, places: [[-7.66, 23, LEFT]] },
-    { thing: 'wallClock', wide: 0.4, y: 2.6, places: [[1.654, 9.2, LEFT]] },
+    { thing: 'wallClock', wide: 0.4, y: 3.2, places: [[1.654, 9.2, LEFT]] },
     { thing: 'sortingBins', places: [[4.4, 23.2, Math.PI]] },
-  ];
+  ],
+  // on the wall that is glass before the coffee house
+  PLANS = {
+    ...{ thing: 'framedPicture', shows: 'plan', wide: 0.84, high: 1.18, broad: 0, mount: 0, y: 1 },
+    places: [10.6, 11.6, 12.6].map(z => [8.86, z, RIGHT]),
+  };
 
 const OUTLINE = [
   [0, 0],
@@ -289,7 +282,7 @@ export default {
           east1: { use: 'computerRoom' },
           east2: { use: 'computerRoom' },
           east3: { use: 'store' },
-          hall: { ...HALL, things: [...HUNG, { thing: 'lockers', places: [[1.7, 11.5, Math.PI / 2]], across: 12, tiers: 2 }] },
+          hall: { ...HALL, things: [...HUNG, PLANS, { thing: 'lockers', places: [[1.7, 11.5, Math.PI / 2]], across: 12, tiers: 2 }] },
         },
         { signs: 'FF-B' },
       ),
@@ -345,7 +338,7 @@ export default {
               },
               { thing: 'paddedBench', places: [[-1.6, 22.9, Math.PI]] },
               { thing: 'dayPack', places: [[-0.6, 22.7, 0.4]] },
-              { thing: 'wallScreen', y: 1.6, screen: { shows: 'chart' }, places: [[8.86, 17, RIGHT]] },
+              { thing: 'wallScreen', y: 1.6, screen: { shows: 'chart' }, places: [[7.5, 5.55, 0]] },
               // work of the last jury on plinths before the wall of blue panels
               {
                 thing: 'plinth',
@@ -407,6 +400,7 @@ export default {
             ...HALL,
             things: [
               ...HUNG,
+              PLANS,
               {
                 thing: 'displayScreen',
                 places: [
@@ -447,6 +441,7 @@ export default {
             ...HALL,
             things: [
               ...HUNG,
+              PLANS,
               {
                 thing: 'plinth',
                 places: [
@@ -497,6 +492,7 @@ export const around = {
   ...loggia,
   // the landing of the east door, which stands free of the lawn
   decks: [
+    ...loggia.decks,
     {
       outline: [
         [46.6, 19.6],

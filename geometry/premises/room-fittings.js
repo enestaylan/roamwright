@@ -43,6 +43,8 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   STRIDE = 1.4, // metres before a door that stay free, as wide as the door, for who comes through it
   DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
+  IN_WALL = 0.4, // metres: how deep inside a wall a place may be told that is meant for the wall's face
+  HANGS = 0.3, // metres over the floor from which a thing hangs and does not stand
   HAND = 0.1, // metres before and behind a wall that are its opening's
   LEAST = 1.2; // metres: in less nothing is furnished
 
@@ -143,6 +145,20 @@ function takenIn({ doors }, room, { x, z, yaw }, list) {
   });
 }
 
+// Where what hangs with its back in one of the room's walls hangs in truth: on its face. An outer wall is thicker than an inner one, and who tells the place reckons with
+// the line of the wall; inside it nobody would see it.
+function onFace([x, z, yaw = 0, ...more], stretches) {
+  for (const { frame, offset, u0, u1 } of stretches) {
+    const [dx, dz] = [x - frame.x, z - frame.z],
+      along = dx * frame.ax + dz * frame.az,
+      before = dx * frame.nx + dz * frame.nz - offset;
+    if (before >= 0 || before < -IN_WALL || along < u0 || along > u1) continue;
+    if (Math.sin(yaw) * frame.nx + Math.cos(yaw) * frame.nz < 0.95) continue;
+    return [x - before * frame.nx, z - before * frame.nz, yaw, ...more];
+  }
+  return [x, z, yaw, ...more];
+}
+
 // Where nothing hangs on a room's walls, for they are glass there, or open: boxes of the frame it is furnished in, with their heights over its floor.
 function openingsOf(building, room, { x, z, yaw }) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
@@ -217,8 +233,8 @@ export const isFitted = (building, room) => {
  * Fits a room out.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres),
- *   its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
+ * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres;
+ *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
  * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
@@ -324,12 +340,13 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     const made = start(),
       home = { x: 0, y: room.y, z: 0, yaw: 0 },
       measure = measuring(made, home),
+      stretches = things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [],
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
     for (const row of things ?? []) {
       const before = made.solid.length;
       for (const place of row.places ?? [undefined]) {
-        furnishRows(made, [place ? { ...row, places: [place] } : row], set);
+        furnishRows(made, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
         if (rules) taken.push(...measure());
       }
       for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there

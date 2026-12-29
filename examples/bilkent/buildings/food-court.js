@@ -344,7 +344,7 @@ const foodCourt = {
                       { thing: 'sortingBins', places: [[17, 17.45, Math.PI]] },
                       { thing: 'wallClock', y: 2.7, places: [[18.8, 17.68, Math.PI]] },
                       { thing: 'doormat', wide: 1.6, places: [[20, 16.9, 0]] },
-                      { thing: 'extinguisher', y: 0.45, places: [[18.6, 17.66, Math.PI]] },
+                      { thing: 'extinguisher', y: 0.45, places: [[18.9, 17.66, Math.PI]] },
                       { thing: 'exitSign', y: 2.5, places: [[20, 17.66, Math.PI]] },
                     ],
                   },
@@ -418,9 +418,9 @@ const foodCourt = {
                   {
                     thing: 'menuBoard',
                     places: [
-                      [12.75, 23, Math.PI / 2],
-                      [12.75, 28, Math.PI / 2],
-                      [12.75, 36, Math.PI / 2],
+                      [12.53, 23, Math.PI / 2],
+                      [12.53, 28, Math.PI / 2],
+                      [12.53, 36, Math.PI / 2],
                     ],
                     y: 2.2,
                   },
@@ -565,9 +565,9 @@ const foodCourt = {
                     high: 0.8,
                     y: 1.5,
                     places: [
-                      [33, 44, 0],
-                      [35.2, 44, 0],
-                      [37.4, 44, 0],
+                      [33, 43.93, 0],
+                      [35.2, 43.93, 0],
+                      [37.4, 43.93, 0],
                       [12.56, 46, LEFT],
                     ],
                   },
@@ -643,7 +643,7 @@ const bookshop = {
           { thing: 'standingCard', y: 0.76, text: 'YENİ', places: NEW_BOOKS.map(z => [30.6, z + 0.2, -0.1]) },
           // what stands where, in letters over the shelves
           ...[
-            ['KİTAP', 30.6, 0.354, 0],
+            ['KİTAP', 31.25, 0.354, 0],
             ['KÂĞIT', 22.354, 8.3, LEFT],
             ['KIRTASİYE', 26.4, 17.446, Math.PI],
             ['DERS KİTAPLARI', 36, 17.446, Math.PI],
