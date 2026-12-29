@@ -611,7 +611,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an awning over a shop or a window](part.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](part.md#an-engine-of-war-of-my-own): `mangonelFrame`
 - [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](part.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `studyTables`
-- [an even rate of frames at any level of quality](part.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy](part.md#an-exercise-bicycle-a-cable-machine-a-pile-of-mats-a-mirror-along-a-wall-a-trophy): `pedalBike`
 - [an exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them](part.md#an-exhibition-a-museum-or-a-showroom-plinths-glass-cases-screens-framed-pictures-and-the-lamps-on-them): `plinth`
 - [an eye that opens in a dark room and closes in the sun](part.md#an-eye-that-opens-in-a-dark-room-and-closes-in-the-sun): `createEyeAdaptation`
@@ -1396,6 +1395,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a world's page on a phone, held either way](page.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](page.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
 - [an arrival whose first view is whole when the dark lifts](page.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
+- [an even rate of frames at any level of quality](page.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an even rate of frames on a device that cannot always keep up](page.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
 - [an open page that takes up a new build without disturbing the visitor](page.md#an-open-page-that-takes-up-a-new-build-without-disturbing-the-visitor): `extractBuildId`
 - [coasts, mountains and woods on the sheet of a whole world](page.md#coasts-mountains-and-woods-on-the-sheet-of-a-whole-world): `createAtlasRelief`

@@ -13,11 +13,10 @@
  * @need one table of what every level of quality draws with on each device
  * @module
  */
-import { lowerQualityLevel } from './context-lost.js';
 import { resolveDevicePresets } from './device-quality.js';
 import { readDevice } from './device.js';
 import { createLevelFigures } from './quality-ladder.js';
-import { CHOICES, LEVELS, createQualityStore, presetOf } from './quality-store.js';
+import { CHOICES, LEVELS, createQualityStore, lowerQualityLevel, presetOf } from './quality-store.js';
 import { createWholeLadder } from './whole-ladder.js';
 
 /**

@@ -6764,20 +6764,6 @@ const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', th
 
 **Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
-## An even rate of frames at any level of quality
-
-`createLevelPace` of `rendering/picture/level-pace.js`. Holds an even rate on a phone that is a little short of sixty frames at its level: the world is drawn smaller inside the picture, down to the least its level allows, and where even that is uneven every other refresh is drawn.
-
-```js
-import { createLevelPace } from 'roamwright/rendering/picture/level-pace.js';
-
-const pace = createLevelPace({ levels, fit, post, state, figures, resize, noteLog: console.log });
-if (pace.frame(performance.now())) console.log('this refresh is drawn'); // asked at each refresh
-pace.presetChanged(); // after each change of the level
-```
-
-**Gives back:** What `createSteadyFrames` gives. A desk and a tablet draw every refresh at their own size.
-
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
 
 `pedalBike` of `geometry/props/gym-parts.js`. What fills a room to train in, beside the weights and the belts of sport-parts.js: a bicycle that stays where it is, a tower with a cable to pull, a pile of mats, a mirror along a wall, and the cup that was won.

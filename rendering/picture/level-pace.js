@@ -8,7 +8,7 @@
  * pace.presetChanged(); // after each change of the level
  * ```
  *
- * @level part
+ * @level page
  * @need an even rate of frames at any level of quality
  * @module
  */

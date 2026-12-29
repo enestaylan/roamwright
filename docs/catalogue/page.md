@@ -1093,6 +1093,20 @@ await stageArrival({
 
 **Gives back:** Number of settle frames yielded after `place()`.
 
+## An even rate of frames at any level of quality
+
+`createLevelPace` of `rendering/picture/level-pace.js`. Holds an even rate on a phone that is a little short of sixty frames at its level: the world is drawn smaller inside the picture, down to the least its level allows, and where even that is uneven every other refresh is drawn.
+
+```js
+import { createLevelPace } from 'roamwright/rendering/picture/level-pace.js';
+
+const pace = createLevelPace({ levels, fit, post, state, figures, resize, noteLog: console.log });
+if (pace.frame(performance.now())) console.log('this refresh is drawn'); // asked at each refresh
+pace.presetChanged(); // after each change of the level
+```
+
+**Gives back:** What `createSteadyFrames` gives. A desk and a tablet draw every refresh at their own size.
+
 ## An even rate of frames on a device that cannot always keep up
 
 `createSteadyFrames` of `runtime/frames/steady-frames.js`. Holds an even rate of frames on a device that cannot always keep up: an even 30 looks smoother than an uneven 45.
