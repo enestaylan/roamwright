@@ -2,7 +2,13 @@
  * Dogs, wolves, foxes and their kin as figures that stand near the visitor: skinned meshes on a skeleton that a gait or a pose can
  * move.
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'wolf', h: 0.9 }, material);
+ * scene.add(dog.group); // `dog.rig` is what a gait or a pose moves
+ * ```
+ *
  * @level whole
+ * @need a dog, a wolf or a fox near the visitor that walks, sits and lies down
  * @module
  */
 

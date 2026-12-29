@@ -2,7 +2,13 @@
  * Casts a beast's poses for a grazing herd: its skin standing, its head at several heights, and the moments of its walk, as arrays a
  * worker can hand over.
  *
+ * ```js
+ * const cow = { build: 'cow', coat: 0x6b4a30, size: 1, speed: 1, moments: 2, rests: ['graze'] };
+ * const beast = atOnce(herdWork({ ...cow, levels: [{ skin: 1, cell: 0, from: 0 }] }));
+ * ```
+ *
  * @level place
+ * @need the poses of a grazing beast baked on another core for a herd of hundreds
  * @module
  */
 

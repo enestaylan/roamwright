@@ -2,7 +2,13 @@
  * Lazy-injected scoped stylesheet for the floating world search box and arrival banner.
  * Uses no backdrop blur or blend modes over the 3D scene; it has the page's look (`runtime/pages/page-theme.js`), or one of its own by `--ws-*`
  * custom properties.
+ *
+ * ```js
+ * addWorldSearchStyle(document);
+ * ```
+ *
  * @level page
+ * @need the look of the search box over a world
  * @module
  */
 import { addPageStyle, themed } from '../pages/page-theme.js';

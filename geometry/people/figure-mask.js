@@ -1,7 +1,12 @@
 /**
  * A mask that covers a figure's face, cut to that very face.
  *
+ * ```js
+ * const masked = (figure, head) => addFaceMask(figure, head, { colour: 0xe3ded2, patina: 0.2 }); // where a builder dresses the head
+ * ```
+ *
  * @level part
+ * @need somebody with a mask over the face, cut to it, with holes for the eyes
  * @module
  */
 

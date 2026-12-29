@@ -1,7 +1,13 @@
 /**
  * What a limbed beast is measured for before it can move (limbed-pose.js): its limbs, its knuckles, its mouth, and how high it stands.
  *
+ * ```js
+ * const beast = createLimbedFigure({ build: PROWLER, manner: LIMBED_MANNERS.prowler, material });
+ * const state = bindLimbed(beast, PROWLER, { ...LIMBED_MANNERS.prowler, stride: 0.8 }); // for `limbedPose`
+ * ```
+ *
  * @level part
+ * @need a beast of my own build made ready to walk
  * @module
  */
 

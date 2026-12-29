@@ -66,6 +66,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createTree` of `runtime/graph/tree.js`: [its smallest example](runtime-graph.md#a-family-tree-or-an-organisation-in-an-article-or-on-a-page).
 
+## A far ship, a dragon or a floating mountain on the title's sky
+
+`drawWingedBeast` of `rendering/pages/title-backdrop-figures.js`: [its smallest example](rendering-pages.md#a-far-ship-a-dragon-or-a-floating-mountain-on-the-titles-sky).
+
 ## A film's caption that never lies over a face
 
 `createCaptionKeeper` of `runtime/films/caption-keeper.js`: [its smallest example](runtime-films.md#a-films-caption-that-never-lies-over-a-face).
@@ -85,6 +89,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A graph that visitors search and walk
 
 `createGraphPage` of `runtime/graph/graph-page.js`: [its smallest example](runtime-graph.md#a-graph-that-visitors-search-and-walk).
+
+## A graph's page in another language
+
+`GRAPH_WORDS` of `runtime/graph/graph-words.js`: [its smallest example](runtime-graph.md#a-graphs-page-in-another-language).
 
 ## A house, a camp or a bridge that stands only at some chapters of a story, with its fires, floors, walls and people
 
@@ -114,6 +122,14 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `packSearchIndex` of `runtime/search/search-index-pack.js`: [its smallest example](runtime-search.md#a-large-search-index-small-on-its-way-to-the-visitor).
 
+## A legend beside my map whose rows switch its layers
+
+`mapLegendRows` of `rendering/maps/map-legend.js`: [its smallest example](rendering-maps.md#a-legend-beside-my-map-whose-rows-switch-its-layers).
+
+## A legend for a chart or a family tree in a page
+
+`legendHtml` of `runtime/pages/page-drawing-markup.js`: [its smallest example](runtime-pages.md#a-legend-for-a-chart-or-a-family-tree-in-a-page).
+
 ## A legend, a search's results or a card beside a drawing
 
 `createGraphParts` of `runtime/graph/graph-markup.js`: [its smallest example](runtime-graph.md#a-legend-a-searchs-results-or-a-card-beside-a-drawing).
@@ -121,6 +137,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A line or two from an article beside a thing or on a door
 
 `openingWords` of `runtime/wiki/opening-words.js`: [its smallest example](runtime-wiki.md#a-line-or-two-from-an-article-beside-a-thing-or-on-a-door).
+
+## A link that opens an article of my world's wiki
+
+`createWikiAddress` of `runtime/wiki/wiki-address.js`: [its smallest example](runtime-wiki.md#a-link-that-opens-an-article-of-my-worlds-wiki).
 
 ## A list of a world's places, found by name, each with a way there
 
@@ -134,9 +154,21 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createTitleBackdrop` of `rendering/pages/title-backdrop.js`: [its smallest example](rendering-pages.md#a-living-sky-behind-the-title-clouds-mountains-ships-beasts).
 
+## A loading bar that says what is being made now
+
+`runLoadingSteps` of `runtime/loading/loading-steps.js`: [its smallest example](runtime-loading.md#a-loading-bar-that-says-what-is-being-made-now).
+
 ## A map in a panel, panned, pinched and tapped, with a small one beside the world
 
 `createMapPanel` of `rendering/maps/map-panel.js`: [its smallest example](rendering-maps.md#a-map-in-a-panel-panned-pinched-and-tapped-with-a-small-one-beside-the-world).
+
+## A map that can be dragged and zoomed no further than its edge
+
+`clampViewCenter` of `runtime/maps/map-view.js`: [its smallest example](runtime-maps.md#a-map-that-can-be-dragged-and-zoomed-no-further-than-its-edge).
+
+## A map that is dragged, pinched and tapped
+
+`bindMapInput` of `rendering/maps/map-input.js`: [its smallest example](rendering-maps.md#a-map-that-is-dragged-pinched-and-tapped).
 
 ## A map with search, legend, ways to every place and a small one in the corner
 
@@ -178,6 +210,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `bootScripts` of `runtime/loading/page-boot.js`: [its smallest example](runtime-loading.md#a-page-that-says-it-is-loading-and-helps-itself-when-a-script-does-not-come).
 
+## A page that the picture fills, with nothing that scrolls
+
+`PAGE_BUTTON_CSS` of `runtime/pages/page-base.js`: [its smallest example](runtime-pages.md#a-page-that-the-picture-fills-with-nothing-that-scrolls).
+
 ## A page with map, search, settings and controls, all at once
 
 `createWorldPage` of `rendering/world/world-page.js`: [its smallest example](rendering-world.md#a-page-with-map-search-settings-and-controls-all-at-once).
@@ -198,6 +234,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createFetchedPart` of `runtime/loading/fetched-part.js`: [its smallest example](runtime-loading.md#a-part-of-the-page-that-is-fetched-when-it-is-first-used).
 
+## A pin on the map where I tapped, and an arrow where I stand
+
+`paintMapPick` of `rendering/maps/map-signs.js`: [its smallest example](rendering-maps.md#a-pin-on-the-map-where-i-tapped-and-an-arrow-where-i-stand).
+
 ## A place for each of many things, near what it is linked to
 
 `layOutGraph` of `runtime/graph/graph-layout.js`: [its smallest example](runtime-graph.md#a-place-for-each-of-many-things-near-what-it-is-linked-to).
@@ -205,6 +245,14 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A plain page for each article, for search engines and without WebGL
 
 `wikiPages` of `runtime/wiki/wiki-pages.js`: [its smallest example](runtime-wiki.md#a-plain-page-for-each-article-for-search-engines-and-without-webgl).
+
+## A sail or a galley far out on a title's water
+
+`paintBoat` of `rendering/pages/title-boats.js`: [its smallest example](rendering-pages.md#a-sail-or-a-galley-far-out-on-a-titles-water).
+
+## A search box over my world that leads to a place by its name
+
+`createWorldSearchBox` of `runtime/search/world-search-box.js`: [its smallest example](runtime-search.md#a-search-box-over-my-world-that-leads-to-a-place-by-its-name).
 
 ## A search index gathered from the world's data, each name and each spot once
 
@@ -222,17 +270,37 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createSearchDoor` of `runtime/search/search-door.js`: [its smallest example](runtime-search.md#a-search-that-is-fetched-when-it-is-first-opened-and-loses-no-letter-typed-meanwhile).
 
+## A small box on the screen with the frames a second and what they cost
+
+`createPerfBoxState` of `runtime/frames/perf-box-text.js`: [its smallest example](runtime-frames.md#a-small-box-on-the-screen-with-the-frames-a-second-and-what-they-cost).
+
 ## A small map of a place or a journey, in an article
 
 `createPlaceMap` of `rendering/maps/place-map.js`: [its smallest example](rendering-maps.md#a-small-map-of-a-place-or-a-journey-in-an-article).
+
+## A small picture of each person's face for a page
+
+`convertPortraitPixels` of `rendering/pages/portrait-studio.js`: [its smallest example](rendering-pages.md#a-small-picture-of-each-persons-face-for-a-page).
+
+## A small round map in the corner that shows where I am and where to go
+
+`paintMiniMap` of `rendering/maps/map-mini.js`: [its smallest example](rendering-maps.md#a-small-round-map-in-the-corner-that-shows-where-i-am-and-where-to-go).
 
 ## A timeline of a world's events, in an article or on a page
 
 `createTimeline` of `runtime/graph/timeline.js`: [its smallest example](runtime-graph.md#a-timeline-of-a-worlds-events-in-an-article-or-on-a-page).
 
+## A title in dark letters on a day's sky, or bright ones on a night's
+
+`titleLight` of `runtime/loading/title-lights.js`: [its smallest example](runtime-loading.md#a-title-in-dark-letters-on-a-days-sky-or-bright-ones-on-a-nights).
+
 ## A title of the page's own markup that leads into the world
 
 `createTitleWays` of `runtime/loading/title-ways.js`: [its smallest example](runtime-loading.md#a-title-of-the-pages-own-markup-that-leads-into-the-world).
+
+## A title over the page while my world loads
+
+`layTitle` of `runtime/loading/lay-title.js`: [its smallest example](runtime-loading.md#a-title-over-the-page-while-my-world-loads).
 
 ## A title page in the page's own markup, there before any script
 
@@ -245,6 +313,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A title that tells how the world is made and goes over into it
 
 `createWorldTitle` of `rendering/world/world-title.js`: [its smallest example](rendering-world.md#a-title-that-tells-how-the-world-is-made-and-goes-over-into-it).
+
+## A title with a town, its hills and its water
+
+`TITLE_CITY_LAYERS` of `rendering/pages/title-city-layers.js`: [its smallest example](rendering-pages.md#a-title-with-a-town-its-hills-and-its-water).
 
 ## A tool or a journey that goes on once something else has happened
 
@@ -261,6 +333,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## A whole world from its data, in one call
 
 `createWorld` of `rendering/world/world.js`: [its smallest example](rendering-world.md#a-whole-world-from-its-data-in-one-call).
+
+## A wiki in another language
+
+`WIKI_WORDS` of `runtime/wiki/wiki-words.js`: [its smallest example](runtime-wiki.md#a-wiki-in-another-language).
 
 ## A wiki of a world, whose articles know their places
 
@@ -298,6 +374,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `extractBuildId` of `runtime/loading/build-freshness.js`: [its smallest example](runtime-loading.md#an-open-page-that-takes-up-a-new-build-without-disturbing-the-visitor).
 
+## Clouds and mountains painted for a title's picture
+
+`createCanvasSprite` of `rendering/pages/title-backdrop-sprites.js`: [its smallest example](rendering-pages.md#clouds-and-mountains-painted-for-a-titles-picture).
+
 ## Coasts, mountains and woods on the sheet of a whole world
 
 `createAtlasRelief` of `rendering/maps/map-relief.js`: [its smallest example](rendering-maps.md#coasts-mountains-and-woods-on-the-sheet-of-a-whole-world).
@@ -321,6 +401,18 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## Going from one land to another, each a page of its own
 
 `createCrossing` of `runtime/visitor/crossing.js`: [its smallest example](runtime-visitor.md#going-from-one-land-to-another-each-a-page-of-its-own).
+
+## How many calls the things near the camera cost
+
+`createDrawWorkMeter` of `rendering/measure/perf-probe-draws.js`: [its smallest example](rendering-measure.md#how-many-calls-the-things-near-the-camera-cost).
+
+## How many draws and bytes the frames of a while took on average
+
+`emptyTotals` of `rendering/measure/frame-totals.js`: [its smallest example](rendering-measure.md#how-many-draws-and-bytes-the-frames-of-a-while-took-on-average).
+
+## How many of a mesh's triangles are smaller than a pixel
+
+`projectTriangleDensity` of `rendering/measure/perf-probe-vertices-density.js`: [its smallest example](rendering-measure.md#how-many-of-a-meshs-triangles-are-smaller-than-a-pixel).
 
 ## Know how many people come to a world, and from where
 
@@ -394,6 +486,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createPortraitGallery` of `rendering/pages/portrait-gallery.js`: [its smallest example](rendering-pages.md#portraits-for-lists-and-cards-taken-only-of-who-is-on-screen).
 
+## Rooms of a world that are built when entered and freed when left
+
+`createSpaceKeeper` of `runtime/loading/space-keeper.js`: [its smallest example](runtime-loading.md#rooms-of-a-world-that-are-built-when-entered-and-freed-when-left).
+
 ## Settings: a list of options that the visitor sets and the world remembers
 
 `createSettings` of `runtime/pages/settings-panel.js`: [its smallest example](runtime-pages.md#settings-a-list-of-options-that-the-visitor-sets-and-the-world-remembers).
@@ -438,6 +534,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createModulePreloader` of `runtime/loading/module-preload.js`: [its smallest example](runtime-loading.md#the-files-of-a-part-fetched-side-by-side-before-it-asks-for-them).
 
+## The frame rate along a flight round the place, told in a few lines
+
+`flyProbeRoute` of `rendering/measure/probe-route.js`: [its smallest example](rendering-measure.md#the-frame-rate-along-a-flight-round-the-place-told-in-a-few-lines).
+
 ## The frame rate and what it costs, in a corner of the page
 
 `createPerfBox` of `rendering/measure/perf-box.js`: [its smallest example](rendering-measure.md#the-frame-rate-and-what-it-costs-in-a-corner-of-the-page).
@@ -453,6 +553,30 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## The line under a person's name
 
 `personLine` of `runtime/pages/person-line.js`: [its smallest example](runtime-pages.md#the-line-under-a-persons-name).
+
+## The look of a film's bar with its play button and its line of time
+
+`SCENE_PLAYER_CSS` of `runtime/films/scene-player-style.js`: [its smallest example](runtime-films.md#the-look-of-a-films-bar-with-its-play-button-and-its-line-of-time).
+
+## The look of a graph of people and places, drawn in a page
+
+`addGraphViewStyle` of `runtime/graph/graph-style.js`: [its smallest example](runtime-graph.md#the-look-of-a-graph-of-people-and-places-drawn-in-a-page).
+
+## The look of a world's wiki, to write it into a page
+
+`WIKI_CSS` of `runtime/wiki/wiki-style.js`: [its smallest example](runtime-wiki.md#the-look-of-a-worlds-wiki-to-write-it-into-a-page).
+
+## The look of the family trees, timelines and charts in a page
+
+`FIGURE_STYLE` of `runtime/graph/figure-style.js`: [its smallest example](runtime-graph.md#the-look-of-the-family-trees-timelines-and-charts-in-a-page).
+
+## The look of the search box over a world
+
+`addWorldSearchStyle` of `runtime/search/world-search-style.js`: [its smallest example](runtime-search.md#the-look-of-the-search-box-over-a-world).
+
+## The look of the title page, to write it into my own stylesheet
+
+`TITLE_CSS` of `runtime/loading/title-style.js`: [its smallest example](runtime-loading.md#the-look-of-the-title-page-to-write-it-into-my-own-stylesheet).
 
 ## The names of a small world's places over their roofs
 
@@ -486,6 +610,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createGraphPointer` of `runtime/graph/graph-pointer.js`: [its smallest example](runtime-graph.md#to-drag-pinch-and-press-a-drawing).
 
+## To find out what a single long frame was doing
+
+`bufferBytes` of `rendering/measure/frame-burst.js`: [its smallest example](rendering-measure.md#to-find-out-what-a-single-long-frame-was-doing).
+
 ## To know what in a drawing was pressed
 
 `nodeAtPoint` of `runtime/graph/graph-pick.js`: [its smallest example](runtime-graph.md#to-know-what-in-a-drawing-was-pressed).
@@ -510,6 +638,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `isOnLand` of `runtime/maps/map-spot.js`: [its smallest example](runtime-maps.md#what-a-bare-spot-of-a-map-is-told-by-the-place-it-lies-near).
 
+## What a title's sky can hold: clouds, birds, mountains, a shore
+
+`TITLE_LAYERS` of `rendering/pages/title-layers.js`: [its smallest example](rendering-pages.md#what-a-titles-sky-can-hold-clouds-birds-mountains-a-shore).
+
 ## What happened in order, or the stops of a journey, as text a build can write
 
 `timelineListHtml` of `runtime/graph/timeline-markup.js`: [its smallest example](runtime-graph.md#what-happened-in-order-or-the-stops-of-a-journey-as-text-a-build-can-write).
@@ -522,6 +654,18 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `wayBetween` of `runtime/maps/near-places.js`: [its smallest example](runtime-maps.md#what-lies-near-a-place-in-words).
 
+## What the crowds, the ground, the houses and the figures each cost in a frame
+
+`meshFamilies` of `rendering/measure/perf-probe-families.js`: [its smallest example](rendering-measure.md#what-the-crowds-the-ground-the-houses-and-the-figures-each-cost-in-a-frame).
+
+## What the light, the shadows or a texture of a material cost
+
+`materialPartCuts` of `rendering/measure/perf-probe-cuts.js`: [its smallest example](rendering-measure.md#what-the-light-the-shadows-or-a-texture-of-a-material-cost).
+
+## What the numbers handed from the vertex shader to the pixels cost
+
+`vertexOutputCuts` of `rendering/measure/perf-probe-vertices.js`: [its smallest example](rendering-measure.md#what-the-numbers-handed-from-the-vertex-shader-to-the-pixels-cost).
+
 ## What went wrong on a visitor's device, kept to be read later
 
 `createDiagnosticLog` of `runtime/pages/diagnostic-log.js`: [its smallest example](runtime-pages.md#what-went-wrong-on-a-visitors-device-kept-to-be-read-later).
@@ -533,6 +677,22 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 ## Where the visitor is, in words
 
 `bearingOf` of `runtime/maps/whereabouts.js`: [its smallest example](runtime-maps.md#where-the-visitor-is-in-words).
+
+## Whether a stutter comes from my code, the card or the page around it
+
+`createFrameStalls` of `rendering/measure/frame-stalls.js`: [its smallest example](rendering-measure.md#whether-a-stutter-comes-from-my-code-the-card-or-the-page-around-it).
+
+## Whether my meshes have more triangles than the screen has pixels for
+
+`measureNearDensity` of `rendering/measure/perf-probe-density.js`: [its smallest example](rendering-measure.md#whether-my-meshes-have-more-triangles-than-the-screen-has-pixels-for).
+
+## Which houses, towers and domes a title's skyline can have
+
+`TITLE_BUILDINGS` of `rendering/pages/title-buildings.js`: [its smallest example](rendering-pages.md#which-houses-towers-and-domes-a-titles-skyline-can-have).
+
+## Which meshes of a scene are the heaviest
+
+`meshWeight` of `rendering/measure/perf-probe-meshes.js`: [its smallest example](rendering-measure.md#which-meshes-of-a-scene-are-the-heaviest).
 
 ## Who is linked to whom, drawn in an article or a page of one's own
 

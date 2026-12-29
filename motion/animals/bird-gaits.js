@@ -6,7 +6,14 @@
  * The wing's stroke follows what is filmed of birds in level flight (Tobalske, J. Exp. Biol. 210, 2007): the wing comes down held out and its tip bent up by the air, and goes
  * up flexed at elbow and wrist with the hand trailing. How wide the stroke is, is an estimate by mass between a pigeon's and a vulture's.
  *
+ * ```js
+ * const frame = birdFrame(birdKind('raven')),
+ *   pose = new Float32Array(POSE.count);
+ * flapPose(frame, pose, 0.25); // a quarter through a wingbeat
+ * ```
+ *
  * @level part
+ * @need a bird that flaps, glides, lands or walks as its kind does
  * @module
  */
 

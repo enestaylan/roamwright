@@ -2,7 +2,12 @@
  * Default configuration, water-body option normalization, and pure math helpers for
  * `createPlanarReflection` (`rendering/mirrors/planar-reflection.js`).
  *
+ * ```js
+ * const metres = distanceToBounds({ minX: 0, maxX: 40, minZ: 0, maxZ: 60 }, { x: 50, y: 0, z: 30 }, 0);
+ * ```
+ *
  * @level world
+ * @need how far off a lake is, to spare its mirror
  * @module
  */
 

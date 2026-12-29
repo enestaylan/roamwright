@@ -2,7 +2,12 @@
  * Keeps cloth from passing for bare skin: from across a street, a tunic of its wearer's own colour is a naked body. Such a
  * colour is made darker or lighter, whichever is less, and stays the colour it is called by.
  *
+ * ```js
+ * const colour = apartFromSkin(0xc79a7a, 0xc08d6e); // darker or lighter, the same hue
+ * ```
+ *
  * @level matter
+ * @need a tunic that does not look like bare skin from across the street
  * @module
  */
 import { distance } from '../../math/numbers/vectors.js';

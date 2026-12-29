@@ -4,7 +4,16 @@
  * read from the plan. Boxes on different storeys must not overlap in plan: a space's colliders stand on the plan alone.
  * Worker-safe.
  *
+ * ```js
+ * const plan = createCellPlan([
+ *   { x0: 0, x1: 6, z0: 0, z1: 5, y: 0, top: 3 },
+ *   { x0: 6, x1: 9, z0: 1, z1: 3, y: 0, head: 2.4, ramp: { along: 'x', from: 6, to: 9, rise: 1.5 } },
+ * ]);
+ * const height = plan.ground(7, 2); // on the ramp
+ * ```
+ *
  * @level place
+ * @need rooms, corridors and stairs one can walk through, told as boxes
  * @module
  */
 

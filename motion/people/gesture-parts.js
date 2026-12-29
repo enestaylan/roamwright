@@ -1,7 +1,13 @@
 /**
  * The parts of a person's figure that a gesture (figure-gestures.js) and an act (figure-acts.js) move, as places in an array.
  *
+ * ```js
+ * const row = new Float32Array(PARTS);
+ * row[LA] = -0.6; // the left arm forward
+ * ```
+ *
  * @level part
+ * @need which numbers of a gesture are the arms, the head and the feet
  * @module
  */
 

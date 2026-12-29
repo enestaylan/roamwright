@@ -3,7 +3,12 @@
  * sand, a dry basin's floor, desert waste, trodden towns, worked fields and beaches. A part of `land-painter.js`, which lays the
  * land's zones out for it.
  *
+ * ```js
+ * const [r, g, b] = DRY_LAND_TONES.sand; // 0 to 255; a land's `tones` change them
+ * ```
+ *
  * @level part
+ * @need the colours of a desert, a salt pan or dry scrub on a land's ground
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

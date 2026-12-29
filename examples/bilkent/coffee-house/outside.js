@@ -36,7 +36,8 @@ const CHAIR = {
     wide: 0.55,
     deep: 0.53,
     skirt: 0.35,
-    back: 0.4,
+    high: 0.45, // as high as whoever sits on it is
+    back: 0.37,
     spread: 0.06,
     strand: 0.022,
   },

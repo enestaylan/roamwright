@@ -3,7 +3,12 @@
  * initializes its members through `CrowdFigure` so hot per-frame loops read and write fields
  * in place with a single V8 hidden class and zero allocation.
  *
+ * ```js
+ * const porter = new CrowdFigure({ ax: 0, az: 0, bx: 20, bz: 4, sp: 1.1, role: 'carry' });
+ * ```
+ *
  * @level place
+ * @need the record of one person of a crowd, with all it can say
  * @module
  */
 

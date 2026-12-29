@@ -2,7 +2,12 @@
  * Scene stage-light rig creation (cool night fill/key spot, rim spot, warm fire bounce point light — created once before shader
  * compilation and dimmed to zero when unused) and nearest practical flame selection for filmed scenes. Zero per-frame allocations.
  *
+ * ```js
+ * const { fill, rim, bounce } = createSceneLights({ parent: scene }); // dark until `createStageLights` turns them up
+ * ```
+ *
  * @level world
+ * @need the three lights a film's stage needs, made before the first frame
  * @module
  */
 

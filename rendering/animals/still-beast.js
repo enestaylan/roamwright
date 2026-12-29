@@ -3,7 +3,13 @@
  * many times over or laid into a builder; and its head alone, cut from the same body. In steps (runtime/frames/in-steps.js), since the body
  * is sculpted.
  *
+ * ```js
+ * const bear = atOnce(stillBeastWork({ look: { breed: 'bear', h: 1.2, c1: 0x4a3626, c2: 0x33251a }, pose: 'idle', detail: 0 }));
+ * layStillBeast(into, bear, new THREE.Matrix4().setPosition(2, 0, 0));
+ * ```
+ *
  * @level whole
+ * @need a dead bear, a rat on a shelf, a trophy head: an animal as plain geometry
  * @module
  */
 

@@ -3,7 +3,14 @@
  * fits straight wall stretches by least squares, places avenue gate landings with cart ramps and stairs, and fills open
  * stretches between gates with alternating stair flights while keeping clearance zones unobstructed. Worker-safe.
  *
+ * ```js
+ * const line = (tier, z) => Math.sin(z * 0.01) * 4; // where the wall of a terrace runs
+ * const frame = createTerraceFrame({ tierBand: (tier, z) => [line(tier, z), line(tier, z) + 4] });
+ * const { items } = planTerrace({ index: 0, frame, tierLine: line, centerZ: 0, inside: (x, z) => Math.abs(z) < 70, ground: x => (x > 2 ? 7 : 1), gatePlaces: [0], keep: [] });
+ * ```
+ *
  * @level place
+ * @need where the gates, ramps and steps of a city built in terraces go
  * @module
  */
 

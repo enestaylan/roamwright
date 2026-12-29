@@ -4,7 +4,15 @@
  * with synchronous, time-sliced main-thread, and parallel Web Worker baking paths, plus the material
  * shader patch combining baked corner AO, window sky light, and lamp/hearth irradiance.
  *
+ * ```js
+ * const light = createInteriorLightUniforms();
+ * const paint = patchInteriorMaterial(new THREE.MeshStandardMaterial(), light);
+ * const walls = new THREE.BoxGeometry(6, 3, 6, 8, 4, 8);
+ * bakeInteriorLight(walls, { bounds: { x0: -3, x1: 3, y0: -1.5, y1: 1.5, z0: -3, z1: 3 }, windows: [{ x: 0, y: 0, z: -3, w: 1, h: 1.4, nx: 0, nz: 1 }], lamps: [{ x: 1, y: 1, z: 1 }] });
+ * ```
+ *
  * @level matter
+ * @need a room lit by its windows and lamps, with dark corners, at no cost a frame
  * @module
  */
 

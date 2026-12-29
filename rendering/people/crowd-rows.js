@@ -3,7 +3,12 @@
  * clothes', skin's and hair's tints written into the pose array. Planned a slice at a time (a generator) so that the tens of
  * thousands of a land's hosts are planned over frames, and swapped into the batches at once (`crowd-batches.js`).
  *
+ * ```js
+ * const row = poseRowFor(7, true, 4); // where the next of a crowd, who has four arms, is written
+ * ```
+ *
  * @level place
+ * @need how a crowd's looks, paces and colours are laid out for the card
  * @module
  */
 

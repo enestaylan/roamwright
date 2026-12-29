@@ -3,7 +3,12 @@
  * creases between them), and a chart of the lines a face is given by its use and its years, laid out in the face's own
  * coordinates (geometry/people/person-head.js). Plain bytes, so that a worker can make them.
  *
+ * ```js
+ * const grain = skinPixels('grain'); // four numbers a pixel, on a worker or a page
+ * ```
+ *
  * @level matter
+ * @need pores and fine creases on the skin of a face seen close to
  * @module
  */
 import { clamp, sstep, toByte } from '../numbers/scalar.js';

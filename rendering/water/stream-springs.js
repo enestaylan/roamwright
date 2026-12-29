@@ -1,7 +1,14 @@
 /**
  * Where a stream comes out of the ground: the water and the wet earth round it.
  *
+ * ```js
+ * const stream = { fine: Array.from({ length: 16 }, (_, i) => [0, i * 4]), level: new Float32Array(16).fill(0.2), w: 5 };
+ * const plans = planSprings({ rivers: [stream], ground: groundAt, noise: createNoise(3).vnoise, random: mulberry32(11) });
+ * meshSprings({ plans, parent: scene });
+ * ```
+ *
  * @level place
+ * @need a spring at the head of a stream, with wet earth and stones about it
  * @module
  */
 

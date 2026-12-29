@@ -2,7 +2,12 @@
  * What the parts of a cart, a mill or a gate share: the builder of each stuff they are made of, the frame they are built in, a sawn
  * timber from one place to another, and a thing turned on a lathe. Worker-safe.
  *
+ * ```js
+ * beam(into, [[0, 1, -1], [0, 1, 1]], [0.12, 0.16], [0.3, 0.2, 0.12]);
+ * ```
+ *
  * @level part
+ * @need the wood, iron and cloth of a cart, a mill or a crane I build myself
  * @module
  */
 import { BoxGeometry, Matrix4, Vector3 } from 'three';

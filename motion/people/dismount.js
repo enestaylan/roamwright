@@ -1,7 +1,13 @@
 /**
  * A rider getting down from a horse: a leg over, a drop, the knees taking it.
  *
+ * ```js
+ * const down = createDismount({ x: 0, y: 1.5, z: 0, rx: 0, ry: 0, rz: 0 }, { x: 0.8, z: 0, ry: 0, negativeY: 0, positiveY: 0 }, 1);
+ * const hip = down(0.5); // half way: the hip's place and lean, how far the legs are drawn up
+ * ```
+ *
  * @level part
+ * @need a rider who gets down from the horse
  * @module
  */
 

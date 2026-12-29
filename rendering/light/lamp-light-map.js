@@ -4,7 +4,15 @@
  * its green (windows built in detail, laid as they are built) or its blue (far houses' windows likely to be lit, laid from the start).
  * The ground, the walls and the people read it through the uniforms it is bound to.
  *
+ * ```js
+ * const map = { value: null },
+ *   rect = { value: new THREE.Vector4() }; // for the ground's shader to read
+ * const lights = createLampLightMap({ map, rect, takeWindows: () => [] });
+ * lights.bake([{ x: 0, z: 0 }, { x: 18, z: 2 }]);
+ * ```
+ *
  * @level place
+ * @need pools of light on the street under its lamps and windows
  * @module
  */
 

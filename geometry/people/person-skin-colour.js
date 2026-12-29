@@ -3,7 +3,14 @@
  * near the surface at the cheeks, the nose, the ears and the lids, a paler brow, a cooler jaw, the red of the lips, what is drawn
  * on it and its old scars.
  *
+ * ```js
+ * const look = complexion({ skin: [0.52, 0.3, 0.2], lips: [0.45, 0.14, 0.12] }),
+ *   colour = [0, 0, 0];
+ * skinColour(40, -20, 80, look, colour); // at a cheek, millimetres
+ * ```
+ *
  * @level part
+ * @need skin that is redder at the cheeks, the nose and the ears
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

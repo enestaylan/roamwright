@@ -3,7 +3,13 @@
  * clearance, optional overhead clearance, realistic bank angle from speed and radius, and staggered beat/glide cycles.
  * Worker-safe arithmetic only (no Three.js dependency) and zero per-frame allocations.
  *
+ * ```js
+ * const rounds = createEchelonFlight({ center: { x: 0, z: 0 }, wings: [{ off: [0, 0], r: 100, up: 40, turn: 1, phase: 0 }], ground: groundAt });
+ * const leader = rounds.poseAt(0, 0, seconds); // the first wing, its first flier
+ * ```
+ *
  * @level place
+ * @need dragons or giant birds that fly rounds over a place in a wedge
  * @module
  */
 

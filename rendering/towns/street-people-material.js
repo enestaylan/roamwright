@@ -2,7 +2,12 @@
  * What the people of a town of today are drawn with: their clothes by how they are sewn (clothes-surface.js), and everything about them lit
  * by the street lamps by night.
  *
+ * ```js
+ * const material = createStreetPeopleMaterial(cityUniforms());
+ * ```
+ *
  * @level part
+ * @need people of a town of today lit by its street lamps
  * @module
  */
 

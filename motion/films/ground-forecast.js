@@ -3,7 +3,13 @@
  * scene's forecast. The same ways as the figures go (figure-ground-change.js), read for the hips and the trunk alone.
  * Lengths are figure units, times seconds, angles radians.
  *
+ * ```js
+ * const way = groundWayOf('lie', 'idle');
+ * const wait = walksAfter(way); // seconds until he may walk off
+ * ```
+ *
  * @level world
+ * @need how long somebody takes to get up from the ground, and where the head is meanwhile
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';

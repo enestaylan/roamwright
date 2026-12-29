@@ -3,7 +3,13 @@
  * proximal-to-distal follow-through for actions and gestures, living equine head/ear/tail
  * bearing, and knee-first asymmetric collapse mechanics.
  *
+ * ```js
+ * const cloak = createCloakState(); // kept by whoever wears it
+ * const wrist = distalLagTime(0.5, 0.1); // the hand's time in a gesture that is half over
+ * ```
+ *
  * @level matter
+ * @need a cloak that swings after its wearer, and a hand that trails the elbow
  * @module
  */
 
