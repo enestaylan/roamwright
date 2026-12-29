@@ -48,3 +48,21 @@ test('marks lie at the height of a road that has one of its own', () => {
   assert.ok(roadMarks([{ line, y: 6.5, dash: [3, 1] }]).every(({ y }) => y === 6.5));
   assert.ok(roadMarks([{ line }]).every(area => !('y' in area)));
 });
+
+test('marks lie as much lower than the land as their road does, the bars of a crossing too', () => {
+  const sunk = { points: [[-9, -9], [-9, 50], [9, 50], [9, -9]], rise: -0.13, surface: 'asphalt', colour: 0x4a4a4c, group: 'road' }, // prettier-ignore
+    marks = roadMarks([
+      { line: [[0, 10], [0, 30]], rise: -0.13 }, // prettier-ignore
+      { line: [[-6, 0], [6, 0]], bars: { long: 3, wide: 0.5, gap: 0.5 }, rise: -0.13 }, // prettier-ignore
+    ]),
+    ground = groundOf(marks, [sunk]);
+  for (const [x, z] of [
+    [0, 20],
+    [-5.5, 0],
+    [5.5, 1],
+  ]) {
+    // prettier-ignore
+    assert.equal(ground.surfaceAt(x, z), 'marking');
+    assert.ok(Math.abs(ground.heightAt(x, z) + 0.13) < 1e-9, `${ground.heightAt(x, z)} at ${x}, ${z}`);
+  }
+});

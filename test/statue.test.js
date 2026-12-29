@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
 import { dressedShaft, roundSteps, spreadFoot } from '../geometry/props/monument-parts.js';
 import { MONUMENT } from '../geometry/props/monument-kinds.js';
+import { todaysGarments } from '../geometry/people/wardrobe-today.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { MONUMENT_STUFFS, createMonumentMaterial } from '../rendering/materials/monument-material.js';
-import { statueJobs, stillShape } from '../rendering/people/statue-shape.js';
+import { statueJobs, statueShape, stillShape } from '../rendering/people/statue-shape.js';
 import { createStatue } from '../rendering/people/statue.js';
 
 const block = (wide, high, deep) => {
@@ -119,4 +120,47 @@ test('a base and a pillar take the room they say, however they are told', () => 
       said = `${thing} ${JSON.stringify(told)}`;
     for (const [is, says, name] of [[x, wide, 'wide'], [z, deep, 'deep'], [y, high, 'high']]) assert.ok(Math.abs(is - says) < 0.03, `${said} is ${is} ${name} and says ${says}`); // prettier-ignore
   }
+});
+
+test('a statue is lit by its floodlights as the night comes, and has none where none are told', () => {
+  const night = { value: 0.25 },
+    floods = [{ at: [0, 0.3, 3], to: [0, 2, 0], strength: 5 }, { at: [2, 0.3, 3], to: [0, 2, 0] }], // prettier-ignore
+    lightOf = more => {
+      const { group } = createStatue({ figure: block(1, 2, 0.5), base: null, ...more }),
+        all = [];
+      group.traverse(({ material }) => material && all.push(material.userData.uniforms));
+      return all;
+    };
+  const lit = lightOf({ floods, night });
+  assert.ok(lit.length > 0);
+  for (const { uFloodAt, uMonNight } of lit) {
+    assert.equal(uFloodAt.value.length, 2);
+    assert.equal(uMonNight, night, "the hour is the world's own");
+  }
+  assert.ok(lightOf({}).every(uniforms => !uniforms.uFloodAt));
+});
+
+test('a hand laid down lies flat, and a jacket has the buttons, flaps and handkerchief it is told', () => {
+  const person = more => ({ seed: 5, wears: [{ cut: 'shoes' }, { cut: 'trousers' }, { cut: 'buttoned shirt' }, { cut: 'blazer', ...more }] }), // prettier-ignore
+    people = { kinds: todaysGarments() },
+    shapeOf = (more, pose = {}) => statueShape({ person: person(more), people, ...pose }),
+    points = ({ position }) => position.length / 3,
+    plain = points(shapeOf({ buttonsAt: [1.085] }));
+  assert.ok(points(shapeOf({ buttonsAt: [1.085, 0.985] })) > plain, 'a second button');
+  assert.ok(points(shapeOf({ buttonsAt: [1.085], flaps: true })) > plain, 'flaps over its pockets');
+  assert.ok(points(shapeOf({ buttonsAt: [1.085], square: 0xdddddd })) > plain, 'a handkerchief');
+  // the points about the place reached for: a hand that lies there is flatter than one that hangs from the wrist
+  const reach = [0.315, 0.908, 0.14],
+    move = ['reach', { to: reach, hand: 'right' }],
+    thick = shape => {
+      const ups = [];
+      for (let i = 0; i < shape.position.length; i += 3) {
+        const [x, y, z] = shape.position.subarray(i, i + 3);
+        if (Math.hypot(Math.abs(x) - reach[0], z - reach[2] - 0.05) < 0.07 && Math.abs(y - reach[1]) < 0.2) ups.push(y);
+      }
+      assert.ok(ups.length > 20, `${ups.length} points of a hand`);
+      return Math.max(...ups) - Math.min(...ups);
+    };
+  const [laid, hung] = [thick(shapeOf({}, { move, lays: 'right' })), thick(shapeOf({}, { move }))];
+  assert.ok(laid < hung, `${laid.toFixed(3)} m laid, ${hung.toFixed(3)} m not`);
 });
