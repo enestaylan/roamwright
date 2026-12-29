@@ -25,13 +25,24 @@ const MARGIN = 120, // metres the map shows about its places
     ...{ slug: 'text', view: 'text', at: 'numbers', name: 'text', 'native?': 'text', title: 'text', description: 'text', text: 'any' },
   };
 
-/** What the map shows, `[west, north, east, south]` in metres: all the places and some way about them. */
+/**
+ * What the map shows: all the places and some way about them.
+ *
+ * @param {Array<{ at: number[] }>} places
+ * @returns {number[]} `[west, north, east, south]`, metres.
+ */
 export function boxOf(places) {
   const along = axis => places.map(({ at }) => at[axis]);
   return [0, 1].map(axis => Math.min(...along(axis)) - MARGIN).concat([0, 1].map(axis => Math.max(...along(axis)) + MARGIN));
 }
 
-/** The map as a drawing: lawns, woods, waters, roads and houses, those that reach into its box. */
+/**
+ * The map as a drawing: lawns, woods, waters, roads and houses, those that reach into its box.
+ *
+ * @param {{ houses?: string[], roads?: Array<{ width: number, line: string }>, greens?: string[][], waters?: Record<string, string> }} map Lines as `readMapLine` reads them.
+ * @param {number[]} box `[west, north, east, south]`, metres.
+ * @returns {string} The SVG.
+ */
 export function mapSvg({ houses = [], roads = [], greens = [], waters = {} }, [west, north, east, south]) {
   const reaches = points => points.some(([x, z]) => x > west && x < east && z > north && z < south),
     drawn = (line, end = '') => {
