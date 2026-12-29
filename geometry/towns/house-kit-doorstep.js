@@ -163,10 +163,10 @@ export function createDoorstep({ U: shapes }) {
       const long = Math.min(w, 2.0 + roll(1)),
         y = 0.12,
         c = dim(timber, 1.4);
-      for (const k of [0, 1]) put(kit.trim, shapes.box, c, u, y + k * 0.36, 0.09, long, 0.055, 0.06);
+      for (const k of [0, 1]) put(kit.trim, shapes.box, c, u, y + k * 0.36, 0.17, long, 0.055, 0.06);
       const n = Math.floor(long / 0.32);
       for (let i = 0; i < n; i++)
-        put(kit.trim, shapes.box, dim(c, 0.85), u + ((i + 0.5) / n - 0.5) * long, y + 0.03, 0.09, 0.035, 0.36, 0.035);
+        put(kit.trim, shapes.box, dim(c, 0.85), u + ((i + 0.5) / n - 0.5) * long, y + 0.03, 0.17, 0.035, 0.36, 0.035);
     },
     crates(kit, put, u, w, roll) {
       for (let i = 0; i < 2; i++) {

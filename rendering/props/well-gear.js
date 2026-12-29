@@ -23,6 +23,7 @@ import { C } from '../../geometry/builder/primitives.js';
 import { bentRod, turned } from '../../geometry/props/turned.js';
 import { bail, staveBody } from '../../geometry/props/vessel-parts.js';
 import { WELL_ARM, WELL_CRANK, windlass } from '../../motion/walking/body-poses.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 const HAND = 0.24, // metres of the crank's grip
   SWAY = { pace: 1.7, far: 0.02, turn: 0.4 }, // how the bucket swings and spins on its rope: radians a second, metres, radians a second
@@ -95,7 +96,7 @@ export function createWellGear({ parent, material, turns = windlass, look = {} }
     tick(seconds, eye) {
       for (let i = 0; i < wells.length; i++) {
         const well = wells[i],
-          near = (well.x - eye.x) ** 2 + (well.z - eye.z) ** 2 < shown * shown;
+          near = isInReach(well.crank.visible, Math.hypot(well.x - eye.x, well.z - eye.z), shown);
         if (well.crank.visible !== near) well.crank.visible = well.rope.visible = well.bucket.visible = near;
         if (!near) continue;
         const { angle, up: share } = turns(seconds, well.phase),

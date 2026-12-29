@@ -101,7 +101,7 @@ export function createQuayMasonry({
             }
             // An uneven olive fringe clings to individual stones immediately above the wash.
             if (!cap && y <= sea + 0.18 && y + rise > sea + 0.18 && rng() < 0.78) {
-              const offset = outward * (thick / 2 + 0.004);
+              const offset = outward * (thick / 2 + 0.012);
               const fringe = 0.08 + rng() * 0.1;
               sampleSurface(
                 builder,

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { arcLine, buildScreens } from '../geometry/towns/screen-walls.js';
+import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
 const near = (value, wanted, by = 0.01) => assert.ok(Math.abs(value - wanted) < by, `${value} is not ${wanted}`);
 
@@ -103,4 +105,16 @@ test('a side that bulges between flat ones bears no name, one that is all there 
     [false, true, false],
   );
   assert.ok(bent.stages.every(stage => !stage.bent));
+});
+
+test("at a fold no end of one side lies in the plane of the next side's picture", () => {
+  const faces = new CityFaces(),
+    { face } = buildScreens([{ line: [[0, -8], [0, 0], [14, 0]], up: [5, 18] }], { faces }), // prettier-ignore
+    finder = createPlaneFinder();
+  finder.add({ name: 'picture', look: 1, position: face.position, index: face.index });
+  for (const body of bodiesOfFaces(faces, 'frame')) finder.add(body);
+  assert.deepEqual(
+    finder.find().filter(({ area }) => area > 0.05),
+    [],
+  );
 });
