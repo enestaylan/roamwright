@@ -27,6 +27,7 @@ import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { groundPieces } from './ground-pieces.js';
+import { layLandingRails } from './landing-rails.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
@@ -242,6 +243,7 @@ export function layGround({
       { groundAt: drawnLand },
     ),
   );
+  const built = [...stairs, ...layLandingRails(stairs)];
   for (const flight of stairs) {
     file(pieces, flight.outline, { area: flight });
     for (const { outline, topAt } of flight.walls)
@@ -530,7 +532,7 @@ export function layGround({
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);
     digSides(faces, box);
-    for (const { middle, build } of stairs)
+    for (const { middle, build } of built)
       if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1 && !isElsewhere(middle.x, middle.z))
         build(faces);
     if (skirt) hang(faces, box);
@@ -543,7 +545,7 @@ export function layGround({
     areaAt,
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
-    solids: stairs.flatMap(({ solids }) => solids),
+    solids: built.flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
       return area.edge ? partsOf.get(area).flatMap(beamsOf) : [];

@@ -797,6 +797,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [posts, people or trees at even or uneven steps along a line](part.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line): `placesAlong`
 - [quality for phone and desk that fits itself to the device](part.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [quarters of tall flats on the horizon](part.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
+- [rails round the exposed sides of a stair landing](part.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
 - [reed walls and thatch for a hut](part.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own](part.md#rings-on-a-pool-or-a-pond-where-a-hand-a-stone-or-a-foot-touches-it-at-a-moment-of-a-films-own): `createWaterRings`
 - [rivers in valleys of their own and lakes in basins, cut into a land](part.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land): `createLandWaters`

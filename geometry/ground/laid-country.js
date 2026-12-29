@@ -130,9 +130,9 @@ export function layCountry({
     isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     isFar = ({ area }) => !!round && !area.points.some(([x, z]) => isInside(x, z)), // a lake out in the country
     // A flight crossing the seam cuts both surfaces. Its middle decides which tile builds it.
-    outside = ({ from, to, width, widthTo = width, cheeks }) => {
+    outside = ({ from, to, turnFrom, turnTo, width, widthTo = width, cheeks }) => {
       const half = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0);
-      return [from, to].some(([x, z]) => !isInside(x - half, z - half) || !isInside(x + half, z + half));
+      return [from, to, turnFrom, turnTo].filter(Boolean).some(([x, z]) => !isInside(x - half, z - half) || !isInside(x + half, z + half));
     },
     ground = layGround({
       ...{ base, flights, holes, kerbs, cell, rect, cover },

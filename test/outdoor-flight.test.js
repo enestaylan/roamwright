@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { movedOffRoads } from '../geometry/ground/beside-roads.js';
 import { landingSlabs } from '../geometry/ground/fitted-ways.js';
+import { solidBox } from '../motion/solids/solid-field.js';
+import { layLandingRails } from '../geometry/ground/landing-rails.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { flightsAlong, flightsBeside, flightsRound, guardFlight, layFlight } from '../geometry/ground/outdoor-flight.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -76,4 +78,58 @@ test('stairs on and beyond the seam have one set of rails and continuous walking
     }
     assert.equal(posts, 1);
   }
+});
+
+test('side rails meet around a shared landing, with a clear turn in both directions', () => {
+  for (const side of [-1, 1])
+    for (const rise of [-1, 1]) {
+      const line = [
+        [0, 1 - rise, 0],
+        [0, 1, 6],
+        [side * 6, 1 + rise, 6],
+      ];
+      const stair = flightsAlong(line, { width: 2.6, landing: 3, rail: { at: [0, 0.5, 1], bars: 1, high: 1.04 } }).map(row =>
+          layFlight(row),
+        ),
+        guards = layLandingRails(stair),
+        faces = new CityFaces();
+      assert.equal(guards.length, 2);
+      assert.equal(layLandingRails(stair.slice(0, 1)).length, 0);
+      for (const guard of guards) guard.build(faces);
+      const { position } = faces.parts();
+      assert.ok(position.length && position.every(Number.isFinite));
+      assert.ok(position.some((v, i) => i % 3 === 1 && v > 1.94));
+      const solids = guards.flatMap(guard => guard.solids).map(row => solidBox({ ...row, angle: row.rot, y0: 1, y1: 2 }));
+      assert.equal(solids.length, 3);
+      const distance = (x, z) => Math.min(...solids.map(s => s.distance(x, 1.5, z)));
+      assert.ok(distance(-side * 1.24, 6) < 0);
+      assert.ok(distance(0, 7.24) < 0);
+      for (let i = 0; i <= 10; i++) {
+        assert.ok(distance(0, 6 - i * 0.15) > 0.9);
+        assert.ok(distance(side * i * 0.15, 6) > 0.9);
+      }
+    }
+});
+
+test('a landing just past the fine grid gets its rails even when its first flight is fully inside', () => {
+  const flights = flightsAlong(
+      [
+        [0, 0, 8],
+        [0, 1, 16.1],
+        [6, 2, 16.1],
+      ],
+      { width: 2, landing: 3, rail: {} },
+    ),
+    country = layCountry({ size: 32, flights, round: { size: 128, cell: 8 } });
+  assert.equal(country.solids.length, 7);
+  let guards = 0;
+  for (const [i, box] of country.tiles.entries()) {
+    if (box.x0 > 0 || box.x1 <= 0 || box.z0 > 16.1 || box.z1 <= 16.1) continue;
+    const { position } = country.buildTile(i).parts();
+    if (
+      position.some((x, k) => k % 3 === 0 && Math.abs(x + 0.94) < 0.05 && Math.abs(position[k + 2] - 17.04) < 0.1 && position[k + 1] > 1.8)
+    )
+      guards++;
+  }
+  assert.equal(guards, 1);
 });

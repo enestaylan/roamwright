@@ -25,6 +25,7 @@
 import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { layTube, roundLine } from '../builder/city-tube.js';
 import { paint } from '../builder/stuff.js';
+import { railSolid } from './landing-rails.js';
 
 const FOOT = 0.4, // metres it goes down under its lowest step
   NOSE = 0.02, // metres a tread stands out over its riser
@@ -77,8 +78,8 @@ export function guardFlight(flight, { wide = 5, width = 0.2, rise = 0.12 } = {})
  * @param {object} [o]
  * @param {Function} [o.groundAt] Height at (x, z) before the steps are laid. Take the footing below the slope on both sides.
  * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, stepAt: (x: number, z: number) => number,
- *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
- *   its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
+ *   walls: { outline: number[][], topAt: Function }[], solids: object[], turns: object[] | null, build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
+ *   its rails as `createSpaces().addSolids` takes them; `turns` holds side posts for `layLandingRails`; `build` adds its faces.
  */
 export function layFlight(flight, { groundAt } = {}) {
   const {
@@ -140,7 +141,29 @@ export function layFlight(flight, { groundAt } = {}) {
     alongOf = (x, z) => (x - from[0]) * ux + (z - from[1]) * uz,
     sides = cheeks ? (cheeks.sides ?? [-1, 1]) : [],
     rails = rail ? (rail.at ?? [0, 1]).map(share => (share - 0.5) * 2) : [],
-    railAt = (share, along) => share * (halfAt(along) - 0.06);
+    railAt = (share, along) => share * (halfAt(along) - 0.06),
+    inset = Math.min(0.07, run / 4),
+    last = run - inset,
+    { high = 0.95, every = 1.5, thick: bar = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail ?? {};
+  let turns = null;
+  if (rail && (flight.turnFrom || flight.turnTo)) {
+    turns = [];
+    for (const sign of [-1, 1]) {
+      const turn = sign > 0 === climbs ? flight.turnTo : flight.turnFrom;
+      if (!turn) continue;
+      const along = sign > 0 ? last : inset,
+        posts = new Map();
+      for (const side of rails) if (Math.abs(side) === 1) posts.set(sign * side, across(railAt(side, along), along));
+      turns.push({
+        turn,
+        posts,
+        out: [sign * ux, sign * uz],
+        half: railAt(1, along),
+        y: sign > 0 ? top : foot,
+        rail: { high, every, thick: bar, bars, surface: metal, colour: shade },
+      });
+    }
+  }
   let bottom = foot - FOOT;
   if (groundAt && thick === null) {
     const count = Math.max(1, Math.ceil(run));
@@ -160,10 +183,8 @@ export function layFlight(flight, { groundAt } = {}) {
       outline: side < 0 ? strip([-1, -cheeks.width], [-1, 0]) : strip([1, 0], [1, cheeks.width]),
       topAt: (x, z) => lineAt(alongOf(x, z)) + cheeks.rise,
     })),
-    solids: rails.map(share => {
-      const [a, b] = [across(railAt(share, 0), 0), across(railAt(share, run), run)];
-      return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, hx: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hz: 0.04, rot: Math.atan2(a[1] - b[1], b[0] - a[0]) }; // prettier-ignore
-    }),
+    turns,
+    solids: rails.map(share => railSolid(across(railAt(share, 0), 0), across(railAt(share, run), run))),
     build(faces) {
       // seen by who stands before it: along it to the right of who climbs, out of it towards them
       faces.place({ x: from[0], y: 0, z: from[1], ax: nx, az: nz, nx: -ux, nz: -uz }, OPEN_SKY);
@@ -232,13 +253,10 @@ export function layFlight(flight, { groundAt } = {}) {
           else beam([1, 0], [1, cheeks.width], cheeks.rise);
       }
       if (!rail) return;
-      const { high = 0.95, every = 1.5, thick: bar = 0.045, bars = 0, surface: metal = 'metal', colour: shade = STEEL } = rail;
       faces.use(SURFACE[metal], paint(faces, shade), 0.25);
       for (const share of rails) {
         // Return the hand grip into its end posts. The ends are buried in the first and last treads.
-        const inset = Math.min(0.07, run / 4),
-          last = run - inset,
-          point = (along, y) => [railAt(share, along), y, -along],
+        const point = (along, y) => [railAt(share, along), y, -along],
           base = along => point(along, levelOf(along) - 0.015),
           grip = [inset, ...line.map(([along]) => along).filter(along => along > inset && along < last), last],
           tube = [base(inset), ...grip.map(along => point(along, lineAt(along) + high)), base(last)];

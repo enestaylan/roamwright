@@ -9358,6 +9358,23 @@ buildFarFlats(faces, { quarters: [{ x: -900, z: 300, over: [200, 300], count: 20
 
 **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
 
+## Rails round the exposed sides of a stair landing
+
+`layLandingRails` of `geometry/ground/landing-rails.js`. Level rails between the side posts of two flights at a turn. The middle stays open, even when both flights have middle rails. The same runs stop a walker at the edge. Worker-safe.
+
+```js
+import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { layLandingRails } from 'roamwright/geometry/ground/landing-rails.js';
+
+const steps = [[0, 0, 0], [0, 1, 6], [6, 2, 6]];
+for (const rail of [{}, { bars: 2, colour: 0x424745 }, { high: 0.7, every: 1, thick: 0.035 }]) {
+  const stair = flightsAlong(steps, { width: 2, landing: 2.5, rail });
+  layLandingRails(stair.map(row => layFlight(row)));
+}
+```
+
+**Gives back:** Guards as `layGround` takes them, one for each side with posts at both ends.
+
 ## Reed walls and thatch for a hut
 
 `reedWall` of `geometry/towns/reed-parts.js`. The parts of a hut of reeds: walls of bundled reeds bound with withies on a low bank of earth, and a roof of thatch in layers. Parts of a house as those of house-parts.js. Worker-safe.
@@ -10159,7 +10176,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `turns` holds side posts for `layLandingRails`; `build` adds its faces. **Shown by:** [bilkent/approach.js](../../examples/bilkent/approach.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Steps, paths and trees' beds that end at the kerb of a road and never lie on it
 

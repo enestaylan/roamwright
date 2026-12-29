@@ -13,6 +13,7 @@ import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, avenue } from '../examples/bilkent/roads.js';
+import { solidBox } from '../motion/solids/solid-field.js';
 import { createSight } from './seen-ground.js';
 
 const ground = campusGround(plans),
@@ -232,11 +233,22 @@ test('every exposed campus stair has two cheeks and rails, with a middle rail ov
 test('the west stair above the car park has level turns clear of both roads', () => {
   const west = ground.flights.filter(({ from: [x, z], isRamp }) => !isRamp && x < -94 && x > -120 && z > 230 && z < 254);
   assert.ok(west.length >= 5);
-  for (const { from, to, turnFrom, y0 } of west) {
+  const rails = land.solids
+    .filter(({ x, z }) => x < -94 && x > -120 && z > 230 && z < 254)
+    .map(row => solidBox({ ...row, angle: row.rot, y0: 0, y1: 25 }));
+  const clearance = (x, z) => Math.min(...rails.map(solid => solid.distance(x, 10, z)));
+  for (const { from, to, turnFrom, y0, width } of west) {
     assert.ok(Math.abs(from[0] - to[0]) < 0.01 || Math.abs(from[1] - to[1]) < 0.01);
     if (turnFrom) {
       assert.ok(Math.abs(land.heightAt(...turnFrom) - y0) < 0.01, told(turnFrom));
       assert.ok(!isOnRoad(...turnFrom));
+      const [x, z] = turnFrom,
+        reach = width / 2 - 0.06;
+      assert.ok(clearance(x, z) > 1, told(turnFrom));
+      // At each right angle two edges are guarded and two lead to the next steps.
+      const distances = [clearance(x - reach, z), clearance(x + reach, z), clearance(x, z - reach), clearance(x, z + reach)];
+      assert.equal(distances.filter(distance => distance < 0).length, 2, told(turnFrom));
+      assert.equal(distances.filter(distance => distance > 1).length, 2, told(turnFrom));
     }
   }
 });
