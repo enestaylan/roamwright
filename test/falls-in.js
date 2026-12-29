@@ -37,14 +37,14 @@ export function fallsIn(building) {
     if (Math.abs(field.ground(place.i * GRID, place.k * GRID, place.y + CLIMB) - place.y) < 0.05)
       places.set(key(place.i, place.k, place.y), place);
   for (const { i, k, y, room } of places.values())
-    for (const [di, dk] of [
+    for (const [east, south] of [
       [1, 0],
       [-1, 0],
       [0, 1],
       [0, -1],
     ]) {
       // prettier-ignore
-      const [x, z] = [(i + di) * GRID, (k + dk) * GRID];
+      const [x, z] = [(i + east) * GRID, (k + south) * GRID];
       if (!field.clear(x, z, y, BROAD)) continue;
       const ground = field.ground(x, z, y + CLIMB);
       if (y - ground > FALL) {
@@ -52,8 +52,8 @@ export function fallsIn(building) {
         if (ground > -Infinity && !falls.has(at)) falls.set(at, { x, z, y, deep: y - ground, room: room.name });
         continue;
       }
-      const next = key(i + di, k + dk, ground);
-      if (!places.has(next)) places.set(next, { i: i + di, k: k + dk, y: ground, room });
+      const next = key(i + east, k + south, ground);
+      if (!places.has(next)) places.set(next, { i: i + east, k: k + south, y: ground, room });
     }
   return { places: places.size, falls: [...falls.values()] };
 }

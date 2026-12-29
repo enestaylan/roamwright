@@ -108,10 +108,10 @@ export function layTube(faces, line, radius, { sides = 8, closed = true } = {}) 
  * @param {number[]} up Its foot and top. @param {number[]} deep Its back and front.
  * @param {{ round?: number, steps?: number }} [o] The radius of its edges, metres, half as much as it is thick at the most; in how many faces each bends.
  */
-export function layBoard(faces, [u0, u1], [v0, v1], [w0, w1], { round = 0.012, steps = 3 } = {}) {
-  const radius = Math.min(round, (v1 - v0) / 2, (w1 - w0) / 2),
+export function layBoard(faces, [u0, u1], [v0, v1], [back, front], { round = 0.012, steps = 3 } = {}) {
+  const radius = Math.min(round, (v1 - v0) / 2, (front - back) / 2),
     // round it from the lower front edge up, over its top to the back and under it
-    ring = [[w1 - radius, v0 + radius, -1], [w1 - radius, v1 - radius, 0], [w0 + radius, v1 - radius, 1], [w0 + radius, v0 + radius, 2]] // prettier-ignore
+    ring = [[front - radius, v0 + radius, -1], [front - radius, v1 - radius, 0], [back + radius, v1 - radius, 1], [back + radius, v0 + radius, 2]] // prettier-ignore
       .flatMap(([w, v, quarter]) => Array.from({ length: steps + 1 }, (_, i) => {
         const angle = ((quarter + i / steps) * Math.PI) / 2,
           look = [0, Math.sin(angle), Math.cos(angle)];
@@ -122,7 +122,7 @@ export function layBoard(faces, [u0, u1], [v0, v1], [w0, w1], { round = 0.012, s
     faces.face([[u0, v, w], [u1, v, w], [u0, at[0], at[1]], [u1, at[0], at[1]]], null, [look, look, on, on]); // prettier-ignore
   });
   // its ends, each a fan about its middle
-  const middle = [(v0 + v1) / 2, (w0 + w1) / 2];
+  const middle = [(v0 + v1) / 2, (back + front) / 2];
   for (let i = 0; i < ring.length; i++) {
     const [a, b] = [ring[i].at, ring[(i + 1) % ring.length].at];
     faces.face([[u1, ...a], [u1, ...middle], [u1, ...b], [u1, ...b]].map(([u, v, w]) => [u, v, w])); // prettier-ignore

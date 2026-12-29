@@ -85,7 +85,8 @@ export function innerWalls({ walls }, room) {
  * @param {object} piece One of `innerWalls`. @param {object} next The one after it.
  * @returns {number[][]} None where the two meet.
  */
-export function stepBetween({ walls }, piece, next) {
+export function stepBetween(building, piece, next) {
+  const { walls } = building;
   const [from, to] = [piece.inner[1], next.inner[0]],
     opens = [piece, next].map(({ wall }) => wall.kind === 'open');
   if (opens[0] && opens[1]) return endBetween(walls, piece, next);
@@ -108,19 +109,21 @@ export function stepBetween({ walls }, piece, next) {
 }
 
 // The end of a wall that stands between two other rooms and comes out where this one is open to both: what of its thickness lies before this room.
-function endBetween(walls, { a, b }, next) {
+function endBetween(walls, { a: start, b: end }, next) {
   const [wayTo, wayOn] = [
-      [a, b],
+      [start, end],
       [next.a, next.b],
     ].map(([from, to]) => [0, 1].map(axis => (to[axis] - from[axis]) / farFrom(from, to))),
-    wall = walls.find(({ kind, from, to }) => (kind === 'wall' || kind === 'glass') && [from, to].some(point => farFrom(point, b) < 0.02));
+    wall = walls.find(
+      ({ kind, from, to }) => (kind === 'wall' || kind === 'glass') && [from, to].some(point => farFrom(point, end) < 0.02),
+    );
   if (!wall) return [];
   const half = wall.thick / 2,
     along = [0, 1].map(axis => (wall.to[axis] - wall.from[axis]) / wall.length),
     square = ([x, z]) => Math.abs(x * along[1] - z * along[0]) > 0.3;
   return [
-    ...(square(wayTo) ? [[b[0] - wayTo[0] * half, b[1] - wayTo[1] * half]] : []),
-    b,
-    ...(square(wayOn) ? [[b[0] + wayOn[0] * half, b[1] + wayOn[1] * half]] : []),
+    ...(square(wayTo) ? [[end[0] - wayTo[0] * half, end[1] - wayTo[1] * half]] : []),
+    end,
+    ...(square(wayOn) ? [[end[0] + wayOn[0] * half, end[1] + wayOn[1] * half]] : []),
   ];
 }

@@ -83,14 +83,13 @@ function railAlong(stair, cell, { points, byWall = false, floors, walls, ends = 
       long = Math.hypot(to[0] - from[0], to[2] - from[2]);
     if (long < TINY) return;
     const { flight } = floors[i] ?? {},
-      back = flight && Boolean(Math.sign(flight.y1 - flight.y0) !== Math.sign(to[1] - from[1])),
       at = share => from.map((value, axis) => value + (to[axis] - value) * share),
-      count = flight ? flight.steps : 0,
+      // its treads but the last, along which the hand is level already
+      count = flight ? flight.steps - 1 : 0,
       // what one stands on there
       foot = share => {
         if (!flight) return Math.min(from[1], to[1]) - high;
-        const up = back ? 1 - share : share;
-        return flight.y0 + ((flight.y1 - flight.y0) / count) * Math.min(count, Math.floor(up * count + 1e-6) + 1);
+        return flight.y0 + ((flight.y1 - flight.y0) / flight.steps) * Math.min(count, Math.floor(share * count + 1e-6) + 1);
       },
       many = Math.max(1, Math.round(long / POSTS)),
       spots = flight ? Array.from({ length: many + 1 }, (_, k) => (Math.round((k * (count - 1)) / many) + 0.5) / count) : long < 0.45 ? [] : Array.from({ length: many + 1 }, (_, k) => (0.14 + ((long - 0.28) * k) / many) / long); // prettier-ignore
@@ -107,9 +106,8 @@ function railAlong(stair, cell, { points, byWall = false, floors, walls, ends = 
     if (byWall) return;
     const parts = flight ? Math.ceil(count / 2) : 1;
     for (let k = 0; k < parts; k++) {
-      const [a, b] = [k / parts, (k + 1) / parts],
-        [p, q] = [at(a), at(b)];
-      guards.push({ from: [p[0], p[2]], to: [q[0], q[2]], y0: Math.min(foot(a + 1e-3), foot(b - 1e-3)) - 0.05, y1: Math.max(p[1], q[1]) });
+      const [low, top] = [at(k / parts), at((k + 1) / parts)];
+      guards.push({ from: [low[0], low[2]], to: [top[0], top[2]], y0: foot(k / parts + 1e-3) - 0.05, y1: Math.max(low[1], top[1]) });
     }
   });
   const body = roundLine(put),
@@ -173,7 +171,7 @@ function flightRails(building, stair, faces) {
     ends: [isGoneOn ? null : endAt(mine[0], -1, {}), rooms[stair.above].over ? endAt(next[2], -1, {}) : null],
   });
   // outside: by the wall where one stands there, and over the drop where none does
-  const [a, b] = [first, second].map(({ side }) => {
+  const [cornerIn, cornerOut] = [first, second].map(({ side }) => {
       const [u, v] = behind(side);
       return [u - IN, v - side * IN, y];
     }),
@@ -186,13 +184,13 @@ function flightRails(building, stair, faces) {
         from: [0, first.outer],
         to: [run, first.outer],
       },
-      { points: [[run, first.outer, y], a], floors: [{}], out: first.side, from: [run, first.outer], to: a },
-      { points: [a, b], floors: [{}], out: 0, from: a, to: b },
+      { points: [[run, first.outer, y], cornerIn], floors: [{}], out: first.side, from: [run, first.outer], to: cornerIn },
+      { points: [cornerIn, cornerOut], floors: [{}], out: 0, from: cornerIn, to: cornerOut },
       {
-        points: [b, [Math.min(b[0], run + 0.3), second.outer, y], on[0]],
+        points: [cornerOut, [Math.min(cornerOut[0], run + 0.3), second.outer, y], on[0]],
         floors: [{}, {}],
         out: second.side,
-        from: b,
+        from: cornerOut,
         to: [run, second.outer],
       },
       { points: on, floors: second.floors, out: second.side, from: [run, second.outer], to: [0, second.outer] },

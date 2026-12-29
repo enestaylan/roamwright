@@ -29,7 +29,8 @@ const isArea = area => area?.length === 4;
  * @param {object} told Its row in the plan. @param {string} where For an error.
  * @returns {ReturnType<typeof stairFrame>}
  */
-export function frameOf({ area, up = '-z' }, where) {
+export function frameOf(told, where) {
+  const { area, up = '-z' } = told;
   if (!WAYS[up]) throw new TypeError(`${where}: a stair goes up by ${Object.keys(WAYS).join(', ')} (it is ${JSON.stringify(up)})`);
   if (!isArea(area)) throw new TypeError(`${where}: a stair needs its \`area\`, [x0, z0, x1, z1]`);
   return stairFrame(area, WAYS[up]);

@@ -18,6 +18,7 @@ const BESIDE = 0.95, // metres to a wall at a stair's side that its flights take
  *
  * @param {number[]} area `[x0, z0, x1, z1]`
  * @param {number[]} way `[1, 0]` and the like: its first flight's.
+ * @returns {{ way: number[], left: number[], foot: number[], along: number, across: number }} Its two ways, where `u` and `v` are 0, and how long and broad the stair is, metres.
  */
 export function stairFrame([x0, z0, x1, z1], way) {
   const [along, across] = way[0] ? [Math.abs(x1 - x0), Math.abs(z1 - z0)] : [Math.abs(z1 - z0), Math.abs(x1 - x0)],
@@ -27,8 +28,14 @@ export function stairFrame([x0, z0, x1, z1], way) {
   return { way, left, foot, along, across };
 }
 
-/** A place of a stair's frame in the plan. */
-export const inStair = ({ way, left, foot }, u, v) => [foot[0] + way[0] * u + left[0] * v, foot[1] + way[1] * u + left[1] * v];
+/**
+ * A place of a stair's frame in the plan.
+ *
+ * @param {ReturnType<typeof stairFrame>} frame
+ * @param {number} u Metres along it. @param {number} v And to the left.
+ * @returns {number[]} `[x, z]`
+ */
+export const inStair = (frame, u, v) => [0, 1].map(axis => frame.foot[axis] + frame.way[axis] * u + frame.left[axis] * v);
 
 /**
  * How far it is from a point to the faces of a room's walls.
@@ -49,7 +56,13 @@ export function wallFrom(faces, [x, z], [dx, dz]) {
   return best;
 }
 
-/** The faces of all walls of a room, from corner to corner; an open side has none. */
+/**
+ * The faces of all walls of a room, from corner to corner; an open side has none.
+ *
+ * @param {{ walls: object[] }} building
+ * @param {object} room One of its rooms.
+ * @returns {number[][][]} `[from, to]` of each.
+ */
 export const facesRound = (building, room) =>
   innerWalls(building, room)
     .flat()
@@ -125,6 +138,6 @@ export function groundOf({ along, across, ...frame }, more = { left: [0, 0], rig
     [behindRight, behindLeft] = [rightAt, leftAt].map(corner);
   return {
     outer: [Math.min(-rightAt(0), -behindRight[1]), Math.min(leftAt(0), behindLeft[1])],
-    between: u0 => [[u0, rightAt(u0)], behindRight, behindLeft, [u0, leftAt(u0)]].map(([u, v]) => inStair({ ...frame }, u, v)),
+    between: u0 => [[u0, rightAt(u0)], behindRight, behindLeft, [u0, leftAt(u0)]].map(([u, v]) => inStair(frame, u, v)),
   };
 }
