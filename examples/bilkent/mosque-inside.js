@@ -165,8 +165,6 @@ export const ENTRY = [
   at('doormat', [[0, -27.6]], { wide: 2.8, deep: 1.5 }),
   at('doormat', [[0, -20]], { wide: 3, deep: 0.9, cloth: 0x4c4238 }),
   at('rug', [[0, -23.7, EAST]], { wide: 4.2, deep: 2.6, cloth: 0x6e2a2a, border: 0x2c2a33, yarn: 0xcdb27c, lozenges: 3 }),
-  at('noticeBoard', [[-6, -23.05, EAST]], { y: 1.05, wide: 1.2, high: 0.9, texts: ['OPEN DAY', 'CHOIR', 'KEYS FOUND'] }),
-  at('noticeBoard', [[6, -23.05, WEST]], { y: 1.05, wide: 1.2, high: 0.9, texts: ['FRIDAY', 'LECTURE', 'LIBRARY'] }),
   at('wallClock', [[0, -18.95, NORTH]], { y: 3.15, wide: 0.44, of: 'wood', color: CARVED }),
   at('hoseCabinet', [[6, -20.1, WEST]], { from: 0, y: 0.8 }),
   at('extinguisher', [[-5.95, -20.1, EAST]]),
@@ -288,7 +286,6 @@ export const WOMEN = [
     [3.5, -28],
     [-3.5, -28],
   ]),
-  at('noticeBoard', [[-6, -23.05, EAST]], { y: 1.05, wide: 1.1, high: 0.8 }),
   at('extinguisher', [[5.95, -20.1, WEST]]),
   at(
     'exitSign',
@@ -341,8 +338,6 @@ export const ablutions = wing => {
     at('foldedCloth', [put(0.9, 6.9, DOWN)], { y: 0.46, wide: 0.4, deep: 0.3, colors: [0xf0ece2, 0xe3ddd0] }),
     at('bench', [put(0.9, 6.7, DOWN)], { wide: 1.2, wood: OAK }),
     at('pottedPlant', [put(12.3, 5.7)], { wide: 0.45 }),
-    at('noticeBoard', [put(LOW, 5.95, DOWN)], { y: 1.15, wide: 0.9, high: 0.7 }),
-    at('wetFloorSign', [put(7.4, 6.3, 0.7)]),
     at('exitSign', [put(LOW, 3.95, DOWN)], { y: 2.8 }),
     at('extinguisher', [put(LOW, 2.2, DOWN)]),
   ];
@@ -350,7 +345,6 @@ export const ablutions = wing => {
 
 /** The stair towers beside the entrance, on both floors: the east as here, the west its mirror. */
 export const TOWER = [
-  at('noticeBoard', [[8.3, -18.95, NORTH]], { y: 1.05, wide: 1.4, high: 0.9 }),
   at('bench', [[8.3, -19.3, NORTH]], { wide: 1.6, wood: OAK }),
   at('pottedPlant', [[6.8, -23.6]]),
   at('extinguisher', [[6.05, -22.6, EAST]]),
@@ -387,8 +381,6 @@ export const PASSAGE = [
     ]),
     { y: 1.65, wide: 1.1, high: 0.75, shows: 'sketch' },
   ),
-  at('noticeBoard', [[4, -61.8, WEST]], { y: 1.05, wide: 1.6, high: 0.95, texts: ['CONCERT', 'SEMINAR', 'EXHIBITION'] }),
-  at('noticeBoard', [[-4, -61.8, EAST]], { y: 1.05, wide: 1.6, high: 0.95, texts: ['OPEN DAY', 'LECTURE'] }),
   at(
     'pottedPlant',
     both([
@@ -520,7 +512,6 @@ export const LANDING = [
     ]),
     { wide: 1.8, wood: OAK },
   ),
-  at('noticeBoard', both([[4, -54.95, WEST]]), { y: 1.05, wide: 1.6, high: 0.95, texts: ['SEMINAR', 'LECTURE'] }),
   at('framedPicture', both([[4, -61.8, WEST]]), { y: 1.6, wide: 1.1, high: 0.75, shows: 'fields' }),
   at('footTable', both([[1.6, -55]]), { wide: 0.8 }),
   at(
