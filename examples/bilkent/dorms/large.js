@@ -7,7 +7,7 @@ import { leavesAt, letters, shellPlan, wallOf, wallsOf } from './shell.js';
 
 const LEVELS = [3.4, 3, 3, 3, 3],
   CELLAR = 2.4,
-  PANEL = { surface: 'cladding', slab: [4.5, 3], colour: 0xd3c9b3, wear: 0.42 },
+  PANEL = { surface: 'cladding', slab: [4.5, 3], colour: 0xbcb7b3, wear: 0.42 },
   FRAME = 0xf1efe9,
   WINDOW = {
     width: 0.82,
@@ -127,7 +127,13 @@ export const yurt78 = large({
       { ...CARPET, from: [5.7, COURT[1]], to: [3.6, COURT[1]], y0: -0.98, y1: 0, width: 4.6, steps: 7, colour: 0x8a2430, rail: { ...RAIL, at: [0.02, 0.98], colour: 0xb9822f } },
       ...[-1, 1].map(side => ({ ...CARPET, from: [5.7, COURT[1] + side * 3.55], to: [3.6, COURT[1] + side * 3.55], y0: -0.98, y1: 0, width: 2.5, steps: 7, colour: 0xc9c2b2 })),
     ], // prettier-ignore
-    ways: [{ line: [[5.7, 6.4], [10.4, 6.4]], width: 7.6, surface: 'flags', colour: 0xbdb8ac }], // prettier-ignore
+    // The red walk forks towards the car park and the path alongside the wing. Both end at the head of the outdoor steps.
+    ways: [
+      { line: [[5.7, 6.4], [10.4, 6.4], [13.6, 4.1]], width: 1.85, surface: 'granite', colour: 0x952937 },
+      { line: [[9.3, 6.4], [11.1, 4.1], [13.6, 4.1]], width: 1.8, surface: 'flags', colour: 0xc1bbb0 },
+      { line: [[5.7, 6.4], [8.8, 6.4]], width: 9.6, surface: 'flags', colour: 0xbdb8ac },
+      { line: [[8.8, 6.4], [10.4, 6.4], [13.6, 4.1]], width: 4.2, surface: 'flags', colour: 0xbdb8ac },
+    ], // prettier-ignore
     things: [
       leavesAt([COURT[0] - 0.12, COURT[1], EAST], { wide: 4.4, high: 2.6, color: FRAME, side: 1 }),
       letters('78', [3.42, COURT[1] + 0.6, EAST], 3.18, { high: 0.72, color: RED }),

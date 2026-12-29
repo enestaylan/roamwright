@@ -84,7 +84,7 @@ const PLATES = ['06 ?? ###', '06 ??? ##', '06 ?? ###', '06 ??? ##', '06 ? ####',
 // No grass grows in a house, and no tree.
 const houseAt = createOutlineField(outlines),
   isOutside = (x, z) => houseAt(x, z) < 0;
-const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
+const SLOPES = { x: -572, z: -470, width: 1042, depth: 1210, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
   clock = 0;

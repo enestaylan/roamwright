@@ -39,6 +39,7 @@ const AT_HOUSES = [
   { house: '77. Yurt', kind: 'postBin', at: [[64.6, -4.8, Math.PI / 2], [7, -23, Math.PI]] },
   { house: '78. Yurt', kind: 'globe', colour: BLACK, up: 3.1, at: [[8, 12.4, 0], [8, -1, 0], [18, -5.6, 0]] },
   { house: '78. Yurt', kind: 'bench', at: [[1.9, 13.6, Math.PI / 2], [1.9, -1, Math.PI / 2], [12.4, -6.6, 0], [17.4, -6.6, 0]] },
+  { house: '78. Yurt', kind: 'planter', balls: 3, colour: 0xd7cabb, at: [[9, 9.8, 0], [12.8, 8.5, 0]] },
   { house: '78. Yurt', kind: 'noticeBoard', papers: 11, at: [[7.6, 11.2, Math.PI / 2]] },
   { house: '78. Yurt', kind: 'postBin', at: [[4.4, 12.4, Math.PI / 2], [10, -6.8, 0]] },
   { house: '78. Yurt', kind: 'bicycles', at: [[4.6, -5.4, 0], [6.2, -5.4, 0]] },

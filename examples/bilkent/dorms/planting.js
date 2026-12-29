@@ -42,6 +42,14 @@ const GROVES = [
   { area: '-8,452 48,404 44,470 22,500 -4,474', kinds: MIXED, apart: 7.4, size: [0.6, 0.95], share: 0.8 },
   { area: '-30,634 24,640 34,660 -30,660', kinds: MIXED, apart: 7, size: [0.6, 0.95], share: 0.85 },
   { area: '30,604 60,566 78,604 60,636', kinds: MIXED, apart: 7, size: [0.6, 0.9], share: 0.8 },
+  // Young trees down the bank above the stand, thicker where the paths meet below the hall.
+  { area: '-453,463 -425,473 -398,534 -384,592 -426,605 -433,538', kinds: YOUNG, apart: 7.6, size: [0.36, 0.66], share: 0.72 },
+  { area: '-401,542 -342,537 -333,606 -383,610', kinds: MIXED, apart: 7.4, size: [0.45, 0.78], share: 0.68 },
+  { area: '-566,442 -549,436 -536,526 -538,627 -565,636', kinds: MIXED, apart: 8, size: [0.55, 0.95] },
+  { area: '-523,614 -440,602 -436,634 -511,637', kinds: LEAFY, apart: 7, size: [0.48, 0.75], share: 0.7 },
+  { area: '-529,653 -402,651 -398,667 -524,670', kinds: LEAFY, apart: 6.5, size: [0.45, 0.75] },
+  { area: '-548,714 -406,708 -408,733 -544,733', kinds: MIXED, apart: 7, size: [0.58, 0.94] },
+  { area: '-345,644 -272,640 -267,654 -342,657', kinds: ['blackPine', 'ash', 'cedar'], apart: 5, size: [0.55, 0.85] },
 ]; // prettier-ignore
 
 /** Grass on which nothing is planted, outlines as the map has them: the great lawn. */
@@ -49,6 +57,7 @@ export const OPEN_HERE = ['-200,404 -166,376 -84,432 -70,446 -76,470 -122,470 -1
 
 /** Trees that stand alone, `x,z`: by the door of the sports hall, and on the round lawn. */
 const SINGLES = [
+  { kind: 'redPlum', size: 0.72, at: '-246.2,440.4 -238.6,438.4 -246,454.4' },
   { kind: 'blueSpruce', size: 0.62, at: '-311,620.2 -284.8,618.6' },
   { kind: 'maple', size: 0.4, at: '-159,613 -154.6,604.6 -138.6,605.4' },
   { kind: 'plane', size: 0.95, at: '-128,480.6 -120.4,482 -139,476.4' }, // old ones at the edge of 76's terrace
@@ -61,6 +70,8 @@ const HEDGES = [
   { kind: 'privet', every: 0.8, size: 0.34, line: '-229,460.6 -206,459.6' },
   { kind: 'privet', every: 0.8, size: 0.34, line: '-118.6,547.2 -141.8,542.8' },
   { kind: 'privet', every: 0.8, size: 0.36, line: '-119,494 -84,497.6' },
+  { kind: 'juniper', every: 1.12, size: 0.9, line: '-247.8,438.6 -244.1,439.9 -239.7,439.2 -236.8,436.1' },
+  { kind: 'juniper', every: 1.18, size: 0.76, line: '-245,454.2 -240.8,452.6 -236,451.8 -232.8,451.6' },
   { kind: 'juniper', every: 1.5, size: 0.8, line: '-193,412 -193,436' },
   { kind: 'juniper', every: 1.6, size: 0.85, line: '-28.5,515 -30,503 -40,489' },
   { kind: 'privet', every: 0.8, size: 0.34, line: '-68.4,532 -69.8,600' },

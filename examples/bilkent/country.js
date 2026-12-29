@@ -10,9 +10,9 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
 
-/** The campus's own land, metres: laid finely, down to past the dormitories. */
-export const LAND = { x0: -416, z0: -416, x1: 416, z1: 736 };
-const INNER = 416, // where the country begins
+/** The campus's own land, metres: laid finely, down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
+export const LAND = { x0: -608, z0: -416, x1: 416, z1: 736 };
+const INNER = 416, // from where on the country's patches lie
   OUTER = 2340, // how far out something may lie
   // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
   GROUNDS = [
@@ -26,7 +26,7 @@ const INNER = 416, // where the country begins
   PLANTED = GROUNDS.length - 1;
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
-  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
+  isOut = ([x, z], spare = 0) => Math.max(LAND.x0 - x, x - LAND.x1, LAND.z0 - z, z - LAND.z1) > spare;
 
 const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER - 200, grounds: GROUNDS });
 

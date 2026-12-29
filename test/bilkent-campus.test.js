@@ -199,5 +199,6 @@ test('trees stand all over the campus, and none on a pitch', () => {
   assert.ok(isPlayedOn(-490, 530), 'the field is played on');
   assert.ok(many(-330, -450, 330, 390) > 800, `the campus has ${many(-330, -450, 330, 390)} trees`);
   assert.ok(many(-330, 396, 80, 700) > 300, `the dormitories have ${many(-330, 396, 80, 700)}`);
+  assert.ok(many(-570, 444, -342, 732) > 100, 'the banks round the track and the courts are planted');
   assert.deepEqual(places.filter(([x, z]) => isPlayedOn(x, z)), []); // prettier-ignore
 });

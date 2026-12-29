@@ -63,7 +63,7 @@ const MASTS = [[-546, 482], [-532, 600], [-444, 470], [-444, 602]]; // prettier-
 
 /** The ground they want level: `{ points, y }`, as `LEVELS` has it. */
 export const LEVEL_HERE = [
-  { points: drawnIn(-1.5), y: FIELD_Y },
+  { points: drawnIn(-1.5), y: FIELD_Y, blend: 14 },
   { points: STAND.outline, y: FIELD_Y },
   ...COURTS_HERE.map(({ level }) => level),
   { points: rows.find(isTent).points, y: TENT.y },

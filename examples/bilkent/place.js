@@ -83,5 +83,11 @@ export const places = [
   { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
   { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
   { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  { name: 'Çatı Açık Büfe', x: -193, z: 611, reach: 9, kind: 'landmark', far: 90 },
+  { name: 'Running track', x: -491, z: 535, reach: 56, kind: 'landmark' },
+  { name: 'Football pitches', x: -415, z: 630, reach: 20, kind: 'landmark' },
+  { name: 'Basketball courts', x: -487, z: 692, reach: 22, kind: 'landmark' },
+  { name: 'Tennis courts', x: -446, z: 693, reach: 17, kind: 'landmark' },
+  { name: 'Indoor tennis', x: -416, z: 697, reach: 17, kind: 'landmark' },
   ...buildings,
 ];

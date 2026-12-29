@@ -10,8 +10,8 @@ import { PARKING, PATHS, STEPS } from '../data/map.js';
 import { PLAIN, ROUND_ROADS } from '../outskirts.js';
 import { DORMITORIES } from './index.js';
 
-/** The slope itself, `[x0, z0, x1, z1]`, metres. */
-export const SLOPE = [-330, 396, 80, 700];
+/** The slope itself with the sports ground, `[x0, z0, x1, z1]`, metres. */
+export const SLOPE = [-572, 396, 80, 736];
 
 const boxOf = points => [0, 1].flatMap(axis => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))]), // prettier-ignore
   isHere = ([x0, x1, z0, z1]) => x1 > SLOPE[0] && x0 < SLOPE[2] && z1 > SLOPE[1] && z0 < SLOPE[3],

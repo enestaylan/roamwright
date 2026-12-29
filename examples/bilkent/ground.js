@@ -162,7 +162,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
-      ...LEVEL_HERE.map(level => ({ ...level, blend: 7 })),
+      ...LEVEL_HERE.map(level => ({ blend: 7, ...level })),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
