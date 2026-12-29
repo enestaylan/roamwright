@@ -226,7 +226,7 @@ export function campusGround(plans) {
       { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
       { ...BASALT, pattern: 'rows' },
     ],
-    water: { color: 0x494827, clear: 0.23, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
+    water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {
       size: 4800,
