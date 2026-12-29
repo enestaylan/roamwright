@@ -126,7 +126,7 @@ function edgeOf([v0, v1], [back, front], round, steps) {
  * A board that lies along the frame, its four long edges rounded as a hand or a plane leaves them: the hand of a parapet, a bench's slat, a shelf's lip.
  *
  * @param {import('./city-surface.js').CityFaces} faces What it is added to, in its frame and of what it was last told to use.
- * @param {number[]} across Its ends, metres along the frame.
+ * @param {number[]} across Its ends `[u0, u1]`, metres along the frame.
  * @param {number[]} up Its foot and top. @param {number[]} deep Its back and front.
  * @param {{ round?: number, steps?: number }} [o] The radius of its edges, metres, half as much as it is thick at the most; in how many faces each bends.
  */

@@ -19,7 +19,8 @@ const HAND = 0.024, // half as thick as a hand is, metres
 
 /**
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {import('./stair-rails.js').StairRail} rail
+ * @param {import('./stair-rails.js').StairRail} rail Whether it is a hand along a wall (`byWall`), how `high` it is, its colours and what fills it (`look`), the `line` of its hand
+ *   with its bent ends, the `body` it guards, along which its bars or panes go, its `posts` and `brackets`.
  * @param {{ panes?: import('../builder/city-surface.js').CityFaces }} [o] Where its glass goes; with none, it has bars.
  */
 export function buildStairRail(faces, { byWall, high, look, body, line, posts, brackets }, { panes } = {}) {

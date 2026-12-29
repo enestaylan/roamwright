@@ -10902,11 +10902,17 @@ console.log(radius(0), radius(Math.PI / 2));
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { buildStairRail } from 'roamwright/geometry/premises/stair-rail-faces.js';
 import { stairRails } from 'roamwright/geometry/premises/stair-rails.js';
 
-const building = readBuilding(plan);
-for (const rail of stairRails(building)) buildStairRail(faces, rail); // hand, bars and posts
+const building = readBuilding({
+  name: 'Two storeys',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [
+    { height: 3.4, rooms: { name: 'hall' }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+    { height: 3.4, rooms: { name: 'gallery' } },
+  ],
+});
+stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a line of its hand, for `buildStairRail` to give it bars and posts
 ```
 
 **Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.

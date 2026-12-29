@@ -275,6 +275,14 @@ What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat',
 
 A department shows what it does: `{ thing: 'showcase', at: 'wall', in: 'ways', every: 14, most: 2, lies: true, told: { wide: 1.3, deep: 0.42, holds: ['globe', 'microscope', 'wonCup'] } }` fills the shelves of a case (or of a rack) with things by chance, none higher than its shelf.
 
+A school or a university has all this ready: `schoolDressing` (`geometry/premises/school-dressing.js`) is `today` with notice boards, benches, timetables, posters, plants, showcases, a lecture hall's padded walls and what somebody has left behind, and takes the house's own words and things; `SCHOOL_DOORS` are its doors by what is behind them:
+
+```js
+import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
+
+const style = { dressing: schoolDressing({ notices: ['Choir\nnew voices\nTuesday 18.00'], shows: ['globe', 'microscope'] }), doors: SCHOOL_DOORS };
+```
+
 What hangs in a stair house is told `at: 'stair'`, with `up` over the treads, so that a row of pictures climbs with the flights; `part: 'landing'` hangs it only where one turns. `storey: 'letters'` tells that part of a thing the storey's name:
 
 ```js

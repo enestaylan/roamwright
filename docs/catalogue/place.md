@@ -2721,6 +2721,24 @@ painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear 
 
 **Gives back:** `layOut` takes a land; `paint(sheet, k, x, z, height, land)` writes the colour and cover of point k, `land` 0 at the water's edge to 1 clear of it; `slope` is `createLand`'s; `townCover` the cover's town channel of the place in the record. The others say how far a place lies in the land's waste, blown sand, town grass, woods, or in zones of one's own (`growthCover(zones, x, z)`).
 
+## The corridors, stair houses and lecture halls of a school or a university, hung and furnished as those of a house in use
+
+`schoolDressing` of `geometry/premises/school-dressing.js`. The small things of a house where people learn: what `DRESSINGS.today` gives every room, and with it what a school or a university has in its corridors, its stair houses and its lecture halls: notice boards, benches of three seats, pictures, timetables beside the doors, posters, plants, showcases with what is taught there, padded walls round a hall's rows, and here and there a bag, a cup or a coat that somebody has left. A house tells its own words and things; how thickly all this hangs is the same everywhere.
+
+```js
+import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
+
+const dressing = schoolDressing({
+    notices: ['Choir\nnew voices\nTuesday 18.00', 'Lost\none grey glove'],
+    posters: ['Spring concert\nFriday 20.00'],
+    shows: ['globe', 'microscope', 'wonCup'],
+  }),
+  style = { dressing, doors: SCHOOL_DOORS }; // for a plan of `readBuilding`
+console.log(style.dressing.length);
+```
+
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+
 ## The country round a land running on to the horizon as the land's own ground does
 
 `createLandPastEdge` of `geometry/land/land-past-edge.js`. The country past the edge of a land, kept while the land is (`land-edge.js`): the land's own height function goes on past its sheet, so its coasts, ranges and rivers run out as they ran within it. The grid is laid out before the land's heights are worn, by a worker or here, and joined to the finished sheet when it is first asked for. Where the land has a further sheet of its own (`sheetBeyond`), the grid lies just under its rim and well under the rest of it.
@@ -3189,7 +3207,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
 
 ## The traffic lights of a town, lit
 

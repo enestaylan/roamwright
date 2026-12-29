@@ -3,8 +3,18 @@
  * wall is beside them. No side over a drop is left without one. Worker-safe.
  *
  * ```js
- * const building = readBuilding(plan);
- * for (const rail of stairRails(building)) buildStairRail(faces, rail); // hand, bars and posts
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { stairRails } from 'roamwright/geometry/premises/stair-rails.js';
+ *
+ * const building = readBuilding({
+ *   name: 'Two storeys',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [
+ *     { height: 3.4, rooms: { name: 'hall' }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+ *     { height: 3.4, rooms: { name: 'gallery' } },
+ *   ],
+ * });
+ * stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a line of its hand, for `buildStairRail` to give it bars and posts
  * ```
  *
  * @level part
@@ -33,7 +43,7 @@ const IN = 0.06, // metres from an edge to the middle of its rail
  */
 
 /**
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building Its `stairs`, and the `rooms` they stand in and come up to.
  * @returns {StairRail[]} In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
  */
 export function stairRails(building) {

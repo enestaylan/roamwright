@@ -26,7 +26,7 @@ const unit = ([x, z]) => {
 /**
  * Whether the edge between two walls stands out into the room.
  *
- * @param {number[][]} looks The way each of the two looks, into the room, `[x, z]`, the one at the left first as one stands before the edge.
+ * @param {number[][]} looks The way each of the two looks, into the room, `[ax, az]` and `[bx, bz]`, the one at the left first as one stands before the edge.
  * @returns {boolean}
  */
 export const standsOut = ([[ax, az], [bx, bz]]) => ax * bz - az * bx < -LEAST_TURN;

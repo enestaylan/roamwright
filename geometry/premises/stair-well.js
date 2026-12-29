@@ -40,7 +40,7 @@ export const inStair = (frame, u, v) => [0, 1].map(axis => frame.foot[axis] + fr
 /**
  * How far it is from a point to the faces of a room's walls.
  *
- * @param {object[]} faces Of `facesRound`. @param {number[]} from `[x, z]` @param {number[]} way Of one metre.
+ * @param {object[]} faces Of `facesRound`. @param {number[]} from `[x, z]` @param {number[]} way `[dx, dz]`, of one metre.
  * @returns {number} Metres; Infinity where none stands.
  */
 export function wallFrom(faces, [x, z], [dx, dz]) {

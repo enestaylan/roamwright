@@ -19,7 +19,8 @@ const GAP = 0.02, // metres between the back of a thing and the wall
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room One of its `rooms`.
- * @param {object} row As `furnishRows` takes it, in the plan's own metres.
+ * @param {object} row As `furnishRows` takes it, in the plan's own metres. Read of it: its `thing` by name, its `places`, how high it stands over the floor (`y`), whether one
+ *   walks against it (`bars: false` for what one walks through), and what the thing itself is told, for how deep it is.
  * @param {object} [list] The world's own kinds of things.
  * @returns {object} The row, or one like it whose `places` are moved. What hangs, what one walks through and what stands out of doors is left where it is.
  */

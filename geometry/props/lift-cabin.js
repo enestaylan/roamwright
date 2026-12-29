@@ -34,6 +34,7 @@ const SHEET = 0.03, // metres thick: a wall of the cabin
   ROUND = 0.016, // metres, half a button
   APART = 0.052, // metres from the middle of one button to the next
   WINDOW = [0.09, 0.055], // metres of the pane a storey's name shines in
+  SILVER = 0xdfe6e6, // its looking-glass, where nobody draws what is seen in it
   DARK = 0x121416;
 
 /**
@@ -197,7 +198,7 @@ export const liftCabin = definePart(
       });
     if (mirror && walls !== 'glass') {
       const low = rail ? rail + 0.09 : 0.9;
-      within(into, 'mirror', own, builder => metalBench(builder, own, 0xdfe6e6).casing([-x * 0.86, low, -z], [x * 0.86, high - 0.14, -z + 0.006])); // prettier-ignore
+      within(into, 'mirror', own, builder => metalBench(builder, own, SILVER).casing([-x * 0.86, low, -z], [x * 0.86, high - 0.14, -z + 0.006])); // prettier-ignore
     }
     within(into, 'glow', own, builder => {
       const each = deep / lamps,
