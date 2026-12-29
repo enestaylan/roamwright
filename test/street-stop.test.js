@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
-import { STOP_FORM, buildStop, stopPlaces, stopLanding, stopSolids } from '../geometry/towns/street-stop.js';
+import { STOP_FORM, buildStop, stopPlaces, stopPaving, stopSolids } from '../geometry/towns/street-stop.js';
 import { quarterRounds, roundStops } from '../motion/towns/street-rounds.js';
 import { streetLanes } from '../motion/towns/street-lanes.js';
 import { createSignals } from '../motion/towns/signal-phases.js';
@@ -80,7 +81,7 @@ test('a town has a stop wherever its trams and buses halt, with nothing else in 
 test('a level shelter slab meets a sloping walk and the end screens leave room to wait', () => {
   const frame = { x: 6, z: -1, ax: 0, az: 1, nx: -1, nz: 0 },
     form = { long: 4.2, deep: 1.5, poster: false, frosted: [0.48, 0.46, 0.45], fascia: 0.36 },
-    pad = stopLanding(frame, form, (x, z) => x * 0.1 + z * 0.05, { ends: [0.2, 0.5] }),
+    [pad] = stopPaving(frame, form, (x, z) => x * 0.1 + z * 0.05, { ends: [0.2, 0.5] }),
     walls = stopSolids({ ...frame, y: pad.y }, form);
   assert.ok(Math.abs(pad.y - 0.425) < 1e-6);
   assert.deepEqual(
@@ -101,4 +102,32 @@ test('a level shelter slab meets a sloping walk and the end screens leave room t
   assert.equal(stopSolids({ ...frame, y: 0 }, { long: 0 }).length, 1);
   assert.equal(stopSolids({ ...frame, y: 0 }, { post: false, bench: false }).length, 3);
   assert.ok(built(form).faces > built({ ...form, fascia: 0 }).faces);
+});
+
+test('the apron grades into the actual walk across its width and round both corners', () => {
+  const frame = { x: 1, z: -1, ax: 0.8, az: 0.6, nx: -0.6, nz: 0.8 },
+    heightAt = (x, z) => x * 0.08 + z * 0.05,
+    areas = stopPaving(frame, { long: 4, deep: 1.5 }, heightAt, { ends: [0.5, 0.5], approach: 2, sides: 1 }),
+    ground = layGround({ areas: structuredClone(areas), heightAt, rect: { x0: -8, z0: -8, x1: 8, z1: 8 } });
+  for (const u of [-3.5, -3, -2.5, -2, 0, 2, 2.5, 3, 3.5]) {
+    for (const v of [-1, 0, 1.25, 1.75, 2.25, 2.75, 3.25]) {
+      const x = frame.x + u * frame.ax + v * frame.nx,
+        z = frame.z + u * frame.az + v * frame.nz,
+        share = Math.max(0, Math.abs(u) - 2.5, (v - 1.25) / 2),
+        expected = areas[0].y * (1 - share) + heightAt(x, z) * share;
+      assert.ok(Math.abs(ground.heightAt(x, z) - expected) < 1e-6, `at ${u},${v}`);
+    }
+  }
+  let graded = 0;
+  for (const { faces } of ground.tiles()) {
+    for (let i = 0; i < faces.faces * 12; i += 3) {
+      const [x, y, z] = faces.position.subarray(i, i + 3);
+      // The rear face drops to the original ground behind the screen.
+      const depth = (x - frame.x) * frame.nx + (z - frame.z) * frame.nz;
+      if (depth < -1.249 || !ground.areaAt(x, z)?.meet) continue;
+      graded++;
+      assert.ok(Math.abs(y - ground.heightAt(x, z)) < 1e-4, `corner at ${x},${z}`);
+    }
+  }
+  assert.ok(graded > 0);
 });

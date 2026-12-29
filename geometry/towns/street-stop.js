@@ -4,7 +4,7 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { buildStop, stopLanding, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
+ * import { buildStop, stopPaving, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
  *
  * const faces = new CityFaces();
  * faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
@@ -12,8 +12,10 @@
  * buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
  * const form = { frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
  * const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
- * const pad = stopLanding(frame, form, () => 0); // among the areas of layGround
- * buildStop(faces, form); // the frame stands at pad.y
+ * const areas = stopPaving(frame, form, (x, z) => x * 0.05); // for layGround
+ * const [pad] = areas;
+ * faces.place({ ...frame, y: pad.y });
+ * buildStop(faces, form);
  * const solids = stopSolids({ ...frame, y: pad.y }, form);
  * buildStop(faces, { long: 0 }); // a post with a plate
  * ```
@@ -237,29 +239,54 @@ function footprint({ x, z, ax, az, nx, nz }, left, right, back, front) {
 }
 
 /**
- * A level slab under the frame and seat. It meets the sloping pavement in the middle of its front edge.
+ * A level slab under the frame and seat. Its approach twists to meet a sloping walk across the full width of the opening.
  * @param {StopFrame} frame Centre and unit directions along the shelter and towards the street.
  * @param {StopForm} form As for `buildStop`.
  * @param {(x:number,z:number)=>number} heightAt The pavement before laying the slab.
  * @param {object} [options]
- * @param {number[]} [options.ends=[0.55,0.55]] Metres past the left and right ends of the shelter.
- * @param {number} [options.apron=0.5] Metres in front of and behind the shelter.
- * @returns {object} An area for `layGround`, with the height `y` at which to place the frame.
+ * @param {number[]} [options.ends=[0.55,0.55]] Level metres past the left and right ends of the shelter.
+ * @param {number} [options.apron=0.5] Level metres in front of and behind the shelter.
+ * @param {number} [options.approach=1.5] Metres from the front of the slab to the unaltered pavement, zero for a bare step.
+ * @param {object} [options.paving] Surface, colour and wear of the graded strips. Defaults to the concrete of the slab.
+ * @param {number} [options.sides=0] Metres to grade out at either end. Leave at zero for adjoining shelters.
+ * @returns {object[]} Areas for `layGround`. The first is the slab, with the height `y` at which to place the frame.
  */
-export function stopLanding(frame, form, heightAt, { ends = [0.55, 0.55], apron = 0.5 } = {}) {
+export function stopPaving(frame, form, heightAt, { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, sides = 0, paving = PAD } = {}) {
   const { long, deep } = { ...STOP_FORM, ...form },
     left = -long / 2 - ends[0],
     right = long / 2 + ends[1],
     reach = deep / 2 + apron,
-    y = heightAt(frame.x + frame.nx * reach, frame.z + frame.nz * reach);
-  return { ...PAD, points: footprint(frame, left, right, -reach, reach), y };
+    y = heightAt(frame.x + frame.nx * reach, frame.z + frame.nz * reach),
+    points = footprint(frame, left, right, -reach, reach),
+    outer = footprint(frame, left - sides, right + sides, -reach, reach + approach),
+    areas = [{ ...PAD, points, y }];
+
+  // Mitre the corners so both slopes reach the same height on their common diagonal.
+  // Narrow courses keep the triangles close to the walking height even on a coarse grid.
+  const count = Math.ceil(Math.max(approach, sides) / 0.4);
+  function grade(a, b, dx, dz) {
+    const across = (index, t) => points[index].map((v, i) => v + (outer[index][i] - v) * t),
+      origin = points[a],
+      meet = [...origin, origin[0] + dx, origin[1] + dz];
+    for (let i = 0; i < count; i++) {
+      const from = i / count,
+        to = (i + 1) / count;
+      areas.push({ ...paving, y, meet, points: [across(a, from), across(b, from), across(b, to), across(a, to)] });
+    }
+  }
+  if (approach > 0) grade(2, 3, frame.nx * approach, frame.nz * approach);
+  if (sides > 0) {
+    grade(0, 3, -frame.ax * sides, -frame.az * sides);
+    grade(1, 2, frame.ax * sides, frame.az * sides);
+  }
+  return areas;
 }
 
 const postOf = ({ long, deep }) => [long / 2 + (long ? POST.before : 0), long ? deep / 2 - 0.05 : 0];
 
 /**
  * What blocks a walker: screen, bench, end panels and sign.
- * @param {StopFrame & { y:number }} frame As for `stopLanding`, with the floor height.
+ * @param {StopFrame & { y:number }} frame As for `stopPaving`, with the floor height.
  * @param {StopForm} [form] As for `buildStop`.
  * @returns {object[]} Footprints with bottom and top heights for `addHouses`.
  */

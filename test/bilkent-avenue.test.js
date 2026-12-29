@@ -571,6 +571,12 @@ test('every ring shelter and its bench stand level beside a walk graded to the b
       for (const u of [-form.long / 2, 0, form.long / 2])
         for (const v of [-form.deep / 2, 0, form.deep / 2])
           assert.ok(Math.abs(at(u, v) - floor) < 0.001, `support at ${x},${z} off by ${at(u, v) - floor}`);
+      for (const u of [-form.long / 2, 0, form.long / 2]) {
+        for (let i = 16; i < 57; i++) {
+          const step = Math.abs(at(u, (i + 1) / 20) - at(u, i / 20));
+          assert.ok(step < 0.013, `step of ${step} at ${x},${z} along ${u},${i / 20}`);
+        }
+      }
       if (form.post) assert.ok(Math.abs(at(form.long / 2 + 0.32, form.deep / 2 - 0.05) - floor) < 0.001);
       assert.ok(Math.abs(floor - at(0, 2)) < 0.04, `approach at ${x},${z}`);
       assert.ok(Math.abs(at(0, 2) - at(0, 4) - 0.13) < 0.06, `kerb at ${x},${z}`);
