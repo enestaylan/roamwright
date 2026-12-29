@@ -81,7 +81,10 @@ function gateApproach({ line, width }, rise) {
 }
 
 /**
- * @param {object} road One carriageway, with its leg and centre line.
+ * @param {object} road One carriageway.
+ * @param {string} road.leg Its direction along the avenue.
+ * @param {number[][]} road.line Centre line in metres.
+ * @param {boolean} [road.hill=false] Use the crossings from the library up the hill to the gate.
  * @returns {object[]} Places of the zebra crossings, with the stop bar and any speed hump in metres along the road from the crossing.
  */
 export function avenueCrossings({ leg, line, hill }) {
