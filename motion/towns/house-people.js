@@ -3,9 +3,11 @@
  * the page is open; without one the page does.
  *
  * ```js
- * const houses = [{ name: 'refectory', plan, most: 90, middle: [26, 30], reach: 24, rows: [{ room: 'hall', does: 'eat', share: 0.9 }] }];
- * attachWorker({ port: self, jobs: { ...worldJobs(), ...houseJobs(houses) } }); // in the worker
- * const movers = createHousePeople(houses, { workers, hour: 12 }); // in the page: among the `movers` of a world's people
+ * const plan = { name: 'Refectory', at: [40, 12], turn: 0.4, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }] };
+ * const houses = [{ name: 'refectory', plan, most: 60, middle: [9, 6], reach: 12, rows: [{ room: 'hall', does: 'eat', share: 0.8 }] }];
+ * const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
+ * const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
  * ```
  *
  * @level place

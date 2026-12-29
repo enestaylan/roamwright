@@ -4,11 +4,14 @@
  *
  * ```js
  * const life = createPlaceLife({
- *   ...{ hour: 10, crowds: { looks }, houses, beasts },
- *   outdoors: groundAt => [{ count: 80, ways, doors, stays, heightAt: groundAt }], // options of `createPlacePeople`
- *   posts: [{ posts: gardeners }],
+ *   ...{ hour: 10, crowds: { looks: STUDENT_LOOKS } },
+ *   outdoors: groundAt => [{ // options of `createPlacePeople`, a part of the place each
+ *     ...{ count: 30, ways: [{ line: [[-20, 0], [20, 0]] }], heightAt: groundAt },
+ *     doors: [{ x: -20, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }],
+ *   }],
+ *   posts: [{ posts: [{ look: 'gardener', spots: [[3, 4, 0], [5, 6, 1]], at: { rake: 1 } }] }],
  * });
- * const world = await createWorld({ people: life.people, build: world => life.show(world, glass), onFrame: seconds => life.update(world.camera, seconds) });
+ * const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
  * ```
  *
  * @level place

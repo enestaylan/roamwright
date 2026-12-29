@@ -111,16 +111,19 @@ const { flames, solid } = pitchCamp(kit, { x: 40, z: -12, tents: 5, groundAt });
 `createPlaceLife` of `rendering/world/place-life.js`. All the life of a place in one: who comes, stays and goes out of doors, who is in its houses, who works there, its cats and dogs, and the buses of a line that people get on and off. Each part is told by itself and may be left out.
 
 ```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
 import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
-import { createWorld } from 'roamwright/rendering/world/world.js';
 
 const life = createPlaceLife({
-  ...{ hour: 10, crowds: { looks }, houses, beasts },
-  outdoors: groundAt => [{ count: 80, ways, doors, stays, heightAt: groundAt }], // options of `createPlacePeople`
-  posts: [{ posts: gardeners }],
+  ...{ hour: 10, crowds: { looks: STUDENT_LOOKS } },
+  outdoors: groundAt => [{ // options of `createPlacePeople`, a part of the place each
+    ...{ count: 30, ways: [{ line: [[-20, 0], [20, 0]] }], heightAt: groundAt },
+    doors: [{ x: -20, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }],
+  }],
+  posts: [{ posts: [{ look: 'gardener', spots: [[3, 4, 0], [5, 6, 1]], at: { rake: 1 } }] }],
 });
-const world = await createWorld({ people: life.people, build: world => life.show(world, glass), onFrame: seconds => life.update(world.camera, seconds) });
+const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
 ```
 
 **Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
@@ -2894,12 +2897,12 @@ places.play(sound, 18.5); // as `also` of `createWorldSound`
 
 ```js
 import { createHousePeople, houseJobs } from 'roamwright/motion/towns/house-people.js';
-import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
-import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 
-const houses = [{ name: 'refectory', plan, most: 90, middle: [26, 30], reach: 24, rows: [{ room: 'hall', does: 'eat', share: 0.9 }] }];
-attachWorker({ port: self, jobs: { ...worldJobs(), ...houseJobs(houses) } }); // in the worker
-const movers = createHousePeople(houses, { workers, hour: 12 }); // in the page: among the `movers` of a world's people
+const plan = { name: 'Refectory', at: [40, 12], turn: 0.4, outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }] };
+const houses = [{ name: 'refectory', plan, most: 60, middle: [9, 6], reach: 12, rows: [{ room: 'hall', does: 'eat', share: 0.8 }] }];
+const jobs = houseJobs(houses); // of the world's worker, beside `worldJobs()`
+const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of a world's people; with `workers`, the pool, they are read there
 ```
 
 **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
