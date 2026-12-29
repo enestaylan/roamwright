@@ -103,7 +103,7 @@ function drawPlainer(mesh, own, plainer) {
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
  *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
- *   the driver's seat empty.
+ *   the driver's seat empty. `look.bank` is the tilt across the road in radians, positive when the vehicle's local x axis rises.
  */
 export function createVehicleFleet({
   group,
@@ -190,19 +190,21 @@ export function createVehicleFleet({
   }
 
   // Writes the matrix of the vehicle in hand, `lift` metres over where it stands.
-  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0 };
   function turn(into, to, lift = 0) {
     const sine = Math.sin(at.yaw),
       cosine = Math.cos(at.yaw),
       dip = Math.sin(at.pitch),
-      level = Math.cos(at.pitch);
-    into[to] = cosine;
-    into[to + 1] = 0;
-    into[to + 2] = -sine;
+      level = Math.cos(at.pitch),
+      rise = Math.sin(at.bank),
+      flat = Math.cos(at.bank);
+    into[to] = cosine * flat - sine * dip * rise;
+    into[to + 1] = level * rise;
+    into[to + 2] = -sine * flat - cosine * dip * rise;
     into[to + 3] = 0;
-    into[to + 4] = -sine * dip;
-    into[to + 5] = level;
-    into[to + 6] = -cosine * dip;
+    into[to + 4] = -cosine * rise - sine * dip * flat;
+    into[to + 5] = level * flat;
+    into[to + 6] = sine * rise - cosine * dip * flat;
     into[to + 7] = 0;
     into[to + 8] = sine * level;
     into[to + 9] = dip;
@@ -249,6 +251,7 @@ export function createVehicleFleet({
       at.z = z;
       at.yaw = yaw;
       at.pitch = pitch;
+      at.bank = look.bank ?? 0;
       turn(mesh.instanceMatrix.array, i * 16);
       if (away < GROUND) ground.put(turn, wide / 2, long / 2, tyres);
       iPaint.setXYZW(i, look.r, look.g, look.b, look.metal);

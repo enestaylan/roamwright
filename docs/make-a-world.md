@@ -694,6 +694,8 @@ People, animals, tools, ships, carts and houses to add are in the [catalogue](ca
 
 For a narrow lot, `carPark({ points, aisles, parallel: true })` parks cars in line along each aisle. The optional `bay: [5.6, 2.4]` gives metres along the aisle and out from it. The returned `way` points along the parked car.
 
+Pass `carsInBays(bays, { heightAt })` as `standing` to `createLineRoad`. It samples the ground under the tyres once, so the car and its shadow follow the slope both along the bay (`pitch`) and across it (`look.bank`, radians uphill towards local +x).
+
 A pitched roof can have painted eaves. Add `soffit: { surface: 'paint', colour: 0xe2e1dd }` to its roof plan to cover the edge and underside while leaving the slopes tiled.
 
 For a broad garden conifer, use `growKind('cypress', { whorls: { reach: 3.6, pitch: [0.4, 1.05] } })` in `geometry/plants/plant-trees.js`. The longest branch reaches 3.6 metres along its length. The bottom branches rise at 0.4 radians and the top ones at 1.05. The same settings work with `grownTreeKind` on a worker.
