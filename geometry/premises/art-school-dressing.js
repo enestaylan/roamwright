@@ -3,9 +3,10 @@
  * its students, pinned up, framed, on plinths; lockers and benches between; and no long wall left bare in any room.
  *
  * ```js
- * import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
+ * import { artSchoolDressing, underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
  *
  * const style = { dressing: artSchoolDressing({ texts: ['Life drawing\nTuesday 18.00\nstudio 214'] }) }; // of a building's plan
+ * const stairs = { things: underStairs([4.2, 6.5]) }; // of the ground floor's words for the room of its stairs
  * ```
  *
  * @level place
@@ -62,3 +63,27 @@ export const artSchoolDressing = ({ texts = [], work = true } = {}) =>
     picture('sketch', 0.6, 0.84, { bare: 2, chance: 0.5, told: SHEET }),
     picture('fields', 0.7, 0.7, { bare: 2 }),
   ].filter(({ thing }) => work || !WORK.includes(thing));
+
+/**
+ * What such a school puts under its stairs until the next exhibition: blocks to show things on, boxes, stools, a trolley.
+ *
+ * @param {number[]} middle `[x, z]` of the room under the flight, in the plan's metres: a metre across and three along.
+ * @param {number} [turn=0] The way it lies, radians: along z at 0.
+ * @returns {object[]} Rows for the `things` of the stairs' room.
+ */
+export const underStairs = ([x, z], turn = 0) =>
+  [
+    ['plinth', -0.45, -1.15, 0, { high: 1 }],
+    ['plinth', 0.05, -1.1, 0.2, { high: 0.7 }],
+    ['plinth', -0.2, -0.6, -0.1, { high: 0.45, wide: 0.5 }],
+    ['crate', -0.35, 0, 0.1],
+    ['crate', 0.3, 0.1, 0.4],
+    ['stool', -0.45, 0.6, 0],
+    ['stool', 0, 0.7, 1],
+    ['highStool', 0.4, 0.62, 2],
+    ['bucket', 0.5, -0.4, 0],
+    ['trolley', 0, 1.25, 1.5],
+  ].map(([thing, u, v, yaw, told]) => ({
+    ...{ thing, ...told },
+    places: [[x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn), turn + yaw]],
+  }));

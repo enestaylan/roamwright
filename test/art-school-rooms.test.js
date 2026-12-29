@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
-import { artSchoolDressing } from '../geometry/premises/art-school-dressing.js';
+import { artSchoolDressing, underStairs } from '../geometry/premises/art-school-dressing.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { dressRoom } from '../geometry/premises/room-dressing.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -97,4 +97,16 @@ test('a corridor with a use of its own is a way like any other: hung with work, 
   assert.equal(plates.length, 1);
   assert.equal(plates[0].told.under.text, 'Studio');
   assert.equal(dressed('studio').filter(({ thing }) => thing === 'roomSign').length, 0);
+});
+
+test('what waits under the stairs stands on the floor within a metre across and three along, however it is turned', () => {
+  for (const turn of [0, Math.PI / 2]) {
+    const rows = underStairs([10, 20], turn);
+    assert.ok(rows.length > 8);
+    for (const { places } of rows)
+      for (const [x, z] of places) {
+        const [across, along] = turn ? [z - 20, x - 10] : [x - 10, z - 20];
+        assert.ok(Math.abs(across) <= 0.5 + 1e-9 && Math.abs(along) <= 1.25 + 1e-9, `${x}, ${z}`);
+      }
+  }
 });

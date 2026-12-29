@@ -6,7 +6,8 @@
  * @module
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
-import { STUDIOS, underStairs } from '../dress.js';
+import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
+import { STUDIOS } from '../dress.js';
 
 const CREAM = 0xdccfa6,
   BLACK = 0x1c1c1e,

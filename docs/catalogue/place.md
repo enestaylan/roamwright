@@ -2803,12 +2803,13 @@ painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear 
 `artSchoolDressing` of `geometry/premises/art-school-dressing.js`. The rules by which a school of art, design or architecture is dressed (`dressRoom`): what every house of today has, and along its corridors, in its halls and on its stairs the work of its students, pinned up, framed, on plinths; lockers and benches between; and no long wall left bare in any room.
 
 ```js
-import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
+import { artSchoolDressing, underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 
 const style = { dressing: artSchoolDressing({ texts: ['Life drawing\nTuesday 18.00\nstudio 214'] }) }; // of a building's plan
+const stairs = { things: underStairs([4.2, 6.5]) }; // of the ground floor's words for the room of its stairs
 ```
 
-**Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fd.js](../../examples/bilkent/buildings/fd.js).
 
 ## The country round a land running on to the horizon as the land's own ground does
 
