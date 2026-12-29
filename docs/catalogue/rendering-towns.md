@@ -294,10 +294,13 @@ console.log(typeof doors);
 `createWireMesh` of `rendering/towns/wire-mesh.js` ([Matter and motion](matter.md)). Mesh one sees through: the wire of a fence, a cage about bins, the net across a court. A wire is thinner than a pixel from a few metres on, so how much of each pixel it covers is worked out and not sampled: from afar the mesh is an even haze and never a shimmer of dots.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 
-const { panels } = buildMeshFence(faces, { line, closed: true }); // geometry/towns/mesh-fence.js
+const faces = new CityFaces(),
+  { panels } = buildMeshFence(faces, { line: [[0, 0], [36, 0], [36, 18], [0, 18]], closed: true }),
+  cage = buildMeshFence(faces, { line: [[40, 0], [43, 0], [43, 2], [40, 2]], closed: true }).panels;
 scene.add(createWireMesh(panels)); // chain link, galvanised
 scene.add(createWireMesh(cage, { weave: 'square', cell: [0.05, 0.05], colour: 0x3f6b4a, uniforms }));
 ```
@@ -362,12 +365,14 @@ flags.update(seconds); // each frame
 `createSheetGlass` of `rendering/towns/sheet-glass.js` ([Matter and motion](matter.md)). Plain sheets of glass that stand in the open: the panes of a glasshouse, a bus shelter, a wind screen or a show case. One sees through them, less so the flatter one looks along them, for then they mirror the sky; old ones are dim with dust and whitewash.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
 import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
 
-const { panes } = buildGlasshouse(faces, { at: [40, -12] }); // geometry/towns/glasshouse.js
-scene.add(createSheetGlass(panes, { uniforms }));
-scene.add(createSheetGlass(shelter, { dust: 0.05, colour: 0xdfeeea }));
+const faces = new CityFaces(),
+  { panes } = buildGlasshouse(faces, { at: [40, -12] });
+scene.add(createSheetGlass(panes, { uniforms })); // dim with dust, lit by the lamps
+scene.add(createSheetGlass(panes, { dust: 0.05, colour: 0xdfeeea })); // or cleaner and greener
 ```
 
 **Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).

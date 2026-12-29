@@ -252,9 +252,11 @@ const { kits } = houses.housesFromSpecs([hall]);
 `lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { lookingAt } from 'roamwright/geometry/towns/lane-fittings.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
+const faces = new CityFaces();
 buildFitting(faces, lookingAt({ kind: 'binNiche', x: 4, z: 2, y: 0, to: [0, 0] })); // open to the street at `to`
 ```
 

@@ -866,12 +866,13 @@ const quiet = wornStreets({ pavements: [square], every: { grating: 0, roadPlate:
 ```js
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 
+const quarter = [[-10, -40], [100, -40], [100, 60], [-10, 60]]; // its outline
 const { trees, shrubs } = standWoodsAmong({
   trees: [{ points: quarter, kinds: { ash: 3, blackPine: 2 }, apart: 5.3, size: [0.5, 1] }],
   shrubs: [{ points: quarter, kinds: { bush: 1 }, apart: 3, size: [0.5, 1.2], kept: 0.4 }],
   roads: [{ width: 6, line: [[0, 0], [90, 0]] }],
   houses: [[[20, 10], [34, 10], [34, 22], [20, 22]]],
-  isSoft: (x, z) => land.surfaceAt(x, z) === 'grass',
+  isSoft: (x, z) => Math.hypot(x - 60, z - 40) > 9, // a pond: nothing grows in it
 });
 ```
 

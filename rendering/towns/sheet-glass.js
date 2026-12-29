@@ -3,9 +3,14 @@
  * for then they mirror the sky; old ones are dim with dust and whitewash.
  *
  * ```js
- * const { panes } = buildGlasshouse(faces, { at: [40, -12] }); // geometry/towns/glasshouse.js
- * scene.add(createSheetGlass(panes, { uniforms }));
- * scene.add(createSheetGlass(shelter, { dust: 0.05, colour: 0xdfeeea }));
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
+ * import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+ *
+ * const faces = new CityFaces(),
+ *   { panes } = buildGlasshouse(faces, { at: [40, -12] });
+ * scene.add(createSheetGlass(panes, { uniforms })); // dim with dust, lit by the lamps
+ * scene.add(createSheetGlass(panes, { dust: 0.05, colour: 0xdfeeea })); // or cleaner and greener
  * ```
  *
  * @level matter

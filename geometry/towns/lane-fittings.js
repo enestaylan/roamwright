@@ -4,9 +4,11 @@
  * fitting to a place.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
  * import { lookingAt } from 'roamwright/geometry/towns/lane-fittings.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
+ * const faces = new CityFaces();
  * buildFitting(faces, lookingAt({ kind: 'binNiche', x: 4, z: 2, y: 0, to: [0, 0] })); // open to the street at `to`
  * ```
  *
@@ -31,19 +33,19 @@ export function lookingAt({ to: [toX, toZ], ...row }) {
 }
 
 // A bin on two wheels with a sloping lid, `[u, out]` its middle.
-function wheeledBin(faces, [u, out], { colour, lidColour, isOpen }) {
+function wheeledBin(faces, [u, out], { colour, lidColour, wheelColour, isOpen }) {
   faces.use(SURFACE.paint, C(colour), 0.5);
   faces.slab([u - 0.26, u + 0.26], [0.06, 0.98], [out - 0.3, out + 0.3], ALL);
   faces.use(SURFACE.paint, C(lidColour), 0.45);
   if (isOpen) faces.slab([u - 0.29, u + 0.29], [0.62, 1.2], [out - 0.36, out - 0.31], ALL);
   else faces.slab([u - 0.29, u + 0.29], [0.98, 1.05], [out - 0.34, out + 0.35], ALL);
-  faces.use(SURFACE.paint, C(0x1c1d1e), 0.6);
+  faces.use(SURFACE.paint, C(wheelColour), 0.6);
   for (const side of [-0.23, 0.23]) faces.slab([u + side - 0.03, u + side + 0.03], [0, 0.18], [out - 0.36, out - 0.18], ALL);
 }
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const LANE_FITTINGS = Object.freeze({
-  /** A niche for bins: `wide`, `deep` and `high` metres, its walls `thick`, a slab over it where `roofed`; `bins` how many stand in it, of `binColour` under `lidColour`. */
+  /** A niche for bins: `wide`, `deep` and `high` metres, its walls `thick`, a slab over it where `roofed`; `bins` how many stand in it, of `binColour` under `lidColour`, on wheels of `wheelColour`. */
   binNiche(
     faces,
     {
@@ -56,6 +58,7 @@ export const LANE_FITTINGS = Object.freeze({
       colour = 0xa7a196,
       binColour = 0x3d4347,
       lidColour = 0x3f7a4c,
+      wheelColour = 0x1c1d1e,
       pick = 0.5,
     },
   ) {
@@ -74,13 +77,14 @@ export const LANE_FITTINGS = Object.freeze({
       wheeledBin(faces, [-room / 2 + ((i + 0.5) * room) / bins, 0.08], {
         colour: binColour,
         lidColour,
+        wheelColour,
         isOpen: !roofed && i === 0 && pick > 0.6,
       });
   },
-  /** A cabinet one could stand in, of sheet: `wide`, `deep` and `high` metres, two doors with slots before it, a low roof with a rim. */
-  kiosk(faces, { wide = 2.5, deep = 1.7, high = 2.2, colour = 0xdedfda }) {
+  /** A cabinet one could stand in, of sheet: `wide`, `deep` and `high` metres, two doors with slots before it, a low roof with a rim; its foot is of `footColour`, its handle of `handleColour`. */
+  kiosk(faces, { wide = 2.5, deep = 1.7, high = 2.2, colour = 0xdedfda, footColour = 0x9a958b, handleColour = 0x3b403b }) {
     const [half, back] = [wide / 2, deep / 2];
-    faces.use(SURFACE.concrete, C(0x9a958b), 0.7);
+    faces.use(SURFACE.concrete, C(footColour), 0.7);
     faces.slab([-half - 0.12, half + 0.12], [-SUNK, 0.12], [-back - 0.12, back + 0.12], ALL - BOTTOM);
     faces.use(SURFACE.paint, C(colour), 0.55);
     faces.slab([-half, half], [0.12, high], [-back, back], ALL - BOTTOM);
@@ -90,7 +94,7 @@ export const LANE_FITTINGS = Object.freeze({
       faces.slab([middle - half * 0.43, middle + half * 0.43], [0.22, high - 0.12], [back, back + 0.025], ALL);
       for (let k = 0; k < 7; k++) faces.slab([middle - half * 0.3, middle + half * 0.3], [0.4 + k * 0.06, 0.425 + k * 0.06], [back + 0.025, back + 0.045], ALL); // prettier-ignore
     }
-    faces.use(SURFACE.metal, C(0x3b403b), 0.5);
+    faces.use(SURFACE.metal, C(handleColour), 0.5);
     faces.slab([-0.1, -0.06], [1, 1.16], [back + 0.025, back + 0.06], ALL);
   },
   /** A roof of folded sheet over `cars` cars side by side, each `bay` metres wide and `deep` long, on posts at its back and front; it falls to the back by `fall` metres. */

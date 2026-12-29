@@ -381,10 +381,12 @@ soakingPit(houses.site(houses.kitNew(), { seed: 2 }), { row: 3, gap: 5, liquor: 
 `playCourt` of `geometry/towns/play-court.js` ([Groups and places](place.md)). A court in the open, as a school, a park or a quarter has it: one or more side by side, each a floor of its own colour in a surround of another, with its game's lines, a net where the game has one, a mesh fence with its gate about them all, floodlight masts at the corners and benches along the side. `says what lies on the land, {@link buildPlayCourt` what stands on it. Worker-safe.
 
 ```js
-import { NET_WEAVE, buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlayCourt, NET_WEAVE, playCourt } from 'roamwright/geometry/towns/play-court.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 
-const court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
+const faces = new CityFaces(),
+  court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
 // the land: grades: [court.grade], areas: [...court.areas]
 const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt(...court.at) });
 scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));

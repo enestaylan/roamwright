@@ -149,9 +149,9 @@ export const SQUARE_FITTINGS = Object.freeze({
     const rim = 0.02;
     side(at(-half + rim, rim, 0.003), at(half - rim, rim, 0.003), at(-half + rim, high - rim, 0.003), at(half - rim, high - rim, 0.003)); // prettier-ignore
   },
-  /** A mast beside a playing court or a yard, `up` metres high: `lamps` heads two and two in a square basket at its top, turned down to what lies along its frame, `lean` radians under the level. */
-  floodMast(faces, { up = 11, lamps = 4, lean = 0.75, colour = 0x9da29f }) {
-    faces.use(SURFACE.concrete, C(0x9a968c), 0.6);
+  /** A mast beside a playing court or a yard, `up` metres high: `lamps` heads two and two in a square basket at its top, turned down to what lies along its frame, `lean` radians under the level; its foot of concrete is of `footColour`. */
+  floodMast(faces, { up = 11, lamps = 4, lean = 0.75, colour = 0x9da29f, footColour = 0x9a968c }) {
+    faces.use(SURFACE.concrete, C(footColour), 0.6);
     faces.drum([0, -0.3, 0], 0.38, [0.24, 0.24], 12);
     faces.use(SURFACE.metal, C(colour), 0.45);
     faces.turned([0, 0.08, 0], [[0.16, 0], [0.16, 0.02], [0.085, 0.03], [0.08, up * 0.5], [0.05, up - 0.4]], { sides: 12 }); // prettier-ignore
