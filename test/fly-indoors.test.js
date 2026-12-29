@@ -67,11 +67,15 @@ test('who flies past a door, or away from it, is left alone, and one on foot is 
 test('the doors have their glow and the main one its pillar, and none is shown to who is within', () => {
   const parent = new THREE.Group(),
     doors = doorsOut(HALL).map(door => ({ ...door, isMain: true })),
-    lights = createDoorLights({ parent, camera: new THREE.PerspectiveCamera(), doors, topAt: () => 9 });
+    lights = createDoorLights({ parent, camera: new THREE.PerspectiveCamera(), doors, topAt: () => 9, look: { fill: 0, near: [4, 18] } });
   assert.ok(doors[0].wide === 1.8 && doors[0].high > 1.9);
   lights.update(FRAME, { night: 0.5 });
   const [group] = parent.children;
   assert.ok(group.visible && group.children.length === 2 && group.children[0].geometry.instanceCount === 1);
+  const { uniforms } = group.children[0].material;
+  assert.equal(uniforms.fill.value, 0);
+  assert.deepEqual(uniforms.spans.value.toArray().slice(0, 2), [4, 18]);
+  assert.ok(uniforms.strength.value > 0);
   lights.update(FRAME, { isShown: false });
   assert.equal(group.visible, false);
   lights.dispose();

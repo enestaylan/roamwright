@@ -25,7 +25,8 @@ import { createWaypointBeacons } from '../marks/waypoint-beacons.js';
 export const DOOR_LIGHTS = Object.freeze({
   color: Object.freeze([1, 0.66, 0.3]), // of the door's glow, as lamplight,
   strength: 1, //   how strong that is,
-  near: Object.freeze([1.5, 9]), // and metres from the eye over which it comes up from a third of that
+  fill: 0.12, // share of the wash over the leaf kept close by, so its grain and handle still show
+  near: Object.freeze([15, 34]), // metres over which the case comes up from a third and the leaf fills in
   far: Object.freeze([260, 420]), // and over which it is gone
   pillar: Object.freeze([0.45, 0.8, 1.6]), // of the pillar, or null for none: a clear blue
   pillarHeight: 22, // metres it stands at the least
@@ -71,12 +72,12 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 uniform vec3 color;
-uniform float strength, night, breath;
+uniform float strength, fill, night, breath;
 uniform vec4 spans; // near, near, far, far
 varying vec2 vAt, vHalf;
 varying float vLaid, vFar;
 void main() {
-  float light;
+  float distant = smoothstep(spans.x, spans.y, vFar), light;
   if (vLaid > 0.5) {
     float beside = max(0.0, abs(vAt.x) - vHalf.x * 0.8) / ${REACH.toFixed(2)}, out_ = vAt.y / ${BEFORE.toFixed(2)};
     light = 0.5 * exp(-3.5 * beside * beside) * (1.0 - out_) * (1.0 - out_) * (1.0 - smoothstep(0.75, 1.0, beside));
@@ -84,17 +85,17 @@ void main() {
     vec2 out2 = vec2(abs(vAt.x) - vHalf.x, vAt.y - vHalf.y);
     float past = max(out2.x, out2.y), // metres past the case, under 0 within it
       halo = length(max(out2, 0.0)),
-      line = exp(-pow(past / 0.07, 2.0)),
+      edge = past / 0.07, line = exp(-edge * edge),
       within = past < 0.0 ? 0.30 + 0.30 * exp(3.0 * past) + 0.12 * (1.0 - vAt.y / vHalf.y) : 0.0,
       round_ = past >= 0.0 ? 0.5 * exp(-3.2 * halo) * (1.0 - smoothstep(0.6, 1.0, halo / ${REACH.toFixed(2)})) : 0.0;
-    light = within + round_ + 0.9 * line;
+    light = within * mix(fill, 1.0, distant) + round_ + 0.9 * line;
   }
-  light *= strength * breath * mix(0.33, 1.0, smoothstep(spans.x, spans.y, vFar)) * (1.0 - smoothstep(spans.z, spans.w, vFar));
+  light *= strength * breath * mix(0.33, 1.0, distant) * (1.0 - smoothstep(spans.z, spans.w, vFar));
   // by day a light that is only added is lost on a sunlit wall: there it covers some of what is under it too
   gl_FragColor = vec4(color * light * mix(1.5, 0.62, night), clamp(light * mix(0.62, 0.15, night), 0.0, 0.85));
 }`;
 
-function glowOf(doors, { color, strength, near, far }) {
+function glowOf(doors, { color, strength, fill, near, far }) {
   const quad = new THREE.InstancedBufferGeometry();
   // the sheet at the door, and that on the ground
   quad.setAttribute(
@@ -114,6 +115,7 @@ function glowOf(doors, { color, strength, near, far }) {
     uniforms: {
       color: { value: new THREE.Color(...color) },
       strength: { value: strength },
+      fill: { value: fill },
       night: { value: 0 },
       breath: { value: 1 },
       spans: { value: new THREE.Vector4(...near, ...far) },
@@ -140,7 +142,7 @@ function glowOf(doors, { color, strength, near, far }) {
  *   its size, and whether it is the one of its building with the pillar.
  * @param {(x: number, z: number) => number} [o.topAt] The height of whatever stands at a point, for the pillars to rise over it.
  * @param {(x: number, z: number) => number} [o.groundAt] The ground's.
- * @param {Partial<typeof DOOR_LIGHTS>} [o.look]
+ * @param {Partial<typeof DOOR_LIGHTS>} [o.look] At the near end of `near`, `fill` is the fraction of the glow left across the leaf. Zero lights only the case and paving there.
  * @returns {{ update: (seconds: number, now: { night?: number, isShown?: boolean }) => void, dispose: () => void }} `night` is 0 by day and 1 by night; not shown, as to one who is indoors,
  *   there is no light at all.
  */

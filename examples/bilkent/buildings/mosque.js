@@ -18,9 +18,9 @@ const STONE = { surface: 'travertine', colour: 0xe1dcd1, wear: 0.15 },
   DROP = 0.36,
   // The pebble courses run towards the door. Narrow transverse drains interrupt them between the tree beds.
   COURT_FLOOR = {
-    ...PAVING, stripes: null, colour: 0x929599, wear: 0.16, seed: 2,
+    ...PAVING, stripes: null, colour: 0xb4b6b8, wear: 0.16, seed: 2,
     inlays: [
-      ...[-7.5, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 7.5].map(x => ({ line: [[x, -45.9], [x, -31.95]], wide: 0.155, surface: 'gravel', colour: 0xeae7dd, wear: 0.12 })), // prettier-ignore
+      ...[-7.5, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 7.5].map(x => ({ line: [[x, -45.9], [x, -31.95]], wide: 0.155, surface: 'gravel', colour: 0xfaf7ec, wear: 0.12 })), // prettier-ignore
       ...[-1, 1].flatMap(side => [-1, 1].map(end => ({
         line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
         wide: 0.18, ...GRANITE,
@@ -136,7 +136,7 @@ export default {
               name: 'main',
               look: {
                 of: 'wood',
-                color: 0xc89156,
+                color: 0xeab376,
                 metal: 0x46352a,
                 panes: [1, 1],
                 fill: 'panel',
@@ -148,7 +148,7 @@ export default {
                 handle: 'pull',
                 grip: 1.19,
                 straps: 0.85,
-                fret: { each: 0.23, broad: 0.018, wood: 0xd39a58 },
+                fret: { each: 0.23, broad: 0.018, wood: 0xf0b870 },
               },
             },
             { to: 'west stairs', at: [-6, -21.4], wide: 1.4, leaves: 2 },
@@ -173,7 +173,7 @@ export default {
             steps: 3,
             tread: 0.4,
             surface: 'granite',
-            colour: 0x94938f,
+            colour: 0xc5c8d0,
             wear: 0.24,
             rail: { colour: 0x716b5f, thick: 0.038, at: [0.065, 0.935] },
           },
@@ -420,14 +420,14 @@ export const around = {
       line: [[-10.4, -28.95], [-10.4, -48.25], [10.4, -48.25], [10.4, -28.95]], // prettier-ignore
       closed: true,
       ...{ y: 7.85, out: 2.3, back: 1.2, fall: 0.2, thick: 0.18, colour: PALE },
-      ribs: { every: 1.2, broad: 0.14, deep: 0.34, surface: 'concrete', colour: 0xa19c90 },
-      under: { surface: 'concrete', colour: 0xcac5b8 },
+      ribs: { every: 1.2, broad: 0.14, deep: 0.34, surface: 'concrete', colour: 0x98aabb },
+      under: { surface: 'concrete', colour: 0xa2c0e3 },
       glow: { bright: 0.75, wide: 0.1 },
     },
   ],
   walls: [
     // The court's facing splays back to the frame of the wooden doors.
-    { line: [[9.85, -29.3], [-9.85, -29.3]], high: 6.65, thick: 0.7, ...STONE, cap: null, openings: [{at: [0, -29.3], wide: 2.84, to: 2.92, splay: 0.84}] }, // prettier-ignore
+    { line: [[9.85, -29.3], [-9.85, -29.3]], high: 6.65, thick: 0.7, ...STONE, colour: 0xe7ebf3, cap: null, openings: [{at: [0, -29.3], wide: 2.84, to: 2.92, splay: 0.84}] }, // prettier-ignore
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
@@ -475,7 +475,9 @@ export const around = {
       thing: 'wallName',
       text: 'DOĞRAMACIZADE ALİ PAŞA CAMİİ',
       high: 0.235,
-      color: 0xfff9dc,
+      of: 'glow',
+      stroke: 0.2,
+      color: 0xffe7b2,
       y: 5.35,
       places: [[0, COURT.south - 0.7, Math.PI]],
     },
@@ -506,8 +508,9 @@ export const views = [
   { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
   { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
   { name: 'forecourt', eye: [-36, 1.7, -79], look: [-8, 6, -59] },
-  { name: 'court', eye: [-4.25, 1.7 - DROP, -36.9], look: [2.5, 2.45, -30] },
-  { name: 'courtyard axis', eye: [0, 1.7 - DROP, -43], look: [0, 3.6, -24] },
+  { name: 'court', eye: [-3.6, 1.7 - DROP, -35.35], look: [1.25, 2.45, -30] },
+  // Between the basin and the paths across the middle of the court.
+  { name: 'courtyard axis', eye: [-2.75, 1.7 - DROP, -42.9], look: [0, 3.1, -29.3] },
   { name: 'walk', eye: [-12.2, 1.7, -46], look: [-9, 1.8, -30] },
   { name: 'bier court', eye: [16, 1.7, -32], look: [22, 1.6, -46] },
   { name: 'minaret', eye: [23.5, 1.7, -19.5], look: [17.6, 13, -14.95] },
