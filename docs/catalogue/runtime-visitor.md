@@ -307,9 +307,9 @@ write('medium'); // Quality: Medium / Automatic
 
 **Gives back:** Writes them for the level that is drawn: Low, Medium, High or Ultra by its name.
 
-## Views of a world by address and number key, with a camera that drifts until somebody takes it
+## Views of a world by name and number key, with a camera that drifts until somebody takes it
 
-`createNamedViews` of `runtime/visitor/named-views.js` ([A world](world.md)). The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. At any other the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
+`createNamedViews` of `runtime/visitor/named-views.js` ([A world](world.md)). The named views of a world, without a button on the page: each has a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. `#view=square` behind the page's address opens it at another, for whoever makes the world and wants just that picture. There the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
 
 ```js
 import * as THREE from 'three';
@@ -321,11 +321,11 @@ const views = createNamedViews({
   groundAt: (x, z) => 0,
   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
 });
-views.open(); // the one the address names, else the first
+views.open(); // the one `#view=` names, else the first
 views.update(1 / 60); // each frame, before the picture
 ```
 
-**Gives back:** `open` goes to the view that the address names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
+**Gives back:** `standAt` tells where a view stands and what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
 
 ## Walking and looking by keys, mouse or thumb
 
