@@ -8277,7 +8277,7 @@ const guide = createPerson({ seed: 4 }),
 // each frame, after the movement: guide.update(seconds); heeds.update(seconds, { visitor: camera.position, others: people.bodies });
 ```
 
-**Gives back:** `update` is called after the movement has posed them: `visitor` is where the visitor's eyes are, `others` whoever moves about, their places at their feet and how fast they go. `minds`: whether a visitor has their attention. **Shown by:** [bilkent/graduate-stands.js](../../examples/bilkent/graduate-stands.js).
+**Gives back:** `update` is called after the movement has posed them: `visitor` is where the visitor's eyes are, `others` whoever moves about, their places at their feet and how fast they go. `minds`: whether a visitor has their attention.
 
 ## One picture of many trees from every side, for woods far off
 

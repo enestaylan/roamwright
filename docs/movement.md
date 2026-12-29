@@ -78,7 +78,7 @@ function frame(seconds, eye, others) {
 }
 ```
 
-Somebody in clothes of their own takes seconds to make. `personJobs` (`rendering/people/person-jobs.js`) has a worker do it, so that the page goes on.
+Somebody in clothes of their own takes seconds to make. `personJobs` (`rendering/people/person-jobs.js`) has a worker do it, so that the page goes on. `standPerson` (`rendering/people/standing-person.js`) puts them in a place of a world of `createWorld`: `at` says where and which way they face, `make` who they are and how they stand, `heeds` what they look at, and `room` how far round them nobody walks.
 
 ## A movement of your own
 

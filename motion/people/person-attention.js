@@ -61,7 +61,7 @@ function blinkAt(t, seed) {
 /**
  * Makes somebody heed what is about them.
  *
- * @param {object} figure Their bones and what is known of them (`Person.figure`): `root`, `chest`, `head`, `lid`, `face`.
+ * @param {object} figure Their bones and what is known of them (`Person.figure`): `root`, `chest`, `head`, `lid`, `face`, how far the lid is drawn up (`lidA`, radians) and how large the head is (`headSize`, times a common one).
  * @param {object} [options]
  * @param {number} [options.seed=0.5] Their own draw, 0 to 1.
  * @param {number} [options.near=4] How near a visitor comes before they are given all attention, metres.
