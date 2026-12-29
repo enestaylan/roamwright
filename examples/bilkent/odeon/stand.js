@@ -3,6 +3,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { releaseArray } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
 import { plantBed } from 'roamwright/geometry/plants/planted-bed.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
@@ -18,10 +19,8 @@ import { planted } from './forecourt.js';
 
 const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
   BESIDE = 420, // metres from it within which whoever begins there waits for it
-  CLOTH = 380, // from which its hung cloths are drawn,
-  CHAIRS = 420, // its chairs,
-  WHOLE = 20, // and those with their holes and tubes
-  WATER = 260,
+  // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
+  NEAR = { cloth: 380, chairs: 420, whole: 20, water: 260 },
   WEDGES = 8, // the chairs are drawn in pieces: so many round it
   RINGS = [0, 19.5, 25, 31, 36.5, 60]; // and so many out from its middle, metres
 
@@ -43,6 +42,13 @@ function plantJunipers(group, { wind, time }) {
   ]);
 }
 
+// Once the card has its arrays, the page lets them go.
+function released(geometry) {
+  geometry.boundingSphere ?? geometry.computeBoundingSphere();
+  for (const attribute of [...Object.values(geometry.attributes), geometry.index]) attribute?.onUpload(releaseArray);
+  return geometry;
+}
+
 const arrays = (geometry, names) => {
   const made = new THREE.BufferGeometry();
   for (const [name, size] of names) made.setAttribute(name, new THREE.BufferAttribute(geometry[name], size));
@@ -52,6 +58,7 @@ const arrays = (geometry, names) => {
 
 function standCloth(parts, material, group) {
   const mesh = new THREE.Mesh(arrays(parts, [['position', 3], ['normal', 3], ['color', 3], ['aTag', 1]]), material); // prettier-ignore
+  released(mesh.geometry);
   mesh.castShadow = mesh.receiveShadow = true;
   group.add(mesh);
   return mesh;
@@ -61,7 +68,7 @@ function standCloth(parts, material, group) {
 function standChairs(seats, { near, far }, group, frameMaterial) {
   const shell = createPiercedSheet({ color: 0xdad4c4, sky: UNDER_ROOF }),
     shapes = [near, far].map(({ shell: part }) => arrays(part, [['position', 3], ['normal', 3], ['uv', 2]])), // prettier-ignore
-    tubes = cityMesh(near.frame, frameMaterial).geometry,
+    tubes = released(cityMesh(near.frame, frameMaterial).geometry),
     pieces = new Map(),
     turn = new THREE.Object3D();
   for (let i = 0; i < seats.length; i += 4) {
@@ -81,19 +88,22 @@ function standChairs(seats, { near, far }, group, frameMaterial) {
       turn.position.set(seats[i], seats[i + 1], seats[i + 2]);
       turn.rotation.y = seats[i + 3];
       turn.updateMatrix();
-      for (const mesh of meshes) mesh.setMatrixAt(k, turn.matrix);
+      meshes[0].setMatrixAt(k, turn.matrix);
     });
     for (const mesh of meshes) {
+      mesh.instanceMatrix = meshes[0].instanceMatrix; // (one placing serves all three)
       mesh.receiveShadow = true;
       mesh.computeBoundingSphere();
       group.add(mesh);
     }
+    meshes[0].instanceMatrix.onUpload(releaseArray);
     meshes[2].castShadow = true;
     return { meshes, ball: meshes[2].boundingSphere };
   });
-  return function show(eye, isNear) {
+  for (const shape of shapes) released(shape);
+  return function show(eye, isNear, whole) {
     for (const { meshes, ball } of stood) {
-      const isWhole = isNear && ball.center.distanceTo(eye) - ball.radius < WHOLE;
+      const isWhole = isNear && ball.center.distanceTo(eye) - ball.radius < whole;
       meshes[0].visible = meshes[1].visible = isWhole;
       meshes[2].visible = isNear && !isWhole;
     }
@@ -114,14 +124,17 @@ export function standOdeon(world, { kit, after }) {
     isBeside = Math.hypot(camera.position.x - AT.x, camera.position.z - AT.z) < BESIDE;
   let show = () => {},
     water = null,
-    sheets = null;
+    sheets = null,
+    farther = 1; // times as far as `NEAR` says
   group.position.set(AT.x, AT.y, AT.z);
   worldGroup.add(group);
+  world.followLevel?.({}, ({ reach = 1 }) => (farther = Math.max(1, reach)));
 
   async function raise() {
     const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
-    group.add(cityMesh(body.faces, kit.outside));
-    const panes = cityMesh(body.panes, kit.painted);
+    const [stone, panes] = [cityMesh(body.faces, kit.outside), cityMesh(body.panes, kit.painted)];
+    for (const mesh of [stone, panes]) released(mesh.geometry);
+    group.add(stone);
     panes.castShadow = false;
     group.add(panes);
     const cloth = createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time });
@@ -129,6 +142,7 @@ export function standOdeon(world, { kit, after }) {
     sheets = standCloth(roof.sheets, cloth, group);
     const net = arrays(roof.net, [['position', 3], ['uv', 2]]); // prettier-ignore
     net.computeVertexNormals();
+    released(net);
     const glass = new THREE.Mesh(net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }));
     glass.renderOrder = 2;
     group.add(glass);
@@ -147,10 +161,10 @@ export function standOdeon(world, { kit, after }) {
       time.value += seconds;
       eye.copy(camera.position).sub(group.position);
       const away = eye.length();
-      show(eye, away < CHAIRS);
-      if (sheets) sheets.visible = away < CLOTH;
+      show(eye, away < NEAR.chairs * farther, NEAR.whole * farther);
+      if (sheets) sheets.visible = away < NEAR.cloth * farther;
       if (!water) return;
-      const isSeen = away < WATER;
+      const isSeen = away < NEAR.water * farther;
       for (const mesh of [water.mesh, ...water.jets]) mesh.visible = isSeen;
       if (isSeen) water.update(seconds);
     },
