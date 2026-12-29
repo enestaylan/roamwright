@@ -25,6 +25,7 @@ import {
   LOW_BY_WALKS,
   MAIN_WALK,
   SINGLES,
+  SINGLES_IN_PITS,
   STANDS,
   TREES_BY_ROADS,
   TREES_BY_WALKS,
@@ -142,11 +143,15 @@ function pitPlaces(land, seed, clear) {
         return land.surfaceAt(ax, az) === 'setts' && Math.abs(land.heightAt(ax, az) - y) < LEVEL;
       });
     };
-  return plantWays({
-    ways: [...mainWalk.map(part => ({ ...part, plants: part.pits })), ...walks.filter(({ width }) => width < mainWalk[0].width)],
-    isFree: (x, z) => isOffWalls(x, z, CROWN) && isLevel(x, z),
-    ...{ seed: seed + 2, clear: [...clear, ...LINES] },
-  }).map(({ x, z, kind, size }) => ({ x, z, name: kind, size, r: 3 }));
+  const singles = Object.entries(SINGLES_IN_PITS).flatMap(([name, [line, size]]) =>
+      readMapLine(line).map(([x, z]) => ({ x, z, name, size, r: 4.5 })),
+    ),
+    rows = plantWays({
+      ways: [...mainWalk.map(part => ({ ...part, plants: part.pits })), ...walks.filter(({ width }) => width < mainWalk[0].width)],
+      isFree: (x, z) => isOffWalls(x, z, CROWN) && isLevel(x, z),
+      ...{ seed: seed + 2, clear: [...clear, ...LINES, ...singles] },
+    });
+  return [...singles.filter(({ x, z }) => isLevel(x, z)), ...rows.map(({ x, z, kind, size }) => ({ x, z, name: kind, size, r: 3 }))];
 }
 
 /**

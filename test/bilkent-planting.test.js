@@ -5,7 +5,7 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { plans } from '../examples/bilkent/buildings.js';
-import { MAIN_WALK } from '../examples/bilkent/data/planting.js';
+import { MAIN_WALK, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { openGround, plantedPlaces } from '../examples/bilkent/planting-places.js';
 
@@ -38,6 +38,8 @@ test('a tree stands on open ground or in a square of earth, a shrub on open grou
   const isOpen = openGround(land),
     isInPit = ({ x, z }) => pits.some(pit => Math.hypot(pit.x - x, pit.z - z) < 0.01);
   assert.ok(pits.length > 8);
+  for (const [line] of Object.values(SINGLES_IN_PITS))
+    for (const [x, z] of readMapLine(line)) assert.ok(isInPit({ x, z }), `none at ${x},${z}`);
   for (const { down } of pits) assert.ok(down < 0.45);
   for (const tree of byWalk) assert.ok(isOpen(tree.x, tree.z) || isInPit(tree), `${tree.x.toFixed(1)},${tree.z.toFixed(1)}`);
   for (const { names, rows } of low)

@@ -278,9 +278,12 @@ export const MAIN_WALK = [
   },
 ]; // prettier-ignore
 
+/** Single trees in the paving, each in its square of earth: the cedar on the left where the main walk opens to the fountain. */
+export const SINGLES_IN_PITS = { cedar: ['-31,156.4', 0.95] };
+
 /** Single trees, `x,z` each: the junipers beside the long stair of the main walk, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
 export const SINGLES = {
-  juniper: ['-19.2,225 -18.9,229.5 -19,234', 1.15],
+  juniper: ['-19.2,225 -18.9,229.5 -19,234 -37.6,224.5 -37.8,229 -38,238', 1.15],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
   silverPoplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
