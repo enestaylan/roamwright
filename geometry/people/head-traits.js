@@ -12,7 +12,7 @@ import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { proportionsOf } from './body-proportions.js';
 import { EYE } from './head-form.js';
 
-// What the sculpture itself is, in the traits' own numbers: a trait at this strength moves nothing.
+/** What the sculpture itself is, in the traits' own numbers: a trait at this strength moves nothing. */
 const NEUTRAL = {
   jaw: 0.4,
   chin: 0.85,

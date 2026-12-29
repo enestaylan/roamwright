@@ -25,7 +25,7 @@ import { saurianLimbs } from './saurian-flesh.js';
 import { saurianRidge } from './saurian-ridge.js';
 import { saurianWings } from './saurian-wing.js';
 
-/** The details a saurian is made at: a silhouette, one of a host, an actor's far skin and its near one. */
+/** The details a saurian is made at: a silhouette (`DISTANT`), one of a host (`REMOTE`), an actor's far skin and its near one. */
 const DISTANT = 0,
   REMOTE = 1,
   FAR = 2,
