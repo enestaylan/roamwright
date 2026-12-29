@@ -19,10 +19,11 @@ export const LEVELS = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -
 export const HOUSE = Object.freeze({
   stage: { radius: 11, apron: -8.6, plane: 4.5 }, // the apron before that x is of wood
   recess: { back: 12, wide: 5.9, narrow: 5, high: 7.1 },
-  tower: { x0: 4.5, x1: 21.2, z0: 4.9, z1: 14.5, top: 13.8, beside: 6.7, aside: 12.6 }, // by the stage it stands farther from the axis, and ends nearer to it
+  tower: { x0: 4.5, x1: 21.2, z0: 4.9, z1: 14.5, top: 13.6, beside: 6.7, aside: 12.6 }, // by the stage it stands farther from the axis, and ends nearer to it
   side: { x: 3.75, z0: 16.3, z1: 29.5, top: 8.1 }, // the wall beside the rows
-  screen: { x: 9, z0: 14.5, z1: 44, top: 13.9 }, // and the one behind it, which looks to the wood
-  loggia: { x0: 9.3, x1: 17.2, z1: 43.5, low: 11.3, top: 12.9 },
+  screen: { x: 9, z0: 14.5, z1: 44, top: 13.6 }, // and the one behind it, which looks to the wood
+  // beside the tower, to `bay`, it stands open down to the forecourt; from there on it is a deck
+  loggia: { x0: 9.3, x1: 17.2, z1: 43.5, low: 9.5, top: 12.6, bay: 27 },
   glass: { x: 13, top: 3.9 },
 });
 
