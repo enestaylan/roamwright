@@ -30,7 +30,7 @@ export const ROAD_FIELDS = Object.freeze({
   line: 'line', // its points in order, `[[x, z], ...]`, metres
   'name?': 'text', // for the map and the search
   'width?': 'number', // metres: 5 unless given
-  'surface?': ['earth', 'cobbles'], // `earth` unless given
+  'surface?': ['earth', 'cobbles', 'fieldstones'], // `earth` unless given
 });
 
 /** How wide a road is that does not say, metres. */
@@ -72,7 +72,7 @@ function outsideOf(points) {
  * @param {number | null} [options.sea=null] The height of a sea, metres; null for none.
  * @param {number} [options.bound] How far from the middle the visitor gets, metres; not quite to the land's edge if not given.
  * @param {number} [options.rim=size/2] How far from the middle the haze closes over the land's end, metres; 0 where the world lays lands of its own beyond it.
- * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]] Roads, `width` 5 m and of
+ * @param {{ name?: string, line: number[][], width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' }[]} [options.roads=[]] Roads, `width` 5 m and of
  *   earth if they do not say.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {THREE.Material} [options.material] What the ground is drawn with instead.

@@ -905,6 +905,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a great domed hall in a town of today](whole.md#a-great-domed-hall-in-a-town-of-today): `buildDomedHall`
 - [a great mosque or cathedral: a dome on half-domes, with a court and minarets](whole.md#a-great-mosque-or-cathedral-a-dome-on-half-domes-with-a-court-and-minarets): `greatDomedHall`
 - [a great stone tower over a town, with a gallery, a pointed lead roof and a stair to its door](whole.md#a-great-stone-tower-over-a-town-with-a-gallery-a-pointed-lead-roof-and-a-stair-to-its-door): `greatTower`
+- [a heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart](whole.md#a-heap-of-casks-crates-sacks-jars-or-bales-on-a-quay-in-a-market-or-beside-a-cart): `cargoLot`
 - [a horn, an ear or a hoof by itself](whole.md#a-horn-an-ear-or-a-hoof-by-itself): `beastPart`
 - [a horse for an advertisement on a screen](whole.md#a-horse-for-an-advertisement-on-a-screen): `screenHorse`
 - [a horse that stands, grazes and walks](whole.md#a-horse-that-stands-grazes-and-walks): `rigHorseAtOnce`
@@ -939,6 +940,8 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a town's vehicles, my own among them, made without holding up the page](whole.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page): `vehicleJobs`
 - [a wave of mist or magic that comes down a passage, or a gate of light adrift](whole.md#a-wave-of-mist-or-magic-that-comes-down-a-passage-or-a-gate-of-light-adrift): `createVeilSheets`
 - [a windmill or a watermill](whole.md#a-windmill-or-a-watermill): `tellMills`
+- [a wooden landing stage with goods on it, a fishermen's jetty, a small harbour's pier in use](whole.md#a-wooden-landing-stage-with-goods-on-it-a-fishermens-jetty-a-small-harbours-pier-in-use): `landingStage`
+- [a yard behind a house with a well, a vine, washing, a vegetable bed, firewood and hens](whole.md#a-yard-behind-a-house-with-a-well-a-vine-washing-a-vegetable-bed-firewood-and-hens): `houseYard`
 - [an animal, a monster or a breed of my own that walks, grazes and fights](whole.md#an-animal-a-monster-or-a-breed-of-my-own-that-walks-grazes-and-fights): `createCreature`
 - [an ape that holds something in its fist](whole.md#an-ape-that-holds-something-in-its-fist): `createPrimateFigure`
 - [an arch or a gate of bones, bundles of them twisted round one another](whole.md#an-arch-or-a-gate-of-bones-bundles-of-them-twisted-round-one-another): `archLine`
@@ -1094,6 +1097,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people, souls or spirits shut up in a jewel, a sphere, a bubble or a phial](place.md#people-souls-or-spirits-shut-up-in-a-jewel-a-sphere-a-bubble-or-a-phial): `crowdedOrb`
 - [rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run](place.md#rock-faces-on-the-steep-walls-of-a-lands-mesas-with-its-roads-and-rivers-left-as-they-run): `createLandCliffs`
 - [rocks and buildings that nobody flies into, for as long as their space stands](place.md#rocks-and-buildings-that-nobody-flies-into-for-as-long-as-their-space-stands): `markSolid`
+- [rowers and passengers in the small boats of a harbour](place.md#rowers-and-passengers-in-the-small-boats-of-a-harbour): `boatCrew`
 - [seas, lakes, rivers and harbours that mirror what stands over them](place.md#seas-lakes-rivers-and-harbours-that-mirror-what-stands-over-them): `createMirroredWaters`
 - [sheaves standing in rows on reaped fields, or the trees of a planted grove](place.md#sheaves-standing-in-rows-on-reaped-fields-or-the-trees-of-a-planted-grove): `createFieldOrchard`
 - [ships at their berths, told by a world's builders one by one](place.md#ships-at-their-berths-told-by-a-worlds-builders-one-by-one): `createMoorings`
@@ -1137,6 +1141,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [trees over a land, near and far](place.md#trees-over-a-land-near-and-far): `standWorldTrees`
 - [trees set down one by one, near and far](place.md#trees-set-down-one-by-one-near-and-far): `standTrees`
 - [trees, boulders and ground cover meshed square by square](place.md#trees-boulders-and-ground-cover-meshed-square-by-square): `meshBoulders`
+- [vines, vegetables and bushes that the parts of a town plant, drawn in a world](place.md#vines-vegetables-and-bushes-that-the-parts-of-a-town-plant-drawn-in-a-world): `createWorldGarden`
 - [walls of loose stone round fields, paddocks and farmyards](place.md#walls-of-loose-stone-round-fields-paddocks-and-farmyards): `createFieldWalls`
 - [water spouting out of a cracked dam, a leaking wall, a spout or a burst pipe](place.md#water-spouting-out-of-a-cracked-dam-a-leaking-wall-a-spout-or-a-burst-pipe): `waterJetArrays`
 - [where a place of the data stands, and where one arrives at it](place.md#where-a-place-of-the-data-stands-and-where-one-arrives-at-it): `placeSpot`
@@ -1145,6 +1150,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [windmills whose sails turn in the wind](place.md#windmills-whose-sails-turn-in-the-wind): `createHouseMovers`
 - [woods and patches of lush or parched grass that follow my hills and streams](place.md#woods-and-patches-of-lush-or-parched-grass-that-follow-my-hills-and-streams): `layOpenCountry`
 - [woods, farms or ice that run on past the edge of a land's map to the haze](place.md#woods-farms-or-ice-that-run-on-past-the-edge-of-a-lands-map-to-the-haze): `createOuterCountry`
+- [yards and gardens behind the houses of an old town, instead of bare ground](place.md#yards-and-gardens-behind-the-houses-of-an-old-town-instead-of-bare-ground): `planBackYards`
 
 ## A world
 

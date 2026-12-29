@@ -14,12 +14,12 @@ The lists behind [Make a world](../make-a-world.md): the fields of each row, the
 
 In `roads`.
 
-| Field           | Holds                        | What it is                                   |
-| --------------- | ---------------------------- | -------------------------------------------- |
-| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, `[[x, z], ...]`, metres |
-| `name`          | words                        | for the map and the search                   |
-| `width`         | number                       | metres: 5 unless given                       |
-| `surface`       | `earth`, `cobbles`           | `earth` unless given                         |
+| Field           | Holds                             | What it is                                   |
+| --------------- | --------------------------------- | -------------------------------------------- |
+| `line` (needed) | `[[x, z], ...]`, two or more      | its points in order, `[[x, z], ...]`, metres |
+| `name`          | words                             | for the map and the search                   |
+| `width`         | number                            | metres: 5 unless given                       |
+| `surface`       | `earth`, `cobbles`, `fieldstones` | `earth` unless given                         |
 
 ### An area of the land
 

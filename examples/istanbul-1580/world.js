@@ -6,16 +6,19 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 import { standGroves } from 'roamwright/rendering/world/world-groves.js';
 import { createWorldWorkers } from 'roamwright/rendering/world/world-workers.js';
 import { heightAt, landAt, layFarLands, shoreAt, SIZE, TOWN } from './ground.js';
 import { raiseHarbour } from './harbour.js';
+import { peopleOfTheDay } from './day.js';
 import { farCityParts } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
 import { LANES, name, OLD_CITY, PLACES, seed, TRACKS, VIEWS } from './place.js';
 import { openForTrees } from './plots.js';
+import { ON_THE_QUAY } from './quay.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -23,6 +26,8 @@ const WALKED = 150, // metres from the tower as far as one can go
 
 let farCity = null, // the old city over the water, under way on a worker while the page lays the ground
   smokes = null, // of the chimneys
+  grown = null, // what grows in the yards
+  orchard = null, // and their trees
   groves = null, // the trees over the water
   sail = () => {},
   fly = () => {};
@@ -39,7 +44,7 @@ function standFarCity({ halls, shore }, { stuffs, worldGroup }) {
 const world = await createWorld({
   ...{ name, seed, places: PLACES, views: VIEWS },
   ...BARE_PAGE,
-  roads: near.map(({ line, width }) => ({ line, width: Math.max(1.6, width - 0.8), surface: 'cobbles' })),
+  roads: near.map(({ line, width }) => ({ line, width: Math.max(1.6, width - 0.8), surface: 'fieldstones' })),
   land: {
     size: SIZE,
     heightAt,
@@ -67,23 +72,29 @@ const world = await createWorld({
     return pool;
   },
   people: {
-    list: STANDING,
+    list: [...STANDING, ...ON_THE_QUAY],
     crowds: BEASTS,
-    count: 46,
+    count: 14,
+    movers: peopleOfTheDay,
     clothes: DYES,
     createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }),
   },
   sky: { hour: 16.7, dayMinutes: 48, sees: 4200 },
   async build(made) {
     layFarLands(made.worldGroup);
-    const { flues } = raiseTown(made),
+    const { flues, garden, trees } = raiseTown(made),
       { camera, fxScene, sky, picture, ground } = made;
     smokes = createSiteEffects({
       ...{ fxScene, camera, groundAt: ground, air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind.wind, range: 340, pool: 9000 },
       ...(picture && { sceneDepth: picture.pipeline.sceneDepth }),
-      lit: () => hearthsLit(sky.getHour()) * 0.24, // not every house cooks at once
+      lit: () => hearthsLit(sky.getHour()) * 0.2, // not every house cooks at once
     });
-    for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.5, rate: 3.6, thin: 1, hearth: true });
+    for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.4, rate: 6, thread: true, hearth: true });
+    grown = garden;
+    orchard = standWorldTrees({
+      ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: ground, count: 0, at: trees },
+      ...{ kinds: ['fruitTree', 'olive', 'broadleaf'], seed: seed + 21 },
+    });
     fly = bringLife(made);
     groves = standGroves({
       ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: landAt },
@@ -98,6 +109,8 @@ const world = await createWorld({
     groves?.update();
     shoreLook.uNight.value = 1 - Math.min(1, Math.max(0, world.sky.env.day));
     const seconds = performance.now() / 1000;
+    grown?.update(seconds);
+    orchard?.update();
     sail(seconds);
     fly(seconds);
   },

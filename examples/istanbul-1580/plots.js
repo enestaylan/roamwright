@@ -1,6 +1,7 @@
 /** Where the houses of the hill stand, and where there is room among them for a tree. */
 import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
 import { roomOf } from 'roamwright/geometry/props/spread.js';
+import { planBackYards } from 'roamwright/geometry/towns/back-yards.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { TOWER } from '../galata-ground/tower.js';
@@ -23,14 +24,18 @@ const at =
 
 /** How far a point is from the middle of the great tower, by which a house is whole or plain: metres. @type {(x: number, z: number) => number} */
 export const fromTower = (x, z) => Math.hypot(x - TOWER.x, z - TOWER.z);
-/** Where each house stands, close along the lanes: `{ x, z, wide, deep, turn }`, some places left empty for a yard. */
-export const PLOTS = planCloseRows({
+const ALL = planCloseRows({
   lanes: LANES,
   within: isInTown,
   keepOff: TAKEN,
   empty: (x, z) => (fromTower(x, z) < 90 ? 0.18 : 0.17),
+  keepEmpty: true,
   seed,
 });
+/** Where each house stands, close along the lanes: `{ x, z, wide, deep, turn }`. */
+export const PLOTS = ALL.filter(plot => !plot.isEmpty);
+/** The yards behind them, and those on plots nobody has built on. */
+export const YARDS = planBackYards({ plots: ALL, lanes: LANES, within: isInTown, keepOff: TAKEN, deep: [2.8, 12] });
 
 /** Whether a tree may stand there: in the yards behind the houses, and outside beyond the ditch. @type {(x: number, z: number) => boolean} */
 export function openForTrees(x, z) {
@@ -40,6 +45,6 @@ export function openForTrees(x, z) {
     out > 0 ||
     (nearestOnRoads(LANES, x, z).away > 3.6 &&
       TAKEN.every(one => Math.hypot(one.x - x, one.z - z) > one.reach + 1.5) &&
-      PLOTS.every(plot => Math.hypot(plot.x - x, plot.z - z) > Math.hypot(plot.wide, plot.deep) / 2 + 0.8))
+      [...PLOTS, ...YARDS].every(plot => Math.hypot(plot.x - x, plot.z - z) > Math.hypot(plot.wide, plot.deep) / 2 + 0.8))
   );
 }

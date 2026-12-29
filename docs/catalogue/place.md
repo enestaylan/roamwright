@@ -924,7 +924,7 @@ standOnGround(kit, 'barrel', { x: 2, z: -1 });
 standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 ```
 
-**Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/slope.js](../../examples/istanbul-1580/slope.js).
 
 ## A town seen across a strait or a plain, by day and by night
 
@@ -1981,7 +1981,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [istanbul-1580/day.js](../../examples/istanbul-1580/day.js).
 
 ## People of a crowd who make way for one another and look up as one passes
 
@@ -2111,6 +2111,26 @@ release('vale'); // when its space goes
 ```
 
 **Gives back:** The same.
+
+## Rowers and passengers in the small boats of a harbour
+
+`boatCrew` of `rendering/people/boat-crew.js`. Those who sit in a small boat, as one set of arrays in her own frame, worker-safe: men at her oars, passengers on her thwarts. A moored fleet carries them on every boat of a kind with no more work a frame (`createMooredFleet`, `aboard`). A man whose stroke is to be seen from beside him is `createRower`.
+
+```js
+import { boatCrew } from 'roamwright/rendering/people/boat-crew.js';
+import { SHIP_PRESETS } from 'roamwright/geometry/ships/ship-presets.js';
+
+const crew = boatCrew({
+  ship: SHIP_PRESETS.waterSkiff,
+  people: [
+    { thwart: 1, does: 'rowing', look: { h: 1, w: 1, skin: 0xc99a7b, hair: 0x211914, wears: [{ cut: 'tunic', colour: 0x9c8f78 }] } },
+    { thwart: 3, does: 'seated', looksAft: false, look: { h: 1, w: 1, skin: 0xd6a784, hair: 0x2d2420, garb: 'robe', c1: 0x69352c, c2: 0x2b2520 } },
+  ],
+});
+crew.near; // some 3,000 triangles each; crew.far, forty
+```
+
+**Gives back:** Arrays for `geometryOf`, in the boat's frame, her bow to -z, with the colours at their corners. **Shown by:** [istanbul-1580/crews.js](../../examples/istanbul-1580/crews.js).
 
 ## Seas, lakes, rivers and harbours that mirror what stands over them
 
@@ -2807,7 +2827,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where.
+**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Trees set down one by one, near and far
 
@@ -2836,6 +2856,23 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 ```
 
 **Gives back:** The boulders' meshes, one to a rock of the family.
+
+## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
+
+`createWorldGarden` of `rendering/world/world-garden.js`. What grows in a world's gardens, yards and courts: the plants the parts of a town set by name (`grownPlants`, `pergola`, `climber`, `plantTub`) are gathered while it is built, and stood in one go. A site takes `plant`; without it those parts stay bare.
+
+```js
+import { houseYard } from 'roamwright/geometry/towns/house-yard.js';
+import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+
+const garden = createWorldGarden({ parent: worldGroup, frame: houses.kitFrame, wind: sky.wind });
+const into = houses.site({ ...houses.kitNew(), plant: garden.plant }, { seed });
+houseYard(into, { holds: ['bed', 'vine'] });
+garden.stand(); // once all is built
+garden.update(seconds); // each frame
+```
+
+**Gives back:** `plant(name, tone, matrix)`, for a site; `stand`, once, when everything has been planted; `update`, each frame, with how long the world has stood. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Walls of loose stone round fields, paddocks and farmyards
 
@@ -2965,3 +3002,18 @@ const outer = createOuterCountry({
 ```
 
 **Gives back:** The declarations and the step for the ground's shader, and the country's slow part, drawn once (`createWildCountryMap`). **Ends:** `dispose()`.
+
+## Yards and gardens behind the houses of an old town, instead of bare ground
+
+`planBackYards` of `geometry/towns/back-yards.js`. The ground behind close-set houses, parted into yards: behind each house as broad and as deep a piece as is free, never on a lane, in another house or in another's yard, and the plots nobody has built on. It says where; `houseYard` (house-yard.js) builds one. Worker-safe.
+
+```js
+import { planBackYards } from 'roamwright/geometry/towns/back-yards.js';
+import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
+
+const lanes = [{ line: [[-60, 0], [60, 8]], width: 3 }];
+const plots = planCloseRows({ lanes, empty: 0.15, keepEmpty: true, seed: 7 });
+const yards = planBackYards({ plots, lanes }); // each { x, z, wide, deep, turn, plot }, its front towards its house, or its lane
+```
+
+**Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).

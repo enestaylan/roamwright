@@ -89,8 +89,59 @@ export const ABOUT = Object.freeze([
   ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
 ]); // prettier-ignore
 
-/** The goats that graze among the graves. */
-export const GOATS = Object.freeze({ x: -34, z: -92, radius: 16, count: 11 });
+// When the crier calls to the mosque: at noon, in the afternoon and at sunset; people stand before it from a little earlier until it has filled.
+const CALLED = [[11.4, 0], [11.9, 1], [12.7, 0.2], [13.6, 0], [15.2, 0], [15.7, 1], [16.4, 0], [18, 0], [18.4, 1], [19, 0]], // prettier-ignore
+  MARKET = [[6, 0], [7.5, 1], [11, 0.9], [13, 0.4], [16, 0.8], [18, 0.3], [19, 0]]; // prettier-ignore
+/** Where people stop and talk, by the hour: `count` of them round `x, z`. */
+export const MEETINGS = Object.freeze([
+  ...[[13.6, 6.8, 3], [14.4, 11.6, 2], [17.4, 13.8, 3], [22.6, 9.8, 2], [11.2, 13.4, 4], [8.6, 8.8, 2]].map(([x, z, count]) => ({ x, z, count, hours: MARKET })),
+  ...[[31.4, 51.2, 4], [29.8, 48.6, 3], [32.6, 54.4, 3], [28.4, 52.8, 2]].map(([x, z, count]) => ({ x, z, count, hours: CALLED })),
+  ...[[-8.4, 19.6, 3], [-13.4, 9.6, 2], [4.4, 20.6, 2], [-2.4, 25.2, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i, hours: 0.6 })),
+  { x: -8.6, z: 17.2, count: 3, rest: 'cross', hours: [[13, 0], [14, 1], [18, 1], [19.5, 0]], at: { chat: 3 } }, // in the shade of the tower
+]); // prettier-ignore
+/** The lines at the fountains, from the spout back; each fills a jar. */
+export const QUEUES = Object.freeze([
+  { line: [[-17.6, -3.8], [-12.4, -3.2]], serves: 26, hours: [[5, 0], [6.5, 1], [10, 0.6], [16, 0.7], [18, 1], [20, 0]] },
+  { line: [[26.2, 25.4], [22.6, 28.8]], serves: 24, hours: [[5, 0], [6.5, 1], [10, 0.5], [17, 1], [20, 0]] },
+]); // prettier-ignore
+/** The open ground about the tower, by the ways people take over it. */
+export const SQUARES = Object.freeze([
+  { line: [[-9, -22], [-13, -8], [-12, 6], [-4, 15], [8, 16], [15, 12], [22, 6], [36, 4], [46, 5]], width: 6 },
+  { line: [[8, 16], [22, 24], [28, 40], [31, 50]], width: 3 },
+]); // prettier-ignore
+
+/** The slope before the ditch: stones that lie about (how many, how large, within which corners), and what grows there by the patch. */
+export const SLOPE = Object.freeze({
+  stones: { count: 150, size: [0.25, 1.1], area: [-170, -250, 150, -48] },
+  // prettier-ignore
+  brush: [
+    { at: [-70, -120], wide: 90, deep: 70, grows: ['broom', 'sage', 'thistle', 'asphodel', 'bush'], count: 190, size: 1.3 },
+    { at: [60, -110], wide: 80, deep: 80, grows: ['broom', 'bramble', 'thistle', 'bush'], count: 180, size: 1.4 },
+    { at: [-20, -190], wide: 170, deep: 70, grows: ['bramble', 'broom', 'gorse', 'bush'], count: 200, size: 1.9 },
+    { at: [-28, -40], wide: 40, deep: 7, grows: ['nettle', 'bramble', 'thistle', 'sage'], count: 60, size: 0.7 }, // in the ditch
+    { at: [24, -30], wide: 36, deep: 9, grows: ['nettle', 'bramble', 'willowherb'], count: 50, size: 0.7 },
+  ],
+});
+
+/** The bare ground about the tower: small stones worked out of it, and what grows where nobody steps, at the foot of the walls. */
+export const TRODDEN = Object.freeze({
+  stones: { count: 260, size: [0.06, 0.34], area: [-24, -24, 34, 28] },
+  // prettier-ignore
+  brush: [
+    { at: [-18, 9], wide: 9, deep: 7, grows: ['plantain', 'dandelion', 'bunchGrass', 'nettle'], count: 60, size: 0.34 },
+    { at: [3, -13.5], wide: 26, deep: 5, grows: ['bunchGrass', 'plantain', 'thistle', 'nettle'], count: 90, size: 0.38 },
+    { at: [-19, -14], wide: 7, deep: 10, grows: ['nettle', 'bunchGrass', 'yarrow'], count: 60, size: 0.42 },
+    { at: [31, 3], wide: 9, deep: 8, grows: ['bunchGrass', 'thistle', 'dandelion'], count: 50, size: 0.36 },
+    { at: [2, 24], wide: 20, deep: 4, grows: ['plantain', 'bunchGrass'], count: 50, size: 0.3 },
+  ],
+});
+
+/** The herds that graze there: goats among the graves, and sheep that a boy drives. */
+export const HERDS = Object.freeze([
+  { kind: 'goat', x: -34, z: -92, radius: 16, count: 11, size: 0.8, tones: [0x4a3a2e, 0xb5a68c, 0x2b2623, 0x8a6a4a] },
+  { kind: 'sheep', x: 44, z: -128, radius: 26, count: 34, size: 0.85, tones: [0xcfc4ac, 0xbfb299, 0xd8cfba, 0x5a4a3c] },
+  { kind: 'sheep', x: -112, z: -176, radius: 30, count: 28, size: 0.85, tones: [0xcfc4ac, 0xc6b99f, 0x4c4036] },
+]);
 /** Birds: what they are, how many, about which point `[x, over the sea, z]`, how far round, how deep, at how many metres a second. */
 export const FLOCKS = Object.freeze([
   { kind: 'pigeon', count: 22, at: [4, 88, -4], reach: 26, deep: 9, pace: 9 },
@@ -355,12 +406,17 @@ export const OLD_CITY = Object.freeze({
     { kind: 'domes', x: 868, z: 1372, size: 14, height: 14, turn: 0.3 },
     { kind: 'roofs', outline: [[690, 1400], [760, 1360], [760, 1520], [700, 1560]], heights: [6, 11], every: 15, tiled: 0.1, walls: [PALE, 0xd6cdb9], windows: 0.4 },
     { kind: 'wall', line: [[500, 935], [495, 1150], [470, 1400], [500, 1640], [530, 1790], [600, 1850], [820, 1880], [985, 1840]], height: 9, every: 60, stone: 0xb0a48e },
+    // the inns of the merchants round the covered market and down to the water, a court with rooms over an arcade: some by name, the sizes guessed
+    ...[
+      [-330, 1210, 62, 48, 0.2], [-415, 1265, 50, 44, 0.5], [-250, 1130, 48, 40, -0.1], [-165, 1040, 46, 40, 0.1], [-455, 1000, 52, 40, 0.3], [-560, 1100, 44, 38, 0.4],
+      [-600, 1590, 50, 42, 0.1], [-440, 1560, 56, 46, 0.3], [-650, 1470, 42, 36, -0.2], [-380, 1130, 40, 34, 0.2], [-90, 1230, 46, 38, 0], [-790, 880, 44, 36, 0.6],
+    ].map(([x, z, width, deep, turn], i) => ({ kind: 'cells', x, z, width, deep, turn, height: 9.5 + (i % 3) * 1.6, every: 6.5, stone: [0xb5a78c, 0xa79c88, 0xc4b69b][i % 3] })),
     // the place of the old races with its obelisk
     { kind: 'tower', x: 112, z: 2150, width: 3.4, height: 20, stone: 0xb99a86 },
     { kind: 'tower', x: 96, z: 2215, width: 4, height: 30, stone: 0x9c9080 },
     { kind: 'arches', x: -1540, z: 1040, length: 900, height: 27, turn: -0.39, stone: 0xa79c88 },
-    { kind: 'roofs', shore: [-1000, 480], away: 28, outline: [[455, 1350], [-300, 1480], [-1040, 1480]], heights: [4.5, 8], every: 12, gardens: 0.16, tiled: 0.98, windows: 0.35 },
-    { kind: 'roofs', outline: [[455, 1350], [485, 1650], [515, 1810], [590, 1870], [900, 1910], [820, 2180], [600, 2350], [-300, 2540], [-1400, 2560], [-1500, 1480], [-300, 1480]], heights: [4.5, 8], every: 17, gardens: 0.24, tiled: 0.98, windows: 0.06 },
+    { kind: 'roofs', shore: [-1000, 480], away: 28, outline: [[455, 1350], [-300, 1480], [-1040, 1480]], heights: [4.5, 8], every: 12, gardens: 0.22, tiled: 0.98, windows: 0.35 },
+    { kind: 'roofs', outline: [[455, 1350], [485, 1650], [515, 1810], [590, 1870], [900, 1910], [820, 2180], [600, 2350], [-300, 2540], [-1400, 2560], [-1500, 1480], [-300, 1480]], heights: [4.5, 8], every: 17, gardens: 0.3, tiled: 0.98, windows: 0.06 },
     { kind: 'roofs', shore: [-1560, -1000], away: 28, outline: [[-1040, 1480], [-1500, 1480], [-2400, 1480], [-2300, -400]], heights: [4.5, 8], every: 16, gardens: 0.34, tiled: 0.98, windows: 0.1 },
     // the harbour's wall
     { kind: 'wall', shore: [-1560, 960], away: 21, height: 9, every: 62, stone: 0xb0a48e },
@@ -374,9 +430,23 @@ export const OLD_CITY = Object.freeze({
   // prettier-ignore
   groves: [
     { points: [[-1790, 350], [510, 350], [510, 2650], [-1790, 2650]], count: 1500, kinds: ['cypress', 'broadleaf'], bare: [PARK], clear: GREAT.map(({ x, z, dome }) => [x, z, dome * 1.4]) },
+    // round the mosques and in the burial grounds beside them nothing but cypresses
+    ...[[-640, 1210], [-1010, 1010], [-250, 1480], [130, 1330], [-560, 940], [-1120, 760], [300, 1560], [-60, 1690]].map(([x, z]) => ({
+      points: [[x - 45, z - 34], [x + 38, z - 42], [x + 48, z + 30], [x - 30, z + 44]], count: 46, kinds: ['cypress'],
+    })),
     { points: PARK, count: 1700, kinds: ['cypress', 'broadleaf'], bare: [[[765, 1310], [818, 1366], [840, 1500], [818, 1634], [765, 1690], [712, 1634], [690, 1500], [712, 1366]]] },
   ],
 });
+
+/** Who stands about each landing stage: metres to its right and out along it, which way they look from it, who they are and what they do. */
+export const AT_A_STAGE = Object.freeze([
+  { aside: -0.3, ahead: -1.6, faces: 0.4, look: 'greek of the harbour', does: 'wait' },
+  { aside: -4.2, ahead: -5.4, faces: 1.2, look: 'merchant', does: 'talk' },
+  { aside: -3.1, ahead: -5, faces: -1.9, look: 'captain', does: 'talk' },
+  { aside: 4.6, ahead: -2.4, faces: -0.6, look: 'frank', does: 'wait' },
+  { aside: 3.4, ahead: -6.4, faces: 2.6, look: 'greek of the harbour', does: 'talk' },
+  { aside: 4.2, ahead: -7.3, faces: -0.5, look: 'armenian', does: 'talk' },
+]);
 
 /** The ships: `[kind, x, z, turn]` of those that lie at anchor or at the shore, and the courses of those under way. */
 export const HARBOUR = Object.freeze({
@@ -386,6 +456,13 @@ export const HARBOUR = Object.freeze({
     ['lateenCoaster', 60, 497, 1.4], ['lateenCoaster', -150, 520, 1.8], ['lateenCoaster', 190, 470, 1.5], ['warGalley', -330, 470, 0.4],
     ['warGalley', -352, 455, 0.4], ['warGalley', -374, 440, 0.4], ['lateenCoaster', -120, 860, 1.5], ['threeMaster', -40, 830, 1.2],
     ['lateenCoaster', 90, 880, 1.7], ['lateenCoaster', -330, 800, 1.6], ['rowingBoat', 10, 470, 0.4], ['rowingBoat', -30, 476, 1.1],
+  ],
+  // Galata's landing stages, from the west: how far to the east of the tower, how long and how wide, and what is unloaded there
+  // prettier-ignore
+  stages: [
+    { x: -262, long: 13, wide: 2.4, goods: ['nets', 'baskets'] }, { x: -226, long: 20, wide: 4, goods: ['casks', 'sacks', 'jars'] }, { x: -164, long: 16, wide: 3, goods: ['wood'] }, { x: -108, long: 22, wide: 4.2, goods: ['bales', 'crates', 'casks'] },
+    { x: -62, long: 14, wide: 2.6, goods: ['nets', 'baskets', 'jars'] }, { x: -24, long: 22, wide: 4.4, goods: ['sacks', 'bales', 'casks'] }, { x: 44, long: 15, wide: 2.8, goods: ['jars', 'sacks'] }, { x: 104, long: 24, wide: 4.6, goods: ['casks', 'crates', 'bales'] },
+    { x: 152, long: 14, wide: 2.6, goods: ['wood', 'nets'] }, { x: 212, long: 18, wide: 3.6, goods: ['kegs', 'sacks', 'crates'] },
   ],
   // Boats and ships beside one another, their bows to the land: along the old city's shore, or Galata's; how far apart, and how far off the edge
   // prettier-ignore

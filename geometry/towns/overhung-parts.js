@@ -150,7 +150,7 @@ export const rubbleStorey = placedPart(
         });
     }
     if (own.door)
-      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.24, stone: trim ?? JAMB }); // prettier-ignore
+      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.15, blocks: 6, lintel: 0.24, past: 0.1, step: 0.34, stuff: 'stone', stone: trim ?? JAMB }); // prettier-ignore
     return { ...faces, eaves, solids };
   },
 );

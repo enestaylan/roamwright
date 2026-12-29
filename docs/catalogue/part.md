@@ -7614,6 +7614,8 @@ grownPlants(into, { ahead: 18, wide: 6, round: true, grows: ['nettle', 'sedge'],
 const orders = plant.orders(); // for the world's plants
 ```
 
+**Shown by:** [istanbul-1580/slope.js](../../examples/istanbul-1580/slope.js).
+
 ## Jade, amber or alabaster lit from within, a statue or a spirit whose edges shine in the dark
 
 `createLitRimStone` of `rendering/materials/lit-rim-stone.js`. Stone that glows from within: jade, amber or alabaster with a light in it. It is polished and takes the light of its place, gives back a colour of its own out of its depth where one looks straight at it, and is brightest along its rims, where light would come through. So a thing of it reads against the dark from far off.
@@ -10001,7 +10003,7 @@ const net = footNet([{ line: [[0, 0], [40, 0]], width: 4 }, { line: [[40, 0], [4
 for (const { link, from, to } of route(nearest(2, 1), nearest(40, 28))) lay(way, net.links[link], from, to, 0.4);
 ```
 
-**Gives back:** `nodes`, `links`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Gives back:** `nodes`, `links`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [istanbul-1580/day.js](../../examples/istanbul-1580/day.js).
 
 ## The skeleton of a great beast or a dragon, standing
 
@@ -10697,6 +10699,8 @@ const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3
 // round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
 const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
 ```
+
+**Shown by:** [istanbul-1580/slope.js](../../examples/istanbul-1580/slope.js).
 
 ## Which kind of body a creature's name stands for
 

@@ -64,3 +64,15 @@ test('rooms round a court have a dome each, more of them where the court is larg
   assert.ok(Math.abs(topOf(school) - (10 + 5 + 5.4 * 0.44 * 0.8)) < 0.1);
   assert.ok(inn.faces > school.faces * 1.3);
 });
+
+test('the quarters of an uneven town differ in height and in how close they stand, and some houses stand over the rest', () => {
+  const outline = [[0, 0], [600, 0], [600, 600], [0, 600]], // prettier-ignore
+    town = { kind: 'roofs', outline, every: 16, heights: [5, 8], tiled: 1 },
+    [even, uneven, tall] = [{}, { uneven: 1 }, { tall: { share: 0.1, heights: [14, 18], walls: [0xc9bda4] } }].map(own =>
+      build({ ...town, ...own }),
+    );
+  assert.ok(uneven.faces < even.faces * 0.98, 'houses stand apart in some quarters');
+  assert.ok(topOf(uneven) > topOf(even));
+  assert.ok(topOf(tall) > topOf(even) + 5 && topOf(tall) < topOf(even) + 14);
+  assert.deepEqual(build(town).position, build({ ...town, uneven: 0 }).position);
+});
