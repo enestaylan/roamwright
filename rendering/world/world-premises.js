@@ -77,7 +77,7 @@ function createMirroredSky() {
 function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
   const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity)),
     doors = plans.flatMap(plan => {
-      const own = doorsOut(plan, { houses: plans.filter(other => other !== plan) }),
+      const own = doorsOut(plan, { houses: plans }),
         main = own.reduce(
           (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
           null,

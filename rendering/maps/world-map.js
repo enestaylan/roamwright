@@ -271,7 +271,7 @@ export function createWorldMap({
     state.land = makeMapLand(land, { places: known, spaces, colours, host });
   }
   const where = typeof visitor === 'function' ? visitor : () => visitor?.where() ?? null,
-    leads = travel ?? (visitor?.arrive ? to => visitor.arrive(to) : null),
+    leads = travel ?? (visitor?.arrive ? to => visitor.arrive(to.place?.approach ? to.place : to) : null),
     ownFrame = frame === null;
   frame ??= createPanelFrame({
     title: say.title,

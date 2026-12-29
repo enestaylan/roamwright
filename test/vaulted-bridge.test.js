@@ -9,6 +9,7 @@ import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
 import { furnishRows } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { createWayOut } from '../rendering/world/way-out.js';
 
 const link = { from: [8, 6], to: [19, 6], y: 4, wide: 3, high: 1.7, dado: 0.8, vault: { every: 1.4 } };
 const plan = {
@@ -28,6 +29,9 @@ const plan = {
 
 test('a ground door has a path even when the gallery above leads on to a bridge', () => {
   const [door, ...rest] = doorsOut(plan, { houses: [plan] });
+  const exit = createWayOut([{ plan, building: readBuilding(plan) }]);
+  exit.follow([7 + 7 * Math.cos(plan.turn) + 6 * Math.sin(plan.turn), 2, -3 - 7 * Math.sin(plan.turn) + 6 * Math.cos(plan.turn)]);
+  assert.equal(exit.spot().y, -2);
   assert.equal(door.y, -2);
   assert.equal(rest.length, 0);
   const neighbour = { ...plan, at: [7 + 19 * Math.cos(plan.turn), -3 - 19 * Math.sin(plan.turn)], y: -1 };

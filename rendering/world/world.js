@@ -109,7 +109,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   visitor sees first; `clearAt` adds to that.
  * @param {number | object[] | object | false | Function} [options.people] How many, or rows of `PERSON_FIELDS`, or for `standWorldPeople`: a `list` of
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
- * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
+ * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, aliases?: string[], approach?: { eye: number[], look: number[] } }[]} [options.places=[]] What has a name, for the map and the search. An `approach` frames it on arrival as a view would, both heights above the land.
  * @param {{ x: number, z: number, up?: number, look?: number[], fly?: boolean }} [options.start] Where the visitor begins, looking at
  *   `look` (`[x, z]`): on foot, or with `fly` on the wing, `up` metres over the ground. At the first road's end, looking along it, unless given.
  * @param {object | false | Function} [options.sky] For `createWorldSky`: `hour`, `dayMinutes`, `weather` ... Without a sky `build` brings the light, and

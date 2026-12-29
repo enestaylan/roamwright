@@ -71,6 +71,8 @@ export const places = [{ name: 'The western hill', x: -190, z: -30, kind: 'landm
 export const start = { x: -58, z: 2, look: [0, 0] };
 ```
 
+For a place hidden from above, add `approach: { eye: [8, 1.7, 14], look: [8, 2, 6] }` to its row in `places`. The map and search bring a flyer to that clear view. Both heights are metres above the ground at their own points. A named view with `eye` and `look` can serve as the approach too. Without it the visitor comes from above the roofs.
+
 `world.js` makes it a world.
 
 ```js

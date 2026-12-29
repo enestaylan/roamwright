@@ -158,6 +158,18 @@ test('a visitor who arrives at a place is in flight before it, over what stands 
   assert.ok(Math.abs(visitor.where().x) <= 200 && Math.abs(visitor.where().z) <= 200, 'within what can be flown in');
 });
 
+test('a surveyed approach brings a flyer close to a door even when the roof would hide it', () => {
+  const { visitor, camera } = visitorIn();
+  const approach = { eye: [1, 1.7, -9], look: [0, 2, -18] };
+  visitor.begin(false);
+  visitor.arrive({ x: 0, z: -25, approach });
+  assert.equal(visitor.going(), 'fly');
+  assert.deepEqual(camera.position.toArray(), approach.eye);
+  assert.equal(visitor.where().z, -9);
+  const direction = new THREE.Vector3(...approach.look).sub(camera.position).normalize();
+  assert.ok(camera.getWorldDirection(new THREE.Vector3()).dot(direction) > 0.999);
+});
+
 test('on a touch screen the arrows are there while one flies, and rise and sink', () => {
   const { visitor, host, go } = visitorIn(),
     lift = host.document.body.children.find(child => child.className === 'vc-lift'),

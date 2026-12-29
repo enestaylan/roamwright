@@ -13,6 +13,7 @@
  * ```
  *
  * `visitor.arrive({ x, z })` sets them down in flight before a place; a map and a search take the visitor there by it.
+ * A place may give an `approach` with `eye` and `look` each `[x, metres above the ground there, z]` to frame it from a known clear spot.
  *
  * With a `bird` (`rendering/animals/visitor-bird.js`) one flies as that bird and sees its head; without, as an eye.
  *
@@ -80,7 +81,7 @@ export const VISITOR_PACE = Object.freeze({
  * @param {HTMLElement} [options.root] Where the stick and the buttons are put; the page's body unless given.
  * @param {object} [options.host=globalThis] The browser: its `document`, its window's events and its clock.
  * @returns {{ player: object, bird: object | null, going: () => 'fly' | 'walk' | null, begin: (fly?: boolean) => void, end: () => void,
- *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number }) => void,
+ *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number, approach?: { eye: number[], look: number[] } }) => void,
  *   stand: (place: { x: number, y: number, z: number, yaw?: number, pitch?: number }) => void, where: () => { x: number, y: number, z: number, yaw: number },
  *   update: (seconds: number) => void, dispose: () => void }} `update` moves the visitor and the camera, once a frame; `begin` sets
  *   off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over
@@ -138,7 +139,7 @@ export function createWalkAndFly({
   }
   // The height of whatever stands at a point: the ground, or a roof over it.
   const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity));
-  function arrive({ x, z }) {
+  function approachFromHere(x, z) {
     const from = where(),
       foot = spaces.space.ground(x, z),
       high = topAt(x, z) - foot,
@@ -156,14 +157,20 @@ export function createWalkAndFly({
       if (!best || at.cost < best.cost) best = at;
     }
     best ??= { x, y: foot + high + ARRIVAL.above, z: z + 0.01 };
-    camera.position.set(best.x, best.y, best.z);
-    camera.lookAt(x, foot + high / 2, z);
+    return { eye: [best.x, best.y, best.z], look: [x, foot + high / 2, z] };
+  }
+  // A door under a bridge or in a narrow court may be hidden from every high approach.
+  function arrive({ x, z, approach }) {
+    const overLand = ([u, h, v]) => [u, spaces.space.ground(u, v) + h, v];
+    const { eye, look } = approach ? { eye: overLand(approach.eye), look: overLand(approach.look) } : approachFromHere(x, z);
+    camera.position.set(...eye);
+    camera.lookAt(...look);
     if (going) {
       camera.rotation.reorder('YXZ');
       Object.assign(player, {
-        x: best.x,
-        y: best.y,
-        z: best.z,
+        x: eye[0],
+        y: eye[1],
+        z: eye[2],
         vx: 0,
         vy: 0,
         vz: 0,

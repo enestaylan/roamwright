@@ -267,7 +267,7 @@ export function createWorldPage({
     ...more('search', 'entries'),
   ];
   // Whatever is found is gone to: an article is opened, a film played, a place arrived at, by the author's own way where there is one.
-  function travel(to, way = visitor?.arrive ? to => visitor.arrive(to) : () => {}) {
+  function travel(to, way = visitor?.arrive ? to => visitor.arrive(to.spot?.approach ? to.spot : to) : () => {}) {
     if (to.entry.isArticle) return void wiki.open(to.name) ?? false;
     return films && to.entry.kind === say.film ? void films.play(to.name) : way(to);
   }
