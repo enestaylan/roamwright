@@ -9,6 +9,7 @@ import { layStrap } from '../geometry/people/figure-straps.js';
 import { cloakBones, finished, putOn } from '../geometry/people/garment-finish.js';
 import { outfitOf } from '../geometry/people/outfit.js';
 import { PATTERNS } from '../geometry/people/wardrobe.js';
+import { GARMENTS_TODAY } from '../geometry/people/wardrobe-today.js';
 import { createFigureBuilder } from '../index.js';
 import { ARM_R, FORE_R, HAND_R, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R } from '../geometry/bodies/figure-bones.js';
 import { handOf } from '../motion/people/figure-fingers.js';
@@ -52,6 +53,24 @@ test('what stands at ease is drawn there again by the bones it was hung from', (
     }
     back.forEach((v, k) => assert.ok(Math.abs(v - at[i * 3 + k]) < 1e-9));
   });
+});
+
+test('trousers with a break lie in a fold over the shoe with the hem drawn in under it, and are the same over the knee', () => {
+  const { cut, usual } = GARMENTS_TODAY.trousers,
+    [plain, broken] = [0, 1].map(breaks =>
+      fit(createWearer(build), cut({ fem: 0, ...usual, folds: 0, breaks }), `breaks ${breaks}`, false),
+    ),
+    // how far from the middle they reach on the whole between two heights of the body
+    out = ({ at, base }, from, to) => {
+      const xs = [];
+      for (let i = 0; i < at.length; i += 3) if (base[i + 1] > from && base[i + 1] < to) xs.push(Math.abs(at[i]));
+      return Math.max(...xs);
+    };
+  const fold = made => out(made, 0.11, 0.14) - out(made, 0.165, 0.19),
+    opens = made => out(made, 0, 0.045) - out(made, 0.11, 0.14);
+  assert.ok(fold(broken) > fold(plain) + 0.0015, `${fold(broken)} beside ${fold(plain)}`);
+  assert.ok(opens(broken) < opens(plain) - 0.0015, `the hem opens by ${opens(broken)}, without a break by ${opens(plain)}`);
+  assert.ok(Math.abs(out(broken, 0.6, 0.8) - out(plain, 0.6, 0.8)) < 2e-4);
 });
 
 test('a grown body has the proportions of one', () => {

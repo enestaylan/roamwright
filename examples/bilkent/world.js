@@ -83,7 +83,7 @@ function build(world) {
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  const graduate = standPerson(world, graduateStands);
+  const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } });
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: standing.flatMap(plan => glowsOutside(plan)) });
   const buses = life.show(world, kit.glass);
   let stands = false;
@@ -108,7 +108,7 @@ window.world = await createWorld({
   sky: { hour: views[0].hour, dayMinutes: 96 },
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
-  context: { far: 4200 },
+  context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew
   tells: true,
   ...{ houses: false, trees: false, lamps: false },
 });

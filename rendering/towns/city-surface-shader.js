@@ -320,9 +320,10 @@ export const cityColour = /* glsl */ `
       if (level && (${is('granite')} || ${is('stone')} || ${is('tile')})) cityRough = min(cityRough, 0.26 + 0.5 * wear + 0.16 * mid.r);
       // under a roof no rain runs down and no street splashes: chairs' backs rub a wall at their height, shoes kick its foot, hands touch it at the doors
       if (!level && vSeen.x > 0.0) {
-        float up = vSeen.x * ${INDOOR_REACH.toFixed(1)}, rubs = texture2D(uDetail, vec2(q.x * 0.7, q.y * 6.0) + own).r, worn = clamp(wear * 3.0, 0.0, 1.0);
-        float back = smoothstep(0.52, 0.64, up) * (1.0 - smoothstep(0.86, 1.02, up)), kicked = 1.0 - smoothstep(0.06, 0.34, up), touched = smoothstep(0.7, 1.0, up) * (1.0 - smoothstep(1.35, 1.9, up));
-        float marks = back * smoothstep(0.56, 0.78, rubs * 0.7 + mid.g * 0.3) * 0.34 + kicked * smoothstep(0.5, 0.8, rubs * 0.5 + mid.r * 0.5) * 0.42 + (touched * 0.1 + 0.05) * smoothstep(0.45, 0.75, broad.g);
+        float up = vSeen.x * ${INDOOR_REACH.toFixed(1)}, rubs = texture2D(uDetail, vec2(q.x * 0.55, q.y * 9.0) + own).r, often = smoothstep(0.5, 0.75, broad.b * 0.6 + mid.b * 0.4), worn = clamp(wear * 3.0, 0.0, 1.0);
+        float back = smoothstep(0.6, 0.76, up) * (1.0 - smoothstep(0.8, 0.98, up)), kicked = 1.0 - smoothstep(0.05, 0.36, up), touched = smoothstep(0.7, 1.0, up) * (1.0 - smoothstep(1.35, 1.9, up));
+        // thin strokes along the wall, many where one sits and few elsewhere, over a greyness that has no edge
+        float marks = back * (0.05 * often + smoothstep(0.66, 0.92, rubs * 0.8 + fine.g * 0.2) * (0.06 + 0.2 * often)) + kicked * (0.07 + smoothstep(0.6, 0.95, rubs * 0.65 + mid.r * 0.35) * 0.26) + (touched * 0.08 + 0.03) * smoothstep(0.45, 0.75, broad.g);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.135, 0.115), marks * worn * (1.0 - afar));
       }
     } else if (!level && vLN.y > -0.5) {

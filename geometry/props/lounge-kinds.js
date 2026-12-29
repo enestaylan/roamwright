@@ -1,11 +1,12 @@
 /**
- * The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, a bed of pebbles,
+ * The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, sound-absorbing panels, a bed of pebbles,
  * round seats of stone, still water in a basin.
  *
  * @level whole
  * @module
  */
 import { brimBasin, drumSeat } from './court-parts.js';
+import { paddedPanel } from './padded-panel.js';
 import { pebbleBed } from './pebble-bed.js';
 import { slatPanel } from './slat-parts.js';
 import { wovenChair } from './woven-seat.js';
@@ -24,6 +25,12 @@ export const LOUNGE = {
     title: 'Screen of slats',
     usual: { wide: 1.8, high: 2, broad: 0.06, deep: 0.06, gap: 0.09, board: null },
     recipe: { slats: { part: slatPanel } },
+  },
+  paddedPanel: {
+    takesRoom: ({ wide = 1.2, high = 1.2, thick = 0.05 }) => ({ wide, deep: thick, high, back: 0 }),
+    title: 'Padded panel on the wall of a hall',
+    bars: false,
+    recipe: { panel: { part: paddedPanel } },
   },
   pebbleBed: { title: 'Bed of pebbles', bars: false, recipe: { bed: { part: pebbleBed } } },
   drumSeat: { title: 'Seat of stone, round', recipe: { seat: { part: drumSeat } } },

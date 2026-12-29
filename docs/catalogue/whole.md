@@ -889,7 +889,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, devotion-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js, devotion-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -1527,7 +1527,7 @@ const jobs = personJobs(people);
 const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
 ```
 
-**Gives back:** The job, for `attachWorker`. It gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## Something dragged on a chain behind a horse, a cart or a person
 

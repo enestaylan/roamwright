@@ -19,11 +19,13 @@
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
+import { readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
-import { readStair } from './plan-stairs.js';
+import { frameOf, readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
 import { readLantern } from './lantern-roof.js';
 import { readRoofLights } from './roof-lights.js';
+import { inStair, toWalls } from './stair-well.js';
 
 /** What a room has that says nothing of it. */
 export const ROOM_STYLE = Object.freeze({
@@ -42,11 +44,12 @@ const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt
 /**
  * Reads a plan.
  *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `storeys`, `front`, `fronts`, `roof`, `style`.
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`.
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
- *   fronts: object[], stairs: object[], roof: object, base: number, top: number }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
+ *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
  *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
- *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`.
+ *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
+ *   (`stopsOf`).
  * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
  */
 export function readBuilding(plan) {
@@ -61,6 +64,10 @@ export function readBuilding(plan) {
   let level = 0;
   for (let i = 0; i < cellars; i++) level -= plan.storeys[i].height;
   const base = level,
+    names = plan.storeys.map((told, index) => String(told.name ?? index - cellars)),
+    shafts = (plan.lifts ?? []).map((told, index) =>
+      readLift(told, { index, names, who, outline, thick: style.thick, outer: plan.front?.thick }),
+    ),
     rooms = [],
     storeys = plan.storeys.map((told, index) => {
       const own = told.outline ? cleanOutline(told.outline) : outline,
@@ -77,7 +84,7 @@ export function readBuilding(plan) {
         };
       if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
       level += told.height;
-      storey.rooms = cutRooms(told.rooms, own, where).map(room => {
+      storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
         const { told: words } = room;
         return Object.assign(room, {
           ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
@@ -114,24 +121,6 @@ export function readBuilding(plan) {
   };
   for (const room of rooms) room.cell = cellOf(room);
 
-  const stairs = storeys.flatMap(storey =>
-    (storey.told.stairs ?? []).map(told => {
-      const stair = readStair(told, { storey, where: storey.where, style }),
-        room = storey.rooms.find(each => isIn(each, stair.middle)),
-        above = storeys[storey.index + 1]?.rooms.find(each => isIn(each, stair.middle));
-      if (!room) throw new RangeError(`${storey.where}: a stair stands outside every room, at ${stair.middle}`);
-      if (!above) throw new RangeError(`${storey.where}: a stair at ${stair.middle} has no storey over it to lead to`);
-      Object.assign(stair, { room: room.id, above: above.id });
-      // nothing else stands on it, nor where one sets foot on it or leaves it
-      room.taken.push(stair.keeps[0]);
-      above.taken.push(stair.keeps[1]);
-      if (!above.over) {
-        room.wells.push(stair);
-        above.holes.push(stair);
-      }
-      return stair;
-    }),
-  );
   storeys.forEach((storey, i) => {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
@@ -142,13 +131,41 @@ export function readBuilding(plan) {
     }
   });
   const outside = frontsOf({ storeys, front, fronts, cellars }),
-    { walls, doors } = wallsOf({ storeys, style, fronts: outside, who }),
-    cells = [...new Set(rooms.map(room => room.cell))].map(id => {
-      const own = rooms.filter(room => room.cell === id);
-      return { id, rooms: own, isSky: own[0].isSky, y0: own[0].y, y1: Math.max(...own.map(room => room.y + room.height)) };
-    });
+    { walls, doors } = wallsOf({ storeys, style, fronts: outside, who });
+  const stairs = storeys.flatMap(storey =>
+    (storey.told.stairs ?? []).map(told => {
+      const { where } = storey,
+        frame = told.round ? null : frameOf(told, where),
+        middle = told.round ?? inStair(frame, frame.along / 2, 0),
+        room = storey.rooms.find(each => isIn(each, middle)),
+        above = storeys[storey.index + 1]?.rooms.find(each => isIn(each, middle));
+      if (!room) throw new RangeError(`${where}: a stair stands outside every room, at ${middle}`);
+      if (!above) throw new RangeError(`${where}: a stair at ${middle} has no storey over it to lead to`);
+      const more = frame && toWalls(frame, { building: { walls }, below: room, above, doors, turns: Boolean(told.turns) }),
+        stair = Object.assign(readStair(told, { storey, where, style, more: more ?? undefined }), { room: room.id, above: above.id });
+      // nothing else stands on it, nor where one sets foot on it or leaves it
+      room.taken.push(stair.keeps[0]);
+      above.taken.push(stair.keeps[1]);
+      if (!above.over) {
+        room.wells.push(stair);
+        above.holes.push(stair);
+      }
+      return stair;
+    }),
+  );
+  const cells = [...new Set(rooms.map(room => room.cell))].map(id => {
+    const own = rooms.filter(room => room.cell === id);
+    return {
+      id,
+      rooms: own,
+      isSky: own[0].isSky,
+      y0: own[0].y,
+      y1: Math.max(...own.map(room => room.lantern?.top ?? room.y + room.height)),
+    };
+  });
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
+    lifts: stopsOf(shafts, { storeys, doors }),
     // over the storey that is on top
     roof: { ...ROOF, ...roof, ...(roof.parts === 'wings' && { parts: wingsOf(storeys.at(-1).outline) }) },
   };

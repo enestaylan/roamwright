@@ -6,6 +6,7 @@
  * import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
  *
  * noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
+ * noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
  * noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
  * ```
  *
@@ -65,6 +66,7 @@ export const noticeBoard = definePart(
     rim: [0.035, 0, 0.3, 'm'],
     glazed: [false], // behind panes that slide
     stands: [false], // on two posts out of doors
+    both: [false], // hung on both its sides, as one stands in the middle of a hall
     roofed: [false],
     roof: [0x6a3a2c],
     heading: [null], // the colour of a strip along its upper edge, for a name; null for none
@@ -93,6 +95,7 @@ export const noticeBoard = definePart(
         rim,
         glazed,
         stands,
+        both,
         roofed,
         roof,
         heading,
@@ -110,7 +113,8 @@ export const noticeBoard = definePart(
       strip = heading === null ? 0 : 0.12,
       [inWide, inHigh] = [wide - rim * 2, high - rim * 2 - strip],
       z = stands ? 0 : BACK / 2 + 0.005,
-      front = z + BACK / 2;
+      front = z + BACK / 2,
+      rimAt = both ? z : z + 0.012; // a frame seen from both sides stands out on both
     within(into, 'cloth', own, builder => {
       builder.box(0, up + rim * 0.5, z, wide - rim, high - rim, BACK, C(surface));
       if (strip) builder.box(0, up + high - rim - strip, front + 0.002, inWide, strip, 0.006, C(heading));
@@ -122,8 +126,8 @@ export const noticeBoard = definePart(
       for (const s of rim ? [-1, 1] : []) {
         const x = (s * (wide - rim)) / 2,
           y = up + high / 2 + (s * (high - rim)) / 2;
-        stick([x, up, z + 0.012], [x, up + high, z + 0.012], rim, BACK + 0.026, [1, 0, 0]);
-        stick([-wide / 2 + rim, y, z + 0.012], [wide / 2 - rim, y, z + 0.012], rim, BACK + 0.026, [0, 1, 0]);
+        stick([x, up, rimAt], [x, up + high, rimAt], rim, BACK + 0.026, [1, 0, 0]);
+        stick([-wide / 2 + rim, y, rimAt], [wide / 2 - rim, y, rimAt], rim, BACK + 0.026, [0, 1, 0]);
       }
       if (stands)
         for (const s of [-1, 1])
@@ -150,10 +154,11 @@ export const noticeBoard = definePart(
       });
     const sheets = [],
       unread = [...texts];
-    if (detail < 2)
+    for (const side of detail > 1 ? [] : both ? [1, -1] : [1])
       for (const { x, y, ...size } of pinned(inWide, inHigh, full, sizes, chance)) {
         const text = size.wide * size.high >= LEAST_NOTICE ? (unread.splice(Math.floor(chance() * unread.length), 1)[0] ?? null) : null;
-        const turned = standAt(own, [x, up + rim + y, front + 0.001 + 0.004 * chance()]).at;
+        const off = BACK / 2 + 0.001 + 0.004 * chance(),
+          turned = standAt(own, [side * x, up + rim + y, z + side * off], undefined, undefined, { turn: side < 0 ? Math.PI : 0 }).at;
         turned.multiply(
           turned
             .clone()

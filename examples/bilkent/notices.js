@@ -5,29 +5,44 @@
  */
 /** Seminars, exams and lost things, for the boards where physics and mathematics are taught. */
 export const SCIENCE = [
-  'Seminar\nKnots and what unties them\nWednesday 15.40\nroom Z04',
+  'Seminer\ndüğümler ve\nonları çözenler\nÇarşamba 15.40, Z04',
   'Ara sınav\nKalkülüs I\nCumartesi 10.00\nZ01 - Z04',
-  'Lab coats\nlast size M\nask at the porter',
-  'Problem of the week\nhow many squares\nin a 3 x 3 board?',
+  'Laboratuvar önlüğü\nson beden M\ndanışmaya sorunuz',
+  'Haftanın sorusu\n3 x 3 tahtada\nkaç kare var?',
   'Kayıp\nmavi termos\n2. kat, camın önü',
   'Study group\nlinear algebra\nTuesdays 18.00',
 ];
 /** Of any house. */
 export const COMMON = [
   'Satranç kulübü\nPerşembe 17.30\nherkese açık',
-  'Room to share\nten minutes on foot\nquiet, one cat',
+  'Ev arkadaşı aranıyor\nyürüyerek on dakika\nsessiz, bir kedi',
+  'Kayıp\ngri tek eldiven\nsol el',
+  'Halk oyunları\nyeni üyeler\nSalı 18.30',
+  'İkinci el kitap\nbirinci sınıf\nyarı fiyatına',
   'Bahar konseri\nöğrenci orkestrası\nCuma 20.00',
-  'Lost\none grey glove\nleft hand',
   'Yürüyüş\ngöl çevresi, 8 km\nPazar 9.00',
-  'Used books\nfirst year\nhalf price',
+  'Bağlama dersi\nsıfırdan başlayanlar\nÇarşamba 19.00',
+  'Fotoğraf gezisi\nkarda kampüs\nCumartesi 8.30',
   'Film night\nwith tea\nMonday 19.30',
+];
+/** What the posters on the walls of the corridors say, one to a sheet: most in Turkish. */
+export const POSTERS = [
+  'Bahar Şenliği\n9 - 12 Mayıs\nana meydan',
+  'Tiyatro kulübü\nYanlış Kapı\nCuma 20.30\nbüyük salon',
+  'Kariyer günleri\n14 - 15 Mart\nözgeçmişini getir',
+  'Kütüphane\nsınav haftası\nbütün gece açık',
+  'Oda müziği\nyaylı dörtlü\nPazar 16.00',
+  'Kitap takası\nbir getir\nbir götür',
+  'Dağcılık kulübü\ntanışma toplantısı\nPerşembe 18.00',
+  'Spring concert\nstudent orchestra\nFriday 20.00',
+  'Erasmus\ninformation day\nWednesday 12.40',
 ];
 /** Of a house where law is read. */
 export const LAW = [
   'Kurgusal duruşma\ntakım seçmeleri\nSalı 17.30\n1. kat',
-  'Reading group\ncontracts of sale\nThursday 16.40\nlaw library',
+  'Okuma grubu\nsatış sözleşmeleri\nPerşembe 16.40\nkitaplık',
   'Ara sınav\nborçlar hukuku\nCumartesi 10.00\nZ01 - Z03',
-  'Found\na thick green code\nfull of yellow slips\nask at the porter',
+  'Bulundu\nkalın yeşil bir kanun\nsarı kâğıtlarla dolu\ndanışmada',
   'Debate\nshould a robot sign?\nMonday 17.30',
 ];
 /** Beside rooms full of computers. */
@@ -42,7 +57,7 @@ export const HEALTH = [
   'Kan bağışı\nSalı 10.00 - 16.00\nkahvaltı edip geliniz',
   'Flu vaccine\nno appointment\nbring your card',
   'Bugün\nyedi bardak su\niçtiniz mi?',
-  'First aid course\ntwo Saturdays\nask at the desk',
+  'İlk yardım kursu\niki Cumartesi\ndanışmaya sorunuz',
   'Kayıp\nbir çift gözlük\namfi, son sıra',
 ];
 /** Of a house of economics and administration. */
