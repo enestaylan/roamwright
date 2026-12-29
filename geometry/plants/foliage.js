@@ -1,7 +1,14 @@
 /**
  * Plants as plain arrays: stems, sprays of leaves and other shapes gathered into one model that is then copied many times.
  *
+ * ```js
+ * const parts = shapeParts();
+ * addShape(parts, new THREE.ConeGeometry(0.1, 0.6, 5), new THREE.Matrix4(), (x, y, z, out) => out.splice(0, 3, 0.1, 0.2, 0.05), 1);
+ * const shape = partsGeometry(parts);
+ * ```
+ *
  * @level matter
+ * @need a small plant or shape of my own put together once and copied many times
  * @module
  */
 
@@ -25,7 +32,9 @@ const _tint = [0, 0, 0],
 function shapeParts() {
   return { p: [], n: [], c: [], l: [] };
 }
-// Adds a geometry to parts, placed by the transform matrix, each vertex coloured by tint(x, y, z, out) in its own space; leaf 1 for foliage.
+/**
+ * Adds a geometry to parts, placed by the transform matrix, each vertex coloured by tint(x, y, z, out) in its own space; leaf 1 for foliage.
+ */
 function addShape(parts, geometry, transform, tint, leaf) {
   const sourceGeometry = geometry.index ? geometry.toNonIndexed() : geometry,
     positions = sourceGeometry.attributes.position.array,
@@ -43,8 +52,10 @@ function addShape(parts, geometry, transform, tint, leaf) {
     parts.l.push(leaf);
   }
 }
-// Appends the parts `from` to `into`, placed by the transform matrix (a Matrix4: turned, moved, scaled), their colours and leaf
-// flags kept: so plants grown apart (shrubs of a hedge, stems of a clump) are set together into one model.
+/**
+ * Appends the parts `from` to `into`, placed by the transform matrix (a Matrix4: turned, moved, scaled), their colours and leaf
+ * flags kept: so plants grown apart (shrubs of a hedge, stems of a clump) are set together into one model.
+ */
 function addParts(into, from, transform) {
   _n3.getNormalMatrix(transform);
   for (let i = 0; i < from.p.length; i += 3) {

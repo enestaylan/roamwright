@@ -5,7 +5,12 @@
  * for a sheer face), reading the land's height just inland of each column for its top, and ending where the land falls low.
  * Worker-safe; deterministic for a seed.
  *
+ * ```js
+ * buildShoreCliff(into, [[0, 0], [60, 8], [120, 0]], { top: () => 18, water: 0 });
+ * ```
+ *
  * @level part
+ * @need a sea cliff all along a high coast, down into the water
  * @module
  */
 

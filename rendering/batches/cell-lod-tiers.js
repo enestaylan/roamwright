@@ -225,7 +225,7 @@ function chooseWholeCell(lod, at, limit) {
     }
     return true;
   }
-  if ((!place.hasFar && !place.hasImp) || (!at.nearShare && edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
+  if ((!place.hasFar && !place.hasImp) || (!(lod.view.sharesNear && at.nearShare) && edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
     // Entire cell is strictly within `near`.
     choice.near = limit;
     if (wasNear !== limit || choice.was !== MODE_NONE) {
@@ -295,7 +295,8 @@ function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = fal
     px = at.px,
     py = at.py,
     pz = at.pz,
-    { hNear, nearShare } = at,
+    { hNear } = at,
+    nearShare = view.sharesNear ? at.nearShare : null,
     hFar = at.hFar,
     hImp = at.hImp,
     tiers = at.tiers,

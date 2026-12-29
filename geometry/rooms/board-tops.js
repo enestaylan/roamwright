@@ -5,7 +5,13 @@
  * A face counts where its triangles lie level and side by side in the mesh and fill a rectangle or a round; planks laid beside
  * each other are one board. It reads the corners while the mesh still holds them, once.
  *
+ * ```js
+ * const tops = [];
+ * readTops(tops, worldGroup, { groundAt }); // each flat face at a table's height
+ * ```
+ *
  * @level part
+ * @need people who keep out of the tables and counters of a room without being told of each
  * @module
  */
 import { Matrix4, Vector3 } from 'three';

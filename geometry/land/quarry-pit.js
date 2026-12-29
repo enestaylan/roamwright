@@ -1,7 +1,14 @@
 /**
  * Bedded quarry benches fitted to the drawn ground, with openings into the wall. Worker-safe.
  *
+ * ```js
+ * const ground = (x, z) => (Math.hypot(x, z) < 29 ? 2 : Math.hypot(x, z) < 38 ? 8 : 14);
+ * const pit = { cx: 0, cz: 0, rx: 46, rz: 44, floor: 2, bench: 6, benches: 2, points: 128, ground, dust: () => [0.4, 0.35, 0.27], bed: 2, tones: [0xa99c84, 0xc0b193], capTone: 0xc5b69e, seed: 45 };
+ * await buildQuarryBenches(pit, into, null, { rng: mulberry32(15), breathe: async () => {} });
+ * ```
+ *
  * @level place
+ * @need an open quarry, its walls cut down in steps
  * @module
  */
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';

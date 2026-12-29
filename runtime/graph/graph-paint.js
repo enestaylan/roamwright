@@ -49,7 +49,10 @@ const PLACES_NAMES = ['width', 'height', 'places', 'radius', 'shown', 'look', 'f
  * @property {string} font The names' font, as CSS writes it, its size in pixels.
  */
 
-/** @type {Readonly<GraphLook>} The default look, on the default paper. */
+/**
+ * The default look, on the default paper.
+ * @type {Readonly<GraphLook>}
+ */
 export const GRAPH_LOOK = Object.freeze({
   link: PAGE_THEME.line,
   rim: PAGE_THEME.paper,

@@ -24,11 +24,12 @@
  */
 export function countVisits({ id, origin, world }) {
   if (!id) return '';
-  const told = JSON.stringify(world ? { content_group: world } : {}).replaceAll('<', '\\u003c');
+  const word = value => JSON.stringify(value).replaceAll('<', '\\u003c');
   return (
     `<script>if(!navigator.webdriver&&location.origin===${JSON.stringify(new URL(origin).origin)}){` +
     `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());` +
-    `gtag('config',${JSON.stringify(id)},${told});const t=document.createElement('script');t.async=true;` +
+    // (Google leaves the group out of the page view that `config` sends by itself)
+    `gtag('config',${word(id)},{send_page_view:false});gtag('event','page_view',${word(world ? { content_group: world } : {})});const t=document.createElement('script');t.async=true;` +
     `t.src='https://www.googletagmanager.com/gtag/js?id='+${JSON.stringify(encodeURIComponent(id))};document.head.appendChild(t)}</script>`
   );
 }

@@ -3,12 +3,12 @@
  * strews or lays, in place of the builder itself.
  *
  * ```js
- * import { keptSink } from 'roamwright/geometry/builder/kept-sink.js';
- *
- * strewBones(keptSink(builder, (x, z) => Math.abs(x) > 1.2), shapes, { count: 300, groundAt, random });
+ * const kept = keptSink(into, (x, z) => Math.abs(x) > 1.2); // a way 2.4 m wide stays free
+ * for (let i = -6; i < 6; i++) kept.add(geometry, [0.4, 0.38, 0.35], new THREE.Matrix4().makeTranslation(i / 2, 0.1, 0));
  * ```
  *
  * @level matter
+ * @need litter, bones or stones strewn everywhere but on the way people walk
  * @module
  */
 

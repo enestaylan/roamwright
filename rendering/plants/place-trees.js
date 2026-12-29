@@ -14,7 +14,6 @@ import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
-import { lodOf } from '../batches/cell-lod-cell.js';
 import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
@@ -137,9 +136,7 @@ export function standPlaceTrees(
   const { whole, light, seen, shade, leaves, most } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
     near = whole,
-    isThinned = true,
     cells = [];
-  const tellShares = () => cells.forEach(cell => (lodOf(cell).nearShare = isThinned ? (cell.nearShare ?? null) : null));
 
   // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
   function binsOf(numbers, tile, grown) {
@@ -188,7 +185,6 @@ export function standPlaceTrees(
     made.batch(stood, parent);
     cells = stood;
     lod = made;
-    tellShares();
     return stood.reduce((sum, { full }) => sum + full, 0);
   }
   const growing = grownKinds();
@@ -203,8 +199,7 @@ export function standPlaceTrees(
     ready: standAll(),
     setReach(times) {
       const farther = Math.max(1, times);
-      isThinned = farther === 1;
-      tellShares();
+      looks.sharesNear = farther === 1;
       near = Math.max(whole, Math.min(leaves, whole * farther));
       looks.farDistance = Math.max(light, Math.min(seen, light * farther));
     },

@@ -197,6 +197,7 @@ export function createCellLod(options = {}) {
       impMax: 0,
       impLensBoost: 1,
       light: null,
+      sharesNear: true,
       changed: false,
     },
     place: {
@@ -264,6 +265,7 @@ export function createCellLod(options = {}) {
    *   is drawn: a compact level of detail then leaves out of it the cells whose shade falls nowhere in view.
    * @param {{ x: number, y: number, z: number } | null} [updateOptions.shadowMiddle] The middle of that map's box; the eye where it is
    *   not given.
+   * @param {boolean} [updateOptions.sharesNear=true] Whether a copy hands over at its cell's `nearShare` of the distance; false keeps every one near all the way.
    * @param {number} [updateOptions.frustumMargin] Degrees added to `camera.fov` for frustum culling (defaults to `options.frustumMargin`).
    * @param {number} [updateOptions.frustumPad] Default sphere padding radius in metres for frustum culling (defaults to `options.frustumPad`).
    */
@@ -287,6 +289,7 @@ export function createCellLod(options = {}) {
     view.rangeScale = rangeScale;
     view.changed = false;
     view.light = updateOptions?.lightDirection ?? null;
+    view.sharesNear = updateOptions?.sharesNear ?? true;
     lod.nearShade.aim(lod.frustum.shadowRange, { x: cx, y: cy ?? 0, z: cz }, view.light, updateOptions?.shadowMiddle);
     view.farToImp = updateOptions?.farDistance ?? distance * lod.farDistanceShare;
     view.impMax = updateOptions?.impostorDistance ?? distance * lod.impostorDistanceShare;

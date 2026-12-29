@@ -4,7 +4,12 @@
  * varnish streaks, dusty crowns and surrounding talus aprons with fallen blocks.
  * Pure geometry assembly into a `GB` builder; worker-safe.
  *
+ * ```js
+ * buildOutcrop(into, groundAt, { x: 4, z: -6, rx: 8, rz: 7, h: 12, beds: 3, seed: 7 });
+ * ```
+ *
  * @level part
+ * @need a tor, a butte or a sea stack worn by the wind
  * @module
  */
 

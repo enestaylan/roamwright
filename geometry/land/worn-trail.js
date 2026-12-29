@@ -1,7 +1,13 @@
 /**
  * A footpath as feet have worn it: where its tread wanders and how broad it is.
  *
+ * ```js
+ * const [tread] = trailTreads([{ pts: [[0, 0], [40, 6], [90, 0]], w: 3, foot: true }]);
+ * const share = wornTrailWidth(12); // of `tread.w`, twelve metres along it
+ * ```
+ *
  * @level matter
+ * @need a footpath that wanders and narrows as feet have worn it
  * @module
  */
 

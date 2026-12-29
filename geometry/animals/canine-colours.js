@@ -12,7 +12,10 @@ import { BODY, POINTS, UNDER } from './coat-shares.js';
 import { COAT_FAR, LONG_COAT_FAR } from './coat-tags.js';
 import { C } from '../builder/primitives.js';
 
-/** The colours of a canine that are the same on every breed, linear, and the tags its skin is marked with. */
+/**
+ * The colours of a canine that are the same on every breed, linear: nose, lip, mouth, tongue, bare hide, a scar's welt, white and grey hair, sinew;
+ * and the tags its skin is marked with.
+ */
 const GAIN = 1.25, // a coat's colour is given as it looks; in the sun's exposure it needs this much to keep its form
   NOSE = [0.013, 0.012, 0.013],
   LIP = [0.016, 0.013, 0.013],

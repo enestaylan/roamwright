@@ -4,7 +4,14 @@
  * and, but for the painting, bars the way as far as it reaches. They stand apart from the room kit, so that only a room that
  * wants one loads it.
  *
+ * ```js
+ * const kit = createRoomKit(),
+ *   { altar } = createRoomChamber({ kit });
+ * altar(room, 0, -2, { width: 1.8, depth: 0.8, height: 1 });
+ * ```
+ *
  * @level place
+ * @need an altar with candles, a painting on a wall or a bar with its shelves
  * @module
  */
 

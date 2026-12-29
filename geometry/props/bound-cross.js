@@ -2,7 +2,13 @@
  * A cross of whole trunks (`boundCross`), an upright and a crossbeam each of several hewn timbers bound side by side, lashed
  * where they meet, and the great spike that holds a body on it (`forgedSpike`). Pure geometry, worker-safe.
  *
+ * ```js
+ * const { face, beam } = boundCross(into, { seed: 4 });
+ * forgedSpike(into, [0.6, beam, face + 0.3], [0.6, beam, face - 0.2]); // from its head to its point
+ * ```
+ *
  * @level part
+ * @need a great cross of lashed timbers with the spike that is driven through it
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

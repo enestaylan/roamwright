@@ -38,7 +38,7 @@ const DEGREE = 180 / Math.PI,
     pit: [0, -87, 98, 0, 0, 1], // the hollow between lip and chin
     pogonion: [0, -105, 96, 0, 0, 1], // the chin where it stands out furthest
   },
-  // and those that lie where others are drawn: the eyes, and where the lips meet
+  /** Where each place on a head is that a measure is taken at: those on the skin, and those drawn elsewhere: the eyes, and where the lips meet. */
   MARK = {
     pupil: EYE.at,
     inner: EYE.inner,

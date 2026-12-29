@@ -3,7 +3,12 @@
  * bay's spacing, each pier a solid. Laid along one axis of a town pass's frame (`u` across, `v` along, placed at (u, y, -v)),
  * the channel level and the piers standing from below the ground to its bed. Worker-safe.
  *
+ * ```js
+ * conduitRun({ stone: into, Y: groundAt, solid() {} }, mulberry32(4), { u0: -20, v0: 4, u1: 20, v1: 4, level: 6 });
+ * ```
+ *
  * @level part
+ * @need an old water channel on piers, run dry
  * @module
  */
 

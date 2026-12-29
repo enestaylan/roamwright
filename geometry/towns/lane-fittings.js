@@ -3,7 +3,15 @@
  * its name; both open to the way the thing looks. {@link lookingAt} turns any
  * fitting to a place.
  *
+ * ```js
+ * import { lookingAt } from 'roamwright/geometry/towns/lane-fittings.js';
+ * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ *
+ * buildFitting(faces, lookingAt({ kind: 'binNiche', x: 4, z: 2, y: 0, to: [0, 0] })); // open to the street at `to`
+ * ```
+ *
  * @level part
+ * @need a niche for bins, a roof over parked cars or a kiosk at the edge of a quiet street, and any of a street's things turned to a place
  * @module
  */
 import { SIDE, SURFACE } from '../builder/city-surface.js';
