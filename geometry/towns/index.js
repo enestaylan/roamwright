@@ -195,7 +195,15 @@ export { LENS_RADIUS, signalLenses, lampLight, bicycleStands, signalPosts } from
 export { CART_FORMS } from './cart-forms.js';
 export { FOOD_PICTURES, layFoodPicture } from './food-pictures.js';
 export { buildStreetCart } from './street-cart.js';
-export { SKYLINE_STYLES, planSkyline } from './skyline.js';
+export { clearGround } from './clear-ground.js';
+export { tableGroups, tableGuests } from './table-groups.js';
+export { atCart, waitingLine } from './who-waits.js';
+export { fingerPiers } from './finger-piers.js';
+export { buildPlainHouse } from './city-plain.js';
+export { prismsOf } from './city-prisms.js';
+export { massesOf } from './tower-masses.js';
+export { planSkyline } from './skyline.js';
+export { TOWER_STYLES, towerStyle } from './tower-styles.js';
 export { footWays, mapCrossings } from './foot-ways.js';
 export { placeThings, doorsteps, DOORSTEP_KINDS } from './quarter-things.js';
 export { STAND_SIDES, stepStand } from './step-stand.js';

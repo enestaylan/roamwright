@@ -500,6 +500,7 @@ export async function createWorld(options = {}) {
         camera,
         canvas,
         groundAt: land.groundAt,
+        solids: spaces.solids,
         visitor: world.visitor,
         host,
         ...(sky?.setHour && { setHour: sky.setHour }),

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Matrix4, PerspectiveCamera } from 'three';
+import { Matrix4, MeshBasicMaterial, PerspectiveCamera } from 'three';
 
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
+import { drawAround } from '../rendering/premises/drawn-around.js';
 import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
@@ -243,4 +244,21 @@ test('a court dug down along a house: the land stays, walls hold it, and one goe
   const faces = new CityFaces();
   build(faces, new CityFaces());
   assert.ok(faces.faces > 10);
+});
+
+test('what stands outside a house is built as it is told, also where the house dresses its rooms', async () => {
+  const building = readBuilding({
+      ...{ name: 'dressed', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], style: { dressing: 'today' } }, // prettier-ignore
+      storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+    }),
+    stuff = new MeshBasicMaterial(),
+    drawn = drawAround({
+      ...{ building, around: { things: [{ thing: 'bench', places: [[6, 10]] }] }, matrix: new Matrix4() },
+      kit: { outside: stuff, clear: stuff, inside: new Proxy({}, { get: () => stuff }) },
+      yieldFrame: async () => {},
+    });
+  let bars = [];
+  await drawn.stands(solids => (bars = solids));
+  assert.ok(drawn.group.children.length > 0 && bars.length > 0);
+  drawn.dispose();
 });

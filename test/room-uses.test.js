@@ -49,7 +49,7 @@ test('who sits in a class or at the computers faces the board', () => {
       seats = placed.filter(({ thing }) => thing === seat);
     assert.ok(seats.length > 8 && placed.some(({ thing, z }) => thing === 'rollScreen' && z < -3.5));
     assert.ok(
-      seats.every(({ yaw }) => Math.cos(yaw) < -0.99),
+      seats.every(({ yaw }) => Math.cos(yaw) < -0.85), // pushed back askew, but none turned away
       `${use}: every seat looks to the back wall`,
     );
   }
@@ -115,4 +115,27 @@ test('a use, a kind and a style of a world of its own', () => {
   assert.equal(flames.length, 1);
   assert.ok(flames[0][1] > 0.95 && flames[0][1] < 1.1);
   assert.throws(() => furnishRoom(room, 'crypt', ROOM), /There is no use "crypt"/);
+});
+
+test('a table keeps what was left on it and chairs stand as people got up from them, no two rooms alike', () => {
+  const left = { many: 3, of: [['mug'], ['book']] },
+    use = [
+      { thing: 'table', along: [0.5, 0.35], left, seats: 'chair', askew: 1 },
+      { thing: 'chair', against: 'left', along: 0.5, askew: 1 },
+    ],
+    standing = seed => furnishRoom(startRoom(`left ${seed}`, { x: 0, z: 0 }), use, { ...ROOM, seed }).placed,
+    turns = placed => placed.filter(({ thing }) => thing === 'chair').map(({ yaw }) => yaw % (Math.PI / 2));
+  const [one, other] = [standing(1), standing(2)];
+  assert.ok(one.some(({ thing }) => ['mug', 'book'].includes(thing)));
+  assert.ok(
+    turns(one).every(turn => Math.abs(turn) > 1e-4),
+    'none square to the wall',
+  );
+  assert.notDeepEqual(turns(one), turns(other));
+  const set = furnishRoom(
+    startRoom('set', { x: 0, z: 0 }),
+    use.map(row => ({ ...row, askew: 0, left: undefined })),
+    ROOM,
+  ).placed;
+  assert.ok(turns(set).every(turn => Math.abs(turn) < 1e-9 || Math.abs(Math.abs(turn) - Math.PI / 2) < 1e-9));
 });

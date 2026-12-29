@@ -11,7 +11,10 @@
  */
 import { drawnToFace, drawnToSides } from './face-depths.js';
 import { createCreatureField } from '../bodies/creature-field.js';
+import { MIDDLING, inHead, neckParts } from './neck-form.js';
 
+/** Where the middle of the sculpted head stands in a person, metres: its height, and how far forward. */
+const HEAD_AT = [1.665, -0.001];
 /** The ball of each eye, and the lids that lie over it. */
 const EYE = {
   at: [31.5, 0, 72],
@@ -77,44 +80,8 @@ const PARTS = [
   { ball: [0, -62, 48], r: [40, 48, 40], k: 16 },
   // the temples' hollow behind the brow's outer edge
   { ball: [87, 22, 58], r: [18, 27, 26], k: 22, cut: true },
-  // the neck: a column that leans forward from the shoulders, the straps from behind the ear to the breastbone, the slope to the
-  // shoulders behind
-  {
-    muscle: [
-      [13, -58, -20, 40],
-      [14, -125, -30, 41.5],
-      [10, -205, -46, 45],
-    ],
-    k: 16,
-  },
-  {
-    muscle: [
-      [48, -44, -35, 8],
-      [42.5, -92, -19, 9],
-      [31, -146, 6, 9.5],
-      [12, -201, 15, 7],
-    ],
-    k: 22,
-  },
-  {
-    muscle: [
-      [18, -78, -60, 14],
-      [24, -150, -68, 18],
-      [31, -232, -72, 23],
-    ],
-    k: 34,
-  },
-  { ball: [0, -203, 27], r: [9, 13, 12], k: 14, cut: true }, // the hollow between the collarbones
-  // the windpipe and the voice box
-  {
-    muscle: [
-      [0, -122, 23, 20],
-      [0, -140, 17, 19],
-      [0, -162, 3, 17],
-      [0, -205, -10, 14],
-    ],
-    k: 26,
-  },
+  // the column of the neck: what a head's skin is spread over there before it is laid on its body's own neck (neck-join.js)
+  ...inHead(neckParts(MIDDLING[0], 1, false), HEAD_AT),
   // the jaw: from its hinge down the ramus to the angle, along the body to the chin
   {
     muscle: [
@@ -305,4 +272,4 @@ const PARTS = [
  */
 const headForm = drawnToFace(drawnToSides(createCreatureField(PARTS)));
 
-export { BROW, EYE, LOWER_LIP, NOSTRIL, SEAM, UPPER_LIP, WING, headForm };
+export { BROW, EYE, HEAD_AT, LOWER_LIP, NOSTRIL, SEAM, UPPER_LIP, WING, headForm };

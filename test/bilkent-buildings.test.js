@@ -7,7 +7,7 @@ import test from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
-import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { fitRoom, isFitted } from '../geometry/premises/room-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
@@ -27,7 +27,7 @@ function raise(plan) {
     fitted = building.cells.flatMap(cell => {
       const floors = cell.isSky ? new Map(cell.rooms.map(room => [room.id, room.parts])) : buildCell(building, cell).floors;
       return cell.rooms
-        .filter(({ told: { use, things, hall } }) => use || things || hall)
+        .filter(room => isFitted(building, room))
         .flatMap(room => fitRoom(building, room, floors.get(room.id), { detail: 2 }).solids);
     });
   return { building, field: createPrismField([...buildingSolids(building), ...fitted]) };

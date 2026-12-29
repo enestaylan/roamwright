@@ -3,7 +3,17 @@
  * hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. {@link planFittings} says what stands where, {@link buildFitting} makes it
  * of faces. Worker-safe.
  *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ *
+ * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
+ * ```
+ *
  * @level place
+ * @need a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
  * @module
  */
 
@@ -17,6 +27,7 @@ import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, 
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { SQUARE_FITTINGS } from './square-fittings.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 
@@ -40,7 +51,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol` or `stop`, with what `buildTableSet`, `buildParasol` or `buildStop`
- *   take besides.
+ *   take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -383,6 +394,7 @@ function pit(faces, { pick }) {
 }
 
 const BUILDERS = {
+  ...SQUARE_FITTINGS,
   lid,
   gully,
   litter,

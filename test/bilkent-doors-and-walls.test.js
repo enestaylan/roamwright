@@ -13,7 +13,7 @@ import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { DOOR_STUFFS, hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
-import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { fitRoom, isFitted } from '../geometry/premises/room-fittings.js';
 import { furnishRows } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -37,7 +37,7 @@ function visit(plan, around) {
     furniture = building.cells.flatMap(cell => {
       const floors = cell.isSky ? new Map(cell.rooms.map(room => [room.id, room.parts])) : buildCell(building, cell).floors;
       return cell.rooms
-        .filter(({ told: { use, things, hall } }) => use || things || hall)
+        .filter(room => isFitted(building, room))
         .flatMap(room => fitRoom(building, room, floors.get(room.id), { detail: 2 }).solids);
     }),
     field = createPrismField([...buildingSolids(building), ...layAround(building, around).solids, ...furniture]),
@@ -51,6 +51,14 @@ function visit(plan, around) {
   spaces.solids.add(field);
   return { building, field, land, actor };
 }
+
+// Whether a place lies on one of the bridges that lead away from the house.
+const onBridge = ({ bridges = [] }, [x, z]) =>
+  bridges.some(({ from: [ax, az], to: [bx, bz], wide = 2.4 }) => {
+    const [dx, dz] = [bx - ax, bz - az],
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - ax - dx * share, z - az - dz * share) < wide / 2 + 0.3;
+  });
 
 // Goes straight for a point, round with `turning` where that is a door that revolves; whether it came there.
 function goTo({ player, input, update }, [x, z], { fly = false, turning, seconds = 6 } = {}) {
@@ -117,17 +125,25 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
 
     test(`${plan.name}: its outer walls hold whoever runs or flies at them`, () => {
       const { building, land, actor } = visit(plan, around),
-        { fronts, storeys, doors, outline, rooms } = building,
+        { fronts, storeys, doors, outline, rooms, walls } = building,
         faults = [];
       let tries = 0;
-      for (const { from, to, length, number } of fronts) {
+      for (const front of fronts) {
+        const { from, to, length, number } = front;
         const [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
         for (let along = 0.5; along < length; along += APART) {
           const [x, z] = [from[0] + ax * along, from[1] + az * along],
             start = [x - az * RUN, z + ax * RUN];
-          if (insidePolygon(outline, ...start) || doors.some(door => door.isOuter && Math.hypot(door.x - x, door.z - z) < 4)) continue;
+          if (onBridge(around, start)) continue; // it would run along within
+          if (
+            [0.4, 1].some(share => insidePolygon(outline, x - az * RUN * share, z + ax * RUN * share)) ||
+            doors.some(door => door.isOuter && Math.hypot(door.x - x, door.z - z) < 4)
+          )
+            continue;
           for (const { y, outline: own } of storeys) {
             if (!insidePolygon(own, x + az * 0.6, z - ax * 0.6)) continue; // this storey stands back from there
+            // or has no wall there, but rises over another part of the house
+            if (!walls.some(wall => wall.front === front && wall.y === y && along >= wall.u0 && along <= wall.u0 + wall.length)) continue;
             const isOpen = rooms.some(
               room => room.y === y && room.isSky && room.parts.some(part => insidePolygon(part, x + az * 0.6, z - ax * 0.6)),
             );

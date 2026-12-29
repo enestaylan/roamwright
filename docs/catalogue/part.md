@@ -270,6 +270,19 @@ const { flame } = coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.09, count: 
 coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false }); // some have burnt out
 ```
 
+## A bed of flowers at a tree's foot, in a park, a square or a front garden
+
+`flowerBed` of `geometry/plants/flower-bed.js`. Bedding flowers: low plants set close over a piece of ground, each a tuft of leaves with its blossoms over it, for the foot of a tree, a bed or a tub.
+
+```js
+import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
+
+// a ring of red ones round a trunk
+const { position, normal, color, index } = flowerBed({ points: roundOutline(0, 0, 1), hollow: { x: 0, z: 0, r: 0.3 }, groundAt: () => 0, blossoms: [0xb3202a] });
+```
+
+**Gives back:** One mesh, seen from both sides, its colours linear; `count` plants.
+
 ## A bed of planks on an axle, with sides, to make a cart of my own
 
 `axle` of `geometry/vehicles/cart-frame.js`. What a cart or a wagon stands and is loaded on: its axles, the frame that holds them together, the bed of planks, and the sides round it. Worker-safe.
@@ -377,6 +390,19 @@ import { blanketOver } from 'roamwright/geometry/props/blanket-over.js';
 const bed = new GeometryBuilder();
 blanketOver(bed); // over one who sleeps, their feet to +z
 blanketOver(bed, { long: 1.5, over: [[0, -0.3, 0.5, 0.7, 0.2], [0.1, 0.35, 0.4, 0.5, 0.16]] }); // over two packs
+```
+
+## A blind for a window: a roller, slats or upright strips
+
+`windowBlind` of `geometry/props/window-blind.js`. What is drawn before a window of today: a cloth on a roller, level slats that tilt, or strips that hang side by side.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { windowBlind } from 'roamwright/geometry/props/window-blind.js';
+
+windowBlind(new GeometryBuilder(), { wide: 1.2, high: 1.5, drawn: 0.4 }); // a cloth, let down less than half
+windowBlind(new GeometryBuilder(), { wide: 1.2, high: 1.5, make: 'slats', tilt: 0.6, color: 0x9a7650 }); // of wood, half open
+windowBlind(new GeometryBuilder(), { wide: 2.4, high: 2.2, make: 'strips', drawn: 0.5, tilt: 1.2 }); // pushed to one side
 ```
 
 ## A board game with cups and stones, a pile of counters or coins, or a playing card with a picture on it
@@ -1690,6 +1716,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
 
+## A drain across a square, a gully's cover or a manhole in paving
+
+`slotDrain` of `geometry/ground/drains.js`. What lies flush in paving: a drain with its slot along pale slabs, a round or a square cover of iron. Areas for `layGround`, laid over what is there.
+
+```js
+import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface: 'flags', colour: 0x9a948b };
+layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
+```
+
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A drainpipe, a ventilation unit or a vent for a large house of today
 
 `downPipe` of `geometry/props/facade-parts.js`. What a house of today has on its outer walls and its roof: the pipe that brings the rain down, the case that airs its rooms, the hood over a shaft.
@@ -1706,13 +1746,14 @@ ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
 
-`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster. What is on it comes from its seed, so a wall of them has no two alike.
+`drawnSheet` of `geometry/props/drawn-sheet.js`. A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill against a sky, a poster, a notice that can be read. What is on it comes from its seed, so a wall of them has no two alike.
 
 ```js
 import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
 
 drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
 drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
 ```
 
 ## A drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches
@@ -2872,6 +2913,25 @@ import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
 tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
 ```
 
+## A house among others of which only the entrance hall is worth walking into
+
+`hallOnlyPlan` of `geometry/premises/hall-only-plan.js`. The plan of a house whose entrance hall is all one may walk into: its other rooms are there behind their windows, and the doors to them are shut. Worker-safe.
+
+```js
+import { hallOnlyPlan } from 'roamwright/geometry/premises/hall-only-plan.js';
+
+const plan = hallOnlyPlan({
+  name: 'laboratory',
+  at: [30, -12],
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]],
+  storeys: [4.2, 3.6, 3.6],
+  hall: [6, null, 12, 5],
+  door: { at: [9, 0], wide: 1.8, leaves: 2 },
+}); // as `readBuilding` takes it
+```
+
+**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+
 ## A house raised while somebody walks by, with no frame lost to it
 
 `createPreShow` of `rendering/loading/pre-show.js`. Paced GPU pre-upload and shadow-reveal helpers for hidden or newly arriving subtrees.
@@ -3793,6 +3853,26 @@ prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
 
+## A path from every door to the next way, and steps as broad as the place between two lawns
+
+`leadToWays` of `geometry/ground/fitted-ways.js`. Ways fitted to what stands round them: from the foot of a door's steps to the next way there is, past the houses between; and steps, a gate or a bridge as broad as the gap they stand in. A map draws the lines of paths and knows neither. Worker-safe.
+
+```js
+import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+
+const { paths, ways } = leadToWays({
+  doors: [{ x: 6, z: 8, nx: 0, nz: 1, width: 2 }], // where, and the way out of it
+  ways: [{ line: [[-20, 20], [40, 20]], width: 3 }],
+  houses: [[[0, 0], [0, 8], [12, 8], [12, 0]]],
+});
+paths[0].line; // [[6, 8], [6, 11], [6, 20]]; `ways[0].line` has that last point too, so that `gradeWays` joins the two
+
+const beds = [[[-9, 0], [-9, 9], [-4, 9], [-4, 0]], [[5, 0], [5, 9], [9, 9], [9, 0]]];
+fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[0.5, 3], [0.5, 5]], width: 9 }
+```
+
+**Gives back:** The new paths, each with the numbers of its door and of the way it comes to; and the ways as they were, with a point where a path meets them. A door that stands on a way already, or finds none, has no path. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## A pedal cab, a rickshaw or a carrier's tricycle
 
 `cabBench` of `geometry/vehicles/pedal-cab.js`. What a cab that is pedalled is made of, as parts on the `inside` of a `chassis` with one wheel ahead and two behind: `pedalFrame`, the tubes, fork, bars, saddle and cranks its driver sits on, and `cabBench`, a bench for two with its mudguards and, over it, a folding hood. With a box for goods in the bench's place it is a carrier's tricycle. Worker-safe.
@@ -4095,7 +4175,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -4271,6 +4351,21 @@ flatBridge(into, { aside: -55, ahead: 14, turn: Math.PI / 2, long: 28, span: 20 
 pierBridge(into, { aside: 40, up: 6, long: 30, climbs: 1.5, piers: [-6, 6] }); // over a dry moat
 embankment(into, { line: [[-60, 0], [-50, 1], [-40, 0], [-30, 0]] });
 ```
+
+## A queue, or people at a stall
+
+`waitingLine` of `geometry/towns/who-waits.js`. Who stands waiting in a street: a queue along a line, where some talk to the next and some look at their phones; the one who sells at a cart and those who buy. Places for `fillCityStreets` (`seats` of its walkers). Worker-safe.
+
+```js
+import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
+
+const staying = [
+  ...waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // before a ticket booth at 0, 0, once round
+  ...atCart({ x: 8, z: 3, yaw: 0.4 }),
+];
+```
+
+**Gives back:** `x`, `z`, `yaw`, `role`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 
@@ -5071,6 +5166,22 @@ const [wall, cap] = [[0.42, 0.34, 0.24], [0.3, 0.24, 0.17]];
 galleryParts({ x: 0, z: 0, w: 4, h: 2.4, d: 3, cap }, wall, (x, y, z, w, h, d, colour) => into.box(x, y, z, w, h, d, colour));
 ```
 
+## A smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
+
+`ceilingHead` of `geometry/props/service-parts.js`. The small services of a house of today, under its ceilings and along its walls: what warns of smoke, watches or carries the network, grilles for the air, the duct that wires run in, the unit that cools a room, and the bin by the door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
+
+ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
+ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
+airUnit(new GeometryBuilder(), {});
+wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
+```
+
 ## A smooth face of rock before a land's own steep wall
 
 `rolledWall` of `geometry/land/kept-wall.js`. The wall of a height field's own ground, as a rock face laid before it stands where that wall is kept: rolled smooth. The triangles of a sheer wall that runs aslant of its grid stand in teeth, each as wide as a cell; a face that followed them would be toothed too, and one laid clear of them would bury what is built on the wall. So it lies on the foremost of them and bows only a little into the gaps between, as a great wheel rolled along the wall would. Whatever is set on such a wall is seated by the same ground. Plain arithmetic, the same on a page and in a worker.
@@ -5152,6 +5263,23 @@ onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 
 ```
 
 **Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
+## A square, a court or a walk on a slope, paved from steps to steps in level terraces
+
+`steppedPaving` of `geometry/ground/stepped-paving.js`. The height of a broad paving with steps in it: it meets what lies round it, both ends of every flight and the sill of every door, and runs smoothly from one to the other, without the bumps of the land under it. Worker-safe.
+
+```js
+import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
+
+// a yard that falls by one flight; `grade` goes among the `grades` of `layGround`, before the landings of its steps
+const grade = steppedPaving({
+  points: [[0, 0], [0, 30], [20, 30], [20, 0]],
+  heightAt: (x, z) => z * -0.05,
+  flights: [{ from: [10, 14], to: [10, 16], width: 6, y0: -0.4, y1: -1.2 }],
+});
+```
+
+**Gives back:** A grade for `layGround` and `workedHeights`. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
@@ -5979,6 +6107,19 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
+## A wall under ivy or creeper
+
+`wallCreeper` of `geometry/props/wall-creeper.js`. A creeper that covers a wall: its stems fork up from a foot, and over them its leaves lie like slates, thick in the middle and thin at the rim.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { wallCreeper } from 'roamwright/geometry/props/wall-creeper.js';
+
+const green = new GeometryBuilder();
+wallCreeper(green, { wide: 5, high: 9, top: 0.3 }); // a green cone up the end wall of a house
+wallCreeper(green, { wide: 8, high: 3, top: 1, leaf: [0x8a2f22, 0xa4452a] }); // a whole low wall, red in October
+```
+
 ## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
 
 `piercedWall` of `geometry/props/hall-parts.js`. What gives a hall of several storeys its shape: a wall with openings in tiers, their heads round, pointed, flat or a shallow bow; a skylight over it, round like a barrel or pitched; and the edge of a gallery or a stair, a solid parapet, rails, bars or glass, along any line. Stations, arcades, stores, cloisters, palm houses and schools are made of these.
@@ -6383,6 +6524,19 @@ const camp = new GeometryBuilder();
 const { skein } = mangonelFrame(camp, { long: 3.2, wide: 1.2 });
 throwingArm(camp, { at: skein.at, fits: skein, cup: true });
 ```
+
+## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
+
+`studyTables` of `geometry/rooms/furniture-groups.js`. Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+
+```js
+import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+
+const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
+```
+
+**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
 
@@ -6918,6 +7072,21 @@ chainHeap(new GeometryBuilder(), { wide: 2.2, deep: 1, high: 0.5 }); // as long 
 chainHeap(new GeometryBuilder(), { wide: 0.7, deep: 0.6, high: 0.2, strands: 6, link: 0.07 }); // what an ox was tied with
 ```
 
+## Chairs and tables that stand on their floor and do not float over it
+
+`footShades` of `rendering/shadows/foot-shades.js`. The soft dark on a floor under furniture that no sun and no baked light is fine enough to show: a field under each thing, as broad as the thing, that fades out round it, fainter the higher its underside is. One mesh for a whole room.
+
+```js
+import * as THREE from 'three';
+import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+
+const room = new THREE.Group();
+const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
+if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
+```
+
+**Gives back:** With four numbers to a colour, the last its strength; null where nothing casts any.
+
 ## Clothes with nobody in them, or on a body of my own
 
 `clothes` of `geometry/people/garment-part.js`. Clothes by themselves, cut and hung as those of the engine's people are: one garment, or all that somebody wears, one thing over another. For a stand in a shop, a scarecrow, a doll, a statue, or a body of your own.
@@ -7251,6 +7420,23 @@ const sheet = createLandSheet({ x0: -640, z0: -640, spacing: 10, stride: 129, ce
 bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.sin(x / 90)));
 bakeSheetNormals(sheet);
 ```
+
+## Fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+
+`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+
+```js
+import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
+
+const { things, films } = strewPaving({
+  groundAt: () => 0,
+  leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
+  kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+  trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
+});
+```
+
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
 
 ## Far fields, some green and some ripe, as the colours of a plain
 
@@ -8136,7 +8322,7 @@ const sight = createRoomSight(readBuilding({
 sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's projection times its view; a Set of the numbers of the cells that are seen
 ```
 
-**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), and which doors are shut and not seen through; its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
+**Gives back:** `look` takes the eye in the plan's frame, the matrix from that frame to the picture (sixteen numbers, column by column), how far off a window is still looked through from outside (40 metres), which doors are shut and not seen through, and which are closed and seen through only by the pane in their leaves (`look.peep`); its set is its own and changes with the next look. `cellAt` is the cell a point is in, null out of doors. `next` has the cells beside each, `wide` those of them that lie behind an open side.
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -8327,6 +8513,19 @@ import { flotsam } from 'roamwright/geometry/props/flotsam-parts.js';
 flotsam(into, { wide: 40, deep: 26, count: 120 }); // after a wreck, on open water
 flotsam(into, { wide: 12, deep: 80, count: 300, along: 0, strays: 0.5, keeps: (x) => Math.abs(x) > 3 }); // down both sides of a channel
 ```
+
+## Posts, people or trees at even or uneven steps along a line
+
+`placesAlong` of `math/plane/along-line.js`. Places along a drawn line, one after another: posts on a kerb, people in a queue. Free of three.
+
+```js
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
+
+placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
+placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
+```
+
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## Quality for phone and desk that fits itself to the device
 
@@ -9166,6 +9365,20 @@ treading.stand(); // the film is over
 
 **Gives back:** `watch` presses it under those of the `cast` on stage and before the lens that looks at `look`, each frame anew; `stand` lets it rise again. `walk`, once a frame before anyone is moved, lets what was trodden rise a little and treads it under a `walker`; `tread` for all others.
 
+## The back and the roof of a large house that do not look new from the box
+
+`serviceRows` of `geometry/premises/front-services.js`. What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { serviceRows } from 'roamwright/geometry/premises/front-services.js';
+
+const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
+const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+```
+
+**Gives back:** Rows as a room's `things`, heights over the ground floor.
+
 ## The bed of a dried sea, its old shorelines, salt pans and dunes
 
 `createDryBasin` of `geometry/land/land-dry-basin.js`. A dried sea's basin as a desert: inside a round arc the plain steps down over the sea's old shorelines (level terraces, each ending in a scarp) to the bed. On the bed lie salt pans and gravel round its edge, then streaks of sand, then dunes that grow towards its heart (`land-dunes.js`), with mesas standing out of them: each with sand banked against the side the wind strikes and the ground swept bare behind it. Dry wadis cut through the terraces to the bed.
@@ -9416,6 +9629,24 @@ const sites = [fireOnCoals({ x: 0, y: 0.6, z: 0 })],
 
 **Gives back:** The site, for the world's list. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
+## The floor plan of the storey one stands on, for a map
+
+`sketchFloor` of `geometry/premises/floor-sketch.js`. The floor of a building as a map draws it: its rooms, its walls with the doors left open, its stairs, in the world. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { sketchFloor, storeyAt } from 'roamwright/geometry/premises/floor-sketch.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+});
+const { rooms, walls } = sketchFloor(building, storeyAt(building, [6, 1.7, 4]));
+```
+
+**Gives back:** Outlines and lines of `[x, z]`, metres of the world; `reach` as the map's `floor` takes it.
+
 ## The floor underfoot and the sounds about, the same question in a land and in a room
 
 `stoneUnder` of `motion/solids/space-conditions.js`. What it is like at a point of a space: the floor underfoot and the sounds about. A land asks its own samplers; a room or a set says it of the whole of itself.
@@ -9451,6 +9682,22 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
 **Gives back:** In the plan's frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of its rooms within the walls, by the room's number.
+
+## The floors of a house that are all but alike, each told in a row
+
+`storeyRooms` of `geometry/premises/storey-pattern.js`. A storey told once and said again with what differs: a pattern of cuts, corridors and stairs that stays, and the rooms that change from floor to floor. All of it is data, so a house of ten floors is one pattern and ten short rows. Worker-safe.
+
+```js
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
+import { SEATS } from 'roamwright/motion/crowds/crowd-gather.js';
+
+const FLOOR = { cut: 'z', at: [6, 8.4], parts: [{ cut: 'x', into: 3, parts: [{ slot: 'north', to: 'corridor' }] }, { name: 'corridor' }, { name: 'hall' }] },
+  USES = { classroom: { along: 0.88, sign: '{name}' }, office: { along: 0.3 } };
+storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things: SEATS } }, { uses: USES, use: 'classroom' });
+// the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
+```
+
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 
@@ -9678,6 +9925,23 @@ import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
 lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
+
+## The land made to come up to every door of a house, and paths that begin at its steps
+
+`doorsOut` of `geometry/premises/doors-out.js`. The doors of a building that lead out onto the land, where they stand in the world, and the ground before them. Worker-safe.
+
+```js
+import { doorsOut, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
+
+// a level place before each door of a plan, among the `grades` of `layGround`
+const plan = {
+  ...{ name: 'store', at: [40, 10], y: 2, outline: [[0, 0], [0, 8], [12, 8], [12, 0]] },
+  storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
+const grades = doorsOut(plan).map(door => placeBefore(door));
+```
+
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## The largest box in a room of any outline, and its bays
 
@@ -10515,6 +10779,23 @@ posed.parts[1].frames[0]; // where its fore axle is now
 
 **Gives back:** `pose` works out for each part and each of its places `locals`, its frame on the part it stands on, and `frames`, the same in the world if `body`, where the whole stands, is given, else in the whole's own. Of a rope between two parts both are the latter. `lift`: the metres that the part which goes up highest can go, by the joint it hangs on.
 
+## To know whether a place is clear of streets and houses
+
+`clearGround` of `geometry/towns/clear-ground.js`. Where there is still room between a town's streets and houses, for whatever is planned round them: a skyline, trees, stalls. Worker-safe.
+
+```js
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
+
+const isFree = clearGround({
+  roads: [{ width: 20, line: [[-50, 0], [50, 0]] }],
+  houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
+});
+isFree(0, 8); // false: on the road
+isFree(-40, 60); // true
+```
+
+**Gives back:** Whether a place is clear. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+
 ## To move the parts of a machine or a vehicle that I draw myself
 
 `tips` of `motion/machines/part-moves.js`. How each moving part of a whole is turned or shifted in a frame, by what the whole does. A kind says in `moves` how each of its parts moves (`splitMoving`, geometry/builder/moving-parts.js): by a word, `'rolls'`; by one of the movements here with numbers of its own, `swings({ to: 2 })`; or by a function of what the whole does, `state => radians`, by which the part turns about the way out of its joint, as a mill's sails by the wind. They keep nothing of their own and make nothing new. Worker-safe.
@@ -10605,6 +10886,23 @@ layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 })
 ```
 
 **Gives back:** Metres from the one to the other. Where that is nothing, it is left as it was.
+
+## Towers of every age for a city's skyline, with set-backs, crowns, louvred storeys and full roofs
+
+`towerStyle` of `geometry/towns/tower-styles.js`. The towers of a city of a hundred and thirty years, each age with its own: lofts with a heavy cornice, blocks of stone and brick that step back like a cake, slender shafts of limestone with a crown, dark slabs with their storeys of louvres, white ones of fins, flats with balconies, granite under a pointed roof, blue glass that runs up past its own roof, and needles. Every row is a way of building for `buildHouse`: take it as it is, or change what is to be otherwise. Worker-safe.
+
+```js
+import { TOWER_STYLES, towerStyle } from 'roamwright/geometry/towns/tower-styles.js';
+import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+
+const footprint = [[0, 0], [52, 0], [52, -44], [0, -44]];
+buildHouse({ footprint, height: 180, age: 95, seed: 3, style: towerStyle({ height: 180, age: 95 }, () => 0.4) });
+// the same city in red stone and with green copper roofs
+const spire = { ...TOWER_STYLES.spire, walls: [['stone', [0x9a6a58]]], slates: [0x5f8f7c] };
+buildHouse({ footprint, height: 230, age: 95, seed: 3, style: spire });
+```
+
+**Gives back:** One of the rows; the nearest where none fits. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 
@@ -10724,6 +11022,19 @@ surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between th
 ```
 
 **Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
+
+## What a statue, a column, a cross or a trophy stands on: steps, a spreading foot, a shaft
+
+`spreadFoot` of `geometry/props/monument-parts.js`. What a monument stands on, block by block: steps all round, a foot that spreads in a hollow curve, a shaft with its edges taken off, square, of many sides or round, and the words cut into it (`letterRow`). Each has the joint `top`, where the next one stands.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { spreadFoot } from 'roamwright/geometry/props/monument-parts.js';
+
+spreadFoot(new GeometryBuilder(), { wide: 3, top: 2.2, high: 0.8, sides: 8 }); // under a column with eight sides
+buildThing(new GeometryBuilder(), 'monumentBase', { steps: { count: 3 }, name: { text: 'LIBERTY' }, words: null });
+```
 
 ## What grows on each square of a wide farmland, in a byte or two
 

@@ -727,6 +727,43 @@ placedTool(into, { kind: 'spear', tip: -0.1, row: 5, gap: 0.28 }); // five in a 
 placedTool(into, { kind: 'knife', up: 0.8, ahead: 1, lies: true, told: { leather: 0x3a2a1c } }); // on a table
 ```
 
+## A square, a pavement or a yard that is used: leaves, gum, scraps and stains on its paving
+
+`createStrewnPaving` of `rendering/land/strewn-paving.js`. Draws what lies on paving people use (`strewPaving`): leaves, gum, cigarette ends and scraps as they lie, stains as films that darken the stone under them.
+
+```js
+import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
+
+const strewn = createStrewnPaving({ groundAt: () => 0, leaves: [{ x: 0, z: 0, reach: 4, count: 150 }] });
+scene.add(strewn.group);
+```
+
+**Gives back:** `count` is how many things lie there. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
+## A statue of somebody or of a beast, in bronze, marble or stone, on its base with words
+
+`createStatue` of `rendering/people/statue.js`. A statue: a person of `createPerson` in their clothes, or any figure of yours, a beast, a group, cast in bronze or hewn in stone, at any height, with what stands beside it, on a base of its own parts with words cut into it. The years are on it: rain, green, dirt in its folds, places that hands have rubbed bright.
+
+```js
+import * as THREE from 'three';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+const poet = createStatue({
+  person: { age: 70, hairStyle: 'short', wears: ['shoes', 'trousers', 'buttoned shirt', 'blazer'].map(cut => ({ cut })) },
+  people: { kinds: todaysGarments() }, // from geometry/people/wardrobe-today.js
+  move: ['reach', { to: [0.42, 0.9, 0.12], hand: 'right' }],
+  beside: [{ thing: 'stonePillar', at: [0.45, 0, 0.12], high: 0.85 }], // under that hand
+  tall: 2.6,
+  base: { steps: { count: 2, wide: 3 }, name: { text: 'THE POET' } },
+});
+scene.add(poet.group);
+
+const carvedLion = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.2).translate(0, 1, 0)); // any shape of yours
+const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
+```
+
+**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## A stepped tower with a mast in a town of today
 
 `buildSteppedTower` of `geometry/towns/landmark-tower.js`. A tower of the first age of tall houses for a town of today: it steps back as it rises, ribs of stone run up between its windows from the street to each step, and a crown of smaller steps carries a mast. A maker for `planQuarter({ landmarks })`. Worker-safe.
@@ -798,7 +835,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -887,6 +924,19 @@ update(seconds);
 ```
 
 **Gives back:** `group`, `update`.
+
+## A whole city on the horizon in one mesh
+
+`buildPlainHouse` of `geometry/towns/city-plain.js`. The houses of a city a kilometre off and farther: each part of a house is four fronts of one face, a roof and what is largest on it, so that ten thousand of them are one mesh. They have the same colours, set-backs and windows as `buildHouse` gives them near by. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+const walls = new CityFaces(), glass = new CityFaces();
+for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
+```
 
 ## A windmill or a watermill
 
@@ -1102,6 +1152,19 @@ nearBody({ garb: 'tunic', c1: 0x4a5a66 }, 5).attributes.position.count > ferryma
 
 **Gives back:** `buildFigure` makes a figure: `near` false leaves the near body for later, and `bodies` are those a worker has made already, the far one first; what is not among them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## Flowers planted in beds, tubs or round trees, drawn in one call
+
+`createFlowerBeds` of `rendering/plants/flower-beds.js`. Draws beds of bedding flowers (`flowerBed`), all of them as one mesh.
+
+```js
+import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
+
+const beds = createFlowerBeds([{ points: [[0, 0], [0, 2], [3, 2], [3, 0]], groundAt: () => 0, blossoms: [0xe0b52f] }]);
+scene.add(beds.mesh);
+```
+
+**Gives back:** `count` plants. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
 `statureOf` of `motion/bodies/cast-kinds.js`. What a cast has to know of a kind of creature to place it, move it and draw it: how high it stands, from how far it is seen, what shade it throws, how fast it goes. All of it is words of the kind's one row, beside those its body is made from, so a creature told once stands in a film, is seen, shaded and paced there with nothing said again. Its body and its motions are fetched when one of it is first wanted (rendering/animals/cast-creatures.js).
@@ -1115,6 +1178,19 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 ```
 
 **Gives back:** Metres to its crown, and what its body is scaled by.
+
+## Many tables outside a cafe or in a square, with people at them
+
+`tableGroups` of `geometry/towns/table-groups.js`. Groups of tables in a square or before a cafe: rows that people have pushed out of line, a parasol over some, and who sits at them. Rows for `placeThings` and places for `fillCityStreets`. Worker-safe.
+
+```js
+import { tableGroups, tableGuests } from 'roamwright/geometry/towns/table-groups.js';
+
+const { tables, parasols } = tableGroups([{ x: 0, z: 0, wide: 7, deep: 11, count: 15, shade: 5 }], { turn: 0.4, set: { chair: 'slats', colour: 0xc01f24 } }),
+  guests = tableGuests(tables, { taken: 0.6, heightAt: () => 0 }); // where they sit, and the way they look
+```
+
+**Gives back:** Things for `placeThings`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## One cart, coach or machine of my own that moves by its parts
 
@@ -1161,7 +1237,7 @@ smith.move('walk');
 // each frame: smith.update(seconds, camera.position); told where the eye is, they go over to a plain body from afar
 ```
 
-**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [scenes.js](../../examples/scenes.js).
 
 ## One person, of any build, face and dress, as a body on bones
 
@@ -1291,6 +1367,19 @@ const { buildBody } = createFigureBuilder({
 });
 ```
 
+## The bodies of a city's houses, for a shadow or a small model
+
+`prismsOf` of `geometry/towns/city-prisms.js`. The houses of a town as bare bodies: every part of each as its walls and its flat top, nothing more. For a shadow of a whole city, or a picture of it so small that nobody sees a window. Worker-safe.
+
+```js
+import { prismsOf } from 'roamwright/geometry/towns/city-prisms.js';
+
+const corners = prismsOf([{ footprint: [[0, 0], [20, 0], [20, -20], [0, -20]], height: 90, age: 90, seed: 4 }]);
+corners.length / 9; // triangles, three corners of x, y and z each
+```
+
+**Gives back:** Triangles, `x, y, z` of each corner, metres; they look outward.
+
 ## The bodies of who is on a screen are built on a worker
 
 `screenActorJobs` of `geometry/people/screen-actor-jobs.js`. The bodies of people who are filmed for screens (`rendering/people/screen-actors.js`), built on workers: one in the clothes of today takes some tenths of a second near by, which no page that is drawn has to spare.
@@ -1416,6 +1505,26 @@ severHead(head, { head: { preset: 'skull' }, skin: 0x6b4e35, hair: 0x7a5a3c }, {
 // cut off a while ago, its eyes half open
 severHead(new GeometryBuilder(), { skin: 0x8a7a70, hair: 0x2a2220 }, { name: 'the sailor', preset: 'long', eyes: 0x9a9a92, lips: 0x6a5550 });
 ```
+
+## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
+
+`statueJobs` of `rendering/people/statue-shape.js`. The shape of a statue before it is cast: a person in their clothes, or any figure, at rest, with what stands beside it, as one still shape. A dressed person takes seconds to make, so a page has it made on a worker.
+
+```js
+import * as THREE from 'three';
+import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+// the statues of a world by names of your own; most have a `person` in place of a `figure`
+const statues = { sage: { figure: new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 1.1).translate(0, 0.85, 0)), stuff: 'marble', tall: 2 } };
+// the world's worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+const jobs = statueJobs(statues);
+// and the page asks for it by `world.workers.run('statue shape', { name: 'sage' })`: the base stands at once, the figure on it as soon as it is made
+const statue = createStatue({ ...statues.sage, shape: Promise.resolve(jobs['statue shape']({ name: 'sage' })) });
+await statue.ready;
+```
+
+**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## The vehicles of a street of today, and one of my own among them
 
