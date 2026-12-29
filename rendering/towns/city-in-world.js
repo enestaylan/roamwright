@@ -84,7 +84,7 @@ export function standCityQuarter({
       ...(workers && { makeHouse: orderCityHouses(workers) }),
       Batch: createPieceBatch({ renderer, camera }),
     }),
-    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed, crowns: spaces?.crowns }) : null,
+    trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
     air = createCityAir({ sky, uniforms: glassUniforms, ...airOptions }),
     mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
     shade = shadeOptions && createCitySunShade({ renderer, uniforms, houses: [...houses, ...beyond], ...shadeOptions }),

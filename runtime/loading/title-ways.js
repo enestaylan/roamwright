@@ -146,6 +146,11 @@ export function createTitleWays({
     return true;
   }
   offer(ways);
+  // what is credited, opened over the title, is shut by a press beside it
+  element.addEventListener('pointerdown', ({ target }) => {
+    const credit = element.querySelector('details[open]');
+    if (credit && !credit.contains(target)) credit.removeAttribute('open');
+  });
 
   return {
     element,

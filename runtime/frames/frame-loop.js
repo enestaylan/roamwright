@@ -9,7 +9,7 @@
  *   render: () => renderer.render(scene, camera),
  *   requestFrame: () => {},
  * });
- * loop.frame(0); // or requestAnimationFrame(loop.frame)
+ * loop.frame(0); // one frame by hand; `loop.start()` lets them follow the screen
  * ```
  *
  * @level world
@@ -20,7 +20,7 @@
 import { MOST_FRAMES, createFrameCap } from './frame-cap.js';
 
 /**
- * The loop starts when its `frame` is first asked for: `requestAnimationFrame(loop.frame)`.
+ * The loop stands until its `start` is called.
  * @param {object} options
  * @param {(dt: number, now: number, drawn: boolean) => boolean} options.step One step of the world by `dt` seconds; `drawn` if
  *   the frame is to be drawn. Answers whether it is drawn after all (a held picture need not be).
@@ -43,8 +43,9 @@ import { MOST_FRAMES, createFrameCap } from './frame-cap.js';
  * @param {number} [options.readoutEvery=0.5] Seconds between readings.
  * @param {(run: (now: number) => void) => any} [options.requestFrame]
  * @param {() => number} [options.clock] Milliseconds, for the script's work.
- * @returns {{ frame: (now: number) => void, readings: object, rest: () => void, readOutSoon: () => void,
- *   uncap: (isFree?: boolean) => void }} `readings`: `fps`,
+ * @returns {{ start: () => void, frame: (now: number) => void, readings: object, rest: () => void, readOutSoon: () => void,
+ *   uncap: (isFree?: boolean) => void }} `start` has the first frame drawn at the screen's next refresh, and
+ *   the others after it. `readings`: `fps`,
  *   `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()`
  *   forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every
  *   refresh, for a tool that times frames, until `uncap(false)`.
@@ -121,6 +122,7 @@ export function createFrameLoop({
   }
 
   return {
+    start: () => void requestFrame(frame),
     frame,
     readings,
     rest() {

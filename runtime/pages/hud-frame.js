@@ -20,6 +20,7 @@
  * @need the hour, the line that says where one is, and a passing message
  * @module
  */
+import { pageElement } from './page-theme.js';
 
 const DAY_MINUTES = 1440;
 
@@ -47,7 +48,8 @@ export function formatDayClock(timeOfDay) {
  * @param {() => { name: string, way: string } | null} options.readWhereabouts Returns updated `{ name, way }` when changed, or null.
  * @param {number} [options.lineEvery=0.5] Seconds between whereabouts recalculations.
  * @returns {{ state: { locT: number, toastT: number }, update: (dt: number) => void,
- *   toast: (msg: string, secs?: number) => void, resetLocation: () => void }}
+ *   toast: (msg: string, secs?: number, act?: { text: string, does: () => void }) => void, resetLocation: () => void }} `toast` shows a line for so
+ *   long, with a button after its words where there is something to do about it.
  */
 export function createHudFrame({ getLocName, getLocWay, getToast, updateCompass = () => {}, readWhereabouts, lineEvery = 0.5 }) {
   const state = { locT: 0, toastT: 0 };
@@ -69,14 +71,19 @@ export function createHudFrame({ getLocName, getLocWay, getToast, updateCompass 
     }
   }
 
-  function toast(msg, secs = 3.2) {
+  function toast(msg, secs = 3.2, act = null) {
     const element = getToast();
     if (!msg) {
       element.classList.remove('show'); // an empty line takes away the one that is shown, which fades with its words
       state.toastT = 0;
       return;
     }
-    element.textContent = msg;
+    element.textContent = act ? `${msg} ` : msg;
+    if (act) {
+      const button = pageElement(element.ownerDocument, 'button', { type: 'button' }, act.text);
+      button.addEventListener('click', () => act.does());
+      element.append(button);
+    }
     element.classList.add('show');
     state.toastT = secs;
   }

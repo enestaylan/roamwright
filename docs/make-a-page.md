@@ -6,6 +6,25 @@ title: Make the page round a world
 
 Every world opens with a title over a drawn picture of its own, and tells there step by step how it is made, until the finished world shows through. `createWorld` does it for you. This guide says what each part is for, what can be changed, and how a part of your own takes its place.
 
+## One page for every world
+
+A campus, two centuries of one harbor and a town by a river open, look and are used alike: the same title and bar, column of buttons, keys, compass, small and whole map, search, settings, quality and numbers, with a mouse as with a finger. Who has found the way about one world has found it about all.
+
+![Six example worlds, each on a desk and below it on a phone held on its side: the same buttons, compass, small map and quality around six different views.](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/one-page.jpg)
+
+A world brings what is its own, and the page follows:
+
+| A world gives                              | The page has                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| `name`, `title`                            | the title, its picture and the steps on its bar                            |
+| `places`                                   | their names over the roofs, on both maps, on the compass and in the search |
+| `roads`, `people`                          | streets on both maps, and the names of both in the search                  |
+| `wiki`, `films`, `sound`                   | their buttons, keys and rows; without them there are none                  |
+| `settings.rows`, `keys`, `buttons.buttons` | rows, keys and buttons of its own beside those of every world              |
+| `words`, and the custom properties `--rw-` | its language, colors and letters                                           |
+
+What the page cannot do yet is added to the engine, by an option, and every world has it from then on. `npx roamwright check page` holds a world to that: it tells each line that listens to the keys, asks which device it is, keeps something in the browser, runs frames or lays its own words over the picture, and names the part that does it. A world with several lands and pages of its own takes the same parts one by one, as `createWorld` does.
+
 ## The title
 
 With nothing passed, the title has the world's name, the same keys as the page's corner, a loading bar and a sky with mountains. A line over it and one under it make it yours:

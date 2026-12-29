@@ -1,6 +1,6 @@
 /**
  * What a bird does in the air besides flapping and gliding (`bird-gaits.js`), as poses: it hangs on the spot on quick shallow beats, folds its wings and stoops, throws them up to
- * brake, leans into a turn, and draws them in where there is no room for them. Each writes a whole pose about the middle of the shoulders, so that any two mix, or changes one.
+ * brake. Each writes a whole pose about the middle of the shoulders, so that any two mix, or changes one.
  *
  * The stoop is the closed M of an eagle's or a falcon's wings, the wrists by the head and the tips by the tail (Tucker, J. Exp. Biol. 201, 1998).
  *
@@ -8,7 +8,7 @@
  * @module
  */
 
-import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { lerp } from '../../math/numbers/scalar.js';
 import { beatWings, strokeOf } from './bird-gaits.js';
 import { LEG, POSE, WING, levelPose } from './bird-pose.js';
 
@@ -136,38 +136,4 @@ function carry(pose, at, mirror) {
   pose[at] = (x * _turn[4] - y * _turn[5]) * mirror;
   pose[at + 1] = pose[POSE.y] + _turn[2] * lifted + _turn[3] * z;
   pose[at + 2] = pose[POSE.z] - _turn[3] * lifted + _turn[2] * z;
-}
-
-/**
- * Trims the wings and the tail for a turn: the inner wing gives a little, the outer one reaches, and the tail is twisted into it.
- *
- * @param {Float32Array} pose Changed.
- * @param {number} roll How far the side +x is up, radians.
- */
-export function trimForTurn(pose, roll) {
-  const lean = clamp(roll, -1, 1);
-  for (let side = 0; side < 2; side++) {
-    const offset = WINGS[side],
-      inner = Math.max(0, side ? lean : -lean),
-      outer = Math.max(0, side ? -lean : lean);
-    pose[offset + WING.flex] += 0.13 * inner;
-    pose[offset + WING.flap] += 0.06 * inner - 0.03 * outer;
-    pose[offset + WING.load] += 0.12 * outer + 0.06 * inner;
-    pose[offset + WING.twist] += 0.05 * outer - 0.07 * inner;
-  }
-  pose[POSE.tailRoll] += 0.32 * lean;
-}
-
-/**
- * Draws the wings in and up, as a bird goes through a gap narrower than its span.
- *
- * @param {Float32Array} pose Changed.
- * @param {number} share 0 not at all to 1 as far as it can and still fly.
- */
-export function narrowWings(pose, share) {
-  if (share <= 0) return;
-  for (const offset of WINGS) {
-    pose[offset + WING.flex] = lerp(pose[offset + WING.flex], Math.max(0.52, pose[offset + WING.flex]), share);
-    pose[offset + WING.flap] += 0.18 * share;
-  }
 }
