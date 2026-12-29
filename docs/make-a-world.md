@@ -608,7 +608,7 @@ await createWorld({
 });
 ```
 
-The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. With `views` the world opens at the first, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). With `tells: true` a thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
+The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. With `views` the world opens at the first, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and `#view=roofs` behind the address opens the page at one. Each place has an address of its own, `location/<its name>/`: opened there, the world begins before that place, just over the ground; the address bar and the tab's title follow the visitor, and Back and Forward lead from place to place. You write nothing for it: the address is made of the place's name, or of `called`, its name in another language. Two places that would share one address are refused when the world starts. A view with `place: 'The mill'` is how that place is met if it has no door. `addresses: { isFree: (x, z, room) => … }` keeps visitors out of what is no solid, such as your own trees, and `addresses: false` leaves the address bar alone. With `tells: true` a thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
 await createWorld({
@@ -945,14 +945,14 @@ export const PAGES = {
   index: { name: 'Places', title: 'The places of the valley', description: 'All of them.', heading: 'The valley', text: ['A street.'], picture: 'aerial' },
   places: [
     {
-      ...{ slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill' }, // `view` is a named view of the world
+      ...{ slug: 'the-mill', name: 'The Mill' }, // the slug of the place's address
       ...{ title: 'The mill of the valley in 3D', description: 'A water mill at the bend of the stream.', text: ['It still grinds.'] },
     },
   ],
 };
 ```
 
-`node scripts/world-pictures.mjs <world>` takes the pictures from the named views, and `writePlacePages` (`scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap.
+Every place of the world gets a page at its address, with its name and what is told of it; `PAGES` adds the longer words and the picture of those people look for most. `readWorldPlaces` reads the places from the world itself, `joinPages` adds `PAGES`, and `writePlacePages` (all in `scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap. `node scripts/world-pictures.mjs <world>` takes the pictures, each from the view whose `place` it is.
 
 ## How much you write
 

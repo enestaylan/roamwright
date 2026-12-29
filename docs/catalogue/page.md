@@ -188,7 +188,7 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 ## A page for each place of a world, for readers and for search engines
 
-`placePageHtml` of `runtime/pages/place-page.js`: [its smallest example](runtime-pages.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines).
+`placePage` of `runtime/pages/place-page.js`: [its smallest example](runtime-pages.md#a-page-for-each-place-of-a-world-for-readers-and-for-search-engines).
 
 ## A page of its own for every place, scene and person of a world
 

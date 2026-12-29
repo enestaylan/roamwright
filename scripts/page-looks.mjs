@@ -4,7 +4,7 @@
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--load=90] [--rain[=0.8]]
  *
- * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
+ * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or behind a folder's (`location/the-old-mill/`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,

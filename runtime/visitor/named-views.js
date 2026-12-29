@@ -1,7 +1,8 @@
 /**
- * The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where
- * the world opens: there the visitor is on the wing at once, just over the ground. At any other the camera drifts slowly about what it looks at
- * until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
+ * The named views of a world, without a button on the page: each has a number key, and the first is where the world opens: there the visitor
+ * is on the wing at once, just over the ground. `#view=square` behind the page's address opens it at another, for whoever makes the world and
+ * wants just that picture. There the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger,
+ * and goes on from there on foot or on the wing.
  *
  * ```js
  * const views = createNamedViews({
@@ -10,12 +11,12 @@
  *   groundAt: (x, z) => 0,
  *   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
  * });
- * views.open(); // the one the address names, else the first
+ * views.open(); // the one `#view=` names, else the first
  * views.update(1 / 60); // each frame, before the picture
  * ```
  *
  * @level world
- * @need views of a world by address and number key, with a camera that drifts until somebody takes it
+ * @need views of a world by name and number key, with a camera that drifts until somebody takes it
  * @module
  */
 import { checkOptions } from '../kinds/check-options.js';
@@ -23,7 +24,7 @@ import { checkWholeRows } from '../kinds/check-rows.js';
 
 /** What a view's row holds: where the eye is and what it looks at as `[x, up, z]`, metres, `up` over the ground there, or over the view's own `level`. */
 export const VIEW_FIELDS = Object.freeze({
-  name: 'text', // in the address
+  name: 'text',
   eye: 'numbers',
   look: 'numbers',
   'level?': 'number',
@@ -33,6 +34,7 @@ export const VIEW_FIELDS = Object.freeze({
   'drift?': 'number',
   'fly?': 'boolean',
   'begins?': 'boolean',
+  'place?': 'text', // the place it is the view of, by its name: whoever travels there stands here
   'free?': 'object',
 });
 
@@ -48,8 +50,8 @@ const OPENS_OVER = 0.1, // metres over the first view's own height, on the wing
   OFF_WALLS = 0.4, // metres the drifting eye keeps from what stands about it
   ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
   TALLEST = 78, //   and from top to bottom at the most for it
+  NAMED = /(?:^#|&)view=([^&]+)/,
   SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']),
-  IN_ADDRESS = /(?:^#|&)view=([^&]+)/,
   RADIANS = Math.PI / 180;
 
 /**
@@ -76,7 +78,7 @@ export function checkViews(call, views) {
  * @returns {?string} The view that the page's address names, if it names one.
  */
 export function viewInAddress(host = globalThis) {
-  const found = host.location?.hash?.match(IN_ADDRESS);
+  const found = host.location?.hash?.match(NAMED);
   return found ? decodeURIComponent(found[1]) : null;
 }
 
@@ -98,13 +100,12 @@ export function viewInAddress(host = globalThis) {
  * @param {(hour: number) => void} [options.setHour]
  * @param {(rain: number | null) => void} [options.setRain] Told of the rain of a view that has any, and null, for the weather as it comes, when it is left.
  * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
- * @param {boolean} [options.address=true] Whether the page's address leads to them, and follows them.
  * @param {Partial<typeof VIEW_DRIFT>} [options.drift] Changes to {@link VIEW_DRIFT}.
  * @param {(view: object) => void} [options.onView] Told of each view that is gone to.
  * @param {object} [options.host=globalThis] The browser's window.
- * @returns {{ views: object[], now: () => object | null, open: () => void, go: (name: string | number) => boolean, take: () => void,
- *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `open` goes to
- *   the view that the address names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the
+ * @returns {{ views: object[], now: () => object | null, standAt: (view: object) => { eye: number[], look: number[] }, open: () => void, go: (name: string | number) => boolean, take: () => void,
+ *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `standAt` tells where a view stands and
+ *   what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the
  *   view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether
  *   it has moved the camera.
  */
@@ -117,7 +118,6 @@ export function createNamedViews({
   setHour = () => {},
   setRain = () => {},
   canvas = null,
-  address = true,
   drift: changes = {},
   onView = () => {},
   host = globalThis,
@@ -167,7 +167,11 @@ export function createNamedViews({
     if (view.begins) take();
     return true;
   }
-  const named = () => (address ? viewInAddress(host) : null);
+  const standAt = ({ eye, look, level }) => {
+    const heightOf = point => Object.values(lay(point, level, {}));
+    return { eye: heightOf(eye), look: heightOf(look) };
+  };
+  const named = () => viewInAddress(host);
   // The visit begins in the air, a little over where a walker's eyes would be, unless its first view says `fly: false`.
   function open() {
     if (go(named())) return;
@@ -200,17 +204,17 @@ export function createNamedViews({
     }
     const number = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
     if (!number || !go(Number(number[1]) - 1)) return false;
-    if (address) host.history?.replaceState?.(null, '', `#view=${encodeURIComponent(now.name)}`);
     return true;
   }
   const follow = () => void (named() && go(named()));
   if (!visitor) host.addEventListener?.('keydown', press);
-  if (address) host.addEventListener?.('hashchange', follow);
+  host.addEventListener?.('hashchange', follow);
   canvas?.addEventListener?.('pointerdown', take, true); // before the visitor hears it, who then looks about by the same drag
 
   return {
     views,
     now: () => now,
+    standAt,
     open,
     go,
     take,
