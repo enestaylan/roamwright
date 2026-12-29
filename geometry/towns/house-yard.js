@@ -51,6 +51,7 @@ export const YARD_LIKELY = Object.freeze({
 const SPOT = 2.6, // metres of ground each thing has
   BOARD = 0.24, // metres, the breadth of a board of its fence
   HEN = { long: 0.42, color: 0x8a5a34, neck: 0x6e4428, head: 0x7a3a2a, wing: 0x7d5230 },
+  HEN_NECKS = [HEN.neck, 0x9a8f80, 0x2c2622], // each has one of these
   POSTS = 2.2, // metres of fence or wall that step down together
   THICK = 0.42; // metres, its wall of stones
 
@@ -113,7 +114,7 @@ export const houseYard = placedPart(
         hens(x, z) {
           if (isPlain) return;
           for (let i = 0; i < 4; i++)
-            yardBird(into, { ...told(x + (chance() - 0.5) * 2.2, z + (chance() - 0.5) * 2.2, chance() * 6), ...HEN, neck: pickR(chance, [HEN.neck, 0x9a8f80, 0x2c2622]) }); // prettier-ignore
+            yardBird(into, { ...told(x + (chance() - 0.5) * 2.2, z + (chance() - 0.5) * 2.2, chance() * 6), ...HEN, neck: pickR(chance, HEN_NECKS) }); // prettier-ignore
         },
         bed(x, z) {
           const [broad, long] = [SPOT * 0.86, SPOT * 0.86],

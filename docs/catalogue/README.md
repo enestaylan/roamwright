@@ -105,6 +105,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the box, cylinder, cone and stone that everything is put together from](matter.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from): `createUnitShapes`
 - [the faces of a town of today as a mesh of their own](matter.md#the-faces-of-a-town-of-today-as-a-mesh-of-their-own): `cityMesh`
 - [the grain and the marks of skin, one image for everybody](matter.md#the-grain-and-the-marks-of-skin-one-image-for-everybody): `paintPersonTexturesBy`
+- [the height one stands at on bridges, quays and stairs over the ground](matter.md#the-height-one-stands-at-on-bridges-quays-and-stairs-over-the-ground): `createDeckSurface`
 - [the heights of paths between counted flights of steps](matter.md#the-heights-of-paths-between-counted-flights-of-steps): `gradeWays`
 - [the hole a great blow has left in the ground](matter.md#the-hole-a-great-blow-has-left-in-the-ground): `craterDip`
 - [the houses of a street from where its fronts begin and end](matter.md#the-houses-of-a-street-from-where-its-fronts-begin-and-end): `frontageBays`
@@ -829,6 +830,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the ground shaking under a blow or a blast, felt by the camera](part.md#the-ground-shaking-under-a-blow-or-a-blast-felt-by-the-camera): `sceneImpulse`
 - [the ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it](part.md#the-grounds-chunks-drawn-as-one-mesh-late-in-the-frame-where-houses-and-trees-cover-much-of-it): `groundBatches`
 - [the height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls](part.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls): `createRidingDeck`
+- [the houses of an old quarter, no two alike, without telling each](part.md#the-houses-of-an-old-quarter-no-two-alike-without-telling-each): `mixedTownHouse`
 - [the inside of a cave, with its mouth, that people walk and sit in](part.md#the-inside-of-a-cave-with-its-mouth-that-people-walk-and-sit-in): `boulderCave`
 - [the keys and the stick a visitor walks and flies by](part.md#the-keys-and-the-stick-a-visitor-walks-and-flies-by): `createPad`
 - [the lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs](part.md#the-lamps-of-a-school-an-office-a-shop-a-workshop-a-station-ceiling-lights-spots-shades-exit-signs): `lightCase`
@@ -1274,7 +1276,6 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [sound: wind, sea, rain, birds, talk and steps](world.md#sound-wind-sea-rain-birds-talk-and-steps): `createWorldSound`
 - [sound: wind, water, a crowd, footsteps, with no recordings](world.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
 - [the films of a world to be found by walking up to them](world.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
-- [the height one stands at on bridges, quays and stairs over the ground](world.md#the-height-one-stands-at-on-bridges-quays-and-stairs-over-the-ground): `createDeckSurface`
 - [the light of a town of today under a world's own sky, at any hour and in any weather](world.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
 - [the light of the sky on everything, without a stall as the hours pass](world.md#the-light-of-the-sky-on-everything-without-a-stall-as-the-hours-pass): `createSkyPMREM`
 - [the order of all that a world does in a frame, and what of it rests unseen](world.md#the-order-of-all-that-a-world-does-in-a-frame-and-what-of-it-rests-unseen): `createWorldLoop`

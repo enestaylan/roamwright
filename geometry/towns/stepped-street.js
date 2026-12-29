@@ -102,18 +102,19 @@ export function steppedStreet({ line: points, width, seed = 1, stone, ...own }, 
     spot = ({ at: [x, z], on: [dx, dz] }, off, ahead, y) => [x - dz * off + dx * ahead, y, z + dx * off + dz * ahead];
 
   for (let i = 0; i + 1 < ways.length; i++) {
-    const [a, b] = [ways[i], ways[i + 1]],
-      [dx, dz] = [b.at[0] - a.at[0], b.at[1] - a.at[1]],
+    const [start, end] = [ways[i], ways[i + 1]],
+      [dx, dz] = [end.at[0] - start.at[0], end.at[1] - start.at[1]],
       run = Math.hypot(dx, dz) || 1,
-      middle = { at: [(a.at[0] + b.at[0]) / 2, (a.at[1] + b.at[1]) / 2], on: [dx / run, dz / run] },
+      middle = { at: [(start.at[0] + end.at[0]) / 2, (start.at[1] + end.at[1]) / 2], on: [dx / run, dz / run] },
       heightBy = (way, off) => {
         const [x, , z] = spot(way, off, 0, 0);
         return ground(x, z);
       },
       lean = (heightBy(middle, half) - heightBy(middle, -half)) / width;
     let y = -Infinity;
-    for (const way of [a, middle, b]) for (const share of LOOKED_AT) y = Math.max(y, heightBy(way, share * half) - lean * share * half);
-    const bend = (Math.abs(a.on[0] * b.on[1] - a.on[1] * b.on[0]) * half) / 2; // on the outer side of a bend two treads part
+    for (const way of [start, middle, end])
+      for (const share of LOOKED_AT) y = Math.max(y, heightBy(way, share * half) - lean * share * half);
+    const bend = (Math.abs(start.on[0] * end.on[1] - start.on[1] * end.on[0]) * half) / 2; // on the outer side of a bend two treads part
     decks.push({
       x: middle.at[0],
       z: middle.at[1],
@@ -128,7 +129,7 @@ export function steppedStreet({ line: points, width, seed = 1, stone, ...own }, 
   const heightOf = ({ y, k }, off) => y + k * off;
 
   decks.forEach((deck, i) => {
-    const [a, b] = [ways[i], ways[i + 1]],
+    const [start, end] = [ways[i], ways[i + 1]],
       top = (way, off) => spot(way, off, 0, heightOf(deck, off)),
       under = (way, off) => {
         const [x, , z] = spot(way, off, 0, 0);
@@ -140,14 +141,14 @@ export function steppedStreet({ line: points, width, seed = 1, stone, ...own }, 
       reach = Math.min(told.shade.deep, run / 3) / run,
       cuts = [0, ...(rises[0] ? [reach] : []), ...(rises[1] ? [1 - reach] : []), 1],
       lightAt = share => ((rises[0] && share === 0) || (rises[1] && share === 1) ? told.shade.dark : 1),
-      across = (share, off) => top(a, off).map((value, k) => value + (top(b, off)[k] - value) * share);
+      across = (share, off) => top(start, off).map((value, k) => value + (top(end, off)[k] - value) * share);
     for (let k = 0; k + 1 < cuts.length; k++) {
       const [from, to] = [cuts[k], cuts[k + 1]],
         [near, far] = [lightAt(from), lightAt(to)];
       treads.quad([across(from, -half), across(from, half), across(to, half), across(to, -half)], [near, near, far, far]);
     }
-    treads.quad([under(a, half), under(b, half), top(b, half), top(a, half)]);
-    treads.quad([under(b, -half), under(a, -half), top(a, -half), top(b, -half)]);
+    treads.quad([under(start, half), under(end, half), top(end, half), top(start, half)]);
+    treads.quad([under(end, -half), under(start, -half), top(start, -half), top(end, -half)]);
   });
 
   // an edge between two treads, or a tread and the ground at an end: the higher holds its stones there

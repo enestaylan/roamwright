@@ -10008,6 +10008,21 @@ deck(1.2, -10); // metres, or -Infinity beside her
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
 
+## The houses of an old quarter, no two alike, without telling each
+
+`mixedTownHouse` of `geometry/towns/old-town-mix.js`. Which house stands on a plot of an old hill town, by chance: how many in a hundred are of stone and how many lean out over the street, how high they are, and out of which colours each has its walls, tiles, doors and posts. It gives the words `oldTownHouse` takes. Worker-safe.
+
+```js
+import { mixedTownHouse } from 'roamwright/geometry/towns/old-town-mix.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const chance = mulberry32(7);
+const words = mixedTownHouse(chance, { share: { stone: 0.9 }, colours: { tiles: [0x6a5f58] } }); // a town of stone under dark tiles
+// oldTownHouse(into, { wide: 7, deep: 8, ...words });
+```
+
+**Gives back:** What `oldTownHouse` takes besides its place and size. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## The inside of a cave, with its mouth, that people walk and sit in
 
 `boulderCave` of `geometry/land/boulder-cave.js`. A cave of piled rock that a film or a game goes into: chambers walled and roofed with boulders, open into each other, with one mouth that all its daylight comes in by, on a floor of beaten rock. It is a closed shell and stands on any ground, over the edge of a cliff too, for rock goes down under its walls.

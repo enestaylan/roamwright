@@ -727,19 +727,6 @@ guide.update(1 / 60, seconds); // each frame
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
 
-## The height one stands at on bridges, quays and stairs over the ground
-
-`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
-
-```js
-import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
-import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
-
-const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
-const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
-heightAt(1, -2); // 3
-```
-
 ## The light of a town of today under a world's own sky, at any hour and in any weather
 
 `createCityAir` of `rendering/towns/city-air.js`. The light of a town of today under its world's own sky, at any hour and in any weather: when its lamps burn, how much daylight falls in at a window and lies on the house over the way, which windows are alight, how wet the streets are, and what panes and cars mirror. It reads all of it from the sky, so a town has no hours of its own to set.

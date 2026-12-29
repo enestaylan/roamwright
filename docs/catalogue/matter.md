@@ -1228,6 +1228,19 @@ paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it ou
 await personTexturesPainted();
 ```
 
+## The height one stands at on bridges, quays and stairs over the ground
+
+`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+
+const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+heightAt(1, -2); // 3
+```
+
 ## The heights of paths between counted flights of steps
 
 `gradeWays` of `geometry/ground/graded-ways.js`. The heights of a net of paths whose stairs are counted. A map of heights is smooth and knows no step; the steps on the ground do. So every flight takes exactly its steps, what is known to be level stays level, and the slopes between share out what is left of the fall.

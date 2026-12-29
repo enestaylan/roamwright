@@ -15,6 +15,7 @@ import { standLandings } from 'roamwright/geometry/towns/landing-plan.js';
 import { standYards } from 'roamwright/geometry/towns/back-yards.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { strewGround } from 'roamwright/geometry/towns/strewn-ground.js';
+import { mixedTownHouse } from 'roamwright/geometry/towns/old-town-mix.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
@@ -44,15 +45,21 @@ import { CAUSEWAYS, EDGE, LOTS, QUAY, QUAY_ROAD, STAGES, STRAND } from './quay.j
 
 const CELL = 70, // metres of the town drawn or left out together
   NEAR = 125, // metres from the tower within which one can walk: houses are whole there, and plain beyond
-  BOARDS = [0x8a7f72, 0x7c6f60, 0x84493a, 0x6f655a, 0x94887a, 0x7a4a3c],
-  RENDER = [0xcdbd9d, 0xbfa984, 0xd6cbb2],
-  WINDOWS = { bare: true, windowWide: 0.78, windowHigh: 1.15 },
-  TILES = [0xc08a68, 0xa97a5e, 0xa08872, 0xbd9674, 0x94765f, 0xc48462, 0x8f8068],
-  RUBBLE = [0xa39885, 0x958a78, 0xb0a590],
-  DOORS = [0x6e5842, 0x5d4936, 0x7a4a38, 0x4c5a50, 0x55606a, 0x82694c], // of its doors: oiled, or painted once
-  TIMBER = [0x8a7a66, 0x7a6a57, 0x94846e, 0x6e5d4b], // of posts and struts, grey with weather
-  COURSES = [null, null, { from: 1, every: 1.05, high: 0.26 }, { from: 1.2, every: 1.7, high: 0.2 }, { from: 2.3, every: 3.1, high: 0.3 }], // of brick in the rubble, or none
-  DRESSED = [0x9a8f7b, 0x8c8270, 0xa89a80]; // the stones of doors and sills, as old as the wall
+  // the colours of its houses, as weather and paint left them
+  COLOURS = {
+    boards: [0x8a7f72, 0x7c6f60, 0x84493a, 0x6f655a, 0x94887a, 0x7a4a3c],
+    plaster: [0xcdbd9d, 0xbfa984, 0xd6cbb2],
+    tiles: [0xc08a68, 0xa97a5e, 0xa08872, 0xbd9674, 0x94765f, 0xc48462, 0x8f8068],
+    rubble: [0xa39885, 0x958a78, 0xb0a590],
+    doors: [0x6e5842, 0x5d4936, 0x7a4a38, 0x4c5a50, 0x55606a, 0x82694c], // oiled, or painted once
+    timber: [0x8a7a66, 0x7a6a57, 0x94846e, 0x6e5d4b],
+    dressed: [0x9a8f7b, 0x8c8270, 0xa89a80], // as old as the wall
+  },
+  // two of three have timber floors over stone, the others are the stone houses of the Genoese; brick lies in the rubble of most
+  HOUSES = {
+    colours: COLOURS,
+    courses: [null, null, { from: 1, every: 1.05, high: 0.26 }, { from: 1.2, every: 1.7, high: 0.2 }, { from: 2.3, every: 3.1, high: 0.3 }],
+  };
 
 /** The tower as it stood after the great earthquake of 1509: old work below, lighter new stone above, a prison for captives. */
 export const TOWER_1580 = Object.freeze({
@@ -78,51 +85,11 @@ export const TOWER_1580 = Object.freeze({
   stairFrom: Math.PI / 2 - TOWER.stair.from + 0.5,
 });
 
-// A house's words, the colours of its door and frames from a chance of their own: two of three have timber floors over stone, the others are the stone houses of the Genoese.
-function houseOf(chance, isNear, dye) {
-  const isStone = chance() < 0.34,
-    plaster = chance() < 0.25,
-    ground = {
-      wall: pickR(chance, RUBBLE),
-      trim: pickR(chance, DRESSED),
-      lit: 0.5,
-      bare: true,
-      courses: pickR(chance, COURSES),
-      leaf: pickR(dye, DOORS),
-      wood: pickR(dye, TIMBER),
-    },
-    roof = { roof: pickR(chance, TILES), patched: chance() * 0.14, moss: 0.25 + chance() * 0.6 };
-  if (isStone)
-    return { kind: 'tallStone', parts: { ground: { ...ground, storeys: chance() < 0.4 ? 3 : 2, arched: chance() < 0.6 }, roof } };
-  if (chance() < 0.1) return { kind: 'lowStone', parts: { ground, roof } };
-  const stack = chance() < 0.4 ? { stack: null } : {}; // many cook over a brazier
-  return {
-    kind: 'overhung',
-    parts: {
-      ...stack,
-      ground,
-      upper: {
-        storeys: chance() < 0.3 ? 2 : 1,
-        out: 0.5 + chance() * 0.5,
-        clad: plaster ? 'plaster' : chance() < 0.7 ? 'boards' : 'upright',
-        wall: pickR(chance, plaster ? RENDER : BOARDS),
-        struts: pickR(chance, ['curved', 'straight', 'beams']),
-        lattice: 0.7,
-        lit: 0.7,
-        wood: pickR(chance, TIMBER),
-        ...WINDOWS,
-        ...(isNear && chance() < 0.4 && { bay: { wide: 2.4 + chance(), out: 0.5 } }),
-      },
-      roof: { ...roof, hipped: chance() < 0.7 ? 1 : 0, over: 0.6 + chance() * 0.4 },
-    },
-  };
-}
-
 // A yard's words: walls of rubble, or a fence.
 const yardOf = (chance, { x, z }) => ({
     detail: fromTower(x, z) < NEAR ? 0 : 1,
     ...{ bound: chance() < 0.7 ? 'stones' : 'boards', high: 1.5 + chance() * 0.7 },
-    ...{ stone: pickR(chance, RUBBLE), wood: pickR(chance, BOARDS), roof: pickR(chance, TILES) },
+    ...{ stone: pickR(chance, COLOURS.rubble), wood: pickR(chance, COLOURS.boards), roof: pickR(chance, COLOURS.tiles) },
   }),
   // no loose stone lies in the ditch, or on a way
   isKeptFree = (x, z) => outsideWall(x, z) < DITCH.from + DITCH.wide + 1 || nearestOnRoads(TRACKS, x, z).away < 2;
@@ -254,7 +221,7 @@ export function raiseTown(world) {
       deep,
       seed: Math.floor(chance() * 1e6),
       detail: isNear ? 0 : 1,
-      ...houseOf(chance, isNear, dye),
+      ...mixedTownHouse(chance, { ...HOUSES, dye, bays: isNear }),
     });
     stand(house);
     if (house.flue) flues.push(house.flue.at.elements.slice(12, 15));
