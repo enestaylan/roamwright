@@ -20,7 +20,7 @@ import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
-import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
+import { AT, ENTRANCE, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
@@ -120,8 +120,8 @@ const grassOfCampus = () =>
   });
 
 let led = [];
-/** @returns {{ x: number, z: number, nx: number, nz: number }[]} The doors that lead out of the houses one walks into, once the ground was laid (`campusGround`). */
-export const doorsOfCampus = () => led;
+/** @returns {{ x: number, z: number, nx: number, nz: number }[]} The doors that lead out of the houses one walks into and of the Odeon, once the ground was laid (`campusGround`). */
+export const doorsOfCampus = () => [...led, ENTRANCE];
 
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
