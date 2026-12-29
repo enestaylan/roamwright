@@ -20,6 +20,7 @@
  * @param {string} [config.id] The measurement id of the site (`G-…`).
  * @param {string} config.origin The published site (`https://example.com`).
  * @param {string} [config.world] The world's name: told as the content group of each visit.
+ * @returns {string} The `<script>` element.
  */
 export function countVisits({ id, origin, world }) {
   if (!id) return '';
