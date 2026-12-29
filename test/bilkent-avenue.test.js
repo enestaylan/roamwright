@@ -196,7 +196,8 @@ test('the warning stands on the outside verge facing the traffic still to reach 
   const sign = gateWarning(land.heightAt),
     road = nearestOnLine(legs.back, sign.x, sign.z),
     ahead = gateHump(legs.back).along - road.along;
-  assert.equal(sign.name, 'HIZ KASISI');
+  assert.equal(sign.name, 'HIZ KASİSİ');
+  assert.equal(sign.wide, 0.7);
   assert.equal(sign.y, land.heightAt(sign.x, sign.z));
   assert.equal(land.surfaceAt(sign.x, sign.z), 'grass');
   assert.ok(road.away > 5.6 && ahead > 40 && ahead < 55);

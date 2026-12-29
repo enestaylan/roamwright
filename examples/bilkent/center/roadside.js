@@ -40,7 +40,8 @@ export function gateWarning(heightAt) {
     y: heightAt(x, z),
     ax: Math.cos(turn),
     az: Math.sin(turn),
-    name: 'HIZ KASISI',
+    wide: 0.7,
+    name: 'HIZ KASİSİ',
     pick: 0.3,
   };
 }
