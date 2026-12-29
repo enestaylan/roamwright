@@ -575,6 +575,8 @@ Its river (`createCityRiver`), its traffic (`createCityTraffic`) and its people 
 
 Another town has other habits and other walls: `air: { awake: (hour, out) => out.fill(0.8) }` never sleeps, and `air: { light: { front: [0.82, 0.8, 0.74] }, lampsBurn: dark => (dark > 0.9 ? 1 : 0) }` is a town of white lime whose lamps wait for the night. A harbour wall or a ruin of concrete, without a quarter, takes the same light from `createCityAir`, given its `cityUniforms` alone. `city.air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(city.air.water)`.
 
+Its evening has figures of its own. `air: { light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } }` says how strong the street lamps are, how much of their light the street throws back at walls, trees and people, how clearly wet asphalt mirrors it, and how bright rooms are; `sky: { palette: GLOW_OVER_TOWN }` (`rendering/towns/city-air.js`) is the night sky over a lit town. In the rain drops fall through the light of each lamp (`createLampDrizzle`). `planQuarter({ stands: roundStops })` puts a stop wherever its trams and buses halt, with people waiting at it; `buildStop` makes one of glass, of boards or a post alone. `createStreetLife({ umbrellas: 0.6, getRain: () => world.sky.env.rain, away: 0.1 })` gives six in ten an umbrella, which goes up as it begins to rain, and lets nine in ten stay out by night.
+
 ## 6. Leave a part out, or make it yourself
 
 `false` leaves a part out. A function makes another in its stead, from what the engine's own would have been given. `WORLD_PARTS` (`rendering/world/world-parts.js`) lists every part, the options it takes and the call that makes it, so that each can be had without the whole.
