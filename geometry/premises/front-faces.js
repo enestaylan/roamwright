@@ -142,18 +142,18 @@ function buildProjection(faces, { u0, u1, v0, v1, out, topOut, left, right, upri
     faces.slab([u0, u1], [v0, v1], [0, out], fin ? SIDE.front + SIDE.left + SIDE.right + SIDE.top : SIDE.noBack);
     return;
   }
-  const a = [u0 - left * out, v0, out],
-    b = [u1 + right * out, v0, out],
-    c = [u0 - left * topOut, v1, topOut],
-    d = [u1 + right * topOut, v1, topOut],
+  const lowLeft = [u0 - left * out, v0, out],
+    lowRight = [u1 + right * out, v0, out],
+    highLeft = [u0 - left * topOut, v1, topOut],
+    highRight = [u1 + right * topOut, v1, topOut],
     slope = (out - topOut) / (v1 - v0),
     start = [-left, slope, 1],
     end = [right, slope, 1];
-  faces.face([a, b, c, d], null, upright ? null : [start, end, start, end]);
-  faces.face([[u0, v0, 0], a, [u0, v1, 0], c]);
-  faces.face([b, [u1, v0, 0], d, [u1, v1, 0]]);
-  faces.face([c, d, [u0, v1, 0], [u1, v1, 0]]);
-  faces.face([[u0, v0, 0], [u1, v0, 0], a, b]);
+  faces.face([lowLeft, lowRight, highLeft, highRight], null, upright ? null : [start, end, start, end]);
+  faces.face([[u0, v0, 0], lowLeft, [u0, v1, 0], highLeft]);
+  faces.face([lowRight, [u1, v0, 0], highRight, [u1, v1, 0]]);
+  faces.face([highLeft, highRight, [u0, v1, 0], [u1, v1, 0]]);
+  faces.face([[u0, v0, 0], [u1, v0, 0], lowLeft, lowRight]);
 }
 
 function buildCrown(faces, { from, to }, { top, wall, own, crown }) {

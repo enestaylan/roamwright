@@ -147,6 +147,9 @@ export const EAVE_EDGE = 0.16;
  * The lower and upper limits shared by the faces and solids of one front.
  * @param {object} front A wall of the building.
  * @param {object} building The result of readBuilding.
+ * @param {object[]} building.storeys Floors, lowest first.
+ * @param {object} building.roof Shape, pitch and overhang.
+ * @param {number} building.base Lowest floor height, metres.
  * @returns {{ foot: number, crowned: boolean, pierTop: number }}
  */
 export function frontLimits(front, { storeys, roof, base }) {
