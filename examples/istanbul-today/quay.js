@@ -14,7 +14,8 @@ import { buildStreetCart } from 'roamwright/geometry/towns/street-cart.js';
 import { zigzagOver } from 'roamwright/geometry/towns/street-garlands.js';
 import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
-import { beforeHer, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { beforeHer, sellingBoat, sellingFolk, sellingGlows, sellingQueue } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { waitingLine } from 'roamwright/geometry/towns/who-waits.js';
 import { boatsOnLine } from 'roamwright/motion/ships/ferry-run.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { BRIDGES } from '../galata-ground/map.js';
@@ -341,7 +342,10 @@ export const quayStaying = heightAt => [
   }),
   ...STALLS.map(({ x, z, yaw }) => ({ x: x + 0.3, z: z - 1.05, yaw, role: 'sell', home: 1 })),
   // two behind the counter of each boat, and on the quay those who wait for theirs or eat it standing
-  ...COOK_BOATS.flatMap(boat => sellingFolk(boat)),
+  ...COOK_BOATS.flatMap(boat => [
+    ...sellingFolk(boat),
+    ...waitingLine(sellingQueue(boat), { count: 8, apart: 0.8, wander: 0.45, pairs: 0.3, thins: 0.5, talking: 0.2, seed: boat.seed }),
+  ]),
   // who looks at the fish, and who eats at the low tables
   ...STALLS.flatMap(({ x, z, yaw }, i) =>
     [-0.8, 0.1, 0.9].slice(i % 2).map((aside, k) => ({

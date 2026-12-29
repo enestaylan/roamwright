@@ -103,7 +103,6 @@ export { STUDENT_LOOKS } from './looks-students.js';
 export { TODAY_TONES, wardrobeOf } from './peoples-today.js';
 export { HAIR_TODAY } from './hair-today.js';
 export { todaysGarments } from './wardrobe-today.js';
-export { waitingLine } from './waiting-line.js';
 export { TODAY_JOBS } from './crowd-today-jobs.js';
 export { todaysCrowd } from './crowd-today.js';
 export { breakBody, layPiece } from './broken-body.js';

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Group } from 'three';
-import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from '../geometry/vehicles/selling-boat.js';
+import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows, sellingQueue } from '../geometry/vehicles/selling-boat.js';
+import { waitingLine } from '../geometry/towns/who-waits.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { createMooredBoats } from '../rendering/vehicles/moored-boats.js';
 
@@ -10,7 +11,10 @@ const QUAY = [[0, 0], [60, 0]]; // prettier-ignore
 test('a boat that sells lies beside the quay with her counter, her light and her buyers towards the land', () => {
   for (const [name, form] of Object.entries(SELLING_BOATS)) {
     const boat = sellingBoat(name, { on: QUAY, at: 20, name: 'FISH' }),
-      folk = sellingFolk(boat);
+      folk = [
+        ...sellingFolk(boat),
+        ...waitingLine(sellingQueue(boat), { count: 7, wander: 0.45, pairs: 0.3, thins: 0.5, seed: boat.seed }),
+      ];
     assert.equal(boat.x, 20, name);
     assert.ok(boat.z > boat.form.beam / 2, 'clear of the quay');
     const [aboard, ashore] = [folk.filter(({ y }) => y), folk.filter(({ y }) => !y)];
