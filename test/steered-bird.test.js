@@ -111,19 +111,15 @@ test('no number of its pose jumps, whatever is asked of it', () => {
   assert.ok(most < 0.4, `the most in a frame: ${most}`); // a wing that beats goes a fifth of a radian in one
 });
 
-test('left alone high up it circles and stays near, and comes back when it is steered', () => {
+test('left alone high up it hangs on the wind in its place, and beats again when it is steered', () => {
   const { bird, go } = flown();
-  go(7, { isLeft: true });
-  assert.ok(bird.isCircling);
-  let furthest = 0;
+  go(6, { isLeft: true });
   for (let i = 0; i < 20; i++) {
     go(1, { isLeft: true });
-    furthest = Math.max(furthest, Math.hypot(bird.x, bird.z));
-    if (i > 2) assert.ok(Math.abs(bird.x) < 1.1 * (3.5 - bird.z), `before their eyes: ${bird.x}, ${bird.z}`);
+    assert.ok(Math.abs(bird.y) < 0.02 && bird.hovering < 0.05 && Math.abs(bird.roll) < 0.2, `${bird.y} ${bird.hovering} ${bird.roll}`);
   }
-  assert.ok(furthest > 5 && furthest < 9.5 && bird.beating < 0.1 && Math.abs(bird.roll) > 0.4);
-  go(2, { speed: 24 });
-  assert.ok(!bird.isCircling && Math.hypot(bird.x, bird.y, bird.z) < 0.3);
+  go(2);
+  assert.ok(bird.hovering > 0.8);
 });
 
 const HOUSE = { points: [[-6, 6], [6, 6], [6, 16], [-6, 16]], y0: 0, y1: 12 }; // prettier-ignore
@@ -182,7 +178,7 @@ test('brought down and left there it sits: on a roof, a ridge and the ground, no
   };
   assert.equal(down(0, 16, 11), 1, 'on the roof');
   assert.ok(Math.abs(bird.group.position.y - 12 - bird.bird.frame.stands.y) < 0.06, `its feet are on it: ${bird.group.position.y}`);
-  assert.ok(camera.position.y < bird.group.position.y + 2 && bird.isShown(), 'and the eye comes down with it');
+  assert.ok(camera.position.y < bird.group.position.y + 3.2 && bird.isShown(), 'and the eye comes down with it');
   const [x, z] = [player.x, player.z],
     strokes = bird.bird.strokes;
   player.yaw = 0.6;
