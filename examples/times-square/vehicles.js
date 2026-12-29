@@ -9,6 +9,7 @@ export const vehicles = {
   saloon: { often: 4, paint: [[0x0d0e10, 6, 0.4], [0x3a3d42, 2, 0.7], [0xc8cacc, 1, 0.7]] }, // prettier-ignore
   tall: { often: 6, paint: [[0x0b0c0e, 8, 0.4], [0x2c2f34, 2, 0.6], [0xd6d7d8, 1, 0.3]] }, // prettier-ignore
   van: { often: 3.4, paint: [[0xe9eae8, 6, 0], [0x6a4a2c, 1, 0]] }, // prettier-ignore
+  lorry: { often: 1.6, paint: [[0x7a2f1c, 3, 0], [0x1f4f8a, 3, 0], [0x2c7a4b, 2, 0], [0xd88a1c, 2, 0], [0xe4e4e0, 1, 0]] }, // prettier-ignore
   bicycle: { often: 6 },
   pedalCab: { often: 1.6 },
   bus: { often: 1.5, street: { length: 12, width: 2.55, gains: 0.9, brakes: 1.6, pace: 10, keepsOn: true } },

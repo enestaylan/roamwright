@@ -32,6 +32,7 @@ import { openTitle } from '../pages/open-title.js';
  * @param {object} [options.theme={}] Its colours and letters over those of the light, by the names of `PAGE_THEME`.
  * @param {Record<string, string>} [options.look={}] Other properties of its style by their full names, as `--tt-size`.
  * @param {object | false | Function} [options.backdrop={}] The picture behind it, for `createTitleBackdrop`: `layers`, `seed` ...; `false` for none.
+ * @param {{ src: string }} [options.picture] A picture of the world in the backdrop's place (`titleText`).
  * @param {(loading: object) => Promise<any>} options.go Resolves once the first picture is there; `loading` is the bar (`createLoadingBar`).
  * @param {string} options.enter The word of the way in.
  * @param {string} [options.again='Try again'] That of the button that loads the page again, where the world could not be made.

@@ -16,6 +16,7 @@ import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
 const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare light walls of a room of today darken towards each other and round what hangs on them
+const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked out beforehand
 const SLICE = 3; // milliseconds of a frame that furnishing may take
 const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
@@ -48,16 +49,18 @@ function lightEvenly(geometry) {
  * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
  * @param {object} o.cell One of its `cells`.
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
+ * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods on its shelves, and @param {THREE.Matrix4} [o.frame] what leads from the building's frame to the world.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, dispose: () => void }} `light` is what its baked light is worked out from.
  */
-export function drawCell({ building, cell, materials, list, onSolids, yieldFrame = nextFrameOrTurn }) {
+export function drawCell({ building, cell, materials, stock = null, frame, list, onSolids, yieldFrame = nextFrameOrTurn }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
-    lit = [];
+    lit = [],
+    goods = []; // the rows of its shelves, a set to each frame they were told in
   let isGone = false;
   group.name = cell.rooms[0].name;
   const add = (mesh, casts = true) => {
@@ -79,7 +82,7 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
       if (!isFitted(building, room)) continue;
       await yieldFrame();
       if (isGone) return;
-      const steps = fittingSteps(building, room, floors.get(room.id), { list });
+      const steps = fittingSteps(building, room, floors.get(room.id), { list, isStocked: Boolean(stock) });
       let step = steps.next(),
         began = performance.now();
       while (!step.done) {
@@ -96,36 +99,50 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
       light.lamps.push(...fitted.lamps);
       const shades = !cell.isSky && footShades(fitted.occluders.map(box => ({ ...box, floor: room.y })));
       if (shades) add(new THREE.Mesh(shades, materials.footShade), false);
+      for (const { stock: rows, matrix } of fitted.fits) {
+        if (!rows.length) continue;
+        const set = stock.stand(rows, { matrix, world: frame });
+        goods.push(set);
+        add(set.mesh, false);
+      }
       for (const { builders, matrix } of fitted.fits)
         for (const [stuff, builder] of Object.entries(builders)) {
           if (!builder.count) continue;
           const geometry = builder.build().applyMatrix4(matrix),
-            isBaked = stuff !== 'clear' && stuff !== 'flame';
+            isBaked = !UNLIT.includes(stuff);
           builder.release();
-          // what stands in a court has the light of the open sky
-          if (isBaked && !cell.isSky) {
-            lightEvenly(geometry);
+          if (isBaked) {
+            // what stands in a court has the light of the open sky, and that of the court's own lamps
+            if (cell.isSky)
+              geometry.setAttribute(
+                'aInteriorLamp',
+                new THREE.BufferAttribute(new Float32Array(geometry.getAttribute('position').count * 3), 3),
+              );
+            else lightEvenly(geometry);
             lit.push(cornersOf(geometry));
           }
           add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
         }
     }
     await yieldFrame();
-    if (isGone || cell.isSky) return;
+    if (isGone || (cell.isSky && !light.lamps.length)) return;
     const context = prepareInteriorBake(light);
     light.context = context;
     for (const { geometry, position, normal } of lit) {
       const { sky, lamp } = await bakeInteriorLightAsync({ position, normal }, { ...light, context, yieldFrame });
       if (isGone) return;
       turnLight(sky, building.turn);
-      for (const [name, values] of [
-        ['aInteriorSky', sky],
-        ['aInteriorLamp', lamp],
-      ]) {
+      for (const [name, values] of [...(cell.isSky ? [] : [['aInteriorSky', sky]]), ['aInteriorLamp', lamp]]) {
         // prettier-ignore
         geometry.attributes[name].array.set(values);
         geometry.attributes[name].needsUpdate = true;
       }
+    }
+    for (const set of goods) {
+      const { sky, lamp } = await bakeInteriorLightAsync(set.corners, { ...light, context, yieldFrame });
+      if (isGone) return;
+      turnLight(sky, building.turn);
+      set.light(sky, lamp);
     }
   }
   return {
@@ -135,6 +152,7 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
     dispose() {
       isGone = true;
       group.removeFromParent();
+      for (const set of goods) set.dispose();
       group.traverse(({ geometry }) => geometry?.dispose());
     },
   };

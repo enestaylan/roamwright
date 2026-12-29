@@ -1,13 +1,22 @@
 // Lays out the public site of the examples (`make-pages.mjs` says how each page is made), with their pictures and licences. Then every
 // page there, the API reference's too, is given what a search engine and a shared link read (`public-pages.mjs`).
 //   node scripts/stage-pages.mjs <site>
-import { cpSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { copyLicences, makePages } from './make-pages.mjs';
 import { walkFiles } from './module-graph.mjs';
 import { describeSite } from './public-pages.mjs';
 import { fetchPageDates } from './sitemap.mjs';
+
+// Worlds that stand at an address of their own under the site's: what is given to people to open is short.
+const PLACES = { 'examples/bilkent/index.html': 'bilkent/index.html' };
+const placeOf = file => PLACES[file] ?? file;
+
+// What stands at the address a page had: it leads on to the page.
+const leadsOn = to =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>This page has moved</title><meta name="robots" content="noindex">` +
+  `<meta http-equiv="refresh" content="0; url=${to}"></head><body><a href="${to}">The page stands here now</a></body></html>\n`;
 
 // A page that is only for looking at one part while it is built says so itself (`noindex`), and stays at home.
 const isBuildersOwn = html => /<meta\s+name="robots"\s+content="noindex/.test(html);
@@ -27,10 +36,16 @@ export async function stagePages(root, site) {
       root,
       pages: ['index.html', ...examples],
       site,
+      placeOf,
       isOwn: file => file.startsWith('examples/'),
       banner: 'Roamwright, MIT licence: ../LICENSE. The packages in it: ../licenses/',
       compress: false, // the host of the pages compresses them itself
     });
+  for (const [from, to] of Object.entries(PLACES))
+    if (examples.includes(from)) {
+      mkdirSync(path.join(site, path.dirname(from)), { recursive: true });
+      writeFileSync(path.join(site, from), leadsOn(path.posix.relative(path.posix.dirname(from), path.posix.dirname(to)) + '/'));
+    }
   for (const name of ['docs', 'examples']) mkdirSync(path.join(site, name), { recursive: true });
   for (const name of ['LICENSE', 'licenses']) cpSync(path.join(root, name), path.join(site, name), { recursive: true });
   copyLicences(root, site, used);

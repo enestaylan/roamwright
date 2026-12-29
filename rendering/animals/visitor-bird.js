@@ -1,16 +1,17 @@
 /**
- * The bird a visitor is while they fly: `createPlayer` steers it as ever, and it is seen from behind and a little above, beating, gliding, leaning into its turns, stooping and landing on its
- * feet (`motion/animals/steered-bird.js`), by an eye that keeps out of walls (`motion/visitor/following-eye.js`). On foot, in a room, and in a film that has taken the camera there is no bird,
- * and the camera is left where it is. Brought down to a ledge, a ridge or the ground and left there it sits, with shut wings, and springs off as soon as it is steered. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
+ * The bird a visitor is while they fly, there to show what one is and how large the world about one is: `createPlayer` steers as ever, and a small bird of prey hangs on open wings under and
+ * before the view (`motion/animals/steered-bird.js`), seen by an eye that keeps out of walls (`motion/visitor/following-eye.js`). It goes where the visitor goes and never by itself, and at
+ * their lowest glides a hand's breadth over the ground. On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is.
  *
  * ```js
  * const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
- *   bird = createVisitorBird({ parent: scene, spaces, player, input, name: 'town' });
+ *   bird = createVisitorBird({ parent: scene, spaces, player, input });
  * // each frame
  * update(1 / 60);
  * bird.update(1 / 60);
  * applyCamera(camera); // of createPlayer: the visitor's own eyes
  * bird.applyTo(camera);
+ * bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
  * ```
  *
  * `createWalkAndFly` and `createWorld` do that by themselves.
@@ -21,33 +22,28 @@
  */
 import * as THREE from 'three';
 import { birdKind } from '../../geometry/animals/bird-breeds.js';
-import { clamp, sstep } from '../../math/numbers/scalar.js';
+import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { createSpring } from '../../math/numbers/spring.js';
 import { createSteeredBird } from '../../motion/animals/steered-bird.js';
 import { poseBird } from '../../motion/animals/bird-pose.js';
-import { FOLLOWING_EYE, createFollowingEye } from '../../motion/visitor/following-eye.js';
+import { createFollowingEye } from '../../motion/visitor/following-eye.js';
 import { createBirdFigure } from './bird-figure.js';
-import { createSlipstream } from './bird-slipstream.js';
 
-const DRAWS_BACK = 1.15, // seconds the eye takes from the visitor's own eyes to its place behind the bird
-  SPAN = 2.1, // metres of the wings that the distances of `FOLLOWING_EYE` are for: from behind a larger bird the eye stands as many times as far
-  SEEN_FROM = 1.05, // metres from the bird: nearer, its feathers would fill the picture
-  CLEAR = 0.4, // metres the eye keeps from a wall and the ground
+const DRAWS_BACK = 1.15, // seconds the eye takes from the visitor's own eyes to its place behind the bird,
+  COMES_HOME = 0.6, // and back
+  SEEN_FROM = 1.4, // metres from the bird: nearer, its feathers would fill the picture
+  CLEAR = 0.4, // metres the eye keeps from a wall and the ground,
+  INDOORS = { clear: 0.22, size: 0.5, under: 0.7 }, // and within a building; there the bird is that much of its size, and so many metres under the visitor's place
+  OVER = 0.15, // metres its shoulders are over the steps, the tables and the floors under it
   ROOM = 32, // metres about the bird in which it is asked what is near
   THROWN = 14, // metres in one frame, over what it flies, at which the visitor has been put somewhere else
-  ALOFT = 3, // metres of air under one's feet from which one does not spring off the ground
-  STEPS = 28, // of the way from the bird to the eye, at the most
-  SITS = [0.15, 0.5], // metres over the ground under its feet, and metres a second, at the most, at which one that is not steered sits down on it
-  KEPT = 2.7, // and metres over a roof or a rock, which a flyer is kept some way off by
-  LEVEL = [0.3, 0.6], // metres over that at which it is asked how steep it is, and how much of them must be free: no bird sits on a wall
-  LOWER = [0.2, 0.15], // metres over the shoulders of one that sits from which the eye draws back, and radians it looks further down
-  HOME = 0.4, // seconds the eye takes at the least from behind the bird into the visitor's head
-  LEAVES = 0.15, // of a landing, after which the eye goes back into the visitor's head,
-  THERE = 0.8, //   and where it is there
+  STEPS = 36, // of the way from the bird to the eye, at the most
+  LOWEST = 0.1, // metres its breast is over the ground where a visitor flies as low as they can,
+  BREAST = 0.17, // and its shoulders over its breast, for one of its kind's own size
   SHEEN = ['0.35', '1.5'], // of the sky's light, along the rims of its feathers, by day, and how much more in the dark: they stand out from the ground at dusk, and are never as light as what is white there
-  ON_TOP = '0.16', // of that, on all that lies open to the sky
-  NEXT = 0.02, // metres that are none
-  CALLS = [40, 110]; // seconds between two of its calls
+  ON_TOP = '0.1', // of that, on all that lies open to the sky
+  CALLS = [40, 110], // seconds between two of its calls
+  FILLS = { across: 0.54, along: 0.36, under: 0.2, over: 0.38 }; // of its span, the room it and its wings take about its shoulders
 
 /**
  * What a bird near the eye is drawn with where a world has no material of its own for figures: feathers without a gloss, through which the light behind a spread wing comes.
@@ -83,20 +79,17 @@ export function featherMaterial() {
  * @param {{ fly: boolean, run: boolean, right: number, forward: number, up: number }} options.input What they ask for.
  * @param {string | object} [options.kind='eagle'] What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's.
  * @param {object} [options.look] Its own colours over its kind's.
- * @param {number} [options.size=1] How many times as large as its kind it is.
+ * @param {number} [options.size=0.6] How many times as large as its kind it is: small, for it stands near the eye and shows only what one is.
  * @param {THREE.Material} [options.material] A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.
- * @param {object} [options.eye] Changes to `FOLLOWING_EYE`, whose distances are else taken by the bird's span: how far behind, how high, how much its horizon leans.
+ * @param {object} [options.eye] Changes to `FOLLOWING_EYE`: how far behind, how high.
  * @param {object} [options.flight] Changes to `STEERED_FLIGHT`.
  * @param {number} [options.eyeHeight=1.7] Metres the visitor's place is over their feet, as `createPlayer` has it.
- * @param {number} [options.fastest=70] Metres a second at which the eye has drawn back as far as it goes.
- * @param {string | null} [options.name=null] The world's name, under which it is kept whether they fly in the bird's head; not kept without one.
  * @param {(strength: number) => void} [options.onStroke] Told of each stroke of its wings, 0 to 1: how hard.
  * @param {() => void} [options.onCall] Told when it calls, which is seldom.
- * @param {object} [options.host=globalThis] The browser's window.
- * @returns {{ group: THREE.Group, bird: object, eye: object, update: (seconds: number) => void, applyTo: (camera: THREE.Camera) => void, look: (across: number, up: number) => void,
- *   letGo: () => void, press: (code: string) => boolean, inHead: (on: boolean) => void, isInHead: () => boolean, zoom: (by: number) => boolean, hide: () => void, rest: () => void, settle: () => void, isShown: () => boolean, dispose: () => void }} `press` takes a key and
- *   says whether it was the bird's; `inHead` puts the eye into its head, or behind it, and keeps that; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a
- *   film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put.
+ * @returns {{ group: THREE.Group, bird: object, eye: object, update: (seconds: number) => void, applyTo: (camera: THREE.Camera) => void, carriedIn: (carry: (object: THREE.Object3D | null, room?: THREE.Box3) => void) => void, look: (across: number, up: number) => void,
+ *   letGo: () => void, zoom: (by: number) => boolean, hide: () => void, rest: () => void, settle: () => void, isShown: () => boolean, dispose: () => void }} `update` once a frame, after the visitor has moved;
+ *   `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird
+ *   out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put.
  */
 export function createVisitorBird({
   parent,
@@ -105,54 +98,39 @@ export function createVisitorBird({
   input,
   kind: named = 'eagle',
   look: colours,
-  size = 1,
+  size = 0.6,
   material = featherMaterial(),
   eye: eyeChanges = {},
   flight = {},
   eyeHeight = 1.7,
-  fastest = 70,
-  name = null,
   onStroke = () => {},
   onCall = () => {},
-  host = globalThis,
 }) {
   const kind = birdKind(named),
     figure = createBirdFigure({ kind, look: colours, material }),
     { frame, skeleton } = figure.bird,
     { group } = figure,
-    bird = createSteeredBird(frame, { height: eyeHeight / size, ...flight }),
-    isStill = !!host.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
-    reach = (kind.span * size) / SPAN,
-    { back, up, over, close } = FOLLOWING_EYE,
-    eye = createFollowingEye({
-      room: roomAlong,
-      leaves: leavesFrom,
-      ...{ back: back * reach, up: up * reach, over: over * reach, close: close * reach },
-      ...(isStill && { lean: 0, swing: 0, leaves: null }),
-      ...eyeChanges,
-    }),
-    slipstream = createSlipstream(parent, { colour: kind.plumage.base }),
-    key = name && `${name}:flies-in-head`,
-    about = { isFast: false, isLeft: true, room: Infinity, over: 0 },
-    seen = { yaw: 0, pitch: 0, roll: 0, haste: 0, share: 0, stoop: 0 },
-    last = { x: NaN, y: 0, z: 0, yaw: 0, pitch: 0 },
-    place = new THREE.Vector3(),
-    stoops = createSpring(); // how far the eye is down with a bird that sits, 0 to 1
+    bird = createSteeredBird(frame, flight),
+    under = eyeHeight - LOWEST - BREAST * size, // metres the bird is under the visitor's place
+    eye = createFollowingEye({ room: roomAlong, leavesAt: leavesFrom, ...eyeChanges }),
+    close = createSpring(), // how close the walls about are, 0 to 1
+    lifted = createSpring(), // metres it is raised by what is under it
+    about = { room: Infinity },
+    last = { x: NaN, y: 0, z: 0 };
   let isFlying = false,
-    isLanding = false,
-    isSitting = false,
-    isLow = false, // whether the eye is down with it
     drawn = 0, // how far the eye has drawn back, 0 to 1
     strokes = 0,
-    seat = 0, // metres under the visitor's place, for the bird's own size
     calls = CALLS[0];
 
-  group.scale.multiplyScalar(size);
+  const whole = group.scale.x,
+    span = kind.span / frame.stands.height, // in the group's own measure
+    fills = new THREE.Box3(
+      new THREE.Vector3(-FILLS.across, -FILLS.under, -FILLS.along).multiplyScalar(span),
+      new THREE.Vector3(FILLS.across, FILLS.over, FILLS.along).multiplyScalar(span),
+    );
+  let isCarried = false; // whether the picture has been told of it
   group.visible = false;
   parent.add(group);
-  try {
-    eye.inHead(!!key && host.localStorage?.getItem(key) === '1', true);
-  } catch {} // no storage: it begins behind the bird
 
   // Under what the visitor flies: the ground, water, a roof.
   function floorAt(x, y, z) {
@@ -163,34 +141,23 @@ export function createVisitorBird({
   }
   // How far one may go from a point before something is nearer than the eye may come.
   function roomAlong(x, y, z, dx, dy, dz, far) {
-    const { solids } = spaces;
+    const { solids } = spaces,
+      clear = lerp(CLEAR, INDOORS.clear, close.at);
     let gone = 0,
-      least = CLEAR; // where the bird itself is nearer than that to a wall, the eye need not be further from it at once
+      least = clear; // where the bird itself is nearer than that to a wall, the eye need not be further from it at once
     for (let i = 0; i < STEPS && gone < far; i++) {
       const atX = x + dx * gone,
         atY = y + dy * gone,
         atZ = z + dz * gone,
-        near = Math.min(solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity, atY - floorAt(atX, atY, atZ));
-      if (!i) least = Math.min(CLEAR, near * 0.8);
-      const free = near - Math.min(CLEAR, least + gone * 0.5);
+        wall = solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity,
+        height = atY - floorAt(atX, atY, atZ);
+      if (!i) least = Math.min(clear, wall * 0.8, height * 0.8);
+      // over the ground a low bird's eye rises slowly: asked for more it would creep, and never come to its place
+      const free = Math.min(wall - Math.min(clear, least + gone * 0.25), height - Math.min(clear, least + gone * 0.1));
       if (free <= 0) return gone;
       gone += Math.max(0.06, free * 0.9);
     }
     return Math.min(gone, far);
-  }
-  // How far under a point is what a bird could sit on, a roof's ridge, a ledge or the ground; Infinity over water, a wall or nothing near.
-  function seatUnder(x, y, z) {
-    const { solids, space } = spaces,
-      from = (at, reach) => solids?.distance(x, at, z, reach) ?? Infinity;
-    for (let i = 0, down = 0; i < STEPS && down <= KEPT; i++) {
-      const at = y - down,
-        floor = at - floorAt(x, at, z),
-        solid = from(at, KEPT);
-      if (floor < NEXT) return down > eyeHeight + SITS[0] || (space.water && at - floor <= space.waterLevel) ? Infinity : down;
-      if (solid < NEXT) return from(at + LEVEL[0], 1) > LEVEL[0] * LEVEL[1] ? down : Infinity;
-      down += Math.min(floor, solid);
-    }
-    return Infinity;
   }
   // How far a point is from the leaves of a tree, where anything tells of them.
   function leavesFrom(x, y, z) {
@@ -203,131 +170,72 @@ export function createVisitorBird({
     return !flyInside && flightRoom === undefined && flight?.ceiling === undefined;
   }
 
+  // One who has been put somewhere else is there at once.
   function notice(seconds) {
-    const { x, y, z, vx, vy, vz, yaw, pitch } = player,
-      gone = Math.hypot(x - last.x, y - last.y, z - last.z),
-      isThrown = gone > THROWN + 3 * Math.hypot(vx, vy, vz) * seconds;
-    if (isThrown) {
-      if (isFlying) bird.settle();
-      isSitting = false;
+    const { x, y, z, vx, vy, vz } = player;
+    if (Math.hypot(x - last.x, y - last.y, z - last.z) > THROWN + 3 * Math.hypot(vx, vy, vz) * seconds) {
+      bird.settle();
       eye.settle();
     }
-    about.isFast = input.run;
-    about.isLeft = !input.right && !input.forward && !input.up && Math.abs(yaw - last.yaw) + Math.abs(pitch - last.pitch) < 1e-4;
-    about.room = spaces.solids?.distance(x, y, z, ROOM) ?? Infinity;
-    about.over = y - eyeHeight - floorAt(x, y - eyeHeight, z);
-    last.x = x;
-    last.y = y;
-    last.z = z;
-    last.yaw = yaw;
-    last.pitch = pitch;
-    return gone / Math.max(seconds, 1e-6);
+    about.room = spaces.solids?.distance(x, y - under, z, ROOM) ?? Infinity;
+    Object.assign(last, { x, y, z });
   }
-
-  // One that has come down on something and is not steered sits there, and is off again as soon as it is.
-  function sit(pace) {
-    const { x, y, z } = player,
-      goes = input.right || input.forward || input.up > 0;
-    if (isSitting) {
-      if (!goes) return void (about.over = 0);
-      isSitting = false;
-      bird.rise(seat);
-    } else if (!goes && pace < SITS[1] && drawn >= 1 && mayShow()) {
-      seat = seatUnder(x, y, z) / size;
-      if (seat === Infinity) return;
-      isSitting = true;
-      bird.land(seat);
-    }
-  }
-
-  function change() {
-    if (input.fly === isFlying) return;
-    isFlying = input.fly;
-    isLanding = !isFlying && drawn > 0;
-    if (isSitting) isSitting = false;
-    else if (isLanding) bird.land();
-    else if (isFlying && about.over < ALOFT) bird.rise();
-    else if (isFlying) bird.join();
-  }
-
   function tell(seconds) {
     if (!group.visible) return;
-    if (bird.strokes !== strokes) onStroke(clamp(bird.beating * (0.55 + 0.45 * (1 - bird.hovering)), 0, 1));
+    if (bird.strokes !== strokes) onStroke(clamp(bird.beating, 0, 1));
     strokes = bird.strokes;
     if ((calls -= seconds) > 0) return;
     calls = CALLS[0] + (CALLS[1] - CALLS[0]) * Math.random();
     onCall();
   }
+  const hide = () => void (group.visible = false);
 
   return {
     group,
     bird,
     eye,
     update(seconds) {
-      if (!input.fly && !isFlying && !isLanding) return;
-      const pace = notice(seconds);
-      change();
-      if (isFlying) sit(pace);
-      drawn = isLanding
-        ? Math.max(drawn - seconds / HOME, Math.min(drawn, 1 - clamp((bird.standing - LEAVES) / (THERE - LEAVES), 0, 1)))
-        : Math.min(1, drawn + seconds / DRAWS_BACK);
+      isFlying = input.fly;
+      if (!isFlying && drawn <= 0) return;
+      notice(seconds);
+      drawn = clamp(drawn + (isFlying ? seconds / DRAWS_BACK : -seconds / COMES_HOME), 0, 1);
       bird.update(seconds, player, about);
-      if (isLanding && bird.standing >= 1 && drawn <= 0) {
-        isLanding = false;
-        drawn = 0;
-      }
-      isLow = isFlying && !eye.isInHead() && (isSitting || (isLow && bird.y < -0.1));
-      stoops.towards(isLow ? 1 : 0, 5, seconds);
-      seen.yaw = player.yaw;
-      seen.pitch = player.pitch;
-      seen.roll = bird.isCircling ? 0 : bird.roll; // it is watched then, not followed
-      seen.haste = sstep(8, fastest, bird.speed);
-      seen.stoop = bird.stooping;
-      seen.share = mayShow() ? drawn : 0;
-      eye.update(seconds, seen);
-      group.position.set(player.x + bird.x, player.y + bird.y * size, player.z + bird.z);
+      const walls = close.towards(player.close ?? 0, 3, seconds),
+        hangs = lerp(under, INDOORS.under, walls),
+        y = player.y - hangs;
+      eye.update(seconds, { share: mayShow() ? drawn : 0, under: hangs, close: walls });
+      lifted.towards(walls * Math.max(0, floorAt(player.x, player.y - CLEAR, player.z) + OVER - y), 9, seconds);
+      group.position.set(player.x, y + lifted.at, player.z);
+      group.scale.setScalar(whole * size * lerp(1, INDOORS.size, walls));
       group.rotation.y = bird.yaw + Math.PI;
       poseBird(frame, bird.pose, skeleton.matrices);
       skeleton.sent();
-      if (group.visible) slipstream.update(seconds, group.position, player, bird.stooping);
       tell(seconds);
     },
     applyTo(camera) {
-      const isThere = isFlying || isLanding;
-      if (isThere) camera.position.y += stoops.at * (bird.y * size + LOWER[0]);
-      const away = isThere ? eye.applyTo(camera) : 0;
-      if (isThere) camera.rotation.x -= stoops.at * LOWER[1];
-      group.visible = away > SEEN_FROM * reach && camera.position.distanceTo(place.copy(group.position)) > SEEN_FROM * reach;
-      if (!group.visible) slipstream.hide();
+      if (drawn > 0) eye.applyTo(camera);
+      group.visible = drawn > 0 && mayShow() && camera.position.distanceTo(group.position) > SEEN_FROM * lerp(1, INDOORS.size, close.at);
+    },
+    carriedIn(carry) {
+      if (group.visible) carry(group, fills);
+      else if (isCarried) carry(null);
+      isCarried = group.visible;
     },
     look: eye.look,
     letGo: eye.letGo,
-    press(code) {
-      if (code !== 'KeyV') return false;
-      inHead(!eye.isInHead());
-      return true;
-    },
-    inHead,
-    isInHead: eye.isInHead,
     zoom(by) {
-      if (!isFlying) return false;
-      const was = eye.isInHead();
-      eye.zoom(by);
-      if (was !== eye.isInHead()) keep();
-      return true;
+      if (isFlying) eye.zoom(by);
+      return isFlying;
     },
     hide,
     rest() {
       hide();
-      isFlying = isLanding = isSitting = false;
-      stoops.set(0);
+      isFlying = false;
       drawn = 0;
     },
     settle() {
       if (!input.fly) return;
       isFlying = true;
-      isLanding = isSitting = false;
-      stoops.set(0);
       drawn = 1;
       bird.settle();
       eye.settle();
@@ -335,22 +243,7 @@ export function createVisitorBird({
     isShown: () => group.visible,
     dispose() {
       group.removeFromParent();
-      slipstream.dispose();
       skeleton.dispose();
     },
   };
-
-  function inHead(on) {
-    eye.inHead(on);
-    keep();
-  }
-  function hide() {
-    group.visible = false;
-    slipstream.hide();
-  }
-  function keep() {
-    try {
-      if (key) host.localStorage?.setItem(key, eye.isInHead() ? '1' : '0');
-    } catch {} // no storage: it is asked for again next time
-  }
 }

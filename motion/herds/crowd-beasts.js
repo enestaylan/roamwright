@@ -37,7 +37,9 @@ export const STREET_BEAST_KINDS = Object.freeze({
     rests: [
       ['sniff', 0.45, [3, 10]],
       ['sit', 0.25, [12, 40]],
-      ['lie', 0.3, [40, 150]],
+      ['lie', 0.14, [40, 150]],
+      ['side', 0.09, [60, 240]],
+      ['curl', 0.07, [60, 240]],
     ],
     span: 32,
     side: 0.7,
@@ -207,13 +209,53 @@ export function heelBeasts(beasts, people, { heel }, seed) {
 }
 
 /**
+ * A beast with places of its own.
+ *
+ * @param {object} preset What it does in a street (`streetBeast`).
+ * @param {object} row
+ * @param {{ x: number, z: number, yaw?: number, y?: number, rest?: string, seconds?: number }[]} row.places Where it stays: with one place it is always there, `yaw` the way its head lies,
+ *   radians, 0 to +z, `y` how high it lies, metres (the ground's unless given); with more it goes from one to the next in a straight line and round again, and stays `seconds` at each. `rest`: one of its
+ *   kind's rests (`lie`).
+ * @param {number} [row.size] How large it is, as its kind's `size` tells it.
+ * @param {number} [row.coat] The colour it is, 0xrrggbb, where its kind has no coats.
+ * @param {() => number} random
+ * @returns {object} Its row for a crowd.
+ */
+export function restingBeast(preset, { places, size: told, coat }, random) {
+  const size = told ?? preset.size[0] + random() * preset.size[1],
+    restAt = ({ rest = 'lie' }) => {
+      const nth = preset.rests.findIndex(([name]) => name === rest);
+      if (nth < 0) throw new RangeError(`A beast does not "${rest}": it can ${preset.rests.map(([name]) => name).join(', ')}`);
+      return nth;
+    },
+    [{ x, z, yaw = 0, y }] = places,
+    own = { s: size, ph: random() * 60, ...(coat !== undefined && { coat }) };
+  if (places.length === 1)
+    return {
+      ...{ ax: x, az: z, bx: x, bz: z, sp: 0, yaw, graze: true, steady: true, rest: restAt(places[0]) }, // (used to people: it does not get up for them)
+      ...own,
+      ...(y !== undefined && { ground: y }),
+    };
+  const round = walkRound(
+    places.map(place => ({ x: place.x, z: place.z, yaw: place.yaw, w: place.seconds ?? preset.rests[restAt(place)][2][1] })),
+    preset.speed,
+    { rng: random, size, spread: 0 },
+  );
+  round.legs.forEach((leg, i) => {
+    leg.graze = true;
+    leg.rest = restAt(places[(i + 1) % places.length]);
+  });
+  return Object.assign(round, { ph: random() * round.T, ...(coat !== undefined && { coat }) });
+}
+
+/**
  * Creates `streetBeasts` and `beastsAbout` helpers bound to a world's `addCrowd` and `herdLook` functions.
  *
  * @param {object} config
  * @param {Function} config.addCrowd Adds a crowd: `(list, { tones, x, z, range, kind, beasts, space })`, as a crowd system's does.
  * @param {Function} config.herdLook Herd skin look registry `(build, coat, options)`.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [config.kinds] The world's own list of kinds, where a page has more than one world.
- * @returns {{ streetBeasts: Function, beastsAbout: Function, beastsLed: Function }}
+ * @returns {{ streetBeasts: Function, beastsAbout: Function, beastsLed: Function, beastsAtRest: Function }}
  */
 export function createStreetBeasts({ addCrowd, herdLook, kinds }) {
   const lookOf = preset =>
@@ -271,5 +313,16 @@ export function createStreetBeasts({ addCrowd, herdLook, kinds }) {
     return list.length && addCrowd(list, { tones: preset.tints, x: cx, z: cz, range, kind: 'herd', beasts: lookOf(preset), space: sp });
   }
 
-  return { streetBeasts, beastsAbout, beastsLed };
+  /**
+   * Adds beasts that have places of their own: asleep in the sun, on a wall, or going from one to the next and staying a while.
+   */
+  function beastsAtRest(rows, random, cx, cz, range, space) {
+    for (const kind of new Set(rows.map(row => row.kind))) {
+      const preset = streetBeast(kind, kinds),
+        list = rows.filter(row => row.kind === kind).map(row => restingBeast(preset, row, random));
+      addCrowd(list, { tones: preset.tints, x: cx, z: cz, range, kind: 'herd', beasts: lookOf(preset), space });
+    }
+  }
+
+  return { streetBeasts, beastsAbout, beastsLed, beastsAtRest };
 }

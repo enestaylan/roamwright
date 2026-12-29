@@ -13,8 +13,11 @@
  * @need many tables outside a cafe or in a square, with people at them
  * @module
  */
-import { createHash } from '../../math/numbers/random.js';
+import { createHash, drawnOf } from '../../math/numbers/random.js';
 import { tableSeats } from './pavement-tables.js';
+
+/** What those at a table in a square do, each with how often against the others. */
+const AT_TABLE = Object.freeze({ '': 3, chat: 5, eat: 3, drink: 3, phone: 3, read: 0.5, type: 0.4 });
 
 const PUSHED = 0.9, // metres a table stands out of its row at most, to both sides together
   ASIDE = [0.5, 0.3]; // where the foot of a parasol stands beside its table
@@ -63,11 +66,14 @@ export function tableGroups(groups, { turn = 0, seed = 41, seats = [2, 4], set =
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {number} [o.taken=0.6] How many of the chairs have somebody on them, 0 to 1.
  * @param {number} [o.seed=41] Which of them.
- * @returns {object[]} Places for whoever sits, `x`, `y`, `z` and `yaw`.
+ * @param {Record<string, number>} [o.doing] What they do meanwhile (`at` of crowd-pastimes.js), each with how often against the others; `''` for nothing.
+ * @returns {object[]} Places for whoever sits, `x`, `y`, `z`, `yaw` and `at`.
  */
-export function tableGuests(tables, { heightAt, taken = 0.6, seed = 41 }) {
+export function tableGuests(tables, { heightAt, taken = 0.6, seed = 41, doing = AT_TABLE }) {
   const hash = createHash(seed);
   return tables.flatMap(({ yaw, ...set }, table) =>
-    tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw }).filter((_, i) => hash(table * 7 + i, 5) < taken),
+    tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw })
+      .map((seat, i) => ({ ...seat, at: drawnOf(doing, hash(table * 7 + i, 6)) }))
+      .filter((_, i) => hash(table * 7 + i, 5) < taken),
   );
 }

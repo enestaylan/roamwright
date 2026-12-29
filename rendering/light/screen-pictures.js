@@ -268,12 +268,16 @@ vec3 shotWalk(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float
   if (!beside && !over) { float off = (q.y - stands.y) / (high * 1.2); seen = mix(seen * (1.0 - 0.3 * exp(-off * off)), shotInk(mix(a, b, 0.7) * 0.6, b, light * 0.8), shotWord(name, q - stands, high, grain)); }
   return seen;
 }
-// a thing for sale on a dark mirror
+// a thing for sale: on a dark mirror, before a bright sheet of its own colour, or before a disc of light
 vec3 shotThing(vec2 q, vec2 size, float t, float s, vec3 a, vec3 b, vec3 c, float grain) {
-  float floor_ = -0.2, large = min(1.18 * size.y, size.x * 0.96), who = uScreenCastCounts.x + uScreenCastCounts.y + shotWho(0.0, uScreenCastCounts.z); bool below = q.y < floor_; float up = below ? floor_ - q.y : q.y - floor_;
-  vec3 seen = mix(b * 0.35, mix(a, c, 0.3), smoothstep(0.75, 0.0, length(vec2(q.x, up) * vec2(0.7, 1.3)))) * (below ? 0.35 : 1.0);
+  float floor_ = -0.2, large = min(1.18 * size.y, size.x * 0.96), who = uScreenCastCounts.x + uScreenCastCounts.y + shotWho(0.0, uScreenCastCounts.z), way = shotHash(s + 5.0);
+  bool below = q.y < floor_; float up = below ? floor_ - q.y : q.y - floor_, near = length(vec2(q.x, up) * vec2(0.7, 1.3)); vec3 seen; float back = 0.35;
+  if (way < 0.4) seen = mix(b * 0.35, mix(a, c, 0.3), smoothstep(0.75, 0.0, near)) * (below ? 0.35 : 1.0);
+  else if (way < 0.75) { seen = mix(a, c, 0.32 * smoothstep(1.1, 0.0, near)) * (below ? 0.8 - 0.35 * exp(-up * 9.0) : 1.0); back = 0.14; }
+  else { float off = length(q - vec2(0.0, 0.12)), soft = grain + 0.004; seen = mix(mix(b, a, 0.3), mix(c, a, 0.25 + 0.3 * smoothstep(-0.3, 0.5, q.y)), smoothstep(soft, -soft, off - 0.37 - 0.02 * sin(t * 0.8))) * (below ? 0.55 : 1.0); }
+  if (below) seen *= 1.0 - 0.45 * exp(-dot(vec2(q.x * 2.6, up * 14.0), vec2(q.x * 2.6, up * 14.0)));
   vec4 cut = shotCast(who, vec2(q.x, up) / large + vec2(0.5, 0.085), grain / large);
-  return shotOver(seen, below ? cut * 0.35 * smoothstep(0.3, 0.0, up) : cut);
+  return shotOver(seen, below ? cut * back * smoothstep(0.3, 0.0, up) : cut);
 }
 // a place counted from the middle of a stretch (its middle and breadth, metres), by the lesser of its breadth and height; over and over round a drum
 void shotFrame(vec2 stretch, vec2 metres, float high, float again, out vec2 q, out vec2 size, out float least) {
@@ -320,12 +324,12 @@ vec3 screenPicture(int panel, vec2 at, float grain, float seconds) {
   else if (kind == 12) seen = shotFace(q, size, slow, s, a, b, c, grain);
   else if (kind == 13) seen = shotShow(q, size, slow, s, a, b, c, name, grain);
   else if (kind == 14) seen = shotWalk(q, size, slow, s, a, b, c, name, grain);
-  else seen = shotThing(q, size, slow, s, a, b, c, grain);
+  else seen = shotThing(q - vec2(wide > 1.6 ? 0.26 * wide : 0.0, 0.0), size, slow, s, a, b, c, grain);
   // whose picture it is stands small at one side or under it
   if (shotNamed && kind != 1 && kind != 7 && kind != 13 && kind != 14) {
     if (view) { shotFrame(side, metres, one.y, five.z, q, size, least); wide = size.x; grain = fine / least; }
-    bool aside = (kind == 3 && wide > 1.6) || (kind == 12 && wide > 1.5); float room = aside ? 0.46 * wide : 0.8 * wide, high = shotFits(name, room, aside ? 0.36 : 0.2);
-    vec2 where_ = aside ? vec2(kind == 3 || shotHash(s + 2.0) < 0.5 ? -0.24 * wide : 0.24 * wide, 0.02) : vec2(0.0, -0.5 * size.y + max(0.1, high * 0.75));
+    bool aside = ((kind == 3 || kind == 15) && wide > 1.6) || (kind == 12 && wide > 1.5); float room = aside ? 0.46 * wide : 0.8 * wide, high = shotFits(name, room, aside ? 0.36 : 0.2);
+    vec2 where_ = aside ? vec2(kind == 3 || kind == 15 || shotHash(s + 2.0) < 0.5 ? -0.24 * wide : 0.24 * wide, 0.02) : vec2(0.0, -0.5 * size.y + max(0.1, high * 0.75));
     // dark letters on a light ground, else white ones, with a little shade behind them
     bool dark = dot(a, vec3(0.3, 0.55, 0.15)) > 0.42 && (kind == 0 || kind == 4 || kind == 8 || kind == 12) && aside; vec2 off = (q - where_) / vec2(room * 0.62, high * 1.3);
     if (!dark) seen *= 1.0 - 0.42 * exp(-dot(off, off) * 1.4);

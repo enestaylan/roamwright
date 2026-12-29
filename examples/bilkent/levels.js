@@ -13,6 +13,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, ROADS, STEPS, WATERS } from './data/map.js';
+import { PADS } from './stops.js';
 
 const RISER = 0.155, // metres of a step
   LONG = 9, // metres past which a flight has landings, and climbs what the land does
@@ -131,7 +132,7 @@ export function gradeCampus({ own = [], feet = [] } = {}) {
       const { from, to, y0, y1 } = ownOf(line, own) ?? {};
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
-    drawn = [...read(ROADS, { isRoad: true }), ...read(PATHS)],
+    drawn = [...read(ROADS, { isRoad: true }), ...read([...PATHS, ...PADS])],
     climbs = broadSteps(stairs.filter(({ line }) => !ownOf(line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already
     led = leadToWays({

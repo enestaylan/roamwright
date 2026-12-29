@@ -127,11 +127,16 @@
         overflow: hidden;
         background: var(--surface);
         box-shadow: var(--card-shadow);
+        display: flex;
+        flex-direction: column;
       }
-      .cards li a {
+      .cards li > a {
         display: block;
-        height: 100%;
+        flex: 1;
         text-decoration: none;
+      }
+      .cards .own {
+        padding: 0 0.85rem 0.85rem;
       }
       .cards img,
       .cards svg {
@@ -161,7 +166,7 @@
         line-height: 1.25;
         font-weight: 650;
       }
-      .cards li a:hover h3 {
+      .cards li > a:hover h3 {
         text-decoration: underline;
       }
       .cards p {
@@ -218,6 +223,9 @@
         }
         .cards .card-body {
           padding: 0.55rem 0.65rem 0.7rem;
+        }
+        .cards .own {
+          padding: 0 0.65rem 0.7rem;
         }
         .cards h3 {
           font-size: 0.9rem;
@@ -291,6 +299,7 @@
               <span class="state">Being built</span>
             </div>
           </a>
+          <p class="own">Also at <a href="https://enestaylan.com/bilkent/">enestaylan.com/bilkent</a></p>
         </li>
         <li>
           <a href="examples/times-square/index.html">

@@ -1,0 +1,231 @@
+/**
+ * What the world's pages tell of the campus and of each place on it that people look for: `scripts/place-pages.mjs` writes a page of its own for each,
+ * under `places/`, with its picture taken from the world and a way in at that very spot. Its `view` is one of `place.js`.
+ *
+ * What is told of a building is what can be seen of it; nothing is told of courses, hours or people, which change.
+ * @module
+ */
+import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
+import { HOUSES } from './data/houses.js';
+
+const UNIVERSITY = {
+  '@type': 'CollegeOrUniversity',
+  name: 'Bilkent University',
+  alternateName: ['Bilkent Üniversitesi', 'İhsan Doğramacı Bilkent Üniversitesi'],
+  url: 'https://w3.bilkent.edu.tr/',
+  sameAs: ['https://en.wikipedia.org/wiki/Bilkent_University'],
+  address: { '@type': 'PostalAddress', addressLocality: 'Ankara', addressCountry: 'TR' },
+};
+
+/** The places people look for, each with a page of its own; the first is the one the visit opens at. */
+const PLACES = [
+  {
+    ...{ slug: 'ihsan-dogramaci-statue', view: 'statue', at: [-30.3, 28.3] },
+    name: 'İhsan Doğramacı Statue',
+    native: 'İhsan Doğramacı Heykeli',
+    title: 'İhsan Doğramacı statue, Bilkent University, in 3D',
+    description:
+      'The bronze statue of Bilkent’s founder on the main square: who made it, what its plinth says, and a 3D walk round it in your browser.',
+    text: [
+      'The founder of the university stands in bronze in the middle of the main campus, on the square between the library stairs and the pool. He faces north, towards the library, in a suit and round glasses, with his right hand resting on a pillar of books.',
+      'The figure is the work of the Azerbaijani sculptor Omar Eldarov. It was a gift of Heydar Aliyev, then president of Azerbaijan, and the date cut into the red-brown granite plinth is 26 June 2002. With its plinth it is close to five metres tall.',
+      'For most students this is the middle of the map: the place to wait for somebody, and the place where graduates have their picture taken in June. The visit to the 3D campus begins here, a few steps from the plinth.',
+    ],
+  },
+  {
+    ...{ slug: 'main-square', view: 'terrace', at: [-30, 18] },
+    name: 'Main Square',
+    native: 'Ana Meydan',
+    title: 'Bilkent main square and its pool in 3D',
+    description:
+      'Fan-laid setts, copper maples, a long pool and the founder’s statue: walk Bilkent’s main square in 3D, among students, at any hour of the day.',
+    text: [
+      'The main square is the level heart of a campus built on a slope. Its floor is laid in fans of grey setts between bands of rose granite; globe lamps and brown benches stand along its edges, and a wall of cedars and spruces closes it to the road.',
+      'Behind the statue lies the pool, and behind the pool a raised terrace with four copper maples, dark red from spring to autumn. Broad steps lead north from the square down to the library; to the south the ground climbs past the science fountain towards the food court.',
+      'In the 3D campus the square is quiet while lectures run and fills within half a minute when they end. Turn the clock to late afternoon and the pale walls of the faculties round it take the colour of the sun.',
+    ],
+  },
+  {
+    ...{ slug: 'library', view: 'library-door', at: [46, -118] },
+    name: 'Bilkent Library',
+    native: 'Kütüphane',
+    title: 'Bilkent University Library in 3D, main campus',
+    description:
+      'Two buildings with a street of stairs between them, at the foot of the main square: walk up to the Bilkent University Library in 3D in your browser.',
+    text: [
+      'The library is two buildings with a street of stairs between them. A Block, the older one, has a round drum of four stacked galleries and square corner towers; B Block beside it is lower, with walls folded like a screen on its south side.',
+      'A glazed bridge on white ribs joins the two above the passage, and under it a curved wall of small wooden panes holds the main door. The passage steps down to the north in short flights with long landings between them, with benches under the vault.',
+      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. In the 3D campus you arrive on the paved forecourt with both buildings before you, and can walk or fly round them.',
+    ],
+  },
+  {
+    ...{ slug: 'faculty-of-science', view: 'science', at: [-62, 156] },
+    name: 'Faculty of Science',
+    native: 'Fen Fakültesi (SA, SB)',
+    title: 'Bilkent Faculty of Science: SA, SB and the fountain in 3D',
+    description:
+      'The concave front of SA, the stepped cubes of SB and the science fountain in its bowl of steps: Bilkent’s Faculty of Science to walk through in 3D.',
+    text: [
+      'The Faculty of Science has two main buildings south of the square. SB is a group of stepped pale cubes with a curved canopy flying out towards the square on tall travertine columns; nine broad steps climb to its door.',
+      'SA answers it with a concave front over a colonnade of paired square columns. The colonnade runs on past the building as a free curved screen, and before it lies the science fountain: a round bowl with rows of stone seats rising about it, the best place on the campus to sit in the sun between two lectures.',
+      'Both buildings can be entered in the 3D campus: corridors, lecture rooms with their benches, laboratories and offices are where they are in the real ones, as far as pictures and plans tell.',
+    ],
+  },
+  {
+    ...{ slug: 'faculty-of-law', view: 'law', at: [-93, 35] },
+    name: 'Faculty of Law',
+    native: 'Hukuk Fakültesi (B)',
+    title: 'Bilkent Faculty of Law (B Building) in 3D',
+    description:
+      'B Building closes the main square to the west with a half-round end of tall windows. See Bilkent’s Faculty of Law in 3D and step inside.',
+    text: [
+      'B Building stands on the west side of the main square and houses the Faculty of Law. It shows the square a half-round end of tall, even windows between flat piers, with the winter garden of a café at its foot.',
+      'Its long sides are pale travertine and grey-beige render. The piers carry fields of small square holes, and the windows stand in upright sets two storeys high under a low, dark red roof. Birches grow along the wall.',
+      'The public door is on the south side, on the paved way between this building and the Faculty of Science. In the 3D campus it opens on the halls, stairs and lecture rooms within.',
+    ],
+  },
+  {
+    ...{ slug: 'faculty-of-economics', view: 'economics', at: [50, 143] },
+    name: 'Economics, Administrative and Social Sciences',
+    native: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H) and İşletme Fakültesi (MA)',
+    title: 'Bilkent economics and business buildings (A, H, MA) in 3D',
+    description:
+      'The largest building of the main campus: A, H and MA with their courts and prow-shaped bays, for economics, social sciences and business, in 3D.',
+    text: [
+      'The largest block of the main campus is really several buildings grown together round courts. A and H, dark olive-brown and aubergine-grey with pale bands under their windows, belong to the Faculty of Economics, Administrative and Social Sciences; MA, in travertine and glass, to the Faculty of Business Administration.',
+      'The most used way in is on the west side, in the corner where A meets the lecture block. The paved ground before it is one of the best-known meeting places of the university: students simply call it “İktisat önü”, in front of Economics.',
+      'On the avenue to the east the building pushes out bays shaped like the prow of a ship, and MA has a tall porch on a single round column. The 3D campus lets you in by either door.',
+    ],
+  },
+  {
+    ...{ slug: 'faculty-of-education', view: 'education', at: [63, 65] },
+    name: 'Faculty of Education',
+    native: 'Eğitim Fakültesi (G)',
+    title: 'Bilkent Faculty of Education (G Building) in 3D',
+    description:
+      'Two dark towers, a deep eave and creepers at the corners: Bilkent’s Faculty of Education, G Building, to walk round and to enter in 3D.',
+    text: [
+      'G Building lies east of the main square and is home to the Faculty of Education. Its walls are grey-brown roughcast with paler panels under dark ribbon windows, broken every few metres by a chamfered bay, and a deep eave shades the top floor.',
+      'The main entrance is on the north side: six travertine steps lead to a porch between two dark towers. A second broad flight, with a café beside it, faces the avenue to the east, and on the south side a door opens on a small court with ivy and café tables.',
+      'In the 3D campus every one of these doors can be used, and the corridors behind them lead from one to the other as they should.',
+    ],
+  },
+  {
+    ...{ slug: 'faculty-of-engineering', view: 'engineering', at: [150, -318] },
+    name: 'Faculty of Engineering',
+    native: 'Mühendislik Fakültesi (EA, EB, EE)',
+    title: 'Bilkent Faculty of Engineering: EA, EB and EE in 3D',
+    description:
+      'EE behind its full-height glass portal, EB with the Mithat Çoruh lecture hall, EA in long pale balconies: Bilkent Engineering to explore in 3D.',
+    text: [
+      'The engineering buildings stand at the north end of the main campus, below the library. EE, for electrical and electronics engineering, is a cube of travertine that one enters through a portal as high as the building itself, with blue-grey glass and white double doors at the back of it.',
+      'EB, its neighbour, turns blind travertine walls under a coat of creeper to the road; the Mithat Çoruh lecture hall is inside, with an entrance of its own up four marble steps. EA next to it rises to eight storeys behind long bands of pale balconies.',
+      'In the 3D campus you can fly over the three to see how they sit on the hillside, then go in by the portal and find the halls, lecture rooms and laboratories.',
+    ],
+  },
+  {
+    ...{ slug: 'art-design-and-architecture', view: 'architecture', at: [-6, 368] },
+    name: 'Art, Design and Architecture',
+    native: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FA, FB, FC, FD, FF)',
+    title: 'Bilkent Art, Design and Architecture (F buildings) in 3D',
+    description:
+      'A round loggia on tall thin columns and a court of columns that carry nothing: Bilkent’s art, design and architecture buildings, FA to FF, in 3D.',
+    text: [
+      'The Faculty of Art, Design and Architecture fills the southern, highest part of the main campus with five buildings, FA, FB, FC, FD and FF. FF is the largest: in the corner of its two wings curved steps lead up through a round loggia on tall, thin columns to the door.',
+      'The smaller four stand about a paved court where eight round columns of pinkish stone rise in a grid and carry nothing at all, a piece of architecture for its own sake. Their walls are cream and pale yellow, with glazed corners that let the studios be seen from outside.',
+      'Walk up the promenade from the science fountain in the 3D campus and the court opens on your left.',
+    ],
+  },
+  {
+    ...{ slug: 'rectorate', view: 'rectorate', at: [70, -250] },
+    name: 'Rectorate',
+    native: 'Rektörlük (EA)',
+    title: 'Bilkent University Rectorate (EA Building) in 3D',
+    description:
+      'Eight storeys of long pale balconies above a deep concrete porch: the rectorate of Bilkent University, seen and entered in a 3D campus.',
+    text: [
+      'The university is run from EA, the tallest building of the academic campus: eight storeys on the slope north of the library, drawn in long bands of cream balconies with a projecting pier every few metres.',
+      'A deep brown concrete canopy spans the road before it, so that cars set down under a roof. Four dark steps lead to a pair of revolving doors, and two white flagpoles stand beside them. Sumac and ash trees grow round the building.',
+      'From the upper floors, and from the air in the 3D campus, one sees over the library roofs to the main square and the faculties on their hill.',
+    ],
+  },
+  {
+    ...{ slug: 'food-court', view: 'food-court', at: [-69, 334] },
+    name: 'Food Court and Bookshop',
+    native: 'Yemek Alanı, Kitabevi',
+    title: 'Bilkent food court and bookshop, main campus, in 3D',
+    description:
+      'A long shed with a terrace of parasols at the top of the promenade: the food court and bookshop of Bilkent’s main campus, to walk into in 3D.',
+    text: [
+      'At the top of the promenade a long, low shed with a metal roof on white posts holds the food court. Wide grey steps lead up to its glazed doors, and its terrace is full of tables under parasols as soon as the weather allows.',
+      'Older students know the place by other names: it was Speed for many years, and “Speed önü”, in front of Speed, is still where people say they will meet. The students’ centre and the bookshop share the north end of the building.',
+      'In the 3D campus the doors open on red armchairs, round tables and a line of counters, busiest at noon.',
+    ],
+  },
+  {
+    ...{ slug: 'marmara-canteen', view: 'canteen', at: [126, -165] },
+    name: 'Marmara Canteen',
+    native: 'Marmara Yemekhanesi',
+    title: 'Marmara canteen (Yemekhane), Bilkent, in 3D',
+    description:
+      'Honey-coloured travertine, two sunken glass walls and long tables inside: the Marmara canteen of Bilkent University in a walkable 3D campus.',
+    text: [
+      'The big students’ canteen stands beside the library, across a path lined with stone planters and box trees clipped into spirals. It is a long building of two storeys, faced with courses of honey-coloured travertine and lit by narrow upright windows in groups.',
+      'Its two entrances are glass walls sunk between stone piers on the west side. The southern one is level with the path; the northern one is reached by six dark steps, for the ground falls that way.',
+      'Go in at noon in the 3D campus: there is a queue with trays, and nearly every table is taken.',
+    ],
+  },
+  {
+    ...{ slug: 'sports-hall', view: 'sports', at: [-65, 272] },
+    name: 'Main Sports Hall',
+    native: 'Merkez Spor Salonu',
+    title: 'Bilkent main sports hall (Merkez Spor Salonu) in 3D',
+    description:
+      'Yellow panels under a broad orange eave, one court under a gallery and a fitness room behind glass: Bilkent’s main sports hall in 3D.',
+    text: [
+      'The sports hall of the main campus is easy to find: it is the one with yellow panels between tall, dark windows and a broad orange eave above them. It stands on the promenade between the science buildings and the food court.',
+      'A straight outside stair climbs to the upper door and the gallery; the lower doors, at street level, lead to the changing rooms and the floor. There is one court, marked for basketball, volleyball and badminton, and a fitness room behind a wall of glass.',
+      'In the 3D campus you may walk on to the court, or look down on it from the gallery as the spectators do.',
+    ],
+  },
+  {
+    ...{ slug: 'mayfest-lawn', view: 'lawn', at: [261, 86] },
+    name: 'Mayfest Lawn',
+    native: 'Şenlik Çim Alanı',
+    title: 'Mayfest lawn, Bilkent University, in 3D',
+    description:
+      'The great lawn where Bilkent holds its spring festival, with the whole campus rising behind it. Walk it or fly over it in 3D in your browser.',
+    text: [
+      'East of the faculties the ground opens into a lawn of about eighty by a hundred and twenty metres. For most of the year it is a place for a ball, a book or a nap; in spring the stage of Mayfest, the university’s festival, goes up on it.',
+      'It is also the best place to see how the campus is built. The buildings climb the hill in steps, pale walls between dark cedars and maples, from the library at the lower end to the art faculty at the top.',
+      'In the 3D campus, take off from the grass and fly westwards: the main square lies straight ahead behind the first row of roofs.',
+    ],
+  },
+];
+
+/** All that `scripts/place-pages.mjs` needs for the pages of this world. */
+export const PAGES = {
+  name: 'Bilkent University in 3D',
+  title: 'Bilkent University in 3D: walk the main campus in Ankara',
+  description:
+    'Walk or fly through the main campus of Bilkent University, Ankara, in your browser: the square, the library, and faculties you can enter. Free, no download.',
+  about: UNIVERSITY,
+  // how metres of this world lie on the globe: its origin, and how long a degree is there
+  globe: { lat: 39.8691, lon: 32.7491, perLat: 111030, perLon: 85440 },
+  note: 'An independent 3D model, made from open map data and by eye. It is not a page of Bilkent University and does not speak for it.',
+  credits: CREDITS,
+  index: {
+    name: 'Campus map and places',
+    title: 'Bilkent campus map: the main campus and its places in 3D',
+    description:
+      'A map of Bilkent University’s main campus in Ankara with its faculties, library, square, canteen and sports hall, each with a picture and a 3D way in.',
+    heading: 'Bilkent campus map and places',
+    text: [
+      'The main campus of Bilkent University, Merkez Kampüs, lies on a hillside west of Ankara. The engineering buildings and the rectorate stand at its lower, northern end; the library, the main square and the faculties follow up the hill, and the art and architecture buildings close it at the top.',
+      'Pick a place on the map or in the list to read about it, and step into the 3D campus at that very spot.',
+    ],
+    picture: 'aerial',
+  },
+  map: { houses: HOUSES.map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
+  places: PLACES,
+};

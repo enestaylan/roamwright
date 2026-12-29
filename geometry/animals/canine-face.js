@@ -6,8 +6,9 @@
  * @module
  */
 
+import { Color } from 'three';
 import { unit } from '../../math/numbers/vectors.js';
-import { earShell } from './animal-ear.js';
+import { earShell, earSurface } from './animal-ear.js';
 import { EYE_TAG } from './animal-skin.js';
 import { clawsOf } from './canine-limbs.js';
 import { canineTongue } from './canine-tongue.js';
@@ -31,6 +32,7 @@ const PROUD = 0.06, // how far the ball stands out of its socket, in its radii
     [5, 5],
     [13, 8],
   ],
+  EAR_TAG = { at: 0.4, wide: 0.03, off: 1.1, around: 10 }, // the plate in a tagged ear: how far up it, its radius, how far off the shell's middle, and its corners
   EAR_LAY = 1.45, // the ear's hair lies near enough straight down it
   IVORY = [0.62, 0.55, 0.42],
   HORN = [0.03, 0.026, 0.024],
@@ -199,7 +201,29 @@ function ears(builder, build, coat, detail, head) {
       cols: EAR[detail][1],
     };
     earShell(builder, shell);
+    if (detail && side > 0 && build.earTag !== null) earTag(builder, shell, build.earTag, k);
     if (detail > 1 && upright) earHair(builder, shell, { side, pale: coat.earHair, coat: coat.ear, scale: 1.42 });
+  }
+}
+
+// The plate a town's vet has put through an ear: round, one half before the ear and one behind it.
+function earTag(builder, shell, colour, k) {
+  const { at, normal } = earSurface(shell),
+    middle = at(EAR_TAG.at, 0, []),
+    n = normal(EAR_TAG.at, 0, []),
+    a = squareTo(shell.up, n),
+    b = [n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]],
+    tint = new Color(colour).toArray();
+  builder.tv = 0;
+  for (const face of [1, -1]) {
+    const out = n.map(v => v * face),
+      centre = middle.map((v, i) => v + out[i] * EAR_TAG.off * shell.thick),
+      corner = j => {
+        const turn = (j / EAR_TAG.around) * Math.PI * 2 * face;
+        return centre.map((v, i) => v + (a[i] * Math.cos(turn) + b[i] * Math.sin(turn)) * EAR_TAG.wide * k);
+      };
+    for (let j = 0; j < EAR_TAG.around; j++)
+      for (const p of [centre, corner(j), corner(j + 1)]) builder.raw(...p, ...out, ...tint, shell.bone, shell.bone, 1);
   }
 }
 

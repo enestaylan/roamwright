@@ -12,7 +12,9 @@
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { drawnOf } from '../../math/numbers/random.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
+import { footWay } from './pavement-ways.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
 
 /** The ways to stay somewhere on one's feet. */
@@ -30,13 +32,30 @@ export function standsAt({ yaw, table, aside = 0.5 }, rest) {
   return [Math.sin(yaw) * standsBefore(rest), Math.cos(yaw) * standsBefore(rest)];
 }
 
-const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
+/**
+ * The places in a line of people, from the counter back.
+ * @param {object} o
+ * @param {number[][]} o.line `[x, z]` points of it, metres.
+ * @param {number} o.apart From one to the next. @param {number} o.most How many places at most.
+ * @param {ReturnType<typeof import('./foot-net.js').createFootLayer>} o.layer
+ * @returns {{ x: number, z: number, yaw: number }[]}
+ */
+export function queueSpots({ line, apart, most, layer }) {
+  const way = footWay(),
+    spots = [];
+  for (const [x, z] of line) layer.put(way, x, z);
+  const long = way.at.at(-1);
+  for (let n = 0; n < most && n * apart <= long + 1e-6; n++) {
+    let i = 0;
+    while (i < way.at.length - 2 && way.at[i + 1] < n * apart) i++;
+    const t = clamp((n * apart - way.at[i]) / (way.at[i + 1] - way.at[i] || 1), 0, 1),
+      [dx, dz] = [way.x[i] - way.x[i + 1], way.z[i] - way.z[i + 1]];
+    spots.push({ x: lerp(way.x[i], way.x[i + 1], t), z: lerp(way.z[i], way.z[i + 1], t), yaw: Math.atan2(dx, dz) });
+  }
+  return spots;
+}
 
-const pickOf = (weights, chance) => {
-  const rows = Object.entries(weights);
-  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
-  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0])[0];
-};
+const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
 
 /**
  * @param {object} o
@@ -97,11 +116,13 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
   }
   function passTime(party, member, rest, { now, dt }) {
     const figure = figures[member.n],
-      { at = {} } = party.at.told,
+      { at: own } = member.spot,
+      at = own ?? party.at.told.at ?? {},
       table = figure.table > 0;
     figure.speed = 0;
     if (STANDING.has(rest)) {
       figure.role = rest;
+      figure.at = member.carries ?? '';
       leadGaze(figure.gaze, 0, 0, 0, dt);
       return;
     }
@@ -109,10 +130,10 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     const isDue = now >= member.until && now < party.until - 3;
     if (isDue || figure.at === undefined) {
       const { chat = 0, ...alone } = at,
-        weights = party.chats ? { ...alone, chat: chat || 1 } : { ...alone };
+        weights = party.chats && !own ? { ...alone, chat: chat || 1 } : { ...alone };
       for (const friend of party.members)
         if (friend !== member && friend.task !== 'chat' && weights[friend.task]) weights[friend.task] *= ALIKE;
-      member.task = Object.keys(weights).length ? pickOf(weights, random()) : 'rest';
+      member.task = Object.keys(weights).length ? drawnOf(weights, random()) : 'rest';
       member.until = now + lerp(...manners.task, random());
     }
     // one thing is put away before the next is taken out

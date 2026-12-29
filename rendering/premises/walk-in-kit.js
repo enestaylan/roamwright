@@ -28,7 +28,9 @@ export const FURNITURE_STUFFS = Object.freeze({
   polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),
 });
 
-const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass shows: by day it mirrors the sky, by night one sees a lit hall through it
+  TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: COATED.day, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
+  CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
@@ -43,7 +45,8 @@ const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
- * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
+ * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes.
  */
 export function createWalkInKit({
@@ -55,6 +58,7 @@ export function createWalkInKit({
   dayLamp = 0.3,
   dayWindow = 2,
   sunBounce = 1,
+  stock = null,
 }) {
   const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
     glass = { ...cityGlassUniforms(uniforms, mirrored), uNight: { value: 0 } }, // its own: no street lamp need burn for a room to be lit
@@ -67,10 +71,11 @@ export function createWalkInKit({
     share = { value: outdoors },
     mirror = stuffs.mirror ?? createRoomMirror(),
     indoors = createIndoorKit(
-      { city: createCityMaterial(dry), ...own, mirror },
+      { city: createCityMaterial(dry), ...own, mirror, ...stock?.materials },
       { unlit: [], outdoors: share, through: { value: through } },
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
+    tinted = new THREE.MeshStandardMaterial(TINTED),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
     footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
@@ -80,14 +85,19 @@ export function createWalkInKit({
       dayWindow,
       sunBounce,
     });
+  stock?.dress(indoors.materials);
   dry.uStreet.value = NO_STREET;
   dry.uIndoors.value = 1;
   return {
-    ...{ outside, painted, clear, glass, uniforms },
-    inside: { ...indoors.materials, clear, flame, footShade },
-    update: (dt, sky) => updateRoomLight(light, dt, sky),
+    ...{ outside, painted, clear, glass, uniforms, stock },
+    inside: { ...indoors.materials, clear, tinted, flame, footShade },
+    update(dt, sky) {
+      updateRoomLight(light, dt, sky);
+      tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
+    },
     dispose() {
-      for (const material of [outside, painted, clear, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, tinted, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
+      stock?.dispose();
     },
   };
 }

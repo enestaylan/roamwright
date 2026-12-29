@@ -133,6 +133,26 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 
 **Gives back:** Resolves true once the dark begins to lift. `steps` are done in turn, the first once it is dark; the bar counts `count` of them, where more follow elsewhere. `arrived` is told at the end; a function may still say that nothing need be. With `lifts: false` the last step has brought the view back itself, and the bar and the dark are left to it.
 
+## A lit square of a city of today with its people, cars, things and screens, by one call
+
+`standCitySquare` of `rendering/world/city-square.js`. Sets a square of a city of today into a world of `createWorld`, as one call from its `build`: its quarter (`standCityQuarter`), what stands and lies about in it, posts with signals at its crossings, steps to sit on, screens that light it, steam, the city as far as one sees, and all who walk and drive. The place brings rows and numbers; every part may be left out.
+
+```js
+import { createWorld } from 'roamwright';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
+
+const { plan, houses } = planQuarter({ seed: 7 });
+let square = null;
+await createWorld({
+  name: 'The square',
+  build: world => void (square = standCitySquare({ world, plan, houses, things: [{ kind: 'bin', x: 4, z: 9 }], sirens: [[90, 3, -30]] })),
+  onFrame: dt => square?.update(dt),
+});
+```
+
+**Gives back:** `sound` lets its streets be heard, as `also` of `createWorldSound`; `update` once a frame with its seconds; true once all in reach stands and walks. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
 ## A map, a list or a search that takes the visitor to a point, on this land or another
 
 `createLandTravel` of `runtime/visitor/land-travel.js`. Journeys to a point of a land: the dark, the crossing to another land where one is needed, the ground and houses made ready behind the dark, and the visitor set down facing what they came to see. A journey that crosses is noted, and taken up again on the far side.
@@ -235,7 +255,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
@@ -329,22 +349,23 @@ shadows.begin(); // each frame, before anything is drawn
 
 ## A visitor who flies as a bird, seen from behind
 
-`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: `createPlayer` steers it as ever, and it is seen from behind and a little above, beating, gliding, leaning into its turns, stooping and landing on its feet (`motion/animals/steered-bird.js`), by an eye that keeps out of walls (`motion/visitor/following-eye.js`). On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is. Brought down to a ledge, a ridge or the ground and left there it sits, with shut wings, and springs off as soon as it is steered. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
+`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly, there to show what one is and how large the world about one is: `createPlayer` steers as ever, and a small bird of prey hangs on open wings under and before the view (`motion/animals/steered-bird.js`), seen by an eye that keeps out of walls (`motion/visitor/following-eye.js`). It goes where the visitor goes and never by itself, and at their lowest glides a hand's breadth over the ground. On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is.
 
 ```js
 import { createPlayer } from 'roamwright/motion/visitor/player.js';
 import { createVisitorBird } from 'roamwright/rendering/animals/visitor-bird.js';
 
 const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
-  bird = createVisitorBird({ parent: scene, spaces, player, input, name: 'town' });
+  bird = createVisitorBird({ parent: scene, spaces, player, input });
 // each frame
 update(1 / 60);
 bird.update(1 / 60);
 applyCamera(camera); // of createPlayer: the visitor's own eyes
 bird.applyTo(camera);
+bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
 ```
 
-**Gives back:** `press` takes a key and says whether it was the bird's; `inHead` puts the eye into its head, or behind it, and keeps that; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
+**Gives back:** `update` once a frame, after the visitor has moved; `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
 
 ## A visitor who is handed to a film and set down again after it
 
@@ -764,19 +785,6 @@ guide.update(1 / 60, seconds); // each frame
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
 
-## The height one stands at on bridges, quays and stairs over the ground
-
-`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
-
-```js
-import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
-import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
-
-const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
-const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
-heightAt(1, -2); // 3
-```
-
 ## The light of a town of today under a world's own sky, at any hour and in any weather
 
 `createCityAir` of `rendering/towns/city-air.js`. The light of a town of today under its world's own sky, at any hour and in any weather: when its lamps burn, how much daylight falls in at a window and lies on the house over the way, which windows are alight, how wet the streets are, and what panes and cars mirror. It reads all of it from the sky, so a town has no hours of its own to set.
@@ -995,7 +1003,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 

@@ -13,6 +13,8 @@
  * @module
  */
 
+import { clamp } from '../numbers/scalar.js';
+
 /**
  * @param {number[][]} line Its points, `[x, z]` metres.
  * @param {number | ((i: number) => number)} apart Metres from each to the next. A number is stretched a little, so that both ends of a line have one; a function
@@ -41,25 +43,26 @@ export function placesAlong(line, apart, from = 0) {
 }
 
 /**
- * The point of a line that is nearest to a place.
+ * The place on an open line nearest to a point, as a gate, a tower or a milestone is told along a wall or a road.
  *
- * @param {number[][]} line Its points, `[x, z]` metres.
- * @param {number[]} place `[x, z]`.
- * @returns {{ x: number, z: number, away: number, along: number, side: number[], long: number }} The point; metres to it; metres along the line to it, of `long` in all; and the way out to
- *   the right of who walks along it there, `[x, z]` of length one. `away` is Infinity for a line of one point.
+ * @param {number[][]} line Its points, `[x, z]` metres, at least two.
+ * @param {number} x
+ * @param {number} z
+ * @returns {{ x: number, z: number, along: number, away: number, aside: number[], long: number }} The place; `along`, how far from the line's beginning it is, and
+ *   `away` from the point; `aside`, the way to the line's right there, one unit long; `long`, the length of the whole line.
  */
-export function nearestAlong(line, [x, z]) {
-  let near = { x, z, away: Infinity, along: 0, side: [0, 0] },
-    long = 0;
+export function nearestOnLine(line, x, z) {
+  let long = 0,
+    nearest = { x, z, away: Infinity, along: 0, aside: [0, 0] };
   for (let i = 1; i < line.length; i++) {
     const [ax, az] = line[i - 1],
       [dx, dz] = [line[i][0] - ax, line[i][1] - az],
-      own = Math.hypot(dx, dz) || 1,
-      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / own ** 2)),
+      piece = Math.hypot(dx, dz),
+      share = clamp(((x - ax) * dx + (z - az) * dz) / (piece * piece || 1), 0, 1),
       [nx, nz] = [ax + dx * share, az + dz * share],
       away = Math.hypot(x - nx, z - nz);
-    if (away < near.away) near = { x: nx, z: nz, away, along: long + share * own, side: [-dz / own, dx / own] };
-    long += Math.hypot(dx, dz);
+    if (away < nearest.away) nearest = { x: nx, z: nz, away, along: long + share * piece, aside: [-dz / (piece || 1), dx / (piece || 1)] };
+    long += piece;
   }
-  return { ...near, long };
+  return { ...nearest, long };
 }

@@ -92,3 +92,14 @@ test('a row of letters stands on its line, as high as told, no longer than it ma
   assert.ok(strokesOf('Çİğş').strokes.length > strokesOf('CIGS').strokes.length, 'accents are strokes of their own');
   assert.throws(() => strokesOf('A§'), /no letter "§"/);
 });
+
+test('coated glass goes to a builder of its own, in its colour, where there is one', () => {
+  const filled = (stuffs, coat) => {
+    const into = Object.fromEntries(['metal', ...stuffs].map(stuff => [stuff, new GB()]));
+    glazedFront(into, { wide: 6, high: 9, across: 5, up: 3, coat });
+    return stuffs.filter(stuff => into[stuff].count).join();
+  };
+  assert.equal(filled(['clear', 'tinted'], undefined), 'clear');
+  assert.equal(filled(['clear', 'tinted'], 0x5f7f96), 'tinted');
+  assert.equal(filled(['clear'], 0x5f7f96), 'clear');
+});

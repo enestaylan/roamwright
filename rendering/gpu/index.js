@@ -20,4 +20,4 @@ export { checkQuadGeometry, quadIndexFor } from './quad-index.js';
 export { standsInScene } from './stands.js';
 export { createTextureFills } from './texture-fills.js';
 export { createUploadRanges } from './upload-ranges.js';
-export { createViewportSizer, perspectivePointScale, watchPixelDensity } from './viewport.js';
+export { createViewLens, createViewportSizer, perspectivePointScale, watchPixelDensity } from './viewport.js';

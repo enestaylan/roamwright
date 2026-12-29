@@ -12,7 +12,7 @@
  * @level place
  * @module
  */
-import { nearestAlong } from '../../math/plane/along-line.js';
+import { nearestOnLine } from '../../math/plane/along-line.js';
 import { SRGB2LIN } from '../../math/numbers/color.js';
 import { spacedCurve } from '../../math/plane/curve.js';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
@@ -91,7 +91,7 @@ const linear = hex => [hex >> 16, (hex >> 8) & 255, hex & 255].map(part => SRGB2
 export function nearestOnRoads(roads, x, z) {
   let near = { x, z, away: Infinity };
   for (const { line } of roads) {
-    const own = nearestAlong(line, [x, z]);
+    const own = nearestOnLine(line, x, z);
     if (own.away < near.away) near = { x: own.x, z: own.z, away: own.away };
   }
   return near;

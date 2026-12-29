@@ -6,6 +6,7 @@ import { createUnitShapes } from '../geometry/builder/primitives.js';
 import { KIT_KEYS } from '../geometry/builder/house-kit-palette.js';
 import { buildHouse } from '../geometry/towns/house-kinds.js';
 import { createHouseKit } from '../geometry/towns/house-kit.js';
+import { leafDoor } from '../geometry/towns/front-parts.js';
 import { oldTownHouse, OVERHUNG_HOUSES } from '../geometry/towns/overhung-houses.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -105,9 +106,15 @@ test('an old roof has patches laid anew and moss, in the same place and form as 
 test('from above every point of an old house stops a flyer within 5 cm of its tiles', () => {
   const chance = mulberry32(8);
   for (const kind of Object.keys(OVERHUNG_HOUSES))
-    for (const parts of [{}, { roof: { hipped: 0 } }, { roof: { sag: 0, over: 0.3 } }]) {
+    for (const { detail = 0, ...parts } of [
+      {},
+      { roof: { hipped: 0 } },
+      { roof: { sag: 0, over: 0.3 } },
+      { detail: 1 },
+      { detail: 1, roof: { hipped: 1 } },
+    ]) {
       const at = new Matrix4().makeRotationY(0.6).setPosition(20, 11, -30),
-        { kit, joints } = built(into => oldTownHouse(into, { at, kind, seed: 3, parts })),
+        { kit, joints } = built(into => oldTownHouse(into, { at, kind, seed: 3, detail, parts })),
         drawn = roofsOf(kit),
         spaces = createSpaces({ id: 'town', flyable: true, ground: () => 0, bound: 200 }),
         gaps = [];
@@ -130,4 +137,14 @@ test('from above every point of an old house stops a flyer within 5 cm of its ti
         `${kind}: ${gaps.filter(gap => gap > 0.05).length} of ${gaps.length}`,
       );
     }
+});
+
+test("a door's jambs are laid of as many stones as told, with a flat one before its sill", () => {
+  const door = own => built(into => leafDoor(into, { wide: 1, high: 2, jamb: 0.2, jambDeep: 0.15, stuff: 'stone', ...own })).kit,
+    [posts, laid, stepped] = [{}, { blocks: 6 }, { blocks: 6, step: 0.4 }].map(door);
+  assert.equal(laid.stone.p.length, door({ blocks: 3 }).stone.p.length * 2);
+  assert.equal(stepped.stone.p.length, laid.stone.p.length * (13 / 12), 'one stone more than its twelve');
+  assert.ok(reach(laid, 0, ['stone'])[1] > reach(posts, 0, ['stone'])[1], 'long and short in turn');
+  assert.ok(reach(stepped, 2, ['stone'])[1] > 0.4);
+  assert.deepEqual(laid.wood.p, posts.wood.p);
 });

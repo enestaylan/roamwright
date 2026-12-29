@@ -38,6 +38,8 @@ export const TITLE_WORDS = Object.freeze({
  * @param {Record<string, string>} [title.look={}] Its other custom properties, by their full names (`--tt-ground`, `title-style.js`).
  * @param {any} [title.backdrop] Its background (`openTitle`): the colours of its sky are the ground until it is drawn; with `false` there is
  *   no canvas for one.
+ * @param {{ src: string } | null} [title.picture] A picture of the world in the canvas's place, by its address beside the page
+ *   (`scripts/world-pictures.mjs` takes one); the colours of the backdrop's sky are the ground until it has come.
  * @param {keyof typeof import('../pages/tab-icon.js').TAB_ICONS | string} [title.icon] The picture on the browser's tab, as `tabIcon` takes it, in the title's colours; without it the engine's own.
  * @returns {{ html: string, icon: string, styles: Array<[string, string]> }} `icon`: its address; `styles`: each style sheet with the id it goes by, in the order they stand.
  */
@@ -49,6 +51,7 @@ export function titleText({
   hints,
   keys = hints ? [] : TITLE_WORDS.keys,
   backdrop = {},
+  picture = null,
   icon,
   ...title
 }) {
@@ -57,7 +60,7 @@ export function titleText({
     ground = sky && { '--tt-ground': `linear-gradient(${sky.map(([at, colour]) => `${colour} ${at * 100}%`).join(', ')})` };
   return {
     icon: tabIcon(icon, icon && theme.accent ? { ink: theme.accent } : {}),
-    html: titleHtml({ ...title, hints, keys, bar: opening, canvas: !!backdrop }),
+    html: titleHtml({ ...title, hints, keys, bar: opening, picture, canvas: !!backdrop && !picture }),
     styles: [
       ['pg-style', PAGE_BASE_CSS],
       ['tt-style', TITLE_CSS],

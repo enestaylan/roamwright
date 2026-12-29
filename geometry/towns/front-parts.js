@@ -22,6 +22,7 @@
  */
 import { dim } from '../../math/numbers/color.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
+import { lerp } from '../../math/numbers/scalar.js';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { TRS, stick } from '../builder/primitives.js';
@@ -157,10 +158,13 @@ export const leafDoor = placedPart(
     out: [0.06, -1, 4, 'm'], // how far its leaves stand before the wall
     jamb: [0, 0, 10, 'm'], // how wide its jambs are, 0 for none
     jambDeep: [0.6, 0.02, 20, 'm'],
+    blocks: [0, 0, 40], // of how many stones each jamb is laid, long and short in turn; 0, it is one post
     lintel: [0, 0, 10, 'm'], // how high, 0 for none
     past: [0.2, 0, 10, 'm'], // how far it lies past the jambs
+    step: [0, 0, 10, 'm'], // how far a flat stone lies out before its sill, 0 for none
     lintelDeep: [null, 0.02, 20, 'm'],
     stone: [null],
+    wood: [null], // the colour of its planks; null, dark oak
     stuff: ['wall'],
     solid: [false], // whether it stops a walker: a leaf that stands open in a yard does
     behind: [null], // the color of a ground close behind it, where there is no wall; null for none
@@ -174,9 +178,25 @@ export const leafDoor = placedPart(
       middle = wide / 2 + jamb / 2;
     inFrame(into, own, () => {
       if (own.behind !== null) into.stone.add(into.shapes.quad, paint(into, own.behind), TRS(0, 0, out - 0.04, wide, high, 1));
-      for (let i = 0; i < leaves; i++) strappedDoor(into.wood, chance, i * leaf - wide / 2 + 0.005, out, leaf - 0.01, high);
-      if (jamb)
+      for (let i = 0; i < leaves; i++)
+        strappedDoor(into.wood, chance, i * leaf - wide / 2 + 0.005, out, leaf - 0.01, high, own.wood ?? undefined);
+      if (jamb && !own.blocks)
         for (const side of [-1, 1]) into[stuff].add(into.shapes.boxF, stone, TRS(side * middle, 0, out, jamb, high + 0.06, jambDeep));
+      const each = (high + 0.04) / own.blocks;
+      for (let i = 0; jamb && i < own.blocks; i++)
+        for (const side of [-1, 1]) {
+          const long = jamb * ((i + (side > 0 ? 1 : 0)) % 2 ? 1.7 : 1) * lerp(0.9, 1.15, chance());
+          into[stuff].box(
+            side * (wide / 2 + long / 2),
+            i * each,
+            out,
+            long,
+            each - 0.012,
+            jambDeep * lerp(0.9, 1.05, chance()),
+            shaded(stone, 0.16, chance),
+          );
+        }
+      if (own.step) into[stuff].box(0, -0.4, out + own.step / 2, wide + jamb, 0.44, own.step, shaded(stone, 0.12, chance));
       if (lintel) into[stuff].box(0, high + 0.04, out, wide + 2 * (jamb + past), lintel, own.lintelDeep ?? jambDeep, stone);
     });
     return {
