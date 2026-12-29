@@ -42,25 +42,32 @@ export function ownNumber(nth, covers, random) {
  * @param {{ x: number, z: number }} o.from Where they stand until they are placed.
  * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
  * @param {() => number} o.random
+ * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random }) {
-  const figures = [],
-    parties = [],
+export function partiesOf({ count, from, manners, random, figures = [] }) {
+  const parties = [],
     carriedBy = chance => {
       let left = chance;
       return Object.entries(manners.carries).find(([, share]) => (left -= share) < 0)?.[0] ?? '';
     };
+  let made = 0;
   function join(party, first, covers) {
     const isSettler = party.settles,
       isPhoning = !isSettler && party.size === 1 && random() < manners.phones;
-    figures.push({
-      ...{ ax: from.x, az: from.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
-      ...{ role: isSettler ? 'sit' : isPhoning ? 'phone' : 'walk', ph: ownNumber(first + party.members.length, covers, random), s: 0.945 + random() * 0.1 },
-      ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
-    }); // prettier-ignore
+    const row = {
+        ...{ ax: from.x, az: from.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
+        ...{
+          role: isSettler ? 'sit' : isPhoning ? 'phone' : 'walk',
+          ph: ownNumber(first + party.members.length, covers, random),
+          s: 0.945 + random() * 0.1,
+        },
+        ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
+      },
+      n = made++;
+    figures[n] = Object.assign(figures[n] ?? {}, row); // prettier-ignore
     party.members.push({
-      ...{ n: figures.length - 1, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
+      ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
       ...{ setsDown: random() < manners.bags, carries: isPhoning ? '' : carriedBy(random()), spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }

@@ -121,6 +121,8 @@ function dayOf(seated, passing) {
 }
 
 /**
+ * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
+ *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
@@ -129,17 +131,17 @@ function dayOf(seated, passing) {
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of things, where a page has more than one world.
- * @returns {object[]} For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ * @returns {object[]} For each storey with people what {@link indoorsOf} takes.
  * @throws {Error} Where a row names a room that is not there.
  */
-export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
+export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
   const [bx, bz] = building.at,
     [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
     put = (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos],
     random = mulberry32(seed + 5077),
     floors = new Map();
   const floorOf = room => {
-    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells[room.cell] ?? building.cells.find(({ rooms }) => rooms?.includes(room.id))).floors) floors.set(id, floor); // prettier-ignore
+    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells.find(({ id }) => id === room.cell)).floors) floors.set(id, floor); // prettier-ignore
     return floors.get(room.id);
   };
   const storeys = [...new Set(rows.map(({ storey = 0 }) => storey))];
@@ -217,13 +219,33 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         [x, z] = put(mx, mz);
       doors.push({ x, z, busy: 1 });
     } // prettier-ignore
+    if (doors.length === 1) doors.push({ ...doors[0] }); // (in and out by the only one)
     return {
       ...{ ways: joinWays(ways), doors, stays, blocks, seed: seed + storey, count: count + passing },
-      heightAt: () => building.y + y,
-      isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
+      ...{ floor: building.y + y, walls },
       day: dayOf(seated, passing),
       manners: { ...PLACE_PEOPLE, settlers: count / Math.max(1, count + passing) },
       seen: 60,
     };
   });
 }
+
+/**
+ * The options of `createPlacePeople` for one storey.
+ *
+ * @param {ReturnType<typeof readIndoors>[number]} storey
+ * @returns {object} In the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ */
+export const indoorsOf = ({ floor, walls, ...storey }) => ({
+  ...storey,
+  heightAt: () => floor,
+  isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
+});
+
+/**
+ * Both at once, here and now.
+ *
+ * @param {Parameters<typeof readIndoors>} told As `readIndoors` takes it.
+ * @returns {ReturnType<typeof indoorsOf>[]} One for each storey with people.
+ */
+export const peopleIndoors = (...told) => readIndoors(...told).map(indoorsOf);

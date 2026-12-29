@@ -8,6 +8,7 @@ import { buildTodaysLook, todaysCrowd } from '../geometry/people/crowd-today.js'
 import { handSizeOf } from '../geometry/people/figure-limbs.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { STREET_TRADES } from '../geometry/people/street-trades.js';
 import { HABITS } from '../motion/people/crowd-idle.js';
@@ -20,7 +21,7 @@ import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
-const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ...STUDENT_LOOKS] }).looks);
+const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ...STUDENT_LOOKS, ...STAFF_LOOKS] }).looks);
 
 /**
  * Makes one of the people of today and what poses them.

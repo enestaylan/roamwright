@@ -170,6 +170,10 @@ const bus = {
     ]),
     bands: [line('0.1 1.24, 0.1 2.62, 11.25 2.62, 11.25 1.24')],
     leftBands: [line('0.1 1, 0.1 1.6, 2 1.6, 1.3 1')],
+    rightDoors: [
+      [0.62, 1.82],
+      [4.97, 6.65],
+    ],
     rightBands: panes(0.42, 2.6, [
       [0.54, 1.9],
       [4.88, 6.74],
@@ -358,6 +362,12 @@ export const LARGE_VEHICLES = Object.freeze({
   },
   // these go their rounds (`motion/towns/street-rounds.js`)
   bus: { title: 'Bus', recipe: motorRecipe(bus), paint: 'bus' },
+  busAtStop: {
+    title: 'Bus with its doors open',
+    recipe: motorRecipe({ ...bus, drawn: { ...bus.drawn, rightWindows: panes(0.43, 2.45, bus.drawn.rightDoors) } }),
+    paint: 'bus',
+    asked: true,
+  },
   tourBus: {
     title: 'Open bus with two decks',
     recipe: motorRecipe({ ...lowerDeck, upper: { ...openDeck, cover: [0.12, 2.9] } }),

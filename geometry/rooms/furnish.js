@@ -221,14 +221,19 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
   return joints;
 }
 
-// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, with the height of the board to write on, where it has one.
+// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, or, where it has none, in the middle of its part called `seat` (a chair's, a stool's), with the height of the board to write on, where it has one.
 function seatsOf(joints, thing) {
   const parts = Object.values(joints).flat(),
-    board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0;
-  return parts
-    .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
-    .filter(seat => seat?.at)
-    .map(({ at: { elements: e } }) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board }));
+    board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0,
+    told = parts.flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])]).filter(seat => seat?.at);
+  return (told.length ? told : [joints.seat?.top].filter(seat => seat?.at)).map(({ at: { elements: e } }) => ({
+    thing,
+    x: e[12],
+    y: e[13],
+    z: e[14],
+    yaw: Math.atan2(e[8], e[10]),
+    board,
+  }));
 }
 
 /**
