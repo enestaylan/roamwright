@@ -8,5 +8,5 @@ export { acrossAt, alongAt, beam, jointOn, sideJoint, turned, uprightAt, within,
 export { BICYCLE_AT } from './rider-on-bicycle.js';
 export { FERRY, LANDING, layFerry, layLanding } from './ferry.js';
 export { VEHICLE_FACE } from './vehicle-mesh.js';
-export { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from './selling-boat.js';
+export { SELLING_BOATS, beforeHer, sellingBoat, sellingFolk, sellingGlows, sellingQueue } from './selling-boat.js';
 export { WORK_BOATS, layWorkBoat } from './work-boat.js';

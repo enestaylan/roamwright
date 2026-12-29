@@ -16,6 +16,7 @@ export { askForPlantTextures, barkTexture, leafCardTexture, paintPlantTexturesBy
 export { paintPersonTexturesBy, personTexturesPainted } from './person-textures.js';
 export { POSED_HIDE } from './creature-hide.js';
 export { addFigureWound, WOUNDS } from './figure-wounds.js';
+export { createBeastMaterial } from './beast-coat.js';
 export { drawClothes } from './clothes-surface.js';
 export { creaseTile, sewnClothes } from './sewn-clothes.js';
 export { crustGLSL } from './crust.js';

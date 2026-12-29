@@ -23,6 +23,7 @@ import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
 import { roundStair } from '../props/round-stair.js';
 import { roomOf } from '../props/spread.js';
+import { gatherStock } from '../props/stock-rows.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish, furnishRows } from '../rooms/furnish.js';
 import { createRoomFlames } from '../rooms/room-flames.js';
@@ -253,8 +254,8 @@ export const isFitted = (building, room) => {
  * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres;
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
- * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
+ * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] The world's own kinds of things, how coarse they are built, and whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`).
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
  *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
  */
@@ -271,11 +272,11 @@ export function fitRoom(building, room, within, o) {
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room
  * @param {number[][][]} within
- * @param {{ list?: object, detail?: number }} [o] As `fitRoom` takes them.
+ * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] As `fitRoom` takes them: `isStocked` where somebody paints the goods.
  * @yields {void} After each thing.
  * @returns {Generator<void, ReturnType<typeof fitRoom>>} At its end what `fitRoom` returns.
  */
-export function* fittingSteps(building, room, within, { list, detail = 0 } = {}) {
+export function* fittingSteps(building, room, within, { list, detail = 0, isStocked = false } = {}) {
   const { use, things, hall } = room.told,
     style = { ...building.style.things, ...room.told.style },
     rules = rulesOf(building, room),
@@ -284,7 +285,11 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     add = (made, frame) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
-      found.fits.push({ builders: made.B, matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z) });
+      found.fits.push({
+        builders: made.B,
+        stock: made.B.stock ?? [],
+        matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z),
+      });
       found.solids.push(...prismsOf(made.solid, frame));
       for (const each of made.occluders)
         found.occluders.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y, ry: (each.ry ?? 0) + frame.yaw });
@@ -298,7 +303,11 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
         });
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
-    start = () => startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail }),
+    start = () => {
+      const made = startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail });
+      if (isStocked) gatherStock(made.B);
+      return made;
+    },
     boxes = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
     [frame] = boxes;
   let floorAt; // of a hall that rises in rows

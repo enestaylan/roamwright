@@ -48,10 +48,20 @@ const SEAT_BACK = 0.1, // metres behind the middle of a seat that somebody is pu
   HIGH = 1.9, // how high what one walks under
   LANE = 0.35, // metres from the middle of a door or a stair to where one comes in, and to the other side, where one goes out, if there is no second one
   STAIRWELL = 40, // square metres under which a room with a stair is nothing but its stairs
+  TABLE = 0.75, // metres ahead of a seat to the middle of its table,
+  SAME_SPOT = 0.62, // and how near one another the spots two look at are, at one table
   DOORWAY = 0.7, // metres inside a door at which one has come in
   KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'pressBench']);
 
-// Those next to one another sit together: ones, twos and threes of a row.
+// Whether two sit together: across a table or round its corner, for both look at the same spot of it; or side by side in a row. Never back to back.
+function areTogether(one, other) {
+  const ahead = ({ x, z, yaw }) => [x + Math.sin(yaw) * TABLE, z + Math.cos(yaw) * TABLE],
+    [[ax, az], [bx, bz]] = [ahead(one), ahead(other)],
+    apart = Math.hypot(one.x - other.x, one.z - other.z);
+  return Math.hypot(ax - bx, az - bz) < SAME_SPOT || (apart < MOST_SEATS_APART && Math.cos(one.yaw - other.yaw) > 0.3);
+}
+
+// Who sits with whom: ones, twos and threes.
 function parties(seats, random) {
   const left = [...seats],
     found = [];
@@ -59,10 +69,11 @@ function parties(seats, random) {
     const party = [left.shift()],
       wanted = 1 + Math.floor(random() * 3);
     while (party.length < wanted) {
-      const last = party.at(-1),
-        n = left.findIndex(({ x, z }) => Math.hypot(x - last.x, z - last.z) < MOST_SEATS_APART);
-      if (n < 0) break;
-      party.push(...left.splice(n, 1));
+      const beside = left.filter(seat => party.some(other => areTogether(seat, other)));
+      if (!beside.length) break;
+      const next = beside[Math.floor(random() * beside.length)];
+      left.splice(left.indexOf(next), 1);
+      party.push(next);
     }
     found.push(party);
   }
@@ -152,6 +163,8 @@ function partsOf(ways, { doors, stays, seated, passes }) {
 }
 
 /**
+ * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
+ *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
@@ -160,10 +173,10 @@ function partsOf(ways, { doors, stays, seated, passes }) {
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of things, where a page has more than one world.
- * @returns {object[]} For each storey with people, and each part of it no way leads to from the others, the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ * @returns {object[]} For each storey with people, and each part of it no way leads to from the others, what {@link indoorsOf} takes.
  * @throws {Error} Where a row names a room that is not there.
  */
-export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
+export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds } = {}) {
   const [bx, bz] = building.at,
     [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
     put = (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos],
@@ -249,15 +262,39 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
       doors.push({ x, z, busy: 1 });
     } // prettier-ignore
     return partsOf(joinWays(ways), { doors, stays, seated, passes }).map((part, i) => {
-      const [count, passing] = [part.seated, part.passes].map(own => own.reduce((sum, { many }) => sum + many, 0));
+      const [count, passing] = [part.seated, part.passes].map(own => own.reduce((sum, { many }) => sum + many, 0)),
+        found = part.stays.length,
+        // how many of its places are for one, for two and for three together: those who come go so too
+        together = found
+          ? [1, 2, 3].map(size => part.stays.filter(({ spots }) => spots.length === size).length / found)
+          : PLACE_PEOPLE.together;
       return {
         ...{ ways: part.ways, doors: part.doors, stays: part.stays, blocks, seed: seed + storey + i * 101, count: count + passing },
-        heightAt: () => building.y + y,
-        isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
+        ...{ floor: building.y + y, walls },
         day: dayOf(part.seated, part.passes),
-        manners: { ...PLACE_PEOPLE, settlers: count / Math.max(1, count + passing) },
+        manners: { ...PLACE_PEOPLE, together, settlers: count / Math.max(1, count + passing) },
         seen: 60,
       };
     });
   });
 }
+
+/**
+ * The options of `createPlacePeople` for one storey.
+ *
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), and the rest of the options.
+ * @returns {object} In the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
+ */
+export const indoorsOf = ({ floor, walls, ...storey }) => ({
+  ...storey,
+  heightAt: () => floor,
+  isFree: (x, z) => !walls.some(points => insidePolygon(points, x, z)),
+});
+
+/**
+ * Both at once, here and now.
+ *
+ * @param {Parameters<typeof readIndoors>} told As `readIndoors` takes it.
+ * @returns {ReturnType<typeof indoorsOf>[]} One for each storey with people.
+ */
+export const peopleIndoors = (...told) => readIndoors(...told).map(indoorsOf);

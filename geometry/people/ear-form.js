@@ -228,4 +228,15 @@ const BEFORE = { up: 2, tall: 26, back: 13, long: 13, beside: 45 };
 const underEar = ([x, y, z]) =>
   Math.abs(x) > BEFORE.beside && Math.hypot((y - EAR_AT[0] - BEFORE.up) / BEFORE.tall, (z - EAR_AT[1] + BEFORE.back) / BEFORE.long) < 1;
 
-export { EAR_AT, earForm, placeEar, underEar };
+// The same with what lies just before and below it, where a lock from the temple would hang across it
+const ACROSS = { up: -8, tall: 44, back: 11, long: 14 };
+/**
+ * Whether a place lies where hair that is cut or combed clear of the ears does not hang: over an ear, or down past it.
+ *
+ * @param {number[]} place Its x, y and z: across, up and forward, millimetres.
+ * @returns {boolean} Whether it does.
+ */
+const acrossEar = ([x, y, z]) =>
+  Math.abs(x) > BEFORE.beside && Math.hypot((y - EAR_AT[0] - ACROSS.up) / ACROSS.tall, (z - EAR_AT[1] + ACROSS.back) / ACROSS.long) < 1;
+
+export { EAR_AT, acrossEar, earForm, placeEar, underEar };

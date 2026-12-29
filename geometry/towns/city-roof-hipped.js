@@ -8,6 +8,7 @@
 
 import { cleanOutline, convexParts, splitByLine } from '../../math/plane/polygon-cut.js';
 import { polygonSides } from '../../math/plane/polygon.js';
+import { barOver } from '../../math/plane/slopes.js';
 import { SIDE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { buildChimney } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
@@ -57,15 +58,15 @@ function toEaves(sides, open) {
  * @param {boolean[]} open Which of its sides have eaves; the others stand against a neighbour.
  * @param {number} slope Metres up to a metre in.
  * @param {number} [most=4.2] How high it may rise, metres: over that it is flat.
- * @returns {{ slopes: Array<{ side: number, points: number[][] }>, flat: number[][] | null, edge: number[][] | null }} Every slope with its side and its
- *   corners `[x, z, height over the eaves]`; the flat top where there is one; the whole with its eaves.
+ * @returns {{ slopes: Array<{ side: number, points: number[][] }>, flat: number[][] | null, edge: number[][] | null, planes: number[][] }} Every slope with its side and its
+ *   corners `[x, z, height over the eaves]`; the flat top where there is one; the whole with its eaves; the slopes as planes, `[a, b, c]` of a x + b z + c over the eaves.
  */
 export function hippedSlopes(outline, open, slope, most = HIPPED.most) {
   const sides = polygonSides(outline),
     edge = toEaves(sides, open),
     rising = sides.map((side, i) => (open[i] ? inward(side) : null)),
     deepest = most / slope;
-  if (!edge || !rising.some(Boolean)) return { slopes: [], flat: edge, edge };
+  if (!edge || !rising.some(Boolean)) return { slopes: [], flat: edge, edge, planes: [] };
   const slopes = [];
   rising.forEach((own, side) => {
     if (!own) return;
@@ -76,7 +77,7 @@ export function hippedSlopes(outline, open, slope, most = HIPPED.most) {
     if (piece) slopes.push({ side, points: piece.map(([x, z]) => [x, z, valueAt(own, [x, z]) * slope]) });
   });
   const flat = rising.reduce((piece, own) => (own && piece ? whereOver(piece, [own[0], own[1], own[2] - deepest]) : piece), edge);
-  return { slopes, flat, edge };
+  return { slopes, flat, edge, planes: rising.filter(Boolean).map(own => own.map(n => n * slope)) };
 }
 
 // Adds a flat convex face whose corners are given in the world, looking up; `along` tells each corner's metres on it.
@@ -92,7 +93,7 @@ function addSlope(walls, points, along) {
 
 // The wall against a neighbour, up to the slopes that end at it, and a coping on it.
 function buildGables(work, slopes, shut, foot, toFrame) {
-  const { walls, level } = work;
+  const { walls, level, stands, eaves } = work;
   for (const side of shut)
     for (const { points } of slopes)
       points.forEach((p, i) => {
@@ -101,14 +102,19 @@ function buildGables(work, slopes, shut, foot, toFrame) {
         const [a, b] = [toFrame(p), toFrame(q)];
         wearPart(work, 'wall');
         walls.face([[a[0], foot - 0.6, a[2]], [b[0], foot - 0.6, b[2]], a, b]);
+        stands?.(barOver(inWorld(p, eaves), inWorld(q, eaves), COPING));
         if (level === LEVEL.far) return;
         wearPart(work, 'trim');
-        walls.bar([a[0], a[1] + 0.06, a[2]], [b[0], b[1] + 0.06, b[2]], 0.11);
+        walls.bar([a[0], a[1] + COPING.lift, a[2]], [b[0], b[1] + COPING.lift, b[2]], COPING.half);
       });
 }
 
+const RIDGE = { half: 0.09, lift: 0.02, over: 0.11 }, // the tiles on a hip or a ridge: a bar of this half thickness raised so far over it, and where its head is, metres
+  COPING = { half: 0.11, lift: 0.06, over: 0.17 }; // and the stones on a gable
+const inWorld = ([x, z, high], eaves) => [x, eaves + high, z];
+
 // Tiles that ride the hips and the ridge: over every line where two slopes meet.
-function buildRidges(walls, slopes, toFrame) {
+function buildRidges({ walls, level, stands }, slopes, toFrame, eaves) {
   const drawn = new Set(),
     keyOf = ([x, z]) => Math.round(x * 50) + ',' + Math.round(z * 50);
   for (const { points } of slopes)
@@ -118,7 +124,8 @@ function buildRidges(walls, slopes, toFrame) {
       if (Math.max(p[2], q[2]) < 0.05 || Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.2) return;
       if (drawn.has(key)) {
         const [a, b] = [toFrame(p), toFrame(q)];
-        walls.bar([a[0], a[1] + 0.02, a[2]], [b[0], b[1] + 0.02, b[2]], 0.09);
+        if (level !== LEVEL.far) walls.bar([a[0], a[1] + RIDGE.lift, a[2]], [b[0], b[1] + RIDGE.lift, b[2]], RIDGE.half);
+        stands?.(barOver(inWorld(p, eaves), inWorld(q, eaves), RIDGE));
       }
       drawn.add(key);
     });
@@ -161,13 +168,22 @@ export function buildHippedRoof(work, { outline, roles, y, top }) {
   for (const piece of convexParts(cleanOutline(outline))) {
     const sides = polygonSides(piece),
       open = piece.map((from, i) => openAt(from, piece[(i + 1) % piece.length])),
-      { slopes, flat } = hippedSlopes(piece, open, slope),
+      { slopes, flat, edge, planes } = hippedSlopes(piece, open, slope),
       { frame } = wallFrame(piece[0], piece[1], y),
       toFrame = ([x, z, height]) => [
         (x - frame.x) * frame.ax + (z - frame.z) * frame.az,
         foot + height,
         (x - frame.x) * frame.nx + (z - frame.z) * frame.nz,
       ];
+    if (edge) {
+      const eaves = y + foot;
+      work.stands?.({
+        points: edge,
+        y0: eaves - 0.1,
+        y1: eaves + (slopes.length ? HIPPED.most : 0),
+        slopes: planes.map(([a, b, c]) => [a, b, c + eaves]),
+      });
+    }
     walls.place(frame, ROOF_VIEW);
     for (const { side, points } of slopes) {
       const { from, way } = sides[side],
@@ -190,15 +206,14 @@ export function buildHippedRoof(work, { outline, roles, y, top }) {
       );
     }
     buildGables(
-      work,
+      { ...work, eaves: y + foot },
       slopes,
       sides.filter((_, i) => !open[i]),
       foot,
       toFrame,
     );
-    if (level === LEVEL.far) continue;
     wearPart(work, 'slate');
-    buildRidges(walls, slopes, toFrame);
+    buildRidges(work, slopes, toFrame, y + foot);
   }
   whole.forEach(({ from, length }, i) => {
     if (roles[i] === 'party' || length < 0.5) return;

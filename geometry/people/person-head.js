@@ -16,6 +16,7 @@ import { ROUND, faceMarks } from './face-marks.js';
 import { BROW, EYE, SEAM, headForm } from './head-form.js';
 import { outward } from './head-mesh-ease.js';
 import { RING, headMesh } from './head-mesh.js';
+import { finerAlong } from './head-finer.js';
 import { along, lidEdge } from './head-mesh-folds.js';
 import { neckFollow } from './neck-follow.js';
 import { SHUT, eyeball, eyelids, lidShare } from './person-eyes.js';
@@ -122,6 +123,7 @@ function sideOfHead(f) {
  * @property {number} [earPoint=0] - How far its rim runs up to a point behind, 0 to 1.
  * @property {boolean} [ears=true] - Left out under a helmet or a hood.
  * @property {function(number, number, number): number} [roots] - How thick hair stands at a place of the sculpted head, 0 to 1.
+ * @property {boolean} [fineRoots=false] - Whether the skin is divided finer where hair thins out, so that its shade ends in no steps there.
  * @property {number[]} [hair] - The colour of that hair.
  * @property {number} [underHair=1] - How light the skin is under the thickest of it: near 0 no scalp shows between dark locks.
  * @property {number} [eyeWhites=1] - How bright the whites of the eyes are, of the common ones'.
@@ -145,7 +147,7 @@ function sideOfHead(f) {
  *   (millimetres), in the order of the sculpted head's own points.
  */
 function buildPersonHead(look, set, flesh = new FleshMesh(9000)) {
-  const mesh = headMesh(),
+  const mesh = look.fineRoots && look.roots ? finerAlong(headMesh(), look.roots) : headMesh(),
     form = headWarp(look.traits, look.chance ?? null),
     warp = (p, out) => form(p, out),
     person = complexion(look.inked ? look : { ...look, paint: null, scars: null }),

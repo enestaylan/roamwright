@@ -850,7 +850,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -917,6 +917,23 @@ await cardDone();
 ```
 
 **Gives back:** `cardBlocks`, `cardDone`, `cardWork`, `timeCard`.
+
+## Labels for goods, tins, jars and boxes, without a picture file
+
+`createLabelSheet` of `rendering/props/label-sheet.js`. The labels of a shop's goods, drawn by code from words and colours on one sheet: made-up brands, prices on a shelf's edge, the skin of a fruit.
+
+```js
+import { createLabelSheet } from 'roamwright/rendering/props/label-sheet.js';
+
+const sheet = createLabelSheet({
+  honey: { title: 'Dere', words: 'Çam balı', ground: 0xf2c14e, ink: 0x3b2412, picture: 'drop' },
+  apple: { skin: [0xb3261e, 0xe0a83a] },
+  price: { price: '24,90' },
+});
+sheet.indexOf('honey'); // 1: the first of a sheet is plain
+```
+
+**Gives back:** The sheet is `across` cells wide and high; cell 0 is plain. **Ends:** `dispose()`.
 
 ## Lamp light on walls as geometry
 
@@ -1112,6 +1129,23 @@ at(200, 140); // [0, 0], the middle
 metres(5); // 100
 ```
 
+## Roofs, chimneys and wedges that nobody flies through, cheaper than their faces
+
+`solidUnder` of `motion/solids/sloped-solid.js`. Solids whose head slopes: a pitched roof, a wedge, a chimney, a ramp of earth. Each is what lies under some planes within a convex outline, so that a hipped roof is one shape and a distance to it a few multiplications; and many of them told as one, as a house is with all that stands on it.
+
+```js
+import { solidUnder, solidsTogether } from 'roamwright/motion/solids/sloped-solid.js';
+
+const outline = [[0, 0], [8, 0], [8, 6], [0, 6]], // a gable: up from one long side and from the other, a metre to two
+  gable = solidUnder({ points: outline, y0: 5, slopes: [[0, 0.5, 5], [0, -0.5, 8]] }),
+  flue = solidUnder({ points: [[1, 1], [2, 1], [2, 2], [1, 2]], y0: 5, y1: 8 }),
+  roof = solidsTogether([gable, flue]);
+console.log(roof.topAt(4, 3), roof.topAt(1.5, 1.5)); // 6.5 on the ridge, 8 on the chimney
+console.log(roof.distance(4, 8.5, 3) < 2); // true
+```
+
+**Gives back:** The solid, for `createKeepOut`, with `topAt(x, z)`: the height of its head there, -Infinity beside it. Its `distance` is exact over a face and a little short off a corner.
+
 ## Rows of a grid baked on a worker and put back in their place
 
 `cutRows` of `runtime/workers/grid-rows.js`. Rows of baked grids, cut out to be sent from a worker and put back in their place on the page. A grid is a typed array of `rows` rows, with any number of values to a row (a height, three of a normal, four of a cover).
@@ -1149,6 +1183,20 @@ const relief = createNearRelief({ vnoise: createNoise(7).vnoise, hash2: createHa
 ```
 
 **Gives back:** The relief at a place over ground of baked height `height`, in metres. `mask` holds how much relief each grid point has (0 to 255) and `normals` three numbers to a point; nought where the ground is not wild or the mask is empty.
+
+## Shelves full of goods in a supermarket or a shop at sixty frames a second
+
+`createGoodsStock` of `rendering/props/goods-stock.js`. The goods of a shop, thousands of them, for a handful of draws. The rows a room's shelves tell (`geometry/props/stock-rows.js`) are blocks whose fronts are painted with goods, all of one room in one draw; within an arm's few lengths of the eye the first of each row stand there as shapes, with a block of the others behind them. Both come from one outline and one sheet of labels, so that nothing changes as one comes near.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+
+const stock = createGoodsStock({ labels: { honey: { title: 'Dere', words: 'Çam balı', ground: 0xf2c14e } } }),
+  kit = createWalkInKit({ mirrored: skyTexture, stock }); // the rooms of its buildings are now filled by it
+```
+
+**Gives back:** `dress` is told those materials once a kit has made them read a room's light. `stand` gives a set of rows: its `mesh`, drawn in the frame `matrix` leaves them in; `corners`, where and how their light is asked; `light(sky, lamp)`, told what came of it; `dispose`. `near` is the group of the shapes, in the world's frame, and `world` leads there from the frame of the mesh. **Ends:** `dispose()`.
 
 ## Small jobs done in what a frame has to spare
 
@@ -1466,6 +1514,18 @@ const random = mulberry32(7),
   bed = groundBed({ rings: 6, sides: 24, reach: [4, 5], random, rise: d => 0.04 * (1 - d), tint: () => [0.3, 0.28, 0.25] }),
   shards = strewShards({ count: 200, reach: [4, 5], random, tint: () => [0.4, 0.38, 0.33] });
 ```
+
+## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
+
+`formShape` of `geometry/props/stock-forms.js`. The shapes goods come in, each told once as an outline from foot to lid. From one outline are made the goods one could take in the hand, and the painted front that stands for a whole row of them farther off (`rendering/props/goods-stock.js`), so that nothing changes its shape as one comes near.
+
+```js
+import { formShape, STOCK_FORMS } from 'roamwright/geometry/props/stock-forms.js';
+
+const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one metre wide, high and deep, its foot at the origin
+```
+
+**Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
 ## The texture of a soft round light
 

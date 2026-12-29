@@ -11,7 +11,7 @@ import { HEAD } from '../bodies/figure-bones.js';
 import { crown, onCrown, onHead } from './headwear-crown.js';
 import { HEADWEAR_OF_OLD, crownOfOld } from './headwear-of-old.js';
 import { C, stick, TRS } from '../builder/primitives.js';
-import { VEIL } from './scarves-today.js';
+import { VEIL, veilEdge } from './scarves-today.js';
 import { PART } from './sewn-lines.js';
 
 const TAU = Math.PI * 2,
@@ -90,7 +90,26 @@ function peak({ made, low }, shape, { colour, tag, wide, out, bow, down }) {
   });
 }
 
+const BAND = 0.13; // how broad that of a farther body is, as a share of its lens
 const RIMS = { half: [0.0245, 0.0195], corner: 2.7, thick: 0.0028, before: 0.0155, low: 0.004 }; // a lens' rim about the eye, metres
+
+// How near a point of the face lies to a rim to be under it, how much room is left between, how far from the middle
+// the nose goes, which they sit on, and the furthest they are put forward, metres.
+const FITS = { near: 0.006, clear: 0.0006, nose: 0.0125, most: 0.012 };
+// The arms of glasses lie on the skull: over the root of the ear, then down behind it, where the ear hides them. Each place by how far outside the
+// skull's side it is, how high over the eye and how far forward (metres); the side is measured before the ear (`at`: up, forward, and how near a point
+// is to count; `plain` where no point is found).
+const ARMS = {
+  at: [0.024, 0.008],
+  near: [0.007, 0.008],
+  plain: 0.071,
+  over: [
+    [0.0024, 0.0185, 0.012],
+    [0.0062, 0.0205, -0.009],
+    [0.0036, 0.013, -0.024],
+  ],
+  end: [0.0005, -0.008, -0.035],
+};
 
 /** Each is given the builder and its kit (carried-today.js), a colour, the place of the eyes, and what is told of it (headwear-of-old.js). */
 export const HEADWEAR = Object.freeze({
@@ -207,46 +226,86 @@ export const HEADWEAR = Object.freeze({
   },
 });
 
-function spectacles({ made, low }, colour, [ex, ey, ez] = [0.031, 1.66, 0.072], dark) {
-  const { half, corner, thick, before, low: under } = RIMS,
+// A place of a rim: `a` round the eye from its outer side; the two bow round the face a little.
+function onRim(s, a, [ex, ey, ez]) {
+  const { half, corner, before, low } = RIMS,
+    [c, n] = [Math.cos(a), Math.sin(a)],
+    x = s * ex + Math.sign(c) * Math.abs(c) ** (2 / corner) * half[0];
+  return [x, ey - low + Math.sign(n) * Math.abs(n) ** (2 / corner) * half[1], ez + before - 1.6 * Math.max(0, Math.abs(x) - 0.02) ** 1.5];
+}
+
+/**
+ * Where glasses take the eyes to be for their rims to stand clear of a face's own brow and cheeks: as far forward as those come through them.
+ *
+ * @param {ArrayLike<number>} position The points of the body or of its head, metres.
+ * @param {number[]} eyes Where the eye on the side x > 0 is: `ex`, `ey` and `ez`.
+ * @returns {number[]} The same place, or one further forward, and how far from the middle the side of the skull is before the ear, where their arms lie.
+ */
+export function clearOfFace(position, [ex, ey, ez]) {
+  const { half, thick, low } = RIMS,
+    rim = Array.from({ length: 24 }, (_, i) => onRim(1, (i / 24) * TAU, [ex, ey, ez])),
+    { near, clear, nose } = FITS;
+  let ahead = 0,
+    side = Infinity;
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = [Math.abs(position[i]), position[i + 1], position[i + 2]];
+    // (the innermost: what lies farther out there is hair)
+    if (x > ex && Math.abs(y - ey - ARMS.at[0]) < ARMS.near[0] && Math.abs(z - ARMS.at[1]) < ARMS.near[1]) side = Math.min(side, x);
+    if (x < nose || z < ez - 0.03 || Math.abs(x - ex) > half[0] + near || Math.abs(y - ey + low) > half[1] + near) continue;
+    for (const [rx, ry, rz] of rim) if (Math.hypot(x - rx, y - ry) < near) ahead = Math.max(ahead, z + thick + clear - rz);
+  }
+  return [ex, ey, ez + Math.min(ahead, FITS.most), side < Infinity ? side : ARMS.plain];
+}
+
+function spectacles({ made, low }, colour, eyes = [0.031, 1.66, 0.072], dark) {
+  const { thick } = RIMS,
     around = low ? 8 : 20,
-    front = ez + before,
-    // they bow round the face a little
-    at = (s, a) => {
-      const [c, n] = [Math.cos(a), Math.sin(a)],
-        x = s * ex + Math.sign(c) * Math.abs(c) ** (2 / corner) * half[0];
-      return [x, ey - under + Math.sign(n) * Math.abs(n) ** (2 / corner) * half[1], front - 1.6 * Math.max(0, Math.abs(x) - 0.02) ** 1.5];
-    };
+    at = (s, a) => onRim(s, a, eyes);
   made.bone = HEAD;
   for (const s of [-1, 1]) {
-    for (let i = 0; i < around; i++) stick(made, at(s, (i / around) * TAU), at(s, ((i + 1) / around) * TAU), thick, colour);
+    if (!low) for (let i = 0; i < around; i++) stick(made, at(s, (i / around) * TAU), at(s, ((i + 1) / around) * TAU), thick, colour);
     const hinge = at(s, s > 0 ? 0.35 : Math.PI - 0.35),
-      ear = [s * 0.079, 1.668, -0.004];
-    stick(made, hinge, [s * 0.069, hinge[1], hinge[2] - 0.012], thick, colour);
-    stick(made, [s * 0.069, hinge[1], hinge[2] - 0.012], ear, thick, colour);
-    if (!low) stick(made, ear, [s * 0.078, 1.645, -0.024], thick, colour);
+      skull = eyes[3] ?? ARMS.plain,
+      lies = ([out, up, on]) => [s * (skull + out), eyes[1] + up, on],
+      corner = [s * Math.max(Math.abs(hinge[0]), skull - 0.004), hinge[1], hinge[2] - 0.012],
+      arm = [hinge, corner, ...(low ? [ARMS.over[1]] : [...ARMS.over, ARMS.end]).map(lies)];
+    for (let i = 1; i < arm.length; i++) stick(made, arm[i - 1], arm[i], thick, colour);
   }
-  if (dark)
+  // (from farther off a rim is a flat band, and a dark lens fills it)
+  if (dark || low)
     for (const s of [-1, 1]) {
       const rim = Array.from({ length: around }, (_, i) => at(s, (-i / around) * TAU)),
         middle = [0, 1, 2].map(k => rim.reduce((sum, p) => sum + p[k] / around, 0));
       onHead(
         made,
-        rim.map(p => [p, p.map((v, k) => lerp(v, middle[k] + (k === 2 ? 0.003 : 0), 0.6)), [middle[0], middle[1], middle[2] + 0.004]]),
-        { round: true, colour: () => dim(BLACK, 0.5), tag: 0 },
+        rim.map(p =>
+          dark
+            ? [p, p.map((v, k) => lerp(v, middle[k] + (k === 2 ? 0.003 : 0), 0.6)), [middle[0], middle[1], middle[2] + 0.004]]
+            : [p.map((v, k) => lerp(v, middle[k], -0.5 * BAND)), p.map((v, k) => lerp(v, middle[k], 0.5 * BAND))],
+        ),
+        { round: true, colour: () => (dark ? dim(BLACK, 0.5) : colour), tag: 0 },
       );
     }
   stick(made, at(-1, 0.25), at(1, Math.PI - 0.25), thick, colour);
   made.bone = 0;
 }
 
+const INSIDE = { edge: 0.975, deep: 0.86 }; // how far out toward a headscarf the head under it reaches: at its band, and behind, where the cloth lies in folds
+
 // Under a headscarf the ears lie close and all behind the face is inside it.
 const VEILED = (at, i) => {
-  const { middle, half, under } = VEIL,
+  const { middle, half, close, under, band } = VEIL,
     [x, y, z] = [at[i], at[i + 1] - middle[1], at[i + 2] - middle[2]];
-  if (y < -0.1 || z > 0.045) return;
-  const own = Math.hypot(x / half[0], y / (y > 0 ? half[1] : under), z / half[2]),
-    k = own > BARE.hold ? BARE.hold / own : 1;
+  if (y < -0.1) return;
+  // which way it lies, as the cloth is laid: round the face, and how far from straight ahead
+  const [u, v] = [x / half[0], y / (y > 0 ? half[1] : under)],
+    across = Math.hypot(u, v),
+    behind = Math.atan2(across, z / half[2]) - veilEdge(v / Math.max(across, 1e-6)) + (y > 0 ? band : 0);
+  if (behind < 0) return;
+  const back = sstep(0.1, 0.5, behind),
+    own = Math.hypot(x / lerp(close[0], half[0], back), v, z / lerp(close[2], half[2], back)),
+    hold = lerp(INSIDE.edge, INSIDE.deep, back),
+    k = own > hold ? lerp(1, hold / own, sstep(0, 0.03, behind)) : 1;
   at[i] = x * k;
   at[i + 1] = middle[1] + y * k;
   at[i + 2] = middle[2] + z * k;

@@ -224,7 +224,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ho
         }),
       );
     }
-  room.seats?.push(...seatsOf(joints, name));
+  if (!kindOf('thing', name, { builtIn: THINGS, list }).hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
   if (holds) fillShelves(room, joints, holds, options.seed ?? Math.round(x * 131 + z * 71), list);
   return joints;
 }

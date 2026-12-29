@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 import { createFirstUse } from '../runtime/loading/first-use.js';
 import { createHandOver } from '../runtime/workers/hand-over.js';
+import { looksBesideHeads } from '../geometry/people/crowd-today-jobs.js';
 import { createPool, workerCapacity } from '../runtime/workers/pool.js';
 import { createVisibilityQueries } from '../runtime/frames/seen.js';
 import { attachWorker } from '../runtime/workers/worker.js';
@@ -56,6 +57,25 @@ test('reply observers see workers attached after subscription and can unsubscrib
   release();
   assert.equal(await pool.run('echo', 23), 23);
   assert.deepEqual(replies, [17]);
+});
+
+test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
+  const ended = [];
+  const workers = [0, 1, 2].map(index => {
+    const worker = endpoint(t, { ready: () => true, draw: () => index });
+    const { terminate } = worker;
+    worker.terminate = () => (ended.push(index), terminate());
+    return worker;
+  });
+  const pool = createPool({ startWorkers: () => workers, idleMs: 5 });
+  pool.prepareOnce('ready', () => null);
+  pool.keepWarm('ready', 1);
+  assert.deepEqual(await Promise.all([1, 2].map(() => pool.run('draw', null, [], 'ready', 9))), [0, 1]);
+  await new Promise(done => setTimeout(done, 60));
+  assert.deepEqual(ended.toSorted(), [1, 2]);
+  assert.equal(looksBesideHeads({ poolSize: () => 1, mostWorkers: () => 7 }), 6);
+  assert.equal(looksBesideHeads(createPool({ createWorker: () => workers[0], maxWorkers: 2 })), 1);
+  assert.equal(await pool.run('draw', null, [], 'ready'), 0);
 });
 
 test('prepareOnce shares its first input across requests and skips it without workers', async t => {

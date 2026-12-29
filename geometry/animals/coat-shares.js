@@ -7,6 +7,7 @@
  * @module
  */
 
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { TUFT_TAG, offRoot } from './coat-tags.js';
 
 /** The third of a full light a coat's own colour is drawn at: a share may be half as light again. */
@@ -93,6 +94,28 @@ function keepPatch(out, i, colour, within) {
 }
 
 /**
+ * How soon a place turns white on a beast on paws with white on it: first the feet, the breast and the end of the tail, then the belly and the collar; on the head the blaze and the muzzle first.
+ *
+ * @param {object} at The place, in withers heights.
+ * @param {number} at.y Up. @param {number} at.z Along the body. @param {number} at.up How far the skin there looks up, -1 to 1.
+ * @param {number} at.shoulder Where along the body the forelegs stand. @param {number} [at.tail=0] How far along the tail, 0 on the body.
+ * @param {number} [at.face=0] How far onto the head, 0 to 1. @param {number} [at.across=0] From the middle of the face. @param {number} [at.along=0] From the skull to the nose, 0.35 being its whole length.
+ * @returns {number} 0 last to 1 first.
+ */
+function pawedWhite({ y, z, up, shoulder, tail = 0, face = 0, across = 0, along = 0 }) {
+  const body = Math.max(
+    sstep(0.34, 0.02, y),
+    0.86 * sstep(shoulder + 0.02, shoulder + 0.17, z) * sstep(0.5, -0.4, up),
+    0.95 * sstep(0.72, 1, tail),
+    0.6 * sstep(0.9, 0.55, y) + 0.3 * sstep(0.5, 0.1, y), // a white leg is white from the foot to a line round it
+    0.5 * sstep(0.12, 0.03, Math.abs(z - shoulder - 0.12)),
+  );
+  if (!face) return body;
+  const head = 0.26 + 0.24 * clamp(along / 0.3, 0, 1) + 0.5 * sstep(0.03, 0.008, Math.abs(across) - 0.02 * sstep(0.17, 0.21, along));
+  return lerp(body, head, face);
+}
+
+/**
  * Makes shares of a skin's colours, in place, where it is hair: a builder has drawn it in `BODY`, `POINTS` and `UNDER`, each made lighter or darker
  * as a whole, and the lightness is parted from the kind here; how soon a corner turns white takes the third place.
  * @param {{ position: Float32Array, normal: Int8Array, color: Uint8Array, aTag: Float32Array }} parts
@@ -119,4 +142,4 @@ function shareColours({ position, normal, color, aTag }, scale, reachOf, partOf)
   }
 }
 
-export { BODY, FULL, PATCH, POINTS, REST_SPAN, UNDER, askedAt, isHair, keepPatch, restOf, shareColours, strandRoot };
+export { BODY, FULL, PATCH, POINTS, REST_SPAN, UNDER, askedAt, isHair, keepPatch, pawedWhite, restOf, shareColours, strandRoot };

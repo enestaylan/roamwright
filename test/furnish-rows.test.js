@@ -45,3 +45,14 @@ test('a showcase is filled shelf by shelf, nothing through its glass, and anothe
   const reach = points => [0, 1, 2].map(axis => points.reduce((most, point) => Math.max(most, Math.abs(point[axis])), 0));
   for (const [axis, most] of reach(one).entries()) assert(most <= reach(bare)[axis] + 1e-3, `axis ${axis}: ${most}`);
 });
+
+test('one sits in the middle of a chair and a stool, as high as they are, and looks away from the back', () => {
+  const room = startRoom('seats', { x: 0, z: 0 });
+  furnish(room, 'chair', { x: 2, z: 1, yaw: 1 });
+  furnish(room, 'stool', { x: 0, z: 1 });
+  furnish(room, 'table', { x: 5, z: 1 });
+  furnish(room, 'candleHoop', { x: 8, y: 3, z: 1 }); // whose candles stand in `seats`
+  assert.deepEqual(room.seats.map(({ thing }) => thing), ['chair', 'stool']); // prettier-ignore
+  const [{ x, z, y, yaw }] = room.seats;
+  assert.ok(Math.hypot(x - 2, z - 1) < 0.05 && Math.abs(y - 0.46) < 0.03 && Math.abs(yaw - 1) < 1e-6);
+});

@@ -47,7 +47,8 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
  * @param {{ run: Function } | null} [o.workers] The world's workers, to work out the light of its rooms ('room light' of `worldJobs`); without them the page does it.
- * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
+ * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `turns` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
@@ -60,6 +61,7 @@ export function createWalkInKit({
   dayWindow = 2,
   sunBounce = 1,
   workers = null,
+  stock = null,
 }) {
   const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
     glass = { ...cityGlassUniforms(uniforms, mirrored), uNight: { value: 0 } }, // its own: no street lamp need burn for a room to be lit
@@ -72,7 +74,7 @@ export function createWalkInKit({
     share = { value: outdoors },
     mirror = stuffs.mirror ?? createRoomMirror(),
     indoors = createIndoorKit(
-      { city: createCityMaterial(dry), ...own, mirror },
+      { city: createCityMaterial(dry), ...own, mirror, ...stock?.materials },
       { unlit: [], outdoors: share, through: { value: through } },
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
@@ -86,10 +88,11 @@ export function createWalkInKit({
       dayWindow,
       sunBounce,
     });
+  stock?.dress(indoors.materials);
   dry.uStreet.value = NO_STREET;
   dry.uIndoors.value = 1;
   return {
-    ...{ outside, painted, clear, glass, uniforms },
+    ...{ outside, painted, clear, glass, uniforms, stock },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     inside: { ...indoors.materials, clear, tinted, flame, footShade },
@@ -99,6 +102,7 @@ export function createWalkInKit({
     },
     dispose() {
       for (const material of [outside, painted, clear, tinted, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
+      stock?.dispose();
     },
   };
 }

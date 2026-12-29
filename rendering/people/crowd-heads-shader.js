@@ -38,10 +38,12 @@ export const headAndArms = (from, arms = 0) => Math.round(from * 1000) + arms;
  */
 export function drawHeadsIn(shader, { paletteOffset }) {
   // told of before all else and written after it: a build may squeeze what lies between, so nothing in there is looked for but the point
-  const vertex = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvec3 ownHead(vec3 at);')
-    .replaceAll(/ownBody\(\s*position\s*\)/g, 'ownBody(ownHead(position))');
-  const hair = `(slot == ${HAIR}${vertex.includes('attribute float aTag') ? ` || ${OWN_HAIR}` : ''})`;
+  // (a pass that draws depth alone asks for the tag here: hair left standing in it alone would hide the strands of the near head)
+  const tag = shader.vertexShader.includes('attribute float aTag') ? '' : '\nattribute float aTag;',
+    vertex = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvec3 ownHead(vec3 at);' + tag)
+      .replaceAll(/ownBody\(\s*position\s*\)/g, 'ownBody(ownHead(position))');
+  const hair = `(slot == ${HAIR} || ${OWN_HAIR})`;
   const drawnIn = `/* glsl */
     vec3 ownHead(vec3 at) {
       int slot = crowdSlot();

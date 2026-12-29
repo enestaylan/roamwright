@@ -104,6 +104,8 @@ function paintCoat(col, coat, place, patch) {
     for (let i = 0; i < 3; i++) col[i] *= 1 + lerp(1.1, 0.4, Math.min(1, 3 * hue)) * round * trunk;
   } else if (mark === 3) mixInto(col, COAT_PAINT.white, (0.36 + 0.06 * noise(px * 11, py * 9 + x * 7)) * lerp(0.15, 0.85, trunk));
   else if (mark === 4) mixInto(col, COAT_PAINT.white, 0.8 * sstep(0.17, 0.25, noise(px * 33 + x * 24, py * 33)));
+  else if (mark === 6)
+    mixInto(col, COAT_PAINT.black, 0.93 * sstep(-0.03, 0.05, noise(px * 7.5 + x * 6, py * 9) + 0.5 * noise(px * 23, py * 27 + x * 19)));
   const faded = 1 + 0.22 * noise(px * 4 + x * 2, py * 5 + 31);
   for (let i = 0; i < 3; i++) col[i] *= faded;
   for (let i = 0; i < 3; i++) patch[i] = COAT_PAINT.white[i];

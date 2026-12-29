@@ -300,12 +300,62 @@ const people = {
         ...strewn({ area: [[8, 6], [8, 24], [30, 24], [30, 6]], count: 12, seed: 4 }), // prettier-ignore
       ],
       heightAt: groundAt,
-      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.5 },
+      day: { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, noon: 4 }), stay: 0.5 },
       count: 80,
     }),
   ],
 };
 ```
+
+**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
+
+```js
+import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const ROAD = [[60, 20], [-60, 20], [-60, 90], [60, 90]], // the way the buses go round: their doors are on their right
+  houses = [{ x: -40, z: 0, yaw: 0 }, { x: 40, z: 0, yaw: 0 }];
+let shuttle; // `shuttle.update(seconds)` and `createLineBuses` in the page's `onFrame`
+
+const people = {
+  createCrowds: dressedPeople({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }),
+  movers({ groundAt }) {
+    shuttle = createBusLine({ line: ROAD, stops: [{ x: 0, z: 15 }], heightAt: groundAt });
+    return [
+      createPlacePeople({
+        ways: [{ line: [[-40, 4], [0, 13], [40, 4]], width: 4 }],
+        doors: [...houses, ...shuttle.doors],
+        stays: [{ spots: [{ x: 3, z: 13, yaw: 0 }, { x: 4, z: 13, yaw: 0.3 }], rest: 'wait', door: 2 }], // for the front door of the bus
+        heightAt: (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z),
+        count: 30,
+      }),
+      createPosts({ posts: [{ look: 'gardener', spots: [[9, 4, 1], [11, 6, 2]], at: { rake: 1 } }], heightAt: groundAt }),
+    ];
+  },
+  beasts: () => [{ kind: 'dog', places: [{ x: -8, z: 7, yaw: 1, rest: 'lie' }] }],
+};
+```
+
+A dog stays in one of five ways: `sniff`, `sit`, `lie` upright with its head up, turning its ears to what it hears, and asleep on its `side` or in a `curl`; a cat can `sit` and `lie`. A town whose street dogs are of a build of their own, each with the plate of the town's vet in its ear, gives them a row:
+
+```js
+import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
+import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
+
+const { dog } = STREET_BEAST_KINDS;
+defineKind('creature', 'harbour dog', {
+  title: 'Harbour dog',
+  street: { ...dog, look: { ...dog.look, girth: 1.17, depth: 1.12, fur: 0.3, earTag: 0xf2b81a } },
+});
+```
+
+The bus of a line shows the `says` and the `plates` that `createLineBuses` is given: a country's plates have their own order of letters and figures (`plates: ['06 ZWK 41']`).
+
+All of it in one, for a campus, a quarter or a harbour, is `createPlaceLife` (`rendering/world/place-life.js`): it is told who is out of doors, which houses have people in them and behind their counters, who works there, its beasts and its line of buses, each part or none, and gives the `people` of `createWorld`. `examples/bilkent/life/people.js` is made so. The rooms of its houses are read by a worker: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
@@ -665,7 +715,7 @@ Its river (`createCityRiver`), its traffic (`createCityTraffic`) and its people 
 
 Another town has other habits and other walls: `air: { awake: (hour, out) => out.fill(0.8) }` never sleeps, and `air: { light: { front: [0.82, 0.8, 0.74] }, lampsBurn: dark => (dark > 0.9 ? 1 : 0) }` is a town of white lime whose lamps wait for the night. A harbour wall or a ruin of concrete, without a quarter, takes the same light from `createCityAir`, given its `cityUniforms` alone. `city.air.isDark()` tells the traffic when to light its lamps, and a river takes the hour by `river.light(city.air.water)`.
 
-Its evening has figures of its own. `air: { light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } }` says how strong the street lamps are, how much of their light the street throws back at walls, trees and people, how clearly wet asphalt mirrors it, and how bright rooms are; `sky: { palette: GLOW_OVER_TOWN }` (`rendering/towns/city-air.js`) is the night sky over a lit town. In the rain drops fall through the light of each lamp (`createLampDrizzle`). `planQuarter({ stands: roundStops })` puts a stop wherever its trams and buses halt, with people waiting at it; `buildStop` makes one of glass, of boards or a post alone. `createStreetLife({ umbrellas: 0.6, getRain: () => world.sky.env.rain, away: 0.1 })` gives six in ten an umbrella, which goes up as it begins to rain, and lets nine in ten stay out by night.
+Its evening has figures of its own. `air: { light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } }` says how strong the street lamps are, how much of their light the street throws back at walls, trees and people, how clearly wet asphalt mirrors it, and how bright rooms are; `sky: { palette: GLOW_OVER_TOWN }` (`rendering/towns/city-air.js`) is the night sky over a lit town. In the rain drops fall through the light of each lamp (`createLampDrizzle`). `planQuarter({ stands: roundStops })` puts a stop wherever its trams and buses halt, with people waiting at it; `buildStop` makes one of glass, of boards or a post alone. `createStreetLife({ umbrellas: 0.4, getRain: () => world.sky.env.rain, away: 0.1 })` gives four in ten an umbrella, which goes up as it begins to rain (no more than have a hand free and a look with one), and lets nine in ten stay out by night.
 
 ## 6. Leave a part out, or make it yourself
 

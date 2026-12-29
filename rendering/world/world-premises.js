@@ -152,6 +152,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       if (body.y !== player.y - eye) player.y = body.y + eye; // a lift bore them up
       if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
     }
+    kit.stock?.update(camera);
   }
   // the floor the visitor stands on, as the world's map takes it (`map: { sheet: { floor } }`); one sketch to a storey
   const sketches = new Map();
