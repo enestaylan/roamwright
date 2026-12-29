@@ -29,8 +29,9 @@ const DRAPED = { knees: 0.85, between: 0.6 }; // past the knees it falls with th
 const STUDENT = { ageRange: [0, 6 / (80 - 18)], weather: 0.06 },
   HE = { waist: 0.016 },
   SHE = { fem: true, waist: 0.013, h: 0.93 },
-  YOUNG_MAN = { ...HE, ...STUDENT },
-  YOUNG_WOMAN = { ...SHE, ...STUDENT },
+  // A young cheek still fills out below the bone, with little crease from nose to mouth even at rest.
+  YOUNG_MAN = { ...HE, ...STUDENT, head: { hollow: 0.08, cheek: 0.8, fold: 0.42, full: 0.34, flank: 0.4, corners: 0.18 } },
+  YOUNG_WOMAN = { ...SHE, ...STUDENT, head: { hollow: 0, cheek: 0.92, fold: 0.22, full: 0.13, flank: 0.32, corners: 0.16 } },
   ABOUT = ['walk', 'wait', 'talk'],
   STAYS = [...ABOUT, 'sit'];
 
