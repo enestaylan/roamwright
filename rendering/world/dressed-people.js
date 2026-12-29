@@ -53,20 +53,23 @@ function headMaterials() {
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`, geometry/people/peoples-today.js).
  * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
  * @param {number[]} [options.hair] Their hair instead.
+ * @param {number} [options.persons=4] How many people, each with a face and an age of their own, wear one look, 1 to 4 (geometry/people/persons-today.js).
+ * @param {?object} [options.cuts] The cuts of hair they have besides the look's own (`TODAY_CUTS`, the same module), as people of a `city` of today do; null for the look's
+ *   own hair and beard alone, as where no city is told: a judge of another age is not shorn as one of today.
  * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
  *   none. Without workers nobody does.
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
-export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
+export function dressedPeople({ looks, city, skins, hair, persons, cuts = city ? undefined : null, nearHeads = {} }) {
   const told = looks.map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
-    const table = todaysCrowd({ looks, city, kinds }).looks;
+    const table = todaysCrowd({ looks, city, persons, cuts, kinds }).looks;
     createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderAhead(...walkerAsked(table, kinds));
   }
   function createCrowds({ workers = null, kinds, ...options }) {
-    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, kinds }),
+    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, persons, cuts, kinds }),
       pooled = !!workers?.pooled();
     if (pooled) {
       paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));

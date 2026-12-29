@@ -7,8 +7,9 @@
  * import { personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
  *
  * const student = { name: 'student', hairStyle: 'curls', age: 0.1, wears: [], does: ['walk'] };
- * personsOf(student, 7); // four of them: { faceSeed, hairStyle, age, beard, stubble }, the first as the look has it
+ * personsOf(student, 7); // four of them: { faceSeed, hairStyle, beard, stubble, has, person }, the first as the look has it
  * personsOf(student, 7, { count: 2, cuts: { ...TODAY_CUTS, man: { young: ['crew', 'fade'] } } }); // two, shorn as a barber near by does it
+ * personsOf(student, 7, { cuts: null }); // four faces and ages, all with the hair and the beard the look says, as in another time
  * wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: under a headscarf no hair is told, only four faces and ages
  * ```
  *
@@ -81,7 +82,7 @@ function asOld(look, neck) {
  * @param {number} seed Which people: the same seed, the same persons.
  * @param {object} [options]
  * @param {number} [options.count=4] How many, 1 to 4.
- * @param {typeof TODAY_CUTS} [options.cuts=TODAY_CUTS] The cuts they choose from.
+ * @param {?typeof TODAY_CUTS} [options.cuts=TODAY_CUTS] The cuts they choose from; null where all have the look's own hair and beard, and no glasses.
  * @returns {object[]} What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how
  *   broad its neck, which is one for all of them: the same collar goes round it.
  */
@@ -90,8 +91,8 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
     { hairStyle, age = look.child ? 0 : 0.3, beard, has = [] } = look,
     kind = kindOf(look),
     phase = look.child ? 'young' : phaseOf(age),
-    list = cuts[kind][phase] ?? cuts[kind].young,
-    bare = hairStyle === 'bald', // (hidden under a cloth, or none)
+    list = cuts?.[kind][phase] ?? cuts?.[kind].young ?? [],
+    kept = !cuts || hairStyle === 'bald', // (hidden under a cloth, or none)
     first = { faceSeed: seed, hairStyle, beard, stubble: look.stubble ?? (beard ? DAYS : SHAVEN), has, person: look.person ?? {} },
     persons = [first],
     neck = neckOf(personOf(look, seed).traits);
@@ -100,12 +101,12 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
   while (persons.length < Math.min(count, EITHER_CHOICES)) {
     const i = persons.length,
       grows = kind === 'man' ? BEARDS[phase][(chin + i) % BEARDS[phase].length] : null,
-      sees = chance() < GLASSES && !has.some(([thing]) => COVERS_EYES.includes(thing));
+      sees = chance() < GLASSES && !!cuts && !has.some(([thing]) => COVERS_EYES.includes(thing));
     const faceSeed = (seed + i * 7919) >>> 0,
       years = look.child ? 0 : clamp(age + AGES[i], ...WITHIN[phase]);
     persons.push({
       faceSeed,
-      hairStyle: bare
+      hairStyle: kept
         ? hairStyle
         : unlike(
             list,
@@ -113,8 +114,8 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
             persons.map(one => one.hairStyle),
           ),
       person: { ...look.person, ...asOld({ ...look, faceSeed, age: years }, neck) },
-      beard: grows && grows !== 'days' ? grows : undefined,
-      stubble: grows ? DAYS : SHAVEN,
+      beard: !cuts ? beard : grows && grows !== 'days' ? grows : undefined,
+      stubble: !cuts ? first.stubble : grows ? DAYS : SHAVEN,
       has: sees ? [...has, ['glasses', RIMS[Math.floor(chance() * RIMS.length)]]] : has,
     });
   }
@@ -126,7 +127,7 @@ export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUT
  *
  * @param {import('./looks-today.js').TodayLook} look
  * @param {number} seed Which people.
- * @param {{ count?: number, cuts?: typeof TODAY_CUTS }} [options] As `personsOf` takes them.
+ * @param {{ count?: number, cuts?: ?typeof TODAY_CUTS }} [options] As `personsOf` takes them.
  * @returns {object} The look; as it was, where it has choices already.
  */
 export function wornBy(look, seed, options) {

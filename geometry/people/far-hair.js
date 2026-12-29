@@ -281,7 +281,7 @@ function hang(cut, hair, { add, warp, corners }) {
   net(FALL.rows + (curtain ? 1 : 0), curtain ? CURTAIN.columns : FALL.round, (t, u) => {
     const from = curtain ? lerp(FALL.from, curtain, sstep(...CURTAIN.opens, t)) * (1 - CURTAIN.narrows * t) : FALL.from,
       a = lerp(-from, from, u) * (Math.PI / 180) * 1.05,
-      fore = Math.max(0, -Math.cos(a)), // how far before the ears it lies
+      fore = curtain ? Math.max(0, -Math.cos(a)) : 0, // how far before the ears it lies
       off = cut.full * volume * 0.7,
       edge = Math.abs(u - 0.5) * 2,
       y = Math.max(cut.level ?? -Infinity, FALL.top - (long - 60) * t * (1 - rises * edge ** 3)), // shortest before the ears

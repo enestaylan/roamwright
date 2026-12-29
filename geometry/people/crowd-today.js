@@ -163,11 +163,12 @@ const rolesOf = ({ does, has = [] }) => [
  *   Each is worn by whoever has a role among its `does` that no other look has.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`).
  * @param {number} [options.persons=4] How many people, each with a face, an age and a cut of hair of their own, wear one look (`personsOf`, persons-today.js), 1 to 4.
+ * @param {?typeof import('./persons-today.js').TODAY_CUTS} [options.cuts] The cuts of hair those have; null where hair and beard are as the look says.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world.
  * @returns {{ looks: Array<[string, object]>, byRole: Object<string, string[]>, pickSkinHair: Function,
  *   buildCrowdLook: Function, fars: () => object[] }} Options for `createCrowdSystem`; `fars` makes the figures for its `build`.
  */
-export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city, persons, kinds } = {}) {
+export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city, persons, cuts, kinds } = {}) {
   const looks = [...worn, ...characters],
     byRole = {},
     peoples = peoplesOf(city),
@@ -190,7 +191,7 @@ export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city,
         hands: handsOf(look, does.includes('cycle')),
         headSize: headSizeOf(look),
         ...bearingOf(look),
-        ...wornBy(look, lookSeed(i), { count: persons }),
+        ...wornBy(look, lookSeed(i), { count: persons, cuts }),
       },
     ]),
     byRole,

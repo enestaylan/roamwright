@@ -60,3 +60,12 @@ test('a near head is bent as its wearer’s body is, and its eyes turn where the
   assert.ok(low(plain).length > 1000);
   for (const i of low(plain).slice(0, 500)) assert.equal(broad.flesh.position[i * 3], plain.flesh.position[i * 3]);
 });
+
+test('people of another time keep the hair and beard of their look, and differ in face and age', () => {
+  const persons = personsOf({ name: 'judge', hairStyle: 'cropped', beard: 'full', age: 0.8, wears: [], does: ['walk'] }, 11, {
+    cuts: null,
+  });
+  assert.equal(persons.length, 4);
+  assert.deepEqual([...new Set(persons.map(one => `${one.hairStyle} ${one.beard} ${one.has.length}`))], ['cropped full 0']);
+  assert.equal(new Set(persons.map(one => one.faceSeed)).size, 4);
+});
