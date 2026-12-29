@@ -11,6 +11,7 @@ import { vehicleJobs } from 'roamwright/geometry/vehicles/vehicle-jobs.js';
 import { herdWork } from 'roamwright/rendering/animals/animal-herd-cast.js';
 import { personJobs } from 'roamwright/rendering/people/person-jobs.js';
 import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
+import { bakeTreeImpostorRow } from 'roamwright/rendering/batches/tree-impostor-row.js';
 import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
 import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 import { plans } from './buildings.js';
@@ -26,7 +27,7 @@ attachWorker({
       ...worldJobs(),
       ...todayJobs(),
       ...vehicleJobs(),
-      ...streetTreeJobs(),
+      ...streetTreeJobs({ bake: bakeTreeImpostorRow }),
       ...landJobs(() => campusGround(plans)),
       ...statueJobs({ founder }),
       ...personJobs({ graduate }),

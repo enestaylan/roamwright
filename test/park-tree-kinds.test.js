@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PARK_TREES, treeForms } from '../geometry/plants/park-tree-kinds.js';
-import { growStreetTrees } from '../geometry/plants/street-tree-kinds.js';
+import { growStreetTrees, orderStreetTrees, streetTreeJobs } from '../geometry/plants/street-tree-kinds.js';
 
 const grown = growStreetTrees(Object.keys(PARK_TREES), { kinds: PARK_TREES, seed: 3 });
 
@@ -45,4 +45,16 @@ test('a named tree keeps its form through a single-precision placement', () => {
     assert.equal(forms[Math.floor(Math.fround(pick(form.name, share)) * forms.length)], form);
   }
   assert.throws(() => pick('missing', 0.5), RangeError);
+});
+
+test('the worker takes the picture from the same lighter tree and omits only the unused third mesh', async () => {
+  const jobs = streetTreeJobs({ bake: ({ geometry }) => ({ vertices: geometry.position.length / 3 }) }),
+    pool = { run: async (job, order) => jobs[job](order) },
+    {
+      birch: [tree],
+    } = await orderStreetTrees(pool, { species: ['birch'], kinds: PARK_TREES, seed: 3, picture: true });
+  assert.equal(tree.distant, undefined);
+  assert.deepEqual(tree.near, grown.birch[0].near);
+  assert.deepEqual(tree.far, grown.birch[0].far);
+  assert.equal(tree.row.vertices, tree.far.position.length / 3);
 });

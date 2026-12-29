@@ -48,8 +48,8 @@ const picturesOn = workers => far => {
 };
 
 /**
- * A kind of tree: whole, and in a lighter form.
- * @typedef {{ near: THREE.BufferGeometry, far: THREE.BufferGeometry }} TreeKind
+ * A kind of tree: whole, in a lighter form, and optionally with the picture taken by its worker.
+ * @typedef {{ near: THREE.BufferGeometry, far: THREE.BufferGeometry, row?: object }} TreeKind
  */
 
 /**
@@ -109,7 +109,7 @@ export function standPlaceTrees(
   async function grownKinds() {
     const forms = await overFrames(grow());
     // seen from so far off that the lighter form is as good a sitter
-    return { forms, rows: await Promise.all(forms.map(({ far }) => bakeRow(far))) };
+    return { forms, rows: await Promise.all(forms.map(({ far, row }) => row ?? bakeRow(far))) };
   }
   function* stand({ forms: grown, rows }, asked) {
     const group = new THREE.Group(), // the meshes of the cells, which the level of detail takes out again

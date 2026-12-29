@@ -102,14 +102,14 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, sky, se
   const { material, update } = createTreeMaterial({ wind: sky.wind });
   let standing = null;
   async function stand() {
-    const grown = await orderStreetTrees(workers, { species: Object.keys(PARK_TREES), kinds: PARK_TREES, seed });
+    const grown = await orderStreetTrees(workers, { species: Object.keys(PARK_TREES), kinds: PARK_TREES, seed, picture: true });
     standing = standPlaceTrees(
       { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
       {
         ...{ parent, camera, seed, material },
         kinds: FORMS.map(({ name, index }) => () => {
-          const { near, far } = grown[name][index];
-          return { near: geometryOfParts(near), far: geometryOfParts(far) };
+          const { near, far, row } = grown[name][index];
+          return { near: geometryOfParts(near), far: geometryOfParts(far), row };
         }),
         reach: { whole: 60, light: 150 },
         workers,
