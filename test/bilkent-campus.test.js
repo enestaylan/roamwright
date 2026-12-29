@@ -8,7 +8,7 @@ import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { leadsOn } from '../geometry/premises/door-places.js';
+import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';

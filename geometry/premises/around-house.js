@@ -53,6 +53,7 @@ const STANDING = {
   POLE = 0.06, // metres, half the breadth of what stands in one's way of a parasol
   TO_DOOR = 6, // metres from the top of steps to the house within which the ground between is level
   AT_DECK = 0.4, // metres
+  BRINK = 2, // metres from one point of a brink to the next
   FOOT = 1.2, // metres of level ground before the first step
   BLEND = 4; // metres over which the land comes to it
 
@@ -104,9 +105,9 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around Its `flights`, `ramps`, `aprons`, `ways` and `areaways`, and where its `decks` lie; the other words are the house's own.
- * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
+ * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
  *   that says `isRamp`), `grades` for `workedHeights`. The ground between the top of steps and the house is level. `sunk` are the
- *   outlines dug down between walls, before whose doors the land does not come down.
+ *   outlines dug down between walls, before whose doors the land does not come down, and `brinks` points `[x, z, y]` along their upper edges, where the land meets them.
  */
 export function groundAround(plan, around) {
   const { at = [0, 0], y = 0, turn = 0, outline, name } = plan,
@@ -155,5 +156,12 @@ export function groundAround(plan, around) {
     // under the middle of its walls, so that no face of the ground lies in one with theirs
     areas.push({ points: insetPolygon(sunk[i], -0.1), y: floor + y, surface, colour, wear }); // the land beside it stays as high as it is: no grade
   });
-  return { areas, flights: laid, grades, sunk };
+  const brinks = areaways.flatMap(({ top = 0 }, i) =>
+    sunk[i].flatMap(([ax, az], k) => {
+      const [bx, bz] = sunk[i][(k + 1) % sunk[i].length],
+        parts = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / BRINK));
+      return Array.from({ length: parts }, (_, n) => [ax + ((bx - ax) * n) / parts, az + ((bz - az) * n) / parts, top + y]);
+    }),
+  );
+  return { areas, flights: laid, grades, sunk, brinks };
 }

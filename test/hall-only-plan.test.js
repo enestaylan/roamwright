@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { doorPlaces, leadsOn } from '../geometry/premises/door-places.js';
+import { doorsOut, leadsOn, placeBefore } from '../geometry/premises/doors-out.js';
 import { hallOnlyPlan } from '../geometry/premises/hall-only-plan.js';
 import { coffeeHouse, lounge, porterDesk, seatedRound, studyTables } from '../geometry/rooms/furniture-groups.js';
 import { THINGS } from '../geometry/props/thing-kinds.js';
@@ -25,7 +25,7 @@ test('one comes into the hall and no further, and every other room is there', ()
 });
 
 test('the land comes level to the open door of a house, wherever the house is turned', () => {
-  const [{ points, y }, ...others] = doorPlaces(house({ turn: Math.PI / 2 }));
+  const [{ points, y }, ...others] = doorsOut(house({ turn: Math.PI / 2 })).map(door => placeBefore(door));
   assert.equal(others.length, 0);
   assert.equal(y, 2);
   // the door [9, 0] of a house at [30, -12] turned a quarter: before it lies the west
@@ -42,7 +42,7 @@ test('no place is made where a door leads on to a bridge, a deck or the house be
   assert.equal(leadsOn({ ...alone, around: { bridges: [over] } }, before, [{ ...alone, around: { bridges: [over] } }]), true);
   assert.equal(leadsOn({ ...alone, around: { decks: [{ outline: [[6, 0], [12, 0], [12, -4], [6, -4]] }] } }, before, []), true); // prettier-ignore
   assert.equal(leadsOn(alone, before, [alone, neighbour]), true);
-  assert.equal(doorPlaces(alone, [alone, neighbour]).length, 0);
+  assert.equal(doorsOut(alone, { houses: [alone, neighbour] }).length, 0);
 });
 
 test('every chair round a table faces it', () => {

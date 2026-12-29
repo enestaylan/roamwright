@@ -270,6 +270,19 @@ const { flame } = coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.09, count: 
 coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false }); // some have burnt out
 ```
 
+## A bed of flowers at a tree's foot, in a park, a square or a front garden
+
+`flowerBed` of `geometry/plants/flower-bed.js`. Bedding flowers: low plants set close over a piece of ground, each a tuft of leaves with its blossoms over it, for the foot of a tree, a bed or a tub.
+
+```js
+import { flowerBed } from 'roamwright/geometry/plants/flower-bed.js';
+
+// a ring of red ones round a trunk
+const { position, normal, color, index } = flowerBed({ points: roundOutline(0, 0, 1), hollow: { x: 0, z: 0, r: 0.3 }, groundAt: () => 0, blossoms: [0xb3202a] });
+```
+
+**Gives back:** One mesh, seen from both sides, its colours linear; `count` plants.
+
 ## A bed of planks on an axle, with sides, to make a cart of my own
 
 `axle` of `geometry/vehicles/cart-frame.js`. What a cart or a wagon stands and is loaded on: its axles, the frame that holds them together, the bed of planks, and the sides round it. Worker-safe.
@@ -1671,6 +1684,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 ```
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
+
+## A drain across a square, a gully's cover or a manhole in paving
+
+`slotDrain` of `geometry/ground/drains.js`. What lies flush in paving: a drain with its slot along pale slabs, a round or a square cover of iron. Areas for `layGround`, laid over what is there.
+
+```js
+import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface: 'flags', colour: 0x9a948b };
+layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
+```
+
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
 
@@ -3777,6 +3804,26 @@ prop.position.set(12, groundAt(12, 4), 4);
 prop.userData.tick();
 ```
 
+## A path from every door to the next way, and steps as broad as the place between two lawns
+
+`leadToWays` of `geometry/ground/fitted-ways.js`. Ways fitted to what stands round them: from the foot of a door's steps to the next way there is, past the houses between; and steps, a gate or a bridge as broad as the gap they stand in. A map draws the lines of paths and knows neither. Worker-safe.
+
+```js
+import { fillGap, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+
+const { paths, ways } = leadToWays({
+  doors: [{ x: 6, z: 8, nx: 0, nz: 1, width: 2 }], // where, and the way out of it
+  ways: [{ line: [[-20, 20], [40, 20]], width: 3 }],
+  houses: [[[0, 0], [0, 8], [12, 8], [12, 0]]],
+});
+paths[0].line; // [[6, 8], [6, 11], [6, 20]]; `ways[0].line` has that last point too, so that `gradeWays` joins the two
+
+const beds = [[[-9, 0], [-9, 9], [-4, 9], [-4, 0]], [[5, 0], [5, 9], [9, 9], [9, 0]]];
+fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[0.5, 3], [0.5, 5]], width: 9 }
+```
+
+**Gives back:** The new paths, each with the numbers of its door and of the way it comes to; and the ways as they were, with a point where a path meets them. A door that stands on a way already, or finds none, has no path. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+
 ## A pedal cab, a rickshaw or a carrier's tricycle
 
 `cabBench` of `geometry/vehicles/pedal-cab.js`. What a cab that is pedalled is made of, as parts on the `inside` of a `chassis` with one wheel ahead and two behind: `pedalFrame`, the tubes, fork, bars, saddle and cranks its driver sits on, and `cabBench`, a bench for two with its mudguards and, over it, a folding hood. With a box for goods in the bench's place it is a carrier's tricycle. Worker-safe.
@@ -4079,7 +4126,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A pool, a basin or a fountain's trough in a court or a garden
 
@@ -5152,6 +5199,23 @@ onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 
 ```
 
 **Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
+## A square, a court or a walk on a slope, paved from steps to steps in level terraces
+
+`steppedPaving` of `geometry/ground/stepped-paving.js`. The height of a broad paving with steps in it: it meets what lies round it, both ends of every flight and the sill of every door, and runs smoothly from one to the other, without the bumps of the land under it. Worker-safe.
+
+```js
+import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
+
+// a yard that falls by one flight; `grade` goes among the `grades` of `layGround`, before the landings of its steps
+const grade = steppedPaving({
+  points: [[0, 0], [0, 30], [20, 30], [20, 0]],
+  heightAt: (x, z) => z * -0.05,
+  flights: [{ from: [10, 14], to: [10, 16], width: 6, y0: -0.4, y1: -1.2 }],
+});
+```
+
+**Gives back:** A grade for `layGround` and `workedHeights`. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A squat tower of rough slabs, a broch, a hunched or bowed wall, fossils in a stone face
 
@@ -7293,6 +7357,23 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
+## Fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+
+`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+
+```js
+import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
+
+const { things, films } = strewPaving({
+  groundAt: () => 0,
+  leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
+  kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+  trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
+});
+```
+
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
+
 ## Far fields, some green and some ripe, as the colours of a plain
 
 `fieldPatchwork` of `geometry/land/field-patchwork.js`. The colours of a plain of fields seen from a height or from afar, where no crop stands on the ground: plots green or ripe, each its own, with the furrows faintly across them.
@@ -7670,21 +7751,6 @@ const night = { value: 0 }, // 1 when it is dark
 ```
 
 **Gives back:** For `standPlaceTown`'s `plain`, or a `Town`'s walls and roofs, `createTowns`' gables and its mesh for the distance. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
-
-## Houses on a hillside with every door on the ground
-
-`doorPlaces` of `geometry/premises/door-places.js`. A level place before every door that leads out of a house, for the land to come up to it; and which doors need none, for they lead on to a bridge, a deck or straight into the house beside. Worker-safe.
-
-```js
-import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
-import { doorPlaces } from 'roamwright/geometry/premises/door-places.js';
-
-const hills = (x, z) => 4 * Math.sin(x / 60) * Math.cos(z / 80),
-  plans = [{ name: 'house', at: [20, 10], outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] }]; // prettier-ignore
-const land = layCountry({ size: 400, cell: 2, heightAt: hills, grades: plans.flatMap(plan => doorPlaces(plan, plans)) });
-```
-
-**Gives back:** As the `grades` of `layCountry` and `createLaidLand`. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Houses with plain walls that a fire blackened, for the morning after a sack
 
@@ -9783,6 +9849,23 @@ lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // a
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
 
+## The land made to come up to every door of a house, and paths that begin at its steps
+
+`doorsOut` of `geometry/premises/doors-out.js`. The doors of a building that lead out onto the land, where they stand in the world, and the ground before them. Worker-safe.
+
+```js
+import { doorsOut, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
+
+// a level place before each door of a plan, among the `grades` of `layGround`
+const plan = {
+  ...{ name: 'store', at: [40, 10], y: 2, outline: [[0, 0], [0, 8], [12, 8], [12, 0]] },
+  storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+};
+const grades = doorsOut(plan).map(door => placeBefore(door));
+```
+
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+
 ## The largest box in a room of any outline, and its bays
 
 `boxesOfRoom` of `geometry/premises/room-boxes.js`. The boxes a room is furnished in: the largest that lies within its walls, turned to its door, and then what a bay or a cut corner leaves beside it. Worker-safe.
@@ -10828,6 +10911,19 @@ surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between th
 ```
 
 **Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
+
+## What a statue, a column, a cross or a trophy stands on: steps, a spreading foot, a shaft
+
+`spreadFoot` of `geometry/props/monument-parts.js`. What a monument stands on, block by block: steps all round, a foot that spreads in a hollow curve, a shaft with its edges taken off, square, of many sides or round, and the words cut into it (`letterRow`). Each has the joint `top`, where the next one stands.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { spreadFoot } from 'roamwright/geometry/props/monument-parts.js';
+
+spreadFoot(new GeometryBuilder(), { wide: 3, top: 2.2, high: 0.8, sides: 8 }); // under a column with eight sides
+buildThing(new GeometryBuilder(), 'monumentBase', { steps: { count: 3 }, name: { text: 'LIBERTY' }, words: null });
+```
 
 ## What grows on each square of a wide farmland, in a byte or two
 

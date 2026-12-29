@@ -310,7 +310,7 @@ The holes are true ones: whoever stands outside sees the room behind, whoever st
 
 ## Around a house
 
-The land comes level to each open door by `doorPlaces(plan, plans)` (`geometry/premises/door-places.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
+The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
 
 What stands outside a house and belongs to it is `around`, told to `createWalkInBuilding({ plan, around, ... })`, or a word of the plan itself. It is in the plan's own frame, `[x, z]` as in the plan, and **every height is told over the plan's ground floor**, as `y` in a room is told over the room's floor.
 
