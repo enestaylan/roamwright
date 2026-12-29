@@ -1,0 +1,47 @@
+/** Woven chairs, slats, beds of pebbles and lifts: that each is as large as it is told, and that a few words make another thing of it. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GB } from '../geometry/builder/builder.js';
+import { liftButtons, liftFront } from '../geometry/props/lift-parts.js';
+import { pebbleBed } from '../geometry/props/pebble-bed.js';
+import { slatPanel } from '../geometry/props/slat-parts.js';
+import { wovenChair } from '../geometry/props/woven-seat.js';
+
+// What a part comes to: how many corners are drawn, how far it reaches each way, and its joints.
+function built(part, told) {
+  const into = new GB(),
+    joints = part(into, told),
+    { position, index } = into.parts(false),
+    reach = [0, 1, 2].map(axis => {
+      const all = Array.from(position).filter((_, i) => i % 3 === axis);
+      return [Math.min(...all), Math.max(...all)];
+    });
+  assert.ok(reach.flat().every(Number.isFinite), 'every corner is a place');
+  return {
+    joints,
+    faces: (index ?? position).length / (index ? 3 : 9),
+    wide: reach[0][1] - reach[0][0],
+    high: reach[1][1],
+    low: reach[1][0],
+  };
+}
+
+// each part, three forms of it by words alone, and how wide and how high each should be
+const FORMS = [
+  [wovenChair, [{}, 0.64, 0.84], [{ wide: 1.7, back: 0.5, arms: 1, skirt: 0, cushion: 0xeeeeee }, 1.7, 0.94], [{ wide: 0.4, deep: 0.38, high: 0.3, back: 0.2 }, 0.42, 0.52]], // prettier-ignore
+  [slatPanel, [{}, 3, 2.6], [{ wide: 8, high: 1.8, broad: 0.12, gap: 0.02, lying: true, board: null }, 8, 1.8], [{ wide: 0.6, high: 2, broad: 0.02, gap: 0.02 }, 0.6, 2]], // prettier-ignore
+  [pebbleBed, [{}, 2, 0.08], [{ wide: 9, deep: 0.5, stone: 0.05, kerb: 0 }, 9, 0.05], [{ wide: 3, deep: 3, heap: 1.2, kerb: 0, stone: 0.2, colors: [0x1c1c1e] }, 3, 1.25]], // prettier-ignore
+  [liftFront, [{}, 1.08, 2.19], [{ wide: 2.2, high: 2.4, leaves: 4, frame: 0.14 }, 2.48, 2.54], [{ wide: 0.85, high: 2.05, fill: 'lattice', aside: true, leaves: 1 }, 1.03, 2.14]], // prettier-ignore
+  [liftButtons, [{}, 0.09, 0.11], [{ ways: 12, across: 2 }, 0.15, 0.42], [{ ways: 3, round: 0.05, step: 0.09, lit: [1] }, 0.11, 0.32]], // prettier-ignore
+];
+
+for (const [part, ...forms] of FORMS)
+  test(`${part.partName ?? part.name}: three forms by words alone, each as large as told and lighter from afar`, () => {
+    for (const [told, wide, high] of forms) {
+      const [near, , far] = [0, 1, 2].map(detail => built(part, { ...told, detail }));
+      assert.ok(Math.abs(near.wide - wide) < 0.05, `${near.wide} wide, not ${wide}`);
+      assert.ok(Math.abs(near.high - high) < 0.05, `${near.high} high, not ${high}`);
+      assert.ok(near.low > -0.05, 'it stands on its foot');
+      assert.ok(far.faces <= near.faces, `${far.faces} faces from afar, ${near.faces} close by`);
+    }
+  });

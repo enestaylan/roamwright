@@ -9,6 +9,7 @@ import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { createStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { paintStreetPeople } from 'roamwright/rendering/towns/street-people.js';
+import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { letBirdsFly } from './birds.js';
 import { isOpen } from './garden.js';
@@ -46,7 +47,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
       [...boats.smoke, ...quayGrills()].map(([x, y, z]) => ({ x, y, z, ...SMOKE })),
       { uniforms, wind: [0.5, -0.25] },
     ),
-    fly = letBirdsFly({ group, camera, random, heightAt: ground, ferries }),
+    fly = letBirdsFly({ group, camera, random, heightAt: ground, ferries, feared: () => flyerIn(world) }),
     road = createLineRoad({ ...drawn, lines: LANES, rails: RAILS, heightAt: ground, seed, glassUniforms, pool });
   group.add(smoke.mesh);
   let life = null;

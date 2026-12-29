@@ -22,11 +22,12 @@
  * @module
  */
 
-import { mulberry32 } from '../../math/numbers/random.js';
+import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { FROM_WALLS, createFootLayer, footNet } from './foot-net.js';
 import { footPlace, footWay } from './pavement-ways.js';
+import { PARTIES, lookAbout, standingParty } from './standing-parties.js';
 import { createGaze, leadGaze, lookAlongRoad, lookAtGoods, lookBeside } from './street-gaze.js';
 
 /** How people go about where they have the whole street, metres, seconds and shares. */
@@ -41,8 +42,8 @@ export const OPEN_WALKING = Object.freeze({
   rest: Object.freeze([5, 24]),
   looksUp: 0.55, // of those who come by a sight, how many stop for it,
   shows: 0.6, //   and of them how many take a picture of it
-  kneels: 0.14, //   and of those who stay there how many do so from a knee
-  poses: 0.3, // of the pictures taken by those who stay before a sight, how many are of the friends they came with, who stand before it
+  parties: PARTIES, // how those stand together who stay before it (`standing-parties.js`),
+  apart: 1.1, //   and metres one party keeps from the next
   queues: 2.4, // metres back from a crossing within which those stand who wait to cross
   looks: 1.1, // seconds one looks along the road before they step onto it, and at least so many until the next car,
   gap: 6,
@@ -55,12 +56,6 @@ const STRIDE = 1.4,
   GO = 0,
   REST = 1,
   KERB = 2;
-
-const drawn = (weights, chance) => {
-  const rows = Object.entries(weights);
-  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
-  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0])[0];
-};
 
 /**
  * Sets people walking.
@@ -309,7 +304,7 @@ export function createOpenWalkers({
     return figureOf(way.x[0], way.z[0], yaw, habit, { onGround: false, speed: pace, travel: random() * STRIDE, gaze: createGaze() });
   }
   for (let i = 0; i < count; i++) {
-    const habit = drawn(walking.habits, random()),
+    const habit = drawnOf(walking.habits, random()),
       walker = walkerOf(i, habit, random()),
       isTwo = (habit === 'walk' || habit === 'shop') && i + 1 < count && random() < walking.together / (2 - walking.together);
     walker.link = anyLink();
@@ -328,49 +323,29 @@ export function createOpenWalkers({
   // ── Who stays where they are ──
   for (const { x, y, z, yaw, role = 'sit', ...more } of seats) figureOf(x, z, yaw, role, y === undefined ? more : { ground: y, ...more });
   const isOpen = (x, z) => isFree(x, z) && isStand(x, z) && blocks.every(block => Math.hypot(x - block.x, z - block.z) > block.r);
-  for (const {
-    x,
-    z,
-    from: [near, far],
-    up,
-    crowd = 0,
-  } of sights)
-    // prettier-ignore
+  const standers = []; // those who look about where they stand
+  for (const sight of sights) {
+    const {
+      x,
+      z,
+      from: [near, far],
+      crowd = 0,
+    } = sight;
     for (let stood = 0, tries = 0; stood < crowd && tries < crowd * TRIES; tries++) {
       const angle = random() * 2 * Math.PI,
         off = lerp(near, far, random()),
-        [ax, az] = [x + Math.cos(angle) * off, z + Math.sin(angle) * off];
-      if (!isOpen(ax, az) || !isOnWay(ax, az)) continue;
-      const gaze = createGaze();
-      Object.assign(gaze, { heed: 1, yaw: 0, pitch: -clamp(Math.atan2(up, off) * 0.7, 0, 0.75) });
-      const toSight = Math.atan2(x - ax, z - az),
-        shows = random() < walking.shows,
-        figure = figureOf(ax, az, toSight + (random() - 0.5) * 0.3, shows ? 'snap' : 'wait', { gaze });
-      stood++;
-      if (!shows) continue;
-      if (random() < walking.kneels) figure.manner = 'knee';
-      if (random() < walking.poses) stood += poseBefore(figure, toSight);
+        place = { x: x + Math.cos(angle) * off, z: z + Math.sin(angle) * off, sight };
+      if (!isRoom(place)) continue;
+      const party = standingParty(place, { random, parties: walking.parties });
+      if (!party.every(isRoom)) continue;
+      for (const { x: ax, z: az, yaw, role, ...more } of party) standers.push(figureOf(ax, az, yaw, role, more));
+      stood += party.length;
     }
-  // One, two or three friends between who takes the picture and the sight, looking back at them.
-  function poseBefore(figure, toSight) {
-    const count = 1 + Math.floor(random() * 2.4),
-      off = 2.1 + random() * 0.9,
-      yaw = toSight + Math.PI,
-      stand = Array.from({ length: count }, (_, i) => {
-        const aside = (i - (count - 1) / 2) * 0.52;
-        return [
-          figure.ax + Math.sin(toSight) * off + Math.cos(toSight) * aside,
-          figure.az + Math.cos(toSight) * off - Math.sin(toSight) * aside,
-        ];
-      });
-    if (!stand.every(([px, pz]) => isOpen(px, pz))) return 0;
-    figure.yaw = toSight;
-    figure.gaze.pitch *= 0.3; // the sight behind them is to be in it too
-    for (const [px, pz] of stand) {
-      const gaze = Object.assign(createGaze(), { heed: 1, yaw: 0, pitch: 0 });
-      figureOf(px, pz, yaw + (random() - 0.5) * 0.35, 'wait', { gaze, home: figure.home });
-    }
-    return count;
+  }
+  function isRoom({ x, z }) {
+    return (
+      isOpen(x, z) && isOnWay(x, z) && standers.every(({ ax, az }) => Math.abs(ax - x) > walking.apart || Math.abs(az - z) > walking.apart)
+    );
   }
   function isOnWay(x, z) {
     // (nobody stops on a crossing to look)
@@ -407,6 +382,7 @@ export function createOpenWalkers({
     },
     update(dt, seconds) {
       for (const walker of walkers) step(walker, dt, seconds);
+      for (const one of standers) lookAbout(one, seconds, dt);
     },
   };
 }

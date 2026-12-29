@@ -667,7 +667,7 @@ page.show(); // the visitor is in
 page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 ```
 
-**Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
+**Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `mouseFreed()` for a mouse the browser gave back, which counts as Esc; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
 ## A page's own errors and warnings, kept without asking anyone
 
@@ -972,7 +972,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A whole world from its data, in one call
 
@@ -1554,6 +1554,20 @@ console.log(grids.hasKept('heights')); // false on a first visit: work them out,
 ```
 
 **Gives back:** `hasKept(name)` answers at once; `takeKept(name, arrays)` fills the arrays and tells whether it could; `keep` stores them. None of them throws where the browser refuses storage.
+
+## Small birds and people that see the visitor as a bird of prey
+
+`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its wings and its call are heard in the world's own sound, whoever is near sees it, and the page tells its keys.
+
+```js
+import { birdIn, flyerIn } from 'roamwright/rendering/world/world-flyer.js';
+
+const world = { sound: null, bird: null, visitor: null };
+birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
+flyerIn(world); // null: nobody flies
+```
+
+**Gives back:** The `bird` of `createWalkAndFly`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## The browser's Back closing a panel instead of leaving the world
 

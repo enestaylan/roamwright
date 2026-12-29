@@ -60,6 +60,26 @@ If your bones have names of their own, say so with `named`: `skeletonOf({ named:
 
 The movements are `walk`, `run`, `stand`, `sit`, `ground`, `kneel`, `ride`, `hang`, `fall` and `reach`, and every act of a film: `bow`, `beckon`, `cheer` and the others in `motion/people/figure-acts.js`.
 
+## Somebody who stands and heeds you
+
+For one who stands where a visitor comes close, `feet` keeps both feet flat on their places while the weight goes from the one leg to the other, and `createAttention` (`motion/people/person-attention.js`) lays over the movement what they mind: breath, blinks, a look at one thing and another and after whoever passes, and for a visitor who comes near the eyes, then the head, then the shoulders, with a nod and a smile.
+
+```js
+import { createAttention } from 'roamwright/motion/people/person-attention.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const guide = createPerson({ seed: 4 }),
+  heeds = createAttention(guide.figure, { near: 4, sights: [{ x: 3, y: 5, z: 9 }] });
+guide.move('stand', { feet: { ahead: 0.06 } });
+
+function frame(seconds, eye, others) {
+  guide.update(seconds, eye);
+  heeds.update(seconds, { visitor: eye, others }); // others: { x, y, z, vx, vz } each
+}
+```
+
+Somebody in clothes of their own takes seconds to make. `personJobs` (`rendering/people/person-jobs.js`) has a worker do it, so that the page goes on. `standPerson` (`rendering/people/standing-person.js`) puts them in a place of a world of `createWorld`: `at` says where and which way they face, `make` who they are and how they stand, `heeds` what they look at, and `room` how far round them nobody walks.
+
 ## A movement of your own
 
 One that is done once is a table of moments, as in [Make a new kind](make-a-new-kind.md#change-how-it-behaves). One that goes on is a function that turns the bones, over a body standing at ease:

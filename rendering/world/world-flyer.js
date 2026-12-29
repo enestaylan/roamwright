@@ -3,11 +3,12 @@
  *
  * ```js
  * const world = { sound: null, bird: null, visitor: null };
- * birdIn(world, about => about, { name: 'valley' })({ fastest: 70 }).name; // 'valley': what `createVisitorBird` would be given
+ * birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
  * flyerIn(world); // null: nobody flies
  * ```
  *
  * @level page
+ * @need small birds and people that see the visitor as a bird of prey
  * @module
  */
 import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
@@ -15,7 +16,7 @@ import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
 /**
  * @param {{ sound: ?object }} world The world, whose `sound` may come later.
  * @param {(options: object) => object} make Makes the bird: `createVisitorBird`, or a world's own.
- * @param {object} given What it is given besides: its `parent` and the world's `name`.
+ * @param {object} given What it is given besides: its `parent`.
  * @returns {(about: object) => object} The `bird` of `createWalkAndFly`.
  */
 export const birdIn = (world, make, given) => about =>
@@ -27,7 +28,7 @@ export const birdIn = (world, make, given) => about =>
   });
 
 /**
- * Where the people of a world see the visitor as a bird.
+ * Where the people and the small birds of a world see the visitor as a bird of prey: the `feared` of `createBirdFlock`.
  * @param {{ bird: ?{ isShown: () => boolean }, visitor: ?{ player: object } }} world
  * @returns {{ x: number, y: number, z: number } | null} The bird's place, or null while none is seen.
  */

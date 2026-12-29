@@ -1,5 +1,5 @@
 /**
- * A long beard as it is seen from farther off: one closed body in the outline its locks end in near by (facial-hair.js, beardOutline), hung under the
+ * A long beard as it is seen from farther off: one closed body in the outline its locks end in near by (beard-outline.js), hung under the
  * raised jaw of a far head (person-far.js). A short beard needs none: there the jaw itself is raised.
  *
  * @level part
@@ -8,7 +8,7 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { unitInPlace } from '../../math/numbers/vectors.js';
 import { CHEST, HEAD, HEAD_BONES } from '../bodies/figure-bones.js';
-import { beardOutline } from './facial-hair.js';
+import { beardOutline } from './beard-outline.js';
 import { beardOf } from './hair-choice.js';
 import { HAIR_FAR } from './hair-tags.js';
 

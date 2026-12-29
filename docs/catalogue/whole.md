@@ -884,6 +884,23 @@ const table = into.build();
 
 **Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
+## A tall lit sign with a name from top to foot that stands out from a house, as a theatre's, a diner's or a hotel's
+
+`buildTallSign` of `geometry/towns/tall-sign.js`. Tall signs that stand out from the front of a house and are read by who comes along the street: a case of painted sheet on brackets, a name in glass tubes from top to foot on both its sides, bulbs round its edge, and an arrow, a disc or a star over it. `makes one, {@link tallSigns` hangs them along the fronts of a town. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { buildTallSign, tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
+
+const faces = new CityFaces();
+buildTallSign(faces, { name: 'DINER', high: 5, crown: 'arrow' }); // local: it stands out along +u from the wall at u = 0
+buildTallSign(faces, { name: 'HOTEL', high: 9, wide: 1.3, paint: 0x1c2a3a, light: 0x59d0ff, bulbs: 0, crown: 'none' }); // plain and tall, one colour of light
+const rows = tallSigns(planQuarter({ seed: 7 }).houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24 }); // rows for `placeThings`
+```
+
+**Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+
 ## A thing built from a few recipes, in a page that is not to load all of them
 
 `buildFrom` of `geometry/props/barrel-kind.js`. The barrel's recipe, and the call that builds a thing from a few recipes. A house kit stands barrels by its walls and is in a page's first load: it takes these two, and the furniture, vessels and lamps of `thing-kinds.js` are fetched with the first place that has any.
@@ -942,6 +959,20 @@ const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
 **Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
+
+## A watch, scent, a shoe or a burger for an advertisement on a screen
+
+`screenGood` of `rendering/props/screen-goods.js`. Something for sale that turns before a camera in a studio, to be filmed for screens (`rendering/light/screen-cast.js`), and the stuff it is drawn with: it mirrors the studio's great soft lamps, so glass, metal and lacquer look as they do in advertisements, and no picture of surroundings is needed.
+
+```js
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+import { screenGood } from 'roamwright/rendering/props/screen-goods.js';
+
+const cast = createScreenCast({ things: [screenGood('watch'), screenGood('scent', { colour: 0xd05a7a }), screenGood('trainer', { swings: 0 })] });
+onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast)`
+```
+
+**Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
 
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
@@ -1393,7 +1424,25 @@ const singer = createScreenActor({ fem: true, hairStyle: 'wavy', skin: 0x8a5a3c,
 const cast = createScreenCast({ faces: [singer.face, elder.face], figures: [singer.figure, walker.figure] });
 ```
 
-**Gives back:** `face`, `figure`, `person`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** `face`, `figure`, `person`.
+
+## Somebody of my own making who comes into my world without the page standing still
+
+`personJobs` of `rendering/people/person-jobs.js`. The bodies of people a page knows by name, built on a worker: somebody in clothes of their own takes some seconds, which no page has while it is looked at.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { personJobs } from 'roamwright/rendering/people/person-jobs.js';
+
+// what they are made of, in a module that the page and its worker both read
+const people = { smith: { person: { seed: 3, age: 55, build: 1.2 } } };
+// the worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+const jobs = personJobs(people);
+// and the page asks for it by `world.workers.run('person bodies', { name: 'smith' })`
+const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
+```
+
+**Gives back:** The job, for `attachWorker`. It gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## Something dragged on a chain behind a horse, a cart or a person
 
@@ -1409,6 +1458,21 @@ const horse = new THREE.Group(),
 // each frame, once the horse stands where it is going
 drawn.drag(horse.position.x, horse.position.z, (x, z) => 0);
 ```
+
+## Something for sale: scent, a watch, headphones, a shoe, a cup, an ice cream, glasses, a handbag, a ring, a burger
+
+`shopGood` of `geometry/props/shop-goods.js`. Goods that a shop shows or a screen advertises, each made to be looked at close by: a flask of scent, a wrist watch, headphones, a trainer, a paper cup, an ice cream, sunglasses, a handbag, a ring with a stone, a burger. Each stands on the ground at the middle, about a metre high whatever it is, and looks along +z, so a picture or a stand takes them all alike; scale it down for a window. Worker-safe.
+
+```js
+import * as THREE from 'three';
+import { shopGood } from 'roamwright/geometry/props/shop-goods.js';
+
+const geometry = shopGood('watch', { colour: 0x2a3a5c, second: 0xd8b36a });
+const watch = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }));
+watch.scale.setScalar(0.12);
+```
+
+**Gives back:** One shape with `color` to a corner, and `shine`: how much of a metal it is there and how smooth, each 0 to 1.
 
 ## Straps, blades or a pendant on a person's breast
 
@@ -1519,6 +1583,20 @@ raise(town, [{ plot: 'market', kind: 'countingHouse', seed: 4, turn: Math.PI / 2
 ```
 
 **Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from. It refuses, before anything is built, a row with a word that is not one of a landmark's.
+
+## The gutters, gratings, lids, plates and litter of a city's streets, laid by its kerbs and lanes
+
+`wornStreets` of `geometry/towns/worn-streets.js`. The ground of a street as years of use leave it, in one call: the gutter along every kerb with its silt and scraps, lids and gratings and cellar doors in the pavements, plates and paint and patches on the road, and what fell from somebody's hand. Areas for `layGround` and rows for `placeThings`; each part is one of the engine's own, by itself.
+
+```js
+import { wornStreets } from 'roamwright/geometry/towns/worn-streets.js';
+
+const square = [[0, 0], [40, 0], [40, 24], [0, 24]];
+const { areas, things } = wornStreets({ pavements: [square], roads: [{ line: [[-20, -7], [60, -7]], width: 12 }], isPavement: (x, z) => x > 0 && x < 40 && z > 0 && z < 24, seed: 3 });
+const quiet = wornStreets({ pavements: [square], every: { grating: 0, roadPlate: 0, sprayed: 0 }, litter: 30, gutter: { width: 0.7 } }); // a village: no railway under it
+```
+
+**Gives back:** `areas` go before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs. **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
 
 ## The head of a killed beast, or its skin with the head on
 

@@ -270,7 +270,8 @@ function addDial(body, points, { down, side, radius = 0.019, high = 0.008, colou
     const run = across.map((v, k) => v * Math.sin(turn) + up[k] * Math.cos(turn)),
       beside = cross(way, run),
       first = body.count / 3;
-    for (const [along, off] of [[from, -1], [from, 1], [long, 1], [long, -1]]) // prettier-ignore
+    // prettier-ignore
+    for (const [along, off] of [[from, -1], [from, 1], [long, 1], [long, -1]])
       body.raw(
         ...lifted.p.map((v, k) => v + way[k] * 0.0009 + run[k] * along * radius + beside[k] * off * broad),
         ...way,
