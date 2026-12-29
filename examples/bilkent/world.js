@@ -19,11 +19,13 @@ import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
 import { standPerson } from 'roamwright/rendering/people/standing-person.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
+import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
@@ -75,6 +77,7 @@ const isTrodden = land => {
 const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
 // of Ankara, nearly all of them; `?` and `#` are each car's own
 const PLATES = ['06 ?? ###', '06 ??? ##', '06 ?? ###', '06 ??? ##', '06 ? ####', '06 ?? ###', '06 ??? ##', '34 ?? ###'];
+const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
   clock = 0;
@@ -138,6 +141,8 @@ function build(world) {
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
+  // the campus lies on a hill: its lamps and its doors light the ground where it is
+  laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
   lightStreets(kit.uniforms, { items: [...lamps, ...furnished.map(lampOf)], houses: [], more: [...fronts, ...hung], strength: 2.6 });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
@@ -147,7 +152,8 @@ function build(world) {
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    buses = life.show(world, kit.glass);
+    buses = life.show(world, kit.glass),
+    ball = createGameBall(group, kit.inside.cloth);
   let stands = false,
     drawn = 0;
   Promise.all([shut.ready, trees.ready, statue.ready, parked.ready, graduate.ready, buses.ready]).then(() => (stands = true));
@@ -155,6 +161,7 @@ function build(world) {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
+    ball.follow(people?.movers, seconds);
     trees.update(seconds);
     parked.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it

@@ -90,7 +90,7 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
 /**
  * Stands them.
  *
- * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky`, `visitor` and `workers` are read.
+ * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky`, `visitor`, `workers` and `quality` are read.
  * @param {object} o
  * @param {object[]} o.plans Each as `readBuilding` takes it.
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
@@ -110,6 +110,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit = createWalkInKit({
       mirrored: mirrored.texture,
       workers: world.workers,
+      whole: world.quality?.getLevel?.().reach === Infinity,
       ...LIGHT,
       ...(land?.uniforms && { uniforms: land.uniforms }),
       ...more,
@@ -169,6 +170,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     world.picture?.shade?.(corners);
     lightBy(world.sky);
     kit.update(seconds, light);
+    world.people?.lightRooms?.(kit.lampLight);
     camera.updateMatrixWorld();
     lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !(visitor?.going?.() ? out.isIn() : isSetIndoors()) });
     if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies });
