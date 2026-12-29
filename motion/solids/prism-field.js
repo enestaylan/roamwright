@@ -125,6 +125,20 @@ export function createPrismField(prisms) {
       }
     return any;
   }
+  // Metres to the nearest of a square's prisms, or `best` where none is nearer.
+  function nearestOf(square, x, y, z, best) {
+    for (let n = 0; n < square.length; n++) {
+      const prism = square[n],
+        over = Math.max(prism.y0 - y, y - prism.y1);
+      // what is no nearer than what was found needs no reckoning
+      if (over >= best || prism.x0 - x >= best || x - prism.x1 >= best || prism.z0 - z >= best || z - prism.z1 >= best) continue;
+      if (!isThere(prism)) continue;
+      const far = planDistance(prism.sides, x, z),
+        away = far > 0 && over > 0 ? Math.hypot(far, over) : Math.max(far, over);
+      if (away < best) best = away;
+    }
+    return best;
+  }
   const trial = { x: 0, z: 0 };
 
   return {
@@ -155,25 +169,25 @@ export function createPrismField(prisms) {
       return !pushed(feet, radius, trial);
     },
     distance(x, y, z) {
-      let best = REACH;
-      const i0 = Math.max(0, Math.floor((x - REACH - x0) / SQUARE)),
+      const own = [Math.floor((x - x0) / SQUARE), Math.floor((z - z0) / SQUARE)],
+        i0 = Math.max(0, Math.floor((x - REACH - x0) / SQUARE)),
         i1 = Math.min(across - 1, Math.floor((x + REACH - x0) / SQUARE)),
         k0 = Math.max(0, Math.floor((z - REACH - z0) / SQUARE)),
-        k1 = Math.min(down - 1, Math.floor((z + REACH - z0) / SQUARE));
-      for (let k = k0; k <= k1; k++)
+        k1 = Math.min(down - 1, Math.floor((z + REACH - z0) / SQUARE)),
+        isWithin = own[0] >= i0 && own[0] <= i1 && own[1] >= k0 && own[1] <= k1;
+      // where one is first: what is near leaves little to look for in the squares round it
+      let best = isWithin ? nearestOf(squares[own[1] * across + own[0]], x, y, z, REACH) : REACH;
+      for (let k = k0; k <= k1; k++) {
+        const down0 = z0 + k * SQUARE,
+          farDown = Math.max(down0 - z, z - down0 - SQUARE, 0);
+        if (farDown >= best) continue;
         for (let i = i0; i <= i1; i++) {
-          const square = squares[k * across + i];
-          for (let n = 0; n < square.length; n++) {
-            const prism = square[n],
-              over = Math.max(prism.y0 - y, y - prism.y1);
-            // what is no nearer than what was found needs no reckoning
-            if (over >= best || prism.x0 - x >= best || x - prism.x1 >= best || prism.z0 - z >= best || z - prism.z1 >= best) continue;
-            if (!isThere(prism)) continue;
-            const far = planDistance(prism.sides, x, z),
-              away = far > 0 && over > 0 ? Math.hypot(far, over) : Math.max(far, over);
-            if (away < best) best = away;
-          }
+          const across0 = x0 + i * SQUARE;
+          if (isWithin && i === own[0] && k === own[1]) continue;
+          if (Math.max(across0 - x, x - across0 - SQUARE) >= best) continue;
+          best = nearestOf(squares[k * across + i], x, y, z, best);
         }
+      }
       return best;
     },
     bounds: { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 },
