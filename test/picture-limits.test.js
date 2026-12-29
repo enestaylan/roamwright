@@ -57,7 +57,8 @@ test('no screen is shown more than sixty frames a second, and one of sixty or fe
     return count / 10;
   };
   for (const hertz of [30, 59.94, 60, 60.05]) assert.ok(Math.abs(shown(hertz) - hertz) < 0.2, `${hertz} Hz: ${shown(hertz)}`);
-  for (const hertz of [75, 90, 120, 144, 165, 240]) assert.ok(shown(hertz) > 56 && shown(hertz) <= 60.2, `${hertz} Hz: ${shown(hertz)}`);
+  for (const hertz of [75, 90, 120, 144, 165, 240, 1200])
+    assert.ok(shown(hertz) > 56 && shown(hertz) <= 60.2, `${hertz} Hz: ${shown(hertz)}`);
   assert.equal(shown(120, Infinity), 120);
   let drawn = 0;
   const loop = createFrameLoop({ step: () => true, render: () => drawn++, requestFrame() {}, clock: () => 0 });

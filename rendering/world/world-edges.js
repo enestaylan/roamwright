@@ -100,7 +100,11 @@ export function joinWorldEdges(
     host = globalThis,
   },
 ) {
-  const tracker = createWhereabouts({ getLocations: () => places, getSpace: () => spaces.space, kinds }),
+  // a place that names no space of its own lies on the land that the world opens with
+  const tracker = createWhereabouts({
+      ...{ getLocations: () => places, getSpace: () => spaces.space, kinds },
+      defaultSpaceId: spaces.space.id,
+    }),
     eye = { x: 0, z: 0, yaw: 0 },
     seen = camera.position.clone();
   function look() {

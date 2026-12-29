@@ -270,6 +270,11 @@ test('the edges of the view: the buttons of what a world has, the compass, the n
   assert.match(at('toast').textContent, /fly/i);
   run(80);
   assert.ok(at('compass-strip').childElementCount > 4, 'the points of the compass and the hill');
+  assert.match(
+    at('loc-at').textContent + at('loc-way').textContent,
+    /western hill/,
+    'where one stands, though the land has a name of its own',
+  );
   assert.equal(at('debug').hidden, false, 'the numbers, at a desk');
   assert.match(at('debug-t').textContent, /fps/i);
   world.dispose();

@@ -34,7 +34,8 @@ export function createFrameCap(most = MOST_FRAMES) {
     const gap = now - before;
     before = now;
     if (gap < each * NEAR && now < due - EARLY) return false;
-    due = due <= now && now - due < each ? due + each : now + each; // an even rate, and no run of frames after a late one
+    // an even rate: a frame drawn early does not bring the next one forward, and a late one is not followed by a run of them
+    due = Math.abs(now - due) < each ? due + each : now + each;
     return true;
   };
 }

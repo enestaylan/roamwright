@@ -271,6 +271,7 @@ export async function createWorld(options = {}) {
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
         id,
+        name, // where one stands, far from any place that has a name
         flyable: true,
         ground: land.groundAt,
         bound: land.bound,
