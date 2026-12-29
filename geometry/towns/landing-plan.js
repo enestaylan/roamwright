@@ -74,14 +74,16 @@ export function planLandings({ stages, shoreAt, heightAt, out, isNorth = false, 
  * @returns {ReturnType<typeof landingStage>[]}
  */
 export function standLandings(landings, siteAt, { seed = 0, ...words } = {}) {
-  return landings.map(({ x, y, z, turn, berth: _berth, ...own }, i) =>
-    landingStage(siteAt(x, z), {
-      ...{ at: new Matrix4().makeRotationY(turn).setPosition(x, y, z), water: y, down: y + 4, onGround: true, seed: seed + i },
+  return landings.map(({ x, y, z, turn, berth: _berth, ...own }, i) => {
+    const site = siteAt(x, z),
+      up = y - (site.groundAt?.(x, z) ?? 0); // what stands `onGround` is counted from there
+    return landingStage(site, {
+      ...{ at: new Matrix4().makeRotationY(turn).setPosition(x, up, z), water: y, down: y + 4, onGround: true, seed: seed + i },
       ...{ ashore: 3 + (i % 3), racks: own.goods?.includes('nets') ? 2 : 0 },
       ...words,
       ...own,
-    }),
-  );
+    });
+  });
 }
 
 /**

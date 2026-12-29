@@ -2,14 +2,18 @@
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { grazeHerd } from 'roamwright/motion/herds/herd-graze.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
-import { creatureHerd } from 'roamwright/rendering/animals/creature-herd-cast.js';
 import { creatureMaterial } from 'roamwright/rendering/animals/creature-material.js';
 import { createHerdSkins } from 'roamwright/rendering/animals/crowd-herd.js';
 import { flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 import { FLOCKS, HERDS, seed, STRAYS } from './place.js';
 
-/** What the world's crowds draw its beasts with (`people.crowds`). */
-export const BEASTS = { herdMaterial: () => creatureMaterial(), herdSkins: createHerdSkins({ creatures: creatureHerd }) };
+/**
+ * What the world's crowds draw its beasts with (`people.crowds`).
+ *
+ * @param {(job: string, input: object) => Promise<object>} run Has the world's workers cast them.
+ * @returns {{ herdMaterial: Function, herdSkins: object }}
+ */
+export const beastsBy = run => ({ herdMaterial: () => creatureMaterial(), herdSkins: createHerdSkins({ run }) });
 
 /**
  * Brings them all in once the people stand.

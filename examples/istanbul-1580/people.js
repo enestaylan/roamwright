@@ -18,13 +18,13 @@ const WHITE = 0xddd6c6,
 const wear = (cut, colour, own) => ({ cut, colour, ...own }),
   shoes = colour => wear('boots', colour, { top: 0.14 }),
   baggy = colour => wear('hose', colour, { wide: 2.05, ankle: 1.05, hem: 0.17 }),
-  gown = (colour, own) => wear('robe', colour, { hem: 0.16, flare: 1.4, cuffs: false, arms: 1.2, ...own }),
+  gown = (colour, own) => wear('robe', colour, { hem: 0.16, flare: 1.4, cuffs: false, arms: 1.2, folds: 1.6, ...own }),
   sash = (colour, wide = 0.1) => wear('belt', colour, { wide, buckle: 0, thick: 0.012 }),
-  kaftan = (colour, own) => wear('coat', colour, { hem: 0.13, flare: 1.5, open: [0.04, 0.07, 0.14], sleeve: 0.34, ...own }),
+  kaftan = (colour, own) => wear('coat', colour, { hem: 0.13, flare: 1.5, open: [0.04, 0.07, 0.14], sleeve: 0.34, folds: 1.5, ...own }),
   // a woman's: nothing is girt, and the coat over all falls straight from the shoulders to the ground
   LOOSE = { belted: false, wide: 1.2, flare: 1.6 },
   overcoat = (colour, own) =>
-    wear('coat', colour, { hem: 0.08, wide: 1.3, flare: 1.75, arms: 1.6, sleeve: 0.6, open: [0.01, 0.015, 0.03], ...own }),
+    wear('coat', colour, { hem: 0.08, wide: 1.3, flare: 1.75, arms: 1.6, sleeve: 0.6, open: [0.01, 0.015, 0.03], folds: 1.8, ...own }),
   veil = colour => wear('cape', colour, { cloth: 'linen', hem: 1.2, flare: 1.06 }),
   GOES = ['walk', 'wait', 'talk'];
 
@@ -48,7 +48,7 @@ export const LOOKS = Object.freeze([
   { name: 'caulker', ...MAN, does: ['wait'], weight: 0.1, age: 0.45, beard: 'full', hairStyle: 'cropped', w: 1.06, wears: [baggy(HIDE), wear('shirt', UNDYED, { ragged: 0.4 }), sash(MADDER)], has: [['skullcap', INDIGO], ['mallet', 0x8a7050]] },
   { name: 'fisherman', ...MAN, does: ['wait'], weight: 0.1, age: 0.6, grey: true, beard: 'full', hairStyle: 'cropped', wears: [baggy(INDIGO), wear('shirt', WHITE, { ragged: 0.3 }), sash(OCHRE), wear('waistcoat', HIDE)], has: [['felt cap', MADDER, { crown: { top: 1.86 } }]] },
   { name: 'customs man', ...MAN, w: 1.12, belly: 0.05, does: ['wait'], weight: 0.05, age: 0.6, beard: 'full', hairStyle: 'cropped', wears: [shoes(YELLOW), gown(WHITE), sash(MADDER), kaftan(0x2f3a4a, { sleeve: 0.5 })], has: [['turban', WHITE, { wound: { out: 0.07, tall: 0.13, turns: 8 } }]] },
-  { name: 'woman in the street', ...WOMAN, does: GOES, weight: 2.4, wears: [shoes(YELLOW), gown(WHITE, LOOSE), overcoat(DYE), wear('headscarf', WHITE), veil(WHITE)] },
+  { name: 'woman in the street', ...WOMAN, does: GOES, weight: 2.4, wears: [shoes(YELLOW), baggy(UNDYED), gown(WHITE, { ...LOOSE, hem: 0.5, flare: 1.3 }), overcoat(DYE), wear('headscarf', WHITE), veil(WHITE)] },
   { name: 'greek woman', ...WOMAN, does: GOES, weight: 2, hairStyle: 'bun', wears: [shoes(INK), gown(DYE, LOOSE), overcoat(0x54402f, { sleeve: 0.34, hem: 0.3, open: [0.05, 0.08, 0.12] }), wear('headscarf', WHITE), veil(WHITE)], has: [['hand basket', 0x97794a]] },
   { name: 'lady of pera', ...WOMAN, does: ['walk', 'talk'], weight: 0.8, hairStyle: 'bun', wears: [shoes(INK), gown(0x8a6a2c, { ...LOOSE, cloth: 'silk' }), overcoat(0x5c2f33, { open: [0.05, 0.07, 0.12] }), veil(WHITE)] },
   { name: 'boy', does: ['walk'], weight: 1.4, h: 0.72, w: 0.94, child: true, hairStyle: 'fade', wears: [baggy(UNDYED), wear('tunic', DYE, { hem: 0.62 }), sash(MADDER, 0.05)], has: [['skullcap', MADDER]] },

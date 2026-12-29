@@ -369,7 +369,7 @@ const { herdLook } = createHerdSkins({ creatures: creatureHerd }), // whose herd
 const cast = creatureHerd(input, {}); // the work itself, in steps, as a worker does it
 ```
 
-**Gives back:** Its value at the end: `skins`, `skin`, and the rests and the walk. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Its value at the end: `skins`, `skin`, and the rests and the walk. **Shown by:** [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## A herd or a pack of any creature that has a name
 

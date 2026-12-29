@@ -14,7 +14,7 @@ import { heightAt, landAt, layFarLands, shoreAt, SIZE, TOWN } from './ground.js'
 import { raiseHarbour } from './harbour.js';
 import { peopleOfTheDay } from './day.js';
 import { farCityParts } from './far-city.js';
-import { BEASTS, bringLife } from './life.js';
+import { beastsBy, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
 import { EVENING, LANES, LANTERN_LIGHT, name, OLD_CITY, PLACES, seed, SQUARES, TRACKS, VIEWS } from './place.js';
@@ -25,7 +25,8 @@ import { raiseTown } from './town.js';
 const WALKED = 150, // metres from the tower as far as one can go
   near = LANES.filter(({ line }) => line.some(([x, z]) => Math.hypot(x, z) < WALKED + 40));
 
-let farCity = null, // the old city over the water, under way on a worker while the page lays the ground
+let workers = null,
+  farCity = null, // the old city over the water, under way on a worker while the page lays the ground
   smokes = null, // of the chimneys
   grown = null, // what grows in the yards
   orchard = null, // and their trees
@@ -83,13 +84,14 @@ const world = await createWorld({
   lamps: { ...LANTERN_LIGHT, list: LIGHTS, posts: false },
   picture: { post: { adaptationStrength: 0.45, maxExposureStops: 1.1 } }, // the eye opens as the light goes
   async workers(options) {
-    const pool = await createWorldWorkers({ ...options, script: new URL('./worker.js', import.meta.url) });
-    farCity = pool.runOrHere('far city', () => ({}), farCityParts);
-    return pool;
+    workers = await createWorldWorkers({ ...options, script: new URL('./worker.js', import.meta.url) });
+    workers.doOnPage({ 'herd poses': () => import('roamwright/rendering/animals/creature-herd-cast.js') });
+    farCity = workers.runOrHere('far city', () => ({}), farCityParts);
+    return workers;
   },
   people: {
     list: [...STANDING, ...STALLS.sellers, ...STALLS.buyers, ...ON_THE_QUAY],
-    crowds: BEASTS,
+    crowds: beastsBy((job, input) => workers.run(job, input)),
     count: 14,
     movers: peopleOfTheDay,
     clothes: DYES,

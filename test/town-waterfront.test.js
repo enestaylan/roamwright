@@ -23,6 +23,7 @@ test('landing stages lie on the shore wherever it runs and run out over the wate
   const kit = houses.kitNew(),
     made = standLandings(landings, () => houses.site({ ...kit, groundAt: north.heightAt }, { seed: 1 }), { detail: 1 });
   assert.equal(made.length, 2);
+  made.forEach(({ end }, i) => assert.ok(Math.abs(end.at.elements[13] - landings[i].y) < 0.02, 'its planks are not as high as planned'));
   assert.ok(made[1].hands.length > 0);
 });
 
