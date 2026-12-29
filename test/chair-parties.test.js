@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { seatedRound, terrace } from '../geometry/rooms/furniture-groups.js';
-import { atChairs } from '../motion/towns/people-indoors.js';
+import { atChairs, placesOf } from '../motion/towns/people-indoors.js';
 
 test('the people on a terrace turn with it, sit at its level and stay at their own table', () => {
   const tables = terrace(
@@ -15,6 +15,7 @@ test('the people on a terrace turn with it, sit at its level and stay at their o
     rows = tables.things.filter(row => row.thing === 'shellChair'),
     plan = { at: [40, 5], y: 3, turn: Math.PI / 2 },
     groups = atChairs(rows, { plan, table: 0.74, stay: { busy: 4 }, seed: 7 });
+  assert.deepEqual(placesOf(plan)(4, 0), [40, 1]);
   assert.equal(groups.flatMap(group => group.spots).length, 11);
   const seen = new Set();
   for (const { busy, spots } of groups) {

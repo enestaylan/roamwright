@@ -6,7 +6,9 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
+import { atChairs, placesOf } from 'roamwright/motion/towns/people-indoors.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import law, { around as garden } from '../buildings/b.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
@@ -25,6 +27,7 @@ const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
 
 // Over the paving, where the map has no line: across the square and the terrace, and along the main road to the bus stop.
 const OVER_PAVING = [
+  { width: 1.8, line: '-69.74,21.98 -65.5,17.34 -63.7,15.82 -61.6,14.86 -59.5,14.6 -49.6,14.6' },
   { width: 5, line: '-49.6,20.6 -38,20.4 -22,21.2 -10,20.6' },
   { width: 3, line: '-49.6,14.6 -38,20.4 -28.6,17.7' },
   { width: 3, line: '-10,20.6 -22,21.2 -28.6,17.7' },
@@ -54,7 +57,7 @@ const PARTS = [
     ...{ name: 'square', within: [-118, -134, 116, 200], count: 460 },
     crowded: '-43.6,15 -41,18.4 -34.4,14.6 -31.6,17.4 -26,15.4 -24.4,18.6 -18.4,17.6 -15.6,13 -33,9.4 -40.4,9.8 -46.6,17.6 -20.4,10.2',
     lawns: [
-      { count: 6, area: '-66,13 -57,13 -57,44 -61.5,44 -62,30' },
+      { count: 6, area: '-61,23 -56.5,19 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
       { count: 11, area: '44,-92 70,-84 97,-85 97,-77 62,-77 43,-81' },
       { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
@@ -118,6 +121,22 @@ const nearOutline = (points, [x, z]) =>
 
 const SEED = 11, // the world's own: the trees stand by it
   SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
+// Leave the centre of each table to the pole, and the aisle between them to people coming up from the square.
+const put = placesOf(law),
+  TABLES = garden.parasols.flatMap(row =>
+    row.places.map(([u, v]) => {
+      const [x, z] = put(u, v);
+      return { x, z, r: 0.54 };
+    }),
+  ),
+  UNDER_PARASOLS = atChairs(
+    garden.things.filter(row => row.thing === 'shellChair'),
+    {
+      plan: law,
+      table: 0.74,
+      stay: { at: ON_A_BENCH, hours: SITS_OUT, busy: 8, minutes: [6, 26] },
+    },
+  );
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = within =>
     BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
@@ -210,6 +229,7 @@ export function campusOutdoors(groundAt, shuttle) {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
       stays: [
+        ...(isSquare ? UNDER_PARASOLS : []),
         ...benchStays(within),
         ...flightStays(within, groundAt),
         ...ringStays(rings),
@@ -219,6 +239,7 @@ export function campusOutdoors(groundAt, shuttle) {
           : []),
       ],
       blocks: [
+        ...(isSquare ? TABLES : []),
         ...ROUNDED,
         kept,
         ...BENCHES.map(({ x, z }) => ({ x, z, r: 1.1 })),

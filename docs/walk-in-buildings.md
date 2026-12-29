@@ -127,10 +127,15 @@ Give `atChairs` the chair rows of the furniture you put outside. It returns `sta
 
 ```js
 import { seatedRound, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { atChairs } from 'roamwright/motion/towns/people-indoors.js';
+import { atChairs, placesOf } from 'roamwright/motion/towns/people-indoors.js';
 
 const plan = { at: [40, 5], y: 3, turn: Math.PI / 2 };
 const patio = terrace([[0, 0], [4, 0]], { y: -2 });
+const put = placesOf(plan); // the same frame for the obstacles the crowd walks round
+const blocks = patio.parasols.places.map(([u, v]) => {
+  const [x, z] = put(u, v);
+  return { x, z, r: 0.5 };
+});
 const chairs = patio.things.filter(row => row.thing === 'shellChair');
 const stools = [{ places: [[1, 6], [1.8, 6]] }];
 const bar = seatedRound('stool', [5, 6], 5, 1);

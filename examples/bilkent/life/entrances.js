@@ -16,7 +16,7 @@ const READING = [[7.5, 0.2], [9, 0.4], [16.5, 0.5], [18.5, 1], [22.5, 1], [23.5,
 /** By how much each is used, `x,z`, and when: the ones of the library, the refectory and the lecture blocks the most. */
 const ENTRANCES = [
   { busy: 8, hours: READING, at: '46.9,-103.3 45.4,-128' },
-  { busy: 6, hours: EATING, at: '-48.3,314.6' },
+  { busy: 6, hours: EATING, at: '-48.3,314.6 -70.48,22.8' },
   { busy: 4, hours: TEACHING, at: '-60,155.3 22.3,115.2' },
   { busy: 3, hours: TEACHING, at: '-78.2,53.1 -84.7,122.1 9.4,111.2 34.4,32.7 52.2,130.2 33.1,278.3 -48.5,336.6' },
   { busy: 2, hours: TEACHING, at: '50.1,-125.3 -88.6,150.9 59.3,-19.1 103.4,98 89,222.3 18.7,266 54.3,307.9 12.6,307.4 -44.3,282.8 -43.3,264.8 -46.8,200.6 29.3,51.2' },

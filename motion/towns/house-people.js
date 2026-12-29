@@ -16,7 +16,7 @@
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLatePeople } from './late-people.js';
-import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
+import { indoorsOf, peopleIndoors, placesOf, readIndoors } from './people-indoors.js';
 import { createPlacePeople } from './place-people.js';
 
 const JOB = 'people indoors',
@@ -61,11 +61,10 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed });
   return houses.map(({ name, plan, most, middle: [x, z], reach }) => {
-    const { at, turn = 0 } = plan,
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    const [mx, mz] = placesOf(plan)(x, z),
       read = Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
     return createLatePeople({
-      ...{ most, reach, hour, seen, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
+      ...{ most, reach, hour, seen, middle: { x: mx, z: mz } },
       told: read.then(storeys => storeys.map(indoorsOf)),
     });
   });
@@ -80,12 +79,12 @@ export function createHousePeople(houses, { workers = null, hour = 12, seed = 7,
 export function housePosts(houses) {
   return houses.flatMap(({ plan, staff = [] }) => {
     if (!staff.length) return [];
-    const { at, turn, y, rooms } = readBuilding(plan),
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const { turn, y, rooms } = readBuilding(plan),
+      put = placesOf(plan);
     return staff.map(({ storey = 0, spots, yaw = 0, ...post }) => ({
       ...{ at: BEHIND_COUNTER, minutes: STAYS, ...post },
       y: y + rooms.find(room => room.storey === storey).y,
-      spots: spots.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, yaw + turn]),
+      spots: spots.map(([x, z]) => [...put(x, z), yaw + turn]),
     }));
   });
 }

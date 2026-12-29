@@ -80,7 +80,13 @@ function parties(seats, random) {
   return found;
 }
 
-function placesOf({ at: [bx, bz] = [0, 0], turn = 0 }) {
+/**
+ * Positions on a plan in the same frame as the crowd, for posts, furniture and the obstacles people walk around.
+ *
+ * @param {{ at?: number[], turn?: number }} plan Origin and turn in radians.
+ * @returns {(x: number, z: number) => number[]} From the plan's metres to world [x, z].
+ */
+export function placesOf({ at: [bx, bz] = [0, 0], turn = 0 }) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return (x, z) => [bx + x * cos + z * sin, bz - x * sin + z * cos];
 }

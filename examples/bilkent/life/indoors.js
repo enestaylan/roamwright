@@ -25,6 +25,10 @@ const offices = (rooms, storey = 0, many = 2) =>
 const waits = (rooms, storey = 0, share = 0.6) => rooms.map(room => ({ storey, room, does: 'wait', share, hours: WAITING }));
 // Between two lectures the corridors are full, and while they are held a few go along them.
 const passes = (many, storey = 0) => ({ storey, does: 'pass', many, hours: OUT });
+const WINTER_GARDEN = [
+  { room: 'winterGarden', does: { drink: 5, chat: 4, phone: 1 }, minutes: [8, 28], share: 0.85, hours: COFFEE },
+  { room: 'lowerCafe', does: { dine: 3, drink: 4, chat: 3, type: 1 }, share: 0.65, hours: COFFEE },
+];
 const STUDYING = { does: 'study', share: 0.5, hours: STUDY };
 
 const LATE = [[8.4, 0], [9.5, 0.6], [12.4, 0.4], [14, 1], [17.5, 0.9], [20, 0.6], [23.5, 0.15], [24, 0]]; // prettier-ignore
@@ -76,6 +80,7 @@ export const INDOORS_HERE = {
   ],
   // the cellar is its lowest storey
   b: [
+    ...WINTER_GARDEN,
     { storey: 0, room: 'lawBooks', ...STUDYING },
     passes(5),
     ...lectures(['Z01', 'Z02', 'Z03', 'Z04', 'Z06', 'Z07'], 1),
@@ -171,6 +176,12 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
  * and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
+  {
+    name: 'b',
+    ...{ most: 24, middle: [1, -22], reach: 14 },
+    rows: [...WINTER_GARDEN, { does: 'pass', many: 5, hours: COFFEE }],
+    staff: [{ look: 'barista', spots: [[-0.78, -24.94], [-0.78, -26.66]], yaw: Math.PI / 2, hours: COFFEE }],
+  }, // prettier-ignore
   {
     name: 'food-court',
     ...{ most: 125, middle: [26, 30], reach: 24 },
