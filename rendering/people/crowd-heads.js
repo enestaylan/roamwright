@@ -29,6 +29,7 @@ import { crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';
 import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { HAND_BONES, crowdHandsState, poseCrowdHands } from './crowd-hands.js';
 import { comesIn, headAndArms } from './crowd-heads-shader.js';
+import { lightHeadInRooms } from './crowd-room-light.js';
 import { lookWith } from '../../geometry/people/crowd-either.js';
 import { OWN_AT, readOwn } from '../../geometry/people/crowd-own.js';
 import { NO_SKIN, hangHeadSkins, nearGeometry } from './figure-near-skins.js';
@@ -78,6 +79,7 @@ function posedBones() {
 /**
  * @param {object} options
  * @param {THREE.Object3D} options.scene What the heads are added to.
+ * @param {{ value: THREE.Color } | null} [options.roomLight=null] The light of the rooms their wearers are in (crowd-room-light.js).
  * @param {() => { flesh: THREE.Material, hair: THREE.Material }} options.createMaterials Makes the materials of one head (surface-material.js,
  *   `person`): each head that is up has its own.
  * @param {(look: object, seed: number) => Promise<?import('../../geometry/people/crowd-head.js').CrowdHead>} options.order Has a head made of a look,
@@ -95,6 +97,7 @@ function posedBones() {
 export function createCrowdHeads({
   scene,
   createMaterials,
+  roomLight = null,
   order,
   prepare = null,
   count = COUNT,
@@ -119,12 +122,13 @@ export function createCrowdHeads({
       focus: undefined,
       place: new Float32Array(16),
     }),
+    drawnAs = material => (roomLight ? lightHeadInRooms(comesIn(material), roomLight) : comesIn(material)),
     createSlot = () => {
       const skeleton = posedBones(),
         materials = createMaterials(),
         // what a figure's near mesh is to its head's skins
         root = Object.assign(new THREE.Group(), { skeleton, bindMatrix: new THREE.Matrix4(), matrixAutoUpdate: false });
-      const skins = hangHeadSkins(root, { flesh: comesIn(materials.flesh), hair: comesIn(materials.hair) });
+      const skins = hangHeadSkins(root, { flesh: drawnAs(materials.flesh), hair: drawnAs(materials.hair) });
       for (const skin of skins) {
         skin.bindMode = THREE.DetachedBindMode;
         skin.frustumCulled = false;
@@ -450,7 +454,10 @@ export function createCrowdHeads({
         continue;
       }
       pose(slot, seen, data, t);
-      for (const skin of slot.skins) skin.material.userData.uCome.value = slot.come;
+      for (const { material } of slot.skins) {
+        material.userData.uCome.value = slot.come;
+        if (roomLight) material.userData.uInRoom.value = slot.g.inRoom ? 1 : 0;
+      }
       flag(data, seen.row, slot.come, headAndArms(slot.kept.head.from, slot.kept.head.hands?.sx), slot.kept.head.out);
       flagged.push(seen.row);
     }
