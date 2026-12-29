@@ -19,17 +19,22 @@
  * ```
  *
  * @level world
- * @need the address of every place of a `createWorld` world, and the way to a place from wherever it was asked for
+ * @need the address of every place of a world, and the way to a place from wherever it was asked for
  * @module
  */
+import { createHouseFronts } from '../../geometry/premises/house-fronts.js';
+import { keptBefore } from '../../motion/towns/kept-free.js';
 import { createPlaceStands } from '../../motion/visitor/place-stands.js';
 import { checkOptions } from '../../runtime/kinds/check-options.js';
 import { createAddressBar, worldFolder } from '../../runtime/pages/address-bar.js';
 import { addressSlug, createPlaceAddresses } from '../../runtime/pages/place-addresses.js';
 import { addressedPlaces } from './world-places.js';
 
+// Of the ground before whoever opens the page at a place, metres and seconds: a step or two about them, so that nobody stands or walks right before their eyes.
+const BEFORE_PLACE = Object.freeze({ near: 4, wide: 2, far: 6, seconds: 12 });
+
 /** What the option `addresses` of `createWorld` takes. */
-export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'words']);
+export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'plans', 'words']);
 
 /**
  * Makes them, before anything of the world stands: two places of one address are refused at once.
@@ -41,17 +46,19 @@ export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'words']);
  * @param {{ x: number, z: number, look: number[] }} options.start Where the visit begins in a world without views.
  * @param {() => boolean} options.isIn Whether the visitor has entered.
  * @param {(x: number, z: number, room: number) => boolean} [options.isFree] As `createPlaceStands` takes it: the author's word on trees that are no solids.
+ * @param {object[]} [options.plans] The houses one walks into, as `standWorldPremises` takes them: with them a door is known before its house stands.
  * @param {object} [options.words] Over `ADDRESS_WORDS`.
  * @param {object} options.host The browser's window.
  * @returns {{ list: ReturnType<typeof createPlaceAddresses>, bar: ReturnType<typeof createAddressBar> | null, goTo: (to: { name: string, x: number, z: number }) => void,
- *   view: () => string | null, begin: () => void, seen: (view: { place?: string } | null) => void, start: () => void, dispose: () => void }} `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at,
- *   where the place its address says has one; `begin` sets the visitor
+ *   view: () => string | null, free: () => ReturnType<typeof keptBefore>, begin: () => void, seen: (view: { place?: string } | null) => void, start: () => void, dispose: () => void }} `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at,
+ *   where the place its address says has one; `free`: the ground before a place the page opens at, kept free of people for its first seconds as the
+ *   people are about to come, null where its view keeps it or there is no such place; `begin` sets the visitor
  *   down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is
  *   null for a page behind which no address can stand (`worldFolder`).
  */
 export function createWorldAddresses(world, { given, name, start, isIn, host, ...options }) {
   const isClear = (x, z, room) => !world.trees?.places?.some?.(tree => Math.hypot(tree.x - x, tree.z - z) < room),
-    { isFree = isClear, words } = checkOptions('createWorld: addresses', options, ADDRESS_OPTIONS),
+    { isFree = isClear, plans, words } = checkOptions('createWorld: addresses', options, ADDRESS_OPTIONS),
     list = createPlaceAddresses(addressedPlaces(given), { call: 'createWorld' }),
     views = given.views?.views ?? [],
     byPlace = new Map();
@@ -64,7 +71,8 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   const placeOf = view => [...byPlace.keys()].find(row => byPlace.get(row) === view) ?? null;
 
   // What several houses are together, as the search finds it, has no door of its own.
-  const doorOf = place => (place.isPiece ? null : (world.premises?.doorOf?.(place) ?? null));
+  const fronts = plans ? createHouseFronts(plans) : null,
+    doorOf = place => (place.isPiece ? null : ((fronts ?? world.premises)?.doorOf?.(place) ?? null));
   let standAt = null; // once there is a land
   function standOf(place) {
     const view = byPlace.get(place);
@@ -114,6 +122,14 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
       bar?.travelled(place);
     },
     view: () => byPlace.get(bar?.opened)?.name ?? null,
+    free() {
+      const place = bar?.opened;
+      if (!place || (byPlace.has(place) && !doorOf(place))) return null;
+      const stand = standOf(place);
+      if (!stand) return null;
+      const [x, y, z] = stand.eye;
+      return keptBefore({ eye: [x, y - world.spaces.space.ground(x, z), z], look: stand.look }, BEFORE_PLACE);
+    },
     begin() {
       if (bar?.opened && world.visitor) lead(bar.opened);
     },

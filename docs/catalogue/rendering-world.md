@@ -618,7 +618,7 @@ standWorldLamps({ parent: worldGroup, camera, renderer, groundAt, list: [{ x: 4,
 
 **Gives back:** `lamps`: where the flames are; `outlines`: the posts, for `addHouses`; `under` lets a material take their light before it is first drawn, and `shineOn` all lit materials below an object; `update` is told how dark it is, 0 by day to 1. **Ends:** `dispose()`. **Costs:** three draws and the points of light, however many lamps; one read of a texture for each point of a lit surface
 
-## The address of every place of a `createWorld` world, and the way to a place from wherever it was asked for
+## The address of every place of a world, and the way to a place from wherever it was asked for
 
 `createWorldAddresses` of `rendering/world/world-addresses.js` ([A world](world.md)). The addresses of a world that `createWorld` makes: each of its places at `location/<its name>/` behind the page's own folder, the bar that follows the visitor there, and the way to a place, which is one and the same from an address, the search, the map, a number key and the browser's Back and Forward.
 
@@ -640,7 +640,7 @@ addresses.list.pathOf(addresses.list.rows[0]); // 'location/the-old-mill'
 addresses.goTo(mill); // before it, just over the ground, and the bar says so
 ```
 
-**Gives back:** `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at, where the place its address says has one; `begin` sets the visitor down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is null for a page behind which no address can stand (`worldFolder`). **Ends:** `dispose()`.
+**Gives back:** `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at, where the place its address says has one; `free`: the ground before a place the page opens at, kept free of people for its first seconds as the people are about to come, null where its view keeps it or there is no such place; `begin` sets the visitor down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is null for a page behind which no address can stand (`worldFolder`). **Ends:** `dispose()`.
 
 ## The compass, the name of the place, the quality, the numbers and a message round the view of a world
 

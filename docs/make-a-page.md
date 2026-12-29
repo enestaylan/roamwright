@@ -23,6 +23,8 @@ A world brings what is its own, and the page follows:
 | `settings.rows`, `keys`, `buttons.buttons` | rows, keys and buttons of its own beside those of every world                                                                   |
 | `words`, and the custom properties `--rw-` | its language, colors and letters                                                                                                |
 
+A world with addresses of its own beside its places (a scene, a map, an article) says what each kind means with `createAddressKinds`: `find` gives what an address names, `open` goes there, `missing` says that there is none. Give its `open` to `createAddressBar` as `opens`. `leadsOn` says where an old address leads now, `missingAt` where the visitor is told that there is no such thing, `panels` makes an opened panel a step that Back closes, and `raises: true` is for a world that raises its land by the address and leads the visitor there once they are in.
+
 What the page cannot do yet is added to the engine, by an option, and every world has it from then on. `npx roamwright check page` holds a world to that: it tells each line that listens to the keys, asks which device it is, keeps something in the browser, runs frames or lays its own words over the picture, and names the part that does it. A world with several lands and pages of its own takes the same parts one by one, as `createWorld` does.
 
 ## The title
