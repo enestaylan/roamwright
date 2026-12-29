@@ -1,14 +1,14 @@
 /**
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
- *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
+ *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--load=90] [--frames[=free]] [--why]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
- * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--load` is how many seconds a page may take to stand, more on a busy machine. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
@@ -26,7 +26,7 @@ if (!address) throw new Error('page-looks: name a page, as examples/small-world.
 const isPhone = 'phone' in flags,
   [width, height] = (flags.size ?? (isPhone ? '430x932' : '1600x900')).split('x').map(Number),
   out = flags.out ?? 'looks',
-  LOAD = 90000, // milliseconds a page may take to stand
+  LOAD = Number(flags.load ?? 90) * 1000, // milliseconds a page may take to stand
   settle = Number(flags.wait ?? 4) * 1000;
 mkdirSync(out, { recursive: true });
 
