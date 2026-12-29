@@ -195,6 +195,11 @@ export function onRoads() {
         ...(isOneWay ? own({ at: [-(width / 2 - 0.25)], width: 0.1, dash: [6, 0.01], colour: YELLOW, wear: 0.55 }, 4.5) : []),
       ];
     }),
+    // The blue bay on the right as one faces the committee house. Its yellow edge goes on to the kerb.
+    ...roadMarks([
+      { line: readMapLine('112.66,-429.42 108.96,-433.46'), width: 2.32, colour: 0x779aa6, wear: 0.63, rise: -KERB },
+      { line: readMapLine('113.59,-430.19 115.79,-427.8'), width: 0.12, colour: YELLOW, wear: 0.58, rise: -KERB },
+    ]),
     // no line of a bay runs over the kerb where the corner of a car park is round
     ...lots.flatMap(({ marks }) => marks).filter(({ line, points = line }) => points.every(([x, z]) => isAsphalt(x, z))),
     ...LOT_TREES.filter(({ x, z }) => isAsphalt(x, z)).map(({ x, z }) => ({
