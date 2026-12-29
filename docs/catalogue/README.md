@@ -508,6 +508,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a roof of boards over an open shed or a hall with no ceiling, its rafters seen from within](part.md#a-roof-of-boards-over-an-open-shed-or-a-hall-with-no-ceiling-its-rafters-seen-from-within): `beamRoof`
 - [a roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall](part.md#a-roof-over-a-door-or-an-entrance-a-flat-folded-arched-or-glass-canopy-on-posts-or-hung-from-the-wall): `entranceCanopy`
 - [a roof whose tiles are seen one by one, whole or with a hole in it](part.md#a-roof-whose-tiles-are-seen-one-by-one-whole-or-with-a-hole-in-it): `tiledSlope`
+- [a roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams](part.md#a-roof-with-a-gable-at-both-ends-over-a-school-a-hall-or-a-shed-of-tiles-or-of-sheet-with-seams): `gabledRoof`
 - [a roof, a floor or a bridge that gives way under someone](part.md#a-roof-a-floor-or-a-bridge-that-gives-way-under-someone): `createBreakingFloor`
 - [a room or a cavern in living rock, with ways out of it, and what of it stops a visitor](part.md#a-room-or-a-cavern-in-living-rock-with-ways-out-of-it-and-what-of-it-stops-a-visitor): `rockChamber`
 - [a rope that hangs between two places, or lies coiled down](part.md#a-rope-that-hangs-between-two-places-or-lies-coiled-down): `hangRope`
