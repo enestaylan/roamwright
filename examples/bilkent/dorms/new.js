@@ -66,7 +66,7 @@ const slab = ({ outline, storeys, strips, own = [], cellarOpen, seed, ...told })
   });
 };
 
-const Y = 40.45, // both stand on one level
+const LEVEL = 40.45, // both stand on one level
   DEEP = 2.4, // the frame about the glass front of 81
   HIGH = FIRST + 10 * EACH,
   SHAFT = 0.5;
@@ -76,7 +76,7 @@ const sails = [2.4, 7.3, 12.2, 17.1],
   seats = terrace(TABLES['81. Yurt'], { color: 0xc9964e, cloth: [0xf0ede4] });
 /** 81. Yurt, the high one, its glass front to the south. */
 export const yurt81 = slab({
-  ...{ name: '81. Yurt', at: [-202, 607.5], turn: -0.1225, y: Y, seed: 81, storeys: 11 },
+  ...{ name: '81. Yurt', at: [-202, 607.5], turn: -0.1225, y: LEVEL, seed: 81, storeys: 11 },
   // from the north end's head round by the west: the stair's glass in the west wall, then the frame open to the south
   outline: [[7.8, -55.4], [7.8, -51.7], [0, -51.7], [0, -48.6], [SHAFT, -48.6], [SHAFT, -45], [0, -45], [0, 0], [0.75, 0], [0.75, -DEEP], [18.85, -DEEP], [18.85, 0], [19.6, 0], [19.6, -51.7], [17.5, -51.7], [17.5, -55.4]], // prettier-ignore
   strips: [[SHAFT, -46.8]],
@@ -119,9 +119,9 @@ export const yurt81 = slab({
 });
 
 const WEST = [[-3.3, -17.9], [-3.3, -8.1], [0, -8.1], [0, 0], [54.3, 0], [54.3, -19.8], [6, -19.8], [6, -19.3], [2.4, -19.3], [2.4, -19.8], [-0.5, -19.8], [-0.5, -17.9]]; // prettier-ignore
-/** 82. Yurt, the long one. */
+/** The long one of seven storeys, along the lawn behind 77, its stairs behind two strips of glass and a door to the garden in the cellar. */
 export const yurt82 = slab({
-  ...{ name: '82. Yurt', at: [-261.9, 608], turn: 0.0885, y: Y, seed: 82, storeys: 7, outline: WEST },
+  ...{ name: '82. Yurt', at: [-261.9, 608], turn: 0.0885, y: LEVEL, seed: 82, storeys: 7, outline: WEST },
   strips: [[4.2, -19.3], [-3.3, -13]], // prettier-ignore
   cellarOpen: ([, z]) => z < -10,
   doors: [{ at: [4.2, -19.3], wide: 1.5, high: 2.3, storey: -1 }],
@@ -143,7 +143,7 @@ export const yurt82 = slab({
 const DOOR = [57, -2];
 /** The glass joint between them with the door of both. */
 export const joint = shellPlan({
-  ...{ name: '81. - 82. Yurt', at: [-261.9, 608], turn: 0.0885, y: Y },
+  ...{ name: '81. - 82. Yurt', at: [-261.9, 608], turn: 0.0885, y: LEVEL },
   outline: [[53.9, -14.4], [53.9, -2], [61.4, -2], [64.2, -14.4]], // prettier-ignore
   storeys: Array.from({ length: 6 }, (_, i) => ({ height: i ? EACH : FIRST })),
   doors: [{ at: DOOR, wide: 2.6, high: 2.5 }],

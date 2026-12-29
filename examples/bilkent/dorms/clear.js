@@ -18,7 +18,12 @@ const boxOf = points => [0, 1].flatMap(axis => [Math.min(...points.map(point => 
   boxed = rows => rows.map(row => ({ ...row, box: boxOf(row.line) })).filter(({ box }) => isHere(box)),
   round = points => [...points, points[0]];
 
-/** @param {object} plan @param {number[]} place `[x, z]` or `[x, z, turn]` in its own frame. @returns {number[]} The same in the world. */
+/**
+ * A place told in the frame of a house, in the world.
+ * @param {object} plan The house. @param {number[]} plan.at Where its own `[0, 0]` stands, `[x, z]`. @param {number} plan.turn Radians about the upright.
+ * @param {number[]} place `[x, z]` or `[x, z, turn]` in its own frame.
+ * @returns {number[]} `[x, z, turn]` in the world.
+ */
 export function worldOf({ at, turn }, [x, z, yaw = 0]) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, turn + yaw];
