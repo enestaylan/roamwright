@@ -60,6 +60,14 @@ const NORTH = [
     picture([32.37, -16.9, -Math.PI / 2]),
     posters(STUDIES, [32.29, -8.9, -Math.PI / 2], [32.29, -9.9, -Math.PI / 2]),
   ],
+  // and the one that goes off it to the south
+  SPINE = [
+    board(ENGINEERING, [39.21, 5.6, Math.PI / 2]),
+    seats([39.44, -0.9, Math.PI / 2]),
+    hose([39.21, 3.4, Math.PI / 2]),
+    posters(STUDIES, ...[-3.2, -2.1, 0.5].map(z => [39.21, z, Math.PI / 2]), ...[-7.3, -3.4, 1.5, 5.25].map(z => [41.19, z, -Math.PI / 2])),
+    pots([39.5, 7.4]),
+  ],
   // the way between the rooms of who teaches
   EASTERN = [
     { ...board(ENGINEERING, [42.8, -12.41, 0]), wide: 1.5 },
@@ -153,7 +161,7 @@ const BESIDE_STAIR = {
               { name: 'research', use: 'electronicsLab', doors: [{ to: 'spine', sign: 'EE-{floor}31' }] },
             ],
           },
-          { name: 'spine', ...way, things: [board(ENGINEERING, [39.21, 5.6, Math.PI / 2])] },
+          { name: 'spine', ...way, things: SPINE },
           { cut: 'z', into: 5, part: { name: 'office', use: 'office', doors: ['spine'] } },
         ],
       },
