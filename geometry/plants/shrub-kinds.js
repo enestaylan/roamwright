@@ -300,7 +300,7 @@ export const SHRUBS = Object.freeze({
     wood: hues(0x5c4a3e, 0x5e5a41),
     leaf: [0.03, 0.0022],
     cluster: 0.01,
-    greens: hues(0x4c5c3b, 0x5a6a45, 0x3f4e33, 0x66754f, 0x526240),
+    greens: hues(0x3f4932, 0x4b543b, 0x343e2b, 0x555d42, 0x444e36),
     litter: 6,
     core: 0.72,
     cords: {
