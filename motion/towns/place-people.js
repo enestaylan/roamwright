@@ -129,13 +129,10 @@ export function createPlacePeople({
   free = null,
   waitsFor = null,
 }) {
-  if (roundTrips && (doors?.length !== 1 || !stays.length || stays.some(stay => !stay.spots.length || stay.spots.length > 3)))
-    throw new RangeError('createPlacePeople: round trips need one door and stays for one to three people each');
-  if (!roundTrips && !(doors?.length >= 2))
-    throw new RangeError('createPlacePeople: people come out of one of its `doors` and go in at another; give two or more');
   const random = mulberry32(seed + 60013),
     { net, nearest, route, layer, doorPlaces, doorways, stayPlaces, queuePlaces, houses, passing, alights, middle, reach } = layPlaces({
       ways,
+      roundTrips,
       doors,
       stays,
       queues,
@@ -164,13 +161,7 @@ export function createPlacePeople({
 
   const isShut = ({ told }) => !!told.isOpen && !told.isOpen();
   const doorOf = ({ told }) => passing.find(place => place.told === doors[told.door]); // the one whoever stays there waits for
-  if (roundTrips) {
-    if (!stayPlaces.length || !doorways.length) throw new RangeError('createPlacePeople: a round trip crosses a gap');
-    parties.forEach((party, i) => (party.visit = stayPlaces[i]));
-  } else if (doorways.length < 2)
-    throw new RangeError(
-      'createPlacePeople: no way leads from any of its `doors` to another; let their `ways` share a point (`joinWays`, foot-net.js)',
-    );
+  if (roundTrips) parties.forEach((party, i) => (party.visit = stayPlaces[i]));
 
   // ── Where to ──
   const drawn = (places, isOpen) =>
