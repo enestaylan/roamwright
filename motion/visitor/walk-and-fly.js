@@ -144,11 +144,13 @@ export function createWalkAndFly({
       high = topAt(x, z) - foot,
       far = ARRIVAL.stand + high,
       came = Math.hypot(from.x - x, from.z - z) > 1 ? Math.atan2(from.x - x, from.z - z) : 0,
+      { border } = spaces.space,
       extent = spaceFlightExtent(spaces.space);
     let best = null;
     for (const turn of ARRIVAL.turns) {
       const angle = came + turn,
         at = { x: x + Math.sin(angle) * far, z: z + Math.cos(angle) * far };
+      if (border && border.away(at.x, at.z) > border.reach) continue;
       if (Math.abs(at.x - extent.cx) > extent.bx - ARRIVAL.bounds || Math.abs(at.z - extent.cz) > extent.bz - ARRIVAL.bounds) continue;
       at.y = foot + Math.max(ARRIVAL.above, high / 2);
       for (const share of [1, 0.75, 0.5]) at.y = Math.max(at.y, topAt(x + (at.x - x) * share, z + (at.z - z) * share) + ARRIVAL.clear);

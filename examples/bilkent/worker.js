@@ -3,6 +3,7 @@
  * buses.
  * @module
  */
+import { closedJobs } from 'roamwright/geometry/premises/closed-squares.js';
 import { todayJobs } from 'roamwright/geometry/people/crowd-today-jobs.js';
 import { houseJobs } from 'roamwright/motion/towns/house-people.js';
 import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
@@ -14,7 +15,8 @@ import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
 import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
 import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 import { aroundCampus } from './around/country.js';
-import { plans } from './buildings.js';
+import { closedPlans } from './bodies.js';
+import { BUILDINGS, plans } from './buildings.js';
 import * as graduate from './graduate.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
@@ -27,11 +29,12 @@ attachWorker({
       ...worldJobs(),
       ...todayJobs(),
       ...vehicleJobs(),
+      ...closedJobs(() => closedPlans(Object.keys(BUILDINGS))),
       ...landJobs(() => campusGround(plans)),
+      ...farCountryJobs(aroundCampus),
       ...statueJobs({ founder }),
       ...personJobs({ graduate }),
     },
-    ...farCountryJobs(aroundCampus),
     'herd poses': input => herdWork(input),
     ...houseJobs(HOUSES_READ),
   },

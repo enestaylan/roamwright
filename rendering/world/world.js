@@ -90,7 +90,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {number} [options.seed=0] Decides all that is left to chance.
  * @param {object | Function} [options.land] For `createWorldLand`: `size`, `heightAt`, `hills`, `sea`, `colorAt` ... Without a height of its own
  *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`,
- *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; `softBorder`, metres before `bound` over which whoever goes on out slackens; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
+ *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; `border`, in place of `bound` one that follows the ways (`borderBeside`); `softBorder`,
+ *   metres before either over which whoever goes on out slackens; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
@@ -283,8 +284,8 @@ export async function createWorld(options = {}) {
         ground: land.groundAt,
         bound: land.bound,
         rim: land.rim ?? land.size / 2,
-        softBorder: land.softBorder,
-        ...land.extent, // of a land that does not lie round the origin
+        ...{ border: land.border, softBorder: land.softBorder },
+        ...(land.border?.extent ?? land.extent), // of a land that does not lie round the origin
         waterLevel,
         water: waterLevel !== undefined, // which holds one who flies, and is not waded into over the knee
       }));
@@ -339,7 +340,7 @@ export async function createWorld(options = {}) {
     if (makes.grass && land.cover)
       world.grass = makes.grass({
         ...{ parent: worldGroup, camera, seed, waterLevel: land.seaLevel, wind: world.sky?.wind },
-        ...{ cover: land.cover, groundAt: land.groundAt, openAt: offRoads(roads, ROAD_WIDTH) },
+        ...{ cover: land.cover, groundAt: land.groundAt, openAt: land.growsAt ?? offRoads(roads, ROAD_WIDTH) },
         ...(isWhole && { reach: GRASS_WHOLE }),
       });
     if (makes.people) {
@@ -526,7 +527,7 @@ export async function createWorld(options = {}) {
       homes,
       seaLevel: land.seaLevel,
     });
-    undo.push(soundFromFirstTouch(world.sound, host));
+    undo.push(soundFromFirstTouch(world.sound, host, { after: firstPicture }));
   }
   function makePage() {
     const { spaces, visitor, land, homes, sky, quality, sound, films, views } = world,

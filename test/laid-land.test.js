@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { landJobs, layCountry } from '../geometry/ground/laid-country.js';
+import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
+import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -77,6 +78,21 @@ test('no edge of the country round a land stands up within the land', () => {
   });
 });
 
+test('the country round a land may be an oblong of its own middle, with its roads where they run', () => {
+  const rect = { x0: -128, z0: -384, x1: 256, z1: 128 },
+    road = { surface: 'asphalt', colour: 0x333333, line: [[200, -400], [200, 200]], width: 8 }, // prettier-ignore
+    country = layCountry({ size: 128, heightAt: (x, z) => x * 0.02 + z * 0.01, round: { rect, cell: 16, fine: 4, ways: [road] } }),
+    drawn = country.tiles.flatMap((_, i) => Array.from(country.buildTile(i).parts().position)),
+    [xs, zs] = [0, 2].map(axis => drawn.filter((_, i) => i % 3 === axis));
+  assert.deepEqual(
+    [xs, zs].flatMap(all => [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]),
+    [-128, 256, -384, 128],
+  );
+  assert.equal(country.surfaceAt(200, -300), 'asphalt');
+  assert.ok(Math.abs(country.heightAt(240, -370) - 1.1) < 1e-3);
+  assert.throws(() => layCountry({ size: 128, round: { rect: { ...rect, x1: 250 }, cell: 16 } }), RangeError);
+});
+
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {
   const options = { size: 128, heightAt: (x, z) => x * 0.03 + z * 0.01, round: { size: 512, cell: 16 } },
     jobs = landJobs(() => options),
@@ -96,4 +112,75 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.ok(trianglesOf(own) > 0);
   assert.equal(trianglesOf(shared), trianglesOf(own));
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
+});
+
+test('grass is worn where feet have trodden it, and blades grow on grass alone', async () => {
+  const lawn = [[-20, -20], [-20, 20], [20, 20], [20, -20]], // prettier-ignore
+    cover = createNaturalCover({ country: 'lawn', ways: [{ line: [[-20, 0], [20, 0]], width: 2 }] }), // prettier-ignore
+    given = { size: 64, base: { surface: 'asphalt', colour: 0x555555 }, areas: [{ points: lawn, surface: 'grass', colour: 0x5c7a3a }] },
+    parent = new THREE.Group(),
+    land = await createLaidLand({ ...given, parent, breathe: async () => {}, cover });
+  assert.equal(land.cover(), cover);
+  assert.equal(land.growsAt(5, 9), true);
+  assert.equal(land.growsAt(28, 9), false);
+  land.dispose();
+  // how worn each corner of the grass is drawn
+  const wornBy = more => {
+    const country = layCountry({ ...given, ...more }),
+      seen = { on: [], off: [] };
+    for (let i = 0; i < country.tiles.length; i++) {
+      const { faces, position, kind } = country.buildTile(i);
+      for (let corner = 0; corner < faces * 4; corner++) {
+        const [x, , z] = position.subarray(corner * 3, corner * 3 + 3);
+        if (Math.abs(x) > 18 || Math.abs(z) > 18) continue;
+        if (Math.abs(z) < 0.5) seen.on.push(kind[corner * 4 + 2]);
+        else if (Math.abs(z) > 6) seen.off.push(kind[corner * 4 + 2]);
+      }
+    }
+    return seen;
+  };
+  const { on, off } = wornBy({ cover }),
+    mean = all => all.reduce((sum, one) => sum + one, 0) / all.length;
+  assert.ok(on.length && off.length, `${on.length} corners on the way, ${off.length} off it`);
+  assert.ok(mean(on) > mean(off) + 60, `${mean(on)} on the way, ${mean(off)} off it`);
+  assert.equal(Math.max(...wornBy({}).on), 0, 'without a cover no grass is worn');
+});
+
+test('the page and workers claim each share once, including a failed order and the country put off until later', async () => {
+  const country = { tiles: Array(39), first: 24, buildTile: i => ({ faces: 1, i }) },
+    taken = [],
+    requested = [],
+    pool = {
+      async run(_, { share, of, isLater }) {
+        requested.push([share, isLater]);
+        if (share === 1) throw new Error('worker gone');
+        const built = [];
+        for (let i = (isLater ? country.first : 0) + share; i < (isLater ? country.tiles.length : country.first); i += of)
+          built.push(country.buildTile(i));
+        return built;
+      },
+    };
+  for (const isLater of [false, true]) {
+    await takeLandTiles(beginLandTiles(pool, 2, isLater), tile => taken.push(tile.i), country);
+    const end = isLater ? country.tiles.length : country.first;
+    assert.deepEqual(
+      taken.sort((a, b) => a - b),
+      Array.from({ length: end }, (_, i) => i),
+    );
+  }
+  assert.ok(requested.some(([share]) => share === 1));
+});
+
+test('an exception taking a worker tile reaches the loading page', async () => {
+  const work = beginLandTiles({ run: async () => [{}] }, 1);
+  await assert.rejects(
+    takeLandTiles(
+      work,
+      () => {
+        throw new Error('bad tile');
+      },
+      { tiles: [], first: 0 },
+    ),
+    /bad tile/,
+  );
 });
