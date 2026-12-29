@@ -286,6 +286,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createBoundChains` of `rendering/props/bound-chains.js`: [its smallest example](rendering-props.md#a-chain-to-a-collar-or-a-wrist-of-somebody-who-walks-about-a-hound-on-its-chain-captives-before-a-wagon).
 
+## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
+
+`buildMeshFence` of `geometry/towns/mesh-fence.js`: [its smallest example](geometry-towns-m-r.md#a-chain-link-fence-or-a-mesh-cage-round-a-court-a-playground-a-yard-or-bins).
+
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
 `tubeFrame` of `geometry/props/tube-parts.js`: [its smallest example](geometry-props-s-z.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top).
@@ -1726,9 +1730,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `wallMass` of `geometry/towns/stonework-parts.js`: [its smallest example](geometry-towns-s-z.md#a-temple-a-palace-or-a-great-hall-walls-with-bands-pillars-steps-before-the-door-a-roof-of-solid-stone).
 
-## A tennis, basketball or handball court outdoors, its floor and its painted lines in the ground
+## A tennis or basketball court from the outline a map has of it
 
-`courtAreas` of `geometry/ground/court-areas.js`: [its smallest example](geometry-ground.md#a-tennis-basketball-or-handball-court-outdoors-its-floor-and-its-painted-lines-in-the-ground).
+`courtOnOutline` of `geometry/towns/court-on-outline.js`: [its smallest example](geometry-towns-a-f.md#a-tennis-or-basketball-court-from-the-outline-a-map-has-of-it).
 
 ## A thing hung from a cord, a hook or a beam
 

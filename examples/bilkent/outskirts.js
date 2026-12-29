@@ -6,10 +6,11 @@
  * kerbs and graded roads, add its outline to {@link FINE}.
  * @module
  */
-import { courtAreas } from 'roamwright/geometry/ground/court-areas.js';
 import { coveredBy, roadAreas, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
+import { playCourt } from 'roamwright/geometry/towns/play-court.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
@@ -19,6 +20,7 @@ import { KERBS } from './data/worked.js';
 import { ESTATE_WAYS } from './estates/houses.js';
 import { STREET_WAYS } from './estates/streets.js';
 import { HALL_WAYS } from './estates/club.js';
+import { isOwnCourt } from './estates/courts.js';
 import { POND_WAYS } from './estates/pond.js';
 import { isInEstates } from './estates/wood.js';
 
@@ -114,8 +116,8 @@ const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
   FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
   // tennis on violet blue in a green floor, as the satellite shows nearly all of them; what has no lines here is turf
   COURTS = {
-    tennis: { court: 'tennis', floor: { colour: 0x6b9474 }, play: { colour: 0x64639a } },
-    basketball: { court: 'basketball', floor: { colour: 0x9a6a58, wear: 0.5 }, line: { colour: 0xddd6c8 } },
+    tennis: { floor: 0x64639a, surround: 0x6b9474, wear: 0.4 },
+    basketball: { floor: 0x9a6a58, surround: 0x8f6252, wear: 0.5 },
     soccer: { surface: 'grass', colour: 0x5f7f3e, wear: 0.15 },
     american_football: { surface: 'grass', colour: 0x5a7a3a, wear: 0.15 },
   };
@@ -131,7 +133,8 @@ export const cityAreas = () => [
 export const courts = () =>
   PITCHES.flatMap(({ game, line }) => {
     const points = readMapLine(line);
-    return COURTS[game].court ? courtAreas(points, COURTS[game]) : [{ ...COURTS[game], points }];
+    if (isOwnCourt(points[0])) return [];
+    return COURTS[game].floor ? playCourt({ ...courtOnOutline(points, game), ...COURTS[game] }).areas : [{ ...COURTS[game], points }];
   });
 
 /** @returns {number[][][]} Where nothing grows of itself out there: the outlines of all courts, car parks and waters. */

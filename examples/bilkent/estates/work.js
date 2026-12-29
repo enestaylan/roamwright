@@ -39,8 +39,9 @@ export const estateJobs = () => ({
   },
   [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
   [WALLS]() {
-    const parts = [estateWalls(), pondDeck(), clubHalls()];
-    return { walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
+    const club = clubHalls(),
+      parts = [estateWalls(), pondDeck(), club];
+    return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
   },
   [TREES]: () =>
     estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
@@ -63,5 +64,5 @@ export const orderTrees = pool => pool.run(TREES, {});
  * @returns {Promise<{ hedges: ReturnType<typeof estateHedges> } & ReturnType<typeof estateGardens>>} `shade` of a hedge picks its green, 0 to 1.
  */
 export const orderGreen = pool => pool.run(HEDGES, {});
-/** @param {object} pool Workers that do {@link estateJobs}. @returns {ReturnType<typeof estateWalls>} Built there, as their faces are many. */
+/** @param {object} pool Workers that do {@link estateJobs}. @returns {ReturnType<typeof clubHalls>} All of them, built there, as their faces are many. */
 export const orderWalls = pool => pool.run(WALLS, {});

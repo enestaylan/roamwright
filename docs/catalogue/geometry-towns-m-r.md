@@ -23,6 +23,27 @@ if (bridge) console.log(bridge.x, bridge.z, bridge.len); // its middle and its l
 
 **Gives back:** `bridge`, `bridges`.
 
+## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
+
+`buildMeshFence` of `geometry/towns/mesh-fence.js` ([Parts](part.md)). A fence of wire mesh between steel posts, as round a playing court, a playground, a works yard or a building site: posts with their caps, a rail at the top, one half-way up where it is high, and one at the foot; gates in frames of their own, shut or standing open. It follows its line round any corner and over any slope. The posts are faces of the town; the mesh between them is told as panels, which `createWireMesh` (rendering/towns/wire-mesh.js) draws as what one sees through. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const faces = new CityFaces(),
+  { panels, solids } = buildMeshFence(faces, {
+    line: [[0, 0], [36, 0], [36, 18], [0, 18]],
+    closed: true,
+    gates: [{ at: 4, width: 1.1, open: 0.9 }], // metres along the line
+  });
+scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
+```
+
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js).
+
 ## A fire under a pot by a shore or a camp, a brazier at a gate, with its flames, smoke and light
 
 `planOpenFires` of `geometry/towns/open-fires.js` ([Groups and places](place.md)). Fires in the open: a pot of pitch or of soup over burning logs, a brazier that a watch warms its hands at. Each is stood as one of the engine's things, and gives the sites of its flames and its smoke for `createSiteEffects`; by night its light lies about it as a lamp's does. Worker-safe.
@@ -316,6 +337,24 @@ import { soakingPit } from 'roamwright/geometry/towns/pit-parts.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 soakingPit(houses.site(houses.kitNew(), { seed: 2 }), { row: 3, gap: 5, liquor: 0x4c2e1d });
 ```
+
+## A tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights
+
+`playCourt` of `geometry/towns/play-court.js` ([Groups and places](place.md)). A court in the open, as a school, a park or a quarter has it: one or more side by side, each a floor of its own colour in a surround of another, with its game's lines, a net where the game has one, a mesh fence with its gate about them all, floodlight masts at the corners and benches along the side. `says what lies on the land, {@link buildPlayCourt` what stands on it. Worker-safe.
+
+```js
+import { NET_WEAVE, buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
+// the land: grades: [court.grade], areas: [...court.areas]
+const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt(...court.at) });
+scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
+```
+
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js), [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js).
+
+**In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
 ## A town seen from far off, from a handful of numbers
 

@@ -163,6 +163,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [broken stone at the foot of a cliff](geometry-land.md#broken-stone-at-the-foot-of-a-cliff): `screeApron`
 - [bronze, marble or granite of a statue that has stood in the rain for years](rendering-materials.md#bronze-marble-or-granite-of-a-statue-that-has-stood-in-the-rain-for-years): `createMonumentMaterial`
 - [brown water where a river runs into the sea](rendering-water.md#brown-water-where-a-river-runs-into-the-sea): `setSeaPlume`
+- [chain link, a welded mesh, a court's net or any wire one sees through](rendering-towns.md#chain-link-a-welded-mesh-a-courts-net-or-any-wire-one-sees-through): `createWireMesh`
 - [chance that falls the same way on every visit](math-numbers.md#chance-that-falls-the-same-way-on-every-visit): `mulberry32`
 - [copies with no tint drawn by the program of tinted ones](geometry-builder.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones): `whiteInstanceColor`
 - [fallen or stacked drums of columnar basalt](geometry-land.md#fallen-or-stacked-drums-of-columnar-basalt): `columnBlock`
@@ -323,6 +324,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chain from a wall to a wrist, over a well or under a lamp](geometry-shapes.md#a-chain-from-a-wall-to-a-wrist-over-a-well-or-under-a-lamp): `linkShape`
 - [a chain of light or of a spell, thrown over a land or round somebody](rendering-effects.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
 - [a chain to a collar or a wrist of somebody who walks about, a hound on its chain, captives before a wagon](rendering-props.md#a-chain-to-a-collar-or-a-wrist-of-somebody-who-walks-about-a-hound-on-its-chain-captives-before-a-wagon): `createBoundChains`
+- [a chain-link fence or a mesh cage round a court, a playground, a yard or bins](geometry-towns-m-r.md#a-chain-link-fence-or-a-mesh-cage-round-a-court-a-playground-a-yard-or-bins): `buildMeshFence`
 - [a chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top](geometry-props-s-z.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top): `tubeFrame`
 - [a change of the picture that nobody sees happen](rendering-picture.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
 - [a check that the highest quality level holds nothing back](runtime-device.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
@@ -683,7 +685,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a tear in the sky, a wound between worlds, a rent that opens in the air](rendering-sky.md#a-tear-in-the-sky-a-wound-between-worlds-a-rent-that-opens-in-the-air): `createSkyRent`
 - [a temple or a guildhall set beside its street, and the ground of a town's plan that no house may take](math-plane.md#a-temple-or-a-guildhall-set-beside-its-street-and-the-ground-of-a-towns-plan-that-no-house-may-take): `plotOnStreet`
 - [a temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone](geometry-towns-s-z.md#a-temple-a-palace-or-a-great-hall-walls-with-bands-pillars-steps-before-the-door-a-roof-of-solid-stone): `wallMass`
-- [a tennis, basketball or handball court outdoors, its floor and its painted lines in the ground](geometry-ground.md#a-tennis-basketball-or-handball-court-outdoors-its-floor-and-its-painted-lines-in-the-ground): `courtAreas`
+- [a tennis or basketball court from the outline a map has of it](geometry-towns-a-f.md#a-tennis-or-basketball-court-from-the-outline-a-map-has-of-it): `courtOnOutline`
 - [a thing hung from a cord, a hook or a beam](geometry-props-g-l.md#a-thing-hung-from-a-cord-a-hook-or-a-beam): `hungThing`
 - [a thing of my own on a figure's bone: a standard, a strap, a trophy](geometry-people.md#a-thing-of-my-own-on-a-figures-bone-a-standard-a-strap-a-trophy): `part`
 - [a thing of my own set in a room, against its wall or in its way](geometry-rooms.md#a-thing-of-my-own-set-in-a-room-against-its-wall-or-in-its-way): `startRoom`
@@ -1319,6 +1321,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a street dug up for repair](rendering-props.md#a-street-dug-up-for-repair): `createPropDig`
 - [a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a square, a park or a campus](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-porters-hut-or-a-wall-with-an-estates-name-at-its-gate-a-hall-of-stretched-fabric-over-a-tennis-court-a-roof-of-solar-panels-over-a-row-of-parked-cars-for-a-street-a-square-a-park-or-a-campus): `buildFitting`
 - [a swarm of lights that gathers from many places and goes out in one](rendering-light.md#a-swarm-of-lights-that-gathers-from-many-places-and-goes-out-in-one): `createDrawnLights`
+- [a tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights](geometry-towns-m-r.md#a-tennis-court-a-basketball-court-or-a-pitch-out-of-doors-with-its-fence-net-and-floodlights): `playCourt`
 - [a tent of canvas to go into, a soldier's or an officer's](geometry-rooms.md#a-tent-of-canvas-to-go-into-a-soldiers-or-an-officers): `pitchRidgeTent`
 - [a thing set down in a room, barring the way and holding what stands on it](geometry-rooms.md#a-thing-set-down-in-a-room-barring-the-way-and-holding-what-stands-on-it): `furnish`
 - [a thing stood on open ground, its shade under it](geometry-props-m-r.md#a-thing-stood-on-open-ground-its-shade-under-it): `standOnGround`
@@ -1705,7 +1708,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/bodies](geometry-bodies.md): 2 components, 5 other modules
 - [geometry/builder](geometry-builder.md): 13 components, 12 other modules
 - [geometry/cloth](geometry-cloth.md): 0 components, 4 other modules
-- [geometry/ground](geometry-ground.md): 37 components, 6 other modules
+- [geometry/ground](geometry-ground.md): 36 components, 6 other modules
 - [geometry/land](geometry-land.md): 92 components, 67 other modules
 - [geometry/machines](geometry-machines.md): 7 components, 4 other modules
 - [geometry/maps](geometry-maps.md): 3 components, 12 other modules
@@ -1721,10 +1724,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/shapes](geometry-shapes.md): 9 components, 6 other modules
 - [geometry/ships](geometry-ships.md): 15 components, 14 other modules
 - [geometry/stones](geometry-stones.md): 2 components, 11 other modules
-- [geometry/towns, a-f](geometry-towns-a-f.md): 68 components, 61 other modules
+- [geometry/towns, a-f](geometry-towns-a-f.md): 69 components, 61 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 54 components, 46 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 34 components, 25 other modules
-- [geometry/towns, m-r](geometry-towns-m-r.md): 40 components, 22 other modules
+- [geometry/towns, m-r](geometry-towns-m-r.md): 42 components, 22 other modules
 - [geometry/vehicles](geometry-vehicles.md): 23 components, 13 other modules
 - [math/land](math-land.md): 2 components, 10 other modules
 - [math/light](math-light.md): 0 components, 7 other modules
@@ -1777,7 +1780,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/shadows](rendering-shadows.md): 8 components, 4 other modules
 - [rendering/ships](rendering-ships.md): 4 components, 3 other modules
 - [rendering/sky](rendering-sky.md): 19 components, 13 other modules
-- [rendering/towns](rendering-towns.md): 35 components, 22 other modules
+- [rendering/towns](rendering-towns.md): 36 components, 22 other modules
 - [rendering/vehicles](rendering-vehicles.md): 11 components, 5 other modules
 - [rendering/water](rendering-water.md): 28 components, 12 other modules
 - [rendering/world](rendering-world.md): 38 components, 9 other modules

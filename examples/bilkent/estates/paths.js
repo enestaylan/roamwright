@@ -62,7 +62,6 @@ export const WELLS = [[1039, -1277], [1019, -1291], [990, -1208], [970, -1222]].
 
 const STONES = { surface: 'setts', colour: 0xa79f93, wear: 0.5, seed: 0, follows: true, rise: 0.06, group: 'pavement' },
   RIM = { surface: 'concrete', colour: 0xb0aca2, wear: 0.5, seed: 3, rise: 0.06, group: 'pavement' },
-  COURT = { surface: 'asphalt', colour: 0x7fae9e, wear: 0.35, seed: 0 },
   // round it lies fine gravel, in the middle of it a square of rubber
   PLAY = {
     gravel: { surface: 'flags', colour: 0xb5a392, wear: 0.4, seed: 9 },
@@ -70,12 +69,11 @@ const STONES = { surface: 'setts', colour: 0xa79f93, wear: 0.5, seed: 0, follows
   },
   GRASS = { surface: 'grass', colour: 0x566339, wear: 0.4, seed: 4 };
 
-/** @returns {object[]} The walks and the courts as areas of the ground, the later over the earlier. */
+/** @returns {object[]} The walks and the playground as areas of the ground, the later over the earlier. */
 export const pathAreas = () => [
   ...PATHS.map(({ line, width }) => ({ ...RIM, line, width: width + 0.24 })),
   ...PATHS.map(({ line, width }) => ({ ...STONES, line, width })),
   { ...PLAY.gravel, points: round(PLAYGROUND.middle, PLAYGROUND.radius), edge: { width: 0.35, colour: 0xb0aca2 } },
   { ...PLAY.soft, points: round(PLAYGROUND.middle, 5.6, 4) },
   ...WELLS.map(points => ({ ...GRASS, points, edge: { width: 0.3, colour: 0xb9b4a8 } })),
-  ...COURTS.map(points => ({ ...COURT, points, edge: { width: 1.6, colour: 0xc98f5e } })),
 ];

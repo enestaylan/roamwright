@@ -8,6 +8,7 @@ import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { bareLand } from '../levels.js';
 import { clubParasols, clubThings } from './club.js';
+import { buildEstateCourts } from './courts.js';
 
 const CLOTHS = [[[0.24, 0.235, 0.23]], [[0.62, 0.58, 0.5]]], // prettier-ignore
   TURN = 0.4; // of the rows on the terrace
@@ -25,7 +26,7 @@ function loungers(faces, { x, z }) {
   }
 }
 
-/** @returns {{ walls: { near: object, far: object, x: number, z: number }[], solids: object[] }} As `estateWalls` gives its walls: the halls and roofs of the cars, and the terrace. */
+/** @returns {{ walls: { near: object, far: object, x: number, z: number }[], solids: object[], meshes: { panels: object[], nets: object[] } }} As `estateWalls` gives its walls: the halls and roofs of the cars, the terrace and what stands on the courts, whose `meshes` are for `createWireMesh`. */
 export function clubHalls() {
   const built = new CityFaces(),
     [near, far] = [new CityFaces(), new CityFaces()],
@@ -39,6 +40,8 @@ export function clubHalls() {
       [half, broad] = [long / 2, wide / 2];
     solids.push({ points: [at(-half, -broad), at(half, -broad), at(half, broad), at(-half, broad)], y0: y - 2, y1: y + 6 });
   }
+  const courts = buildEstateCourts(built);
+  solids.push(...courts.solids);
   const parasols = clubParasols();
   for (const place of parasols) {
     const cloth = { x: place.x, y: bareLand(place.x, place.z), z: place.z, turn: TURN, sides: 4, reach: 1.9, colours: CLOTHS[place.pick < 0.35 ? 0 : 1], pole: 'metal' }; // prettier-ignore
@@ -55,5 +58,6 @@ export function clubHalls() {
       { near: near.parts(), far: far.parts(), ...middle },
     ],
     solids,
+    meshes: { panels: courts.panels, nets: courts.nets },
   };
 }

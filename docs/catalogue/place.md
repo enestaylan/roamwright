@@ -270,6 +270,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createDrawnLights` of `rendering/light/drawn-lights.js`: [its smallest example](rendering-light.md#a-swarm-of-lights-that-gathers-from-many-places-and-goes-out-in-one).
 
+## A tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights
+
+`playCourt` of `geometry/towns/play-court.js`: [its smallest example](geometry-towns-m-r.md#a-tennis-court-a-basketball-court-or-a-pitch-out-of-doors-with-its-fence-net-and-floodlights).
+
 ## A tent of canvas to go into, a soldier's or an officer's
 
 `pitchRidgeTent` of `geometry/rooms/room-ridge-tent.js`: [its smallest example](geometry-rooms.md#a-tent-of-canvas-to-go-into-a-soldiers-or-an-officers).

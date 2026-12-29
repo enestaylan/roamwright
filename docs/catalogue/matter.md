@@ -226,6 +226,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `setSeaPlume` of `rendering/water/sea-plume.js`: [its smallest example](rendering-water.md#brown-water-where-a-river-runs-into-the-sea).
 
+## Chain link, a welded mesh, a court's net or any wire one sees through
+
+`createWireMesh` of `rendering/towns/wire-mesh.js`: [its smallest example](rendering-towns.md#chain-link-a-welded-mesh-a-courts-net-or-any-wire-one-sees-through).
+
 ## Chance that falls the same way on every visit
 
 `mulberry32` of `math/numbers/random.js`: [its smallest example](math-numbers.md#chance-that-falls-the-same-way-on-every-visit).

@@ -487,6 +487,19 @@ domedHall(into, { aside: 60, wide: 13, high: 4, drumHigh: 0, lights: 40, tower: 
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A tennis or basketball court from the outline a map has of it
+
+`courtOnOutline` of `geometry/towns/court-on-outline.js` ([Parts](part.md)). A playing court where a map draws one: from the outline of its whole floor, how `playCourt` lays it there. Worker-safe.
+
+```js
+import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
+import { playCourt } from 'roamwright/geometry/towns/play-court.js';
+
+const court = playCourt({ ...courtOnOutline([[0, 0], [17, 0], [17, 36], [0, 36]], 'tennis'), floor: 0x64639a }); // prettier-ignore
+```
+
+**Gives back:** Options of `playCourt`: the court lies in the middle, along the way in which the floor reaches farthest. **Shown by:** [bilkent/estates/courts.js](../../examples/bilkent/estates/courts.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
 ## A town's houses built without holding a frame
 
 `cityHouseJobs` of `geometry/towns/city-house-jobs.js` ([Wholes](whole.md)). The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.

@@ -289,6 +289,21 @@ console.log(typeof doors);
 
 **Gives back:** `build()` raises the lights of what stands now; `update()` runs each frame; `disarm()` as the visitor arrives anywhere, so that nobody is taken straight back through a door; `release(id)` when a space is let go, its lights with it; `buildingWithin(distance)` is the nearest place whose door is open and whose walls can be gone into, that many metres about the visitor or nearer.
 
+## Chain link, a welded mesh, a court's net or any wire one sees through
+
+`createWireMesh` of `rendering/towns/wire-mesh.js` ([Matter and motion](matter.md)). Mesh one sees through: the wire of a fence, a cage about bins, the net across a court. A wire is thinner than a pixel from a few metres on, so how much of each pixel it covers is worked out and not sampled: from afar the mesh is an even haze and never a shimmer of dots.
+
+```js
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const { panels } = buildMeshFence(faces, { line, closed: true }); // geometry/towns/mesh-fence.js
+scene.add(createWireMesh(panels)); // chain link, galvanised
+scene.add(createWireMesh(cage, { weave: 'square', cell: [0.05, 0.05], colour: 0x3f6b4a, uniforms }));
+```
+
+**Gives back:** One mesh of them all. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js).
+
 ## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
 
 `createSettlementOrders` of `rendering/towns/settlement-orders.js` ([Groups and places](place.md)). What the builders of a town order of the page. They may run in a worker, which has no materials and no meshes, so they hand back plain rows and arrays, and here each order is drawn: its trees in cells, its pools and lit panes, the lamplight on its walls, its plants, its carved pillars, its water, and whatever else is a mesh of the builders' own arrays.

@@ -186,19 +186,6 @@ for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 - `geometry/ground/area-edges.js`: The stones along the edges of a ground's areas: a kerb, the rim of a bed or a pool, the wall that holds a terrace, or the bare step where two levels meet.
 - `geometry/ground/ground-pieces.js`: The visible surface of one cell of laid ground, after cutting it into areas.
 
-## A tennis, basketball or handball court outdoors, its floor and its painted lines in the ground
-
-`courtAreas` of `geometry/ground/court-areas.js` ([Parts](part.md)). A playing court as areas of a laid ground: its floor to the fence, the court itself in a colour of its own and the lines of its game, by its rules' own measures. Worker-safe. (`courtLines`, geometry/props/court-lines.js, paints the same lines on the floor of a hall.)
-
-```js
-import { courtAreas } from 'roamwright/geometry/ground/court-areas.js';
-
-const areas = courtAreas([[0, 0], [17, 0], [17, 36], [0, 36]], { court: 'tennis', floor: { colour: 0x6f9a78 }, play: { colour: 0x5f5f94 } }); // prettier-ignore
-// layGround({ areas, ... })
-```
-
-**Gives back:** Areas for `layGround`, the later over the earlier; none has an edge. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
-
 ## A wall or a fence that steps with the ground, or how uneven the ground is under something
 
 `steppedLengths` of `geometry/ground/stepped-lengths.js` ([Parts](part.md)). What stands over uneven ground in pieces: a straight run cut into lengths that each step with the ground under it, a wall, a fence, a row of palings; and how far the ground rises and falls under something with a level foot, to bed it by or to leave it out.
