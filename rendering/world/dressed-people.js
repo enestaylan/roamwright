@@ -50,6 +50,7 @@ function headMaterials() {
 /**
  * @param {object} options
  * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} options.looks Who there is, each with how often it is met (`weight`).
+ * @param {readonly import('../../geometry/people/looks-today.js').TodayLook[]} [options.characters=[]] Looks besides, worn only by whoever's row names one: a uniform, a costume.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`, geometry/people/peoples-today.js).
  * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
  * @param {number[]} [options.hair] Their hair instead.
@@ -59,15 +60,15 @@ function headMaterials() {
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
-export function dressedPeople({ looks, city, skins, hair, seconds, nearHeads = {} }) {
-  const told = looks.map(({ name, ...look }) => [name, look]);
+export function dressedPeople({ looks, characters = [], city, skins, hair, seconds, nearHeads = {} }) {
+  const told = [...looks, ...characters].map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
-    const table = todaysCrowd({ looks, city, kinds }).looks;
+    const table = todaysCrowd({ looks, characters, city, kinds }).looks;
     createBodyOrders(workers, { lookJob: TODAY_JOBS.look }).orderAhead(...walkerAsked(table, kinds));
   }
   function createCrowds({ workers = null, kinds, ...options }) {
-    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, city, kinds }),
+    const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, characters, city, kinds }),
       pooled = !!workers?.pooled();
     if (pooled) {
       paintPersonTexturesBy(what => workers.run(TODAY_JOBS.skin, what));

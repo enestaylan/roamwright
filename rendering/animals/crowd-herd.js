@@ -224,7 +224,9 @@ export function createHerdSkins({ animals, creatures, run, job = 'herd poses' } 
   function orderHerd({ cast }) {
     if (cast.ordered) return;
     cast.ordered = true;
-    const made = (run ? run(job, cast.input) : castHere(cast.input, animals, creatures))
+    const made = (
+      run ? run(job, cast.input).catch(() => castHere(cast.input, animals, creatures)) : castHere(cast.input, animals, creatures)
+    )
       .then(arrays => {
         cast.poses = bindHerd(arrays);
       })
