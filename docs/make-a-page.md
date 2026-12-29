@@ -148,14 +148,13 @@ await createWorld({
 });
 ```
 
-A world that goes on raising houses frame by frame, near ones first, says so on its canvas, and the title stays until they stand (at most twenty seconds):
+A world that goes on raising houses frame by frame, near ones first, tells how much of them stands, in words of its own. The title stays until all of it does, ten seconds at most, and its bar goes on meanwhile:
 
 ```js
 let near = 40; // houses still to be raised
 await createWorld({
   ...place,
-  build: ({ canvas }) => (canvas.dataset.settled = 'false'),
-  onFrame: (_, { canvas }) => (canvas.dataset.settled = String(--near < 0)),
+  onFrame: (_, world) => world.tellRaised({ 'Raising the houses': 1 - Math.max(0, --near) / 40 }),
 });
 ```
 

@@ -61,7 +61,7 @@ function build(world) {
   frame = seconds => {
     premises.update(seconds);
     trees.update();
-    world.canvas.dataset.settled = String(stands);
+    world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
 }
 

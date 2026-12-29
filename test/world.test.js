@@ -92,7 +92,7 @@ test('the title tells each step on its one bar and goes by itself once the first
     },
   });
   say();
-  assert.deepEqual(told, ['6 of 10 · Building the place', '7 of 11 · Raising the towers', '10 of 11 · Drawing the first picture']);
+  assert.deepEqual(told, ['6 of 10 · Building the place', '6 of 10 · Raising the towers', '9 of 10 · Drawing the first picture']);
   assert.equal(body.querySelectorAll('.ld-bar').length, 1, 'and nothing else tells of it');
   assert.match(world.title.element.textContent, /The valleyBy the water/);
   assert.equal(world.canvas.getAttribute('aria-label'), 'The valley', 'the world is not drawn on the title');
@@ -121,13 +121,20 @@ test('a world that goes on raising houses by its frames keeps its title until th
   const world = await createWorld({
     ...street,
     title: {},
-    build: ({ canvas }) => (canvas.dataset.settled = 'false'),
-    onFrame: (_, { canvas }) => drawn > 11 && (canvas.dataset.settled = 'true'),
+    build() {},
+    onFrame: (_, { tellRaised }) => tellRaised({ 'Raising the houses': Math.min(1, drawn / 6), 'Calling the people': Math.min(1, drawn / 12) }),
   });
-  run(9);
+  const bar = body.querySelector('.ld-bar'),
+    full = () => parseFloat(bar.querySelector('i').style.width);
+  run(5);
+  await settled();
+  assert.match(bar.querySelector('span').textContent, /· Raising the houses$/);
+  const early = full();
+  run(4);
   await settled();
   assert.equal(world.title.isOpen(), true);
-  assert.match(body.querySelector('.ld-bar span').textContent, /· Raising what stands near$/);
+  assert.match(bar.querySelector('span').textContent, /· Calling the people$/, 'what comes next, in the same step');
+  assert.ok(full() > early && full() < 100, `${early} to ${full()}`);
   run(9);
   await settled();
   assert.equal(world.title.isOpen(), false);

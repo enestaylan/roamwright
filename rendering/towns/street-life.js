@@ -83,9 +83,10 @@ function drawnBy(shares, hash) {
  * @param {THREE.WebGLRenderer} o.renderer
  * @param {THREE.Camera} o.camera
  * @param {THREE.DirectionalLight} o.sun
- * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean }} `walkers.on`
+ * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => number }} `walkers.on`
  *   tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of
  *   their bodies is made and the card is ready for their heads and their dogs.
+ *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function createStreetLife({
   plan,
@@ -194,6 +195,11 @@ export function createStreetLife({
     folk,
     crowd,
     walkers,
+    raised() {
+      if (!variants) return 0;
+      const parts = [folk.visible, dogsReady, crowd.heads?.ready ?? true, ...variants.map(variant => !variant || !!variant.lod)];
+      return parts.filter(Boolean).length / parts.length;
+    },
     update(dt, seconds, night) {
       clock = seconds;
       frame++;

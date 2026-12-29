@@ -137,8 +137,8 @@ export const QUALITY_FULLER = Object.freeze({
 export const PHONE_LEVELS = Object.freeze({ low: { screen: 0.75, world: 0.8 } });
 /**
  * The parts of a phone's picture that Automatic gives up and back one at a time, as `createQualityLadder` takes them: each with its
- * settings from High's to Medium's, and what a step down gains and loses by the table of docs/quality.md. `screen`: the share of the
- * screen's own texels the page is drawn at; `world`: the share of that the scene is drawn at before it is made larger; `fog`: how near the haze closes the view, as `setFogFar` of
+ * settings from High's to Medium's, and what a step down gains and loses by the table of docs/quality.md. `screen`: the share of each side
+ * of the device's limit the page is drawn at (`PICTURE_LIMITS`); `world`: the share of that the scene is drawn at before it is made larger; `fog`: how near the haze closes the view, as `setFogFar` of
  * `createDayCycle` takes it.
  */
 export const PHONE_STEPS = Object.freeze([
@@ -212,7 +212,7 @@ const PARTS = {
  * @param {import('three').WebGLRenderer} options.renderer
  * @param {object} options.sky What `createWorldSky` gave: its shadows, haze, clouds and rain follow the level.
  * @param {object} options.picture What `createWorldPicture` gave.
- * @param {(share: number) => void} [options.resize] Sizes the picture again, at this share of the screen's own texels.
+ * @param {(share: number) => void} [options.resize] Sizes the picture again, at this share of each side of the device's limit.
  * @param {string} [options.name='world'] Under which the visitor's choice is kept in the browser.
  * @param {string} [options.level] The level it holds, whatever the device; without it the level fits itself.
  * @param {Record<string, object>} [options.levels] Over {@link QUALITY_LEVELS}, level by level.

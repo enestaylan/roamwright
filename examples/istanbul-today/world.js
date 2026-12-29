@@ -140,7 +140,8 @@ async function build(world) {
     seconds += dt;
     tellAir(world.sky);
     scaleLights(world);
-    world.canvas.dataset.settled = String(view.update(camera.position) && !!live);
+    const stands = view.update(camera.position);
+    world.tellRaised({ 'Raising the houses': stands ? 1 : view.raised(), 'Calling the people': live ? 1 : 0 });
     trees.update(camera.position);
     live?.(seconds, dt);
   };

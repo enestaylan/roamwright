@@ -106,6 +106,7 @@ try {
     }
     if (flags.press || flags.tap) await page.waitForTimeout(1000);
     let frames = '';
+    if (flags.frames === 'free') await page.evaluate(() => globalThis.ROAMWRIGHT?.uncapFrames());
     if ('frames' in flags)
       frames = await page.evaluate(
         () =>

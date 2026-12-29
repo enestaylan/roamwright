@@ -56,8 +56,9 @@ function pageAlone() {
  * @param {object} [o.walkers] For `createOpenWalkers`, where people walk by `ways` of the place's own and not along the pavements of the plan. Nobody
  *   walks through a house unless it brings an `isFree`.
  * @param {object} [o.people] More for `createStreetLife`: how many, of what city and season, who else is met.
- * @returns {{ ready: Promise<void>, traffic: ReturnType<typeof createCityTraffic>, life: () => ?ReturnType<typeof createStreetLife>, update: (dt: number) => boolean }}
+ * @returns {{ ready: Promise<void>, traffic: ReturnType<typeof createCityTraffic>, life: () => ?ReturnType<typeof createStreetLife>, update: (dt: number) => boolean, raised: () => number }}
  *   `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then.
+ *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function fillCityStreets({ world, city, quarter, traffic: driving = {}, walkers: open, people = {} }) {
   const { worldGroup: group, renderer, scene, camera, workers, sky, seed } = world,
@@ -89,6 +90,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
   return {
     ...{ ready: begin(), traffic },
     life: () => life,
+    raised: () => life?.raised() ?? 0,
     update(dt) {
       const night = air.isDark(),
         seconds = traffic.update(dt, night);

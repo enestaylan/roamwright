@@ -61,9 +61,12 @@ function fillStreets(world, { uniforms, glassUniforms }) {
     });
     traffic.walkers.on = life.walkers.on;
   });
-  return (dt, night) => {
-    const seconds = traffic.update(dt, night);
-    return life?.update(dt, seconds, night) ?? false;
+  return {
+    raised: () => life?.raised() ?? 0,
+    update(dt, night) {
+      const seconds = traffic.update(dt, night);
+      return life?.update(dt, seconds, night) ?? false;
+    },
   };
 }
 
@@ -76,9 +79,9 @@ function build(world) {
     seconds += dt;
     const stands = city.update();
     runRiver(dt, seconds, city.air.water);
-    const isFilled = streets?.(dt, city.air.isDark()) ?? false;
+    const isFilled = streets?.update(dt, city.air.isDark()) ?? false;
     streets ??= fillStreets(world, city);
-    world.canvas.dataset.settled = String(stands && isFilled);
+    world.tellRaised({ 'Raising the houses': stands ? 1 : city.raised(), 'Calling the people': isFilled ? 1 : streets.raised() });
   };
 }
 

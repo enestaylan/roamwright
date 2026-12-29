@@ -68,7 +68,7 @@ function build(world) {
     plumes.update(seconds, sky.env.day);
     const stands = city.update(),
       isPeopled = streets.update(dt);
-    world.canvas.dataset.settled = String(stands && isPeopled);
+    world.tellRaised({ 'Raising the towers': stands ? 1 : city.raised(), 'Calling the people': isPeopled ? 1 : streets.raised() });
   };
 }
 

@@ -124,7 +124,6 @@ export const WORLD_WORDS = Object.freeze({
   page: 'Setting out the map',
   build: 'Building the place',
   waiting: 'Weathering walls and leaves',
-  settling: 'Raising what stands near',
   picture: 'Making the picture ready',
   first: 'Drawing the first picture',
   views: 'the best views',

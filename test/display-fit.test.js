@@ -49,13 +49,13 @@ test('sizing reports actual physical pixels through window resizes and explicit 
     width: () => width,
     height: () => height,
     density: () => 2,
-    budget: { width: 2400, height: 1600 },
+    limit: { width: 2400, height: 1600 },
     onResize: (...dimensions) => sizes.push(dimensions),
   });
   v.resize();
   width = 1600;
   v.resize();
-  v.holdSize(1500, 1000, 2, 2400 * 1600);
+  v.holdSize(1500, 1000, 2);
   width = 700;
   height = 450;
   v.resize();

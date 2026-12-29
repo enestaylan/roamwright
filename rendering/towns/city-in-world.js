@@ -52,8 +52,9 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  *   quay knows its own; `null` for a town without the mirror.
  * @param {number} [o.polish=0] How much of a mirror its dry ground is by night, 0 to 1: worn plates and asphalt under many lights.
  * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
- * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, dispose: () => void }} `update`, once a frame before the
+ * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, raised: () => number, dispose: () => void }} `update`, once a frame before the
  *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
+ *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function standCityQuarter({
   world,
@@ -87,7 +88,7 @@ export function standCityQuarter({
     ),
   );
   return {
-    ...{ uniforms, glassUniforms, view, air },
+    ...{ uniforms, glassUniforms, view, air, raised: view.raised },
     update() {
       const { x, y, z } = camera.position,
         { width, height } = renderer.domElement;
