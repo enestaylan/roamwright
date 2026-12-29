@@ -20,6 +20,19 @@ const TRAVERTINE = 0xe0d6be,
   BROWN = 0x3d2a20,
   CREEPER = [0x46642f, 0x54753a, 0x3a5529, 0x4b6d33, 0x5f7f3c, 0x3f5c2b, 0x4f6f36, 0x66763a]; // of May
 
+// what is kept of forty years, on shelves back to back
+const ARCHIVE = [
+  {
+    thing: 'steelShelves',
+    wide: 2,
+    places: [-46.6, -43.9, -41.2].flatMap(z =>
+      [-61.8, -59.7, -57.6, -55.5].flatMap(x => [
+        [x, z + 0.26, 0],
+        [x, z - 0.26, Math.PI],
+      ]),
+    ),
+  },
+];
 // The ways along the rooms: a foot of oak-brown paint where bags rub, and stone trodden dull.
 const way = {
   floor: { surface: 'stone', colour: 0xa79a83, wear: 0.34 },
@@ -367,7 +380,7 @@ export default {
                 at: [-49.7, -37.6],
                 parts: [
                   { name: 'hallVoid', over: 'mithatCoruh' },
-                  { name: 'archive', ...forUse('store'), doors: [{ to: 'balcony', at: [-52.2, -44] }] },
+                  { name: 'archive', ...forUse('store'), things: ARCHIVE, doors: [{ to: 'balcony', at: [-52.2, -44] }] },
                   { name: 'research', use: 'computerRoom', doors: [{ to: 'balcony', at: [-52.2, -31.2], sign: 'EB-106' }] },
                 ],
               },

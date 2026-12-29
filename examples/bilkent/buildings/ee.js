@@ -7,9 +7,9 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
 import { USES, forUse } from '../house-uses.js';
-import { ENGINEERING } from '../notices.js';
+import { ENGINEERING, STUDIES } from '../notices.js';
 
 const TRAVERTINE = 0xe6dbc2,
   FRAME = 0x6d8494,
@@ -47,10 +47,25 @@ const NORTH = [
     board(ENGINEERING, [24.2, -5.51, Math.PI]),
     hose([19.3, -5.51, Math.PI]),
     seats([21.6, -5.74, Math.PI], [26.7, -5.74, Math.PI]),
+    posters(STUDIES, ...[20.6, 21.9, 26.1, 27.2].map(x => [x, -5.51, Math.PI])),
     { thing: 'drinksCabinet', wide: 0.7, places: [[31.3, -5.8, Math.PI]] },
   ],
-  WEST = [board(ENGINEERING, [13.81, -14.7, Math.PI / 2]), picture([13.79, -9.5, Math.PI / 2])],
-  EAST = [{ thing: 'liftDoor', floor: { text: '{floor}' }, places: [LIFT] }, picture([32.37, -16.9, -Math.PI / 2])];
+  WEST = [
+    board(ENGINEERING, [13.81, -14.7, Math.PI / 2]),
+    picture([13.79, -9.5, Math.PI / 2]),
+    posters(STUDIES, [13.81, -16.7, Math.PI / 2]),
+  ],
+  EAST = [
+    { thing: 'liftDoor', floor: { text: '{floor}' }, places: [LIFT] },
+    picture([32.37, -16.9, -Math.PI / 2]),
+    posters(STUDIES, [32.29, -8.9, -Math.PI / 2], [32.29, -9.9, -Math.PI / 2]),
+  ],
+  // the way between the rooms of who teaches
+  EASTERN = [
+    { ...board(ENGINEERING, [42.8, -12.41, 0]), wide: 1.5 },
+    posters(STUDIES, ...[35.6, 36.8, 44.6].map(x => [x, -10.51, Math.PI]), ...[38.6, 40.1].map(x => [x, -12.49, 0])),
+    pots([47.1, -12.1]),
+  ];
 
 // At the end of the northern one there is one case more on some storeys, and seats on the others.
 const CASE_MORE = {
@@ -125,7 +140,7 @@ const BESIDE_STAIR = {
     at: [-12.6, -10.4],
     parts: [
       BESIDE_STAIR,
-      { name: 'way', ...way, sides: { corridorEast: 'open', spine: 'open' } },
+      { name: 'way', ...way, things: EASTERN, sides: { corridorEast: 'open', spine: 'open' } },
       {
         cut: 'x',
         at: [39.1, 41.3],
@@ -422,7 +437,7 @@ export default {
             at: [-12.6, -10.4, -6.8],
             parts: [
               BESIDE_STAIR,
-              { name: 'way', ...way, sides: { corridorEast: 'open' } },
+              { name: 'way', ...way, things: EASTERN, sides: { corridorEast: 'open' } },
               {
                 cut: 'x',
                 at: [36.3, 40.2, 44.1],
@@ -466,7 +481,12 @@ export default {
                   { cut: 'z', into: 5, part: { name: 'west', use: 'office', doors: ['passage'] } },
                   {
                     ...{ name: 'passage', ...way, sides: { corridorNorth: 'open', corridorWest: 'open', entrance: 'glass' } },
-                    things: [board(ENGINEERING, [13.59, -26, -Math.PI / 2]), seats([13.36, -29, -Math.PI / 2]), pots([13.2, -32.2])],
+                    things: [
+                      board(ENGINEERING, [13.59, -26, -Math.PI / 2]),
+                      seats([13.36, -29, -Math.PI / 2]),
+                      posters(STUDIES, ...[-21.2, -22.4, -23.6].map(z => [13.6, z, -Math.PI / 2])),
+                      pots([13.2, -32.2]),
+                    ],
                   },
                 ],
               },
