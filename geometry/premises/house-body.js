@@ -16,7 +16,7 @@
  * @module
  */
 import { bentOutline } from '../../math/plane/curve.js';
-import { wingsOf } from './roof-wings.js';
+import { wingsOf } from '../../math/plane/wings.js';
 
 const FOOT = 5, // metres its walls go down under its lowest floor, unless told
   LOW = 0.6, // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest

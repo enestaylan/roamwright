@@ -1406,19 +1406,6 @@ graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 
 **Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
-## The hipped roofs of a house with wings and corners, from its outline alone
-
-`wingsOf` of `geometry/premises/roof-wings.js`. The rectangles a house with corners and wings is made of, the largest first: each is a hipped roof of its own, and where two lie over one another their slopes meet as the roofs of wings do. What none of them covers is left for a small flat roof or a terrace. Worker-safe.
-
-```js
-import { wingsOf } from 'roamwright/geometry/premises/roof-wings.js';
-
-const outline = [[0, 0], [0, 9], [5, 9], [5, 12], [14, 12], [14, 0]];
-const roof = { kind: 'pitched', slope: 0.45, eave: 0.6, surface: 'pantiles', colour: 0xa9573c, parts: wingsOf(outline) }; // of a plan
-```
-
-**Gives back:** Outlines of four corners, counter-clockwise from above as a plan's.
-
 ## The hole a great blow has left in the ground
 
 `craterDip` of `geometry/land/crater-profile.js`. Pure impact-crater height-profile function: ragged bowl depression with a thrown-subsoil lip. Zero Three.js dependencies so terrain-height workers can import it without pulling Three.js.
@@ -1650,7 +1637,7 @@ const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces b
 
 ## The wings of an outline with many corners, for a roof over each
 
-`wingsOf` of `math/plane/wings.js`. The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. Worker-safe.
+`wingsOf` of `math/plane/wings.js`. The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. The house may be turned any way. Worker-safe.
 
 ```js
 import { wingsOf } from 'roamwright/math/plane/wings.js';

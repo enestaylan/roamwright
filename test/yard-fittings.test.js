@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
-import { wingsOf } from '../geometry/premises/roof-wings.js';
+import { wingsOf } from '../math/plane/wings.js';
 import { GB } from '../geometry/builder/builder.js';
 import { drawnSheet } from '../geometry/props/drawn-sheet.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
@@ -42,7 +42,7 @@ test('the wings of a house lie within its outline and cover nearly all of it, tu
       within += isIn;
       covered += isUnder;
     }
-  assert.ok(covered / within > 0.97, `${covered} of ${within}`);
+  assert.ok(covered / within > 0.99, `${covered} of ${within}`);
   assert.equal(wingsOf([[0, 0], [0, 5], [9, 5], [9, 0]]).length, 1); // prettier-ignore
 });
 
