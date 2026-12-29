@@ -32,6 +32,7 @@ const STEP = 0.5, // metres between two points of a lane's curve
  * @property {object} lane The lane's row.
  * @property {number} along How far along that lane, metres.
  * @property {1 | -1} side
+ * @property {true} [isEmpty] Nobody has built on it (`keepEmpty`).
  */
 
 /**
@@ -43,6 +44,7 @@ const STEP = 0.5, // metres between two points of a lane's curve
  * @param {[number, number]} [options.gap=[0, 0.25]] Between two neighbours, metres.
  * @param {[number, number]} [options.setBack=[0.2, 0.7]] From the lane's edge to a front, metres.
  * @param {number | ((x: number, z: number) => number)} [options.empty=0] The share of plots left empty, or that share at a place.
+ * @param {boolean} [options.keepEmpty=false] The plots left empty are given too, each with `isEmpty`, for a yard or a shed.
  * @param {(x: number, z: number) => boolean} [options.within] Whether a corner may lie there; everywhere unless given.
  * @param {{ x: number, z: number, reach: number }[]} [options.keepOff=[]] What stands there already, in circles.
  * @param {number} [options.seed=0]
@@ -55,6 +57,7 @@ export function planCloseRows({
   gap = [0, 0.25],
   setBack = [0.2, 0.7],
   empty = 0,
+  keepEmpty = false,
   within = () => true,
   keepOff = [],
   seed = 0,
@@ -117,11 +120,12 @@ export function planCloseRows({
             corners = rectangleCorners(plot.x, plot.z, broad, long, plot.turn);
           if (!fits(plot, corners)) continue;
           taken = broad;
-          if (chance() < (typeof empty === 'function' ? empty(plot.x, plot.z) : empty)) break;
+          const isEmpty = chance() < (typeof empty === 'function' ? empty(plot.x, plot.z) : empty);
+          if (isEmpty && !keepEmpty) break;
           const cell = cellOf(plot.x, plot.z);
           if (!cells.has(cell)) cells.set(cell, []);
           cells.get(cell).push({ corners });
-          plots.push(plot);
+          plots.push(isEmpty ? { ...plot, isEmpty } : plot);
           break;
         }
         at += taken ? taken + between(gap) : 1;

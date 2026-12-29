@@ -154,7 +154,7 @@ export const lanternBody = definePart(
     });
     within(
       into,
-      lit ? 'glow' : 'polished',
+      lit ? 'pane' : 'polished',
       own,
       builder =>
       turned(builder, [...(pointed ? [[half * 0.25, low * 0.24]] : []), [half * 0.97, low], [half * 0.97, top]], { sides }, C(lit ? glass : 0x6a6458)), // prettier-ignore

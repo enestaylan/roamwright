@@ -36,13 +36,14 @@ const BUILDERS = Object.freeze({
   clear: ['clear', 'cloth'], // glass one sees through, where somebody has a builder for it: `solid` of stage-props.js
   ice: ['ice', 'clear', 'cloth'],
   glow: ['flame', 'cloth'], // what shines by itself, where a room has a builder for its flames
+  pane: ['flame', 'glass', 'cloth'], // a lamp's glass, lit from within: a house kit's own panes burn from dusk on
 });
 
 /**
  * The builder a stuff is written into.
  *
  * @param {object} into One builder for all that is made, or a table of them by stuff, as a room (`room.B`) and a house kit have.
- * @param {'wood' | 'iron' | 'cloth' | 'clay' | 'leaf' | 'stone' | 'polished' | 'mirror' | 'tinted' | 'clear' | 'ice' | 'glow'} stuff The stuff.
+ * @param {'wood' | 'iron' | 'cloth' | 'clay' | 'leaf' | 'stone' | 'polished' | 'mirror' | 'tinted' | 'clear' | 'ice' | 'glow' | 'pane'} stuff The stuff.
  * @returns {import('../builder/builder.js').GB} Its builder.
  */
 export function builderOf(into, stuff) {

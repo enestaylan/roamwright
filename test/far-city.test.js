@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lineDistance } from '../geometry/ground/path-field.js';
+import { lineDistance, nearestOnLine } from '../geometry/ground/path-field.js';
 import { shoreLine } from '../geometry/ground/shore-line.js';
 import { buildFarCity, thingsAround } from '../geometry/towns/far-city.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -24,6 +24,8 @@ test('a point is as far from a bent line as from its nearest stretch', () => {
   assert.equal(lineDistance(line, 50, -20), 20);
   assert.equal(lineDistance(line, 130, 50), 30);
   assert.equal(lineDistance(line, -30, -40), 50);
+  assert.deepEqual(nearestOnLine(line, 130, 50), { along: 150, away: 30, aside: [-1, 0], long: 200 });
+  assert.equal(nearestOnLine(line, -30, -40).along, 0);
 });
 
 test('what belongs to a hall turns with it', () => {
