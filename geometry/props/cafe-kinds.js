@@ -12,7 +12,10 @@ import { sofa } from './sofa-parts.js';
 import { glowBar, patioHeater, slatTable } from './terrace-parts.js';
 import { hoodedStove } from './tiled-stove.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * Recipes for café furniture, counter equipment and terrace fittings, keyed by the names `buildThing` accepts.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const CAFE = {
   barCounter: {
     takesRoom: ({ wide = 2.4, deep = 0.7, high = 1, tongue = 0 }) => ({ wide: wide + tongue * 2, deep: deep + 0.08, high }),

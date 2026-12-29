@@ -3,7 +3,13 @@
  * a pelt or none), a body is built with each, and what they have in common is kept once. Every point says in which choices it is not
  * seen, and the crowd's vertex shader leaves those out by the person's own row (geometry/people/crowd-own.js): many figures in one draw.
  *
+ * ```js
+ * const look = { person: {}, either: [[{ hairStyle: 'bun' }, { hairStyle: 'cropped' }]] };
+ * const bodies = looksOf(look).map(({ choice, look: one }) => [choice, one]); // the first choice whole, then the other alone
+ * ```
+ *
  * @level part
+ * @need people of one crowd who differ in hair, hood or pelt without a body for each
  * @module
  */
 

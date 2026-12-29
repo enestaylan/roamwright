@@ -51,7 +51,7 @@ export const machineState = (phase = 0) => ({
   ...{ haul: 0, slew: 0, open: 0, swing: 0, travel: 0, drawn: 0, held: false, laid: false, flown: -1 },
 });
 
-/** How an engine stands that is wound and laid, and one that was let go: a `state` for `buildMachine` (geometry/machines/machine-kinds.js). */
+/** How an engine stands that is wound and laid, and one that was `LOOSED`: a `state` for `buildMachine` (geometry/machines/machine-kinds.js). */
 export const WOUND = Object.freeze({ drawn: 1, held: true, laid: true }),
   LOOSED = Object.freeze({ drawn: 0, held: false, laid: false, flown: 99 });
 

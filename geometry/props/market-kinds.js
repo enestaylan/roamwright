@@ -41,7 +41,10 @@ const words = (on, more) => ({ part: letterRow, on, text: 'A', high: 0.2, fit: 1
 const upright = { wide: null, deep: null, high: null },
   runOf = ({ wide = 2.5, deep = 0.95, high = 2.05 }) => ({ wide, deep, high, back: deep / 2 + 0.02 });
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a supermarket and of a hall of shops, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const MARKET = {
   longShelves: {
     title: 'Long shelves of a supermarket',

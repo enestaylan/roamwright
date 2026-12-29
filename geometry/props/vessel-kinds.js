@@ -90,7 +90,10 @@ const BOWL = [
 
 const CORK = { part: stopper, on: 'body.rim', wide: null, high: 0.02, color: 0xa88a5c };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What holds food, drink and goods. */
+/**
+ * What holds food, drink and goods.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const VESSELS = {
   jar: STREET.jar,
   amphora: thrown(

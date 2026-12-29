@@ -6,7 +6,10 @@
  */
 import { clippedPlant, planter } from './planter-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what stands planted before a door or on a sill, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const PLANTED = {
   clippedBush: { title: 'Clipped bush in the ground', recipe: { plant: { part: clippedPlant } } },
   planter: {
