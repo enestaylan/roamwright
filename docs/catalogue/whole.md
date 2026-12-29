@@ -32,7 +32,7 @@ scene.add(captive.group);
 `sellingBoat` of `geometry/vehicles/selling-boat.js`. Boats that lie at a quay and sell from their decks: a broad hull with a counter towards the land, a roof over it and strings of bulbs from bow to stern. One that fries fish, one heaped with fruit, one with flowers; any goods, colours and name. A row of `sellingBoat` is one of `createMooredBoats`.
 
 ```js
-import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows, sellingQueue } from 'roamwright/geometry/vehicles/selling-boat.js';
 
 const quay = [[0, 0], [60, 4]]; // its edge, the water to the right of it
 const boats = [
@@ -41,7 +41,8 @@ const boats = [
   sellingBoat({ ...SELLING_BOATS.flowers, long: 6 }, { on: quay, at: 40, paint: 0x8a3a5a }),
 ];
 const glows = boats.flatMap(boat => sellingGlows(boat)); // her light on the paving, for `lightStreets`
-const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells and who waits, for `createStreetLife`'s `stayers`
+const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells, who is served and who eats, for `createStreetLife`'s `stayers`
+const queues = boats.map(boat => sellingQueue(boat)); // the lines of who queues, for `waitingLine` (geometry/towns/who-waits.js)
 ```
 
 **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).

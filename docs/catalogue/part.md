@@ -4387,7 +4387,7 @@ embankment(into, { line: [[-60, 0], [-50, 1], [-40, 0], [-30, 0]] });
 
 ## A queue, or people at a stall
 
-`atCart` of `geometry/towns/who-waits.js`. Who stands waiting in a street: a queue along a line, where some talk to the next and some look at their phones; the one who sells at a cart and those who buy. Places for `fillCityStreets` (`seats` of its walkers). Worker-safe.
+`waitingLine` of `geometry/towns/who-waits.js`. Who stands waiting in a street: a queue along a line, where some talk to the next and some look at their phones; the one who sells at a cart and those who buy. Places for `fillCityStreets` (`seats` of its walkers). Worker-safe.
 
 ```js
 import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
@@ -4399,7 +4399,7 @@ const staying = [
 ];
 ```
 
-**Gives back:** The seller first. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 
@@ -8531,20 +8531,6 @@ const clock = createDailyClock({ getFrame: () => frame, getHour: () => hour });
 ```
 
 **Gives back:** `hourNow()`, `clockTurned()`, `isOut(...)` and `shareOut(...)`, who or how many are out at that hour, and `hoursApart(a, b)`.
-
-## People who queue
-
-`waitingLine` of `geometry/people/waiting-line.js`. People who queue along a line: some talk to the next, some look at their phones; between ropes evenly apart, and before a kiosk nobody has put ropes before loose, some two by two, with an end that frays out. Places for who draws people; the head is served first. Worker-safe.
-
-```js
-import { waitingLine } from 'roamwright/geometry/people/waiting-line.js';
-
-const roped = waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // once round before a ticket booth
-  kiosk = waitingLine([[20, 0], [20, 3], [24, 7]], { count: 9, pairs: 0.4, wander: 0.5, thins: 0.6 }),
-  desk = waitingLine([[30, 0], [30, 9]], { count: 5, apart: 1.5, talking: 0, phoning: 0.8, wander: 0.1 }); // each at a distance, at a bank
-```
-
-**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`).
 
 ## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
