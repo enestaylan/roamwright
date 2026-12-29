@@ -1826,6 +1826,19 @@ for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) cons
 
 **Gives back:** In the order they were built.
 
+## Trees and shrubs of streets, parks and woods grown by species
+
+`growKind` of `geometry/plants/plant-trees.js`. Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf, conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
+
+```js
+import { growKind } from 'roamwright/geometry/plants/plant-trees.js';
+
+growKind('poplar', { form: 1, seed: 8 }); // an older tree with a broader crown
+growKind('juniper'); // a shrub about a metre high
+```
+
+**Gives back:** Parts for `partsGeometry`, its foot at the origin, y up. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
 ## Water that takes the light of the hour, the rain and the wind
 
 `lightInWater` of `rendering/water/water-light.js`. The day on a land's waters, once a frame: the sun and the sky they mirror, the rain and the gusts on them, and the light within them.
