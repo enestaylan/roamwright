@@ -21,9 +21,16 @@ const drumWall = {
   windows: { band: true, every: 1.5, sill: 0.94, head: 2.48, sunk: 0.28, panes: [2, 1], frame: OAK, bar: 0.055 },
   bands: { low: -0.7, high: 0.77, out: 0.37, surface: 'render', colour },
 };
+// The glass bows out from the tower wall to meet the straight frame of the double door.
+const centre = [-7, crossing.from[1]];
+function returnArc(radius, half, side, bays) {
+  const from = Math.asin(half / radius),
+    arc = { at: centre, from: side * from, sweep: side * (Math.acos(3 / radius) - from) };
+  return Array.from({ length: bays + 1 }, (_, i) => roundPoint(arc, radius, i / bays));
+}
+const [left, right] = [-1, 1].map(side => returnArc(Math.hypot(5.2, 1.65), 1.65, side, 5));
 const outline = [
-  [-1.8, -1.25],
-  [-4, -4.6],
+  ...left,
   [-4, -28],
   ...Array.from({ length: 16 }, (_, i) => roundPoint({ at: [-7, -28], sweep: -Math.PI }, 3, (i + 1) / 16)),
   [-10, -32.6],
@@ -34,16 +41,16 @@ const outline = [
   [-10, 32],
   ...Array.from({ length: 16 }, (_, i) => roundPoint({ at: [-7, 32], from: Math.PI, sweep: -Math.PI }, 3, (i + 1) / 16)),
   [-4, 10.5],
-  [-1.8, 5.45],
+  ...right.slice().reverse(),
 ];
 const ENTRY = {
   at: crossing.from,
   wide: 1.8,
-  high: 2.35,
+  high: 2.4,
   leaves: 2,
   name: 'main',
   look: { color: OAK, of: 'wood', panes: [2, 4], handle: 'pull' },
-  glazed: { wide: 6.2, high: 2.9, across: 11, up: 5, frame: OAK, bar: 0.065 },
+  glazed: { wide: 3, high: 3, across: 5, up: 5, frame: OAK, bar: 0.065 },
 };
 const STAIRS = [
   { area: [-18.5, -6.25, -15, -0.4], up: '-z', turns: 1, surface: 'granite', colour: 0x948a80 },
@@ -67,8 +74,8 @@ const ENTRANCE = [
   {
     thing: 'pottedPlant',
     places: [
-      [-3.7, -3.4],
-      [-3.2, 6.1],
+      [-4.5, -3.3],
+      [-4.5, 6.4],
     ],
   },
 ];
@@ -209,6 +216,15 @@ export default {
     crown: { kind: 'parapet', high: 1.35, colour, surface: 'render' },
   },
   fronts: [
+    ...[left, right].flatMap(arc =>
+      arc.slice(1).map(([x, z], i) => ({
+        near: [(x + arc[i][0]) / 2, (z + arc[i][1]) / 2],
+        storeys: [cellars],
+        wall: { surface: 'wood', colour: OAK },
+        margin: 0.01,
+        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [1, 5], frame: OAK, bar: 0.05 },
+      })),
+    ),
     ...curve.slice(1).flatMap(([x, z], i) => {
       const near = [(x + curve[i][0]) / 2, (z + curve[i][1]) / 2];
       return [
@@ -240,37 +256,55 @@ export default {
   })),
 };
 
+// Both courses turn with the glass and run straight across the walk below the bridge.
+const threshold = [...left.slice().reverse(), ...right];
+function canopy(under, thick, lip) {
+  const half = crossing.wide / 2 + lip,
+    radius = 6.6 + lip;
+  return {
+    outline: [
+      ...threshold,
+      ...returnArc(radius, half, 1, 16).reverse(),
+      [crossing.to[0], centre[1] + half],
+      [crossing.to[0], centre[1] - half],
+      ...returnArc(radius, half, -1, 16),
+    ],
+    surface: 'render',
+    colour,
+    under,
+    thick,
+  };
+}
+
 /** The bridge stands on the level of the first landing. The ground passage continues under it. */
 export const around = {
   bridges: [crossing],
+  porches: [canopy(3.12, 0.63, 0), canopy(3.75, 0.4, 0.12)],
+  colonnades: [
+    {
+      line: [
+        [-1.18, -0.5],
+        [-1.18, 4.7],
+      ],
+      high: 3,
+      every: 6,
+      column: { kind: 'fluted', broad: 0.46 },
+      beam: { high: 0.12, deep: 0.54 },
+      surface: 'stone',
+      colour: 0xd7d3ca,
+    },
+  ],
   aprons: [
     {
-      outline: [
-        [-1.8, -1.25],
-        [-1.8, 5.45],
-        [-4, 10.5],
-        [-4, 15.5],
-        [1.1, 15.5],
-        [1.1, 10.8],
-        [3.65, 10.8],
-        [3.65, -6],
-        [-4, -6],
-        [-4, -4.6],
-      ],
+      outline: [...threshold, [-4, 15.5], [1.1, 15.5], [1.1, 10.8], [3.65, 10.8], [3.65, -6], [-4, -6]],
       y: 0,
-      surface: 'setts',
-      colour: 0x898684,
+      surface: 'flags',
+      colour: 0xb9b8b4,
     },
   ],
   things: [
-    { thing: 'wallName', letters: { text: 'KÜTÜPHANE', high: 0.29, color: OAK }, y: crossing.y - 0.33, places: [[0.93, 3.675]] },
-    {
-      thing: 'paddedBench',
-      places: [
-        [3.04, -2.3, -EAST],
-        [3.04, 6.8, -EAST],
-      ],
-    },
+    { thing: 'wallName', letters: { text: 'KÜTÜPHANE', high: 0.35, fit: 3.6, color: OAK }, y: 3.225, places: [[1.5, 3.651]] },
+    { thing: 'roundBin', places: [[3.16, 5.4]] },
   ],
 };
 

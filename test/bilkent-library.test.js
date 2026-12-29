@@ -3,6 +3,8 @@ import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { crossing, libraryA, libraryB } from '../examples/bilkent/library.js';
+import { places, views } from '../examples/bilkent/place.js';
+import { createWorldSearchIndex } from '../runtime/search/world-search.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
@@ -20,6 +22,16 @@ for (const plan of [a, b])
     assert.ok(ways.every(door => Math.abs(door.y - plan.y) < 0.001));
     assert.equal(building.lifts.length, 1);
     assert.equal(building.lifts[0].stops.length, plan.storeys.length);
+    if (plan === a) {
+      const bays = building.fronts.flatMap(front => front.holes).filter(hole => hole.kind === 'window' && Math.abs(hole.v0 - 0.08) < 0.001);
+      assert.equal(bays.length, 10);
+      assert.ok(bays.every(hole => hole.v1 === 3 && hole.panes[1] === 5));
+      const fascia = plan.around.porches[0],
+        sign = plan.around.things.find(row => row.thing === 'wallName');
+      assert.equal(sign.letters.text, 'KÜTÜPHANE');
+      assert.ok(sign.y > fascia.under && sign.y + sign.letters.high < fascia.under + fascia.thick);
+      assert.ok(Math.abs(sign.places[0][1] - crossing.from[1] - crossing.wide / 2) < 0.005);
+    }
     if (plan === b) {
       assert.equal(building.rooms.filter(room => /^group\d+$/.test(room.name)).length, 13);
       assert.equal(building.rooms.filter(room => /^video\d+$/.test(room.name)).length, 4);
@@ -73,4 +85,20 @@ test('the side ramp from the walk under the bridge and the eight south steps joi
     }
   }
   assert.deepEqual(faults, []);
+});
+
+test('the map and Turkish and English searches lead to the same approach beneath the bridge', () => {
+  const entrance = places.find(place => place.approach?.name === 'library-door'),
+    index = createWorldSearchIndex(places.map(place => ({ ...place, id: place.name, spots: [place] }))),
+    door = doorsOut(a, { houses: plans }).find(way => Math.hypot(way.x - entrance.x, way.z - entrance.z) < 0.1);
+  assert.ok(door);
+  assert.equal(
+    entrance.approach,
+    views.find(view => view.name === 'library-door'),
+  );
+  const { eye, look } = entrance.approach;
+  assert.ok(Math.hypot(eye[0] - door.x, eye[2] - door.z) < 10);
+  assert.ok(Math.hypot(look[0] - door.x, look[2] - door.z) < 1);
+  for (const word of ['Library', 'Bilkent Library', 'Kütüphane', 'kutuphane girisi'])
+    assert.equal(index.search(word).matches[0].id, entrance.name, word);
 });

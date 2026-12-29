@@ -12,6 +12,7 @@ import law, { around as garden } from '../buildings/b.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
+import { libraryPlan } from '../library.js';
 import { spots, views } from '../place.js';
 import { treePlaces } from '../planting.js';
 import { BOWL } from '../square.js';
@@ -147,10 +148,10 @@ const put = placesOf(law),
     },
   );
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
-  benchStays = within =>
-    BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
-      busy: isIn(HEART, x, z) ? 6 : 2,
+  benchStays = (within, name) =>
+    BENCHES.filter(({ x, z, area }) => (area ? area === name : isIn(within, x, z))).map(({ x, z, looks, area }) => ({
+      ...onBench({ x, z, yaw: looks, at: area ? { read: 4, phone: 2, write: 1 } : ON_A_BENCH, count: area ? 1 : 2, minutes: [5, 24] }),
+      busy: area ? 60 : isIn(HEART, x, z) ? 6 : 2,
     }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
@@ -237,7 +238,15 @@ function lawnStays(lawns, trees, groundAt) {
  */
 export function campusOutdoors(groundAt, shuttle) {
   const [eyeX, , eyeZ] = views[0].eye,
+    library = placesOf(libraryPlan),
+    [talkX, talkZ] = library(-2, 8.1),
+    [doorX, , doorZ] = views.find(view => view.name === 'library-door').eye,
     kept = [
+      { x: doorX, z: doorZ, r: 1 },
+      ...[-0.27, 4.47].map(at => {
+        const [x, z] = library(-1.18, at);
+        return { x, z, r: 0.55 };
+      }),
       ...Object.values(spots).map(({ x, z, free }) => ({ x, z, r: free + 0.3 })),
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
@@ -252,7 +261,10 @@ export function campusOutdoors(groundAt, shuttle) {
       doors: isSquare ? [...doors, boarding, alighting] : doors,
       stays: [
         ...(isSquare ? UNDER_PARASOLS : []),
-        ...benchStays(within),
+        ...benchStays(within, name),
+        ...(name === 'library green'
+          ? [ringOf({ x: talkX, z: talkZ, count: 2, wide: 0.55, turn: libraryPlan.turn, rest: 'talk', minutes: [4, 12], busy: 60 })]
+          : []),
         ...flightStays(within, groundAt),
         ...ringStays(rings),
         ...withHim(within),

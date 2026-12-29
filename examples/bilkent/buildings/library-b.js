@@ -96,6 +96,36 @@ const media = {
 };
 const north = ['early', 'general', 'art', 'humanities'];
 const south = ['reserve', 'studyHall', 'artStudy'];
+// The side of the reserve hall is inferred. Its low oak counter meets the wall by the stacks.
+const WEST = -Math.PI / 2;
+const reserveDesk = {
+  things: [
+    { thing: 'receptionDesk', wide: 3.6, high: 1.1, color: 0xbd8856, every: 1.8, places: [[19.6, 20.88, WEST]] },
+    { thing: 'swivelChair', places: [[20.55, 20.23, WEST]] },
+    {
+      thing: 'bookStack',
+      wide: 3.6,
+      places: [
+        [22.3, 20.88, WEST],
+        [24.4, 20.88, WEST],
+      ],
+    },
+    {
+      thing: 'roomSign',
+      plate: { wide: 0.48, high: 0.19, from: 0.9, color: 0x452820, second: 0x452820 },
+      name: { text: 'YÜKSEK SESLE\nKONUŞMAYINIZ', high: 0.026, color: 0xfff7ef },
+      under: { text: 'SILENCE IS GOLDEN', high: 0.019 },
+      places: [[19.199, 21.16, WEST]],
+    },
+    {
+      thing: 'roomSign',
+      plate: { wide: 1, high: 0.22, from: 2.92, thick: 0.045, color: 0x725044, band: 0 },
+      name: { text: 'Reserve', high: 0.087, color: 0xfff7ef },
+      under: { text: '' },
+      places: [[19.61, 22.18, WEST]],
+    },
+  ],
+};
 const sideRooms = ['store', 'office', 'office', 'cafe'];
 const west = i => ({
   cut: 'z',
@@ -147,7 +177,7 @@ const floor = i => ({
             },
           ],
         },
-        i === 3 ? media : reading(south[i], 'foyer'),
+        i === 3 ? media : reading(south[i], 'foyer', i === 0 ? reserveDesk : undefined),
       ],
     },
   ],

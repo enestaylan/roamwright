@@ -46,7 +46,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'library', view: 'library-door', at: [46, -118] },
+    ...{ slug: 'library', view: 'library-door', at: [45.4, -128] },
     name: 'Bilkent Library',
     native: 'Kütüphane',
     title: 'Bilkent University Library in 3D, main campus',
@@ -55,7 +55,7 @@ const PLACES = [
     text: [
       'The library is two buildings with a street of stairs between them. A Block, the older one, has a round drum of four stacked galleries and square corner towers; B Block beside it is lower, with walls folded like a screen on its south side.',
       'A glazed bridge on white ribs joins the two above the passage, and under it a curved wall of small wooden panes holds the main door. The passage steps down to the north in short flights with long landings between them, with benches under the vault.',
-      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. In the 3D campus you arrive on the paved forecourt with both buildings before you, and can walk or fly round them.',
+      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. Follow the passage to the oak doors under the bridge. Step into the entrance hall and go up one floor to cross to B Block.',
     ],
   },
   {

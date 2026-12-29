@@ -6,6 +6,7 @@
 import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
 import { SCHOOL_DOORS } from 'roamwright/geometry/premises/school-dressing.js';
 
+import { placesOf } from 'roamwright/motion/towns/people-indoors.js';
 import { HOUSES } from './data/houses.js';
 
 const OAK = 0x482f1f;
@@ -52,6 +53,13 @@ export const crossing = {
   frame: 0xe4e3df,
   vault: { rise: 1.45, every: 1.45, rib: 0.075, bars: 4 },
 };
+
+const put = placesOf(libraryPlan);
+/** Seats along the east wall, facing the entrance. */
+export const libraryBenches = [-2.3, 6.8].map(z => {
+  const [east, south] = put(3.05, z);
+  return { x: east, z: south, looks: libraryPlan.turn - Math.PI / 2, area: 'library green' };
+});
 
 /** The doors at the ends of the covered walk, with the broad glazed leaves of the study halls. */
 export const passage = { wide: 1.8, high: 2.28, leaves: 2, look: { of: 'wood', color: OAK, panes: [1, 3] }, name: 'bridge' };

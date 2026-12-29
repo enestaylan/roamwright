@@ -8,6 +8,7 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
+import { libraryBenches } from './library.js';
 import { BOOMS, LOT_LAMPS } from './roads.js';
 import { STATUE } from './square.js';
 import { buildStops } from './stops.js';
@@ -72,10 +73,12 @@ const POOL = [-30.5, 38];
 const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, z, POOL) : { ax: 1, az: 0 });
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
-  const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
-  return { x, z, looks: isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2 };
-});
+export const BENCHES = readMapLine(POINTS.benches)
+  .map(([x, z]) => {
+    const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
+    return { x, z, looks: isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2 };
+  })
+  .concat(libraryBenches);
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore

@@ -16,7 +16,7 @@ export const views = [
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-24.2, 1.5, 28.2], look: [-30.2, 2.3, 26.8], hour: 9.5 },
-  { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
+  { name: 'library-door', eye: [44.09, 1.7, -120.01], look: [45.92, 3.1, -127.76], hour: 9.5 },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
   { name: 'economics', eye: [0, 1.7, 121.7], look: [21, 6.8, 116], hour: 15 },
@@ -100,5 +100,15 @@ export const places = [
   { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
   { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
   { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+  {
+    name: 'Library entrance · Kütüphane',
+    aliases: ['Library', 'Bilkent Library', 'Main Library', 'Kütüphane', 'Kütüphane girişi'],
+    x: 45.4,
+    z: -128,
+    reach: 3,
+    kind: 'landmark',
+    approach: views.find(view => view.name === 'library-door'),
+    desc: 'Enter A Block through the oak doors under the glazed bridge. The bridge leads to B Block from the floor above.',
+  },
   ...buildings,
 ];
