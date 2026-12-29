@@ -119,7 +119,11 @@ const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
-    areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    areas: [
+      ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+      // The verge is worn to earth under the ash trees behind the uphill stop.
+      { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
+    ],
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
@@ -193,13 +197,15 @@ export function campusGround(plans) {
     asphalt = sheet.flatMap(({ lot, points }) =>
       lot === undefined || lot >= PARKING.length ? [] : [{ ...ASPHALT, colour: 0xa6a49b, seed: 0, points, edge: false }],
     ),
-    ways = paths.map(({ line, width, surface }) => ({
-      ...(line.every(([, , z]) => z < NORTH) ? SLABS : PANELS),
-      ...STONES[surface],
-      line: flat(line),
-      width,
-      edge: { width: 0.1, colour: 0x8d8981 },
-    })),
+    ways = paths
+      .filter(path => !path.gradeOnly)
+      .map(({ line, width, surface }) => ({
+        ...(line.every(([, , z]) => z < NORTH) ? SLABS : PANELS),
+        ...STONES[surface],
+        line: flat(line),
+        width,
+        edge: { width: 0.1, colour: 0x8d8981 },
+      })),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
     // Both grids take the same strips across the north edge, including any stripe that straddles it.
@@ -221,7 +227,7 @@ export function campusGround(plans) {
       ...each(BEDS, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...walks.filter(onCampus),
-      ...shelterPads(laid),
+      ...shelterPads(laid, LAWN),
       ...asphalt, // and with it the roads, over all that is told before them
       ...pavement.filter(onCampus),
       ...onRoads(),

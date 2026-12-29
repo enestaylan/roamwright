@@ -113,9 +113,9 @@ function uprights({ long, frosted }) {
 
 // The sheet scatters the light from the ground below and the shade behind the shelter.
 // Vary it continuously over the sheet, without a second view or a transparent draw.
-function screen(faces, colour, sill, top, a, b) {
-  const dx = b[0] - a[0],
-    dz = b[1] - a[1],
+function screen(faces, colour, sill, top, start, end) {
+  const dx = end[0] - start[0],
+    dz = end[1] - start[1],
     width = Math.hypot(dx, dz),
     bands = [
       [sill, 0.8],
@@ -136,7 +136,7 @@ function screen(faces, colour, sill, top, a, b) {
           colour.map(c => c * share),
           0.22,
         );
-        for (const [x, z] of side > 0 ? [b, a] : [a, b])
+        for (const [x, z] of side > 0 ? [end, start] : [start, end])
           faces.corner(corner++, faces.point(x + nx * 0.009, y, z + nz * 0.009), normal, [x + z, y], [0, 1]);
       }
     }
@@ -325,10 +325,16 @@ function footprint({ x, z, ax, az, nx, nz }, left, right, back, front) {
  * @param {number} [options.apron=0.5] Level metres in front of and behind the shelter.
  * @param {number} [options.approach=1.5] Metres from the front of the slab to the unaltered pavement, zero for a bare step.
  * @param {object} [options.paving] Surface, colour and wear of the graded strips. Defaults to the concrete of the slab.
+ * @param {object} [options.verge] Surface at the ends of the slab, up to the start of the approach. Defaults to the paving.
  * @param {number} [options.sides=0] Metres to grade out at either end. Leave at zero for adjoining shelters.
  * @returns {object[]} Areas for `layGround`. The first is the slab, with the height `y` at which to place the frame.
  */
-export function stopPaving(frame, form, heightAt, { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, sides = 0, paving = PAD } = {}) {
+export function stopPaving(
+  frame,
+  form,
+  heightAt,
+  { ends = [0.55, 0.55], apron = 0.5, approach = 1.5, sides = 0, paving = PAD, verge = paving } = {},
+) {
   const { long, deep } = { ...STOP_FORM, ...form },
     left = -long / 2 - ends[0],
     right = long / 2 + ends[1],
@@ -341,20 +347,27 @@ export function stopPaving(frame, form, heightAt, { ends = [0.55, 0.55], apron =
   // Mitre the corners so both slopes reach the same height on their common diagonal.
   // Narrow courses keep the triangles close to the walking height even on a coarse grid.
   const count = Math.ceil(Math.max(approach, sides) / 0.4);
-  function grade(a, b, dx, dz) {
+  function grade(a, b, dx, dz, material) {
     const across = (index, t) => points[index].map((v, i) => v + (outer[index][i] - v) * t),
       origin = points[a],
       meet = [...origin, origin[0] + dx, origin[1] + dz];
     for (let i = 0; i < count; i++) {
       const from = i / count,
         to = (i + 1) / count;
-      areas.push({ ...paving, y, meet, points: [across(a, from), across(b, from), across(b, to), across(a, to)] });
+      // Keep the full width of the walk past the shelter. Only the rectangle beside the slab belongs to the verge.
+      if (material !== paving && approach > 0) {
+        const front = t => [points[b][0] + dx * t, points[b][1] + dz * t],
+          cut = [front(from), front(to)],
+          corner = [cut[0], across(b, from), across(b, to), cut[1]];
+        areas.push({ ...material, y, meet, points: [across(a, from), ...cut, across(a, to)] });
+        areas.push({ ...paving, y, meet, points: i ? corner : corner.slice(1) });
+      } else areas.push({ ...material, y, meet, points: [across(a, from), across(b, from), across(b, to), across(a, to)] });
     }
   }
-  if (approach > 0) grade(2, 3, frame.nx * approach, frame.nz * approach);
+  if (approach > 0) grade(2, 3, frame.nx * approach, frame.nz * approach, paving);
   if (sides > 0) {
-    grade(0, 3, -frame.ax * sides, -frame.az * sides);
-    grade(1, 2, frame.ax * sides, frame.az * sides);
+    grade(0, 3, -frame.ax * sides, -frame.az * sides, verge);
+    grade(1, 2, frame.ax * sides, frame.az * sides, verge);
   }
   return areas;
 }
