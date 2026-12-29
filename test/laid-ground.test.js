@@ -10,7 +10,7 @@ import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
-import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
+import { convexParts, cutBy, squaresUnder, wayGround } from '../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 import { FORMS } from './laid-ground.js';
@@ -443,4 +443,18 @@ test('a road that continues in smaller squares outside a town joins at their act
     for (const z of [-13, -12, -11, -10, -9]) near(land.heightAt(x, z), land.heightAt(x + Math.sign(x) * 1e-6, z));
     near(land.heightAt(x, -12), 0.003 * (32 ** 2 + 12 ** 2) - 0.13);
   }
+});
+
+test('a part is filed in every square it reaches into, and a long one aslant not in all beside it', () => {
+  const squaresOf = part => {
+    const found = [];
+    squaresUnder(part, 8, (i, j) => found.push(`${i},${j}`));
+    return found.sort();
+  };
+  assert.deepEqual(squaresOf([[1, 1], [1, 2], [2, 2], [2, 1]]), ['0,0']); // prettier-ignore
+  assert.deepEqual(squaresOf([[7, 1], [7, 2], [8, 2], [8, 1]]), ['0,0', '1,0'], 'up to a line is on both sides of it'); // prettier-ignore
+  const way = [[0.5, 0], [0, 0.5], [79.5, 80], [80, 79.5]], // prettier-ignore
+    squares = new Set(squaresOf(way));
+  assert.ok(squares.size < 40, `${squares.size} squares of the 100 of its box`);
+  for (let u = 0.01; u < 80; u += 0.37) assert.ok(squares.has(`${Math.floor(u / 8)},${Math.floor(u / 8)}`));
 });

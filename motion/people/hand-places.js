@@ -161,20 +161,22 @@ export function rowsOf(
           from,
         ),
       );
-  return Object.fromEntries(
-    names.map(name => {
-      const isCup = /cup|sip/.test(name),
-        key = isCup ? `${name} ${thick}` : name;
-      if (!kept.has(key))
-        kept.set(
-          key,
-          TELLS[name]
-            ? { ready: reach(TELLS[name].ready), stroke: reach(TELLS[name].stroke) }
-            : name === 'sip'
-              ? [-1, 1].map(side => drinking({ breadth, lips, rim }, side, thick))
-              : reach(PLACES[name]({ breadth, eyes, hip }), isCup ? thick : undefined),
-        );
-      return [name, kept.get(key)];
-    }),
-  );
+  function rowOf(name) {
+    const isCup = /cup|sip/.test(name),
+      key = isCup ? `${name} ${thick}` : name;
+    if (!kept.has(key))
+      kept.set(
+        key,
+        TELLS[name]
+          ? { ready: reach(TELLS[name].ready), stroke: reach(TELLS[name].stroke) }
+          : name === 'sip'
+            ? [-1, 1].map(side => drinking({ breadth, lips, rim }, side, thick))
+            : reach(PLACES[name]({ breadth, eyes, hip }), isCup ? thick : undefined),
+      );
+    return kept.get(key);
+  }
+  // each is worked out when a hand first goes there: all of them for a few who talk held a frame for a tenth of a second
+  const rows = {};
+  for (const name of names) Object.defineProperty(rows, name, { get: () => rowOf(name), enumerable: true });
+  return rows;
 }

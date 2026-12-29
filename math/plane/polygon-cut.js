@@ -209,6 +209,38 @@ export function clipTo(points, by) {
 const MIDDLE = 0.4871; // of a square, where its row is crossed: beside the round numbers that corners like to lie on
 
 /**
+ * The squares of a grid that a convex outline reaches into, and none of the others of the box round it: a long one that lies aslant is
+ * then filed where it is, and not in all the land beside it. Of one that ends on a line between two squares both are given.
+ *
+ * @param {number[][]} part Convex, `[x, z]` to each point.
+ * @param {number} size The side of a square, metres.
+ * @param {(i: number, j: number) => void} give Told each square by its number along x and along z.
+ */
+export function squaresUnder(part, size, give) {
+  let [x0, x1] = [Infinity, -Infinity];
+  for (const [x] of part) {
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+  }
+  const last = Math.floor((x1 + SAME) / size);
+  for (let i = Math.floor((x0 - SAME) / size); i <= last; i++) {
+    const [left, right] = [i * size - SAME, (i + 1) * size + SAME];
+    let [z0, z1] = [Infinity, -Infinity];
+    for (let k = 0, before = part.length - 1; k < part.length; before = k++) {
+      const [ax, az] = part[before],
+        [bx, bz] = part[k];
+      if (Math.max(ax, bx) < left || Math.min(ax, bx) > right) continue;
+      const steep = bx === ax ? 0 : (bz - az) / (bx - ax),
+        from = ax < left ? az + (left - ax) * steep : ax > right ? az + (right - ax) * steep : az,
+        to = bx < left ? az + (left - ax) * steep : bx > right ? az + (right - ax) * steep : bz;
+      z0 = Math.min(z0, from, to);
+      z1 = Math.max(z1, from, to);
+    }
+    for (let j = Math.floor((z0 - SAME) / size), end = Math.floor((z1 + SAME) / size); j <= end; j++) give(i, j);
+  }
+}
+
+/**
  * What closed lines go round, asked square by square, and cut only where it is asked for: a net of roads of a whole town costs no more than what one looks at.
  *
  * @param {number[][][]} loops Closed lines that do not cross; what is covered lies to the left of each, so that a hole runs the other way round.
