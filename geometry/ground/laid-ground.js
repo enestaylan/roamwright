@@ -244,7 +244,8 @@ export function layGround({
   );
   for (const flight of stairs) {
     file(pieces, flight.outline, { area: flight });
-    for (const { outline, topAt } of flight.walls) file(rims, outline, { topAt });
+    for (const { outline, topAt } of flight.walls)
+      file(rims, outline, { topAt: (x, z) => Math.max(topAt(x, z), heightOf(areaAt(x, z), x, z)) });
   }
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
@@ -440,7 +441,7 @@ export function layGround({
     for (const each of left) laid.push({ part: each, area: held.get(group) ?? null });
   }
   // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
-  // but for the sides where a wall of its own stands.
+  // and a bank can still stand above its cheek. Close just the part the cheek leaves exposed.
   const pits = [
     ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
     ...stairs.map(({ outline, stepAt, walls, surface = 'granite', colour, wear }) => ({
@@ -453,17 +454,26 @@ export function layGround({
         const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
           { frame, length } = wallFrame(from, to, 0),
           beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
+          beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE],
+          cheek = walls.find(({ outline: wall }) => insidePolygon(wall, ...beyond)),
           topAt = u => beside(heightAt, u, -BESIDE),
-          footAt = u => beside(floorAt, u, BESIDE),
+          footAt = u => beside(cheek?.topAt ?? floorAt, u, BESIDE),
           stops = [0, ...crossings(from, to).filter(u => u > 0.01 && u < length - 0.01), length];
-        const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
-        if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
         faces.place(frame, OPEN_SKY);
         faces.use(SURFACE[surface], paint(faces, colour), wear);
         const dig = (u0, u1) => {
           const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
             [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
-          if (Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS && u1 - u0 > 0.02) {
+          let split = Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS;
+          if (cheek) {
+            // A cheek slopes continuously. Divide at bends or where the bank breaks through, not at each change in height.
+            const mid = (u0 + u1) / 2,
+              top = topAt(mid),
+              foot = footAt(mid);
+            if (Math.max(a - c, b - d, top - foot) < 1e-6) return;
+            split = Math.max(Math.abs(top - (a + b) / 2), Math.abs(foot - (c + d) / 2)) > 0.005;
+          }
+          if (split && u1 - u0 > 0.02) {
             // it may step between them: found by halves
             dig(u0, (u0 + u1) / 2);
             dig((u0 + u1) / 2, u1);

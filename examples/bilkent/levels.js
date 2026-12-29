@@ -195,7 +195,14 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     ),
     pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
-    steps = graded.filter(({ isFlight }) => isFlight).map(row => ({ ...row, line: movedOffRoads(row.line, isOnRoad) })),
+    // A landing shared with the next flight stays where it was surveyed if the treads still fit.
+    steps = graded
+      .filter(({ isFlight }) => isFlight)
+      .map(row => {
+        const rise = Math.abs(row.line.at(-1)[1] - row.line[0][1]),
+          run = Math.max(1, Math.round(rise / RISER)) * 0.32;
+        return { ...row, line: movedOffRoads(row.line, isOnRoad, 4, run) };
+      }),
     // a path to a door has steps where it is steep, and is a path between them
     legs = graded
       .filter(({ isDoors }) => isDoors)

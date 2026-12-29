@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { movedOffRoads } from '../geometry/ground/beside-roads.js';
 import { landingSlabs } from '../geometry/ground/fitted-ways.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { flightsAlong, flightsBeside, flightsRound, guardFlight, layFlight } from '../geometry/ground/outdoor-flight.js';
@@ -53,6 +54,8 @@ test('a level turn has a full landing between straight runs, including the outer
 });
 
 test('a stair between two roads fits both ends without losing risers', () => {
+  const line = [[0, 0, 0], [0, 1.2, 6]]; // prettier-ignore
+  assert.equal(movedOffRoads(line, (_x, z) => z > 4, 4, 3)[0][2], 0);
   const [fit] = flightsBeside([run], (_x, z) => z < 0.3 || z > 3.7, { most: 1, trim: true });
   assert.equal(fit.steps, run.steps);
   assert.ok(fit.from[1] >= 0.3 && fit.to[1] <= 3.7);
