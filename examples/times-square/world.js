@@ -34,7 +34,7 @@ const uniforms = cityUniforms(),
     parks: ({ kind }) => kind === 'street',
     habits: { plates: ['??? ####'], cabNumbers: true, dirt: 0.8 },
   },
-  PEOPLE = { characters, city: 'american', season: 'cold', quarter: 'shops', range: 420, away: 0.08 },
+  PEOPLE = { characters, city: 'american', season: 'cold', quarter: 'shops', headDistance: 10, range: 420, away: 0.08 },
   MAP_COLOURS = { low: [196, 194, 188], house: [142, 136, 130], street: '#fbfaf5', road: '#fbfaf5' };
 
 let square = null;

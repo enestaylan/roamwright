@@ -36,8 +36,7 @@ import { nextFrame } from '../../runtime/frames/frame-yield.js';
 import { createPool } from '../../runtime/workers/pool.js';
 import { herdWork } from '../animals/animal-herd-cast.js';
 import { createCityTraffic } from './city-traffic.js';
-import { createStreetLife } from '../towns/street-life.js';
-import { paintStreetPeople } from '../towns/street-people.js';
+import { createStreetLife, dressStreetLife } from '../towns/street-life.js';
 
 // What stands in for the workers of a world that has none: the page does each job itself.
 function pageAlone() {
@@ -56,9 +55,9 @@ function pageAlone() {
  * @param {object} [o.walkers] For `createOpenWalkers`, where people walk by `ways` of the place's own and not along the pavements of the plan. Nobody
  *   walks through a house unless it brings an `isFree`.
  * @param {object} [o.people] More for `createStreetLife`: how many, of what city and season, who else is met.
- * @returns {{ ready: Promise<void>, traffic: ReturnType<typeof createCityTraffic>, life: () => ?ReturnType<typeof createStreetLife>, update: (dt: number) => boolean, raised: () => number }}
+ * @returns {{ ready: Promise<void>, traffic: ReturnType<typeof createCityTraffic>, life: () => ?ReturnType<typeof createStreetLife>, update: (dt: number) => boolean, raised: () => { all: number, inSight: number } }}
  *   `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then.
- *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
+ *   `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`.
  */
 export function fillCityStreets({ world, city, quarter, traffic: driving = {}, walkers: open, people = {} }) {
   const { worldGroup: group, renderer, scene, camera, workers, sky, seed } = world,
@@ -81,7 +80,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
     return createOpenWalkers({ heightAt, seed, streets, isFree: (x, z) => houseAt(x, z) < 0, free: world.free, ...open });
   }
   async function begin() {
-    await Promise.all([traffic.ready, paintStreetPeople(pool)]);
+    await Promise.all([traffic.ready, dressStreetLife(pool, people)]);
     const { signals, traffic: driven, poseOf } = traffic;
     await nextFrame(); // the vehicles, who walks and what is seen of them, each in a frame of its own
     const walkers = open && openWalkers({ plan, signals, traffic: driven });
@@ -99,7 +98,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
   return {
     ...{ ready: begin(), traffic },
     life: () => life,
-    raised: () => life?.raised() ?? 0,
+    raised: () => life?.raised() ?? { all: 0, inSight: 0 },
     update(dt) {
       const night = air.isDark(),
         seconds = traffic.update(dt, night);

@@ -1381,6 +1381,24 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 
 **Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
+## The faces of one building out of a kit that holds a whole street
+
+`facesSince` of `geometry/builder/faces-since.js`. The faces that a building adds to a kit which many things share, for whoever wants that one alone: to stop a flyer by what is drawn, to weigh it, to draw it again apart.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
+import { facesSince } from 'roamwright/geometry/builder/faces-since.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() }),
+  kit = houses.kitNew(),
+  since = facesSince(kit);
+domedHall(houses.site(kit), { wide: 9 });
+since().length; // a list of corners for each stuff the hall is made of
+```
+
+**Gives back:** Asked later, a copy of the corners put in since, three numbers each and three to a face, for each stuff that has any: what `bakeSolidShell` (motion/solids/solid-shell.js) takes. Faces that share their corners (`triangles` of a builder) are left out.
+
 ## The grain and the marks of skin, one image for everybody
 
 `paintPersonTexturesBy` of `rendering/materials/person-textures.js`. The images every person's skin is drawn with (math/people/skin-textures.js), made once for the page and shared: by an application's workers where it offers them (`paintPersonTexturesBy`), else here on first use.

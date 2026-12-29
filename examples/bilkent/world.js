@@ -46,8 +46,9 @@ import { BAYS, strewnByRoads, takenAt } from './roads.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
+const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const ground = campusGround(plans),
-  light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
+  light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, ground.flights, light),
   outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
 
@@ -72,6 +73,12 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
+// No grass grows in a house.
+const boxes = outlines.map(points => {
+    const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
+    return { points, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  }),
+  isOutside = (x, z) => !boxes.some(({ points, x0, x1, z0, z1 }) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z));
 const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
@@ -92,7 +99,7 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
+    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && isOutside(x, z));
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   buildQuarters(outskirts, land.groundAt);
@@ -151,12 +158,12 @@ function build(world) {
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
-    trees.update();
+    trees.update((clock += seconds));
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
     drawn++;
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
-    cars.update(seconds, (clock += seconds), kit.uniforms.uNight.value > 0.5);
+    cars.update(seconds, clock, kit.uniforms.uNight.value > 0.5);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
 }
@@ -170,8 +177,10 @@ window.world = await createWorld({
     return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
   },
   map: drawMap,
+  grass: { clearAt: isOutside },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
-  sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT },
+  sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },
+  picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } },
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew

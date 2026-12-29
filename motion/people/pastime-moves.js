@@ -18,7 +18,7 @@ import { drawOf } from '../bodies/wander.js';
 /**
  * Brings an arm to a row of angles, some of the way.
  *
- * @param {object} arm One of a body's `left` and `right`. @param {number[]} row Of `reachTo` (arm-to-place.js).
+ * @param {object} arm One of a body's `left` and `right`: its `side` (1 or -1), and the bones `upper`, `fore` and `hand`. @param {number[]} row Of `reachTo` (arm-to-place.js).
  * @param {number} share How far, 0 to 1. @param {number} [sway=0] What the breath adds at the shoulder, radians.
  * @returns {void}
  */

@@ -166,7 +166,8 @@ const bloomCombineFragment = levelCount => {
 };
 
 // Bloom: what is brighter than BLOOM.threshold is blurred at five sizes, from half the frame down to a thirty-second, each level blurred
-// across and then down with a wider Gaussian (the same blur and weights as Three's UnrealBloomPass), and the final pass adds the five.
+// with a wider Gaussian (the same blur and weights as Three's UnrealBloomPass), the first across and then down, the smaller ones both ways at once; and the
+// final pass adds the five.
 // The first blur reads the scene itself and keeps only its bright part, so no half-size copy of the bright part is written first.
 /**
  * The bloom's defaults: its strength, the radius its five levels are weighted by, the luminance it begins at and the width of
@@ -202,17 +203,29 @@ const blurFragment = bloom => {
     for (int i = 1; i < ${BLUR_TAPS}; i++) { if (i >= uTaps) break; vec2 o = uStep * uOff[i]; s += (src(vUv + o) + src(vUv - o)) * uK[i]; ws += 2.0 * uK[i]; }
     gl_FragColor = vec4(s / ws, 1.0); }`;
 };
+/** The same blur across and down in one pass, for a picture that is small and holds the bright part alone. */
+const spreadFragment = ({ kernels }) => {
+  const taps = Math.max(...kernels);
+  return `/* glsl */ uniform sampler2D tSrc; uniform vec2 uStep; uniform float uK[${taps}], uOff[${taps}]; uniform int uTaps; varying vec2 vUv;
+  void main(){ float ws = 0.0; vec3 s = vec3(0.0);
+    for (int j = 1 - uTaps; j < uTaps; j++) for (int i = 1 - uTaps; i < uTaps; i++) {
+      ivec2 k = abs(ivec2(i, j)); float w = uK[k.x] * uK[k.y];
+      s += w * texture2D(tSrc, vUv + uStep * vec2(sign(ivec2(i, j))) * vec2(uOff[k.x], uOff[k.y])).rgb; ws += w; }
+    gl_FragColor = vec4(s / ws, 1.0); }`;
+};
 
 /**
  * The grade's defaults, which leave the picture as tone mapping made it: full saturation, no added contrast, no split tone and
  * no vignette. `saturation` (1 as it is, 0 grey) and `vignette` (how much the corners darken) start the grade's uniforms;
  * `contrast` is the share of an S-curve mixed in; the shadows are tinted by `shadowTint` and the lights by `lightTint`, mixed
- * by luminance up to `lightAt`; the vignette begins `vignetteFrom` of the way out and is stretched by `vignetteStretch`.
+ * by luminance up to `lightAt`; `open` is how many times over the deepest shade is lifted out of the film's dark foot, less the
+ * lighter it is, half as much at a luminance of some 0.03; 0 leaves its text out; the vignette begins `vignetteFrom` of the way out and is stretched by `vignetteStretch`.
  */
 const GRADE_LOOK = Object.freeze({
   saturation: 1,
   vignette: 0,
   contrast: 0,
+  open: 0,
   shadowTint: [1, 1, 1],
   lightTint: [1, 1, 1],
   lightAt: 0.75,
@@ -221,10 +234,11 @@ const GRADE_LOOK = Object.freeze({
 });
 // The grade after tone mapping: saturation, contrast, a split tone of shadows and lights, the vignette. Shared by the final
 // pass and the names drawn after it, so both are graded alike.
-const gradeGlsl = look => `/* glsl */ uniform float uVig, uSat;
+const OPEN_TO = 0.08; // the luminance at which a quarter of the lift is left
+const gradeGlsl = look => `/* glsl */ uniform float uVig, uSat;${look.open ? '\n  uniform float uOpen;' : ''}
   vec3 gradeTail(vec3 sceneColor, vec2 uv){
     float l = dot(sceneColor, vec3(0.2126, 0.7152, 0.0722));
-    sceneColor = mix(vec3(l), sceneColor, uSat);
+${look.open ? `    float foot = 1.0 + l / ${OPEN_TO}; float lift = 1.0 + uOpen / (foot * foot); sceneColor *= lift; l *= lift;\n` : ''}    sceneColor = mix(vec3(l), sceneColor, uSat);
     sceneColor = mix(sceneColor, sceneColor * sceneColor * (3.0 - 2.0 * sceneColor), ${glslFloat(look.contrast)});
     sceneColor *= mix(${glslVec3(look.shadowTint)}, ${glslVec3(look.lightTint)}, smoothstep(0.0, ${glslFloat(look.lightAt)}, l));
     vec2 q = uv - 0.5; return sceneColor * (1.0 - uVig * smoothstep(${glslFloat(look.vignetteFrom)}, 1.0, dot(q, q) * ${glslFloat(look.vignetteStretch)})); }`;
@@ -477,6 +491,7 @@ function postShaders({ bloom = {}, grade = {}, taa = {}, raySteps = 30 } = {}) {
     bloom: bloomFigures,
     look,
     BLUR_FS: blurFragment(bloomFigures),
+    SPREAD_FS: spreadFragment(bloomFigures),
     BLOOM_COMBINE_FS: bloomCombineFragment(bloomFigures.kernels.length),
     GRADE: gradeText,
     RAY_FS: raySteps === 30 ? RAY_FS : rayFragment(raySteps),

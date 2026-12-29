@@ -213,7 +213,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does.
 
 ## A crowd that stands before a sight in small parties, not in rows that all face it
 
@@ -247,7 +247,7 @@ crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
 
-**Gives back:** Crowd system handle with `crowds`, `near` (who walks near the lens, `createNearWalkers`), `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd system handle with `crowds`, `near` (who walks near the lens, `createNearWalkers`), `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
 ## A far shore or skyline of roofs, domes and towers
 
@@ -633,7 +633,7 @@ const groves = standGroves({
     { points: [[-400, 0], [-200, 0], [-200, 200], [-400, 200]], count: 120, kinds: ['fruitTree'] },
   ],
 });
-groves.update(); // each frame
+groves.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
@@ -704,7 +704,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -1093,7 +1093,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -2084,6 +2084,21 @@ meadow.update(); // each frame
 
 **Gives back:** `tuftPatch(home, ground, place, rings)`, which returns a patch. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js).
 
+## Grass on the lawns and in the woods of a square, a campus, a park or streets
+
+`createLaidCover` of `geometry/ground/laid-cover.js`. What grows on a land laid out in areas (`layGround`): the turf of its lawns, beds and woods, told as `createNaturalCover` tells an open country's, so that the same grass stands on both (`growGrass`). An area of `grass` is mown turf of its own colour, thicker or thinner by its `wear`; it is never even, but has dry places, trodden ones and bald ones; and it keeps off the stones of its edge.
+
+```js
+import { createLaidCover } from 'roamwright/geometry/ground/laid-cover.js';
+
+const lawn = { surface: 'grass', colour: 0x7f8649, wear: 0.4 },
+  cover = createLaidCover({ laidAt: x => (x > 0 ? lawn : { surface: 'asphalt', colour: 0x515255 }) });
+cover.at(5, 0, [])[3] < 0.3; // grass stands there
+cover.at(-5, 0, [])[3]; // 1: none
+```
+
+**Gives back:** `at` writes `[dry, damp, stony, worn]`, `worn` 1 where nothing grows; `colorAt` the turf's tone there, sRGB, 0 to 255; `grass`, the sward that grows there.
+
 ## Grass over the open country of a world that has no fields there
 
 `createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Four to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw, and `OPEN_GRASS.bunches`, the same on ground as `createNaturalCover` tells it, green where it is damp; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
@@ -2415,7 +2430,7 @@ await people.ready; // their bodies have come from the workers
 people.update(1 / 60, sky.env.lightDir); // each frame
 ```
 
-**Gives back:** `ready` is kept once they stand, those near only as their own bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
+**Gives back:** `raised`, how much of them stands, for the title of the world; `ready` is kept once they stand, those near only as their own bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
 
 ## People in a building's rooms, and a match in its hall
 
@@ -3599,7 +3614,7 @@ import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 
 const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });
-trees.update(); // each frame
+trees.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).

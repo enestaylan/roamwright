@@ -21,7 +21,6 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
-import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { shareTalk } from '../people/crowd-talk.js';
 import { layPlaces } from './place-layout.js';
@@ -150,7 +149,7 @@ export function createPlacePeople({
     _ahead = { x: 0, y: 0, z: 0 },
     footing = (x, z) => heightAt(x, z),
     steps = createFootSteps({ heightAt, figures, clear: layer.clear }),
-    { comesTo, restAt, settle, passTime, getUp } = createSettling({ figures, steps, heightAt, manners, random }),
+    { comesTo, restAt, settle, passTime, waitInLine, getUp } = createSettling({ figures, steps, heightAt, manners, random }),
     share = (table, at) => shareAt(table ?? 1, at);
   // (the first parties are the first to come out and the last to go in: whoever is told of is about whenever some are)
   wears.slice(0, parties.length).forEach((look, i) => (figures[parties[i].members[0].n].look = look));
@@ -422,26 +421,10 @@ export function createPlacePeople({
 
   // In a line: up to the next place as it comes free, and away once served.
   function wait(party, dt) {
-    const { goal } = party,
-      { line, waits, told } = goal;
-    let isServed = false;
-    for (const member of party.members) {
-      const figure = figures[member.n],
-        place = waits.indexOf(member),
-        spot = line[Math.min(place, line.length - 1)];
-      if (!steps.creep(figure, spot.x, spot.z, dt)) {
-        member.until = now + (told.serves ?? manners.queue.serves) * (0.6 + 0.8 * random());
-        figure.role = 'walk';
-        continue;
-      }
-      figure.speed = 0;
-      figure.yaw += clamp(wrapRadians(spot.yaw - figure.yaw), -2.4 * dt, 2.4 * dt);
-      figure.role = place > 0 && member.habit === 'phone' ? 'phone' : party.size > 1 && place > 0 ? 'talk' : 'wait';
-      if (place === 0 && now > member.until) isServed = true;
-    }
-    if (!isServed) return;
+    if (!waitInLine(party, { now, dt })) return;
+    const { waits } = party.goal;
     for (const member of party.members) waits.splice(waits.indexOf(member), 1);
-    party.at = goal;
+    party.at = party.goal;
     setOut(party, nextFor(party));
   }
 

@@ -31,7 +31,7 @@ const SEAT = 0.45, // metres that the hips of whoever sits are over their spot,
  *
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  * @param {{ x: number, z: number, yaw: number }} spot
- * @param {number[]} reach From how far behind it to how far before it, metres. @param {number} wide And to each side.
+ * @param {number[]} reach `from` how far behind it `to` how far before it, metres. @param {number} wide And to each side.
  * @returns {{ y: number, ahead: number, aside: number, off: number }} The plane's height at the spot, how much it rises a metre ahead of them and to their left (+x for yaw 0), and by how much the ground is off
  *   it at the most.
  */

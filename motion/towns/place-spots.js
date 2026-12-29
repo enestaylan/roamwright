@@ -145,7 +145,7 @@ export function doorInWall(outline, point) {
 /**
  * People who sit on the steps of a stair, at its sides, so that others go up and down in the middle. Told the flight as the ground is (`layGround`), they sit on the steps that are built.
  *
- * @param {import('../../geometry/ground/outdoor-flight.js').OutdoorFlight & { count: number, kept?: number, seed?: number }} o The flight, with its two heights, what a `Stay` has, and besides
+ * @param {import('../../geometry/ground/outdoor-flight.js').OutdoorFlight & { count: number, kept?: number, seed?: number }} o The flight, with its two heights, how it is made (`widthTo`, `landings`, `cheeks`, `thick`, `surface`, `colour`, `wear`), what a `Stay` has, and besides
  *   `count`, how many groups, of one to three side by side, `kept`, the share of its breadth kept free in the middle (0.45), and `seed`.
  * @returns {Stay[]} Fewer where there is no room for them.
  */

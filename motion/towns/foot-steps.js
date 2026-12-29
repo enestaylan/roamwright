@@ -30,7 +30,7 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
 /**
  * Has somebody who was moved go on over the ground: their height, and as many steps as the way takes, one to a stair.
  *
- * @param {object} figure One of a crowd, already at its new place: its `ground` and `travel` are set.
+ * @param {object} figure One of a crowd, already at its new place `ax`, `az`: its `ground` and `travel` are set.
  * @param {number} moved Metres they went.
  * @param {(x: number, z: number) => number} heightAt The ground's height, metres.
  * @returns {number} How steep it is to them, 0 to 0.5: uphill, or less of it down stairs.

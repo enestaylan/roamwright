@@ -23,7 +23,7 @@ import { flushCrowdBatch } from './crowd-skinning.js';
 import { createMassPacer } from './crowd-far-batches.js';
 import { crowdLens } from './crowd-levels.js';
 import { createLooksAhead } from './crowd-looks-ahead.js';
-import { createTierChoice, crowdView, farPoseRow, remoteEdge, riggedScaleAfter } from './crowd-tiers.js';
+import { LOOK_AHEAD, createTierChoice, crowdView, farPoseRow, remoteEdge, riggedScaleAfter } from './crowd-tiers.js';
 
 const MIDDLE = 0.92; // metres to the middle of a person of full size, about which it is looked for in the view
 const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
@@ -144,7 +144,7 @@ export function createCrowdUpdater({
   near = null,
 }) {
   const view = crowdView(),
-    batchOf = createTierChoice(batches, view);
+    batchOf = createTierChoice(batches, view, nearHeads);
   const minding = createCrowdMinding({ isBlocked }),
     { here } = minding;
   const hours = createHoursAway(getAwayShare);
@@ -192,7 +192,7 @@ export function createCrowdUpdater({
     view.dt = Math.min(0.1, Math.max(0, now - view.t));
     view.t = now;
     view.shadows = getShadowsEnabled();
-    view.posed = 0;
+    view.posed = view.met = view.awaited = 0;
     const lens = crowdLens(camera),
       maxRigged = getMaxRigged(),
       detailScale = Math.max(0.25, getDetailScale()) * (Number.isFinite(maxRigged) ? riggedScale : 1);
@@ -234,6 +234,17 @@ export function createCrowdUpdater({
     getPressed,
     getDetailScale,
   });
+  // whether one of a herd that is not raised yet belongs before the camera
+  const isBeastMissing = crowd =>
+    crowd.list.some(member => {
+      if (!followRoutine(member)) return false;
+      standOnGround(member, here, currentSpace);
+      const { x, y, z } = here;
+      return (
+        Math.hypot(x - camera.position.x, z - camera.position.z) < LOOK_AHEAD &&
+        visibility.inView(x, y + member.s, z, member.s, false, false, currentLight, currentWater)
+      );
+    });
   const followRoutine = member => routineAt(member, view.t, here, headAtHalt);
 
   function drawBeast(herd, member) {
@@ -444,7 +455,10 @@ export function createCrowdUpdater({
         crowd.lastDistance = distance;
         if (!inRegion) continue;
         crowd.herd = herds.raiseHerd(crowd);
-        if (!crowd.herd) continue;
+        if (!crowd.herd) {
+          if (isBeastMissing(crowd)) [view.met, view.awaited] = [view.met + 1, view.awaited + 1];
+          continue;
+        }
       }
       if (crowd.herd) herds.herdBegin(crowd.herd);
       if (!inRegion) {
@@ -523,5 +537,10 @@ export function createCrowdUpdater({
     batches.raiseWantedLook();
   }
 
-  return { orderLooksAround, updateCrowds };
+  return {
+    orderLooksAround,
+    updateCrowds,
+    /** The share of those near before the camera in the last frame who stood there as themselves, 0 to 1; 1 where nobody was. */
+    inSight: () => (view.met ? 1 - view.awaited / view.met : 1),
+  };
 }
