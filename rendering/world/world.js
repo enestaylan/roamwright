@@ -56,6 +56,7 @@ import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
 import { sendAheadForPeople, standWorldPeople } from './world-people.js';
+import { createWorldLevels } from './world-levels.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldProgress } from './world-progress.js';
 import { createWorldQuality } from './world-quality.js';
@@ -141,7 +142,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `took`, how many milliseconds
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told)` (`createWorldLevels`), `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -204,6 +205,8 @@ export async function createWorld(options = {}) {
   const progress = createWorldProgress({ steps, words: say, id, storage: host }),
     { begin, clock, tell } = progress;
   world.took = progress.took;
+  const levels = createWorldLevels();
+  world.followLevel = levels.follow;
   function enter() {
     hasEntered = true;
     drawn = 0;
@@ -383,6 +386,8 @@ export async function createWorld(options = {}) {
       sky,
       whole: !!openedByHand(id, { storage: host }),
     }));
+    if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
+    if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
     const quality = (world.quality = makes.quality({
       renderer,
       sky,
@@ -395,10 +400,8 @@ export async function createWorld(options = {}) {
         viewport.setShare(share);
         viewport.resize();
       },
-      onLevel(level) {
-        world.people?.follow?.(level);
-        world.grass?.follow?.(level);
-      },
+      onLevel: levels.tell,
+      idle: levels.idle,
     }));
     quality.start?.();
     undo.push(

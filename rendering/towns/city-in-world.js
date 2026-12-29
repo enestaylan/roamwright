@@ -80,7 +80,13 @@ export function standCityQuarter({
     mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
     drizzle = createLampDrizzle({ lamps: lampsOf(fittings.items), uniforms }),
     size = { width: 0, height: 0 };
-  let frame = 0;
+  let frame = 0,
+    isShining = false, // the road is wet enough to show the town again, seen from near it
+    mayMirror = true;
+  world.followLevel?.({ houses: true, mirror: () => isShining }, ({ reach = 1, mirror: may = true }) => {
+    view.setReach(reach);
+    mayMirror = may;
+  });
   drizzle.mesh.layers.set(RENDER_LAYERS.unmirrored);
   group.add(drizzle.mesh);
   camera.layers.enable(RENDER_LAYERS.unmirrored);
@@ -104,7 +110,8 @@ export function standCityQuarter({
         Object.assign(size, { width, height });
         const road = heightAt(x, z);
         uniforms.uPolish.value = polish * (1 - sky.env.day);
-        mirror.draw(road, Math.max(uniforms.uWet.value, uniforms.uPolish.value) > WET && y < road + MIRRORS_UNDER, frame++);
+        isShining = Math.max(uniforms.uWet.value, uniforms.uPolish.value) > WET && y < road + MIRRORS_UNDER;
+        mirror.draw(road, isShining && mayMirror, frame++);
       }
       return view.update(camera.position);
     },

@@ -109,7 +109,8 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {THREE.WebGLRenderer} o.renderer
  * @param {THREE.Camera} o.camera
  * @param {THREE.DirectionalLight} o.sun
- * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => number }} `walkers.on`
+ * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => number,
+ *   follow: (level: { crowd?: number, detail?: number }) => void }} `walkers.on`
  *   tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of
  *   their bodies is made and the card is ready for their heads and their dogs.
  *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
@@ -158,7 +159,9 @@ export function createStreetLife({
     dogsReady = !owners.length,
     clock = 0,
     frame = 0,
-    dark = false;
+    dark = false,
+    about = 1, // of the people, by the level of quality
+    fineness = 1;
   folk.name = 'Street life';
   group.add(folk);
 
@@ -186,6 +189,8 @@ export function createStreetLife({
       ...(getWind && { getWind }),
       ...(getRain && { getRain }),
       getCastWithin: () => casts,
+      getCrowdQuality: () => about,
+      getDetailScale: () => fineness,
       getAwayShare: () => (dark ? away : 0),
       isClockTurned: () => frame < 3,
       getVisitorSeen: isMet,
@@ -223,6 +228,9 @@ export function createStreetLife({
     folk,
     crowd,
     walkers,
+    follow({ crowd: share = 1, detail = 1 }) {
+      [about, fineness] = [share, detail];
+    },
     raised() {
       if (!variants) return 0;
       const parts = [folk.visible, dogsReady, crowd.heads?.ready ?? true, ...variants.map(variant => !variant || !!variant.lod)];

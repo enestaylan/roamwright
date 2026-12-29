@@ -67,7 +67,13 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
     { uniforms, glassUniforms, air } = city,
     drawn = { group, renderer, scene, camera, uniforms, pool, seed },
     traffic = createCityTraffic({ ...drawn, quarter, glassUniforms, ...driving });
-  let life = null;
+  let life = null,
+    level = {};
+  world.followLevel?.({ people: () => !!life, crowd: () => !!life }, now => {
+    level = now;
+    traffic.setReach(level.reach ?? 1);
+    life?.follow(level);
+  });
 
   function openWalkers(streets) {
     const houseAt = createOutlineField(houses.map(({ footprint }) => footprint));
@@ -85,6 +91,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
       ...(open && { walkers }),
       ...people,
     });
+    life.follow(level);
     traffic.walkers.on = life.walkers.on;
   }
   return {

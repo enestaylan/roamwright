@@ -121,6 +121,7 @@ async function build(world) {
   const { walls, glass, lit } = raiseTower(hill.heightAt),
     washed = createCityMaterial(uniforms, { floods: towerFloods(hill.heightAt) });
   group.add(cityMesh(walls, washed), cityMesh(glass, createCityGlass(glassUniforms)), cityMesh(strung, solid));
+  world.followLevel({ houses: true }, ({ reach }) => view.setReach(reach));
   const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, seed });
   lightStreets(uniforms, {
     items: quarter.fittings.items,

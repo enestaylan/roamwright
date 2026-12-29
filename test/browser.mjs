@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { changedFiles, pagesToRun } from './browser-reach.mjs';
+import { checkKeptQuality } from './kept-quality.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtures = [
@@ -225,6 +226,10 @@ try {
       console.log(example, 'rendered');
     },
   );
+  if (chosen.has('examples/small-place/index.html')) {
+    await checkKeptQuality(openPage, base + '/examples/small-place/index.html');
+    console.log('quality: Automatic, and a choice that is kept, OK');
+  }
 } finally {
   await browser?.close();
   site.kill();

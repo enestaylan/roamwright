@@ -55,7 +55,7 @@ export const WORLD_PARTS = Object.freeze({
   people: row('standWorldPeople', 'count', 'list', 'clothes', 'kind', 'clearAt', 'seed', 'crowds', 'createCrowds'),
   sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'sees', 'wind', 'palette', 'day', 'seed'),
   picture: row('createWorldPicture', 'light', 'grade', 'bloom', 'post'),
-  quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'idle', 'device', 'onChange'),
+  quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
   views: row('createNamedViews', 'views', 'address', 'drift', 'onView'),
   tells: row('createWorldTells', 'whatAt', 'looks', 'seconds', 'far'),

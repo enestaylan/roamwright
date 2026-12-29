@@ -1,0 +1,68 @@
+/**
+ * Measures what each step of the quality of an example world gains and what the eye loses by it (`tools/quality-table.cjs`), from the places the
+ * world itself offers, and writes the files `quality-<view>.<what>.json` and the stills beside them.
+ *
+ *   node scripts/world-table.mjs <world> [--out=table] [--phone] [--places=3] [--what=cost|loss] [--steps=a,b] [--rounds=2]
+ *   node tools/quality-table.cjs table > table.md    # all of them as one table
+ */
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const { runQualityTable } = createRequire(import.meta.url)('../tools/quality-table.cjs'),
+  argv = process.argv.slice(2),
+  flags = Object.fromEntries(argv.filter(word => word.startsWith('--')).map(word => word.slice(2).split('='))),
+  [name] = argv.filter(word => !word.startsWith('--')),
+  OUT = flags.out ?? 'table',
+  LOAD = 120000, // milliseconds a world may take to stand
+  SETTLE = 4000,
+  isPhone = 'phone' in flags,
+  SCREEN = isPhone
+    ? { viewport: { width: 932, height: 430 }, screen: { width: 932, height: 430 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+    : { viewport: { width: 3840, height: 2160 }, deviceScaleFactor: 1 };
+if (!name) throw new Error('world-table: name a world of examples/, as times-square');
+mkdirSync(OUT, { recursive: true });
+const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
+  cwd: fileURLToPath(new URL('../', import.meta.url)),
+  env: { ...process.env, SERVE_CERTIFICATE: '' },
+  stdio: ['ignore', 'pipe', 'ignore'],
+});
+let browser;
+try {
+  const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
+    address = `http://localhost:${startup.match(/ port (\d+)/)[1]}/examples/${name}/index.html`;
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
+    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+  });
+  const context = await browser.newContext(SCREEN);
+  let page = null;
+  async function open({ look }) {
+    await page?.close();
+    page = await context.newPage();
+    page.on('pageerror', error => console.log('page error:', error.message.slice(0, 300)));
+    await page.goto(address + look);
+    await page.waitForFunction(() => window.ROAMWRIGHT?.state.mode === 'play', null, { timeout: LOAD });
+    await page.waitForFunction(() => document.querySelector('canvas').dataset.settled !== 'false', null, { timeout: LOAD }).catch(() => {});
+    await page.evaluate(() => {
+      const { env, holdQuality, uncapFrames } = window.ROAMWRIGHT;
+      holdQuality(true);
+      uncapFrames();
+      if (env) env.flow = false;
+    });
+    await page.waitForTimeout(SETTLE);
+    return page;
+  }
+  const places = await (await open({ look: '' })).evaluate(() => (window.ROAMWRIGHT.world.views?.views ?? []).map(one => one.name)),
+    views = (places.length ? places : [null])
+      .slice(0, Number(flags.places ?? 3))
+      .map(at => ({ name: `${name} ${at ?? 'start'}`, look: at ? `#view=${at}` : '' }));
+  await runQualityTable({ OUT, contract: 'ROAMWRIGHT' }, { views, open, argv, ...(!isPhone && { blocks: 2, seen: 2560 }) });
+} finally {
+  await browser?.close();
+  site.kill();
+}

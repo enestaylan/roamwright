@@ -7,6 +7,6 @@ export { BY_HAND, CHOICES, LEVELS, createQualityStore, openedByHand, presetOf } 
 export { createQualityFit } from './quality-fit.js';
 export { offerFor } from './quality-offer.js';
 export { levelFaults } from './level-faults.js';
-export { joinLadders } from './joined-ladders.js';
 export { createLevelFigures, createQualityLadder } from './quality-ladder.js';
+export { createWholeLadder } from './whole-ladder.js';
 export { lowerQualityLevel, watchContextLost } from './context-lost.js';

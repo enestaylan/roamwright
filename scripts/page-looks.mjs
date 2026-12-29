@@ -63,7 +63,6 @@ try {
       window.heldUp = [];
       new PerformanceObserver(list => window.heldUp.push(...list.getEntries())).observe({ type: 'long-animation-frame', buffered: true });
     });
-  await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
   const stands = () =>
     page
       .waitForFunction(

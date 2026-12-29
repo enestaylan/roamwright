@@ -25,14 +25,14 @@ const SIDES = ['card', 'script'];
  *
  * @param {Record<string, object>} presets The figures of each preset, by name.
  * @param {ReturnType<typeof createQualityLadder> | null} [ladder] None on a device that has the presets alone.
- * @param {(figures: object) => object} [also] More that follows from a ladder's figures.
+ * @param {(figures: object, level: string) => object} [also] More that follows from a ladder's figures at a level.
  * @returns {(level: string) => object} The same object at every ask.
  */
 export function createLevelFigures(presets, ladder, also = () => ({})) {
   const levels = new Map(Object.entries(presets));
   for (const level of ladder?.names ?? []) {
     const figures = ladder.figuresOf(level);
-    if (!levels.has(level)) levels.set(level, { ...presets[presetOf(level)], ...figures, ...also(figures) });
+    if (!levels.has(level)) levels.set(level, { ...presets[presetOf(level)], ...figures, ...also(figures, level) });
   }
   return level => levels.get(level);
 }
@@ -66,6 +66,7 @@ export function createLevelFigures(presets, ladder, also = () => ({})) {
  *   setting, the fullest first. `down`: for each step from one setting to the next, the milliseconds of the card and of the script it
  *   gains, the megabytes it frees and what the eye loses by it. `words`: the step's name to a visitor.
  * @param {Record<string, number>} [options.from={}] The setting of each step at the lower preset; a step not named has its least there.
+ * @param {Record<string, number>} [options.to={}] The setting of each step at the upper preset; a step not named has its fullest there.
  * @param {{ card: number, script: number }} [options.frame] What a frame costs at the lower preset, on the device `down` was measured on.
  *   Without it nothing is reckoned beforehand, and levels are tried one by one.
  * @param {string[]} [options.order=[]] Steps to give back first, by name, whatever was measured; the rest follow by worth.
@@ -84,6 +85,7 @@ export function createLevelFigures(presets, ladder, also = () => ({})) {
 export function createQualityLadder({
   steps,
   from = {},
+  to = {},
   frame,
   order = [],
   pin = {},
@@ -102,10 +104,11 @@ export function createQualityLadder({
     return place;
   }
   check(from);
+  check(to);
   check(pin);
   check(Object.fromEntries(order.map(name => [name, 0])));
   const bottom = steps.map(({ name, settings }) => pin[name] ?? from[name] ?? settings.length - 1),
-    top = steps.map(({ name }) => pin[name] ?? 0),
+    top = steps.map(({ name }) => pin[name] ?? to[name] ?? 0),
     places = new Map([
       [preset, bottom],
       [upper, top],
