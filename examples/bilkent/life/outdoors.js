@@ -4,6 +4,7 @@
  * @module
  */
 import { layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
@@ -197,9 +198,10 @@ const beforeViews = views.map(view => keptBefore(view, { ...view.free, seconds: 
   isInView = (x, z) => beforeViews.some(view => view.holds(x, z)),
   outOfViews = stays => stays.filter(({ spots: taken }) => !taken.some(({ x, z }) => isInView(x, z)));
 // Nor does anybody where a tree, a hedge or a lamp stands: each has room for half a body about it.
-const clearOf = (standing, stays) =>
+const clearOf = (stands, stays) =>
   outOfViews(stays).filter(
-    ({ spots: taken }) => !taken.some(spot => standing.some(({ x, z, r }) => Math.hypot(x - spot.x, z - spot.z) < r - 0.25)),
+    ({ spots: taken }) =>
+      !taken.some(spot => stands.some(spot.x, spot.z, 0, ({ x, z, r }) => Math.hypot(x - spot.x, z - spot.z) < r - 0.25, true)),
   );
 const toLine = (line, x, z) =>
   line.slice(1).reduce((least, [bx, bz], i) => {
@@ -277,6 +279,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
     bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
+    stands = new PointBuckets(standing, 4, ({ r }) => r),
     [boarding, alighting] = shuttle.doors;
   const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, day, doors: ofHouses = [] }, i) => {
     const own = waysWithin(within),
@@ -288,7 +291,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       stays: [
         // (the benches of the staff's streets are among what stands there)
         ...outOfViews(staysOn(quarterBenches, within, groundAt)),
-        ...clearOf(standing, [
+        ...clearOf(stands, [
           ...staysOn(BENCHES, within, groundAt),
           ...flightStays(within, flights),
           ...ringStays(rings),
