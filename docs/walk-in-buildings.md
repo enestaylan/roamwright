@@ -95,6 +95,8 @@ const people = {
 | `stands`  | places on their feet in place of seats, `[[x, z, yaw], ...]` in the plan's metres: before a shelf, behind a till; `rest` says how, `wait`, `phone` or `talk` | seats                 |
 | `aisles`  | lines `[[x, z], ...]` one walks along between what stands in the room                                                                                        | down its middle       |
 
+People go only where a way leads them, along the corridors and through the rooms that have a row. A room whose ways hang together with no other stays empty: give a stair hall or a gallery before it a row too, and to a café with nothing but a door of its own an `aisle` that goes out by one door and in by the other.
+
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
 ## A hall of shops
@@ -453,6 +455,7 @@ Lamps of a room are its own: `lamps: { every: 5, power: 0.7 }` leaves shade betw
 - Rooms are built one at a time as somebody comes within 55 metres (`reach.builds`): first those that are seen, then those beside them. The walls stand in one frame, the furniture comes a thing at a time in the next ones, and then the light of windows and lamps. Beyond 95 metres (`reach.forgets`) they are let go.
 - What stands round a building is drawn from the first; its canopies, letters and lamps are built within 160 metres (`reach.around`) and stay.
 - Each frame draws only the rooms that can be seen: from the room the eye is in, on through every doorway, window, stairwell and open or glazed side, each time by what is left of the picture. A shut door of wood hides what is behind it.
+- Of a room's things only the pieces that the sun or the moon reaches through a window, an open side, a door or a roof light are drawn into its shadow (`rendering/premises/sunlit-things.js`): tell `update` where it stands (`lightDir`; a world does). Of the 500,000 triangles of a refectory at noon that is 17,000.
 - `building.told` says how many rooms are drawn (`seen`), how many are kept (`built`), and how many had to be built in the very frame that showed them (`shells`), which happens only to one who is set down indoors.
 
 What it costs, measured on the three buildings of the page on a Mac:
