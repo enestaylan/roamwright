@@ -219,16 +219,21 @@ test('the houses before the camera are made first, and are told of by themselves
     view = createCityQuarterView({
       ...{ Batch, camera, now: () => seconds, group: new THREE.Group(), uniforms, glassUniforms: cityGlassUniforms(uniforms, null) },
       quarter: { ...quarter, houses: quarter.houses.slice(0, 60), pieces: [], landmarks: [] },
+      makeHouse: (spec, level) => (made++, buildHouse(spec, { level })),
     });
   const [first] = quarter.houses;
   camera.position.set(first.x, 1.7, first.z + 40);
   let hasAllInSight = false,
+    made = 0,
     seconds = 0;
-  for (let frame = 0; frame < 900; frame++) {
+  for (let frame = 1; frame < 900; frame++) {
     seconds += 0.1;
     const isWhole = view.update(camera.position, 0),
       { all, inSight } = view.raised();
-    if (inSight === 1 && all < 1) hasAllInSight = true;
+    if (inSight === 1 && all < 1 && !hasAllInSight) {
+      hasAllInSight = true;
+      assert.equal(frame, made, 'one was made a frame, and none was waited for while it dissolved');
+    }
     if (isWhole) break;
   }
   assert.ok(hasAllInSight, 'what is in sight stands before the rest does');

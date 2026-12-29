@@ -8,7 +8,7 @@
  * @module
  */
 const COST = 0.25, // a body is a quarter of an ordinary job (runtime/workers/pool.js, run): it goes to a worker with little to do, past the long jobs
-  LOOK_COST = 1; // a crowd's look, three bodies welded for the crowds, is four or five times a body's work
+  LOOK_COST = 3; // a crowd's look, three bodies welded for the crowds, is three ordinary jobs: what comes meanwhile goes to a worker that makes none
 /** The bodies an order may ask for: the far one (lod 1). */
 const FAR_BODY = [1];
 /** The bodies an order may ask for: the near one (lod 0). */

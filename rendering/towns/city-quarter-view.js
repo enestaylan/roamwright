@@ -41,6 +41,7 @@ const STREAMED = 8 << 20, // bytes a frame may copy on the card to make its buff
 
 const BEHIND = 1000; // metres farther off a house counts that is not before the camera, when it is asked which is made next
 const { front: _, shop: __, ...WINDOWS } = ROOM; // what lies behind a pane near by that is no shop's
+const OPENING = 1 / 30; // seconds of a frame that it may take until the first view stands: only a loading bar moves then
 const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
 
 /**
@@ -148,7 +149,8 @@ export function createCityQuarterView({
     }),
     unmirrored = houseViews(RENDER_LAYERS.unmirrored),
     mirrored = houseViews(RENDER_LAYERS.mirrorOnly);
-  let scale = 1;
+  let scale = 1,
+    opened = !camera; // once all that stands before the camera at first is made: until then nothing dissolves, and more is made a frame
 
   // What is small is made as one comes near and let go again behind one's back.
   const smalls = quarter.pieces
@@ -346,7 +348,7 @@ export function createCityQuarterView({
     house.shown = level;
     if (Math.abs(level - before) === 1 && held[before]) {
       const finer = Math.min(level, before),
-        way = ways[finer].find(({ taken }) => !taken);
+        way = opened && ways[finer].find(({ taken }) => !taken);
       if (way) {
         way.taken = true;
         house.change = { way, finer, comes: level === finer, since: moment };
@@ -388,7 +390,7 @@ export function createCityQuarterView({
         before = camera ? (look(), houses.filter(isInSight)) : houses;
       return { all: share(houses), inSight: before.length ? share(before) : 1 };
     },
-    update(eye, share = SLOWEST / 3) {
+    update(eye, share = opened ? SLOWEST / 3 : OPENING) {
       const until = performance.now() + share * 1000;
       makeRoom();
       putArrived(until);
@@ -405,7 +407,8 @@ export function createCityQuarterView({
         if (lacked >= 0) wanted.push([house, due, lacked]);
         settle(house, due, moment);
       }
-      if (camera && wanted.length) look();
+      if (camera && (wanted.length || !opened)) look();
+      opened ||= houses.every(house => isRaised(house) || !isInSight(house));
       const rank = ([house]) => house.away + (camera && !isInSight(house) ? BEHIND : 0);
       wanted.sort((one, other) => rank(one) - rank(other));
       for (const small of keepSmalls(eye)) {
