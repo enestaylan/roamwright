@@ -25,7 +25,7 @@ export const LOUNGE = {
     recipe: { slats: { part: slatPanel } },
   },
   paddedPanel: {
-    takesRoom: ({ wide = 1.1, deep = 1.5, thick = 0.05 }) => ({ wide, deep: thick + 0.02, high: deep + 0.03, back: 0 }),
+    takesRoom: ({ wide = 1.1, deep = 1.5, thick = 0.05 }) => ({ wide, deep: thick + 0.02, high: deep, back: 0 }),
     title: 'Padded panel on the wall of a hall',
     bars: false,
     usual: { wide: 1.1, deep: 1.5, thick: 0.05, cloth: 0x6b7480 }, // `deep` is how high it reaches, as of any cushion that stands
