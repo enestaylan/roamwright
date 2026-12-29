@@ -99,11 +99,11 @@ function aboutOf(ways, grasp) {
  * @param {Float32Array} matrices - The skeleton's; those of the hands' own bones are there already.
  * @param {{ g: object, focus: string | undefined, t: number }} now - The figure, what it is about, and the clock.
  */
-function poseCrowdHands(state, matrices, { g, focus, t }) {
-  const speech = focus === 'talk' ? speechAt(g, t) : null,
-    stirs = 0.5 + 0.5 * Math.sin(t * STIRS + g.ph * 2.3),
-    busy = g.at ? sstep(0.15, 0.85, g.doing ?? 0) : 0,
-    taps = state.phone && focus === 'phone' ? tapsAt(t, g.ph) : 0;
+function poseCrowdHands(state, matrices, { g: owner, focus, t }) {
+  const speech = focus === 'talk' ? speechAt(owner, t) : null,
+    stirs = 0.5 + 0.5 * Math.sin(t * STIRS + owner.ph * 2.3),
+    busy = owner.at ? sstep(0.15, 0.85, owner.doing ?? 0) : 0,
+    taps = state.phone && focus === 'phone' ? tapsAt(t, owner.ph) : 0;
   for (const { s: side, first, at, roots, ways, turns } of state.arms) {
     const which = side < 0 ? 0 : RIGHT,
       count = at.length / 3;
@@ -116,7 +116,7 @@ function poseCrowdHands(state, matrices, { g, focus, t }) {
         mixInto(turns, ways.open, k, open);
         if (which !== RIGHT) mixInto(turns, ways.taps, k, sstep(0, 0.6, taps));
       }
-      const grasp = busy > 0 ? graspOf(g.at, focus, g.table > 0, which === RIGHT) : null;
+      const grasp = busy > 0 ? graspOf(owner.at, focus, owner.table > 0, which === RIGHT) : null;
       if (grasp) {
         const about = aboutOf(ways, grasp);
         for (let k = 0; k < turns.length; k += 4) mixInto(turns, about, k, busy);

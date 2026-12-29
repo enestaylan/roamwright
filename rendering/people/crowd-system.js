@@ -66,6 +66,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {object} [config.visibility] Custom visibility tester; defaults to `createCrowdVisibility()`.
  * @param {object} [config.alarms] Custom alarm controller; defaults to `createCrowdAlarms({ steer })`.
  * @param {Array<[string, object]>} [config.looks] Crowd look table forwarded to `createCrowdBatches`.
+ * @param {number[]} [config.seconds] Second colours of their clothes, forwarded to `createCrowdBatches`.
  * @param {number[]} [config.skins] Skin tone hex palette forwarded to `createCrowdBatches`.
  * @param {number[]} [config.hair] Hair tone hex palette forwarded to `createCrowdBatches`.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash forwarded to `createCrowdBatches` and `registerCrowd`.
@@ -116,6 +117,7 @@ export function createCrowdSystem({
   looks,
   skins,
   hair,
+  seconds,
   hash,
   byRole,
   bearer,
@@ -158,6 +160,7 @@ export function createCrowdSystem({
   if (looks) batchConfig.looks = looks;
   if (skins) batchConfig.skins = skins;
   if (hair) batchConfig.hair = hair;
+  if (seconds) batchConfig.seconds = seconds;
   if (hash) batchConfig.hash = hash;
   if (kinds) batchConfig.kinds = kinds;
   if (byRole) batchConfig.byRole = byRole;

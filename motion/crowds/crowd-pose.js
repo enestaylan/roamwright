@@ -301,11 +301,13 @@ export function createCrowdPoser({
     else if (variant.hairSwings) bones[CLOAK].rotation.set(0.05 * walking * (1 + Math.abs(walk.shares.eased)), 0, 0.05 * walk.shares.over);
     if (focus === 'crank' && crankPose(body, windlass(t, member.ph), well, scale) && cloak) cloak.rotation.set(0.15, 0, 0);
     const isResting = AT_REST.has(focus);
-    if (isResting) {
+    if (isResting || member.at) {
       _rest.t = t;
       _rest.own = (Math.abs(member.ph) * 0.618034) % 1;
       _rest.rest = rest;
       _rest.shift = shift;
+    }
+    if (isResting) {
       _rest.perch = (member.perch ?? 0) / scale;
       _rest.table = member.table > 0;
       _rest.skirt = variant.look?.skirt > 0;
@@ -314,7 +316,7 @@ export function createCrowdPoser({
       settlePose(body, focus, member.settled ?? 1, _rest);
       if (cloak) cloak.rotation.set(CLOAK_BACK[focus], 0, 0);
     }
-    const doing = member.at ? passTime(body, member, focus, _rest, !carrying) : null;
+    const doing = member.at ? passTime(body, member, focus, _rest, !carrying && !variant.look?.phone) : null;
     if (holds?.ear) {
       // (held to the ear, below)
     } else if (focus === 'phone') phonePose(body, t, member.ph, !carrying);

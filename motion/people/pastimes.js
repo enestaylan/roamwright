@@ -99,7 +99,7 @@ const BEGIN = {
 };
 
 // The tops of the thighs of one who sits so: how high they are at a distance before the hips, and how steep. What lies in a lap lies there.
-function lapOf(body, resting, legs, wanted) {
+function lapOf(body, resting, legs, wanted, isHeldUp) {
   const { hips, lean } = resting,
     { thigh } = body.rig,
     { size } = body,
@@ -120,7 +120,9 @@ function lapOf(body, resting, legs, wanted) {
       );
   // (on knees that are drawn up it lies nearer, before it would slide over them)
   const drawnUp = knees.every(({ up }) => up > 0.2 * size),
-    at = drawnUp ? Math.min(wanted, 0.72 * Math.min(...knees.map(({ ahead }) => ahead))) : wanted;
+    least = Math.min(...knees.map(({ ahead }) => ahead)),
+    at = !drawnUp ? wanted : isHeldUp ? least : Math.min(wanted, 0.72 * least);
+  if (drawnUp && isHeldUp) return { high: top(at) - 0.05, steep: 0.2, ahead: hips[1] * size + at }; // (what is held up leans on the knees)
   return { high: top(at), steep: Math.atan2(top(at + 0.08) - top(at - 0.08), 0.16), ahead: hips[1] * size + at };
 }
 function jointAt([x, y, z], [turnX, turnY, turnZ], long) {
@@ -140,17 +142,14 @@ function rowsOf(body, rest, n, at, now) {
     const trunk = trunkOf(body, resting, way.lean ?? 0),
       breadth = Math.abs(body.right.upper.position.x) || 0.2,
       right = body.right.side,
-      lap = way.onLap && lapOf(body, resting, legsOf(body, rest, n, now), way.onLap),
+      isHeldUp = !!GRASPS[way.right.grasp]?.lies,
+      lap = way.onLap && lapOf(body, resting, legsOf(body, rest, n, now), way.onLap, isHeldUp),
       steep = lap ? clamp(lap.steep, -0.12, 0.9) : 0,
       [cos, sin] = [Math.cos(steep), Math.sin(steep)],
       // `[out, above, along]` from the middle of what lies on the thighs, as they slope
       laid = ([x, y, z]) => [x, lap.high + y * cos + z * sin, lap.ahead + z * cos - y * sin],
       thing = way.thing
-        ? thingIn(
-            trunk,
-            way.thing,
-            lap && way.thing.lap ? { place: laid(way.thing.lap), steep, held: !!GRASPS[way.right.grasp]?.lies } : null,
-          )
+        ? thingIn(trunk, way.thing, lap && way.thing.lap ? { place: laid(way.thing.lap), steep, held: isHeldUp } : null)
         : null,
       arm = ({ trunk: within, place, lap: onLap, held, grasp }, isRight, from, by = null) => {
         const side = isRight ? right : -right,
@@ -174,14 +173,14 @@ function rowsOf(body, rest, n, at, now) {
             ? BEGIN.back
             : rest === 'prone'
               ? BEGIN.prone
-              : GRASPS[way.left.grasp]?.lies
+              : GRASPS[way.left?.grasp]?.lies
                 ? BEGIN.supine
                 : BEGIN.trunk,
       looks = way.looks ?? (way.looksAt ? trunk.point(way.looksAt) : thing ? thing.in.at : null);
     rows = {
-      rows: [arm(way.left, false, from), arm(way.right, true, from)],
+      rows: [way.left && arm(way.left, false, from), arm(way.right, true, from)],
       turns: at === 'read' ? arm(...raised(way.right, thing, from)) : null, // the hand that turns a page
-      mouth: way.bites ? [way.left.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
+      mouth: way.bites ? [way.left?.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
       lean: way.lean ?? 0,
       head: looks ? lookingAt(looks) : null,
       thing: thing?.drawn ?? null,
@@ -402,7 +401,7 @@ export function poseHands(body, rest, at, now) {
     looksUp = within(t, own, GLANCES.every),
     up = sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
   chest.rotation.x += way.lean * share;
-  setArm(left, way.rows[0], share, sway);
+  if (way.rows[0]) setArm(left, way.rows[0], share, sway);
   setArm(right, way.rows[1], share, sway);
   if (way.head !== null) {
     const down = way.head + 0.03 * breath,

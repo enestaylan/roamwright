@@ -13,7 +13,6 @@ export const HELD = {
   props: [[-0.75, 0, 0.6], [0, 1, 0]], // on the ground behind, the fingers outward
   under: [[0.96, 0.1, 0.24], [0.05, -0.86, 0.5]], // what lies on it is held from beneath, the thumb along its edge
   facing: [[-0.1, 0.98, 0.17], [1, 0.1, 0]], // the other hand opposite
-  hangs: [[-0.15, 0, 0.99], [1, 0, 0.1]], // at the side
   across: [[0, 0.98, 0.2], [0, -0.2, 0.98]], // laid on the other arm
   pen: [[-0.72, 0.5, 0.48], [0.62, 0.76, 0.1]],
 }; // prettier-ignore
@@ -27,7 +26,7 @@ const same = one => ({ left: one, right: one }),
   behindHead = { place: [0.05, 0.075, -0.52], held: 'under' };
 
 /**
- * What the hands are at. For `lap` (whoever sits), `table` (whoever sits at one), `lie`, `prone` and `lean`, as far as it is done there: each hand's place, where they look, and the thing
+ * What the hands are at. For `lap` (whoever sits), `table` (whoever sits at one), `lie`, `prone` and `lean` (whoever stands or walks does it so too), as far as it is done there: each hand's place (`null`: it does as it did), where they look, and the thing
  * with its own place and tilt, or the `hand` grasp it hangs in; `pen`, where on it a pen or fork comes down, and `also`, which.
  */
 export const HANDS = {
@@ -112,7 +111,7 @@ export const HANDS = {
       ...{ onLap: 0.26, looks: [0.3, 1.35, 1.2], bites: true, thing: { kind: 'cup', hand: 'cup' } }, // upright in the fist
     },
     lean: {
-      left: { trunk: [0.23, 0.76, 0.06], held: 'hangs' },
+      left: null,
       right: { trunk: [0.05, 1.2, 0.3], held: 'facing', grasp: 'cup' },
       ...{ bites: true, thing: { kind: 'cup', hand: 'cup' } },
     },
@@ -124,7 +123,7 @@ export const HANDS = {
       ...{ right: { grasp: 'phone' }, onLap: 0.28, thing: { kind: 'phone', trunk: [0.05, 1.21, 0.32], tilt: 0.75, hand: 'phone' } },
     },
     lean: {
-      left: { trunk: [0.23, 0.76, 0.06], held: 'hangs' },
+      left: null,
       ...{ right: { grasp: 'phone' }, thing: { kind: 'phone', trunk: [0.04, 1.24, 0.32], tilt: 0.75, hand: 'phone' } },
     },
     lie: {

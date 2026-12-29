@@ -53,12 +53,13 @@ function headMaterials() {
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`, geometry/people/peoples-today.js).
  * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
  * @param {number[]} [options.hair] Their hair instead.
+ * @param {number[]} [options.seconds] What they wear in a look's second colour (`CROWD_SECOND`): trousers, say, in a few blues and browns.
  * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
  *   none. Without workers nobody does.
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
-export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
+export function dressedPeople({ looks, city, skins, hair, seconds, nearHeads = {} }) {
   const told = looks.map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
@@ -75,6 +76,7 @@ export function dressedPeople({ looks, city, skins, hair, nearHeads = {} }) {
     const crowd = createCrowdSystem({
         createColourMaterial: () => clothMaterial(),
         createFarMaterial: () => clothMaterial({ far: true }),
+        ...(seconds && { seconds }),
         ...options,
         ...dressed,
         pickSkinHair:

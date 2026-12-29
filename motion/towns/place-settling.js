@@ -102,6 +102,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     figure.speed = 0;
     if (STANDING.has(rest)) {
       figure.role = rest;
+      figure.at = member.carries ?? '';
       leadGaze(figure.gaze, 0, 0, 0, dt);
       return;
     }

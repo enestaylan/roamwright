@@ -67,7 +67,7 @@ export const GRASPS = {
 /**
  * Where a right hand goes for a flat thing to be where it is.
  *
- * @param {object} grasp One of `GRASPS` with `lies`.
+ * @param {object} grasp One of `GRASPS` with `lies`: how it `lies` in the hand, the `middle` of its face there, and the `fold` of a half that is raised.
  * @param {{ at: number[], x: number[], y: number[], z: number[] }} thing Its middle, and the ways its breadth, its upper face and its far edge look: the hand is on the side of x.
  * @returns {{ at: number[], along: number[], out: number[] }} For `reachTo`.
  */
@@ -106,7 +106,7 @@ const _middle = [0, 0, 0];
 /**
  * Where a thing hangs on the right hand that holds it, in the frame of the hand's bone.
  *
- * @param {object} grasp One of `GRASPS` with `lies`, `round` or `pen`.
+ * @param {object} grasp One of `GRASPS` with `lies` and `middle`, `round` or `pen`.
  * @returns {number[]} The ways of its breadth, its upper face and its far edge, and its middle: twelve numbers.
  */
 export function hungOn({ lies, round, pen, middle }) {

@@ -28,8 +28,9 @@ import { createFootLayer, createFootRoutes, footNet, islandsOf } from './foot-ne
 import { createFootSteps } from './foot-steps.js';
 import { footWay } from './pavement-ways.js';
 import { shareAt } from './place-hours.js';
+import { partiesOf } from './place-parties.js';
 import { createSettling, STANDING, standsAt } from './place-settling.js';
-import { createGaze, lookBeside } from './street-gaze.js';
+import { lookBeside } from './street-gaze.js';
 
 /** How the people of a place go about, metres, seconds and shares. */
 export const PLACE_PEOPLE = Object.freeze({
@@ -37,6 +38,7 @@ export const PLACE_PEOPLE = Object.freeze({
   together: Object.freeze([0.5, 0.33, 0.17]), // how many go alone, in twos and in threes
   beside: 0.66, // how far off a friend walks
   settlers: 0.62, // of them all, how many ever sit down: the others only pass, wait and stand about
+  carries: Object.freeze({ drink: 0.13, phone: 0.12 }), // of those who go about, how many have a cup in the hand as they do, or a telephone
   phones: 0.14, // of those who pass alone, how many look at a telephone as they go
   bags: 0.45, // of those who sit down on the ground, how many set a bag down
   minutes: Object.freeze([2, 9]), // how long one stays where nothing else is told
@@ -105,8 +107,7 @@ export function createPlacePeople({
     net = footNet(ways),
     { nearest, route } = createFootRoutes(net),
     layer = createFootLayer({ heightAt, isFree, blocks }),
-    figures = [],
-    parties = [],
+    { figures, parties } = partiesOf({ count, from: doors[0], manners, random }),
     bodies = [],
     steps = createFootSteps({ heightAt, figures }),
     { comesTo, restAt, settle, passTime, getUp } = createSettling({ figures, steps, heightAt, manners, random }),
@@ -152,32 +153,6 @@ export function createPlacePeople({
       spots.push({ x: lerp(way.x[i], way.x[i + 1], t), z: lerp(way.z[i], way.z[i + 1], t), yaw: Math.atan2(dx, dz) });
     }
     return spots;
-  }
-
-  // ── Who they are ──
-  function join(party) {
-    const isSettler = party.settles,
-      isPhoning = !isSettler && party.size === 1 && random() < manners.phones;
-    figures.push({
-      ...{ ax: doors[0].x, az: doors[0].z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
-      ...{ role: isSettler ? 'sit' : isPhoning ? 'phone' : 'walk', ph: random() * 40, s: 0.96 + random() * 0.07, home: -1, out: 0, steady: false, bag: false },
-    }); // prettier-ignore
-    party.members.push({
-      ...{ n: figures.length - 1, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
-      ...{ setsDown: random() < manners.bags, spot: null, from: null, settled: 0, task: '', until: 0, party },
-    });
-  }
-  for (let left = count; left > 0; ) {
-    const [alone, two] = manners.together,
-      chance = random(),
-      size = Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
-      party = {
-        ...{ size, members: [], settles: random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
-        ...{ state: INSIDE, at: null, goal: null, until: 0, isIn: true, chats: false },
-      }; // prettier-ignore
-    for (let i = 0; i < size; i++) join(party);
-    parties.push(party);
-    left -= size;
   }
 
   // ── Where to ──
@@ -261,7 +236,8 @@ export function createPlacePeople({
       }
       member.gone = 0;
       figure.role = member.habit;
-      figure.at = '';
+      figure.at = member.carries;
+      figure.doing = 1;
       figure.bag = false;
       figure.talk = null;
       figure.settled = 1;
@@ -332,6 +308,7 @@ export function createPlacePeople({
         return;
       }
       done = false;
+      if (left < 2 && member.stands) figure.doing = Math.max(0, figure.doing - dt / manners.takesUp); // the hands are free as they sit down
       steps.go(member, figure, pace, dt);
       figure.role = member.habit;
       if (member.habit !== 'phone') lookBeside(figure.gaze, i ? -1 : party.size > 1 ? 1 : 0, now, member.n * 5, dt);

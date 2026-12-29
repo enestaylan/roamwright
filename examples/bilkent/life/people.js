@@ -2,7 +2,7 @@
  * The people of the campus: how they are dressed, who is out of doors, and who is in a house of it.
  * @module
  */
-import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
@@ -14,7 +14,11 @@ import { campusOutdoors } from './outdoors.js';
 // (the whole page has one season)
 const DRESSED = {
   clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d, 0x55705a, 0xb98a3a, 0x8b8f96, 0xa7b7c9, 0x6b4a6e, 0xc9b7a0],
-  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }), city: 'turkish' }),
+  createCrowds: dressedPeople({
+    looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }),
+    city: 'turkish',
+    seconds: STUDENT_SECONDS,
+  }),
 };
 
 /**
