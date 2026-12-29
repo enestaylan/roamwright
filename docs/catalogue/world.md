@@ -624,17 +624,19 @@ const haze = installHeightHaze(); // before any material with fog is compiled
 
 ## Houses that nobody walks or flies through
 
-`addHouses` of `motion/solids/house-solids.js`. Houses that hold whoever goes about among them, from their footprints alone: a flyer is stopped at their walls and set on their roofs, and a walker walks round them, or over the roof they came down on.
+`addHouses` of `motion/solids/house-solids.js`. Houses that hold whoever goes about among them, from their footprints and a few plain shapes over them: a flyer is stopped at their walls, roofs and chimneys and set on them, and a walker walks round them, or over the roof they came down on.
 
 ```js
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createSpaces } from 'roamwright/motion/solids/spaces.js';
 
 const spaces = createSpaces({ id: 'valley' });
-const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
+const points = [[0, 0], [8, 0], [8, 6], [0, 6]],
+  ridge = { points, y0: 7, slopes: [[0, 0.5, 7], [0, -0.5, 10]] }; // up from both long sides, half a metre to a metre
+const takeAway = addHouses(spaces, [{ points, y0: 0, y1: 7, over: [ridge] }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Many houses that stay shut, built away from the page
 

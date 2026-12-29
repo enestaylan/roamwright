@@ -200,11 +200,38 @@ await createWorld({
 });
 ```
 
-With workers that also do `todayJobs()` ([a world's own worker](make-a-world.md)) their bodies are made off the page, and the nearest have faces of their own.
+With workers that also do `todayJobs()` ([a world's own worker](make-a-world.md)) their bodies are made off the page, and the nearest have faces of their own. The first body on a worker takes many times as long as the next, so bodies and heads go to workers that have made some, and two of those stay when the pool lets the others go (`readyForPeople`, `geometry/people/crowd-today-jobs.js`; `keepWarm` of a pool does it for jobs of your own).
 
 ## In a street of today
 
 `createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town/?meet=weavers`, whose people are told in `examples/modern-town/peoples.js`.
+
+## Faces, hair and hands of their own
+
+One look is worn by up to four people. Each has a face, an age, a cut of hair and a beard of their own, and some of them wear glasses, so nobody stands beside their double. `personsOf` (`geometry/people/persons-today.js`) tells who they are, `persons: 1` keeps to one, and `cuts` gives the barber of a place his own list. Rows that belong to no wardrobe of today keep their own hair and beard: there only faces and ages differ.
+
+```js
+import { TODAY_CUTS, personsOf } from 'roamwright/geometry/people/persons-today.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+
+const cuts = { ...TODAY_CUTS, man: { young: ['crew', 'fade', 'curls'] } };
+personsOf(STUDENT_LOOKS[0], 7, { cuts }).map(({ hairStyle, beard, person }) => [hairStyle, beard, person.age]);
+const people = { count: 40, createCrowds: dressedPeople({ looks: STUDENT_LOOKS, city: 'turkish', cuts }) };
+```
+
+A figure builder with `profile: true` gives every face a natural line from the side: forehead, brow, root and tip of the nose, lips and chin, in millimetres before the foot of the nose, spread as they are among men, women and children (`PROFILE`, `geometry/people/face-profile.js`). A look may say its own, as `profile: { chin: -9, tipUp: 12 }`. Without the option a face is as it was.
+
+With `profile` a face is of a kind as well: `everydayFace` (`geometry/people/face-kinds.js`) gives it one of six pairs of eyes (`EYE_KINDS`) and one of six pairs of brows (`BROW_KINDS`), a mouth at ease, and no more bone about the eyes than lets light into them; one in three smiles a little. `bloodOf` lets more blood show in a pale face than in a dark one. The skin of a crowd has freckles where the material is told how many people do:
+
+```js
+import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/surface-material.js';
+
+const { surfaceMaterial } = createSurfaceMaterialFactory();
+surfaceMaterial({ kind: 'tri', vc: true, skin: true, person: 'flesh', freckled: 0.2, tex: null, folds: [null, null] }); // every fifth, over the nose and the cheeks
+```
+
+Cuts of hair of today are in `geometry/people/hair-today.js`. `blunt` cuts hair to one line at its `level`, `stout` makes a tail, a plait or a bun thicker, and `curtain` says how far round from behind long hair hangs when it is seen from farther off, in degrees: over 100 it lies round the cheeks, under 80 it stays behind the ears. Hands close on what somebody `has`: a `phone`, a `cup`, an `umbrella`, a `book` by its edge, the `strap` of the pack on their back.
 
 ## In a film
 

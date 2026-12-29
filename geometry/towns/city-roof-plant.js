@@ -5,10 +5,11 @@
  * @level part
  * @module
  */
-import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { buildRoofThing } from './city-roof-things.js';
 import { LEVEL } from './city-window.js';
+import { roomOn } from './roof-room.js';
 
 const VIEW = { gap: 30, rise: 0 },
   STEEL = [0.5, 0.51, 0.5],
@@ -171,7 +172,7 @@ function hatch({ walls, dress, level }, u, out, floor) {
 
 // Where a large roof lies in the frame of its longest side, and which of its places are free.
 function roofSpace(outline, y) {
-  const inner = insetPolygon(outline, 1.6);
+  const inner = roomOn(outline, 1.6);
   if (!inner) return null;
   const lengths = outline.map(([x, z], i) => {
       const [nx, nz] = outline[(i + 1) % outline.length];

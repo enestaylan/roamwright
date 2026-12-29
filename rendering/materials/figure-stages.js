@@ -103,7 +103,7 @@ function dressedStages({ garment, hair, skinPat, tagSteps, folds }) {
  * @param {object} [config.wear] Per-actor wear tints (`garmentShader`).
  * @param {object} [config.hairLook] Hair strand options (`hairShader`).
  * @param {object} [config.skinPattern] Skin pattern options (`skinPatternShader`).
- * @returns {(o: object) => object | null} From a surface's options (`skin`, `person` with the `gloss` of their hair, `hide` with its `motion`, `tagSteps`, `folds`), the figure's
+ * @returns {(o: object) => object | null} From a surface's options (`skin`, `person` with the `gloss` of their hair or how many are `freckled`, `hide` with its `motion`, `tagSteps`, `folds`), the figure's
  *   shader text by stage, its `uniforms`, those of them `handed` on in the material's `userData`, and `finish`, which sets
  *   its colour, roughness and light into the fragment shader; null for a surface that is no figure's.
  */
@@ -111,8 +111,8 @@ export function createFigureStages({ scale, threads, wear, hairLook, skinPattern
   const hair = withCoat(hairShader(hairLook));
   const skinPat = skinPatternShader(skinPattern);
 
-  function stagesOf({ person, gloss, tagSteps, folds }) {
-    if (person === 'flesh') return personStages(personSkin({ wear: figureWear(wear, '(gKind > 1.5 ? 2.0 : 1.0)') }));
+  function stagesOf({ person, gloss, freckled, tagSteps, folds }) {
+    if (person === 'flesh') return personStages(personSkin({ wear: figureWear(wear, '(gKind > 1.5 ? 2.0 : 1.0)'), freckled }));
     if (person === 'strands') return personStages(personStrands({ wear: figureWear(wear), gloss }));
     const garment = garmentShader({
       scale,

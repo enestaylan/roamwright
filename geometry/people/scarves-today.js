@@ -89,8 +89,18 @@ const smoothed = rows =>
     }),
   );
 
-/** The part of a headscarf that lies on the head, from round the face to the nape. */
-export const VEIL = { middle: [0, 1.68, -0.002], half: [0.0905, 0.119, 0.107], close: [0.079, 0.119, 0.097], under: 0.126 };
+/**
+ * The part of a headscarf that lies on the head, from round the face to the nape: an ellipsoid about `middle` with the half axes `half`, `under` below it and
+ * `close` at its edge (metres); before that edge the band under it is seen for `band` more (radians).
+ */
+export const VEIL = { middle: [0, 1.68, -0.002], half: [0.0905, 0.119, 0.107], close: [0.079, 0.119, 0.097], under: 0.126, band: 0.11 };
+
+/**
+ * Where a headscarf's edge is: at the hairline, before the ears, under the chin.
+ * @param {number} upward How far upward from the middle of the face one looks, 1 to -1.
+ * @returns {number} How far from straight ahead it is there, radians.
+ */
+export const veilEdge = upward => (upward > 0 ? lerp(1.2, 0.58, upward ** 1.2) : lerp(1.2, 1.24, -upward));
 
 function veil({ body, colour, far }) {
   const around = far ? 16 : 56,
@@ -103,8 +113,7 @@ function veil({ body, colour, far }) {
       aside = Math.sin(angle),
       upward = Math.cos(angle),
       tall = upward > 0 ? half[1] : under,
-      // how far from straight ahead its edge is: at the hairline, before the ears, under the chin
-      edge = upward > 0 ? lerp(1.2, 0.58, upward ** 1.2) : lerp(1.2, 1.24, -upward),
+      edge = veilEdge(upward),
       row = [];
     for (let j = 0; j <= deep; j++) {
       const t = Math.max(0, j - 1) / (deep - 1),
@@ -150,10 +159,10 @@ function underBand({ body, colour, far }) {
     rows = Array.from({ length: many + 1 }, (_, i) => {
       const angle = lerp(-1.25, 1.25, i / many),
         upward = Math.cos(angle),
-        edge = lerp(1.2, 0.58, upward ** 1.2);
-      return [-0.11, -0.095, 0.08].map((before, j) => {
-        // (it runs in under the cloth at the temples)
-        const back = edge + before + 0.09 * (j < 2 ? (angle / 1.25) ** 4 : 0),
+        edge = veilEdge(upward);
+      return [-VEIL.band, 0.015 - VEIL.band, 0.08].map((before, j) => {
+        // (it runs in under the cloth at the temples, and ends there)
+        const back = edge + before + (VEIL.band + 0.03) * (j < 2 ? Math.abs(angle / 1.25) ** 2.6 : 0),
           off = j ? 0.0015 : -0.006;
         return [
           middle[0] + Math.sin(angle) * Math.sin(back) * (close[0] + off),
@@ -173,6 +182,7 @@ function underBand({ body, colour, far }) {
 }
 
 const NAPE = [0.082, 1.628], // how far behind the neck's axis the cloth starts there, and how high
+  CHIN = 0.04, // how much lower it runs under the chin than beside the jaw (metres)
   COLLAR = [
     [0.098, 1.512],
     [0.128, 1.478],
@@ -196,8 +206,9 @@ function fallen({ body, build, wearer, colour, far }, { from = 0, to = TAU, long
       turn,
       // behind it comes up under what lies on the head, and leaves no nape bare
       a => {
-        const back = sstep(0.1, -0.7, Math.cos(a));
-        return [lerp(0.066, NAPE[0], back), lerp(1.575, NAPE[1], back)];
+        const ahead = Math.cos(a),
+          back = sstep(0.1, -0.7, ahead);
+        return [lerp(0.066, NAPE[0], back), lerp(1.575, NAPE[1], back) - CHIN * sstep(0.62, 0.97, ahead)];
       },
       COLLAR,
     ),

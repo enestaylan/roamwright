@@ -1,7 +1,6 @@
 /** What stands on the hill: the tower, the wall with its towers and gates, and the houses along the lanes. */
 import { Matrix4 } from 'three';
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { nearestOnLine } from 'roamwright/geometry/ground/path-field.js';
 import { standingGround } from 'roamwright/geometry/ground/standing-ground.js';
 import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
 import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
@@ -20,6 +19,8 @@ import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { TOWER } from '../galata-ground/tower.js';
@@ -106,6 +107,7 @@ export function raiseTown(world) {
     kits = new Map(),
     ground = (x, z) => world.ground(x, z) ?? 0,
     solids = [],
+    roofed = [], // the houses as they stop who flies
     flues = [],
     garden = createWorldGarden({ parent: world.worldGroup, frame: houses.kitFrame, wind: world.sky?.wind, seed }),
     siteAt = (x, z) => {
@@ -224,6 +226,7 @@ export function raiseTown(world) {
       ...mixedTownHouse(chance, { ...HOUSES, dye, bays: isNear }),
     });
     stand(house);
+    roofed.push(house.stands);
     if (house.flue) flues.push(house.flue.at.elements.slice(12, 15));
   }
 
@@ -241,5 +244,6 @@ export function raiseTown(world) {
       round ? { x, z, r: halfWide } : { x, z, hx: halfWide, hz: halfDeep, rot: turn },
     ),
   );
+  addHouses(world.spaces, roofed);
   return { flues, garden, trees };
 }
