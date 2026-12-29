@@ -180,11 +180,11 @@ function meetings(roads, { x0, z0, size }) {
 export function junctionKerbs(roads, box, { corner = 8, nose = 0.6, open = corner } = {}) {
   const laid = roads.map(road => stretchesOf(road, box, 2 * Math.max(corner, open))).filter(({ rows }) => rows.length);
   return meetings(laid, box).flatMap(first => {
-    const { a, b, p, q } = first,
+    const { a: one, b: other, p, q } = first,
       between = Math.acos(clamp(p.ox * q.ox + p.oz * q.oz, -1, 1));
     if (between < STRAIGHT) return [];
     // Down to the tip. Two roads that only come close have none.
-    const tip = placeOff(a, b, 0, first);
+    const tip = placeOff(one, other, 0, first);
     if (!tip) return [];
     // Up between the two kerbs, as far as a wide sweep needs: another road in the way or a far kerb means a narrow piece of land.
     const levels = [first];
@@ -192,14 +192,14 @@ export function junctionKerbs(roads, box, { corner = 8, nose = 0.6, open = corne
     while (levels.at(-1).level < open && !isNose) {
       const last = levels.at(-1),
         level = Math.min(open, last.level + 0.15 + last.level * 0.12),
-        next = placeOff(a, b, level, last);
-      if (!next || landAt(laid, next.x, next.z, [a, b]) < level - 0.02) isNose = true;
+        next = placeOff(one, other, level, last);
+      if (!next || landAt(laid, next.x, next.z, [one, other]) < level - 0.02) isNose = true;
       else levels.push(next);
     }
     const wide = levels.at(-1).level,
       radius = isNose ? Math.min(nose, 0.9 * wide) : clamp(corner / Math.tan(between / 2), Math.min(nose, corner), corner),
       below = levels.filter(({ level }) => level < radius - 0.02),
-      middle = placeOff(a, b, radius, below.at(-1) ?? first);
+      middle = placeOff(one, other, radius, below.at(-1) ?? first);
     if (!middle) return [];
     const from = Math.atan2(-middle.p.oz, -middle.p.ox),
       turn = Math.atan2(Math.sin(Math.atan2(-middle.q.oz, -middle.q.ox) - from), Math.cos(Math.atan2(-middle.q.oz, -middle.q.ox) - from)),
