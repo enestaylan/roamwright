@@ -14,7 +14,7 @@ import { atOnce } from '../../runtime/frames/in-steps.js';
 import { quadParts, quadPartsWork } from './quad-parts.js';
 import { UPRIGHT_SIDE, wornSidesWork } from './worn-sides.js';
 
-/** By how much a corner's normal falls short of one for each number of {@link wornSides}: far more than what rounding to a byte takes. */
+/** By how much a corner's normal falls short of one for each number of {@link geometry/meshes/worn-sides!wornSides | wornSides}: far more than what rounding to a byte takes. */
 export const SHORT = 0.08;
 
 const FEW = 65535, // corners a short index can tell apart
