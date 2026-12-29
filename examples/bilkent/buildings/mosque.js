@@ -16,18 +16,17 @@ const STONE = { surface: 'travertine', colour: 0xe1dcd1, wear: 0.15 },
   GRANITE = { surface: 'granite', colour: BLACK, wear: 0.15 },
   PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.08, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
   DROP = 0.36,
-  // Dark borders around the central flags. The diagonal bands turn outwards into the walks.
+  // The pebble courses run towards the door. Narrow transverse drains interrupt them between the tree beds.
   COURT_FLOOR = {
-    ...PAVING, stripes: null, colour: 0xb9b6ad, wear: 0.23,
+    ...PAVING, stripes: null, colour: 0x929599, wear: 0.16, seed: 2,
     inlays: [
-      ...[-6.9, -4.05, 4.05, 6.9].map(x => ({ line: [[x, -48.25], [x, -28.95]], wide: 0.2, ...GRANITE })), // prettier-ignore
-      ...[-9.5, -7.85, -0.95, 0.95, 7.85, 9.5].map(x => ({ line: [[x, -48.25], [x, -28.95]], wide: 0.12, surface: 'gravel', colour: 0xe1dcca, wear: 0.18 })), // prettier-ignore
-      ...[-45.25, -40.7, -36.15].map(z => ({ line: [[-2, z], [2, z], [2, z + 3.55], [-2, z + 3.55], [-2, z - 0.09]], wide: 0.18, ...GRANITE })), // prettier-ignore
+      ...[-7.5, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 7.5].map(x => ({ line: [[x, -45.9], [x, -31.95]], wide: 0.155, surface: 'gravel', colour: 0xeae7dd, wear: 0.12 })), // prettier-ignore
       ...[-1, 1].flatMap(side => [-1, 1].map(end => ({
-        line: [[side * 6.9, -38.6 + end * 6.65], [side * 10.5, -38.6 + end * 3.05]], // prettier-ignore
-        wide: 0.24, ...GRANITE,
+        line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
+        wide: 0.18, ...GRANITE,
       }))),
-      ...[-45.25, -31.95].map(z => ({ line: [[-6.9, z], [6.9, z]], wide: 0.18, ...GRANITE })), // prettier-ignore
+      ...[-44.05, -38.6, -33.15].map(z => ({ line: [[-6.55, z], [6.55, z]], wide: 0.15, ...GRANITE })), // prettier-ignore
+      ...[-43.2, -34].map(z => ({ line: [[-8.25, z], [8.25, z]], wide: 0.105, surface: 'grate', colour: 0x41444a })), // prettier-ignore
     ],
   },
   // places on both sides of the axis
@@ -137,7 +136,7 @@ export default {
               name: 'main',
               look: {
                 of: 'wood',
-                color: 0xb47b3f,
+                color: 0xc89156,
                 metal: 0x46352a,
                 panes: [1, 1],
                 fill: 'panel',
@@ -433,10 +432,10 @@ export const around = {
   ],
   things: [
     { thing: 'starRoundel', wide: 1.82, points: 16, skip: 7, rings: 2, line: 0.035, of: 'stone', color: 0xf2ebdb, figure: 0xd6ac52, y: 1.92, places: both([[4.4, COURT.south - 0.7, Math.PI]]) }, // prettier-ignore
-    { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xe7bc66, y: 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
+    { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xf1d389, y: 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
     { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0x948970, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -73.27]]) }, // prettier-ignore
-    { thing: 'planter', wide: 2.55, y: -DROP, high: 0.31, wall: 0.23, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 1.98, high: 0.24, stem: 0, long: 0.08, shaggy: 0.3, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
+    { thing: 'planter', wide: 1.94, y: -DROP, high: 0.29, wall: 0.24, rim: 0.025, of: 'polished', color: BLACK, plant: null, places: both([[5.65, -34], [5.65, -43.2]]) }, // prettier-ignore
     // low lamps along the ways and before the walls
     { thing: 'pathLamp', places: [...both([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
     {
@@ -449,15 +448,15 @@ export const around = {
         [16, -44.6],
       ],
     },
-    { thing: 'brimBasin', wide: 1.38, y: -DROP, deep: 7.85, high: 0.29, color: BLACK, places: both([[5.4, -38.6]]) },
-    { thing: 'drumSeat', wide: 0.39, y: -DROP, high: 0.53, of: 'polished', color: BLACK, places: both([-34.8, -36.3, -37.85, -39.35, -40.9, -42.4].map(z => [7.38, z])) }, // prettier-ignore
+    { thing: 'brimBasin', wide: 1.7, y: -DROP, deep: 7.25, high: 0.1, rim: 0.085, color: BLACK, places: both([[5.65, -38.6]]) },
+    { thing: 'drumSeat', wide: 0.34, y: -DROP, high: 0.49, of: 'polished', color: BLACK, places: both([-34.85, -36.35, -37.85, -39.35, -40.85, -42.35].map(z => [7.06, z])) }, // prettier-ignore
     { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'stone', color: 0xc9c3b4, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
     {
       thing: 'wallName',
       text: 'DOĞRAMACIZADE ALİ PAŞA CAMİİ',
-      high: 0.21,
-      color: 0xf2ce77,
-      y: 5.25,
+      high: 0.235,
+      color: 0xfff9dc,
+      y: 5.35,
       places: [[0, COURT.south - 0.7, Math.PI]],
     },
   ],
@@ -470,10 +469,10 @@ function* scattered([x0, z0, x1, z1], apart, seed) {
     for (let z = z0; z < z1; z += apart) if (random() < 0.8) yield [x + random() * apart, z + random() * apart];
 }
 
-/** What grows there: four round crowns in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
+/** What grows there: four young planes in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
 export const trees = [
-  { kind: 'broadleaf', size: 0.74, places: [[-5.4, -33.4], [5.4, -43.8]] }, // prettier-ignore
-  { kind: 'broadleaf', size: 0.81, places: [[5.4, -33.4], [-5.4, -43.8]] }, // prettier-ignore
+  { kind: 'plane', size: 0.49, places: [[-5.65, -34], [5.65, -43.2]] }, // prettier-ignore
+  { kind: 'plane', size: 0.46, places: [[5.65, -34], [-5.65, -43.2]] }, // prettier-ignore
   { kind: 'pine', size: 0.95, places: [...scattered([-24, 46, 72, 84], 8, 3), ...scattered([60, -58, 88, 46], 8.5, 5)] },
   { kind: 'conifer', size: 0.7, places: [...scattered([-88, -20, -58, 44], 15, 7), ...scattered([-70, -112, 60, -98], 14, 9)] },
   { kind: 'broadleaf', size: 0.45, places: scattered([-86, -96, -52, 40], 12, 11) },
@@ -487,8 +486,8 @@ export const views = [
   { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
   { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
   { name: 'forecourt', eye: [-36, 1.7, -79], look: [-8, 6, -59] },
-  { name: 'court', eye: [2.2, 1.7, -47.3], look: [-7, 3.4, -30] },
-  { name: 'courtyard axis', eye: [0, 1.7, -47.6], look: [0, 4.4, -20] },
+  { name: 'court', eye: [-4.25, 1.7 - DROP, -36.9], look: [2.5, 2.45, -30] },
+  { name: 'courtyard axis', eye: [0, 1.7 - DROP, -43], look: [0, 3.6, -24] },
   { name: 'walk', eye: [-12.2, 1.7, -46], look: [-9, 1.8, -30] },
   { name: 'bier court', eye: [16, 1.7, -32], look: [22, 1.6, -46] },
   { name: 'minaret', eye: [23.5, 1.7, -19.5], look: [17.6, 13, -14.95] },
@@ -512,6 +511,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
+  'the tree species, planter depths and spacing of the pebble courses and drains',
   'the height of the three entrance steps, their returns round the court and the handrails at their ends',
   'where the slots are, the rooms of the north block, the rooms beside the portal',
   'how the north rooms are furnished, and where each thing stands in every room but the hall',

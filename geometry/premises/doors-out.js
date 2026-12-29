@@ -76,7 +76,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
   return doors
     .filter(({ isOuter, barred, b }) => isOuter && !barred && (b === null || courts))
     .filter(({ x, z, nx, nz }) => !houses.length || !leadsOn({ ...plan, around: { ...plan.around, decks: [] } }, [x + nx, z + nz], houses))
-    .map(({ b, x: u, z: v, nx, nz, y: over, wide = 1.8, opening }) => {
+    .map(({ b: court, x: u, z: v, nx, nz, y: over, wide = 1.8, opening }) => {
       const [x, z] = toWorld([u, v]);
       return {
         x,
@@ -87,7 +87,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
         width: Math.max(least, wide + spare),
         wide: opening.wide,
         high: opening.high,
-        court: b,
+        court,
       };
     })
     .filter(({ x, z, nx, nz }) => !closed.some(points => insidePolygon(points, x + nx, z + nz)));

@@ -23,7 +23,7 @@ import { standPlaceTrees } from '../plants/place-trees.js';
 
 /** The kinds of trees a world may ask for by name. */
 export const WORLD_TREES = Object.freeze(
-  'broadleaf conifer pine cedar cypress willow olive fruitTree acacia thornTree burntTree'.split(' '),
+  'broadleaf conifer pine cedar cypress willow olive plane fruitTree acacia thornTree burntTree'.split(' '),
 );
 
 const TRIES = 30, // for each tree

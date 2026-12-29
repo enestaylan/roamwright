@@ -100,3 +100,16 @@ test('every bark repeats without a seam', () => {
     );
   }
 });
+
+test('the plane of a walk has room under its crown in both views', () => {
+  const { near, far } = createTrees().plane();
+  for (const { p } of [near, far]) {
+    let span = 0;
+    for (let i = 0; i < p.length; i += 3) {
+      const across = Math.hypot(p[i], p[i + 2]);
+      if (p[i + 1] > 1 && p[i + 1] < 2.5) assert.ok(across < 0.7);
+      span = Math.max(span, across);
+    }
+    assert.ok(span > 2);
+  }
+});

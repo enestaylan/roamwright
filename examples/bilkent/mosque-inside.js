@@ -555,8 +555,8 @@ export const LANDING = [
 export const WALK = [
   at(
     'stoneBench',
-    row(-32.3, -44.9, 4).map(z => [10.75, z, EAST]),
-    { wide: 1.8, deep: 0.45, stone: TRAVERTINE },
+    row(-32.73, -44.47, 4).map(z => [11.05, z, EAST]),
+    { wide: 2.04, deep: 0.45, stone: STEEL },
   ),
   at('wasteBin', [[13.6, -29.6]], { wide: 0.34, high: 0.6, color: STEEL }),
 ];
