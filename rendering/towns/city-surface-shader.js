@@ -321,7 +321,7 @@ const grounds = /* glsl */ `
     // two quarries' stone laid as it came: pale, and one in three grey with veins
     if (mixed) tone *= mix(1.0, 0.66 + 0.16 * mid.b, step(0.66, cityHash(id + 41.0)) * (1.0 - 0.6 * far));
     // a slab laid new, another cracked through, and what people have trodden into them
-    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(0.9, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
+    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far);
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
     tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
@@ -494,9 +494,12 @@ export const cityColour = /* glsl */ `
       float porous = 1.0 - cityMetal, up = clamp(vLN.y, 0.0, 1.0);
       cityWetness = rained * mix(0.45 + 0.4 * smoothstep(0.35, 0.65, streak.r), 1.0, up);
       diffuseColor.rgb *= 1.0 - mix(0.3, 0.5, up) * cityWetness * porous * (${is('marking')} ? 0.4 : 1.0);
-      cityRough = mix(cityRough, 0.3 + 0.22 * mid.r, cityWetness * 0.8);
+      // rain lies in a film on what is hard; between blades and crumbs it sinks in, and they stay rough
+      bool drinks = ${is('grass')} || ${is('soil')} || ${is('gravel')};
+      cityRough = mix(cityRough, 0.3 + 0.22 * mid.r, cityWetness * (drinks ? 0.15 : 0.8));
       float low = broad.b * 0.62 + mid.r * 0.24 + (1.0 - relief) * 0.12;
-      cityPool = up * up * smoothstep(0.585, 0.66, low + (kind == ${SURFACE.asphalt} ? 0.02 : -0.02)) * rained;
+      // it stands only where it cannot run off: not on a slope nor on a roof
+      cityPool = smoothstep(0.985, 0.998, up) * (${is('grass')} ? 0.0 : drinks ? 0.4 : 1.0) * smoothstep(0.585, 0.66, low + (kind == ${SURFACE.asphalt} ? 0.02 : -0.02)) * rained;
       cityRough = mix(cityRough, 0.05, cityPool); diffuseColor.rgb *= 1.0 - 0.45 * cityPool;
     }
   }`;

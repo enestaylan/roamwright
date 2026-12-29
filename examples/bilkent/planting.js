@@ -3,24 +3,27 @@
  * `data/planting.js`; the engine's rule (`plantWays`) sets it out.
  * @module
  */
-import * as THREE from 'three';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { geometryOfParts } from 'roamwright/geometry/plants/foliage.js';
+import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { ANY_WORLD, putPlantsUnderLamps, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
-import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
+import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
 import {
+  BUSHES,
   BY_WALLS,
   GREENS,
   KINDS,
@@ -40,15 +43,18 @@ import { views } from './place.js';
 import { classOf } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
 
-// each form of each kind is grown once and stands many times
-const GROWN = Object.entries(KINDS).flatMap(([name, { tree = name, forms, greens }]) =>
-    Array.from({ length: forms }, (_, form) => ({ name, tree, form, greens })),
+// each form of each kind is grown once and stands many times: those of a park by their own numbers, the rest by name
+const { forms: FORMS, pick: formOf } = treeForms(
+    Object.fromEntries(
+      Object.entries(KINDS).map(([name, { park, forms }]) => [name, { forms: park ? PARK_TREES[park].forms : Array(forms).fill(null) }]),
+    ),
   ),
-  ownOf = Object.fromEntries(Object.keys(KINDS).map(name => [name, GROWN.flatMap((kind, i) => (kind.name === name ? [i] : []))])),
   FAR = 500, // metres from the middle past which no tree is set by itself
   SEEN = 640, // and within which the roads are planted
   GREEN = { x0: -290, x1: 330, z0: -450, z1: 480 }, // the campus's greens
   CLUMP = 27, // metres of a clump of one mixture
+  BY_TREE = 2.4, // metres between two trunks at the least, and
+  BY_TRUNK = 1, // between a trunk and a bush
   CROWN = 2.7, // metres from a wall within which no tree stands
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
@@ -83,6 +89,34 @@ const LINES = views.flatMap(({ eye: [x, , z], look: [lx, , lz] }) => {
   });
 });
 
+const sizedBy = (random, [least, most]) => least + (most - least) * random();
+
+// What the photographs show one by one, the beds of the square and the promenade and the young trees of the car parks: all else is planted round them, `r` metres off.
+function firstPlaces(isOpen, seed) {
+  const random = mulberry32(seed * 7 + 3), // where they stand: the same whatever kinds there are
+    pick = mulberry32(seed * 11 + 5), // which they are
+    beds = BEDS.map(readMapLine).map(points => ({ points, middle: polygonCentre(points) })),
+    first = [],
+    // no tree in another's place, no bush in a trunk
+    stand = (name, x, z, size) => {
+      const isBush = name in BUSHES,
+        isTaken = one => Math.hypot(one.x - x, one.z - z) < (isBush || one.isBush ? BY_TRUNK : BY_TREE);
+      if (!first.some(isTaken)) first.push({ name, x, z, size, isBush, r: BUSHES[name] ?? 4.5 });
+    };
+  for (const [name, [line, size]] of Object.entries(SINGLES))
+    for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
+  for (const { beds: wanted, kinds, apart, size } of STANDS)
+    for (const place of wanted) {
+      const [x, z] = place.split(',').map(Number),
+        near = ({ middle }) => Math.hypot(middle[0] - x, middle[1] - z),
+        { points } = beds.reduce((best, bed) => (near(bed) < near(best) ? bed : best));
+      for (const [px, pz] of spread(points, apart, random))
+        if (isOpen(px, pz)) stand(kinds[Math.floor(pick() * kinds.length)], px, pz, sizedBy(pick, size));
+    }
+  for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
+  return first;
+}
+
 /**
  * Where every tree stands.
  *
@@ -95,7 +129,9 @@ export function treePlaces(isOpen, seed, clear = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size) => numbers.push(x, 0, z, size, (ownOf[name][Math.floor(random() * ownOf[name].length)] + 0.5) / GROWN.length),
+    set = (name, x, z, size) => numbers.push(x, 0, z, size, formOf(name, random())),
+    sized = size => sizedBy(random, size),
+    standing = firstPlaces(isOpen, seed),
     isOffWalls = isClearOf(createOutlineField(outlines)),
     // on open ground on every side, so that no trunk stands at the very edge of the paving
     isFree = (x, z) => isOpen(x, z) && ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) && isOffWalls(x, z, CROWN),
@@ -104,23 +140,8 @@ export function treePlaces(isOpen, seed, clear = []) {
       const [i, j] = [Math.floor((x + 22 * vnoise(x / 19, z / 19, 3)) / CLUMP), Math.floor((z + 22 * vnoise(x / 19, z / 19, 7)) / CLUMP)];
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
       return kinds[Math.floor(random() * kinds.length)];
-    },
-    sized = ([least, most]) => least + (most - least) * random(),
-    beds = BEDS.map(readMapLine).map(points => ({ points, middle: polygonCentre(points) }));
-  // what the photographs show one by one, and the square's beds, stand first: all else is planted round them
-  for (const [name, [line, size]] of Object.entries(SINGLES))
-    for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
-  for (const { beds: wanted, kinds, apart, size } of STANDS)
-    for (const place of wanted) {
-      const [x, z] = place.split(',').map(Number),
-        near = ({ middle }) => Math.hypot(middle[0] - x, middle[1] - z),
-        { points } = beds.reduce((best, bed) => (near(bed) < near(best) ? bed : best));
-      for (const [px, pz] of spread(points, apart, random))
-        if (isOpen(px, pz)) set(kinds[Math.floor(random() * kinds.length)], px, pz, sized(size));
-    }
-  for (const { x, z } of LOT_TREES) set(LOT_KINDS[Math.floor(random() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * random());
-  const standing = [];
-  for (let i = 0; i < numbers.length; i += 5) standing.push({ x: numbers[i], z: numbers[i + 2], r: 4.5 });
+    };
+  for (const { name, x, z, size } of standing) set(name, x, z, size);
   const along = plantWays({
     ways: [
       ...roads.map(road => ({ ...road, plants: TREES_BY_ROADS[classOf(road)] })),
@@ -162,7 +183,8 @@ export function treePlaces(isOpen, seed, clear = []) {
  * @returns {{ x: number, z: number, kind: string, size: number, turn: number }[]} `kind` a name of `LOW`.
  */
 export function lowPlaces(isOpen, seed, clear = []) {
-  const inHouse = createOutlineField(outlines);
+  const inHouse = createOutlineField(outlines),
+    bushes = firstPlaces(isOpen, seed).filter(({ isBush }) => isBush);
   return plantWays({
     ways: [
       ...round.map(way => ({ ...way, plants: BY_WALLS.low })),
@@ -173,7 +195,7 @@ export function lowPlaces(isOpen, seed, clear = []) {
       const away = LOW[kind].room ?? 0.7;
       return isOpen(x, z) && ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) && inHouse(x, z) < 0;
     },
-    ...{ seed: seed + 1, clear: [...clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })), ...LINES] },
+    ...{ seed: seed + 1, clear: [...clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })), ...LINES, ...bushes] },
   });
 }
 
@@ -195,42 +217,47 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
     casts: castMaterial,
     seed,
   }).standRows(group, [...beds.values()], { seenTo: 230 });
-  return seconds => (uTime.value += seconds);
+  return seconds => (uTime.value = seconds);
 }
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   who takes their pictures (`workers`), and the `seed` of it all.
+ *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @param {{ x: number, z: number, r: number }[]} clear What nothing grows near.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
 export function plantCampus(world, isOpen, clear) {
-  const { worldGroup: parent, camera, land, workers, seed } = world,
-    sway = plantLow(world, lowPlaces(isOpen, seed, clear));
+  const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
+    sway = plantLow(world, lowPlaces(isOpen, seed, clear)),
+    { material, update } = createTreeMaterial({ wind: sky.wind });
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
   const leaves = plantTexturesPainted(),
+    species = Object.values(KINDS).flatMap(({ park }) => park ?? []),
+    grown = orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true }),
+    ofPark = (park, index) => async () => {
+      const { near, far, row } = (await grown)[park][index];
+      return { near: geometryOfParts(near), far: geometryOfParts(far), row };
+    },
     trees = standPlaceTrees(
       { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed, clear)) },
       {
-        ...{ parent, camera, seed },
-        kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
-        material: putPlantsUnderLamps(
-          leafCardCutout(
-            new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-            { sky: 0.3, sun: 0.2, glow: 0.25 }, // held low, or needles against the sun go white
-            { bark: true, bias: -0.5 },
-          ),
-          land.uniforms,
-        ),
+        ...{ parent, camera, seed, workers },
+        material: putPlantsUnderLamps(material, land.uniforms),
+        kinds: FORMS.map(({ name, index }) => {
+          const { park, tree } = KINDS[name];
+          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed });
+        }),
         reach: { whole: 60, light: 150 },
       },
     );
+  followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
     ready: trees.ready,
     update(seconds) {
+      update(seconds);
       trees.update();
       sway(seconds);
     },

@@ -3,27 +3,33 @@
  * stands at the walls of its houses, and the single trees. Rows as `plantWays` takes them. @module
  */
 
-/** The kinds, by the engine's name for the tree, how many of its forms stand here, and the colours of its leaves where they are its own. */
+/**
+ * The kinds: `park` by the name of one of the engine's trees of a park (`PARK_TREES`), all of whose forms stand here; `tree` by the name of any other it grows, and how many of its `forms`.
+ */
 export const KINDS = {
-  blackPine: { forms: 3 },
-  cedar: { forms: 2 },
-  spruce: { forms: 1 },
-  blueSpruce: { forms: 2 },
-  juniper: { forms: 1 },
-  ash: { forms: 3 },
-  maple: { forms: 2 },
-  copper: { tree: 'maple', forms: 2, greens: [0x7d3034, 0x853536, 0x752c31, 0x883a37, 0x702a30] },
-  lime: { forms: 2 },
-  plane: { forms: 2 },
-  chestnut: { forms: 1 },
-  poplar: { forms: 3 },
-  silverPoplar: { forms: 2 },
-  birch: { forms: 1 },
-  willow: { forms: 1 },
-  locust: { forms: 2 },
-  plum: { forms: 1 },
-  redPlum: { tree: 'plum', forms: 1, greens: [0x6a3038, 0x74363a, 0x5d2a34, 0x7d4040, 0x633a36] },
+  blackPine: { park: 'blackPine' },
+  cedar: { park: 'cedar' },
+  spruce: { tree: 'spruce', forms: 1 },
+  blueSpruce: { park: 'blueSpruce' },
+  juniper: { park: 'juniper' }, // a bush that lies over the rim of its bed
+  standingJuniper: { tree: 'juniper', forms: 1 },
+  privet: { park: 'privet' },
+  ash: { park: 'ash' },
+  maple: { park: 'maple' },
+  crimson: { park: 'crimson' },
+  lime: { park: 'linden' },
+  plane: { park: 'plane' },
+  chestnut: { tree: 'chestnut', forms: 1 },
+  poplar: { tree: 'poplar', forms: 3 },
+  silverPoplar: { park: 'poplar' },
+  birch: { park: 'birch' },
+  willow: { tree: 'willow', forms: 1 },
+  locust: { tree: 'locust', forms: 2 },
+  plum: { tree: 'plum', forms: 1 },
+  redPlum: { park: 'plum' },
 };
+/** Those that are bushes, and how far from the stem of one nothing else grows, metres. */
+export const BUSHES = { juniper: 1.6, privet: 0.9 };
 
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
@@ -168,7 +174,7 @@ export const BY_WALLS = {
       size: [0.7, 1.2],
     },
   ],
-  trees: [{ kinds: ['plum', 'redPlum', 'birch', 'blueSpruce', 'ash', 'juniper'], every: 11, back: 5.4, side: 1, loose: 0.8, chance: 0.7, size: [0.45, 0.75], needs: 4 }], // prettier-ignore
+  trees: [{ kinds: ['plum', 'redPlum', 'birch', 'blueSpruce', 'ash', 'standingJuniper'], every: 11, back: 5.4, side: 1, loose: 0.8, chance: 0.7, size: [0.45, 0.75], needs: 4 }], // prettier-ignore
 };
 
 /** On the greens and banks between the houses: one tree in every square of so many metres, but for clearings. */
@@ -183,7 +189,7 @@ export const GREENS = {
     ['blueSpruce', 'cedar', 'birch'],
     ['blackPine', 'cedar', 'blackPine'],
     ['silverPoplar', 'birch', 'willow'],
-    ['maple', 'copper', 'plum'],
+    ['maple', 'crimson', 'plum'],
     ['chestnut', 'lime', 'ash'],
   ],
   dry: [['blackPine', 'blackPine', 'locust'], ['blackPine', 'ash', 'plum'], ['locust', 'ash', 'plum']], // prettier-ignore
@@ -207,19 +213,31 @@ export const WOOD = {
 export const STANDS = [
   {
     beds: ['-58,-21', '-10,-50', '21,-41'],
-    kinds: ['blueSpruce', 'cedar', 'blackPine', 'blueSpruce', 'spruce'],
-    apart: 5.2,
-    size: [0.8, 1.15],
+    kinds: ['blueSpruce', 'cedar', 'blackPine', 'blueSpruce', 'birch'],
+    apart: 5.6,
+    size: [0.7, 1.05],
   },
-  { beds: ['-17,236', '-15,173', '-23,301'], kinds: ['maple', 'maple', 'blackPine', 'ash'], apart: 7, size: [0.5, 0.75] },
-  { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'ash', 'blueSpruce'], apart: 8.5, size: [0.5, 0.8] },
+  {
+    beds: ['-17,236', '-15,173', '-23,301'],
+    kinds: ['maple', 'lime', 'maple', 'ash', 'blueSpruce', 'birch'],
+    apart: 6.6,
+    size: [0.75, 1.05],
+  },
+  { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'lime', 'plane', 'ash'], apart: 7.8, size: [0.75, 1.05] },
+  // the junipers that lie over the rims of the beds, and the bushes along the promenade
+  { beds: ['-58,-21', '-10,-50', '21,-41'], kinds: ['juniper'], apart: 2.3, size: [0.8, 1.2] },
+  { beds: ['-17,236', '-15,173', '-23,301', '11,154'], kinds: ['privet', 'privet', 'juniper'], apart: 3.6, size: [0.8, 1.15] },
 ];
 
-/** Single trees, `x,z` each: four copper maples behind the pool, more along the planted walk, a row of maples before A. */
+/** Single trees, `x,z` each: four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
 export const SINGLES = {
-  copper: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8 -40.8,72 -41,88 -24,71 -23.6,89', 0.62],
-  maple: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109 24,-88 31,-91.5 60,-84 70,-79 82,-81 92,-84', 0.56],
-  blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.85],
+  crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
+  redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
+  silverPoplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
+  plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
+  maple: ['24,-88 60,-84 82,-81', 0.95],
+  lime: ['31,-91.5 70,-79 92,-84', 0.85],
+  blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
 };
 
 /** The young trees of the car parks. */
