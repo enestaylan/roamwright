@@ -1,6 +1,7 @@
 /** Every place of a world at an address of its own: the names of the addresses, the bar that follows, Back and Forward, and where one is set down. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHouseFronts } from '../geometry/premises/house-fronts.js';
 import { createPlaceStands } from '../motion/visitor/place-stands.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createAddressBar, worldFolder } from '../runtime/pages/address-bar.js';
@@ -255,4 +256,28 @@ test('a house is met at its main door, a street in its middle', () => {
   const lane = { name: 'Lane', x: 0, z: 100, line: [[-50, 100], [50, 100]] }, // prettier-ignore
     down = createPlaceStands({ spaces: land() })(lane);
   assert.ok(Math.abs(down.eye[2] - 100) < 0.01 && Math.abs(down.look[2] - 100) < 0.01 && far(down) > 20);
+});
+
+test('whoever opens the page before a door has nobody right before their eyes for the first seconds, though no wall stands yet', () => {
+  const mill = {
+      name: 'mill',
+      outline: [[-6, -6], [-6, 6], [6, 6], [6, -6]], // prettier-ignore
+      storeys: [{ height: 3, rooms: { name: 'floor', doors: [{ at: [0, 6], wide: 1.2 }] } }],
+    },
+    world = { spaces: land(), premises: null },
+    opensAt = (pathname, more) => {
+      const given = { places: [MILL, GATE], ...more },
+        options = { given, name: 'The town', start: {}, isIn: () => true, plans: [mill], host: { location: { pathname, search: '', hash: '' } } }; // prettier-ignore
+      return createWorldAddresses(world, options).free();
+    },
+    free = opensAt('/town/location/the-old-mill/'),
+    { z } = createHouseFronts([mill]).doorOf(MILL);
+  assert.ok(free.holds(0, z + 11) && free.holds(0, z + 9), 'where they stand and two metres on');
+  assert.ok(!free.holds(0, z + 1), 'and at the door people come and go');
+  free.begin();
+  free.pass(13);
+  assert.equal(free.holds(0, z + 9), false, 'and then they come');
+  assert.equal(opensAt('/town/'), null);
+  const views = { views: [{ name: 'gate', place: GATE.name, eye: [180, 1.7, 0], look: [200, 3, 0] }] };
+  assert.equal(opensAt('/town/location/the-market-gate/', { views }), null, 'its view keeps its own ground free');
 });

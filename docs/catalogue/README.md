@@ -1611,6 +1611,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the light of screens and large signs on a street, in their own colours](rendering-light.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](geometry-props-a-f.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
 - [the look of one of my people, with what their row says of all of them](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
+- [the main door of the house that a place is, known before the house is built](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
@@ -2498,6 +2499,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [sound: wind, water, a crowd, footsteps, with no recordings](runtime-sound.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
 - [the address bar, the tab's title and Back and Forward that follow a visitor from place to place](runtime-pages.md#the-address-bar-the-tabs-title-and-back-and-forward-that-follow-a-visitor-from-place-to-place): `createAddressBar`
 - [the address of every place of a world, and the way to a place from wherever it was asked for](rendering-world.md#the-address-of-every-place-of-a-world-and-the-way-to-a-place-from-wherever-it-was-asked-for): `createWorldAddresses`
+- [the browser's Back closing a panel instead of leaving the world](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the edges of shadows not to crawl while I walk or the sun turns](rendering-shadows.md#the-edges-of-shadows-not-to-crawl-while-i-walk-or-the-sun-turns): `createShadowSnap`
 - [the films of a world to be found by walking up to them](rendering-marks.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the light of a town of today under a world's own sky, at any hour and in any weather](rendering-towns.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
@@ -2632,6 +2634,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a word in the log where a broken light would draw the world black](rendering-light.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
 - [a world's page on a phone, held either way](rendering-world.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](rendering-pages.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
+- [addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on](runtime-pages.md#addresses-of-a-worlds-own-beside-its-places-scenes-panels-articles-and-the-old-ones-that-lead-on): `createAddressKinds`
 - [an arrival whose first view is whole when the dark lifts](runtime-loading.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
 - [an even rate of frames at any level of quality](rendering-picture.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an even rate of frames on a device that cannot always keep up](runtime-frames.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
@@ -2672,7 +2675,6 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [slow sums kept in the browser between visits](runtime-workers.md#slow-sums-kept-in-the-browser-between-visits): `createGridCache`
 - [small birds and people that see the visitor as a bird of prey](rendering-world.md#small-birds-and-people-that-see-the-visitor-as-a-bird-of-prey): `birdIn`
 - [something that the next page of the tab, or this one loaded again, still knows](runtime-pages.md#something-that-the-next-page-of-the-tab-or-this-one-loaded-again-still-knows): `createTabNote`
-- [the browser's Back closing a panel instead of leaving the world](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the compass, the name of the place, the quality, the numbers and a message round the view of a world](rendering-world.md#the-compass-the-name-of-the-place-the-quality-the-numbers-and-a-message-round-the-view-of-a-world): `layWorldEdges`
 - [the dates of a world that counts its own years](runtime-graph.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
 - [the files of a part fetched side by side, before it asks for them](runtime-loading.md#the-files-of-a-part-fetched-side-by-side-before-it-asks-for-them): `createModulePreloader`
@@ -2743,7 +2745,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 49 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 50 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 85 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
@@ -2819,7 +2821,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
 - [runtime/loading](runtime-loading.md): 25 components, 0 other modules
 - [runtime/maps](runtime-maps.md): 8 components, 0 other modules
-- [runtime/pages](runtime-pages.md): 34 components, 0 other modules
+- [runtime/pages](runtime-pages.md): 35 components, 0 other modules
 - [runtime/search](runtime-search.md): 10 components, 0 other modules
 - [runtime/sound](runtime-sound.md): 11 components, 5 other modules
 - [runtime/towns](runtime-towns.md): 6 components, 0 other modules
