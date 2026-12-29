@@ -4,6 +4,7 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { campusLife } from '../examples/bilkent/life/people.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
@@ -12,11 +13,12 @@ import { freeBefore } from '../rendering/world/open-ground.js';
 
 const told = campusGround(plans),
   campus = layCountry(told),
+  standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }),
   [opening] = views;
 
 test('nobody walks, stands or sits before the statue as the campus opens, for half a minute, and then they come', () => {
   const free = freeBefore({ views }, { start: {} }),
-    { people } = campusLife(opening.hour, told.flights),
+    { people } = campusLife(opening.hour, told.flights, () => standing.blocks),
     movers = people.movers({ groundAt: campus.heightAt, free }),
     from = opening.eye,
     // what is seen between the eye and the plinth, and the man beside it
@@ -61,6 +63,7 @@ test('nobody has a seat or a group to stand in before any view one is led to, at
       campus.heightAt,
       startRoads(campus.heightAt, () => []),
       told.flights,
+      standing.blocks,
     ),
     taken = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots));
   assert.ok(taken.length > 1000, `${taken.length} places to stay`);

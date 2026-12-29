@@ -9,10 +9,11 @@ import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
-import { treePlaces } from '../examples/bilkent/planting.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { buildThings } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { PointBuckets } from '../geometry/ground/point-buckets.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
@@ -128,19 +129,28 @@ function drawOutside() {
   buildThings(things, campus.heightAt);
   outside.add(things, 'thing');
 
-  const parts = campusOutdoors(
-    campus.heightAt,
-    startRoads(campus.heightAt, () => []),
-    told.flights,
-  );
+  const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }),
+    parts = campusOutdoors(
+      campus.heightAt,
+      startRoads(campus.heightAt, () => []),
+      told.flights,
+      standing.blocks,
+    );
 
-  return { campus, outside, parts };
+  return { campus, outside, parts, standing: standing.blocks };
 }
 
+// Whether somebody is in what stands there: its round holds half a body's breadth besides.
+const isIn =
+  (ax, az) =>
+  ({ x, z, r }) =>
+    Math.hypot(x - ax, z - az) < r - 0.25;
+
 describe('out of doors', () => {
-  let campus, outside, parts;
+  let campus, outside, parts, standing, stands;
   before(() => {
-    ({ campus, outside, parts } = drawOutside());
+    ({ campus, outside, parts, standing } = drawOutside());
+    stands = new PointBuckets(standing, 4, ({ r }) => r);
   });
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
@@ -179,6 +189,10 @@ describe('out of doors', () => {
     const found = parts.map(part => restOn(outside, part)),
       count = found.reduce((sum, each) => sum + each.count, 0);
     assert.ok(count > 550, `${count} places`);
+    const grown = parts
+      .flatMap(({ stays }) => stays.flatMap(({ spots }) => spots))
+      .filter(({ x, z }) => stands.some(x, z, 0, isIn(x, z), true));
+    assert.deepEqual(grown.map(({ x, z }) => `${x.toFixed(1)}, ${z.toFixed(1)}`), [], 'a tree, a hedge or a lamp where somebody stays'); // prettier-ignore
     assert.deepEqual(
       found.flatMap(({ wrong }) => wrong),
       [],
@@ -193,8 +207,6 @@ describe('out of doors', () => {
   // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
   test('whoever is about walks on what is drawn, and through nothing', () => {
     const homes = HOUSES.map(({ line }) => readMapLine(line)),
-      numbers = treePlaces(() => true, 11),
-      trees = Array.from({ length: numbers.length / 5 }, (_, i) => [numbers[i * 5], numbers[i * 5 + 2]]),
       found = { air: [], through: [], within: [], falls: [] };
     let looks = 0;
     for (const hour of [8.7, 10.42, 12.7, 18.6, 22])
@@ -214,7 +226,7 @@ describe('out of doors', () => {
               .at(ax, az)
               .filter(surface => surface.y > y + 0.22 && surface.y < y + 1.7)
               .reverse();
-            if (over || trees.some(([x, z]) => Math.hypot(x - ax, z - az) < 0.3)) found.through.push(where);
+            if (over || stands.some(ax, az, 0, isIn(ax, az), true)) found.through.push(where);
             if (
               !(speed > 0.05) &&
               about.some((other, m) => m > n && !(other.speed > 0.05) && Math.hypot(other.ax - ax, other.az - az) < 0.3)

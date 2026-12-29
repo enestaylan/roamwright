@@ -4,6 +4,7 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { HEADSCARVES, campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { CAMPUS_DRESS, campusLife, peopleOf } from '../examples/bilkent/life/people.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { looksOf } from '../geometry/people/crowd-either.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
@@ -15,14 +16,15 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 
 const told = campusGround(plans),
-  campus = layCountry(told);
+  campus = layCountry(told),
+  standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt });
 
 test('every look with a headscarf is one of those that nobody has by chance', () => {
   const worn = [...STUDENT_LOOKS, ...STAFF_LOOKS]
     .filter(({ wears }) => wears?.some(({ cut }) => cut === 'headscarf'))
     .map(({ name }) => name);
   assert.deepEqual(worn, [...HEADSCARVES]);
-  const { people } = campusLife(12, told.flights);
+  const { people } = campusLife(12, told.flights, () => standing.blocks);
   for (const { without } of people.movers({ groundAt: campus.heightAt })) assert.deepEqual(without, HEADSCARVES);
   for (const { without } of peopleOf(
     'sa',
@@ -37,6 +39,7 @@ test('a few women wear one, three to six by day, and none of them comes to the m
       campus.heightAt,
       startRoads(campus.heightAt, () => []),
       told.flights,
+      standing.blocks,
     ),
     MIDDLE = { x0: -118, z0: -134, x1: 60, z1: 348 }; // the square, the library, the steps of the houses, the canteens and the ways between them
   for (const hour of [9.4, 10.42, 12.7, 16.4, 18.6, 22]) {
