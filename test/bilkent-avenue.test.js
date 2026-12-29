@@ -11,11 +11,13 @@ import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/cen
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
+import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
+import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { createSignals, SIGNAL } from '../motion/towns/signal-phases.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
@@ -573,4 +575,74 @@ test('every ring shelter and its bench stand level beside a walk graded to the b
       assert.ok(Math.abs(floor - at(0, 2)) < 0.04, `approach at ${x},${z}`);
       assert.ok(Math.abs(at(0, 2) - at(0, 4) - 0.13) < 0.06, `kerb at ${x},${z}`);
     }
+});
+
+test('the two strips of parallel parking leave room for the bus and for a walk beside the kerb', () => {
+  const { out } = LIBRARY_DRIVE;
+  assert.ok(ground.flights.some(({ from, to }) => [from, to].some(([x, z]) => x >= 3.5 && x < 4.3 && Math.abs(z + 181) < 1)));
+  for (const [start, end, minimum] of [
+    [-375, -272, 10],
+    [-192, -137, 4],
+  ]) {
+    const bays = BAYS.filter(({ x, z }) => z >= start && z <= end && Math.abs(x) < 5);
+    assert.ok(bays.length >= minimum, `only ${bays.length} at ${start}`);
+    for (const {
+      x,
+      z,
+      way: [dx, dz],
+    } of bays) {
+      assert.ok(dz < -0.98 && Math.abs(dx) < 0.14);
+      assert.ok(nearestOnLine(out, x, z).away > 4.45);
+      assert.ok(Math.abs(z - STOPS.at(-1).z) > 4);
+    }
+    for (let z = start; z <= end; z++) {
+      let edge = nearestOnLine(out, -5, z).x;
+      while (edge < 7 && isOnRoad(edge, z)) edge += 0.05;
+      assert.ok(edge < 7);
+      for (const d of [0.5, 0.9, 1.55]) {
+        assert.equal(land.surfaceAt(edge + d, z), 'asphalt', `walk ${edge + d},${z}`);
+        assert.ok(Math.abs(land.heightAt(edge + d, z) - land.bareAt(edge + d, z)) < 0.01, `lip at ${z}`);
+      }
+    }
+  }
+});
+
+test('the light road surface reaches the kerbs of the bays and the rounded island ends', () => {
+  const pale = land.areaAt(46, -847).colour;
+  for (const z of [-370, -320, -275, -266, -253, -252, -206, -193, -181, -145]) {
+    for (let i = -160; i <= 30; i++) {
+      const x = i / 10;
+      if (!isOnRoad(x, z)) continue;
+      const area = land.areaAt(x, z);
+      if (area.surface === 'asphalt') assert.equal(area.colour, pale, `at ${x},${z}`);
+    }
+  }
+});
+
+test('parked cars leave the library kerb, bus door and running lanes clear', () => {
+  const cars = carsInBays(BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: land.heightAt });
+  for (const lot of new Set(BAYS.map(b => b.lot))) {
+    const group = BAYS.filter(b => b.lot === lot);
+    const used = cars.filter(car => group.some(b => Math.hypot(car.x - b.x, car.z - b.z) < 0.5));
+    assert.ok(used.length >= group.length / 4 && used.length <= group.length / 2, [lot, used.length, group.length].join());
+    if (!group[0].directed) continue;
+    for (const { points } of solidsOfCars(used))
+      for (const [x, z] of points) {
+        assert.ok(isOnRoad(x, z), `parked on walk ${x},${z}`);
+        assert.ok(nearestOnLine(LIBRARY_DRIVE.out, x, z).away >= 3.5, `in lane ${x},${z}`);
+        assert.ok(Math.abs(z - STOPS.at(-1).z) > 2);
+      }
+  }
+  for (const z of [-325, -226, -171]) {
+    const at = nearestOnLine(LIBRARY_DRIVE.out, -4, z);
+    let edge = at.x;
+    while (edge < 7 && isOnRoad(edge, z)) edge += 0.02;
+    assert.equal(land.surfaceAt(edge + 0.31, z), 'marking', `yellow strip ${z}`);
+    let dashes = 0;
+    for (let i = -6; i <= 6; i++) {
+      const { x } = nearestOnLine(LIBRARY_DRIVE.out, -4, z + i);
+      if (land.surfaceAt(x, z + i) === 'marking') dashes++;
+    }
+    assert.ok(dashes > 0 && dashes < 11, `dashes ${z}`);
+  }
 });

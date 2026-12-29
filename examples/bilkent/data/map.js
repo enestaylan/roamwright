@@ -894,7 +894,8 @@ export const STEPS = [
   { width: 2.4, line: '54.3,78.6 38.3,79.5' },
   { width: 2.4, line: '-9.7,377.3 -9.8,379.8' },
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },
-  { width: 2.4, line: '1.4,-180.7 22.6,-184 45.1,-189.4' },
+  // The bottom step meets the back of the pavement, clear of the parallel bays.
+  { width: 2.4, line: '3.7,-181.1 22.6,-184 45.1,-189.4' },
   { width: 2.4, line: '192.3,-331 179.6,-331.1' },
   { count: 17, width: 2.4, line: '-78.7,59.2 -78.2,53.1' },
   { count: 14, width: 2.4, climbs: 1, line: '-39,283 -44.3,282.8' },

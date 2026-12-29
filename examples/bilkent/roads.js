@@ -11,8 +11,9 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING } from './data/map.js';
+import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
-import { ROUND_ROADS, byLibrary, roadSheet, campusRoute } from './outskirts.js';
+import { LIBRARY_BAYS, ROUND_ROADS, byLibrary, roadSheet, campusRoute } from './outskirts.js';
 
 const HEART = [-30, 60],
   REACH = 330, // metres from the heart within which the roads are drawn in full
@@ -43,15 +44,26 @@ const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])),
 
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
 const layLots = isAnew =>
-  PARKING.map(readMapLine)
-    .filter(points => points.some(point => isNear(point)))
-    .map((points, i) => {
+  PARKING.map((line, lot) => ({ lot, points: readMapLine(line), kerb: LIBRARY_BAYS.find(row => row.lot === lot)?.kerb }))
+    .filter(({ points, kerb }) => kerb || points.some(point => isNear(point)))
+    .map(({ points, kerb, lot }, i) => {
       const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
-        others = roads.filter(road => !aisles.includes(road) && isBy(points, road)),
+        others = (kerb ? ROUND_ROADS : roads).filter(road => !aisles.includes(road) && isBy(points, road)),
         near = blocksBy(points),
         isFree = (x, z) =>
-          !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
-      return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+          (!kerb || STOPS.every(stop => Math.hypot(stop.x - x, stop.z - z) > 3.5)) &&
+          !near.some(block => insidePolygon(block, x, z)) &&
+          !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
+      return carPark({
+        points,
+        // The two single spaces on the west side of 1608. Cadde share one street count.
+        lot: lot === 29 || lot === 46 ? '1608-west' : lot,
+        aisles,
+        ...(kerb && { kerb, bay: [5.8, 2.3] }),
+        isFree,
+        rise: -KERB,
+        fits: isAnew ? null : fitting[i],
+      });
     });
 const lots = layLots(false);
 /** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
@@ -75,8 +87,8 @@ const NOSE = 2.62, // metres from the middle of a bay to where its line ends
 // A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
 const BED = 0.6; // metres from its middle to its side
 const between = [];
-for (const { x, z, way } of BAYS) {
-  if (!isNear([x, z], 420)) continue;
+for (const { x, z, way, directed } of BAYS) {
+  if (directed || !isNear([x, z], 420)) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
@@ -131,12 +143,8 @@ export function avenue() {
   });
 }
 
-/**
- * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
- * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
- * @returns {number} 0 to 1.
- */
-export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+/** Share of the bays taken in each car park, from the quietest to the busiest. */
+export const PARKED_SHARE = [0.25, 0.5];
 
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {

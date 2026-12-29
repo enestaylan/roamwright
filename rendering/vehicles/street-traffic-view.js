@@ -7,6 +7,7 @@
  *   traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 4, seed: 7 }),
  *   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
  *   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
+ * const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5] });
  * view.update(camera, seconds, false); // each frame, after the traffic's own
  * ```
  *
@@ -69,24 +70,48 @@ function leftCar(parked, { which, shade, own, turned }, list) {
   return { name, look };
 }
 
+// Draw the number first, then sample without replacement. Even the last few bays in a small lot have the same chance as the first.
+function sharesOf(bays, [low, high], seed) {
+  if (!(0 <= low && low <= high && high <= 1)) throw new RangeError('Parking shares must be ordered between zero and one');
+  const lots = new Map(),
+    random = mulberry32(seed + 2739);
+  for (const { lot } of bays) {
+    if (!lots.has(lot)) lots.set(lot, { left: 0, cars: 0 });
+    lots.get(lot).left++;
+  }
+  for (const row of lots.values()) {
+    const least = Math.ceil(row.left * low),
+      most = Math.max(least, Math.floor(row.left * high));
+    row.cars = least + Math.floor(random() * (most - least + 1));
+  }
+  return ({ lot }, draw) => {
+    const row = lots.get(lot);
+    if (draw * row.left-- >= row.cars) return false;
+    row.cars--;
+    return true;
+  };
+}
+
 /**
  * Decides which cars stand in a car park, or in any row of bays.
  *
- * @param {{ x: number, z: number, yaw: number, directed?: boolean }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ * @param {{ x: number, z: number, yaw: number, directed?: boolean, lot?: number | string }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres.
  * @param {number} [options.seed=0] The same seed fills the same bays.
- * @param {number | ((bay: object) => number)} [options.taken=0.7] The share of the bays that are taken, or how likely each is: more by the doors.
+ * @param {number | number[] | ((bay: object) => number)} [options.taken=0.7] The chance for each bay, fixed or by location, or a pair of
+ *   fractions bounding the number taken in each `lot` (all unlabelled bays form one lot). Where no whole count fits, round the lower bound up.
  * @param {number} [options.backed=0.18] The share that backed in. A directed bay always keeps its heading.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {ReturnType<typeof standingCars>} The cars, `standing` for `createLineRoad` or `createStreetTrafficView`.
  */
 export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, list }) {
   const parked = drivenKinds(list).filter(({ parks }) => parks),
-    random = mulberry32(seed + 71993);
+    random = mulberry32(seed + 71993),
+    chosen = Array.isArray(taken) ? sharesOf(bays, taken, seed) : null;
   return bays.flatMap(bay => {
     const [here, which, shade, slip, skew, own, turned, way] = Array.from({ length: 8 }, random);
-    if (here > (typeof taken === 'function' ? taken(bay) : taken)) return [];
+    if (chosen ? !chosen(bay, here) : here > (typeof taken === 'function' ? taken(bay) : taken)) return [];
     // none stands quite in the middle, nor quite straight
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
