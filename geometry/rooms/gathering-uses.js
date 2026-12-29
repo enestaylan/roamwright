@@ -82,7 +82,7 @@ export const GATHERING_USES = {
     { thing: 'plinth', along: [0.5, 0.08] },
     { thing: 'stockedShelves', against: 'left', along: 0.05 },
     { thing: 'tapRow', against: 'right', along: 0.05, least: 40 },
-    { thing: 'openShelves', against: 'left', along: 0.8 },
+    { thing: 'stockedShelves', against: 'left', along: 0.8 },
     ...['back', 'left', 'right'].map(against => ({ against, every: 1.3, of: PAINTED })),
   ],
   workshop: [
@@ -187,7 +187,7 @@ export const GATHERING_USES = {
   ],
   // the room of a school's societies: each with its shelf and its board, tables one sits at together, a corner with a rug
   clubRoom: [
-    ...[0.04, 0.28].map(along => ({ thing: 'openShelves', against: 'back', along })),
+    ...[0.04, 0.28].map(along => ({ thing: 'stockedShelves', against: 'back', along })),
     { thing: 'bookcase', against: 'back', along: 0.16 },
     { thing: 'paddedBench', against: 'back', along: 0.92, least: 50 },
     {

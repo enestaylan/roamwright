@@ -56,7 +56,8 @@ export function readBuilding(plan) {
     who = `The building "${name}"`;
   if (!name) throw new TypeError('A building needs a `name`');
   if (!plan.outline || !plan.storeys?.length) throw new TypeError(`${who} needs an \`outline\` and \`storeys\``);
-  const style = { ...ROOM_STYLE, ...plan.style, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
+  const lamps = plan.style?.lamps === null ? null : { ...ROOM_STYLE.lamps, ...plan.style?.lamps },
+    style = { ...ROOM_STYLE, ...plan.style, lamps, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
     stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
     outline = cleanOutline(plan.outline);
   let level = 0;

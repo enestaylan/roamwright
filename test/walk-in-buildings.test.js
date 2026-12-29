@@ -237,6 +237,17 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
 });
 
+test('what a house says of its lamps is added to what lamps are, and they shine', () => {
+  const plan = {
+      ...{ name: 'house', outline: [[0, 0], [0, 6], [8, 6], [8, 0]] }, // prettier-ignore
+      ...{ style: { lamps: { every: 3 } }, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [4, 0] }] } }] },
+    },
+    building = readBuilding(plan),
+    { lamps } = buildCell(building, building.cells[0]);
+  assert.ok(lamps.length > 1 && lamps.every(({ r, g, b, power }) => Math.min(r, g, b) > 0.5 && power > 0));
+  assert.equal(readBuilding({ ...plan, style: { lamps: null } }).rooms[0].lamps, null);
+});
+
 test('a hall is lit under its gallery too, and the lamps of a high ceiling reach its floor', () => {
   const building = readBuilding(SMALL_HOUSE),
     hall = building.rooms.find(({ name }) => name === 'hall'),

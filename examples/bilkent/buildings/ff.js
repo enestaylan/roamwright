@@ -170,7 +170,7 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
       y: 0.95,
       places: [
         [-7.66, 18.9, LEFT],
-        [-6.4, 17.44, 0],
+        [-6.4, 17.485, 0],
       ],
     },
     {
@@ -183,7 +183,7 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
       y: 1,
       places: [10.6, 11.6, 12.6].map(z => [8.86, z, RIGHT]),
     },
-    { thing: 'radiator', places: [[1.42, 9, LEFT]] },
+    { thing: 'radiator', places: [[1.485, 9, LEFT]] },
     {
       thing: 'pottedPlant',
       wide: 0.5,
@@ -193,7 +193,7 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
       ],
     },
     { thing: 'extinguisher', y: 0.45, places: [[-7.66, 23, LEFT]] },
-    { thing: 'wallClock', wide: 0.4, y: 2.6, places: [[1.42, 9.2, LEFT]] },
+    { thing: 'wallClock', wide: 0.4, y: 2.6, places: [[1.485, 9.2, LEFT]] },
     { thing: 'sortingBins', places: [[4.4, 23.2, Math.PI]] },
   ];
 
@@ -337,6 +337,7 @@ export default {
               },
               {
                 thing: 'standingNotices',
+                board: { roofed: false, of: 'metal', frame: 0x8e9499 },
                 places: [
                   [3.4, 8.2, 0.6],
                   [-5.9, 22.2, 2.4],
@@ -529,15 +530,18 @@ export const around = {
   ],
 };
 
+/** How high the street before its loggia lies, metres over its ground floor. */
+export const street = -2.5;
+
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
   { name: 'loggia', eye: [-24, -0.9, -8], look: [-2, 4.6, 14] },
   { name: 'steps', eye: [-13.4, -0.1, 7], look: [0, 1.8, 16.4] },
-  { name: 'east', eye: [66, 0.4, 44], look: [40, 5, 14] },
+  { name: 'east', eye: [66, -0.7, 44], look: [40, 5, 14] },
   { name: 'south', eye: [18, 3.6, 82], look: [-6, 7, 56] },
   { name: 'hall', eye: [-5.6, 1.7, 19], look: [6, 1.6, 17.5] },
   { name: 'balcony', eye: [0.2, 5.7, 7.6], look: [-9, 4.6, 14] },
-  { name: 'coffee house', eye: [16, 1.6, 9.6], look: [28, 1.1, 20] },
+  { name: 'coffee house', eye: [15.2, 1.6, 9.4], look: [10.4, 1.1, 22] },
   { name: 'pottery', eye: [8, -2.4, 4.4], look: [2, -3.2, -8] },
   { name: 'painting studio', eye: [2, 9.9, 4.4], look: [12, 9.1, -8] },
 ];

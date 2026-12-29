@@ -386,8 +386,17 @@ export default {
                       [35.3, 34.7, 1],
                     ],
                   },
-                  { thing: 'rug', cloth: 0x3a4148, border: 0x2f5f9a, bands: [], fringe: 0, wide: 3.4, deep: 3, places: [[33, 34.6, 0]] },
-                  { thing: 'standingNotices', places: [[39.7, 31.4, 0.7]] },
+                  {
+                    thing: 'rug',
+                    cloth: 0x3a4148,
+                    border: 0x2f5f9a,
+                    bands: [0.12],
+                    fringe: 0,
+                    wide: 3.4,
+                    deep: 3,
+                    places: [[33, 34.6, 0]],
+                  },
+                  { thing: 'standingNotices', board: { roofed: false, of: 'metal', frame: 0x8e9499 }, places: [[39.7, 31.4, 0.7]] },
                   { thing: 'paddedBench', places: [[43.9, 27.4, RIGHT]] },
                   // the cups that were won
                   {
@@ -436,8 +445,8 @@ export default {
                   {
                     thing: 'wallSocket',
                     places: [
-                      [35.2, 41.18, Math.PI],
-                      [40.8, 41.18, Math.PI],
+                      [35.2, 41.115, Math.PI],
+                      [40.8, 41.115, Math.PI],
                       [44.32, 32, RIGHT],
                     ],
                   },

@@ -141,7 +141,7 @@ const foodCourt = {
                         ],
                       },
                       {
-                        thing: 'openShelves',
+                        thing: 'bookcase',
                         places: [
                           [17.6, 0.5, 0],
                           [18.9, 0.5, 0],
@@ -258,7 +258,7 @@ const foodCourt = {
                         thing: 'rug',
                         cloth: 0x8a3b32,
                         border: 0xd8c9a4,
-                        bands: [],
+                        bands: [0.12],
                         fringe: 0,
                         wide: 3.2,
                         deep: 4.6,
@@ -305,7 +305,7 @@ const foodCourt = {
                       { thing: 'coffeeCounter', places: [[13.6, 15.8, Math.PI]] },
                       { thing: 'cakeCounter', places: [[15.2, 15.8, Math.PI]] },
                       { thing: 'glassRefrigerator', places: [[12.4, 17.3, Math.PI]] },
-                      { thing: 'openShelves', places: [[14.4, 17.5, Math.PI]] },
+                      { thing: 'canShelves', places: [[14.4, 17.5, Math.PI]] },
                       { thing: 'menuBoard', y: 2.2, places: [[14.4, 17.67, Math.PI]] },
                       { thing: 'highTable', places: [[11.4, 14.7, 0]] },
                       {
@@ -340,7 +340,7 @@ const foodCourt = {
                           [17.5, 17.68, Math.PI],
                         ],
                       },
-                      { thing: 'standingNotices', places: [[17.8, 15.4, 2.6]] },
+                      { thing: 'standingNotices', board: { roofed: false, of: 'metal', frame: 0x8e9499 }, places: [[17.8, 15.4, 2.6]] },
                       { thing: 'sortingBins', places: [[17, 17.45, Math.PI]] },
                       { thing: 'wallClock', y: 2.7, places: [[18.8, 17.68, Math.PI]] },
                       { thing: 'doormat', wide: 1.6, places: [[20, 16.9, 0]] },
@@ -445,8 +445,8 @@ const foodCourt = {
                     walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'paint', colour: 0x2f4a28, wear: 0, dado: null })),
                     // the wall of plants, on both sides of the door to the students
                     things: [
-                      { thing: 'plantWall', wide: 7.7, high: 3.7, seed: 4, places: [[24.95, 17.93, 0]] },
-                      { thing: 'plantWall', wide: 6.2, high: 3.7, seed: 9, places: [[34.3, 17.93, 0]] },
+                      { thing: 'plantWall', wide: 7.7, high: 3.7, seed: 4, places: [[24.95, 17.98, 0]] },
+                      { thing: 'plantWall', wide: 6.2, high: 3.7, seed: 9, places: [[34.3, 17.98, 0]] },
                     ],
                     use: [
                       table([8, 1], 'tubChair', 0.5, 0.75),
@@ -644,10 +644,10 @@ const bookshop = {
           { thing: 'standingCard', y: 0.76, text: 'YENİ', places: NEW_BOOKS.map(z => [30.6, z + 0.2, -0.1]) },
           // what stands where, in letters over the shelves
           ...[
-            ['KİTAP', 30.6, 0.13, 0],
-            ['KÂĞIT', 22.13, 8.3, LEFT],
-            ['KIRTASİYE', 26.4, 17.67, Math.PI],
-            ['DERS KİTAPLARI', 36.5, 17.67, Math.PI],
+            ['KİTAP', 30.6, 0.19, 0],
+            ['KÂĞIT', 22.19, 8.3, LEFT],
+            ['KIRTASİYE', 26.4, 17.61, Math.PI],
+            ['DERS KİTAPLARI', 36.5, 17.61, Math.PI],
           ].map(([text, x, z, yaw]) => ({ thing: 'wallName', text, high: 0.26, y: 2.75, color: 0x2f5fa8, places: [[x, z, yaw]] })),
           // islands of white shelves on both sides of the way from the street to the hall
           {
@@ -698,17 +698,17 @@ const bookshop = {
           { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
           { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
           { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
-          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.66, Math.PI]] },
-          { thing: 'exitSign', y: 2.5, places: [[30, 17.66, Math.PI]] },
-          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.66, Math.PI]] },
+          { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[33.6, 17.61, Math.PI]] },
+          { thing: 'exitSign', y: 2.5, places: [[30, 17.61, Math.PI]] },
+          { thing: 'extinguisher', y: 0.45, places: [[31.6, 17.54, Math.PI]] },
           {
             thing: 'framedPicture',
             wide: 0.7,
             high: 1,
             y: 1.6,
             places: [
-              [32.6, 17.66, Math.PI],
-              [34, 17.66, Math.PI],
+              [32.6, 17.61, Math.PI],
+              [34, 17.61, Math.PI],
             ],
           },
           { thing: 'pottedPlant', wide: 0.55, places: [[39.6, 1.2, 0]] },
