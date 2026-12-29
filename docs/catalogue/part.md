@@ -5889,6 +5889,21 @@ import { pebbleBed } from 'roamwright/geometry/props/pebble-bed.js';
 pebbleBed(new GeometryBuilder(), { wide: 6, deep: 0.8 });
 ```
 
+## A student or another young person of today who is seen from near by
+
+`todaysPeople` of `geometry/people/young-today.js`. Somebody of today between eighteen and twenty-five who is seen from near by, told by what is their own: how tall they are, their face, hair and clothes. What the young share is laid under it: soft cheeks, clear skin, hair that grows low at the brow, fingers that bend.
+
+```js
+import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+import { todaysPeople, youngToday } from 'roamwright/geometry/people/young-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const words = youngToday({ seed: 31, fem: true, tall: 1.68, age: 21, hairStyle: 'wavy', wears: [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x5f7896), wear('jersey', 0x7d2f34)] });
+scene.add(createPerson(words, todaysPeople()).group);
+```
+
+**Gives back:** `kinds`, `kit`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js).
+
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
 `draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
@@ -8960,7 +8975,7 @@ dressed({ colour: 0x35506e, hem: 0.99, wide: 0.98, open: false }); // tucked in 
 dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 0.002], [1.29, -0.01]] }); // of short wide sleeves, open far down
 ```
 
-**Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+**Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
 
 ## One person who looks at whoever comes near, greets them, and looks about while nobody does
 

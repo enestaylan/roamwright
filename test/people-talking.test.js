@@ -101,7 +101,7 @@ test('a cup in a hand has its own size whoever holds it, and stays by the palm o
   }
 }); // prettier-ignore
 
-test('people who stand together: a cup stays level till it is drunk from, no arm jumps, no foot slides, and nobody does it over again', () => {
+test('people who stand together: a cup stays level till it is drunk from, no arm jumps and no foot slides', () => {
   const [first, ...others] = [1, 2, 3].map(seed => somebody(seed)),
     talk = gather(
       first,

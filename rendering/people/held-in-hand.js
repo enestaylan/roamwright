@@ -54,7 +54,7 @@ function lipsOf({ parts, figure: { headSize = 1 } }) {
 /**
  * Puts a thing into a hand.
  *
- * @param {import('./person.js').Person} person Whose hand it is. The fingers of a look with `grip` (the right) and `leftGrip` (the left) close on it.
+ * @param {import('./person.js').Person} person Whose hand it is, as `createPerson` gives them: it goes with their `figure`, in the size of their `group`. The fingers of a look with `grip` (the right) and `leftGrip` (the left) close on it.
  * @param {'cup' | 'telephone' | { name: string, object: THREE.Object3D, round?: number, up?: number, rim?: number[], lies?: object }} thing A paper cup, a telephone, or one of your own: `round`, half its thickness where it is held,
  *   and `up`, how far over its foot that is, metres, and `rim`, how far from there up and out the edge is that is drunk from; or for a flat one how it `lies` (hand-grasp.js).
  * @param {object} [options] `hand`, and any words of the thing: those of `paperCup` for a cup, `colour` for a telephone.
