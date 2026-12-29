@@ -5,7 +5,7 @@
  * ```js
  * import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
  *
- * mesh.visible = isInReach(mesh.visible, eye.distanceTo(mesh.position), 60);
+ * mesh.visible = isInReach(mesh.visible, camera.position.distanceTo(mesh.position), 60);
  * ```
  *
  * @level matter
