@@ -151,6 +151,10 @@ function layDrain(faces, u, v) {
   for (let i = 0; i < 12; i += 2) faces.face([inner[i + 2], inner[i + 1], [u, v, 0.05], inner[i]]);
 }
 
+// How far along a stretch each stands, one every so many metres.
+const rowsOf = (length, every) =>
+  every ? Array.from({ length: Math.floor(length / every) }, (_, i) => (i + 0.5) * every + (length % every) / 2) : [];
+
 // A mooring post of cast iron near the edge, worn bright where the ropes run, on a plate.
 function layBollard(faces, u, top) {
   faces.use(SURFACE.metal, CAST, 0.75, 49);
@@ -212,7 +216,7 @@ export function buildEmbankment(
   for (const [a, b] of landings) faces.slab([a, b], [low, 0], [back, 0], SIDE.top);
   if (isWorked) {
     const holds = u => u > 0.8 && u < length - 0.8 && landings.every(([a, b]) => u < a - 0.6 || u > b + 0.6),
-      rows = every => (every ? Array.from({ length: Math.floor(length / every) }, (_, i) => (i + 0.5) * every + (length % every) / 2) : []);
+      rows = every => rowsOf(length, every);
     for (const u of rows(bollards).filter(holds)) layBollard(faces, u, high);
     // no two hang alike
     rows(tyres).filter(holds).forEach((u, i) => layTyre(faces, u + 0.4 * Math.sin(i * 2.4), Math.max(level * 0.55, -1.1) + 0.12 * Math.sin(i * 1.7), low)); // prettier-ignore
@@ -248,4 +252,22 @@ export function buildQuay(faces, line, { open = [], ...o }) {
     buildEmbankment(faces, line[i - 1], line[i], { ...o, gaps });
     run += length;
   }
+}
+
+/**
+ * The heads of the mooring posts of a quay without a railing, as `buildQuay` sets them: for a gull to stand on, or a rope to be made fast to.
+ *
+ * @param {number[][]} line As `buildQuay` takes it. @param {object} [o]
+ * @param {number} [o.bollards=9] Metres from one to the next. @param {number} [o.y=0] The height of the quay.
+ * @returns {{ x: number, y: number, z: number, yaw: number }[]} The top of each, and the way out over the water.
+ */
+export function postHeads(line, { bollards = 9, y = 0 } = {}) {
+  return line.slice(1).flatMap(([bx, bz], i) => {
+    const [ax, az] = line[i],
+      length = Math.hypot(bx - ax, bz - az),
+      [dx, dz] = [(bx - ax) / length, (bz - az) / length];
+    return rowsOf(length, bollards)
+      .filter(u => u > 0.8 && u < length - 0.8)
+      .map(u => ({ x: ax + dx * u + dz * 0.6, y: y + KERB + 0.53, z: az + dz * u - dx * 0.6, yaw: Math.atan2(-dz, dx) }));
+  });
 }

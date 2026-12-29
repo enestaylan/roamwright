@@ -1,11 +1,12 @@
 /**
- * What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope and drums. Kinds of `buildFitting`
- * (`crates`, `nets`, `coil`, `drums`), each by a few numbers. Worker-safe.
+ * What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope, drums and the rings boats are made fast to. Kinds of `buildFitting`
+ * (`crates`, `nets`, `coil`, `drums`, `ring`), each by a few numbers. Worker-safe.
  *
  * ```js
  * buildFitting(faces, { kind: 'crates', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, across: 3, high: 4 });
  * buildFitting(faces, { kind: 'crates', x: 3, y: 0, z: 0, ax: 1, az: 0, pick: 0.6, across: 4, high: 1, fish: true, ice: true }); // for sale
  * buildFitting(faces, { kind: 'nets', x: 6, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 3.2, high: 0.8 });
+ * buildFitting(faces, { kind: 'ring', x: 9, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, radius: 0.15, tied: 0.7 }); // with an end of rope through it
  * ```
  *
  * @level part
@@ -25,6 +26,7 @@ const PLASTIC = [0x2c5f9a, 0xc9c9c0, 0xb5402c, 0x2f7a55].map(colour => C(colour)
   ROPE = C(0x9a8a68),
   SLOT = C(0x15181a),
   BUNG = C(0x33363a),
+  RUST = C(0x5b3b28),
   BARREL = [0x2a5a80, 0x7a2f26, 0x4a4f50].map(colour => C(colour)),
   CRATE = [0.56, 0.38, 0.19]; // metres: long, deep, high
 
@@ -223,4 +225,31 @@ export function drums(faces, { pick, count = 3, high = 0.88, wide = 0.29 }) {
     faces.use(SURFACE.metal, BUNG, 0.4);
     faces.drum([foot[0] + wide * 0.6, high - 0.022, foot[2]], 0.02, [0.032, 0.032], 8);
   }
+}
+
+/**
+ * An iron ring let into the paving, lying as it was dropped, on its rusted plate.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces Its frame set. @param {object} row
+ * @param {number} row.pick 0 to 1. @param {number} [row.radius=0.13] Metres. @param {number} [row.thick=0.026] The iron's thickness. @param {number} [row.tied=0] How long an end of rope hangs
+ *   from it, metres.
+ */
+export function ring(faces, { pick, radius = 0.13, thick = 0.026, tied = 0 }) {
+  const turn = pick * Math.PI,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    at = i => {
+      const angle = (i / 16) * 2 * Math.PI,
+        [u, out] = [radius * (1 + Math.cos(angle)), radius * Math.sin(angle)];
+      return [u * cos - out * sin, thick * 0.6 + 0.012 * (1 - Math.cos(angle)), u * sin + out * cos];
+    };
+  faces.use(SURFACE.metal, RUST, 0.9);
+  faces.slab([-0.11, 0.11], [0, 0.008], [-0.11, 0.11], SIDE.all - SIDE.bottom);
+  faces.bar([-0.03 * sin, thick * 1.3, 0.03 * cos], [0.03 * sin, thick * 1.3, -0.03 * cos], thick * 0.62);
+  faces.use(SURFACE.metal, BUNG, 0.8);
+  for (let i = 0; i < 16; i++) faces.bar(at(i), at(i + 1), thick / 2);
+  if (!tied) return;
+  faces.use(SURFACE.cloth, ROPE, 0.8);
+  const far = at(0),
+    end = i => [far[0] + cos * tied * (i / 6), 0.018 + (i ? 0 : 0.03), far[2] + sin * tied * (i / 6) + 0.09 * Math.sin(i * 1.7 + pick * 9)];
+  for (let i = 0; i < 6; i++) faces.bar(end(i), end(i + 1), 0.016);
 }

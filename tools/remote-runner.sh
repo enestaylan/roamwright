@@ -154,6 +154,16 @@ is_file_tool() {
   [ -f "$TOOLS/$1" ] || { [ -n "${RUNNER_EXTRA:-}" ] && [ -f "$RUNNER_EXTRA/$1" ]; } || [ ! -f "$TOOLS/$TABLE" ]
 }
 
+# await_server <port>: a busy Mac takes seconds to start a server, so nothing is asked of one before it answers
+await_server() {
+  for _ in $(seq 1 150); do
+    curl -s -o /dev/null --noproxy '*' -m 2 "http://localhost:$1/" && return
+    sleep 0.2
+  done
+  echo "$NAME: the page's server did not answer on port $1 within 30 s" >&2
+  return 2
+}
+
 # Runs the tool locally on this Mac against a temporary HTTP server on an ephemeral port.
 run_here() {
   eval "ENV_SHELL=\"\${${ENV_PREFIX}_SHELL:-}\""
@@ -235,7 +245,7 @@ run_here() {
     SERVER2_HERE=$!
     BASE2_HERE="http://localhost:$PORT2_HERE/"
   fi
-  sleep 1
+  await_server "$PORT_HERE" && { [ -z "${PORT2_HERE:-}" ] || await_server "$PORT2_HERE"; } || return 2
   mkdir -p "$OUT" "$TMP_HERE/tools" && cp "$TOOLS"/*.cjs "$TMP_HERE/tools/"
   carry_engine_tools "$TMP_HERE/tools" || return 2
   [ -n "${RUNNER_EXTRA:-}" ] && cp "$RUNNER_EXTRA"/*.cjs "$TMP_HERE/tools/"

@@ -46,6 +46,9 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   STRIDE = 1.4, // metres before a door that stay free, as wide as the door, for who comes through it
   DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
+  IN_WALL = 0.4, // metres: how deep inside a wall a place may be told that is meant for the wall's face
+  HANGS = 0.3, // metres over the floor from which a thing hangs and does not stand
+  HAND = 0.1, // metres before and behind a wall that are its opening's
   LEAST = 1.2; // metres: in less nothing is furnished
 
 const flames = createRoomFlames(),
@@ -159,6 +162,38 @@ function beforeWindows(building, room, { x, z, yaw }) {
   );
 }
 
+// Where what hangs with its back in one of the room's walls hangs in truth: on its face. An outer wall is thicker than an inner one, and who tells the place reckons with
+// the line of the wall; inside it nobody would see it.
+function onFace([x, z, yaw = 0, ...more], stretches) {
+  for (const { frame, offset, u0, u1 } of stretches) {
+    const [dx, dz] = [x - frame.x, z - frame.z],
+      along = dx * frame.ax + dz * frame.az,
+      before = dx * frame.nx + dz * frame.nz - offset;
+    if (before >= 0 || before < -IN_WALL || along < u0 || along > u1) continue;
+    if (Math.sin(yaw) * frame.nx + Math.cos(yaw) * frame.nz < 0.95) continue;
+    return [x - before * frame.nx, z - before * frame.nz, yaw, ...more];
+  }
+  return [x, z, yaw, ...more];
+}
+
+// Where nothing hangs on a room's walls, for they are glass there, or open: boxes of the frame it is furnished in, with their heights over its floor.
+function openingsOf(building, room, { x, z, yaw }) {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  return stretchesOf(building, room).flatMap(({ wall, frame, offset, u0, u1, holes, isSolid }) =>
+    (isSolid ? holes : [{ u0, u1, v0: room.y, v1: room.y + wall.height }]).map(hole => {
+      const ends = [hole.u0, hole.u1].flatMap(u =>
+          [-HAND, HAND].map(out => {
+            const [px, pz] = [0, 1].map(k => frame[k ? 'z' : 'x'] + frame[k ? 'az' : 'ax'] * u + frame[k ? 'nz' : 'nx'] * (offset + out));
+            return [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos];
+          }),
+        ),
+        [us, vs] = [ends.map(([u]) => u), ends.map(([, v]) => v)],
+        [a, b, c, d] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
+      return { x: (a + b) / 2, z: (c + d) / 2, hx: (b - a) / 2, hz: (d - c) / 2, y0: hole.v0 - room.y, y1: hole.v1 - room.y };
+    }),
+  );
+}
+
 // The rules a room is dressed by: its own, or its house's, a list or the name of one.
 function rulesOf({ style }, { told, isSky, over }) {
   const { dressing = isSky || over ? null : style.dressing } = told;
@@ -215,8 +250,8 @@ export const isFitted = (building, room) => {
  * Fits a room out.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres),
- *   its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
+ * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres;
+ *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
  * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
@@ -307,6 +342,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           doors,
           taken: takenIn(building, room, box, list),
           low: beforeWindows(building, room, box),
+          openings: openingsOf(building, room, box),
           style,
           list,
           seed: room.id * 37 + 1 + i,
@@ -322,13 +358,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     const made = start(),
       home = { x: 0, y: room.y, z: 0, yaw: 0 },
       measure = measuring(made, home),
+      stretches = room.round && things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [], // around a house there are none
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
     for (const told of things ?? []) {
       const row = offWalls(building, room, told, list);
       const before = made.solid.length;
       for (const place of row.places ?? [undefined]) {
-        furnishRows(made, [place ? { ...row, places: [place] } : row], set);
+        furnishRows(made, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
         if (rules) taken.push(...measure());
       }
       for (const each of made.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there

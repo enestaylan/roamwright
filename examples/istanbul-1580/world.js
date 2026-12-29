@@ -1,5 +1,5 @@
 /** Istanbul 1580: the town of Galata under its tower, with the Golden Horn and the old city beyond. */
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorld } from 'roamwright';
 import { hearthsLit } from 'roamwright/runtime/towns/effect-sites.js';
 import { createSiteEffects } from 'roamwright/rendering/effects/site-effects.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
@@ -38,7 +38,7 @@ function standFarCity({ halls, shore }, { stuffs, worldGroup }) {
 
 const world = await createWorld({
   ...{ name, seed, places: PLACES, views: VIEWS },
-  ...BARE_PAGE,
+  tells: true,
   roads: near.map(({ line, width }) => ({ line, width: Math.max(1.6, width - 0.8), surface: 'cobbles' })),
   land: {
     size: SIZE,
@@ -91,6 +91,7 @@ const world = await createWorld({
       clearAt: (x, z) => shoreAt(x, z) > 26,
       seed: seed + 9,
     });
+    made.followLevel({}, groves.follow);
     [sail] = await Promise.all([raiseHarbour(made), farCity.then(parts => standFarCity(parts, made))]);
   },
   onFrame(passed) {

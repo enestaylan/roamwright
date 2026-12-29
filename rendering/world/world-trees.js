@@ -42,7 +42,9 @@ const TRIES = 30, // for each tree
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
- * @returns {{ update: () => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a frame; `ready`, with how many
+ * @param {{ add: (trees: object[]) => void } | null} [options.crowns=null] Told of their crowns once they are grown (`createCrowns`).
+ * @returns {{ update: () => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
+ *   frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many
  *   stand; `places`, where.
  * @throws {TypeError} In one line, for a kind that is not there.
  */
@@ -57,6 +59,7 @@ export function standWorldTrees({
   clearAt = () => true,
   seed = 0,
   workers = null,
+  crowns = null,
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
@@ -101,8 +104,9 @@ export function standWorldTrees({
         }),
         material: leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide })),
         seed,
+        crowns,
         ...(workers?.pooled() && { bakeRow: asked }),
       },
     );
-  return { update: standing.update, ready: standing.ready, places };
+  return { update: standing.update, follow: ({ reach = 1 }) => standing.setReach(reach), ready: standing.ready, places };
 }

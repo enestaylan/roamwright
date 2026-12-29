@@ -34,6 +34,9 @@ export const CITY_REACH = Object.freeze({ near: 60, middle: 190, kept: 1.12, fit
 
 const CHANGES = 6; // how many houses may dissolve at once from one form into the next; any more change in one frame
 
+const STREAMED = 8 << 20, // bytes a frame may copy on the card to make its buffers larger
+  ROOM = Object.freeze({ houses: 1 << 18, glass: 1 << 16, things: 1 << 17 }); // vertices the streamed batches have room for at first
+
 const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
 
 /**
@@ -52,10 +55,10 @@ const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has
  *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
  * @param {() => number} [options.now] The clock, seconds, by which a house dissolves from one form into the next.
- * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number,
+ * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number, raised: () => number,
  *   dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
  *   seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many
- *   faces the levels now shown have.
+ *   faces the levels now shown have. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function createCityQuarterView({
   Batch,
@@ -90,6 +93,14 @@ export function createCityQuarterView({
       glass: batchOf(panes, false),
       farGlass: batchOf(flatPanes, true), // a whole front from afar is a pane: it throws the house's shadow
     };
+  // Whether all of these faces have room, `[batch, faces]` each. Where they have not, more is made a share at a time: grown at once, a batch of a
+  // million corners copied within one frame held it half a second.
+  const allFit = wanted => wanted.reduce((fits, [batch, { faces }]) => (!faces || batch.prepareRoom(faces * 4)) && fits, true);
+  function makeRoom() {
+    let left = STREAMED;
+    for (const batch of Object.values(batches)) if (left > 0) left -= batch.tend(left);
+  }
+  for (const [name, corners] of Object.entries(ROOM)) batches[name].reserve(corners);
   // What a house is drawn with while one form of it gives way to the next: its finer form, its plainer one, and the finer one's share.
   const waysFrom = finer => {
       const last = finer === LEVEL.middle;
@@ -141,26 +152,48 @@ export function createCityQuarterView({
     return lacking.sort((a, b) => a.away - b.away);
   }
   function makeSmall(small) {
-    const parts = buildQuarterPiece(quarter, small.piece);
+    const parts = (small.parts ??= buildQuarterPiece(quarter, small.piece));
+    if (!allFit([[batches.things, parts]])) return false;
     small.isMade = true;
+    small.parts = null;
     small.id = parts.faces ? batches.things.add(cityGeometry(parts)) : null;
+    return true;
   }
 
-  const pieces = quarter.pieces.flatMap(piece => {
-    if (piece.kind === 'small') return [];
-    const parts = buildQuarterPiece(quarter, piece);
-    if (!parts.faces) return [];
-    const batch = piece.kind === 'marks' ? batches.marks : piece.kind === 'fittings' ? batches.things : batches.ground,
-      reaches = piece.kind === 'marks' ? far.marks : piece.kind === 'fittings' ? far.fittings : Infinity;
-    return [{ batch, id: batch.add(cityGeometry(parts)), sphere: parts.sphere, reaches }];
-  });
+  // Adds what is there from the first, `[batch, faces]` each, with room made for all of it at once.
+  function addAll(rows) {
+    const corners = new Map();
+    for (const [batch, { faces }] of rows) corners.set(batch, (corners.get(batch) ?? 0) + faces * 4);
+    for (const [batch, many] of corners) batch.reserve(many);
+    return rows.map(([batch, parts]) => batch.add(cityGeometry(parts)));
+  }
+  const laidPieces = quarter.pieces
+      .filter(({ kind }) => kind !== 'small')
+      .map(piece => [
+        ...(piece.kind === 'marks'
+          ? [batches.marks, far.marks]
+          : piece.kind === 'fittings'
+            ? [batches.things, far.fittings]
+            : [batches.ground, Infinity]),
+        buildQuarterPiece(quarter, piece),
+      ])
+      .filter(([, , { faces }]) => faces),
+    laidIds = addAll(laidPieces.map(([batch, , parts]) => [batch, parts])),
+    pieces = laidPieces.map(([batch, reaches, { sphere }], i) => ({ batch, id: laidIds[i], sphere, reaches }));
 
-  // Puts a house's faces of one level into the batches; what it returns takes them out, hides them or shows them, whole or through views.
-  function keep(parts, level) {
-    const walls = level === LEVEL.far ? batches.farHouses : batches.houses,
-      glass = level === LEVEL.far ? batches.farGlass : batches.glass,
-      held = [['walls', walls, walls.add(cityGeometry(parts.walls))]];
-    if (parts.glass.faces) held.push(['glass', glass, glass.add(cityGeometry(parts.glass))]);
+  // The batches a house's faces of one level go into, `[batch, faces]` each.
+  const rowsOf = ({ walls, glass }, level) => {
+    const [wallsTo, glassTo] = level === LEVEL.far ? [batches.farHouses, batches.farGlass] : [batches.houses, batches.glass];
+    return glass.faces ? [[wallsTo, walls], [glassTo, glass]] : [[wallsTo, walls]]; // prettier-ignore
+  };
+  // Puts a house's faces of one level into the batches, or takes those that are there by their `ids`; what it returns takes them out, hides them or
+  // shows them, whole or through views.
+  function keep(parts, level, ids = null) {
+    const held = rowsOf(parts, level).map(([batch, faces], i) => [
+      i ? 'glass' : 'walls',
+      batch,
+      ids ? ids[i] : batch.add(cityGeometry(faces)),
+    ]);
     let shown = true,
       views = null;
     return {
@@ -187,10 +220,14 @@ export function createCityQuarterView({
     // a landmark brings its own maker
     formOf = (spec, level) => (spec.make ? spec.make(spec, { level }) : makeHouse(spec, level));
 
-  const houses = [...standing, ...beyond].map((spec, i) => {
-    const parts = madePlain[i] ?? (spec.make ?? buildHouse)(spec, { level: LEVEL.far }),
+  const every = [...standing, ...beyond],
+    plains = every.map((spec, i) => madePlain[i] ?? (spec.make ?? buildHouse)(spec, { level: LEVEL.far })),
+    plainIds = addAll(plains.flatMap(parts => rowsOf(parts, LEVEL.far)));
+  let taken = 0;
+  const houses = every.map((spec, i) => {
+    const parts = plains[i],
       [x, y, z, radius] = parts.walls.sphere,
-      plain = keep(parts, LEVEL.far),
+      plain = keep(parts, LEVEL.far, plainIds.slice(taken, (taken += parts.glass.faces ? 2 : 1))),
       wide = Math.max(...spec.footprint.map(([px, pz]) => Math.hypot(px - x, pz - z)));
     return {
       spec,
@@ -227,19 +264,31 @@ export function createCityQuarterView({
     return due === LEVEL.near && !house.held[LEVEL.middle] ? LEVEL.middle : -1;
   }
 
+  const arrived = []; // forms that are made and wait for their turn: `[house, level, faces]`
   function put(house, level, parts) {
+    if (!allFit(rowsOf(parts, level))) return false;
     house.making = false;
     house.held[level]?.remove();
     house.held[level] = keep(parts, level);
     house.held[level].show(false);
+    return true;
+  }
+  function putArrived(until) {
+    while (arrived.length && put(...arrived[0])) {
+      arrived.shift();
+      if (performance.now() > until) return;
+    }
   }
 
   function make(house, level) {
     const made = formOf(house.spec, level);
-    if (typeof made?.then !== 'function') return put(house, level, made);
     house.making = true;
+    if (typeof made?.then !== 'function') {
+      if (!put(house, level, made)) arrived.push([house, level, made]);
+      return;
+    }
     made.then(
-      parts => put(house, level, parts),
+      parts => arrived.push([house, level, parts]),
       error => {
         house.making = false;
         throw error;
@@ -295,8 +344,14 @@ export function createCityQuarterView({
     });
   }
 
+  const isRaised = house => !house.making && !house.change && lackedLevel(house, dueLevel(house)) < 0;
   return {
+    raised: () =>
+      houses.reduce((sum, house) => sum + (house.away !== undefined && isRaised(house) ? 1 : 0), 0) / Math.max(1, houses.length),
     update(eye, share = SLOWEST / 3) {
+      const until = performance.now() + share * 1000;
+      makeRoom();
+      putArrived(until);
       for (const { batch, id, sphere, reaches } of pieces) {
         if (reaches !== Infinity)
           batch.show(id, Math.hypot(sphere[0] - eye.x, sphere[1] - eye.y, sphere[2] - eye.z) - sphere[3] < reaches * scale);
@@ -311,17 +366,15 @@ export function createCityQuarterView({
         settle(house, due, moment);
       }
       wanted.sort((a, b) => a[0].away - b[0].away);
-      const until = performance.now() + share * 1000;
       for (const small of keepSmalls(eye)) {
-        makeSmall(small);
-        if (performance.now() > until) return false;
+        if (!makeSmall(small) || performance.now() > until) return false;
       }
       for (const [house, due, lacked] of wanted) {
         make(house, lacked);
         if (house.held[lacked]) settle(house, due, moment);
         if (performance.now() > until) return false;
       }
-      return houses.every(house => !house.making && !house.change && lackedLevel(house, dueLevel(house)) < 0);
+      return houses.every(isRaised);
     },
     setReach(times) {
       scale = times;

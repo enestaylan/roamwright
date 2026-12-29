@@ -18,7 +18,8 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { checkOptions, tellUnknown } from '../../runtime/kinds/check-options.js';
 import { TITLE_LAYERS } from './title-layers.js';
-import { fittedPixelRatio } from '../gpu/viewport.js';
+import { readDevice } from '../../runtime/device/device.js';
+import { PICTURE_LIMITS, drawnRatio } from '../../runtime/device/picture-limits.js';
 import {
   DEFAULT_BACKDROP_VEIL,
   applyBackdropFinish,
@@ -34,6 +35,7 @@ const CLEAR_MORNING = [
   { kind: 'range', height: 0.3, top: 0.62, rock: '#7d8fa4', snowLine: 0.1 },
   { kind: 'clouds' },
 ];
+const DESK_PIXELS = 2.6e6; // a drawn picture is as fine as the eye can tell with them
 const OPTIONS = ['layers', 'kinds', 'held', 'atOnce', 'seed', 'frameMs', 'pixelBudget', 'shade', 'veil', 'blobType', 'blobQuality', 'host'];
 
 /**
@@ -49,7 +51,8 @@ const OPTIONS = ['layers', 'kinds', 'held', 'atOnce', 'seed', 'frameMs', 'pixelB
  *   else within the next frames.
  * @param {number} [options.seed=1709] The same seed and layers give the same picture.
  * @param {number} [options.frameMs=1000/30] The least time between two frames, milliseconds.
- * @param {number | { width: number, height: number }} [options.pixelBudget=2.6e6] The most pixels it is painted at.
+ * @param {number | { width: number, height: number }} [options.pixelBudget] The most it is painted at, as `drawnRatio` takes it: 2.6 million pixels, and on a phone
+ *   its limit (`PICTURE_LIMITS`), unless given.
  * @param {string | null} [options.shade='#dcd6cc'] A colour the whole is multiplied by.
  * @param {object | null} [options.veil=DEFAULT_BACKDROP_VEIL] The light laid round the middle, behind the title's words.
  * @param {string} [options.blobType='image/jpeg'] MIME type for the optional `stop(keep)` snapshot.
@@ -66,12 +69,12 @@ export function createTitleBackdrop(canvas, options = {}) {
     atOnce = false,
     seed = 1709,
     frameMs = 1000 / 30,
-    pixelBudget = 2.6e6,
     shade = '#dcd6cc',
     veil = DEFAULT_BACKDROP_VEIL,
     blobType = 'image/jpeg',
     blobQuality = 0.88,
     host = globalThis,
+    pixelBudget = readDevice(host).kind === 'phone' ? PICTURE_LIMITS.phone : DESK_PIXELS,
   } = checkOptions('createTitleBackdrop', options, OPTIONS);
   const known = { ...TITLE_LAYERS, ...kinds },
     rows = layers.map(layer => {
@@ -109,7 +112,7 @@ export function createTitleBackdrop(canvas, options = {}) {
     const cssWidth = canvas.clientWidth;
     const cssHeight = canvas.clientHeight;
     if (!cssWidth || !cssHeight) return false;
-    const scale = fittedPixelRatio(cssWidth, cssHeight, host.devicePixelRatio || 1, pixelBudget);
+    const scale = drawnRatio(cssWidth, cssHeight, host.devicePixelRatio || 1, pixelBudget);
     const wide = Math.round(cssWidth * scale);
     const high = Math.round(cssHeight * scale);
     if (wide === pictureWidth && high === pictureHeight) return true;

@@ -17,6 +17,7 @@
  * @module
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { cutRooms, SLAB } from './plan-rooms.js';
@@ -54,7 +55,8 @@ export function readBuilding(plan) {
     who = `The building "${name}"`;
   if (!name) throw new TypeError('A building needs a `name`');
   if (!plan.outline || !plan.storeys?.length) throw new TypeError(`${who} needs an \`outline\` and \`storeys\``);
-  const style = { ...ROOM_STYLE, ...plan.style, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
+  const lamps = plan.style?.lamps === null ? null : { ...ROOM_STYLE.lamps, ...plan.style?.lamps },
+    style = { ...ROOM_STYLE, ...plan.style, lamps, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
     stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
     outline = cleanOutline(plan.outline);
   let level = 0;
@@ -152,7 +154,8 @@ export function readBuilding(plan) {
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
     lifts: stopsOf(shafts, { storeys, doors }),
-    roof: { ...ROOF, ...roof },
+    // over the storey that is on top
+    roof: { ...ROOF, ...roof, ...(roof.parts === 'wings' && { parts: wingsOf(storeys.at(-1).outline) }) },
   };
 }
 

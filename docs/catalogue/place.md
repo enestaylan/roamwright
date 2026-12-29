@@ -157,7 +157,7 @@ const { addCrowd, build } = createStreetPeople({
 // `addCrowd(people, { x, z, range })` for each crowd, then `build()`
 ```
 
-**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -202,7 +202,7 @@ const things = [
 const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -456,7 +456,7 @@ const groves = standGroves({
 groves.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## A picket line before a camp
 
@@ -475,6 +475,21 @@ const shelters = [],
 ```
 
 **Gives back:** Sentries and walkers along the picket line. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
+
+## A planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
+
+`plantBed` of `geometry/plants/planted-bed.js`. What grows in a planted bed of any outline: which plant stands where, in as many layers as its gardener set. A layer fills the bed or a belt of it by its distance from the edge, closed or in clumps, or follows the edge as a row; nothing is planted where something stands. It says only what stands where, as `createPlantBeds` takes it (its `standRows`, `rendering/plants/plant-beds.js`). Worker-safe.
+
+```js
+import { PLANTINGS, plantBed } from 'roamwright/geometry/plants/planted-bed.js';
+
+const outline = [[0, 0], [8, 0], [8, 5], [0, 5]],
+  beds = plantBed(outline, { layers: PLANTINGS.garden, heightAt: () => 0, keepOff: [{ x: 4, z: 2, radius: 0.6 }] });
+plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edge
+plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
+```
+
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## A port in a cleft of a cliff, or the sea cliff a whole town stands on
 
@@ -509,7 +524,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A quarter of a town of today on its real map, on a slope
 
@@ -721,6 +736,25 @@ shell(room, {
 ```
 
 **Gives back:** `shell`.
+
+## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
+
+`roundPieces` of `geometry/premises/round-loggia.js`. What stands round a corner of a house, or round a point in the open: rings of level ground one lower than the other, flights of steps bent along them, a balcony that rings over them, and a roof on thin columns. A quarter of a round in the corner of two wings, half a round before a door, a whole one as a bandstand. It gives words for the `around` of a plan (docs/walk-in-buildings.md), and each of its parts can be had alone. Worker-safe.
+
+```js
+import { bentSteps, roundLoggia, roundPieces } from 'roamwright/geometry/premises/round-loggia.js';
+
+const middle = { at: [0, 0], from: Math.PI, sweep: Math.PI }; // half a round on the side of -z
+export const around = roundLoggia(middle, {
+  rings: [{ inner: 0, outer: 3, y: 0 }, { inner: 4, outer: 7, y: -0.6 }],
+  steps: [{ outer: 4, inner: 3, y0: -0.6, y1: 0, steps: 4 }],
+  roof: { outer: 6.5, under: 4 },
+  columns: [{ radius: 6, many: 8, foot: -0.6 }],
+});
+export const only = { aprons: roundPieces(middle, { inner: 4, outer: 7 }), flights: [bentSteps(middle, { outer: 4, inner: 3, y0: -0.6, y1: 0 })] };
+```
+
+**Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
 
 ## A round room: a tower's chamber, a cave, a well house
 
@@ -2382,7 +2416,7 @@ const rows = [
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
 ```
 
-**Gives back:** For each storey with people the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** For each storey with people, and each part of it no way leads to from the others, the options of `createPlacePeople`, in the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
@@ -2534,6 +2568,8 @@ buildEmbankment(faces, [0, 0], [60, 0], { level: -4, stairs: [20] }); // a river
 // a harbour's quay along its shore, low, with boats at it, and open where a bridge begins
 buildQuay(faces, [[0, 40], [70, 46], [110, 30]], { level: -1.5, railed: false, bollards: 9, tyres: 4.5, y: 1.5, open: [[30, 52]] });
 ```
+
+**Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
 ## The furniture of a room told in a plan
 
@@ -2886,9 +2922,9 @@ lamps.update(seconds); // each frame
 
 **Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`.
 
-## The trees along the pavements of a town of today
+## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
-`createStreetTrees` of `rendering/towns/street-trees.js`. The trees in the pavements of a town of today: slender, pruned high over the walk, with mottled bark, grown by the kit's own rule (`geometry/plants/tree-grow.js`).
+`createStreetTrees` of `rendering/towns/street-trees.js`. The trees in the pavements and gardens of a town of today, of the kinds of `geometry/plants/street-tree-kinds.js`: planes pruned high over the walk with mottled bark, tall weedy ones with long feathered leaves, light locusts, small round ones, cypresses. No two are of one green, and the sun comes through their leaves.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
@@ -2900,7 +2936,7 @@ const { fittings } = planQuarter({ seed: 7 }),
 trees.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: draws those near the eye in full and the rest lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`). **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The water and the jets of a fountain, a basin or a pool of any outline
 
@@ -3011,7 +3047,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `ready`, with how many stand; `places`, where.
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where.
 
 ## Trees set down one by one, near and far
 

@@ -161,6 +161,18 @@ test('a tree is whole near by, light farther out and a picture beyond, and is dr
   trees.update();
   const drawn = parent.children.filter(child => child.isInstancedMesh && child.visible && !child.castShadow && child.count).length;
   assert.ok(drawn >= 1);
+  // from so high over them that on the usual levels each is a picture; what holds nothing back draws them in their light form
+  const corners = () => {
+    trees.update();
+    return parent.children
+      .filter(child => child.isInstancedMesh && child.visible && !child.castShadow)
+      .reduce((sum, { geometry, count: many }) => sum + many * geometry.attributes.position.count, 0);
+  };
+  const usual = corners();
+  trees.setReach(0.45);
+  assert.equal(corners(), usual, 'a lower level brought them nearer');
+  trees.setReach(Infinity);
+  assert.ok(corners() > usual, `${corners()} corners, ${usual} as usual`);
 });
 
 test('the ground, the country, the sea and the streets are drawn, the streets over the frames', async () => {

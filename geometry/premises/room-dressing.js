@@ -145,11 +145,12 @@ export function boxRound(points, y0, y1) {
 const meets = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0 && a.y0 < b.y1 && a.y1 > b.y0;
 
 /**
- * The faces of a room's walls that things hang on, each with its frame, how far along it the room goes, and the holes in that stretch.
+ * The faces of a room's walls that things hang on.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room One of its `rooms`.
- * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} `offset` metres from the wall's middle to its face.
+ * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} Each with its frame, how far along it the room goes (`u0` to
+ *   `u1`), the holes in that stretch, and whether it is a wall at all: not glass, nor open.
  */
 export function stretchesOf(building, room) {
   return innerWalls(building, room).flatMap(line =>

@@ -62,3 +62,5 @@ export { createPlantTints } from './plant-tints.js';
 export { createTrees } from './plant-trees.js';
 export { laidCrown } from './laid-crown.js';
 export { crownRoosts } from './crown-roosts.js';
+export { PLANTINGS, plantBed } from './planted-bed.js';
+export { STREET_TREES, growStreetTrees, orderStreetTrees, streetTreeJobs } from './street-tree-kinds.js';

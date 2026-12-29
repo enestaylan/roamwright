@@ -209,6 +209,50 @@ export const BIRD_BREEDS = Object.freeze({
       },
     },
   },
+  // the golden eagle of the open mountains: long broad wings in a shallow V, seven parted fingers, a nape of old gold
+  eagle: {
+    title: 'eagle',
+    breed: {
+      ...{ like: 'hawk', mass: 4.3, span: 2.1, wing: 0.64, chord: 0.345, area: 0.6, fingers: 7, secondaries: 17 },
+      ...{ tail: 0.315, fork: -0.05, tailWide: 0.05, trunk: 0.3 },
+      ...{ head: [0.09, 0.0385, 0.0415], neck: 0.115, neckWide: 0.76, stout: 1.2, eye: 0.215, brow: 1, nape: 1 },
+      ...{ bill: { length: 0.045, depth: 0.033, width: 0.0225, hook: 0.9, gonys: 0.04 } },
+      ...{
+        tarsus: 0.107,
+        toe: 0.088,
+        claw: 0.44,
+        shank: 0.13,
+        shin: 0.075,
+        booted: true,
+        stand: 1.05,
+        carry: 0.5,
+        dihedral: 0.13,
+        air: 13,
+      },
+    },
+    coat: {
+      ...{ color: 0x4d3828, belly: 0x432f21, throat: 0x4a3524, back: 0x45311f, neck: 0x5d4128, head: 0x6e4d2c, nape: 0xb07f43 },
+      ...{ wing: 0x4f3a28, worn: 0x9c7d57, flight: 0x33271f, bases: 0x8b7c69, tail: 0x6a5b4c, tailBand: 0x2b211b, barred: 0x44372c },
+      ...{ under: 0x573f2b, fringe: 0x8a6a45, edge: 0.45, shine: 0 },
+      ...{ cere: 0xe0b132, horn: 0x34332f, leg: 0xe0ae2c, iris: 0xb8772a },
+    },
+  },
+  // Bonelli's: smaller and slighter, white below with dark streaks, dark wings about a pale body, a white saddle on its back
+  bonelli: {
+    title: 'Bonelli’s eagle',
+    breed: {
+      ...{ like: 'eagle', mass: 2.1, span: 1.62, wing: 0.49, chord: 0.275, area: 0.41, fingers: 6, secondaries: 15 },
+      ...{ tail: 0.27, tailWide: 0.042, fork: -0.02, trunk: 0.245 },
+      ...{ head: [0.076, 0.032, 0.0345], neck: 0.095, bill: { length: 0.037, depth: 0.0265, width: 0.0185 }, nape: 0.3 },
+      ...{ tarsus: 0.098, toe: 0.074, shank: 0.115, dihedral: 0.05, air: 13 },
+    },
+    coat: {
+      ...{ color: 0x5a4636, belly: 0xe2d8c6, throat: 0xddd2be, back: 0x4c3a2c, head: 0x5e4835, nape: 0x6b523c },
+      ...{ wing: 0x4b392b, worn: 0x7d6750, flight: 0x37302b, bases: 0xa39b8f, tail: 0x8f887e, tailBand: 0x2c2520, barred: 0x6f675d },
+      ...{ under: 0x3b2e25, fringe: 0x8f7a62, speckle: 0x4a392c, edge: 0.35, shine: 0 },
+      ...{ cere: 0xdcb43c, horn: 0x3a3a3c, leg: 0xd9b64a, iris: 0xd09a34 },
+    },
+  },
   // a wood owl: a great round head on hardly any neck, eyes that look ahead, broad wings that turn the air in silence
   owl: {
     title: 'owl',
@@ -273,9 +317,27 @@ const LENGTHS = ['length', 'span', 'wing', 'chord', 'tail', 'tailWide', 'trunk',
       'carry',
       'roof',
     ],
-    ...['dihedral', 'droop', 'air', 'habit', 'gait', 'plumage', 'bare', 'bristles', 'hackles', 'comb', 'cocked', 'eye', 'shin', 'silent'],
+    ...[
+      'dihedral',
+      'droop',
+      'air',
+      'habit',
+      'gait',
+      'plumage',
+      'bare',
+      'bristles',
+      'hackles',
+      'comb',
+      'cocked',
+      'eye',
+      'brow',
+      'nape',
+      'booted',
+      'shin',
+      'silent',
+    ],
   ],
-  MARKS = ['tips', 'trailing', 'bars', 'tailBand', 'ring', 'spot', 'cere'],
+  MARKS = ['tips', 'trailing', 'bars', 'bases', 'worn', 'barred', 'nape', 'tailBand', 'ring', 'spot', 'cere'],
   BILL = ['length', 'depth', 'width', 'hook', 'gonys', 'horn', 'flat'];
 
 /** What a breed of bird may say of itself: the numbers of `BirdKind` (bird-kinds.js), and `size`, how many times as large it is as the one it is like, and `neck`, metres. */

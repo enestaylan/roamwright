@@ -17,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, wr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { titleText } from '../runtime/loading/lay-title.js';
+import { HAS_TAB_ICON, tabIconLink } from '../runtime/pages/tab-icon.js';
 import { compactShaders } from './browser-scripts.mjs';
 import { precompressAssets } from './precompress.mjs';
 
@@ -27,6 +28,7 @@ const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
   COMMENTS = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,
   STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
   NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
+  PAGE_LINK = /(<a\s[^>]*?\bhref=")(?![a-z]+:|\/|#)([^"?#]+\.html)/g,
   WORKER = /\bnew URL\(\s*(['"])(\.[^'"]+\.js)\1,\s*import\.meta\.url/g,
   SHADER_MARK = '/* glsl */',
   ELSEWHERE = /^(?:data|https?):/,
@@ -63,6 +65,16 @@ function readPage(root, file) {
   };
 }
 
+// A package that a page names beside itself, but that is installed in a folder further up, as npm does with one that several share.
+function installed(file) {
+  const [, folder, name] = file.match(/^(.*)\/node_modules\/(.+?)$/) ?? [];
+  for (let up = folder; up && !existsSync(file) && up !== path.dirname(up); up = path.dirname(up)) {
+    const found = path.join(up, 'node_modules', name);
+    if (existsSync(found)) return found;
+  }
+  return file;
+}
+
 // Finds modules as the browser does by the pages' import map. In the bundle a worker's names are written out too, so what fetches
 // a worker's modules to write them out (`workerImports`) has nothing to do there.
 const browserImports = ({ root, pages, isOwn }, workers) => ({
@@ -71,9 +83,9 @@ const browserImports = ({ root, pages, isOwn }, workers) => ({
     const names = new Map(pages.flatMap(page => page.names));
     const fileOf = (name, folder) => {
       if (/^[./]/.test(name)) return path.resolve(folder, name);
-      if (names.has(name)) return names.get(name);
+      if (names.has(name)) return installed(names.get(name));
       const under = [...names.keys()].filter(key => key.endsWith('/') && name.startsWith(key)).sort((a, b) => b.length - a.length)[0];
-      return under && path.join(names.get(under), name.slice(under.length));
+      return under && installed(path.join(names.get(under), name.slice(under.length)));
     };
     build.onResolve({ filter: /^page:/ }, ({ path: name }) => ({ path: name.slice(5), namespace: 'page' }));
     build.onLoad({ filter: /.*/, namespace: 'page' }, ({ path: file }) => {
@@ -112,7 +124,7 @@ async function writtenTitle({ root, page, isOwn }) {
   const file = path.join(page.folder, name),
     { TITLE } = await import(`${pathToFileURL(file)}?${statSync(file).mtimeMs}`);
   if (!TITLE?.name) throw new Error(`${page.file}: ${name} has no TITLE with a name`);
-  const { html, styles } = titleText(TITLE),
+  const { html, icon, styles } = titleText(TITLE),
     found = {
       name: 'found-title',
       setup: build => build.onLoad({ filter: /\/runtime\/loading\/lay-title\.js$/ }, () => ({ contents: FOUND_TITLE })),
@@ -125,6 +137,7 @@ async function writtenTitle({ root, page, isOwn }) {
   const sheets = styles
     .filter(([, css]) => css)
     .map(([id, css]) => `<style id="${id}">${esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim()}</style>`);
+  if (!HAS_TAB_ICON.test(page.html)) sheets.push(tabIconLink(icon));
   return { head: sheets.join('\n'), body: `${html}<script>${made.outputFiles[0].text.trim()}</script>` };
 }
 
@@ -222,8 +235,15 @@ const tightened = html =>
         .filter(Boolean)
         .join('\n') + '\n';
 
-function pageOnSite({ file, html, title }, { folder, outputs, opening }) {
-  const to = `${path.posix.relative(path.posix.dirname(file), folder)}/`,
+// A page's links to other pages of the site, where one of the two stands elsewhere than its source.
+const linked = ({ file, html, place }, places) =>
+  html.replace(PAGE_LINK, (all, before, name) => {
+    const to = places.get(path.posix.join(path.posix.dirname(file), name));
+    return to ? `${before}${path.posix.relative(path.posix.dirname(place), to)}` : all;
+  });
+
+function pageOnSite({ file, place, html, title }, { folder, outputs, opening }) {
+  const to = `${path.posix.relative(path.posix.dirname(place), folder)}/`,
     opened = () => {
       const files = [...neededBy(outputs, `${entryOf(file)}.js`)];
       return [
@@ -251,7 +271,9 @@ function pageOnSite({ file, html, title }, { folder, outputs, opening }) {
  * @param {object} o
  * @param {string} o.root The folder the pages stand in, their packages installed.
  * @param {string[]} o.pages The pages, by their paths in it.
- * @param {string} o.site The folder to fill. A page keeps its path there.
+ * @param {string} o.site The folder to fill. A page keeps its path there, unless `placeOf` says another.
+ * @param {(file: string) => string} [o.placeOf] Where a page stands on the site, by its path in `root`: by default at the same path. The
+ *   links of the pages to one another follow.
  * @param {(file: string) => boolean} [o.isOwn] Whether a module, by its path in `root`, runs for more than what it exports, as a world's own
  *   may: by default each that lies in no package.
  * @param {string} [o.banner=''] A comment that every script begins with: whose it is, and where its licence lies.
@@ -260,9 +282,19 @@ function pageOnSite({ file, html, title }, { folder, outputs, opening }) {
  * @returns {Promise<{ folder: string, files: string[], used: string[], first: Map<string, string[]> }>} The folder of what the pages load,
  *   named by its contents, what is in it, the sources it was made from, and the scripts each page needs before it can begin.
  */
-export async function makePages({ root, pages: names, site, isOwn = isNoPackage, banner = '', opening = OPENING, compress = true }) {
+export async function makePages({
+  root,
+  pages: names,
+  site,
+  placeOf = file => file,
+  isOwn = isNoPackage,
+  banner = '',
+  opening = OPENING,
+  compress = true,
+}) {
   root = realpathSync(root); // as esbuild tells its files
-  const pages = names.map(file => readPage(root, file));
+  const pages = names.map(file => ({ ...readPage(root, file), place: placeOf(file) })),
+    places = new Map(pages.map(page => [page.file, page.place]));
   for (const page of pages) page.title = await writtenTitle({ root, page, isOwn });
   const { made, files } = await bundleWithWorkers({ root, pages, isOwn, banner }),
     contents = withSmallShaders(made.outputFiles).sort(([a], [b]) => (a < b ? -1 : 1)),
@@ -273,17 +305,18 @@ export async function makePages({ root, pages: names, site, isOwn = isNoPackage,
   mkdirSync(path.join(site, folder), { recursive: true });
   for (const [name, bytes] of contents) writeFileSync(path.join(site, folder, name), bytes);
   for (const page of pages) {
-    const from = path.posix.dirname(page.file);
-    mkdirSync(path.join(site, from), { recursive: true });
-    writeFileSync(path.join(site, page.file), pageOnSite(page, { folder, outputs, opening }));
+    const from = path.posix.dirname(page.file),
+      stands = path.posix.dirname(page.place);
+    mkdirSync(path.join(site, stands), { recursive: true });
+    writeFileSync(path.join(site, page.place), pageOnSite({ ...page, html: linked(page, places) }, { folder, outputs, opening }));
     for (const [, name] of page.html.matchAll(NAMED_FILE)) {
       const file = path.posix.join(from, name),
         isMade = /\.(?:m?js|css|html)$/.test(file) || file.startsWith('..');
       if (!isMade && statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
-        cpSync(path.join(root, file), path.join(site, file));
+        cpSync(path.join(root, file), path.join(site, stands, name));
     }
   }
-  if (compress) await precompressAssets(site, name => name.startsWith(`${folder}/`) || names.includes(name));
+  if (compress) await precompressAssets(site, name => name.startsWith(`${folder}/`) || [...places.values()].includes(name));
   const first = page => (page.script ? [...neededBy(outputs, `${entryOf(page.file)}.js`)] : []);
   return { folder, files: contents.map(([name]) => name), used: files, first: new Map(pages.map(page => [page.file, first(page)])) };
 }

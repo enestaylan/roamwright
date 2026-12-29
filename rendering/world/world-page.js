@@ -1,9 +1,10 @@
 /**
- * What stands on the page of a world: its map, its search, its settings, its controls and the buttons that open them, each the engine's own
- * unless its author says otherwise, all shut until the visitor is in.
+ * What stands on the page of a world: the edges of the view (`world-edges.js`: the column of buttons, the compass, the name of the place, the
+ * quality, the numbers), its map, its search, its settings and its controls, each the engine's own unless its author says otherwise, all shut
+ * until the visitor is in.
  *
  * ```js
- * const page = createWorldPage({ name: 'The valley', places, roads, homes, spaces, visitor, land, sky, quality });
+ * const page = createWorldPage({ name: 'The valley', camera, places, roads, homes, spaces, visitor, land, sky, quality });
  * page.show(); // the visitor is in
  * page.update(1 / 60, sky.env.day); // each frame, and how light the day is
  * ```
@@ -18,11 +19,13 @@
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
-import { PAGE_KEYS, WALK_AND_FLY_KEYS, WALK_AND_FLY_TOUCHES, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
+import { PAGE_KEYS, TOUCH_CONTROLS, WALK_AND_FLY_KEYS, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
 import { hasOnlyFingers } from '../../runtime/device/device.js';
 import { PAGE_BASE_CSS } from '../../runtime/pages/page-base.js';
-import { PAGE_ICONS, createPageButtons } from '../../runtime/pages/page-buttons.js';
+import { createKeyTable } from '../../runtime/pages/key-table.js';
+import { addTabIcon } from '../../runtime/pages/tab-icon.js';
 import { addPageStyle } from '../../runtime/pages/page-theme.js';
+import { hudButtons } from '../../runtime/visitor/hud-buttons.js';
 import { createSettings, daySettings, qualitySetting } from '../../runtime/pages/settings-panel.js';
 import { createWorldSearch } from '../../runtime/search/world-search-page.js';
 import { kindEntries } from '../../runtime/search/world-search.js';
@@ -30,6 +33,7 @@ import { createWorldWiki } from '../../runtime/wiki/world-wiki.js';
 import { ROAD_WIDTH } from './world-land.js';
 import { PLACE_FIELDS, PLACE_KINDS } from '../maps/place-kinds.js';
 import { createWorldMap } from '../maps/world-map.js';
+import { joinWorldEdges, layWorldEdges } from './world-edges.js';
 import { PAGE_PARTS, WORLD_PARTS } from './world-parts.js';
 
 /**
@@ -52,7 +56,10 @@ export function newCanvas(doc, name) {
  *
  * @param {Document} doc
  */
-export const layPageGround = doc => addPageStyle(doc, 'pg-style', PAGE_BASE_CSS);
+export function layPageGround(doc) {
+  addPageStyle(doc, 'pg-style', PAGE_BASE_CSS);
+  addTabIcon(doc);
+}
 
 const NEAREST_REACH = 90, // metres from the middle of the small map to its rim, at the least and at the most
   FARTHEST_REACH = 400;
@@ -60,9 +67,8 @@ const NEAREST_REACH = 90, // metres from the middle of the small map to its rim,
 /** The words of the page that no part of it has by itself. */
 export const PAGE_WORDS = Object.freeze({
   map: 'Map',
-  wholeMap: 'the whole map',
-  settings: 'Settings',
-  controls: 'Controls',
+  numbers: 'performance numbers',
+  noFullScreen: 'Full screen is not available in this browser.',
   sound: 'Sound',
   road: 'Road',
   film: 'Film',
@@ -71,6 +77,7 @@ export const PAGE_WORDS = Object.freeze({
   house: 'House',
   machine: 'Machine',
   wiki: 'Wiki',
+  birdEyes: 'Fly in the bird’s own eyes',
 });
 
 /**
@@ -90,22 +97,26 @@ export const PAGE_WORDS = Object.freeze({
  * @param {object | null} [options.quality=null] A `createWorldQuality`: the settings then have the picture.
  * @param {object | null} [options.sound=null] A `createWorldSound`: the settings then have the sound.
  * @param {object | null} [options.films=null] A `createWorldFilms`: the search then finds them.
+ * @param {import('three').PerspectiveCamera} options.camera The visitor's: the compass turns with it.
  * @param {string} [options.id='world'] Under which the browser keeps what the visitor set.
  * @param {boolean | object | Function} [options.map] For `createWorldMap`.
  * @param {boolean | object | Function} [options.search] For `createWorldSearch`; its `entries` are found besides the places.
  * @param {object | Function} [options.wiki] For `createWorldWiki`: `kinds` and `articles`, and what else `createWiki` takes. None unless given.
  * @param {boolean | object | Function} [options.settings] For `createSettings`; its `rows` stand under the engine's own.
  * @param {boolean | object | Function} [options.controls] For `createControlsPanel`.
- * @param {boolean | object | Function} [options.guide] For `createKeyGuide`: the keys told in a corner. Where there are
- *   only fingers it tells what those do, on a page without `controls`, whose panel tells it at length.
- * @param {boolean | object | Function} [options.buttons] For `createPageButtons`; its `buttons` stand under the engine's own.
+ * @param {boolean | object | Function} [options.guide] For `createKeyGuide`: the keys told in a corner, for those who have them.
+ * @param {boolean | object | Function} [options.buttons] For `hudButtons`, the column at the left; a function gives its rows.
+ * @param {ReturnType<typeof import('./world-stage.js').standOnStage> | null} [options.stage=null] The page on any device: the column then has full screen, and
+ *   the map reads its pointers on a page that a phone has turned.
+ * @param {{ measureMemory?: () => object, workerCount?: () => number }} [options.numbers={}] What the box of numbers tells besides the frames.
  * @param {Array<[string, string]>} [options.keys=[]] Keys of the world's own, told with the others.
  * @param {Array<[string, string]>} [options.touches=[]] What a finger does in this world besides walking and looking.
  * @param {Partial<typeof PAGE_WORDS>} [options.words]
  * @param {object} [options.host=globalThis] The browser's window.
  * @param {HTMLElement} [options.mount]
- * @returns {object} `element`, hidden until `show()`; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, null where there is
- *   none; `update(seconds)`; `dispose()`.
+ * @returns {object} `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are
+ *   told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `press(event)`, which says whether a key was the page's;
+ *   `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`.
  * @throws {TypeError} In one line, for a place or a part that is wrong.
  */
 export function createWorldPage({
@@ -123,6 +134,9 @@ export function createWorldPage({
   quality = null,
   sound = null,
   films = null,
+  camera,
+  stage = null,
+  numbers = {},
   id = 'world',
   keys = [],
   touches = [],
@@ -157,6 +171,43 @@ export function createWorldPage({
   element.hidden = true;
   mount.append(element);
 
+  const rows = [
+    ...(quality?.chooseQuality ? [qualitySetting(quality, { tell: text => edges.say(text) })] : []),
+    ...(sky?.setHour
+      ? daySettings({
+          get: () => sky.getHour() / 24,
+          set: hour => sky.setHour(hour * 24),
+          isPassing: sky.isPassing,
+          pass: sky.letPass,
+        })
+      : []),
+    ...(sound?.mute ? [{ id: 'sound', name: say.sound, kind: 'switch', get: () => !sound.muted, set: on => sound.mute(!on) }] : []),
+    ...(visitor?.bird
+      ? [{ id: 'bird-eyes', name: say.birdEyes, kind: 'switch', get: () => visitor.bird.isInHead(), set: on => visitor.bird.inHead(on) }]
+      : []),
+    ...more('settings', 'rows'),
+  ];
+  const goes = parts.wiki || films || visitor?.arrive || parts.search?.travel || typeof parts.search === 'function', // else nothing found could be gone to
+    hasSettings = parts.settings !== false && (rows.length > 0 || typeof parts.settings === 'function'),
+    there = {
+      map: parts.map !== false,
+      search: !!goes && parts.search !== false,
+      wiki: !!parts.wiki,
+      settings: hasSettings,
+      time: !!sky?.turnTo,
+      fly: !!visitor,
+      metrics: true,
+      full: !!stage,
+      sound: !!sound?.mute,
+      controls: parts.controls !== false,
+    },
+    column = own('buttons', hudButtons)?.({ has: Object.keys(there).filter(each => there[each]) }) ?? null,
+    laid = layWorldEdges({ doc, mount: element, buttons: (column ?? []).map(({ press: _press, ...row }) => row) }),
+    { at } = laid;
+  if (!there.map || parts.map?.mini === false) {
+    at('minimap').hidden = true;
+    laid.element.style.setProperty('--hd-map', '0px');
+  }
   const wiki =
     (parts.wiki &&
       own(
@@ -176,6 +227,8 @@ export function createWorldPage({
     )?.({
       ...onPage,
       mayOpen,
+      ...(parts.map?.mini === undefined && { mini: at('minimap') }),
+      ...(stage && { stage: stage.view }),
       land: {
         name,
         streets: roads.map(road => ({ ...road, width: road.width ?? ROAD_WIDTH })),
@@ -214,34 +267,20 @@ export function createWorldPage({
     if (to.entry.isArticle) return void wiki.open(to.name) ?? false;
     return films && to.entry.kind === say.film ? void films.play(to.name) : way(to);
   }
-  const goes = wiki || films || visitor?.arrive || parts.search?.travel || typeof parts.search === 'function', // else nothing found could be gone to
-    search =
-      (goes &&
-        own('search', given => createWorldSearch({ ...given, entries, travel: to => travel(to, parts.search?.travel) }))?.({
-          ...onPage,
-          mayOpen,
-          entries,
-          visitor,
-          travel: to => travel(to),
-        })) ||
-      null;
+  const search =
+    (there.search &&
+      own('search', given => createWorldSearch({ ...given, entries, travel: to => travel(to, parts.search?.travel) }))?.({
+        ...onPage,
+        mayOpen,
+        entries,
+        visitor,
+        button: at('b-search') ?? false,
+        travel: to => travel(to),
+      })) ||
+    null;
 
-  const rows = [
-    ...(quality?.chooseQuality ? [qualitySetting(quality)] : []),
-    ...(sky?.setHour
-      ? daySettings({
-          get: () => sky.getHour() / 24,
-          set: hour => sky.setHour(hour * 24),
-          isPassing: sky.isPassing,
-          pass: sky.letPass,
-        })
-      : []),
-    ...(sound?.mute ? [{ id: 'sound', name: say.sound, kind: 'switch', get: () => !sound.muted, set: on => sound.mute(!on) }] : []),
-    ...more('settings', 'rows'),
-  ];
   const settings =
-    (rows.length || typeof parts.settings === 'function') &&
-    own('settings', given => createSettings({ ...given, rows }))?.({ ...onPage, mayOpen, key: 'KeyO', world: id, rows });
+    hasSettings && own('settings', given => createSettings({ ...given, rows }))?.({ ...onPage, mayOpen, key: 'KeyO', world: id, rows });
 
   const told = [
       ...(visitor ? WALK_AND_FLY_KEYS : []),
@@ -250,33 +289,60 @@ export function createWorldPage({
       ...(map ? [PAGE_KEYS.map] : []),
       ...(search ? [PAGE_KEYS.search] : []),
       ...(settings ? [PAGE_KEYS.settings] : []),
+      ['F3', say.numbers],
     ],
     controls =
-      own('controls', createControlsPanel)?.({ ...onPage, mayOpen, key: 'KeyK', ...(!hasOnlyFingers(host) && { controls: told }) }) ?? null,
-    touched = [...(visitor ? WALK_AND_FLY_TOUCHES : []), ...touches, ...(map?.elements?.mini ? [['Small map', say.wholeMap]] : [])],
-    guide =
-      controls && hasOnlyFingers(host)
-        ? null
-        : own('guide', createKeyGuide)?.({ doc, host, root: element, keys: told, touches: touched.length ? touched : null }),
-    openers = [
-      ...(wiki ? [{ name: say.wiki, icon: PAGE_ICONS.wiki, key: 'I', press: () => wiki.open() }] : []),
-      ...(map ? [{ name: say.map, icon: PAGE_ICONS.map, key: 'M', press: () => map.toggle() }] : []),
-      ...(settings ? [{ name: say.settings, icon: PAGE_ICONS.settings, key: 'O', press: () => settings.toggle() }] : []),
-      ...(controls ? [{ name: say.controls, icon: PAGE_ICONS.controls, key: 'K', press: () => controls.toggle() }] : []),
-      ...more('buttons', 'buttons'),
-    ],
-    buttons = openers.length
-      ? own('buttons', given => createPageButtons({ ...given, buttons: openers }))?.({ doc, mount: element, buttons: openers })
-      : null,
-    all = { wiki, map, search, settings: settings || null, controls, guide: guide ?? null, buttons: buttons ?? null };
+      own(
+        'controls',
+        createControlsPanel,
+      )?.({ ...onPage, mayOpen, controls: hasOnlyFingers(host) ? [...TOUCH_CONTROLS, ...touches] : told }) ?? null,
+    guide = own('guide', createKeyGuide)?.({ doc, root: at('keys'), corner: false, keys: told }) ?? null,
+    edges = joinWorldEdges(laid, { ...{ spaces, camera, places: known, visitor, sky, quality, sound, host }, ...numbers }),
+    all = { wiki, map, search, settings: settings || null, controls, guide, buttons: column ? { element: at('btns') } : null };
+
+  // ── What the keys and the buttons do ──
+  const isOver = () => [map, settings, controls, wiki].some(panel => panel?.isOpen?.()),
+    turnDay = () => void edges.day?.toggle(),
+    fly = () => void edges.fly?.toggle(),
+    keysOfPage = createKeyTable({
+      now: () => (element.hidden ? 'title' : isOver() ? 'panel' : 'world'),
+      rows: [
+        { key: 'F3', does: edges.toggleNumbers },
+        ...(edges.day ? [{ key: 'KeyN', in: 'world panel', does: turnDay }] : []),
+        ...(edges.fly ? [{ key: 'KeyF', in: 'world', does: fly }] : []),
+      ],
+    }),
+    // the two switches hear their own
+    presses = {
+      map: () => map.toggle(),
+      wiki: () => wiki.open(),
+      settings: () => settings.toggle(),
+      metrics: edges.toggleNumbers,
+      full: () => stage.frame.toggleFullScreen(() => edges.say(say.noFullScreen)),
+      sound: edges.toggleSound,
+      controls: () => controls.toggle(),
+    };
+  for (const [part, press] of Object.entries(presses)) at(`b-${part}`)?.addEventListener('click', press);
+  for (const { id: row, press } of column ?? []) if (press) at(row).addEventListener('click', press);
+  if (settings) at('quality').addEventListener('click', () => settings.toggle());
+  if (visitor?.touch) laid.element.append(...visitor.touch);
+  if (!hasOnlyFingers(host)) edges.toggleNumbers();
+  const heard = event => void keysOfPage.press(event);
+  if (!visitor) host.addEventListener('keydown', heard); // else the visitor's controls ask `press` first
 
   let isShown = false;
   return {
     element,
     keys: told,
+    edges: { ...edges, at },
     ...all,
+    press: keysOfPage.press,
+    readOut(reading) {
+      if (quality) edges.tellQuality(quality.getName());
+      edges.readOut(reading);
+    },
     show() {
-      element.hidden = false;
+      element.hidden = laid.element.hidden = false;
       if (!isShown) wiki?.openAddress?.();
       isShown = true;
     },
@@ -285,11 +351,14 @@ export function createWorldPage({
     },
     update(seconds, day = 1) {
       if (element.hidden) return;
+      edges.update(seconds);
       map?.setDay?.(day);
       map?.update?.(seconds);
     },
     dispose() {
       for (const part of Object.values(all)) part?.dispose?.();
+      edges.dispose();
+      host.removeEventListener('keydown', heard);
       element.remove();
     },
   };

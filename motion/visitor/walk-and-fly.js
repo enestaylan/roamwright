@@ -2,7 +2,7 @@
  * Going about a world in the first person, ready made: the player (`motion/visitor/player.js`) and the bindings (`runtime/visitor/world-controls.js`)
  * joined, on foot or on the wing. W A S D or the arrows go, the mouse looks, Shift goes faster, F or Space twice changes between
  * flying and walking, Space jumps or rises, Q sinks, Esc or a double click frees the mouse; on a touch screen a stick comes up under
- * the left thumb; one button takes off and rises, another sinks and, at the ground, lands. `createKeyGuide` tells these keys on the page.
+ * the left thumb, and two buttons rise and sink while one flies. `createKeyGuide` tells these keys on the page.
  *
  * ```js
  * const spaces = createSpaces({ id: 'town', flyable: true, ground: (x, z) => 0, bound: 400 });
@@ -14,6 +14,8 @@
  *
  * `visitor.arrive({ x, z })` sets them down in flight before a place; a map and a search take the visitor there by it.
  *
+ * With a `bird` (`rendering/animals/visitor-bird.js`) one flies as that bird, seen from behind; without, as an eye.
+ *
  * Give it the page's orbit camera (`orbit`) and it rests while the visitor goes about; pressing W, A, S or D sets off from where the
  * camera is, and `end` hands the view back.
  *
@@ -24,6 +26,7 @@
 import { createPlayer } from './player.js';
 import { spaceFlightExtent } from '../solids/spaces.js';
 import { createTouchParts, createWorldControls } from '../../runtime/visitor/world-controls.js';
+import { createBirdReins } from './bird-reins.js';
 import { askBy, createPad } from './walk-keys.js';
 
 const SETS_OFF = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
@@ -35,7 +38,6 @@ const ARRIVAL = Object.freeze({
   turns: [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI], // radians off the way they came from, that one first
   climb: 0.6, // metres of height one would rather climb than turn a radian further away
 });
-const TOUCHES = 0.05; // metres over the ground at which one who sinks has landed
 const AHEAD = 40; // metres before the eye that an orbit camera turns about once it has the view back
 
 /** How a person goes, metres and seconds: what `createWalkAndFly` gives `createPlayer` unless told otherwise. */
@@ -69,13 +71,18 @@ export const VISITOR_PACE = Object.freeze({
  * @param {object} [options.pace] Settings for `createPlayer` over {@link VISITOR_PACE}.
  * @param {(going: 'fly' | 'walk' | null) => void} [options.onChange] Told whenever the visitor sets off, changes between flying and walking, or ends.
  * @param {(event: KeyboardEvent) => boolean | void} [options.onKey] The page's own keys, heard first; `true` for one it has dealt with.
+ * @param {(isTaken: boolean) => void} [options.onMouse] The mouse was taken by the view, or is free again.
+ * @param {ReturnType<typeof import('../../runtime/pages/stage-view.js').createStageView>} [options.stage] The page as it is seen, on a phone that turns it on its side.
+ * @param {((about: { player: object, input: object, spaces: object, eyeHeight: number, fastest: number, host: object }) => object) | null} [options.bird=null] Makes the bird the
+ *   visitor is while they fly: `about => createVisitorBird({ ...about, parent: scene })`. V then goes into its head and out, the wheel brings the eye nearer, and X, held, looks about.
  * @param {HTMLElement} [options.root] Where the stick and the buttons are put; the page's body unless given.
  * @param {object} [options.host=globalThis] The browser: its `document`, its window's events and its clock.
- * @returns {{ player: object, going: () => 'fly' | 'walk' | null, begin: (fly?: boolean) => void, end: () => void,
- *   arrive: (place: { x: number, z: number }) => void, where: () => { x: number, y: number, z: number, yaw: number },
+ * @returns {{ player: object, bird: object | null, going: () => 'fly' | 'walk' | null, begin: (fly?: boolean) => void, end: () => void,
+ *   letGo: () => void, touch: HTMLElement[], arrive: (place: { x: number, z: number }) => void, where: () => { x: number, y: number, z: number, yaw: number },
  *   update: (seconds: number) => void, dispose: () => void }} `update` moves the visitor and the camera, once a frame; `begin` sets
  *   off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over
- *   what stands in between; `where` is the visitor, or the camera while nobody goes about.
+ *   what stands in between; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts
+ *   them among its own; `where` is the visitor, or the camera while nobody goes about.
  */
 export function createWalkAndFly({
   camera,
@@ -85,14 +92,24 @@ export function createWalkAndFly({
   pace = {},
   onChange = () => {},
   onKey = () => false,
+  onMouse = () => {},
+  stage = null,
+  bird: makeBird = null,
   host = globalThis,
   root = host.document.body,
 }) {
   const doc = host.document;
   const { player, input, update, applyCamera, look, liftOff } = createPlayer(spaces, { ...VISITOR_PACE, ...pace });
-  const keys = new Set();
+  const bird =
+    makeBird?.({
+      ...{ player, input, spaces, host },
+      eyeHeight: pace.eye ?? VISITOR_PACE.eye,
+      fastest: pace.flyFast ?? VISITOR_PACE.flyFast,
+    }) ?? null;
+  const keys = new Set(),
+    reins = createBirdReins({ make: () => bird, keys, isFlying: () => input.fly && going !== null, turn: look });
   const pad = createPad();
-  const { stick, knob, lift, rise, sink } = createTouchParts(doc, root),
+  const { stick, knob, hint, lift, rise, sink } = createTouchParts(doc, root),
     isTouched = host.matchMedia?.('(hover: none) and (pointer: coarse)').matches ?? true;
   const facing = camera.position.clone();
   let going = null;
@@ -100,8 +117,7 @@ export function createWalkAndFly({
   function become(next) {
     going = next;
     input.fly = going === 'fly';
-    lift.hidden = going === null || !isTouched;
-    sink.hidden = !input.fly;
+    lift.hidden = !input.fly || !isTouched;
     onChange(going);
   }
   function begin(fly = true) {
@@ -160,6 +176,7 @@ export function createWalkAndFly({
       });
       change(true);
     } else begin();
+    bird?.settle();
   }
   function change(fly) {
     if (fly === input.fly) return;
@@ -178,22 +195,16 @@ export function createWalkAndFly({
       camera.getWorldDirection(orbit.controls.target).multiplyScalar(AHEAD).add(camera.position);
       orbit.controls.enabled = true;
     }
+    bird?.rest();
     become(null);
   }
+  if (bird) canvas.addEventListener('wheel', reins.wheel, { passive: false });
 
-  const takeOff = () => going === 'walk' && change(true);
-  rise.addEventListener('pointerdown', takeOff);
-  /** Whether the feet are on the ground, or on a roof under them; over water they never are. */
-  function isDown() {
-    const { x, y, z } = player,
-      feet = y - (pace.eye ?? VISITOR_PACE.eye);
-    return feet - Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, feet + TOUCHES)) <= TOUCHES;
-  }
   const controls = createWorldControls({
     canvas,
     keys,
     pad,
-    look,
+    look: reins.look,
     isPlaying: () => going !== null,
     onDoubleClick: freeMouse,
     canDoubleSpace: () => going !== null,
@@ -205,34 +216,45 @@ export function createWalkAndFly({
       const written = event.target?.closest?.('input, textarea, select') || event.ctrlKey || event.metaKey || event.altKey;
       if (written || onKey(event) === true) return true;
       if (event.code === 'KeyF' && !event.repeat) begin(!input.fly);
+      else if (reins.press(event.code)) return true;
       else if (!going && SETS_OFF.has(event.code)) begin();
       return !going;
     },
-    joystick: { container: stick, knob },
+    joystick: { container: stick, knob, hint },
     flyButtons: { up: rise, down: sink },
+    onPointerLockChange: onMouse,
+    ...(stage && { pointerPoint: stage.pointOf, viewportSize: () => ({ width: stage.width(), height: stage.height() }) }),
     host,
   });
 
   return {
     player,
+    bird,
     going: () => going,
     begin,
     end,
     arrive,
     where,
+    touch: [hint, stick, lift],
+    letGo() {
+      keys.clear();
+      Object.assign(pad, createPad());
+      stick.hidden = true;
+    },
     update(seconds) {
       if (!going) return;
       askBy(input, keys, pad);
       update(seconds);
-      if (input.fly && pad.up < 0 && isDown()) change(false); // a finger has no key to walk by
       applyCamera(camera);
+      reins.update(seconds);
+      reins.applyTo(camera);
     },
     dispose() {
       end();
       controls.dispose();
-      rise.removeEventListener('pointerdown', takeOff);
-      stick.remove();
-      lift.remove();
+      for (const part of [hint, stick, lift]) part.remove();
+      canvas.removeEventListener('wheel', reins.wheel);
+      bird?.dispose();
     },
   };
 }

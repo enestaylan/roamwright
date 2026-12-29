@@ -25,6 +25,7 @@ const BAND = 0.025, // metres of height looked at together
   STEPPED_OVER = 0.25, // metres: what is lower bars nobody
   KICKED_ASIDE = 0.44, // metres across: so is what is narrower,
   SLIM = 0.25, // or narrower than this, where it is closed to its foot
+  OWN_SHADE = 0.045, // metres past its sides that the box reaches in which a round thing shades: past the 0.035 a point is moved out before it is lit
   HIP_HIGH = 0.6, // and this high, as a cask is and a tall stool is not
   BRUSHED_BY = 0.62, // metres across: what is narrower is gone round close, as a chair is
   LEVEL = 0.98, // how straight up a top must face for a thing to stand on it
@@ -171,7 +172,8 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     broad = Math.max(wide, deep),
     closed = shut[0]?.[0] < STEPPED_OVER,
     round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85,
-    shades = round ? 0.34 : 0.48, // the box that stands for it in the light lies within it: corners past a round one's side would darken that side in stripes
+    // what shades itself does it by a box: a round thing lies wholly within its own, or its sides would go in and out of its shade
+    [shadeWide, shadeDeep] = [wide, deep].map(size => (round ? size / 2 + OWN_SHADE : size * 0.48)),
     stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
   if (broad > KICKED_ASIDE && kindOf('thing', name, { builtIn: THINGS, list }).shades !== false)
     for (const [from, to] of shut)
@@ -179,9 +181,9 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         x: middle.x,
         y: foot + (from + to) / 2,
         z: middle.z,
-        hx: wide * shades,
+        hx: shadeWide,
         hy: (to - from) / 2,
-        hz: deep * shades,
+        hz: shadeDeep,
         ry: turn,
       });
   if (

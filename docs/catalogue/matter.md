@@ -324,6 +324,19 @@ import { neckNumbers, neckParts } from 'roamwright/geometry/people/neck-form.js'
 const wrestler = neckParts(neckNumbers({ w: 1.15, proportions: { neck: 1.2, muscle: 1.2 } }, 0)); // parts for createCreatureField
 ```
 
+## A number that follows another smoothly, at any frame rate
+
+`createSpring` of `math/numbers/spring.js`. A number that goes after another without a jump and without overshooting: a spring damped just enough, worked out exactly, so that it goes the same way at any frame rate.
+
+```js
+import { createSpring } from 'roamwright/math/numbers/spring.js';
+
+const lean = createSpring();
+lean.towards(0.5, 6, 1 / 60); // a little nearer to 0.5; `lean.at` is where it is, `lean.speed` how fast it goes
+```
+
+**Gives back:** `towards` takes it on after `goal`, which itself goes at `goalSpeed`; `rate` is how quickly it follows, a second (at 6 most of a step is made in half a second). `set` puts it somewhere at once.
+
 ## A painting on a wall, flat or bent to a round one
 
 `paintedPanels` of `rendering/rooms/painted-panels.js`. Paintings laid on the walls of a room or a court, as one mesh: frescoes, painted tiles, hangings drawn flat. Each is a flat panel, or one that follows a round wall, and shows the whole of one picture or a part of a sheet of several.
@@ -454,16 +467,17 @@ near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes 
 `ringOfFloods` of `rendering/light/flood-light.js`. Floodlights: lamps at the foot of a tower, a wall or a monument that wash it from below by night, brightest low down and fading up its height. They light only what is made for them (`createCityMaterial(uniforms, { floods })`), throw no shadow and cost nothing by day. `sets them round a thing, {@link rowOfFloods` along one.
 
 ```js
-import { ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
+import { floodsRound, ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
 const round = ringOfFloods({ x: 0, y: 0, z: 0, away: 13, count: 6, up: 30 }); // a tower's, in warm white
 const wall = rowOfFloods({ from: [0, 0, 6], to: [40, 0, 6], count: 5, aim: [0, 9, -6], colour: 0xffb066 }); // along a city wall
+const skyline = floodsRound([{ x: 900, z: 400, size: 50, height: 40 }]); // each great thing of a far shore
 const bridge = rowOfFloods({ from: [0, 1, 0], to: [0, 1, 90], count: 4, aim: [8, 14, 0], colour: 0x6f8cff, strength: 3, spread: 0.9 }); // blue, on a pier
 const material = createCityMaterial(cityUniforms(), { floods: round });
 ```
 
-**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
+**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town of today on a hill lit by its street lamps
 
@@ -563,6 +577,21 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
+## An eye behind something that flies kept out of the trees
+
+`createCrowns` of `motion/solids/crowns.js`. The crowns of trees, for an eye that is to keep out of the leaves: a walker passes beneath them and a bird may fly through, so nothing here stops anybody. Each is an egg of leaves on a bare trunk; whoever plants trees tells of them (`createSpaces(...).crowns`).
+
+```js
+import { createCrowns } from 'roamwright/motion/solids/crowns.js';
+
+const crowns = createCrowns();
+crowns.add([{ x: 0, y: 0, z: 0, tall: 10, wide: 8 }]);
+crowns.distance(0, 14, 0, 30); // 4: metres from a point over it to the nearest leaves
+crowns.distance(0, 1.7, 0, 30); // and beneath it, some two
+```
+
+**Gives back:** `add` takes trees by the foot of their trunk, their height and their breadth, metres. `distance` is how far a point is from the leaves of the nearest, under 0 among them, and `far` where none is nearer; it is reckoned within a cell of 16 metres and those about it.
 
 ## An outline cut into convex pieces, or by another outline
 
@@ -809,7 +838,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -970,6 +999,20 @@ await Promise.all([{ things: [{}, {}] }, { things: [{}] }].map(furnish));
 ```
 
 **Gives back:** `join` gives a job its place: a function that waits for its next turn, to be called between two of its pieces.
+
+## No more than sixty frames a second on a screen that shows more
+
+`createFrameCap` of `runtime/frames/frame-cap.js`. At most sixty frames a second, on every level of quality: a screen of 120 or 144 Hz costs no more than one of 60.
+
+```js
+import assert from 'node:assert/strict';
+import { createFrameCap } from 'roamwright/runtime/frames/frame-cap.js';
+
+const isDue = createFrameCap();
+assert.deepEqual([0, 8.3, 16.7, 25, 33.3].map(isDue), [true, false, true, false, true]); // a screen of 120 Hz
+```
+
+**Gives back:** Asked at each refresh with its time in milliseconds: whether a frame is drawn at this one.
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
@@ -1288,6 +1331,21 @@ tagGround(kit, 2.5); // its walls stand on ground 2.5 m high
 const colors = Object.fromEntries(KIT_KEYS.map(key => [key, key === 'roof' ? 0x8a4a34 : 0xcdbfa4])); // for a material each, sRGB hex
 ```
 
+## The largest picture a world draws, on a desk and on a phone
+
+`pictureLimit` of `runtime/device/picture-limits.js`. The largest picture that is ever drawn, on every level of quality: on a desk 3840 x 2160, on a phone 1920 x 1080. They are ceilings: a screen of fewer dots is drawn at its own. The most frames a second are in `frame-cap`.
+
+```js
+import assert from 'node:assert/strict';
+import { drawnRatio, pictureLimit } from 'roamwright/runtime/device/picture-limits.js';
+
+const limit = pictureLimit({ kind: 'desktop' });
+assert.equal(drawnRatio(3008, 1692, 2, limit) * 3008, 3840); // a screen of 6016 x 3384
+assert.equal(drawnRatio(1366, 768, 1, limit), 1);
+```
+
+**Gives back:** `width`, `height`.
+
 ## The layers of a rock, thick and thin, hard and soft
 
 `createBedProfile` of `geometry/land/strata-beds.js`. The layers of a rock: how thick each is, how hard and of what colour.
@@ -1437,6 +1495,18 @@ const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces b
 ```
 
 **Gives back:** Each stretch: the side it stands in and, beside the door, whether it comes before it (0) or after it (1).
+
+## The wings of an outline with many corners, for a roof over each
+
+`wingsOf` of `math/plane/wings.js`. The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. Worker-safe.
+
+```js
+import { wingsOf } from 'roamwright/math/plane/wings.js';
+
+export const wings = wingsOf([[0, 0], [0, 20], [8, 20], [8, 8], [24, 8], [24, 0]]); // two: 8 x 20 and 24 x 8, both over the corner
+```
+
+**Gives back:** An outline of four corners for each, those that cover most first, turned the way `outline` is after `cleanOutline`.
 
 ## Thousands of still things whose places are worked out once
 

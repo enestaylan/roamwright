@@ -1,9 +1,10 @@
 /** The birds of Galata today: gulls round the tower, over the quay, on its posts and behind the ferries, and pigeons that people walk through. @module */
 import { placesBeside } from 'roamwright/geometry/towns/beside-line.js';
+import { postHeads } from 'roamwright/geometry/towns/city-embankment.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { TOWER } from '../galata-ground/tower.js';
-import { LEVELS } from './karakoy.js';
+import { LEVELS, QUAY_LINE } from './karakoy.js';
 import { QUAY_WALK } from './quay.js';
 
 const hash = createHash(73),
@@ -21,11 +22,12 @@ const about = ([x, z], reach, count, heightAt, seed) =>
  * @param {object} o
  * @param {import('three').Object3D} o.group @param {import('three').Camera} o.camera @param {() => number} o.random @param {(x: number, z: number) => number} o.heightAt
  * @param {{ at: { x: number, z: number, pace: number } }[]} o.ferries
+ * @param {() => ?object} o.feared Where a bird of prey is, or null.
  * @returns {(seconds: number, day: number) => void} Once a frame: the time, and how much of a day it is, 0 to 1.
  */
-export function letBirdsFly({ group, camera, random, heightAt, ferries }) {
+export function letBirdsFly({ group, camera, random, heightAt, ferries, feared }) {
   const flock = (kind, count, more) =>
-      createBirdFlock({ kind, count, lens: camera, random, showNear: 420, shadows: !!more?.perches, ...more }),
+      createBirdFlock({ kind, count, lens: camera, random, showNear: 420, feared, shadows: !!more?.perches, ...more }),
     // flocks that wheel: whose, where, how wide, how deep
     wheeling = [
       { birds: flock('gull', 24, { showNear: 1600 }), at: () => [TOWER.x, 88, TOWER.z], wide: 42, deep: 14 },
@@ -48,7 +50,16 @@ export function letBirdsFly({ group, camera, random, heightAt, ferries }) {
     edge = placesBeside(QUAY_WALK, 0.3, 7.4, 3)
       .filter((_, i) => hash(i, 5, 1) < 0.6)
       .map(([x, z, yaw], i) => ({ x, y: LEVELS.quay + 0.1, z, yaw: yaw + (hash(i, 6, 1) - 0.5) * 2.4 })),
-    posted = { birds: flock('gull', edge.length, { perches: edge, startle: 4 }), at: () => [-60, 12, 430], wide: 30, deep: 5 },
+    heads = postHeads(QUAY_LINE, { y: LEVELS.quay })
+      // not on the bridge's road, nor at the landing
+      .filter(({ x }, i) => (x < 2 || (x > 47 && x < 80) || (x > 132 && x < 200)) && hash(i, 7, 1) < 0.55)
+      .map((head, i) => ({ ...head, yaw: head.yaw + (hash(i, 8, 1) - 0.5) * 3 })),
+    posted = {
+      birds: flock('gull', edge.length + heads.length, { perches: [...edge, ...heads], startle: 4 }),
+      at: () => [-60, 12, 430],
+      wide: 30,
+      deep: 5,
+    },
     all = [...wheeling, ...standing, posted];
   for (const { birds } of all) group.add(birds.mesh);
   return (seconds, day) => {

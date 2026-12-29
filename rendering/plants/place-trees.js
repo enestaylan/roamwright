@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { crownsOf } from '../../motion/solids/crowns.js';
 import { TRS } from '../../geometry/builder/primitives.js';
 import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -25,6 +26,8 @@ export const PLACE_TREE_REACH = {
   seen: 9000,
   /** How far round the viewer trees behind them still cast their shade into view. */
   shade: 260,
+  /** Past this none is whole on any level: in the largest picture that is drawn a leaf is under a pixel there. */
+  leaves: 780,
 };
 
 const SINK = 0.15; // metres a tree's foot stands in the ground
@@ -54,28 +57,33 @@ const onPage = far =>
  * @param {Partial<typeof PLACE_TREE_REACH>} [options.reach] - Changes to {@link PLACE_TREE_REACH}.
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
- * @returns {{ update: () => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `grown`, when the kinds are grown and
+ * @param {{ add: (trees: object[]) => void } | null} [options.crowns] - Told of their crowns as they stand (`createSpaces(...).crowns`), for an eye that keeps out of the leaves.
+ * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
+ *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and
  *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many.
  */
-export function standPlaceTrees(place, { parent, camera, kinds, material, seed = 0, reach = {}, bakeRow = onPage }) {
-  const { whole, light, seen, shade } = { ...PLACE_TREE_REACH, ...reach };
+export function standPlaceTrees(place, { parent, camera, kinds, material, seed = 0, reach = {}, bakeRow = onPage, crowns = null }) {
+  const { whole, light, seen, shade, leaves } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
+    near = whole,
     cells = [];
 
   // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
-  function binsOf(numbers, tile) {
+  function binsOf(numbers, tile, grown) {
     const random = mulberry32(seed * 613 + tile),
-      bins = kinds.map((_, kind) => ({ kind, matrices: [], colours: [] }));
+      bins = kinds.map((_, kind) => ({ kind, matrices: [], colours: [], feet: [] }));
     for (let i = 0; i < numbers.length; i += TREE_NUMBERS) {
       const [x, , z, size, pick] = numbers.subarray(i, i + TREE_NUMBERS),
         y = place.heightAt(x, z);
       if (Number.isNaN(y)) continue;
-      const { matrices, colours } = bins[Math.min(kinds.length - 1, Math.floor(pick * kinds.length))],
+      const { matrices, colours, feet } = bins[Math.min(kinds.length - 1, Math.floor(pick * kinds.length))],
         tone = 0.82 + 0.3 * random(),
         wide = size * (0.92 + 0.16 * random());
       matrices.push(...TRS(x, y - SINK, z, wide, size, wide, random() * TAU).elements);
       colours.push(tone * (0.94 + 0.12 * random()), tone, tone * 0.94);
+      if (crowns) feet.push({ x, y, z, grown: size });
     }
+    if (crowns) for (const { kind, feet } of bins) crowns.add(crownsOf(grown[kind].far, feet));
     return bins
       .filter(({ matrices }) => matrices.length)
       .map(({ kind, matrices, colours }) => ({ kind, matrices: Float32Array.from(matrices), colours: Float32Array.from(colours) }));
@@ -101,7 +109,7 @@ export function standPlaceTrees(place, { parent, camera, kinds, material, seed =
       forms = { near: grown.map(({ near }) => near), far: grown.map(({ far }) => far), impostor: kinds.map((_, kind) => kind) };
     yield;
     for (const [tile, numbers] of asked.entries()) {
-      stood.push(...meshTreeBins(binsOf(numbers, tile), forms, { material, group }));
+      stood.push(...meshTreeBins(binsOf(numbers, tile, grown), forms, { material, group }));
       yield;
     }
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
@@ -120,9 +128,14 @@ export function standPlaceTrees(place, { parent, camera, kinds, material, seed =
   return {
     grown: growing.then(() => {}),
     ready: standAll(),
+    setReach(times) {
+      const farther = Math.max(1, times);
+      near = Math.max(whole, Math.min(leaves, whole * farther));
+      looks.farDistance = Math.max(light, Math.min(seen, light * farther));
+    },
     update() {
       const { x, y, z } = camera.position;
-      lod?.update(cells, x, z, seen, whole, 1, y, 1, looks);
+      lod?.update(cells, x, z, seen, near, 1, y, 1, looks);
     },
   };
 }

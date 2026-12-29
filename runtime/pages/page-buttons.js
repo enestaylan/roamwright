@@ -3,7 +3,7 @@
  * low page they shrink until all of them fit.
  *
  * ```js
- * createPageButtons({ buttons: [{ name: 'Settings', icon: PAGE_ICONS.settings, press: () => {} }] });
+ * document.body.insertAdjacentHTML('beforeend', pageButtonsHtml([{ id: 'b-settings', name: 'Settings', key: 'O', icon: PAGE_ICONS.settings }]));
  * ```
  *
  * `--pb-size` is the most a button measures, `--pb-gap` the room between two, `--pb-top` where the column begins.
@@ -13,7 +13,7 @@
  * @module
  */
 import { escapeHtml } from './html-text.js';
-import { addPageStyle, pageElement, themed, themedShare } from './page-theme.js';
+import { themed, themedShare } from './page-theme.js';
 import { checkRows } from '../kinds/check-rows.js';
 
 /**
@@ -216,23 +216,4 @@ export function pageButtonsHtml(buttons, { id = '', label = 'Menus' } = {}) {
     `<nav class="pb-list"${id && ` id="${id}"`} aria-label="${escapeHtml(label)}" style="${countsOf(buttons)}">` +
     `${buttons.map(pageButtonHtml).join('')}</nav>`
   );
-}
-
-/**
- * @param {object} options
- * @param {ReadonlyArray<{ name: string, icon: string, press: () => void, key?: string }>} options.buttons From the top down: rows of
- *   {@link PAGE_BUTTON_FIELDS}, each with `press`, what it does.
- * @param {HTMLElement} [options.mount]
- * @param {Document} [options.doc]
- * @returns {{ element: HTMLElement, dispose: () => void }} Hide it with `element.hidden`.
- */
-export function createPageButtons({ buttons, doc = globalThis.document, mount = doc.body }) {
-  checkRows('createPageButtons', 'buttons', buttons, { ...PAGE_BUTTON_FIELDS, press: 'function' });
-  addPageStyle(doc, 'pb-style', PAGE_BUTTONS_CSS);
-  const element = pageElement(doc, 'div', { className: 'pb-list' });
-  element.innerHTML = buttons.map(pageButtonHtml).join('');
-  element.setAttribute('style', countsOf(buttons));
-  element.querySelectorAll('button').forEach((button, i) => button.addEventListener('click', buttons[i].press));
-  mount.append(element);
-  return { element, dispose: () => element.remove() };
 }
