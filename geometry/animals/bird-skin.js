@@ -237,9 +237,10 @@ export function* drawContour(mesh, { frame, shape, plumage, size, until = 3.86 }
           angle = ((j + (line % 2) * 0.5 + (own - 0.5) * 0.35) / n) * TAU,
           under = Math.sin(angle) < -0.25,
           hackle = kind.hackles && under && at > 0.75 && at < 2 ? kind.hackles : 0,
-          long = shown * (2.1 + 0.5 * own + 1.3 * hackle),
+          lance = kind.nape && at > 0.8 && at < 2.05 ? kind.nape * sstep(-0.35, 0.2, Math.sin(angle)) : 0,
+          long = shown * (2.1 + 0.5 * own + 1.3 * hackle + 0.9 * lance),
           reach = long / per,
-          lift = shown * (0.05 + 0.05 * own + 0.12 * hackle + (under && at > 2.4 ? 0.05 : 0)),
+          lift = shown * (0.05 + 0.05 * own + 0.12 * hackle + 0.1 * lance + (under && at > 2.4 ? 0.05 : 0)),
           normal = shape.normal(at, angle);
         feather(mesh, {
           path: t => {
@@ -249,10 +250,10 @@ export function* drawContour(mesh, { frame, shape, plumage, size, until = 3.86 }
               off = lift * (0.25 + Math.sin(t * 2.2));
             return { p: [p[0] + nn[0] * off, p[1] + nn[1] * off, p[2] + nn[2] * off], n: nn };
           },
-          half: shown * (hackle ? 0.36 : 0.72),
+          half: shown * (hackle ? 0.36 : 0.72 - 0.3 * lance),
           rows: 2,
           shaft: false,
-          tip: hackle ? 0.2 : 0.45,
+          tip: hackle || lance > 0.5 ? 0.2 : 0.45,
           colour: t => plumage.contour(at + reach * t * 0.5, normal[1], own, t),
           bind: t => shape.bind(shape.row(Math.min(3.98, at + reach * t)).z),
         });

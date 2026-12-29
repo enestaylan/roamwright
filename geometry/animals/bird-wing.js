@@ -229,6 +229,32 @@ export function drawOpenWing(mesh, frame, plumage, side, detail) {
   const line = drawArm(mesh, frame, plumage, side, detail);
   drawQuills(mesh, frame, plumage, side, detail);
   if (detail > 1) drawLesser(mesh, frame, plumage, side, line);
+  if (detail > 1) drawAlula(mesh, frame, plumage, side);
+}
+
+// The thumb's feathers: three stiff ones along the leading edge beyond the wrist, the longest beneath.
+function drawAlula(mesh, frame, plumage, side) {
+  const { wrist, tip, chord } = frame.wing;
+  for (let i = 0; i < 3; i++) {
+    const own = ownOf(i, 71),
+      root = mixed(wrist, tip, 0.04 + 0.05 * i);
+    feather(mesh, {
+      path: straight(
+        [root[0], root[1] + chord * (0.045 - 0.008 * i), root[2] + chord * (0.055 - 0.022 * i)],
+        unit([1, -0.03, -0.12 - 0.05 * i]),
+        unit([0, 1, 0.35]),
+        chord * (0.3 + 0.075 * i),
+        0.05,
+      ),
+      half: chord * 0.032,
+      rows: 4,
+      tip: 0.6,
+      uneven: 0.35,
+      thin: 0.4,
+      colour: (t, k) => scaled(plumage.quill({ kind: 'primary', at: 0 }, 0.8 + 0.1 * t, k, own), 1.05),
+      bind: { bone: sideBone(side, BIRD_BONE.hand) },
+    });
+  }
 }
 
 // Far off: one sheet from the leading edge to the tips of a few feathers, with the fingers of a broad wing apart.

@@ -52,6 +52,7 @@ export { createSway } from './creature-sway.js';
 export { LEG, POSE, poseBird, standPose } from './bird-pose.js';
 export { flapPose, glidePose, landPose, mixPoses, peckPose, settlePose, strideOf, walkPose } from './bird-gaits.js';
 export { birdActsState, poseBirdDoing } from './bird-acts.js';
+export { STEERED_FLIGHT, createSteeredBird } from './steered-bird.js';
 export { createBirdFlight } from './bird-flight.js';
 export { ROW, ROW_LENGTH, birdRows } from './bird-rows.js';
 export { crawlPhase } from './legless-pose.js';

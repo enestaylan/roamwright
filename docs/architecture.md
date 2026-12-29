@@ -72,7 +72,7 @@ The last three are the rule for everything new. Not every older component keeps 
 | Horses, cattle, dogs and their kin, birds, fish, snakes, insects, dragons                                                            | Which of them live there, and breeds of its own                            |
 | Crowds, herds, traffic on roads and ships on courses                                                                                 | How many, along which ways, at which hours                                 |
 | Sky, sun and moon, weather, fire, smoke, light at night, and sound made without recordings                                           | The climate, the colours of the sky, which sites burn or smoke             |
-| A visitor who walks and flies; scenes with cameras; a map, search and pages                                                          | The story, the texts, the names                                            |
+| A visitor who walks, and flies as a bird; scenes with cameras; a map, search and pages                                               | The story, the texts, the names                                            |
 | What holds the frame rate on a desk and on a phone                                                                                   | Which presets it offers                                                    |
 
 ### What is not there yet
