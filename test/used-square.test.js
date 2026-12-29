@@ -64,6 +64,20 @@ test('leaves lie near their tree and along a kerb, and nothing lies where it may
   assert.equal(createStrewnPaving({ groundAt: flat }).group.children.length, 0);
 });
 
+test('a growing mesh keeps the first fallen leaves and the final triangle beyond 65535 corners', () => {
+  const leaves = count => strewPaving({ groundAt: flat, leaves: [{ x: 0, z: 0, reach: 5, count, shape: 'plain' }] }).things,
+    first = leaves(8),
+    full = leaves(13111); // five corners each, past the range of a short index
+  for (const field of ['position', 'color', 'index']) {
+    assert.deepEqual(full[field].subarray(0, first[field].length), first[field]);
+    assert.equal(full[field].byteLength, full[field].buffer.byteLength);
+  }
+  assert.equal(full.position.length, 13111 * 5 * 3);
+  assert.equal(full.color.length, full.position.length);
+  assert.equal(full.index.length, 13111 * 4 * 3);
+  assert.equal(Math.max(...full.index.subarray(-3)), 13111 * 5 - 1);
+});
+
 test('weeds come up beside a line, none higher than told, and what lies along a road is drawn by squares', () => {
   const road = { weeds: [{ line: [[0, 0], [200, 0]], each: 1, reach: 0.1, tall: 0.2 }], groundAt: () => 2 }, // prettier-ignore
     { things, count } = strewPaving(road);
