@@ -54,7 +54,7 @@ export const formsText = pages =>
       ([page, looks]) =>
         `${page}:\n` +
         Object.entries(looks)
-          .map(([look, sums]) => `  '${look}': ${KINDS.map(kind => `${kind} ${sums[kind]}`).join(', ')}\n`)
+          .map(([look, sums]) => `  "${look}": ${KINDS.map(kind => `${kind} ${sums[kind]}`).join(', ')}\n`)
           .join(''),
     )
     .join('');
@@ -91,7 +91,7 @@ function measure(held, world) {
   for (const [page, looks] of Object.entries(held)) {
     if (world && !page.includes(world)) continue;
     const out = mkdtempSync(join(tmpdir(), 'forms-'));
-    const { status } = spawnSync('node', ['scripts/page-looks.mjs', page, ...Object.keys(looks), '--forms', '--wait=5', `--out=${out}`], { stdio: 'inherit' }); // prettier-ignore
+    const { status } = spawnSync('node', ['scripts/page-looks.mjs', page, ...Object.keys(looks), '--forms', '--quality=high', '--wait=5', `--out=${out}`], { stdio: 'inherit' }); // prettier-ignore
     if (status) throw new Error(`natural-forms: ${page} could not be looked at`);
     const files = readdirSync(out).filter(file => file.endsWith('.forms.json'));
     now[page] = {};
@@ -141,7 +141,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else lines = risen(heldOnMain(), held, { whole: true });
   for (const line of lines) console.error(`natural-forms: ${line}`);
   if (lines.length) {
-    console.error('natural-forms: these rose: wear the edges (wornParts), round what is round, bend what turns (docs/quality.md)');
+    console.error('natural-forms: these rose: wear the edges (wornParts), round what is round, bend what turns (docs/make-a-new-kind.md)');
     process.exit(1);
   }
   console.log('natural-forms: nothing has grown more geometric');

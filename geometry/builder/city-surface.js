@@ -406,7 +406,7 @@ export class CityFaces {
    * @param {number} height Metres.
    * @param {number[]} radii At its foot and its top, metres.
    * @param {object} [o]
-   * @param {number} [o.sides] How many faces go round it: as many as it needs to look round from near ({@link sidesFor}), if not given.
+   * @param {number} [o.sides] How many faces go round it: as many as it needs to look round from near ({@link geometry/meshes/round-sides!sidesFor | sidesFor}), if not given.
    * @param {boolean} [o.capped=true] Whether it is closed on top (with a cone of flat faces to its middle).
    */
   drum([u, v, out], height, [low, high], { sides = sidesFor(Math.max(low, high)), capped = true } = {}) {
