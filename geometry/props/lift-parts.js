@@ -49,9 +49,11 @@ export const liftFront = definePart(
     color: [0xb4b9bc], // the leaves
     edge: [0x8f9599], // the frame
     lining: [0x9a958a], // of the car
+    shaft: [0x17191b], // the dark behind leaves one sees through, while they are shut
+    glow: [0xfff0d6], // the lamp in the car
   },
   (into, own) => {
-    const { wide, high, leaves, aside, open, frame, out, sunk, fill, pane, deep, of, color, edge, lining, detail } = own;
+    const { wide, high, leaves, aside, open, frame, out, sunk, fill, pane, deep, of, color, edge, lining, shaft, glow, detail } = own;
     if (!['sheet', 'lattice'].includes(fill)) throw new Error(`liftFront has no fill "${fill}". It is 'sheet' or 'lattice'.`);
     const face = out - sunk, // of the leaves; behind the wall's own face it wants a hole there
       front = Math.max(0.006, face),
@@ -114,7 +116,7 @@ export const liftFront = definePart(
     if (pane || fill === 'lattice' || open)
       within(into, 'cloth', own, builder => {
         // what is behind them: the car, or the dark of its shaft right behind the glass
-        const { casing } = metalBench(builder, own, open ? lining : 0x17191b);
+        const { casing } = metalBench(builder, own, open ? lining : shaft);
         if (!open) return void casing([-half, 0.01, 0], [half, high, 0.001], { ease: 0 });
         casing([-half, -0.02, -deep], [half, 0.004, 0], { ease: 0, tone: 0.6 });
         casing([-half, 0, -deep - 0.02], [half, high, -deep], { ease: 0 });
@@ -127,7 +129,7 @@ export const liftFront = definePart(
       });
     if (open)
       within(into, 'glow', own, builder =>
-        metalBench(builder, own, 0xfff0d6).casing([-half * 0.6, high - 0.01, -deep * 0.8], [half * 0.6, high - 0.004, -deep * 0.2], {
+        metalBench(builder, own, glow).casing([-half * 0.6, high - 0.01, -deep * 0.8], [half * 0.6, high - 0.004, -deep * 0.2], {
           ease: 0,
         }),
       );

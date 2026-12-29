@@ -4,7 +4,6 @@ import { createWorld } from 'roamwright';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
@@ -33,7 +32,7 @@ const asked = new URLSearchParams(location.search),
 let premises;
 
 window.world = await createWorld({
-  ...BARE_PAGE,
+  tells: true,
   name: plan.name,
   views,
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },

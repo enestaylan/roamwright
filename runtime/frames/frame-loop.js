@@ -1,5 +1,5 @@
 /**
- * The animation loop of a world: one step and one drawing per screen refresh, paused while the page is hidden, with the world's
+ * The animation loop of a world: one step and one drawing per screen refresh, at most sixty a second, paused while the page is hidden, with the world's
  * step held to a longest one, the script's work watched, and the frame rate read out now and then.
  *
  * ```js
@@ -17,6 +17,8 @@
  * @module
  */
 
+import { MOST_FRAMES, createFrameCap } from './frame-cap.js';
+
 /**
  * The loop starts when its `frame` is first asked for: `requestAnimationFrame(loop.frame)`.
  * @param {object} options
@@ -24,6 +26,7 @@
  *   the frame is to be drawn. Answers whether it is drawn after all (a held picture need not be).
  * @param {(dt: number) => void} options.render Draws the frame.
  * @param {() => boolean} [options.isPaused] True while the page is hidden, or something else drives the world.
+ * @param {number} [options.most=MOST_FRAMES] The most frames a second, whatever the screen shows: 60; Infinity for one at every refresh.
  * @param {(now: number) => boolean} [options.takeFrame] False for a refresh to be passed over (`runtime/frames/steady-frames.js`).
  * @param {() => boolean} [options.isDrawn] False for a frame that is stepped and not drawn (a world mostly covered by a panel).
  * @param {() => void} [options.onStart] At the start of each frame taken, before anything of it.
@@ -40,14 +43,17 @@
  * @param {number} [options.readoutEvery=0.5] Seconds between readings.
  * @param {(run: (now: number) => void) => any} [options.requestFrame]
  * @param {() => number} [options.clock] Milliseconds, for the script's work.
- * @returns {{ frame: (now: number) => void, readings: object, rest: () => void, readOutSoon: () => void }} `readings`: `fps`,
+ * @returns {{ frame: (now: number) => void, readings: object, rest: () => void, readOutSoon: () => void,
+ *   uncap: (isFree?: boolean) => void }} `readings`: `fps`,
  *   `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()`
- *   forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame.
+ *   forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every
+ *   refresh, for a tool that times frames, until `uncap(false)`.
  */
 export function createFrameLoop({
   step,
   render,
   isPaused = () => false,
+  most = MOST_FRAMES,
   takeFrame = () => true,
   isDrawn = () => true,
   onStart = () => {},
@@ -68,6 +74,8 @@ export function createFrameLoop({
     count = 0, // the frames in them,
     script = 0, // and the milliseconds the script worked on them
     soon = false;
+  const capped = createFrameCap(most);
+  let isDue = capped;
 
   function readOut() {
     readings.fps = count / since;
@@ -86,7 +94,7 @@ export function createFrameLoop({
       last = 0;
       return;
     }
-    if (!takeFrame(now)) return;
+    if (!isDue(now) || !takeFrame(now)) return;
     onStart();
     if (!last) {
       onResume();
@@ -120,6 +128,9 @@ export function createFrameLoop({
     },
     readOutSoon() {
       soon = true;
+    },
+    uncap(isFree = true) {
+      isDue = isFree ? () => true : capped;
     },
   };
 }

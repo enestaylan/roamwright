@@ -144,6 +144,12 @@ const AROUND = {
     arrive() {},
   }),
   resize: () => () => {},
+  // the whole of it, for what is stood in it and for whoever measures it
+  world: () => ({
+    ...{ worldGroup: new THREE.Group(), land: { groundAt } },
+    ...{ camera: new THREE.PerspectiveCamera(), canvas: document.querySelector('canvas'), renderer: rendererOf() },
+    ...{ picture: { memory: () => ({ meshes: 0, textures: 0, targets: 0 }) }, quality: { byHand: { steps: [], start: {}, use() {} } } },
+  }),
   step: () => () => true,
   render: () => () => {},
   quality: () => null,

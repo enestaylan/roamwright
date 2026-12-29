@@ -92,8 +92,8 @@ body.touch .vc-hint {
  *
  * @param {Document} doc
  * @param {HTMLElement} root What they are put into.
- * @returns {{ stick: HTMLElement, knob: HTMLElement, lift: HTMLElement, rise: HTMLElement, sink: HTMLElement }} The stick and its knob, and
- *   `lift`, which holds the two buttons; the stick and the lift are hidden until shown.
+ * @returns {{ stick: HTMLElement, knob: HTMLElement, hint: HTMLElement, lift: HTMLElement, rise: HTMLElement, sink: HTMLElement }} The stick and its
+ *   knob, `hint`, the ring where the thumb finds it, and `lift`, which holds the two buttons; the stick and the lift are hidden until shown.
  */
 export function createTouchParts(doc, root) {
   addPageStyle(doc, 'vc-style', TOUCH_CONTROLS_CSS);
@@ -105,10 +105,11 @@ export function createTouchParts(doc, root) {
   };
   const knob = pageElement(doc, 'i'),
     stick = pageElement(doc, 'div', { className: 'vc-stick', hidden: true }, knob),
+    hint = pageElement(doc, 'div', { className: 'vc-hint' }),
     [rise, sink] = [button(PAGE_ICONS.up, 'Rise'), button(PAGE_ICONS.down, 'Sink')],
     lift = pageElement(doc, 'div', { className: 'vc-lift', hidden: true }, rise, sink);
-  root.append(stick, lift);
-  return { stick, knob, lift, rise, sink };
+  root.append(hint, stick, lift);
+  return { stick, knob, hint, lift, rise, sink };
 }
 
 const DEFAULT_TAP = Object.freeze({ ms: 300, px: 10 });

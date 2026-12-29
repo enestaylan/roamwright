@@ -18,7 +18,7 @@ import { placeBankedAt, placement } from '../../geometry/builder/placement.js';
 import { birdBody, birdSpeck, birdWork } from '../../geometry/animals/bird-body.js';
 import { BIRD_BONES, birdFrame } from '../../geometry/animals/bird-frame.js';
 import { birdKind } from '../../geometry/animals/bird-breeds.js';
-import { createBirdFlight } from '../../motion/animals/bird-flight.js';
+import { STRAYS, createBirdFlight } from '../../motion/animals/bird-flight.js';
 import { ROW, ROW_LENGTH, birdRows } from '../../motion/animals/bird-rows.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { birdGeometry } from './bird-geometry.js';
@@ -32,6 +32,7 @@ const LEVELS = [
     { detail: -1, within: Infinity, most: Infinity },
   ],
   NOISE_CARRIES = 2.5, // how much further than people start at a noise the birds that hear it go up
+  SMALL = 1.9, // metres of span under which a bird fears one of prey
   CLEAR = 1.3, // spans a flying bird keeps from the lens: nearer, one bird would fill the picture
   WIDE = BIRD_BONES * 3; // texels to a row
 
@@ -136,6 +137,8 @@ function birdDepth(kind) {
  * @param {number} [options.roostUp] Metres over their perches at which those that were put up wheel.
  * @param {{ number: number, x: number, y: number, z: number, reach: number }} [options.noise] The world's last sudden noise, shared by its
  *   flocks: where it was, metres in the world, how far it is felt, and a `number` that changes with each. Its standing birds go up at it.
+ * @param {() => ({ x: number, y: number, z: number } | null)} [options.feared] Where a bird of prey is in the world, or null: `flyerIn` (rendering/world/world-flyer.js) for a visitor who flies as one.
+ *   Those on the wing scatter before it, and those that stand and may be put up go up from further off.
  * @param {boolean} [options.shadows=false] Whether the nearer ones cast shadows.
  * @param {number} [options.reach=1] How many times as far off, and how many times as many, are drawn at each finer level.
  */
@@ -151,6 +154,7 @@ export function createBirdFlock({
   perches,
   startle = 0,
   noise,
+  feared,
   shadows = false,
   roostUp,
   reach = 1,
@@ -252,6 +256,15 @@ export function createBirdFlock({
     calls.sound(from.x, from.y, from.z, Math.min(1.4, 0.6 + span * 0.18));
   }
 
+  const prey = new THREE.Vector3();
+  // Where what they fear is, in the flock's own space, or null.
+  function fear() {
+    const it = span < SMALL ? feared?.() : null;
+    if (!it) return null;
+    prey.set(it.x, it.y, it.z);
+    return mesh.parent ? mesh.parent.worldToLocal(prey) : prey;
+  }
+
   // A noise since the last frame puts the birds up that hear it.
   function hear() {
     if (!noise || noise.number === heardNoise) return;
@@ -284,8 +297,9 @@ export function createBirdFlock({
         mesh.visible = (cx - eye.x) ** 2 + (cy - eye.y) ** 2 + (cz - eye.z) ** 2 <= nearSq;
         if (!mesh.visible) return;
       }
-      const wide = flight.wide(radius) + span,
-        tall = height + flight.bobOf(height) + span;
+      const strays = span + (feared ? STRAYS : 0),
+        wide = flight.wide(radius) + strays,
+        tall = height + flight.bobOf(height) + strays;
       mirrorBox.makeEmpty();
       if (!perches || perches.length < count) mirrorBox.expandByPoint(from.set(cx, cy, cz));
       if (perches) for (const p of perches) mirrorBox.expandByPoint(p);
@@ -301,7 +315,7 @@ export function createBirdFlock({
         level.mesh.frustumCulled = true;
       }
       if (perches) hear();
-      flight.fly(cx, cy, cz, radius, height, t, airspeed, eye, draw);
+      flight.fly(cx, cy, cz, radius, height, t, airspeed, eye, draw, fear());
       for (const level of levels) {
         level.mesh.instanceMatrix.needsUpdate = true;
         level.pose.needsUpdate = true;

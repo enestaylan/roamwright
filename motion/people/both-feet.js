@@ -1,0 +1,105 @@
+/**
+ * Both feet of somebody who stands kept flat where they stand, while the hips go from the one over to the other. The leg that bears them is as good as
+ * straight and the other bends by as much as its hip has sunk, as a person's do; the crowd's quicker way eases the free knee and lifts its heel, which is seen
+ * from a step away. No foot slides, for its place is the person's own and not the weight's.
+ *
+ * ```js
+ * import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+ * import { plantBothFeet } from 'roamwright/motion/people/both-feet.js';
+ *
+ * const body = bindBody();
+ * body.root.rotation.z = 0.07; // the hips over one leg
+ * plantBothFeet(body, { ahead: 0.06 }); // the left foot half a shoe before the right one, both on the ground
+ * ```
+ *
+ * @level part
+ * @module
+ */
+import { TAU, clamp } from '../../math/numbers/scalar.js';
+
+const STRAIGHT = 0.9985, // the share of its length a bearing leg is long: nobody locks a knee
+  TOES_OUT = 0.14; // radians each foot points out
+
+// The hip of a leg in the world, and the root's turns, as `plantBothFeet` works on them.
+const _r = new Float64Array(9),
+  _hip = [0, 0, 0];
+
+function turnsOf({ x, y, z }) {
+  const [cx, sx, cy, sy, cz, sz] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
+  _r[0] = cy * cz;
+  _r[1] = -cy * sz;
+  _r[2] = sy;
+  _r[3] = cx * sz + sx * sy * cz;
+  _r[4] = cx * cz - sx * sy * sz;
+  _r[5] = -sx * cy;
+  _r[6] = sx * sz - cx * sy * cz;
+  _r[7] = sx * cz + cx * sy * sz;
+  _r[8] = cx * cy;
+}
+// A bone that was never given a place has its skeleton's length.
+const longOf = ({ position }, own) => (position.y ? -position.y : own);
+const hipOf = ({ thigh, at }, k) => {
+  const { x, y, z } = thigh.position;
+  return y ? (k ? (k === 1 ? y : z) : x) : at[k];
+};
+function hipInWorld(root, leg) {
+  const [x, y, z] = [hipOf(leg, 0), hipOf(leg, 1), hipOf(leg, 2)],
+    { position } = root;
+  _hip[0] = position.x + _r[0] * x + _r[1] * y + _r[2] * z;
+  _hip[1] = position.y + _r[3] * x + _r[4] * y + _r[5] * z;
+  _hip[2] = position.z + _r[6] * x + _r[7] * y + _r[8] * z;
+}
+
+/**
+ * Sets the legs of a body that was posed standing, and lifts or lowers its hips to them.
+ *
+ * @param {import('../../geometry/bodies/skeleton.js').Body} body Posed: its root leans, turns and stands to a side as it will. Its legs' turns and the height of its root are
+ *   written.
+ * @param {object} [how]
+ * @param {number} [how.ahead=0] How far before the right foot the left one stands (metres, of a person of common size; under 0 behind it).
+ * @param {number} [how.apart=0] How much further out than under its hip each foot stands.
+ * @param {number} [how.out=0.14] How far each foot points out, radians.
+ */
+export function plantBothFeet(body, { ahead = 0, apart = 0, out = TOES_OUT } = {}) {
+  const { root, legs, size } = body;
+  turnsOf(root.rotation);
+  let rise = Infinity;
+  for (const leg of legs) {
+    hipInWorld(root, leg);
+    const [upper, lower] = [longOf(leg.shin, leg.long[0]), longOf(leg.foot, leg.long[1])],
+      ankle = hipOf(leg, 1) - upper - lower,
+      far = (upper + lower) * STRAIGHT,
+      [x, z] = [hipOf(leg, 0) + leg.side * apart * size - _hip[0], footAhead(body, leg, ahead) - _hip[2]];
+    rise = Math.min(rise, ankle + Math.sqrt(Math.max(0, far * far - x * x - z * z)) - _hip[1]);
+  }
+  if (rise === Infinity) return;
+  root.position.y += rise;
+  for (const leg of legs) {
+    hipInWorld(root, leg);
+    const { thigh, shin, foot, side } = leg,
+      [upper, lower] = [longOf(shin, leg.long[0]), longOf(foot, leg.long[1])],
+      [wx, wy, wz] = [
+        hipOf(leg, 0) + side * apart * size - _hip[0],
+        hipOf(leg, 1) - upper - lower - _hip[1],
+        footAhead(body, leg, ahead) - _hip[2],
+      ],
+      // from the hip to the ankle, as the hips are turned
+      x = _r[0] * wx + _r[3] * wy + _r[6] * wz,
+      y = _r[1] * wx + _r[4] * wy + _r[7] * wz,
+      z = _r[2] * wx + _r[5] * wy + _r[8] * wz,
+      far = Math.min(Math.hypot(x, y, z), upper + lower),
+      knee = Math.acos(clamp((far * far - upper * upper - lower * lower) / (2 * upper * lower), -1, 1)),
+      behind = lower * Math.sin(knee),
+      down = Math.sqrt(Math.max(1e-9, far * far - behind * behind)),
+      splay = Math.asin(clamp(x / down, -1, 1));
+    let swing = Math.atan2(z, y) - Math.atan2(-behind, -down * Math.cos(splay));
+    if (swing > Math.PI) swing -= TAU;
+    else if (swing < -Math.PI) swing += TAU;
+    thigh.rotation.set(swing, 0, splay);
+    shin.rotation.x = knee;
+    foot.rotation.set(-swing - knee - root.rotation.x, side * out - root.rotation.y, -splay - root.rotation.z);
+  }
+}
+
+// How far forward of the hips' rest a foot stands: the one half the way before it, the other as far behind. A body's left is the side its right hand is not on.
+const footAhead = ({ size, hand }, { side }, ahead) => (side === hand ? -0.5 : 0.5) * ahead * size;

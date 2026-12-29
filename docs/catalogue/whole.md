@@ -1395,6 +1395,24 @@ const cast = createScreenCast({ faces: [singer.face, elder.face], figures: [sing
 
 **Gives back:** `face`, `figure`, `person`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
 
+## Somebody of my own making who comes into my world without the page standing still
+
+`personJobs` of `rendering/people/person-jobs.js`. The bodies of people a page knows by name, built on a worker: somebody in clothes of their own takes some seconds, which no page has while it is looked at.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { personJobs } from 'roamwright/rendering/people/person-jobs.js';
+
+// what they are made of, in a module that the page and its worker both read
+const people = { smith: { person: { seed: 3, age: 55, build: 1.2 } } };
+// the worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+const jobs = personJobs(people);
+// and the page asks for it by `world.workers.run('person bodies', { name: 'smith' })`
+const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
+```
+
+**Gives back:** The job, for `attachWorker`. It gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
 ## Something dragged on a chain behind a horse, a cart or a person
 
 `createDraggedLoads` of `rendering/props/dragged-loads.js`. Loads dragged over the ground on chains behind whatever pulls them: a log behind a horse, a sledge's stones, a carcass, a boat's anchor. Each lies on its own underside, rocks from side to side with the way it has come, and stands on the ground under it, however that slopes.

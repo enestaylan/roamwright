@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
@@ -29,57 +30,52 @@ const way = {
   ceiling: { high: 3.3 },
 };
 
-// Six rooms on both sides of an aisle: 01 to 04 of 110 square metres for 75, as the university's lecture halls are, and two small ones at the end.
-const side = (floor, [first, second, third], more) => ({
+// Six rooms on both sides of an aisle: 01 to 04 of 110 square metres for 75, as the university's lecture halls are, and two small ones at the end, whose use
+// each storey tells (`storeyRooms`).
+const side = (numbers, uses = ['classroom', 'classroom']) => ({
   cut: 'z',
   at: [0.4, 8.4],
-  parts: [
-    { name: `room${first}`, use: 'classroom', doors: [{ to: 'aisle', along: 0.2, sign: `EB-${floor}0${first}` }] },
-    { name: `room${second}`, use: 'classroom', doors: [{ to: 'aisle', along: 0.2, sign: `EB-${floor}0${second}` }] },
-    { name: `room${third}`, use: more, doors: [{ to: 'aisle', along: 0.2, sign: `EB-${floor}0${third}` }] },
-  ],
+  parts: numbers.map((number, i) => ({
+    name: `room${number}`,
+    use: uses[i],
+    doors: [{ to: 'aisle', along: 0.2, sign: `EB-{floor}0${number}` }],
+  })),
 });
-const classes = floor => ({
-  cut: 'z',
-  at: [-7.6],
-  parts: [
-    {
-      name: 'corridor',
-      ...way,
-      things: [
-        board(ENGINEERING, [-58, -7.71, Math.PI], [-41.4, -7.71, Math.PI]),
-        hose([-53.9, -7.71, Math.PI]),
-        seats([-55.7, -7.94, Math.PI], [-44.6, -7.94, Math.PI]),
-        picture([-38.8, -7.63, Math.PI], [-37.4, -7.63, Math.PI]),
-        floor === 1
-          ? { thing: 'drinksCabinet', wide: 0.8, places: [[-52.6, -8, Math.PI]] }
-          : { thing: 'instrumentCabinet', places: [[-52.6, -7.88, Math.PI], [-47.4, -7.88, Math.PI]] }, // prettier-ignore
-        { thing: 'sortingBins', places: [[-35.6, -7.94, Math.PI]] },
-        pots([-59.4, -9.8], [-33.7, -8.2]),
-      ],
-    }, // prettier-ignore
-    {
-      cut: 'x',
-      at: [-51, -48.4],
-      parts: [
-        side(floor, [1, 3, 5], floor === 1 ? 'electronicsLab' : 'computerRoom'),
-        {
-          name: 'aisle',
-          ...way,
-          sides: { corridor: 'open' },
-          things: [
-            board(ENGINEERING, [-50.89, 3.7, Math.PI / 2]),
-            board(ENGINEERING, [-48.51, 13, -Math.PI / 2]),
-            seats([-50.66, -3.8, Math.PI / 2], [-48.74, 4.6, -Math.PI / 2], [-50.66, 13.4, Math.PI / 2]),
-            picture([-48.43, -4.4, -Math.PI / 2], [-50.97, 15.4, Math.PI / 2]),
-            pots([-50.6, 19], [-48.8, 19]),
-          ],
-        },
-        side(floor, [2, 4, 6], floor === 1 ? 'seminarRoom' : 'electronicsLab'),
-      ],
-    },
+const CORRIDOR = [
+    board(ENGINEERING, [-58, -7.71, Math.PI], [-41.4, -7.71, Math.PI]),
+    hose([-53.9, -7.71, Math.PI]),
+    seats([-55.7, -7.94, Math.PI], [-44.6, -7.94, Math.PI]),
+    picture([-38.8, -7.63, Math.PI], [-37.4, -7.63, Math.PI]),
+    { thing: 'sortingBins', places: [[-35.6, -7.94, Math.PI]] },
+    pots([-59.4, -9.8], [-33.7, -8.2]),
   ],
-});
+  CLASSES = {
+    cut: 'z',
+    at: [-7.6],
+    parts: [
+      { name: 'corridor', ...way },
+      {
+        cut: 'x',
+        at: [-51, -48.4],
+        parts: [
+          side([1, 3, 5]),
+          {
+            name: 'aisle',
+            ...way,
+            sides: { corridor: 'open' },
+            things: [
+              board(ENGINEERING, [-50.89, 3.7, Math.PI / 2]),
+              board(ENGINEERING, [-48.51, 13, -Math.PI / 2]),
+              seats([-50.66, -3.8, Math.PI / 2], [-48.74, 4.6, -Math.PI / 2], [-50.66, 13.4, Math.PI / 2]),
+              picture([-48.43, -4.4, -Math.PI / 2], [-50.97, 15.4, Math.PI / 2]),
+              pots([-50.6, 19], [-48.8, 19]),
+            ],
+          },
+          side([2, 4, 6]),
+        ],
+      },
+    ],
+  };
 
 /** Lecture rooms along a broad corridor, and a hall of rising rows at the end. */
 export default {
@@ -252,7 +248,15 @@ export default {
               pots([-71.9, -23.7], [-71.8, -16.9], [-34, -10.9], [-34, -24]),
             ],
           },
-          classes(1),
+          storeyRooms(
+            CLASSES,
+            {
+              corridor: { things: [...CORRIDOR, { thing: 'drinksCabinet', wide: 0.8, places: [[-52.6, -8, Math.PI]] }] },
+              room5: { use: 'electronicsLab' },
+              room6: { use: 'seminarRoom' },
+            },
+            { words: { floor: 1 } },
+          ),
         ],
       },
       stairs: [{ area: [-41, -28.4, -34, -24.8], up: '+x', turns: 1, wide: 1.6 }],
@@ -308,7 +312,15 @@ export default {
               },
             ],
           },
-          classes(2),
+          storeyRooms(
+            CLASSES,
+            {
+              corridor: { things: [...CORRIDOR, { thing: 'instrumentCabinet', places: [[-52.6, -7.88, Math.PI], [-47.4, -7.88, Math.PI]] }] }, // prettier-ignore
+              room5: { use: 'computerRoom' },
+              room6: { use: 'electronicsLab' },
+            },
+            { words: { floor: 2 } },
+          ),
         ],
       },
     },

@@ -5,6 +5,8 @@ export { createCrossing } from './crossing.js';
 export { TOUCH_CONTROLS_CSS, createTouchParts, createWorldControls } from './world-controls.js';
 export { DAY_SWITCH_HOURS, DAY_SWITCH_WORDS, FLY_WORDS, createDaySwitch, createFlySwitch } from './visitor-switches.js';
 export { COMPASS_CSS, COMPASS_POINTS, compassStripHtml, createCompassStrip } from './compass-strip.js';
+export { HUD_BUTTONS, hudButtons } from './hud-buttons.js';
+export { QUALITY_LINES, createQualityLines } from './quality-lines.js';
 export { HUD_CSS, HUD_OVER_HTML, HUD_WORDS, hudHtml } from './hud-markup.js';
 export { worldDocument } from './world-document.js';
 export { VIEW_DRIFT, VIEW_FIELDS, createNamedViews } from './named-views.js';

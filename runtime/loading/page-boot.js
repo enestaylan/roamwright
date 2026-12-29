@@ -91,7 +91,7 @@ export function bootPage(host, { keep, ready, panels, keepsPanel, base, words, s
     bar.hidden = false;
     bar.classList.toggle('ld-failed', isFailed);
     part('load-text').textContent = isFailed ? text : `${note?.stood ?? 1} of ${note?.all ?? steps.panel} · ${text}`;
-    part('load-bar').style.width = `${isFailed ? 0 : 100 * (note?.share ?? 1 / steps.panel)}%`;
+    part('load-bar').style.transform = `scaleX(${isFailed ? 0 : (note?.share ?? 1 / steps.panel)})`;
   }
   // also called by what loads the world's script, when it cannot be had
   host.scriptFailed = () => {

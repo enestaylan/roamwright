@@ -54,7 +54,7 @@ test('it is fetched when it is opened, and once', async () => {
   assert.deepEqual([mill.place.x, ada.place.x, flood.place], [60, 60, undefined], 'by its own name, by the one it says, and nowhere');
   told.given.travel(ada);
   assert.deepEqual(ways, [PLACES[0]]);
-  host.tell?.('keydown', { code: 'KeyI' });
+  host.tell?.('keydown', { code: 'KeyP' });
   wiki.dispose();
   assert.ok(told.removed);
 });
@@ -86,6 +86,7 @@ test('on a page it has a button, its articles are found, and the map reads about
     arrived = [],
     spaces = createSpaces({ id: 'v', ground: () => 0, bound: 200 });
   const page = createWorldPage({
+    camera: new THREE.PerspectiveCamera(),
     ...{ name: 'V', spaces, places: PLACES, host, guide: false },
     land: { groundAt: () => 0, seaLevel: null, size: 400 },
     visitor: { arrive: to => arrived.push(to.name), where: () => new THREE.Vector3() },
@@ -95,7 +96,7 @@ test('on a page it has a button, its articles are found, and the map reads about
   page.show();
   const opened = [];
   page.wiki.open = async name => void opened.push(name);
-  page.buttons.element.querySelector('button').tell('click');
+  page.edges.at('b-wiki').tell('click');
   const { entries, go } = page.search,
     found = name => entries.filter(entry => entry.name === name).map(entry => entry.kind);
   assert.deepEqual(found('The Old Mill'), ['Landmark', 'Wiki: Place']);
@@ -108,6 +109,7 @@ test('on a page it has a button, its articles are found, and the map reads about
 test('a small map under its articles shows the land that the world’s own map has painted', async t => {
   const host = Object.assign(fakePage(), { devicePixelRatio: 1 });
   const world = createWorldPage({
+    camera: new THREE.PerspectiveCamera(),
     ...{ name: 'V', spaces: createSpaces({ id: 'v', ground: () => 0, bound: 200 }), places: PLACES, host, guide: false },
     land: { groundAt: () => 0, seaLevel: null, size: 400 },
     wiki: {

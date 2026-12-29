@@ -63,9 +63,9 @@ test('the readings cover half a second, or what there is when they are asked for
   assert.equal(read[0].frames, 25);
   assert.equal(read[0].scriptMs, 2);
   l.readOutSoon();
-  l.frame(1510);
+  l.frame(1520);
   assert.equal(read.length, 2);
-  assert.equal(Math.round(read[1].ms), 10);
+  assert.equal(Math.round(read[1].ms), 20);
 });
 
 test('an idle task waits for the page, or for a timer where the page cannot say', () => {

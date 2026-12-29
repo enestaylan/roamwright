@@ -97,9 +97,9 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {number} [o.umbrellas] The share of them that has one with them, 0 to 1.
  * @param {{ kind: string, spots: number[][] }[]} [o.beasts=[]] Cats, dogs and hens of the street itself: a kind of `STREET_BEAST_KINDS` (motion/herds/crowd-beasts.js) or
  *   of the world's own, and `[x, z, how many, metres they stray]` for each place where some are at home.
- * @param {number} [o.heads=8] How many of the nearest have a head of their own; 0 for none.
+ * @param {number} [o.heads=8] How many of the nearest have a head of their own, and everybody near by on the level that holds nothing back (`createCrowdHeads`); 0 for none.
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
- * @param {number} [o.casts=70] Metres within which they throw shadows.
+ * @param {number} [o.casts=70] Metres within which they throw shadows, times the `detail` of the level.
  * @param {number} [o.away=0.45] The share of them that is at home by night.
  * @param {() => boolean} [o.isMet] Whether the eye is somebody in the street, whom people look at and walk round; if not said, whenever it is no higher than a head.
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} o.pool Workers that make their bodies and heads (`createStreetPeople`).
@@ -109,9 +109,11 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {THREE.WebGLRenderer} o.renderer
  * @param {THREE.Camera} o.camera
  * @param {THREE.DirectionalLight} o.sun
- * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean }} `walkers.on`
+ * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => number,
+ *   follow: (level: { crowd?: number, detail?: number }) => void }} `walkers.on`
  *   tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of
  *   their bodies is made and the card is ready for their heads and their dogs.
+ *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function createStreetLife({
   plan,
@@ -157,7 +159,9 @@ export function createStreetLife({
     dogsReady = !owners.length,
     clock = 0,
     frame = 0,
-    dark = false;
+    dark = false,
+    about = 1, // of the people, by the level of quality
+    fineness = 1;
   folk.name = 'Street life';
   group.add(folk);
 
@@ -184,7 +188,9 @@ export function createStreetLife({
     updaterOptions: {
       ...(getWind && { getWind }),
       ...(getRain && { getRain }),
-      getCastWithin: () => casts,
+      getCastWithin: () => casts * fineness,
+      getCrowdQuality: () => about,
+      getDetailScale: () => fineness,
       getAwayShare: () => (dark ? away : 0),
       isClockTurned: () => frame < 3,
       getVisitorSeen: isMet,
@@ -222,6 +228,14 @@ export function createStreetLife({
     folk,
     crowd,
     walkers,
+    follow({ crowd: share = 1, detail = 1 }) {
+      [about, fineness] = [share, detail];
+    },
+    raised() {
+      if (!variants) return 0;
+      const parts = [folk.visible, dogsReady, crowd.heads?.ready ?? true, ...variants.map(variant => !variant || !!variant.lod)];
+      return parts.filter(Boolean).length / parts.length;
+    },
     update(dt, seconds, night) {
       clock = seconds;
       frame++;
