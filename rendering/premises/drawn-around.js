@@ -45,7 +45,7 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
 
   async function stands(onSolids) {
     if (!things.length) return;
-    const room = { id: null, name: building.name, y: 0, told: { things } }, // the open round it, as a room without walls
+    const room = { id: null, name: building.name, y: 0, told: { things, dressing: null } }, // the open round it, as a room without walls that nothing dresses
       steps = fittingSteps({ ...building, stairs: [], walls: [] }, room, [], { list });
     let step = steps.next();
     while (!step.done) {

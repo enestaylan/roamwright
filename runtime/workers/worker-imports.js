@@ -22,10 +22,12 @@ const isTold = (text, at) => COMMENT.test(text.slice(text.lastIndexOf('\n', at -
  * @param {string|URL} entry The worker's module.
  * @param {Record<string, string|URL>} imports What the names stand for; what they lead to is loaded from where it is. One that ends with `/` stands for a
  *   folder, as in an import map: its modules are given anew too.
+ *   Modules that name each other in a circle are refused: an address is known only when the text is written, and so neither could be written first.
  * @returns {Promise<string>} What `new Worker(address, { type: 'module' })` takes. It holds for as long as the page does.
  */
 export async function workerImports(entry, imports) {
   const asked = new Map(),
+    waits = new Map(), // by module, those it waits for
     folders = Object.keys(imports).filter(name => name.endsWith('/')),
     // where a name leads that is no path, or null for one nobody told of
     leadsTo = name => {
@@ -33,6 +35,14 @@ export async function workerImports(entry, imports) {
       const folder = folders.find(each => name.startsWith(each));
       return folder ? new URL(name.slice(folder.length), imports[folder]) : null;
     };
+
+  // Whether a module waits for another, itself or by those it waits for. Two that wait for each other would wait for ever.
+  function isWaiting(url, other, seen = new Set()) {
+    if (url === other) return true;
+    if (seen.has(url)) return false;
+    seen.add(url);
+    return Array.from(waits.get(url) ?? []).some(each => isWaiting(each, other, seen));
+  }
 
   // The address of a module's text, with the names written out.
   function addressOf(url) {
@@ -55,7 +65,10 @@ export async function workerImports(entry, imports) {
         const byPath = BY_PATH.test(name);
         const address = byPath ? new URL(name, url).href : leadsTo(name) && String(new URL(leadsTo(name), url));
         if (!address) return; // (a name the worker will miss by itself)
-        now.set(name, Object.hasOwn(imports, name) ? address : await addressOf(address));
+        if (Object.hasOwn(imports, name)) return void now.set(name, address);
+        if (isWaiting(address, url)) throw new Error(`workerImports: ${url} and ${address} name each other in a circle`);
+        waits.set(url, (waits.get(url) ?? new Set()).add(address));
+        now.set(name, await addressOf(address));
       }),
     );
     const written = text.replace(NAMED, (all, before, quote, name, at) =>

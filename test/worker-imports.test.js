@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { afterEach, beforeEach, test } from 'node:test';
 import { workerImports } from '../runtime/workers/worker-imports.js';
 
@@ -67,4 +68,20 @@ test('a name that stands for a folder leads into it, and one in the comment of a
   assert.equal(texts.length, 3, 'the modules of the folder are given anew too');
   assert.ok(texts[Number(entry.slice(5))].includes(`from 'blob:${hill}'`));
   assert.ok(texts[hill].startsWith("/**\n * import { hill } from 'lib/hill.js';\n"), 'the comment stays as it was');
+});
+
+test('modules that name each other in a circle are told, by whatever way they are come to', async () => {
+  Object.assign(FILES, {
+    'http://town/round.js': "import { left } from './left.js';\nimport { right } from './right.js';\nleft(right);\n",
+    'http://town/left.js': "import { right } from './right.js';\nexport const left = () => right;\n",
+    'http://town/right.js': "import { left } from './left.js';\nexport const right = () => left;\n",
+  });
+  await assert.rejects(workerImports('http://town/round.js', {}), /(left|right)\.js name each other in a circle/);
+});
+
+test('no worker of the engine or of its examples has modules in a circle', async () => {
+  const root = new URL('../', import.meta.url);
+  globalThis.fetch = async url => ({ ok: true, text: () => readFile(new URL(url), 'utf8') });
+  for (const worker of ['rendering/world/world-worker.js', 'examples/bilkent/worker.js'])
+    assert.match(await workerImports(new URL(worker, root), { three: 'http://town/three.js', 'roamwright/': root.href }), /^blob:/, worker);
 });

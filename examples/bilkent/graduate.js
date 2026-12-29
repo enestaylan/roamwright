@@ -67,7 +67,7 @@ export const person = {
     neck: 1.14,
     neckLong: 0.95,
     slope: 1.1,
-    square: 0.01,
+    square: 1.25,
     shoulders: 1.09,
     chest: 1.1,
     depth: 1.06,
