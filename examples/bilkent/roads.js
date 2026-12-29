@@ -22,7 +22,7 @@ const HEART = [-30, 60],
 
 const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1]) < reach,
   // and those of the staff's quarter and of the slope below it
-  isWhole = point => isNear(point) || isOfStaff(point) || (point[0] > 262 && point[1] < -370 && point[1] > -640),
+  isWhole = point => isNear(point) || (point[0] > -60 && point[0] < 400 && point[1] < -330 && point[1] > -960),
   roads = ROUND_ROADS.filter(({ line }) => line.some(point => isWhole(point))),
   streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
   blocks = [...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);

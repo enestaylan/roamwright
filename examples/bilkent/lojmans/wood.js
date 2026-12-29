@@ -28,8 +28,8 @@ export const PARTS = [
     cover: 'needles',
   },
   {
-    ...{ name: 'the rows north of the second street', points: read('112,-905 126,-948 205,-948 186,-884 172,-866 132,-846 112,-842 86,-868'), kinds: { blackPine: 9, cedar: 1 } }, // prettier-ignore
-    ...{ apart: 5, rows: 0.5, size: [0.7, 1.05], holes: [read('108,-862 128,-862 140,-848 112,-846')] },
+    ...{ name: 'the rows north of the second street', points: read('106,-906 124,-934 136,-955 205,-948 186,-884 172,-866 132,-846 112,-842 92,-868 95,-890'), kinds: { blackPine: 9, cedar: 1 } }, // prettier-ignore
+    ...{ apart: 4.3, rows: 0.5, size: [0.7, 1.05], holes: [read('108,-862 128,-862 140,-848 112,-846')] },
     cover: 'needles',
   },
   {
