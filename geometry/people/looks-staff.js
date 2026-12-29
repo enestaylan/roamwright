@@ -1,6 +1,6 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, two at the stand of a club. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
@@ -47,6 +47,15 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ fem: true, waist: 0.014, h: 0.93, age: 0.4, hairStyle: 'ponytail' },
     wears: [shoes('sneaker', INK), wear('trousers', INK), wear('buttoned shirt', WHITE)],
     has: [['skullcap', 0x7d2320]],
+  }),
+  // two of a club or a fair behind their table, in its shirts
+  member('steward', {
+    ...{ fem: true, waist: 0.011, h: 0.94, age: 0.06, hairStyle: 'long straight' },
+    wears: [shoes('sneaker', WHITE), wear('jeans', DENIM), wear('crew tee', 0x24507a)],
+  }),
+  member('helper', {
+    ...{ age: 0.08, hairStyle: 'fade' },
+    wears: [shoes('sneaker', INK), wear('jeans', 0x59646e), wear('crew tee', 0xd8a13a)],
   }),
   member('barista', {
     ...{ age: 0.14, beard: 'stubble' },

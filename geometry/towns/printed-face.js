@@ -134,7 +134,7 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
       }
     }
   } // prettier-ignore
-  for (const { text, at, high: letter, colour = INK, align = 'middle', x = 0.08, pen = 0.16 } of words) {
+  for (const { text, at, high: letter, colour = INK, align = 'middle', x = 0.08, pen = 0.2 } of words) {
     const left = align === 'left',
       room = left ? wide * (1 - x - (1 - MARGIN) / 2) : wide * MARGIN,
       size = Math.min(letter, room / textWidth(text)),

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { closedPlans } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
 import { EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
@@ -15,7 +16,7 @@ import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { roundPlacesOf } from '../geometry/towns/fitting-room.js';
+import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const AT_WALLS = new Set(['cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers']),
@@ -48,6 +49,17 @@ const outlines = HOUSES.map(({ points, line, letter, name }) => ({ line: points 
         .map(({ x, z }) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]);
     }),
   ],
+  // the windows and doors in the outer walls, each as the line of the ground before it and the heights between which it is open
+  openings = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))].flatMap(plan => {
+    const { fronts, at, y, turn = 0 } = readBuilding(plan),
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+      inWorld = (u, w) => [at[0] + u * cos + w * sin, at[1] - u * sin + w * cos];
+    return fronts.flatMap(({ from, to, holes }) => {
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
+        point = u => inWorld(from[0] + ((to[0] - from[0]) * u) / long, from[1] + ((to[1] - from[1]) * u) / long);
+      return holes.map(({ u0, u1, v0, v1 }) => ({ line: [point(u0), point(u1)], low: y + v0, high: y + v1 }));
+    });
+  }),
   kept = [...ROUNDED, ...BENCHES.map(({ x, z }) => ({ x, z, r: 0.5 }))];
 
 // What is wrong with a round place on the ground, `r` metres about it; nothing if all is well.
@@ -75,6 +87,24 @@ test('nothing stands in a house, in water, on a road or a stair, before a door o
       what => `${named(row)}: ${what}`,
     );
   });
+  assert.deepEqual(off, []);
+});
+
+test('what stands at a wall hides no window', () => {
+  const off = placed
+    .filter(({ row }) => AT_WALLS.has(row.kind))
+    .filter(({ row }) => {
+      const half =
+          boxesOf(row)[0].points.reduce((most, [x, z]) => Math.max(most, Math.abs((x - row.x) * row.ax + (z - row.z) * row.az)), 0) - 0.06,
+        ground = campus.heightAt(row.x, row.z);
+      return [-half, 0, half].some(u =>
+        openings.some(
+          ({ line, low, high }) =>
+            nearLine(line, row.x + row.ax * u, row.z + row.az * u) < 0.12 && low < ground + 1.9 && high > ground + 0.2,
+        ),
+      );
+    })
+    .map(({ row }) => named(row));
   assert.deepEqual(off, []);
 });
 

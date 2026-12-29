@@ -63,20 +63,20 @@ export const CARTS = [
 
 const BANNERS = [
   // before the stairs up to the square, high enough to walk under
-  { kind: 'polesBanner', x: -29.6, z: -13.4, turn: Math.PI, long: 5.6, high: 0.95, up: 2.7, print: { ground: 0xf2f1ec, bands: [{ from: 0, to: 0.1, colour: AMBER }, { from: 0.9, to: 1, colour: NAVY }], words: [{ text: 'WELCOME TO BILKENT', at: 0.36, high: 0.34, colour: NAVY }] } },
-  { kind: 'polesBanner', x: 214, z: 145.4, turn: 2.2, long: 6, high: 1, up: 2.6, pick: 0.8, print: { ground: 0xc8322b, words: [{ text: 'MAYFEST', at: 0.27, high: 0.5, colour: WHITE }] } },
+  { kind: 'polesBanner', x: -29.6, z: -13.4, turn: Math.PI, both: true, long: 5.6, high: 0.95, up: 2.7, print: { ground: 0xf2f1ec, bands: [{ from: 0, to: 0.1, colour: AMBER }, { from: 0.9, to: 1, colour: NAVY }], words: [{ text: 'WELCOME TO BILKENT', at: 0.36, high: 0.34, colour: NAVY }] } },
+  { kind: 'polesBanner', x: 214, z: 145.4, turn: 2.2, both: true, long: 6, high: 1, up: 2.6, pick: 0.8, print: { ground: 0xc8322b, words: [{ text: 'MAYFEST', at: 0.27, high: 0.5, colour: WHITE }] } },
   { kind: 'featherFlag', x: 218, z: 141, turn: 2.3, name: 'MAYFEST', colour: 0xe0a326, second: 0xc8322b, pick: 0.3 },
   { kind: 'featherFlag', x: 211.6, z: 137, turn: 2, name: 'MAYFEST', colour: NAVY, second: AMBER, pick: 0.7 },
   { kind: 'featherFlag', x: -40.6, z: 268.4, turn: HALF, name: 'SPORTS', colour: NAVY, second: AMBER, pick: 0.5 },
   // on the paving before the arcade of the scientists
-  { kind: 'postNotice', x: -42.4, z: 157.2, turn: 0.75, print: { ground: 0xf0c22a, words: [{ text: 'QUIET PLEASE', at: 0.72, high: 0.05 }, { text: 'EXAM TODAY', at: 0.56, high: 0.05 }], lines: [{ from: 0.14, to: 0.44, count: 4 }] } },
-  { kind: 'postNotice', x: -40.9, z: 158.5, turn: 0.95, round: true, size: [0.42, 0.42], print: { ground: 0xf1f0ea, bands: [{ from: 0.78, to: 1, colour: 0x1d2023 }], words: [{ text: 'SEMINAR', at: 0.83, high: 0.05, colour: WHITE }], lines: [{ from: 0.12, to: 0.7, count: 6 }] } },
+  { kind: 'postNotice', x: -42.4, z: 157.2, turn: 2.2, print: { ground: 0xf0c22a, words: [{ text: 'QUIET PLEASE', at: 0.72, high: 0.05 }, { text: 'EXAM TODAY', at: 0.56, high: 0.05 }], lines: [{ from: 0.14, to: 0.44, count: 4 }] } },
+  { kind: 'postNotice', x: -40.9, z: 158.5, turn: 2.45, round: true, size: [0.42, 0.42], print: { ground: 0xf1f0ea, bands: [{ from: 0.78, to: 1, colour: 0x1d2023 }], words: [{ text: 'SEMINAR', at: 0.83, high: 0.05, colour: WHITE }], lines: [{ from: 0.12, to: 0.7, count: 6 }] } },
 ]; // prettier-ignore
 
 const CYCLES = [
   { kind: 'bicycles', x: 19.4, z: -91.2, turn: 0.5, count: 5, parked: 0.6, colour: GREEN, pick: 0.42 },
   { kind: 'bicycles', x: -40.3, z: 277.6, turn: HALF, count: 4, parked: 0.45, colour: GREEN, pick: 0.13 },
-  { kind: 'bicycles', x: 95.4, z: -219.6, turn: 1.05, count: 3, parked: 0.7, colour: 0x8d9092, pick: 0.77 },
+  { kind: 'bicycles', x: 92.2, z: -189.4, turn: Math.PI, count: 3, parked: 0.7, colour: 0x8d9092, pick: 0.77 },
   // left where whoever rode it sat down on the grass
   { kind: 'bicycle', form: 'trail', x: 112.8, z: -259.2, turn: 0.4 },
   { kind: 'bicycle', form: 'stepThrough', x: 14.6, z: 45.4, turn: 1.4 },
@@ -85,15 +85,15 @@ const CYCLES = [
   { kind: 'kickScooters', x: 4.4, z: -78.8, turn: 0.4, count: 4, loose: 0.5, paint: 0x5f9a35, pick: 0.63 },
   { kind: 'kickScooters', x: -23.6, z: 149.6, turn: 2.4, count: 2, loose: 0.6, paint: 0xd8d9d7, trim: 0xd8d9d7, pick: 0.9 },
   // the couriers of the kitchens, and one who rides in to work
-  { kind: 'scooters', x: -48.6, z: 303.3, turn: Math.PI, count: 2, forms: ['courier'], pick: 0.4 },
-  { kind: 'scooters', x: 97.4, z: -217.2, turn: 1.05, count: 1, forms: ['motorbike'], pick: 0.6 },
+  { kind: 'scooters', x: -46.4, z: 303.6, turn: Math.PI, count: 2, forms: ['courier'], pick: 0.4 },
+  { kind: 'scooters', x: 94.9, z: -189.4, turn: Math.PI - 0.1, count: 1, forms: ['motorbike'], pick: 0.6 },
 ]; // prettier-ignore
 
 const HYDRANT = { kind: 'hydrant', form: 'pillar', pick: 0.4 },
   CABINET = { kind: 'cabinet', pick: 0.7 };
 const SERVICES = [
   { ...HYDRANT, x: 88.6, z: -159.6, turn: 0.5 },
-  { ...HYDRANT, x: -3.4, z: 114.4, turn: -0.4 },
+  { ...HYDRANT, x: -2.4, z: 112, turn: -0.2 },
   { ...HYDRANT, x: 31.2, z: -99.6, turn: 0.8, form: 'pair' },
   { ...HYDRANT, x: 40.6, z: 28.6, turn: Math.PI },
   { ...HYDRANT, x: 63.6, z: 103.8, turn: 0.4 },
@@ -102,26 +102,26 @@ const SERVICES = [
   { ...HYDRANT, x: -46.6, z: 300.2, turn: HALF },
   { ...CABINET, x: -58.4, z: 57.2, turn: HALF, danger: true, colour: 0x5d6a5c },
   { ...CABINET, x: 99.4, z: -124.4, turn: HALF, size: [0.8, 0.36, 1.45], doors: 1, label: 'K 12', pick: 0.9 },
-  { ...CABINET, x: -4.6, z: 116.2, turn: 0, size: [1.5, 0.42, 1.25], doors: 3, danger: true, colour: 0x9b9d97 },
+  { ...CABINET, x: 6.4, z: 111.6, turn: -0.05, size: [1.5, 0.42, 1.25], doors: 3, danger: true, colour: 0x9b9d97 },
   { ...CABINET, x: 128.6, z: -300.6, turn: 0, danger: true, colour: 0x8e8f89, pick: 0.2 },
   { ...CABINET, x: 86.4, z: 25.6, turn: Math.PI, size: [0.9, 0.36, 1.3], doors: 1, colour: 0x5d6a5c, pick: 0.5 },
-  { kind: 'transformer', x: 49.4, z: 92.2, turn: -HALF, label: 'TRANSFORMER 4' },
-  { kind: 'binCage', x: 47.6, z: 86.2, turn: -HALF, size: [2.8, 1.4, 1.75], pick: 0.6 },
+  { kind: 'transformer', x: 48.6, z: 92.2, turn: -HALF, label: 'TRANSFORMER 4' },
+  { kind: 'binCage', x: 47.6, z: 86.2, turn: -HALF, size: [2.4, 1.4, 1.8], skirt: 0.55, sacks: 7, colour: 0x1f3b2c, pick: 0.6 },
   { kind: 'skip', x: 34, z: 92.4, turn: HALF, lids: false, full: 0.8, pick: 0.2 },
-  { kind: 'ashPost', x: 53.4, z: -98.6, turn: 0 },
+  { kind: 'ashPost', x: 50.2, z: -99.4, turn: 0 },
   { kind: 'ashPost', x: 88.6, z: -223.4, turn: 0 },
   { kind: 'ashPost', x: 31.4, z: 280.4, turn: 0 },
-  { kind: 'chargingPost', x: 74.4, z: 24, turn: Math.PI },
-  { kind: 'chargingPost', x: 79.6, z: 24, turn: Math.PI },
+  { kind: 'chargingPost', x: 73.95, z: 7.8, turn: 0 },
+  { kind: 'chargingPost', x: 78.95, z: 7.8, turn: 0 },
 ]; // prettier-ignore
 
 /** At the walls of the houses: the backs of these are where they stand. */
 const AT_WALLS = [
-  { kind: 'cashMachine', x: 114.47, z: -149.49, turn: -1.64, letIn: 0.72, colour: 0x27307c, name: 'ATM' },
-  { kind: 'returnBox', x: 50.6, z: -101.2, turn: -0.51, name: 'BOOK RETURN' },
-  { kind: 'vendingMachine', x: -44.16, z: 279.82, turn: 1.52, sells: 'cans', name: 'DRINKS', colour: 0x8f1f1f, pick: 0.3 },
-  { kind: 'vendingMachine', x: -44.1, z: 278.62, turn: 1.52, sells: 'snacks', pick: 0.6 },
-  { kind: 'parcelLockers', x: -5.24, z: 96.81, turn: -1.62, columns: 6, pick: 0.5 },
+  { kind: 'cashMachine', x: 114.49, z: -149.79, turn: -1.64, letIn: 0.72, colour: 0x27307c, name: 'ATM' },
+  { kind: 'returnBox', x: 28.86, z: -102.9, turn: 1.07, name: 'BOOK RETURN' },
+  { kind: 'vendingMachine', x: -50.04, z: 305.95, turn: 3.08, sells: 'cans', name: 'DRINKS', colour: 0x8f1f1f, pick: 0.3 },
+  { kind: 'vendingMachine', x: -48.86, z: 306.02, turn: 3.08, sells: 'snacks', pick: 0.6 },
+  { kind: 'parcelLockers', x: -52.0, z: 305.83, turn: 3.08, columns: 4, pick: 0.5 },
 ]; // prettier-ignore
 
 /** All of it but the clubs' stands. */

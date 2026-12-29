@@ -103,10 +103,10 @@ function layLetIn(faces, { wide, deep, high, foot, colour, trim, name }) {
     ink: 0xffffff,
   });
   faces.use(SURFACE.metal, DARK, 0.4);
-  faces.panel(-inner, low - 0.01, inner, head + 0.01, 0.012);
-  layScreen(faces, { v: head - (head - low) * 0.36, out: 0.05, wide: inner * 1.7, high: (head - low) * 0.58, lean: 0.03 });
+  faces.panel(-inner, low - 0.01, inner, head + 0.01, 0.06); // before whatever courses the wall has
+  layScreen(faces, { v: head - (head - low) * 0.36, out: 0.085, wide: inner * 1.7, high: (head - low) * 0.58, lean: 0.03 });
   faces.use(SURFACE.metal, STEEL, 0.35);
-  const shelf = (u, t) => [u, low + 0.012 + 0.06 * (1 - t), 0.02 + (deep - 0.03) * t];
+  const shelf = (u, t) => [u, low + 0.012 + 0.06 * (1 - t), 0.055 + (deep - 0.065) * t];
   faces.face([shelf(-inner, 1), shelf(inner, 1), shelf(-inner, 0), shelf(inner, 0)]);
   layKeys(faces, shelf);
   layPrint(

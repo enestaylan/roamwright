@@ -45,7 +45,7 @@ const ROOM = {
   ashPost: () => ({ wide: 0.3, before: 0.15, behind: 0.15, high: 1 }),
   chargingPost: () => ({ wide: 0.5, before: POST, behind: POST, high: 1.55 }),
   // their backs are at the wall
-  cashMachine: ({ letIn }) => ({ wide: 0.95, before: letIn ? 0.2 : 0.75, behind: 0, high: 2.1 }),
+  cashMachine: ({ letIn }) => ({ wide: letIn ? 0.72 : 0.95, before: letIn ? 0.2 : 0.75, behind: 0, high: 2.1 }),
   returnBox: () => ({ wide: 0.72, before: 0.72, behind: 0, high: 1.3 }),
   vendingMachine: () => ({ wide: 0.92, before: 0.83, behind: 0, high: 1.8 }),
   parcelLockers: ({ columns = 5 }) => ({ wide: columns * 0.47, before: 0.7, behind: 0, high: 2.3 }),

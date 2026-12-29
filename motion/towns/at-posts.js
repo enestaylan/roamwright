@@ -33,6 +33,8 @@ import { createGaze, leadGaze, lookBeside } from './street-gaze.js';
  * @property {Record<string, number>} [at] What their hands are at, each with how often (`PASTIMES`, motion/people/pastimes.js); '' for nothing.
  * @property {number[]} [minutes=[0.4, 1.6]] How long at one place, from and to.
  * @property {number | [number, number][]} [hours=1] When they are there, 0 or 1 by the hour (`shareAt`).
+ * @property {string} [rest='wait'] How they rest there, standing (`wait`, `talk`) or on what stands there: `sit`, as of a `Stay` (place-spots.js); who sits has one place alone.
+ * @property {number} [perch=0] Of who sits: how much lower the feet stand. @property {number} [table=0] And how far before them a table is.
  * @property {number} [looksAbout=1] How much they look round at what goes on, 0 to 1.
  */
 
@@ -57,13 +59,24 @@ export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
   if (!posts?.length) throw new RangeError('createPosts: give one of its `posts` or more, each with its `spots`');
   const random = mulberry32(seed + 71993),
     covers = [],
-    keepers = posts.map(({ spots, at = { '': 1 }, minutes = [0.4, 1.6], hours = 1, looksAbout = 1, y }) => ({
-      ...{ spots, at, minutes, hours, looksAbout, y },
+    keepers = posts.map(({ spots, at = { '': 1 }, minutes = [0.4, 1.6], hours = 1, looksAbout = 1, y, rest = 'wait' }) => ({
+      ...{ spots, at, minutes, hours, looksAbout, y, rest },
       ...{ spot: Math.floor(random() * spots.length), until: 0, task: '' },
     })),
-    figures = posts.map(({ look }, i) => ({
+    figures = posts.map(({ look, rest = 'wait', perch = 0, table = 0 }, i) => ({
       ...{ look, ax: 0, az: 0, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze() },
-      ...{ role: 'wait', at: '', doing: 0, ph: ownNumber(i, covers, random), s: 0.96 + random() * 0.08, home: 1, out: 1, settled: 1 },
+      ...{
+        role: rest,
+        perch,
+        table,
+        at: '',
+        doing: 0,
+        ph: ownNumber(i, covers, random),
+        s: 0.96 + random() * 0.08,
+        home: 1,
+        out: 1,
+        settled: 1,
+      },
     })),
     steps = createFootSteps({ heightAt, figures });
   let now = 0,
@@ -93,7 +106,7 @@ export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
       return;
     }
     figure.speed = 0;
-    figure.role = 'wait';
+    figure.role = keeper.rest;
     const left = wrapRadians(yaw - figure.yaw);
     figure.yaw += clamp(left, -TURNS * dt, TURNS * dt);
     const isAtIt = figure.at === keeper.task && now < keeper.until;

@@ -145,6 +145,33 @@ const HYDRANTS = {
   },
 };
 
+// Sacks and cartons in a heap over so much ground, their tops between two heights.
+function layWaste(faces, { count, long, deep, from, to, random }) {
+  for (let i = 0; i < count; i++) {
+    const [u, out] = [(random() - 0.5) * long, (random() - 0.5) * deep],
+      up = from + (to - from) * random();
+    if (random() < 0.4) {
+      faces.use(SURFACE.paint, C([0xa98558, 0xb59266, 0x8f6e47][i % 3]), 0.6);
+      standTurned(faces, { u, v: up - 0.2, out, turn: random() * 3 }, () => faces.slab([-0.22, 0.22], [0, 0.32], [-0.15, 0.15], SIDE.all));
+    } else {
+      faces.use(SURFACE.paint, C([0x23262a, 0x2c3f5c, 0x1f2224][i % 3]), 0.25);
+      const r = 0.2 + 0.07 * random();
+      faces.turned(
+        [u, up - 0.22, out],
+        [
+          [r * 0.8, 0],
+          [r, r * 0.6],
+          [r * 0.85, r * 1.2],
+          [r * 0.2, r * 1.6],
+          [r * 0.28, r * 1.85],
+          [0.001, r * 1.8],
+        ],
+        { sides: 10 },
+      );
+    }
+  }
+}
+
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const SERVICE_THINGS = Object.freeze({
   /** A hydrant of `form` `pillar` or `pair`, `colour` and its caps' `cap`, sRGB; `plain` with fewer faces, for one of a whole city's. */
@@ -209,8 +236,8 @@ export const SERVICE_THINGS = Object.freeze({
     faces.use(SURFACE.metal, STEEL, 0.4);
     faces.slab([wide / 2 - 0.16, wide / 2 - 0.13], [0.1, 0.9], [deep / 2, deep / 2 + 0.006], SIDE.all);
   },
-  /** A cage of steel posts and mesh round the bins of a house: `size` `[wide, deep, high]`, `colour`, `gate` whether its front has two leaves, one ajar. */
-  binCage(faces, { size: [wide, deep, high] = [3, 1.5, 1.7], colour = 0x2c4a3a, gate = true, pick = 0 }) {
+  /** A cage of steel posts and mesh round the bins of a house: `size` `[wide, deep, high]`, `colour`, `gate` whether its front has two leaves, one ajar; `skirt` how high sheets close it below, metres, `sacks` how many lie in it. */
+  binCage(faces, { size: [wide, deep, high] = [3, 1.5, 1.7], colour = 0x2c4a3a, gate = true, skirt = 0, sacks = 5, pick = 0 }) {
     const paint = C(colour),
       ajar = 0.35 + 0.5 * pick,
       pane = (from, to) => {
@@ -221,6 +248,11 @@ export const SERVICE_THINGS = Object.freeze({
         faces.use(SURFACE.metal, paint, 0.5, GLOSS);
         for (const share of [0, 1]) pipe(faces, at(share, 0.02), at(share, high), 0.022, 8);
         for (const v of [0.12, high - 0.02]) pipe(faces, at(0, v), at(1, v), 0.018, 7);
+        if (skirt) {
+          pipe(faces, at(0, skirt), at(1, skirt), 0.018, 7);
+          // sheets below, seen from both sides
+          for (const [p, q] of [[0, 1], [1, 0]]) faces.face([at(p, 0.05), at(q, 0.05), at(p, skirt), at(q, skirt)]); // prettier-ignore
+        }
         faces.use(SURFACE.metal, paint, 0.6);
         const [columns, rows] = [Math.round(long / 0.075), Math.round((high - 0.14) / 0.15)];
         for (let i = 1; i < columns; i++) faces.bar(at(i / columns, 0.12), at(i / columns, high - 0.02), 0.0026);
@@ -230,6 +262,7 @@ export const SERVICE_THINGS = Object.freeze({
       middle = wide > 2.2 ? [0] : [];
     faces.use(SURFACE.concrete, SLAB, 0.75);
     softBox(faces, { wide: wide + 0.2, deep: deep + 0.2, to: 0.03, round: 0.04 });
+    if (sacks) layWaste(faces, { count: sacks, long: wide * 0.7, deep: deep * 0.5, from: 0.24, to: 0.24 + Math.max(0.1, skirt * 0.7), random: mulberry32(Math.floor(pick * 9973) + 53) });
     const stops = [-half, ...middle, half];
     stops.slice(1).forEach((u, i) => pane([stops[i], -back], [u, -back]));
     pane([-half, -back], [-half, back]);
@@ -271,18 +304,7 @@ export const SERVICE_THINGS = Object.freeze({
       for (const u of [-half / 2, half / 2]) standTurned(faces, { u }, () => softBox(faces, { wide: half - 0.03, deep: deep + 0.06, from: high + 0.02, to: high + 0.075, round: 0.05, under: true }));
       return;
     }
-    for (let i = 0; i < full * 16; i++) {
-      const [u, out] = [(random() - 0.5) * long * 0.74, (random() - 0.5) * deep * 0.66],
-        up = foot + full * (high - foot) * (0.55 + 0.4 * random());
-      if (random() < 0.4) {
-        faces.use(SURFACE.paint, C([0xa98558, 0xb59266, 0x8f6e47][i % 3]), 0.6);
-        standTurned(faces, { u, v: up - 0.2, out, turn: random() * 3 }, () => faces.slab([-0.22, 0.22], [0, 0.32], [-0.15, 0.15], SIDE.all));
-      } else {
-        faces.use(SURFACE.paint, C([0x23262a, 0x2c3f5c, 0x1f2224][i % 3]), 0.25);
-        const r = 0.2 + 0.07 * random();
-        faces.turned([u, up - 0.22, out], [[r * 0.8, 0], [r, r * 0.6], [r * 0.85, r * 1.2], [r * 0.2, r * 1.6], [r * 0.28, r * 1.85], [0.001, r * 1.8]], { sides: 10 });
-      }
-    }
+    layWaste(faces, { count: Math.round(full * 16), long: long * 0.74, deep: deep * 0.66, from: foot + full * (high - foot) * 0.55, to: foot + full * (high - foot) * 0.95, random });
   },
   /** A post for ash and cigarette ends, `high` metres, with a pan of sand or a slot in its head; `colour`. */
   ashPost(faces, { high = 0.98, colour = 0x8d9092 }) {

@@ -314,8 +314,8 @@ export const STAND_PARTS = Object.freeze({
       });
     });
   },
-  /** A cloth tied by its eyelets between two poles, `long` and `high`, its foot `up` metres over the ground; `print` as `layPrint` takes it. `posts` false where trees or walls hold it; `blown` how far the wind hollows it. */
-  polesBanner(faces, { long = 4, high = 0.9, up = 2.4, print = {}, posts = true, post = 0x8d9092, blown = 0.14, back = 0xdcdbd4 }) {
+  /** A cloth tied by its eyelets between two poles, `long` and `high`, its foot `up` metres over the ground; `print` as `layPrint` takes it. `both` prints it on its other side as well; `posts` false where trees or walls hold it; `blown` how far the wind hollows it. */
+  polesBanner(faces, { long = 4, high = 0.9, up = 2.4, print = {}, posts = true, post = 0x8d9092, blown = 0.14, back = 0xdcdbd4, both = false }) {
     const reach = long / 2 + 0.32;
     if (posts) {
       faces.use(SURFACE.concrete, C(0x8c8a84), 0.6);
@@ -330,7 +330,12 @@ export const STAND_PARTS = Object.freeze({
         const share = x / (long / 2);
         return [x, up + y - sag * (1 - share * share), blown * (1 - share * share) * (0.35 + 0.65 * Math.sin((y / high) * Math.PI * 0.8 + 0.4)) + 0.012 * Math.sin(x * 5.1 + y * 2)];
       };
-    layPrint(faces, print, { wide: long, high, at, pieces: [20, 5], cloth: true, back, wear: 0.2 });
+    layPrint(faces, print, { wide: long, high, at, pieces: [20, 5], cloth: true, back: both ? undefined : back, wear: 0.2 });
+    // the same to whoever comes from behind
+    if (both) {
+      const behind = (x, y) => at(-x, y).map((n, axis) => (axis === 2 ? n - 0.004 : n));
+      layPrint(faces, print, { wide: long, high, at: behind, pieces: [20, 5], cloth: true, wear: 0.2 });
+    }
     faces.use(SURFACE.cloth, C(0xd9d6cb), 0.4);
     for (const s of [-1, 1]) for (const y of [0.03, high / 2, high - 0.03]) pipe(faces, at(s * (long / 2 - 0.02), y), [s * reach, up + y + (y - high / 2) * 0.22, 0], 0.005, 0.005, 5);
   },

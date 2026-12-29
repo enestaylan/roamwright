@@ -19,33 +19,33 @@ export const EXTRA_BLOCKS = EXTRA_ROWS.flatMap(row => roundPlacesOf(row));
 
 const sold = CARTS.map(({ x, z, turn }, i) => atCart({ x, z, yaw: turn }, { seed: i }));
 
-/** Who sells at the carts, for `createPosts`. */
-export const EXTRA_POSTS = sold.map(([seller]) => ({
-  ...{
-    look: 'barista',
-    spots: [[seller.x, seller.z, seller.yaw]],
-    at: { serve: 3, '': 2, phone: 0.6 },
-    minutes: [0.4, 1.4],
-    hours: BY_DAY,
-  },
-}));
+const kept = CLUB_STANDS.map(row => planClubStand(row.stand, row)),
+  standsAt = ({ x, z, turn }) => [[x, z, turn]];
+
+/** Who sells at the carts, and the two who keep each club's stand from the morning on, one on a chair behind it, one before it, for `createPosts`. */
+export const EXTRA_POSTS = [
+  ...sold.map(([{ x, z, yaw }]) => ({ look: 'barista', spots: standsAt({ x, z, turn: yaw }), at: { serve: 3, '': 2, phone: 0.6 }, minutes: [0.4, 1.4], hours: BY_DAY })),
+  ...kept.flatMap(({ keepers }, i) => [
+    { look: i % 2 ? 'helper' : 'steward', rest: 'sit', spots: standsAt(keepers[0]), at: { write: 1, '': 3, phone: 1 }, minutes: [0.5, 2], hours: BY_DAY },
+    { look: i % 2 ? 'steward' : 'helper', spots: standsAt(keepers.find(({ seated }) => !seated)), at: { '': 4, phone: 0.5 }, minutes: [0.6, 2], hours: BY_DAY },
+  ]),
+]; // prettier-ignore
 
 const isIn = ([x0, z0, x1, z1], { x, z }) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   spotsOf = places => places.map(({ x, z, turn, yaw = turn }) => ({ x, z, yaw })),
   ownBicycles = EXTRA_ROWS.filter(({ kind }) => kind === 'bicycles').slice(0, 2);
 
 const STAYS = [
-  ...CLUB_STANDS.map(row => planClubStand(row.stand, row)).flatMap(({ keepers, visitors }) => [
-    // there from the morning to the evening: whoever gets up is soon followed by another of the club
-    { spots: spotsOf(keepers.filter(({ seated }) => seated)), rest: 'sit', at: { chat: 5, phone: 2, write: 1 }, minutes: [25, 60], busy: 40, hours: BY_DAY },
-    { spots: spotsOf([keepers.find(({ seated }) => !seated), visitors[2]]), rest: 'talk', minutes: [3, 9], busy: 14, hours: BY_DAY },
-    { spots: spotsOf(visitors.slice(0, 2)), rest: 'talk', minutes: [1.5, 5], busy: 12, hours: BY_DAY },
+  ...kept.flatMap(({ keepers, visitors }) => [
+    { spots: spotsOf(keepers.filter(({ seated }) => seated).slice(1)), rest: 'sit', at: { chat: 5, phone: 2, write: 1 }, minutes: [25, 60], hours: BY_DAY },
+    { spots: spotsOf(visitors.slice(0, 2)), rest: 'talk', minutes: [1.5, 5], hours: BY_DAY },
+    { spots: spotsOf(visitors.slice(2)), rest: 'wait', minutes: [1, 3], hours: BY_DAY },
   ]),
-  ...sold.map(([, ...buyers]) => ({ spots: spotsOf(buyers), rest: 'wait', at: { eat: 2, '': 3 }, minutes: [0.6, 2], busy: 14, hours: BY_DAY })),
+  ...sold.map(([, ...buyers]) => ({ spots: spotsOf(buyers), rest: 'wait', at: { eat: 2, '': 3 }, minutes: [0.6, 2], hours: BY_DAY })),
   // at the end of a row of hoops, over the lock of one's own
   ...ownBicycles.map(({ x, z, ax, az, count, turn }) => {
     const [along, out] = [count * 0.425 + 0.35, 0.55];
-    return { spots: [{ x: x + ax * along - az * out, z: z + az * along + ax * out, yaw: turn - 2.2 }], rest: 'wait', at: { type: 1 }, minutes: [0.5, 1.2], busy: 5, hours: BY_DAY };
+    return { spots: [{ x: x + ax * along - az * out, z: z + az * along + ax * out, yaw: turn - 2.2 }], rest: 'wait', at: { type: 1 }, minutes: [0.5, 1.2], hours: BY_DAY };
   }),
 ]; // prettier-ignore
 
