@@ -53,10 +53,11 @@ export function polygonCentre(points) {
  */
 export function insidePolygon(points, x, z) {
   let inside = false;
+  // asked some hundred thousand times while a town is planned: nothing is taken apart that does not cross the line
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [ax, az] = points[i],
-      [bx, bz] = points[j];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+    const a = points[i],
+      b = points[j];
+    if (a[1] > z !== b[1] > z && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
   }
   return inside;
 }
