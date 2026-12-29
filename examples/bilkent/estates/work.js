@@ -42,9 +42,17 @@ export const estateJobs = () => ({
  * @returns {Promise<{ houses: object[], plain: object[], pieces: object[], fittings: object }>} The houses as planned, as they are seen from afar, and what stands in their streets.
  */
 export const orderHouses = pool => pool.run(HOUSES, {});
-/** @param {object} pool @returns {Promise<{ kind: string, x: number, z: number, size: number }[]>} */
+/**
+ * About sixteen thousand trees with none on a road, a bay or a house: too many to sow while somebody looks.
+ * @param {object} pool Workers that do {@link estateJobs}.
+ * @returns {Promise<{ kind: string, x: number, z: number, size: number }[]>} For `plantCampus`, which draws them with its own.
+ */
 export const orderTrees = pool => pool.run(TREES, {});
-/** @param {object} pool @returns {Promise<{ x: number, z: number, size: number, turn: number, shade: number }[]>} */
+/**
+ * The clipped green behind the pavements, in lengths of about two metres.
+ * @param {object} pool Workers that do {@link estateJobs}.
+ * @returns {Promise<{ x: number, z: number, size: number, turn: number, shade: number }[]>} `shade` picks its green, 0 to 1.
+ */
 export const orderHedges = pool => pool.run(HEDGES, {});
-/** @param {object} pool @returns {ReturnType<typeof estateWalls>} What {@link estateWalls} gives. */
+/** @param {object} pool Workers that do {@link estateJobs}. @returns {ReturnType<typeof estateWalls>} Built there, as their faces are many. */
 export const orderWalls = pool => pool.run(WALLS, {});

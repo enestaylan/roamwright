@@ -11,10 +11,21 @@ import { ESTATE_HOUSES } from './houses.js';
 import { STREETS, onLots } from './streets.js';
 
 const read = readMapLine,
-  WOOD = { blackPine: 6, spruce: 2.2, blueSpruce: 1.2, cedar: 1.4, ash: 2.6, maple: 1.4 },
-  GARDEN = { ash: 3.4, maple: 2.6, blueSpruce: 2.4, blackPine: 2.4, cedar: 1.8, spruce: 1.6, copper: 0.5 },
+  WOOD = { blackPine: 6.4, blueSpruce: 2.6, cedar: 1.6, ash: 2.4, maple: 1.3, birch: 0.5, poplar: 0.5, crimson: 0.2 },
+  GARDEN = {
+    ash: 2.8,
+    maple: 2.2,
+    linden: 1.2,
+    blueSpruce: 2.6,
+    blackPine: 3,
+    cedar: 1.8,
+    birch: 0.8,
+    plum: 0.7,
+    crimson: 0.4,
+    poplar: 0.4,
+  },
   PINES = { blackPine: 12, cedar: 1 },
-  BROAD = { ash: 4, maple: 3, blackPine: 2.4, cedar: 0.8 };
+  BROAD = { ash: 3.4, maple: 2.4, linden: 0.6, poplar: 1.1, plane: 0.6, blackPine: 2.4, cedar: 0.8 };
 
 /** All that is told of here: the two estates, the hills beside them and the woods as far as the campus's own. */
 export const ESTATES = read(
@@ -84,7 +95,14 @@ export const PARTS = [
   },
   // Bilkent 1
   {
-    ...{ name: 'the grove behind the hall', kinds: { ...PINES, spruce: 3 }, apart: 5, terraced: 0.5, size: [0.55, 0.95], cover: 'needles' },
+    ...{
+      name: 'the grove behind the hall',
+      kinds: { ...PINES, blueSpruce: 2.4 },
+      apart: 5,
+      terraced: 0.5,
+      size: [0.55, 0.95],
+      cover: 'needles',
+    },
     points: read('228,-1522 252,-1580 296,-1648 330,-1640 350,-1600 350,-1512 330,-1496 306,-1496 268,-1512'),
   },
   {
@@ -145,7 +163,7 @@ export const estateCover = () => [
   ...GLADES.slice(0, 2).map(points => ({ ...LAWN, points })),
 ];
 
-/** The estates' ground, whose colour is its cover's from place to place. */
+/** @returns {object} The estates' ground as an area of the laid land, whose colour is its cover's from place to place. */
 export const estateGround = () => ({ surface: 'grass', colour: 0x8a8259, wear: 0.5, seed: 4, covered: true, points: ESTATES });
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether a place is told of here, and nothing else is to be planted or laid there. */

@@ -24,7 +24,8 @@ const GREENS = [
 ];
 
 /**
- * @param {object} world What `createWorld` hands to `build`.
+ * @param {object} world What `createWorld` hands to `build`: the group all stands in (`worldGroup`), who draws it (`renderer`) and looks (`camera`), who builds it (`workers`), the ground (`land`),
+ *   what stops a visitor (`spaces`), and the `seed` of it all.
  * @param {{ uniforms: object, glass: object, outside: object }} kit What the world's walls and windows share, and the material of what stands outside.
  * @returns {{ ready: Promise<void>, update: () => void }} `update`, once a frame.
  */

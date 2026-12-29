@@ -69,7 +69,7 @@ export const PAVED = { pattern: 'rows', sett: 0.17, joint: 0.006, dark: 0.34, re
 
 const LAY = {
     // worn grey asphalt between broad yellow lines, slabs of pale stone beside it
-    birds: { road: { surface: 'asphalt', colour: 0x66676a, wear: 0.62, seed: 0 }, edge: 0xd9a63c },
+    birds: { road: { surface: 'asphalt', colour: 0x93918c, wear: 0.62, seed: 0 }, edge: 0xd9a63c },
     // pale paving stones of cement that hold each other, laid across the way
     park: { road: { surface: 'setts', colour: 0xa39b8f, wear: 0.55, seed: PAVING }, edge: 0xcaa552 },
   },

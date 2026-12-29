@@ -69,6 +69,7 @@ import { createUpscale, sizeUpscale } from './post-upscale.js';
  * @typedef {object} PostGrade
  * @property {{ value: number }} uVig - The vignette's strength.
  * @property {{ value: number }} uSat - The saturation.
+ * @property {{ value: number }} [uOpen] - How many times over the deepest shade is lifted, for grades with daylight lift.
  * @property {{ value: number }} uTime - Seconds, for the grade's dither.
  * @property {{ value: number }} uGraded - 1 while post-processing is on: the names are then graded here as the picture is;
  *   else as the canvas does.
@@ -131,7 +132,7 @@ const wholeBloom = bloom => ({ ...bloom, startDivisor: 1, kernels: bloom.kernels
  *   the picture's and for a very large one a third: the same to the eye but at outlines a pixel broad, and much the cheaper there.
  * @param {boolean} [o.fastUpscale=false] Whether a smaller picture is brought to the screen by the cheaper way.
  * @param {number} [o.raySteps=30] Steps of the light shafts to a pixel.
- * @returns {object} `post` with its targets and materials, and the functions that size, draw and change the chain.
+ * @returns {object} `post` with its targets and materials, `grade` with the shared colour uniforms, and the functions that size, draw and change the chain.
  */
 export function createPostProcessing({
   renderer,
@@ -288,6 +289,7 @@ export function createPostProcessing({
     drawOverlay,
     drawParticles,
     drawnAtFullSize,
+    grade,
     overlay,
     particlesTarget,
     post,
