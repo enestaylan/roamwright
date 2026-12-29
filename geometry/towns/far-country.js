@@ -146,9 +146,11 @@ export function farCountryJobs(told) {
       woods() {
         const { heightAt, hole, reach, woods = {}, isFree, seed = 0 } = read(),
           { kindAt } = pictureOf(DRAWN),
-          middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2];
+          middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
+          // a viewer comes to the edge of the hole
+          from = Math.min(hole.x1 - hole.x0, hole.z1 - hole.z0) / 2;
         return {
-          files: planFarWoods({ kindAt, heightAt, from: Math.min(hole.x1 - hole.x0, hole.z1 - hole.z0) / 2, to: Math.min(reach, 8000), middle, isFree, fileOf: farFiles(read()), seed, ...woods }),
+          files: planFarWoods({ kindAt, heightAt, from, near: from, to: Math.min(reach, 8000), middle, isFree, fileOf: farFiles(read()), seed, ...woods }),
         };
       }, // prettier-ignore
       lamps: () => ({ positions: lampsAlong(read()) }),

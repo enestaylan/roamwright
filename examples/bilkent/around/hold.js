@@ -32,3 +32,6 @@ export const BORDER = {
   border: borderBeside({ lines: WAYS.map(readMapLine), outlines: PLACES.map(readMapLine), reach: 100 }),
   softBorder: 45,
 };
+
+/** The trees of the hills round it, as `createFarCountry` takes them: planted black pines before all, as in the photographs, some cedars, and ash and maple where there is water. */
+export const AROUND_TREES = { conifers: ['blackPine', 'blackPine', 'cedar'], leafy: ['ash', 'maple'] };

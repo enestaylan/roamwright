@@ -19,6 +19,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { trianglesOf } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
+import { createFarWalls, mosqueParts, PLAIN, raiseFarBody } from './far-bodies.js';
 
 /**
  * How the houses of each look are: `kind`, the number by which the shader knows its windows; `bay`, metres from one window to the next; `storey`, metres; `roof`, how steep a tiled roof is,
@@ -37,7 +38,8 @@ export const FAR_LOOKS = Object.freeze({
 const FOOT = 5, // metres a wall goes down into the ground, which slopes
   STAIN = 9, // metres of a roof to one of its stains
   STAIR = 3.2, // metres: the head of the stairs and the lifts on a flat roof
-  ROOF = 255, // what the shader reads in the place of a kind on a roof
+  LEAD = 0x838b91, // the domes of mosques
+  MARKS = '0/marks',
   rgb = hex => [hex >> 16, (hex >> 8) & 255, hex & 255];
 
 /**
@@ -112,43 +114,6 @@ function createCopies() {
   };
 }
 
-// Walls and roofs along an outline of their own.
-function createWalls() {
-  const files = new Map(),
-    fileOf = file => files.get(file) ?? files.set(file, { positions: [], normals: [], walls: [], looks: [], seeds: [] }).get(file);
-  function corner(to, [x, y, z], normal, wall, look, seed) {
-    to.positions.push(x, y, z);
-    to.normals.push(...normal.map(value => Math.round(value * 127)), 0);
-    to.walls.push(...wall);
-    to.looks.push(...look);
-    to.seeds.push(seed);
-  }
-  const faceOf = (a, b, c) => {
-    const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]],
-      normal = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx],
-      long = Math.hypot(...normal) || 1;
-    return normal.map(value => value / long);
-  };
-  function face(file, corners, look, seed, tells = null) {
-    const to = fileOf(file),
-      normal = faceOf(...corners);
-    for (const i of corners.length > 3 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2])
-      corner(to, corners[i], normal, tells ? tells[i] : [0, 0], look, seed);
-  }
-  return {
-    face,
-    close: () =>
-      [...files].map(([file, { positions, normals, walls, looks, seeds }]) => ({
-        file,
-        positions: Float32Array.from(positions),
-        normals: Int8Array.from(normals),
-        walls: Float32Array.from(walls),
-        looks: Uint8Array.from(looks),
-        seeds: Uint8Array.from(seeds, seed => seed & 255),
-      })),
-  };
-}
-
 /**
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground, metres.
@@ -156,6 +121,8 @@ function createWalls() {
  * @param {{ points: number[][], storeys: number, look: string }[]} [o.outlines=[]] Houses by their outlines.
  * @param {{ x: number, z: number, side: number, count: number, size: number, storeys: number, turn: number }[]} [o.squares=[]] Squares of land by their north-west corner with so many low houses
  *   of about `size` metres on them, which stand in rows along streets that lie as `turn`.
+ * @param {{ x: number, z: number, turn?: number, foot?: number, clear?: number, parts: import('./far-bodies.js').FarPart[] }[]} [o.marks=[]] What is known by its own shape, as `raiseFarBody` takes it; no house stands within
+ *   `clear` metres of it. All of them are kept in the file `0/marks`, which no level leaves out.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a house may stand there: something else builds the others.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a house is kept; those of one are drawn together.
  * @param {typeof FAR_LOOKS} [o.looks=FAR_LOOKS]
@@ -167,6 +134,7 @@ export function buildFarHouses({
   boxes = [],
   outlines = [],
   squares = [],
+  marks = [],
   isFree = () => true,
   fileOf = () => 'all',
   looks = FAR_LOOKS,
@@ -175,7 +143,7 @@ export function buildFarHouses({
   const random = mulberry32(seed + 7),
     pick = list => list[Math.floor(random() * list.length)],
     copies = createCopies(),
-    walls = createWalls(),
+    walls = createFarWalls(),
     stands = [],
     grey = rgb(0x8f8d86);
   function stand({ x, z, long, deep, turn, storeys, look }, isPlain = false) {
@@ -187,63 +155,50 @@ export function buildFarHouses({
       own = { x, z, y, turn, kind, seed: Math.floor(random() * 256) },
       // a high house has no tiles on it, whatever its look
       rise = storeys > 9 ? 0 : (deep / 2) * roof;
-    copies.add(file, { ...own, long, deep, high, rise, wall, roof: rgb(pick(roofs)) });
+    copies.add(file, { ...own, long, deep, high, rise, wall, roof: rgb(pick(storeys > 9 ? FAR_LOOKS.tower.roofs : roofs)) });
     stands.push({ x, z, ax: (Math.cos(turn) * (long - deep)) / 2, az: (Math.sin(turn) * (long - deep)) / 2, wide: deep });
     if (isPlain) return;
     if (!rise && storeys > 4)
-      copies.add(file, { ...own, long: long * 0.36, deep: deep * 0.42, high: high + STAIR, kind: ROOF - 1, wall: wall.map(v => v * 0.93), roof: grey }); // prettier-ignore
+      copies.add(file, { ...own, long: long * 0.36, deep: deep * 0.42, high: high + STAIR, kind: PLAIN.stair, wall: wall.map(v => v * 0.93), roof: grey }); // prettier-ignore
     if (look === 'mosque') crown(file, own, { long, deep, high, wall });
   }
 
-  // A mosque: its dome, and a minaret at its corner; four about a great one.
-  function crown(file, { x, z, y, turn, seed: own }, { long, deep, high, wall }) {
-    const wide = Math.min(long, deep) * 0.42,
-      lead = [...rgb(0x838b91), ROOF],
-      stone = [...wall.map(Math.round), ROOF],
-      ring = (r, h, k, sides) => {
-        const a = (k / sides) * Math.PI * 2;
-        return [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r];
-      },
-      round = (mx, mz, profile, sides, look) => {
-        for (let i = 0; i + 1 < profile.length; i++)
-          for (let k = 0; k < sides; k++) {
-            const [[r0, h0], [r1, h1]] = [profile[i], profile[i + 1]],
-              at = [ring(r0, h0, k + 1, sides), ring(r0, h0, k, sides), ring(r1, h1, k, sides), ring(r1, h1, k + 1, sides)].map(
-                ([px, py, pz]) => [px + mx, py, pz + mz],
-              );
-            walls.face(file, r1 ? at : at.slice(0, 3), look, own);
-          }
-      },
-      great = long * deep > 1500,
-      tall = great ? high * 2.6 + 18 : high * 1.5 + 14;
-    round(0, 0, [[wide, high - 1], [wide, high + 1.5], [wide * 0.9, high + 1.5 + wide * 0.42], [wide * 0.62, high + 1.5 + wide * 0.78], [wide * 0.3, high + 1.5 + wide * 0.95], [0, high + 1.6 + wide]], 12, lead); // prettier-ignore
-    for (const [sx, sz] of great
-      ? [
-          [-1, -1],
-          [1, -1],
-          [1, 1],
-          [-1, 1],
-        ]
-      : [[1, -1]]) {
-      // prettier-ignore
-      const [ox, oz] = [(sx * long) / 2, (sz * deep) / 2];
-      round(ox * Math.cos(turn) - oz * Math.sin(turn), ox * Math.sin(turn) + oz * Math.cos(turn), [[1.5, -FOOT], [1.25, tall * 0.7], [2, tall * 0.71], [2, tall * 0.74], [1, tall * 0.75], [0.95, tall * 0.88], [0, tall]], 7, stone); // prettier-ignore
-    }
+  // A mosque: over its hall, which stands already, its dome and one minaret, or four and half domes of a great one.
+  function crown(file, { x, z, y, turn, seed: own }, { long, deep, high, wall: hue }) {
+    const isGreat = long * deep > 1500,
+      radius = Math.min(long, deep) * (isGreat ? 0.26 : 0.42),
+      wall = hue.reduce((sum, value) => sum * 256 + Math.min(255, Math.round(value)), 0),
+      sizes = { long, deep, high, radius, top: high + radius * (isGreat ? 1.7 : 1.15), tall: isGreat ? high * 2.6 + 18 : high * 1.5 + 14 };
+    raiseFarBody(walls, file, {
+      x,
+      y,
+      z,
+      turn,
+      seed: own,
+      parts: mosqueParts({ ...sizes, isGreat, foot: -FOOT, wall, lead: LEAD }).slice(1),
+    });
   }
 
-  for (const box of boxes) if (isFree(box.x, box.z)) stand(box);
+  // What has a shape of its own stands where the map has only a plain house, or none.
+  const isClear = (x, z) => isFree(x, z) && marks.every(({ x: mx, z: mz, clear = 0 }) => Math.hypot(x - mx, z - mz) >= clear);
+  for (const { x, z, foot = heightAt(x, z), ...mark } of marks) {
+    raiseFarBody(walls, MARKS, { ...mark, x, z, y: foot });
+    if (mark.clear) stands.push({ x, z, ax: 0, az: 0, wide: mark.clear * 0.8 });
+  }
+
+  for (const box of boxes) if (isClear(box.x, box.z)) stand(box);
 
   for (const { points: told, storeys, look } of outlines) {
     const points = polygonArea(told) < 0 ? [...told].reverse() : told,
       [x, z] = points.reduce(([sx, sz], [px, pz]) => [sx + px / points.length, sz + pz / points.length], [0, 0]);
-    if (!isFree(x, z)) continue;
+    if (!isClear(x, z)) continue;
     const { kind, bay, storey, roof, walls: hues, roofs } = looks[look],
       file = fileOf(x, z),
       y = heightAt(x, z),
       high = storeys * storey + 0.8,
       own = Math.floor(random() * 256),
       wall = [...rgb(pick(hues)).map(value => Math.round(value * (0.94 + random() * 0.08))), kind],
-      tiles = [...rgb(pick(roofs)), ROOF],
+      tiles = [...rgb(pick(storeys > 6 ? FAR_LOOKS.tower.roofs : roofs)), PLAIN.roof],
       // the ridge runs along the longest way through the house
       far = points.reduce((best, p) => (Math.hypot(p[0] - x, p[1] - z) > Math.hypot(best[0] - x, best[1] - z) ? p : best), points[0]),
       long = Math.hypot(far[0] - x, far[1] - z) || 1,
@@ -284,7 +239,7 @@ export function buildFarHouses({
     for (let k = -Math.floor(long / 45); k <= Math.floor(long / 45); k++) {
       const [px, pz] = [x + dx * k * 38, z + dz * k * 38];
       if (insidePolygon(points, px, pz))
-        copies.add(file, { x: px, z: pz, y: y + high - 0.4, turn: Math.atan2(dz, dx), long: 7.5, deep: 4.6, high: STAIR, kind: ROOF - 1, wall: wall.slice(0, 3).map(v => v * 0.93), roof: grey, seed: own }); // prettier-ignore
+        copies.add(file, { x: px, z: pz, y: y + high - 0.4, turn: Math.atan2(dz, dx), long: 7.5, deep: 4.6, high: STAIR, kind: PLAIN.stair, wall: wall.slice(0, 3).map(v => v * 0.93), roof: grey, seed: own }); // prettier-ignore
     }
   }
 
@@ -299,7 +254,7 @@ export function buildFarHouses({
         long = Math.min(size * (0.85 + random() * 0.5), (side / columns) * 1.25),
         deep = Math.min(size * (0.7 + random() * 0.3), (side / rows) * 0.85),
         many = Math.max(1, Math.round(storeys * (0.75 + random() * 0.5)));
-      if (!isFree(px, pz)) continue;
+      if (!isClear(px, pz)) continue;
       const isAcross = deep > long;
       stand({ x: px, z: pz, long: isAcross ? deep : long, deep: isAcross ? long : deep, turn: turn + (isAcross ? Math.PI / 2 : 0), storeys: many, look: many > 3 ? 'flats' : 'villa' }, true); // prettier-ignore
     }

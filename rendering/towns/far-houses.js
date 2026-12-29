@@ -71,7 +71,7 @@ vec3 farGlow; float farGloss;
   float kind = vMade.x, seed = vMade.y;
   vec3 tone = vTone * vTone * (0.4 + 0.6 * vTone);
   farGlow = vec3(0.0); farGloss = 0.0;
-  if (kind < 253.5) {
+  if (kind < 252.5) {
     vec2 size = fwidth(vWall);
     vec2 cell = floor(vWall);
     float storey = cell.y, own = farHash(cell + seed * 1.37), column = farHash(vec2(cell.x, seed));
@@ -99,6 +99,8 @@ vec3 farGlow; float farGloss;
     // the street's lamps on the lowest storeys
     farGlow += tone * vec3(1.0, 0.68, 0.4) * uNight * 0.16 * exp(-max(vWall.y, 0.0) * 0.55);
   }
+  // floodlights at the foot of what a city is proud of
+  if (kind > 252.5 && kind < 253.5) farGlow = tone * vec3(1.0, 0.82, 0.58) * uNight * 0.5;
   // roofs are stained, patched and of different ages
   if (kind > 254.5) tone *= 0.8 + 0.26 * farStain(vWall) + 0.16 * farStain(vWall * 3.7 + seed);
   diffuseColor.rgb = tone;

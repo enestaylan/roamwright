@@ -30,7 +30,8 @@ export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a tree is kept; those of one are drawn together.
  * @param {typeof FAR_GROWTH} [o.growth=FAR_GROWTH]
  * @param {typeof FAR_PLANTED} [o.planted=FAR_PLANTED]
- * @param {number} [o.fine=0.0135] The distance between two trees, as a share of how far off they are. @param {number} [o.least=7.5] And the least, metres.
+ * @param {number} [o.near=0] How far from the middle one may come, metres.
+ * @param {number} [o.fine=0.0155] The distance between two trees, as a share of how far off one sees them from there. @param {number} [o.least=7.5] And the least, metres.
  * @param {number} [o.seed=0]
  * @returns {{ file: string, places: Float32Array, looks: Uint8Array }[]} File by file, for each tree x, y, z and the breadth of its crown, metres; and its height as a share of 24 m, its shade and its turn, 0 to 255 each, and 0 for a conifer or 255 for a tree with leaves.
  */
@@ -44,7 +45,8 @@ export function planFarWoods({
   fileOf = () => 'all',
   growth = FAR_GROWTH,
   planted = FAR_PLANTED,
-  fine = 0.0135,
+  near = 0,
+  fine = 0.0155,
   least = 7.5,
   seed = 0,
 }) {
@@ -58,7 +60,7 @@ export function planFarWoods({
       looks.push(Math.min(255, (high / 24) * 255), random() * 255, random() * 255, isLeafy ? 255 : 0);
     };
   for (let far = from; far < to; ) {
-    const apart = Math.max(least, far * fine),
+    const apart = Math.max(least, (far - near) * fine),
       many = Math.floor((2 * Math.PI * far) / apart),
       lead = random();
     for (let k = 0; k < many; k++) {
@@ -100,7 +102,7 @@ export function planFarWoods({
           if ((kind && kind !== 'open' && !on.includes(kind)) || !isFree(x, z, kind)) continue;
           // the farther off, the fewer and the larger, for one crown then has to do for its neighbours
           const patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3 + (on.includes(kind) ? 0.3 : 0),
-            stout = 1 + 1.3 * sstep(700, end, far);
+            stout = 1 + 1.3 * sstep(near + 700, Math.max(near + 701, end), far);
           if (random() > (sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(from - 30, from + 90, far)) / stout ** 2) continue;
           stand(x, z, (2 + random() * 1.7) * stout, (2.6 + random() * 2.8) * stout ** 0.5, random() < 0.05);
         }

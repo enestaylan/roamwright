@@ -11,6 +11,7 @@ import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/around.js';
 import { bareLand } from '../levels.js';
 import { COUNTRY } from './hold.js';
+import { LANDMARKS } from './landmarks.js';
 
 const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque'], // as the data numbers them
   LAMPS = { road: 42, street: 60 }, // metres from one street lamp to the next
@@ -52,6 +53,7 @@ export function aroundCampus() {
       ...(kind === 'track' && { colour: TRACK, glow: 0 }),
     })),
     houses: {
+      marks: LANDMARKS,
       boxes: rows(BOXES, 7).map(([x, z, w, d, turn, storeys, look]) => {
         const [wide_, deep, lies] = w >= d ? [w, d, 0] : [d, w, Math.PI / 2];
         return { x: x * 2, z: z * 2, long: wide_ * 2, deep: deep * 2, turn: (turn / 32) * Math.PI + lies, storeys, look: LOOKS[look] };
@@ -63,7 +65,7 @@ export function aroundCampus() {
     },
     woods: {
       growth: { ...FAR_GROWTH, green: 0.05 },
-      planted: { ...FAR_PLANTED, on: ['scrub', 'green'] },
+      planted: { ...FAR_PLANTED, share: 0.62, on: ['scrub', 'green'] },
     },
     crests: CRESTS.map(({ to, slopes }) => ({
       from: Math.min(13500 + to / 12, 18500),
