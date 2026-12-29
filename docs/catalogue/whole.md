@@ -907,6 +907,20 @@ const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 
 **Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
 
+## A watch, scent, a shoe or a burger for an advertisement on a screen
+
+`screenGood` of `rendering/props/screen-goods.js`. Something for sale that turns before a camera in a studio, to be filmed for screens (`rendering/light/screen-cast.js`), and the stuff it is drawn with: it mirrors the studio's great soft lamps, so glass, metal and lacquer look as they do in advertisements, and no picture of surroundings is needed.
+
+```js
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+import { screenGood } from 'roamwright/rendering/props/screen-goods.js';
+
+const cast = createScreenCast({ things: [screenGood('watch'), screenGood('scent', { colour: 0xd05a7a }), screenGood('trainer', { swings: 0 })] });
+onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast)`
+```
+
+**Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
 `createVeilSheets` of `rendering/props/veil-sheets.js`. Several sheets of mist as one: a wave of raw power that fills a passage and curls over, sheets one behind the other to give it depth, or a gate adrift with a dim way through its middle. Each sheet is a `createPortalVeil` with a place and a sway of its own.
@@ -1333,7 +1347,7 @@ const singer = createScreenActor({ fem: true, hairStyle: 'wavy', skin: 0x8a5a3c,
 const cast = createScreenCast({ faces: [singer.face, elder.face], figures: [singer.figure, walker.figure] });
 ```
 
-**Gives back:** `face`, `figure`, `person`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** `face`, `figure`, `person`.
 
 ## Something dragged on a chain behind a horse, a cart or a person
 
@@ -1349,6 +1363,21 @@ const horse = new THREE.Group(),
 // each frame, once the horse stands where it is going
 drawn.drag(horse.position.x, horse.position.z, (x, z) => 0);
 ```
+
+## Something for sale: scent, a watch, headphones, a shoe, a cup, an ice cream, glasses, a handbag, a ring, a burger
+
+`shopGood` of `geometry/props/shop-goods.js`. Goods that a shop shows or a screen advertises, each made to be looked at close by: a flask of scent, a wrist watch, headphones, a trainer, a paper cup, an ice cream, sunglasses, a handbag, a ring with a stone, a burger. Each stands on the ground at the middle, about a metre high whatever it is, and looks along +z, so a picture or a stand takes them all alike; scale it down for a window. Worker-safe.
+
+```js
+import * as THREE from 'three';
+import { shopGood } from 'roamwright/geometry/props/shop-goods.js';
+
+const geometry = shopGood('watch', { colour: 0x2a3a5c, second: 0xd8b36a });
+const watch = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }));
+watch.scale.setScalar(0.12);
+```
+
+**Gives back:** One shape with `color` to a corner, and `shine`: how much of a metal it is there and how smooth, each 0 to 1.
 
 ## Straps, blades or a pendant on a person's breast
 
