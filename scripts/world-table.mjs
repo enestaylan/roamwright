@@ -5,6 +5,7 @@
  *   node scripts/world-table.mjs <world> [--out=table] [--phone] [--size=3840x2160] [--places=3] [--what=cost|loss] [--steps=a,b] [--rounds=2]
  *   node tools/quality-table.cjs table > table.md    # all of them as one table
  *
+ * `--places` is how many of the world's own places are taken, the first ones, or the names of those wanted (`--places=street,quay`).
  * `--size` is a desk's screen: a smaller one tells the losses as well, with a quarter of the memory; what is gained is told at the full size.
  */
 import { spawn } from 'node:child_process';
@@ -65,9 +66,9 @@ try {
     return page;
   }
   const places = await (await open({ look: '' })).evaluate(() => (window.ROAMWRIGHT.world.views?.views ?? []).map(one => one.name)),
-    views = (places.length ? places : [null])
-      .slice(0, Number(flags.places ?? 3))
-      .map(at => ({ name: `${name} ${at ?? 'start'}`, look: at ? `#view=${at}` : '' }));
+    wanted = flags.places ?? '3',
+    taken = /^\d+$/.test(wanted) ? places.slice(0, Number(wanted)) : places.filter(one => wanted.split(',').includes(one)),
+    views = (taken.length ? taken : [null]).map(at => ({ name: `${name} ${at ?? 'start'}`, look: at ? `#view=${at}` : '' }));
   await runQualityTable({ OUT, contract: 'ROAMWRIGHT' }, { views, open, argv, ...(!isPhone && { blocks: 2, seen: 2560 }) });
 } finally {
   await browser?.close();

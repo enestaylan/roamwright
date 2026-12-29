@@ -18,7 +18,8 @@
 import { buildHouse } from './city-building.js';
 import { LEVEL } from './city-window.js';
 
-const HOUSE = 'city house';
+const HOUSE = 'city house',
+  COST = 0.02; // of an ordinary job (runtime/workers/pool.js, run): a house is a few thousandths of a second, and does not wait behind a body
 
 /** @returns {Record<string, Function>} The job by its name, for `attachWorker`. */
 export const cityHouseJobs = () => ({ [HOUSE]: ({ spec, level }) => buildHouse(spec, { level }) });
@@ -27,7 +28,8 @@ export const cityHouseJobs = () => ({ [HOUSE]: ({ spec, level }) => buildHouse(s
  * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool Workers that do {@link cityHouseJobs}.
  * @returns {(spec: object, level: number) => Promise<object>} The `makeHouse` of `createCityQuarterView`: what a worker cannot do the page does.
  */
-export const orderCityHouses = pool => (spec, level) => pool.run(HOUSE, { spec, level }).catch(() => buildHouse(spec, { level }));
+export const orderCityHouses = pool => (spec, level) =>
+  pool.run(HOUSE, { spec, level }, [], null, COST).catch(() => buildHouse(spec, { level }));
 
 /**
  * The plainest forms of a town's houses, made side by side on the workers before the town is shown.
