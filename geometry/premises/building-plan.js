@@ -17,6 +17,7 @@
  * @module
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
+import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { cutRooms } from './plan-rooms.js';
 import { readStair } from './plan-stairs.js';
@@ -148,7 +149,8 @@ export function readBuilding(plan) {
     });
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
-    roof: { ...ROOF, ...roof },
+    // over the storey that is on top
+    roof: { ...ROOF, ...roof, ...(roof.parts === 'wings' && { parts: wingsOf(storeys.at(-1).outline) }) },
   };
 }
 

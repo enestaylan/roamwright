@@ -20,7 +20,6 @@ import { CityFaces, OPEN_SKY, ROOM, SURFACE, wallFrame } from '../builder/city-s
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
-import { wingsOf } from '../../math/plane/wings.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { SLAB } from './building-plan.js';
 import { openTop } from './building-solids.js';
@@ -152,10 +151,7 @@ export function buildOutside(building) {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const pitches =
-      i === last && isPitched
-        ? (roof.parts === 'wings' ? wingsOf(storey.outline) : (roof.parts ?? [storey.outline])).flatMap(convexParts)
-        : [];
+    const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
     for (const piece of pitches) pitch(faces, piece, { top, roof, within: storey.outline });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });

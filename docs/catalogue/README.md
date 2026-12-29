@@ -116,6 +116,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the walk of a film's people along a road, in a file or as a group, without working out each leg's seconds](matter.md#the-walk-of-a-films-people-along-a-road-in-a-file-or-as-a-group-without-working-out-each-legs-seconds): `walkSteps`
 - [the wall between two rooms of a plan, or the outline of several pieces together](matter.md#the-wall-between-two-rooms-of-a-plan-or-the-outline-of-several-pieces-together): `overlapsOf`
 - [the walls round a house or a yard from its corners, with a gap for its door](matter.md#the-walls-round-a-house-or-a-yard-from-its-corners-with-a-gap-for-its-door): `outlineWalls`
+- [the wings of an outline with many corners, for a roof over each](matter.md#the-wings-of-an-outline-with-many-corners-for-a-roof-over-each): `wingsOf`
 - [thousands of still things whose places are worked out once](matter.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
 - [to lay a thing along a line, one side of it turned as you want](matter.md#to-lay-a-thing-along-a-line-one-side-of-it-turned-as-you-want): `aimedFrame`
 - [trees blown down, with the boughs of those that stand](matter.md#trees-blown-down-with-the-boughs-of-those-that-stand): `laidCrown`
