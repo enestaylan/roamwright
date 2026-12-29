@@ -9,8 +9,8 @@ import { terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { GOODS as G, TICKETS as tickets } from '../data/groceries.js';
 
 const PALE = 0xd8dadb,
-  SHEET = 0x59656e,
-  YELLOW = 0xd99f1c,
+  SHEET = 0x464952,
+  YELLOW = 0xf6c721,
   DARK = 0x2b2d30,
   EAST = Math.PI / 2, // looks east, to the street
   WEST = -EAST,
@@ -221,7 +221,7 @@ const seats = terrace(
 
 /** What stands before its doors. */
 export const around = {
-  gables: [{ from: [4.15, 8.75], to: [4.15, -2.65], deep: 4.1, under: 3.05, rise: 1.75, beam: 0.42, bars: 11, frames: 4, posts: [0, 0.34, 0.66, 1], colour: YELLOW, wear: 0.4, roof: { surface: 'metal', colour: 0xd9cfa0 } }], // prettier-ignore
+  gables: [{ from: [4.15, 8.75], to: [4.15, -2.65], deep: 4.1, under: 2.97, rise: 0.75, heel: 0.98, beam: 0.28, eave: 0, bars: 0, slats: 3, frames: 2, postColour: PALE, base: 0, colour: YELLOW, wear: 0.14, roof: { surface: 'metal', colour: SHEET } }], // prettier-ignore
   aprons: [
     { outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
     // the café's terrace
@@ -233,8 +233,8 @@ export const around = {
   ],
   things: [
     ...seats.things,
-    { thing: 'wallName', text: 'METEKSAN', high: 0.36, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.08, places: [[4.17, 4.9, EAST]] },
-    { thing: 'wallName', text: 'MARKET', high: 0.24, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.12, places: [[4.17, 1.9, EAST]] },
+    { thing: 'wallName', text: 'METEKSAN', high: 0.55, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.23, places: [[4.17, 4.15, EAST]] },
+    { thing: 'wallName', text: 'market', high: 0.27, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.23, places: [[4.17, 1.25, EAST]] },
     { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, EAST], [0.02, 7, EAST]] }, // prettier-ignore
     { thing: 'wallName', text: 'GİRİŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, -0.9, EAST]] },
     { thing: 'wallName', text: 'ÇIKIŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, 7, EAST]] },

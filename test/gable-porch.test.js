@@ -23,3 +23,18 @@ test('a gabled porch stands on its posts, one walks under it, and its slopes loo
   const [left, right, roof] = porch.solids;
   assert.ok(left.y1 <= 3.21 && right.y0 === 0.2 && roof.y0 > 3);
 });
+
+test('a raised gable carries paired slats above the lintel without posts across the opening', () => {
+  const span = { from: [0, 0], to: [10, 0], deep: 3, under: 3, heel: 1, rise: 0.8, beam: 0.3, bars: 0, base: 0 },
+    porch = layGablePorch({ ...span, slats: 3 }),
+    plain = new CityFaces(),
+    filled = new CityFaces();
+  layGablePorch(span).build(plain);
+  porch.build(filled);
+  assert.deepEqual(porch.solids, layGablePorch(span).solids);
+  assert.equal(porch.solids.filter(({ y0 }) => y0 < span.under).length, 2);
+  assert.equal(filled.faces - plain.faces, 6 * 4); // four long faces on each of the six slats
+  const { position } = filled.parts(),
+    heights = position.filter((_, i) => i % 3 === 1);
+  assert.ok(Math.abs(Math.max(...heights) - 5.15) < 0.001);
+});

@@ -1,6 +1,5 @@
 /**
- * A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and the bars that fill the triangle
- * between. Worker-safe.
+ * A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and upright bars or slats parallel to the roof. Worker-safe.
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -28,7 +27,9 @@ const SLEEVE = { surface: 'concrete', colour: 0x9d9a92, wear: 0.6 };
  * @param {object} porch
  * @param {number[]} porch.from `[x, z]`, the left end of its front as seen from outside. @param {number[]} porch.to The right one.
  * @param {number} porch.deep How far it goes back to the house, metres.
- * @param {number} [porch.y=0] The level its posts stand on. @param {number} [porch.under=3] How high the beam across is over that. @param {number} [porch.rise=1.6] From there to the ridge.
+ * @param {number} [porch.y=0] The level its posts stand on. @param {number} [porch.under=3] How high the beam across is over that. @param {number} [porch.rise=1.6] Climb of each slope from eave to ridge.
+ * @param {number} [porch.heel=0] Raise the slopes this far above the beam across, with a short upright at either end.
+ * @param {number} [porch.slats=0] Narrow bars parallel to each slope in the raised front. @param {number} [porch.postColour] sRGB of the posts, otherwise that of the beams.
  * @param {number} [porch.beam=0.3] How thick the beams are. @param {number} [porch.eave=0.4] How far the slopes stand out on both sides.
  * @param {number} [porch.bars=9] Upright bars between the beam across and the slopes. @param {number} [porch.frames=3] How many pairs of sloping beams one sees from under it.
  * @param {number[]} [porch.posts=[0, 1]] Where along the front posts stand, 0 to 1. @param {number} [porch.base=0.3] How high the sleeve of concrete round each foot is.
@@ -38,14 +39,14 @@ const SLEEVE = { surface: 'concrete', colour: 0x9d9a92, wear: 0.6 };
  */
 export function layGablePorch(porch) {
   const { from, to, deep, y = 0, under = 3, rise = 1.6, beam = 0.3, eave = 0.4, bars = 9, frames = 3, posts = [0, 1], base = 0.3 } = porch,
-    { surface = 'metal', colour = 0xd9a520, wear = 0.3 } = porch,
+    { surface = 'metal', colour = 0xd9a520, wear = 0.3, heel = 0, slats = 0, postColour = colour } = porch,
     roof = { ...SHEET, ...porch.roof },
     { frame, length } = wallFrame(from, to, y),
     half = beam / 2,
     middle = length / 2,
     at = (u, out) => [from[0] + frame.ax * u + frame.nx * out, from[1] + frame.az * u + frame.nz * out],
     // the underside of the slopes over a place along the front
-    over = u => under + beam + rise * (1 - Math.abs(u - middle) / middle),
+    over = u => under + beam + heel + rise * (1 - Math.abs(u - middle) / middle),
     square = (u, out, half) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => at(u + a * half, out + b * half)), // prettier-ignore
     stands = posts.map(share => half + share * (length - beam)),
     paint = (faces, look) => faces.use(SURFACE[look.surface], C(look.colour), look.wear, 11);
@@ -61,19 +62,29 @@ export function layGablePorch(porch) {
     ],
     build(faces) {
       faces.place(frame, OPEN_SKY);
-      paint(faces, { surface, colour, wear });
+      paint(faces, { surface, colour: postColour, wear });
       for (const u of stands) faces.bar([u, 0, -half], [u, under + half, -half], half);
       if (base > 0) {
         paint(faces, SLEEVE);
         for (const u of stands) faces.bar([u, -0.3, -half], [u, base, -half], half + 0.06);
-        paint(faces, { surface, colour, wear });
       }
+      paint(faces, { surface, colour, wear });
       // the frames, one behind another: a beam across and two that slope
       for (let i = 0; i < frames; i++) {
         const out = -half - ((deep - beam) * i) / Math.max(1, frames - 1);
         faces.bar([-eave, under + half, out], [length + eave, under + half, out], half);
+        if (heel > 0) for (const u of [half, length - half]) faces.bar([u, under + beam, out], [u, over(u) - half, out], half);
         for (const [u0, u1] of [[-eave, middle], [middle, length + eave]]) // prettier-ignore
           faces.bar([u0, over(u0) - half, out], [u1, over(u1) - half, out], half * 0.92);
+      }
+      // Stop the infill at the end uprights and leave daylight between the slats.
+      const pitch = (heel - beam) / (slats + 1);
+      if (pitch > 0) {
+        const radius = Math.min(half * 0.5, pitch * 0.32);
+        for (let i = 1; i <= slats; i++) {
+          const drop = beam + i * pitch;
+          for (const u of [half, length - half]) faces.bar([u, over(u) - drop, -half], [middle, over(middle) - drop, -half], radius);
+        }
       }
       for (let i = 1; i <= bars; i++) {
         const u = (length * i) / (bars + 1);

@@ -2350,7 +2350,7 @@ const lean = armOut(0); // radians out from the body, where its shoulder is a fu
 
 ## A gabled porch before a shop, a station or a village hall
 
-`layGablePorch` of `geometry/premises/gable-porch.js`. A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and the bars that fill the triangle between. Worker-safe.
+`layGablePorch` of `geometry/premises/gable-porch.js`. A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and upright bars or slats parallel to the roof. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
