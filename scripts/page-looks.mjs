@@ -2,12 +2,13 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--quality=high] [--holds] [--forms]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--quality=high] [--holds] [--forms] [--profile]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
- * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
+ * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after. `--quality` holds
  * the page at that level, where a busy machine would lower it: name it whenever two stills or two figures are compared. `--forms` measures what looks geometric near the eye of a world of
  * `createWorld` (tools/natural-forms.cjs), prints the worst first and keeps the whole table beside the still.
@@ -42,24 +43,32 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
 const told = new Set();
 let browser;
 
-// What a stretch of a cpu profile was spent in: the functions with the most time under them, the page's own only, in milliseconds.
-function spentIn({ nodes, samples, timeDeltas }, [from, to]) {
+// What a stretch of a cpu profile was spent in: the functions with the most time under them, in milliseconds, and how much of it was their own.
+function spentIn({ nodes, samples, timeDeltas }, [from, to] = [0, Infinity], count = 16) {
   const byId = new Map(nodes.map(node => [node.id, node])),
     parents = new Map(nodes.flatMap(({ id, children = [] }) => children.map(child => [child, id]))),
     spent = new Map();
   let at = 0;
+  const nameOf = ({ functionName, url, lineNumber }) =>
+    `${functionName || 'a function'}${url ? ` ${url.split('/').at(-1)}:${lineNumber + 1}` : ''}`;
   samples.forEach((sample, i) => {
     at += timeDeltas[i] / 1000;
     if (at < from || at > to) return;
-    const names = new Set();
-    for (let id = sample; id; id = parents.get(id)) {
-      const { functionName, url, lineNumber } = byId.get(id).callFrame;
-      if (functionName !== '(root)')
-        names.add(`${functionName || 'a function'}${url ? ` ${url.split('/').at(-1)}:${lineNumber + 1}` : ''}`);
+    const time = timeDeltas[i] / 1000,
+      names = new Set();
+    for (let id = sample; id; id = parents.get(id)) names.add(nameOf(byId.get(id).callFrame));
+    for (const name of names) {
+      const sum = spent.get(name) ?? { all: 0, self: 0 };
+      sum.all += time;
+      if (name === nameOf(byId.get(sample).callFrame)) sum.self += time;
+      spent.set(name, sum);
     }
-    for (const name of names) spent.set(name, (spent.get(name) ?? 0) + timeDeltas[i] / 1000);
   });
-  return [...spent].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([name, time]) => `  ${time.toFixed(0)} ms ${name}`); // prettier-ignore
+  return [...spent]
+    .filter(([name]) => !/^\((root|idle)/.test(name))
+    .sort(([, a], [, b]) => b.all - a.all)
+    .slice(0, count)
+    .map(([name, { all, self }]) => `  ${all.toFixed(0)} ms, ${self.toFixed(0)} its own: ${name}`);
 }
 try {
   const [startup] = await once(createInterface({ input: site.stdout }), 'line'),
@@ -123,6 +132,15 @@ try {
         writeFileSync(`${out}/never-stood.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
         throw error;
       });
+  // Which functions took the page's time since this was last asked: each with all it called, and by itself.
+  const profiler = 'profile' in flags ? await page.context().newCDPSession(page) : null;
+  if (profiler) await profiler.send('Profiler.enable');
+  async function tellTimes(name) {
+    if (!profiler) return;
+    const { profile } = await profiler.send('Profiler.stop');
+    console.log([`${name}: time went to`, ...spentIn(profile, undefined, 45)].join('\n'));
+    await profiler.send('Profiler.start');
+  }
   let isOpen = false;
   for (const look of looks.length ? looks : ['']) {
     const place = look.match(/^([\w-]+):([-\d.,]+)>([-\d.,]+)(?:@([\d.]+))?$/),
@@ -130,10 +148,15 @@ try {
       began = Date.now();
     if (!place || !isOpen) {
       await page.goto('about:blank');
+      if (profiler) await profiler.send('Profiler.start');
       await page.goto(base + address + (place ? '' : look), { timeout: LOAD });
       await stands();
       isOpen = true;
       console.log(`${name}: stands after ${((Date.now() - began) / 1000).toFixed(1)} s`);
+      // a world of `createWorld` tells what its steps took, milliseconds
+      const took = await page.evaluate(() => window.world?.took ?? null);
+      if (took) console.log(`${name}: took ${JSON.stringify(took)}`);
+      await tellTimes(name);
     }
     if (place)
       await page.evaluate(
@@ -199,6 +222,7 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    if (isOpen && place) await tellTimes(name);
     if ('forms' in flags) {
       const measured = await naturalForms.measureForms(page);
       writeFileSync(`${out}/${name}.forms.json`, JSON.stringify({ look, ...measured }));

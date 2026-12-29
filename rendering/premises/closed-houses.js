@@ -21,30 +21,9 @@
  * @module
  */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildOutside } from '../../geometry/premises/building-outside.js';
-import { readBuilding } from '../../geometry/premises/building-plan.js';
-import { SURFACE, wallFrame } from '../../geometry/builder/city-surface.js';
-import { C } from '../../geometry/builder/primitives.js';
+import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
-import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { cityMesh } from '../towns/city-mesh.js';
-
-const LINED = { off: 0.35, colour: 0x17181a }; // metres behind the face of the walls
-
-// Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
-// hanging in the air before the world outside.
-function line(faces, { outline, base, top }) {
-  const isOutward = polygonArea(outline) > 0,
-    moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
-    behind = moved ?? outline; // a house too narrow for it has them right at its walls
-  faces.use(SURFACE.paint, C(LINED.colour), 0);
-  behind.forEach((from, i) => {
-    const { frame, length } = wallFrame(behind[(i + 1) % behind.length], from, 0);
-    faces.place(frame);
-    faces.panel(0, base, length, top);
-  });
-}
 
 /**
  * Stands them.
@@ -55,47 +34,47 @@ function line(faces, { outline, base, top }) {
  * @param {THREE.Object3D} o.parent
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told their walls and roofs.
  * @param {number} [o.cell=160] The side of the squares whose houses are one mesh, metres.
- * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], dispose: () => void }} `houses` as `addHouses` takes them, their outlines in the world.
+ * @param {ReturnType<import('../../geometry/premises/closed-squares.js').beginClosedHouses>} [o.begun] What the page's workers have begun to build of the same plans, in the same squares: the
+ *   page then builds only what none of them could. All is made here, at once, unless given.
+ * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
+ *   outlines in the world; `ready` once all stand.
  */
-export function standClosedHouses({ plans, kit, parent, spaces = null, cell = 160 }) {
+export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null }) {
   const group = new THREE.Group(),
-    squares = new Map(), // the walls and the panes of each square
-    matrix = new THREE.Matrix4(),
-    upright = new THREE.Vector3(0, 1, 0);
-  const houses = plans.map(plan => {
-    const building = readBuilding(plan),
-      { name, at, y, turn, outline, base, top } = building,
-      { faces, painted } = buildOutside(building),
-      key = at.map(value => Math.floor(value / cell)).join(),
-      square = squares.get(key) ?? { walls: [], panes: [] },
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    squares.set(key, square);
-    line(faces, building);
-    matrix.makeRotationAxis(upright, turn).setPosition(at[0], y, at[1]);
-    square.walls.push(cityMesh(faces, kit.outside).geometry.applyMatrix4(matrix));
-    if (painted.faces) square.panes.push(cityMesh(painted, kit.painted).geometry.applyMatrix4(matrix));
-    return { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top };
-  });
-  for (const { walls, panes } of squares.values())
-    for (const [parts, material] of [
-      [walls, kit.outside],
-      [panes, kit.painted],
-    ]) {
-      if (!parts.length) continue;
-      const mesh = new THREE.Mesh(mergeGeometries(parts), material);
-      for (const part of parts) part.dispose();
-      mesh.geometry.computeBoundingSphere();
-      mesh.castShadow = parts === walls;
-      mesh.receiveShadow = true;
-      mesh.matrixAutoUpdate = false;
-      group.add(mesh);
-    }
+    houses = [],
+    takeAway = [];
+  let isGone = false;
   parent.add(group);
-  const takeAway = spaces && addHouses(spaces, houses);
+  function stand(squares) {
+    if (isGone) return;
+    for (const { walls, panes, houses: own } of squares) {
+      for (const [parts, material] of [
+        [walls, kit.outside],
+        [panes, kit.painted],
+      ]) {
+        if (!parts) continue;
+        const mesh = cityMesh(parts, material);
+        mesh.castShadow = parts === walls;
+        mesh.matrixAutoUpdate = false;
+        group.add(mesh);
+      }
+      houses.push(...own);
+      if (spaces) takeAway.push(addHouses(spaces, own));
+    }
+  }
+  let ready = Promise.resolve();
+  if (begun)
+    ready = Promise.all(
+      begun.shares.map(async (work, share) =>
+        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: begun.shares.length })),
+      ),
+    ).then(() => {});
+  else stand(closedSquares(plans, { cell }));
   return {
-    ...{ group, houses },
+    ...{ group, houses, ready },
     dispose() {
-      takeAway?.();
+      isGone = true;
+      for (const undo of takeAway) undo?.();
       for (const mesh of group.children) mesh.geometry.dispose();
       group.removeFromParent();
     },
