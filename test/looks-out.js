@@ -34,7 +34,7 @@ function facesOf(building) {
             [e, f] = [q, r].map(v => [v[0] - p[0], v[1] - p[1], v[2] - p[2]]),
             n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
             [x0, x1, z0, z1] = [Math.min(p[0], q[0], r[0]), Math.max(p[0], q[0], r[0]), Math.min(p[2], q[2], r[2]), Math.max(p[2], q[2], r[2])].map(v => Math.floor(v / CELL)); // prettier-ignore
-          if (Math.max(Math.hypot(...e), Math.hypot(...f)) < 0.06) continue; // a rail's hand, not what a look ends on
+          if (Math.max(Math.hypot(...e), Math.hypot(...f)) < 0.03) continue; // a crumb of a rail's end, not what a look ends on
           const number = points.length / 12;
           points.push(...p, ...e, ...f, ...n);
           for (let x = x0; x <= x1; x++)
