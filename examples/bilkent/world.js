@@ -58,7 +58,7 @@ const isTrodden = land => {
   return (x, z) =>
     ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
 };
-const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 3 }; // the ground of the houses, whose height their lamps hang over
+const SLOPES = { x: -470, z: -470, width: 940, depth: 940, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let frame = () => {};
 
 function build(world) {
