@@ -260,9 +260,10 @@ export function buildWings(mason) {
       ...{ up: [BASE, side.top], thick: 0.5, floor: 0 },
       holes: [square(1.2, 5.3), square(3.7, 5.3), square(6.2, 5.3), square(1.2, 3.4), square(3.7, 3.4), square(1.2, 1.5)],
     });
-    box(side.x + 0.25, screen.x, side.z0 * mirror, (side.z0 + 0.5) * mirror, BASE, side.top - 0.4); // towards the way in beside the stage
-    box(side.x + 0.25, screen.x, side.z0 * mirror, side.z1 * mirror, 0.9, 1.3, { stuff: { ...STONE, colour: 0x8d8476 } });
-    box(side.x + 1.3, side.x + 1.4, side.z0 * mirror, side.z1 * mirror, 1.3, side.top, {
+    box(side.x + 0.25, screen.x, side.z0 * mirror, (side.z0 + 0.5) * mirror, BASE, side.top); // towards the way in beside the stage
+    const [within, beyond] = [side.z0 + 0.5, side.z1 - 0.5].map(z => z * mirror); // between its two end walls
+    box(side.x + 0.25, screen.x, within, beyond, 0.9, 1.3, { stuff: { ...STONE, colour: 0x8d8476 } });
+    box(side.x + 1.3, side.x + 1.4, within, beyond, 1.3, side.top, {
       stuff: { surface: 'render', colour: 0x4a4338, wear: 0.2 },
       worn: 0,
     }); // the dark of the room behind them
@@ -468,6 +469,10 @@ function buildSoundBooth({ block, faces, panes, use }, rows) {
       return [[back, wide - less], ...corner(1).reverse(), ...corner(-1), [back, less - wide]];
     };
   block([way(-half, first.inner), way(half, first.inner), way(half, last.outer), way(0, last.outer), way(-half, last.outer)], [floor - 1, floor + 0.01]); // prettier-ignore
+  // beside it the rows end in walls that go down to its floor
+  for (const sign of SIDES)
+    for (const { inner, outer, y } of rows.slice(BOOTH[0], BOOTH[1] + 1))
+      block([way(sign * (half - 0.012), inner), way(sign * half, inner), way(sign * half, outer), way(sign * (half - 0.012), outer)], [floor - 1, y], { stuff: THEATRE.stone, worn: 0 }); // prettier-ignore
   block(plan(), [floor, sill], { stuff: SHELL });
   block(plan(0.1), [sill, head], { stuff: DARK, worn: 0 });
   block(plan(), [head, eaves], { stuff: SHELL });
@@ -503,5 +508,6 @@ function buildSoundBooth({ block, faces, panes, use }, rows) {
       block([bent(p, 0), bent(p, 0.32), bent(q, 0.32), bent(q, 0)], [floor, x => up(x)], { stuff: SHELL, worn: 0 });
     }
   }
-  block(rect(back - 0.1, -3.2, back + 0.25, 3.2), [floor, last.y + 0.42], { stuff: SHELL });
+  const end = Math.sin(half) * last.outer; // to the rows' ends, so that nobody steps off the walk
+  block(rect(back - 0.1, -end, back + 0.25, end), [floor, last.y + 0.42], { stuff: SHELL });
 }
