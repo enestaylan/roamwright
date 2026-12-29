@@ -74,6 +74,7 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that makes their bodies; else the page does.
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
+ * @param {() => ?{ x: number, y: number, z: number }} [options.flyer] Where the visitor flies as a bird, at whom those near look up; null while they do not.
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
@@ -107,6 +108,7 @@ export function standWorldPeople({
   seed = 0,
   workers = null,
   crowds: more = {},
+  flyer = () => null,
   createCrowds = createCrowdSystem,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
@@ -176,6 +178,7 @@ export function standWorldPeople({
     getStandIns: () => false, // nobody is seen changing into who they are
     getAwayShare: () => away,
     isClockTurned: () => isTurned,
+    getVisitorSeen: flyer,
   });
   const everybody = () => [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)];
   /** How far off the nearest is who wears each look, metres squared. */

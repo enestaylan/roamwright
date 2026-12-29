@@ -91,11 +91,11 @@ function tinted(part, tint) {
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   who takes their pictures (`workers`), and the `seed` of it all.
+ *   where the visitor goes about (`spaces`), who takes their pictures (`workers`), and the `seed` of it all.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: () => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
+export function plantCampus({ worldGroup: parent, camera, land, spaces, workers, seed }, isOpen) {
   const noise = createNoise(seed),
     hash = createHash(seed),
     trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
@@ -109,7 +109,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
   return standPlaceTrees(
     { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
     {
-      ...{ parent, camera, seed },
+      ...{ parent, camera, seed, crowns: spaces.crowns },
       kinds: NAMES.map(name => () => {
         const { tree, tint } = KINDS[name],
           { near, far } = trees[tree](NAMES.indexOf(name) % 2);

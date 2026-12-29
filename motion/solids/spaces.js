@@ -13,6 +13,7 @@
 
 import { cellKey } from '../../math/plane/cell-key.js';
 import { rowsTop } from '../../math/land/row-height.js';
+import { createCrowns } from './crowns.js';
 import { createKeepOut } from './keep-out.js';
 
 /**
@@ -248,6 +249,7 @@ export function createSpaces(definition, { deckCellSize = 32, colliderCellSize =
     built.delete(id);
   }
   const overheads = [];
+  const crowns = createCrowns(); // the trees of the root space, which an eye keeps out of (motion/solids/crowns.js)
   const solids = createKeepOut(); // what nobody flies or walks into (motion/solids/keep-out.js)
   const overhead = {
     ground(x, z, limit) {
@@ -426,6 +428,7 @@ export function createSpaces(definition, { deckCellSize = 32, colliderCellSize =
     overhead,
     overheads,
     solids,
+    crowns,
     addOverhead,
     removeOverhead,
     clearOverheads,
