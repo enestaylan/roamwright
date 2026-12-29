@@ -700,6 +700,17 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
+A utility cabinet beside a path is a street fitting. Set its outside dimensions in metres (including the foot and lid) and the metal's `colour` in sRGB. The default is 1.24 × 0.48 × 1.33 m. Use the same rows for the mesh and for collisions.
+
+```js
+import { buildInSquares, solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
+
+const rows = [{ kind: 'cabinet', x: 5, z: 10, ax: 1, az: 0, wide: 0.9, deep: 0.45, high: 1, colour: 0xdbddde }];
+const ground = { heightAt: () => 0 };
+const squares = buildInSquares(rows, ground);
+const solids = solidsOfRows(rows, ground);
+```
+
 **A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js

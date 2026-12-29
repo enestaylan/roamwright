@@ -25,6 +25,31 @@ const boxOf = faces => {
   return box;
 };
 
+test('a street cabinet and its solid turn together and take the same outside dimensions', () => {
+  for (const [wide, deep, high] of [
+    [1.24, 0.48, 1.33],
+    [0.85, 0.42, 1],
+    [1.6, 0.8, 2.1],
+  ]) {
+    const item = { ...HERE, kind: 'cabinet', ax: 0, az: -1, x: 4, z: -3, y: 1.5 };
+    if (high !== 1.33) Object.assign(item, { wide, deep, high });
+    const [solid] = solidsOfRows([item], { heightAt: () => 0 });
+    const bounds = boxOf(built(item));
+    const expected = [4 - deep / 2, 4 + deep / 2, 1.5, 1.5 + high, -3 - wide / 2, -3 + wide / 2];
+    assert.ok(bounds.every((v, i) => Math.abs(v - expected[i]) < 1e-6));
+    assert.equal(solid.y1, expected[3]);
+    assert.deepEqual(solid.points, [
+      [expected[0], expected[5]],
+      [expected[0], expected[4]],
+      [expected[1], expected[4]],
+      [expected[1], expected[5]],
+    ]);
+    const finish = pick => built({ ...item, pick, colour: 0xb9c9dc }).paint;
+    assert.deepEqual(finish(0.2), finish(0.9));
+    assert.notDeepEqual(finish(0.2), built(item).paint);
+  }
+});
+
 test('a road lamp is as high as it says, and its light hangs over the road', () => {
   for (const bend of ['neck', 'straight']) {
     const [, , , top, , out] = boxOf(built({ kind: 'roadLamp', up: 7, arm: 2, bend }));

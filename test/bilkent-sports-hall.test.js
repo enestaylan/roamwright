@@ -1,6 +1,9 @@
 // The court is a single tall room. The gallery and the gym have a lower roof along its east side.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { COURT_BORDERS, COURT_FLOWERS, COURT_FITTINGS } from '../examples/bilkent/data/sports-garden.js';
+import { turnedAbout } from '../math/plane/turned.js';
+import { lampsOf } from '../rendering/towns/street-light-map.js';
 import plan, { around } from '../examples/bilkent/buildings/sports-hall.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -108,4 +111,42 @@ test('the scoring wall carries its three banners below the board and clear of th
   assert.ok(flags.every(t => t.y < board.y && t.y - t.long > 1.25));
   assert.ok(west.holes.every(h => h.v0 > board.y + board.high));
   assert.ok(Math.abs(board.places[0][1] - west.length / 2) < 1e-6);
+});
+
+test('both flower borders clear the south stair and its lamp shines over the steps', () => {
+  const south = around.flights.find(row => row.to[1] === 29.4);
+  const local = turnedAbout(0, 0, -plan.turn);
+  const fromSite = (x, z) => local(x - plan.at[0], z - plan.at[1]);
+  const outer = south.width / 2 + south.cheeks.width;
+  const ends = COURT_BORDERS.map(({ points }, i) => {
+    assert.ok(COURT_FLOWERS[i].points.every(p => insidePolygon(points, ...p)));
+    const offsets = points.map(p => fromSite(...p)[1] - south.to[1]);
+    assert.ok(offsets.every(d => Math.abs(d) > outer && Math.sign(d) === Math.sign(offsets[0])));
+    return Math.sign(offsets[0]);
+  });
+  assert.deepEqual(ends.sort(), [-1, 1]);
+  const lamps = lampsOf(COURT_FITTINGS);
+  assert.equal(lamps.length, 2);
+  assert.ok(
+    lamps.some(({ x, z }) => {
+      const [u, v] = fromSite(x, z);
+      return u > south.to[0] && u < south.from[0] && Math.abs(v - south.to[1]) < south.width / 2;
+    }),
+  );
+});
+
+test('both backed benches and the cabinet are on the lawn beside the lower entrance rail', () => {
+  const bench = around.things.find(t => t.thing === 'settle');
+  const lawn = around.aprons.find(a => a.surface === 'grass');
+  const [first, last] = bench.places;
+  const box = COURT_FITTINGS.find(f => f.kind === 'cabinet');
+  const [u, v] = turnedAbout(0, 0, -plan.turn)(box.x - plan.at[0], box.z - plan.at[1]);
+  assert.ok(first.z + bench.wide / 2 < v - box.wide / 2 && v + box.wide / 2 < last.z - bench.wide / 2);
+  for (const seat of bench.places) assert.equal(seat.y, lawn.y);
+  for (const { x, z, wide, deep } of [{ ...box, x: u, z: v }, ...bench.places.map(place => ({ ...bench, ...place }))]) {
+    for (const side of [-1, 1])
+      for (const end of [-1, 1]) {
+        assert.ok(insidePolygon(lawn.outline, x + (side * deep) / 2, z + (end * wide) / 2));
+      }
+  }
 });

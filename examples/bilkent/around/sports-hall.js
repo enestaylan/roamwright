@@ -55,6 +55,7 @@ export const fronts = [
 // The two straight stairs to the doors of the upper floor, each parted by a rail, and the landings of concrete they arrive on.
 const STAIRS = [11.4, 29.4], // metres along the east wall
   SEAT_LEVEL = 2.04,
+  LAWN = 2.11,
   LEAVES = { leaf: [0x788948, 0x637736, 0x91a258, 0x697438], full: 0.48, mottled: 0.22 },
   CONCRETE = { surface: 'concrete', colour: 0xa39d92 },
   FLIGHT = {
@@ -68,6 +69,20 @@ const STAIRS = [11.4, 29.4], // metres along the east wall
 export const around = {
   // The lawn falls away from the upper steps. A small level strip of flags supports both feet of the bench.
   aprons: [
+    {
+      outline: [
+        [46.68, 35.48],
+        [47.53, 35.48],
+        [47.85, 35.8],
+        [47.85, 41.88],
+        [47.6, 42.33],
+        [46.68, 42.33],
+      ],
+      y: LAWN,
+      surface: 'grass',
+      colour: 0x546042,
+      wear: 0.35,
+    },
     {
       outline: [
         [45.1, 13.65],
@@ -213,9 +228,22 @@ export const around = {
       thing: 'slattedBench',
       wood: 0xb58d66,
       stone: 0xaca9a1,
+      places: [{ x: 45.75, z: 14.85, y: SEAT_LEVEL, yaw: LEFT }],
+    },
+    {
+      thing: 'settle',
+      wide: 1.76,
+      high: 0.415,
+      deep: 0.46,
+      wood: 0xc7ab88,
+      wear: 0.5,
+      legs: { wood: 0x524b46 },
+      seat: { planks: 5 },
+      arms: null,
+      back: { filled: 'rails', count: 4, tall: 0.46, lean: 0.22 },
       places: [
-        { x: 45.75, z: 14.85, y: SEAT_LEVEL, yaw: LEFT },
-        { x: 47.25, z: 37, y: 2.11, yaw: LEFT },
+        { x: 47.55, z: 37, y: LAWN, yaw: LEFT },
+        { x: 47.55, z: 40.63, y: LAWN, yaw: LEFT },
       ],
     },
     {

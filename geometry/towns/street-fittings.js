@@ -8,6 +8,10 @@
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
+ * const kerb = { kind: 'cabinet', x: 0, y: 0, z: 2, ax: 1, az: 0, pick: 0.4 };
+ * buildFitting(faces, kerb);
+ * buildFitting(faces, { ...kerb, x: 3, wide: 0.85, deep: 0.42, high: 1, colour: 0xd6dadc });
+ * buildFitting(faces, { ...kerb, x: 6, wide: 1.6, deep: 0.8, high: 2.1, colour: 0x35546b });
  * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
@@ -61,6 +65,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
+ * @property {number} [colour] Finish of a cabinet, sRGB. Its optional `wide`, `deep` and `high` are as in {@link cabinetSize}.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
  */
@@ -400,6 +405,13 @@ function pit(faces, { pick }) {
   faces.slab([half, half + edge], [0, high], [-half, half], SIDE.all);
 }
 
+/**
+ * Outside dimensions of a street cabinet, including its cap and concrete foot. Its doors face the road.
+ * @param {{ wide?: number, deep?: number, high?: number }} [item] Metres across, from back to front and above the pavement.
+ * @returns {{ wide: number, deep: number, high: number }}
+ */
+export const cabinetSize = ({ wide = 1.24, deep = 0.48, high = 1.33 } = {}) => ({ wide, deep, high });
+
 const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...STREET_IRON,
@@ -455,15 +467,24 @@ const BUILDERS = {
     for (const u of [-0.2, 0.2])
       for (const out of [-0.17, 0.17]) faces.slab([u - 0.03, u + 0.03], [0, 0.2], [out - 0.03, out + 0.03], SIDE.all);
   },
-  cabinet(faces, { pick }) {
+  cabinet(faces, item) {
+    const { wide, deep, high } = cabinetSize(item),
+      half = wide / 2,
+      side = deep / 2,
+      lip = Math.min(0.04, side / 4, half / 4, high / 10),
+      front = side - lip,
+      foot = Math.min(0.1, high / 8),
+      lid = high - foot / 2,
+      middle = (lid + foot) / 2,
+      handle = Math.min(0.08, high / 10, half / 3);
     faces.use(SURFACE.concrete, C(0x8f8d86), 0.7);
-    faces.slab([-0.62, 0.62], [0, 0.1], [-0.24, 0.24], SIDE.all);
-    faces.use(SURFACE.metal, pick < 0.5 ? C(0x5d6a5c) : C(0x8e8f89), 0.75);
-    faces.slab([-0.58, 0.58], [0.1, 1.28], [-0.2, 0.2], SIDE.all);
-    faces.slab([-0.62, 0.62], [1.28, 1.33], [-0.24, 0.24], SIDE.all);
+    faces.slab([-half, half], [0, foot], [-side, side], SIDE.all - SIDE.bottom);
+    faces.use(SURFACE.metal, C(item.colour ?? (item.pick < 0.5 ? 0x5d6a5c : 0x8e8f89)), 0.75);
+    faces.slab([lip - half, half - lip], [foot, lid], [-front, front], SIDE.all - SIDE.top - SIDE.bottom);
+    faces.slab([-half, half], [lid, high], [-side, side], SIDE.all);
     faces.use(SURFACE.metal, C(0x3b403b), 0.6);
-    faces.slab([-0.01, 0.01], [0.14, 1.24], [0.19, 0.206], SIDE.front);
-    faces.slab([0.06, 0.1], [0.62, 0.78], [0.19, 0.22], SIDE.all);
+    faces.slab([-lip / 4, lip / 4], [foot + lip, lid - lip], [front, front + lip * 0.15], SIDE.front);
+    faces.slab([handle * 0.75, handle * 1.25], [middle - handle, middle + handle], [front, front + lip / 2], SIDE.noBack);
   },
 };
 

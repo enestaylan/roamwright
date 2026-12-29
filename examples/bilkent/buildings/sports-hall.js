@@ -6,6 +6,7 @@
  *
  * @module
  */
+import { COURT_SITE } from '../data/sports-garden.js';
 import { PLAYING_FLOOR, FITNESS, COURT_CEILING } from '../data/sports-rooms.js';
 import { ANNEX, COURT_ROOF, UP, front, fronts } from '../around/sports-hall.js';
 
@@ -35,9 +36,8 @@ const changing = (name, sign) => ({
 /** The house as a plan. */
 export default {
   name: 'Merkez Spor Salonu',
-  at: [-87.2, 250.9],
+  ...COURT_SITE,
   y: 10.1,
-  turn: -0.0559,
   outline: [
     [0, 0],
     [0, 41.3],

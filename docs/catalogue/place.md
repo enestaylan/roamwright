@@ -1161,6 +1161,10 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces();
+const kerb = { kind: 'cabinet', x: 0, y: 0, z: 2, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, kerb);
+buildFitting(faces, { ...kerb, x: 3, wide: 0.85, deep: 0.42, high: 1, colour: 0xd6dadc });
+buildFitting(faces, { ...kerb, x: 6, wide: 1.6, deep: 0.8, high: 2.1, colour: 0x35546b });
 buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```

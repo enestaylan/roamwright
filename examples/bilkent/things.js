@@ -6,6 +6,7 @@ import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { BOOMS } from './roads.js';
@@ -123,6 +124,7 @@ const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
 export function thingsInPaving() {
   const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
   return [
+    ...COURT_BORDERS,
     patch(-41.6, 21.3, 2.2, 1.4, 0x86807a, square),
     patch(-22.3, 18.2, 1.3, 1.9, 0xaea396, square),
     patch(-35.4, 16.2, 0.9, 0.9, 0x7d7a76, square, 'asphalt'),
@@ -147,12 +149,14 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet.
+ * The beds of flowers at the maples' feet and along the sports hall stair.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
-export const flowersAt = groundAt =>
-  readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 }));
+export const flowersAt = groundAt => [
+  ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
+  ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
+];
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */
 export function strewnThere() {
