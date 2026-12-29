@@ -21,9 +21,9 @@ const TUNUS = '-64.4,-44.1',
   EVERY = 3; // metres between two points of a pad
 
 /** Bottle-green steel under white barrel roofs, with a bench of slats. */
-const GREEN = [0.012, 0.07, 0.04],
-  SHORT = { long: 4.2, frosted: [0.54, 0.52, 0.44], fascia: 0.36 },
-  FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.72, 0.74, 0.72], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
+const GREEN = [0.027, 0.076, 0.054],
+  SHORT = { long: 4.2, frosted: [0.96, 0.92, 0.7], ribs: 3, fascia: 0.32 },
+  FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
 const gone = [0];
