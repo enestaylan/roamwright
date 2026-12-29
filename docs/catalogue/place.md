@@ -524,7 +524,7 @@ country.heightAt(300, 0);
 country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
 ```
 
-**Gives back:** `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
+**Gives back:** `growsAt(x, z, spread)` checks grass clearance as in `layGround`; `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A land of a million points baked in seconds, with its wear, its horizon and its woods each on a core of its own
 
@@ -1101,6 +1101,7 @@ const ground = layGround({
   areas: [
     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+    { line: [[20, 4], [60, 8]], width: 2, surface: 'flags', colour: 0xaba79d, edge: { side: 'right', width: 0.12, rise: 0.09 } },
   ],
   flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
 });
@@ -1108,7 +1109,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres. `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -2629,7 +2630,7 @@ const line = [[0, 0], [0, -50], [20, -80]];
 treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
 ```
 
-**Gives back:** The new trees alone.
+**Gives back:** The new trees alone. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
 
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
