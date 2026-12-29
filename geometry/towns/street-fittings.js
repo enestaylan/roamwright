@@ -53,7 +53,8 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol` or `stop`, with what `buildTableSet`, `buildParasol` or `buildStop`
- *   take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`.
+ *   take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
+ *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.

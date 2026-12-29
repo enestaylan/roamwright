@@ -125,7 +125,7 @@ const grid = { x: 0, z: 0, turn: 0.5, block: [240, 60], streets: [28, 20] },
 horizon.update(seconds, camera.position.y); // once a frame
 ```
 
-**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`.
 
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
@@ -158,6 +158,22 @@ const { addCrowd, build } = createStreetPeople({
 ```
 
 **Gives back:** Kept when their clothes may be drawn; their skins are waited for with their heads. What no worker could paint the page does. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [modern-town/world.js](../../examples/modern-town/world.js).
+
+## A crowd that stands before a sight in small parties, not in rows that all face it
+
+`standingParty` of `motion/towns/standing-parties.js`. Who stands about before something to see, as they came: one alone, friends side by side of whom one takes a picture, a few in a ring who talk and have their backs to it, two heads together before a raised telephone, somebody lost in theirs. No row of people who all look one way. Each keeps looking about: at the sight, at whoever they are with, down the street.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { lookAbout, standingParty } from 'roamwright/motion/towns/standing-parties.js';
+
+const random = mulberry32(3),
+  party = standingParty({ x: 0, z: 0, sight: { x: 0, z: 60, up: 40 } }, { random }), // places and roles, for `createOpenWalkers`' figures
+  onlyTalk = standingParty({ x: 8, z: 0, sight: { x: 0, z: 60, up: 40 } }, { random, parties: [{ share: 1, many: [2, 4], stand: 'ring', roles: { talk: 1 } }] });
+lookAbout(party[0], 12.5, 0.016); // once a frame for each
+```
+
+**Gives back:** Each one's place, the way they face and what they do; `looks` is what they look at by turns, `[yaw, pitch]` from where they face, for `lookAbout`; `home` is one for them all, so that they go home together.
 
 ## A crowd: many people, drawn for what a few would cost
 
@@ -933,7 +949,7 @@ buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, 
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/world.js](../../examples/times-square/world.js).
+**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A swarm of lights that gathers from many places and goes out in one
 

@@ -390,6 +390,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a nest of silk in a tree's forks](part.md#a-nest-of-silk-in-a-trees-forks): `silkNest`
 - [a net slung across a harbour, over a pit or under a high bridge](part.md#a-net-slung-across-a-harbour-over-a-pit-or-under-a-high-bridge): `createSlungNet`
 - [a net, a cage or a web of fire, thrown over somebody by a spell](part.md#a-net-a-cage-or-a-web-of-fire-thrown-over-somebody-by-a-spell): `createFireNet`
+- [a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack](part.md#a-newsstand-newspaper-boxes-crowd-barriers-a-subway-entrance-a-sidewalk-shed-a-steam-stack): `stairHole`
 - [a notice board with its papers, in a corridor, at a gate, a harbour or a village green](part.md#a-notice-board-with-its-papers-in-a-corridor-at-a-gate-a-harbour-or-a-village-green): `noticeBoard`
 - [a pack on someone's back or on the ground by a fire](part.md#a-pack-on-someones-back-or-on-the-ground-by-a-fire): `marchPack`
 - [a painted picture of food on a board, a sign or a menu](part.md#a-painted-picture-of-food-on-a-board-a-sign-or-a-menu): `layFoodPicture`
@@ -513,6 +514,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory](part.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory): `stoveBody`
 - [a stretcher, or somebody asleep or sick under a blanket](part.md#a-stretcher-or-somebody-asleep-or-sick-under-a-blanket): `carryingPoles`
 - [a studio: a drafting table, a painter's easel, a photographer's backdrop and lights](part.md#a-studio-a-drafting-table-a-painters-easel-a-photographers-backdrop-and-lights): `draftingTable`
+- [a subway grating, cellar doors in a pavement, a steel plate over a trench, a utility's paint marks](part.md#a-subway-grating-cellar-doors-in-a-pavement-a-steel-plate-over-a-trench-a-utilitys-paint-marks): `strewIron`
 - [a swarm that settles, rises and follows in a film](part.md#a-swarm-that-settles-rises-and-follows-in-a-film): `createSwarmActing`
 - [a table for a meeting, a padded bench along a wall, a desk where guests are received, or a till](part.md#a-table-for-a-meeting-a-padded-bench-along-a-wall-a-desk-where-guests-are-received-or-a-till): `shapedTable`
 - [a table, a seat or a bed of my own, joined from legs, a back, arms and cushions](part.md#a-table-a-seat-or-a-bed-of-my-own-joined-from-legs-a-back-arms-and-cushions): `trestles`
@@ -547,7 +549,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a value that follows keys in time, easing from one to the next](part.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next): `easedKeys`
 - [a visitor or people standing on something that moves and turns under them](part.md#a-visitor-or-people-standing-on-something-that-moves-and-turns-under-them): `createMovingGround`
 - [a wagon, a rock or a crate that slides off a bridge, a cliff or a deck](part.md#a-wagon-a-rock-or-a-crate-that-slides-off-a-bridge-a-cliff-or-a-deck): `createEdgeFall`
-- [a waiter with a tray, a street seller, a street musician or an angler among a town's people](part.md#a-waiter-with-a-tray-a-street-seller-a-street-musician-or-an-angler-among-a-towns-people): `tradesOf`
+- [a waiter with a tray, a street seller, a street musician, a police officer, a ticket seller or an angler among a town's people](part.md#a-waiter-with-a-tray-a-street-seller-a-street-musician-a-police-officer-a-ticket-seller-or-an-angler-among-a-towns-people): `tradesOf`
 - [a walk of boards on piles round a pond or along a bank](part.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`
 - [a wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers](part.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers): `courseWall`
 - [a wall of moving light on a front, round a corner or round a drum](part.md#a-wall-of-moving-light-on-a-front-round-a-corner-or-round-a-drum): `arcLine`
@@ -1001,6 +1003,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [the body of a horse on a screen is built on a worker](whole.md#the-body-of-a-horse-on-a-screen-is-built-on-a-worker): `screenHorseJobs`
 - [the clothes of a world's people hung when it is built, not when they are first seen](whole.md#the-clothes-of-a-worlds-people-hung-when-it-is-built-not-when-they-are-first-seen): `clothesAhead`
 - [the great buildings of a town from a list, with their guards, lamps, steps and gardens](whole.md#the-great-buildings-of-a-town-from-a-list-with-their-guards-lamps-steps-and-gardens): `createLandmarks`
+- [the gutters, gratings, lids, plates and litter of a city's streets, laid by its kerbs and lanes](whole.md#the-gutters-gratings-lids-plates-and-litter-of-a-citys-streets-laid-by-its-kerbs-and-lanes): `wornStreets`
 - [the head of a killed beast, or its skin with the head on](whole.md#the-head-of-a-killed-beast-or-its-skin-with-the-head-on): `createBeastSkin`
 - [the looks a crowd's people are picked from, by their kind](whole.md#the-looks-a-crowds-people-are-picked-from-by-their-kind): `createCrowdDresser`
 - [the severed head of a person of my own](whole.md#the-severed-head-of-a-person-of-my-own): `severHead`
@@ -1023,6 +1026,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a city to the horizon, seen from the air: streets, cars, rivers, a park and thousands of houses](place.md#a-city-to-the-horizon-seen-from-the-air-streets-cars-rivers-a-park-and-thousands-of-houses): `createCityHorizon`
 - [a copse in a meadow, or the palms and scrub that ring a desert's water](place.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water): `plantCopse`
 - [a crowd of today's people, in the clothes of their city](place.md#a-crowd-of-todays-people-in-the-clothes-of-their-city): `paintStreetPeople`
+- [a crowd that stands before a sight in small parties, not in rows that all face it](place.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it): `standingParty`
 - [a crowd: many people, drawn for what a few would cost](place.md#a-crowd-many-people-drawn-for-what-a-few-would-cost): `createCrowdSystem`
 - [a far shore or skyline of roofs, domes and towers](place.md#a-far-shore-or-skyline-of-roofs-domes-and-towers): `buildFarShore`
 - [a ferry that crosses the river of a town of today](place.md#a-ferry-that-crosses-the-river-of-a-town-of-today): `createCityFerry`
@@ -1204,6 +1208,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a frame drawn through its passes, with mirrors and far shadows before it and names over it](world.md#a-frame-drawn-through-its-passes-with-mirrors-and-far-shadows-before-it-and-names-over-it): `createFramePicture`
 - [a harbour, a lake or a river before a town of today, with the town mirrored in it and wakes behind its boats](world.md#a-harbour-a-lake-or-a-river-before-a-town-of-today-with-the-town-mirrored-in-it-and-wakes-behind-its-boats): `createCityWater`
 - [a journey behind the dark, with a bar and words for each step](world.md#a-journey-behind-the-dark-with-a-bar-and-words-for-each-step): `createGuidedJourneys`
+- [a lit square of a city of today with its people, cars, things and screens, by one call](world.md#a-lit-square-of-a-city-of-today-with-its-people-cars-things-and-screens-by-one-call): `standCitySquare`
 - [a map, a list or a search that takes the visitor to a point, on this land or another](world.md#a-map-a-list-or-a-search-that-takes-the-visitor-to-a-point-on-this-land-or-another): `createLandTravel`
 - [a named place that a label, a map and an address all lead to](world.md#a-named-place-that-a-label-a-map-and-an-address-all-lead-to): `createPlaceTravel`
 - [a night lit by its own fires and lamps, only the nearest of them real lights](world.md#a-night-lit-by-its-own-fires-and-lamps-only-the-nearest-of-them-real-lights): `createFireLightWatch`

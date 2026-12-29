@@ -9,7 +9,6 @@
  * ```
  *
  * @level part
- * @need a police officer's or a guard's belt with pouches, holster and radio
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

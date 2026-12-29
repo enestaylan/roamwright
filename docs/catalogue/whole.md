@@ -1460,6 +1460,20 @@ raise(town, [{ plot: 'market', kind: 'countingHouse', seed: 4, turn: Math.PI / 2
 
 **Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from. It refuses, before anything is built, a row with a word that is not one of a landmark's.
 
+## The gutters, gratings, lids, plates and litter of a city's streets, laid by its kerbs and lanes
+
+`wornStreets` of `geometry/towns/worn-streets.js`. The ground of a street as years of use leave it, in one call: the gutter along every kerb with its silt and scraps, lids and gratings and cellar doors in the pavements, plates and paint and patches on the road, and what fell from somebody's hand. Areas for `layGround` and rows for `placeThings`; each part is one of the engine's own, by itself.
+
+```js
+import { wornStreets } from 'roamwright/geometry/towns/worn-streets.js';
+
+const square = [[0, 0], [40, 0], [40, 24], [0, 24]];
+const { areas, things } = wornStreets({ pavements: [square], roads: [{ line: [[-20, -7], [60, -7]], width: 12 }], isPavement: (x, z) => x > 0 && x < 40 && z > 0 && z < 24, seed: 3 });
+const quiet = wornStreets({ pavements: [square], every: { grating: 0, roadPlate: 0, sprayed: 0 }, litter: 30, gutter: { width: 0.7 } }); // a village: no railway under it
+```
+
+**Gives back:** `areas` go before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs. **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
+
 ## The head of a killed beast, or its skin with the head on
 
 `createBeastSkin` of `rendering/animals/beast-remains.js`. What is left of a beast somebody has killed: its head, held or thrown down, and its skin with the head still on it (geometry/animals/pelt.js).

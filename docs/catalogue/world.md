@@ -133,6 +133,24 @@ journey({ name: 'the harbour', steps: [['Travelling to the harbour', () => {}]],
 
 **Gives back:** Resolves true once the dark begins to lift. `steps` are done in turn, the first once it is dark; the bar counts `count` of them, where more follow elsewhere. `arrived` is told at the end; a function may still say that nothing need be. With `lifts: false` the last step has brought the view back itself, and the bar and the dark are left to it.
 
+## A lit square of a city of today with its people, cars, things and screens, by one call
+
+`standCitySquare` of `rendering/world/city-square.js`. Sets a square of a city of today into a world of `createWorld`, as one call from its `build`: its quarter (`standCityQuarter`), what stands and lies about in it, posts with signals at its crossings, steps to sit on, screens that light it, steam, the city as far as one sees, and all who walk and drive. The place brings rows and numbers; every part may be left out.
+
+```js
+import { createWorld } from 'roamwright';
+import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
+
+let square = null;
+await createWorld({
+  name: 'The square',
+  build: world => void (square = standCitySquare({ world, plan, houses, things: [{ kind: 'bin', x: 4, z: 9 }], screens: { rows, words: ['OROLO'] } })),
+  onFrame: dt => square?.update(dt),
+});
+```
+
+**Gives back:** `update` once a frame with its seconds; true once all in reach stands and walks. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
 ## A map, a list or a search that takes the visitor to a point, on this land or another
 
 `createLandTravel` of `runtime/visitor/land-travel.js`. Journeys to a point of a land: the dark, the crossing to another land where one is needed, the ground and houses made ready behind the dark, and the visitor set down facing what they came to see. A journey that crosses is noted, and taken up again on the far side.
@@ -235,7 +253,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js), [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame before the picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`. **Ends:** `dispose()`. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## A reflection on misty water that stays sharp, and does not jump between two waters in a held shot
 
@@ -925,7 +943,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+**Gives back:** `update`, once a frame after the city's: moves and draws all of them; true once every one of them is there. `life` is null until then.
 
 ## The traffic of a town of today: cars, buses, trams, bicycles, parked cars and lights
 

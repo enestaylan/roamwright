@@ -46,7 +46,7 @@ const pair = ([x, z, yaw]) => [
 ];
 /** Who stands and sits here, for `createOpenWalkers`' `seats`. */
 export const atWork = [
-  ...[[36, -91, -1], [16.6, -67, 0.2], [-4, -14.6, -0.6], [-24, 71, 0.5], [-50, 82, -1.4], [-59.4, 138, 0.2]].flatMap(pair).map((one, i) => ({ ...one, look: i % 3 ? 'police officer' : 'officer in the cold' })), // prettier-ignore
+  ...[[36, -91, -1], [16.6, -67, 0.2], [-4, -14.6, -0.6], [-24, 71, 0.5], [-50, 82, -1.4], [-59.4, 138, 0.2]].flatMap(pair).map((one, i) => ({ ...one, home: 1, look: i % 3 ? 'police officer' : 'officer in the cold' })), // prettier-ignore
   ...[[29.4, -98, -0.6], [34, -84.6, 0.4], [8.4, -48, 0.8], [-13, 40, 2.6], [-44.6, 96, 1.4], [26, -112, 0.9]].map(([x, z, yaw]) => ({ x, z, yaw, role: 'talk', look: 'ticket seller' })), // prettier-ignore
   ...BENCHES.flatMap(({ x, z, yaw, long = 10 }, i) => {
     const [ux, uz] = [Math.cos(yaw), -Math.sin(yaw)],

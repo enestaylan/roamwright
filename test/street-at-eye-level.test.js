@@ -1,0 +1,77 @@
+// What a street has underfoot and beside one who walks there: iron and dirt lie where they belong, each thing stands on the ground, and people sit and stand each in their way.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { AVENUE_THINGS, stairHole } from '../geometry/towns/avenue-things.js';
+import { placeThings } from '../geometry/towns/quarter-things.js';
+import { buildFitting } from '../geometry/towns/street-fittings.js';
+import { STREET_IRON, strewIron } from '../geometry/towns/street-iron.js';
+import { tableGroups, tableGuests } from '../geometry/towns/table-groups.js';
+import { wornStreets } from '../geometry/towns/worn-streets.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { rowAlong, seatsOf } from '../motion/towns/place-spots.js';
+import { standingParty } from '../motion/towns/standing-parties.js';
+
+const pavement = [[0, 0], [60, 0], [60, 12], [0, 12]], // prettier-ignore
+  road = { line: [[-10, 20], [70, 20]], width: 14 }, // prettier-ignore
+  isPavement = (x, z) => insidePolygon(pavement, x, z),
+  isRoad = (x, z) => z > 12 && z < 27,
+  built = row => {
+    const faces = new CityFaces(),
+      { items } = placeThings([row], { heightAt: () => 0, random: mulberry32(5) });
+    buildFitting(faces, items[0]);
+    return faces;
+  },
+  heights = faces => Array.from({ length: faces.faces * 4 }, (_, i) => faces.position[i * 3 + 1]);
+
+test('every thing of an avenue is built, stands on the ground and no higher than a shed', () => {
+  for (const kind of [...Object.keys(AVENUE_THINGS), ...Object.keys(STREET_IRON)]) {
+    const ys = heights(built({ kind, x: 3, z: 4, yaw: 0.4, colour: 0xc8102e }));
+    assert.ok(ys.length > 0, kind);
+    assert.ok(ys.every(Number.isFinite), kind);
+    assert.ok(Math.max(...ys) < 7, `${kind} ends at ${Math.max(...ys)}`);
+    assert.ok(Math.min(...ys) > (kind === 'subwayStair' ? -8 : -0.3), `${kind} begins at ${Math.min(...ys)}`);
+  }
+});
+
+test('the ground is open just where the stair goes down', () => {
+  const [ax, az] = [Math.cos(0.7), -Math.sin(0.7)],
+    { points, y, open } = stairHole({ x: 10, z: 5, ax, az, long: 6, wide: 2, down: 3 });
+  assert.equal(y, -3);
+  assert.equal(open, true);
+  assert.ok(insidePolygon(points, 10 + ax * 2.9, 5 + az * 2.9));
+  assert.ok(!insidePolygon(points, 10 + ax * 3.1, 5 + az * 3.1));
+  assert.ok(!insidePolygon(points, 10 - az * 1.1, 5 + ax * 1.1));
+});
+
+test('iron lies whole on its own ground, and none where none is asked for', () => {
+  const kerbs = [[[2, 6], [58, 6]]], // prettier-ignore
+    iron = strewIron({ kerbs, roads: [road], isPavement, isRoad, every: { grating: 9, roadPlate: 20, cellarDoors: 0 }, seed: 3 }),
+    onRoad = ({ kind, isRound }) => kind === 'roadPlate' || kind === 'sprayed' || isRound;
+  assert.ok(iron.some(({ kind }) => kind === 'grating') && iron.some(onRoad));
+  assert.ok(iron.every(({ kind }) => kind !== 'cellarDoors'));
+  for (const row of iron) assert.ok((onRoad(row) ? isRoad : isPavement)(row.x, row.z), JSON.stringify(row));
+  assert.deepEqual(iron, strewIron({ kerbs, roads: [road], isPavement, isRoad, every: { grating: 9, roadPlate: 20, cellarDoors: 0 }, seed: 3 })); // prettier-ignore
+});
+
+test('silt lies along the side a road runs by and no other', () => {
+  const { areas, kerbs, things } = wornStreets({ pavements: [pavement], roads: [road], isPavement, isRoad, seed: 2 });
+  assert.ok(areas.length > 0 && things.length > 0 && kerbs.length > 0);
+  for (const [x, z] of kerbs.flat()) assert.ok(z > 11 && x > -1 && x < 61, `${x}, ${z}`);
+  assert.equal(wornStreets({ pavements: [pavement], roads: [road], isPavement, isRoad, gutter: null }).areas.length, 0);
+});
+
+test('those who sit do several things, those of a party do not all look one way', () => {
+  const { tables } = tableGroups([{ x: 0, z: 0, wide: 9, deep: 12, count: 20 }]),
+    guests = tableGuests(tables, { heightAt: () => 0, taken: 0.8 }),
+    bench = seatsOf(rowAlong({ line: [[0, 0], [12, 0]], at: { phone: 1, chat: 1 } }), { taken: 1, seed: 1 }), // prettier-ignore
+    random = mulberry32(8),
+    crowd = Array.from({ length: 40 }, () => standingParty({ x: 0, z: 0, sight: { x: 0, z: 60, up: 40 } }, { random })),
+    turns = crowd.flat().map(({ yaw }) => Math.cos(yaw)); // 1 to the sight, -1 with the back to it
+  assert.ok(new Set(guests.map(({ at }) => at)).size > 3);
+  assert.ok(tableGuests(tables, { heightAt: () => 0, doing: { read: 1 } }).every(({ at }) => at === 'read'));
+  assert.ok(bench.length > 2 && bench.every(({ at }) => at === 'phone' || at === 'chat'));
+  assert.ok(new Set(crowd.map(party => party.length)).size > 2);
+  assert.ok(turns.filter(turn => turn < 0).length > turns.length * 0.2, 'some have their backs to it');
+});
