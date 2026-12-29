@@ -132,34 +132,34 @@ export const ventHood = definePart(
   },
   (into, own) => {
     const { wide, high, neck, of, color, detail, hood, seam } = own,
-      r = wide / 2,
+      radius = wide / 2,
       hat = Math.min(high * 0.4, wide * 0.45),
-      pipe = r * neck;
+      pipe = radius * neck;
     within(into, of, own, builder => {
       const foot = new Matrix4();
       if (!hood) {
         const lip = Math.min(pipe * 0.06, high * 0.04, 0.024),
           depth = Math.min(high * 0.7, pipe * 2),
           profile = [
-            [r, 0],
-            [r, lip * 2],
+            [radius, 0],
+            [radius, lip * 2],
             [pipe, lip * 3],
             [pipe, lip * 3],
           ];
         // Keep both sides of each raised seam in the same skin, so none of the pipe lies under it.
         if (seam && detail === 0) {
           const pitch = Math.max(0.25, seam),
-            bead = Math.min(lip * 0.5, r - pipe);
+            bead = Math.min(lip * 0.5, radius - pipe);
           if (bead > 0)
             for (let y = pitch; y < high - lip * 2; y += pitch) profile.push([pipe, y - bead], [pipe + bead, y], [pipe, y + bead]);
         }
         profile.push([pipe, high - lip], [pipe, high], [pipe - lip, high], [pipe - lip, high - depth, 0.08], [0, high - depth, 0.02]);
-        turnedAt(builder, foot, profile, { sides: sidesFor(r, detail) }, C(color));
+        turnedAt(builder, foot, profile, { sides: sidesFor(radius, detail) }, C(color));
         return;
       }
       const sides = [16, 10, 6][detail];
       turnedAt(builder, foot, [[pipe * 1.5, 0], [pipe * 1.5, 0.02], [pipe, 0.05], [pipe, high - hat * 0.8]], { sides }, C(color)); // prettier-ignore
-      turnedAt(builder, foot, [[r * 0.94, high - hat], [r, high - hat], [r * 0.7, high - hat * 0.3], [0, high]], { sides }, C(color)); // prettier-ignore
+      turnedAt(builder, foot, [[radius * 0.94, high - hat], [radius, high - hat], [radius * 0.7, high - hat * 0.3], [0, high]], { sides }, C(color)); // prettier-ignore
     });
     const diameter = hood ? wide : pipe * 2;
     return { top: standAt(own, [0, high, 0], diameter, diameter) };

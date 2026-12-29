@@ -6,7 +6,7 @@
 const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
   BROWN = { surface: 'tile', colour: 0x675250, wear: 0.21 },
   GREY = { surface: 'panel', colour: 0x737575, wear: 0.19 },
-  FIN = { surface: 'metal', colour: 0xc4342e, out: 0.72 },
+  FIN = { surface: 'metal', colour: 0xc4342e, out: 0.72, tip: 0.48 },
   WHITE = 0xe9e9e3,
   FRAME = 0x6f736a,
   RED = 0xb2282c,
@@ -33,11 +33,19 @@ const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
 const WEST_WING = [[0.72, -9.6], [0, -9.6], [0, -3.6], [-0.95, -3.6], [-0.95, 0], [15.2, 0], [15.2, -5.3], [15.95, -5.3], [15.95, -10]], // prettier-ignore
   LOWER = [...WEST_WING, [15, -10], [15, -42], [11.4, -42], [11.4, -49.7], [3.2, -49.7], [3.2, -42], [0.58, -42], [0.58, -24.6], [0.72, -24.6]], // prettier-ignore
   UPPER = [...WEST_WING, [14.5, -10], [14.5, -24.6], [0.72, -24.6]], // prettier-ignore
-  SHADES = [
-    { ...FIN, low: 0.92, high: 1.08 },
-    { ...FIN, low: 2.66, high: 2.82 },
-    { ...GREY, low: 2.82, high: 3.59, out: 0.045 },
+  // The projecting lips frame the grey spandrel above the glass. Only the sill itself is red below it.
+  BOX = [
+    { ...FIN, low: 2.6, high: 2.72 },
+    { ...GREY, low: 2.72, high: 3.48, out: 0.085 },
+    { ...FIN, low: 3.48, high: 3.6 },
   ],
+  SHADES = [{ ...FIN, low: 1.04, high: 1.12, out: 0.09, tip: 0 }, ...BOX],
+  // The continuous middle ribbon jogs at the step in the plan. Keep its ends square at the joint.
+  MIDDLE = SHADES.map(band => ({ ...band, tip: 0, storeys: [1] })),
+  GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep: 0.045, metal: 0x777b7a, board: 0x353a3c },
+  YARD = -1.14,
+  STACK = [0.08, -42.78, 0],
+  RAIL = { high: 0.96, colour: 0x919396, hand: 0x828689 },
   TOWER = { wall: BROWN, crown: { high: 1.55, ...BROWN } },
   LETTERS = { color: RED, stroke: 0.2, out: 0.075 },
   NANOTAM = {
@@ -58,13 +66,21 @@ const WEST_WING = [[0.72, -9.6], [0, -9.6], [0, -3.6], [-0.95, -3.6], [-0.95, 0]
     front: { wall: CREAM, windows: null, margin: 0.16, crown: { high: 0.55, ...CREAM } },
     fronts: [
       // West: two red-edged ribbons, a short blind spandrel, then the glazed stair over the porch.
-      { near: [0.58, -33], bands: SHADES.map(band => ({ ...band, storeys: [1] })) },
+      { near: [0.58, -33], bands: MIDDLE },
       { near: [0.58, -33], storeys: [3], windows: RIBBON },
-      { near: [0.72, -17], bands: [...SHADES, { ...GREY, low: 1.08, high: 2.66, out: 0.045, storeys: [0] }] },
+      {
+        near: [0.72, -17],
+        bands: [...BOX.map(band => ({ ...band, storeys: [0] })), ...MIDDLE, ...SHADES.map(band => ({ ...band, storeys: [2] }))],
+      },
       { near: [0.72, -17], storeys: [3, 4], windows: RIBBON },
       { near: [0, -6.6], ...TOWER },
       { near: [0, -6.6], storeys: [3], windows: { ...GLASS, span: 2, panes: [1, 10] } },
-      { near: [7, 0], wall: { surface: 'panel', colour: 0x85796c }, windows: { ...STRIP, width: 11.4, panes: [8, 1] } },
+      {
+        near: [7, 0],
+        wall: { surface: 'panel', colour: 0x85796c },
+        crown: { surface: 'panel', colour: 0x85796c, high: 0.85 },
+        windows: { ...STRIP, width: 11.4, panes: [8, 1] },
+      },
       // The slit on the garden tower goes all the way down. The long windows below the road are exposed here.
       { near: [15.2, -2.6], storeys: [1, 2, 3, 4], windows: STRIP },
       { near: [15.95, -7], ...TOWER },
@@ -86,9 +102,29 @@ const WEST_WING = [[0.72, -9.6], [0, -9.6], [0, -3.6], [-0.95, -3.6], [-0.95, 0]
           y: 3.02,
           places: [[-0.954, -1.03, WEST]],
         },
-        { thing: 'wallName', letters: { ...LETTERS, text: '®', stroke: 0.075, high: 0.24 }, y: 9.95, places: [[-0.954, -0.43, WEST]] },
+        { thing: 'wallName', letters: { ...LETTERS, text: '®', stroke: 0.075, high: 0.24 }, y: 3.66, places: [[-0.954, -0.43, WEST]] },
+        { thing: 'domeCamera', onWall: true, wide: 0.21, drop: 0.15, dome: 0.073, y: 2.48, places: [[-0.63, -3.6, NORTH]] },
         { thing: 'cardReader', y: 1.29, places: [[-0.012, -4.78, WEST]] },
+        { ...GRILLE, wide: 1.12, high: 0.38, y: 2.94, places: [[0.58,-28.08,WEST],[0.58,-26.89,WEST],[0.58,-25.7,WEST]] }, // prettier-ignore
+        { ...GRILLE, wide: 1.45, high: 0.44, y: -0.44, places: [[0.72,-21.7,WEST],[0.72,-20.18,WEST],[0.72,-18.66,WEST]] }, // prettier-ignore
+        { ...GRILLE, wide: 1.32, high: 0.38, y: 2.8, places: [[-0.18,-35.8,WEST],[-0.18,-34.41,WEST]] }, // prettier-ignore
+        { ...GRILLE, metal: 0xb7b4a3, broad: 0.12, gap: 0.07, deep: 0.14, wide: 2.2, high: 3.25, y: -0.07, places: [[1.87, -49.7, NORTH]] },
+        { thing: 'ventHood', hood: false, wide: 1.02, neck: 0.78, high: 17.7, seam: 3, color: 0xc8492f, y: YARD, places: [STACK] },
+        { thing: 'roofUnit', wide: 3.8, deep: 1.65, high: 2.1, fans: 2, color: 0xbdbab0, y: YARD, places: [[1.82, -53.15, WEST]] },
+        { thing: 'roofUnit', wide: 2.9, deep: 2.2, high: 2.45, fans: 3, duct: 1.22, y: YARD, places: [[6.52, -52.12, NORTH]] },
         { thing: 'roofUnit', wide: 1.2, deep: 0.85, high: 0.7, fans: 1, y: 11.4, places: [[9.1, -22, 0]] },
+      ],
+      decks: [
+        // Lift head behind the south parapet, and the tiled service bay against the west end of the lower roof.
+        { ...CREAM, y: 12.92, thick: 1.52, outline: [[6,-6.7],[6,-3.8],[9.55,-3.8],[9.55,-6.7]] }, // prettier-ignore
+        { ...BROWN, y: 4.41, thick: 7.3, outline: [[-0.18,-42],[-0.18,-32.8],[0.58,-32.8],[0.58,-42]], open: [[0.58,-36]] }, // prettier-ignore
+        // The flue rises in the notch between the service bay and the low louvred plant house.
+        { ...CREAM, y: 3.85, thick: 6.7, rail: RAIL,
+          outline: [[0.67,-49.7],[0.67,-43.55],[1.16,-43.55],[1.16,-42],[3.2,-42],[3.2,-49.7]],
+          open: [[2,-42],[3.2,-46]] }, // prettier-ignore
+        { ...CREAM, y: YARD, thick: 3, parapet: { ...CREAM, high: 1.55, thick: 0.23 },
+          outline: [[0.67,-49.7],[9.1,-49.7],[9.1,-55.65],[0.67,-55.65]],
+          open: [[6,-49.7]] }, // prettier-ignore
       ],
       flights: [
         {
@@ -103,6 +139,7 @@ const WEST_WING = [[0.72, -9.6], [0, -9.6], [0, -3.6], [-0.95, -3.6], [-0.95, 0]
         },
       ],
       aprons: [
+        { outline: [[-1.05,-44.3],[-1.05,-41.75],[1.16,-41.75],[1.16,-44.3]], y: YARD, surface: 'concrete', colour: 0xaba897 }, // prettier-ignore
         {
           outline: [
             [-3.82, -9.25],

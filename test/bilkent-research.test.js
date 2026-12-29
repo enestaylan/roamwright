@@ -7,6 +7,8 @@ import { closedPlans } from '../examples/bilkent/bodies.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { groundAround, layAround } from '../geometry/premises/around-house.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 import { standClosedHouses } from '../rendering/premises/closed-houses.js';
 
 test('the west steps of NANOTAM and the north steps of UNAM lead to the closed doors marked on the campus', () => {
@@ -38,6 +40,31 @@ test('the west steps of NANOTAM and the north steps of UNAM lead to the closed d
   }
 });
 
+test('the flue stands on its apron clear of the plant house, with equipment inside the walled yard', () => {
+  const plan = RESEARCH.nanotam,
+    { around, at, turn, y } = plan,
+    { solids, things } = layAround(readBuilding(plan), around),
+    { grades } = groundAround(plan, around),
+    stack = things.find(row => row.thing === 'ventHood' && !row.hood),
+    [[x, z]] = stack.places;
+  assert.ok(stack.y + stack.high > 15);
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * Math.PI) / 6,
+      u = x + (Math.cos(angle) * stack.wide) / 2,
+      v = z + (Math.sin(angle) * stack.wide) / 2,
+      east = at[0] + u * Math.cos(turn) + v * Math.sin(turn),
+      south = at[1] - u * Math.sin(turn) + v * Math.cos(turn);
+    assert.ok(grades.some(grade => grade.y === y + stack.y && insidePolygon(grade.points, east, south)));
+    assert.ok(!insidePolygon(plan.outline, u, v));
+    assert.ok(!solids.some(solid => solid.y1 > stack.y && insidePolygon(solid.points, u, v)));
+  }
+  const plant = things.filter(row => row.thing === 'roofUnit' && row.y < 0);
+  assert.equal(plant.length, 2);
+  for (const unit of plant)
+    for (const [east, south] of unit.places)
+      assert.ok(solids.some(solid => solid.floor && solid.y1 === unit.y && insidePolygon(solid.points, east, south)));
+});
+
 test('both centres draw their facades, signs and roof fittings without rooms', async () => {
   const material = new THREE.MeshBasicMaterial(),
     kit = { outside: material, painted: material, inside: new Proxy({}, { get: () => material }), turns: { join: () => async () => {} } },
@@ -50,6 +77,7 @@ test('both centres draw their facades, signs and roof fittings without rooms', a
     const outside = row.group.getObjectByName('around ' + name),
       bounds = new THREE.Box3().setFromObject(outside);
     assert.ok(bounds.max.y > 24 && Number.isFinite(bounds.max.y), name);
+    if (name === RESEARCH.nanotam.name) assert.ok(Math.abs(bounds.max.y - 30.76) < 0.01);
   }
   assert.equal(row.group.children.filter(child => child.name.startsWith('door ')).length, 2);
   row.dispose();

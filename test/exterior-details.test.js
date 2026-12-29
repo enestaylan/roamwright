@@ -48,10 +48,10 @@ test('a wall dome turns with its wall and the louvres sit in front of it at ever
     assert.ok(near(head.foot.at.elements[12], 1 + room.deep));
     assert.ok(near(head.foot.at.elements[13], 3));
     for (const thing of ['slatScreen', 'slatPanel']) {
-      const iron = new GB(),
+      const metal = new GB(),
         cloth = new GB();
-      buildThing({ iron, cloth }, thing, { detail, wide: 2, high: 1.3, broad: 0.14, deep: 0.04, lying: true, metal: 0xb3b7b9 });
-      const { position } = iron.parts(false);
+      buildThing({ metal, cloth }, thing, { detail, wide: 2, high: 1.3, broad: 0.14, deep: 0.04, lying: true, metal: 0xb3b7b9 });
+      const { position } = metal.parts(false);
       assert.ok(position.length);
       assert.equal(cloth.drawn > 0, thing === 'slatPanel');
       for (let i = 0; i < position.length; i += 3) {
