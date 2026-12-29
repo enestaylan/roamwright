@@ -33,12 +33,13 @@ const FREE = 32000,
  * How a garment lies near a place.
  * @param {{ at: Float64Array, base: Float64Array, normal: Float64Array }} made The garment on its wearer (garment-fit.js).
  * @param {number} fem 0 for a man's body, 1 for a woman's.
+ * @param {number} [from=1] The height over which it is asked for, metres.
  * @returns {(place: number[]) => { middle: number[], faces: number[], base: number[] }} For a place, metres: the middle of the garment's points
  *   there, which way it faces, and where on the sculpted body that is.
  */
-export function clothAbout({ at, base, normal }, fem) {
+export function clothAbout({ at, base, normal }, fem, from = 1) {
   const near = [];
-  for (let i = 0; i < base.length; i += 3) if (base[i + 1] > 1 && armShare(base[i], base[i + 1], fem) < 0.6) near.push(i);
+  for (let i = 0; i < base.length; i += 3) if (base[i + 1] > from && armShare(base[i], base[i + 1], fem) < 0.6) near.push(i);
   return p => {
     const sum = new Float64Array(9);
     let all = 0;

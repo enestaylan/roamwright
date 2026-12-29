@@ -337,7 +337,7 @@ export async function createWorld(options = {}) {
     if (makes.grass && land.cover)
       world.grass = makes.grass({
         ...{ parent: worldGroup, camera, seed, waterLevel: land.seaLevel, wind: world.sky?.wind },
-        ...{ cover: land.cover, groundAt: land.groundAt, openAt: offRoads(roads, ROAD_WIDTH) },
+        ...{ cover: land.cover, groundAt: land.groundAt, openAt: land.growsAt ?? offRoads(roads, ROAD_WIDTH) },
         ...(isWhole && { reach: GRASS_WHOLE }),
       });
     if (makes.people) {
@@ -529,7 +529,7 @@ export async function createWorld(options = {}) {
       homes,
       seaLevel: land.seaLevel,
     });
-    undo.push(soundFromFirstTouch(world.sound, host));
+    undo.push(soundFromFirstTouch(world.sound, host, { after: firstPicture }));
   }
   function makePage() {
     const { spaces, visitor, land, homes, sky, quality, sound, films, views } = world,

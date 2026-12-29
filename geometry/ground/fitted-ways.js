@@ -20,10 +20,12 @@
  * @need a path from every door to the next way, and steps as broad as the place between two lawns
  * @module
  */
-import { insidePolygon, stretchCrossing } from '../../math/plane/polygon.js';
+import { insidePolygon, polygonArea, stretchCrossing } from '../../math/plane/polygon.js';
+import { hullOf } from '../../math/plane/taut-line.js';
 
 const STRIDE = 0.4, // metres one goes at a time over what is laid before a door
   JOINED = 0.6, // metres at which two points of ways are one (`gradeWays`)
+  MEETS = 0.35, // metres at which the ends of two flights are one place
   SILL = 0.8, // metres from a door within which a wall is its own
   OFF = 0.05; // metres off a wall at which a line may begin
 
@@ -203,7 +205,7 @@ export const landingsOf = (flights, { long = 0.8, spare = 0.3, blend = 2.5, cell
       [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run],
       half = width / 2 + spare + cell * 0.7,
       reach = long + cell,
-      under = Math.min(cell * 0.7, run / 2), // it begins under the flight, which hides it
+      under = Math.min(cell * Math.SQRT2, run / 2), // it begins under the flight, which hides it: a whole square across, or a point held there dips the edge
       landing = ([x, z], way, y) => ({
         ...{ y, blend, firm: true },
         points: [[-under, -half], [-under, half], [reach, half], [reach, -half]].map(([out, side]) => [x + ux * way * out - uz * side, z + uz * way * out + ux * side]), // prettier-ignore
@@ -214,6 +216,51 @@ export const landingsOf = (flights, { long = 0.8, spare = 0.3, blend = 2.5, cell
       { line: [[from[0], y0, from[1]], [to[0], y1, to[1]]], width, blend }, // prettier-ignore
     ];
   });
+
+// The two edges of a flight, each with the way out of it.
+const endsOf = ({ from, to, width, y0, y1 }) => {
+  const run = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
+    [ux, uz] = [(to[0] - from[0]) / run, (to[1] - from[1]) / run];
+  return [
+    { at: from, y: y0, out: [-ux, -uz], width },
+    { at: to, y: y1, out: [ux, uz], width },
+  ];
+};
+// A point of such an edge: `share` of the width from its middle, `far` metres before it.
+const pointOf = ({ at: [x, z], out: [ox, oz], width }, share, far) => [
+  x - oz * width * share + ox * far,
+  z + ox * width * share + oz * far,
+];
+
+/**
+ * Landings of stone where the land cannot make one: between two flights that meet at an angle, whose edges leave a wedge open, and before an end that the ground
+ * misses because it falls more steeply there than its points lie close. Each is as broad as its flight and exactly as high as that end.
+ *
+ * @param {{ from: number[], to: number[], width: number, y0: number, y1: number }[]} flights As `layGround` takes them.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground as it is drawn, landings worked in (`landingsOf`).
+ * @param {number} [o.long=1] Metres from an end to the edge of its slab. @param {number} [o.off=0.05] Metres by which the ground may miss an end before it is given one.
+ * @returns {{ points: number[][], y: number }[]} Areas for `layGround`; say what they are of. They belong before the roads, which then run over them.
+ */
+export function landingSlabs(flights, { heightAt, long = 1, off = 0.05 }) {
+  const ends = flights.flatMap(endsOf),
+    met = new Set(),
+    slabs = [];
+  ends.forEach((end, i) => {
+    for (let j = i + 1; j < ends.length; j++) {
+      const other = ends[j];
+      if (Math.hypot(end.at[0] - other.at[0], end.at[1] - other.at[1]) > MEETS || Math.abs(end.y - other.y) > MEETS / 2) continue;
+      met.add(i).add(j);
+      const points = hullOf([end, other].flatMap(edge => [pointOf(edge, -0.5, 0), pointOf(edge, 0.5, 0)]));
+      if (points.length > 2 && Math.abs(polygonArea(points)) > 0.02) slabs.push({ points, y: end.y });
+    }
+  });
+  ends.forEach((end, i) => {
+    if (met.has(i) || ![-0.4, 0, 0.4].some(share => Math.abs(heightAt(...pointOf(end, share, 0.15)) - end.y) > off)) return;
+    slabs.push({ points: [pointOf(end, -0.5, 0), pointOf(end, -0.5, long), pointOf(end, 0.5, long), pointOf(end, 0.5, 0)], y: end.y });
+  });
+  return slabs;
+}
 
 const downhill = flight => (flight.y1 > flight.y0 ? { ...flight, from: flight.to, to: flight.from, y0: flight.y1, y1: flight.y0 } : flight);
 

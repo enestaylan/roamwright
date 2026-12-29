@@ -8,8 +8,9 @@
 import { FRONT_STEPS, ROOM, skyShare } from '../builder/city-surface.js';
 import { ROOM_MOST } from './city-window.js';
 
-const OFFICE = 128, // added to the seed of a front behind which people work
-  PIERS = 64, // and of one whose piers run up past every storey, the wall between them lying back
+/** Added to the seed of a front behind which people work. */
+export const OFFICE_FRONT = 128;
+const PIERS = 64, // and of one whose piers run up past every storey, the wall between them lying back
   STEP = ROOM_MOST / 255; // metres: how finely a corner tells a room's size
 
 /** How much darker than its frame the solid panels of a curtain wall are. */
@@ -68,7 +69,7 @@ const sharesOf = ({ front, window }, dress) => [
 const numberOf = ({ front, uses }, dress, side) =>
   ((dress.seed + (front === 'curtain' ? 0 : side * 29)) & (PIERS - 1)) +
   (front === 'frame' ? PIERS : 0) +
-  (uses[0] === 'office' || uses[0] === 'works' ? OFFICE : 0);
+  (uses[0] === 'office' || uses[0] === 'works' ? OFFICE_FRONT : 0);
 
 /**
  * What {@link addRoomGrid} is told of a whole front of a house, from its foot to its top.
