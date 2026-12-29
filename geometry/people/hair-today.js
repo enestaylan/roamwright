@@ -96,14 +96,14 @@ const CUT = {
     { from: 74, to: -22, least: 0.8, sides: 5, bend: 1.5, behind: 22, topBehind: 4 },
   ),
   crew: barbered(
-    { ...short, ...CAP, like: 'cropped', long: (_x, _y, z) => 11 + 5 * sstep(-20, 70, z), lift: 0.3, full: 5 },
+    { ...short, ...CAP, like: 'cropped', long: (_x, _y, z) => 11 + 5 * sstep(-20, 70, z), lift: 0.3, full: 5, segments: 2 },
     { from: 66, to: -48, least: 1.8, sides: 6.5, bend: 0.8, behind: 14, topBehind: 0 },
   ),
   // parted at the side and combed over, short behind
   combed: barbered(
     {
       ...{ ...parted, whorl: undefined, offEars: true, like: 'parted', long: (_x, y) => 40 + 26 * sstep(30, 80, y), lift: 0.24, bend: 0.4 },
-      ...{ full: 9, roots: 4.6, wide: 1.6, segments: 5 },
+      ...{ full: 9, roots: 4.7, wide: 1.6, segments: 4 },
     },
     { from: 66, to: -46, least: 1.6, sides: 9, bend: 0.8, behind: 10, topBehind: 0 },
   ),
