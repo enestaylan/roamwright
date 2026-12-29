@@ -52,6 +52,7 @@
     "rendering",
     "runtime",
     "tools",
+    "!tools/flicker-flight.mjs",
     "!tools/**/*.test.*",
     "examples",
     "!examples/*/AGENTS.md",
