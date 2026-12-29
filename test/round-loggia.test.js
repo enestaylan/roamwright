@@ -76,3 +76,20 @@ test('steps bend along the share of the round they are told', () => {
   assert.deepEqual(flight.from, roundPoint(round, 6, 0.75));
   assert.deepEqual([flight.steps, flight.colour, flight.y1], [5, 0x5a5754, 0.8]);
 });
+
+test('its roof climbs from its brims to a ridge, level under it, and its columns may be square', () => {
+  const round = { at: [0, 0], from: 0, sweep: Math.PI / 2, pieces: 6 },
+    told = {
+      roof: { inner: 6, outer: 16, under: 3, thick: 0.3, slope: 0.4 },
+      columns: [{ radius: 15, many: 4, broad: 0.4, round: false }],
+    },
+    { porches } = roundLoggia(round, told),
+    roofs = porches.filter(({ climb }) => climb);
+  assert.equal(roofs.length, 12, 'two slopes to each piece');
+  for (const { climb, under } of roofs) {
+    assert.equal(under, 3);
+    near(Math.hypot(...climb.to), 11 * Math.cos(Math.PI / 24), 0.01, 'the ridge is in the middle');
+    near(climb.high, 5 * 0.4, 0.05, 'metres up');
+  }
+  assert.ok(porches.some(({ piers }) => piers && piers.round === false));
+});

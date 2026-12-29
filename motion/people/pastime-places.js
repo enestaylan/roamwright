@@ -44,6 +44,8 @@ export const HANDS = {
   knees: { lap: { left: { place: [0.27, 0.2, 0.55], held: 'rests' }, right: { place: [0.25, 0.22, 0.57], held: 'rests' } } },
   knee: { lap: { left: { place: [0.27, 0.2, 0.52], held: 'rests' }, right: { place: [0.1, 0.55, 0.6], held: 'rests' } } },
   back: { lap: { left: { place: [0.27, 0.085, -0.1], held: 'props' }, right: { place: [0.29, 0.085, -0.06], held: 'props' } } },
+  raised: { lap: { left: { trunk: [0.06, 1.98, 0.1], held: 'facing' }, right: { trunk: [0.06, 1.98, 0.1], held: 'facing' } } },
+  shins: { lap: { left: { place: [0.1, 0.2, 0.86], held: 'rests' }, right: { place: [0.1, 0.2, 0.86], held: 'rests' } } },
   behind: {
     lie: { left: behindHead, right: behindHead },
     prone: null,
@@ -158,6 +160,14 @@ export const HANDS = {
       ...{ left: { trunk: [0.34, 1.306, 0.322], held: 'neck', grasp: 'neck' }, next: { hand: 'left', trunk: [0.42, 1.336, 0.332] } },
       ...{ right: { trunk: [0.12, 1.15, 0.315], held: 'strings' }, looks: [-0.2, 1.2, 0.4], lean: 0.05 },
       thing: { kind: 'guitar', trunk: [0, 1.16, 0.235], tilt: 0 },
+    },
+  },
+  // asleep, the head on the arms
+  doze: {
+    table: {
+      left: { place: [-0.13, 0.775, 0.5], held: 'flat' },
+      right: { place: [-0.09, 0.79, 0.44], held: 'flat' },
+      ...{ lean: 0.72, looksAt: [0.04, 0.72, 0.5] },
     },
   },
   listen: {

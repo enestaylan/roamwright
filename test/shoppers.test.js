@@ -5,6 +5,7 @@ import { shopArcade } from '../geometry/premises/shop-arcade.js';
 import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { PASTIMES } from '../motion/people/pastimes.js';
 import { createFootSteps } from '../motion/towns/foot-steps.js';
+import { houseMovers } from '../motion/towns/house-movers.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { alongShelf } from '../motion/towns/place-settling.js';
@@ -99,6 +100,26 @@ test('a trolley stands along the shelf, away from a friend', () => {
   assert.equal(one.beside, -1);
   assert.ok(one.z < -0.1);
   assert.ok(Math.sin(alongShelf(shelf, 0.2, { x: 0.8, z: 0 }).yaw) < -0.99, 'a friend on that side turns it round');
+});
+
+test('the furnished market has both shoppers and staff under the lights of its rooms', () => {
+  const movers = houseMovers({ plan: market, rows, hour: 12, seed: 4 });
+  assert.equal(movers.length, 2);
+  assert.ok(movers.every(mover => mover.inRooms));
+  assert.equal(movers[1].figures.length, options.posts.length);
+  assert.ok(options.manners.carries.push > 0);
+  assert.ok(Math.abs(options.manners.together.reduce((a, b) => a + b, 0) - 1) < 1e-6);
+});
+
+test('a short visit to a shelf and a long stay at a counter share the same floor', () => {
+  const [floor] = peopleIndoors(building, [
+    ...rows,
+    { room: 'hall', does: 'wait', rest: 'talk', spots: [[4, 17, 0]], many: 1, minutes: [15, 25] },
+  ]);
+  const counter = floor.stays.find(({ rest }) => rest === 'talk');
+  assert.equal(counter.busy, 1 / 20);
+  assert.ok(floor.stays.some(({ rest, busy }) => rest === 'wait' && busy > counter.busy));
+  assert.ok(floor.manners.together.every(Number.isFinite));
 });
 
 test('each counter and till has somebody of its trade behind it', () => {

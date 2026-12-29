@@ -21,7 +21,9 @@ import { leadGaze, lookAtGoods, lookBeside } from './street-gaze.js';
 export const KEPT = new Set(['push', 'basket', 'carry']);
 
 /** The ways to stay somewhere on one's feet. */
-export const STANDING = new Set(['talk', 'wait', 'phone']);
+export const STANDING = new Set(['talk', 'wait', 'phone', 'look', 'paint', 'make', 'run']);
+
+const RUNS = [2, 3.1]; // metres a second of one who runs on a belt
 
 /**
  * Where one stands to come to rest on a spot.
@@ -52,6 +54,15 @@ export function alongShelf({ x, z, yaw, reach: [right, left] = [1, 1], ...spot }
     ...{ ...spot, x: x - Math.sin(yaw) * PUSHED_BY, z: z - Math.cos(yaw) * PUSHED_BY },
     ...{ yaw: yaw - (side * Math.PI) / 2, beside: side },
   };
+}
+
+// The hands of one who paints or makes something: strokes, and a pause now and then to look at it.
+function workOn(figure, as, now, own, dt) {
+  const share = Math.sin(now * 0.31 + own) > 0.62 ? 0.25 : 1,
+    play = (figure.play ??= { as, share: 0, beat: 0 });
+  play.as = as;
+  play.share += clamp(share - play.share, -dt, dt);
+  play.beat = 0.5 + 0.5 * Math.sin(now * (as === 'paint' ? 2.1 : 3.4) + own);
 }
 
 /**
@@ -97,10 +108,10 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
   function restAt(member, rest) {
     const { spot } = member,
       figure = figures[member.n];
-    figure.role = rest;
+    figure.role = rest === 'run' ? 'walk' : rest === 'look' ? 'wait' : rest === 'paint' || rest === 'make' ? 'talk' : rest;
     figure.perch = spot.perch ?? 0;
     figure.table = spot.table ?? 0;
-    if (STANDING.has(rest)) return;
+    if (STANDING.has(rest) && rest !== 'run') return;
     figure.ax = spot.x;
     figure.az = spot.z;
     figure.ground = spot.y ?? heightAt(spot.x, spot.z);
@@ -142,13 +153,21 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       { at: own } = member.spot,
       at = own ?? party.at.told.at ?? {},
       table = figure.table > 0;
-    figure.speed = 0;
+    // on a belt that runs back under them one stays where one is
+    figure.speed = rest === 'run' ? lerp(...RUNS, (member.n * 0.618034) % 1) : 0;
+    if (rest === 'run') {
+      figure.travel += figure.speed * dt;
+      leadGaze(figure.gaze, 0, 0, 0, dt);
+      return;
+    }
+    const works = party.at.told.works ?? (rest === 'paint' || rest === 'make' ? rest : null);
+    if (works) workOn(figure, works, now, member.n * 2.399, dt);
     if (STANDING.has(rest)) {
-      figure.role = rest;
+      figure.role = works ? 'talk' : rest === 'look' ? 'wait' : rest;
       const isKept = KEPT.has(member.carries);
-      if (isKept || !Object.keys(at).length) {
+      if (works || rest !== 'wait' || isKept || !party.at.told.at) {
         const { beside = 0 } = member.spot;
-        figure.at = member.carries;
+        figure.at = works ? '' : (member.carries ?? '');
         if (beside) leadGaze(figure.gaze, 0.9, beside * ALONG_SHELF, 0.12, dt);
         else if (isKept) lookAtGoods(figure.gaze, now, member.n * 3, dt);
         else leadGaze(figure.gaze, 0, 0, 0, dt);

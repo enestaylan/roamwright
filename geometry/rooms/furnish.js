@@ -157,7 +157,7 @@ const barred = (room, x, z) =>
  *   is higher than its shelf.
  * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
- * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that
+ * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }` (`isStation` where one stands, runs or lies: a running belt, a mat), `y` the height of the seat and `board` that
  *   of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
  */
 export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, holds, ...options } = {}, list) {
@@ -271,16 +271,22 @@ function fillShelves(room, joints, holds, seed, list) {
 const ONE_SEAT = 0.12;
 
 // Where people sit on a thing: at every joint of its parts called `seat` or `seats`, and on top of what is its `seat` and has no such joint, as a stool's; with
-// the height of the board to write on, where it has one.
+// the height of the board to write on, where it has one; and at one called `station` or `stations` where they are at it who do not sit.
 function seatsOf(joints, thing) {
   const sat = [joints.seat ?? []].flat().map(part => (part.seat || part.seats ? part : { seat: part.top })),
     parts = [...Object.entries(joints).flatMap(([name, part]) => (name === 'seat' ? [] : part)), ...sat],
     board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0;
-  return parts
+  const noted = ({ at: { elements: e } }, more) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board, ...more }),
+    stations = parts
+      .flatMap(part => [part?.station, ...(part?.stations ?? [])])
+      .filter(station => station?.at)
+      .map(station => noted(station, { isStation: true }));
+  const seated = parts
     .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
     .filter(seat => seat?.at)
-    .map(({ at: { elements: e } }) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board }))
+    .map(seat => noted(seat))
     .filter(({ x, y, z }, i, all) => !all.slice(i + 1).some(other => Math.hypot(other.x - x, other.y - y, other.z - z) < ONE_SEAT));
+  return [...seated, ...stations];
 }
 
 /**
