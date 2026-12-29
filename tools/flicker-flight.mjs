@@ -1,6 +1,6 @@
 /**
  * Finds what flickers in the picture of a world's page: at each look it holds the page still, moves the eye by a millimetre a frame and counts the dots that change back
- * and forth, as two faces in one plane do, a shadow that shimmers, or a grating that crawls. What only moves with the eye changes one way and is not counted.
+ * and forth, as two faces in one plane do, a shadow that shimmers, or a grating that crawls. What only slides past with the eye comes and goes over several frames and is not counted.
  *
  *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--steps=14] [--step=0.001] [--wait=5]
  *
@@ -100,7 +100,7 @@ function measure({ steps, step }) {
     size = wide * high,
     draw = () => (picture ? picture.draw(1 / 60) : renderer.render(scene, camera)),
     pixels = new Uint8Array(size * 4),
-    [first, last, sum] = [new Float32Array(size), new Float32Array(size), new Float32Array(size)],
+    [last, came, sum] = [new Float32Array(size), new Float32Array(size), new Float32Array(size)], // `came`: by how much a dot changed in the frame before
     { x, y, z } = camera.position,
     side = [camera.matrixWorld.elements[0], camera.matrixWorld.elements[2]],
     ahead = [camera.matrixWorld.elements[8], camera.matrixWorld.elements[10]];
@@ -115,8 +115,10 @@ function measure({ steps, step }) {
     gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     for (let p = 0; p < size; p++) {
       const light = pixels[p * 4] * 0.3 + pixels[p * 4 + 1] * 0.59 + pixels[p * 4 + 2] * 0.11;
-      if (i === 0) first[p] = light;
-      else sum[p] += Math.abs(light - last[p]);
+      const goes = i === 0 ? 0 : light - last[p];
+      // what turns round from one frame to the next flickers; print or a joint that slides past the dot comes and goes over several
+      if (goes * came[p] < 0) sum[p] += Math.min(Math.abs(goes), Math.abs(came[p]));
+      came[p] = goes;
       last[p] = light;
     }
     if (i === 0) still = pixels.slice();
@@ -125,17 +127,16 @@ function measure({ steps, step }) {
   camera.updateMatrixWorld();
   // blocks of 16 dots a side in which many go back and forth, those next to each other as one place
   const SIDE = 16,
-    LOUD = 60, // of 255, all its ways there and back taken together: what the smoothing of a picture leaves is under it
+    LOUD = 60, // of 255, all its turns taken together: what the smoothing of a picture leaves is under it
     MANY = 14,
     [columns, rows] = [Math.ceil(wide / SIDE), Math.ceil(high / SIDE)],
     [dots, loud] = [new Uint16Array(columns * rows), new Float32Array(columns * rows)];
   let all = 0;
   for (let p = 0; p < size; p++) {
-    const back = sum[p] - Math.abs(last[p] - first[p]);
-    if (back < LOUD) continue;
+    if (sum[p] < LOUD) continue;
     const block = Math.floor(Math.floor(p / wide) / SIDE) * columns + Math.floor((p % wide) / SIDE);
     dots[block]++;
-    loud[block] += back;
+    loud[block] += sum[p];
     all++;
     still[p * 4] = 255;
     still[p * 4 + 1] = still[p * 4 + 2] = 0;

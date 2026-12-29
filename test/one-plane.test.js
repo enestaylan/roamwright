@@ -55,6 +55,25 @@ const tableAt = x => ({ things: [{ thing: 'highTable', places: [[x, 3]] }] }),
     storeys: [{ height: 3, rooms: { cut: 'x', at: [4, 8], parts: [2, 6, 10].map((x, i) => ({ name: `room ${i}`, ...tableAt(x), doors: [{ at: [x, 0], name: `door ${i}` }] })) } }],
   }; // prettier-ignore
 
+test('of things set down in a room only what touches another is held against it, and nothing that lies over another is missed', () => {
+  const [chair, table] = [{ name: 'chair' }, { name: 'table' }],
+    pairsOf = left =>
+      found(
+        [
+          { name: 'floor', position: flat(0, [0, 0, 4, 4]), look: 0x888888 },
+          { name: 'its seat', position: flat(0.5, [1, 1, 1.4, 1.4]), look: 0xff0000, group: chair },
+          { name: 'its cushion', position: flat(0.5, [1, 1, 1.4, 1.4]), look: 0x00ff00, group: chair },
+          { name: 'its foot', position: flat(0, [1, 1, 1.1, 1.1]), look: 0xff0000, group: chair },
+          { name: 'the top', position: flat(0.5, [left, 1, left + 1, 2]), look: 0x0000ff, group: table },
+        ],
+        { reach: 20 },
+      )
+        .map(({ bodies }) => bodies.toSorted().join())
+        .toSorted();
+  assert.deepEqual(pairsOf(2.5), ['floor,its foot'], 'a thing is not held against itself, and the table stands away');
+  assert.deepEqual(pairsOf(1.2), ['floor,its foot', 'its cushion,the top', 'its seat,the top'], 'pushed into the table both are found');
+});
+
 test('a building looked at in parts is looked at whole', () => {
   const whole = flickersOf(PLAN, { isNew: rememberTogether().isNew }),
     { isNew } = rememberTogether(),

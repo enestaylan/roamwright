@@ -28,6 +28,7 @@ const NAMES = Object.keys(SURFACE),
   WITHIN = 35, // metres from which a thing in a room is seen at the most
   WITHOUT = 110, // and the outside of a house
   THINGS_WITHIN = 25, // and what a thing is made of
+  SEEDS = [1, 2, 3], // the drawings of a thing that are looked at, of those a seed makes of it
   CELLS = 6, // of a building that one part of the work furnishes
   WORDS = 2 ** 17; // that workers remember together at the most
 
@@ -128,7 +129,7 @@ export function rememberTogether(buffer = new SharedArrayBuffer(WORDS * 8)) {
 }
 
 /**
- * Things by themselves, each in every way it was set down (`marks` of `fitRoom`).
+ * Things by themselves, each in every way it was set down (`marks` of `fitRoom`), and where a seed draws it, in three drawings.
  *
  * @param {{ name: string, told: object }[]} marks
  * @param {{ list?: object, isNew?: (word: string) => boolean }} [o] The world's own kinds of things; whether one was not seen before (`rememberTogether`).
@@ -139,15 +140,18 @@ export function* lotsOfThings(marks, { list, isNew = rememberTogether().isNew } 
   for (const { name, told: words } of marks) {
     const key = `${name} ${JSON.stringify({ ...words, seed: 0 })}`;
     if (!isNew(key)) continue;
-    const room = startRoom(name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
-    gatherStock(room.B);
-    try {
-      furnish(room, name, { ...words, bars: false }, list);
-    } catch {
-      continue; // told in a way that another gives, as what it stands on
+    // always the same drawings of it: which room comes first is chance where several work beside each other
+    for (const seed of words.seed === undefined ? [undefined] : SEEDS) {
+      const room = startRoom(name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
+      gatherStock(room.B);
+      try {
+        furnish(room, name, { ...words, seed, bars: false }, list);
+      } catch {
+        break; // told in a way that another gives, as what it stands on
+      }
+      const bodies = Object.entries(room.B).flatMap(([stuff, builder]) => (builder.count ? bodiesOfBuilder(builder, name, stuff) : []));
+      yield { reach: THINGS_WITHIN, bodies, isAlone: true };
     }
-    const bodies = Object.entries(room.B).flatMap(([stuff, builder]) => (builder.count ? bodiesOfBuilder(builder, name, stuff) : []));
-    yield { reach: THINGS_WITHIN, bodies, isAlone: true, words };
   }
 }
 const asGlass = body => ({ ...body, stuff: 'clear' });
@@ -387,7 +391,7 @@ async function main(args) {
       tell,
     });
   console.log(
-    `\n${all.reduce((sum, { pairs }) => sum + pairs.length, 0)} pairs in ${all.length} buildings, ${((performance.now() - began) / 1000).toFixed(1)} s`,
+    `\n${all.reduce((sum, { pairs }) => sum + pairs.length, 0)} pairs in ${all.length} buildings, ${((performance.now() - began) / 1000).toFixed(1)} s, ${(process.cpuUsage().user / 1e6).toFixed(0)} s of all cores`,
   );
   if (word('--json')) await writeFile(word('--json'), JSON.stringify(all));
 }
