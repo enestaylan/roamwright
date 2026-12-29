@@ -106,32 +106,34 @@ export const plantWall = definePart(
 // A leaf, seen from before: bent along its length and vaulted across it, dark where it comes out of the others, light at its tip; light runs over it as over one
 // skin. It faces out and a little up, as what the light falls on.
 function leaf(builder, spine, outline, across, half, tone) {
-  const rows = spine.map((point, i) => {
-    const [before, after] = [spine[Math.max(0, i - 1)], spine[Math.min(spine.length - 1, i + 1)]],
-      rise = after.map((value, k) => value - before[k]),
-      facing = [
-        across[1] * rise[2] - across[2] * rise[1],
-        across[2] * rise[0] - across[0] * rise[2],
-        across[0] * rise[1] - across[1] * rise[0],
-      ],
-      turned = facing[2] < 0 ? -1 : 1,
-      long = Math.hypot(...facing) || 1,
-      out = facing.map(value => (value * turned) / long),
-      [share, breadth] = outline[i],
+  // A blade can turn back on itself at its crest. The two visible sides meet there, so do not smooth a normal through that fold.
+  const strips = spine.slice(1).map((end, i) => {
+    const [x, y, z] = end.map((value, k) => value - spine[i][k]),
+      face = [-across[2] * y, across[2] * x - across[0] * z, across[0] * y],
+      front = face[2] > 0 || (face[2] === 0 && face[1] >= 0),
+      length = Math.hypot(...face) || 1;
+    return { front, out: face.map(value => (front ? value : -value) / length) };
+  });
+  const row = (i, out) => {
+    const [share, breadth] = outline[i],
       shade = dim(tone, 0.42 + 0.78 * Math.sqrt(share));
     return [-1, 1].map(side => {
       const lean = out.map((value, k) => value + [0, 0.35, 0.5][k] + side * across[k] * VAULT),
         size = Math.hypot(...lean);
-      return { at: point.map((value, k) => value + side * across[k] * half * breadth), normal: lean.map(value => value / size), shade };
+      return { at: spine[i].map((value, k) => value + side * across[k] * half * breadth), normal: lean.map(value => value / size), shade };
     });
-  });
+  };
   const corner = ({ at, normal, shade }) => builder.raw(...at, ...normal, ...shade);
-  for (let i = 0; i + 1 < rows.length; i++) {
-    const [[a, b], [d, c]] = [rows[i], rows[i + 1]],
-      [ab, ac] = [b, c].map(({ at }) => at.map((value, k) => value - a.at[k])),
-      isFront = ab[0] * ac[1] - ab[1] * ac[0] > 0;
-    // nobody comes behind it: one face each, wound the way it looks
-    for (const point of isFront ? [a, b, c] : [a, c, b]) corner(point);
-    if (outline[i + 1][1]) for (const point of isFront ? [a, c, d] : [a, d, c]) corner(point);
+  let shared;
+  for (let i = 0; i < strips.length; i++) {
+    const { front, out } = strips[i],
+      next = strips[i + 1],
+      smooth = next?.front === front && out[0] * next.out[0] + out[1] * next.out[1] + out[2] * next.out[2] > 0,
+      [a, b] = shared ?? row(i, out),
+      end = row(i + 1, smooth ? out.map((value, k) => (value + next.out[k]) / 2) : out),
+      [d, c] = end;
+    shared = smooth ? end : null;
+    for (const point of front ? [a, b, c] : [a, c, b]) corner(point);
+    if (outline[i + 1][1]) for (const point of front ? [a, c, d] : [a, d, c]) corner(point);
   }
 }

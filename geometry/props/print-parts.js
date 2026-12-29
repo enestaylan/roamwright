@@ -239,7 +239,8 @@ export const widePrinter = definePart(
   (into, own) => {
     const { wide, high, body, trim, sheet, seed, detail } = own,
       ease = { ease: detail ? 0 : 0.016 },
-      low = high - 0.3;
+      low = high - 0.3,
+      hanging = Math.min(sheet, low + 0.08); // the slot is 0.09 m above the case bottom, the paper clears the floor
     within(into, 'polished', own, builder => {
       const { casing } = metalBench(builder, own, body),
         light = metalBench(builder, own, trim);
@@ -252,15 +253,17 @@ export const widePrinter = definePart(
     within(into, 'iron', own, builder => {
       const { plate, tube } = metalBench(builder, own, OWN.stand);
       for (const s of [-1, 1]) {
-        plate([s * (wide / 2 - 0.14), 0.05, 0], [s * (wide / 2 - 0.14), low, 0], 0.05, 0.09);
-        plate([s * (wide / 2 - 0.14), 0.04, -0.28], [s * (wide / 2 - 0.14), 0.04, 0.28], 0.05, 0.035);
-        tube([[s * (wide / 2 - 0.14), 0.3, 0], [s * (wide / 2 - 0.14), 0.22, 0.42], [s * (wide / 2 - 0.14), 0.42, 0.5]], { thick: 0.014, bend: 0.08 }); // prettier-ignore
+        const x = s * (wide / 2 - 0.14),
+          foot = 0.035;
+        plate([x, foot, 0], [x, low, 0], 0.05, 0.09);
+        plate([x, foot / 2, -0.28], [x, foot / 2, 0.28], 0.05, foot);
+        tube([[x, 0.3, 0], [x, 0.22, 0.42], [x, 0.42, 0.5]], { thick: 0.014, bend: 0.08 }); // prettier-ignore
       }
       plate([-wide / 2 + 0.14, 0.2, 0], [wide / 2 - 0.14, 0.2, 0], 0.03, 0.05);
       tube([[-wide / 2 + 0.14, 0.42, 0.5], [wide / 2 - 0.14, 0.42, 0.5]], { thick: 0.014 }); // prettier-ignore
     });
     within(into, 'glow', own, builder => builder.box(wide / 2 - 0.145, low + 0.13, 0.236, 0.13, 0.055, 0.002, C(OWN.display)));
-    if (sheet) drawnSheet(into, { wide: wide * 0.62, high: sheet, shows: 'plan', seed, detail, curls: 0.3, bone: own.bone, at: standAt(own, [-0.12, low + 0.09 - sheet, 0.245]).at }); // prettier-ignore
+    if (hanging) drawnSheet(into, { wide: wide * 0.62, high: hanging, shows: 'plan', seed, detail, curls: 0.3, bone: own.bone, at: standAt(own, [-0.12, low + 0.09 - hanging, 0.245]).at }); // prettier-ignore
     return { tray: standAt(own, [0, 0.3, 0.3], wide - 0.3, 0.3) };
   },
 );

@@ -323,7 +323,7 @@ export const lightTable = definePart(
   },
 );
 
-/** A lamp on two sprung arms, clamped to what it stands on. Joint: `lamp`, under its shade. */
+/** A lamp on two sprung arms, fixed to a low mounting plate. Joint: `lamp`, under its shade. */
 export const armLamp = definePart(
   'armLamp',
   {
@@ -340,7 +340,7 @@ export const armLamp = definePart(
       head = [reach * 0.72, high * 0.9, 0];
     within(into, 'iron', own, builder => {
       const { tube, casing } = metalBench(builder, own, metal);
-      casing([-0.02, -0.05, -0.025], [0.02, 0.012, 0.025]);
+      casing([-0.035, 0, -0.025], [0.035, 0.012, 0.025]);
       for (const z of [-0.012, 0.012]) {
         tube([[0, 0.01, z], [elbow[0], elbow[1], z]], { thick: 0.007 }); // prettier-ignore
         tube([[elbow[0], elbow[1], z], [head[0] - 0.02, head[1] + 0.03, z]], { thick: 0.007 }); // prettier-ignore
