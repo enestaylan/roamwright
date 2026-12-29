@@ -9,7 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { STATUE } from './square.js';
-import { avenueLamps } from './center/lamps.js';
+import { avenueLamps, gateWarning } from './center/roadside.js';
 import { buildStops } from './stops.js';
 
 const TRAVERTINE = 0xcdbfa4,
@@ -71,10 +71,10 @@ export const ROUNDED = [
 export function buildThings(faces, groundAt) {
   const lamps = avenueLamps(groundAt),
     solids = buildStops(faces, groundAt);
-  for (const lamp of lamps) {
-    buildFitting(faces, lamp);
-    const { x, y, z, up } = lamp;
-    solids.push({ points: roundOutline(x, z, 0.11), y0: y - 0.2, y1: y + up });
+  for (const post of [...lamps, gateWarning(groundAt)]) {
+    buildFitting(faces, post);
+    const { x, y, z, up } = post;
+    solids.push({ points: roundOutline(x, z, post.twin ? 0.11 : 0.04), y0: y - 0.2, y1: y + (up ?? 2.4) });
   }
   let count = 0;
   const pickOf = () => (++count * 0.618) % 1;

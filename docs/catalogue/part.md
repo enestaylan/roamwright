@@ -3884,6 +3884,7 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 const faces = new CityFaces(),
   stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
 buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
+buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
 buildFitting(faces, stair);
 const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
 const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of

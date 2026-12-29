@@ -11,6 +11,7 @@
  * const faces = new CityFaces(),
  *   stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
  * buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
+ * buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
  * buildFitting(faces, stair);
  * const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
  * const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
@@ -21,11 +22,14 @@
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';
+import { roundLine } from '../builder/city-tube.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
-const IRON = C(0x2b2f31),
+const RED_BORDER = 0xa5372e,
+  BLUE_PLATE = 0x254988,
+  IRON = C(0x2b2f31),
   STEEL = C(0x9a9c9c),
   CONCRETE = C(0x7f7c75),
   TILES = C(0xd8d5ca),
@@ -150,6 +154,51 @@ export function stairSolid({ y = 0, ...item }) {
 
 /** What each kind is built by: the faces, their frame set, and the row of what is told of it. */
 export const AVENUE_THINGS = Object.freeze({
+  /** A speed hump warning with a rounded triangular rim. `wide` is the side in metres, `foot` the height of its base. Optional `name` on the plate below. `border` and `plate` are sRGB. */
+  humpSign(faces, { wide = 0.9, foot = 1.62, name, border = RED_BORDER, plate = BLUE_PLATE }) {
+    const red = C(border),
+      high = (wide * Math.sqrt(3)) / 2,
+      mid = foot + high / 3,
+      edge = [
+        [0, foot, 0],
+        [wide / 2, foot, 0],
+        [0, foot + high, 0],
+        [-wide / 2, foot, 0],
+        [0, foot, 0],
+      ],
+      rim = roundLine(edge, wide * 0.064, 0.38),
+      at = ([u, v], scale, out) => [u * scale, mid + (v - mid) * scale, out];
+    faces.use(SURFACE.metal, TUBES, 0.48);
+    faces.drum([0, 0, 0], mid + high * 0.25, [0.032, 0.032], 12);
+    // A folded edge with bare galvanised steel behind it. Only the centre and its printed rim face the driver.
+    for (let i = 1; i < rim.length; i++) {
+      const a = rim[i - 1],
+        b = rim[i];
+      faces.use(SURFACE.metal, STEEL, 0.4);
+      faces.face([at(b, 1, 0.032), at(a, 1, 0.032), [0, mid, 0.032], [0, mid, 0.032]]);
+      faces.face([at(a, 1, 0.032), at(b, 1, 0.032), at(a, 1, 0.05), at(b, 1, 0.05)]);
+      faces.use(SURFACE.paint, red, 0.28);
+      faces.face([at(a, 1, 0.05), at(b, 1, 0.05), at(a, 0.74, 0.05), at(b, 0.74, 0.05)]);
+      faces.use(SURFACE.paint, WHITE, 0.24);
+      faces.face([at(a, 0.74, 0.05), at(b, 0.74, 0.05), [0, mid, 0.05], [0, mid, 0.05]]);
+    }
+    const silhouette = u => [wide * u, foot + high * (0.22 + 0.16 * Math.max(0, 1 - (u / 0.155) ** 2) ** 2), 0.054];
+    faces.use(SURFACE.paint, DARK, 0.22);
+    for (let i = -10; i < 10; i++) {
+      const a = silhouette(i * 0.022),
+        b = silhouette((i + 1) * 0.022);
+      faces.face([[a[0], foot + high * 0.16, a[2]], [b[0], foot + high * 0.16, b[2]], a, b]);
+    }
+    if (!name) return;
+    const across = [-0.46 * wide, 0.46 * wide],
+      board = [foot - 0.28 * wide, foot - 0.04 * wide];
+    faces.use(SURFACE.metal, STEEL, 0.45);
+    faces.slab(across, board, [0.032, 0.05], SIDE.all);
+    faces.use(SURFACE.paint, C(plate), 0.28);
+    faces.panel(across[0] + 0.01, board[0] + 0.01, across[1] - 0.01, board[1] - 0.01, 0.053);
+    faces.use(SURFACE.paint, WHITE, 0.18);
+    write(faces, name, across, board, 0.057);
+  },
   /** Boxes on a foot that sell newspapers, `count` in a row, each of a colour of its own; a few lean. */
   paperBoxes(faces, { count = 4, pick }) {
     const chance = chanceOf(pick);

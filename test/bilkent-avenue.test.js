@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { gateHump } from '../examples/bilkent/center/avenue.js';
-import { avenueLamps } from '../examples/bilkent/center/lamps.js';
+import { avenueLamps, gateWarning } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { RING, STOPS } from '../examples/bilkent/stops.js';
@@ -189,4 +189,15 @@ test('the inbound hump finishes before both yellow lines with the iron cover in 
   assert.ok(
     Math.abs(height(0) - (land.heightAt(x + az * 0.4, z - ax * 0.4) + land.heightAt(x - az * 0.4, z + ax * 0.4)) / 2 - 0.055) < 0.002,
   );
+});
+
+test('the warning stands on the outside verge facing the traffic still to reach the hump', () => {
+  const sign = gateWarning(land.heightAt),
+    road = nearestOnLine(legs.back, sign.x, sign.z),
+    ahead = gateHump(legs.back).along - road.along;
+  assert.equal(sign.name, 'HIZ KASISI');
+  assert.equal(sign.y, land.heightAt(sign.x, sign.z));
+  assert.equal(land.surfaceAt(sign.x, sign.z), 'grass');
+  assert.ok(road.away > 5.6 && ahead > 40 && ahead < 55);
+  assert.ok(sign.ax * road.aside[0] + sign.az * road.aside[1] > 0.8);
 });

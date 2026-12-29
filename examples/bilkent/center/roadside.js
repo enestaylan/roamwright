@@ -1,5 +1,5 @@
 /**
- * The straight arms on the road from Engineering to the lights and the swept arms on the east road. The first post of each run
+ * The warning before the gate, the straight arms on the road from Engineering to the lights and the swept arms on the east road. The first post of each run
  * puts one by the grey shrubs opposite the restaurant and one just north of the willow. Intervals away from them are estimates.
  * @module
  */
@@ -17,6 +17,22 @@ const carriageways = AVENUE.map(road => ({ ...road, line: readMapLine(road.line)
     Math.hypot(x - gate[0], z - gate[1]) > 16 &&
     Math.hypot(x - south.line[0][0], z - south.line[0][1]) > 12 &&
     junctions.every(({ line, width }) => nearestOnLine(line, x, z).away > width / 2 + 3);
+
+/**
+ * @param {Function} heightAt The ground by the trees.
+ * @returns {object} The warning on the verge, turned towards both lanes.
+ */
+export function gateWarning(heightAt) {
+  const {
+      x: u,
+      z: v,
+      aside: [dx, dz],
+    } = nearestOnLine(back.line, 595, -1360),
+    x = u + 7.6 * dx,
+    z = v + 7.6 * dz,
+    turn = Math.atan2(dz, dx) + 0.52;
+  return { kind: 'humpSign', x, z, y: heightAt(x, z), ax: Math.cos(turn), az: Math.sin(turn), name: 'HIZ KASISI', pick: 0.3 };
+}
 
 /**
  * @param {(x: number, z: number) => number} heightAt The ground at each foot.
