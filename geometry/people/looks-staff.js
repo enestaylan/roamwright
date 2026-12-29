@@ -1,14 +1,13 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café. Nobody else wears these: who does is told by the `look` of `createPlacePeople`.
+ * café. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
- * const people = { createCrowds: dressedPeople({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }) },
- *   gardener = createPlacePeople({ ways, doors, heightAt, count: 1, look: 'gardener', manners: AT_WORK.rake });
+ * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
+ * looks.at(-1)[0]; // 'barista'
  * ```
  *
  * @level part
- * @need a gardener, a cleaner, a guard or a canteen's cook among the people of a place
  * @module
  */
 import { shoes, wear } from './looks-today.js';

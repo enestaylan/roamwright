@@ -976,6 +976,8 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 - [a boatman who rows his boat himself](place.md#a-boatman-who-rows-his-boat-himself): `createRower`
 - [a building one walks into through its own door, with rooms, stairs and furniture](place.md#a-building-one-walks-into-through-its-own-door-with-rooms-stairs-and-furniture): `createWalkInBuilding`
+- [a bus that comes to its stop, and people who get on and off](place.md#a-bus-that-comes-to-its-stop-and-people-who-get-on-and-off): `createBusLine`
+- [a bus that opens its doors at a stop, in the colours of its line](place.md#a-bus-that-opens-its-doors-at-a-stop-in-the-colours-of-its-line): `createLineBuses`
 - [a camp of huts in rows with lanes between, for slaves, miners or soldiers](place.md#a-camp-of-huts-in-rows-with-lanes-between-for-slaves-miners-or-soldiers): `hutRanks`
 - [a camp, whole: tents, a fire, seats and goods, on any ground](place.md#a-camp-whole-tents-a-fire-seats-and-goods-on-any-ground): `pitchCamp`
 - [a car for an advertisement on a screen](place.md#a-car-for-an-advertisement-on-a-screen): `screenVehicle`
@@ -987,6 +989,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a ferry that crosses the river of a town of today](place.md#a-ferry-that-crosses-the-river-of-a-town-of-today): `createCityFerry`
 - [a few houses of a town set down one by one from a list, to be seen from near and from afar](place.md#a-few-houses-of-a-town-set-down-one-by-one-from-a-list-to-be-seen-from-near-and-from-afar): `standHouses`
 - [a gate, a row of columns or another piece of building inside a room](place.md#a-gate-a-row-of-columns-or-another-piece-of-building-inside-a-room): `raiseInRoom`
+- [a guard, a gardener, a cleaner, cooks and whoever serves, at their work](place.md#a-guard-a-gardener-a-cleaner-cooks-and-whoever-serves-at-their-work): `createPosts`
 - [a herd at graze](place.md#a-herd-at-graze): `grazeHerd`
 - [a herd killed at a cliff's foot, or beasts dead on a field](place.md#a-herd-killed-at-a-cliffs-foot-or-beasts-dead-on-a-field): `onItsSide`
 - [a herd of a creature of my own kind](place.md#a-herd-of-a-creature-of-my-own-kind): `creatureHerd`
@@ -1113,6 +1116,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the lit and paved streets of several towns drawn by one ground](place.md#the-lit-and-paved-streets-of-several-towns-drawn-by-one-ground): `packStreetMaps`
 - [the lush, the parched and the shaded reaches of open country in the ground's own colours](place.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours): `colourOpenCountry`
 - [the materials of buildings one walks into, lit by their windows and lamps](place.md#the-materials-of-buildings-one-walks-into-lit-by-their-windows-and-lamps): `createWalkInKit`
+- [the people of a house made by a worker while the page is open](place.md#the-people-of-a-house-made-by-a-worker-while-the-page-is-open): `createLatePeople`
 - [the pools of street lamps, shop windows and signs on a town's ground by night](place.md#the-pools-of-street-lamps-shop-windows-and-signs-on-a-towns-ground-by-night): `lightStreets`
 - [the porch, the steps, the colonnade and the canopy of a house told beside its plan](place.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan): `layAround`
 - [the rest of a town of today, seen round its quarter and over its river](place.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river): `quarterBounds`

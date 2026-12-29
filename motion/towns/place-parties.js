@@ -6,7 +6,7 @@
  * const { figures, parties } = partiesOf({ count: 40, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: Math.random });
  * ```
  *
- * @level part
+ * @level place
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

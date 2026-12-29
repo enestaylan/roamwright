@@ -233,7 +233,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
 /**
  * The options of `createPlacePeople` for one storey.
  *
- * @param {ReturnType<typeof readIndoors>[number]} storey
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), and the rest of the options.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `blocks`, `heightAt`, `day`, `count` and `seed`.
  */
 export const indoorsOf = ({ floor, walls, ...storey }) => ({

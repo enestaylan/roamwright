@@ -4788,6 +4788,8 @@ buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint
 buildStop(faces, { long: 0 }); // a post with a plate
 ```
 
+**Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
+
 ## A shield, to lean, lie or hang by itself
 
 `shield` of `geometry/props/shield-parts.js`. A shield by itself, to lean on a wall, lie on a table or hang in a hall: a board, round, oblong or drawn out to a point, bent a little about the arm behind it, in one colour or in the fields of a device, with its rim, its boss and the grip and strap at its back.
