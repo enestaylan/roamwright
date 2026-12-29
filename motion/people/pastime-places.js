@@ -14,6 +14,10 @@ export const HELD = {
   under: [[0.96, 0.1, 0.24], [0.05, -0.86, 0.5]], // what lies on it is held from beneath, the thumb along its edge
   facing: [[-0.1, 0.98, 0.17], [1, 0.1, 0]], // the other hand opposite
   across: [[0, 0.98, 0.2], [0, -0.2, 0.98]], // laid on the other arm
+  neck: [[0.93, 0.34, 0.12], [0.34, -0.93, 0]], // closed from below about what goes off to that side
+  strings: [[-0.62, 0.78, 0], [0, 0.1, 0.99]], // over the front of what is held before the belly, the fingers down across it
+  upper: [[0.24, 0.86, -0.45], [0.89, -0.05, 0.38]], // about the upper end of a shaft that goes down to the other side,
+  lower: [[-0.24, 0.86, -0.45], [0.9, 0.35, 0.19]], // and lower on it
   pen: [[-0.72, 0.5, 0.48], [0.62, 0.76, 0.1]],
 }; // prettier-ignore
 
@@ -27,7 +31,7 @@ const same = one => ({ left: one, right: one }),
 
 /**
  * What the hands are at. For `lap` (whoever sits), `table` (whoever sits at one), `lie`, `prone` and `lean` (whoever stands or walks does it so too), as far as it is done there: each hand's place (`null`: it does as it did), where they look, and the thing
- * with its own place and tilt, or the `hand` grasp it hangs in; `pen`, where on it a pen or fork comes down, and `also`, which.
+ * with its own place and tilt, or the `hand` grasp it hangs in; `pen`, where on it a pen or fork comes down, and `also`, which; `next`, where the left hand goes now and then.
  */
 export const HANDS = {
   // nothing, on the thighs, in the lap, between the knees, about the shins, on the knees, on one that is drawn up, or behind for the trunk to lean on
@@ -146,6 +150,14 @@ export const HANDS = {
       ...{ lean: 0.2, looksAt: [0.05, 0.77, 0.55], bites: true, thing: { kind: 'meal', place: [0, 0.746, 0.52], tilt: 0 } },
     },
   },
+  play: {
+    // a guitar on the thigh, its neck to the left
+    lap: {
+      ...{ left: { trunk: [0.34, 1.306, 0.322], held: 'neck', grasp: 'neck' }, next: [0.42, 1.336, 0.332] },
+      ...{ right: { trunk: [0.12, 1.15, 0.315], held: 'strings' }, looks: [-0.2, 1.2, 0.4], lean: 0.05 },
+      thing: { kind: 'guitar', trunk: [0, 1.16, 0.235], tilt: 0 },
+    },
+  },
   listen: {
     lap: { left: { lap: [0.02, 0.035, 0], held: 'rests' }, right: { lap: [0.03, 0.065, 0.02], held: 'rests' }, onLap: 0.32 },
     table: {
@@ -153,6 +165,23 @@ export const HANDS = {
       right: { place: [0.07, 0.785, 0.41], held: 'flat' },
       lean: 0.2,
     },
+  },
+};
+// What is done on one's feet with a shaft in both hands, the end of it on the ground before one, and at a counter.
+const withShaft = kind => ({
+  lean: {
+    left: { trunk: [0.053, 0.861, 0.459], held: 'lower', grasp: 'shaft' },
+    right: { trunk: [0.072, 1.308, 0.225], held: 'upper', grasp: 'shaft' },
+    ...{ lean: 0.15, looks: [0.1, 0.7, 0.9], thing: { kind, trunk: [0, 1.05, 0.36], tilt: 0 } },
+  },
+});
+HANDS.sweep = withShaft('broom');
+HANDS.rake = withShaft('rake');
+HANDS.serve = {
+  lean: {
+    left: { trunk: [0.17, 1.0, 0.34], held: 'flat' },
+    right: { trunk: [0.12, 1.13, 0.36], held: 'facing', grasp: 'shaft' },
+    ...{ lean: 0.1, looks: [0, 0.95, 0.5], thing: { kind: 'ladle', hand: 'shaft' } },
   },
 };
 HANDS.read.lap.lean = HANDS.eat.lap.lean = 0.06;

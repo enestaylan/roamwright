@@ -58,6 +58,8 @@ export const GRASPS = {
   phone: { lies: { ...CRADLED, size: [0.0088, 0.072, 0.15], at: [0.0206, -0.7375, 0.026] }, middle: [0, 0.0044, 0] },
   bread: { lies: byItsEdge({ size: [0.027, 0.131, 0.131], turn: 0.5, across: 0.02, thumb: OVER }), middle: [0, 0.0135, 0] },
   cup: { round: 0.0335 },
+  neck: { round: 0.022 },
+  shaft: { round: 0.014 },
   keys: { over: 0.028 },
   laid: { over: 0.03 },
   pen: { pen: 0.034 },

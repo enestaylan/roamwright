@@ -12,6 +12,7 @@
  * @module
  */
 import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { cross } from '../../math/numbers/vectors.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { HELD_OPEN } from '../../motion/people/pastime-grasps.js';
 
@@ -39,6 +40,13 @@ export const THING_COLOURS = Object.freeze({
     [0xf2f0ea, 0x2f5a46],
   ],
   meal: [[0x7a4c2c], [0x4d5a63]],
+  guitar: [
+    [0xc98d4a, 0x6b3a1e],
+    [0xa95f2c, 0x3a1f14],
+  ], // its top, and its back and sides
+  broom: [[0xb08a55, 0x7a5c34]], // the shaft, and its bristles or teeth
+  rake: [[0xa07b4a, 0x3f7a45]],
+  ladle: [[0xa9adb2]],
   bag: [[0x23262e], [0x27405e], [0x6a2b2e], [0x55603f]],
 });
 
@@ -123,6 +131,12 @@ function openPages(flat, cover, of, { wide, long, thick, lines, colour, fold = 0
   }
 }
 
+// From a frame with the shaft along y into that of whoever holds it: down to the left and ahead.
+const UP = [-0.24, 0.86, -0.45].map(v => v / Math.hypot(0.24, 0.86, 0.45)),
+  ASIDE = [UP[1], -UP[0], 0].map(v => v / Math.hypot(UP[0], UP[1])),
+  AHEAD = cross(ASIDE, UP),
+  onShaft = ([x, y, z]) => UP.map((up, k) => ASIDE[k] * x + up * y + AHEAD[k] * z);
+
 const BOOK = { wide: 0.142, long: 0.215, thick: 0.011, lines: 13 };
 const MAKERS = {
   book: (into, [cover], of) => openPages(into, cover, of, { ...BOOK, colour: of.print }),
@@ -194,6 +208,51 @@ const MAKERS = {
     }
     into.round([-0.15, 0.09], [[0.026, 0.008], [0.032, 0.1], [0.028, 0.1], [0.024, 0.05]], of.glass, 8); // prettier-ignore
     into.box([-0.175, 0.0095, -0.03], [0.007, 0.0015, 0.075], of.steel);
+  },
+  // as it is held: its face ahead, its neck up to the left
+  guitar(into, [top, back], of) {
+    const [HALF, NECK] = [0.043, [0.93, 0.34, 0.12]],
+      long = Math.hypot(...NECK),
+      n = NECK.map(v => v / long),
+      across = [-n[1] / Math.hypot(n[0], n[1]), n[0] / Math.hypot(n[0], n[1]), 0],
+      out = [n[1] * across[2] - n[2] * across[1], n[2] * across[0] - n[0] * across[2], n[0] * across[1] - n[1] * across[0]],
+      at = (u, v, w) => [0, 1, 2].map(k => (k ? 0 : -0.06) + n[k] * u + across[k] * v + out[k] * w),
+      turned = ([u, v, w]) => at(u, v, w),
+      // half its breadth from the end block to the neck
+      OUTLINE = [[-0.235, 0], [-0.232, 0.08], [-0.2, 0.15], [-0.13, 0.187], [-0.06, 0.172], [0.02, 0.122], [0.07, 0.117], [0.14, 0.137], [0.2, 0.125], [0.243, 0.07], [0.25, 0]],
+      hole = Array.from({ length: 10 }, (_, i) => [0.075 + 0.047 * Math.cos((i / 10) * TAU), 0.047 * Math.sin((i / 10) * TAU)]);
+    for (let i = 1; i < OUTLINE.length; i++) {
+      const [[a, p], [b, q]] = [OUTLINE[i - 1], OUTLINE[i]];
+      into.face([at(a, -p, HALF), at(b, -q, HALF), at(b, q, HALF), at(a, p, HALF)], top);
+      into.face([at(a, p, -HALF), at(b, q, -HALF), at(b, -q, -HALF), at(a, -p, -HALF)], back);
+      into.face([at(a, p, HALF), at(b, q, HALF), at(b, q, -HALF), at(a, p, -HALF)], back);
+      into.face([at(a, -p, -HALF), at(b, -q, -HALF), at(b, -q, HALF), at(a, -p, HALF)], back);
+    }
+    for (let i = 1; i < 9; i++) into.face([hole[0], hole[i], hole[i + 1]].map(([u, v]) => at(u, v, HALF + 0.0008)), of.ink);
+    into.box([-0.115, 0, HALF + 0.005], [0.012, 0.09, 0.005], back, turned); // the bridge
+    into.box([0.365, 0, HALF + 0.001], [0.24, 0.027, 0.005], of.ink, turned); // the fingerboard
+    into.box([0.4, 0, HALF - 0.011], [0.16, 0.022, 0.009], back, turned);
+    into.box([0.655, 0, HALF - 0.012], [0.095, 0.034, 0.008], back, turned);
+    for (const v of [-1, 1]) for (const u of [0.6, 0.65, 0.7]) into.box([u, v * 0.043, HALF - 0.012], [0.007, 0.011, 0.005], of.steel, turned);
+    for (let s = 0; s < 6; s++) into.box([0.245, (s - 2.5) * 0.009, HALF + 0.0105], [0.36, 0.0006, 0.0006], of.paper, turned);
+  }, // prettier-ignore
+  // in two hands, its end on the ground before whoever holds it (`withShaft`, pastime-places.js)
+  broom(into, [shaft, bristles]) {
+    into.box([0, -0.27, 0], [0.012, 0.71, 0.012], shaft, onShaft);
+    into.box([0, -1.0, 0], [0.13, 0.025, 0.02], shaft, onShaft);
+    into.box([0, -1.05, 0], [0.145, 0.04, 0.026], bristles, onShaft);
+  },
+  rake(into, [shaft, teeth]) {
+    into.box([0, -0.27, 0], [0.012, 0.73, 0.012], shaft, onShaft);
+    // a fan of long teeth
+    for (let i = -4; i <= 4; i++) {
+      const spread = ([x, y, z]) => onShaft([x + (i * 0.045 * (-0.93 - y)) / 0.16, y, z + (y < -1.05 ? 0.03 : 0)]);
+      into.box([0, -1.01, 0], [0.005, 0.075, 0.003], teeth, spread);
+    }
+  },
+  ladle(into, [steel]) {
+    into.box([0, -0.06, 0], [0.006, 0.17, 0.003], steel);
+    into.round([0, 0.035], [[0.012, -0.27], [0.036, -0.255], [0.043, -0.228], [0.037, -0.23], [0, -0.262]], steel, 10); // prettier-ignore
   },
   bag(into, [cloth], of) {
     // a backpack let down on the ground, slumped a little to its back

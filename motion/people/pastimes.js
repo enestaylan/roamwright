@@ -18,7 +18,7 @@
  * @need people who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
  * @module
  */
-import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { limbTo } from '../bodies/limb-to-place.js';
 import { keepPose, mixFrom } from '../bodies/kept-pose.js';
 import { unit } from '../../math/numbers/vectors.js';
@@ -38,7 +38,21 @@ const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
 export const AT_REST = new Set(Object.keys(REST_WAYS).filter(name => name !== 'fours'));
 
 /** What the hands of one who rests may be at, by name; `chat` besides, with whoever shares their talk. */
-export const PASTIMES = Object.freeze(['read', 'write', 'type', 'phone', 'eat', 'drink', 'dine', 'listen', 'chat']);
+export const PASTIMES = Object.freeze([
+  'read',
+  'write',
+  'type',
+  'phone',
+  'eat',
+  'drink',
+  'dine',
+  'play',
+  'sweep',
+  'rake',
+  'serve',
+  'listen',
+  'chat',
+]);
 
 const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross',
   wayFor = (at, rest, atTable) => {
@@ -179,7 +193,7 @@ function rowsOf(body, rest, n, at, now) {
       looks = way.looks ?? (way.looksAt ? trunk.point(way.looksAt) : thing ? thing.in.at : null);
     rows = {
       rows: [way.left && arm(way.left, false, from), arm(way.right, true, from)],
-      turns: at === 'read' ? arm(...raised(way.right, thing, from)) : null, // the hand that turns a page
+      turns: at === 'read' ? arm(...raised(way.right, thing, from)) : way.next ? arm({ ...way.left, trunk: way.next }, false, from) : null, // the hand that turns a page, or goes to another chord
       mouth: way.bites ? [way.left?.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
       lean: way.lean ?? 0,
       head: looks ? lookingAt(looks) : null,
@@ -322,6 +336,8 @@ const PAGE = { every: 34, takes: 1.6 },
   BITE = { every: 7.5, up: 0.7, stay: 0.9 },
   SIP = { every: 16, up: 0.9, stay: 1.1, back: -0.16 }, // and how far the head goes back, radians
   GLANCES = { every: 13, stays: 3.2 }, // up from the page, to whoever speaks, out over the lawn
+  TUNE = { strums: 1.7, rests: 23, chord: 2.6 }, // strums a second, and how often one stops, and goes to another chord, seconds
+  SWEEP = { turns: 0.42, wide: 0.34 }, // strokes there and back a second, and how far to a side, radians
   JOTS = { every: 17, writes: 0.72 }; // the share of it one writes; then one thinks
 
 const within = (t, own, every) => {
@@ -359,6 +375,32 @@ const DOING = {
     left.hand.rotation.x += goes * 0.07 * Math.sin(t * 17 + own * 13);
     right.hand.rotation.x += goes * 0.07 * Math.sin(t * 19 + own * 29);
   },
+  play({ head, left, right }, { turns }, { t, own }, up) {
+    const now = t + own * 97,
+      goes = sstep(0, 0.6, within(t, own, TUNE.rests) - 2.4),
+      chord = drawOf(Math.floor(now / TUNE.chord), own),
+      since = now % TUNE.chord,
+      was = drawOf(Math.floor(now / TUNE.chord) - 1, own),
+      along = lerp(was > 0.5 ? 1 : 0, chord > 0.5 ? 1 : 0, sstep(0, 0.3, since));
+    setArm(left, turns, along);
+    right.fore.rotation.x += goes * 0.1 * Math.sin(now * TUNE.strums * TAU);
+    right.hand.rotation.x += goes * 0.12 * Math.sin(now * TUNE.strums * TAU - 0.7);
+    head.rotation.x += 0.03 * goes * (1 - up) * Math.sin((now * TUNE.strums * TAU) / 2);
+  },
+  sweep({ chest, hips }, _way, { t, own }) {
+    // from one side to the other, quicker on the way there than back
+    const turned = t * SWEEP.turns * TAU + own * 40,
+      swings = Math.sin(turned + 0.5 * Math.sin(turned));
+    chest.rotation.y += SWEEP.wide * swings;
+    if (hips) hips.rotation.y += 0.25 * SWEEP.wide * swings;
+  },
+  serve({ chest, right }, _way, { t, own }) {
+    const turned = t * 1.9 + own * 60,
+      stirs = sstep(-0.3, 0.2, Math.sin(turned * 0.21));
+    right.upper.rotation.x += 0.09 * stirs * Math.sin(turned);
+    right.upper.rotation.z += 0.07 * stirs * Math.cos(turned);
+    chest.rotation.y += 0.16 * (1 - stirs);
+  },
   drink({ head, right }, { mouth }, { t, own }) {
     const sip = atMouth(SIP, t, own);
     if (sip <= 0) return;
@@ -379,6 +421,7 @@ const DOING = {
 };
 
 DOING.dine = DOING.eat;
+DOING.rake = DOING.sweep;
 
 const handsOf = (body, rest, at, now) => rowsOf(body, rest, REST_WAYS[rest] ? wayOf(rest, now.own, now, true) : 0, at, now);
 
