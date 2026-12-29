@@ -171,18 +171,21 @@ function flightSolids(flight, add) {
   }
 }
 
-// A roof that slopes from the edges of a convex outline, as layers that may be stood on.
-function pitchedSolids(outline, { slope, y }, add) {
+// A roof that slopes from the edges of a convex outline, or from its two long ones alone, as layers that may be stood on.
+function pitchedSolids(outline, { slope, y, isGabled }, add) {
   let left = outline;
   const sides = outline.map((from, i) => {
     const to = outline[(i + 1) % outline.length],
       length = Math.hypot(to[0] - from[0], to[1] - from[1]);
     return { from, to, length };
   });
+  const long = Math.max(...sides.map(({ length }) => length)),
+    first = sides.findIndex(({ length }) => length > long - 0.01),
+    sloping = isGabled ? [sides[first], sides[first + 2] ?? sides[first - 2]] : sides;
   for (let layer = 0; layer < 60; layer++) {
     const inwards = ((layer + 0.5) * ROOF_STEP) / slope;
     left = outline;
-    for (const side of sides) {
+    for (const side of sloping) {
       // the half of the plan that lies so far within this side
       const far = strip(side, -1e3, side.length + 1e3, -1e3, -inwards);
       left = left && cutBy(left, far).inside;
@@ -280,9 +283,9 @@ export function buildingSolids(building) {
     }
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
-      isPitched = roof.kind === 'pitched' && !over;
+      isPitched = roof.kind !== 'flat' && !over;
     const pitches = isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
-    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top }, add);
+    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top, isGabled: roof.kind === 'gabled' }, add);
     for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
       add({ points, y0: top - SLAB, y1: top, floor: true });
   }

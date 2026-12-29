@@ -185,6 +185,19 @@ traffic.vehicles.length; // for `createStreetTrafficView({ fleet, traffic, heigh
 
 **Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`).
 
+## Children who run about and play in a yard, a park or a street
+
+`createTagGame` of `motion/towns/tag-game.js` ([Groups and places](place.md)). Children at tag: one is after the others, who run from them, stand and get their breath when nobody is near, and are after the rest themselves once they are caught. Figures for a crowd as `createPlacePeople` gives them.
+
+```js
+import { createTagGame } from 'roamwright/motion/towns/tag-game.js';
+
+const game = createTagGame({ area: [[0, 0], [14, 0], [14, 9], [0, 9]], count: 5, looks: ['boy', 'girl'], heightAt: () => 0 });
+game.update(1 / 60, 17); // each frame, at five in the afternoon
+```
+
+**Gives back:** One of the `movers` of `standWorldPeople`; `after` says which of them is after the others. **Shown by:** [bilkent/lojmans/people.js](../../examples/bilkent/lojmans/people.js).
+
 ## Convoys and travellers on a road as if they had been on their way all day
 
 `createRoadTraffic` of `motion/towns/road-traffic.js` ([Groups and places](place.md)). People, carts and riders on a road, met and passed as if they had been on their way all day.

@@ -6,6 +6,7 @@
 import { roomNear } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS } from './data/map.js';
+import { QUARTER_SIGNS } from './lojmans/street-things.js';
 import { HUMPS, roadAt } from './road-looks.js';
 
 const LIGHT = 0x3b6fc4, // the newer boards by the lodgings
@@ -46,6 +47,7 @@ const KNOWN = [
   { at: [148, -441], from: [141, -436], kind: 'roadSign', face: 'noParking', up: 1.7, colour: 0x2b3036 },
   { at: [139, 158], from: [150, 158], kind: 'roadSign', face: 'giveWay', isPaved: true },
   { at: [108, -128], from: [103, -132], kind: 'roadSign', face: 'noEntry' },
+  ...QUARTER_SIGNS,
 ]; // prettier-ignore
 
 const facing = ([x, z], [tx, tz]) => {
