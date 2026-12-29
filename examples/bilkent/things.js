@@ -44,6 +44,20 @@ const facing = (x, z, to) => {
 const POOL = [-30.5, 38];
 const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, z, POOL) : { ax: 1, az: 0 });
 
+/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
+export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
+  const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
+  return { x, z, looks: isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2 };
+});
+
+// how far from the middle of a thing people keep, metres
+const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, board: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
+/** What stands on the paving that people walk round: `r` metres about each. */
+export const ROUNDED = [
+  ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
+  { x: STATUE.x, z: STATUE.z, r: 2.4 },
+];
+
 /**
  * Builds all that stands.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
@@ -64,11 +78,8 @@ export function buildThings(faces, groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
-  // a bench looks to the pool, or to the walk before it
-  for (const [x, z] of readMapLine(POINTS.benches)) {
-    const { ax, az } = toPool(x, z);
-    buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax, az, pick: 0.4 });
-  }
+  for (const { x, z, looks } of BENCHES)
+    buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   return { lamps, solids };
 }
 

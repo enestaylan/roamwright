@@ -45,7 +45,10 @@ export const contextOf = (onDraw = () => {}) => {
 export const crowdsOf =
   (onCrowd = () => {}) =>
   () => ({
-    addCrowd: people => onCrowd(people),
+    addCrowd(people) {
+      onCrowd(people);
+      return { list: people };
+    },
     batches: { orderWalker() {}, walkerOrdered: () => null, wantLook() {}, raiseWantedLooks() {}, batches: { variants: [] } },
     build() {},
     createUpdater: () => ({ updateCrowds() {} }),

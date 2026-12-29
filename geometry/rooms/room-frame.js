@@ -46,7 +46,7 @@ export const ROOM_SURFACES = Object.freeze(['stone', 'rock', 'wood', 'plaster', 
  * @param {readonly string[]} [options.surfaces] - The surfaces it has a builder for ({@link ROOM_SURFACES}).
  * @param {number} [options.detail=0] - How coarse the things set down in it are made (`furnish`): 0 for a room the camera comes near
  * them in, 1 for one they are seen across, 2 for a crowd of them.
- * @returns {object} The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, maxTopY, B }`, `B` its
+ * @returns {object} The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, maxTopY, B }`, `seats` where one can sit (`furnish`), `B` its
  * builders by surface.
  */
 export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, detail = 0 } = {}) {
@@ -65,6 +65,7 @@ export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, 
     doors: [],
     wallSpans: [],
     tops: [],
+    seats: [],
     maxTopY: 3,
     B: builders,
   };

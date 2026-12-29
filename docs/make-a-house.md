@@ -177,6 +177,8 @@ oldTownHouse(site, { aside: 30, wide: 7, deep: 8, seed: 3, parts });
 Around them stand, each as one call that fits any place by its numbers:
 
 - `domedHall` (`domed-hall.js`): four walls under a dome of lead, with a pierced drum, a porch of arches and a slender tower where you ask for them. It is a small mosque, a church, a bathhouse lit by the holes of its dome, or a tomb. `sheetDome` and `domedPorch` are its parts.
+- `greatDomedHall` (`great-domed-hall.js`): a dome high over a square on a ring of windows, with half-domes against the sides you name in `halves`, a court, turrets, piers (`buttresses`) and slender towers (`towers`). An emperor's mosque, a cathedral, a parliament. With `detail: 1` it is light enough to stand across a valley.
+- `buildFarCity` (`far-city.js`): a whole city over the water: such halls with their courts and tombs, and round them the quarters, walls, towers and smaller domes of `buildFarShore`. A quarter or a wall may follow a shore. For a city of today leave `halls` out and give towers of glass.
 - `gabledHall` (`gabled-hall.js`): a long hall under a roof of tiles, with an arched gable for bells and a round end where you ask for them: a church of friars, a barn, a guildhall.
 - `slenderTower` (`slender-tower.js`): a many-sided shaft on a square foot, with balconies on corbels and a pointed cap: a minaret, the chimney of a works, a harbour light. `finial` (`finial.js`) is the ball, cross, crescent or vane on top of a roof.
 - `wallFountain` (`wall-fountain.js`): a niche with its spouts over a trough, at a street's corner or where a herd drinks.

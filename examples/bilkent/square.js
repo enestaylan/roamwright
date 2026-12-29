@@ -29,7 +29,8 @@ function panels({ from: [x0, z0], to: [x1, z1], lean, y }) {
 }
 
 // The bowl of the science fountain: rows of stone to sit on round its west and south, each a step up from the last.
-const BOWL = { x: -38, z: 135, first: 8.6, deep: 0.82, high: 0.17, rows: 9, from: 0.12, to: 1.18 }; // the ends in half turns from the south-east on to the north-west
+/** The bowl of the science fountain: its middle, where its first row begins, how deep and high each is, how many, and its ends in half turns from the east on over the south. */
+export const BOWL = { x: -38, z: 135, first: 8.6, deep: 0.82, high: 0.17, rows: 9, from: 0.12, to: 1.18 }; // the ends in half turns from the south-east on to the north-west
 function bowl() {
   const { x, z, first, deep, high, rows, from, to } = BOWL,
     y = level('science').y,

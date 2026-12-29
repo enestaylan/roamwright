@@ -55,6 +55,15 @@ export class CrowdFigure {
     // lowest go in first (crowd-hours.js).
     this.hours = src.hours ?? DEFAULT_ROLE_HOURS[src.role] ?? '';
     this.hoursRank = this.hours ? ((src.ph ?? 0) * 0.618034) % 1 : 0;
+    // Whoever rests somewhere (people/pastimes.js): how many metres lower than their seat their feet stand, how far down they are (0 standing before it, 1 at rest),
+    // what their hands are `at`, how far they are into it, how high the table before them is (0: none), and what then lies in their hands (crowd-pastimes.js).
+    this.perch = src.perch ?? 0;
+    this.settled = src.settled ?? 1;
+    this.at = src.at ?? '';
+    this.doing = src.doing ?? 1;
+    this.table = src.table ?? 0;
+    this.lays = src.lays ?? null;
+    this.bag = src.bag ?? false; // whether they set a bag down beside them
     this.ground = src.ground; // cached standing ground height (m), or undefined for dynamic movers
     this.onGround = src.onGround ?? false;
     this.steady = src.steady ?? false;
