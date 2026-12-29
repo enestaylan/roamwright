@@ -199,10 +199,10 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.slab([-half - 0.08, half + 0.08], [2.1, 2.14], [-0.1, 0.16], SIDE.all);
     for (const v of [0.85, 1.98]) faces.slab([-half + 0.03, half - 0.03], [v, v + 0.04], [0.01, 0.05], SIDE.all);
     faces.use(SURFACE.cloth, C(feltColour), 0.4);
-    faces.panel(-half + 0.03, 0.89, half - 0.03, 1.98, 0.012);
+    faces.panel(-half + 0.03, 0.89, half - 0.03, 1.98, 0.018);
     pasted(random, { wide: wide - 0.16, from: 0.95, to: 1.93, papers }, ({ u, v, layer, colour: paper }) => {
       faces.use(SURFACE.paint, paper, 0.15);
-      faces.panel(u[0], v[0], u[1], v[1], 0.012 + layer);
+      faces.panel(u[0], v[0], u[1], v[1], 0.018 + layer);
     });
   },
   /** A box of stone with earth in it, `balls` of clipped box and `poles` standing in it; `wide`, `deep` and `high`; `soilColour`, `leafColour`, `poleColour`. */
