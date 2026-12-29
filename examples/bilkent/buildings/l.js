@@ -38,9 +38,9 @@ const QUARTER = Math.PI / 2,
 const WAITING = [
   ...lounge(BLUE, [-1.9, -1.9]),
   ...studyTables(OCHRE, [2.6, -1.9]),
-  board(TONGUES, [-4, -1.8, QUARTER]),
+  board(TONGUES, [-4.17, -1.8, QUARTER]),
   { thing: 'bookDisplay', places: [[5.05, -1.9, -QUARTER]] },
-  pots([-3.7, -0.5], [4.7, -0.5]),
+  pots([-3.7, -0.85], [4.75, -0.95]),
 ];
 // Where the corridor widens between two blocks: two machines with drinks and a high table to stand at.
 const NICHE = [
@@ -129,12 +129,12 @@ export default {
               },
             ],
             things: [
-              board(TONGUES, [-4, -1.8, QUARTER]),
+              board(TONGUES, [-4.17, -1.8, QUARTER]),
               pots([4.6, -0.8]),
               { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[0.4, -1, 0]] },
               { thing: 'umbrellaStand', places: [[-1.9, -0.7]] },
               { thing: 'tubChair', cloth: BLUE, places: [[4.7, -2.2, -1.75], [4.6, -3, -1.3]] }, // prettier-ignore
-              { thing: 'wallClock', y: 2.35, places: [[-4.05, -3.1, QUARTER]] },
+              { thing: 'wallClock', y: 2.35, places: [[-4.17, -3.1, QUARTER]] },
             ],
           },
           ...{ ...roomsIn('LA', 'classroom'), ...roomsIn('LB', 'office'), ...roomsIn('LC', 'classroom') },
@@ -148,7 +148,7 @@ export default {
         FLOOR,
         {
           lobby: { things: WAITING },
-          stairEast: { things: [picture([28.38, -8.2, -QUARTER])] },
+          stairEast: { things: [picture([28.31, -8.2, -QUARTER])] },
           ...{ ...roomsIn('LA', 'office'), ...roomsIn('LB', 'classroom'), ...roomsIn('LC', 'office') },
         },
         { words: { floor: '1' } },
