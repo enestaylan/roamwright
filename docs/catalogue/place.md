@@ -2715,7 +2715,7 @@ const ball = createGameBall(worldGroup, premises.kit.inside.cloth);
 onFrame(seconds => ball.follow(people.movers, seconds));
 ```
 
-**Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js).
+**Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 

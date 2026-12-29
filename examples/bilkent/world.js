@@ -13,6 +13,7 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { standPerson } from 'roamwright/rendering/people/standing-person.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
@@ -89,13 +90,15 @@ function build(world) {
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
-  const buses = life.show(world, kit.glass);
+  const buses = life.show(world, kit.glass),
+    ball = createGameBall(group, kit.inside.cloth);
   let stands = false;
   Promise.all([trees.ready, statue.ready, graduate.ready, buses.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
+    ball.follow(people?.movers, seconds);
     trees.update();
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });

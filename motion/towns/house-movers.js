@@ -24,6 +24,26 @@ import { restOfHouse } from './rest-of-house.js';
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
 
 /**
+ * The games in a house's halls by themselves, where its other people come from elsewhere (`createHousePeople`).
+ *
+ * @param {object} plan The house's plan, with its `at`, `y` and `turn`.
+ * @param {object[]} games The words of `createCourtGame` for each, its `court` in the plan's metres.
+ * @param {number} hour The hour it begins at.
+ * @returns {object[]} Movers, each with its `ball`, `seen` and `inRooms`.
+ */
+export function houseGames({ at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 }, games, hour) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return games.map(({ court: { x, z, y = 0, yaw = 0, ...court }, ...game }) => ({
+    ...createCourtGame({
+      ...game,
+      court: { ...court, x: x0 + x * cos + z * sin, z: z0 - x * sin + z * cos, y: ground + y, yaw: yaw + turn },
+      hour,
+    }),
+    ...{ seen: GAME_SEEN, inRooms: true }, // the hall's lamps light them
+  }));
+}
+
+/**
  * @param {object} o
  * @param {object} o.plan The house's plan, with its `at`, `y` and `turn`.
  * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds the words of `createCourtGame`, its `court` in the plan's metres.
@@ -33,9 +53,7 @@ const GAME_SEEN = 60; // metres from which a game is drawn: the length of the ha
  * @returns {object[]} Movers, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
  */
 export function houseMovers({ plan, rows, usual, hour, seed = 1 }) {
-  const { at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 } = plan,
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-    seated = rows.filter(({ game }) => !game),
+  const seated = rows.filter(({ game }) => !game),
     games = rows.flatMap(({ game }) => game ?? []),
     building = readBuilding(plan);
   const everybody = [
@@ -45,14 +63,7 @@ export function houseMovers({ plan, rows, usual, hour, seed = 1 }) {
         seen,
       }),
     ),
-    ...games.map(({ court: { x, z, y = 0, yaw = 0, ...court }, ...game }) => ({
-      ...createCourtGame({
-        ...game,
-        court: { ...court, x: x0 + x * cos + z * sin, z: z0 - x * sin + z * cos, y: ground + y, yaw: yaw + turn },
-        hour,
-      }),
-      seen: GAME_SEEN,
-    })),
+    ...houseGames(plan, games, hour),
   ];
   return everybody.map(mover => ({ ...mover, inRooms: true })); // the rooms' lamps light them
 }

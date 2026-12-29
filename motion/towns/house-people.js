@@ -33,6 +33,7 @@ export const HOUSE_SEEN = 45;
  * @property {number} most How many are in it at most.
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
  * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, and the `storey` they are on (0).
  */
 

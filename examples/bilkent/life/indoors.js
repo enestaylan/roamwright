@@ -89,6 +89,7 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
 const comeInto = (name, { on = 0, ...house }) => ({
   ...{ name, ...house },
   rows: SOUTH_INDOORS[name].filter(({ storey = 0, game }) => !game && [on].flat().includes(storey)),
+  games: SOUTH_INDOORS[name].flatMap(({ game }) => game ?? []),
 });
 
 /**
