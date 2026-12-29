@@ -9,6 +9,7 @@ import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { ESTATE_HOUSES } from './houses.js';
 import { PATHS, WELLS } from './paths.js';
+import { isByPond, pondTracks } from './pond.js';
 import { STREETS, onLots } from './streets.js';
 
 const read = readMapLine,
@@ -42,7 +43,7 @@ const read = readMapLine,
 
 /** All that is told of here: the two estates, the hills beside them and the woods as far as the campus's own. */
 export const ESTATES = read(
-  '-150,-1850 -20,-1850 60,-1800 200,-1705 330,-1790 345,-1640 352,-1500 352,-1400 372,-1340 420,-1305 560,-1360 740,-1440 860,-1500 960,-1590 1030,-1640 1065,-1600 1120,-1480 1165,-1370 1165,-1330 1220,-1240 1240,-1100 1240,-900 -150,-900',
+  '-150,-1850 -20,-1850 60,-1800 200,-1705 330,-1790 345,-1640 352,-1500 352,-1400 372,-1340 420,-1305 560,-1360 740,-1440 860,-1500 960,-1590 1030,-1640 1065,-1600 1120,-1480 1165,-1370 1165,-1330 1220,-1240 1240,-1100 1240,-900 952,-900 940,-830 908,-790 906,-600 890,-545 790,-505 740,-530 690,-522 600,-522 570,-600 566,-820 520,-900 -150,-900',
 );
 
 /** Lawns and yards in the woods, where nothing is planted. */
@@ -105,6 +106,27 @@ export const PARTS = [
   {
     ...{ name: 'below the car park', kinds: BROAD, apart: 5.6, size: [0.5, 0.95], kept: 0.8, cover: 'dry' },
     points: read('470,-1170 512,-1150 530,-1050 544,-900 490,-900 472,-1000 462,-1110'),
+  },
+  // round the pond: a thicket at its inlet, young pines in rows on both slopes
+  {
+    ...{ name: 'the thicket at the inlet', kinds: { ash: 3, silverPoplar: 1.4, locust: 1.2, blackPine: 1, poplar: 0.6 }, apart: 4.6, size: [0.4, 0.85], cover: 'garden' }, // prettier-ignore
+    points: read('790,-900 950,-900 938,-830 906,-796 880,-792 806,-832 790,-866'),
+  },
+  {
+    ...{ name: 'the pines on the eastern slope', kinds: PINES, apart: 6.2, rows: 1.6, size: [0.3, 0.55], kept: 0.8, cover: 'dry' },
+    points: read('830,-812 890,-786 906,-770 904,-600 888,-560 850,-560 838,-640 834,-720'),
+  },
+  ...[
+    '572,-818 610,-814 656,-755 645,-733 572,-724',
+    '572,-715 657,-718 673,-623 595,-600',
+    '595,-597 675,-615 698,-566 682,-527 605,-527',
+  ].map((line, i) => ({
+    ...{ name: `the rows west of the pond, ${i + 1}`, kinds: PINES, apart: 4.8, rows: 0.1 + i * 0.5, size: [0.34, 0.6], cover: 'terraces' },
+    points: read(line),
+  })),
+  {
+    ...{ name: 'the saplings', kinds: { blackPine: 3, ash: 1 }, apart: 4.6, rows: 1.2, size: [0.13, 0.2], cover: 'dry' },
+    points: read('661,-731 688,-725 716,-650 742,-590 688,-576 676,-640'),
   },
   // Bilkent 1
   {
@@ -214,10 +236,10 @@ function onTerrace({ x, z }, step, heightAt) {
  */
 export function estateTrees({ heightAt, roads }) {
   const houses = ESTATE_HOUSES.map(({ outline }) => ({ footprint: outline })),
-    isClear = clearGround({ roads: [...STREETS, ...PATHS, ...roads], houses, verge: 2.7, apart: 3.1 }),
+    isClear = clearGround({ roads: [...STREETS, ...PATHS, ...pondTracks(), ...roads], houses, verge: 2.7, apart: 3.1 }),
     stood = standWoods(
       PARTS.map(({ cover, terraced, ...row }) => row),
-      { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2), seed: 23 },
+      { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z), seed: 23 },
     ),
     near = new Set();
   const placed = stood.flatMap(tree => {

@@ -9,6 +9,7 @@ import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
 import { estateHouses, shopsOfHouse } from './houses.js';
+import { pondDeck, pondReeds } from './pond.js';
 import { STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
 import { estateWalls } from './walls.js';
@@ -35,8 +36,11 @@ export const estateJobs = () => ({
     }
     return { houses, pieces, fittings, plain: houses.map(house => buildHouse(house, { level: LEVEL.far })) };
   },
-  [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens() }),
-  [WALLS]: () => estateWalls(),
+  [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
+  [WALLS]() {
+    const [garden, pond] = [estateWalls(), pondDeck()];
+    return { walls: [...garden.walls, ...pond.walls], solids: [...garden.solids, ...pond.solids] };
+  },
   [TREES]: () =>
     estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
 });

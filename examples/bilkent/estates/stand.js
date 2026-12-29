@@ -57,7 +57,7 @@ export function standEstates(
   // the hedges and the bushes come when all else stands: from afar the trees hide them
   ready
     .then(() => orderGreen(workers))
-    .then(({ hedges, bushes, blooms }) => {
+    .then(({ hedges, bushes, blooms, reeds }) => {
       const wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
         { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind });
       const planted = ([x, z, size, turn, ...colour]) => [x, land.bareAt(x, z), z, size, turn, colour];
@@ -67,6 +67,7 @@ export function standEstates(
           { names: ['clipped', 'clipped', 'clipped'], rows: hedges.map(({ x, z, size, turn, shade }) => [x, land.bareAt(x, z), z, size, turn, GREENS[Math.floor(shade * GREENS.length)]]) }, // prettier-ignore
           { names: ['bush', 'bush', 'bush'], rows: bushes.map(planted) },
           { names: ['blossom', 'blossom'], rows: blooms.map(planted) },
+          { names: ['reed', 'reed', 'reedmace'], rows: reeds },
         ],
         { seenTo: 420 },
       );
