@@ -28,7 +28,7 @@ import { createGaze, leadGaze, lookBeside } from './street-gaze.js';
 /**
  * @typedef {object} Post
  * @property {string} look Who keeps it: the name of a look (`STAFF_LOOKS`, geometry/people/looks-staff.js).
- * @property {number[][]} spots `[x, z, yaw]` of each place they stand at by turns, metres and radians; nothing may stand between two.
+ * @property {(number | string)[][]} spots `[x, z, yaw]` of each place they stand at by turns, metres and radians, and a fourth, what their hands are at there and nowhere else; nothing may stand between two.
  * @property {number} [y] The height they stand at, metres; the ground's unless given.
  * @property {Record<string, number>} [at] What their hands are at, each with how often (`PASTIMES`, motion/people/pastimes.js); '' for nothing.
  * @property {number[]} [minutes=[0.4, 1.6]] How long at one place, from and to.
@@ -51,45 +51,40 @@ const pickOf = (weights, chance) => {
  * @param {object} o
  * @param {Post[]} o.posts
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): whoever works in it or goes through it comes when that is over.
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same people.
+ * @param {object[]} [o.figures] Those who keep them, one for each, where a crowd has dressed them already (late-people.js); else they are made.
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, update: (dt: number, hour?: number) => void }} One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
  */
-export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
+export function createPosts({ posts, heightAt, free = null, hour: begins = 12, seed = 0, figures: dressed }) {
   if (!posts?.length) throw new RangeError('createPosts: give one of its `posts` or more, each with its `spots`');
   const random = mulberry32(seed + 71993),
     covers = [],
-    keepers = posts.map(({ spots, at = { '': 1 }, minutes = [0.4, 1.6], hours = 1, looksAbout = 1, y, rest = 'wait' }) => ({
-      ...{ spots, at, minutes, hours, looksAbout, y, rest },
-      ...{ spot: Math.floor(random() * spots.length), until: 0, task: '' },
-    })),
-    figures = posts.map(({ look, rest = 'wait', perch = 0, table = 0 }, i) => ({
-      ...{ look, ax: 0, az: 0, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze() },
-      ...{
-        role: rest,
-        perch,
-        table,
-        at: '',
-        doing: 0,
-        ph: ownNumber(i, covers, random),
-        s: 0.96 + random() * 0.08,
-        home: 1,
-        out: 1,
-        settled: 1,
-      },
-    })),
+    keepers = posts.map(
+      ({ spots, at = { '': 1 }, minutes = [0.4, 1.6], hours = 1, looksAbout = 1, y, rest = 'wait', perch = 0, table = 0 }) => ({
+        ...{ spots, at, minutes, hours, looksAbout, y, rest, perch, table },
+        ...{ spot: Math.floor(random() * spots.length), until: 0, task: '' },
+      }),
+    ),
+    figures =
+      dressed ??
+      posts.map(({ look }, i) => ({
+        ...{ look, ax: 0, az: 0, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze() },
+        ...{ role: 'wait', ph: ownNumber(i, covers, random), s: 0.96 + random() * 0.08 },
+      })),
     steps = createFootSteps({ heightAt, figures });
   let now = 0,
     hour = begins;
-  const isOn = keeper => shareAt(keeper.hours, hour) > 0.5;
+  const isOn = ({ hours, spots }) => shareAt(hours, hour) > 0.5 && !free?.meets([...spots, spots[0]]);
   function begin(keeper) {
-    keeper.task = pickOf(keeper.at, random());
+    keeper.task = keeper.spots[keeper.spot][3] ?? pickOf(keeper.at, random());
     keeper.until = now + 60 * lerp(...keeper.minutes, random());
   }
   keepers.forEach((keeper, i) => {
     const [ax, az, yaw] = keeper.spots[keeper.spot];
     begin(keeper);
-    Object.assign(figures[i], { ax, az, yaw, dir: yaw, ground: keeper.y ?? heightAt(ax, az), at: keeper.task, doing: 1, home: isOn(keeper) ? 1 : -1, out: isOn(keeper) ? 1 : 0 });
+    Object.assign(figures[i], { role: keeper.rest, perch: keeper.perch, table: keeper.table, settled: 1, ax, az, yaw, dir: yaw, ground: keeper.y ?? heightAt(ax, az), at: keeper.task, doing: 1, home: isOn(keeper) ? 1 : -1, out: isOn(keeper) ? 1 : 0 });
   }); // prettier-ignore
 
   function next(keeper) {
@@ -101,6 +96,7 @@ export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
     const [x, z, yaw] = keeper.spots[keeper.spot],
       isThere = steps.creep(figure, x, z, dt);
     if (keeper.y !== undefined) figure.ground = keeper.y;
+    else figure.footing = heightAt;
     if (!isThere) {
       figure.role = 'walk';
       return;

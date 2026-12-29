@@ -11,6 +11,7 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
 import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
+import { drawnSurfaces } from './drawn-surfaces.js';
 import { FORMS } from './laid-ground.js';
 
 const near = (a, b, by = 1e-6) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
@@ -255,6 +256,20 @@ test('one stands on the steps, the rims and the levels as they are drawn', () =>
   assert.deepEqual([ground.surfaceAt(8, 3), ground.surfaceAt(30, 1.5), ground.surfaceAt(30, 20)], ['setts', 'asphalt', 'grass']);
   assert.equal(ground.solids.length, 1);
   assert.ok(pool.water.y < 0.45 && pool.water.y > pool.area.y);
+});
+
+test('on land that is twisted one stands on the ground as it is drawn, not a hand over it or in it', () => {
+  const ground = layGround({
+      heightAt: (x, z) => x * z * 0.012 + Math.sin(x * 0.4) * 0.6,
+      rect: { x0: -20, z0: -20, x1: 20, z1: 20 },
+      areas: [{ line: [[-18, -6], [0, 2], [18, -9]], width: 4, surface: 'setts', colour: 0x9a948a }], // prettier-ignore
+    }),
+    drawn = drawnSurfaces();
+  for (const { faces } of ground.tiles()) drawn.add(faces, 'ground');
+  for (let n = 0; n < 600; n++) {
+    const [x, z] = [-19 + ((n * 0.618034) % 1) * 38, -19 + ((n * 0.754878) % 1) * 38];
+    assert.ok(Math.abs(drawn.off(x, z, ground.heightAt(x, z))) < 0.01, `${x.toFixed(2)}, ${z.toFixed(2)}`);
+  }
 });
 
 test('a kerb stops where another way of its kind runs in', () => {
