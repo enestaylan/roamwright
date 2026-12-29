@@ -202,6 +202,7 @@ function partsOf(ways, { doors, stays, queues, seated, passes }) {
 
 /**
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
+ * People enter and leave by stairs and unbarred outer doors.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
@@ -318,8 +319,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     const passes = here.filter(({ does }) => does === 'pass').map(({ many = 12, hours }) => ({ many, hours }));
-    for (const { a, b, x, z, nx, nz, isOuter, storey: on } of building.doors) {
-      if (on !== storey || !isOuter) continue;
+    for (const { a, b, x, z, nx, nz, isOuter, barred, storey: on } of building.doors) {
+      if (on !== storey || !isOuter || barred) continue;
       const side = a === null ? 1 : b === null ? -1 : 0,
         yaw = Math.atan2(nx * side, nz * side),
         [px, pz] = put(x, z);

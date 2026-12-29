@@ -58,6 +58,27 @@ test('they sit in the room while it is their hour and leave it after, and walk i
   assert.equal(people.told().staying, 0);
 });
 
+test('people arrive and leave by the public door, never a barred escape', () => {
+  const plan = readBuilding({
+    name: 'Gallery',
+    outline: [
+      [0, 0],
+      [0, 6],
+      [18, 6],
+      [18, 0],
+    ],
+    storeys: [
+      {
+        height: 3.4,
+        rooms: { name: 'hall', doors: [{ at: [0, 3] }, { at: [18, 3], barred: true }] },
+      },
+    ],
+  });
+  const [hall] = peopleIndoors(plan, [{ does: 'pass', many: 6 }]);
+  assert.ok(hall.doors.length > 0);
+  assert.ok(hall.doors.every(door => Math.hypot(door.x, door.z - 3) < 1));
+});
+
 test('between two lessons more go along the corridors, and to an upper storey they come by its stairs', () => {
   const upper = readBuilding({
       name: 'School',
