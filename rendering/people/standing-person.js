@@ -19,7 +19,7 @@
  * ```
  *
  * A place may have people `with` them, who stand about them there and talk with them (company.js). Those of the first place come with them; those of the others are built once
- * that is done, and nobody sees any of them come or go.
+ * that is done, a place at a time, the nearest to the visitor first, and nobody sees any of them come or go. Until then they stand there alone with empty hands.
  *
  * @level world
  * @need somebody of my own making who stands in a place of my world and turns to whoever comes near
@@ -105,9 +105,14 @@ export function standPerson(
     asked = 0,
     hasCome = false;
 
+  // What they hold is held by the talk: alone they have nothing in their hands.
+  function showHeld(isShown) {
+    for (const { object } of Object.values(held)) if (object) object.visible = isShown;
+  }
   // Those who are with them at a place come to them there.
   function join(place) {
     const { company } = place;
+    showHeld(!!company);
     if (!company) return;
     const own = { ...as, holds: held, heeds: { ...heeds, ...place.heeds } };
     if (place.talk) place.talk.begin();
@@ -124,7 +129,7 @@ export function standPerson(
     attention = createAttention(figure, { ...heeds, ...place.heeds });
     join(place);
   }
-  const nearest = () => places.reduce((best, place) => (farOff(place) < farOff(best) ? place : best));
+  const nearest = (among = places) => among.reduce((best, place) => (farOff(place) < farOff(best) ? place : best));
   // Where the visitor comes to, once nobody can see them go or come.
   function follow() {
     if (places.length < 2 || clock < asked) return;
@@ -158,10 +163,10 @@ export function standPerson(
   }
   const bodiesOf = one => workers.run('person bodies', { name: one.name });
   // The company of a place, their shapes on the card but not shown.
-  async function assemble(place, making) {
+  async function assemble(place, making = place.with.map(bodiesOf)) {
     const company = [];
     for (const [i, one] of place.with.entries()) {
-      const { made, hands } = await bring(making?.[i] ?? bodiesOf(one), one);
+      const { made, hands } = await bring(making[i], one);
       await personTexturesPainted();
       company.push({ ...one, person: made, holds: hands });
       await send(made);
@@ -204,7 +209,8 @@ export function standPerson(
   const ready = stand();
   // the company of the other places, one after the other, while the visitor looks about at the first
   ready.then(async () => {
-    for (const place of places) if (place.with && !place.company) await assemble(place);
+    const left = () => places.filter(place => place.with && !place.company);
+    while (left().length) await assemble(nearest(left()));
   });
 
   return {

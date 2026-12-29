@@ -32,7 +32,9 @@ test('who is with somebody at a place is there from the first moment, stays ther
       ...{ name: 'keeper', make: named('keeper'), as: { holds: { right: 'cup' } } },
       at: [
         { x: 0, z: 0, yaw: Math.PI / 2, with: [{ name: 'one', make: named('one'), at: [0, 1.2] }] },
+        { x: 200, z: 0, with: [{ name: 'farther', make: named('farther'), at: [0.8, 0.9] }] },
         { x: 60, z: 0, with: [{ name: 'other', make: named('other'), at: [0.8, 0.9], holds: { left: 'telephone' } }] },
+        { x: -60, z: 0 },
       ],
     },
   );
@@ -41,9 +43,11 @@ test('who is with somebody at a place is there from the first moment, stays ther
   assert.ok(made.one.group.visible && made.one.group.parent === worldGroup);
   const { x, z } = made.one.group.position;
   assert.ok(Math.hypot(x - 1.2, z) < 1e-9, `${x} ${z}`);
-  assert.equal(posts.length, 4, 'nobody walks through any of them');
-  assert.equal(made.keeper.figure.handR.children.filter(({ name }) => name === 'cup').length, 1);
-  while (!made.other?.group.parent) await new Promise(done => setTimeout(done, 5));
+  assert.equal(posts.length, 7, 'nobody walks through any of them');
+  const cups = () => made.keeper.figure.handR.children.filter(({ name }) => name === 'cup');
+  assert.deepEqual(cups().map(({ visible }) => visible), [true]); // prettier-ignore
+  while (!made.farther?.group.parent) await new Promise(done => setTimeout(done, 5));
+  assert.deepEqual(asked.slice(2), ['other', 'farther'], 'then those of the nearest place');
   assert.ok(!made.other.group.visible, 'the company of the other place waits for them');
   const goes = to => {
     camera.position.set(to, 1.7, 5);
@@ -55,5 +59,8 @@ test('who is with somebody at a place is there from the first moment, stays ther
   assert.deepEqual([made.other.group.position.x, made.other.group.position.y], [60.8, 2]);
   assert.deepEqual(goes(0), [0, true, false]);
   assert.equal(made.one.group.position.x, x);
-  assert.equal(made.keeper.figure.handR.children.filter(({ name }) => name === 'cup').length, 1, 'and it is still their one cup');
+  goes(-60);
+  assert.ok(!cups()[0].visible, 'where nobody is with them their hands are empty');
+  goes(0);
+  assert.deepEqual(cups().map(({ visible }) => visible), [true], 'and it is still their one cup'); // prettier-ignore
 });
