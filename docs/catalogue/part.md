@@ -9391,20 +9391,6 @@ settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
 
 **Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
 
-## People who walk round the carts, stands, bicycles and cabinets of a street
-
-`boxesOf` of `geometry/towns/fitting-room.js`. How much ground the things of a street take that stand in the way of whoever walks: carts, stands, bicycles, cabinets, machines at a wall. By it people walk round them (`roundPlacesOf`), nobody walks through them (`boxesOf`, which `solidsOfRows` of furnished-ways.js asks for), and a test can tell whether one stands in a door. Worker-safe.
-
-```js
-import { boxesOf, roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
-
-const row = { kind: 'cabinet', x: 4, z: 2, ax: 1, az: 0 };
-boxesOf(row); // [{ points: [[3.35, 1.75], ...], high: 1.35 }]
-roundPlacesOf(row); // [{ x: 3.68, z: 2, r: 0.5 }, ...] for the `blocks` of a crowd
-```
-
-**Gives back:** `[x, z]` corners, and metres over the ground. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
-
 ## People with four arms, or six
 
 `growArms` of `geometry/people/more-arms.js`. Further pairs of arms, for a people whose row says at which heights its `shoulders` are: [1.43, 1.2] is somebody with four arms. Each pair is the person's own arms once more, with their skin, their sleeves and their hands, on bones of its own.

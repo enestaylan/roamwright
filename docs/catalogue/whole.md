@@ -1462,6 +1462,20 @@ scene.add(createScorpionFigure({ length: 0.1, shell: 0x715336, plate: 0x866941, 
 
 **Gives back:** The jointed figure with its near mesh `hi`, its far one `lo` (hidden), and `step`, which walks it.
 
+## People who walk round the carts, stands, bicycles and cabinets of a street
+
+`boxesOf` of `geometry/towns/fitting-room.js`. How much ground the things of a street take that stand in the way of whoever walks: carts, stands, bicycles, cabinets, machines at a wall. By it people walk round them (`roundPlacesOf`), nobody walks through them (`boxesOf`, which `solidsOfRows` of furnished-ways.js asks for), and a test can tell whether one stands in a door. Worker-safe.
+
+```js
+import { boxesOf, roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
+
+const row = { kind: 'cabinet', x: 4, z: 2, ax: 1, az: 0 };
+boxesOf(row); // [{ points: [[3.35, 1.75], ...], high: 1.35 }]
+roundPlacesOf(row); // [{ x: 3.68, z: 2, r: 0.5 }, ...] for the `blocks` of a crowd
+```
+
+**Gives back:** `[x, z]` corners, and metres over the ground. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 ## Rocks or things strewn over whatever ground a scene is shown on
 
 `thingsOnGround` of `rendering/land/things-on-ground.js`. Things and stones strewn over ground that is not known when they are made, as a film's are that is shown on any land: rows of data, all in one draw, each thing brought to the height of the ground under it whenever the whole is moved.

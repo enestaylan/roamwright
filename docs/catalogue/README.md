@@ -801,7 +801,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [people who keep hours, and change places at once when the visitor turns the clock](part.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
 - [people who read, write, eat, lie on the grass, sit cross-legged, lean at a wall](part.md#people-who-read-write-eat-lie-on-the-grass-sit-cross-legged-lean-at-a-wall): `restPose`
 - [people who sit down, lie down and get up again](part.md#people-who-sit-down-lie-down-and-get-up-again): `standsBefore`
-- [people who walk round the carts, stands, bicycles and cabinets of a street](part.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street): `boxesOf`
 - [people with four arms, or six](part.md#people-with-four-arms-or-six): `growArms`
 - [people, beasts or machines of my world on its screens, posters and advertisements, moving](part.md#people-beasts-or-machines-of-my-world-on-its-screens-posters-and-advertisements-moving): `createScreenCast`
 - [pictures that climb with a stair, something on the wall of a landing](part.md#pictures-that-climb-with-a-stair-something-on-the-wall-of-a-landing): `climbsAlong`
@@ -1112,6 +1111,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [one person of my own making, whose head, hands or feet may be another's, and who moves](whole.md#one-person-of-my-own-making-whose-head-hands-or-feet-may-be-anothers-and-who-moves): `createPerson`
 - [one person, of any build, face and dress, as a body on bones](whole.md#one-person-of-any-build-face-and-dress-as-a-body-on-bones): `createFigureBuilder`
 - [one scorpion close up, or two locked together](whole.md#one-scorpion-close-up-or-two-locked-together): `createScorpionFigure`
+- [people who walk round the carts, stands, bicycles and cabinets of a street](whole.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street): `boxesOf`
 - [rocks or things strewn over whatever ground a scene is shown on](whole.md#rocks-or-things-strewn-over-whatever-ground-a-scene-is-shown-on): `thingsOnGround`
 - [several things as one: an armful, a load on a back, a laid table, a hoard](whole.md#several-things-as-one-an-armful-a-load-on-a-back-a-laid-table-a-hoard): `buildGroup`
 - [smoke out of a town's chimneys, or a camp's fires, with nothing else set up](whole.md#smoke-out-of-a-towns-chimneys-or-a-camps-fires-with-nothing-else-set-up): `createSiteEffects`

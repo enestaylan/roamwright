@@ -10,7 +10,7 @@
  * roundPlacesOf(row); // [{ x: 3.68, z: 2, r: 0.5 }, ...] for the `blocks` of a crowd
  * ```
  *
- * @level part
+ * @level whole
  * @need people who walk round the carts, stands, bicycles and cabinets of a street
  * @module
  */
