@@ -23,6 +23,8 @@ const PLASTIC = [0x2c5f9a, 0xc9c9c0, 0xb5402c, 0x2f7a55].map(colour => C(colour)
   NET = [0x2f5a50, 0x6a3a2a, 0x3a4a6a, 0x26302c].map(colour => C(colour)),
   FLOAT = [0xd8a02c, 0xc9502a, 0xe4e2d8].map(colour => C(colour)),
   ROPE = C(0x9a8a68),
+  SLOT = C(0x15181a),
+  BUNG = C(0x33363a),
   BARREL = [0x2a5a80, 0x7a2f26, 0x4a4f50].map(colour => C(colour)),
   CRATE = [0.56, 0.38, 0.19]; // metres: long, deep, high
 
@@ -62,7 +64,7 @@ export function crates(faces, { pick, across = 2, high = 3, fish = false, ice = 
         isTop ? SIDE.all - SIDE.top - SIDE.bottom : SIDE.all - SIDE.bottom,
       );
       // the slots in its sides
-      faces.use(SURFACE.paint, C(0x15181a), 0.8);
+      faces.use(SURFACE.paint, SLOT, 0.8);
       for (const at of [-0.16, 0, 0.16])
         faces.slab(
           [u + at - 0.055, u + at + 0.055],
@@ -218,7 +220,7 @@ export function drums(faces, { pick, count = 3, high = 0.88, wide = 0.29 }) {
     faces.turned(foot, [[rim, high], [wide - 0.012, high]], { sides: 20 }); // prettier-ignore
     faces.turned([foot[0], high - 0.022, foot[2]], [[wide - 0.012, 0.022], [wide - 0.012, 0]], { sides: 20 }); // prettier-ignore
     faces.turned([foot[0], high - 0.022, foot[2]], [[wide - 0.012, 0], [0.001, 0]], { sides: 20 }); // prettier-ignore
-    faces.use(SURFACE.metal, C(0x33363a), 0.4);
+    faces.use(SURFACE.metal, BUNG, 0.4);
     faces.drum([foot[0] + wide * 0.6, high - 0.022, foot[2]], 0.02, [0.032, 0.032], 8);
   }
 }

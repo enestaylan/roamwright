@@ -1039,33 +1039,6 @@ boats.update(seconds); // each frame
 
 **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
-## Cars, buses and a tram on a road or a bridge of a map, without a street plan
-
-`createLineRoad` of `rendering/vehicles/line-road.js`. Vehicles that drive along lines of a map, and all that is drawn of them: cars and buses over a bridge, a tram on its rails with the wire over it, their lamps on the road by night. For a road without a plan of streets; `createCityTraffic` is for a planned quarter.
-
-```js
-import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
-
-const uniforms = cityUniforms(),
-  glassUniforms = cityGlassUniforms(uniforms, null),
-  over = [[0, 0], [400, 30]],
-  back = [...over].reverse(),
-  road = createLineRoad({
-    group: scene, uniforms, glassUniforms, pool, renderer, scene, camera, heightAt,
-    lines: [
-      { line: over, out: 6, kinds: ['saloon', 'taxi', 'van'], every: 6, pace: 9 },
-      { line: back, out: 6, kinds: ['saloon', 'hatch', 'bus'], every: 7, pace: 9 },
-      ...[over, back].map(line => ({ line, out: 1.7, kinds: ['tram'], every: 80, stops: [120] })),
-    ],
-    rails: [{ line: over, tracks: [-1.7, 1.7], posts: 9 }],
-  });
-road.update(1 / 60, seconds, false); // each frame; `true` once it is dark
-```
-
-**Gives back:** `ready` once they are drawn; `update`, once a frame, moves and draws them. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
-
 ## Dead fish or other small animals that lie where they were put
 
 `layFish` of `rendering/animals/laid-beasts.js`. Small animals that do not move: a catch of fish on a bank, spiders hung to dry, a dead toad. Many of a kind are one draw.

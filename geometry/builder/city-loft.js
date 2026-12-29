@@ -5,7 +5,7 @@
  * ```js
  * faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
  * faces.use(SURFACE.paint, C(0x9fc4c0), 0.2);
- * loft(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6], wide: 0.16, high: 0.2 }, { at: [0.3, 0.5], wide: 0.1, high: 0.08 }]);
+ * loftFaces(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6], wide: 0.16, high: 0.2 }, { at: [0.3, 0.5], wide: 0.1, high: 0.08 }]);
  * hoop(faces, [0.7, 0.24, 0], { radius: 0.19, thick: 0.05 }); // a small wheel's tyre
  * ```
  *
@@ -60,7 +60,7 @@ function skin(faces, at, middle, [rows, sides]) {
  * @param {LoftRing[]} rings From one end to the other, two or more.
  * @param {{ sides?: number }} [o] How many faces go round it, 10 unless told.
  */
-export function loft(faces, rings, { sides = 10 } = {}) {
+export function loftFaces(faces, rings, { sides = 10 } = {}) {
   const at = (i, k) => {
     const { at: [u, v, out = 0], wide, high, tilt = 0, square = 0 } = rings[i], // prettier-ignore
       turn = ((k + 0.5) / sides) * TAU,

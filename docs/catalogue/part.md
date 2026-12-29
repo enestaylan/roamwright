@@ -8233,11 +8233,11 @@ const { pans } = pairOfScales(new GeometryBuilder(), { high: 0.5, tips: 0.12, me
 
 ## Scooters and motorbikes parked along a street
 
-`layScooter` of `geometry/vehicles/scooter.js`. Small motorcycles as they stand at every kerb of a southern town: a scooter with its shield, a courier's with his box, a motorbike. One is a form of a few numbers, built about its frame's origin with its nose along the frame, leaning on its stand. Worker-safe.
+`layScooter` of `geometry/towns/scooter.js`. Small motorcycles as they stand at every kerb of a southern town: a scooter with its shield, a courier's with his box, a motorbike. One is a form of a few numbers, built about its frame's origin with its nose along the frame, leaning on its stand. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { SCOOTERS, layScooter } from 'roamwright/geometry/vehicles/scooter.js';
+import { SCOOTERS, layScooter } from 'roamwright/geometry/towns/scooter.js';
 
 const faces = new CityFaces();
 faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
@@ -9512,24 +9512,6 @@ onFrame(seconds => {
 
 **Gives back:** `update`, once a frame, reckons it as the screens are now, one of its heights after the other; all at once the first time, and where it is told `whole`. **Ends:** `dispose()`.
 
-## The lights of a town, a shore or a road over the water at night
-
-`createShoreLights` of `rendering/towns/shore-lights.js`. The lights of far towns, roads and quays by night, as points that keep their size in every window: rows of `farLights` drawn, each in its colour. They shine as the town's own lamps do.
-
-```js
-import { farLights } from 'roamwright/geometry/towns/far-lights.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
-
-const uniforms = cityUniforms(),
-  outline = [[0, 0], [400, 0], [400, 200], [0, 200]],
-  lights = createShoreLights({ group: scene, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
-lights.update(canvas, camera); // once a frame
-createShoreLights({ group: scene, uniforms, rows: [{ ...farLights({ line: [[0, 0], [400, 0]], every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
-```
-
-**Gives back:** `points`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
-
 ## The lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in
 
 `courtPlan` of `geometry/props/court-lines.js`. The lines of playing courts as data, and the part that paints them: basketball, volleyball, badminton, tennis and handball by their rules' own measures, or a court of a world's own told in the same words. A court lies along x, its middle at the joint.
@@ -10113,13 +10095,13 @@ ride(); // each frame, after her matrix was set
 
 ## Things set or strewn along a quay, a road or a wall
 
-`besideLine` of `geometry/towns/beside-line.js`. Places beside a line: along a quay, a road or a wall, one every so many metres, each looking over the line; and things strewn there by chance. For `things` of a planned quarter, birds on an edge, lamps, boats. Worker-safe.
+`placesBeside` of `geometry/towns/beside-line.js`. Places beside a line: along a quay, a road or a wall, one every so many metres, each looking over the line; and things strewn there by chance. For `things` of a planned quarter, birds on an edge, lamps, boats. Worker-safe.
 
 ```js
-import { besideLine, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
+import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 
 const kerb = [[0, 9], [40, 9], [60, 14]];
-besideLine([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
+placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
 strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
 strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });
 ```

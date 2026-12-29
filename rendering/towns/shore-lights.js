@@ -9,7 +9,7 @@
  * createShoreLights({ group: scene, uniforms, rows: [{ ...farLights({ line: [[0, 0], [400, 0]], every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
  * ```
  *
- * @level part
+ * @level place
  * @need the lights of a town, a shore or a road over the water at night
  * @module
  */

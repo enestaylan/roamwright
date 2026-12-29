@@ -22,6 +22,8 @@ import { addPane } from './city-window.js';
 const TAU = Math.PI * 2,
   SIDES = 64,
   IRON = ['metal', 0x2b2f31, 0.4],
+  LAMP = ['lamp', 0xffb765, 0.1],
+  GOLD = 0xc9a24a,
   RUNS = 5.5, // metres that the rain's dirt runs down from a sill
   SUNK = 6; // metres its foot goes into the ground
 
@@ -285,7 +287,7 @@ export function buildRoundTower(at, form = ROUND_TOWERS.watch) {
     tip = foot + roof.rise;
     if (roof.finial) {
       const up = share => tip + roof.finial * share;
-      ring(['metal', roof.gold ?? 0xc9a24a, 0.1], [[0.25, tip], [0.1, up(0.2)], [0.42, up(0.27)], [0.42, up(0.33)], [0.1, up(0.42)], [0.24, up(0.5)], [0.24, up(0.55)], [0.06, up(0.62)], [0.02, up(1)]]); // prettier-ignore
+      ring(['metal', roof.gold ?? GOLD, 0.1], [[0.25, tip], [0.1, up(0.2)], [0.42, up(0.27)], [0.42, up(0.33)], [0.1, up(0.42)], [0.24, up(0.5)], [0.24, up(0.55)], [0.06, up(0.62)], [0.02, up(1)]]); // prettier-ignore
       tip = up(1);
     }
   }
@@ -309,7 +311,7 @@ export function buildRoundTower(at, form = ROUND_TOWERS.watch) {
     leaf(door.size[0] / 2, door.size[1], 0.12);
     walls.slab([-0.02, 0.02], [0, door.size[1] - 0.05], [0.12, 0.14], SIDE.noBack);
     // the lamp over it
-    use(walls, ['lamp', 0xffb765, 0.1]);
+    use(walls, LAMP);
     walls.slab([-0.12, 0.12], [door.size[1] + 0.5, door.size[1] + 0.85], [0.15, 0.4], SIDE.all);
     if (stair) climbRound(walls, at, form);
   }

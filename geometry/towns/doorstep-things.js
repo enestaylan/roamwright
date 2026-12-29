@@ -12,10 +12,10 @@
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';
-import { loft } from '../builder/city-loft.js';
+import { loftFaces } from '../builder/city-loft.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
-import { SCOOTERS, layScooter } from '../vehicles/scooter.js';
+import { SCOOTERS, layScooter } from './scooter.js';
 
 const linear = list => list.map(colour => C(colour)),
   CLAY = C(0xa8623f),
@@ -28,6 +28,23 @@ const linear = list => list.map(colour => C(colour)),
   PAINTS = [0x9db8ae, 0xe5e1d6, 0xb3261e, 0x25282c, 0x31507a, 0xc9b56a],
   IRON = C(0x2b2f31),
   WATER = [0.34, 0.52, 0.62];
+
+/** The colours of its smaller parts. */
+const STUFF = {
+  bowl: C(0xb9bdbe),
+  food: C(0x7a4a28),
+  water: C(0x55686c),
+  cap: C(0x2f6fae),
+  frame: C(0x7a4f30),
+  slate: C(0x1d2422),
+  chalk: C(0xd9d6cc),
+  inside: C(0x121416),
+  wheel: C(0x17181a),
+  cone: C(0xc9471c),
+  band: C(0xe9e8e2),
+  saucer: C(0xe3e1da),
+  tea: C(0x8a3414),
+};
 
 function chanceOf(pick) {
   const hash = createHash(Math.floor(pick * 9973));
@@ -108,12 +125,12 @@ export function bowls(faces, { pick }) {
   const chance = chanceOf(pick);
   for (let i = 0; i < 2; i++) {
     const [u, out, wide] = [i * 0.3 - 0.15, (chance(i, 1) - 0.5) * 0.16, 0.085 + 0.03 * chance(i, 2)];
-    faces.use(i ? SURFACE.paint : SURFACE.steel, i ? CARDS[Math.floor(chance(i, 3) * 5)] : C(0xb9bdbe), 0.4);
+    faces.use(i ? SURFACE.paint : SURFACE.steel, i ? CARDS[Math.floor(chance(i, 3) * 5)] : STUFF.bowl, 0.4);
     faces.turned([u, 0, out], [[wide * 0.72, 0], [wide, 0.055], [wide * 0.94, 0.055], [wide * 0.7, 0.012], [0.001, 0.012]], { sides: 14 }); // prettier-ignore
-    faces.use(i ? SURFACE.gravel : SURFACE.paint, i ? C(0x7a4a28) : C(0x55686c), 0);
+    faces.use(i ? SURFACE.gravel : SURFACE.paint, i ? STUFF.food : STUFF.water, 0);
     faces.drum([u, 0.03, out], i ? 0.02 : 0.001, [wide * 0.86, i ? wide * 0.3 : wide * 0.86], 12);
   }
-  faces.use(SURFACE.gravel, C(0x7a4a28), 0);
+  faces.use(SURFACE.gravel, STUFF.food, 0);
   for (let k = 0; k < 9; k++) faces.drum([0.15 + (chance(k, 4) - 0.5) * 0.4, 0, (chance(k, 5) - 0.5) * 0.36], 0.008, [0.008, 0.006], 5);
 }
 
@@ -125,7 +142,7 @@ export function demijohns(faces, { pick, count = 3 }) {
     faces.use(SURFACE.steel, WATER, 0.5);
     const ribs = [0.07, 0.15, 0.24, 0.31].flatMap(v => [[0.135, v - 0.016], [0.126, v], [0.135, v + 0.016]]); // prettier-ignore
     faces.turned([u, 0, out], [[0.12, 0], [0.135, 0.02], ...ribs, [0.13, 0.36], [0.07, 0.43], [0.028, 0.45], [0.028, 0.48]], { sides: 14 }); // prettier-ignore
-    faces.use(SURFACE.paint, C(0x2f6fae), 0.2);
+    faces.use(SURFACE.paint, STUFF.cap, 0.2);
     faces.drum([u, 0.48, out], 0.02, [0.032, 0.03], 9);
   }
 }
@@ -140,7 +157,7 @@ export function bags(faces, { pick, count = 3 }) {
       lean = (chance(i, 4) - 0.5) * 0.12;
     faces.use(SURFACE.cloth, SACK[Math.floor(chance(i, 5) * SACK.length)], 0.1);
     const ring = (up, wide, k) => ({ at: [u + lean * up, size * up, out], wide: size * wide * (0.94 + 0.12 * chance(i, k, 6)), high: size * wide * (0.94 + 0.12 * chance(i, k, 7)), tilt: Math.PI / 2, square: 0.12 }); // prettier-ignore
-    loft(faces, [ring(0.01, 0.6, 0), ring(0.25, 0.98, 1), ring(0.75, 1.02, 2), ring(1.25, 0.72, 3), ring(1.55, 0.26, 4), ring(1.62, 0.12, 5), ring(1.9, 0.3, 6)], { sides: 9 }); // prettier-ignore
+    loftFaces(faces, [ring(0.01, 0.6, 0), ring(0.25, 0.98, 1), ring(0.75, 1.02, 2), ring(1.25, 0.72, 3), ring(1.55, 0.26, 4), ring(1.62, 0.12, 5), ring(1.9, 0.3, 6)], { sides: 9 }); // prettier-ignore
   }
 }
 
@@ -151,15 +168,15 @@ export function board(faces, { pick }) {
   for (const way of [1, -1]) {
     const at = (u, v, lift = 0) => [way * u, v, way * (spread * (1 - v / high) + 0.012 + lift)],
       plate = (u0, u1, v0, v1, lift) => faces.face([at(u0, v0, lift), at(u1, v0, lift), at(u0, v1, lift), at(u1, v1, lift)]);
-    faces.use(SURFACE.wood, C(0x7a4f30), 0.4);
+    faces.use(SURFACE.wood, STUFF.frame, 0.4);
     plate(-half, half, 0, high, 0);
-    faces.use(SURFACE.paint, C(0x1d2422), 0.6);
+    faces.use(SURFACE.paint, STUFF.slate, 0.6);
     plate(-half + 0.04, half - 0.04, 0.14, high - 0.05, 0.004);
     // a heading, then a line for each dish with its price at the end
     for (let i = 0; i < 8; i++) {
       const v = high - 0.14 - i * 0.088,
         long = i ? 0.16 + 0.14 * chance(i, 1) : 0.3;
-      faces.use(SURFACE.paint, i ? C(0xd9d6cc) : BLOOM[3], 0);
+      faces.use(SURFACE.paint, i ? STUFF.chalk : BLOOM[3], 0);
       const start = i ? -half + 0.075 : -long / 2;
       // words: strokes of uneven length, as chalk is seen from three steps away
       for (let u = start, k = 0; u < start + long; k++) {
@@ -170,7 +187,7 @@ export function board(faces, { pick }) {
       if (i) plate(half - 0.115, half - 0.07, v, v + 0.022, 0.007);
     }
   }
-  faces.use(SURFACE.wood, C(0x7a4f30), 0.4);
+  faces.use(SURFACE.wood, STUFF.frame, 0.4);
   faces.slab([-half, half], [high - 0.01, high + 0.02], [-0.02, 0.02], SIDE.all);
 }
 
@@ -240,10 +257,10 @@ export function container(faces, { pick, colour = 0x5d6468, wide = 1.3, high = 1
     else for (const way of [1, -1]) faces.face(way > 0 ? [[half, high, o0], [half, high, o1], [half, v0, o0], [half, v1, o1]] : [[-half, high, o1], [-half, high, o0], [-half, v1, o1], [-half, v0, o0]]); // prettier-ignore
   }
   if (open) {
-    faces.use(SURFACE.paint, C(0x121416), 0.5);
+    faces.use(SURFACE.paint, STUFF.inside, 0.5);
     faces.slab([-half + 0.05, half - 0.05], [high - 0.02, high + 0.005], [-deep + 0.05, deep - 0.05], SIDE.top);
   }
-  faces.use(SURFACE.paint, C(0x17181a), 0.7);
+  faces.use(SURFACE.paint, STUFF.wheel, 0.7);
   for (const u of [-half * 0.74, half * 0.74])
     for (const out of [-0.36, 0.36]) faces.bar([u - 0.03, 0.085, out], [u + 0.03, 0.085, out], 0.08);
 }
@@ -270,11 +287,11 @@ export function cones(faces, { pick, count = 2 }) {
   const chance = chanceOf(pick);
   for (let i = 0; i < count; i++) {
     const at = [(i - (count - 1) / 2) * 1.3, 0, (chance(i, 1) - 0.5) * 0.4];
-    faces.use(SURFACE.paint, C(0xc9471c), 0.7);
+    faces.use(SURFACE.paint, STUFF.cone, 0.7);
     faces.slab([at[0] - 0.17, at[0] + 0.17], [0, 0.03], [at[2] - 0.17, at[2] + 0.17], SIDE.all - SIDE.bottom);
     faces.turned(at, [[0.125, 0.03], [0.09, 0.2]], { sides: 14 }); // prettier-ignore
     faces.turned(at, [[0.062, 0.33], [0.024, 0.5], [0.001, 0.5]], { sides: 14 }); // prettier-ignore
-    faces.use(SURFACE.paint, C(0xe9e8e2), 0.5);
+    faces.use(SURFACE.paint, STUFF.band, 0.5);
     faces.turned(at, [[0.09, 0.2], [0.062, 0.33]], { sides: 14 }); // prettier-ignore
   }
 }
@@ -297,8 +314,8 @@ export function stool(faces, { pick }) {
       faces.bar([u + side, 0.21, out - 0.14], [u + side, 0.21, out + 0.14], 0.01);
     }
   }
-  faces.use(SURFACE.paint, C(0xe3e1da), 0.1);
+  faces.use(SURFACE.paint, STUFF.saucer, 0.1);
   faces.turned([-0.28, 0.41, 0], [[0.03, 0], [0.055, 0.012], [0.05, 0.013], [0.001, 0.006]], { sides: 14 }); // prettier-ignore
-  faces.use(SURFACE.paint, C(0x8a3414), 0);
+  faces.use(SURFACE.paint, STUFF.tea, 0);
   faces.turned([-0.28, 0.418, 0], [[0.02, 0], [0.025, 0.02], [0.019, 0.045], [0.026, 0.078], [0.001, 0.074]], { sides: 12 }); // prettier-ignore
 }

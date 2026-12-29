@@ -55,6 +55,7 @@ const COLOURS = { boot: 0x7a2a22, hull: 0xe9e6da, stripe: 0x2c5f86, inside: 0x9f
   RUBBER = [0.012, 0.012, 0.013],
   NET = [0x2f5a50, 0x6a3a2a, 0x3a4a6a],
   FLOATS = [0xd8a02c, 0xc9502a, 0xe4e2d8],
+  STUFF = { pipe: C(0xb9bcbc), blue: C(0x2f6f9a), pale: C(0xc9ccc6), straw: C(0xb59a62), oar: C(0xa88a5a), rail: C(0xd4d6d2) }, // of its smaller parts
   STATIONS = 22;
 // Her section: for each height, from the keel up, how low it is (shares of the draught, then of the side) and what of her breadth she has there amidships and at her bow.
 const SECTION = [
@@ -166,7 +167,7 @@ function canvas(faces, [u0, u1], half, foot, colour) {
       const share = k / rows;
       return [Math.sin(share * Math.PI) * 0.22, half * (1 - 2 * share)];
     };
-  faces.use(SURFACE.metal, C(0xb9bcbc), 0.4, 63);
+  faces.use(SURFACE.metal, STUFF.pipe, 0.4, 63);
   const posts = Math.max(1, Math.round((u1 - u0) / 1.6));
   for (let i = 0; i <= posts; i++)
     for (const out of [-half + 0.03, half - 0.03]) {
@@ -199,11 +200,11 @@ function gear(faces, [u0, u1], half, foot, seed) {
     const u = u1 - 0.35 - (k % 2) * 0.05,
       v = foot + (k === 2 ? 0.22 : 0),
       out = k === 1 ? -half * 0.42 : half * 0.35;
-    faces.use(SURFACE.paint, C(k === 1 ? 0x2f6f9a : 0xc9ccc6), 0.6, 67);
+    faces.use(SURFACE.paint, k === 1 ? STUFF.blue : STUFF.pale, 0.6, 67);
     faces.slab([u - 0.3, u + 0.3], [v, v + 0.2], [out - 0.2, out + 0.2], SIDE.all - SIDE.top);
     faces.slab([u - 0.27, u + 0.27], [v + 0.12, v + 0.13], [out - 0.17, out + 0.17], SIDE.top);
   }
-  faces.use(SURFACE.cloth, C(0xb59a62), 0.8, 68);
+  faces.use(SURFACE.cloth, STUFF.straw, 0.8, 68);
   for (const [r, v] of [[0.24, 0], [0.22, 0.045], [0.2, 0.09]]) // a coil of rope
     for (let k = 0; k < 12; k++) {
       const at = i => [u0 + 0.2 + Math.sin((i / 12) * Math.PI * 2) * r, foot + v + 0.025, -half * 0.45 + Math.cos((i / 12) * Math.PI * 2) * r];
@@ -269,7 +270,7 @@ export function layWorkBoat(faces, form, { seed = 0 } = {}) {
     faces.slab([(t * length) / 2 - 0.11, (t * length) / 2 + 0.11], [side * 0.55, side * 0.55 + 0.035], [-half, half], SIDE.all);
   }
   if (oars) {
-    faces.use(SURFACE.wood, C(0xa88a5a), 0.6, 58);
+    faces.use(SURFACE.wood, STUFF.oar, 0.6, 58);
     for (const out of [-0.16, 0.2]) {
       faces.bar([-length * 0.36, side * 0.62, out], [length * 0.3, side * 0.68, out * 1.2], 0.02);
       faces.slab([-length * 0.46, -length * 0.36], [side * 0.6, side * 0.63], [out - 0.06, out + 0.06], SIDE.all);
@@ -290,7 +291,7 @@ export function layWorkBoat(faces, form, { seed = 0 } = {}) {
   if (mast) {
     const u = house ? house[0] : 0,
       foot = house ? floor + house[2] : floor;
-    faces.use(SURFACE.metal, C(0xd4d6d2), 0.4, 60);
+    faces.use(SURFACE.metal, STUFF.rail, 0.4, 60);
     faces.drum([u, foot, 0], mast, [0.035, 0.022], 7);
     faces.bar([u, foot + mast * 0.7, -0.35], [u, foot + mast * 0.7, 0.35], 0.012);
     faces.use(SURFACE.lamp, [1, 0.95, 0.85], 0.1);

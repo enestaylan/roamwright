@@ -14,7 +14,7 @@
  * @need scooters and motorbikes parked along a street
  * @module
  */
-import { hoop, loft } from '../builder/city-loft.js';
+import { hoop, loftFaces } from '../builder/city-loft.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
@@ -36,6 +36,9 @@ export const SCOOTERS = Object.freeze({
 const RUBBER = C(0x141516),
   IRON = C(0x303335),
   CHROME = C(0xb9bdbe);
+
+/** The colours of its smaller parts. */
+const STUFF = { pane: C(0x8fa3a8), tailLamp: C(0x8e1a16), plate: C(0xe9e9e4), silencer: C(0x6f7375) };
 
 function wheel(faces, u, { wheel: radius, tyre = 0.05 }) {
   faces.use(SURFACE.paint, RUBBER, 0.7);
@@ -66,7 +69,7 @@ function front(faces, { base, wheel: radius, seat, screen = false, shield = fals
     faces.bar([head[0] - 0.07, head[1] + 0.09, side * 0.2], [head[0] - 0.02, head[1] + 0.27, side * 0.29], 0.007);
     faces.use(SURFACE.paint, RUBBER, 0.5);
     faces.bar([head[0] - 0.093, head[1] + 0.103, side * 0.33], [head[0] - 0.07, head[1] + 0.09, side * 0.23], 0.02);
-    loft(faces, [0.004, 0.05, 0.05, 0.004].map((wide, i) => ({ at: [head[0] - 0.035 + 0.012 * i, head[1] + 0.3, side * 0.3], wide: wide * 1.25, high: wide * 0.85, square: 0.4 })), { sides: 8 }); // prettier-ignore
+    loftFaces(faces, [0.004, 0.05, 0.05, 0.004].map((wide, i) => ({ at: [head[0] - 0.035 + 0.012 * i, head[1] + 0.3, side * 0.3], wide: wide * 1.25, high: wide * 0.85, square: 0.4 })), { sides: 8 }); // prettier-ignore
   }
   paint(0.25);
   // the mudguard follows the tyre
@@ -74,14 +77,14 @@ function front(faces, { base, wheel: radius, seat, screen = false, shield = fals
     at: [axle[0] + Math.cos(turn) * (radius + 0.03), axle[1] + Math.sin(turn) * (radius + 0.03)],
     ...{ wide: [0.02, 0.062, 0.07, 0.07, 0.062, 0.03][i], high: 0.02, tilt: turn - Math.PI / 2 },
   }));
-  loft(faces, [...guard].reverse(), { sides: 8 });
+  loftFaces(faces, [...guard].reverse(), { sides: 8 });
   // the lamp in its cowl
   const [lu, lv] = shield ? [head[0] + 0.05, head[1] + 0.02] : [head[0] + 0.09, head[1] - 0.06];
-  loft(faces, [{ at: [lu - 0.12, lv], wide: 0.03, high: 0.03 }, { at: [lu - 0.04, lv], wide: 0.095, high: 0.085 }, { at: [lu + 0.02, lv], wide: 0.085, high: 0.078 }]); // prettier-ignore
+  loftFaces(faces, [{ at: [lu - 0.12, lv], wide: 0.03, high: 0.03 }, { at: [lu - 0.04, lv], wide: 0.095, high: 0.085 }, { at: [lu + 0.02, lv], wide: 0.085, high: 0.078 }]); // prettier-ignore
   faces.use(SURFACE.lamp, [0.8, 0.8, 0.74], 1);
-  loft(faces, [{ at: [lu + 0.02, lv], wide: 0.078, high: 0.072 }, { at: [lu + 0.04, lv], wide: 0.05, high: 0.046 }, { at: [lu + 0.045, lv], wide: 0.004, high: 0.004 }]); // prettier-ignore
+  loftFaces(faces, [{ at: [lu + 0.02, lv], wide: 0.078, high: 0.072 }, { at: [lu + 0.04, lv], wide: 0.05, high: 0.046 }, { at: [lu + 0.045, lv], wide: 0.004, high: 0.004 }]); // prettier-ignore
   if (!screen) return;
-  faces.use(SURFACE.paint, C(0x8fa3a8), 0.1);
+  faces.use(SURFACE.paint, STUFF.pane, 0.1);
   for (const [way, order] of [
     [1, [0, 1]],
     [-1, [1, 0]],
@@ -98,14 +101,14 @@ function front(faces, { base, wheel: radius, seat, screen = false, shield = fals
 function tail(faces, { base, wheel: radius, seat, shield = false, box = 0, cover = 0x1b1c1e }, paint) {
   const back = -base / 2;
   // a lamp and a plate behind
-  faces.use(SURFACE.paint, C(0x8e1a16), 0.2);
+  faces.use(SURFACE.paint, STUFF.tailLamp, 0.2);
   faces.slab([back - 0.24, back - 0.2], [seat - 0.2, seat - 0.14], [-0.07, 0.07], SIDE.all);
-  faces.use(SURFACE.paint, C(0xe9e9e4), 0.35);
+  faces.use(SURFACE.paint, STUFF.plate, 0.35);
   faces.slab([back - 0.262, back - 0.25], [seat - 0.4, seat - 0.24], [-0.11, 0.11], SIDE.all);
   if (shield) {
     paint(0.3);
     // the body over the engine, broad behind and drawn in to the floor
-    loft(faces, [
+    loftFaces(faces, [
       { at: [back - 0.23, seat - 0.16], wide: 0.03, high: 0.04 },
       { at: [back - 0.16, seat - 0.18], wide: 0.13, high: 0.11, square: 0.2 },
       { at: [back + 0.05, seat - 0.24], wide: 0.17, high: 0.17, square: 0.25 },
@@ -116,7 +119,7 @@ function tail(faces, { base, wheel: radius, seat, shield = false, box = 0, cover
     // the shield, its floor between, and the mat on that
     const foot = radius + 0.06,
       top = [base / 2 - 0.27, seat + 0.1];
-    loft(faces, [0, 0.12, 0.45, 0.8, 1].map((t, i) => ({ at: [base / 2 - 0.36 + (top[0] - base / 2 + 0.36) * t + 0.03 * Math.sin(t * 3), foot + 0.02 + (top[1] - foot) * t], wide: [0.13, 0.17, 0.19, 0.15, 0.08][i], high: 0.022, tilt: Math.PI / 2, square: 0.2 }))); // prettier-ignore
+    loftFaces(faces, [0, 0.12, 0.45, 0.8, 1].map((t, i) => ({ at: [base / 2 - 0.36 + (top[0] - base / 2 + 0.36) * t + 0.03 * Math.sin(t * 3), foot + 0.02 + (top[1] - foot) * t], wide: [0.13, 0.17, 0.19, 0.15, 0.08][i], high: 0.022, tilt: Math.PI / 2, square: 0.2 }))); // prettier-ignore
     faces.slab([back + 0.4, base / 2 - 0.33], [foot - 0.05, foot + 0.01], [-0.15, 0.15], SIDE.all);
     faces.use(SURFACE.paint, RUBBER, 0.8);
     for (const out of [-0.09, -0.03, 0.03, 0.09])
@@ -124,9 +127,9 @@ function tail(faces, { base, wheel: radius, seat, shield = false, box = 0, cover
   } else {
     // a tank, side plates, and the engine's block with its fins between the frame's tubes
     paint(0.2);
-    loft(faces, [{ at: [-0.1, seat + 0.02], wide: 0.07, high: 0.05 }, { at: [0.02, seat + 0.05], wide: 0.13, high: 0.1, square: 0.2 }, { at: [0.2, seat + 0.09], wide: 0.15, high: 0.12, square: 0.25 }, { at: [0.33, seat + 0.09], wide: 0.1, high: 0.08 }, { at: [0.36, seat + 0.09], wide: 0.03, high: 0.03 }]); // prettier-ignore
-    loft(faces, [{ at: [back - 0.2, seat - 0.05], wide: 0.03, high: 0.03 }, { at: [back, seat - 0.1], wide: 0.1, high: 0.07 }, { at: [back + 0.36, seat - 0.16], wide: 0.12, high: 0.1, square: 0.3 }, { at: [back + 0.44, seat - 0.18], wide: 0.06, high: 0.05 }]); // prettier-ignore
-    faces.use(SURFACE.metal, C(0x6f7375), 0.6);
+    loftFaces(faces, [{ at: [-0.1, seat + 0.02], wide: 0.07, high: 0.05 }, { at: [0.02, seat + 0.05], wide: 0.13, high: 0.1, square: 0.2 }, { at: [0.2, seat + 0.09], wide: 0.15, high: 0.12, square: 0.25 }, { at: [0.33, seat + 0.09], wide: 0.1, high: 0.08 }, { at: [0.36, seat + 0.09], wide: 0.03, high: 0.03 }]); // prettier-ignore
+    loftFaces(faces, [{ at: [back - 0.2, seat - 0.05], wide: 0.03, high: 0.03 }, { at: [back, seat - 0.1], wide: 0.1, high: 0.07 }, { at: [back + 0.36, seat - 0.16], wide: 0.12, high: 0.1, square: 0.3 }, { at: [back + 0.44, seat - 0.18], wide: 0.06, high: 0.05 }]); // prettier-ignore
+    faces.use(SURFACE.metal, STUFF.silencer, 0.6);
     faces.slab([-0.14, 0.16], [radius - 0.05, radius + 0.13], [-0.13, 0.13], SIDE.all);
     for (let i = 0; i < 6; i++)
       faces.slab([0.02 + i * 0.012, 0.19 + i * 0.012], [radius + 0.15 + i * 0.034, radius + 0.166 + i * 0.034], [-0.1, 0.1], SIDE.all);
@@ -141,13 +144,13 @@ function tail(faces, { base, wheel: radius, seat, shield = false, box = 0, cover
   faces.bar([0.05, radius - 0.03, -0.14], [back + 0.1, radius - 0.01, -0.16], 0.022);
   faces.bar([back + 0.12, radius - 0.01, -0.165], [back - 0.2, radius + 0.06, -0.17], 0.042);
   faces.use(SURFACE.cloth, C(cover), 0.4);
-  loft(faces, [{ at: [back - 0.16, seat + 0.02], wide: 0.05, high: 0.02 }, { at: [back - 0.1, seat + 0.01], wide: 0.13, high: 0.05, square: 0.3 }, { at: [back + 0.18, seat - 0.02], wide: 0.15, high: 0.055, square: 0.3 }, { at: [back + 0.45, seat - 0.05], wide: 0.1, high: 0.045, square: 0.3 }, { at: [back + 0.54, seat - 0.07], wide: 0.03, high: 0.02 }]); // prettier-ignore
+  loftFaces(faces, [{ at: [back - 0.16, seat + 0.02], wide: 0.05, high: 0.02 }, { at: [back - 0.1, seat + 0.01], wide: 0.13, high: 0.05, square: 0.3 }, { at: [back + 0.18, seat - 0.02], wide: 0.15, high: 0.055, square: 0.3 }, { at: [back + 0.45, seat - 0.05], wide: 0.1, high: 0.045, square: 0.3 }, { at: [back + 0.54, seat - 0.07], wide: 0.03, high: 0.02 }]); // prettier-ignore
   if (!box) return;
   faces.use(SURFACE.metal, IRON, 0.5);
   faces.slab([back - 0.24, back + 0.02], [seat + 0.05, seat + 0.075], [-0.14, 0.14], SIDE.all);
   paint(0.35);
   const middle = back - 0.12;
-  loft(faces, [0, 0, 1, 1].map((t, i) => ({ at: [middle, seat + 0.08 + box * t * 0.86], wide: (box / 2) * (i % 3 ? 1 : 0.02), high: (box / 2) * (i % 3 ? 1 : 0.02), tilt: Math.PI / 2, square: 0.82 })), { sides: 16 }); // prettier-ignore
+  loftFaces(faces, [0, 0, 1, 1].map((t, i) => ({ at: [middle, seat + 0.08 + box * t * 0.86], wide: (box / 2) * (i % 3 ? 1 : 0.02), high: (box / 2) * (i % 3 ? 1 : 0.02), tilt: Math.PI / 2, square: 0.82 })), { sides: 16 }); // prettier-ignore
   faces.use(SURFACE.paint, RUBBER, 0.5);
   faces.slab(
     [middle - box / 2 - 0.004, middle + box / 2 + 0.004],

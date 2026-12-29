@@ -74,6 +74,7 @@ const COLOURS = { wall: 0x7a5636, post: 0xe9e4d6, roof: 0x9a5136, edge: 0xe9e4d6
   STEEL = C(0x8d9396),
   DARK = C(0x1b1d1f),
   DECK = C(0x7d6a52),
+  PILE = C(0x8f8b82),
   LIGHT = [1, 0.86, 0.62],
   SEAT = C(0x8a6a48),
   BUOY = C(0xd0522a),
@@ -109,7 +110,7 @@ export function buildFerryHall(faces, glass, at, form = FERRY_HALLS.hall, { gap 
     use(SURFACE.metal, STEEL, 0.6);
     for (const u of [-half + 1, half - 1]) faces.drum([u, -UNDER, -0.45], UNDER + up + 3.4, [0.27, 0.27], 12);
   } else {
-    use(SURFACE.concrete, C(0x8f8b82), 0.7);
+    use(SURFACE.concrete, PILE, 0.7);
     for (let u = -half + 1; u <= half - 0.9; u += (length - 2) / Math.max(1, Math.round((length - 2) / 5)))
       for (const out of [0.8, width / 2, width - 0.8]) faces.drum([u, -UNDER, out], UNDER + deck - 0.12, [0.26, 0.26], 10, false);
   }

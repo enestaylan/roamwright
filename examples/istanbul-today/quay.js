@@ -5,7 +5,7 @@
  */
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { besideLine, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
+import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { FERRY_HALLS } from 'roamwright/geometry/towns/ferry-hall.js';
 import { bridgeAnglers } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
@@ -184,9 +184,9 @@ const cratesOf = own => ({ across: 1 + Math.floor(own(1) * 4), high: 2 + Math.fl
 const STALLS = [-74, -68.5, -63, -52, -46.5, -41].map((x, i) => ({ x, z: 409 - 0.02 * (x + 74), yaw: 0.05, pick: hash(i, 71) }));
 /** The things, as rows for `planMappedQuarter`. */
 export const quayThings = [
-  ...row('lamp', [...besideLine(west, 7.2, 19), ...besideLine(EAST, 6, 21, 9)]),
-  ...row('bench', besideLine(EAST, 3.1, 9)).map(bench => ({ ...bench, yaw: bench.yaw + Math.PI })),
-  ...row('bin', [...besideLine(EAST, 3.4, 27, 14), ...besideLine(MARKET, 7.6, 31, 20)]),
+  ...row('lamp', [...placesBeside(west, 7.2, 19), ...placesBeside(EAST, 6, 21, 9)]),
+  ...row('bench', placesBeside(EAST, 3.1, 9)).map(bench => ({ ...bench, yaw: bench.yaw + Math.PI })),
+  ...row('bin', [...placesBeside(EAST, 3.4, 27, 14), ...placesBeside(MARKET, 7.6, 31, 20)]),
   // fish on ice under red cloths, one stall beside the other
   ...STALLS.flatMap(({ x, z, yaw, pick }, i) => [
     { kind: 'crates', x, z, yaw, pick, across: 5, high: 3, fish: true, ice: true },
@@ -292,10 +292,10 @@ export const quayStaying = heightAt => [
   ...bridgeAnglers(BRIDGE.spec, { ...BRIDGE.form, rods: 90, seed: 5 })
     .filter(({ x, z }, i, all) => all.slice(0, i).every(other => Math.hypot(other.x - x, other.z - z) > 1))
     .map(({ yaw, ...place }, i) => ({ ...place, yaw: yaw + (hash(i, 109) - 0.5) * 0.5, role: 'fish' })),
-  ...besideLine(west, 0.55, 14, 6)
+  ...placesBeside(west, 0.55, 14, 6)
     .filter((_, i) => hash(i, 111) < 0.7)
     .map(([x, z, yaw]) => ({ x, z, yaw: yaw + (hash(x, 112) - 0.5) * 0.5, role: 'fish' })),
-  ...besideLine(
+  ...placesBeside(
     QUAY_LINE.filter(([x]) => x > 40 && x < 84),
     0.55,
     5,

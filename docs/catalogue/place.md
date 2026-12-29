@@ -1382,6 +1382,33 @@ traffic.update(1 / 60, seconds); // each frame
 
 **Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
 
+## Cars, buses and a tram on a road or a bridge of a map, without a street plan
+
+`createLineRoad` of `rendering/vehicles/line-road.js`. Vehicles that drive along lines of a map, and all that is drawn of them: cars and buses over a bridge, a tram on its rails with the wire over it, their lamps on the road by night. For a road without a plan of streets; `createCityTraffic` is for a planned quarter.
+
+```js
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
+
+const uniforms = cityUniforms(),
+  glassUniforms = cityGlassUniforms(uniforms, null),
+  over = [[0, 0], [400, 30]],
+  back = [...over].reverse(),
+  road = createLineRoad({
+    group: scene, uniforms, glassUniforms, pool, renderer, scene, camera, heightAt,
+    lines: [
+      { line: over, out: 6, kinds: ['saloon', 'taxi', 'van'], every: 6, pace: 9 },
+      { line: back, out: 6, kinds: ['saloon', 'hatch', 'bus'], every: 7, pace: 9 },
+      ...[over, back].map(line => ({ line, out: 1.7, kinds: ['tram'], every: 80, stops: [120] })),
+    ],
+    rails: [{ line: over, tracks: [-1.7, 1.7], posts: 9 }],
+  });
+road.update(1 / 60, seconds, false); // each frame; `true` once it is dark
+```
+
+**Gives back:** `ready` once they are drawn; `update`, once a frame, moves and draws them. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
 ## Cars, buses or trams that drive along a road, a bridge or a quay of a map, without a street plan
 
 `createLineTraffic` of `motion/towns/line-traffic.js`. Vehicles that go along lines of a map, one way each, and come again from its beginning: over a bridge, along a quay or a road seen from afar, a tram with its stops. No plan of streets, lanes or lights is asked for; `createStreetTrafficView` draws them as it does a town's traffic. Whoever goes along one line goes as the one ahead of him does, so none runs into another, and where all are is worked out from the time alone.
@@ -2476,6 +2503,24 @@ createLightPoints({ ...city, ...looks, intensity: { value: 1 } }); // 0 by day
 ```
 
 **Gives back:** Three numbers and one for each, as `createLightPoints` takes them. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js).
+
+## The lights of a town, a shore or a road over the water at night
+
+`createShoreLights` of `rendering/towns/shore-lights.js`. The lights of far towns, roads and quays by night, as points that keep their size in every window: rows of `farLights` drawn, each in its colour. They shine as the town's own lamps do.
+
+```js
+import { farLights } from 'roamwright/geometry/towns/far-lights.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createShoreLights } from 'roamwright/rendering/towns/shore-lights.js';
+
+const uniforms = cityUniforms(),
+  outline = [[0, 0], [400, 0], [400, 200], [0, 200]],
+  lights = createShoreLights({ group: scene, uniforms, rows: [farLights({ outline, every: 20, heightAt })] });
+lights.update(canvas, camera); // once a frame
+createShoreLights({ group: scene, uniforms, rows: [{ ...farLights({ line: [[0, 0], [400, 0]], every: 30 }), colour: [1, 0.8, 0.52], halo: 13 }] }); // the lamps of a road
+```
+
+**Gives back:** `points`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The lit and paved streets of several towns drawn by one ground
 

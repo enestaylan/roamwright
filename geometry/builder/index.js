@@ -12,7 +12,7 @@ export { defaultValueNoise, defaultFractalNoise } from './defaults.js';
 export { layFrame, boxFacePlacer, createBuilderFrame } from './builder-frame.js';
 export { HOUSE_PALETTE, tagGround, HOUSE_KEYS, KIT_KEYS, COURTYARD_PALETTE, KIT_LUMP } from './house-kit-palette.js';
 export { ROOM, SIDE, SURFACE, CityFaces, OPEN_SKY, wallFrame, skyShare } from './city-surface.js';
-export { loft, hoop } from './city-loft.js';
+export { loftFaces, hoop } from './city-loft.js';
 export { layRing, layRound } from './city-round.js';
 export { aimedFrame } from './aimed-frame.js';
 export { cutBuilderCells } from './builder-cells.js';

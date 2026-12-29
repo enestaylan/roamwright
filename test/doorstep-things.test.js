@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hoop, loft } from '../geometry/builder/city-loft.js';
+import { hoop, loftFaces } from '../geometry/builder/city-loft.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildQuarterPiece } from '../geometry/towns/city-quarter.js';
 import { planMappedQuarter } from '../geometry/towns/mapped-quarter.js';
 import { DOORSTEP_KINDS } from '../geometry/towns/quarter-things.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
-import { SCOOTERS, layScooter } from '../geometry/vehicles/scooter.js';
+import { SCOOTERS, layScooter } from '../geometry/towns/scooter.js';
 
 const FRAME = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
 function sizeOf(build) {
@@ -31,7 +31,7 @@ test('a rounded body looks outwards all over, whichever way its rings are told',
     { at: [1, 0], wide: 0.02, high: 0.02 },
   ];
   for (const told of [rings, [...rings].reverse()]) {
-    const { position, normal } = sizeOf(faces => loft(faces, told));
+    const { position, normal } = sizeOf(faces => loftFaces(faces, told));
     for (let i = 0; i < position.length / 3; i++) {
       const [u, v, out] = position.subarray(i * 3, i * 3 + 3);
       if (Math.abs(u) < 0.9) assert.ok(v * normal[i * 4 + 1] + out * normal[i * 4 + 2] > 0);

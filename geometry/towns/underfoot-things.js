@@ -16,6 +16,7 @@ import { SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
 const IRON = C(0x3a3733),
+  WORN = C(0x5d5a55), // iron that feet have rubbed bright
   DARK = [0.012, 0.012, 0.013],
   STONE = C(0x77746c),
   LEAF = [0x7a5a2c, 0x8a7a3a, 0x5c4326, 0x9a6a2e].map(colour => C(colour)),
@@ -54,7 +55,7 @@ export function lid(faces, { pick, isRound = pick < 0.55, size = isRound ? [0.62
   faces.use(SURFACE.metal, IRON, 0.9);
   plate(0.98, 0.009);
   // the pattern cast on it, worn bright on top
-  faces.use(SURFACE.metal, C(0x5d5a55), 0.35);
+  faces.use(SURFACE.metal, WORN, 0.35);
   for (let i = -3; i <= 3; i++)
     for (let j = -3; j <= 3; j++) {
       const [u, out] = [(i * wide) / 3.9, (j * deep) / 3.9];

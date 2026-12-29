@@ -4,7 +4,7 @@
  *
  * ```js
  * const kerb = [[0, 9], [40, 9], [60, 14]];
- * besideLine([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
+ * placesBeside([[0, 0], [60, 0]], 3, 9); // seats every 9 m, 3 m behind a quay's edge
  * strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed: 3 }); // rows for `planMappedQuarter({ things })`
  * strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });
  * ```
@@ -21,7 +21,7 @@ import { createHash } from '../../math/numbers/random.js';
  * @param {number} [first] Metres to the first; half of `every` if not given.
  * @returns {number[][]} `[x, z, yaw]` of each: it looks over the line.
  */
-export function besideLine(line, back, every, first = every / 2) {
+export function placesBeside(line, back, every, first = every / 2) {
   const places = [];
   let left = first;
   for (let i = 0; i + 1 < line.length; i++) {
@@ -37,7 +37,7 @@ export function besideLine(line, back, every, first = every / 2) {
 
 /**
  * Things of one kind strewn along a line.
- * @param {number[][]} line As {@link besideLine} takes it.
+ * @param {number[][]} line As {@link placesBeside} takes it.
  * @param {object} o
  * @param {string} o.kind What `buildFitting` calls them. @param {number} o.every Metres from one place to the next. @param {number[]} o.back Between how many metres behind the line they lie.
  * @param {number} [o.taken=0.7] The share of the places that has one. @param {number} [o.turns=0.8] How far each is turned out of line at most, radians. @param {number} [o.seed=0]
@@ -46,7 +46,7 @@ export function besideLine(line, back, every, first = every / 2) {
  */
 export function strewBeside(line, { kind, every, back, taken = 0.7, turns = 0.8, seed = 0, more = () => ({}) }) {
   const hash = createHash(seed);
-  return besideLine(line, 0, every).flatMap(([x, z, yaw], i) => {
+  return placesBeside(line, 0, every).flatMap(([x, z, yaw], i) => {
     const own = n => hash(i, n, 0);
     if (own(1) >= taken) return [];
     const inland = back[0] + (back[1] - back[0]) * own(2);

@@ -1,5 +1,5 @@
 /** The birds of Galata today: gulls round the tower, over the quay, on its posts and behind the ferries, and pigeons that people walk through. @module */
-import { besideLine } from 'roamwright/geometry/towns/beside-line.js';
+import { placesBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { TOWER } from '../galata-ground/tower.js';
@@ -45,7 +45,7 @@ export function letBirdsFly({ group, camera, random, heightAt, ferries }) {
       ...{ at: () => [place[0], heightAt(...place) + 9, place[1]], wide: 15, deep: 3 },
     })),
     // along the edge of the quay, between the posts
-    edge = besideLine(QUAY_WALK, 0.3, 7.4, 3)
+    edge = placesBeside(QUAY_WALK, 0.3, 7.4, 3)
       .filter((_, i) => hash(i, 5, 1) < 0.6)
       .map(([x, z, yaw], i) => ({ x, y: LEVELS.quay + 0.1, z, yaw: yaw + (hash(i, 6, 1) - 0.5) * 2.4 })),
     posted = { birds: flock('gull', edge.length, { perches: edge, startle: 4 }), at: () => [-60, 12, 430], wide: 30, deep: 5 },

@@ -19,7 +19,7 @@
  * road.update(1 / 60, seconds, false); // each frame; `true` once it is dark
  * ```
  *
- * @level whole
+ * @level place
  * @need cars, buses and a tram on a road or a bridge of a map, without a street plan
  * @module
  */

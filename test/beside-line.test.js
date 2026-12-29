@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { besideLine, strewBeside } from '../geometry/towns/beside-line.js';
+import { placesBeside, strewBeside } from '../geometry/towns/beside-line.js';
 import { FERRY_HALLS } from '../geometry/towns/ferry-hall.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { createQuayside } from '../rendering/towns/quayside.js';
@@ -10,7 +10,7 @@ import { createShoreLights } from '../rendering/towns/shore-lights.js';
 const line = [[0, 0], [30, 0], [30, 40]]; // prettier-ignore
 
 test('places beside a line keep their distance from it, also round a bend, and look over it', () => {
-  const places = besideLine(line, 3, 7);
+  const places = placesBeside(line, 3, 7);
   assert.equal(places.length, 10);
   places.forEach(([x, z, yaw]) => {
     const over = [x + Math.sin(yaw) * 3, z + Math.cos(yaw) * 3];
