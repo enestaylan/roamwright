@@ -322,6 +322,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `createCrossing` of `runtime/visitor/crossing.js`: [its smallest example](runtime-visitor.md#going-from-one-land-to-another-each-a-page-of-its-own).
 
+## Know how many people come to a world, and from where
+
+`countVisits` of `runtime/pages/count-visits.js`: [its smallest example](runtime-pages.md#know-how-many-people-come-to-a-world-and-from-where).
+
 ## Links that open over the page that shows, with an address of their own
 
 `openSiteLinks` of `runtime/pages/site-links.js`: [its smallest example](runtime-pages.md#links-that-open-over-the-page-that-shows-with-an-address-of-their-own).
