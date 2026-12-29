@@ -30,8 +30,8 @@ export const frontKind = (across, up) => ROOM.front + stepsOf(up) * FRONT_STEPS 
  * Lays a face over a front, or over a part of it, that shows a grid of rooms.
  *
  * @param {import('../builder/city-surface.js').CityFaces} glass The panes, its frame set.
- * @param {number[]} across The face's left and right, metres along the wall.
- * @param {number[]} up Its foot and top.
+ * @param {number[]} across The face's left (`u0`) and right (`u1`), metres along the wall.
+ * @param {number[]} up Its foot (`v0`) and top (`v1`), metres.
  * @param {number} out How far out of the wall it lies.
  * @param {{ kind: number, width: number, height: number, seed: number, colour: number[] }} room The kind, the size of one of its rooms, metres, which goes a whole
  *   number of times into the face, and the colour of what is solid between the windows, linear.
@@ -74,7 +74,7 @@ const numberOf = ({ front, uses }, dress, side) =>
  * What {@link addRoomGrid} is told of a whole front of a house, from its foot to its top.
  *
  * @param {import('./city-styles.js').CityStyle} style The house's style. @param {object} dress Its own colours (`dressHouse`).
- * @param {number} side The front's number among the house's. @param {number[]} size Its length and its height, metres.
+ * @param {number} side The front's number among the house's. @param {number[]} size Its `length` and how `high` it is, metres.
  * @returns {{ kind: number, width: number, height: number, seed: number, colour: number[] }} The windows, in whole bays and storeys.
  */
 export function frontLook(style, dress, side, [length, high]) {
@@ -91,7 +91,7 @@ export function frontLook(style, dress, side, [length, high]) {
 /**
  * Builds a front of any division but a curtain wall's in its plainest form.
  *
- * @param {import('./city-window.js').HouseWork} work The house, the frame of the front set on both its builders.
+ * @param {import('./city-window.js').HouseWork} work The house, the frame of the front set on both its builders, `walls` and `glass`.
  * @param {import('./city-facade.js').HouseWall} wall The front.
  * @param {{ floors: number[], storey: number, bays: number[], bay: number, crown: number }} plan How it is divided (`divideFront`).
  */

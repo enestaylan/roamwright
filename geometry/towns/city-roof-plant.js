@@ -111,7 +111,8 @@ function cleanersCrane({ walls, dress }, u, out, floor, reach) {
 /**
  * A bush or a small tree in its box.
  *
- * @param {import('./city-window.js').HouseWork} work The house, its frame set. @param {number} u Metres along. @param {number} out Metres out. @param {number} floor The roof's height.
+ * @param {import('./city-window.js').HouseWork} work The house, its frame set: the box goes to its `walls`, coloured as its `dress` has it, and is rounder at a near `level`.
+ * @param {number} u Metres along. @param {number} out Metres out. @param {number} floor The roof's height.
  * @param {number} pick 0 to 1: how large, and which.
  */
 export function plantedBox({ walls, dress, level }, u, out, floor, pick) {
@@ -225,7 +226,8 @@ function mendRoof({ walls, dress, level }, space, floor, pick) {
 /**
  * Fills a large flat roof.
  *
- * @param {import('./city-window.js').HouseWork & { age: number }} work The house.
+ * @param {import('./city-window.js').HouseWork & { age: number }} work The house: its `style` and `age` say what stands on such a roof, its `chance` how much of it and where; it goes
+ *   to its `walls` and `glass`, in the colours of its `dress`.
  * @param {{ outline: number[][], y: number, floor: number, top: number }} roof Its outline, the height of the house's foot in the world, the roof's own height and
  *   that of the walls round it, over the foot, metres.
  * @returns {boolean} False where nothing would find room.
@@ -362,7 +364,8 @@ export function fillLargeRoof(work, { outline, y, floor, top }) {
 /**
  * Sets out the terrace where a tower steps back: a rail on the wall's edge, boxes of plants before homes, a machine or two before offices.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {import('./city-window.js').HouseWork} work The house: its `style` says whether people live there, its `chance` what stands where; all goes to its `walls`, in the colours
+ *   of its `dress`, but for the panes a machine may have, which go to its `glass`.
  * @param {{ outline: number[][], roles: string[], y: number, floor: number, top: number }} roof As {@link fillLargeRoof} takes it, with what its sides look at.
  */
 export function fillTerrace(work, { outline, roles, y, floor, top }) {

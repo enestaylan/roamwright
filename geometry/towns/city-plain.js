@@ -39,7 +39,7 @@ function layRoof(walls, outline, y, height) {
 /**
  * Builds one house in its plainest form.
  *
- * @param {import('./city-building.js').HouseSpec} spec The house.
+ * @param {import('./city-building.js').HouseSpec} spec The house: of what describes one, its `footprint`, `height`, foot (`y`) and `sides` say what is built, and the rest how it looks.
  * @param {{ walls: import('../builder/city-surface.js').CityFaces, glass: import('../builder/city-surface.js').CityFaces }} faces What it is added to: what is solid,
  *   and the fronts.
  */

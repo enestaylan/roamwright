@@ -27,7 +27,8 @@ const inFrame = (frame, [x, z], v) => [
  * Slopes from an outline up to a smaller one of as many corners.
  *
  * @param {import('../builder/city-surface.js').CityFaces} walls What they are added to, its material set.
- * @param {[number[][], number]} from The lower outline, `[x, z]` points, and its height, metres. @param {[number[][], number]} to The upper one and its height.
+ * @param {[number[][], number]} from The outline below (`low`), `[x, z]` points, and its height (`foot`), metres.
+ * @param {[number[][], number]} to The one above (`high`), of as many points, and its height (`top`), metres.
  * @param {number} y The height of the house's foot in the world.
  */
 export function slopesBetween(walls, [low, foot], [high, top], y) {
@@ -67,8 +68,8 @@ function mast(work, centre, foot, high, frame) {
 /**
  * A pointed roof behind the wall's edge, its tip cut off, on some with a mast.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
- * @param {import('./city-roof.js').RoofPlan} plan Its topmost part, which has a flat roof already.
+ * @param {import('./city-window.js').HouseWork} work The house: what is solid goes to its `walls` in the colours of its `dress`, and its `chance` says how steep it is and whether it has a mast.
+ * @param {import('./city-roof.js').RoofPlan} plan Its topmost part, the `top` of whose walls the roof begins at, which has a flat roof already.
  */
 export function pyramidRoof(work, { outline, y, top }) {
   const { walls, dress, chance } = work,
@@ -94,8 +95,8 @@ export function pyramidRoof(work, { outline, y, top }) {
 /**
  * One slope from the foot of a side up to the other, its cheeks as the walls below.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
- * @param {import('./city-roof.js').RoofPlan} plan Its topmost part.
+ * @param {import('./city-window.js').HouseWork} work The house: what is solid goes to its `walls` in the colours of its `dress`.
+ * @param {import('./city-roof.js').RoofPlan} plan Its topmost part, the `top` of whose walls the roof begins at.
  */
 export function wedgeRoof(work, { outline, y, top }) {
   const { walls, dress } = work,
@@ -135,8 +136,8 @@ export function wedgeRoof(work, { outline, y, top }) {
 /**
  * Steps of masonry with tall slits that glow by night, the last with a mast.
  *
- * @param {import('./city-window.js').HouseWork} work The house.
- * @param {import('./city-roof.js').RoofPlan} plan Its topmost part, which has a flat roof already.
+ * @param {import('./city-window.js').HouseWork} work The house: what is solid goes to its `walls` in the colours of its `dress`, and its `chance` says how many steps there are and whether the last has a mast.
+ * @param {import('./city-roof.js').RoofPlan} plan Its topmost part, the `top` of whose walls the roof begins at, which has a flat roof already.
  */
 export function lanternRoof(work, { outline, y, top }) {
   const { walls, dress, chance, level } = work,
