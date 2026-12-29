@@ -32,11 +32,15 @@ import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
 // Parasols of one kind, each with the solid of its pole.
-const layParasols = ({ places, y = 0, colours, ...told }) => ({
+const layParasols = ({ places, y = 0, colours, poleColour, ...told }) => ({
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
     for (const [x, z, turn = 0] of places)
-      buildParasol(faces, { ...told, x, y, z, turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
+      buildParasol(faces, {
+        ...{ ...told, x, y, z, turn },
+        ...(colours && { colours: colours.map(colour => paint(faces, colour)) }),
+        ...(poleColour !== undefined && { poleColour: paint(faces, poleColour) }),
+      });
   },
 });
 

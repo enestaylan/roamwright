@@ -446,11 +446,6 @@ const BUILDERS = {
     faces.use(SURFACE.paint, C(0x1c1d1d), 0.8);
     faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], 10);
   },
-  bollard(faces) {
-    faces.use(SURFACE.metal, IRON, 0.5);
-    faces.drum([0, 0, 0], 0.82, [0.065, 0.05], 8);
-    faces.drum([0, 0.82, 0], 0.09, [0.075, 0.03], 8);
-  },
   hydrant(faces, { pick }) {
     faces.use(SURFACE.paint, pick < 0.7 ? C(0xa8382a) : C(0xc89a3a), 0.6);
     faces.drum([0, 0, 0], 0.62, [0.13, 0.11], 8);
