@@ -15,7 +15,7 @@ import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js
 import { joinWays, waysApart } from 'roamwright/motion/towns/foot-net.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
-import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { onBench, onFlight, onRoundSteps, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { plans } from '../buildings.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
@@ -160,28 +160,10 @@ function rimStays() {
   const pool = readMapLine(WATERS.square);
   return SAT_ON.flatMap(i => rowAlong({ ...RIM, line: [pool[i + 1], pool[i]], between: 1.5, seed: i }));
 }
-function bowlStays() {
-  const { x, z, first, deep, high } = BOWL,
-    { y } = LEVELS.find(({ name }) => name === 'science');
-  return [2, 3, 5, 6, 8].flatMap(row => {
-    const r = first + (row - 1) * deep + 0.3,
-      line = Array.from({ length: 61 }, (_, i) => {
-        const turn = (0.2 + (0.9 * i) / 60) * Math.PI;
-        return [x + Math.cos(turn) * r, z + Math.sin(turn) * r];
-      });
-    return rowAlong({
-      line,
-      y: y + row * high,
-      perch: high,
-      rest: 'ground',
-      at: ON_STEPS,
-      minutes: [8, 25],
-      between: 4.5,
-      busy: 4,
-      seed: row,
-    });
-  });
-}
+const bowlStays = () => {
+  const { y } = LEVELS.find(({ name }) => name === 'science');
+  return onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 });
+};
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
 const flightStays = (within, flights) =>
   flights.flatMap((flight, i) => {

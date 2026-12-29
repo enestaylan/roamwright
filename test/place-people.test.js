@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
-import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
+import { onBench, onRoundSteps, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
   square = own =>
@@ -189,5 +189,18 @@ test('those who sit on an edge that rises sit higher the farther along it they a
   for (const { x, y, perch } of spots) {
     assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
     assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
+  }
+});
+
+test('on the round steps of a bowl one looks to its middle, a step higher in every row', () => {
+  const stays = onRoundSteps({ x: 5, z: 7, y: 1, first: 4, deep: 0.8, high: 0.2, rows: [1, 3], from: 0, to: 1, between: 1 }),
+    spots = stays.flatMap(stay => stay.spots);
+  assert.ok(spots.length > 8);
+  assert.deepEqual([...new Set(spots.map(({ y }) => y.toFixed(1)))], ['1.2', '1.6']);
+  for (const { x, y, z, yaw } of spots) {
+    const [dx, dz] = [5 - x, 7 - z],
+      far = Math.hypot(dx, dz);
+    assert.ok(z > 6.9 && Math.abs(far - (y > 1.4 ? 5.9 : 4.3)) < 0.02);
+    assert.ok((Math.sin(yaw) * dx + Math.cos(yaw) * dz) / far > 0.99);
   }
 });

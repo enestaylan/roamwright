@@ -28,6 +28,8 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
   SOLES = [0.36, 0.62], // and from the hips to the heels and the toes
   EDGE = 0.35, // from the side of a flight to whoever sits next to it
   AGAINST_BACK = 0.13, // metres behind a bench's middle that the spot is, for their hips are before it: well on the seat, the back near its back
+  SEAT_ON = 0.3, // metres behind the edge of a round step
+  BENDS = 67, // pieces a half turn of it is cut into
   TRIES = 30;
 
 /**
@@ -126,6 +128,29 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
     at += between * lerp(0.6, 1.4, random());
   }
   return stays;
+}
+
+/**
+ * People on the round steps of a bowl, a theatre or a fountain, their faces to its middle.
+ *
+ * @param {object} o What a `Stay` has, what {@link rowAlong} is told but `line`, `y` and `perch`, and besides
+ * @param {number} o.x The middle. @param {number} o.z
+ * @param {number} o.y The height of the ground in it, metres.
+ * @param {number} o.first Metres from the middle to the edge of the lowest step. @param {number} o.deep How deep each is. @param {number} o.high How high.
+ * @param {number[]} o.rows Which of the steps are sat on, 1 for the lowest.
+ * @param {number} [o.from=0] Half turns at which the steps begin, 0 to the east, 0.5 to the south. @param {number} [o.to=2] And end.
+ * @returns {Stay[]} One for each group.
+ */
+export function onRoundSteps({ x, z, y, first, deep, high, rows, from = 0, to = 2, ...stay }) {
+  return rows.flatMap(row => {
+    const far = first + (row - 1) * deep + SEAT_ON,
+      pieces = Math.ceil((to - from) * BENDS),
+      line = Array.from({ length: pieces + 1 }, (_, i) => {
+        const turn = (from + ((to - from) * i) / pieces) * Math.PI;
+        return [x + Math.cos(turn) * far, z + Math.sin(turn) * far];
+      });
+    return rowAlong({ rest: 'ground', seed: row, ...stay, line, y: y + row * high, perch: high });
+  });
 }
 
 /**

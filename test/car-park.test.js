@@ -79,6 +79,22 @@ test('no car park stands empty, however few would come, and none is full', () =>
   assert.equal(carsInBays(bays, { heightAt: () => 0, taken: 1 }).length, bays.length - 2);
 });
 
+test('a car stands on its four wheels where the ground slopes, and nobody parks where it is steep', () => {
+  const bays = carPark({ points: lot(100, 17) }).bays.map(bay => ({ ...bay, lot: 0 })),
+    slopes = (x, z) => 0.1 * x - 0.06 * z,
+    cars = carsInBays(bays, { heightAt: slopes, taken: 0.4 });
+  assert.ok(cars.length > 10);
+  for (const { x, y, z, yaw, pitch, tilt } of cars)
+    for (const [ahead, left] of [[1.3, 0.7], [1.3, -0.7], [-1.3, 0.7], [-1.3, -0.7]]) {
+      const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+        under = slopes(x + sin * ahead + cos * left, z + cos * ahead - sin * left);
+      assert.ok(Math.abs(y + Math.tan(pitch) * ahead + Math.tan(tilt) * left - under) < 1e-9);
+    }
+  const half = carsInBays(bays, { heightAt: x => (x > 50 ? 0.5 * x : 0), taken: 0.4 });
+  assert.ok(half.length > 10 && half.every(({ x }) => x < 52));
+  assert.equal(carsInBays(bays, { heightAt: x => x, taken: 0.4 }).length, 1, 'but no car park is left empty');
+}); // prettier-ignore
+
 test('gullies lie at both kerbs of a road, never outside it', () => {
   const road = { line: [[0, 0], [200, 0]], width: 6 }, // prettier-ignore
     iron = kerbIron(road, { every: 20, rise: -0.1 });
