@@ -26,6 +26,7 @@ import {
   TILT,
   TUB,
   WALL_WALK,
+  WEDGES,
 } from './layout.js';
 
 const PLANKS = { surface: 'precast', colour: 0xb6b4af, wear: 0.5, turn: Math.PI / 2 + TILT, group: 'paving' },
@@ -76,6 +77,7 @@ const place = () => [
   ...LAWNS_THERE.map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
   ...BEDS_THERE.map(points => ({ ...LAWN, points, edge: { ...STONE_RIM, width: 0.14, rise: 0.05 } })),
   { ...EARTH, ...RED_HEDGE },
+  ...WEDGES.map(points => ({ ...EARTH, points, rise: 0.12, edge: { ...STONE_RIM, width: 0.16, rise: 0.26, surface: 'concrete' } })),
 ];
 
 /** @returns {object[]} Paving, bands, beds and lawns as rows of `areas` (`GROUND_FIELDS`), but for the crossing (`greenTable`). */

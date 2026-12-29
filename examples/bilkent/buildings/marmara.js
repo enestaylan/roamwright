@@ -745,7 +745,7 @@ export const known = [
   'outline (map)',
   'two storeys, 8 m, honey travertine in courses, slots in groups, drainpipes (street view 2014)',
   'pale sheet roof in one low fold with seven roof lights and four dormers, eave 1.5 m out over grey boards (satellite 2026, photograph 2022)',
-  'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up six dark steps that narrow',
+  'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up five dark steps that narrow',
   'the dark blue round column',
   'a terrace over the valley, 7 x 31 m, slate, rail of glass, cream parasols of 3 m, dark cane chairs, two flat white roofs along the wall (satellite 2026, photograph 2021)',
   'a cash machine in the west wall (street view 2014)',

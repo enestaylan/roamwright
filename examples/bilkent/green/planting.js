@@ -9,7 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
-import { BEDS_THERE, GREEN, GROVE, LAWNS_THERE, PITS, RAMP, RED_HEDGE, SLAB_WALK, SLOPE_BED, STRIPS, SUNK, TUB } from './layout.js';
+import { BEDS_THERE, GREEN, GROVE, LAWNS_THERE, PITS, RAMP, RED_HEDGE, SLAB_WALK, SLOPE_BED, STRIPS, SUNK, TUB, WEDGES } from './layout.js';
 
 const DARK_RED = [0x5c2a30, 0x6a3036, 0x4e262c, 0x633a38],
   BOX = [0x44602f, 0x4d6a33, 0x3d582c],
@@ -31,6 +31,7 @@ const PLANTED = {
     WEEDS,
   ],
   lavender: [LAVENDER, WEEDS],
+  clipped: [{ names: ['clipped'], every: 0.5, size: [0.5, 0.58], from: 0.32, leaf: [...BOX, DARK_RED[1]] }],
   tub: [
     { names: ['clipped'], every: 0.62, size: [0.45, 0.52], from: 0.8, row: true, leaf: BOX },
     { names: ['bush'], every: 0.75, size: [0.7, 1], from: 1.1, leaf: DARK_RED },
@@ -64,6 +65,7 @@ function beside(line, near, far) {
 const BEDS = [
   ...STRIPS,
   { by: 'tub', points: TUB },
+  ...WEDGES.map(points => ({ by: 'clipped', points })),
   { by: 'grove', points: GROVE },
   { by: 'grove', points: SLOPE_BED },
   { by: 'thicket', points: beside(SLAB_WALK.line.slice(1, 3), -3.6, -1.7) },

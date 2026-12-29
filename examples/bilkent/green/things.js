@@ -16,12 +16,16 @@ const GRANITE = 0xb9b5ab,
   stone = { kind: 'wedgeBench', left: 0, paint: GRANITE };
 
 // how far from the middle of a thing people keep, metres
-const KEPT_FROM = { globe: 0.45, postBin: 0.6, wedgeBench: 1, table: 1.5, cube: 0.6 };
+const KEPT_FROM = { hydrant: 0.4, noticeBoard: 0.9, bicycles: 1.4, globe: 0.45, postBin: 0.6, wedgeBench: 1, table: 1.5, cube: 0.6 };
 
 /** Lamps of two globes and bins, `x,z` each. */
 const LAMPS =
     '30.2,-75.4 49,-74.4 68,-72.8 86.6,-71.4 104.4,-69.6 3.4,-88 1.2,-104 6,-78 53.6,-89.6 64.8,-83.2 77.6,-87.6 86.8,-98.4 95,-108',
   BINS = '29.4,-76 66.6,-76.2 87,-75.2 104.6,-73 61.4,-86.4 91,-168.6 84.8,-184.4 107.4,-181.4 76.6,-188 92.6,-197.8';
+
+/** Iron in the ground, `x,z` each: covers over what runs under the slabs, and gullies where the rain stands. */
+const LIDS = '20.4,-77.6 46.6,-76 86.2,-68.4 110.4,-70 88.6,-206 80.4,-179.4 95.4,-158.4 110.6,-182.6 74.8,-78.4',
+  GULLIES = '12.6,-68.6 60.4,-66.6 104,-68.6 90.8,-189.4 107.6,-150.6 77.4,-167.4';
 
 const pickOf = i => (i * 0.618) % 1;
 const wrap = turn => ({ ax: Math.cos(turn), az: Math.sin(turn) });
@@ -38,6 +42,11 @@ const STANDING = [
     { kind: 'parasol', x: x + 0.08, z: z + 0.05, sides: 4, reach: 1.95, height: 2.3, rise: 0.6, hem: 0.24, vented: true, colours: [CREAM], hemColour: CLOTH, words: { text: 'BILKENT', high: 0.13 }, pole: 'metal', ...wrap(0.4 + i * 0.13) }, // prettier-ignore
   ]),
   ...readMapLine(LAMPS).map(([x, z]) => ({ kind: 'globe', globes: 2, colour: CAST, up: 3.7, x, z, ...wrap(TILT) })),
+  { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
+  { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 7, ...wrap(2.6) },
+  { kind: 'bicycles', x: 112.2, z: -178.4, ...wrap(Math.PI / 2 - 0.07) },
+  ...readMapLine(LIDS).map(([x, z], i) => ({ kind: 'lid', isFlat: true, x, z, ...wrap(TILT + i) })),
+  ...readMapLine(GULLIES).map(([x, z]) => ({ kind: 'gully', isFlat: true, x, z, ...wrap(TILT) })),
   ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', x, z, ...wrap(0) })),
 ];
 
@@ -47,10 +56,12 @@ export const CAFE_TABLES = STANDING.flatMap(({ ax, az, ...set }, i) =>
 );
 
 /** What people walk round here: `r` metres about each. */
-export const GREEN_ROUNDED = STANDING.filter(({ kind }) => kind !== 'parasol').map(({ kind, x, z, isCube, long = 0 }) => ({
-  ...{ x, z },
-  r: isCube ? KEPT_FROM.cube : kind === 'tables' ? KEPT_FROM.table : Math.max(KEPT_FROM[kind], long / 2),
-}));
+export const GREEN_ROUNDED = STANDING.filter(({ kind, isFlat }) => kind !== 'parasol' && !isFlat).map(
+  ({ kind, x, z, isCube, long = 0 }) => ({
+    ...{ x, z },
+    r: isCube ? KEPT_FROM.cube : kind === 'tables' ? KEPT_FROM.table : Math.max(KEPT_FROM[kind], long / 2),
+  }),
+);
 
 /**
  * Builds it all.
@@ -58,6 +69,10 @@ export const GREEN_ROUNDED = STANDING.filter(({ kind }) => kind !== 'parasol').m
  * @returns {object[]} The lamps, as `lightStreets` takes them.
  */
 export function buildGreenThings(faces, groundAt) {
-  STANDING.forEach(({ isCube, ...thing }, i) => buildFitting(faces, { ...thing, y: groundAt(thing.x, thing.z), pick: pickOf(i) }));
+  // what is flat lies as the paving falls
+  const fallsAt = ({ x, z, ax, az }) => [[ax, az], [-az, ax]].map(([dx, dz]) => groundAt(x + dx / 2, z + dz / 2) - groundAt(x - dx / 2, z - dz / 2)); // prettier-ignore
+  STANDING.forEach(({ isCube, isFlat, ...thing }, i) =>
+    buildFitting(faces, { pick: pickOf(i), ...thing, y: groundAt(thing.x, thing.z), ...(isFlat && { falls: fallsAt(thing) }) }),
+  );
   return STANDING.filter(({ kind }) => kind === 'globe').map(({ x, z }) => ({ kind: 'lantern', x, y: groundAt(x, z), z, ax: 1, az: 0 }));
 }

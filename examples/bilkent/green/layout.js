@@ -101,6 +101,9 @@ export const LAWNS_THERE = [
 /** The dark red hedge between the bend and the library's low wing, a broad line. */
 export const RED_HEDGE = { line: outline('70.8,-157.4 80,-151.2 91,-145.6 103.6,-140.8'), width: 1.7 };
 
+/** A low clipped hedge in a frame of pale concrete, on the slabs before Marmara. */
+export const WEDGES = ['108.3,-173.8 109.5,-173.6 109.3,-169 108.3,-169', '109.6,-158.6 110.8,-158.4 110.5,-154 109.5,-154'].map(outline);
+
 /** The tables between the lawns: under each parasol one, and the cubes of concrete to sit on along the grass. */
 export const TABLES = outline('86.2,-181 88.6,-177.6 85.6,-176.8 87.8,-173.6 84.6,-172.6 86.9,-169.8 83.4,-168.6 81.8,-165.4'),
   CUBES = outline('92.2,-180.6 92.4,-179.3 92.1,-176.4 92.3,-173.2 92.2,-172 85.4,-165.6 86.6,-165.2 82.4,-181.4 81.2,-177.8 80.6,-175.9');
