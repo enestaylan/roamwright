@@ -181,7 +181,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
  * Roofs one part of a house.
  *
  * @param {import('./city-window.js').HouseWork & { age: number }} work The part's own work.
- * @param {object} tier The part, one of the `tiers` that {@link houseWork} gives.
+ * @param {object} tier The part, one of the `tiers` that {@link houseWork} gives: its `outline`, the `roles` of its sides and the `top` of its walls.
  * @param {{ house: HouseSpec, isLast: boolean }} of The house, and whether no part stands on this one.
  */
 export function roofTier(work, tier, { house, isLast }) {

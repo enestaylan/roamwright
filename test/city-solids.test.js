@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { SURFACE } from '../geometry/builder/city-surface.js';
 import { buildHouse } from '../geometry/towns/city-building.js';
 import { solidsOfHouse, standingHouse } from '../geometry/towns/city-solids.js';
+import { perchesOnRoofs } from '../geometry/towns/roof-perches.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { insetPolygon } from '../math/plane/polygon.js';
 import { addHouses } from '../motion/solids/house-solids.js';
@@ -89,4 +90,18 @@ test('a slope is climbed on foot and a wall is not', () => {
   assert.equal(spaces.overhead.wall(6, 1, 6, 0.3, 0), true, 'into the wall');
   assert.ok(Math.abs(spaces.overhead.ground(6, -2, 9) - 8) < 1e-9);
   assert.throws(() => solidUnder({ points, y0: 0 }), TypeError);
+});
+
+test('birds stand on the ridge of a pitched roof and along the edge of a flat one, not in the air nor in the tiles', () => {
+  for (const roof of ['hip', 'flat', 'mansard']) {
+    const house = { footprint: BLOCK, y: 4, height: 13, age: 110, seed: 11, style: { like: 'apartment', roof } },
+      spaces = createSpaces({ id: 'town', flyable: true, ground: () => 0, bound: 200 });
+    addHouses(spaces, [standingHouse(house)]);
+    const places = perchesOnRoofs([house], { often: 1, together: 9 });
+    assert.ok(places.length > 0, roof);
+    for (const { x, y, z } of places) {
+      assert.ok(Math.abs(spaces.overhead.ground(x, z, 99) - y) < 1e-6, `${roof}: at ${y}`);
+      assert.ok(y > 16.9, `${roof}: ${y}`);
+    }
+  }
 });

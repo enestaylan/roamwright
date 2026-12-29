@@ -14,7 +14,8 @@ import { buildStreetCart } from 'roamwright/geometry/towns/street-cart.js';
 import { zigzagOver } from 'roamwright/geometry/towns/street-garlands.js';
 import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
-import { sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { beforeHer, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+import { FERRY_RUN, createFerryRun } from 'roamwright/motion/ships/ferry-run.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { BRIDGES } from '../galata-ground/map.js';
 import { CAUSEWAY, LEVELS, QUAY_LINE, byBridge } from './karakoy.js';
@@ -133,14 +134,31 @@ function asPlace([x, z]) {
 }
 const beside = offLanding(0, GAP + LANDING.form.width + 0.35 + FERRY_FORMS.harbour.beam / 2);
 // The steamers go at ten knots and more, the launches at nine, and leave white water behind them.
-const STEAMING = { pace: 6.2 },
-  CROSSING = { pace: 5, sweep: 40 };
-/** From where to where the ferries go: those of Karaköy lie at its hall, the launches along the mole and the quay. */
+const STEAMING = { pace: 6.2, aside: 16 },
+  CROSSING = { pace: 5, sweep: 40, aside: 9 };
+const LINES = {
+    // from Karaköy's hall and from Eminönü down to the strait, and over the Horn on either side of the bridge
+    hall: { from: asPlace(beside), to: { x: 1600, z: 1100 }, stream: [ax, az], run: STEAMING, form: 'harbour' },
+    south: { from: { x: 250, z: 877 }, to: { x: 1700, z: 850 }, stream: [0.99, -0.08], run: STEAMING, form: 'harbour' },
+    horn: { from: { x: -228, z: 410.4 }, to: { x: -377, z: 650 }, stream: [1, 0], run: CROSSING, form: 'launch' },
+    mole: { from: { x: 236.4, z: 485 }, to: { x: 150, z: 880 }, stream: [0.234, 0.972], run: { ...CROSSING, sweep: 90 }, form: 'launch' },
+  },
+  // she lies so long that she goes as many whole rounds as the other: where their ways cross they never meet
+  inStep = (line, other) => {
+    const { round } = createFerryRun(line),
+      whole = createFerryRun(other).round,
+      { lies = FERRY_RUN.lies } = line.run;
+    return { ...line, run: { ...line.run, lies: lies + (whole / Math.floor(whole / round) - round) / 2 } };
+  },
+  // so many on one line, evenly apart: one goes as another comes
+  sail = (line, late, count = 1) =>
+    Array.from({ length: count }, (_, i) => ({ ...line, late: late + (i / count) * createFerryRun(line).round }));
+/** From where to where the ferries go and how far ahead of the clock each is: those of Karaköy lie at its hall, the launches along the mole and the quay. */
 export const FERRY_LINES = [
-  { from: asPlace(beside), to: { x: 1600, z: 1200 }, stream: [ax, az], run: STEAMING, form: 'harbour', late: 5 },
-  { from: { x: 250, z: 877 }, to: { x: 1750, z: 640 }, stream: [0.99, -0.08], run: STEAMING, form: 'harbour', late: 160 },
-  { from: { x: -228, z: 410.4 }, to: { x: -377, z: 650 }, stream: [1, 0], run: CROSSING, form: 'launch', late: 20 },
-  { from: { x: 236.4, z: 485 }, to: { x: 150, z: 880 }, stream: [0.234, 0.972], run: { ...CROSSING, sweep: 90 }, form: 'launch', late: 60 },
+  ...sail(LINES.hall, 5, 2),
+  ...sail(inStep(LINES.south, LINES.hall), 150),
+  ...sail(LINES.horn, 20, 2),
+  ...sail(inStep(LINES.mole, LINES.hall), 120),
 ];
 
 // ── The boats ──
@@ -226,6 +244,11 @@ export const quayThings = [
     },
     ...{ yaw: hash(i, 83), pick: hash(i, 84) },
   })),
+  // and beside each boat that cooks, for who eats there
+  ...COOK_BOATS.flatMap(
+    (boat, b) =>
+    [[2.4, -4.6], [4.2, -3.6], [4, -6], [2.2, -6.6], [5.9, -4.9]].map(([out, ahead], i) => ({ ...STOOL_TABLE, ...beforeHer(boat, out, ahead), colour: STOOLS[(i + b) % 3], yaw: hash(i, 85, b), pick: hash(i, 86, b) })), // prettier-ignore
+  ),
   ...[-29.6, -24.4, -19.2].map((x, i) => ({
     kind: 'parasol',
     x,

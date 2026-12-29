@@ -9,6 +9,7 @@
 import { buildLiftHouse, buildStairHead } from './city-roof-houses.js';
 import { ROOM, SIDE, SURFACE, wearPart } from '../builder/city-surface.js';
 import { LEVEL, addPane } from './city-window.js';
+import { mendedFelt, roofPots, roofSeats, sunBoiler, washingLine } from './roof-life.js';
 
 const GREY = [0.36, 0.37, 0.37],
   PALE = [0.55, 0.55, 0.53],
@@ -160,7 +161,22 @@ function sunPanels(work, pick) {
   }
 }
 
-const THINGS = { stairHead: buildStairHead, liftHouse: buildLiftHouse, waterTank, cooler, duct, vents, roofLight, aerial, sunPanels };
+const THINGS = {
+  stairHead: buildStairHead,
+  liftHouse: buildLiftHouse,
+  waterTank,
+  cooler,
+  duct,
+  vents,
+  roofLight,
+  aerial,
+  sunPanels,
+  washing: washingLine,
+  sunBoiler,
+  seats: roofSeats,
+  pots: roofPots,
+  mended: mendedFelt,
+};
 
 /** The names of what {@link buildRoofThing} can make. */
 export const ROOF_THINGS = Object.freeze(Object.keys(THINGS));

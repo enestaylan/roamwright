@@ -9,8 +9,11 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { along, wayThrough } from '../../math/plane/ways.js';
 
-/** How she goes: metres a second at her fastest, seconds she lies, and how far along the river her way leads her out, metres. */
-export const FERRY_RUN = Object.freeze({ pace: 4.6, lies: 45, sweep: 46, points: 40 });
+/**
+ * How she goes: metres a second at her fastest, seconds she lies, how far along the river her way leads her out, and how far to the right of it she keeps in the middle, metres, so that two on one
+ * line, half a round apart, pass each other.
+ */
+export const FERRY_RUN = Object.freeze({ pace: 4.6, lies: 45, sweep: 46, points: 40, aside: 0 });
 
 /**
  * Sets a ferry's run.
@@ -24,7 +27,7 @@ export const FERRY_RUN = Object.freeze({ pace: 4.6, lies: 45, sweep: 46, points:
  *   across; `at` writes where she is: `{ x, z, yaw, pace }`, her length along `yaw` (0 looks along +z), `pace` in metres a second.
  */
 export function createFerryRun({ from, to, stream, run = {} }) {
-  const { pace, lies, sweep, points } = { ...FERRY_RUN, ...run },
+  const { pace, lies, sweep, points, aside } = { ...FERRY_RUN, ...run },
     // she leaves along the stream and comes in along it: a cubic between the two, and the way it goes at each of its points
     bend = ([k0, k1, k2, k3]) =>
       ['x', 'z'].map(
@@ -61,9 +64,13 @@ export function createFerryRun({ from, to, stream, run = {} }) {
       const [here, next] = [headings[place.i], headings[place.i + 1]],
         // she is the same at both ends, and goes back stern first as she came
         slip = back ? -1 : 1;
-      out.x = place.x;
-      out.z = place.z;
-      out.yaw = Math.atan2(lerp(here[0], next[0], place.t), lerp(here[1], next[1], place.t));
+      // the way of the line there, and how far to the right of who goes along it
+      const wayX = lerp(here[0], next[0], place.t),
+        wayZ = lerp(here[1], next[1], place.t),
+        off = slip * aside * Math.sin((Math.PI * s) / line.length) ** 2;
+      out.x = place.x - wayZ * off;
+      out.z = place.z + wayX * off;
+      out.yaw = Math.atan2(wayX, wayZ);
       out.pace = slip * pace * sstep(0, 0.3, t) * sstep(1, 0.7, t);
       return out;
     },

@@ -174,6 +174,7 @@ async function build(world) {
     water,
     pool: workers,
     streets: hill.map.streets,
+    houses: quarter.houses,
     fittings: quarter.fittings,
     houseAt: quarter.houseAt,
     seed,

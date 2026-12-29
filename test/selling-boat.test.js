@@ -17,7 +17,12 @@ test('a boat that sells lies beside the quay with her counter, her light and her
     assert.ok(
       aboard.length === 2 && aboard.every(({ x, z }) => Math.abs(x - 20) < form.length / 2 || (Math.abs(x - 20) < 5 && z > boat.z)),
     );
-    assert.ok(ashore.length === 9 && ashore.every(({ z }) => z < -0.2 && z > -4), 'nobody in the water');
+    assert.ok(ashore.length >= 11 && ashore.length <= 13 && ashore.every(({ z }) => z < -0.2 && z > -7), 'nobody in the water');
+    assert.ok(
+      ashore.every((one, i) => ashore.slice(i + 1).every(({ x, z }) => Math.hypot(x - one.x, z - one.z) > 0.35)),
+      'nobody stands in another',
+    );
+    assert.ok(new Set(ashore.map(({ z }) => Math.round(z))).size >= 4, 'no single row');
     const glows = sellingGlows(boat);
     assert.equal(glows.length, form.isLit === false ? 0 : 3);
     assert.ok(glows.every(({ z }) => z < boat.z - boat.form.beam / 2));

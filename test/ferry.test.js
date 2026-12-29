@@ -53,3 +53,19 @@ test('a ferry lies at both landings along the stream, and goes between them with
     Object.assign(last, now);
   }
 });
+
+test('two ferries on one line, half a round apart, pass each other where they keep to the right', () => {
+  const line = { from: { x: 0, z: 0 }, to: { x: 60, z: 500 }, stream: [1, 0] },
+    apart = aside => {
+      const run = createFerryRun({ ...line, run: { aside } }),
+        [one, other] = [{}, {}];
+      let least = Infinity;
+      for (let s = 0; s < run.round; s += 0.5) {
+        run.at(s, one);
+        run.at(s + run.round / 2, other);
+        least = Math.min(least, Math.hypot(one.x - other.x, one.z - other.z));
+      }
+      return least;
+    };
+  assert.ok(apart(0) < 2 && apart(9) > 16);
+});

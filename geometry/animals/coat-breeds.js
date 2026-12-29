@@ -11,7 +11,7 @@ import { hashNumber } from '../../math/numbers/random.js';
 import { C } from '../builder/primitives.js';
 
 /** What may be drawn over a coat's own colours. */
-const MARKS = ['plain', 'brindled', 'dappled', 'roan', 'spotted', 'fleece'];
+const MARKS = ['plain', 'brindled', 'dappled', 'roan', 'spotted', 'fleece', 'tortoise'];
 
 /**
  * @typedef {object} CoatRow
@@ -70,6 +70,20 @@ const COATS = {
     { body: [0x3a332d, 0x8a5c38, 0xa07a4c], white: [0.42, 0.66], points: [0.3, 0.9], often: 1.8 }, // pied
     { body: [0xcbb99a, 0xd8cbb0], points: [0, 0.2], pale: [0.3, 0.8], often: 0.8 }, // cream
     { body: [0x8a8278, 0x77706a], white: [0, 0.3], points: [0.6, 1], pale: [0.4, 0.9], often: 0.6 }, // grey
+  ],
+  // the cats of a street: their bars are on the skin, as dark as a coat's points are, so that one of black or white shows none
+  cat: [
+    { body: [0x8c8478, 0x7d746a, 0x948a7a], points: [0.85, 1], pale: [0.3, 0.8], often: 2.2 }, // grey, barred with black
+    { body: [0x8f7552, 0x7e6748], points: [0.8, 1], pale: [0.5, 1], often: 1.4 }, // brown, barred
+    { body: [0x8c8478, 0x8f7552], white: [0.4, 0.58], points: [0.85, 1], pale: [0.5, 1], often: 1.6 }, // barred, with white
+    { body: [0xc98544, 0xd49a5c, 0xbd763a], points: [0, 0.12], pale: [0.5, 1], often: 1.6 }, // ginger, its bars its own colour a little deeper
+    { body: [0xcf9050], white: [0.42, 0.62], points: [0, 0.1], pale: [0.6, 1], often: 1 },
+    { body: [0x2a2624, 0x332e2b], points: [1, 1], often: 1.4 }, // black
+    { body: [0x2a2624], white: [0.44, 0.6], points: [1, 1], often: 1.4 }, // black and white
+    { body: [0xb77a42, 0xc18a56], points: [0.6, 1], pale: [0.2, 0.5], mark: 'tortoise', often: 0.8 },
+    { body: [0xc18a56], white: [0.42, 0.6], points: [0.6, 1], mark: 'tortoise', often: 0.8 }, // of three colours
+    { body: [0xc9c3b8], white: [0.72, 0.95], points: [0, 0.3], often: 0.9 }, // white
+    { body: [0x7f8288, 0x6f7278], points: [0.2, 0.4], pale: [0.1, 0.3], often: 0.6 }, // blue-grey
   ],
   bison: [{ body: [0x674e3b], points: [0.5, 1], pale: [0.2, 0.8] }],
   // a horse is always given its colour; the greys among them are dappled whatever row they draw

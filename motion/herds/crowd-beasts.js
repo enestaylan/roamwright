@@ -54,7 +54,7 @@ export const STREET_BEAST_KINDS = Object.freeze({
   },
   cat: {
     build: 'cat',
-    look: { kind: 'hound', breed: 'cat', h: 1, c1: 0x98856a, c2: 0x5a4636 },
+    look: { kind: 'hound', breed: 'cat', h: 1, c1: 'shared' },
     size: [0.16, 0.03],
     speed: 0.5,
     rests: [
@@ -70,7 +70,8 @@ export const STREET_BEAST_KINDS = Object.freeze({
       { skin: 1, cell: 0.2, from: 20 },
     ],
     reach: 90,
-    tints: [0xffffff, 0xe0a060, 0x9a9a9a, 0x6a605a, 0xf4eee4],
+    coats: COATS.cat, // barred, ginger, black, white, or patched, each in its own
+    tints: [0xffffff],
   },
   hen: {
     build: 'hen',
