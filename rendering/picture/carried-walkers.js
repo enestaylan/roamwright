@@ -26,11 +26,13 @@ export function createCarriedWalkers() {
       uLastClip: { value: new THREE.Matrix4() },
     },
     stood = new WeakMap(); // where each was in the frame before
-  let frame = 0;
+  let frame = 0,
+    isTold = false; // whether anybody said who walks since the last frame was drawn: a step is taken once, however many frames are drawn after it
 
   function carry(groups) {
     let count = 0;
     frame++;
+    isTold = true;
     for (const { list } of groups)
       for (const { key, x, y, z, high } of list) {
         const was = stood.get(key);
@@ -45,6 +47,8 @@ export function createCarriedWalkers() {
     uniforms.uWalkers.value = count;
   }
   function follow(viewProj, lastViewProj) {
+    if (!isTold) uniforms.uWalkers.value = 0;
+    isTold = false;
     if (!uniforms.uWalkers.value) return false;
     uniforms.uFromClip.value.copy(viewProj).invert();
     uniforms.uLastClip.value.copy(lastViewProj);

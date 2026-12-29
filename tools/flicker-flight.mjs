@@ -5,7 +5,7 @@
  *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--steps=14] [--step=0.001] [--wait=5]
  *
  * A look is `name:x,y,z>x,y,z@hour`, where `y` counts from the ground, or `#view=name`, or `?hour=12#view=name` where the page is opened anew; `--views` takes every
- * view the world names, `--rooms` the middle of every room of the houses that stand there. `--root` serves another copy of the engine, for a before and an after. For each look it saves the
+ * view the world names, `--rooms` every room of the houses one walks into, where the page tells them as `window.premises`. `--root` serves another copy of the engine, for a before and an after. For each look it saves the
  * still, the same with the dots that flicker in red, and tells the largest places with what lies there; twice, `still` for a camera that rests and `moving` for one that moves.
  * A page that does not tell its world as `window.world` says with `--shows='renderer, scene, camera, ground: groundAt'` what its own script calls these.
  * `--planes` also lists the faces about the eye, 90 metres round, that lie over each other in one plane (geometry/meshes/one-plane.js), those a picture of one moment may not show;
@@ -52,7 +52,31 @@ function looksOfWorld({ ofViews, ofRooms }) {
         eye: [eye[0], (level ?? ground(eye[0], eye[2])) + eye[1], eye[2]],
         aim: [look[0], (level ?? ground(eye[0], eye[2])) + look[1], look[2]],
       });
-  if (ofRooms) for (const each of window.roomLooks?.() ?? []) found.push(each);
+  if (ofRooms)
+    for (const { building } of window.premises?.buildings ?? []) {
+      const { name, at, turn = 0, y, rooms } = building,
+        stood = ([px, pz], up) => [
+          at[0] + px * Math.cos(turn) + pz * Math.sin(turn),
+          up,
+          at[1] - px * Math.sin(turn) + pz * Math.cos(turn),
+        ];
+      for (const { name: called, parts, over, y: floor, isSky } of rooms) {
+        // its largest part, as [least x, least z, metres wide, metres deep]
+        const [[x0, z0, wide, deep]] = parts
+          .map(part => [0, 1].map(axis => part.map(point => point[axis])))
+          .map(([xs, zs]) => [Math.min(...xs), Math.min(...zs), Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)])
+          .sort((a, b) => b[2] * b[3] - a[2] * a[3]);
+        if (isSky || over || wide * deep < 6) continue;
+        // from near one end of its middle line down to the other
+        const from = [x0 + wide * (wide > deep ? 0.25 : 0.5), z0 + deep * (wide > deep ? 0.5 : 0.25)],
+          to = [x0 + wide * (wide > deep ? 0.9 : 0.5), z0 + deep * (wide > deep ? 0.5 : 0.9)];
+        found.push({
+          name: `${name}-${called}-${found.length}`.replace(/[^\w-]+/g, '-'),
+          eye: stood(from, y + floor + 1.65),
+          aim: stood(to, y + floor + 1.1),
+        });
+      }
+    }
   return found;
 }
 

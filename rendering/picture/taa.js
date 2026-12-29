@@ -303,12 +303,14 @@ function taaFragment({
     vec2 ndc = uv * 2.0 - 1.0 - uJit;
     vec4 h = lastClip(vec4(ndc, d * 2.0 - 1.0, 1.0));
     return uv + (h.xy / h.w - ndc) * 0.5; }`
-    : `vec2 lastUv(vec2 uv, float d){
+    : `float nearest = 0.0; // the nearest of the five depths
+  vec2 lastUv(vec2 uv, float d){
     vec2 at = uv;
     for (int k = 0; k < 4; k++) {
       vec2 o = uv + vec2(k < 2 ? -1.0 : 1.0, k == 0 || k == 2 ? -1.0 : 1.0) * uPx; float e = texture2D(tDepth, o).x;
       if (e < d) { d = e; at = o; }
     }
+    nearest = d;
     vec2 ndc = at * 2.0 - 1.0 - uJit;                    // where the point would stand without this frame's offset
     vec4 h = lastClip(vec4(ndc, d * 2.0 - 1.0, 1.0));
     return uv + (h.xy / h.w - ndc) * 0.5; }`;
@@ -337,6 +339,14 @@ function taaFragment({
       fast
         ? ''
         : `
+    // What stands beside whoever walks, as a page on a table, is not theirs: the last picture is then nearer to this one where it stood. Not asked at their outline, where one of the
+    // five depths is another surface's: there the point goes with them.
+    if (walked > 0.5 && depthOf(viewDepth(depth)) - depthOf(viewDepth(nearest)) < 0.5) {
+      vec4 stood = uReproj * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+      vec2 there = stood.xy / stood.w * 0.5 + 0.5;
+      vec3 a = texture2D(tHistory, there).rgb - now, b = texture2D(tHistory, uv).rgb - now;
+      if (dot(a, a) < 2.0 * dot(b, b)) { uv = there; walked = 0.0; }
+    }
     if (walked > 0.5) now = squash(max(cur + alongEdge(edge) * gain, 0.0));`
     }
     if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return now;${
