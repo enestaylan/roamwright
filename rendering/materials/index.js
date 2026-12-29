@@ -43,3 +43,4 @@ export { installShadowDepth, setAsShadowPass, shadowDepthFor } from './shadow-de
 export { isStill, stillCastersFor } from './still-casters.js';
 export { createProjectedMaterial, projectedVaryings, surfaceRelief } from './surface-projection.js';
 export { createDullMaterial } from './dull-material.js';
+export { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex, wornNormal } from './worn-edges.js';
