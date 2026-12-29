@@ -7,7 +7,8 @@ import { closedPlans } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
 import { EXTRA_BLOCKS, EXTRA_POSTS, EXTRA_ROWS, extraStays } from '../examples/bilkent/extras/index.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { furniture } from '../examples/bilkent/furnished.js';
+import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
@@ -130,6 +131,16 @@ test('no two stand in one another', () => {
           ? [`${named(row)} and ${named(other.row)}`]
           : [],
       ),
+  );
+  assert.deepEqual(off, []);
+});
+
+test('none stands at a lamp, a sign, a bin or anything else set out along the roads', () => {
+  const rows = furniture({ standing: [...ROUNDED, ...EXTRA_BLOCKS], crossings: crossings(), isFree: () => true });
+  const off = placed.flatMap(({ row, blocks }) =>
+    rows
+      .filter(({ x, z }) => blocks.some(block => Math.hypot(block.x - x, block.z - z) < block.r + 0.4))
+      .map(({ kind, x, z }) => `${named(row)}: at the ${kind} of ${x.toFixed(1)}, ${z.toFixed(1)}`),
   );
   assert.deepEqual(off, []);
 });

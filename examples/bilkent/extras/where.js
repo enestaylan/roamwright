@@ -111,8 +111,8 @@ const SERVICES = [
   { kind: 'ashPost', x: 50.2, z: -99.4, turn: 0 },
   { kind: 'ashPost', x: 88.6, z: -223.4, turn: 0 },
   { kind: 'ashPost', x: 31.4, z: 280.4, turn: 0 },
-  { kind: 'chargingPost', x: 73.95, z: 7.8, turn: 0 },
-  { kind: 'chargingPost', x: 78.95, z: 7.8, turn: 0 },
+  { kind: 'chargingPost', x: 76.45, z: 7.8, turn: 0 },
+  { kind: 'chargingPost', x: 81.45, z: 7.8, turn: 0 },
 ]; // prettier-ignore
 
 /** At the walls of the houses: the backs of these are where they stand. */
