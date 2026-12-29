@@ -22,7 +22,7 @@ import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
 const WALL = Object.freeze({ surface: 'travertine', colour: 0xd9cfba, wear: 0.25 }),
-  CAP = Object.freeze({ high: 6, out: 0.12, surface: 'metal', colour: 0xa88748, wear: 0.1, ends: 'crescent' }),
+  CAP = Object.freeze({ high: 6, out: 0.12, tip: 0, surface: 'metal', colour: 0xa88748, wear: 0.1, ends: 'crescent' }),
   SLOT = Object.freeze({ wide: 0.3, sunk: 0.5, colour: 0xffd9a0, glow: 0.5 }),
   BALCONY = Object.freeze({ wide: 1.2, out: 0.7, high: 1, thick: 0.12, door: 2 }),
   ENDS = ['crescent', 'cross', 'ball', 'none'],
@@ -66,7 +66,7 @@ function buildEnd(faces, ends, up, size) {
  * @param {{ to: number, wide: number, step?: number, slots?: { from: number, to: number, wide?: number, sunk?: number, colour?: number, glow?: number }[] }[]} o.stages From the foot
  *   up: how high each reaches, how broad it is there, how much narrower the next begins (`step`), and its slots, the same on each side, heights over the floor.
  * @param {{ up: number, wide?: number, out?: number, high?: number }[]} [o.balconies] On all four sides.
- * @param {{ high?: number, out?: number, surface?: string, colour?: number, ends?: 'crescent' | 'cross' | 'ball' | 'none' } | null} [o.cap] `null` for a flat top.
+ * @param {{ high?: number, out?: number, tip?: number, surface?: string, colour?: number, ends?: 'crescent' | 'cross' | 'ball' | 'none' } | null} [o.cap] `null` for a flat top. `tip` is the radius in metres of a flat end to the cap, zero for a point.
  * @param {{ surface?: string, colour?: number, wear?: number }} [o.wall]
  * @returns {{ top: number, solids: { points: number[][], y0: number, y1: number }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `top` is its height with its cap.
  */
@@ -118,10 +118,14 @@ export function layCladTower({ at, turn = 0, y = 0, sunk = 6, wide = 3, cut = 0.
         return;
       }
       use(faces, crown);
-      const { high } = crown;
-      // eight flat sides, hollowed a little as they rise
-      const line = [[reach * 0.8, 0], [reach * 0.96, 0.02], [reach * 0.96, 0.22], [reach * 0.8, 0.3], [reach * 0.52, high * 0.36], [reach * 0.2, high * 0.74], [0.03, high]]; // prettier-ignore
-      for (let k = 0; k < 8; k++) faces.turned([0, head, 0], line, { sides: 8, arc: [(k - 0.5) / 8, (k + 0.5) / 8] });
+      const { high, tip } = crown;
+      // Straight sides to a flat end, hollowed a little to a point.
+      const line = tip
+        ? [[reach, 0], [tip, high]]
+        : [[reach * 0.8, 0], [reach * 0.96, 0.02], [reach * 0.96, 0.22], [reach * 0.8, 0.3], [reach * 0.52, high * 0.36], [reach * 0.2, high * 0.74], [0.03, high]]; // prettier-ignore
+      const octagon = { sides: 8, arc: [-1 / 16, 15 / 16] };
+      faces.turned([0, head, 0], line, octagon);
+      if (tip) faces.turned([0, head + high, 0], [[tip, 0], [0, 0]], octagon); // prettier-ignore
       buildEnd(faces, crown.ends, head + high, Math.min(2.2, 0.5 + shaft.wide * 0.6));
     },
   };

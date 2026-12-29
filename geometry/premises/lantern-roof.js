@@ -40,7 +40,18 @@ export const LANTERN = Object.freeze({
   beams: Object.freeze({ surface: 'wood', colour: 0x7c5128, wear: 0.1, broad: 0.2 }),
   steel: Object.freeze({ surface: 'metal', colour: 0x6f7376, wear: 0.05 }),
   roof: Object.freeze({ surface: 'metal', colour: 0x7a6248, wear: 0.25, gutter: 0.7, bands: 9 }),
-  dome: Object.freeze({ high: 4, point: 0, ribs: 24, rings: 7, gap: 0.3, broad: 0.09, glass: 0x5b8fc4, colour: 0x8b7a5c, glow: 0.35 }),
+  dome: Object.freeze({
+    high: 4,
+    point: 0,
+    ribs: 24,
+    rings: 7,
+    braced: false,
+    gap: 0.3,
+    broad: 0.09,
+    glass: 0x5b8fc4,
+    colour: 0x8b7a5c,
+    glow: 0.35,
+  }),
 });
 
 const FACET = 1.3, // metres: the longest side of a face that carries light
@@ -219,12 +230,17 @@ export function buildLanternInside(faces, lantern) {
 }
 
 // Its ribs and rings.
-function ribsOver(faces, dome, { radius, spring, broad }) {
+function ribsOver(faces, dome, { radius, spring, broad, braced = false }) {
   const { ribs, rings } = dome,
     line = domeLine(dome, radius, rings + 1),
     point = (k, [reach, up]) => [Math.sin((k / ribs) * Math.PI * 2) * reach, spring + up, Math.cos((k / ribs) * Math.PI * 2) * reach];
   for (let i = 0; i <= rings; i++)
     for (let k = 0; k < ribs; k++) {
+      // A zigzag between adjacent hoops makes triangles. Stop below the crown where the ribs meet.
+      if (braced && i < rings) {
+        const next = i % 2 ? k - 1 : k + 1;
+        faces.bar(point(k, line[i]), point(next, line[i + 1]), broad * 0.27);
+      }
       if (i < rings || k % 3 === 0) faces.bar(point(k, line[i]), point(k, line[i + 1]), broad / 2);
       if (i) faces.bar(point(k, line[i]), point(k + 1, line[i]), broad * 0.4);
     }
@@ -293,6 +309,6 @@ export function buildLanternOutside(faces, lantern) {
   }
   faces.turned([0, spring, 0], domeLine(dome, reach - dome.gap, 10), { sides: Math.max(24, dome.ribs) });
   use(faces, { surface: 'metal', colour: dome.colour, wear: 0.15 });
-  ribsOver(faces, dome, { radius: reach, spring, broad: dome.broad });
+  ribsOver(faces, dome, { radius: reach, spring, broad: dome.broad, braced: dome.braced });
   faces.drum([0, spring + dome.high - 0.05, 0], 0.16, [reach * 0.1, reach * 0.07], 12);
 }

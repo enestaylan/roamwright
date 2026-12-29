@@ -18,7 +18,7 @@ const plan = (lantern, more = {}) => ({
     ...more,
   }), // prettier-ignore
   FORMS = {
-    mosque: { foot: 7, eye: 3.4, rise: 4, star: 3, dome: { high: 3.4 } },
+    mosque: { foot: 7, eye: 3.4, rise: 4, star: 3, dome: { high: 3.4, braced: true } },
     chapel: { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8, rings: 4 } },
     market: { sides: 12, foot: 8, eye: 5, rise: 2.5, tiers: 3, dome: null },
   };
@@ -175,7 +175,7 @@ test('a lantern that cannot stand is refused by name', () => {
 
 test('a clad tower is a minaret, a bell tower or a stair, whole on every side', () => {
   for (const told of [
-    { wide: 3.3, stages: [{ to: 16, wide: 2.8, step: 0.2, slots: [{ from: 4, to: 12 }, { from: 12, to: 13, wide: 0.7 }] }, { to: 30, wide: 1.8 }], balconies: [{ up: 17 }], cap: { high: 8 } }, // prettier-ignore
+    { wide: 3.3, stages: [{ to: 16, wide: 2.8, step: 0.2, slots: [{ from: 4, to: 12 }, { from: 12, to: 13, wide: 0.7 }] }, { to: 30, wide: 1.8 }], balconies: [{ up: 17 }], cap: { high: 5, tip: 0.42 } }, // prettier-ignore
     { wide: 4, cut: 0, turn: 0.4, stages: [{ to: 14, wide: 4, slots: [{ from: 10, to: 13, wide: 2 }] }], cap: { high: 3, ends: 'cross' } },
     { wide: 3, stages: [{ to: 12, wide: 3 }], cap: null },
   ]) {

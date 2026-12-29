@@ -7,9 +7,9 @@
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import * as inside from '../mosque-inside.js';
 
-const STONE = { surface: 'travertine', colour: 0xd8ccb4, wear: 0.3 },
+const STONE = { surface: 'travertine', colour: 0xe1dcd1, wear: 0.15 },
   CONCRETE = { surface: 'concrete', colour: 0xa9a8a2, wear: 0.2 },
-  BRONZE = 0x9a7f60,
+  BRONZE = 0xb39a58,
   TIMBER = 0xa87442,
   PALE = 0xc6c7bf, // weathered metal of the roofs round the court
   BLACK = 0x34363a,
@@ -261,8 +261,8 @@ export default {
             ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 3 },
             lining: { colour: 0xb07d48 },
             beams: { colour: 0x7d5230, broad: 0.22 },
-            roof: { colour: BRONZE, bands: 9 },
-            dome: { high: 5.3, ribs: 32, rings: 8, colour: 0xb7a27c, glass: 0x3f7fbf, glow: 0.4 },
+            roof: { colour: BRONZE, bands: 22 },
+            dome: { high: 5.3, ribs: 16, rings: 7, braced: true, broad: 0.12, colour: 0xb79856, glass: 0x315784, glow: 0.4 },
           },
         },
         {
@@ -324,8 +324,8 @@ export default {
     { near: [0, 14.05], storeys: [0], windows: slots(4.6, 8.4, 19.7, 23.5) },
     { near: [-14.05, 2], storeys: [0], windows: slots(4, 8.4, 12.8, 17.2, 21.4) },
     { near: [14.05, 5], storeys: [0], windows: slots(4, 8.4, 12.8, 16) },
-    { near: [-18.85, -59], windows: { ...slots(2, 5, 8), sill: 1, head: 2.9, span: 1 } },
-    { near: [18.85, -58], windows: { ...slots(3, 6, 9), sill: 1, head: 2.9, span: 1 } },
+    { near: [-18.85, -59], storeys: [0], windows: { ...slots(5), width: 2.1, sill: 1, head: 1.95, sunk: 0.43 } },
+    { near: [18.85, -58], storeys: [0], windows: { ...slots(5), width: 2.1, sill: 1, head: 1.95, sunk: 0.43 } },
     { near: [-9, -69.85], windows: { ...slots(2.4, 5, 7.6, 20.5, 23.1, 25.7), sill: 0.8, head: 3, span: 1 } },
     // the court's own walls
     { near: [0, COURT.south], windows: { ...slots(2.4, 4.4, 16.6, 18.6), sill: 0.5, head: 3, span: 1 }, crown: { kind: 'none' } },
@@ -346,10 +346,10 @@ export const around = {
       wall: STONE,
       stages: [
         { to: 13.5, wide: 3.1, step: 0.25, slots: [{ from: 4.5, to: 11.5, wide: 0.24 }, { from: 11.5, to: 12.6, wide: 0.7 }] }, // prettier-ignore
-        { to: 30.5, wide: 1.95, slots: [{ from: 18.5, to: 26.5, wide: 0.2 }, { from: 26.5, to: 27.6, wide: 0.56 }] }, // prettier-ignore
+        { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.2 }, { from: 31.6, to: 32.4, wide: 0.64 }] }, // prettier-ignore
       ],
       balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
-      cap: { high: 9, colour: 0xb08d4a, ends: 'crescent' },
+      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0xb08d4a, ends: 'crescent' },
     },
   ],
   eaves: [
@@ -366,11 +366,8 @@ export const around = {
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
-      ...{ high: 5.2, thick: 0.4, ...STONE },
-      openings: [
-        { at: [0, -72.5], wide: 5, to: 4.2, frame: { broad: 0.7, deep: 2.6, high: 5.9, ...CONCRETE } },
-        ...both([[6.45, 0], [9.05, 0], [11.65, 0]]).map(([x]) => ({ at: [x, -72.5], wide: 1.2, from: 0.7, to: 3.4 })), // prettier-ignore
-      ],
+      ...{ high: 7.45, thick: 0.4, ...STONE },
+      openings: [{ at: [0, -72.5], wide: 5, to: 4.2, frame: { broad: 0.25, deep: 1.55, high: 5.25, ...STONE } }],
     },
     // between the garden and the bier court
     { line: [wing(5.15, WING), [14.05, -30.35]], high: 2.7, ...STONE, openings: [{ at: [17.5, -31], wide: 1.6, to: 2.2 }] },
@@ -390,7 +387,8 @@ export const around = {
   ],
   things: [
     { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, rings: 3, line: 0.045, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
-    { thing: 'starRoundel', wide: 1.2, points: 12, skip: 5, rings: 3, line: 0.045, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
+    { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0x948970, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
+    { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -73.27]]) }, // prettier-ignore
     { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 2.05, high: 0.42, stem: 0, long: 0.08, shaggy: 0.3, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
     // low lamps along the ways and before the walls
     { thing: 'pathLamp', places: [...both([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
@@ -441,7 +439,7 @@ export const views = [
   { name: 'air', eye: [-46, 34, -78], look: [4, 4, -22] },
   { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
   { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
-  { name: 'forecourt', eye: [-4, 1.7, -92], look: [2, 6, -50] },
+  { name: 'forecourt', eye: [-36, 1.7, -79], look: [-8, 6, -59] },
   { name: 'court', eye: [2.2, 1.7, -47.3], look: [-7, 3.4, -30] },
   { name: 'courtyard axis', eye: [0, 1.7, -47.6], look: [0, 4.4, -20] },
   { name: 'walk', eye: [-12.2, 1.7, -46], look: [-9, 1.8, -30] },
