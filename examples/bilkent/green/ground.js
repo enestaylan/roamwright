@@ -28,6 +28,7 @@ import {
   WALL_WALK,
   WEDGES,
 } from './layout.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 
 const PLANKS = { surface: 'precast', colour: 0xb6b4af, wear: 0.5, turn: Math.PI / 2 + TILT, group: 'paving' },
   PALE = 0xcfcabf, // concrete and granite as the sun has bleached them
@@ -117,4 +118,17 @@ export const tableSlopes = (heightAt, kerb) =>
   }));
 
 /** The ways that are trodden here beside those of the map, for the grass along them (`createNaturalCover`). */
-export const GREEN_WAYS = [SLAB_WALK, CONCRETE_WALK].map(({ line, width }) => ({ line, width: width + 0.24, worn: 0.62 }));
+export const GREEN_WAYS = [
+  ...[SLAB_WALK, CONCRETE_WALK].map(({ line, width }) => ({ line, width: width + 0.24, worn: 0.62 })),
+  // where feet cut the corner: from the walks down to the plaza, to the road, and between the lawns' benches
+  ...['60.4,-87.8 61.6,-84.6 60.9,-80', '80.6,-92.4 84.4,-86.2 85.2,-78', '97.6,-112.2 100.6,-109.6 104.4,-108.8', '92.6,-181.8 97.4,-177 100.2,-171.6', '92.6,-168.8 96.8,-165 104.6,-161.4']
+    .map(line => ({ line: readMapLine(line), width: 0.7, soft: 0.5, worn: 0.86 })), // prettier-ignore
+];
+
+/** The grass here that no mower reaches, as rows of `unmown`: at the library's long wall, on both sides of the red hedge, and at Marmara's bare end. */
+export const GREEN_UNMOWN = [
+  { line: readMapLine('73.5,-88.3 98.1,-130.2'), width: 0.9, soft: 0.6, tall: 0.8 },
+  { line: readMapLine('70.4,-156.2 79.4,-150 90.5,-144.4 103.2,-139.6'), width: 0.7, soft: 0.5, tall: 0.7 },
+  { line: readMapLine('71.4,-158.6 80.6,-152.4 91.5,-146.8 104,-142'), width: 0.4, soft: 0.4, tall: 0.6 },
+  { line: readMapLine('127.6,-126.2 137.6,-128.8'), width: 1.1, soft: 0.8, tall: 0.9 },
+];

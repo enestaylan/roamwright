@@ -15,7 +15,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
+import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
@@ -112,12 +112,15 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
-    unmown: ROUND_ROADS.flatMap(road =>
-      (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
-        line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
-        ...{ width: deep, soft: 0.8, tall },
-      })),
-    ),
+    unmown: [
+      ...GREEN_UNMOWN,
+      ...ROUND_ROADS.flatMap(road =>
+        (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
+          line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
+          ...{ width: deep, soft: 0.8, tall },
+        })),
+      ),
+    ],
     ways: [
       ...PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })).filter(
         ({ line }) => !line.some(([x, z]) => insidePolygon(GREEN, x, z)),
