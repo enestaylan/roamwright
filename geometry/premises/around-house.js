@@ -31,12 +31,28 @@ import { layDeck, layPorch } from './level-decks.js';
 import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
-// Parasols of one kind, each with the solid of its pole.
-const layParasols = ({ places, y = 0, colours, ...told }) => ({
+// A name on every side of the hems of open parasols, as rows of `wallName`.
+function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, hem = 0.16, open = 1 }) {
+  if (!says || open <= 0.5 || !hem) return [];
+  const { text, ...look } = typeof says === 'string' ? { text: says } : says,
+    out = reach * Math.cos(Math.PI / sides) + 0.004,
+    { high = hem * 0.5, color = 0xf4f3ee } = look,
+    spots = places.flatMap(([x, z, turn = 0]) =>
+      Array.from({ length: sides }, (_, i) => {
+        const yaw = turn + (i / sides) * Math.PI * 2;
+        return [x + Math.sin(yaw) * out, z + Math.cos(yaw) * out, yaw];
+      }),
+    );
+  return [{ thing: 'wallName', of: 'cloth', stroke: 0.2, out: 0, ...look, high, color, text, y: y + height - hem / 2 - high / 2, places: spots }]; // prettier-ignore
+}
+
+// Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.
+const layParasols = ({ places, y = 0, colours, says, ...told }) => ({
+  things: namesOnHems({ says, places, y, ...told }),
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
     for (const [x, z, turn = 0] of places)
-      buildParasol(faces, { ...told, x, y, z, turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
+      buildParasol(faces, { ...told, x, y, z, turn: -turn, ...(colours && { colours: colours.map(colour => paint(faces, colour)) }) });
   },
 });
 
@@ -79,8 +95,8 @@ export function layAround(building, around) {
   return {
     solids: made.flatMap(({ solids }) => solids),
     things: [
-      ...made.flatMap(part => part.things ?? []),
       ...(around.things ?? []),
+      ...made.flatMap(({ things = [] }) => things),
       ...(around.services ? serviceRows(building, around.services) : []),
     ],
     build(faces, panes) {

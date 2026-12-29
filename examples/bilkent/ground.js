@@ -17,6 +17,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
@@ -178,6 +179,7 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
+      ...coffeeGrounds.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -244,7 +246,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
+      ways: [...[...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver), ...coffeeGrounds.areas],
       hem: 5,
     },
     roads: [

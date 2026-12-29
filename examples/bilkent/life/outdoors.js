@@ -19,6 +19,7 @@ import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/t
 import law, { around as garden } from '../buildings/b.js';
 import { plans } from '../buildings.js';
 import { ON_A_BENCH, BY_LIBRARY } from '../data/furniture.js';
+import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
@@ -345,7 +346,8 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     };
   });
 
-  const onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
+  const guests = guestsOutside(landAt),
+    onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
     inside = createOutlineField([...walls, ...waters]),
     ramps = flights.filter(f => f.isRamp && f.y0 !== undefined && f.y1 !== undefined).map(layRamp),
     edges = createOutlineField([
@@ -361,7 +363,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ? onFlight({ ...flight, count: 4, seed: i, at: ON_STEPS, minutes: [2, 7] })
         : [],
     ),
-    reserved = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
+    reserved = [...parts, guests].flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
     posts = OUTDOOR_POSTS.flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
     atDoors = doorGroups({
       doors: gatheringDoors,
@@ -370,9 +372,9 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       reserved,
       keeps: 2,
       seed: 713,
-      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...standing, ...posts],
+      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...standing, ...posts],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     });
-  return [...parts, ...atDoors];
+  return [...parts, ...atDoors, guests];
 }

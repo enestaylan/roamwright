@@ -7,6 +7,7 @@
  * const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
  * shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
  * displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
+ * displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
  * ```
  *
  * @level part
@@ -18,9 +19,11 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
+import { paintedLine } from './painted-line.js';
 import { metalBench } from './sheet-metal.js';
 import { STOCK_FORMS } from './stock-forms.js';
 import { tellRow } from './stock-rows.js';
+import { strokesOf } from './stroke-letters.js';
 import { timber } from './timber.js';
 import { turned } from './turned.js';
 
@@ -196,6 +199,54 @@ export const shelfGoods = definePart(
   },
 );
 
+const NAMED = { high: 0.17, thick: 0.02, tall: 0.062 }; // metres of the board over a stretch of shelves, and of its letters
+
+// Cupboards of pale wood on a dark kick: a body, and before it two doors to each stretch, a hair apart.
+function closeUnder(into, own, { high, uprights, ways }) {
+  const { wide, deep, doors, detail } = own,
+    kick = 0.09,
+    count = uprights * 2,
+    each = (wide - 0.04) / count;
+  within(into, 'wood', own, builder => {
+    const { casing } = metalBench(builder, own, doors);
+    for (const way of ways) {
+      const face = way * deep * 1.02,
+        between = (low, top, back, front, from, to, more) =>
+          casing([from, low, Math.min(back, front)], [to, top, Math.max(back, front)], more);
+      between(0, kick, 0, face * 0.9, -wide / 2 + 0.03, wide / 2 - 0.03, { tone: 0.28 });
+      between(kick, high, 0, face - way * 0.02, -wide / 2 + 0.01, wide / 2 - 0.01, { tone: 0.7 });
+      for (let i = 0; i < (detail > 1 ? 0 : count); i++) {
+        const from = -wide / 2 + 0.02 + i * each;
+        between(kick + 0.012, high - 0.012, face - way * 0.02, face, from + 0.003, from + each - 0.003);
+      }
+    }
+  });
+}
+
+// The boards over the stretches of shelves with what each holds, at the front edge, on both uprights.
+function nameBays(into, own, says, { wide, high, deep, sign, ink, uprights }) {
+  const broad = wide / uprights,
+    at = i => -wide / 2 + (i + 0.5) * broad,
+    front = deep * 0.88;
+  within(into, 'iron', own, builder => {
+    const { casing } = metalBench(builder, own, sign);
+    says.slice(0, uprights).forEach((text, i) => {
+      if (text) casing([at(i) - broad / 2 + 0.02, high, front - NAMED.thick], [at(i) + broad / 2 - 0.02, high + NAMED.high, front]);
+    });
+  });
+  if (own.detail > 1) return;
+  within(into, 'cloth', own, builder =>
+    says.slice(0, uprights).forEach((text, i) => {
+      if (!text) return;
+      const { strokes, wide: long } = strokesOf(text),
+        size = Math.min(NAMED.tall, (broad * 0.82) / Math.max(long, 0.1)),
+        [left, foot] = [at(i) - (long * size) / 2, high + (NAMED.high - size) / 2];
+      for (const points of strokes)
+        paintedLine(builder, points.map(([u, v]) => [left + u * size, foot + v * size]), { wide: size * 0.15, closed: points.closed, over: front + 0.003 }, C(ink)); // prettier-ignore
+    }),
+  );
+}
+
 /** Shelves of sheet metal one walks round, or against a wall. Joints: `boards`, every shelf, those of the back turned to it; `top`; `ends`, where panels can close each end. */
 export const displayShelves = definePart(
   'displayShelves',
@@ -208,16 +259,40 @@ export const displayShelves = definePart(
     goods: ['boxes'], // as `shelfGoods` takes them; null for bare shelves
     colors: [null],
     tickets: [null], // as `shelfGoods` takes them
+    cupboards: [null, 0.2, 2, 'm'], // closed ones under the lowest shelf, this high, a pair of doors between two uprights; null for none
     bays: [null, 0.3, 4, 'm'], // from one upright to the next, at most; null for those at its ends alone
     capped: [false], // level shelves in bays under a top board, without price strips
     metal: [0xd8d9d6],
+    doors: [0xcfb07a], // the colour of those cupboards
     edge: [0x7d8488], // the strip the prices are on
+    says: [null], // a name on a board over each stretch between two uprights, `['TEA', 'COFFEE']`; null for none
+    sign: [0x23262a], // the colour of those boards
+    ink: [0xf0ece0], // and of what is written on them
   },
   (into, own) => {
-    const { wide, high, deep, shelves, sides, goods, colors, tickets, bays, capped, metal, edge, detail, seed } = own,
+    const {
+        wide,
+        high,
+        deep,
+        shelves,
+        sides,
+        goods,
+        colors,
+        tickets,
+        cupboards,
+        bays,
+        capped,
+        metal,
+        edge,
+        says,
+        sign,
+        ink,
+        detail,
+        seed,
+      } = own,
       uprights = bays ? Math.max(1, Math.round(wide / bays)) : 1,
       ways = sides === 2 ? [1, -1] : [1],
-      foot = 0.12,
+      foot = cupboards ?? 0.12,
       each = (high - foot) / shelves,
       boards = [];
     if (capped && each < 0.09) throw new RangeError('The shelves under a cap need at least 9 cm each.');
@@ -241,7 +316,7 @@ export const displayShelves = definePart(
             strip.plate([-wide / 2 + 0.01, y - 0.012, out + way * 0.003], [wide / 2 - 0.01, y - 0.012, out + way * 0.003], 0.034, 0.005, {
               across: [0, 1, 0],
             });
-          if (!i)
+          if (!i && !cupboards)
             casing([-wide / 2 + 0.02, 0, Math.min(0, out * 0.92)], [wide / 2 - 0.02, y - 0.02, Math.max(0, out * 0.92)], { tone: 0.45 });
           const count = capped ? uprights : 1,
             bay = wide / count;
@@ -254,6 +329,8 @@ export const displayShelves = definePart(
             );
         }
     });
+    if (cupboards) closeUnder(into, own, { high: foot - 0.02, uprights, ways });
+    if (says) nameBays(into, own, says, { wide, high, deep, sign, ink, uprights });
     if (goods)
       boards.forEach((board, i) =>
         shelfGoods(into, {

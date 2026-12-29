@@ -3,6 +3,7 @@
  * @module
  */
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 
 const WORKDAY = [[8, 0], [8.5, 1], [17.4, 1], [18, 0]], // prettier-ignore
@@ -68,6 +69,7 @@ const alongAll = many => many.map((each, storey) => passes(each, storey));
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  'coffee-house': coffeeHouseRows,
   ...SOUTH_INDOORS,
   'library-a': [
     { storey: 1, room: 'collection', ...STUDYING },
@@ -176,6 +178,9 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
   COFFEE_TILL_LATE = [[8.4, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
   OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
 
+/** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
+export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
+
 // All of a house, however many storeys it has; `teachers` are how many hold a lesson there at once.
 const all = (name, { teachers = 0, ...house }) => {
   const rows = INDOORS_HERE[name];
@@ -194,6 +199,7 @@ const all = (name, { teachers = 0, ...house }) => {
 export const HOUSES_WITH_PEOPLE = [
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
+  { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
     name: 'food-court',
     ...{ most: 125, middle: [26, 30], reach: 24 },

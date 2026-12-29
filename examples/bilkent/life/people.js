@@ -6,10 +6,15 @@ import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
 import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
+import { housePosts } from 'roamwright/motion/towns/house-people.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
-import { INDOORS_HERE, USUALLY_TAUGHT } from './indoors.js';
+import { guestsOutside } from '../coffee-house/people.js';
+import { STANDS } from '../data/coffee-house.js';
+import { INDOORS_HERE, STAFF_HERE, USUALLY_TAUGHT } from './indoors.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { startRoads } from './roads.js';
@@ -32,6 +37,9 @@ export const CAMPUS_DRESS = {
   looks: wardrobeOf({ season: 'warm', city: 'turkish', most: 34, looks: STUDENT_LOOKS }),
   ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
+
+// Who is before a house that has its own gardens, on its page alone: the plan's `[0, 0]` in the middle, its ground floor at 0.
+const OUTSIDE = { 'coffee-house': () => guestsOutside(() => STANDS.level, { onMap: (x, z) => [x, z], FLOOR: 0 }) };
 
 /**
  * Whoever is about on the campus, in its canteens and on its shuttle.
@@ -67,11 +75,17 @@ export const campusLife = (hour, flights, standing, lamps) =>
 export function peopleOf(name, plan, hour, which = 0) {
   const told = INDOORS_HERE[name],
     rows = Array.isArray(told?.[0]) ? told[which] : told,
+    staff = STAFF_HERE[name],
     usual = name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT;
   return rows
     ? {
         ...{ clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS) },
-        movers: () => houseMovers({ plan, rows, usual, hour, seed: 7 }).map(mover => ({ ...mover, without: HEADSCARVES })),
+        movers: () =>
+          [
+            ...houseMovers({ plan, rows, usual, hour, seed: 7 }),
+            ...(staff ? [{ ...createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => 0, hour }), inRooms: true }] : []),
+            ...(OUTSIDE[name] ? [createPlacePeople({ ...OUTSIDE[name](), hour })] : []),
+          ].map(mover => ({ ...mover, without: HEADSCARVES })),
       }
     : false;
 }

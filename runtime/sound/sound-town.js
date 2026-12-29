@@ -1,5 +1,5 @@
 /**
- * The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a plucked string with whole phrases for
+ * The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a coffee machine's steam, a plucked string with whole phrases for
  * it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
  *
  * They are methods of a soundscape made by `createSoundscape` (`this` is the soundscape) and do nothing while it cannot sound.
@@ -10,6 +10,7 @@
  * sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
  * sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
  * sound.bell(0.7, { pitch: noteOver(262, 7), strokes: 5, every: 2.3, rings: 5 }); // and one a fifth higher
+ * sound.steam(1, { long: 4 }); // milk at a coffee machine
  * sound.lute(1, { root: 147, notes: [0, 1.5, 3, 5, 3, 1.5, 0], pace: 0.21 });
  * sound.farSong(1, { root: 196, line: [[0, 1.2], [5, 2.4], [7, 3], [5, 1]] });
  * ```
@@ -133,6 +134,34 @@ export const townVoices = {
     for (let i = 0; i < taps; i++)
       for (const [times, share] of [[1, 1], [2.32, 0.45]]) // prettier-ignore
         this.swell({ frequency: pitch * times * (1 + 0.02 * this.random()), from: i * 0.13 + this.random() * 0.03, long: 0.002, gain: 0.011 * share * strength, rise: 0.002, fall: 0.16 }); // prettier-ignore
+  },
+
+  /**
+   * Steam let into a jug of milk: a hiss that sinks as the milk warms.
+   * @param {number} strength @param {object} [o] @param {number} [o.long=5] Seconds.
+   */
+  steam(strength, { long = 5 } = {}) {
+    if (!this.ready() || strength <= SILENT) return;
+    const context = this.ctx,
+      source = context.createBufferSource(),
+      filter = context.createBiquadFilter(),
+      envelope = context.createGain(),
+      start = context.currentTime;
+    source.buffer = this.noise;
+    source.loop = true;
+    filter.type = 'bandpass';
+    filter.Q.value = 0.8;
+    filter.frequency.setValueAtTime(5200, start);
+    filter.frequency.exponentialRampToValueAtTime(1500, start + long);
+    envelope.gain.setValueAtTime(SILENT, start);
+    envelope.gain.exponentialRampToValueAtTime(0.045 * strength, start + 0.12);
+    envelope.gain.setValueAtTime(0.045 * strength, start + long * 0.9);
+    envelope.gain.exponentialRampToValueAtTime(SILENT, start + long);
+    source.connect(filter);
+    filter.connect(envelope);
+    envelope.connect(this.out());
+    source.start(start);
+    source.stop(start + long + TAIL);
   },
 
   /**

@@ -7,6 +7,7 @@
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
+import * as coffeeHouse from './buildings/coffee-house.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
 import * as fa from './buildings/fa.js';
@@ -37,6 +38,7 @@ export const BUILDINGS = {
   'a-h-ma': faculties,
   ab,
   b,
+  'coffee-house': coffeeHouse,
   eb,
   ee,
   fa,

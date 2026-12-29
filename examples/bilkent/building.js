@@ -1,14 +1,18 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
 // `&hour=` is the hour of its day.
+import { Matrix4 } from 'three';
 import { createWorld } from 'roamwright';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { peopleOf } from './life/people.js';
 
@@ -23,6 +27,7 @@ const asked = new URLSearchParams(location.search),
   { areas, flights, grades } = groundAround(plan, around),
   [cos, sin] = [Math.cos(plan.turn ?? 0), Math.sin(plan.turn ?? 0)],
   cellar = groundUnder(plan),
+  land = one(file.grounds)?.({ onMap: (x, z) => [x, z], FLOOR: 0 }) ?? { areas: [], grades: [], greens: [] }, // what a house brings with it of the land round it
   put = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin],
   street = one(file.street) ?? 0,
   // the campus falls round some houses and this page's land does not: who looks from a lower street stands on the lawn here
@@ -35,7 +40,10 @@ const asked = new URLSearchParams(location.search),
     fly: false,
   })),
   [{ eye, look }] = views;
-let premises, ball;
+let premises,
+  ball,
+  garden,
+  clock = 0;
 
 window.world = await createWorld({
   tells: true,
@@ -51,7 +59,7 @@ window.world = await createWorld({
   land: given =>
     createLaidLand({
       ...given,
-      ...{ size: 256, areas, flights, grades, holes: [cellar] },
+      ...{ size: 256, areas: [...land.areas, ...areas], flights, grades: [...land.grades, ...grades], holes: [cellar] },
       heightAt: () => street,
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
@@ -59,6 +67,9 @@ window.world = await createWorld({
     premises = standWorldPremises(world, { plans: [plan], kit: { stock: createGoodsStock({ labels: {}, size: 16 }) } });
     const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
+    garden = createWorldGarden({ parent: world.worldGroup, frame: new Matrix4(), wind: world.sky?.wind });
+    addHouses(world.spaces, plantOut(garden.plant, land.greens, { ground: () => street }), { room: 0.2 });
+    garden.stand();
     ball = createGameBall(world.worldGroup, premises.kit.inside.cloth);
   },
   onFrame(seconds, { canvas, renderer, people }) {
@@ -68,6 +79,7 @@ window.world = await createWorld({
     );
     if (!premises) return;
     ball.follow(people?.movers, seconds);
+    garden.update((clock += seconds));
     const [{ told }] = premises.buildings;
     Object.assign(canvas.dataset, { ...told, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures });
   },
