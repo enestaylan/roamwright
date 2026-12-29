@@ -36,7 +36,10 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  CAMPUS = { x0: -180, z0: -960, x1: 330, z1: 380 },
+  DRAWN = [
+    { x0: -180, z0: -960, x1: 330, z1: 380 },
+    { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
+  ], // the campus, and round the coffee house by the traffic lights
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -114,7 +117,7 @@ function drawOutside() {
     campus = layCountry(told),
     outside = drawnSurfaces();
   campus.tiles.forEach((tile, i) => {
-    if (tile.x1 > CAMPUS.x0 && tile.x0 < CAMPUS.x1 && tile.z1 > CAMPUS.z0 && tile.z0 < CAMPUS.z1)
+    if (DRAWN.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
   for (const plan of [
@@ -174,7 +177,9 @@ describe('out of doors', () => {
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
-      academic = plans.filter(plan => plan.name !== 'Merkez Spor Salonu').flatMap(plan => doorsOut(plan, { houses: plans })),
+      academic = plans
+        .filter(({ name }) => !['Merkez Spor Salonu', 'Starbucks'].includes(name))
+        .flatMap(plan => doorsOut(plan, { houses: plans })),
       at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
       friends = (part, hour) => {
         const people = createPlacePeople({ ...part, hour });
@@ -185,7 +190,7 @@ describe('out of doors', () => {
       change = 0;
     const doing = new Set();
     for (const door of [...academic, ...library]) {
-      // At the sports hall the approaches are too narrow. The upper door at FF leads onto its balcony.
+      // At the sports hall the approaches are too narrow, and the coffee house's own guests fill its veranda. The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
       const part = groups.find(p => at(door, p.doors[0]));
       assert.ok(part, `at ${door.x}, ${door.z}`);
