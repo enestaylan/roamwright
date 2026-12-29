@@ -261,6 +261,11 @@ test('a body’s plain head is drawn in whether or not a build has squeezed the 
       for (const line of text.split('\n')) if (line.includes('#include')) assert.match(line, /^\s*#include/, 'three.js finds it');
       assert.ok(text.indexOf('vec3 ownHead(vec3 at);') < text.indexOf('ownHead(position)'), 'it is told of before it is asked');
       assert.equal(text.match(/vec3 ownHead\(vec3 at\)\s*\{/g).length, 1, 'and written once');
+      assert.doesNotMatch(
+        text.slice(text.lastIndexOf('vec3 ownHead(')),
+        /smoothstep|mix\(/,
+        'the body switches without blending two faces',
+      );
       assert.equal(text.match(/attribute float aPalette;/g).length, 1);
       assert.equal(
         text.match(/attribute float aTag;/g).length,

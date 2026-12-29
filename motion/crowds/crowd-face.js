@@ -28,7 +28,7 @@ export const crowdFace = () => ({ lids: 0, eyeYaw: 0, eyePitch: 0, jaw: 0, wide:
 
 /**
  * How far somebody's lids are shut in a blink: now and then by their own clock, and in one that was asked for (`blinkNow`).
- * @param {{ ph: number, blinks?: number }} figure Of a crowd.
+ * @param {{ ph: number, blinks?: number }} figure Of a crowd. `ph` is the figure’s own phase in seconds.
  * @param {number} t Clock seconds.
  * @returns {number} 0 to 1.
  */

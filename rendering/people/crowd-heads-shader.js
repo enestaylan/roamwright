@@ -1,6 +1,6 @@
 /**
  * What a crowd's shaders do for its near heads (crowd-heads.js): a body whose own plain head is stood in for draws that head in under
- * the near one. Which body it is and how far that has gone, all or nothing, lie in the spare fourth numbers
+ * the near one. The switch and the bounds of the parts it replaces lie in the spare fourth numbers
  * of the colours that end its row of the pose texture (crowd-skinning.js).
  *
  * @level place
@@ -12,8 +12,7 @@ import { TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
 import { HAIR_FAR, HAIR_THIN } from '../../geometry/people/hair-tags.js';
 import { HAND_L, HAND_R, HEAD, SHOULDERS } from '../../geometry/bodies/figure-bones.js';
 
-const DRAWN_IN = [0.35, 1], // the shares told of a near head's coming in over which the plain one is drawn in
-  UNDER = [0.12, -0.03], // where to: metres above the height it is cut off at, and behind the middle of the neck
+const UNDER = [0.12, -0.03], // where to: metres above the height it is cut off at, and behind the middle of the neck
   SKIN = 2, // the slots of the palette that are the person's own (crowd-weld.js)
   HAIR = 3,
   SKINS = `(slot == ${SKIN} || slot == ${PAINTED_SKIN})`,
@@ -49,13 +48,12 @@ export function drawHeadsIn(shader, { paletteOffset }) {
       int slot = crowdSlot();
       if (!${SKINS} && !${hair}) return at;
       int row = int(aCrowdRows.x);
+      if (texelFetch(uCrowdPose, crowdTexel(${paletteOffset}, row), 0).a == 0.0) return at;
       float told = texelFetch(uCrowdPose, crowdTexel(${paletteOffset + 1}, row), 0).a, from = floor(told) * 0.001, arms = fract(told);
-      if (from == 0.0) return at;
       if (${SKINS} && aJoints.x > ${HANDS[0]} && aJoints.x < ${HANDS[1]})
-        return arms == 0.0 ? at : mix(at, vec3(sign(at.x) * arms, ${IN_ARM.toFixed(3)}, 0.0), smoothstep(${DRAWN_IN.map(v => v.toFixed(2)).join(', ')}, texelFetch(uCrowdPose, crowdTexel(${paletteOffset}, row), 0).a));
+        return arms == 0.0 ? at : vec3(sign(at.x) * arms, ${IN_ARM.toFixed(3)}, 0.0);
       if ((${SKINS} && (at.y < from || abs(at.x) > texelFetch(uCrowdPose, crowdTexel(${paletteOffset + 2}, row), 0).a))) return at;
-      float come = texelFetch(uCrowdPose, crowdTexel(${paletteOffset}, row), 0).a;
-      return mix(at, vec3(0.0, from + ${UNDER[0].toFixed(3)}, ${UNDER[1].toFixed(3)}), smoothstep(${DRAWN_IN.map(v => v.toFixed(2)).join(', ')}, come));
+      return vec3(0.0, from + ${UNDER[0].toFixed(3)}, ${UNDER[1].toFixed(3)});
     }`;
   shader.vertexShader = `${vertex}\n${drawnIn}`;
 }
