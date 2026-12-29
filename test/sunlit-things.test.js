@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Box3, BoxGeometry, Mesh, Vector3 } from 'three';
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Mesh, Vector3 } from 'three';
 import { createSunlitThings, isLitBy } from '../rendering/premises/sunlit-things.js';
 
 const WINDOW = { x: 0, y: 1.6, z: 0, w: 2, h: 1.4, nx: 0, nz: 1 }, // in the north wall, the room to the south of it
@@ -38,4 +38,25 @@ test('the things of a room throw a shadow as the sun comes round to them', () =>
   assert.equal(chair.castShadow, true);
   room.follow(towards(0, 3, -1));
   assert.equal(chair.castShadow, false);
+});
+
+test('of a mesh that holds many things only the runs the light reaches are drawn into the shadow', () => {
+  const chairs = Array.from({ length: 60 }, (_, i) =>
+      new BoxGeometry(0.5, 0.9, 0.5, 5, 5, 5).toNonIndexed().translate(0, 0.45, 1 + i * 0.5),
+    ),
+    each = chairs[0].getAttribute('position').count,
+    position = new Float32Array(each * 3 * chairs.length);
+  chairs.forEach((chair, i) => position.set(chair.getAttribute('position').array, i * each * 3));
+  const mesh = new Mesh(new BufferGeometry().setAttribute('position', new BufferAttribute(position, 3))),
+    room = createSunlitThings([WINDOW]),
+    drawn = [],
+    renderer = { renderBufferDirect: (_camera, _scene, { drawRange }) => drawn.push({ ...drawRange }) };
+  room.add(mesh);
+  room.follow(towards(0, 1, -1));
+  mesh.onBeforeShadow(renderer, mesh, null, null, mesh.geometry, null);
+  drawn.push({ ...mesh.geometry.drawRange });
+  const count = drawn.reduce((sum, range) => sum + range.count, 0);
+  assert.ok(count >= each * 2 && count < each * 14, `${count / each} of 60 chairs`);
+  mesh.onAfterShadow();
+  assert.equal(mesh.geometry.drawRange.count, Infinity, 'and all of them into the picture');
 });

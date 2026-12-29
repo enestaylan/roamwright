@@ -2,14 +2,19 @@
  * Which things of a room throw a shadow now: those the sun, or the moon, can reach by a window, an open side, a door or a roof light. All others stand in the shade of the house itself, and drawing
  * them once more into the sun's shadow changes nothing one sees: in a hall of a hundred tables they were half of what a frame cost.
  *
+ * A mesh holds all of one stuff in a room, one thing after another. So it is asked piece by piece, a few hundred triangles each in the order they were built, and only the runs of pieces that the
+ * light reaches are drawn into the shadow.
+ *
  * @level place
  * @module
  */
 import * as THREE from 'three';
 
-const SPARE = 0.3, // metres past the edge of an opening within which a thing is still taken to be reached
+const SPARE = 0.35, // metres past the edge of an opening within which a thing is still taken to be reached
   FLAT = 0.02, // the least the light must come in by an opening, along its normal
-  TURNED = Math.cos(0.004); // how far the light may turn before it is asked again
+  TURNED = Math.cos(0.02), // how far the light may turn before it is asked again: ten metres in, that is less than what is spared
+  PIECE = 240, // triangles
+  BRIDGED = 4; // pieces between two runs that are drawn with them, for a draw of its own costs more
 
 /**
  * @param {{ x: number, y: number, z: number, w: number, h: number, nx: number, ny?: number, nz: number }} opening Its middle, breadth and height, metres, and the way into the room, a unit.
@@ -39,6 +44,32 @@ export function isLitBy({ x, y, z, w, h, nx, ny = 0, nz }, { min, max }, to) {
   return u0 < halfWide && u1 > -halfWide && v0 < halfHigh && v1 > -halfHigh;
 }
 
+// The box round each piece of a geometry.
+function piecesOf({ index, attributes: { position: at } }) {
+  const corners = index?.count ?? at.count,
+    point = new THREE.Vector3(),
+    boxes = [];
+  for (let from = 0; from < corners; from += PIECE * 3) {
+    const box = new THREE.Box3();
+    for (let i = from; i < Math.min(corners, from + PIECE * 3); i++)
+      box.expandByPoint(point.fromBufferAttribute(at, index ? index.getX(i) : i));
+    boxes.push(box);
+  }
+  return boxes;
+}
+
+// The runs of pieces that are lit, `[from, count]` in corners, as a draw range counts them.
+function runsOf(lit) {
+  const runs = [];
+  lit.forEach((isLit, i) => {
+    if (!isLit) return;
+    const last = runs.at(-1);
+    if (last && i - last[1] <= BRIDGED) last[1] = i + 1;
+    else runs.push([i, i + 1]);
+  });
+  return runs.map(([from, to]) => [from * PIECE * 3, (to - from) * PIECE * 3]);
+}
+
 /**
  * Keeps the things of one room to it.
  *
@@ -54,11 +85,23 @@ export function createSunlitThings(openings, doors = []) {
       ),
     ],
     things = [],
-    last = new THREE.Vector3(),
-    ask = ({ mesh, box }) => (mesh.castShadow = ways.some(way => isLitBy(way, box, last)));
+    last = new THREE.Vector3();
+  function ask(thing) {
+    thing.runs = runsOf(thing.boxes.map(box => ways.some(way => isLitBy(way, box, last))));
+    thing.mesh.castShadow = thing.runs.length > 0;
+  }
   return {
     add(mesh) {
-      const thing = { mesh, box: new THREE.Box3().setFromBufferAttribute(mesh.geometry.getAttribute('position')) };
+      const { geometry } = mesh,
+        thing = { mesh, boxes: piecesOf(geometry), runs: [[0, Infinity]] };
+      // three draws the last of them, and the others are drawn before it
+      mesh.onBeforeShadow = (renderer, object, _camera, shadowCamera, _geometry, material) => {
+        thing.runs.forEach(([from, count], i) => {
+          geometry.setDrawRange(from, count);
+          if (i < thing.runs.length - 1) renderer.renderBufferDirect(shadowCamera, null, geometry, material, object, null);
+        });
+      };
+      mesh.onAfterShadow = () => geometry.setDrawRange(0, Infinity);
       things.push(thing);
       if (last.lengthSq()) ask(thing);
     },
