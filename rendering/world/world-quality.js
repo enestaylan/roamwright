@@ -61,7 +61,7 @@ export const DESK_STEPS = Object.freeze([
       { card: 1.03, script: 0, memory: 0, loss: 0.12 },
       { card: 0, script: 0.52, memory: 24, loss: 1.3 },
       { card: 0.4, script: 0.4, memory: 7, loss: 1.1 },
-      { card: 0.6, script: 0.6, memory: 5, loss: 6, last: true },
+      { card: 0.6, script: 0.6, memory: 5, loss: 1.66, last: true },
     ],
   },
   {
@@ -87,14 +87,14 @@ export const DESK_STEPS = Object.freeze([
     ],
     down: [
       { card: 0, script: 0, memory: 14, loss: 0.42 },
-      { card: 0.3, script: 0, memory: 10, loss: 0.6 },
+      { card: 0.3, script: 0, memory: 10, loss: 0.15 },
     ],
   },
   {
     name: 'people',
     words: 'people far off',
     settings: [{ detail: 1 }, { detail: 0.72 }],
-    down: [{ card: 0.2, script: 0.2, memory: 0, loss: 0.9 }],
+    down: [{ card: 0.2, script: 0.2, memory: 0, loss: 2.51 }],
   },
   {
     name: 'mirror',
@@ -112,7 +112,7 @@ export const DESK_STEPS = Object.freeze([
     name: 'crowd',
     words: 'people about',
     settings: [{ crowd: 1 }, { crowd: 0.5 }],
-    down: [{ card: 0.4, script: 1.2, memory: 0, loss: 5, last: true }],
+    down: [{ card: 0.4, script: 1.2, memory: 0, loss: 4.95, last: true }],
   },
   {
     name: 'passes',
@@ -121,7 +121,7 @@ export const DESK_STEPS = Object.freeze([
       { post: true, taa: true },
       { post: false, taa: false },
     ],
-    down: [{ card: 4, script: 0.8, memory: 90, loss: 8, last: true }],
+    down: [{ card: 4, script: 0.8, memory: 90, loss: 20.16, last: true }],
   },
 ]);
 /** Where a desk's Medium stands on the parts that go on below it. */
@@ -205,7 +205,7 @@ export const PHONE_STEPS = Object.freeze([
       { card: 0.48, script: 0.09, memory: 18.7, loss: 5.16 },
       { card: 0.15, script: 0.08, memory: 4, loss: 0.67 },
       { card: 0.17, script: 0, memory: 10.5, loss: 2.28 },
-      { card: 0.18, script: 0.06, memory: 6.3, loss: 1.9 },
+      { card: 0.18, script: 0.06, memory: 6.3, loss: 1.2 },
     ],
   },
   {
@@ -221,8 +221,8 @@ export const PHONE_STEPS = Object.freeze([
     down: [
       { card: 0.13, script: 0.28, memory: 24, loss: 1.46 },
       { card: 0, script: 0, memory: 3.5, loss: 0.23 },
-      { card: 0.05, script: 0.1, memory: 1.2, loss: 0.5 },
-      { card: 0.05, script: 0.15, memory: 1, loss: 3, last: true },
+      { card: 0.05, script: 0.1, memory: 1.2, loss: 1.57 },
+      { card: 0.05, script: 0.15, memory: 1, loss: 1.7, last: true },
     ],
   },
   {
@@ -264,7 +264,7 @@ export const PHONE_STEPS = Object.freeze([
     settings: [{ reach: 1 }, { reach: 0.7 }, { reach: 0.45 }],
     down: [
       { card: 0.1, script: 0.11, memory: 0, loss: 0.65 },
-      { card: 0.1, script: 0.1, memory: 0, loss: 1.5 },
+      { card: 0.1, script: 0.1, memory: 0, loss: 0.25 },
     ],
   },
   {
@@ -280,7 +280,7 @@ export const PHONE_STEPS = Object.freeze([
       { post: true, taa: true },
       { post: false, taa: false },
     ],
-    down: [{ card: 0.5, script: 0.2, memory: 30, loss: 8, last: true }],
+    down: [{ card: 0.5, script: 0.2, memory: 30, loss: 18.44, last: true }],
   },
 ]);
 /** Where a phone's Medium stands on the parts that go on below it. */

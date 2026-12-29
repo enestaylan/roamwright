@@ -154,7 +154,7 @@ test('Low, Medium, High and what Automatic has between them are what they were: 
       .update(JSON.stringify(figuresOn(aim)))
       .digest('hex')
       .slice(0, 16);
-  assert.deepEqual([print('performance'), print('quality')], ['2bb392b73113ea14', 'e3cc27a155a3f90a']);
+  assert.deepEqual([print('performance'), print('quality')], ['5f964a02c5fd177e', 'ee0a3bb0aa9a55ef']);
 });
 
 test('Ultra has every figure of the levels, none at less than High, and Automatic never takes it', () => {

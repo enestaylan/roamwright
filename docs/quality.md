@@ -202,6 +202,25 @@ Noise in one view: 0.936 ms of the card, 0.75 ms of the script, 0.77 of loss. Ov
 - **A smaller picture is a bad bargain.** At 0.85 of each side it gains less than the glow alone and loses ten times as much.
 - **Clouds, the shadow map's size and the far houses are given up for memory** first of all (14, 24 and, before a great city, 48 MB), at Medium.
 
+### What the small worlds lose
+
+The steps below Medium were measured in two example worlds, each from one view: the quay of `modern-town` before evening and the steps of `times-square`. Only what the eye loses was measured there; the milliseconds of these steps are estimates. A dash: not measured.
+
+| Step down, at Low or on the way to it | Desk: the quay | Desk: the square | Phone: the quay |
+| ------------------------------------- | -------------- | ---------------- | --------------- |
+| the passes over the picture           | 18.73          | 21.59            | 18.44           |
+| half of the people about              | 1.79           | 8.11             | 1.58            |
+| houses far off, all steps             | 4.64           | 3.04             | 1.22            |
+| people far off                        | 1.10           | 3.91             | 0.75            |
+| no shadows of the sun, all steps      | 3.64           | 2.65             | 3.43            |
+| clouds and rain, all steps            | 0.85           | 0.00             | 0.80            |
+| the smallest world inside the picture | -              | -                | 1.20            |
+
+The same picture taken twice differs by 1.57 at the quay and by 5.91 on the square, where people and screens never stand still: on the square only the passes and the people about are told from that noise, and at the quay only the passes, the houses, the shadows and, just, the people about.
+
+- **The passes are worth more than all the rest together.** Without them the low sun loses its glow and the picture its depth, and edges are hard. They go at Low alone, with the last step.
+- **How much a crowd is missed is the place's own affair:** at a glance on a full square, hardly on a quay.
+
 ## Ultra: the level that holds nothing back
 
 Low, Medium and High weigh the picture against the frame. Ultra does not: whatever the eye could still tell stands, whatever a frame then costs. Near forms reach six times as far or more, shadows are sharp and wide, every pass works at the picture's own size, all that moves is posed in every frame, and the picture is never drawn smaller. What nobody can see is still left out on every level: what lies behind the eye, or is smaller than a pixel.
