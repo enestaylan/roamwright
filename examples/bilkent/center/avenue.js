@@ -5,13 +5,19 @@
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { ironCover } from 'roamwright/geometry/ground/drains.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
-import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { acrossRoad, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 
 const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
-  WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.24 };
+  WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.24 },
+  BARS = { long: 3, wide: 0.46, gap: 0.41 },
+  CROSSING = { colour: 0xe9e6df, wear: 0.33 };
+
+// Both halves of each crossing face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin.
+const EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
+const GATE = { out: [[480, -1294]], back: [[474.5, -1307.5]] };
 
 // Inbound, just before the main gate. The cover is abreast of the rubber strip, on the outer walk.
 const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };
@@ -23,21 +29,50 @@ const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };
 export const gateHump = line => nearestOnLine(line, 550.1, -1339.2);
 
 function gateApproach({ line, width }, rise) {
-  const {
-      x,
-      z,
-      aside: [ax, az],
-    } = gateHump(line),
-    kerb = width / 2,
-    at = d => [x + ax * d, z + az * d],
-    [u, v] = at(kerb + 0.78);
+  const crest = gateHump(line),
+    [, [u, v]] = acrossRoad(crest, width + 1.56);
   return [
-    ...roadMarks([{ line: [at(0.5 - kerb), at(kerb - 0.5)], rise, colour: 0x393b3e, wear: 0.26, hump: HUMP }]).map(row => ({
+    ...roadMarks([{ line: acrossRoad(crest, width - 1), rise, colour: 0x393b3e, wear: 0.26, hump: HUMP }]).map(row => ({
       ...row,
       group: 'road',
     })),
     ...ironCover(u, v, { round: 0.32, frame: 0.03, group: 'paving' }),
   ];
+}
+
+/**
+ * @param {object} road One carriageway, with its leg and centre line.
+ * @returns {object[]} Places of the zebra crossings, with the stop bar and any speed hump in metres along the road from the crossing.
+ */
+export function avenueCrossings({ leg, line }) {
+  const gate = GATE[leg],
+    stations = gate ?? (leg === 'north' || leg === 'south' ? EAST : []);
+  return stations.map(([x, z]) => ({
+    ...nearestOnLine(line, x, z),
+    stop: gate ? -2.15 : -2.5,
+    hump: gate ? -2.75 : 0,
+  }));
+}
+
+function crossingPaint(road, rise, crossings) {
+  const width = road.width - 0.72;
+  return roadMarks(
+    crossings.flatMap(place => [
+      { line: acrossRoad(place, width), rise, bars: BARS, ...CROSSING },
+      { line: acrossRoad(place, width, place.stop), rise, width: 0.38, ...CROSSING },
+      ...(place.hump
+        ? [
+            {
+              line: acrossRoad(place, width, place.hump),
+              rise,
+              colour: 0x393b3e,
+              wear: 0.27,
+              hump: { ...HUMP, alternate: 0xc7a54b },
+            },
+          ]
+        : []),
+    ]),
+  );
 }
 
 /**
@@ -58,7 +93,17 @@ export function avenueCorners(roads, asphalt) {
  * @returns {object[]} The paving outside the two campuses.
  */
 export function avenueWalks(roads) {
-  return roads.flatMap(({ leg, line, width }) => {
+  const halves = ['south', 'north'].map(leg => avenueCrossings(roads.find(road => road.leg === leg))),
+    refuges = halves[0].map(({ x, z }, i) => ({
+      ...SLABS,
+      group: 'paving',
+      width: 3.4,
+      line: [
+        [x, z],
+        [halves[1][i].x, halves[1][i].z],
+      ],
+    }));
+  const walks = roads.flatMap(({ leg, line, width }) => {
     if (!leg || leg === 'circle') return [];
     // East of the lights one row of flags lies between the kerb and the ribs, two beyond them.
     const east = leg === 'south' || leg === 'north',
@@ -73,27 +118,36 @@ export function avenueWalks(roads) {
         : [{ line, at: [kerb + 1], width: 2.08, ...WALK }];
     return roadMarks(rows).map(row => ({ ...row, group: 'paving', follows: true }));
   });
+  return [...walks, ...refuges];
 }
 
 /**
  * @param {object[]} roads The roads on the map, as laid.
  * @param {number} rise The level of the asphalt, metres from the land.
- * @returns {object[]} Lane markings on the two-lane avenue. The narrower road east has no line between lanes.
+ * @returns {object[]} Lane markings, stop lines and crossings on the two divided roads.
  */
 export function avenuePaint(roads, rise) {
   // Leave the median breaks and the slip road free of paint.
   const joins = new Set(roads.filter(({ leg }) => !leg || leg === 'slip').flatMap(({ line }) => [line[0].join(), line.at(-1).join()]));
-  const lines = roads.flatMap(({ leg, line, width }) => {
-    if (leg !== 'out' && leg !== 'back') return [];
-    const inset = width / 2 - 0.34,
-      breaks = line.flatMap((point, i) => (!i || i === line.length - 1 || joins.has(point.join()) ? [i] : []));
-    return breaks.slice(1).flatMap((end, i) => {
-      const stretch = { line: line.slice(breaks[i], end + 1), rise, ends: [6, 6] };
-      return roadMarks([
-        { ...stretch, dash: [3, 5], ...WHITE },
-        { ...stretch, at: [inset, -inset], ...PAINT },
-      ]).map(row => ({ ...row, group: 'road' }));
-    });
+  const lines = roads.flatMap(road => {
+    const { leg, line, width } = road;
+    if (!['out', 'back', 'south', 'north'].includes(leg)) return [];
+    const inset = width / 2 - (GATE[leg] ? 0.34 : 0.24),
+      crossings = avenueCrossings(road),
+      turns = line
+        .filter(point => joins.has(point.join()))
+        .map(([x, z]) => {
+          const { along } = nearestOnLine(line, x, z);
+          return [along - 6, along + 6];
+        }),
+      // At the booth the two lanes separate around the barrier cabinets.
+      gaps = crossings.map(({ along, hump }) => (hump ? [along - 7, along + 7] : [along - 2.75, along + 2])),
+      stretch = { line, rise, ends: [6, 6] },
+      stripes = roadMarks([
+        { ...stretch, gaps: [...turns, ...gaps], dash: [3, 5], ...WHITE },
+        { ...stretch, gaps: turns, at: [inset, -inset], ...PAINT },
+      ]);
+    return [...stripes, ...crossingPaint(road, rise, crossings)].map(row => ({ ...row, group: 'road' }));
   });
   const back = roads.find(road => road.leg === 'back');
   return [...lines, ...gateApproach(back, rise)];

@@ -43,6 +43,17 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @property {string} [surface] @property {number} [colour] sRGB. @property {number} [wear] @property {number} [y] The height they lie at, where the road under them has one of its own. @property {number} [rise] Or how much higher than the land, as the road has it.
  */
 
+/**
+ * A straight line across a carriageway, left to right in the direction of travel.
+ * @param {{x: number, z: number, aside: number[]}} place A point on the centre line with its right-hand unit vector, as from `nearestOnLine`.
+ * @param {number} width Metres between the ends.
+ * @param {number} [ahead=0] Move both ends this many metres forward along the tangent. Negative puts a stop line before a crossing.
+ * @returns {number[][]} Two points for `roadMarks`.
+ */
+export function acrossRoad({ x, z, aside: [ax, az] }, width, ahead = 0) {
+  return [-width / 2, width / 2].map(d => [x + ax * d + az * ahead, z + az * d - ax * ahead]);
+}
+
 // The point so many metres along a line, and the way it runs there.
 function onLine(line, along) {
   let left = along;

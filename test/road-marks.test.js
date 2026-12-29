@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { roadMarks } from '../geometry/ground/road-marks.js';
+import { acrossRoad, roadMarks } from '../geometry/ground/road-marks.js';
 
 const road = { surface: 'asphalt', colour: 0x4a4a4c },
   groundOf = (areas, before = []) =>
@@ -182,4 +182,15 @@ test('paint gaps trim at the ends and restart a dash after the crossing', () => 
   const marks = roadMarks([{ line, gaps, dash: [3, 5] }]);
   assert.deepEqual(marks.map(({ line }) => line.map(p => p[1])), [[2, 5], [10, 11], [15, 18], [23, 26], [31, 33]]); // prettier-ignore
   assert.throws(() => roadMarks([{ line, gaps: [[4, 1]] }]), RangeError);
+});
+
+test('a stop line lies before its crossing, across both lanes in either direction', () => {
+  for (const way of [-1, 1]) {
+    const place = { x: 7, z: 12, aside: [-0.8 * way, 0.6 * way] },
+      [left, right] = acrossRoad(place, 7, -3);
+    assert.ok(Math.abs(Math.hypot(right[0] - left[0], right[1] - left[1]) - 7) < 1e-8);
+    assert.ok(Math.abs((right[0] + left[0]) / 2 - 7 + 1.8 * way) < 1e-8);
+    assert.ok(Math.abs((right[1] + left[1]) / 2 - 12 + 2.4 * way) < 1e-8);
+    assert.ok(way * (right[1] - left[1]) > 0);
+  }
 });

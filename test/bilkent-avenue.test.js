@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
-import { gateHump } from '../examples/bilkent/center/avenue.js';
+import { avenueCrossings, gateHump } from '../examples/bilkent/center/avenue.js';
 import { avenueLamps, gateWarning } from '../examples/bilkent/center/roadside.js';
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -202,4 +202,60 @@ test('the warning stands on the outside verge facing the traffic still to reach 
   assert.equal(land.surfaceAt(sign.x, sign.z), 'grass');
   assert.ok(road.away > 5.6 && ahead > 40 && ahead < 55);
   assert.ok(sign.ax * road.aside[0] + sign.az * road.aside[1] > 0.8);
+});
+
+test('eight crossing halves have bare gaps and a stop bar before the stripes, with rubber strips at the gate', () => {
+  for (const leg of ['out', 'back', 'south', 'north']) {
+    const gate = leg === 'out' || leg === 'back',
+      places = avenueCrossings({ leg, line: legs[leg] });
+    assert.equal(places.length, gate ? 1 : 3);
+    for (const {
+      x,
+      z,
+      aside: [ax, az],
+      stop,
+      hump,
+    } of places) {
+      const at = (d, ahead) => land.areaAt(x + d * ax + ahead * az, z + d * az - ahead * ax),
+        where = [leg, x, z].join();
+      for (const d of [-2.4, 0, 2.4]) {
+        assert.equal(at(d, stop).surface, 'marking', where);
+        assert.equal(at(d, -1.78).surface, 'asphalt', where);
+        if (gate) assert.ok(at(d, hump).crown, where);
+      }
+      // Each pair of bars is separated by the same worn road the cars drive on.
+      const count = gate ? 7 : 6;
+      for (let i = 0; i < count; i++) {
+        const d = (i - (count - 1) / 2) * 0.87;
+        for (const ahead of [-1.45, 1.45]) {
+          const bar = at(d, ahead);
+          assert.equal(bar.surface, 'marking', where);
+          assert.equal(bar.rise, -0.13);
+          if (i) assert.equal(at(d - 0.435, ahead).surface, 'asphalt', where);
+        }
+      }
+      if (gate) {
+        const arm = leg === 'out' ? [484.9, -1296.7] : [479.1, -1309.5];
+        assert.ok(Math.hypot(x - arm[0], z - arm[1]) > 4.5);
+        assert.equal(land.surfaceAt(...arm), 'asphalt');
+      }
+    }
+  }
+});
+
+test('the paired east crossings meet on paved refuges without a lamp in the way', () => {
+  const [south, north] = ['south', 'north'].map(leg => avenueCrossings({ leg, line: legs[leg] })),
+    lamps = avenueLamps(land.heightAt);
+  for (const [i, start] of south.entries()) {
+    const end = north[i],
+      path = [
+        [start.x, start.z],
+        [end.x, end.z],
+      ];
+    for (const { x, z } of placesAlong(path, 0.1)) {
+      const d = Math.min(Math.hypot(x - start.x, z - start.z), Math.hypot(x - end.x, z - end.z));
+      if (d > 3.15) assert.equal(land.surfaceAt(x, z), 'flags', [x, z].join());
+    }
+    for (const { x, z } of lamps) assert.ok(nearestOnLine(path, x, z).away > 2, [x, z].join());
+  }
 });
