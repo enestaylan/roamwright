@@ -3,8 +3,12 @@ import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { HEADSCARVES, campusOutdoors } from '../examples/bilkent/life/outdoors.js';
-import { campusLife, peopleOf } from '../examples/bilkent/life/people.js';
+import { CAMPUS_DRESS, campusLife, peopleOf } from '../examples/bilkent/life/people.js';
 import { startShuttle } from '../examples/bilkent/life/shuttle.js';
+import { looksOf } from '../geometry/people/crowd-either.js';
+import { todaysCrowd } from '../geometry/people/crowd-today.js';
+import { personOf } from '../geometry/people/person-of.js';
+import { wardrobeOf } from '../geometry/people/peoples-today.js';
 import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -53,4 +57,36 @@ test('a few women wear one, three to six by day, and none of them comes to the m
     const usual = counts.sort((a, b) => a - b)[counts.length / 2];
     assert.ok(usual >= (hour < 20 ? 3 : 1), `${usual} at ${hour}`);
   }
+});
+
+test('all wearers of a student outfit are young adults, in every season', () => {
+  const faceAt = age => personOf({ age }, 7).age,
+    low = faceAt(0),
+    high = faceAt(6 / 62),
+    checked = new Set();
+  for (const season of ['warm', 'cool', 'cold', 'wet']) {
+    const wardrobe = wardrobeOf({ city: CAMPUS_DRESS.city, season, looks: STUDENT_LOOKS, most: STUDENT_LOOKS.length });
+    const { looks, byRole } = todaysCrowd({ ...CAMPUS_DRESS, looks: wardrobe });
+    for (const [name, outfit] of looks) {
+      if (STAFF_LOOKS.some(staff => staff.name === name)) continue;
+      if (byRole.teach.includes(name)) {
+        assert.ok(outfit.age > 0.25 && !byRole.sit.includes(name));
+        continue;
+      }
+      checked.add(name);
+      assert.ok(!outfit.greyed && !outfit.grey, name);
+      assert.ok(outfit.handAge >= low && outfit.handAge <= high, name);
+      assert.ok(!outfit.wears.some(({ cut }) => ['dress', 'blazer'].includes(cut)), name);
+      const faces = looksOf(outfit).map(({ look }) => {
+        const face = personOf({ ...look, profile: true }, look.faceSeed);
+        assert.ok(face.age >= low && face.age <= high, name);
+        assert.equal(face.hair.recede, 0, name);
+        assert.ok(!['lob', 'wavy', 'receding', 'balding'].includes(look.hairStyle), name);
+        return face.age;
+      });
+      assert.equal(new Set(faces).size, 4, name);
+    }
+  }
+  assert.equal(checked.size, STUDENT_LOOKS.filter(({ does }) => !does.includes('teach')).length);
+  assert.ok(CAMPUS_DRESS.hair.filter(c => c >= 0x800000).length / CAMPUS_DRESS.hair.length < 0.05);
 });

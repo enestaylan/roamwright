@@ -49,6 +49,7 @@ const tucked = { hem: 0.97 },
  * @property {Record<string, number>} [met] How often such a one is met beside others, 1 if it does not say: by the city (`american`, `turkish`), the season
  *   (`warm`, `cool`, `cold`) and the quarter (`office`, `shops`, `homes`), multiplied.
  * @property {number} [skin] The colour of all of their skin, 0xrrggbb, in place of their people's: somebody painted from head to foot.
+ * @property {[number, number]} [ageRange] Youngest and oldest of the other wearers of this look, on the same scale as `age` (0 at 18, 1 at 80).
  * @property {boolean} [fem] A woman; `child`, `hairStyle`, `beard`, `age`, `w`, `h`, `belly` and `waist` as any figure's look has them.
  */
 

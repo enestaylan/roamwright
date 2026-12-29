@@ -326,7 +326,7 @@ const entrances = doorGroups({
 const visitors = entrances.map(group => createPlacePeople({ ...group, hour: 10 }));
 ```
 
-**What is worn where.** Looks are drawn by chance, by how often each is met. A mover may name those that are not worn there (`without: ['summer dress']`), and `createPlacePeople` those that a few of its people have (`wears: ['gown', 'gown']`, one each, in other company each), so that what is rare in a town is met a known number of times and in known places.
+**What is worn where.** Looks are drawn by chance, by how often each is met. A mover may name those that are not worn there (`without: ['headscarf']`), and `createPlacePeople` those that a few of its people have (`wears: ['gown', 'gown']`, one each, in other company each), so that what is rare in a town is met a known number of times and in known places.
 
 **Nobody before the eye as it opens.** The ground before a world's opening view is kept free of people for the first half minute: six metres about the eye, and between it and what it looks at. Whoever walks goes round it, on the side that is open, or waits before it; nobody stays, comes out or keeps a post in it. It is so in every world without a word, unless its eye stands high over people's heads. A view says what is unlike the usual by its `free`: `{ name: 'square', eye, look, free: { near: 4, wide: 6, seconds: 20 } }`, `wide` being metres across where it looks, and `{ seconds: 0 }` that nothing is kept. Movers of your own are given it as `free` (`keptBefore`, motion/towns/kept-free.js), and `createPlacePeople`, `createPosts` and the walkers of streets take it.
 

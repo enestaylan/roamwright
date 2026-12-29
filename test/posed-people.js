@@ -7,7 +7,8 @@ import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { buildTodaysLook, todaysCrowd } from '../geometry/people/crowd-today.js';
 import { handSizeOf } from '../geometry/people/figure-limbs.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
-import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { CROWD_DYE as DYE, CROWD_SECOND as LEGS } from '../geometry/people/crowd-weld.js';
+import { TODAY_LOOKS, shoes, wear } from '../geometry/people/looks-today.js';
 import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { STREET_TRADES } from '../geometry/people/street-trades.js';
@@ -21,7 +22,20 @@ import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { crowdRig } from '../rendering/people/crowd-rig.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
 
-const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ...STUDENT_LOOKS, ...STAFF_LOOKS] }).looks);
+// Keep testing long strides in the full range of hem lengths even when nobody in the street wears a dress.
+const base = { fem: true, waist: 0.013, h: 0.93, garb: 'gown', does: ['walk'], hairStyle: 'ponytail', age: 0.08 },
+  WHITE = 0xd9d8d2,
+  BLACK = 0x1c1d21,
+  SAND = 0x968669,
+  DRAPED = { knees: 0.85, between: 0.6 };
+const skirts = [
+  { ...base, name: 'summer dress', wears: [shoes('sneaker', WHITE), wear('dress', DYE, { hem: 0.38, hips: 1.02, flare: 1.42, deep: 0.05, folds: 1.4, strides: DRAPED })] },
+  { ...base, name: 'tee and skirt', wears: [shoes('sneaker', WHITE), wear('skirt', LEGS, { hem: 0.3, flare: 1.35, folds: 1.2, strides: DRAPED }), wear('crew tee', DYE, { hem: 0.98 })] },
+  { ...base, name: 'blouse and skirt', wears: [shoes('flat', SAND), wear('skirt', DYE, { hem: 0.36, flare: 1.4, folds: 1.3, strides: DRAPED }), wear('buttoned shirt', WHITE, { hem: 0.98 })] },
+  { ...base, name: 'plain dress', wears: [shoes('flat', BLACK), wear('dress', LEGS, { hem: 0.3, hips: 1.04, flare: 1.4, deep: 0.03, folds: 1, strides: DRAPED })] },
+]; // prettier-ignore
+
+const looks = new Map(todaysCrowd({ looks: [...TODAY_LOOKS, ...STREET_TRADES, ...STUDENT_LOOKS, ...STAFF_LOOKS, ...skirts] }).looks);
 
 /**
  * Makes one of the people of today and what poses them.
