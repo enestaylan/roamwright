@@ -84,22 +84,22 @@ const BEDS = [
 const SINGLE = {
   blueSpruce: ['34.2,-72.2 39.4,-71.4 44,-71.8 53.2,-91.6 41,-62.6 58.6,-62.2 78,-61.6', 0.8],
   cedar: ['20.6,-101.8 30.6,-100.2 11.8,-103.4', 0.95],
-  poplar: ['88,-97 93.6,-101.4 99.6,-106.6 95.8,-112.8', 0.85],
+  silverPoplar: ['88,-97 93.6,-101.4 99.6,-106.6 95.8,-112.8', 0.85],
   plane: ['86,-77.6 69.4,-86.6 111.4,-99.6', 0.62],
   birch: ['100.8,-180.4 97.6,-172.6 101.2,-167.2 91.6,-166.4 76.4,-170.8 98.8,-154.6 103.4,-154.9', 0.62],
   maple: [
     '82.6,-85.6 91.4,-88.2 98.8,-92.4 86.6,-80 95.4,-80.6 68.4,-84.6 101.4,-88 93.8,-94.6 87,-92 77.6,-82.2 101.2,-98.8 97.6,-85.2 90.2,-83.6',
     0.42,
   ],
-  linden: ['60.6,-82.4 55.2,-85.4 100.2,-83.6', 0.55],
+  lime: ['60.6,-82.4 55.2,-85.4 100.2,-83.6', 0.55],
 };
 
 /** Lawns and beds where they stand in loose rows: metres between them, their kinds, their size. */
 const ROWS = [
-  ...LAWNS_THERE.slice(0, 2).map(points => ({ points, apart: 3.7, kinds: ['ash', 'birch', 'ash', 'linden', 'plane'], size: [0.5, 0.72] })),
-  ...LAWNS_THERE.slice(2).map(points => ({ points, apart: 3.3, kinds: ['ash', 'birch', 'ash'], size: [0.45, 0.62] })),
-  ...BEDS_THERE.map(points => ({ points, apart: 3.8, kinds: ['ash', 'maple', 'plane', 'ash'], size: [0.55, 0.8] })),
-  ...SUNK.map(({ points }) => ({ points, apart: 3.4, kinds: ['maple', 'linden', 'ash'], size: [0.32, 0.44], chance: 0.8 })),
+  ...LAWNS_THERE.slice(0, 2).map(points => ({ points, apart: 3.7, kinds: ['locust', 'birch', 'ash', 'lime', 'plane'], size: [0.5, 0.72] })),
+  ...LAWNS_THERE.slice(2).map(points => ({ points, apart: 3.3, kinds: ['ash', 'birch', 'locust'], size: [0.45, 0.62] })),
+  ...BEDS_THERE.map(points => ({ points, apart: 3.8, kinds: ['locust', 'maple', 'plane', 'ash'], size: [0.55, 0.8] })),
+  ...SUNK.map(({ points }) => ({ points, apart: 3.4, kinds: ['maple', 'lime', 'ash'], size: [0.32, 0.44], chance: 0.8 })),
 ];
 
 // Ivy on Marmara's bare south end: rooted at the wall's foot, one above another as far as it has climbed. `[x, z, metres high]`.

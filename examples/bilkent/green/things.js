@@ -18,11 +18,24 @@ const GRANITE = 0xb9b5ab,
   stone = { kind: 'wedgeBench', left: 0, paint: GRANITE };
 
 // how far from the middle of a thing people keep, metres
-const KEPT_FROM = { hydrant: 0.4, noticeBoard: 0.9, bicycles: 1.4, globe: 0.45, postBin: 0.6, wedgeBench: 1, table: 1.5, cube: 0.6 };
+const KEPT_FROM = {
+  hydrant: 0.4,
+  noticeBoard: 0.9,
+  bicycles: 1.4,
+  globe: 0.45,
+  bandLamp: 0.45,
+  postBin: 0.6,
+  wedgeBench: 1,
+  table: 1.5,
+  cube: 0.6,
+};
 
 /** Lamps of two globes and bins, `x,z` each. */
 const LAMPS =
     '30.2,-75.4 49,-74.4 68,-72.8 86.6,-71.4 104.4,-69.6 3.4,-88 1.2,-104 6,-78 53.6,-89.6 64.8,-83.2 77.6,-87.6 86.8,-98.4 95,-108',
+  // red posts with a white band, along the way north, before Marmara and between the lawns
+  RED_LAMPS =
+    '84.6,-213 92,-208.6 84.4,-202.4 100.4,-197.4 111.8,-197 78,-190.4 110.4,-186.8 89.9,-184.2 105.4,-185.2 110.4,-171.8 90,-175.4 80.6,-168 108.4,-162.6 92.6,-158.8 82.4,-159.6 111,-151.6 101.6,-150.4',
   BINS = '29.4,-76 66.6,-76.2 87,-75.2 104.6,-73 61.4,-86.4 91,-168.6 84.8,-184.4 107.4,-181.4 76.6,-188 92.6,-197.8';
 
 /** Iron in the ground, `x,z` each: covers over what runs under the slabs, and gullies where the rain stands. */
@@ -41,12 +54,13 @@ const STANDING = [
   ...CUBES.map(([x, z], i) => ({ ...stone, x, z, long: 0.5, wide: 0.5, low: 0.44, high: 0.44, paint: CONCRETE, isCube: true, ...wrap(i * 0.37) })), // prettier-ignore
   ...TABLES.flatMap(([x, z], i) => [
     { kind: 'tables', x, z, form: 'square', size: 0.8, seats: 4, chair: 'slats', colour: WOOD, top: WOOD, isStone: false, ...wrap(0.3 + i * 0.21) }, // prettier-ignore
-    { kind: 'parasol', x: x + 0.08, z: z + 0.05, sides: 4, reach: 1.95, height: 2.3, rise: 0.6, hem: 0.24, vented: true, colours: [CREAM], hemColour: CLOTH, words: { text: 'BILKENT', high: 0.13 }, pole: 'metal', ...wrap(0.4 + i * 0.13) }, // prettier-ignore
+    { kind: 'parasol', x: x + 0.08, z: z + 0.05, sides: 4, reach: 1.95, height: 2.3, rise: 0.6, hem: 0.24, vented: true, colours: [CREAM], hemColour: CLOTH, words: { text: 'Bilkent', high: 0.13 }, pole: 'metal', ...wrap(0.4 + i * 0.13) }, // prettier-ignore
   ]),
   // a students' club under its blue tent, on the way to Marmara's upper door
   { kind: 'parasol', x: 108.6, z: -184.4, legs: true, sides: 4, reach: 2.1, height: 2.15, rise: 0.75, hem: 0.26, colours: [BLUE], pole: 'metal', ...wrap(1.5) }, // prettier-ignore
   { kind: 'tables', x: 108.5, z: -184.4, form: 'square', size: 0.8, seats: 2, chair: 'slats', colour: 0xd8d8d4, top: 0xe4e2dc, isStone: false, ...wrap(1.5) }, // prettier-ignore
   ...readMapLine(LAMPS).map(([x, z]) => ({ kind: 'globe', globes: 2, colour: CAST, up: 3.7, x, z, ...wrap(TILT) })),
+  ...readMapLine(RED_LAMPS).map(([x, z]) => ({ kind: 'bandLamp', x, z, ...wrap(TILT) })),
   { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
   { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 7, ...wrap(2.6) },
   { kind: 'bicycles', x: 112.2, z: -178.4, ...wrap(Math.PI / 2 - 0.07) },
@@ -111,5 +125,12 @@ export function buildGreenThings(faces, groundAt) {
   STANDING.forEach(({ isCube, isFlat, ...thing }, i) =>
     buildFitting(faces, { pick: pickOf(i), ...thing, y: groundAt(thing.x, thing.z), ...(isFlat && { falls: fallsAt(thing) }) }),
   );
-  return STANDING.filter(({ kind }) => kind === 'globe').map(({ x, z }) => ({ kind: 'lantern', x, y: groundAt(x, z), z, ax: 1, az: 0 }));
+  return STANDING.filter(({ kind }) => kind === 'globe' || kind === 'bandLamp').map(({ kind, x, z }) => ({
+    kind: kind === 'globe' ? 'lantern' : kind,
+    x,
+    y: groundAt(x, z),
+    z,
+    ax: 1,
+    az: 0,
+  }));
 }

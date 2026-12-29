@@ -9,7 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { LEVELS } from './levels.js';
-import { BOOMS, LOT_LAMPS } from './roads.js';
+import { BOOMS } from './roads.js';
 import { STATUE } from './square.js';
 import { buildStops } from './stops.js';
 
@@ -17,7 +17,10 @@ const TRAVERTINE = 0xcdbfa4,
   CAST = 0x3d4143, // black iron as it looks by day
   level = name => LEVELS.find(each => each.name === name);
 
+// one at either side of the statue, where the rim of its lawn meets the pool's: so they stand on the photographs of 2014 and of 2018
 const BOWLS = '-34.3,27.7 -26.3,28.1';
+/** The same two as places in the world, metres, the light at the height of their dish. */
+export const BOWL_LIGHTS = readMapLine(BOWLS).map(([x, z]) => ({ x, y: 3.9, z }));
 const BURNERS = '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6';
 /** What the four floodlights at the statue's foot throw on it by night. */
 export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
@@ -31,7 +34,7 @@ export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
 
 /** The light the statue has of the two bowls before it, which fills what the burners at its foot leave dark. */
 export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
-  at: [x, STATUE.y + 4, z],
+  at: [x, STATUE.y + 3.8, z],
   to: [STATUE.x, STATUE.y + 3, STATUE.z],
   colour: 0xffe2bd,
   strength: 1.6,
@@ -41,15 +44,15 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
 
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
-  { kind: 'globe', colour: CAST, at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
+  { kind: 'globe', colour: CAST, at: '-45.2,27 -37.6,27.3 -23,28.2 -14.3,28.5 -46.3,37 -46.8,46 -13.9,37 -14.2,46 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
   // the promenade's and the approaches'
   { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428' },
-  { kind: 'bowl', round: 0.27, flutes: 10, colour: CAST, at: BOWLS },
+  { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
   { kind: 'globe', colour: CAST, at: '121,-327.6 124.4,-306 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
   { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
-  { kind: 'postBin', to: 'pool', at: '-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
+  { kind: 'postBin', to: 'pool', at: '-48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
   { kind: 'noticeBoard', to: [-20, 70], papers: 7, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
@@ -108,11 +111,6 @@ export function buildThings(faces, groundAt) {
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
-  for (const [x, z] of LOT_LAMPS) {
-    const y = groundAt(x, z);
-    buildFitting(faces, { kind: 'globe', globes: 2, colour: 0x8d9091, up: 5.2, x, y, z, pick: pickOf(), ax: 1, az: 0 });
-    lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
-  }
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
