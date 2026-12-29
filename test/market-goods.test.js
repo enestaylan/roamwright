@@ -255,3 +255,14 @@ test('clothes hang from their rail and end over the floor', () => {
     }
   }
 });
+
+test('a freezer is well filled, and its goods stay under the lids', () => {
+  for (const told of [{}, { parts: 1, wide: 1.1, lids: false }, { wide: 4, parts: 6 }]) {
+    const into = gatherStock(table());
+    buildThing(into, 'coolChest', told);
+    for (const row of into.stock) {
+      const [, [, top]] = boxOf(row);
+      assert.ok(top > 0.88 - 0.2 && top < 0.88 - 0.04, `they reach ${top.toFixed(2)} m, the rim is at 0.88 m`);
+    }
+  }
+});
