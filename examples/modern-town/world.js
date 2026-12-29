@@ -76,7 +76,11 @@ function fillStreets(world, { uniforms, glassUniforms }) {
       },
     });
     traffic.walkers.on = life.walkers.on;
-    world.followLevel({ people: true, crowd: true }, level => (life.follow(level), traffic.setReach(level.reach)));
+    world.followLevel(
+      { people: true, crowd: true },
+      level => (life.follow(level), traffic.setReach(level.reach)),
+      () => life.crowd.crowds,
+    );
   });
   return {
     raised: () => life?.raised() ?? 0,

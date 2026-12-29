@@ -9403,7 +9403,7 @@ levels.tell({ reach: 0.7, mirror: false }); // the level that was taken
 levels.idle(); // ['people', 'crowd', 'mirror']: nobody walks here, and no street shines now
 ```
 
-**Gives back:** `follow`: `parts` by the names of the steps, each true or a function that says whether there is something to give up now; `told` gets the figures of the level (`QUALITY_LEVELS`), at once and at each change; what comes back ends it. `idle`: the steps of `FOLLOWED_STEPS`, and others that were followed, with nothing to give up now.
+**Gives back:** `follow`: `parts` by the names of the steps, each true or a function that says whether there is something to give up now; `told` gets the figures of the level (`QUALITY_LEVELS`), at once and at each change; `crowds`: whom it has in the streets (`createCrowdSystem`), for a tool that weighs what the eye loses; what comes back ends it. `crowds()`: those of all. `idle`: the steps of `FOLLOWED_STEPS`, and others that were followed, with nothing to give up now.
 
 ## The inside of a cave, with its mouth, that people walk and sit in
 

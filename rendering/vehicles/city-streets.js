@@ -71,11 +71,12 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
     traffic = createCityTraffic({ ...drawn, quarter, glassUniforms, ...driving });
   let life = null,
     level = {};
-  world.followLevel?.({ people: () => !!life, crowd: () => !!life }, now => {
+  function follow(now) {
     level = now;
     traffic.setReach(level.reach ?? 1);
     life?.follow(level);
-  });
+  }
+  world.followLevel?.({ people: () => !!life, crowd: () => !!life }, follow, () => life?.crowd.crowds ?? []);
 
   function openWalkers(streets) {
     const houseAt = createOutlineField(houses.map(({ footprint }) => footprint));

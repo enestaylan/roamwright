@@ -142,7 +142,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told)` (`createWorldLevels`), `took`, how many milliseconds
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -207,6 +207,7 @@ export async function createWorld(options = {}) {
   world.took = progress.took;
   const levels = createWorldLevels();
   world.followLevel = levels.follow;
+  world.crowdsAbout = levels.crowds;
   function enter() {
     hasEntered = true;
     drawn = 0;

@@ -18,9 +18,10 @@
 export const FOLLOWED_STEPS = Object.freeze(['people', 'crowd', 'houses', 'mirror']);
 
 /**
- * @returns {{ follow: (parts: Record<string, boolean | (() => boolean)>, told: (level: object) => void) => () => void, tell: (level: object) => void,
- *   idle: () => string[] }} `follow`: `parts` by the names of the steps, each true or a function that says whether there is something to give up now;
- *   `told` gets the figures of the level (`QUALITY_LEVELS`), at once and at each change; what comes back ends it. `idle`: the steps of
+ * @returns {{ follow: (parts: Record<string, boolean | (() => boolean)>, told: (level: object) => void, crowds?: () => object[]) => () => void, tell: (level: object) => void,
+ *   idle: () => string[], crowds: () => object[] }} `follow`: `parts` by the names of the steps, each true or a function that says whether there is something to give up now;
+ *   `told` gets the figures of the level (`QUALITY_LEVELS`), at once and at each change; `crowds`: whom it has in the streets (`createCrowdSystem`), for a tool that
+ *   weighs what the eye loses; what comes back ends it. `crowds()`: those of all. `idle`: the steps of
  *   {@link FOLLOWED_STEPS}, and others that were followed, with nothing to give up now.
  */
 export function createWorldLevels() {
@@ -28,8 +29,8 @@ export function createWorldLevels() {
   let now = null;
   const hasSome = part => (typeof part === 'function' ? part() : !!part);
   return {
-    follow(parts, told) {
-      const follower = { parts, told };
+    follow(parts, told, crowds = () => []) {
+      const follower = { parts, told, crowds };
       followers.add(follower);
       if (now) told(now);
       return () => followers.delete(follower);
@@ -38,6 +39,7 @@ export function createWorldLevels() {
       now = level;
       for (const { told } of followers) told(level);
     },
+    crowds: () => [...followers].flatMap(({ crowds }) => crowds()),
     idle: () =>
       [...new Set([...FOLLOWED_STEPS, ...[...followers].flatMap(({ parts }) => Object.keys(parts))])].filter(
         name => ![...followers].some(({ parts }) => hasSome(parts[name])),

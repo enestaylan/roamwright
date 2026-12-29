@@ -26,7 +26,12 @@ export function createWorldTable(world) {
   return {
     qualitySteps: () => ({
       ...quality.byHand,
-      people: () => peopleNear({ eye: camera.position, space: spaces.worldSpace, crowds: [{ list: world.people?.people ?? [] }] }),
+      people: () =>
+        peopleNear({
+          eye: camera.position,
+          space: spaces.worldSpace,
+          crowds: [{ list: world.people?.people ?? [] }, ...world.crowdsAbout()],
+        }),
       busy: () => canvas.dataset.settled === 'false',
     }),
     memory() {

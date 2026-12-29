@@ -44,6 +44,10 @@ try {
   async function open({ look }) {
     await page?.close();
     page = await context.newPage();
+    await page.addInitScript(() =>
+      addEventListener('webglcontextlost', ({ target }) => target.isConnected && console.error('the card gave the picture up'), true),
+    );
+    page.on('console', message => message.type() === 'error' && console.log('page:', message.text().slice(0, 300)));
     page.on('pageerror', error => console.log('page error:', error.message.slice(0, 300)));
     await page.goto(address + look);
     await page.waitForFunction(() => window.ROAMWRIGHT?.state.mode === 'play', null, { timeout: LOAD });
