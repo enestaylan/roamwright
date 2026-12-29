@@ -343,6 +343,19 @@ const WEST_RECESS = [
 export const around = {
   services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
+    // The short path from the top step to the upper door runs on the landing. The turf below stays at the foot of the flight.
+    {
+      outline: [
+        [23.7, 27.3],
+        [29.6, 27.3],
+        [32.2, 28.6],
+        [32.2, 30.7],
+        [23.7, 30.7],
+      ],
+      y: 1.1,
+      surface: 'grass',
+      colour: 0x647447,
+    },
     {
       outline: [
         [-6.6, 7.1],
@@ -437,7 +450,17 @@ export const around = {
     },
     { from: [35.2, 31], to: [35.2, 33.4], y0: 1.1, y1: 0, width: 5.8, steps: 7, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
     { from: [25.8, 48], to: [25.8, 45.8], y0: 1.1, y1: 0, width: 2.6, steps: 7, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
-    { from: [33.6, 29.65], to: [27.6, 29.65], y0: 0.9, y1: 3.7, width: 2, steps: 17, ...STEPS, rail: { at: [0], colour: BLACK } },
+    {
+      from: [33.6, 29.5],
+      to: [27.6, 29.5],
+      y0: 1.1,
+      y1: 3.7,
+      width: 1.76,
+      steps: 16,
+      ...STEPS,
+      cheeks: { ...STEPS, width: 0.12, rise: 0.09 },
+      rail: { at: [0, 1], bars: 2, colour: BLACK },
+    },
     { from: [53.8, 49.6], to: [50.4, 49.6], y0: 2.1, y1: 3.7, width: 2.6, steps: 10, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
   ],
   decks: [
@@ -454,7 +477,7 @@ export const around = {
       rail: { colour: BLACK },
       open: [
         [26, 30.7],
-        [27.6, 29.65],
+        [27.6, 29.5],
       ],
     },
     {

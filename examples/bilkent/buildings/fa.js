@@ -354,7 +354,9 @@ export default {
   ],
 };
 
-const paving = {
+// The bottom of the seven shallow steps meets the path crossing from FD.
+const WEST_WALK = -1.5,
+  paving = {
     y: street,
     band: 0.18,
     slab: { surface: 'flags', colour: 0xd7d8da, wear: 0.17 },
@@ -377,10 +379,45 @@ export const around = {
       surface: 'granite',
       colour: 0xc8cad1,
     },
-    ...bandedPaving({ ...paving, at: [43.42, 15.1], bays: [2, 6], bay: [3.4, 3.1] }).aprons,
+    {
+      outline: [
+        [40.8, 23.8],
+        [42.3, 23.8],
+        [42.3, 27.8],
+        [40.8, 27.8],
+      ],
+      y: WEST_WALK,
+      surface: 'setts',
+      colour: 0xaaa498,
+    },
+    ...bandedPaving({ ...paving, at: [45.24, 15.1], bays: [2, 6], bay: [2.49, 3.1] }).aprons,
     ...bandedPaving({ ...paving, at: [50.4, 28.6], bays: [2, 2], bay: [2.31, 3.1] }).aprons,
+    {
+      outline: [
+        [52.32, 31.24],
+        [53.48, 31.24],
+        [53.48, 32.42],
+        [52.32, 32.42],
+      ],
+      y: street,
+      surface: 'soil',
+      colour: 0x544235,
+    },
   ],
   flights: [
+    // The map path ends at x 43.54. Keep that point nearer the foot so the way in takes the lower level.
+    {
+      from: [42.3, 25.8],
+      to: [45.24, 25.8],
+      y0: WEST_WALK,
+      y1: street,
+      width: 4,
+      steps: 7,
+      cheeks: { width: 0.18, rise: 0.09, surface: 'granite', colour: 0xc8cad1 },
+      surface: 'granite',
+      colour: 0xc8cad1,
+      rail: { at: [0, 1], colour: GREEN, bars: 1 },
+    },
     {
       from: [50.4, 24.4],
       to: [52.4, 24.4],
@@ -412,6 +449,15 @@ export const around = {
       places: [[55.2, 24.4, -Math.PI / 2]],
     },
     {
+      thing: 'deskPhone',
+      wall: true,
+      wide: 0.32,
+      color: 0x78756e,
+      key: 0x343331,
+      y: street + 1.3,
+      places: [[55.2, 31.1, -Math.PI / 2]],
+    },
+    {
       thing: 'leafTree',
       y: street,
       seed: 28,
@@ -433,8 +479,8 @@ export const around = {
       wood: 0x986649,
       stone: 0xddd7c9,
       places: [
-        [51.65, 30.95, -Math.PI / 2],
-        [51.65, 32.97, -Math.PI / 2],
+        [51.65, 30.4, -Math.PI / 2],
+        [51.65, 32.42, -Math.PI / 2],
       ],
     },
     {
@@ -446,7 +492,7 @@ export const around = {
       bin: { wheels: false, lid: false, color: 0x425158 },
       places: [
         [53.35, 29.2, -Math.PI / 2],
-        [53.65, 32.4, -Math.PI / 2],
+        [53.9, 32.4, -Math.PI / 2],
       ],
     },
   ],

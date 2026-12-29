@@ -106,3 +106,67 @@ test('the FF south stair looks through a tall grid beside the paired lights on t
     assert.ok(front.holes.every(h => u < h.u0 - 0.1 || u > h.u1 + 0.1));
   }
 });
+
+test('the raised art doors have landings at the sill with an open way down past the rails', () => {
+  for (const [block, name, barred] of [
+    [fd, 'upper north', false],
+    [fc, 'escape', true],
+  ]) {
+    const building = readBuilding(block.default),
+      door = building.doors.find(d => d.isOuter && d.name === name),
+      deck = block.around.decks.find(d => insidePolygon(d.outline, door.x + door.nx, door.z + door.nz)),
+      stair = block.around.flights.find(f => deck.open.some(([u, v]) => u === f.to[0] && v === f.to[1])),
+      { walls, solids, top, foot } = layFlight(stair);
+    assert.equal(!!door.barred, barred);
+    assert.ok(deck.open.some(([x, z]) => Math.hypot(x - door.x, z - door.z) <= door.opening.wide / 2));
+    for (const side of [-1, 1]) {
+      const across = (side * door.opening.wide) / 2;
+      assert.ok(insidePolygon(deck.outline, door.x + door.nx + across * door.ax, door.z + door.nz + across * door.az), name);
+    }
+    assert.equal(door.y, deck.y);
+    assert.equal(top, deck.y);
+    assert.equal(walls.length, 2);
+    assert.equal(solids.length, 2);
+    assert.ok((top - foot) / stair.steps <= 0.17);
+    const turf = block.around.aprons.find(a => insidePolygon(a.outline, door.x + door.nx, door.z + door.nz));
+    assert.equal(turf.y, foot);
+    assert.ok(deck.y - deck.thick < turf.y);
+    if (block === fd) {
+      assert.ok(insidePolygon(turf.outline, 28.25, 28.25));
+      for (const wall of walls) assert.ok(wall.outline.every(([, v]) => v <= 30.51));
+    }
+  }
+});
+
+test('the west yard has seven steps before the paving, benches on the flags and a phone on solid wall', () => {
+  const { aprons, things, flights } = fa.around,
+    at = (x, z) => aprons.findLast(a => insidePolygon(a.outline, x, z)),
+    [west, entry] = flights,
+    row = name => things.find(t => t.thing === name),
+    tree = row('leafTree'),
+    phone = row('deskPhone'),
+    benches = row('slattedBench'),
+    [[x, z, yaw]] = phone.places,
+    wall = westOrEast(readBuilding(fa.default), x),
+    along = z - wall.from[1];
+  assert.equal(west.steps, 7);
+  const pathEnd = 43.54;
+  assert.ok(Math.abs(pathEnd - west.from[0]) < Math.abs(pathEnd - west.to[0]));
+  assert.equal(at(west.from[0] - 0.1, west.from[1]).y, west.y0);
+  assert.equal(west.y1, entry.y0);
+  for (let u = west.to[0] + 0.05; u < entry.from[0]; u += 0.25) assert.equal(at(u, west.to[1]).y, entry.y0);
+  assert.equal(at(...tree.places[0]).surface, 'soil');
+  assert.equal(benches.places.length, 2);
+  for (const [u, v] of benches.places) {
+    for (const du of [-0.23, 0.23])
+      for (const dv of [-0.925, 0.925]) {
+        const paving = at(u + du, v + dv);
+        assert.equal(paving.surface, 'flags');
+        assert.equal(paving.y, benches.y);
+        assert.ok(v + dv < 33.73);
+      }
+  }
+  assert.ok(phone.wall);
+  assert.equal(yaw, -Math.PI / 2);
+  assert.ok(wall.holes.every(h => h.storey || h.u0 >= along + phone.wide / 2 || h.u1 <= along - phone.wide / 2));
+});

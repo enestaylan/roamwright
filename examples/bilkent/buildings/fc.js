@@ -282,11 +282,38 @@ const COURT = -0.5,
     ...{ slab: { surface: 'flags', colour: 0xdad7ce }, strip: { surface: 'setts', colour: 0x6f5644 } },
   });
 
+// The escape door in the east return opens over the path. Its landing and descent are inferred from the sill and the path level.
+const EAST_WALK = -1.55,
+  ESCAPE = { surface: 'concrete', colour: 0xb7b2a6 };
+
 /** What stands outside it: the column court; a flat roof faced with boards over the door in the corner, four low steps on two sides of the landing, a ramp. */
 export const around = {
   services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
     ...court.aprons,
+    {
+      outline: [
+        [30.3, -41],
+        [35.1, -41],
+        [35.1, -38.2],
+        [30.3, -37.7],
+      ],
+      y: EAST_WALK,
+      surface: 'grass',
+      colour: 0x647447,
+    },
+    {
+      outline: [
+        [35.1, -40.5],
+        [37.2, -40.5],
+        [37.2, -37.4],
+        [36.6, -36.8],
+        [35.1, -36.8],
+      ],
+      y: EAST_WALK,
+      surface: 'flags',
+      colour: 0xaaa498,
+    },
     {
       outline: [
         [13.6, -14.7],
@@ -299,7 +326,36 @@ export const around = {
       colour: 0xc9c2b4,
     },
   ],
+  decks: [
+    {
+      ...ESCAPE,
+      outline: [
+        [30.3, -40.5],
+        [31.9, -40.5],
+        [31.9, -38.5],
+        [30.3, -38.5],
+      ],
+      y: 0,
+      thick: 1.85,
+      rail: { colour: DARK, hand: DARK },
+      open: [
+        [30.3, -39.7],
+        [31.9, -39.5],
+      ],
+    },
+  ],
   flights: [
+    {
+      ...ESCAPE,
+      from: [35.1, -39.5],
+      to: [31.9, -39.5],
+      y0: EAST_WALK,
+      y1: 0,
+      width: 2,
+      steps: 10,
+      cheeks: { ...ESCAPE, width: 0.14, rise: 0.09 },
+      rail: { at: [0, 1], bars: 2, colour: DARK },
+    },
     {
       from: [16.9, -9.8],
       to: [16.9, -11.2],
