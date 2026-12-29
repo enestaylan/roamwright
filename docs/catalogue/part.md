@@ -949,6 +949,21 @@ const levels = { high: { trees: 75, shadowEvery: 2 }, ultra: { trees: 400, shado
 assert.deepEqual(levelFaults({ levels, fuller: { trees: 'more', shadowEvery: 'less' }, automatic: ['low', 'medium', 'high'] }), []);
 ```
 
+## A circuit board, a soldering station, drawers for small parts, a lens on an arm, a small robot or a drone
+
+`circuitBoard` of `geometry/props/electronics-parts.js`. What lies and stands on a bench where circuits are made: a board with its parts, a station to solder at, a cabinet of small drawers, a lens on an arm; and what comes of it, a robot on wheels and a craft that flies on four or more rotors. Each stands on its joint, its face to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { circuitBoard, multicopter, smallDrawers, solderStation, wheeledRobot } from 'roamwright/geometry/props/electronics-parts.js';
+
+const into = new GeometryBuilder();
+circuitBoard(into, { wide: 0.17, deep: 0.06, color: 0xe9e6dc, wires: 9 }); // one to try circuits on
+smallDrawers(into, { rows: 12, across: 5 });
+multicopter(into, { rotors: 6, wide: 0.8 });
+wheeledRobot(into, { wheels: 6, mast: 0 });
+```
+
 ## A city that burns below, and its light on every wall and roof
 
 `createFarFires` of `rendering/light/far-fires.js`. The glow of a few great fires on everything within sight of them: a quarter that burns under a castle, a line of beacons, a ship alight in a harbour. Each fire adds its light to what a material gives off, turned toward it and falling off with distance. It throws no shadow and takes no light of the budget, so it is for fires that stand above what they light, and reach a town rather than a room.
@@ -3141,6 +3156,20 @@ const handOver = createHandOver({ painted: () => new Promise(requestAnimationFra
 ```
 
 **Shown by:** [from-map.js](../../examples/from-map.js).
+
+## A lathe, a milling machine or a grinder for a machine shop
+
+`turningLathe` of `geometry/props/machine-tool-parts.js`. What metal is cut on: a lathe that turns it, a mill that cuts it flat, a grinder on its post. For a machine shop of a school, a garage, a ship's own workshop, a works of a hundred years ago. Each stands on its joint, whoever works at it before it at +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { postGrinder, turningLathe, uprightMill } from 'roamwright/geometry/props/machine-tool-parts.js';
+
+const into = new GeometryBuilder();
+turningLathe(into, { wide: 2.4, metal: 0x4f6b5a }); // a long one, green
+uprightMill(into, { high: 1.9, table: 1.1 });
+postGrinder(into);
+```
 
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
 
