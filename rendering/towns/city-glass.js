@@ -71,7 +71,8 @@ const shade = /* glsl */ `
   int trade = int(mod(seed, 16.0) + 0.5); float own = b; // a shop numbers its room by its goods (city-shops.js)
   // what stands in the room comes first, flat shapes at two depths: where one is met the wall behind it is not worked out
   bool met = false;
-  for (int i = 0; i < 2 && uPlain < 0.5; i++) {
+  bool plainly = uPlain > 0.5 || (fine < 0.08 && !(${is('shop')} || ${is('lobby')})); // too far off to tell what stands there
+  for (int i = 0; i < 2 && !plainly; i++) {
     float deep = (${is('shop')} ? (i == 0 ? 0.5 : 2.7) : (i == 0 ? 0.9 + a : 2.4 + b)) / ROOM.z, far = deep / d.z;
     if (far >= tm) continue;
     vec2 at = (vec2(o.xy) + d.xy * far) * ROOM.xy; vec3 thing = vec3(0.0); float there = 0.0;
@@ -105,7 +106,7 @@ const shade = /* glsl */ `
       vec2 grid = abs(fract(vec2(m.x / 2.4, m.z / 1.8)) - 0.5); if (works || ${is('shop')}) glow = step(grid.x, 0.24) * step(grid.y, ${is('shop')} ? 0.05 : 0.07) * lit * 7.0;
       else if (!watches) glow = (1.0 - smoothstep(0.14, 0.2, length(m.xz - vec2(ROOM.x * 0.5, 2.0)))) * lit * 5.0;
     }
-  } else if (uPlain > 0.5) {
+  } else if (plainly) {
     // a wall in its own colour
   } else if (back) {
     if (${is('home')}) {
@@ -152,7 +153,7 @@ const shade = /* glsl */ `
   vec3 before = cloth * (uDaylight * (0.1 + 0.9 * sky) * 0.34 + warm * lit * (0.12 + 0.42 * uNight));
   seen = mix(seen, before, hung * (1.0 - thin));
   // from afar a room is a dark hole with a little of its own colour
-  seen = mix(seen, mix(seen, day * 0.16 + warm * lit * 0.24, ${is('shop')} || ${is('lobby')} ? 0.2 : 0.6), 1.0 - fine);
+  seen = mix(seen, mix(seen, day * 0.16 + warm * lit * 0.24, ${is('shop')} || ${is('lobby')} ? 0.2 : 0.8), 1.0 - fine);
   // a curtain wall: solid between the storeys, thin bars between the panes
   paneSolid = vec4(0.0);
   if (${is('curtain')}) {
@@ -217,7 +218,8 @@ const paint = /* glsl */ `
     if (off > 0.0) seen = mix(seen, plainMirror(ray, plain), off);
     paneMirror = seen * glass * (kind == ${ROOM.front + FRONT_STEPS * FRONT_STEPS - 1} ? coated(paneHash(vec2(mod(seed, 64.0), 2.0))) : vec3(1.0));
   } else {
-    float pixel = max(max(fwidth(vAlong.x), fwidth(vAlong.y)), 1e-4), steep = 1.0 - smoothstep(0.35, 0.8, abs(plain.y));
+    // how much of a room is told hangs on how large it is seen, not on how fine the screen is
+    float pixel = max(max(fwidth(vAlong.x), fwidth(vAlong.y)), 1e-3 * distance(vL, cameraPosition)), steep = 1.0 - smoothstep(0.35, 0.8, abs(plain.y));
     paneLight = steep > 0.0 ? roomBehind(1.0 - smoothstep(${is('shop')} || ${is('lobby')} ? 0.025 : 0.01, ${is('shop')} || ${is('lobby')} ? 0.12 : 0.05, pixel), normalize(vNormal)) * steep : vec3(0.0);
     // no two panes hang quite true, and old glass is not flat
     vec2 id = ${is('curtain')} ? floor(vec2(vAlong.x / (vSeen.x * ${(MOST / 2).toFixed(2)}), vAlong.y / (vPaint.a * ${MOST.toFixed(1)}))) : vec2(floor(vAlong.y / 1.3), 0.0);
@@ -236,6 +238,12 @@ const paint = /* glsl */ `
     if (${is('rail')}) { paneLight = vPaint.rgb * uDaylight * (0.12 + 0.25 * vSeen.y); paneShare = max(paneShare, 0.2); }
     if (${is('curtain')}) { diffuseColor.rgb = mix(diffuseColor.rgb, paneSolid.rgb, paneSolid.a * 0.8); paneLight *= 1.0 - paneSolid.a; paneShare *= 1.0 - 0.45 * paneSolid.a; paneRough = mix(paneRough, 0.25, paneSolid.a); }
   }`;
+
+// Three's `lights_fragment_maps` without what a surface mirrors of the surroundings.
+const SKY_ON_DUST = /* glsl */ `
+#if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_PMREM)
+  iblIrradiance += getIBLIrradiance(geometryNormal);
+#endif`;
 
 const LIT_ROOMS = 1.35; // times as bright as by day a lit room looks by night, unless a town says otherwise
 const EVENING = 20.5; // the hour a town's night begins at
@@ -312,7 +320,8 @@ export function createCityGlass(uniforms, { over = false } = {}) {
       shader.fragmentShader = shader.fragmentShader
         .replace('void main() {', `${farFront}\n${room}\n${mirror}\nvoid main() {`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = paneRough;')
-        // a scene's own surroundings know no street: what a pane mirrors is worked out above, and theirs would lay a white sky over it
+        // a scene's own surroundings know no street: what a pane mirrors is worked out above, and theirs would lay a white sky over it; they light its dust alone
+        .replace('#include <lights_fragment_maps>', SKY_ON_DUST)
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>\nreflectedLight.indirectSpecular = vec3(0.0); ${layTownShade('vL', 'normalize(vLN)')} ${backLight('vSeen.y')}`,

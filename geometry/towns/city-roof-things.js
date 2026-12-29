@@ -14,6 +14,7 @@ import { mendedFelt, roofPots, roofSeats, sunBoiler, washingLine } from './roof-
 const GREY = [0.36, 0.37, 0.37],
   PALE = [0.55, 0.55, 0.53],
   BLACK = [0.03, 0.03, 0.03],
+  SILICON = [0.025, 0.035, 0.075],
   STAVES = [0.26, 0.17, 0.11],
   POT = [0.42, 0.2, 0.12];
 
@@ -138,26 +139,35 @@ function aerial(work, pick) {
   walls.drum([0, 1.1, 0.1], 0.14, [0.12, 0.42], 12);
 }
 
+// Rows of panels that lean to the sun, each panel in its pale frame; far off a row is one.
 function sunPanels(work, pick) {
   const { walls, dress, level } = work,
-    rows = 2 + Math.floor(pick * 3);
+    rows = pick < 0.4 ? 1 : 2,
+    panels = level === LEVEL.near ? 4 : 1,
+    wide = 4.2 / panels;
   for (let row = 0; row < rows; row++) {
-    const out = (row - (rows - 1) / 2) * 1.7;
-    walls.use(SURFACE.metal, [0.025, 0.035, 0.075], 0.1, dress.seed);
-    walls.face([
-      [-2.1, 0.25, out + 0.5],
-      [2.1, 0.25, out + 0.5],
-      [-2.1, 0.78, out - 0.45],
-      [2.1, 0.78, out - 0.45],
-    ]);
-    walls.use(SURFACE.metal, PALE, 0.4, dress.seed);
-    walls.face([
-      [2.1, 0.23, out + 0.5],
-      [-2.1, 0.23, out + 0.5],
-      [2.1, 0.76, out - 0.45],
-      [-2.1, 0.76, out - 0.45],
-    ]);
-    if (level === LEVEL.near) for (const u of [-1.7, 0, 1.7]) walls.bar([u, 0, out - 0.4], [u, 0.72, out - 0.4], 0.02);
+    const out = (row - (rows - 1) / 2) * 1.75,
+      // a face along the slope, `by` metres within the panel's edge and `up` over it
+      leaning = (a, b, by, up) => {
+        const at = share => [0.25 + 0.53 * share + up, out + 0.5 - 0.95 * share],
+          [low, high] = [at(by), at(1 - by)];
+        return [[a + by, ...low], [b - by, ...low], [a + by, ...high], [b - by, ...high]]; // prettier-ignore
+      };
+    for (let i = 0; i < panels; i++) {
+      const [a, b] = [-2.1 + i * wide + 0.015, -2.1 + (i + 1) * wide - 0.015],
+        frame = leaning(a, b, 0, 0);
+      walls.use(SURFACE.metal, PALE, 0.4, dress.seed);
+      walls.face(frame);
+      walls.face([1, 0, 3, 2].map(k => frame[k]));
+      walls.use(SURFACE.metal, SILICON, 0.1, dress.seed);
+      walls.face(leaning(a, b, 0.035, 0.012));
+    }
+    if (level === LEVEL.near)
+      for (const u of [-1.7, 0, 1.7]) {
+        walls.use(SURFACE.metal, PALE, 0.4, dress.seed);
+        walls.bar([u, 0, out - 0.4], [u, 0.72, out - 0.4], 0.02);
+        walls.bar([u, 0, out + 0.45], [u, 0.26, out + 0.45], 0.02);
+      }
   }
 }
 

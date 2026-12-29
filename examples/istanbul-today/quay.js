@@ -293,9 +293,9 @@ export const quayThings = [
   ...GROVE.map(([x, z], i) => ({ kind: 'bench', x: x + 1.6, z: z + 1.4, yaw: hash(i, 141) * 6.3 })),
   ...[[78, 398], [90, 380]].map(([x, z]) => ({ kind: 'bin', x, z })), // prettier-ignore
 ];
+const BULBS = [[[-76, 411], [-38, 410.6]], [[-33, 411.4], [-13, 411.2]]]; // prettier-ignore
 /** Strings of bulbs in a zigzag over the fish stalls and the low tables, on posts, for `buildGarland`. */
-// prettier-ignore
-export const quayGarlands = [[[-76, 411], [-38, 410.6]], [[-33, 411.4], [-13, 411.2]]].flatMap(line => zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }));
+export const quayGarlands = BULBS.flatMap(line => zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }));
 /** Trees on the square and before the hall. */
 export const quayTrees = TREES.map((at, i) => ({ ...asPlace(at), species: ['plane', 'plane', 'locust', 'plane', 'heaven'][i % 5] }));
 
