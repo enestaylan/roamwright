@@ -21,18 +21,9 @@ const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
 
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
-// black and red chairs by turns at long tables, the dark bench along the side of the counters
-const DINING = [
-  [0.4, 0x8e2222],
-  [0.6, 0x24211f],
-].map(([across, colour]) => ({
-  thing: 'table',
-  along: [across, 0.5],
-  rows: [6, 4],
-  askew: 0.6,
-  beside: 5.4,
-  aisle: 1.7,
-  seats: ['paddedChair', { cloth: colour }],
+// The long tables share a setting. The two banks differ in position and upholstery.
+const DINING_ROWS = { rows: [6, 4], askew: 0.6, beside: 5.4, aisle: 1.7 };
+const TABLE_SETTING = {
   sides: 2,
   told: { wide: 2.6 },
   bears: [
@@ -44,7 +35,7 @@ const DINING = [
     ['usedTray', 0.4, -0.56, { yaw: Math.PI }],
   ],
   laid: 0.32,
-}));
+};
 
 // The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
 const CEILING = { x: 14.85, z: -18.2, y: 3.35, wide: 56.4, deep: 13.2, slope: 0.045 },
@@ -59,7 +50,8 @@ const UPPER_ROOM = [
   { thing: 'paddedBench', against: 'front', along: 0.35 },
   { thing: 'paddedBench', next: 0.1 },
   { thing: 'paddedBench', next: 0.1 },
-  ...DINING,
+  { thing: 'table', along: [0.4, 0.5], ...DINING_ROWS, seats: ['paddedChair', { cloth: 0x8e2222 }], ...TABLE_SETTING },
+  { thing: 'table', along: [0.6, 0.5], ...DINING_ROWS, seats: ['paddedChair', { cloth: 0x24211f }], ...TABLE_SETTING },
   { thing: 'trayTrolley', against: 'front', along: 0.98, off: 0.08 },
   { thing: 'trayTrolley', next: 0.05 },
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
@@ -572,41 +564,47 @@ const troughs = {
 const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12, places: [[-1.2, -11.82, -Math.PI / 2 - 0.066]] };
 
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
-const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]], // prettier-ignore
-  PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]),
-  DARK = { surface: 'metal', colour: 0x474c50 },
-  SHELTERS = [
-    [-14, 0.6],
-    [-39.6, -24.8],
-    [-56.6, -44.6],
-  ].map(([from, to]) => ({
-    ...{ outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 }, // prettier-ignore
-    piers: {
-      places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]),
-      size: [0.12, 0.12],
-      surface: 'metal',
-      colour: 0x3a3d3f,
-    },
-  })),
-  TABLES_THERE = [
-    // The poles stand outboard of the chairs, clear of their backs.
-    ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
-    ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
-  ],
-  onTerrace = cafeTables({
-    places: TABLES_THERE,
-    ...{ table: 'table', chair: 'wovenChair', off: 0.42, paints: [null], wide: 0.85, seed: 11 },
-    bears: [['tableStand', 0.8], ['teaGlass', 0.9], ['paperCup', 0.4], ['mealTray', 0.3], ['waterBottle', 0.3]], // prettier-ignore
-  }).map(row => ({
-    ...row,
-    ...(row.thing === 'table' && { deep: 0.85, wood: 0x6b665f }),
-    ...(row.thing === 'wovenChair' && { cane: 0x2a2725, metal: 0x232323 }),
-  }));
+const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]]; // prettier-ignore
+const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]);
+const DARK = { surface: 'metal', colour: 0x474c50 };
+
+// The first two roofs cover the tables, the third the delivery door on the lower level.
+const ROOF_SPANS = [
+  [-14, 0.6],
+  [-39.6, -24.8],
+  [-56.6, -44.6],
+];
+const WHITE_ROOF = { under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 };
+const POSTS = { size: [0.12, 0.12], surface: 'metal', colour: 0x3a3d3f };
+const SHELTERS = ROOF_SPANS.map(([from, to]) => ({
+  outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], // prettier-ignore
+  ...WHITE_ROOF,
+  piers: { places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]), ...POSTS },
+}));
+
+const TABLES_THERE = [
+  // The poles stand outboard of the chairs, clear of their backs.
+  ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
+  ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
+];
+const TERRACE_FINISHES = {
+  table: { deep: 0.85, wood: 0x6b665f },
+  wovenChair: { cane: 0x2a2725, metal: 0x232323 },
+};
+const TERRACE_TABLES = {
+  places: TABLES_THERE,
+  table: 'table',
+  chair: 'wovenChair',
+  off: 0.42,
+  wide: 0.85,
+  seed: 11,
+  bears: [['tableStand', 0.8], ['teaGlass', 0.9], ['paperCup', 0.4], ['mealTray', 0.3], ['waterBottle', 0.3]], // prettier-ignore
+};
+const onTerrace = cafeTables(TERRACE_TABLES).map(row => ({ ...row, ...TERRACE_FINISHES[row.thing] }));
+const chairs = onTerrace.find(({ thing }) => thing === TERRACE_TABLES.chair).places;
 
 /** The chairs of each table there, `[x, z, yaw]`. */
-export const TERRACE_CHAIRS = TABLES_THERE.map(([x, z]) =>
-  onTerrace.find(({ thing }) => thing === 'wovenChair').places.filter(([u, w]) => Math.hypot(u - x, w - z) < 1.2),
-);
+export const TERRACE_CHAIRS = TABLES_THERE.map(([x, z]) => chairs.filter(([u, w]) => Math.hypot(u - x, w - z) < 1.2));
 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
