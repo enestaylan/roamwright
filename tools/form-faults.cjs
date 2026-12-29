@@ -111,21 +111,22 @@ function faultsOf({ position, normal, worn, weight = 1 }, eye, isSeen, limits) {
       one.count += weight;
       if (!one.worst || seen > one.worst.seen) one.worst = { seen, at: [x, y, z], far, length, across, angle };
     };
-  for (const [a, b, c, d, faces] of edgesOf(ids).values()) {
+  // an edge: its two corners in one triangle, and the same two in the other
+  for (const [from, to, alike, other, faces] of edgesOf(ids).values()) {
     if (faces > 2) continue;
-    const A = a * 3, B = b * 3,
-      dx = position[B] - position[A], dy = position[B + 1] - position[A + 1], dz = position[B + 2] - position[A + 2],
+    const start = from * 3, end = to * 3,
+      dx = position[end] - position[start], dy = position[end + 1] - position[start + 1], dz = position[end + 2] - position[start + 2],
       length = Math.hypot(dx, dy, dz),
-      middle = [position[A] + dx / 2, position[A + 1] + dy / 2, position[A + 2] + dz / 2],
-      first = Math.floor(a / 3),
-      second = faces === 2 ? Math.floor(c / 3) : -1,
+      middle = [position[start] + dx / 2, position[start + 1] + dy / 2, position[start + 2] + dz / 2],
+      first = Math.floor(from / 3),
+      second = faces === 2 ? Math.floor(alike / 3) : -1,
       isGround = facing[first * 3 + 1] > 0.9 || (second >= 0 && facing[second * 3 + 1] > 0.9),
       angle = second < 0 ? 180 : between(facing, first * 3, facing, second * 3); // prettier-ignore
     if (length < 0.004) continue;
     if (isGround && (second < 0 || angle > limits.sharp) && Math.abs(dy) < length * 0.35)
       for (const [corner, turned] of [
-        [a, 1],
-        [b, -1],
+        [from, 1],
+        [to, -1],
       ]) {
         const ends = lines.get(ids[corner]) ?? [];
         ends.push({ x: dx * turned, z: dz * turned, length, at: corner * 3 });
@@ -133,15 +134,15 @@ function faultsOf({ position, normal, worn, weight = 1 }, eye, isSeen, limits) {
       }
     if (second < 0) continue;
     // outward, where the other triangle's far corner lies behind this one's face
-    const third = (second * 3 + [0, 1, 2].find(k => second * 3 + k !== c && second * 3 + k !== d)) * 3,
+    const third = (second * 3 + [0, 1, 2].find(k => second * 3 + k !== alike && second * 3 + k !== other)) * 3,
       behind = facing[first * 3] * (position[third] - middle[0]) + facing[first * 3 + 1] * (position[third + 1] - middle[1]) + facing[first * 3 + 2] * (position[third + 2] - middle[2]); // prettier-ignore
     if (behind > -1e-4) continue;
     const toEye = f => facing[f * 3] * (eye[0] - middle[0]) + facing[f * 3 + 1] * (eye[1] - middle[1]) + facing[f * 3 + 2] * (eye[2] - middle[2]), // prettier-ignore
-      lit = Math.max(between(normal, a * 3, normal, c * 3), between(normal, b * 3, normal, d * 3)),
+      lit = Math.max(between(normal, from * 3, normal, alike * 3), between(normal, to * 3, normal, other * 3)),
       slim = Math.min(narrow[first], narrow[second]),
-      bulge = (slim / 2) * Math.tan((angle * Math.PI) / 720); // how far a round outline stands off its two chords
+      bulge = (slim / 2) * Math.tan((angle * Math.PI) / 720); // how far from round outline stands off its two chords
     if (toEye(first) < 0 && toEye(second) < 0) continue;
-    if (angle > limits.sharp && lit > limits.sharp && worn && isWorn(a, b) && isWorn(c, d)) continue;
+    if (angle > limits.sharp && lit > limits.sharp && worn && isWorn(from, to) && isWorn(alike, other)) continue;
     if (angle > limits.sharp && lit > limits.sharp) tell('edge', middle, length, Math.min(limits.wear, slim * 0.2), angle);
     else if (lit < limits.smooth && angle > limits.blunt) {
       // only where the outline runs: one of the two faces turned away
@@ -175,20 +176,20 @@ function createSightSphere([ex, ey, ez], size = 900) {
   function lay(sheet, corners) {
     // a fan of a polygon cut at the near plane; corners: [across, up, 1 / depth]
     for (let k = 1; k + 1 < corners.length; k++) {
-      const [p, q, r] = [corners[0], corners[k], corners[k + 1]],
-        area = (q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]);
+      const [first, second, third] = [corners[0], corners[k], corners[k + 1]],
+        area = (second[0] - first[0]) * (third[1] - first[1]) - (third[0] - first[0]) * (second[1] - first[1]);
       if (Math.abs(area) < 1e-9) continue;
-      const x0 = Math.max(0, Math.ceil(Math.min(p[0], q[0], r[0]))),
-        x1 = Math.min(size - 1, Math.floor(Math.max(p[0], q[0], r[0]))),
-        y0 = Math.max(0, Math.ceil(Math.min(p[1], q[1], r[1]))),
-        y1 = Math.min(size - 1, Math.floor(Math.max(p[1], q[1], r[1])));
+      const x0 = Math.max(0, Math.ceil(Math.min(first[0], second[0], third[0]))),
+        x1 = Math.min(size - 1, Math.floor(Math.max(first[0], second[0], third[0]))),
+        y0 = Math.max(0, Math.ceil(Math.min(first[1], second[1], third[1]))),
+        y1 = Math.min(size - 1, Math.floor(Math.max(first[1], second[1], third[1])));
       for (let y = y0; y <= y1; y++)
         for (let x = x0; x <= x1; x++) {
-          const u = ((q[0] - x) * (r[1] - y) - (r[0] - x) * (q[1] - y)) / area,
-            v = ((r[0] - x) * (p[1] - y) - (p[0] - x) * (r[1] - y)) / area,
+          const u = ((second[0] - x) * (third[1] - y) - (third[0] - x) * (second[1] - y)) / area,
+            v = ((third[0] - x) * (first[1] - y) - (first[0] - x) * (third[1] - y)) / area,
             w = 1 - u - v;
           if (u < 0 || v < 0 || w < 0) continue;
-          const near = u * p[2] + v * q[2] + w * r[2];
+          const near = u * first[2] + v * second[2] + w * third[2];
           if (near > sheet[y * size + x]) sheet[y * size + x] = near;
         }
     }

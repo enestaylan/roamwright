@@ -22,7 +22,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within, withinRock } from './craft.js';
 import { bentLine, limb, limbSides, ringed, unround } from './limb.js';
 import { stone } from './rock-parts.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const BARK = 0x54463a,
   CUT = 0x9a7d58,

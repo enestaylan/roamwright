@@ -20,7 +20,8 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
-import { bentRod, sidesFor } from './turned.js';
+import { bentRod } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const OAK = 0x9b7951,
   PLANK = 0x6c5139,

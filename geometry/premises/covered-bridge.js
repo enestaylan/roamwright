@@ -5,7 +5,7 @@
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
  * import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
  *
- * const [faces, panes] = [new CityFaces(), new CityFaces()];
+ * const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
  * layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
  * ```
  *

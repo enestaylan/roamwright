@@ -19,6 +19,7 @@ import { mulberry32, pickR } from '../../math/numbers/random.js';
 import { kindOf, placeEach } from '../../runtime/kinds/kinds.js';
 import { C } from '../builder/primitives.js';
 import { quadParts } from '../meshes/quad-parts.js';
+import { wornQuads } from '../meshes/worn-parts.js';
 import { createKitFrame, extraKitParts, facePut, kitCounts } from './house-kit-frame.js';
 import { HOUSE_KEYS, KIT_KEYS } from '../builder/house-kit-palette.js';
 import { COURTYARD_PALETTE, HOUSE_PALETTE, KIT_LUMP, tagGround } from '../builder/house-kit-palette.js';
@@ -447,7 +448,8 @@ export function createHouseKit({
     kitFrame.copy(before);
     const partsOf = k => {
       const parts = kit[k].parts(true, build.padded);
-      return build.quadFaces ? quadParts(parts) : parts;
+      if (!build.quadFaces) return parts;
+      return EDGED_KEYS.includes(k) ? wornQuads(parts) : quadParts(parts);
     };
     return { kits: [...KIT_KEYS.map(partsOf), ...extraKitParts(kit, partsOf)], ends, lit };
   }

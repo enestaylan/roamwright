@@ -188,7 +188,7 @@ function buildShopDoor(work, at, low, room) {
   walls.use(SURFACE.metal, BRUSHED, 0.15, dress.seed);
   walls.slab([at + 0.06, end - 0.06], [0.05, 0.17], [-0.05, -0.044], SIDE.front);
   const pull = end - 0.16;
-  walls.drum([pull, 0.85, -0.005], 0.5, [0.013, 0.013], 6, false);
+  walls.drum([pull, 0.85, -0.005], 0.5, [0.013, 0.013], { sides: 6, capped: false });
   for (const v of [0.92, 1.28]) walls.bar([pull, v, -0.05], [pull, v, -0.005], 0.008);
   walls.slab([at - 0.05, end + 0.05], [0, 0.02], [-0.14, 0.12], SIDE.front + SIDE.top + SIDE.left + SIDE.right);
 }

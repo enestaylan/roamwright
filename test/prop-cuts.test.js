@@ -4,7 +4,8 @@ import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
 import { scroll } from '../geometry/props/book-parts.js';
 import { timber } from '../geometry/props/timber.js';
-import { hollow, plainer, radiusAt, sidesFor } from '../geometry/props/turned.js';
+import { hollow, plainer, radiusAt } from '../geometry/props/turned.js';
+import { sidesFor } from '../geometry/meshes/round-sides.js';
 
 const wood = [0.2, 0.15, 0.1];
 function board(options) {

@@ -81,7 +81,7 @@ export function buildRoadBridge(spec, options = {}) {
     { level = LEVEL.near, rise = 0, span = 24, piers = 'walls', walk = 3.6, trams = false, rooms = false } = { ...form, ...options },
     { opens = 0, rods = 0, lampsAt = 'sides', paint, seed = 0 } = { ...form, ...options },
     walls = new CityFaces(),
-    glass = new CityFaces(),
+    glass = new CityFaces({ panes: true }),
     [ax, az] = [Math.cos(yaw), Math.sin(yaw)],
     half = breadth / 2,
     deckAt = heightOver(length, rise),
@@ -190,7 +190,10 @@ export function buildRoadBridge(spec, options = {}) {
     else {
       const across = Math.max(2, Math.round(breadth / 5));
       for (let k = 0; k < across; k++)
-        walls.drum([u, -UNDER, half * 0.84 * ((2 * k) / (across - 1) - 1)], UNDER + top - 0.9, [0.5, 0.5], isFar ? 6 : 10, false);
+        walls.drum([u, -UNDER, half * 0.84 * ((2 * k) / (across - 1) - 1)], UNDER + top - 0.9, [0.5, 0.5], {
+          sides: isFar ? 6 : 10,
+          capped: false,
+        });
     }
   }
 
@@ -289,7 +292,7 @@ const spanOn = (side, from, to) => (side > 0 ? [from, to] : [-to, -from]);
 
 function lamp(walls, [u, foot, out], side) {
   walls.use(SURFACE.metal, DARK, 0.35);
-  walls.drum([u, foot, out], 7.4, [0.09, 0.055], 8, false);
+  walls.drum([u, foot, out], 7.4, [0.09, 0.055], { sides: 8, capped: false });
   for (const way of side ? [-side] : [1, -1]) {
     walls.use(SURFACE.metal, DARK, 0.35);
     walls.bar([u, foot + 7.3, out], [u, foot + 7.7, out + way * 1.7], 0.035);

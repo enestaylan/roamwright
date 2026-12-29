@@ -21,7 +21,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { RUBBER, metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const PLAIN = { ease: 0, step: Infinity, end: 1 };
 

@@ -6,9 +6,8 @@
 //
 // For a page of one's own: `await page.addInitScript(keepArraysInPage)` before it opens, then `measureForms(page, { scene, eye })`.
 'use strict';
-const fs = require('fs');
+const { writeFileSync } = require('node:fs');
 const path = require('path');
-const { SURFACE } = require('../geometry/builder/city-surface.js');
 const { FORM_FAULTS, FORM_LIMITS } = require('./form-faults.cjs');
 const { keepArraysInPage } = require('./geometry-hash.cjs');
 
@@ -16,11 +15,10 @@ const { keepArraysInPage } = require('./geometry-hash.cjs');
  * Reads what the scene draws near the eye and gives its faults. Runs in the page, where the functions of `FORM_FAULTS` stand beside it.
  *
  * @param {{ handle: string, eye?: number[], limits: object, most: number }} arg `handle`, the window's name of an object with `scene` and
- *   `camera`; `eye`, else the camera's; `most`, the triangles of one mesh that are read: of more, some of its copies stand for all;
- *   `kindNames`, what the numbers of `aKind` are called, for a mesh of many stuffs.
+ *   `camera`; `eye`, else the camera's; `most`, the triangles of one mesh that are read: of more, some of its copies stand for all.
  * @returns {{ table: object[], unread: string[], triangles: number, eye: number[] }}
  */
-function formsInPage({ handle, eye: given, limits, most, kindNames }) {
+function formsInPage({ handle, eye: given, limits, most }) {
   const { scene, camera } = window[handle];
   camera.updateMatrixWorld();
   const eye = given ?? camera.matrixWorld.elements.slice(12, 15),
@@ -94,7 +92,9 @@ function formsInPage({ handle, eye: given, limits, most, kindNames }) {
     if (!position || !normal) return;
     const places = numbersOf(position),
       lights = numbersOf(normal),
-      kinds = aKind && kindNames && numbersOf(aKind, 1),
+      { surfaces } = material.userData, // what the numbers of a mesh of many stuffs are called
+      kindNames = surfaces && Object.fromEntries(Object.entries(surfaces).map(([title, number]) => [number, title])),
+      kinds = aKind && surfaces && numbersOf(aKind, 1),
       order = cornersOf(object),
       own = object.matrixWorld.elements,
       copies = object.isInstancedMesh ? heldBy(object.instanceMatrix) : null;
@@ -131,7 +131,7 @@ function formsInPage({ handle, eye: given, limits, most, kindNames }) {
         const at = [order[t] * 3, order[t + 1] * 3, order[t + 2] * 3],
           spots = at.map(o => times(m, places[o], places[o + 1], places[o + 2], 1));
         if (Math.min(...spots.map(([x, y, z]) => Math.hypot(x - eye[0], y - eye[1], z - eye[2]))) > limits.reach) continue;
-        const kind = kinds ? (material.userData.wornMarks === 'aKind' ? kindNames[kinds[order[t]] & 31] : 'pane') : '';
+        const kind = kinds ? kindNames[kinds[order[t]] & 31] : '';
         let soup = byKind.get(kind);
         if (!soup) byKind.set(kind, (soup = { position: [], normal: [], worn: [] }));
         soup.worn.push(wornIn(order[t], order[t + 1], order[t + 2]));
@@ -174,12 +174,15 @@ function formsInPage({ handle, eye: given, limits, most, kindNames }) {
  * @returns {Promise<{ table: object[], unread: string[], triangles: number, eye: number[] }>}
  */
 async function measureForms(page, { handle = 'world', eye, most = 600000, limits = {} } = {}) {
-  const kindNames = Object.fromEntries(Object.entries(SURFACE).map(([name, number]) => [number, name])),
-    arg = JSON.stringify({ handle, eye, most, kindNames, limits: { ...FORM_LIMITS, ...limits } });
+  const arg = JSON.stringify({ handle, eye, most, limits: { ...FORM_LIMITS, ...limits } });
   return page.evaluate(`(() => { ${FORM_FAULTS.map(String).join('\n')}\nreturn (${formsInPage})(${arg}); })()`);
 }
 
 const KINDS = ['edge', 'round', 'facet', 'kink'];
+
+/** What a measured table comes to: thousands of spoiled pixels by kind. */
+const sumsOf = table =>
+  Object.fromEntries(KINDS.map(kind => [kind, Math.round(table.reduce((sum, row) => sum + row[kind].seen, 0) / 1000)]));
 
 /** A measured table as lines of text, the worst first: thousands of spoiled pixels by kind, and where the worst of them lies. */
 function formLines({ table, unread, triangles }, { rows = 24 } = {}) {
@@ -232,8 +235,8 @@ async function runNaturalForms(driver, { addresses = [''], hour, name = 'natural
     await context.close();
   }
   await browser.close();
-  fs.writeFileSync(path.join(driver.OUT, `${name}.json`), JSON.stringify(found));
+  writeFileSync(path.join(driver.OUT, `${name}.json`), JSON.stringify(found));
   return found;
 }
 
-module.exports = { formLines, measureForms, runNaturalForms };
+module.exports = { KINDS, sumsOf, formLines, measureForms, runNaturalForms };

@@ -16,18 +16,19 @@ import { whorlNodes } from './tree-whorls.js';
 import { rootFlare, rootLimbs, skinLimb, thinned } from './tree-wood.js';
 
 const NEAR_SIDES = [
-    [0.2, 14],
-    [0.1, 9],
-    [0.045, 6],
-    [0.018, 4],
+    [0.2, 20],
+    [0.1, 13],
+    [0.045, 9],
+    [0.018, 6],
+    [0.007, 4],
     [0, 3],
   ],
   // The wood of a tree seen from thirty metres and on: a twig thinner than this is less than two pixels wide there on the finest
   // screens, and stands among its own leaves.
   LIGHT_SIDES = [
-    [0.2, 10],
-    [0.1, 6],
-    [0.045, 4],
+    [0.2, 12],
+    [0.1, 8],
+    [0.045, 5],
     [0.018, 3],
   ],
   FAR_SIDES = [
@@ -116,7 +117,7 @@ export function growTree(species, seed, { crownOnly = false, distant = false } =
         ...look,
         ...sapling,
         ...broken,
-        sides: k ? sides : (wood.round ?? 18),
+        sides: k ? sides : (wood.round ?? 24),
         swell: flare,
       });
     if (lightWood && light && stout >= (wood.least ?? 0))
@@ -130,8 +131,8 @@ export function growTree(species, seed, { crownOnly = false, distant = false } =
     if (few && stout >= (wood.farLeast ?? 0)) skinLimb(far, thinned(limb, 1.2), { ...look, ...broken, sides: few, swell: flare });
   });
   if (!crownOnly) {
-    for (const root of rootLimbs(wood, ways, random)) skinLimb(near, root, { ...look, sides: 6 });
-    for (const stub of deadStubs(axes[0], wood, random)) skinLimb(near, stub, { ...look, sides: 5, snapped: true });
+    for (const root of rootLimbs(wood, ways, random)) skinLimb(near, root, { ...look, sides: 9 });
+    for (const stub of deadStubs(axes[0], wood, random)) skinLimb(near, stub, { ...look, sides: 7, snapped: true });
   }
   if (!leaf) return { near, far, limbs: axes, twigs: [] };
   const leafy = leafyTwigs(nodes, axes, leaf, bare);

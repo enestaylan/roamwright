@@ -42,21 +42,21 @@ export const SQUARE_FITTINGS = Object.freeze({
     const reach = globes > 1 ? round + 0.2 : 0,
       top = globes > 1 ? up - round - 0.28 : up - round + 0.02;
     faces.use(SURFACE.metal, C(colour), 0.3);
-    faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.05], [0.105, 0.09], [0.105, 0.34], [0.05, 0.46], [0.04, 0.5], [0.032, top]], { sides: 12 }); // prettier-ignore
+    faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.05], [0.105, 0.09], [0.105, 0.34], [0.05, 0.46], [0.04, 0.5], [0.032, top]]); // prettier-ignore
     for (const side of globes > 1 ? [-1, 1] : [0]) {
       if (side) {
         faces.bar([0, top - 0.05, 0], [side * reach * 0.75, top + 0.02, 0], 0.018);
         faces.bar([side * reach * 0.75, top + 0.02, 0], [side * reach, up - round, 0], 0.018);
       }
-      faces.turned([side * reach, up - round, 0], [[0.05, -0.05], [0.1, 0], [0.1, 0.045], [0.07, 0.06]], { sides: 10 }); // prettier-ignore
+      faces.turned([side * reach, up - round, 0], [[0.05, -0.05], [0.1, 0], [0.1, 0.045], [0.07, 0.06]]); // prettier-ignore
     }
     faces.use(SURFACE.lamp, LIT, 0);
-    for (const side of globes > 1 ? [-1, 1] : [0]) faces.turned([side * reach, up, 0], ball(round, 9), { sides: 16 });
+    for (const side of globes > 1 ? [-1, 1] : [0]) faces.turned([side * reach, up, 0], ball(round, 9));
   },
   /** A post with a bowl that throws its light up. */
   bowl(faces, { up = 3.5, colour = IRON }) {
     faces.use(SURFACE.metal, C(colour), 0.35);
-    faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, up - 0.5], [0.16, up - 0.4], [0.34, up - 0.08], [0.36, up], [0.3, up]], { sides: 14 }); // prettier-ignore
+    faces.turned([0, 0, 0], [[0.2, 0], [0.2, 0.12], [0.07, 0.3], [0.055, up - 0.5], [0.16, up - 0.4], [0.34, up - 0.08], [0.36, up], [0.3, up]]); // prettier-ignore
     faces.use(SURFACE.lamp, LIT, 0);
     faces.turned(
       [0, up - 0.02, 0],
@@ -64,18 +64,17 @@ export const SQUARE_FITTINGS = Object.freeze({
         [0.3, 0],
         [0, 0.02],
       ],
-      { sides: 14 },
     );
   },
   /** A bin that hangs before a post, open at the top, a bag's edge over its rim, of `bagColour`. */
   postBin(faces, { colour = 0x2f5a3c, bagColour = 0x23262a }) {
     faces.use(SURFACE.metal, C(IRON), 0.4);
-    faces.drum([0, 0, -0.06], 1.12, [0.03, 0.03], 8);
+    faces.drum([0, 0, -0.06], 1.12, [0.03, 0.03]);
     for (const v of [0.5, 0.88]) faces.slab([-0.03, 0.03], [v, v + 0.03], [-0.05, 0.04], SIDE.all);
     faces.use(SURFACE.metal, C(colour), 0.65);
-    faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]], { sides: 14 }); // prettier-ignore
+    faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]]); // prettier-ignore
     faces.use(SURFACE.paint, C(bagColour), 0.1);
-    faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]], { sides: 14 }); // prettier-ignore
+    faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]]); // prettier-ignore
   },
   /** A lamp on the ground whose face leans back, to light what stands before it: it looks out of its frame. */
   floodlight(faces, { wide = 0.34, lean = 0.55 }) {
@@ -99,8 +98,8 @@ export const SQUARE_FITTINGS = Object.freeze({
   /** A bare pole with its ball and its line, of `lineColour`. */
   flagpole(faces, { up = 8.4, colour = 0xd8dadb, lineColour = 0xc9c6bb }) {
     faces.use(SURFACE.metal, C(colour), 0.12);
-    faces.turned([0, 0, 0], [[0.1, 0], [0.1, 0.03], [0.062, 0.06], [0.058, up * 0.4], [0.034, up - 0.08], [0.02, up - 0.05]], { sides: 12 }); // prettier-ignore
-    faces.turned([0, up, 0], ball(0.06, 6), { sides: 10 });
+    faces.turned([0, 0, 0], [[0.1, 0], [0.1, 0.03], [0.062, 0.06], [0.058, up * 0.4], [0.034, up - 0.08], [0.02, up - 0.05]]); // prettier-ignore
+    faces.turned([0, up, 0], ball(0.06, 6));
     faces.slab([-0.02, 0.02], [1.1, 1.3], [0.06, 0.09], SIDE.all);
     faces.use(SURFACE.cloth, C(lineColour), 0.5);
     for (const u of [-0.014, 0.014]) faces.bar([u, 1.16, 0.095], [u * 0.6, up - 0.12, 0.05], 0.0035);
@@ -181,7 +180,7 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.use(SURFACE.grass, C(leafColour), 0.2);
     for (let i = 0; i < balls; i++) {
       const round = Math.min(out - rim * 0.6, u / balls) * (0.62 + 0.16 * random());
-      faces.turned([-u + (wide * (i + 0.5)) / balls, high - 0.1 + round * 0.86, 0], ball(round, 8), { sides: 14 });
+      faces.turned([-u + (wide * (i + 0.5)) / balls, high - 0.1 + round * 0.86, 0], ball(round, 8));
     }
     for (let i = 0; i < poles; i++) {
       const at = -u + (wide * (i + 0.5)) / poles;
@@ -195,9 +194,8 @@ export const SQUARE_FITTINGS = Object.freeze({
           [0.056, up * 0.4],
           [0.034, up],
         ],
-        { sides: 12 },
       );
-      faces.turned([at, high - 0.06 + up, 0], ball(0.06, 6), { sides: 10 });
+      faces.turned([at, high - 0.06 + up, 0], ball(0.06, 6));
     }
   },
 });

@@ -29,7 +29,7 @@ function projectSurfaceVertex(shader, { declarations = '', deformInstance = '', 
         #else
           vL = position; vHalf = vec3(1000.0); vSeed = 0.0;
         #endif
-        vLN = normal;${assign}`,
+        vLN = normalize(normal);${assign}`,
   );
   shader.vertexShader = shader.vertexShader.replace(
     '#include <project_vertex>',

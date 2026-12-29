@@ -221,9 +221,9 @@ export function layGrill(faces, { grill, long, deep, counter }) {
   const [u, out] = [left + 0.1, rear + 0.08],
     pipe = grill.flue - up;
   steel(faces, 0.6);
-  faces.turned([u, up - 0.04, out], [[0.055, 0], [0.055, pipe]], { sides: 14 }); // prettier-ignore
-  for (const v of [pipe * 0.35, pipe * 0.7]) faces.turned([u, up + v, out], [[0.055, 0], [0.06, 0.004], [0.06, 0.03], [0.055, 0.034]], { sides: 14 }); // prettier-ignore
-  faces.turned([u, grill.flue + 0.03, out], [[0.055, -0.01], [0.115, 0], [1e-3, 0.075]], { sides: 14 }); // prettier-ignore
+  faces.turned([u, up - 0.04, out], [[0.055, 0], [0.055, pipe]]); // prettier-ignore
+  for (const v of [pipe * 0.35, pipe * 0.7]) faces.turned([u, up + v, out], [[0.055, 0], [0.06, 0.004], [0.06, 0.03], [0.055, 0.034]]); // prettier-ignore
+  faces.turned([u, grill.flue + 0.03, out], [[0.055, -0.01], [0.115, 0], [1e-3, 0.075]]); // prettier-ignore
   return { smoke: [u, grill.flue + 0.12, out], place };
 }
 

@@ -19,7 +19,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { RUBBER, metalBench } from './sheet-metal.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 /** A mat before a door, ribbed, in a border of rubber. Joint: `top`. */
 export const doormat = definePart(

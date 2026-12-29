@@ -265,7 +265,7 @@ const stuffAt = (room, middle) => {
  */
 export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   const faces = new CityFaces(),
-    panes = new CityFaces(),
+    panes = new CityFaces({ panes: true }),
     [windows, lamps, occluders] = [[], [], []],
     floors = new Map(),
     { rooms, stairs } = building,
@@ -349,7 +349,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       use(faces, { ...room.wall, ...told });
-      if (round) faces.drum([0, room.y, 0], top - room.y, [wide / 2, wide / 2], 14, false);
+      if (round) faces.drum([0, room.y, 0], top - room.y, [wide / 2, wide / 2], { capped: false });
       else for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
       occluders.push({ x, y: (room.y + top) / 2, z, hx: wide / 2, hy: (top - room.y) / 2, hz: wide / 2 });
     }

@@ -165,7 +165,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
     hash = createHash(seed),
     work = {
       walls: new CityFaces(),
-      glass: new CityFaces(),
+      glass: new CityFaces({ panes: true }),
       dress,
       style,
       level,

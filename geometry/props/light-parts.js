@@ -24,7 +24,8 @@ import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, standing, within } from './craft.js';
 import { IRON, spokes } from './fire-parts.js';
 import { timber } from './timber.js';
-import { bentRod, sidesFor, turned } from './turned.js';
+import { bentRod, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const JET_CUP = [[0, -0.02], [0.03, -0.01], [0.05, 0.05], [0.042, 0.05], [0, 0.02]]; // prettier-ignore
 

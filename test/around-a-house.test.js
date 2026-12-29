@@ -182,7 +182,7 @@ test("around a house: the steps, the ramp and the paving are the ground's, the r
     heightAt = workedHeights({ heightAt: () => -0.64, grades }),
     ground = layGround({ rect: { x0: -40, z0: -40, x1: 60, z1: 60 }, heightAt, areas, flights, holes: [groundUnder(GATE_HOUSE)] }),
     { solids, things, build } = layAround(house, ROUND_GATE_HOUSE),
-    [faces, panes] = [new CityFaces(), new CityFaces()];
+    [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   build(faces, panes);
   assert.ok(faces.faces > 500 && panes.faces === 2, `${faces.faces} faces, ${panes.faces} panes`);
   assert.equal(things.length, 2);

@@ -171,7 +171,7 @@ export function buildStop(faces, form = {}) {
     front = long ? deep / 2 - 0.05 : 0;
   if (whole.post || !long) {
     faces.use(SURFACE.metal, whole.paint, 0.35);
-    faces.drum([end, 0, front], POST.high, [0.04, 0.035], 8);
+    faces.drum([end, 0, front], POST.high, [0.04, 0.035], { sides: 8 });
     faces.use(SURFACE.paint, plate, 0.2);
     faces.slab([end - 0.02, end + 0.02], [POST.high - 0.62, POST.high - 0.08], [front - 0.46, front - 0.04], SIDE.all);
     faces.use(SURFACE.paint, PALE, 0.2);

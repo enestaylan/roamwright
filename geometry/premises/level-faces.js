@@ -83,7 +83,7 @@ export function buildRail(
       faces.slab([u0, u1], [0.08, high - 0.02], [-0.1, 0.012], sides);
     }
     // round where it turns: two sheets that meet at an angle leave a wedge open between them
-    faces.drum([0, -SLAB, -0.044], high - 0.02 + SLAB, [0.056, 0.056], 8, false);
+    faces.drum([0, -SLAB, -0.044], high - 0.02 + SLAB, [0.056, 0.056], { capped: false });
   } else {
     faces.use(SURFACE.metal, C(colour), 0.2, 0);
     const posts = Math.max(1, Math.round(length / 1.4));
@@ -104,7 +104,7 @@ export function buildRail(
   if (!back) return;
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
   faces.slab([0, length], [high - 0.02, high + 0.03], filled ? [-0.12, 0.032] : [-0.085, -0.015], SIDE.all);
-  if (filled) faces.drum([0, high - 0.021, -0.044], 0.05, [0.076, 0.076], 8, true);
+  if (filled) faces.drum([0, high - 0.021, -0.044], 0.05, [0.076, 0.076]);
 }
 
 /**

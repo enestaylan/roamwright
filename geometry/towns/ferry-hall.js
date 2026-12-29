@@ -3,7 +3,7 @@
  * posts, under a roof that reaches far over, with its name along the edge, the gates one goes aboard by and the bridges that lead to it. Worker-safe.
  *
  * ```js
- * const faces = new CityFaces(), glass = new CityFaces(),
+ * const faces = new CityFaces(), glass = new CityFaces({ panes: true }),
  *   quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
  * buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
  * buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
@@ -108,11 +108,12 @@ export function buildFerryHall(faces, glass, at, form = FERRY_HALLS.hall, { gap 
     use(SURFACE.metal, colours.float, 0.75);
     faces.slab([-half, half], [-0.8, deck - 0.12], [0, width], SIDE.all - SIDE.bottom - SIDE.top);
     use(SURFACE.metal, STEEL, 0.6);
-    for (const u of [-half + 1, half - 1]) faces.drum([u, -UNDER, -0.45], UNDER + up + 3.4, [0.27, 0.27], 12);
+    for (const u of [-half + 1, half - 1]) faces.drum([u, -UNDER, -0.45], UNDER + up + 3.4, [0.27, 0.27], { sides: 12 });
   } else {
     use(SURFACE.concrete, PILE, 0.7);
     for (let u = -half + 1; u <= half - 0.9; u += (length - 2) / Math.max(1, Math.round((length - 2) / 5)))
-      for (const out of [0.8, width / 2, width - 0.8]) faces.drum([u, -UNDER, out], UNDER + deck - 0.12, [0.26, 0.26], 10, false);
+      for (const out of [0.8, width / 2, width - 0.8])
+        faces.drum([u, -UNDER, out], UNDER + deck - 0.12, [0.26, 0.26], { sides: 10, capped: false });
   }
   use(SURFACE.wood, DECK, 0.65);
   faces.slab([-half, half], [deck - 0.14, deck], [0, width], SIDE.all);
@@ -184,7 +185,8 @@ export function buildFerryHall(faces, glass, at, form = FERRY_HALLS.hall, { gap 
     }
   } else {
     use(SURFACE.metal, colours.post, 0.4);
-    for (let i = 0; i <= bays; i++) faces.drum([-long / 2 + i * wide, deck, back + deep * 0.3], high, [0.07, 0.07], 8, false);
+    for (let i = 0; i <= bays; i++)
+      faces.drum([-long / 2 + i * wide, deck, back + deep * 0.3], high, [0.07, 0.07], { sides: 8, capped: false });
   }
 
   // ── the roof ──
@@ -201,7 +203,7 @@ export function buildFerryHall(faces, glass, at, form = FERRY_HALLS.hall, { gap 
   for (let i = 0; i <= posts; i++) {
     const u = eaves[0] + 0.25 + ((eaves[1] - eaves[0] - 0.5) * i) / posts;
     use(SURFACE.metal, colours.post, 0.35);
-    if (hall) faces.drum([u, deck, eaves[3] - 0.25], high, [0.065, 0.055], 8, false);
+    if (hall) faces.drum([u, deck, eaves[3] - 0.25], high, [0.065, 0.055], { sides: 8, capped: false });
     if (i === posts) continue;
     use(SURFACE.lamp, LIGHT, 0.15);
     const middle = u + (eaves[1] - eaves[0]) / posts / 2;
@@ -240,7 +242,7 @@ export function buildFerryHall(faces, glass, at, form = FERRY_HALLS.hall, { gap 
   line(faces, deck, [-half + 0.06, 0.06], [half - 0.06, 0.06], u => paths.some(path => Math.abs(path - u) < 1.3));
   for (const gate of open) {
     use(SURFACE.metal, STEEL, 0.4);
-    for (const side of [-1, 1]) faces.drum([gate + side * 1.15, deck, width - 0.08], 1.3, [0.07, 0.07], 8);
+    for (const side of [-1, 1]) faces.drum([gate + side * 1.15, deck, width - 0.08], 1.3, [0.07, 0.07], { sides: 8 });
     use(SURFACE.paint, BUOY, 0.35);
     buoy(faces, [gate + 1.75, deck + 0.68, width - 0.17]);
   }

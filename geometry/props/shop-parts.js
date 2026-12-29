@@ -23,7 +23,8 @@ import { paintedLine } from './painted-line.js';
 import { writeShared } from './shared-corners.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const PLAIN = { ease: 0, step: Infinity, end: 1 };
 

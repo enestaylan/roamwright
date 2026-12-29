@@ -192,7 +192,7 @@ try {
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
     if ('forms' in flags) {
       const measured = await naturalForms.measureForms(page);
-      writeFileSync(`${out}/${name}.forms.json`, JSON.stringify(measured));
+      writeFileSync(`${out}/${name}.forms.json`, JSON.stringify({ look, ...measured }));
       for (const line of naturalForms.formLines(measured)) console.log(line);
     }
     if ('holds' in flags)

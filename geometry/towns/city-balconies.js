@@ -8,7 +8,7 @@
  * const walls = new CityFaces(),
  *   random = mulberry32(3),
  *   style = CITY_STYLES.apartment,
- *   work = { walls, glass: new CityFaces(), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
+ *   work = { walls, glass: new CityFaces({ panes: true }), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
  * buildBalcony(work, [0, 1.8], 4); // iron bars on two brackets
  * buildBalcony(work, [3, 9], 4, { kind: 'stone', foot: 'moulding', depth: 0.9, things: { plants: 0.7 } }); // a long one, of a great house
  * buildBalcony(work, [10, 12.4], 4, { kind: 'closed', foot: 'struts', things: { cooler: 1 } }); // glazed in to win a room
@@ -228,7 +228,7 @@ function buildPot({ walls, level }, [u, v, out], broad, own) {
     pick = (list, n) => list[Math.floor(own(n) * list.length)];
   walls.use(SURFACE.concrete, pick(POTS, 1), 0.4);
   if (broad > 0.3) walls.slab([u - half, u + half], [v, v + 0.16], [out - 0.08, out + 0.08], near ? SIDE.all : SIDE.front + SIDE.top);
-  else walls.drum([u, v, out], 0.17, [half * 0.66, half * 0.95], near ? 8 : 5);
+  else walls.drum([u, v, out], 0.17, [half * 0.66, half * 0.95], { sides: near ? 8 : 5 });
   const tufts = Math.max(1, Math.round(broad / 0.2)),
     leaf = pick(LEAVES, 2),
     bloom = pick(BLOOMS, 3);

@@ -10,6 +10,8 @@
 
 import { roomier } from '../../math/numbers/array-room.js';
 import { sphereOf } from '../meshes/geometry-view.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { wornSides } from '../meshes/worn-sides.js';
 
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
 export const SURFACE = Object.freeze({
@@ -44,6 +46,9 @@ export const SURFACE = Object.freeze({
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
+
+/** How many surfaces a corner can tell apart: above them its number says which sides of its face are worn edges (`wornSides`). */
+export const SURFACES = 32;
 
 /**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
@@ -84,8 +89,14 @@ const share = value => Math.max(0, Math.min(255, Math.round(value * 255)));
  * `out` metres out of it. Set the frame ({@link CityFaces.place}), then what the faces are made of ({@link CityFaces.use}), then add.
  */
 export class CityFaces {
-  /** Begins empty, its frame at the origin and looking along +z. */
-  constructor() {
+  /**
+   * Begins empty, its frame at the origin and looking along +z.
+   *
+   * @param {object} [o]
+   * @param {boolean} [o.panes=false] Its faces are panes of glass, which say {@link ROOM} in place of a surface and have no edges to wear.
+   */
+  constructor({ panes = false } = {}) {
+    this.panes = panes;
     this.faces = 0;
     this.position = new Float32Array(FIRST_FACES * CORNERS * 3);
     this.normal = new Int8Array(FIRST_FACES * CORNERS * 4);
@@ -382,16 +393,18 @@ export class CityFaces {
    * @param {number[]} foot `[u, v, out]` of its middle.
    * @param {number} height Metres.
    * @param {number[]} radii At its foot and its top, metres.
-   * @param {number} [sides=8] How many faces go round it.
-   * @param {boolean} [capped=true] Whether it is closed on top (with a cone of flat faces to its middle).
+   * @param {object} [o]
+   * @param {number} [o.sides] How many faces go round it: as many as it needs to look round from near ({@link sidesFor}), if not given.
+   * @param {boolean} [o.capped=true] Whether it is closed on top (with a cone of flat faces to its middle).
    */
-  drum([u, v, out], height, [low, high], sides = 8, capped = true) {
+  drum([u, v, out], height, [low, high], { sides = sidesFor(Math.max(low, high)), capped = true } = {}) {
     for (let i = 0; i < sides; i++) {
       const from = (i / sides) * Math.PI * 2,
         to = ((i + 1) / sides) * Math.PI * 2,
         at = (angle, radius, up) => [u + Math.sin(angle) * radius, up, out + Math.cos(angle) * radius],
         round = low * from,
-        next = low * to;
+        next = low * to,
+        look = angle => [Math.sin(angle) * height, low - high, Math.cos(angle) * height]; // lit as one round thing
       this.face(
         [at(from, low, v), at(to, low, v), at(from, high, v + height), at(to, high, v + height)],
         [
@@ -400,6 +413,7 @@ export class CityFaces {
           [round, height],
           [next, height],
         ],
+        [look(from), look(to), look(from), look(to)],
       );
       if (capped && high > 0.01)
         this.face([at(from, high, v + height), at(to, high, v + height), [u, v + height, out], [u, v + height, out]]);
@@ -412,11 +426,11 @@ export class CityFaces {
    * @param {number[]} foot `[u, v, out]`: the middle, from which the profile's heights are counted.
    * @param {number[][]} profile From its foot to its top, `[radius, height]` in metres.
    * @param {object} [o]
-   * @param {number} [o.sides=16] How many faces go round the whole of it.
+   * @param {number} [o.sides] How many faces go round the whole of it; as {@link CityFaces.drum}'s.
    * @param {number[]} [o.arc=[0, 1]] The part of a turn it has; 0 looks out of the wall, a quarter along it.
    * @param {(turn: number, at: number) => number} [o.drip] How dirty it is at a share of the turn and a point of the profile, 0 to 1: under a sill, a spout.
    */
-  turned([u, v, out], profile, { sides = 16, arc = [0, 1], drip = null } = {}) {
+  turned([u, v, out], profile, { sides = sidesFor(Math.max(...profile.map(([radius]) => radius))), arc = [0, 1], drip = null } = {}) {
     const { ax, az, nx, nz } = this.frame,
       count = Math.max(1, Math.round(sides * (arc[1] - arc[0]))),
       widest = Math.max(...profile.map(([radius]) => radius)),
@@ -474,13 +488,18 @@ export class CityFaces {
    */
   parts() {
     const corners = this.faces * CORNERS,
-      position = this.position.slice(0, corners * 3);
+      position = this.position.slice(0, corners * 3),
+      kind = this.kind.slice(0, corners * 4);
+    if (!this.panes)
+      wornSides(position, this.faces, { normal: this.normal.subarray(0, corners * 4) }).forEach(
+        (sides, corner) => (kind[corner * 4] += sides * SURFACES),
+      );
     return {
       position,
       normal: this.normal.slice(0, corners * 4),
       paint: this.paint.slice(0, corners * 4),
       along: this.along.slice(0, corners * 2),
-      kind: this.kind.slice(0, corners * 4),
+      kind,
       sphere: sphereOf(position),
       faces: this.faces,
     };

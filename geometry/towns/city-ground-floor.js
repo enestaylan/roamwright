@@ -234,7 +234,8 @@ function dockFront(work, wall, top) {
     wearPart(work, 'trim');
     walls.slab([u0 - 0.2, u1 + 0.2], [v1, v1 + 0.34], [0, 0.06], frontSides(level));
     wearPart(work, 'iron');
-    if (level === LEVEL.near && !hole.door) for (const u of [u0 - 0.12, u1 + 0.12]) walls.drum([u, 0, 0.16], 0.9, [0.08, 0.08], 6);
+    if (level === LEVEL.near && !hole.door)
+      for (const u of [u0 - 0.12, u1 + 0.12]) walls.drum([u, 0, 0.16], 0.9, [0.08, 0.08], { sides: 6 });
   });
 }
 

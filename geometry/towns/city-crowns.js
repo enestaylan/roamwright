@@ -60,7 +60,7 @@ function mast(work, centre, foot, high, frame) {
   walls.place({ ...frame, x: centre[0], z: centre[1] }, OPEN);
   walls.use(SURFACE.metal, MAST, 0.4, dress.seed);
   const pieces = [0.55, 0.36, 0.2, 0.09];
-  pieces.forEach((radius, i) => walls.drum([0, foot + (high * i) / 4, 0], high / 4, [radius, radius * 0.8], sides, i === 3));
+  pieces.forEach((radius, i) => walls.drum([0, foot + (high * i) / 4, 0], high / 4, [radius, radius * 0.8], { sides, capped: i === 3 }));
   walls.use(SURFACE.lamp, [1, 0.05, 0.03], 0, dress.seed);
   walls.slab([-0.3, 0.3], [foot + high, foot + high + 0.6], [-0.3, 0.3], SIDE.all);
 }
