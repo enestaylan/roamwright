@@ -3,7 +3,12 @@
  * rule that tells a visitor who goes in on purpose from one who brushes along a wall, skims a roof or is set down beside it.
  * Worker-safe: imports nothing of Three.js or the DOM.
  *
+ * ```js
+ * const body = bodyOfPlan({ hx: 6, hz: 4, high: 5 }, 40, -20, 2); // twelve metres by eight, standing on ground at 2 m
+ * ```
+ *
  * @level whole
+ * @need to go into a building by walking against its wall or its door
  * @module
  */
 import { hullOf } from '../../math/plane/taut-line.js';

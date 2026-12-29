@@ -1,7 +1,13 @@
 /**
  * One toad on its own skeleton, for a near view.
  *
+ * ```js
+ * const toad = createToadFigure({ h: 0.08 }, material);
+ * scene.add(toad.group);
+ * ```
+ *
  * @level whole
+ * @need a toad that squats, breathes and hops near the visitor
  * @module
  */
 

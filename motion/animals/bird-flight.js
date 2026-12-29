@@ -3,7 +3,12 @@
  * the air on held wings and seldom beat them; pigeons and starlings keep together and turn as one. Birds with a perch each leave it one after another when the visitor comes near, and
  * come back when it is quiet. Arithmetic only, with nothing allocated in a frame.
  *
+ * ```js
+ * const flock = createBirdFlight({ count: 12, kind: birdKind('raven'), size: 1, random: mulberry32(4), perches: [[4, 6, 0], [6, 6, 1]] });
+ * ```
+ *
  * @level place
+ * @need gulls over a harbour or crows over a field that come down on the roofs
  * @module
  */
 

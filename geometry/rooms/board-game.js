@@ -2,7 +2,13 @@
  * A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them,
  * and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.
  *
+ * ```js
+ * buildGameBoard(into, { hollows: 6 });
+ * buildSpilledPieces(into, { pieces: 12 });
+ * ```
+ *
  * @level whole
+ * @need a board game on a table, with its pieces, or spilled on the floor
  * @module
  */
 import { C, TRS, defaultUnitShapes } from '../builder/primitives.js';

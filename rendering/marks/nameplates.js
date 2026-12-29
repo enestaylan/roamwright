@@ -4,7 +4,15 @@
  * budget, defers `renderer.initTexture` uploads by one frame to avoid GPU stalls, avoids HUD
  * regions and neighbouring labels (with shoulder fallback), and smoothly fades opacity.
  *
+ * ```js
+ * const names = createNameplates({
+ *   ...{ camera, renderer, labelRange: createLabelRange(5, 60), actors: [actor], getFrame: () => frame },
+ *   ...{ getViewportWidth: () => innerWidth, getViewportHeight: () => innerHeight },
+ * });
+ * ```
+ *
  * @level world
+ * @need names that float over people's heads and never lie over one another
  * @module
  */
 import * as THREE from 'three';

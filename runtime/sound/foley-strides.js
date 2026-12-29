@@ -9,7 +9,15 @@
  * of burst asked for are `spray`, `mud`, `dust`, `ash` and `gold` (sparks), as `createParticleBursts` knows them. Nothing is
  * allocated in `update`.
  *
+ * ```js
+ * const foley = createStrideFoley({
+ *   ...{ sound: { ready: false }, groundAt, listenerAt: () => eye, burst() {}, print() {} },
+ *   surfaceAt: () => ({ kind: 'sand', audioKind: 'sand', waterY: -Infinity }), // what lies under a foot
+ * });
+ * ```
+ *
  * @level part
+ * @need footsteps that are heard and leave prints, on sand, stone or wood
  * @module
  */
 

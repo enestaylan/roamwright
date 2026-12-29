@@ -2,7 +2,16 @@
  * Planted shrubs and tufts drawn as one: a stand of hundreds, or a whole land's, is one draw (`plant-batch.js`), each plant near or
  * far by the eye's own distance from it, and none that is out of sight.
  *
+ * ```js
+ * const bush = { near: shrubGeometry(SHRUBS.sage), far: shrubGeometry(SHRUBS.sage, { far: true }) };
+ * const matrices = new Float32Array(20 * 16);
+ * for (let i = 0; i < 20; i++) new THREE.Matrix4().setPosition(i * 3, 0, 0).toArray(matrices, i * 16);
+ * const stand = standPlants([{ matrices, colours: new Float32Array(60).fill(1), models: [bush] }], { material: createSmallPlants().shrubBatchMaterial, group: scene });
+ * stand.choose(camera); // each frame
+ * ```
+ *
  * @level part
+ * @need hundreds of bushes in one draw, each detailed only near the eye
  * @module
  */
 import { instancedMesh, partitionInstances, splitInstanceVariants } from '../../geometry/builder/instances.js';

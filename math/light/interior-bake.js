@@ -3,7 +3,16 @@
  * Computes per-vertex corner ambient occlusion, directional per-side window sky light with single-bounce
  * room fill, and box-occluded lamp/hearth irradiance using slab ray-casting.
  *
+ * ```js
+ * const { sky, lamp } = bakeInteriorLightBuffers({
+ *   ...{ position: new Float32Array([-1, 0, -1, 1, 0, -1, 0, 0, 1]), normal: new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]) }, // a floor's three corners
+ *   ...{ bounds: { x0: -2, x1: 2, y0: 0, y1: 3, z0: -2, z1: 2 }, lamps: [{ x: 0, y: 2, z: 0 }] },
+ *   windows: [{ x: 0, y: 1.5, z: -2, w: 1, h: 1.2, nx: 0, nz: 1 }],
+ * });
+ * ```
+ *
  * @level matter
+ * @need a room's light worked out on a worker: its windows, its lamps, its dark corners
  * @module
  */
 

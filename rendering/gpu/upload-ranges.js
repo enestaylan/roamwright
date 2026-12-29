@@ -10,7 +10,13 @@
  * The geometry must not be drawn where anyone sees it until the ranges are done: its buffers hold zeros until then (the
  * pre-show sends a geometry by ranges only while nothing in the scene shows it).
  *
+ * ```js
+ * const { available } = createUploadRanges(null); // false: this page's card cannot
+ * const sources = uploadSources(geometry); // what would be sent
+ * ```
+ *
  * @level matter
+ * @need a mesh of a million points sent to the card over several frames
  * @module
  */
 

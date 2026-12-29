@@ -4,7 +4,16 @@
  * fronted by pointed-arch arcades, lit room doorways, entry steps and walkable decks, arcade lanterns, court well and
  * caravan loads. Worker-safe.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { archRing, facePut, kitPush, kitPop, kitAt } = createHouseKit({ shapes: createUnitShapes() });
+ * const { buildCourtyardInn } = createCourtyardInn({ archRing, facePut, kitPush, kitPop, kitAt });
+ * buildCourtyardInn(town, mulberry32(4), 0, 80, 44); // 44 m a side, about (0, 80)
+ * ```
+ *
  * @level place
+ * @need an inn about a court, with a great gate, arcades and rooms on two floors
  * @module
  */
 

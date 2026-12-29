@@ -1,7 +1,12 @@
 /**
  * Single-file movement through a narrow passage, in metres along its floor.
  *
+ * ```js
+ * const queue = createPassageQueue({ count: 6, start: 0, end: 20, barrier: 8 });
+ * ```
+ *
  * @level place
+ * @need people who wait in line before a narrow stair or a gate
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

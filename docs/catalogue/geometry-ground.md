@@ -555,6 +555,19 @@ graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 
 **Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
+## To find where a coast or a field's edge runs dead straight and looks drawn by hand
+
+`traceZero` of `geometry/ground/outline-measure.js` ([Matter and motion](matter.md)). Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself. Checks of coasts, lakes and field edges use it; nothing drawn does.
+
+```js
+import { measureOutline, traceZero } from 'roamwright/geometry/ground/outline-measure.js';
+
+const [line] = traceZero((x, z) => Math.hypot(x, z) - 60, { x0: -100, z0: -100, size: 200 }, 4);
+const { run, corner } = measureOutline(line.points, line); // its longest straight run, metres, and its sharpest turn, degrees
+```
+
+**Gives back:** A line that leaves the square is not closed.
+
 ## To know where a walker bumps into a shape
 
 `footOutlines` of `geometry/ground/foot-outlines.js` ([Parts](part.md)). What of a shape stands in a walker's way: the outlines on the ground of all that is between their knees and the top of their head, each piece that stands apart from the others by itself. So one goes through between the posts of a gate and under a crane's jib, and round its feet. Worker-safe.
@@ -629,7 +642,3 @@ const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3
 // round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
 const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
 ```
-
-## Public, without an example yet
-
-- `geometry/ground/outline-measure.js`: Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself.

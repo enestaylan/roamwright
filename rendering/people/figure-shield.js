@@ -3,7 +3,13 @@
  * rim and a domed iron boss over the fist that holds its grip. It hangs at the side, face out, and comes up before the body as
  * its bearer fights (whoever poses the arm turns it; motion/fights/shield-hold.js turns the board in the hand).
  *
+ * ```js
+ * const { strapShield } = createShields({ material, radius: 0.36 });
+ * strapShield({ def: { look: { shield: 0x2040c0 } }, handL: actor.handL }); // the look's colour is its paint
+ * ```
+ *
  * @level part
+ * @need a painted round shield on a warrior's arm
  * @module
  */
 import * as THREE from 'three';

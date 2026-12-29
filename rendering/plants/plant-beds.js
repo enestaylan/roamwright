@@ -2,7 +2,13 @@
  * Plants by name, set out where a caller says: a reed bed, a wood's undergrowth, a garden's borders, pots on a sill. Each name is one of
  * `PLANT_NAMES` (`geometry/plants/plant-models.js`), grown once for all the beds of a world and drawn as `standPlants` draws a stand.
  *
+ * ```js
+ * const beds = createPlantBeds({ material: createSmallPlants().shrubBatchMaterial });
+ * const [bush, reed] = beds.modelsOf(['bush', 'reed']); // each near and far
+ * ```
+ *
  * @level place
+ * @need a garden's borders, reeds by a pond and pots on a sill, each plant by its name
  * @module
  */
 import * as THREE from 'three';

@@ -4,7 +4,16 @@
  * them. A district asks for it by its style's `burned` (`createTownHouses`); each house is decided from its own seed, so the
  * town's random stream, and every other house and district, stay as they were. Worker-safe.
  *
+ * ```js
+ * const houseKit = createHouseKit({ shapes: createUnitShapes() }),
+ *   kit = houseKit.kitNew();
+ * const spec = { x: 0, y: 0, z: 0, w: 6, d: 7, h: 6, rot: 0, form: 'gable', rise: 2, seed: 12, col: [0.5, 0.4, 0.3], rc: [0.1, 0.1, 0.1] };
+ * const [parcel] = planDistrictFire([{ ...spec, ignite: 1, fuel: 2, ruin: 1 }]); // when it catches, and what stands of it after
+ * const left = buildFireAftermath({ houseKit, kit, spec, parcel, glass: new GB() });
+ * ```
+ *
  * @level whole
+ * @need a quarter of a town after a fire, its houses roofless or black with soot
  * @module
  */
 

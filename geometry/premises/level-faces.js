@@ -1,7 +1,12 @@
 /**
  * Level things of any outline: a piece of floor or roof seen from above or below, a block with its sides, and the rail along an edge. Worker-safe.
  *
+ * ```js
+ * const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to: [4, 3], y: 3 }]);
+ * ```
+ *
  * @level part
+ * @need a floor, a flat roof or a balcony of any outline, with a railing along its edge
  * @module
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';

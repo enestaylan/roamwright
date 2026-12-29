@@ -4,7 +4,12 @@
  * arc-end, layer-depth and ground-height attributes (so a material can thin the curtains where they meet the ground).
  * Worker-safe and free of Three.js.
  *
+ * ```js
+ * const wall = stormWallArrays({ x: 0, z: -2000, radius: 1200, height: 260, ground: groundAt });
+ * ```
+ *
  * @level part
+ * @need a wall of sand, snow or ash that comes over the plain
  * @module
  */
 

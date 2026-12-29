@@ -5,7 +5,14 @@
  *
  * Every choice follows from the shot's moments alone, so it is the same each time. Pure: no Three.js objects.
  *
+ * ```js
+ * const moment = { fov: 40, aspect: 16 / 9, eye: [0, 1.6, 5], aim: [0, 1.5, 0], heads: [], obstacles: [], lines: [] };
+ * const plan = solveShotSight({ moments: [0, 0.25, 0.5].map(t => ({ t, ...moment })), step: 0.25, groundAt, lensFloor: 0.4 });
+ * const isFree = plan.status === 'clear'; // else `dYaw`, `dY` and `distScale` say how to step aside
+ * ```
+ *
  * @level world
+ * @need a shot of a film that finds a clear view by itself when a wall stands in it
  * @module
  */
 import { hashNumber } from '../../math/numbers/random.js';

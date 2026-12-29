@@ -3,7 +3,14 @@
  * out as straight legs, is walked in curves. Each leg leaves its halt the way the beast stands there, bends round to the next, runs straight,
  * and bends into the way it will stand: the shortest such line of two arcs and a straight between them. Worker-safe.
  *
+ * ```js
+ * const curve = curveBetween(12, 4, 0, 1.2, 3); // to a place 12 m aside, there facing 1.2, no tighter than 3 m
+ * const at = { x: 0, z: 0, yaw: 0 };
+ * alongCurve(curve, 5, at); // five metres on
+ * ```
+ *
  * @level part
+ * @need a horse or an ox that walks round a bend and does not spin on the spot
  * @module
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';

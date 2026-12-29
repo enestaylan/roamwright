@@ -3,7 +3,14 @@
  * plough gear (`geometry/props/prop-plough.js`) and lazily sculpts and poses the ploughman behind the
  * stilts when the camera first approaches within visibility range.
  *
+ * ```js
+ * const ox = await createLivestockCache().cattleGeometry(false, 0, 'ox');
+ * const team = createPloughTeam({ oxen: ox, camera, random: mulberry32(42), buildFigure: () => actor });
+ * scene.add(team);
+ * ```
+ *
  * @level place
+ * @need a ploughman behind his two oxen in a field
  * @module
  */
 

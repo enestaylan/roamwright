@@ -1,7 +1,12 @@
 /**
  * Projection and scissor fitting for planar water reflection: visible-cell rectangles, sphere culling and target sizing.
  *
+ * ```js
+ * const lowest = waterClipY(new THREE.Matrix4().setPosition(0, 3, 0).elements, 1); // what lies under it is not drawn
+ * ```
+ *
  * @level matter
+ * @need a water mirror that draws only the part of the picture where water is
  * @module
  */
 

@@ -5,7 +5,12 @@
  * (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two
  * places, is put where the hand is by then (`placeThing`).
  *
+ * ```js
+ * const holds = holdsOf({ has: ['cup'] }, 0.2, [0.03, 1.66, 0.1]);
+ * ```
+ *
  * @level part
+ * @need people who walk with a cup, an umbrella, a stick or a phone at the ear
  * @module
  */
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';

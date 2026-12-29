@@ -3,7 +3,12 @@
  * with a normal fine enough for skin's smooth shine, its colour, the bones it follows, and four numbers its material reads
  * (rendering/materials/person-skin.js, rendering/materials/person-strands.js). Plain numbers, so that a worker can fill them.
  *
+ * ```js
+ * const mesh = new FleshMesh(200);
+ * ```
+ *
  * @level matter
+ * @need a mesh of skin or hair to fill point by point
  * @module
  */
 /** What a point of the flesh is to its material, by the whole part of its tag; the skin's fraction is how deep its lines lie. */

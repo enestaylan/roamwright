@@ -3,7 +3,14 @@
  * heading (`createCrawlerStream`), a crowd that mills on a patch of ground (`createCrawlerMill`), some that dash along the walls of a
  * passage and wait (`createWallCrawlers`), and a crowd that bursts apart and goes to ground (`createCrawlerScatter`). All are drawn by one crowd of walkers (rendering/animals/walker-crowd.js), which steps their legs.
  *
+ * ```js
+ * const ants = createCrawlerMill({ ...insectCrowd('ant'), count: 40, material: () => new THREE.MeshStandardMaterial(), eye });
+ * scene.add(ants.mesh);
+ * ants.update(seconds, 0, 0, 0.6, groundAt); // about (0, 0), within 0.6 m
+ * ```
+ *
  * @level place
+ * @need spiders, ants or beetles that swarm over the ground and up the walls
  * @module
  */
 import * as THREE from 'three';

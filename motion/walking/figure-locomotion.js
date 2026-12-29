@@ -7,7 +7,12 @@
  * slopes. Lengths in the stride are figure units (a figure of full size is 1.9 high; multiply by its scale for metres); places
  * and speeds are metres and metres a second.
  *
+ * ```js
+ * const { newMove } = createFigureLocomotion({ ground: groundAt });
+ * ```
+ *
  * @level whole
+ * @need to send somebody to a place and have him be there in time
  * @module
  */
 import { createCastKinds } from '../bodies/cast-kinds.js';

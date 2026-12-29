@@ -29,7 +29,8 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  CAMPUS = { x0: -430, z0: -480, x1: 340, z1: 450 }, // as far as anybody walks
+  // as far as anybody walks: the campus, and the coffee house by the traffic lights
+  WALKED = [{ x0: -430, z0: -480, x1: 340, z1: 450 }, { x0: 1000, z0: -1620, x1: 1080, z1: -1540 }], // prettier-ignore
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -107,7 +108,7 @@ function drawOutside() {
     campus = layCountry(told),
     outside = drawnSurfaces();
   campus.tiles.forEach((tile, i) => {
-    if (tile.x1 > CAMPUS.x0 && tile.x0 < CAMPUS.x1 && tile.z1 > CAMPUS.z0 && tile.z0 < CAMPUS.z1)
+    if (WALKED.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
   for (const plan of [...plans, ...HOUSES.filter(({ file }) => !BUILDINGS[file]).map(house => closedBody(house, campus.heightAt))]) {
@@ -155,7 +156,10 @@ describe('out of doors', () => {
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
-      academic = plans.filter(plan => plan.name !== 'Merkez Spor Salonu').flatMap(plan => doorsOut(plan, { houses: plans })),
+      // at the sports hall the approaches are too narrow, and before the coffee house its guests sit
+      academic = plans
+        .filter(({ name }) => !['Merkez Spor Salonu', 'Starbucks'].includes(name))
+        .flatMap(plan => doorsOut(plan, { houses: plans })),
       at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
       friends = (part, hour) => {
         const people = createPlacePeople({ ...part, hour });
@@ -166,7 +170,7 @@ describe('out of doors', () => {
       change = 0;
     const doing = new Set();
     for (const door of [...academic, ...library]) {
-      // At the sports hall the approaches are too narrow. The upper door at FF leads onto its balcony.
+      // The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
       const part = groups.find(p => at(door, p.doors[0]));
       assert.ok(part, `at ${door.x}, ${door.z}`);
@@ -246,7 +250,13 @@ describe('out of doors', () => {
       }
     assert.ok(looks > 10000, `${looks} looks`);
     assert.ok(fullest.many <= 22, `a crowd of ${fullest.many} at ${fullest.at} at ${fullest.hour}`);
-    for (const [what, most] of [['air', 0.0002], ['through', 0.0006], ['within', 0.0005], ['falls', 0.0001]]) // prettier-ignore
+    for (const [what, most] of [
+      ['air', 0.0002],
+      ['through', 0.0006],
+      ['within', 0.0005],
+      ['falls', 0.0001],
+    ])
+      // prettier-ignore
       assert.ok(
         found[what].length <= looks * most,
         `${what}: ${found[what].length} of ${looks}: ${[...new Set(found[what])].slice(0, 12).join('; ')}`,

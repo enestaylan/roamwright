@@ -85,6 +85,35 @@ places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSo
 
 **Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
 
+## Footsteps that are heard and leave prints, on sand, stone or wood
+
+`createStrideFoley` of `runtime/sound/foley-strides.js` ([Parts](part.md)). Footfalls of a scene's cast, seen and heard: each walker is followed by the distance it covers, and at every stride (a boot's, or a hoof's in a four-beat gait) the ground under that foot answers by its kind: a splash in shallow water, mud flecks and a wet print in mud, a puff of dust or ash and a print in sand, ash or earth, sparks off stone under a galloping hoof. The same footfall is heard through a soundscape (`createSoundscape`) when it can sound; the dust and prints come whether it can or not. Lunges and falls raise the same kinds of dust (`scuff`, `bodyFall`), and aboard a ship the timbers creak now and then.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createStrideFoley } from 'roamwright/runtime/sound/foley-strides.js';
+
+const foley = createStrideFoley({
+  ...{ sound: { ready: false }, groundAt, listenerAt: () => eye, burst() {}, print() {} },
+  surfaceAt: () => ({ kind: 'sand', audioKind: 'sand', waterY: -Infinity }), // what lies under a foot
+});
+```
+
+**Gives back:** `begin`, `follow`, `update`, `clear`, `scuff`, `bodyFall`.
+
+## Footsteps that sound of wood, stone, sand or shallow water
+
+`createSurfaceClassifier` of `runtime/sound/foley-surface.js` ([Parts](part.md)). Zero-allocation underfoot surface classifier for stride foley, scuffs, and body-fall effects. Distinguishes wood decks, shallow water, stone, ash, mud, sand, and earth from caller-provided world probes without allocating per call.
+
+```js
+import { createSurfaceClassifier } from 'roamwright/runtime/sound/foley-surface.js';
+
+const surfaceAt = createSurfaceClassifier({ isStone: x => x > 0, isSand: () => true });
+const { audioKind } = surfaceAt(4, 0, 2);
+```
+
+**Gives back:** Classifier writing into a single reused record.
+
 ## Sound: wind, sea, rain, birds, talk and steps
 
 `createWorldSound` of `runtime/sound/world-sound.js` ([A world](world.md)). What a small world sounds like: wind that grows with height and with the speed one flies at, the sea at its shore, rain, talk among the houses by day, songbirds in the open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
@@ -146,8 +175,14 @@ const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, 
 places.play(sound, 18.5); // as `also` of `createWorldSound`
 ```
 
-## Public, without an example yet
+## The sound of a sword drawn, a bow loosed or a dress rustling in a film
 
-- `runtime/sound/foley-script.js`: The sound of a scripted scene's steps as they fire: a blade drawn or sheathed, a bow loosed, the rustle of a sudden movement, a guard taken or a knee bent, a splash or a heavy fall where a burst is thrown.
-- `runtime/sound/foley-strides.js`: Footfalls of a scene's cast, seen and heard: each walker is followed by the distance it covers, and at every stride (a boot's, or a hoof's in a four-beat gait) the ground under that foot answers by its kind: a splash in shallow water, mud flecks and a wet print in mud, a puff of dust or ash and a print in sand, ash or earth, sparks off stone under a galloping hoof.
-- `runtime/sound/foley-surface.js`: Zero-allocation underfoot surface classifier for stride foley, scuffs, and body-fall effects.
+`createScriptFoley` of `runtime/sound/foley-script.js` ([A world](world.md)). The sound of a scripted scene's steps as they fire: a blade drawn or sheathed, a bow loosed, the rustle of a sudden movement, a guard taken or a knee bent, a splash or a heavy fall where a burst is thrown. Each is played where it happens, through a soundscape (`createSoundscape`), and only while it can sound.
+
+```js
+import { createScriptFoley } from 'roamwright/runtime/sound/foley-script.js';
+
+const play = createScriptFoley({ sound: { ready: false }, walkerOf: () => null, pointOf: () => null });
+```
+
+**Gives back:** Plays a step's sound as it fires.

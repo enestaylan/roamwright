@@ -1,7 +1,12 @@
 /**
  * Measures what a part of the picture costs by leaving it out by turns.
  *
+ * ```js
+ * const parts = materialPartCuts({ samplers: ['map'] }).map(([leftOut]) => leftOut);
+ * ```
+ *
  * @level page
+ * @need what the light, the shadows or a texture of a material cost
  * @module
  */
 

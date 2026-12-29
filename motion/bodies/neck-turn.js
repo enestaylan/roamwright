@@ -4,7 +4,12 @@
  * whatever way the head goes from the chest, about a place inside the neck: who poses a figure turns its head alone. What of the skin
  * follows which of the three is geometry/people/neck-follow.js's to say.
  *
+ * ```js
+ * const neck = neckBetween(new THREE.Matrix4(), new THREE.Matrix4().makeRotationY(0.6), new THREE.Matrix4());
+ * ```
+ *
  * @level part
+ * @need a neck that turns with the head without a crease in the throat
  * @module
  */
 import * as THREE from 'three';

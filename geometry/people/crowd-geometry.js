@@ -1,7 +1,12 @@
 /**
  * A crowd figure's welded arrays as a geometry, and a geometry's arrays as the weld takes them.
  *
+ * ```js
+ * const geometry = crowdGeometry(farCrowdArrays('distant')); // arrays that a worker has welded
+ * ```
+ *
  * @level part
+ * @need my own dressed figure as one of a crowd
  * @module
  */
 

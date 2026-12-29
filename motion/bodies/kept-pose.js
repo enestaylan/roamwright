@@ -12,6 +12,7 @@
  * ```
  *
  * @level part
+ * @need to blend from one pose to the next without a jump
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';

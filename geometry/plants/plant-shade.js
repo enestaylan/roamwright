@@ -3,7 +3,12 @@
  * cushions, and fungi in troops. A kind is a row of numbers (`geometry/plants/shade-kinds.js`). Drawn by `rendering/plants/plant-material.js`.
  * Worker-safe.
  *
+ * ```js
+ * const fern = shadeGeometry(SHADE_PLANTS.shieldFern);
+ * ```
+ *
  * @level whole
+ * @need ferns, moss and mushrooms under trees
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

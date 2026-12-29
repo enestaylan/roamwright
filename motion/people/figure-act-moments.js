@@ -6,7 +6,13 @@
  * eyes are on a thing about half a second before the hand is (Land, Mennie and Rusted 1999, Perception 28, 1311), unless it is
  * thrown about by a blow.
  *
+ * ```js
+ * const parts = new Float32Array(ACT_PARTS);
+ * momentParts(parts, FIGURE_ACTS.nod, 0.5); // halfway through
+ * ```
+ *
  * @level part
+ * @need to read where the arms are at one moment of a gesture
  * @module
  */
 import { distalLagTime } from '../bodies/action-dynamics.js';
