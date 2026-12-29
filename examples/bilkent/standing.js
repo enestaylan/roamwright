@@ -28,6 +28,9 @@ const houseAt = createOutlineField(outlines);
 /** @param {number} x @param {number} z @returns {boolean} Whether a place lies in no house: no grass grows in one, and no tree. */
 export const isOutside = (x, z) => houseAt(x, z) < 0;
 
+/** @param {number} x @param {number} z @returns {boolean} Whether blades of grass may grow there: in no house, and not on the Odeon's stone. */
+export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
+
 /**
  * @param {object} land The ground as it is laid.
  * @param {(x: number, z: number) => string} land.surfaceAt What it is of.
@@ -36,7 +39,7 @@ export const isOutside = (x, z) => houseAt(x, z) < 0;
  *   them bars the way; `trees` and `low` as `treePlaces` and `lowPlaces` tell them; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }) {
-  const isOpen = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
+  const isOpen = (x, z) => isGrown(x, z) && !HARD.has(surfaceAt(x, z)),
     crossed = crossings(),
     furnished = furniture({ standing: ROUNDED, crossings: crossed, isFree: isOpen }),
     clear = [

@@ -44,7 +44,7 @@ import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS } from './life/roads.js';
 import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
-import { SEED, isOutside, outlines, standingOn } from './standing.js';
+import { SEED, isGrown, outlines, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -190,7 +190,7 @@ window.world = await createWorld({
     return laid;
   },
   map: drawMap,
-  grass: { clearAt: isOutside },
+  grass: { clearAt: isGrown },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },
   picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } },

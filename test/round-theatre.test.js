@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clothBuilder } from '../geometry/cloth/hung-cloth.js';
 import { ribbedRoof } from '../geometry/cloth/ribbed-roof.js';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { buildBlock } from '../geometry/premises/level-faces.js';
 import { thickWall } from '../geometry/premises/thick-wall.js';
 import { netChair } from '../geometry/props/net-chair.js';
 import { acousticCanopy } from '../geometry/towns/acoustic-canopy.js';
@@ -134,4 +135,25 @@ test('what lies under a roof sees less of the sky, and what is laid before it do
   );
   const { kind } = faces.parts();
   assert.deepEqual([kind[3], kind[15], kind[19], kind[31]], [255, 255, 102, 102]);
+});
+
+test('the underside of a block takes a stuff of its own, and all else keeps its first', () => {
+  const square = [[0, 0], [0, 4], [4, 4], [4, 0]], // prettier-ignore
+    paintsOf = under => {
+      const faces = new CityFaces();
+      faces.use(SURFACE.travertine, [0.7, 0.6, 0.5], 0, 0);
+      buildBlock(faces, square, [3, 5], { under: under && (() => faces.use(SURFACE.render, [1, 1, 1], 0, 0)) });
+      const { faces: count, normal, paint } = faces.parts();
+      return Array.from({ length: count }, (_, i) => ({
+        isDown: normal[i * 16 + 1] < -100,
+        paint: [...paint.slice(i * 16, i * 16 + 3)].join(),
+      }));
+    },
+    [plain, plastered] = [paintsOf(false), paintsOf(true)],
+    [down, others] = [true, false].map(isDown => new Set(plastered.filter(face => face.isDown === isDown).map(({ paint }) => paint)));
+  assert.equal(new Set(plain.map(({ paint }) => paint)).size, 1);
+  assert.equal(plain.length, plastered.length);
+  assert.equal(down.size, 1);
+  assert.deepEqual([...others], [plain[0].paint]);
+  assert.ok(!others.has([...down][0]));
 });

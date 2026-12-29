@@ -9,7 +9,11 @@ import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
 import { polygonArea } from 'roamwright/math/plane/polygon.js';
 import { STONE } from './figures.js';
 
-const FLUTES = 18,
+/** What lies under a porch, a loggia and a beam of stone: smooth white plaster. */
+const SOFFIT = { surface: 'render', colour: 0xf4f7ff, wear: 0.12, seed: 8 },
+  OVERHEAD = 1.5, // metres over the round's floor, from which on an underside is seen from below
+  STONES = new Set(['travertine', 'flags']),
+  FLUTES = 24,
   DRUM = 1.2, // metres of a column's drums, a dark joint between two
   RING = 0.035;
 
@@ -33,7 +37,8 @@ export function createMason({ isBare = false } = {}) {
   function block(points, up, { stuff = STONE, worn = WORN, isFree = false, ...more } = {}) {
     use(stuff);
     const outline = turned(points);
-    lay(faces, outline, up, { worn, ...more });
+    const isSeen = up[0] > OVERHEAD && STONES.has(stuff.surface);
+    lay(faces, outline, up, { worn, under: isSeen ? () => use(SOFFIT) : null, ...more });
     if (!isFree) solids.push({ points: outline, y0: up[0], y1: typeof up[1] === 'function' ? Math.max(...outline.map(([x, z]) => up[1](x, z))) : up[1], floor: true }); // prettier-ignore
   }
   return {
@@ -46,10 +51,11 @@ export function createMason({ isBare = false } = {}) {
     // a fluted column in drums, with the ring of its joints
     column(x, z, radius, [low, high], stuff = STONE) {
       const count = Math.max(1, Math.round((high - low) / DRUM)),
-        around = shrink =>
-          Array.from({ length: FLUTES * 2 }, (_, i) => {
-            const angle = (i / FLUTES) * Math.PI,
-              r = (i % 2 ? radius * 0.91 : radius) * shrink;
+        // `each` points to a flute: two with its hollow, one for a plain round
+        around = (shrink, each = 2) =>
+          Array.from({ length: FLUTES * each }, (_, i) => {
+            const angle = (i / FLUTES / each) * Math.PI * 2,
+              r = (i % each ? radius * 0.92 : radius) * shrink;
             return [x + Math.sin(angle) * r, z + Math.cos(angle) * r];
           });
       for (let i = 0; i < count; i++) {
@@ -57,9 +63,9 @@ export function createMason({ isBare = false } = {}) {
         use({ ...stuff, seed: 5 + i });
         lay(faces, turned(around(1 - 0.012 * i)), [y0, y1 - RING], { worn: 0.012 });
         use({ surface: 'stone', colour: 0x5d5447, wear: 0.8 });
-        lay(faces, turned(around(0.95 - 0.012 * i)), [y1 - RING, y1], { worn: 0 });
+        lay(faces, turned(around(0.95 - 0.012 * i, 1)), [y1 - RING, y1], { worn: 0 });
       }
-      solids.push({ points: turned(around(1).filter((_, i) => i % 6 === 0)), y0: low, y1: high });
+      solids.push({ points: turned(around(1, 1).filter((_, i) => i % 3 === 0)), y0: low, y1: high });
     },
     // a sheet one walks on, with what bears it; `along` as the setts' panels are counted
     floor(points, y, stuff = STONE) {
