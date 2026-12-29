@@ -59,7 +59,7 @@ export const HAIR_TODAY = Object.freeze({
     segments: 9,
   },
   // to the collarbone, cut to one line; washed and dry, it stands off the skull, where wet hair lies on it
-  lob: { ...bob, ...DRY, like: 'bob', long: (_x, y) => 188 + 0.95 * y, level: -128, blunt: 9, taper: 0.25, full: 17 },
+  lob: { ...bob, ...DRY, like: 'bob', long: (_x, y) => 188 + 0.95 * y, level: -128, curtain: 124, blunt: 9, taper: 0.25, full: 17 },
   // cut short like a boy's, longer over the brow
   pixie: {
     ...wavy,
@@ -82,6 +82,7 @@ export const HAIR_TODAY = Object.freeze({
     taper: 0.4,
     wave: 0.06,
     fore: 0.62,
+    curtain: 122,
     spread: 2.2,
   },
   // to the shoulder blades in loose curls
@@ -97,6 +98,7 @@ export const HAIR_TODAY = Object.freeze({
     taper: 0.5,
     coil: 7,
     pitch: 58,
+    curtain: 122,
     segments: 20,
   },
   // to the shoulders, with a fringe cut across the brow
@@ -106,6 +108,7 @@ export const HAIR_TODAY = Object.freeze({
     like: 'bob',
     long: (_x, y) => 180 + 0.95 * y,
     level: -112,
+    curtain: 126,
     blunt: 8,
     taper: 0.25,
     full: 15,
@@ -122,6 +125,7 @@ export const HAIR_TODAY = Object.freeze({
     full: 12,
     uneven: 0.2,
     taper: 0.45,
+    curtain: 104,
     within: notBound,
     also: halfTied.also.map(part => ({ ...part, within: bound, tail: 260, stout: 0.9 })),
   },

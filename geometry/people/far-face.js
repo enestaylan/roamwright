@@ -7,7 +7,7 @@
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { CHEST, HEAD, HEAD_BONES, NECK } from '../bodies/figure-bones.js';
-import { SHADOWED, evened } from './far-hair.js';
+import { SHADOWED, evened, overBrow } from './far-hair.js';
 import { paintedAt } from './face-marks.js';
 import { browOf, browsOf } from './face-hair.js';
 import { beard, scalp } from './hair-cuts.js';
@@ -88,7 +88,9 @@ function growthOf(mesh, cut, kind, close) {
     count = at.length / 3,
     each = thick => Float64Array.from({ length: count }, (_, i) => thick(at[i * 3], at[i * 3 + 1], at[i * 3 + 2])),
     // the ragged edge of the hair, too fine for this net, is evened out of both sides
-    onHead = each((x, y, z) => (cut ? (scalp(x, y + OVER_EDGE, z, cut) + scalp(-x, y + OVER_EDGE, z, cut)) / 2 : 0)),
+    onHead = each((x, y, z) =>
+      cut ? Math.max((scalp(x, y + OVER_EDGE, z, cut) + scalp(-x, y + OVER_EDGE, z, cut)) / 2, overBrow(cut, x, y, z)) : 0,
+    ),
     onJaw = each((x, y, z) =>
       kind ? Math.max(beard(x, y, z, kind.parts), overLip(x, y, z, kind.parts)) * (close ? sstep(...THROAT, y + 0.9 * z) : 1) : 0,
     ),
