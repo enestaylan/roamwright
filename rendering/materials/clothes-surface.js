@@ -43,21 +43,31 @@ bool sewnHas(float bit) { return mod(floor(vCut.x / bit), 2.0) > 0.5; }
 float ridge(float at, float half_) { float wide = max(half_, gPixel * 0.75); return exp(-(at * at) / (wide * wide)) * half_ / wide; }
 // A row of stitches: beside a line, 3 mm long and a millimetre apart.
 float stitched(float off, float along) { return ridge(off, 0.55) * smoothstep(0.1, 0.3, abs(fract(along * 0.25) - 0.5) * 2.0); }
-// How high the folds of an ironed shirt stand that come of how it is worn, millimetres: from the armpit over the breast, on the sleeve at the elbow and above the cuff, and
-// the slack over the belt. "uneven" is a slow noise, 0 to 1, that keeps them from running alike.
-float wornFolds(float part, float across, float along, float ahead, vec2 uneven) {
+// The folds a pressed shirt has of how it is worn: from the armpit over the breast, down from there to the belt and its slack over that, on the sleeve from the
+// shoulder's point down, at the elbow and above the cuff. x: how high they stand, millimetres; y: how deep in a hollow between them a place lies, 0 to 1.
+// "uneven" is a slow noise, 0 to 1, that keeps them from running alike.
+float foldOf(float phase, float sharp) { return pow(0.5 + 0.5 * sin(phase), sharp); }
+vec2 wornFolds(float part, float across, float along, float ahead, vec2 uneven) {
   if (part == ${float(PART.sleeve)}) {
     // at the elbow they run round the arm and lean; over the cuff its fullness is gathered in short ones that run down
-    float elbow = exp(-pow((along - 325.0) / 62.0, 2.0)) * (0.35 + 0.65 * ahead), cuff = smoothstep(455.0, 515.0, along) * smoothstep(548.0, 530.0, along);
-    return elbow * (2.6 * pow(0.5 + 0.5 * sin((along + 0.55 * across) * 0.17 + 7.0 * uneven.x), 3.0) + 1.3 * pow(0.5 + 0.5 * sin((along - 0.8 * across) * 0.23 + 9.0 * uneven.y), 4.0))
-      + cuff * 1.5 * pow(0.5 + 0.5 * sin(across * 0.3 + 6.0 * uneven.y), 2.0);
+    float elbow = exp(-pow((along - 325.0) / 72.0, 2.0)) * (0.35 + 0.65 * ahead), cuff = smoothstep(455.0, 515.0, along) * smoothstep(548.0, 530.0, along),
+      arm = 0.8 * smoothstep(50.0, 120.0, along) * smoothstep(335.0, 250.0, along),
+      round_ = foldOf((along + 0.55 * across) * 0.15 + 7.0 * uneven.x, 2.4), cross_ = foldOf((along - 0.8 * across) * 0.23 + 9.0 * uneven.y, 4.0),
+      gathers = foldOf(across * 0.3 + 6.0 * uneven.y, 2.0), pulls = foldOf((0.42 * along + across) * 0.075 + 9.0 * uneven.y, 2.0);
+    return vec2(elbow * (3.6 * round_ + 1.5 * cross_) + cuff * 1.6 * gathers + arm * 3.0 * pulls, max(elbow * (1.0 - round_), max(0.8 * cuff * (1.0 - gathers), arm * (1.0 - pulls))));
   }
   vec2 pit = vec2(abs(across) - 168.0, along - 1285.0);
   float far = length(pit), way = atan(pit.y, -pit.x);
   // they fan out of the armpit, flat over the breast and steeper toward the flank
-  float fan = smoothstep(18.0, 48.0, far) * smoothstep(165.0, 60.0, far) * smoothstep(0.75, 0.2, way) * smoothstep(-1.5, -1.0, way),
-    slack = exp(-pow((along - 1010.0) / 48.0, 2.0)) * (0.35 + 0.65 * smoothstep(40.0, 120.0, abs(across)));
-  return fan * 2.6 * pow(0.5 + 0.5 * sin(way * 6.5 + 4.0 * uneven.x + 0.008 * far), 2.0) + slack * 2.8 * pow(0.5 + 0.5 * sin((along + 0.16 * abs(across)) * 0.105 + 8.0 * uneven.y), 2.0);
+  float fan = smoothstep(18.0, 48.0, far) * smoothstep(185.0, 70.0, far) * smoothstep(0.75, 0.2, way) * smoothstep(-1.5, -1.0, way),
+    slack = exp(-pow((along - 1005.0) / 58.0, 2.0)) * (0.35 + 0.65 * smoothstep(40.0, 120.0, abs(across))),
+    falls = smoothstep(1265.0, 1170.0, along) * smoothstep(880.0, 960.0, along) * smoothstep(28.0, 75.0, abs(across)),
+    fans = foldOf(way * 5.2 + 3.0 * uneven.x + 0.008 * far, 1.6), slacks = foldOf((along + 0.16 * abs(across)) * 0.08 + 4.0 * uneven.y, 1.6),
+    hangs = foldOf((abs(across) - 0.26 * (1200.0 - along)) * 0.056 + 3.0 * uneven.x, 1.6);
+  // over the back it hangs from the shoulder blades and is drawn flatter
+  slack *= 0.45 + 0.55 * ahead;
+  falls *= 0.55 + 0.45 * ahead;
+  return vec2(fan * 3.6 * fans + slack * 2.6 * slacks + falls * 4.0 * hangs, max(fan * (1.0 - fans), max(0.7 * slack * (1.0 - slacks), 0.9 * falls * (1.0 - hangs))));
 }
 // The outline of a box: how far a point is from it, millimetres, less than 0 inside.
 float boxed(vec2 at, vec2 half_) { vec2 d = abs(at) - half_; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }`;
@@ -104,7 +114,10 @@ const COLOUR = /* glsl */ `
     gClothHeight = crease * sewnFlat * (4.2 * folds + 0.12 * (fine.r + fine.g));
     if (vCut.z >= ${float(IRONED)} && part < 2.5 && sewnHas(${float(SEWN.buttoned)})) {
       vec2 slow = mix(texture2D(uCrumple, lies.zy * 0.0016 + 0.17), texture2D(uCrumple, lies.xy * 0.0016 + 0.17), ahead).rg;
-      gClothHeight += (1.0 - smoothstep(4.0, 11.0, size)) * sleeved * wornFolds(part, across, along, smoothstep(-20.0, 25.0, lies.z), slow) + 0.5 * sleeved * rumple.b;
+      vec2 worn = (1.0 - smoothstep(7.0, 18.0, size)) * sleeved * wornFolds(part, across, along, smoothstep(-20.0, 25.0, lies.z), slow);
+      gClothHeight += worn.x + 0.5 * sleeved * rumple.b;
+      // less of the sky is seen from a hollow, which is what shows a fold where no sun falls
+      diffuseColor.rgb *= 1.0 - worn.y * vec3(0.2, 0.185, 0.16);
     }
     diffuseColor.rgb *= (0.92 + 0.16 * rumple.b) * (1.0 - 0.16 * bent * (1.0 - smoothstep(0.0, 0.3, folds)));
     float near_ = 1.0 - smoothstep(1.2, 4.5, size);

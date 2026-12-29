@@ -61,11 +61,11 @@ function materials() {
       side: THREE.DoubleSide,
     }),
     shade = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
-  // half of the light goes through: every second point of its shadow is left out, and the shadow's soft edge evens them
+  // most of the light goes through: of four points of its shadow three are left out, and the shadow's soft edge evens them
   shade.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <clipping_planes_fragment>',
-      '#include <clipping_planes_fragment>\n if (mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;',
+      '#include <clipping_planes_fragment>\n if (mod(floor(gl_FragCoord.x), 2.0) + mod(floor(gl_FragCoord.y), 2.0) > 0.5) discard;',
     );
   };
   shade.customProgramCacheKey = () => 'thin shade of a lens';

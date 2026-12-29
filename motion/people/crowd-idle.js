@@ -156,7 +156,7 @@ function setArm({ side: s, upper: arm, fore, hand: wrist }, q, k) {
  *
  * @param {number} t Clock seconds.
  * @param {number} ph The figure's phase.
- * @param {number} idle How much they stand at ease, 0 to 1.
+ * @param {number} idle How much they stand at ease, 0 to 1, more for one who rests further over than others.
  * @returns {number} Metres.
  */
 export function idleSway(t, ph, idle) {
@@ -282,18 +282,19 @@ export function talkResting(body, person, t, handsFree, share = 1) {
  * @param {object} now
  * @param {number} now.t Clock seconds.
  * @param {number} now.idle How much they stand at ease, 0 (walking) to 1 (standing).
+ * @param {number} [now.rests=1] How far over onto one leg they rest, times what people do on the whole.
  * @param {boolean} now.talking Whether they are talking.
  * @param {boolean} now.handsFree Whether the hands are free (not carrying).
  * @param {{ laden?: boolean, habits?: (number[] | null)[][] }} [now.look] Of their look: whether something is on their back, behind which no hands are
  *   clasped, and the habits that keep clear of their body.
  */
 export function idleLife(body, person, now) {
-  const { t, idle, talking, handsFree } = now,
+  const { t, idle, rests = 1, talking, handsFree } = now,
     { laden = false, habits = HABITS } = now.look ?? NOTHING;
   if (idle <= 0) return;
   const { root, chest, head, arms, legs } = body;
   const phase = person.ph,
-    w = weightAt(t, phase) * idle;
+    w = weightAt(t, phase) * idle * rests;
   root.rotation.z -= IDLE.hipTilt * w;
   chest.rotation.z += IDLE.chestTilt * w;
   for (const { side, thigh, shin, foot } of legs) {
