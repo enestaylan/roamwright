@@ -95,3 +95,34 @@ test('what a world puts in the streets stands on their ground, and lanterns hang
   assert.ok(quarter.pieces.length >= 2);
   for (const piece of quarter.pieces) assert.ok(buildQuarterPiece(quarter, piece).faces > 0);
 });
+
+test('the street a side looks at is found however long and broad it is, and none that is too far', () => {
+  const sidesBy = (middle, width) =>
+    planMappedQuarter({ houses: [{ outline: box(100, 112, 0, -10) }], streets: [{ line: [[-900, middle], [900, middle]], width }] }).houses[0].sides; // prettier-ignore
+  assert.equal(sidesBy(36, 62)[0], 'street', 'its middle is far away, its edge near');
+  assert.equal(sidesBy(36, 56)[0], 'court', 'its edge is over the verge');
+  assert.equal(sidesBy(-46, 62).filter(side => side === 'street').length, 1, 'the one behind it is not the front’s');
+});
+
+test('a block of which no house is known is divided into houses along its streets, or is one, after those the map knows', () => {
+  const { houses } = planMappedQuarter({
+      houses: [{ outline: box(-20, -8, 0, -10), name: 'known' }],
+      blocks: [
+        { outline: box(0, 60, 0, 44), widths: [8, 12] },
+        { outline: box(70, 100, 44, 0), whole: true, kinds: [{ use: 'office', style: 'bank', storeys: [4, 4] }] }, // drawn the other way round
+      ],
+      streets: [{ line: [[-30, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }], // prettier-ignore
+      seed: 3,
+    }),
+    [first, ...rest] = houses,
+    hall = rest.at(-1);
+  assert.equal(first.name, 'known');
+  assert.ok(rest.length > 10, `${rest.length} houses`);
+  assert.equal(hall.style, 'bank');
+  assert.ok(insidePolygon(hall.footprint, 85, 22), 'the hall fills its block');
+  // those in rows have a street before them and none reaches out of the block
+  for (const { footprint, sides } of rest.slice(0, -1)) {
+    assert.ok(sides.includes('party'));
+    for (const [x, z] of footprint) assert.ok(x > -0.01 && x < 60.01 && z > -0.01 && z < 44.01);
+  }
+});

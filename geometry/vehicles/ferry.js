@@ -101,13 +101,25 @@ function strake(faces, { length, stations, breadthAt, sheerAt }, low, high, tuck
   for (let i = 0; i < stations; i++) {
     const at = k => {
         const t = (k / stations) * 2 - 1;
-        return [(t * length) / 2, breadthAt(t) + out, sheerAt(t)];
+        return [
+          (t * length) / 2,
+          breadthAt(t) + out,
+          sheerAt(t),
+          (breadthAt(Math.min(1, t + 0.01)) - breadthAt(Math.max(-1, t - 0.01))) / (0.01 * length),
+        ];
       },
       [a, b] = [at(i), at(i + 1)];
     for (const side of [1, -1]) {
       const corner = ([u, half, sheer], v, narrower) => [u, v + sheer * (v > 0 ? 1 : 0), side * half * narrower],
+        // her side is one round, not so many boards
+        look = ([, , , slant]) => (inward ? [slant, 0, -side] : [-slant, 0, side]),
         [first, last] = side > 0 !== inward ? [a, b] : [b, a];
-      faces.face([corner(first, low, tuck), corner(last, low, tuck), corner(first, high, 1), corner(last, high, 1)]);
+      faces.face([corner(first, low, tuck), corner(last, low, tuck), corner(first, high, 1), corner(last, high, 1)], null, [
+        look(first),
+        look(last),
+        look(first),
+        look(last),
+      ]);
     }
   }
 }

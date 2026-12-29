@@ -11,7 +11,7 @@
  *     material: createCityMaterial(uniforms),
  *     bounds: quarterBounds(planQuarter({ seed: 7 }).plan),
  *   });
- * river.draw(seconds, 0); // each frame, with the frame's number
+ * river.draw(seconds); // each frame
  * ```
  *
  * @level world
@@ -19,17 +19,11 @@
  * @module
  */
 
-import * as THREE from 'three';
 import { buildEmbankment } from '../../geometry/towns/city-embankment.js';
 import { CityFaces, SURFACE } from '../../geometry/builder/city-surface.js';
 import { C } from '../../geometry/builder/primitives.js';
 import { cityMesh } from './city-mesh.js';
-import { createPlanarReflection } from '../mirrors/planar-reflection.js';
-import { squaresOver } from '../mirrors/planar-reflection-options.js';
-import { seaParameters } from '../water/sea-shaders.js';
-import { createWakes } from '../water/wakes.js';
-import { createWaterMaterials, REFLECTION_SMEAR, reflectionBendAt, sheetDepths, waterPlane } from '../water/water-material.js';
-import { landWater } from '../water/water-variants.js';
+import { createCityWater } from './city-water.js';
 
 const CELL = 48; // metres a side of the squares the mirror asks whether the river shows in
 
@@ -49,7 +43,7 @@ const CELL = 48; // metres a side of the squares the mirror asks whether the riv
  * @param {number[][]} [options.fended=[]] Stretches of the quay, `[from, to]` in x, before which boats lie.
  * @param {number[][]} [options.gaps=[]] Stretches of both banks, `[from, to]` in x, without a railing, where a bridge lands.
  * @returns {{ level: number, wide: number, edge: number, wakes: object, light: (hour: { sun: THREE.Vector3, colour: THREE.Color, horizon: number[], zenith: number[], rain: number }) => void,
- *   draw: (seconds: number, frame: number) => void }} `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame.
+ *   draw: (seconds: number) => void }} `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame.
  */
 export function createCityRiver({
   renderer,
@@ -97,55 +91,11 @@ export function createCityRiver({
   ground(x1, back, far, edge);
   group.add(cityMesh(faces, material));
 
-  const wakes = createWakes({ slots: 1 }),
-    rect = new THREE.Vector4(0.5, 0.5, 0.001, 0.001),
-    deep = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1),
-    { waterMat } = createWaterMaterials({
-      depthRect: rect,
-      level,
-      seaParameters: seaParameters({ moleCount: 1, quayCount: 1, moleReach: 1, moleWidth: 1 }),
-      wakes,
-    }),
-    { open } = landWater(waterMat, deep, rect, level),
-    water = new THREE.Mesh(
-      sheetDepths(waterPlane(far * 2, wide + 2), () => 7),
-      open,
-    ),
-    size = new THREE.Vector2(),
-    { renderPlane } = createPlanarReflection({
-      renderer,
-      camera,
-      scene,
-      drawnSize: () => renderer.getDrawingBufferSize(size).toArray(),
-      bendAt: reflectionBendAt,
-      smear: REFLECTION_SMEAR,
-      // only what the river can show is drawn into its mirror, and nothing while it is out of sight
-      waterCells: () => squaresOver({ x0: -far, x1: far, z0: edge, z1: bank }, CELL),
-      cellSize: CELL,
-    });
-  deep.needsUpdate = true;
-  open.uniforms.uDeep.value.setRGB(0.012, 0.022, 0.02);
-  water.position.set(0, level, edge + wide / 2);
-  group.add(water);
-  return {
-    level,
-    wide,
-    edge,
-    wakes,
-    light({ sun, colour, horizon, zenith, rain }) {
-      open.uniforms.uSunDir.value.copy(sun);
-      open.uniforms.uSunCol.value.copy(colour);
-      open.uniforms.uHorizon.value.setRGB(...horizon);
-      open.uniforms.uZenith.value.setRGB(...zenith);
-      open.uniforms.uLum.value = Math.max(0.03, horizon[1]);
-      open.uniforms.uRain.value = rain;
-    },
-    draw(seconds, frame) {
-      open.uniforms.uTime.value = seconds;
-      const seen = camera.position.z > edge - 25 || camera.position.y > 24;
-      water.visible = false;
-      renderPlane(open.uniforms, level, seen ? 1 : 0, false, frame);
-      water.visible = true;
-    },
-  };
+  const water = createCityWater({
+    ...{ renderer, scene, camera, group, level },
+    rect: { x0: -far, z0: edge - 1, x1: far, z1: bank + 1 },
+    cell: CELL,
+    reach: { near: 25, over: 28 - level },
+  });
+  return { level, wide, edge, wakes: water.wakes, light: water.light, draw: water.draw };
 }

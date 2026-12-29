@@ -89,6 +89,33 @@ draw(1 / 60);
 
 **Gives back:** Draws a frame, told the seconds since the last.
 
+## A harbour, a lake or a river before a town of today, with the town mirrored in it and wakes behind its boats
+
+`createCityWater` of `rendering/towns/city-water.js`. The water a town of today lies by, a river, a harbour or a lake: one level sheet with the sky and the town mirrored in it, that carries the wakes of the boats on it. The mirror is a second drawing of the town, so it is drawn only for one who stands near the water or high over it.
+
+```js
+import { createCityAir } from 'roamwright/rendering/towns/city-air.js';
+import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createCityWater } from 'roamwright/rendering/towns/city-water.js';
+
+// a harbour before a town: water wherever `isWater` says so, down to the horizon
+const uniforms = cityUniforms(),
+  air = createCityAir({ sky, uniforms: cityGlassUniforms(uniforms, null) }),
+  water = createCityWater({
+    renderer, scene, camera, group: scene,
+    rect: { x0: -3000, z0: 0, x1: 3000, z1: 6000 },
+    isWater: (x, z) => z > 40 + x * 0.1,
+    reach: { near: 150, over: 60 },
+  });
+createCityFerry({ group: scene, uniforms, water, route: { from: { x: 0, z: 60 }, to: { x: 900, z: 900 }, stream: [1, 0], level: 0 } });
+water.light(air.water); // each frame: the hour, as `createCityAir` keeps it
+water.draw(seconds);
+```
+
+**Gives back:** `light` gives the water the hour's sky, `draw` moves it and draws what it mirrors, once a frame before the scene. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js`. A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -659,7 +686,7 @@ sound.mute(false); // in the visitor's own click
 sound.update(1 / 60); // each frame
 ```
 
-**Gives back:** The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame.
+**Gives back:** The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Sound: wind, water, a crowd, footsteps, with no recordings
 
@@ -730,7 +757,7 @@ const uniforms = cityUniforms(),
 air.update(); // each frame, after the sky's own
 ```
 
-**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
+**Gives back:** `isDark`: whether cars have their lamps on; `water`: the hour as `createCityRiver`'s `light` takes it, kept up to date in place. **Costs:** a few sums a frame; and a picture of the sky, 512 x 256 points, whenever the sky has changed enough to be seen **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js), [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The light of the sky on everything, without a stall as the hours pass
 
@@ -841,7 +868,7 @@ const uniforms = cityUniforms(),
     material: createCityMaterial(uniforms),
     bounds: quarterBounds(planQuarter({ seed: 7 }).plan),
   });
-river.draw(seconds, 0); // each frame, with the frame's number
+river.draw(seconds); // each frame
 ```
 
 **Gives back:** `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).

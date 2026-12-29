@@ -754,6 +754,8 @@ const heightAt = workedHeights({
 });
 ```
 
+**Shown by:** [istanbul-today/land.js](../../examples/istanbul-today/land.js).
+
 ## Hills that throw their shadow over a wide land when the sun is low
 
 `bakeHorizonAngles` of `geometry/land/horizon-angles.js`. Precomputes 8-azimuth terrain horizon elevation angles (by default out to 740 m) for km-scale low-sun mountain shadows. Pure math/geometry helper safe to run inside Web Workers with zero Three.js dependencies.
