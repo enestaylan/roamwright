@@ -55,7 +55,10 @@ const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]], BARS_DOWNHILL = [[-13,-236
 const ENGINEERING = [-17.2, -416.8],
   SPLITTER = [-4, -405];
 
-/** Whether the closed kerb carries one of the two continuous yellow rings above the library. */
+/**
+ * @param {number[][]} line A closed kerb of the road sheet, in metres.
+ * @returns {boolean} Whether it carries one of the two continuous yellow rings above the library.
+ */
 export const hasPaintedRing = line => polygonArea(line) < 0 && [ENGINEERING, SPLITTER].some(point => insidePolygon(line, ...point));
 const SIDE_STREETS = [
   [[-0.2,-431.9],[3.7,-428.2]],
