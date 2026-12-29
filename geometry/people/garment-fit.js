@@ -7,6 +7,7 @@
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
+import { reachOut } from '../../math/plane/taut-line.js';
 import { armShare, downArm, shares } from './body-build.js';
 import { hasLegs } from './body-form.js';
 import { bodyNet } from './body-net.js';
@@ -267,6 +268,25 @@ function raise({ begin, next }, off, most, rings, close = null) {
   }
 }
 
+// A band crosses the join between the trunk and a skirt, where neither surface alone describes its reach.
+function clearBand(at, { at: height, wide, rim }, thick) {
+  const centre = [0, 0],
+    way = [0, 0];
+  for (let i = 0; i < at.length; i += 3) {
+    const beyond = Math.abs(at[i + 1] - height) - wide / 2,
+      ease = sstep(0.055, 0.016, beyond);
+    if (!ease) continue;
+    const radius = Math.hypot(at[i], at[i + 2]);
+    if (!radius) continue;
+    way[0] = at[i] / radius;
+    way[1] = at[i + 2] / radius;
+    const room = reachOut(rim, centre, way) + thick + EASED;
+    if (radius >= room) continue;
+    at[i] += way[0] * (room - radius) * ease;
+    at[i + 2] += way[1] * (room - radius) * ease;
+  }
+}
+
 // Leads the back of each trouser leg out over the heel of the shoe under it, which stands further back than the ankle: `heel` metres behind the leg's middle.
 function clearHeels(at, base, middle, heel) {
   for (let i = 0; i < at.length; i += 3) {
@@ -331,6 +351,7 @@ function fit(wearer, cut, name, far, over = []) {
     if (!legs) raise(net, wearer.skirts, held.most, far ? RINGS : 1);
     raise(body, body.off, most, far ? RINGS : 1, build.apart ? forearmsOf(wearer) : null);
   }
+  if (wearer.bands) for (const band of wearer.bands) clearBand(at, band, thick);
   return { base, index, edge, homes, at, legs, normal: meshNormals(at, index) };
 }
 

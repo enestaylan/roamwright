@@ -58,9 +58,11 @@ export const GRAVES = Object.freeze({
   count: 230,
   facing: 0.55,
 });
+// The mosques are of fine cut stone, with slim columns under the pointed arches of their porch.
+const CUT_STONE = { stuff: 'stone', courses: { whole: 0 }, parts: { porch: { column: 0.21, pointed: 0.62, pier: 0.4 } } };
 /** Houses of prayer, `[x, z, the way their doors look]` with the words of a domed hall, or of a `gabled` one. The little one by the tower is a guess; the others are known. */
 export const HALLS = Object.freeze([
-  { name: 'The mosque on the steps', at: [40, 48, -1.2], wide: 8.5, porch: 3, tower: 16, wall: 0xb8ac98 },
+  { name: 'The mosque on the steps', at: [40, 48, -1.2], wide: 8.5, porch: 3, tower: 16, wall: 0xb8ac98, ...CUT_STONE },
   {
     name: 'The church of the friars',
     form: 'gabled',
@@ -73,7 +75,7 @@ export const HALLS = Object.freeze([
     wall: 0xb9a98c,
     roof: 0x9a5a42,
   },
-  { name: 'The mosque of the governor', at: [118, 236, 2.4], wide: 13, high: 7, porch: 5, tower: 24, wall: 0xc4b9a6 },
+  { name: 'The mosque of the governor', at: [118, 236, 2.4], wide: 13, high: 7, porch: 5, tower: 24, wall: 0xc4b9a6, ...CUT_STONE },
   { name: 'The baths', at: [-128, 214, 0.2], wide: 12, high: 4.2, drumHigh: 0, lights: 36, ends: 'none' },
   { name: 'The mosque of the harbour', at: [30, 330, 1.9], wide: 11, high: 6.4, porch: 3, tower: 21, wall: 0xbdb19c },
 ]);
@@ -85,12 +87,43 @@ export const FOUNTAINS = Object.freeze([
 
 /** What stands about: `[thing, x, z, the way it faces, its words]`. */
 export const ABOUT = Object.freeze([
-  ['stall', 17, 9, -1.9], ['stall', 19.5, 4.4, -1.7], ['basket', 15.4, 10.6, 0], ['openSack', 17.6, 11.2, 0.4], ['openSack', 18.2, 11.6, 1.2], ['jars', 20.4, 6.8, -1.2],
-  ['barrel', -13.4, -16.4, 0], ['barrel', -12.6, -16.9, 0], ['crate', -14.4, -15.7, 0.3], ['bench', -10.6, -14.6, 0.6], ['brazier', -13.2, -13.4, 0],
+  ['barrel', -13.4, -16.4, 0], ['barrel', -12.6, -16.9, 0], ['crate', -14.4, -15.7, 0.3], ['bench', -10.6, -14.6, 0.6],
   ['woodpile', -21, 9, 1.4], ['choppingBlock', -19.4, 10.6, 0], ['ladder', -20.6, 0.4, 1.4], ['strawBale', -17, -11, 0.5], ['strawBale', -17.6, -9.9, 0.7],
-  ['bundle', -16.2, 3.2, 0.2], ['bundle', -15.6, 4, 1.1], ['ropeCoil', 9, 18.6, 0], ['ropeCoil', 9.8, 18.9, 0], ['netHeap', 10.8, 19.4, 0.4], ['amphora', 21.6, 14.4, 0], ['amphora', 21.9, 14.9, 0],
-  ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
+  ['bundle', -16.2, 3.2, 0.2], ['bundle', -15.6, 4, 1.1], ['ropeCoil', 9, 18.6, 0], ['ropeCoil', 9.8, 18.9, 0], ['netHeap', 10.8, 19.4, 0.4], ['amphora', 21.6, 15.4, 0], ['amphora', 21.9, 15.9, 0],
+  ['clothesline', 31, 17, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['strawBale', 38.4, 11.4, 0.3], ['strawBale', 39.3, 12.2, 1.1], ['trough', 36.6, 11.6, -0.4],
 ]); // prettier-ignore
+
+/** The market by the small gate: along what its stalls stand, what is sold there, and who sells and buys. */
+export const MARKET_PLACE = Object.freeze({
+  lines: [
+    { line: [[19, 3.4], [36, 1], [46, 1.8]], every: 3.3, of: ['fruit', 'spices', 'greens', 'bread', 'fruit', 'corn', 'cloth'] },
+    { line: [[45, 9.4], [36, 8.4], [27, 10.4], [19.5, 14.2]], every: 3.4, of: ['pots', 'fish', 'greens', 'copper', 'fruit', 'cloth', 'spices'] },
+    { line: [[15.4, -8.4], [17.4, 1.4]], every: 3.4, of: ['cloth', 'bread', 'copper'] },
+    { line: [[21, -5.6], [35, -5.4]], every: 3.5, of: ['corn', 'pots', 'greens', 'cloth'] },
+  ],
+  laid: 0.3,
+  seated: 0.5,
+  sellers: ['greek', 'armenian', 'jew of spain', 'townsman', 'greek of the harbour'],
+  buyers: ['woman in the street', 'greek woman', 'townsman', 'greek', 'merchant', 'woman in the street', 'frank'],
+}); // prettier-ignore
+/** What has fallen on its ground, and on the quay's. */
+export const FALLEN = Object.freeze([
+  { thing: 'straw', count: 46, area: [14, -7, 47, 14], words: { bed: false, wide: 1.8, deep: 1.4, long: 0.2, stalks: 70 } },
+  { thing: 'straw', count: 5, area: [35, 9.5, 41, 13], words: { bed: false, wide: 1.5, deep: 1.3, long: 0.26, stalks: 260 } },
+]);
+
+/** Fires in the open: the guard's at the great gate, and on the shore the ones under the pitch, with a watchman's beside each. */
+export const FIRES = Object.freeze([
+  { thing: 'brazier', x: -13.2, z: -13.4 }, { thing: 'brazier', x: 44.6, z: 5.6 },
+  { thing: 'cookfire', x: 21.4, z: 414.6, smoke: 0.6 }, { thing: 'cookfire', x: 5, z: 415.2, smoke: 0.8 }, { thing: 'cookfire', x: -76, z: 419.6, smoke: 0.8 }, { thing: 'cookfire', x: 79, z: 436.6, smoke: 0.8 },
+  { thing: 'brazier', x: -33.4, z: 404.4 }, { thing: 'brazier', x: 95.6, z: 430.6 }, { thing: 'brazier', x: -103.6, z: 414.4 },
+]); // prettier-ignore
+/** The lanterns on poles: along the quay every so many metres, on every stage at least so long, round the market and before the mosque. */
+export const POLES = Object.freeze({
+  every: 15,
+  stages: 15,
+  points: [[17.6, 12, 0.9], [29.6, 6.4, 0], [41, 5.8, 0], [24.6, -3.2, 2.4], [27.6, 45.6, 1.2], [-12.4, 10.4, 2.2], [6.6, 14.6, 0.4], [61.6, 4.6, 1.5]],
+}); // prettier-ignore
 
 /** The lanterns that hang at the doors: at what share of the houses, and how high. A street had no other light. */
 export const LANTERN = Object.freeze({ share: 0.6, up: 2.0, out: 0.4 });
@@ -102,6 +135,7 @@ export const EVENING = Object.freeze({
   duskHor: [0.86, 0.5, 0.3],
   blueZen: [0.09, 0.16, 0.4],
   blueHor: [0.27, 0.28, 0.42],
+  cloudRose: [1, 0.56, 0.36], // amber, not pink
 });
 
 /** What people keep before their houses, a bench oftener than the rest. */
@@ -113,7 +147,7 @@ const CALLED = [[11.4, 0], [11.9, 1], [12.7, 0.2], [13.6, 0], [15.2, 0], [15.7, 
   LANE = [[6.5, 0], [8, 0.8], [12, 0.6], [14, 0.8], [17, 1], [19, 1], [20.2, 0]]; // prettier-ignore
 /** Where people stop and talk, by the hour: `count` of them round `x, z`. */
 export const MEETINGS = Object.freeze([
-  ...[[13.6, 6.8, 3], [14.4, 11.6, 2], [17.4, 13.8, 3], [22.6, 9.8, 2], [11.2, 13.4, 4], [8.6, 8.8, 2]].map(([x, z, count]) => ({ x, z, count, hours: MARKET })),
+  ...[[13.2, 7.4, 3], [14, 13.4, 2], [24, 6.4, 2], [33.4, 4.6, 3], [11.2, 12.6, 4], [8.6, 8.8, 2], [41, 6.6, 2]].map(([x, z, count]) => ({ x, z, count, hours: MARKET })),
   ...[[31.4, 51.2, 4], [29.8, 48.6, 3], [32.6, 54.4, 3], [31.8, 45.4, 2]].map(([x, z, count]) => ({ x, z, count, hours: CALLED })),
   ...[[-2, 18.2, 3], [-13.4, 9.6, 2], [4.6, 17.6, 2], [-2.4, 25.2, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i, hours: 0.6 })),
   ...[[0.6, 79.5, 4], [5.4, 76, 2], [7.4, 66, 3], [62.2, 60, 2], [63, 96, 3]].map(([x, z, count], i) => ({ x, z, count, turn: i * 1.3, hours: LANE })), // at the doors
@@ -126,7 +160,8 @@ export const QUEUES = Object.freeze([
 ]); // prettier-ignore
 /** The open ground about the tower, by the ways people take over it. */
 export const SQUARES = Object.freeze([
-  { line: [[-9, -22], [-13, -8], [-12, 6], [-4, 15], [8, 16], [15, 12], [22, 6], [36, 4], [46, 5]], width: 6 },
+  { line: [[-9, -22], [-13, -8], [-12, 6], [-4, 15], [8, 16]], width: 6 },
+  { line: [[8, 16], [15, 12], [22, 6.8], [36, 4.8], [46, 5.4]], width: 8, surface: 'ruts' }, // the market's, by cartwheels and hoofs
   { line: [[8, 16], [22, 24], [28, 40], [31, 50]], width: 3 },
 ]); // prettier-ignore
 
@@ -151,7 +186,6 @@ export const TRODDEN = Object.freeze({
     { at: [-18, 9], wide: 9, deep: 7, grows: ['plantain', 'dandelion', 'bunchGrass', 'nettle'], count: 60, size: 0.34 },
     { at: [3, -13.5], wide: 26, deep: 5, grows: ['bunchGrass', 'plantain', 'thistle', 'nettle'], count: 90, size: 0.38 },
     { at: [-19, -14], wide: 7, deep: 10, grows: ['nettle', 'bunchGrass', 'yarrow'], count: 60, size: 0.42 },
-    { at: [31, 3], wide: 9, deep: 8, grows: ['bunchGrass', 'thistle', 'dandelion'], count: 50, size: 0.36 },
     { at: [2, 24], wide: 20, deep: 4, grows: ['plantain', 'bunchGrass'], count: 50, size: 0.3 },
   ],
 });
@@ -171,18 +205,17 @@ export const SHORE = Object.freeze({
 
 /** What lies along the shore, waiting for a ship or a porter: every so many metres, between how many from the water, how many places are taken, and of what. */
 export const LANDED = Object.freeze([
-  { every: 6.5, back: [5, 9], taken: 0.62, of: ['casks', 'sacks', 'bales', 'crates', 'jars', 'casks', 'wood', 'kegs'] },
-  { every: 11, back: [16, 16.8], taken: 0.6, of: ['wood', 'baskets', 'casks', 'crates', 'sacks'] },
+  { every: 3.6, back: [4.4, 9], taken: 0.85, of: ['casks', 'sacks', 'bales', 'crates', 'jars', 'casks', 'wood', 'kegs'] },
+  { every: 4.4, back: [15.4, 16.6], taken: 0.8, of: ['wood', 'baskets', 'casks', 'crates', 'sacks'] },
 ]);
 /** What the fishermen and the boatmen have there: a thing, every so many metres, between how many from the water. */
 export const ON_THE_STRAND = Object.freeze([
-  { thing: 'netRack', every: 27, back: [6, 8], taken: 0.7, turns: 0.3 },
+  { thing: 'netRack', every: 21, back: [5, 7], taken: 0.7, turns: 0.3 },
   { thing: 'ropeCoil', every: 9, back: [3.4, 6], taken: 0.6 },
   { thing: 'netHeap', every: 17, back: [3.6, 7], taken: 0.6 },
   { thing: 'handledCrate', every: 13, back: [4, 8], taken: 0.6 },
   { thing: 'basket', every: 10, back: [4, 8.6], taken: 0.6 },
   { thing: 'driftwood', every: 21, back: [2.4, 4], taken: 0.5 },
-  { thing: 'brazier', every: 44, back: [8, 9], taken: 0.8 },
   { thing: 'trough', every: 73, back: [15.8, 16.2], taken: 1, turns: 0.05 },
   { thing: 'bench', every: 38, back: [16, 16.4], taken: 0.8, turns: 0.05 },
 ]);
@@ -192,12 +225,17 @@ export const HERDS = Object.freeze([
   { kind: 'goat', x: -34, z: -92, radius: 16, count: 11, size: 0.8, tones: [0x4a3a2e, 0xb5a68c, 0x2b2623, 0x8a6a4a] },
   { kind: 'sheep', x: 44, z: -128, radius: 26, count: 34, size: 0.85, tones: [0xcfc4ac, 0xbfb299, 0xd8cfba, 0x5a4a3c] },
   { kind: 'sheep', x: -112, z: -176, radius: 30, count: 28, size: 0.85, tones: [0xcfc4ac, 0xc6b99f, 0x4c4036] },
+  { kind: 'pack mule', x: 37.4, z: 13, radius: 1.2, count: 2, size: 0.94, tones: [0x5a4636, 0x3e3128] }, // behind the market
+  { kind: 'pack mule', x: -6, z: 407.6, radius: 1.4, count: 2, size: 0.94, tones: [0x5a4636, 0x6e5a48] }, // and at the gate of the harbour
 ]);
+/** Dogs and cats of nobody's: how many of each go about which point, within how many metres. */
+export const STRAYS = Object.freeze([{ about: [0, 20], reach: 120, dog: 6, cat: 7 }, { about: [10, 412], reach: 120, dog: 7, cat: 3 }]); // prettier-ignore
 /** Birds: what they are, how many, about which point `[x, over the sea, z]`, how far round, how deep, at how many metres a second. */
 export const FLOCKS = Object.freeze([
   { kind: 'pigeon', count: 22, at: [4, 88, -4], reach: 26, deep: 9, pace: 9 },
   { kind: 'gull', count: 12, at: [40, 58, 90], reach: 70, deep: 16, pace: 8 },
   { kind: 'gull', count: 16, at: [30, 22, 540], reach: 110, deep: 14, pace: 8 },
+  { kind: 'gull', count: 18, at: [14, 9, 436], reach: 34, deep: 5, pace: 7 }, // over what the fishermen throw away
 ]);
 
 /** Trodden ways outside the wall. */
@@ -492,7 +530,45 @@ export const OLD_CITY = Object.freeze({
 });
 
 /** Who carries between the landing stages and the gates. */
-export const PORTERS = Object.freeze(['porter', 'young porter', 'porter of the harbour']);
+export const PORTERS = Object.freeze([
+  'porter',
+  'young porter',
+  'porter of the harbour',
+  'porter going back',
+  'young porter',
+  'porter',
+  'porter going back',
+]);
+/** How many go one behind another from each stage. */
+export const IN_A_FILE = 9;
+/** Who goes along the quay from gate to gate: how many, in what, and between which points of its line most of them. */
+export const PASSERS = Object.freeze({ count: 66, most: [12, 23], looks: ['porter', 'merchant', 'greek of the harbour', 'porter going back', 'townsman', 'frank', 'young porter', 'woman in the street', 'captain', 'boy', 'porter of the harbour', 'greek', 'water seller'] }); // prettier-ignore
+/** What somebody has put down on the quay by hand, where one comes out of the harbour's gate: `[thing, x, z, the way it faces, its words]`. */
+export const ON_THE_SHORE = Object.freeze([
+  ['tollTable', 28, 411.6, 0],
+  ['stool', 28, 410.8, 3.1],
+  ['sack', 29.6, 411.8, 0],
+  ['openSack', 26.4, 412, 0],
+  ['bench', 15, 407.9, 0],
+  ['bench', -46, 404.6, 0],
+  ['ladder', -6.1, 413.7, 0.1],
+  ['barrel', 23, 413.4, 0],
+  ['keg', 23.6, 414.2, 0],
+  ['choppingBlock', -11.3, 412.9, 0],
+  ['ropeCoil', -12.9, 413.2, 0],
+  ['barrel', 6.6, 413.6, 0],
+  ['firewood', 22.8, 415.4, 0.6],
+  ['netRack', 35.4, 420.4, 0.5],
+  ['netRack', 38.9, 422.3, 0.6],
+  ['netHeap', 33.6, 418.4, 1],
+  ['netHeap', 36.6, 417.9, 0.2],
+  ['basket', 34.7, 419.2, 0],
+  ['basket', 35.2, 418.7, 0],
+  ['netRack', -52, 413, 0.1],
+  ['netHeap', -50.4, 411.6, 1],
+  ['ladder', -69, 417.8, 0],
+  ['barrel', -74.6, 418.6, 0],
+]);
 /** Who stands about each landing stage: metres to its right and out along it, which way they look from it, who they are and what they do. */
 export const AT_A_STAGE = Object.freeze([
   { aside: -0.3, ahead: -1.6, faces: 0.4, look: 'greek of the harbour', does: 'wait' },
@@ -503,6 +579,17 @@ export const AT_A_STAGE = Object.freeze([
   { aside: 4.2, ahead: -7.3, faces: -0.5, look: 'armenian', does: 'talk' },
 ]);
 
+const at = (does, rows) => rows.map(([x, z, rot, look]) => ({ x, z, rot, look, does }));
+/** Who is at work there: the customs' man and those he taxes, the caulkers at the hulls, the fishermen at their nets, the old men on the bench. */
+export const AT_WORK_THERE = Object.freeze([
+  ...at('sit', [[28, 410.8, 0, 'customs man'], [14.6, 407.95, 0.1, 'greek of the harbour'], [15.4, 407.95, -0.2, 'townsman'], [-46.4, 404.65, 0, 'fisherman']]),
+  ...at('talk', [[27.3, 413, 2.9, 'merchant'], [28.9, 413.1, -2.8, 'frank'], [24.6, 419.4, 0.8, 'captain'], [25.5, 420.2, -2.3, 'armenian']]),
+  ...at('wait', [[30.4, 411.4, -0.5, 'janissary'], [19, 419, 1.2, 'young porter']]),
+  ...at('caulk', [[-12.1, 413.9, 0, 'caulker'], [-8.9, 413.8, 0.1, 'caulker'], [-3.7, 414.1, -0.1, 'caulker'], [-65, 417.9, 0, 'caulker'], [-71.4, 418.2, 0, 'caulker']]),
+  ...at('stir', [[21.4, 413.8, 0, 'porter going back'], [5, 414.4, 0, 'caulker'], [-76, 418.8, 0, 'caulker']]),
+  ...at('mend', [[33.8, 417.7, 0.4, 'fisherman'], [36.8, 417.1, -0.3, 'fisherman'], [-50.6, 410.8, 0.2, 'fisherman'], [-52.2, 411.2, 0.6, 'greek of the harbour']]),
+]); // prettier-ignore
+
 /** The ships: `[kind, x, z, turn]` of those that lie at anchor or at the shore, and the courses of those under way. */
 export const HARBOUR = Object.freeze({
   // prettier-ignore
@@ -511,12 +598,13 @@ export const HARBOUR = Object.freeze({
     ['lateenCoaster', 60, 497, 1.4], ['lateenCoaster', -150, 520, 1.8], ['lateenCoaster', 190, 470, 1.5], ['warGalley', -330, 470, 0.4],
     ['warGalley', -352, 455, 0.4], ['warGalley', -374, 440, 0.4], ['lateenCoaster', -120, 860, 1.5], ['threeMaster', -40, 830, 1.2],
     ['lateenCoaster', 90, 880, 1.7], ['lateenCoaster', -330, 800, 1.6], ['rowingBoat', 10, 470, 0.4], ['rowingBoat', -30, 476, 1.1],
+    ['lateenCoaster', -8.5, 417.4, 1.6, 'ashore'], ['lateenCoaster', -68, 421.4, 1.45, 'ashore'], // under repair
   ],
   // Galata's landing stages, from the west: how far to the east of the tower, how long and how wide, and what is unloaded there
   // prettier-ignore
   stages: [
-    { x: -262, long: 13, wide: 2.4, goods: ['nets', 'baskets'] }, { x: -226, long: 20, wide: 4, goods: ['casks', 'sacks', 'jars'] }, { x: -164, long: 16, wide: 3, goods: ['wood'] }, { x: -108, long: 22, wide: 4.2, goods: ['bales', 'crates', 'casks'] },
-    { x: -62, long: 14, wide: 2.6, goods: ['nets', 'baskets', 'jars'] }, { x: -24, long: 22, wide: 4.4, goods: ['sacks', 'bales', 'casks'] }, { x: 44, long: 15, wide: 2.8, goods: ['jars', 'sacks'] }, { x: 104, long: 24, wide: 4.6, goods: ['casks', 'crates', 'bales'] },
+    { x: -262, long: 13, wide: 2.4, goods: ['nets', 'baskets'] }, { x: -226, long: 20, wide: 4, goods: ['casks', 'sacks', 'jars'] }, { x: -164, long: 16, wide: 3, goods: ['wood'] }, { x: -108, long: 22, wide: 4.2, berth: { ship: 'lateenCoaster', side: 1 }, goods: ['bales', 'crates', 'casks'] },
+    { x: -62, long: 14, wide: 2.6, goods: ['nets', 'baskets', 'jars'] }, { x: -24, long: 22, wide: 4.4, berth: { ship: 'lateenCoaster', side: -1 }, goods: ['sacks', 'bales', 'casks'] }, { x: 44, long: 15, wide: 2.8, goods: ['jars', 'sacks'] }, { x: 104, long: 24, wide: 4.6, berth: { ship: 'lateenCoaster', side: 1 }, goods: ['casks', 'crates', 'bales'] },
     { x: 152, long: 14, wide: 2.6, goods: ['wood', 'nets'] }, { x: 212, long: 18, wide: 3.6, goods: ['kegs', 'sacks', 'crates'] },
   ],
   // Boats and ships beside one another, their bows to the land: along the old city's shore, or Galata's; how far apart, and how far off the edge
@@ -530,12 +618,14 @@ export const HARBOUR = Object.freeze({
     { ship: 'rowingBoat', span: [-340, 320], every: 19, off: 9, isNorth: true },
     { ship: 'lateenCoaster', span: [-200, 300], every: 31, off: 18, isNorth: true },
     { ship: 'threeMaster', span: [-120, 300], every: 84, off: 52, isNorth: true },
-    { ship: 'rowingBoat', span: [-300, 240], every: 12, off: -4.6, isNorth: true, ashore: true, away: 0.2 }, // drawn up on the strand
+    { ship: 'rowingBoat', span: [-300, 240], every: 10, off: -4.2, isNorth: true, ashore: true, away: 0.25 }, // drawn up on the strand
     { ship: 'waterSkiff', span: [-290, 236], every: 27, off: -5, isNorth: true, ashore: true, away: 0.3 },
     { ship: 'warGalley', span: [-900, -420], every: 15, off: 24, isNorth: true }, // the arsenal's, laid up
   ],
   // prettier-ignore
   courses: [
+    { ship: 'waterSkiff', speed: 1.1, line: [[-52, 436], [-6, 433], [26, 436], [62, 455], [84, 470], [40, 478], [-20, 462]], count: 7 }, // along the quay, from ship to stage
+    { ship: 'rowingBoat', speed: 0.8, line: [[-140, 446], [-84, 446], [-40, 440], [10, 446], [30, 462], [-60, 474]], count: 5 },
     { ship: 'warGalley', speed: 2.4, line: [[-420, 560], [0, 690], [420, 640], [760, 700], [420, 760], [-40, 760], [-440, 640]], count: 2 },
     { ship: 'lateenCoaster', speed: 1.7, line: [[-260, 700], [180, 780], [640, 560], [900, 760], [300, 850], [-200, 790]], count: 3 },
     { ship: 'waterSkiff', speed: 1.3, line: [[-20, 480], [-60, 690], [-90, 790], [-40, 790], [0, 700], [20, 485]], count: 13 },

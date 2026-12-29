@@ -97,14 +97,15 @@ function lineRound({ at, normal, body, net, build }, { at: through, tilt, wide, 
  * @param {object} body - The builder of their figure.
  * @param {object} wearer - garment-sew.js's.
  * @param {object} strap - `at` and `tilt` (lineRound), `wide` and `thick` (metres), how far it `stands` off
- *   what it goes round (none), what it lies `upon` (lineRound), `colour`, `tag`, `bones` (default the trunk's).
+ *   what it goes round (none), in how many `turns` it is wound (1: a strap; more: cloth, each turn a little askew and over the last), what it lies `upon` (lineRound), `colour`, `tag`, `bones` (default the trunk's).
  * @param {boolean} far
  * @returns {object[]} Its line, from the front round by the side x > 0.
  */
 function layStrap(body, wearer, strap, far) {
   const line = lineRound(wearer, strap, piecesRound(far));
   if (!line.length) return line;
-  addStrap(body, line, strap);
+  turnOut(line);
+  for (const [turn, its] of turnsOf(line, strap)) addStrap(body, turn, its);
   liftOff(wearer, strap, strap.thick);
   return line;
 }
@@ -119,13 +120,11 @@ function layStrap(body, wearer, strap, far) {
  */
 function addStrap(body, line, strap) {
   const { wide, thick, stands = 0, colour, tag, bones = [ROOT, 1] } = strap,
-    turnedBack = dot(line[0].out, [0, 0, 1]) < 0 ? -1 : 1,
     first = body.count / 3,
     corners = [];
+  turnOut(line);
   body.tv = tag;
-  line.forEach(({ at, out, up, lean }, j) => {
-    const way = out.map(v => v * turnedBack);
-    line[j].out = way;
+  line.forEach(({ at, out: way, up, lean }, j) => {
     PROFILE.forEach(([across, off], n) => {
       const p = at.map((v, k) => v + up[k] * across * wide * 0.5 + way[k] * (stands + off * thick + across * lean)),
         edge = Math.abs(across) > 0.9,
@@ -140,6 +139,29 @@ function addStrap(body, line, strap) {
   body.triangles(first, corners);
   body.tv = 0;
 }
+// Turns the ways out of a line that faces in.
+function turnOut(line) {
+  if (line[0].out[2] < 0) for (const point of line) point.out = point.out.map(v => -v);
+}
+
+// The turns of a cloth wound round somebody, each a strap of its own along the same line: they lie side by side over its breadth, wander up and down as cloth
+// does that is wound by hand, and overlap.
+function turnsOf(line, strap) {
+  const { turns = 1, wide, thick } = strap;
+  if (turns === 1) return [[line, strap]];
+  const each = wide / turns;
+  return Array.from({ length: turns }, (_, turn) => {
+    const wound = line.map(point => {
+      const round = Math.atan2(point.at[0], point.at[2]),
+        askew = (Math.sin(round + turn * 2.4) * 0.3 + Math.sin(round * 2 + turn * 1.3) * 0.14) * each,
+        up = (turn - (turns - 1) / 2) * each * 0.86 + askew,
+        out = point.lean * (up / (wide / 2));
+      return { ...point, at: point.at.map((v, k) => v + point.up[k] * up + point.out[k] * out), lean: point.lean / turns };
+    });
+    return [wound, { ...strap, wide: each * 1.3, thick: thick * (0.75 + 0.25 * Math.sin(turn * 2.1 + 1)) }];
+  });
+}
+
 // What a strap lies on is held off by its thickness more for whatever is put on over it.
 function liftOff({ at, normal, body }, { at: through, tilt, wide }, thick) {
   const up = unit(tilt);
