@@ -2,7 +2,8 @@
  * What the lens rides on (a deck, a cart's bed), for temporal anti-aliasing (`taa.js`): the running picture is looked up where a
  * point stood on the screen a frame ago, and that is worked out from the lens's motion alone, as if everything stood still in the
  * world. A ship that carries the lens stands still on the screen instead, so her ropes and edges were blended with what lay
- * beside them, and broke up and crawled. Points within the carrier's box are carried back by her own motion too.
+ * beside them, and broke up and crawled. Points within the carrier's box are carried back by her own motion too. So it is with a bird that
+ * goes along before the lens: without it the ground behind it shows through its wings.
  *
  * @level part
  * @module
@@ -37,9 +38,9 @@ const volume = (box, frame) => {
 
 /**
  * Follows the object that carries the lens and works out, a frame at a time, the matrices the final pass carries its points by.
- * @returns {{ carry: (object: THREE.Object3D | null) => void, follow: (viewProj: THREE.Matrix4, lastViewProj: THREE.Matrix4) => boolean,
+ * @returns {{ carry: (object: THREE.Object3D | null, room?: THREE.Box3) => void, follow: (viewProj: THREE.Matrix4, lastViewProj: THREE.Matrix4) => boolean,
  *   uniforms: { uCarry: { value: THREE.Matrix4 }, uCarryBox: { value: THREE.Matrix4 }, uCarried: { value: number } } }}
- *   `carry` names the carrier (null: none); `follow`, called once a frame with the lens's matrices of this frame and the last, sets
+ *   `carry` names the carrier (null: none), and the box it stays in along its own axes, where it moves its limbs; measured if not given; `follow`, called once a frame with the lens's matrices of this frame and the last, sets
  *   the uniforms and returns whether the carrier moved since the last frame.
  */
 export function createCarriedHistory() {
@@ -53,13 +54,15 @@ export function createCarriedHistory() {
     last = new THREE.Matrix4(),
     fromScreen = new THREE.Matrix4();
   let carrier = null,
+    given = null,
     frame = null,
     known = false;
 
   // The tightest box: along the carrier's own axes or those of a part turned within it (a hull set askew in its group).
   function measure() {
     carrier.updateWorldMatrix(true, true);
-    frame = null;
+    frame = given && carrier;
+    if (given) return fit(given);
     let least = Infinity;
     const turns = new Set([carrier]);
     carrier.traverseVisible(part => turns.size < 6 && part.geometry && turns.add(part));
@@ -72,15 +75,18 @@ export function createCarriedHistory() {
       box.copy(tried);
     }
     if (!frame) return;
-    const scale = Math.cbrt(Math.abs(frame.matrixWorld.determinant())) || 1;
-    box.expandByScalar(MARGIN / scale).getCenter(middle);
-    box.getSize(half).multiplyScalar(0.5);
+    fit(box.expandByScalar(MARGIN / (Math.cbrt(Math.abs(frame.matrixWorld.determinant())) || 1)));
+  }
+  function fit(room) {
+    room.getCenter(middle);
+    room.getSize(half).multiplyScalar(0.5);
     unitBox.makeScale(half.x, half.y, half.z).setPosition(middle);
   }
 
-  function carry(object) {
+  function carry(object, room = null) {
     if (object === carrier) return;
     carrier = object;
+    given = room;
     frame = null;
     known = false;
     uniforms.uCarried.value = 0;
