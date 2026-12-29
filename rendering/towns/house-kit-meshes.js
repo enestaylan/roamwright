@@ -12,8 +12,9 @@ import { padParts } from '../../geometry/meshes/part-ops.js';
 import { indexParts } from '../../geometry/meshes/index-parts.js';
 import { EXTRA_KEYS, KIT_KEYS } from '../../geometry/builder/house-kit-palette.js';
 import { extraKitParts } from '../../geometry/towns/house-kit-frame.js';
-import { meshWithStones } from '../../geometry/stones/loose-stones.js';
-import { wornParts } from '../../geometry/meshes/worn-parts.js';
+import { meshWithStonesWork } from '../../geometry/stones/loose-stones.js';
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
+import { wornPartsWork } from '../../geometry/meshes/worn-parts.js';
 import { markStill } from '../../geometry/meshes/still-mark.js';
 import { whiteInstanceColor } from '../../geometry/builder/instance-color.js';
 import { createStainMaterial } from '../materials/stain-material.js';
@@ -94,11 +95,11 @@ export function createHouseKitMeshes({
     ownMaterial = k => materials[k];
 
   // One kind's arrays as meshes under `parent`: one, and another for stones among what is built (loose-stones.js); none if it has none.
-  function kindMesh(k, part, parent, materialOf, pad, weld = false) {
+  function* kindMesh(k, part, parent, materialOf, pad, weld = false) {
     if (!part?.position.length) return [];
-    const mesh = meshWithStones(part, materialOf(k) ?? ownMaterial(k), (arrays, material) => {
+    const mesh = yield* meshWithStonesWork(part, materialOf(k) ?? ownMaterial(k), function* (arrays, material) {
       const { sphere } = arrays,
-        held = weld ? indexParts(arrays) : material?.userData?.wornMarks === 'normal' ? wornParts(arrays) : arrays,
+        held = weld ? indexParts(arrays) : material?.userData?.wornMarks === 'normal' ? yield* wornPartsWork(arrays) : arrays,
         one = new THREE.Mesh(geometryOf(pad ? padParts(held) : held, sphere), material);
       one.castShadow = k !== 'glass' && k !== 'trim' && k !== 'stain';
       if (one.castShadow) markStill(one); // put in place once (still-mark.js)
@@ -117,15 +118,15 @@ export function createHouseKitMeshes({
     const partsOf = k => kit[k].parts(true, pad),
       parts = [...KIT_KEYS.map(partsOf), ...extraKitParts(kit, partsOf)];
     for (const k of MESH_KEYS) kit[k]?.release();
-    return MESH_KEYS.flatMap((k, kind) => kindMesh(k, parts[kind], parent, materialOf, pad, weld));
+    return MESH_KEYS.flatMap((k, kind) => atOnce(kindMesh(k, parts[kind], parent, materialOf, pad, weld)));
   }
-  // Same meshes as kitStatic, building and releasing one kit kind per breathe() so large sets do not hold a live frame.
+  // Same meshes as kitStatic, yielding within large kinds as well as between them so large sets do not hold a live frame.
   async function kitStaticPaced(kit, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
     const out = [];
     for (const k of MESH_KEYS.filter(key => KIT_KEYS.includes(key) || kit[key]?.count)) {
       const part = kit[k].parts(true, pad);
       kit[k].release();
-      const meshes = kindMesh(k, part, parent, materialOf, pad);
+      const meshes = await inBreaths(kindMesh(k, part, parent, materialOf, pad), breathe);
       if (!meshes.length) continue;
       out.push(...meshes);
       await breathe();
@@ -134,12 +135,12 @@ export function createHouseKitMeshes({
   }
   // A kit's arrays (GB.parts, a kind to each of KIT_KEYS, then what there is of EXTRA_KEYS) as meshes, one to a kind that has any.
   const kitMeshes = (parts, parent, materialOf = ownMaterial, pad = padded) =>
-    MESH_KEYS.flatMap((k, kind) => kindMesh(k, parts[kind], parent, materialOf, pad));
-  // Same meshes as kitMeshes, yielding via breathe() after each non-empty kit kind so large pooled sets never hold a live frame.
+    MESH_KEYS.flatMap((k, kind) => atOnce(kindMesh(k, parts[kind], parent, materialOf, pad)));
+  // Same meshes as kitMeshes, yielding via breathe() during edge work and after each non-empty kit kind so large pooled sets never hold a live frame.
   async function kitMeshesPaced(parts, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
     const out = [];
     for (let kind = 0; kind < MESH_KEYS.length; kind++) {
-      const meshes = kindMesh(MESH_KEYS[kind], parts[kind], parent, materialOf, pad);
+      const meshes = await inBreaths(kindMesh(MESH_KEYS[kind], parts[kind], parent, materialOf, pad), breathe);
       if (!meshes.length) continue;
       out.push(...meshes);
       await breathe();

@@ -14,6 +14,7 @@
  * @level matter
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 
 /** What a corner says of the two sides of its face that end there, added together: its foot or head is an edge, or its left or right one is. */
 export const LEVEL_SIDE = 1,
@@ -42,7 +43,18 @@ const FROM = [0, 2, 0, 1],
  * @param {(face: number) => boolean} [options.takes] Which faces have edges to wear, all if not said.
  * @returns {Uint8Array} One number for each corner.
  */
-export function wornSides(position, faces = position.length / 12, { sharp = 55, normal, takes = () => true } = {}) {
+export function wornSides(position, faces, options) {
+  return atOnce(wornSidesWork(position, faces, options));
+}
+
+/**
+ * Match sides across the entire mesh even when a frame is drawn between two groups of faces.
+ * @param {ArrayLike<number>} position Three coordinates per corner.
+ * @param {number} [faces] Number of four-cornered faces.
+ * @param {Parameters<typeof wornSides>[2]} [options] Edge rules as for {@link wornSides}.
+ * @returns {Generator<void, Uint8Array>} Work returning the corner marks.
+ */
+export function* wornSidesWork(position, faces = position.length / 12, { sharp = 55, normal, takes = () => true } = {}) {
   const marks = new Uint8Array(faces * 4),
     way = new Float32Array(faces * 3),
     middle = new Float32Array(faces * 3),
@@ -60,6 +72,7 @@ export function wornSides(position, faces = position.length / 12, { sharp = 55, 
     corner = new Float64Array(12),
     heading = new Float64Array(3);
   for (let face = 0; face < faces; face++) {
+    if (face && face % 512 === 0) yield;
     if (!takes(face)) continue;
     for (let k = 0; k < 12; k += 3) {
       corner[k] = position[face * 12 + k] - X;
@@ -143,6 +156,7 @@ export function wornSides(position, faces = position.length / 12, { sharp = 55, 
     },
     line = [];
   for (let slot = 0; slot < slots; slot++) {
+    if (slot && slot % 4096 === 0) yield;
     if (!lines[slot] || !next[lines[slot] - 1]) continue; // nobody lies on it, or one alone
     line.length = 0;
     for (let at = lines[slot]; at; at = next[at - 1]) line.push(at - 1);

@@ -14,7 +14,8 @@
  */
 
 import * as THREE from 'three';
-import { wornParts } from '../meshes/worn-parts.js';
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
+import { wornPartsWork } from '../meshes/worn-parts.js';
 import { stillMesh } from '../meshes/still-mesh.js';
 import { box, TRS } from './primitives.js';
 import { clipSculpt } from './clip-sculpt.js';
@@ -22,7 +23,7 @@ import { cornersWithin, partsOf } from './filled-parts.js';
 import { letGo, roomier } from '../../math/numbers/array-room.js';
 import { flattenInPlace } from '../meshes/part-ops.js';
 import { geometryOf, nonIndexedOf } from '../meshes/geometry-view.js';
-import { meshWithStones } from '../stones/loose-stones.js';
+import { meshWithStonesWork } from '../stones/loose-stones.js';
 import { MASS_KIND, stoneFamily, stoneIndexAt } from '../stones/stone-family.js';
 
 const _n3 = new THREE.Matrix3(),
@@ -485,17 +486,24 @@ class GeometryBuilder {
    * their own under that one where the material has rock beside it (`drawStonesWith`, geometry/stones/loose-stones.js). Where the material wears edges, its
    * corners say which are edges (`wornParts`).
    * @param {THREE.Material} material What it is drawn with.
+   * @param {THREE.Object3D} [parent] Where to put the finished mesh.
    * @param {boolean} [shadow=true] Whether it casts a shadow.
    * @param {object} [options] As `stillMesh`'s.
+   * @param {() => Promise<unknown>} [options.breathe] Check the frame budget during edge work on a large mesh.
+   * @returns {THREE.Mesh | Promise<THREE.Mesh>} The mesh, promised when given a breather.
    */
   mesh(material, parent, shadow = true, options) {
     const parts = this.parts(!this.wide);
     this.release();
-    const mesh = meshWithStones(parts, material, (arrays, drawnWith) =>
-      stillMesh(geometryOf(drawnWith?.userData?.wornMarks === 'normal' ? wornParts(arrays) : arrays), drawnWith, shadow, options),
-    );
-    if (parent) parent.add(mesh);
-    return mesh;
+    function* build() {
+      const mesh = yield* meshWithStonesWork(parts, material, function* (arrays, drawnWith) {
+        const held = drawnWith?.userData?.wornMarks === 'normal' ? yield* wornPartsWork(arrays) : arrays;
+        return stillMesh(geometryOf(held), drawnWith, shadow, options);
+      });
+      if (parent) parent.add(mesh);
+      return mesh;
+    }
+    return options?.breathe ? inBreaths(build(), options.breathe) : atOnce(build());
   }
 }
 

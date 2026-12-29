@@ -23,5 +23,5 @@ export { NOWHERE, boxDistance, roundedOutline, within } from './panel-outlines.j
 export { beyondStrips, straightCuts } from './straight-cuts.js';
 export { joinGeometries } from './joined-geometry.js';
 export { sidesFor } from './round-sides.js';
-export { wornParts, wornQuads } from './worn-parts.js';
+export { wornParts, wornPartsWork, wornQuads } from './worn-parts.js';
 export { LEVEL_SIDE, UPRIGHT_SIDE, wornSides } from './worn-sides.js';

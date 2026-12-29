@@ -5,6 +5,8 @@
  * @module
  */
 
+import { atOnce } from '../../runtime/frames/in-steps.js';
+
 // A pair of triangles with the same attributes along its shared edge only needs
 // four vertices. All such pairs can use the same index buffer on the card.
 const FACE_INDICES = [0, 1, 2, 1, 3, 2];
@@ -45,7 +47,17 @@ export function fillQuadIndices(target, from, count) {
  * @param {string[]} [apart] - Attributes that may differ where two triangles meet, as a corner's own number: the first triangle's are kept there.
  * @returns {object} New arrays of the same types, four vertices for each pair or lone triangle.
  */
-export function quadParts(parts, apart = []) {
+export function quadParts(parts, apart) {
+  return atOnce(quadPartsWork(parts, apart));
+}
+
+/**
+ * Pack the same faces as {@link quadParts}, pausing between runs of faces while looking for pairs and writing attributes.
+ * @param {object} parts Complete triangle attributes.
+ * @param {string[]} [apart] Names left out of the comparison.
+ * @returns {Generator<void, object>} Work returning the packed arrays.
+ */
+export function* quadPartsWork(parts, apart = []) {
   const vertices = parts.position.length / 3;
   if (parts.index || vertices % 3 !== 0) throw new TypeError('Expected a non-indexed triangle list');
   if (!vertices) return parts;
@@ -78,6 +90,7 @@ export function quadParts(parts, apart = []) {
       }
     }
     matches[faceCount++] = match;
+    if (faceCount % 1024 === 0) yield;
     source += match ? 6 : 3;
   }
   const packed = {};
@@ -86,6 +99,7 @@ export function quadParts(parts, apart = []) {
     let source = 0,
       write = 0;
     for (let face = 0; face < faceCount; face++) {
+      if (face && face % 4096 === 0) yield;
       const match = matches[face],
         firstRotation = match ? Math.floor((match - 1) / 3) : 0,
         secondShared = match ? (match - 1) % 3 : 0;
