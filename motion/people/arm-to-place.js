@@ -54,15 +54,22 @@ const BOUNDS = [
     [-1.3, 1.3],
     [0.02, 1.5],
     [-2.65, -0.05],
-    [-0.9, 0.9],
+    [-0.9, 0.9], // (unless `reachTo` is told another)
     [-1.4, 1.4],
     [-0.6, 0.6],
   ],
+  WRIST = 4, // which of them is the wrist's bend
   ROUNDS = 60,
   STEP = 1e-4,
   WEIGHTS = { place: 12, along: 1, palm: 0.6 };
 
-function turn([x, y, z]) {
+/**
+ * A bone's own axes as its turns about x, y and z set them, in the order XYZ.
+ *
+ * @param {number[]} turns Radians.
+ * @returns {number[][]} Its x, y and z, each a unit vector in the frame it hangs in.
+ */
+export function turn([x, y, z]) {
   const [cx, sx, cy, sy, cz, sz] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
   return [
     [cy * cz, cx * sz + sx * sy * cz, sx * sz - cx * sy * cz],
@@ -104,10 +111,11 @@ export function handOf([armX, armY, armZ, bend, wristX, twist = 0, palm = 0], si
  * @param {number[]} [goal.out] Which way the back of the hand looks.
  * @param {number} [goal.thick] Half its thickness, metres.
  * @param {number} [goal.ease=0.05] How strongly the arm is kept to the row it begins from, against the rest.
+ * @param {number} [goal.wrist=0.9] How far the wrist bends at the most, radians: further where the body's weight is on the hand.
  * @param {number[]} from The row it begins from, near which it stays.
  * @returns {number[]} The row.
  */
-export function reachTo({ side, breadth, at, along = null, out = null, thick, ease = 0.05 }, from) {
+export function reachTo({ side, breadth, at, along = null, out = null, thick, ease = 0.05, wrist = 0.9 }, from) {
   const grip = gripOf(thick);
   let row = from.slice();
   const missed = now => {
@@ -127,7 +135,7 @@ export function reachTo({ side, breadth, at, along = null, out = null, thick, ea
       right = slopes.map(a => -a.reduce((s, v, i) => s + v * now[i], 0));
     normal.forEach((line, k) => (line[k] += damp));
     const by = solved(normal, right),
-      next = row.map((v, k) => clamp(v + by[k], ...BOUNDS[k])),
+      next = row.map((v, k) => (k === WRIST ? clamp(v + by[k], -wrist, wrist) : clamp(v + by[k], ...BOUNDS[k]))),
       there = missed(next),
       left = there.reduce((s, v) => s + v * v, 0);
     if (left < sum) {

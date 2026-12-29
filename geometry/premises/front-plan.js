@@ -28,7 +28,7 @@
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
  * @property {number} [bar=0.05] The breadth of the bars. @property {number} [frame=0x4a4642] Their colour.
- * @property {string} [room='office'] What a window shows from afar (`ROOM`).
+ * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`.
  * @property {{ surface?: string, colour: number }} [under] A panel under it, down to the floor or to the window below.
  * @property {{ surface?: string, colour: number }} [over] And one over it.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
@@ -41,7 +41,7 @@ export const FRONT_DEFAULTS = Object.freeze({
   thick: 0.35,
   windows: Object.freeze({
     ...{ every: 3, width: 1.2, group: 1, gap: 0.3, sill: 0.9, head: 2.4, span: 1, band: false },
-    ...{ sunk: 0.18, bar: 0.05, frame: 0x4a4642, room: 'office' },
+    ...{ sunk: 0.18, bar: 0.05, frame: 0x4a4642 },
     panes: Object.freeze([2, 1]),
   }),
 });

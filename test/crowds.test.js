@@ -52,7 +52,7 @@ const buildFig = (look, seed, _near, bodies) => {
 };
 
 test('crowd dress, welding, look builder, and far impostors produce valid indexed crowd geometry', () => {
-  assert.equal(CROWD_BONES, 17);
+  assert.equal(CROWD_BONES, 18);
   assert.ok(FIREWOOD.r > 0 && FIREWOOD.half > 0);
 
   for (const name of Object.keys(CROWD_GEAR))

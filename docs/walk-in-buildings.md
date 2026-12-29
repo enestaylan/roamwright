@@ -53,6 +53,48 @@ await createWorld({
 
 `examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
 
+### Whoever is in it
+
+`peopleIndoors` (`motion/towns/people-indoors.js`) puts people into its rooms from rows of data. It finds the chairs, benches and stools the rooms are furnished with by themselves, and the ways from door to door, up to the stairs; `createPlacePeople` sends people along them, who sit down to write, read, type, eat or talk, by the hours each row is told, and leave again. One storey after another: ask only for those that are seen.
+
+```js
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { peopleIndoors } from 'roamwright/motion/towns/people-indoors.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const plan = {
+  name: 'School',
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { cut: 'z', at: [9], parts: [
+    { name: 'class', use: 'classroom', doors: [{ to: 'corridor', along: 0.2 }] },
+    { name: 'corridor', doors: [{ at: [0, 10.5], wide: 1.4 }, { at: [18, 10.5], wide: 1.4 }] },
+  ] } }], // prettier-ignore
+};
+const rows = [
+  { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [10.3, 1], [10.4, 0]] }, // prettier-ignore
+  { does: 'pass', many: 12 }, // along the corridor
+];
+const people = {
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'cool', looks: STUDENT_LOOKS }) }),
+  movers: () => peopleIndoors(readBuilding(plan), rows).map(options => createPlacePeople(options)),
+};
+```
+
+| Word      | What it is                                                                                                                                | If left out           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `storey`  | the storey, 0 the ground floor                                                                                                            | 0                     |
+| `room`    | the room's name in the plan                                                                                                               | needed but for `pass` |
+| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass` | needed                |
+| `share`   | the share of the seats that is taken; or `many`, how many people                                                                          | 0.5                   |
+| `minutes` | how long one stays, `[from, to]`                                                                                                          | that of `does`        |
+| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                        | always                |
+| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
+
+`premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
+
 ## Closed houses
 
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. A house gets its rooms later by moving its plan from one list to the other.
@@ -88,17 +130,17 @@ const plan = {
 
 ## The whole
 
-| Word              | What it is                                                                                                                                                                      | If not said                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| `name`            | on the map and when it is looked at                                                                                                                                             | needed                           |
-| `at`, `y`, `turn` | where the plan's `[0, 0]` stands in the world, the height of its ground floor there, how far it is turned (radians about the upright, as every `yaw`)                           | `[0, 0]`, 0, 0                   |
-| `outline`         | the outer face of its walls, `[[x, z], ...]`; a round end is a row of points                                                                                                    | needed                           |
-| `cellars`         | how many of its storeys lie under the ground floor                                                                                                                              | 0                                |
-| `storeys`         | from the lowest up, below                                                                                                                                                       | needed                           |
-| `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                 | rendered wall, windows every 3 m |
-| `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                      | `[]`                             |
-| `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones | flat, behind the front's parapet |
-| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`; `rail: { high, colour, hand, filled: true }` is a closed balcony                    | below                            |
+| Word              | What it is                                                                                                                                                                                                                    | If not said                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `name`            | on the map and when it is looked at                                                                                                                                                                                           | needed                           |
+| `at`, `y`, `turn` | where the plan's `[0, 0]` stands in the world, the height of its ground floor there, how far it is turned (radians about the upright, as every `yaw`)                                                                         | `[0, 0]`, 0, 0                   |
+| `outline`         | the outer face of its walls, `[[x, z], ...]`; a round end is a row of points                                                                                                                                                  | needed                           |
+| `cellars`         | how many of its storeys lie under the ground floor                                                                                                                                                                            | 0                                |
+| `storeys`         | from the lowest up, below                                                                                                                                                                                                     | needed                           |
+| `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                                                               | rendered wall, windows every 3 m |
+| `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                                                                    | `[]`                             |
+| `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones                                               | flat, behind the front's parapet |
+| `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`; `rail: { high, colour, hand, filled: true }` is a closed balcony, `glass: true` in place of `filled` puts panes between its posts | below                            |
 
 ## A storey
 
@@ -127,7 +169,7 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 | `sides`      | how it is parted from a neighbour where that is no wall: `{ hall: 'open', lab: 'glass' }`. `'open'` leaves the wall out (and puts a rail where one would fall), `'glass'` is a glazed wall, `{ arches: { across: 3, tiers: [{ foot: 0, high: 2.9, wide: 2.6 }] } }` a wall one goes and sees through between its piers, with the words of `piercedWall`. Told once, by either                                                                                                 |
 | `over`       | `'hall'`: it is the upper part of the room of that name in the storey below, and has no floor. A gallery round it says `sides: { hall: 'open' }`                                                                                                                                                                                                                                                                                                                              |
 | `sky: true`  | a court or a roof terrace: open above, its walls are outer walls with the front's windows; a neighbour's `sides` towards it may say `'glass'` or `'open'`. **A court through several storeys** is told in each: `{ name: 'court', sky: true, floor, things }` in the lowest, `{ name: 'court', sky: true, over: 'court' }` in every one above; there an `'open'` side has a parapet of one metre. Where a court touches the building's outline it is a yard, open to the land |
-| `floor`      | `{ surface, colour, wear }`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `floor`      | `{ surface, colour, wear, stripes: { colour, wide: [0.9, 0.45], along: 'x' } }`: `stripes` lays every other band of another stuff, `wide` of the floor's own and of that                                                                                                                                                                                                                                                                                                      |
 | `wall`       | `{ surface, colour, wear, dado: { high, surface, colour } }`; `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                                                                                                                                                                                                                                      |
 | `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                      |
 | `rooflights` | `[[x, z, wide, deep], ...]`, glass let into the flat roof over a room of any storey that has none above it there: ceiling and roof are cut, the shaft is lined and the day falls in. Or `{ at: [...], high: 0.25, frame: 0.1, colour, lining, glass }`: how far it stands out of the roof, its frame, and the colours of the frame, the shaft and the glass as it looks from afar                                                                                             |
@@ -209,7 +251,7 @@ What stands outside a house and belongs to it is `around`, told to `createWalkIn
 | `flights`    | steps, as `layFlight` takes them: `{ from, to, y0, y1, width, steps, landings, cheeks, rail, surface, colour }`. `y0` is the level the land gets at `from`; the land is level from its top to the door. `widthTo` lets one spread; `round: [x, z], from, to, spread` (metres from the middle at its head and its foot, radians to each side) bends the steps round a middle                                                  |
 | `parasols`   | `{ places: [[x, z, turn], ...], y, reach, sides, height, rise, colours, pole }`: large ones over the tables before a café, as `buildParasol` makes them; `colours` go round by panels; one walks against the pole                                                                                                                                                                                                            |
 | `ramps`      | `{ from, to, y0, y1, width, rail, wall: { high, surface, colour }, surface, colour }`: as a flight without steps. `width`, as in a flight, not `wide`                                                                                                                                                                                                                                                                        |
-| `aprons`     | level paving before a door: `{ outline, y, surface, colour, wear }`; the ground lies at `y` there                                                                                                                                                                                                                                                                                                                            |
+| `aprons`     | level paving before a door: `{ outline, y, surface, colour, wear, edge: { width, surface, colour } }`; the ground lies at `y` there                                                                                                                                                                                                                                                                                          |
 | `porches`    | a level roof on piers: `{ outline, under, thick, surface, colour, piers: { places: [[x, z], ...], size: [wide, deep], round, surface, colour }, y }`; `under` is how high its underside is over `y`, the level its piers stand on (0)                                                                                                                                                                                        |
 | `decks`      | a level way one walks over, free of the ground: `{ outline, y, thick, surface, colour, rail: { colour }, parapet: { high, surface, colour }, open: [[x, z], ...] }`; the edge nearest to each point of `open` has no rail                                                                                                                                                                                                    |
 | `areaways`   | a narrow court dug down along the house, before a door or windows that lie under the street: `{ outline, y, top, open: [[x, z], ...], thick: 0.24, rise: 0.12, surface, colour, wear, rail: { colour }, floor: { surface, colour } }`. `y` is its floor, `top` the land's height at its walls; the side nearest to each point of `open` has no wall, for steps to lead down there; the land beside it stays as high as it is |
@@ -246,7 +288,7 @@ const { areas, flights, grades } = groundAround(plan, around),
 
 ## What it is not
 
-- Lifts that ride, signs beside doors, rails of glass and roof lights in a pitched roof are not there yet.
+- Lifts that ride, signs beside doors and roof lights in a pitched roof are not there yet.
 - A `use` or a `thing` the engine does not have by that name is refused by name when its room is built; so is a word that a thing does not know.
 - Two buildings wall to wall, or joined by a bridge, are two plans, each with a door in the same place; one of the two says `kind: 'open'`.
 - Wings that stand at different angles are one outline with slanting cuts, or two plans side by side.
