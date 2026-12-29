@@ -61,7 +61,7 @@ export const HALL_SHAPES = {
     barsBy: 'pot.inside',
     recipe: {
       pot: { part: vessel, outline: POT, high: 0.36, thick: 0.02, full: 0.86, color: 0x8a5a44, drink: 0x33281e, wear: 0.12 },
-      plant: { part: archingLeaves, on: 'pot.inside', wide: 0.85, high: 1.35, leaves: 34, stalk: 0.35, broad: 0.42, leaf: [0x23402a, 0x2b4a30, 0x35502f], stem: 0x4a3a2a, foot: 0.03 }, // prettier-ignore
+      plant: { part: archingLeaves, on: 'pot.inside', wide: 0.8, high: 1.35, leaves: 26, stalk: 0.14, broad: 0.23, trunk: 0.8, bows: 0.7, leaf: [0x23402a, 0x2b4a30, 0x35502f], stem: 0x4a3a2a, foot: 0.03 }, // prettier-ignore
     },
   },
   // stiff blades, straight from the earth
@@ -72,7 +72,7 @@ export const HALL_SHAPES = {
     barsBy: 'pot.inside',
     recipe: {
       pot: { part: vessel, outline: POT, high: 0.3, thick: 0.016, full: 0.86, color: 0xd9d6cd, drink: 0x33281e, wear: 0.08 },
-      plant: { part: archingLeaves, on: 'pot.inside', wide: 0.4, high: 0.8, leaves: 16, stalk: 0, broad: 0.045, leaf: [0x4f6b45, 0x6d8455, 0x3c5a3e], foot: 0.06 }, // prettier-ignore
+      plant: { part: archingLeaves, on: 'pot.inside', wide: 0.3, high: 0.8, leaves: 16, stalk: 0, broad: 0.05, bows: 0, leaf: [0x4f6b45, 0x6d8455, 0x3c5a3e], foot: 0.06 }, // prettier-ignore
     },
   },
   // many narrow leaves on long stalks that bow out

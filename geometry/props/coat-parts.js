@@ -113,17 +113,17 @@ export const coatOver = definePart(
       all = before + long,
       // up before the back, over its rounded top, and straight down behind it
       place = (u, v) => {
-        const s = v * all - before, // metres past the top
+        const past = v * all - before, // metres beyond the top
           out = u * 2 - 1,
-          fallen = Math.max(0, s / long),
+          fallen = Math.max(0, past / long),
           x = (out / 2) * broad * (0.9 + 0.12 * Math.min(1, fallen * 4) - 0.05 * Math.sin(fallen * Math.PI)) + askew, // shoulders, waist, hem
-          deepens = Math.min(1, Math.abs(s) / 0.3),
+          deepens = Math.min(1, Math.abs(past) / 0.3),
           wave = folds * (Math.sin(u * 9 + first + fallen) + 0.45 * Math.sin(u * 17 + second)) * deepens,
-          round = 0.02 * Math.cos(Math.min(1, Math.abs(s) / 0.05) * (Math.PI / 2)), // it lies over the top and does not break there
-          drop = Math.abs(s) * (1 + 0.02 * Math.sin(u * 7 + second)) + 0.055 * out * out * Math.min(1, 0.4 + Math.abs(s) / 0.1); // the shoulders sag at its sides
-        return s < 0
+          round = 0.02 * Math.cos(Math.min(1, Math.abs(past) / 0.05) * (Math.PI / 2)), // it lies over the top and does not break there
+          drop = Math.abs(past) * (1 + 0.02 * Math.sin(u * 7 + second)) + 0.055 * out * out * Math.min(1, 0.4 + Math.abs(past) / 0.1); // the shoulders sag at its sides
+        return past < 0
           ? [x, up + round - drop, -behind + 0.022 + drop * Math.sin(lean) + wave * 0.3]
-          : [x, up + round - drop, -behind - 0.022 - 0.03 * Math.min(1, s / 0.2) - 0.02 * (1 - out * out) * deepens - wave * 0.6];
+          : [x, up + round - drop, -behind - 0.022 - 0.03 * Math.min(1, past / 0.2) - 0.02 * (1 - out * out) * deepens - wave * 0.6];
       },
       many = [16, 8, 3][detail],
       tone = (u, v) => 0.94 + 0.07 * Math.sin(u * 9 + first) * v;

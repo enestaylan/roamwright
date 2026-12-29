@@ -666,7 +666,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A cabin, a hold or an oar deck that one can go down into, under the decks of a ship
 
@@ -2163,6 +2163,21 @@ raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: t
 
 **Gives back:** The stretches between the aisles and the ways themselves, `from` and `to` as shares of half the breadth; `place` the point at a depth and a share.
 
+## A floor with walls that carries whoever stands on it up and down
+
+`liftedField` of `motion/solids/lifted-field.js`. A field of solids that goes up and down as one: the cabin of a lift, the platform of a stage. What stands on it is borne at its height now.
+
+```js
+import { liftedField } from 'roamwright/motion/solids/lifted-field.js';
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+
+const floor = createPrismField([{ points: [[0, 0], [0, 2], [2, 2], [2, 0]], y0: -0.1, y1: 0, floor: true }]),
+  cabin = liftedField(floor, { up: () => 3.2, low: 0, high: 7.2 });
+console.log(cabin.ground(1, 1, 5)); // 3.2
+```
+
+**Gives back:** For `spaces.addOverhead` and `spaces.solids.add`.
+
 ## A folding stool or chair, or cloth slung between two rails
 
 `crossedLegs` of `geometry/props/folding-parts.js`. What folding seats are joined from: two pairs of legs that cross on a pin, and the cloth slung between their rails. A stool takes the legs and a seat, a chair has them run on into a back.
@@ -3225,6 +3240,38 @@ import { plankTop } from 'roamwright/geometry/props/plank-top.js';
 plankTop(new GeometryBuilder(), { wide: 1.2, deep: 0.8, thick: 0.03, planks: 5, ends: true }); // the lid of a crate
 ```
 
+## A lift called by whoever comes to it, on a phone as with keys, and told its storey by a look at the button
+
+`createLiftCallers` of `motion/rooms/lift-callers.js`. Who calls a lift, and where to, with no key to press: whoever comes to its doors or waits before them calls it, and one within chooses a storey by looking at its button. Pure: no meshes, no world.
+
+```js
+import { createLiftCallers } from 'roamwright/motion/rooms/lift-callers.js';
+import { createLiftRun } from 'roamwright/motion/rooms/lift-run.js';
+
+const stops = [0, 3.6],
+  run = createLiftRun({ stops }),
+  callers = createLiftCallers({ run, stops, wide: 1.4, deep: 1.4, front: 0.95, door: 0.9 });
+callers.step(1 / 60, [{ off: 0, out: 2, up: 3.6, comes: 1.2 }]); // somebody walks towards its door on the upper floor
+console.log(run.calls.has(1)); // true
+```
+
+**Gives back:** `step` takes each of the people about as `off` and `out`, metres across from the cabin's middle and out from it through its door, `up`, the height of their feet, and `comes`, metres a second towards it; and the `gaze` of one within as a ray in the same frame, from the cabin's floor. `gazed` is the button looked at now, `share` how much of the time it takes has gone.
+
+## A lift that comes when it is called and carries whoever stands in it
+
+`createLiftRun` of `motion/rooms/lift-run.js`. How a lift runs: it comes where it is called, draws its doors apart, waits, shuts them behind whoever went in and carries them on, to the storey they choose, or from one to the next if they choose none. Pure: no meshes, no world.
+
+```js
+import { createLiftRun } from 'roamwright/motion/rooms/lift-run.js';
+
+const lift = createLiftRun({ stops: [0, 3.6, 7.2] }); // metres
+lift.call(2);
+for (let i = 0; i < 1200; i++) lift.step(1 / 60);
+console.log(lift.y); // 7.2
+```
+
+**Gives back:** `y` is the height of its floor now, `open` the share its doors stand apart, 0 to 1, and `at` the stop it stands at or left last; `goal` is the one it goes to. `call` has it come to a stop, or go to it for one who `isAboard`. `step` is told whether somebody is `aboard` and whether somebody stands in the doors, and says whether anything moved.
+
 ## A light in the sky over the horizon, to one side of the world
 
 `createLightCurtain` of `rendering/sky/light-curtain.js`. A light that stands over the horizon and flickers in curtains, brightest at its foot, with a bolt in it now and then: a storm that is not of this world, or the lights of the far north.
@@ -4065,6 +4112,7 @@ import { archingLeaves, hangingStems } from 'roamwright/geometry/props/house-pla
 const green = new GeometryBuilder();
 archingLeaves(green, { high: 1.6, leaves: 26 }); // a tall one with broad leaves on stalks
 archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blades from the ground, as a spider plant has
+archingLeaves(green, { high: 1.4, leaves: 26, stalk: 0.14, broad: 0.23, trunk: 0.8 }); // one over another up a stem, as a rubber plant's
 hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
 ```
 
@@ -9409,6 +9457,20 @@ const ice = new GB();
 const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 } })].flat(); // a ridge at a time: a frame may be drawn between
 ```
 
+## The cabin of a lift and its plate of buttons
+
+`buttonPlate` of `geometry/props/lift-parts.js`. What a lift is made from: the cabin with its lamp, its rail, its looking-glass and its floor, and the plate of buttons that stands in it and beside its doors. Its doors are `hungLeaf` (`hung-doors.js`), its own and those of each landing.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buttonPlate, liftCabin } from 'roamwright/geometry/props/lift-parts.js';
+
+const into = new GeometryBuilder(),
+  { plate } = liftCabin(into, { wide: 1.4, deep: 1.5, walls: 'wood' });
+const { buttons } = buttonPlate(into, { at: plate.at, names: ['-1', '0', '1', '2'] }); // the middle of each, for whoever presses it
+console.log(buttons.length); // 4
+```
+
 ## The campfires of an army or a crowd, seen from far off
 
 `distantFires` of `geometry/props/distant-fires.js`. The fires of a great camp seen from far off: a small flame each, hundreds of them in one mesh, laid on the ground where people sit. They are only what is seen of a fire from hundreds of metres away: one that is come near to is a `cookfire` with its effects and light (docs/make-a-thing.md). Worker-safe.
@@ -9521,7 +9583,7 @@ const building = readBuilding({
   { still, moving } = hangDoor(building.doors[0], building);
 ```
 
-**Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world.
+**Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world; `plate`, of a lift's door, the joints of the plate it is called by.
 
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 

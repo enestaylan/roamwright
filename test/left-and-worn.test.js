@@ -49,6 +49,24 @@ test('nothing higher than a sill is set before a window by the use of a room', (
   assert.deepEqual(stood({ low }), ['tubeTable']);
 });
 
+test('what is too tall for a window goes to the next wall of its list, and is told as tall as it is built', () => {
+  const low = [{ x: 0, z: -2.3, hx: 3, hz: 0.6, under: 1.1 }],
+    [{ thing, x, yaw }] = furnishRoom(bare(), [{ thing: 'fumeCupboard', against: ['back', 'right'], along: 0.5 }], { wide: 6, deep: 5, low }).placed; // prettier-ignore
+  assert.equal(thing, 'fumeCupboard');
+  assert.ok(x > 2 && Math.abs(yaw + Math.PI / 2) < 0.01, 'its back is at the right wall');
+  assert.deepEqual(furnishRoom(bare(), [{ thing: 'fumeCupboard', against: 'back' }], { wide: 6, deep: 5, low }).placed, []);
+});
+
+test('a blind throws no shade on the wall it hangs before, a cupboard does', () => {
+  const shaded = thing => {
+    const room = bare();
+    furnish(room, thing, { y: thing === 'windowBlind' ? 2 : 0 });
+    return room.occluders.length;
+  };
+  assert.equal(shaded('windowBlind'), 0);
+  assert.ok(shaded('bookcase') > 0);
+});
+
 test('a bag on a seat takes it, a jacket over its back does not, and the same seed leaves the same things', () => {
   const [room] = hall().rooms,
     seats = Array.from({ length: 40 }, (_, i) => ({ thing: i % 2 ? 'beamSeats' : 'shellChair', x: i, y: 0.44, z: 0, yaw: 0 })),
