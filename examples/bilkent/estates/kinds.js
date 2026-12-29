@@ -121,7 +121,7 @@ export const KINDS = {
       ...{ like: 'estateSlab', walls: [['render', [0xe0d6ba]]], trim: ['render', [0xcf9c88, 0xc99481]], grounds: [['shop', 1]], ground: 4 },
       ...{ hipped: { eaves: 0.3, slope: 0.3, more: 0.02, most: 1.8, stacks: 6 }, stair: 'lattice', extras: STAIR },
       balconies: { at: 'columns', every: 2, kinds: [['curved', 2], ['closed', 1]], other: 0.35, depth: 1.3, afar: true, things: { washing: 0.1, cooler: 0.2 } }, // prettier-ignore
-      bays: { windows: [1], depth: 0.4, at: 'every', apart: 2, foot: 'ground', walls: [['render', [0xc9907e, 0xd8ae86]]] },
+      bays: { windows: [1], depth: 0.4, at: 'every', apart: 2, foot: 'brackets', walls: [['render', [0xc9907e, 0xd8ae86]]] },
     },
   },
   // the long blocks up the hill, peach and cream by turns up to a row of gables, their balconies glazed in

@@ -89,6 +89,39 @@ export const ESTATE_HOUSES = [
   ...ARCADES.map((line, i) => ({ way: 900 + i, kind: 'arcade', outline: readMapLine(line), storeys: KINDS.arcade.storeys })),
 ];
 
+const seedOf = way => way % 9973; // by which a house is known again once it is planned
+const named = (goods, sign) => ({ goods, sign, badge: '' }),
+  UNNAMED = named('books', '');
+/**
+ * What is written over the shops of Eldem Sokak, as the pictures of the street show it, house by house, from the left as one stands before them. The other sides of those houses have rooms
+ * without a name on the ground.
+ */
+const SIGNS = {
+  975620564: [
+    named('grocer', 'MA EMLAK'),
+    named('meals', 'komagene'),
+    named('lamps', 'SC YAPI DEKORASYON'),
+    named('grocer', 'BİL & ÇAM MARKET'),
+  ],
+  975620563: [named('scents', 'erkek kuaförü'), UNNAMED, UNNAMED, UNNAMED],
+  975620562: [UNNAMED, named('clothes', 'TERZİ KURU TEMİZLEME'), named('scents', 'INTER KUAFÖR'), UNNAMED],
+};
+/**
+ * @param {{ seed: number, footprint: number[][] }} house As it is planned.
+ * @returns {object[][] | undefined} What its shops sell and are called, for each of its sides as `buildHouse` takes them; nothing for a house without.
+ */
+export function shopsOfHouse({ seed, footprint }) {
+  const way = Object.keys(SIGNS).find(known => seedOf(known) === seed);
+  if (!way) return undefined;
+  // the street lies to the south-west of them, so that side's middle is the farthest that way
+  const toStreet = footprint.map(([x, z], i) => {
+      const [nx, nz] = footprint[(i + 1) % footprint.length];
+      return Math.hypot(nx - x, nz - z) > 15 ? z + nz - x - nx : -Infinity;
+    }),
+    front = toStreet.indexOf(Math.max(...toStreet));
+  return footprint.map((_, i) => (i === front ? SIGNS[way] : [UNNAMED, UNNAMED, UNNAMED, UNNAMED, UNNAMED]));
+}
+
 /** The map's numbers of the houses that the estates build, for `MADE` of `outskirts.js`. */
 export const ESTATE_WAYS = ESTATE_HOUSES.map(({ way }) => way);
 
@@ -99,7 +132,7 @@ export const estateHouses = () =>
       tile = Object.values(TILES).find(([, ways]) => ways.includes(way)),
       row = WALLS.find(([ways]) => ways.includes(way));
     return {
-      ...{ outline, storeys, age, seed: way % 9973, use: kind === 'arcade' ? 'shop' : 'home' },
+      ...{ outline, storeys, age, seed: seedOf(way), use: kind === 'arcade' ? 'shop' : 'home' },
       style: { ...style, ...(tile && { slates: [tile[0]] }), ...(row && { walls: [['render', [row[1][way % 2]]]] }) },
     };
   });

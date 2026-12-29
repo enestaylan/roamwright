@@ -8,7 +8,7 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
-import { estateHouses } from './houses.js';
+import { estateHouses, shopsOfHouse } from './houses.js';
 import { STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
 import { estateWalls } from './walls.js';
@@ -29,7 +29,10 @@ export const estateJobs = () => ({
       things: estateThings(),
     });
     // they stand free: each side of one is a front with its balconies, but where two touch
-    for (const house of houses) house.sides = house.sides.map(side => (side === 'party' ? side : 'street'));
+    for (const house of houses) {
+      house.sides = house.sides.map(side => (side === 'party' ? side : 'street'));
+      house.trades = shopsOfHouse(house);
+    }
     return { houses, pieces, fittings, plain: houses.map(house => buildHouse(house, { level: LEVEL.far })) };
   },
   [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens() }),

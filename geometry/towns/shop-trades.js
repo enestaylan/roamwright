@@ -71,8 +71,8 @@ const PLACED = 0.55; // the share of signs with a word before the trade
 
 /**
  * One shop's trade: what stands on its shelves and what stands over its door.
- * @typedef {{ goods: keyof typeof GOODS, sign: string, badge: string, window?: string }} ShopDeal `badge`: the letter on the sign that hangs over the
- *   pavement; `window`: what shines in tubes behind the glass.
+ * @typedef {{ goods: keyof typeof GOODS, sign: string, badge: string, window?: string }} ShopDeal `sign` what is written over it, '' for nothing; `badge`: the letter on the sign that hangs over the
+ *   pavement, '' for no such sign; `window`: what shines in tubes behind the glass.
  */
 
 /**
