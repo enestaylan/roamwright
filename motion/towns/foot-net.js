@@ -184,6 +184,28 @@ export function islandsOf({ nodes, links }) {
 }
 
 /**
+ * Ways by what hangs together, for a place whose parts no way joins: each part has people of its own, for nobody gets from one to another.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways Those that share a point meet there (`joinWays`).
+ * @returns {{ ways: T[], long: number }[]} The parts, the longest first, and how many metres of ways each has.
+ */
+export function waysApart(ways) {
+  const net = footNet(ways),
+    { of } = islandsOf(net),
+    { nearest } = createFootRoutes(net),
+    parts = new Map();
+  for (const way of ways) {
+    const [[ax, az], [bx, bz]] = way.line,
+      island = of[nearest((ax + bx) / 2, (az + bz) / 2).link],
+      part = parts.get(island) ?? parts.set(island, { ways: [], long: 0 }).get(island);
+    part.ways.push(way);
+    part.long += way.line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - way.line[i][0], z - way.line[i][1]), 0);
+  }
+  return [...parts.values()].sort((a, b) => b.long - a.long);
+}
+
+/**
  * Finds the way through a net.
  *
  * @param {ReturnType<typeof footNet>} net
