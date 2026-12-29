@@ -76,7 +76,9 @@ const shade = /* glsl */ `
   float away = length(vL - cameraPosition), px = away * 0.0011; // metres that a pixel covers in the room
   int trade = int(mod(seed, ${GOODS_KINDS.toFixed(1)}) + 0.5); float own = b; // a shop numbers its room by its goods (windowNumber in shop-trades.js)
   // what stands in the room comes first, flat shapes at two depths: where one is met the wall behind it is not worked out
-  bool met = false;
+  // Find the one shelf the ray meets before drawing any goods. Inlining a shop's full stock once per wall
+  // and again inside the furniture loop costs even the panes of upper storeys.
+  bool met = false, stocked = false; vec2 shelfAt = vec2(0.0);
   for (int i = 0; i < 2 && uPlain < 0.5; i++) {
     float deep = (${is('shop')} ? (i == 0 ? 0.5 : 2.7) : (i == 0 ? 0.9 + a : 2.4 + b)) / ROOM.z, far = deep / d.z;
     if (far >= tm) continue;
@@ -97,7 +99,8 @@ const shade = /* glsl */ `
     } else if (${is('shop')}) {
       if (i == 0) { there = loud ? loudShow(at, trade, own, px, thing) : show(at, trade, own, px, thing); if (loud && there > 0.5) shine = thing * 0.35; }
       else { // a low stand of shelves in the middle of the floor, open at both ends, a few things on its top
-        float x = at.x - ROOM.x * 0.5, low = step(abs(x), ROOM.x * 0.5 - 1.15) * step(at.y, 1.24); there = low; thing = shelves(at + vec2(20.0, 0.0), trade, own + 0.17, px); if (at.y > 1.2) thing = vec3(0.36, 0.31, 0.25);
+        float x = at.x - ROOM.x * 0.5, low = step(abs(x), ROOM.x * 0.5 - 1.15) * step(at.y, 1.24); there = low;
+        stocked = low > 0.5 && at.y <= 1.2; shelfAt = at + vec2(20.0, 0.0); thing = vec3(0.36, 0.31, 0.25);
       }
     } else if (${is('lobby')}) { there = i == 1 ? boxAt(at, vec2(ROOM.x * 0.35, 0.0), vec2(ROOM.x * 0.35 + 3.4, 1.1)) : step(abs(mod(at.x + b * 3.0, 5.2) - 2.6), 0.24); thing = i == 1 ? (at.y > 1.05 ? vec3(0.3, 0.28, 0.25) : vec3(0.1, 0.075, 0.055) * (0.8 + 0.4 * step(0.5, fract(at.x * 2.2)))) : vec3(0.24, 0.23, 0.21) * (0.6 + 0.4 * smoothstep(-0.24, 0.24, mod(at.x + b * 3.0, 5.2) - 2.6)); }
     if (there > 0.5) { colour = thing; h = o + d * far; flat_ = false; met = true; break; }
@@ -124,9 +127,8 @@ const shade = /* glsl */ `
     } else if (${is('shop')}) {
       // the counter stands before a stretch of bare wall with a picture on it, shelves to both sides
       float counter = ROOM.x * (0.25 + 0.5 * e), bare = step(abs(m.x - counter), 0.95);
-      colour = m.y < 2.02 ? mix(shelves(m.xy, trade, own, px), paper, bare) : paper;
+      stocked = m.y < 2.02 && bare < 0.5; shelfAt = m.xy;
       colour = mix(colour, shopHue(own, 0.5) * (0.7 + 0.3 * sin(m.x * 9.0 + 3.0 * sin(m.y * 7.0))), bare * shopBox(vec2(m.x - counter, m.y - 1.85), vec2(0.5, 0.34), px)); glow = 0.12 * lit * bare * smoothstep(1.4, 2.6, m.y);
-      if (loud && m.y > 2.1) { float on; vec3 picture = lightBoxes(m.xy - vec2(0.0, 2.1), own, trade, px, on); colour = mix(colour, picture, on); shine = picture * on * 0.75; glow *= 1.0 - on; }
     } else if (${is('lobby')}) { // slats of wood or slabs of stone, washed with light from above
       float seam = step(0.03, abs(fract(m.x / (a > 0.4 ? 0.22 : 1.5)) - 0.5) * (a > 0.4 ? 0.22 : 1.5));
       colour = (a > 0.4 ? vec3(0.3, 0.17, 0.08) : vec3(0.4, 0.37, 0.32)) * (0.45 + 0.55 * seam); glow = 0.35 * lit * smoothstep(1.6, 0.0, ROOM.y - m.y) * seam;
@@ -135,8 +137,15 @@ const shade = /* glsl */ `
       colour = mix(colour, vec3(0.12, 0.115, 0.11), surround); colour = mix(colour, vec3(0.2, 0.195, 0.185) * (0.75 + 0.35 * m.y / 2.2) * step(0.008 + px * 0.5, door.x), leaf); glow *= 1.0 - surround;
       if (abs(door.x - 0.66) < 0.02 && abs(m.y - 1.15) < 0.05) glow = 1.6 * lit;
     } else if (works) colour *= 1.0 - 0.45 * boxAt(vec2(fract(m.x / 3.1) * 3.1, m.y), vec2(0.4, 0.0), vec2(1.35, 2.15));
-  } else if (side && ${is('shop')}) colour = m.y < 2.02 ? shelves(m.zy + vec2(d.x > 0.0 ? 40.0 : 60.0, 0.0), trade, own, px) : paper;
-  if (loud && side && !met && m.y > 2.1) { float on; vec3 picture = lightBoxes(m.zy - vec2(d.x > 0.0 ? 40.0 : 60.0, 2.1), own, trade, px, on); colour = mix(colour, picture, on); shine = picture * on * 0.75; }
+  } else if (side && ${is('shop')}) {
+    stocked = m.y < 2.02; shelfAt = m.zy + vec2(d.x > 0.0 ? 40.0 : 60.0, 0.0);
+  }
+  if (stocked) colour = shelves(shelfAt, trade, met ? own + 0.17 : own, px);
+  if (loud && (back || side) && !met && !flat_ && m.y > 2.1) {
+    vec2 at = back ? m.xy : m.zy - vec2(d.x > 0.0 ? 40.0 : 60.0, 0.0);
+    float on; vec3 picture = lightBoxes(at - vec2(0.0, 2.1), own, trade, px, on);
+    colour = mix(colour, picture, on); shine = picture * on * 0.75; glow *= 1.0 - on;
+  }
   // by day the light falls in at the window and is lost in the room; the lamps make up for it from above
   float depth = h.z * ROOM.z, sky = vSeen.y;
   vec3 day = uDaylight * (0.1 + 0.9 * sky) * (0.05 + 0.42 / (1.0 + depth * depth * 0.55)) * (flat_ && d.y > 0.0 ? 0.6 : 1.0);
