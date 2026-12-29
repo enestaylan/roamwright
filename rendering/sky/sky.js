@@ -103,8 +103,8 @@ export function createSky({ field, dome, moonRadius = 0.02, moonColor = [0.92, 0
       ${DOME_PARS}
       varying vec3 vDir, vCloudSky;
       const float SHEET = ${(FLARE / CLOUD_SHEET).toFixed(6)};
-      const float MANY = 0.86;
-      const float ONCE = 0.5;
+      const float MANY = 1.0;
+      const float ONCE = 0.72;
       float hash12(vec2 samplePosition){ vec3 mixed = fract(vec3(samplePosition.xyx) * .1031); mixed += dot(mixed, mixed.yzx + 33.33); return fract((mixed.x + mixed.y) * mixed.z); }
       float hash13(vec3 samplePosition){ samplePosition = fract(samplePosition * .1031); samplePosition += dot(samplePosition, samplePosition.zyx + 31.32); return fract((samplePosition.x + samplePosition.y) * samplePosition.z); }
       float vn(vec2 samplePosition){ vec2 cell = floor(samplePosition), blend = fract(samplePosition); blend = blend*blend*(3.-2.*blend);

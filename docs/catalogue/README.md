@@ -200,6 +200,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a camera that does not film into a tree](part.md#a-camera-that-does-not-film-into-a-tree): `createInstanceSight`
 - [a camp's fire, a chimney's smoke, mist over a marsh](part.md#a-camps-fire-a-chimneys-smoke-mist-over-a-marsh): `createParticleEmitters`
 - [a candle, a lantern, a torch or a hearth that gives light](part.md#a-candle-a-lantern-a-torch-or-a-hearth-that-gives-light): `createFlameSources`
+- [a car park: bays painted in rows, and where the cars stand in them](part.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them): `carPark`
 - [a card of a fortune teller's or a gambler's pack, with a sign of my own on it](part.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it): `paintedCard`
 - [a carved pillar](part.md#a-carved-pillar): `incisedColumnArrays`
 - [a cave one walks into through a split in the rock, standing out of a hillside](part.md#a-cave-one-walks-into-through-a-split-in-the-rock-standing-out-of-a-hillside): `cleftCavern`
@@ -366,6 +367,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lake, a sea or a stream to be drawn where it stands](part.md#a-lake-a-sea-or-a-stream-to-be-drawn-where-it-stands): `waterMesh`
 - [a lake's sheet, and a river that runs into it without a seam](part.md#a-lakes-sheet-and-a-river-that-runs-into-it-without-a-seam): `lakeSheet`
 - [a lake's shore that changes from shingle to mud to bare bank along its length](part.md#a-lakes-shore-that-changes-from-shingle-to-mud-to-bare-bank-along-its-length): `createShoreSediment`
+- [a lamp beside somebody lights their face by night from its own side, and costs the rest of the scene nothing](part.md#a-lamp-beside-somebody-lights-their-face-by-night-from-its-own-side-and-costs-the-rest-of-the-scene-nothing): `lampsBeside`
 - [a lamp's shadow drawn again only when something near it has moved](part.md#a-lamps-shadow-drawn-again-only-when-something-near-it-has-moved): `createCasterMotion`
 - [a lamp's shadow of walls and furniture for the price of what moves](part.md#a-lamps-shadow-of-walls-and-furniture-for-the-price-of-what-moves): `createStaticPointShadow`
 - [a land or a place raised in a fixed order, part of it by workers](part.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers): `inTurn`

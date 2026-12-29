@@ -220,3 +220,17 @@ test('a leg by itself ends where its foot begins, straight and bent, a right and
     assert.ok(bend ? at.y < -0.3 : Math.abs(at.y) < 0.02, 'the knee bends back');
   }
 });
+
+test('who stands at their ease rests further over onto the one leg, as far as they are told', () => {
+  const lean = rests => {
+    const { pose, body } = createMovement('stand', { skeleton: SKELETONS.person, seed: 3, rests });
+    let most = 0;
+    for (let t = 0; t < 40; t += 0.5) {
+      pose(t);
+      most = Math.max(most, Math.abs(body.root.rotation.z));
+    }
+    return most;
+  };
+  assert.ok(lean() > 0.01);
+  assert.ok(Math.abs(lean(1.5) / lean() - 1.5) < 0.05, `${lean(1.5)} beside ${lean()}`);
+});
