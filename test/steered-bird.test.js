@@ -205,6 +205,20 @@ test('brought down and left there it sits: on a roof, a ridge and the ground, no
   assert.equal(down(0, 3, -40), 0, 'not on water');
 });
 
+test('close to a wall before it the bird is still seen, from the free side', () => {
+  const { player, input, camera, bird } = visitorIn();
+  Object.assign(player, { x: 0, y: 6, z: 5.7, yaw: Math.PI });
+  input.fly = true;
+  bird.settle();
+  for (let i = 0; i < 30; i++) {
+    Object.assign(camera.position, { x: player.x, y: player.y, z: player.z });
+    camera.rotation.set(0, player.yaw, 0);
+    bird.update(FRAME);
+    bird.applyTo(camera);
+  }
+  assert.ok(bird.isShown() && camera.position.z < 4, `the eye at ${camera.position.z}`);
+});
+
 test('the eye is never in a wall nor under the ground, whichever way one turns before a house', () => {
   const { spaces, player, input, camera, bird, go } = visitorIn();
   Object.assign(player, { x: 0, y: 5, z: 3.5, yaw: 0 });

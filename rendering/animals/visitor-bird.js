@@ -37,7 +37,8 @@ const DRAWS_BACK = 1.15, // seconds the eye takes from the visitor's own eyes to
   THROWN = 14, // metres in one frame, over what it flies, at which the visitor has been put somewhere else
   ALOFT = 3, // metres of air under one's feet from which one does not spring off the ground
   STEPS = 28, // of the way from the bird to the eye, at the most
-  SITS = [0.15, 0.5], // metres over what is under its feet, and metres a second, at the most, at which one that is not steered sits down on it
+  SITS = [0.15, 0.5], // metres over the ground under its feet, and metres a second, at the most, at which one that is not steered sits down on it
+  KEPT = 2.7, // and metres over a roof or a rock, which a flyer is kept some way off by
   LEVEL = [0.3, 0.6], // metres over that at which it is asked how steep it is, and how much of them must be free: no bird sits on a wall
   LOWER = [0.2, 0.15], // metres over the shoulders of one that sits from which the eye draws back, and radians it looks further down
   HOME = 0.4, // seconds the eye takes at the least from behind the bird into the visitor's head
@@ -163,26 +164,29 @@ export function createVisitorBird({
   // How far one may go from a point before something is nearer than the eye may come.
   function roomAlong(x, y, z, dx, dy, dz, far) {
     const { solids } = spaces;
-    let gone = 0;
+    let gone = 0,
+      least = CLEAR; // where the bird itself is nearer than that to a wall, the eye need not be further from it at once
     for (let i = 0; i < STEPS && gone < far; i++) {
       const atX = x + dx * gone,
         atY = y + dy * gone,
         atZ = z + dz * gone,
-        free = Math.min(solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity, atY - floorAt(atX, atY, atZ)) - CLEAR;
+        near = Math.min(solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity, atY - floorAt(atX, atY, atZ));
+      if (!i) least = Math.min(CLEAR, near * 0.8);
+      const free = near - Math.min(CLEAR, least + gone * 0.5);
       if (free <= 0) return gone;
       gone += Math.max(0.06, free * 0.9);
     }
     return Math.min(gone, far);
   }
-  // How far under a point is what a bird could sit on, a roof's ridge, a ledge or the ground, at the most `far`; Infinity over water, a wall or nothing.
-  function seatUnder(x, y, z, far) {
+  // How far under a point is what a bird could sit on, a roof's ridge, a ledge or the ground; Infinity over water, a wall or nothing near.
+  function seatUnder(x, y, z) {
     const { solids, space } = spaces,
       from = (at, reach) => solids?.distance(x, at, z, reach) ?? Infinity;
-    for (let i = 0, down = 0; i < STEPS && down <= far; i++) {
+    for (let i = 0, down = 0; i < STEPS && down <= KEPT; i++) {
       const at = y - down,
         floor = at - floorAt(x, at, z),
-        solid = from(at, far);
-      if (floor < NEXT) return space.water && at - floor <= space.waterLevel ? Infinity : down;
+        solid = from(at, KEPT);
+      if (floor < NEXT) return down > eyeHeight + SITS[0] || (space.water && at - floor <= space.waterLevel) ? Infinity : down;
       if (solid < NEXT) return from(at + LEVEL[0], 1) > LEVEL[0] * LEVEL[1] ? down : Infinity;
       down += Math.min(floor, solid);
     }
@@ -229,7 +233,7 @@ export function createVisitorBird({
       isSitting = false;
       bird.rise(seat);
     } else if (!goes && pace < SITS[1] && drawn >= 1 && mayShow()) {
-      seat = seatUnder(x, y, z, eyeHeight + SITS[0]) / size;
+      seat = seatUnder(x, y, z) / size;
       if (seat === Infinity) return;
       isSitting = true;
       bird.land(seat);
@@ -290,7 +294,7 @@ export function createVisitorBird({
     },
     applyTo(camera) {
       const isThere = isFlying || isLanding;
-      if (isThere) camera.position.y += stoops.at * Math.min(0, bird.y * size + LOWER[0]);
+      if (isThere) camera.position.y += stoops.at * (bird.y * size + LOWER[0]);
       const away = isThere ? eye.applyTo(camera) : 0;
       if (isThere) camera.rotation.x -= stoops.at * LOWER[1];
       group.visible = away > SEEN_FROM * reach && camera.position.distanceTo(place.copy(group.position)) > SEEN_FROM * reach;
