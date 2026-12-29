@@ -9,6 +9,7 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { cross, dot, minus, moved, unit } from '../../math/numbers/vectors.js';
 import { armShare } from './body-build.js';
+import { clothUnder } from './cloth-under.js';
 import { neckLine } from './neck-line.js';
 import { garmentTag, KIND } from '../bodies/garment-tags.js';
 import { addSheet } from './laid-sheet.js';
@@ -16,6 +17,7 @@ import { layDown, liesOver, roundLaid } from './lies-over.js';
 import { PART } from './sewn-lines.js';
 
 const FREE = 32000,
+  HELD = 4, // the rows of its points that stand round the neck and rest on nothing
   HOLLOW = 0.82, // how light the inside of a collar is
   ABOUT = 0.017, // metres round a place within which the garment's points say how it lies there
   BELLY = 0.005, // how much further between its fold and that edge,
@@ -171,12 +173,27 @@ function evenRound(lines) {
  * @param {number} [o.open] Radians left open to either side of the front; without it hardly any, or for a garment with a `gap` as many as that has at the neck.
  * @param {number} [o.thick=0.0045] How far off the garment it lies: stiffened cloth more than a shirt's two layers.
  * @param {number} [o.belly=0.005] How much further it stands off between its fold and its edge.
+ * @param {number} [o.clear] How far over the cloth right under it it lies at the least, metres, its edge half as far within: for a garment that rises and
+ *   falls between its points (a loose shirt open at the neck), into which a collar would sink. Without it the cloth is taken as it lies on the whole.
  * @param {function(number): number} [o.gap] Half the garment's opening at a height, of one that is.
  * @param {{ to: number, broad: number }} [o.lapel] The lapels it runs on into: the height they are fastened at, and their greatest breadth.
  */
 export function addFoldedCollar(
   on,
-  { stand = 0.026, falls = 0.036, point = 0.062, spread = 0.5, sharp = 0, close = 0.006, open, thick = THICK, belly = BELLY, gap, lapel },
+  {
+    stand = 0.026,
+    falls = 0.036,
+    point = 0.062,
+    spread = 0.5,
+    sharp = 0,
+    close = 0.006,
+    open,
+    thick = THICK,
+    belly = BELLY,
+    clear,
+    gap,
+    lapel,
+  },
 ) {
   const { made, piece, build, bones, body, wearer, colour, kind, far } = on,
     { fem } = build,
@@ -257,12 +274,22 @@ export function addFoldedCollar(
     wearer,
     lines.map(({ row }) => row),
   ).forEach((row, i) => (lines[i].row = row));
+  // the points about a place say how the cloth lies there on the whole; where it rises between them a collar would sink into it
+  if (clear && !far) {
+    const under = clothUnder(made, fem);
+    for (const { row } of lines)
+      for (let j = HELD; j < row.length; j++) {
+        const { faces } = cloth(row[j]),
+          sunk = under(row[j], faces) + (j < row.length - 1 ? clear : -clear / 2);
+        if (sunk > 0) row[j] = moved(row[j], faces, sunk);
+      }
+  }
   const [a, b] = [lines[2].row, lines[3].row];
   // lines follow one another to the right of the way their points run
   if (dot(cross(minus(b[5], a[5]), minus(a[6], a[5])), cloth(a[5]).faces) < 0) lines.reverse();
   liesOver(
     wearer,
-    lines.flatMap(({ row }) => row.slice(4)),
+    lines.flatMap(({ row }) => row.slice(HELD)),
     fem,
   );
   layDown(

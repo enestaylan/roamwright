@@ -7,7 +7,7 @@ import { STAFF_HOUSES } from './staff-quarter.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
-  { name: 'statue', eye: [-31.2, 1.5, 20.8], look: [-31.6, 1.9, 26.6], hour: 9.5, fly: true, begins: true },
+  { name: 'statue', eye: [-23.6, 1.5, 30.6], look: [-29.4, 2.6, 26.6], hour: 9.5, fly: true, begins: true },
   { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
   { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
   { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
@@ -19,6 +19,7 @@ export const views = [
   { name: 'unicef', eye: [108, 1.7, -441], look: [127, 1.4, -423], hour: 10 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
   // without a key of their own, for the pages that tell of these places (pages.js)
+  { name: 'statue-near', eye: [-24.2, 1.5, 28.2], look: [-30.2, 2.3, 26.8], hour: 9.5 },
   { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
@@ -34,9 +35,10 @@ export const views = [
 
 /**
  * Places kept free for who stands there, by name: `x` and `z`, and the way they face, radians from south towards east. `statue-man` is on the flat of
- * the square, 2.6 m from the north-west corner of the plinth, with the statue at his shoulder; nobody walks nearer to him than `free` metres.
+ * the square beside the north-east corner of the plinth, with the statue at his shoulder and the sun of the morning and of noon on his face; nobody walks nearer
+ * to him than `free` metres.
  */
-export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, yaw: Math.PI - 0.95, free: 0.7 } };
+export const spots = { 'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 0.85, free: 0.7 } };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;

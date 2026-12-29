@@ -20,7 +20,7 @@ const UNIVERSITY = {
 /** The places people look for, each with a page of its own; the first is the one the visit opens at. */
 const PLACES = [
   {
-    ...{ slug: 'ihsan-dogramaci-statue', view: 'statue', at: [-30.3, 28.3] },
+    ...{ slug: 'ihsan-dogramaci-statue', view: 'statue-near', at: [-30.3, 28.3] },
     name: 'İhsan Doğramacı Statue',
     native: 'İhsan Doğramacı Heykeli',
     title: 'İhsan Doğramacı statue, Bilkent University, in 3D',

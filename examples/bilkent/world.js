@@ -150,7 +150,7 @@ function build(world) {
     parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
-  const graduate = standPerson(world, graduateStands),
+  const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     buses = life.show(world, kit.glass);
   let stands = false,
     drawn = 0;

@@ -374,6 +374,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lake, a sea or a stream to be drawn where it stands](part.md#a-lake-a-sea-or-a-stream-to-be-drawn-where-it-stands): `waterMesh`
 - [a lake's sheet, and a river that runs into it without a seam](part.md#a-lakes-sheet-and-a-river-that-runs-into-it-without-a-seam): `lakeSheet`
 - [a lake's shore that changes from shingle to mud to bare bank along its length](part.md#a-lakes-shore-that-changes-from-shingle-to-mud-to-bare-bank-along-its-length): `createShoreSediment`
+- [a lamp beside somebody lights their face by night from its own side, and costs the rest of the scene nothing](part.md#a-lamp-beside-somebody-lights-their-face-by-night-from-its-own-side-and-costs-the-rest-of-the-scene-nothing): `lampsBeside`
 - [a lamp's shadow drawn again only when something near it has moved](part.md#a-lamps-shadow-drawn-again-only-when-something-near-it-has-moved): `createCasterMotion`
 - [a lamp's shadow of walls and furniture for the price of what moves](part.md#a-lamps-shadow-of-walls-and-furniture-for-the-price-of-what-moves): `createStaticPointShadow`
 - [a land or a place raised in a fixed order, part of it by workers](part.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers): `inTurn`

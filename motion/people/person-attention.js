@@ -1,7 +1,9 @@
 /**
  * What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow
- * whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has
- * just come and a smile while they stay. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
+ * whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever
+ * has just come and a smile while they stay. The eyes keep to what is looked at while the head nods or the movement bows it, and to somebody lower they go
+ * down more than the head does, so that a brow or the frame of a pair of glasses does not hide them. Only the bones of a figure are turned, so it goes with
+ * `createPerson` and with any figure of the same skeleton.
  *
  * ```js
  * import { createAttention } from 'roamwright/motion/people/person-attention.js';
@@ -39,7 +41,8 @@ const EYES = 1.67, // metres the eyes of a person of common size are up
   EYE_UP = 0.3,
   HEAD_SIDE = 0.85,
   HEAD_UP = 0.4,
-  HEAD_TAKES = 0.8, // how much of the way the head goes, the eyes the rest
+  HEAD_TAKES = 0.8, // how much of the way the head goes, the eyes the rest,
+  HEAD_BOWS = 0.35, //   and how much of it downwards
   CHEST_TAKES = 0.3, // how much of a visitor's bearing the shoulders come round, and how fast (a second)
   CHEST_COMES = 0.9,
   GREETS = { after: 0.9, lasts: 0.85, deep: 0.16 }, // the nod: seconds after they came, seconds, radians
@@ -77,7 +80,7 @@ export function createAttention(figure, { seed = 0.5, near = 4, sights = [], smi
     felt = face?.felt ?? 1,
     shoulders = CHEST_AT,
     looks = { yaw: 0, pitch: 0 },
-    now = { yaw: 0, pitch: 0, yawV: 0, pitchV: 0, eyeYaw: 0, eyePitch: 0, chest: 0, waits: 0, smile: 0 };
+    now = { yaw: 0, pitch: 0, yawV: 0, pitchV: 0, eyeYaw: 0, eyePitch: 0, chest: 0, waits: 0, smile: 0, lifts: 0 };
   let last = null, // the time of the frame before
     until = 0, // when something else is looked at
     turns = 0, // how many things were
@@ -150,9 +153,11 @@ export function createAttention(figure, { seed = 0.5, near = 4, sights = [], smi
     }
   }
 
-  function turn(dt) {
+  // `bowed` is how far the movement bows the head, `nod` how far the nod does, radians. For a visitor the head is held up against the first.
+  function turn(dt, bowed, nod) {
+    now.lifts += ((since === null ? 0 : 1) - now.lifts) * Math.min(1, dt * SMILES);
     const yaw = clamp(looks.yaw * HEAD_TAKES, -HEAD_SIDE, HEAD_SIDE),
-      pitch = clamp(looks.pitch * HEAD_TAKES, -HEAD_UP, HEAD_UP),
+      pitch = clamp(looks.pitch * (looks.pitch < 0 ? HEAD_BOWS : HEAD_TAKES) + bowed * now.lifts, -HEAD_UP, HEAD_UP),
       drag = 2 * Math.sqrt(PULL),
       snap = Math.min(1, dt * SNAP);
     if (Math.abs(yaw - now.yaw) + Math.abs(pitch - now.pitch) < NEWLY) now.waits = WAITS;
@@ -164,7 +169,7 @@ export function createAttention(figure, { seed = 0.5, near = 4, sights = [], smi
       now.pitch += now.pitchV * dt;
     }
     now.eyeYaw += (clamp(looks.yaw - now.yaw, -EYE_SIDE, EYE_SIDE) - now.eyeYaw) * snap;
-    now.eyePitch += (clamp(looks.pitch - now.pitch, -EYE_UP, EYE_UP) - now.eyePitch) * snap;
+    now.eyePitch += (clamp(looks.pitch - now.pitch + bowed + nod, -EYE_UP, EYE_UP) - now.eyePitch) * snap;
     now.chest += ((since === null ? 0 : now.yaw * CHEST_TAKES) - now.chest) * Math.min(1, dt * CHEST_COMES);
     now.smile += ((since === null ? 0 : smile) - now.smile) * Math.min(1, dt * SMILES);
   }
@@ -175,23 +180,23 @@ export function createAttention(figure, { seed = 0.5, near = 4, sights = [], smi
       const dt = last === null ? 0 : clamp(t - last, 0, LONGEST),
         breath = Math.sin(BREATH.rate * (0.8 + 0.4 * seed) * t + seed * TAU),
         [wide, deep] = [1 + BREATH.wide * breath, 1 + BREATH.deep * breath],
-        greets = since === null ? 0 : clamp((t - since - GREETS.after) / GREETS.lasts, 0, 1);
+        greets = since === null ? 0 : clamp((t - since - GREETS.after) / GREETS.lasts, 0, 1),
+        nod = nods * GREETS.deep * Math.sin(Math.PI * greets) ** 2;
       last = t;
       mind(t, visitor, others);
-      turn(dt);
+      turn(dt, chest.rotation.x + head.rotation.x, nod);
       chest.rotation.y += now.chest;
       chest.position.y = shoulders + BREATH.rise * breath;
       chest.scale.set(wide, 1, deep);
       head.scale.set(headSize / wide, headSize, headSize / deep);
       head.rotation.y = now.yaw - now.chest;
-      head.rotation.x += nods * GREETS.deep * Math.sin(Math.PI * greets) ** 2 - now.pitch;
+      head.rotation.x += nod - now.pitch;
       for (const eye of eyes) eye.rotation.set(-now.eyePitch, now.eyeYaw, 0);
       if (face)
         for (const [side, corner] of face.corner.entries())
           corner.position.set((side ? 1 : -1) * 0.004 * now.smile * felt, 0.007 * now.smile * felt, 0.0014 * now.smile * felt);
-      // the upper lid goes down with the eye, and a little in a smile
-      if (lid)
-        lid.rotation.x = -lidA * (1 - Math.max(blinkAt(t, seed), clamp(0.7 * -(now.pitch + now.eyePitch) + 0.08 * now.smile, 0, 0.5)));
+      // the upper lid goes down with the eye in the head, and a little in a smile
+      if (lid) lid.rotation.x = -lidA * (1 - Math.max(blinkAt(t, seed), clamp(0.7 * -now.eyePitch + 0.08 * now.smile, 0, 0.5)));
     },
   };
 }
