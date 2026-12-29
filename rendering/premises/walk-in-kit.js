@@ -17,6 +17,7 @@ import { createIndoorKit } from '../rooms/indoor-kit.js';
 import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
 import { footShadeMaterial } from '../shadows/foot-shades.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
+import { createSharedTurns } from '../../runtime/frames/shared-turns.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 
 /** How the stuffs of furniture and doors take the light, as `MeshStandardMaterial` has it. */
@@ -43,8 +44,9 @@ const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
+ * @param {{ run: Function } | null} [o.workers] The world's workers, to work out the light of its rooms ('room light' of `worldJobs`); without them the page does it.
  * @returns {{ outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
- *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes.
+ *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `turns` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
   mirrored,
@@ -55,6 +57,7 @@ export function createWalkInKit({
   dayLamp = 0.3,
   dayWindow = 2,
   sunBounce = 1,
+  workers = null,
 }) {
   const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
     glass = { ...cityGlassUniforms(uniforms, mirrored), uNight: { value: 0 } }, // its own: no street lamp need burn for a room to be lit
@@ -84,6 +87,8 @@ export function createWalkInKit({
   dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, clear, glass, uniforms },
+    turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
+    bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     inside: { ...indoors.materials, clear, flame, footShade },
     update: (dt, sky) => updateRoomLight(light, dt, sky),
     dispose() {

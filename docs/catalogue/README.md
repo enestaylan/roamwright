@@ -84,6 +84,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [leaves and bark painted on a worker](matter.md#leaves-and-bark-painted-on-a-worker): `plantPixels`
 - [long work that lets the page draw between its steps](matter.md#long-work-that-lets-the-page-draw-between-its-steps): `nextFrame`
 - [many lamps in a street, of which each wall is lit only by those that reach it](matter.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
+- [many long jobs at once that together may not hold a frame](matter.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame): `createSharedTurns`
 - [one geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry](matter.md#one-geometrys-buffers-shared-by-several-meshes-or-arrays-made-on-a-worker-turned-into-a-geometry): `geometryView`
 - [one long piece of work spread over frames, or done at once where nobody waits](matter.md#one-long-piece-of-work-spread-over-frames-or-done-at-once-where-nobody-waits): `atOnce`
 - [one skinned body from two, or what of it goes with a bone](matter.md#one-skinned-body-from-two-or-what-of-it-goes-with-a-bone): `shareOn`

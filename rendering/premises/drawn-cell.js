@@ -52,10 +52,11 @@ function lightEvenly(geometry) {
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
- * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame.
+ * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, or its next turn of one.
+ * @param {(input: object, transfer: ArrayBuffer[]) => Promise<{ sky: Float32Array, lamp: Float32Array }>} [o.bakeWorker] Works out its light off the page (`bakeInteriorLightAsync`); without one the page does it, a slice at a time.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, dispose: () => void }} `light` is what its baked light is worked out from.
  */
-export function drawCell({ building, cell, materials, list, onSolids, yieldFrame = nextFrameOrTurn }) {
+export function drawCell({ building, cell, materials, list, onSolids, yieldFrame = nextFrameOrTurn, bakeWorker }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
@@ -123,7 +124,11 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
     const context = prepareInteriorBake(light);
     light.context = context;
     for (const { geometry, position, normal } of lit) {
-      const { sky, lamp } = await bakeInteriorLightAsync({ position, normal }, { ...light, context, yieldFrame });
+      await yieldFrame(); // the small ones are done here at once, and there are many
+      const { sky, lamp } = await bakeInteriorLightAsync(
+        { position, normal },
+        { ...light, context, yieldFrame, budgetMs: SLICE, bakeWorker },
+      );
       if (isGone) return;
       turnLight(sky, building.turn);
       for (const [name, values] of [

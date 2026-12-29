@@ -524,7 +524,7 @@ export const views = [
   { name: 'stair', eye: [-9.5, 1.7, 8.5], look: [1, 4.5, 5.2], fov: 68 },
   { name: 'gallery', eye: [-19.2, 9.6, 19.9], look: [-4.2, 3.4, 4.2], fov: 68 },
   { name: 'corridor', eye: [8.4, 1.7, 19.5], look: [22, 1.4, 19.2] },
-  { name: 'lift', eye: [6.6, 1.7, 21.2], look: [3.6, 1.35, 18], fov: 68 },
+  { name: 'lift', eye: [7.8, 1.7, 19.7], look: [3.9, 1.35, 18.2], fov: 68 },
   { name: 'classroom', eye: [14.3, 1.7, 21.4], look: [6.5, 1.2, 26.5], fov: 68 },
   { name: 'laboratory', eye: [-3.1, 5.9, 21.9], look: [6, 5, 28], fov: 68 },
 ];

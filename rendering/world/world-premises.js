@@ -70,7 +70,7 @@ function createMirroredSky() {
 /**
  * Stands them.
  *
- * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky` and `visitor` are read.
+ * @param {object} world What `createWorld` hands to its `build`: `worldGroup`, `spaces`, `camera`, `land`, `sky`, `visitor` and `workers` are read.
  * @param {object} o
  * @param {object[]} o.plans Each as `readBuilding` takes it.
  * @param {object} [o.kit] More for `createWalkInKit`: `stuffs`, and other than here `through`, `dayWindow`, `sunBounce`, `dayLamp` ... Its `uniforms` are the land's, if that has any.
@@ -83,7 +83,13 @@ function createMirroredSky() {
 export function standWorldPremises(world, { plans, kit: more = {}, list, reach, eye = 1.7 }) {
   const { worldGroup: parent, spaces, camera, land, visitor } = world,
     mirrored = createMirroredSky(),
-    kit = createWalkInKit({ mirrored: mirrored.texture, ...LIGHT, ...(land?.uniforms && { uniforms: land.uniforms }), ...more }),
+    kit = createWalkInKit({
+      mirrored: mirrored.texture,
+      workers: world.workers,
+      ...LIGHT,
+      ...(land?.uniforms && { uniforms: land.uniforms }),
+      ...more,
+    }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };

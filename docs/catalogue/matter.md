@@ -951,6 +951,26 @@ import { installLocalLightCulling } from 'roamwright/rendering/light/local-light
 installLocalLightCulling(); // once, before the first material is compiled
 ```
 
+## Many long jobs at once that together may not hold a frame
+
+`createSharedTurns` of `runtime/frames/shared-turns.js`. One budget of a frame's time for many long jobs at once: rooms that are furnished, houses that go up. Each job by itself holds a frame for a few milliseconds and waits for the next; thirty of them side by side would hold it for thirty times as long. Here they take turns, and the one that began first goes on first, so that things come whole one after another rather than all of them at the very end.
+
+```js
+import { createSharedTurns } from 'roamwright/runtime/frames/shared-turns.js';
+
+const turns = createSharedTurns();
+async function furnish(room) {
+  const nextTurn = turns.join(); // this job's own place in the row
+  for (const thing of room.things) {
+    await nextTurn();
+    thing.stands = true;
+  }
+}
+await Promise.all([{ things: [{}, {}] }, { things: [{}] }].map(furnish));
+```
+
+**Gives back:** `join` gives a job its place: a function that waits for its next turn, to be called between two of its pieces.
+
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
 `geometryView` of `geometry/meshes/geometry-view.js`. Turn builder arrays into BufferGeometry, and share a source geometry's buffers under a view's own identity. Kept apart from the larger coloured-part builder so disposal can also find a view's source.

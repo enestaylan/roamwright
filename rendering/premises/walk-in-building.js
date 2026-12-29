@@ -55,7 +55,7 @@ export const WALK_IN = Object.freeze({
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told its floors and walls.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {Partial<typeof WALK_IN>} [o.reach] Of {@link WALK_IN}, what is otherwise.
- * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built.
+ * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built; else all rooms of a kit share one budget of each frame.
  * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], lifts: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object }) => void,
  *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
  *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
@@ -96,7 +96,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   }
   hold(field, takeAway);
   const prismsOf = solids => createPrismField(solids.map(({ points, y0, y1, ...more }) => ({ ...more, points: points.map(toWorld), y0: y0 + y, y1: y1 + y }))), // prettier-ignore
-    beside = around ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame }) : null;
+    beside = around ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame: yieldFrame ?? kit.turns.join() }) : null;
   if (beside) {
     group.add(beside.group);
     if (beside.solids.length) hold(prismsOf(beside.solids), takeAway);
@@ -145,7 +145,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     const removals = [],
       cell = cells.find(each => each.id === id),
       drawn = drawCell({
-        ...{ building, cell, materials: kit.inside, list, yieldFrame },
+        ...{ building, cell, materials: kit.inside, list, yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker },
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);
         },
