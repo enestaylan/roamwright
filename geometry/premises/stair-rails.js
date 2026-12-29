@@ -10,7 +10,7 @@
  *   name: 'Two storeys',
  *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
  *   storeys: [
- *     { height: 3.4, rooms: { name: 'hall' }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+ *     { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
  *     { height: 3.4, rooms: { name: 'gallery' } },
  *   ],
  * });
