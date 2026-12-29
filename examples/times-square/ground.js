@@ -1,18 +1,24 @@
 /** The ground of the square: blocks and plazas by their true kerbs on one sheet of asphalt, what is painted on it, and the red steps. @module */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { kerbBags } from 'roamwright/geometry/towns/beside-line.js';
 import { stepStand } from 'roamwright/geometry/towns/step-stand.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { softCorners } from 'roamwright/math/plane/soft-corners.js';
 import { BLOCKS, CROSSINGS, PLAZAS, STREETS } from './map.js';
-import { holes, stairRoom, wearOf } from './pavement.js';
+import { holes, refuse, stairRoom, wearOf } from './pavement.js';
 import { isOnFoot } from './streets.js';
 import { houses } from './towers.js';
 
 const RISE = 0.15, // metres of a kerb
-  ALONG = -0.506, // radians: the way the city's grid is turned
+  ALONG = 0.506, // across the avenue, east and south, so the long joints follow it
   PAVEMENT = { rise: RISE, group: 'pavement', wear: 0.6, turn: ALONG },
+  CORNER = 6, // metres over which a kerb goes round a corner
+  NOSE = 0.03, // metres its edge has been rounded off by wheels and feet
   LANE = 3.15,
   BICYCLES = 1.9; // metres of the green strip at the avenue's east kerb
+
+const kerbOf = line => softCorners(readMapLine(line), CORNER);
 
 const middle = ([[ax, az], [bx, bz]]) => [(ax + bx) / 2, (az + bz) / 2],
   widthOf = ([[ax, az], [bx, bz]]) => Math.hypot(bx - ax, bz - az),
@@ -89,14 +95,21 @@ const NEAR = 260,
   builtAt = createOutlineField(houses.map(({ footprint }) => footprint)),
   openAt = createOutlineField([stairRoom]),
   isNear = ([x, z]) => Math.hypot(x, z) < NEAR,
+  pavements = [...BLOCKS, ...PLAZAS].map(kerbOf).filter(points => points.some(isNear)),
   worn = wearOf({
-    pavements: [...BLOCKS, ...PLAZAS].map(readMapLine).filter(points => points.some(isNear)),
+    pavements,
     roads: STREETS.map(({ line, width }) => ({ line: readMapLine(line), width: width * 0.7 })),
     isPavement: (x, z) => isNear([x, z]) && isOnFoot(x, z) && builtAt(x, z) < 0 && openAt(x, z) < 0,
     isRoad: (x, z) => isNear([x, z]) && !isOnFoot(x, z),
   });
 /** The iron and the litter of the streets, rows for `placeThings` that are made as one comes near. */
-export const { things: strewn } = worn;
+export const strewn = [
+  ...worn.things,
+  ...kerbBags(pavements, {
+    ...refuse,
+    isFree: (x, z) => isOnFoot(x, z) && builtAt(x, z) < 0 && crossings.every(([[ax, az], [bx, bz]]) => Math.min(Math.hypot(x - ax, z - az), Math.hypot(x - bx, z - bz)) > 5), // prettier-ignore
+  }),
+];
 
 /** What `createLaidLand` lays. */
 export const ground = {
@@ -108,16 +121,23 @@ export const ground = {
   holes,
   base: { surface: 'asphalt', colour: 0x6a6a6c, wear: 0.6, seed: 2 },
   areas: [
+    // half of each gutter lies under the pavement beside it
+    ...worn.areas,
     ...BLOCKS.map(line => ({
       ...PAVEMENT,
-      points: readMapLine(line),
+      points: kerbOf(line),
       surface: 'flags',
       colour: 0x86857f,
       seed: 4,
-      edge: { width: 0.18, colour: 0xaaa69e },
+      edge: { width: 0.18, colour: 0xaaa69e, nose: NOSE },
     })),
-    ...PLAZAS.map(line => ({ ...PAVEMENT, points: readMapLine(line), surface: 'precast', colour: 0x7a7a78 })),
-    ...worn.areas,
+    ...PLAZAS.map(line => ({
+      ...PAVEMENT,
+      points: kerbOf(line),
+      surface: 'precast',
+      colour: 0x827f79,
+      edge: { width: 0.18, colour: 0x8f8d88, nose: NOSE },
+    })),
     ...roadMarks([
       ...crossings.map(line => ({
         line,
