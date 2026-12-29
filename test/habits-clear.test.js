@@ -130,6 +130,32 @@ test('clasped hands lie on one another and are not in each other, on every body,
   }
 });
 
+test('folded arms lie on the body: no forearm stands off what is worn', () => {
+  for (const build of [{ w: 1 }, { w: 1.12 }, { w: 1.3 }]) {
+    const { far, figures } = buildCrowdLook(buildBody, { garb: 'tunic', skin: 0x8a5a40, ...build }, 7),
+      { position, aJoints } = figures[0],
+      // how far before the body the cloth is about a place
+      ahead = (x, y) => {
+        let most = 0;
+        for (let i = 0; i < position.length / 3; i++) {
+          const [px, py, pz] = position.subarray(i * 3, i * 3 + 3);
+          if (TRUNK.has(aJoints[i * 2]) && Math.abs(px - x) < 0.03 && Math.abs(py - y) < 0.03) most = Math.max(most, pz);
+        }
+        return most;
+      };
+    habitsClear(HABITS, crowdBody(figures[0]), far.sx)[HABIT.folded].forEach((row, i) => {
+      const { forearm } = armOf(row, i ? 1 : -1, far.sx);
+      // the nearest its bone comes to the cloth: a sleeve of these is some six centimetres thick from there
+      let off = Infinity;
+      for (let share = 0.3; share < 1; share += 0.1) {
+        const at = new Vector3(0, -FOREARM * share, 0).applyMatrix4(forearm.matrixWorld);
+        off = Math.min(off, at.z - ahead(-at.x, at.y));
+      }
+      assert.ok(off < 0.085, `${JSON.stringify(build)}: ${i ? 'the right' : 'the left'} forearm is ${off.toFixed(3)} m off the body`);
+    });
+  }
+});
+
 test("a figure's arms lie as its habit has them, so that its hands meet as those rows do: before the belt and behind the back, slim and broad", () => {
   const person = people(),
     turn = new Quaternion(),

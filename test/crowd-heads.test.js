@@ -1,3 +1,4 @@
+import { createTierChoice, crowdView } from '../rendering/people/crowd-tiers.js';
 import assert from 'node:assert/strict';
 import { before, beforeEach, test } from 'node:test';
 import * as THREE from 'three';
@@ -98,17 +99,27 @@ test('only the few nearest have a head of their own, and nobody farther off than
   assert.equal(heads.shown, 0, 'somebody far off kept one');
 });
 
-test('a head is handed on: it goes grain by grain from one, and comes so to the next', async () => {
+test('a head is handed on at once, from one and to the next, and each time while their eyes are shut', async () => {
   await pass(30, [0, 2], [1, 3], [2, 4]);
-  await pass(1, [0, 2], [1, 3], [2, 12], [3, 2.5]);
-  const steps = [];
-  for (let i = 0; i < 30; i++) {
+  const lids = row => crowdFaceAt(figures[row], clock, {}, face).lids,
+    face = crowdFace(),
+    changed = [];
+  let was = [0, 0, 1, 0];
+  for (let i = 0; i < 40; i++) {
     await pass(1, [0, 2], [1, 3], [2, 8.5], [3, 2.5]);
-    steps.push(come(3));
+    for (const row of [2, 3]) {
+      assert.ok([0, 1].includes(come(row)), `two heads of one at once: ${come(row)}`);
+      if (come(row) !== was[row]) changed.push([row, lids(row)]);
+    }
+    was = [0, 1, 2, 3].map(come);
   }
-  assert.equal(steps.at(-1), 1);
-  assert.ok(steps.filter(share => share > 0 && share < 1).length >= 5, `it came in ${steps.map(v => v.toFixed(2)).join(' ')}`);
-  assert.equal(come(2), 0);
+  assert.deepEqual(
+    changed.map(([row]) => row),
+    [2, 3],
+    'each changed once',
+  );
+  for (const [row, shut] of changed) assert.ok(shut > 0.95, `${row} changed with lids ${shut.toFixed(2)} shut`);
+  assert.ok(lids(3) < 0.95, 'and they open again');
 });
 
 test('one skin at most goes to the card in a frame', async () => {
@@ -251,6 +262,11 @@ test('a body’s plain head is drawn in whether or not a build has squeezed the 
       for (const line of text.split('\n')) if (line.includes('#include')) assert.match(line, /^\s*#include/, 'three.js finds it');
       assert.ok(text.indexOf('vec3 ownHead(vec3 at);') < text.indexOf('ownHead(position)'), 'it is told of before it is asked');
       assert.equal(text.match(/vec3 ownHead\(vec3 at\)\s*\{/g).length, 1, 'and written once');
+      assert.doesNotMatch(
+        text.slice(text.lastIndexOf('vec3 ownHead(')),
+        /smoothstep|mix\(/,
+        'the body switches without blending two faces',
+      );
       assert.equal(text.match(/attribute float aPalette;/g).length, 1);
       assert.equal(
         text.match(/attribute float aTag;/g).length,
@@ -315,4 +331,35 @@ test('behind a loading bar the first head hangs in the scene, to be linked and d
   assert.deepEqual([ordered, prepared, up()], [1, 0, 2]);
   for (let i = 0; i < 6; i++) ahead.settle((clock += 0.05), data);
   assert.deepEqual([ordered, prepared, up()], [1, 0, 0]);
+});
+
+test('a detailed face keeps its matching wrists through ten metres, within the nearest slots only', async () => {
+  heads = createCrowdHeads({
+    scene,
+    count: 2,
+    within: 10,
+    createMaterials: () => ({ flesh: new THREE.MeshBasicMaterial(), hair: new THREE.MeshBasicMaterial() }),
+    order: async () => head,
+  });
+  const choose = createTierChoice({ batches: {} }, { ...crowdView(), maxLod: 3 }, heads),
+    look = { ...variant, lod: ['near', 'medium', 'light'] },
+    draw = (row, distance) => {
+      const person = figures[row];
+      const batch = choose(person, look, 0, false, distance ** 2, true);
+      heads.consider(person, look, row, distance ** 2, undefined, PLACE, 0, batch === 'near');
+      return batch;
+    };
+  for (let i = 0; i < 25; i++) {
+    draw(0, 9.9);
+    draw(1, 9.5);
+    draw(2, 10);
+    await pass(1);
+  }
+  assert.equal(heads.shown, 2);
+  assert.equal(draw(0, 9.9), 'near');
+  assert.equal(draw(1, 9.5), 'near');
+  assert.equal(draw(2, 10), 'medium');
+  assert.equal(come(0), 1);
+  await pass(2);
+  assert.equal(draw(0, 14), 'medium');
 });

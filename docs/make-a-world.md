@@ -195,6 +195,10 @@ await createWorld({
 });
 ```
 
+Water that mirrors its shore (`createCityWater`, `createCityRiver`) is best told what the scene is drawn into, `matchTarget: () => world.picture?.post.sceneRT ?? null`. The mirror then uses the scene’s target format. This lets the graphics card reuse the same programs for the shore and its reflection.
+
+When a worker builds a town, [`drawAhead`](catalogue/part.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building) can prepare the wall and window materials while the houses take shape. Give it disposable meshes with the same vertex attributes as the finished buildings. Keep the materials for the buildings. `createWorld` uses [`createWorldWarmup`](catalogue/part.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture) to link the scene, shadows and picture passes while it waits for workers. It waits for lamps that change the shaders before starting.
+
 The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
 
 **A square, a campus, a park or a town's streets** is a land of its own kind, `createLaidLand`: areas of paving, lawn or asphalt given by their outlines or as a way with a width, each cut exactly along its edge. An area lies on the land (`rise` higher or lower) or at a height of its own (`y`); where two levels meet, `edge` makes the kerb, the rim or the wall. `flights` are steps between two levels, `basins` pools with their jets, `holes` the room for houses with cellars.

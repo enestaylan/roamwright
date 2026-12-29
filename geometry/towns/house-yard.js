@@ -20,11 +20,14 @@
  * @cost some 1,500 triangles near by without its plants; with `detail: 1` a fifth
  * @module
  */
+import { Vector3 } from 'three';
 import { mulberry32, pickR } from '../../math/numbers/random.js';
+import { planeThrough } from '../../math/plane/slopes.js';
 import { assembleFitted, inFrame } from '../builder/assemble.js';
 import { groundUnder, placedPart } from '../builder/placed-part.js';
 import { TRS } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
+import { standingBlock } from '../ground/standing-ground.js';
 import { steppedLengths } from '../ground/stepped-lengths.js';
 import { tilledBed } from '../land/tilled-bed.js';
 import { THINGS } from '../props/thing-kinds.js';
@@ -49,13 +52,28 @@ export const YARD_LIKELY = Object.freeze({
 });
 
 const SPOT = 2.6, // metres of ground each thing has
+  LEAN = 0.24, // radians, how its shed's roof falls to the front
   BOARD = 0.24, // metres, the breadth of a board of its fence
   HEN = { long: 0.42, color: 0x8a5a34, neck: 0x6e4428, head: 0x7a3a2a, wing: 0x7d5230 },
   HEN_NECKS = [HEN.neck, 0x9a8f80, 0x2c2622], // each has one of these
   POSTS = 2.2, // metres of fence or wall that step down together
   THICK = 0.42; // metres, its wall of stones
 
-/** The yard, the middle of its ground on the joint, its house to the front. Joints: `trees`, one for each tree that may stand in it; and `solids`. */
+// All under a roof that leans to the front: `middle`, how high its tiles are over the middle of the joint.
+function underLeanTo(joint, middle) {
+  const { wide, deep } = joint,
+    fall = (deep / 2) * Math.tan(LEAN),
+    corner = (x, y, z) => new Vector3(x, y, z).applyMatrix4(joint.at).toArray(),
+    slope = planeThrough(
+      corner(-wide / 2, middle + fall, -deep / 2),
+      corner(wide / 2, middle + fall, -deep / 2),
+      corner(0, middle - fall, deep / 2),
+    );
+  const { points, y0, y1 } = standingBlock(joint, [-0.2, middle - fall]);
+  return { points, y0, y1, over: [{ points, y0: y1 - 0.01, slopes: [slope] }] };
+}
+
+/** The yard, the middle of its ground on the joint, its house to the front. Joints: `trees`, one for each tree that may stand in it; and `solids`. `roofs`: its sheds as they stop who flies, for `addHouses` (motion/solids/house-solids.js). */
 export const houseYard = placedPart(
   'houseYard',
   {
@@ -81,6 +99,7 @@ export const houseYard = placedPart(
       chance = mulberry32(seed * 31 + 7),
       under = groundUnder(into, own),
       solids = [],
+      roofs = [],
       trees = [],
       wood = woodOf(into, own.wood),
       joint = (x, z, turn = 0, more = {}) => uprightJoint(own, [x, under(x, z), z], more, turn),
@@ -136,9 +155,10 @@ export const houseYard = placedPart(
             into.wood.box(x, foot, back, broad, high + 0.35, 0.07, shaded(wood, 0.2, chance));
             for (const side of [-1, 1])
               into.wood.box(x + (side * broad) / 2, foot, z - 0.1, 0.07, high, long * 0.7, shaded(wood, 0.2, chance));
-            into.roof.add(into.shapes.box, tile, TRS(x, foot + high + 0.12, z, broad + 0.4, 0.09, long * 1.15, 0, 0.24));
+            into.roof.add(into.shapes.box, tile, TRS(x, foot + high + 0.12, z, broad + 0.4, 0.09, long * 1.15, 0, LEAN));
           });
           solids.push(joint(x, z, 0, { wide: broad, deep: long }));
+          roofs.push(underLeanTo(joint(x, z, 0, { wide: broad + 0.4, deep: long * 1.15 * Math.cos(LEAN) }), high - 0.03));
         },
       };
 
@@ -149,7 +169,7 @@ export const houseYard = placedPart(
     const wrong = held.find(name => !Object.hasOwn(building, name));
     if (wrong) throw new Error(`houseYard: there is no "${wrong}": it holds ${Object.keys(building).join(', ')}`);
     held.slice(0, spots.length).forEach((name, i) => building[name](...spots[i]));
-    return { trees, solids };
+    return { trees, solids, roofs };
 
     // where things may stand: the wall's side first, the way to the door kept free
     function spotsOf() {

@@ -51,6 +51,8 @@ A visitor chooses between Automatic, which is the default, and four levels. They
 
 **Automatic** follows the device: it opens on what is guessed for it, or on what held on the last visit, and moves by the frames. **A level chosen by hand** is kept in the browser, stands still however slow it is, and is there on the next visit; choosing Automatic again takes the kept choice away. Where the browser keeps nothing a choice holds for the page. The settings name both: `Automatic (Medium)`, and in one line what is reduced now.
 
+**An address may name the level:** `?quality=low`, `medium`, `high`, `ultra` or `auto`, in every world. It goes before everything else: the level chosen before, what suits the device, and a `level` the world holds by itself. It is not kept, it stays in the address from place to place (`withAskedQuality`), and a choice in the settings takes it out. Only a page whose card or memory was lost opens lower for that once.
+
 **A level that needs other programs waits for them.** Whether the picture goes through passes and whether the sun throws shadows decide which program each material is drawn by, so the last steps down to Low ask for a second one of every material. Drawn at once, the next frame waits for them all: a town's stood still for one second on a free computer and for twelve on a busy one. The world goes on at the level it has while they link and changes when they are there (`createLevelPrograms`, `rendering/loading/level-programs.js`; with parts of your own, the `link` of `createWorldQuality` or `createLevelFit`). A change that is not ready after ten seconds, or that fails, is given up: the picture stays at the level it has, the console says so, and Automatic tries no other for a minute (`createLevelChange`, `rendering/picture/level-change.js`). A choice made by hand is kept all the same, and the next visit opens on it.
 
 Everything below is about Automatic, but for [Ultra](#ultra-the-level-that-holds-nothing-back), which only a hand can choose.
@@ -208,6 +210,22 @@ Noise in one view: 0.936 ms of the card, 0.75 ms of the script, 0.77 of loss. Ov
 - **A smaller picture is a bad bargain.** At 0.85 of each side it gains less than the glow alone and loses ten times as much.
 - **Clouds, the shadow map's size and the far houses are given up for memory** first of all (14, 24 and, before a great city, 48 MB), at Medium.
 
+### A street of shops
+
+`istanbul-today`, down its street of cafés at 3840 x 2160 (`node scripts/world-table.mjs istanbul-today --places=street --what=cost`), one run on a laptop with other work on it: a frame took the card 24.7 ms.
+
+| Step down                                | Card, ms (share of a frame) |
+| ---------------------------------------- | --------------------------- |
+| glow 0 to 1: every other frame           | 7.26 (29 %)                 |
+| corners 1 to 2: no shade in corners      | 5.29 (21 %)                 |
+| shadows of the sun, one step at a time   | 1.2 or nothing told         |
+| clouds, reflections, people, far houses  | 1.3 or nothing told         |
+| passes 0 to 1: no finishing passes, last | 15.04 (61 %)                |
+
+- **The glow wins the most here too, and is seen the least,** so it stays the first to go, and the passes the last.
+- **Passes cost more than their pixels.** The glow draws few pixels, but each pass must wait for the one before it, and on a busy card other pages' work comes in between. So its small levels are blurred both ways in one pass each: 7 passes where there were 11.
+- **A window's shader is as dear as the dearest room it knows.** Shop windows, with their shelves, are drawn apart from all other panes (`rooms` of `createCityGlass`, `facesApart`): the same picture for 2 to 3 ms less in a street of shops.
+
 ### What the small worlds lose
 
 The steps below Medium were measured in two example worlds, each from one view: the quay of `modern-town` before evening and the steps of `times-square`. Only what the eye loses was measured there; the milliseconds of these steps are estimates. A dash: not measured.
@@ -238,7 +256,7 @@ Low, Medium and High weigh the picture against the frame. Ultra does not: whatev
 | the visitor, in Settings                                 | it is kept with no end date, like every choice                                                       |
 | Automatic, and the ladder from Low to High               | their highest is High                                                                                |
 | the guess for a device, a fit kept from an earlier visit | `createQualityStore` gives no such level back, whatever was stored                                   |
-| `?q=` in an address                                      | not taken                                                                                            |
+| `?quality=ultra` in an address                           | taken, before everything else, and not kept                                                          |
 | the page, while Ultra is on                              | it lowers nothing: no step down, no smaller picture                                                  |
 | a page whose card or memory was lost on Ultra            | it opens on High that once, or it would be lost again; the choice stays, and the next visit is Ultra |
 

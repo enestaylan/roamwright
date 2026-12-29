@@ -31,7 +31,7 @@ import { SCREEN_PALETTES, SCREEN_SHOTS, SCREEN_SIDES, screenPictures } from './s
 import { createScreenSheet } from './screen-sheet.js';
 
 const BOARD = { color: 0x08090a, roughness: 0.42, metalness: 0, emissive: 0xffffff }; // what shows between the lamps
-const TEXELS = 5 + SCREEN_SIDES; // to a panel in the table the shader reads
+const PICTURES = 5 + SCREEN_SIDES; // the first texel after the sides of a panel
 const NAME_STEP = 5; // from the first name of a panel to that of the next
 
 // Neighbours advance around the same cycle. Cut the panel one picture ahead first, so it never shows the
@@ -53,15 +53,20 @@ const linear = hex => new THREE.Color().setHex(hex);
 
 // The table of what each panel shows, a row of texels to each.
 function tableOf(panels, words, palettes) {
-  const data = new Float32Array(panels.length * TEXELS * 4);
+  // Pack four choices per texel. A fragment can then go straight to its shot, including when the screen lights the street.
+  const longest = panels.reduce((n, { row: { show } }) => Math.max(n, show?.run ? 0 : new Set(show?.shots ?? SCREEN_SHOTS).size), 0),
+    widthOfRow = PICTURES + Math.ceil(longest / 4),
+    data = new Float32Array(panels.length * widthOfRow * 4);
   panels.forEach(({ row: { show = {}, holes, cells = [1, 1] }, cell, width, height, flat = [0, width], stages, times = 1 }, i) => {
     const [columns, high] = cells,
       seed = sineHashOfThree(show.seed ?? i * 7 + 3, cell, 11),
-      kinds = [...new Set(show.shots ?? SCREEN_SHOTS)].map(kind => {
-        const at = SCREEN_SHOTS.indexOf(kind);
-        if (at < 0) throw new RangeError(`No such picture: ${kind}. There are ${SCREEN_SHOTS.join(', ')}.`);
-        return at;
-      }),
+      kinds = [...new Set(show.shots ?? SCREEN_SHOTS)]
+        .map(kind => {
+          const at = SCREEN_SHOTS.indexOf(kind);
+          if (at < 0) throw new RangeError(`No such picture: ${kind}. There are ${SCREEN_SHOTS.join(', ')}.`);
+          return at;
+        })
+        .sort((a, b) => a - b),
       hold = (show.hold ?? 8) * (0.8 + 0.4 * sineHash(i - cell, 5)),
       start = pictureStart(i - cell, cell, columns, high, show.run ? 1 : kinds.length),
       // each has a name of its own, and all go on to the next one by turns: while there are names enough, none hangs twice
@@ -73,7 +78,7 @@ function tableOf(panels, words, palettes) {
       colours = show.colours === undefined ? (show.run ? 6 : -1) : show.colours % palettes;
     data.set(
       [
-        width, height, seed, kinds.reduce((sum, at) => sum | (1 << at), 0),
+        width, height, seed, kinds.length,
         hold, hold * start.phase, show.bright ?? 1, show.run ?? start.index,
         colours, first, many || 1, show.run ? 1 : 0,
         show.pitch ?? 0.01, holes?.size ?? 0, ...(holes?.apart ?? [1, 1]),
@@ -82,10 +87,11 @@ function tableOf(panels, words, palettes) {
         // the same of each of its sides, where that ends, and whether it goes without a name
         ...sides.flatMap(({ from, to, until, bent }) => [until, (from + to) / 2, to - from, bent && sides.length > 1 ? 1 : 0]),
       ],
-      i * TEXELS * 4,
+      i * widthOfRow * 4,
     ); // prettier-ignore
+    if (!show.run) data.set(kinds, (i * widthOfRow + PICTURES) * 4);
   });
-  const table = new THREE.DataTexture(data, TEXELS, panels.length, THREE.RGBAFormat, THREE.FloatType);
+  const table = new THREE.DataTexture(data, widthOfRow, panels.length, THREE.RGBAFormat, THREE.FloatType);
   table.needsUpdate = true;
   return table;
 }

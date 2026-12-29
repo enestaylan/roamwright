@@ -47,10 +47,19 @@ const DEGREE = 180 / Math.PI,
     seam: [0, -69, 102.5],
     corner: [26, -69.4, 88],
   };
+// (each is looked for when it is first asked: the head's form is some tenths of a second's work, and the page of a town that has its heads made
+// on workers asks once its first picture is there)
 for (const [name, [x, y, z, dx, dy, dz]] of Object.entries(SKIN)) {
-  let far = 0;
-  for (let i = 0; i < 12; i++) far -= 0.8 * headForm.distance(x + far * dx, y + far * dy, z + far * dz);
-  MARK[name] = [x + far * dx, y + far * dy, z + far * dz];
+  let place = null;
+  Object.defineProperty(MARK, name, {
+    enumerable: true,
+    get() {
+      if (place) return place;
+      let far = 0;
+      for (let i = 0; i < 12; i++) far -= 0.8 * headForm.distance(x + far * dx, y + far * dy, z + far * dz);
+      return (place = [x + far * dx, y + far * dy, z + far * dz]);
+    },
+  });
 }
 
 /**
