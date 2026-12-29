@@ -36,7 +36,7 @@ export const BASIN_WATER = Object.freeze({
 /**
  * How a jet of a basin is thrown, as `createWaterJets` takes it.
  *
- * @param {{ x: number, y: number, z: number, high: number, thick: number, toX?: number, toZ?: number }} jet As `basinArea` gives it.
+ * @param {{ x: number, y: number, z: number, high: number, thick: number, toX?: number, toZ?: number, drops?: number }} jet As `basinArea` gives it; of so many `drops` where it breaks.
  * @param {number} [number=0] Its own, for the way it leans.
  * @returns {object}
  */
