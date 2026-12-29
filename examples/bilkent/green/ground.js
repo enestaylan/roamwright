@@ -34,7 +34,7 @@ const PLANKS = { surface: 'precast', colour: 0xb6b4af, wear: 0.5, turn: Math.PI 
   STONE_RIM = { width: 0.16, rise: 0.07, surface: 'granite', colour: PALE, wear: 0.45 },
   EARTH = { surface: 'soil', colour: 0x574736, wear: 0.5, edge: STONE_RIM },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.4, seed: 3 },
-  SLABS = { surface: 'flags', colour: 0xaeaba4, wear: 0.55, seed: 2, group: 'paving' },
+  SLABS = { surface: 'flags', colour: 0x9f9d99, wear: 0.62, seed: 2, group: 'paving' },
   LEDGE = 0.02, // metres the crossing lies under the plaza
   FALL = 0.14; // metres the sunk lawns lie lower
 

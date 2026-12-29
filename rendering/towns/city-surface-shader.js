@@ -297,6 +297,9 @@ const grounds = /* glsl */ `
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
     tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
+    // where it is worn and the damp stands, moss has filled the joints and creeps over the slabs' rims, in patches of a few metres
+    float green = smoothstep(0.45, 0.8, wear) * smoothstep(0.5, 0.68, broad.b * 0.72 + mid.g * 0.28) * cityJoints(fract(c), size, 0.007 + 0.016 * fine.g, pixel);
+    tone = mix(tone, vec3(0.42, 0.48, 0.24) * (0.7 + 0.6 * fine.g), 0.8 * green);
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('precast')} && seed > ${PLANKS.first - 0.5}) {
     // granite sawn into planks: two make up a field, met at another place in each strip; the seed says how many in a hundred are bars of basalt or white stone (plankSeed)

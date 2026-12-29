@@ -38,7 +38,7 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7,
+  flags: 7, // slabs in courses, 0.6 x 0.45 m, by a seed of 2 0.9 x 0.6, of 3 0.3 square, of 4 1.52 square; worn past 0.45, moss stands in the joints where it is damp
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
   marking: 10,
