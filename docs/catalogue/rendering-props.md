@@ -294,6 +294,24 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
+## A tower, a statue or a wall that breaks and comes down in pieces
+
+`createBreakingThing` of `rendering/props/breaking-thing.js` ([Wholes](whole.md)). A standing thing of stone that comes down: it leans, breaks across where it is weak, its pieces turn over as they fall, strike, go to blocks and rubble by size, and what lies bears what comes after it. It heaps up and stays. How long that takes is its height's doing (motion/physics/topple.js, motion/physics/broken-fall.js); the stones are the one maker's (geometry/stones/stones.js).
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createBreakingThing } from 'roamwright/rendering/props/breaking-thing.js';
+
+const tower = new THREE.Mesh(new THREE.BoxGeometry(3, 12, 3).translate(0, 6, 0).toNonIndexed(), material);
+scene.add(tower);
+const fall = createBreakingThing({ meshes: [tower], parent: scene, ground: groundAt, material });
+fall.go({ way: [0, 1] });
+fall.step(dt); // each frame, false once it lies
+```
+
+**Gives back:** `ready` cuts it beforehand, some tens of milliseconds that the first `go` else takes; `go` lets it lean toward `way` (x, z), `from` radians out of balance, sent over at `push` radians a second and thrown up at `lift` metres a second as it breaks; `step` moves it on and answers whether it still moves; `settle` lays it down as it would come to lie; `carry` moves a point that stood on its top, given as it was in the parent's frame, to where that is now, and answers false once the top has gone to stones; `reset` stands it up again; `phase` is 'stands', 'leans', 'falls' or 'lies'. **Ends:** `dispose()`.
+
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 
 `screenGood` of `rendering/props/screen-goods.js` ([Wholes](whole.md)). Something for sale that turns before a camera in a studio, to be filmed for screens (`rendering/light/screen-cast.js`), and the stuff it is drawn with: it mirrors the studio's great soft lamps, so glass, metal and lacquer look as they do in advertisements, and no picture of surroundings is needed.
@@ -358,6 +376,20 @@ const lines = createCampLines({ cookfire, woodpile, earth: material, timber: mat
 lines.rampart(works, { at, camp: { width: 60, depth: 40 }, gates: ['front'], random: mulberry32(7) }); // the bank round a fortified camp
 await lines.raiseWorks(works, part.group, async () => {});
 ```
+
+## Chains that strike down out of the sky
+
+`createLashingChains` of `rendering/props/lashing-chains.js` ([Parts](part.md)). Chains that lash down out of a sky (`createLashingChains`): each a line of huge iron links that snaps down from a point in the clouds to strike a point below, cracks there, and draws back up whipping as it goes, as a god's storm, a spell's bonds or a titan's flail would. All the chains are one instanced mesh of a link; a chain at rest draws nothing. The caller sends each strike (`strike`) and is told when it lands (`onStrike`), to raise its spray, dust or thunder; `update(seconds)` moves them.
+
+```js
+import { createLashingChains } from 'roamwright/rendering/props/lashing-chains.js';
+
+const chains = createLashingChains({ parent: scene });
+chains.strike([0, 60, 0], [4, 0, 2]);
+chains.update(seconds); // each frame
+```
+
+**Gives back:** `strike` returns false when every chain is already lashing. **Ends:** `dispose()`.
 
 ## Dice or coins cast, that must fall as told
 
@@ -524,8 +556,3 @@ femur(remains, createUnitShapes(), [0, 0.05, 0], [0.5, 0.05, 0.3], { radius: 0.0
 skull(remains, createUnitShapes(), { x: 0, y: 0.1, z: -1, scale: 0.15, yaw: 2.1, tone, dark: [0.05, 0.04, 0.04] });
 remainsMeshes(remains, { parent: scene, material });
 ```
-
-## Public, without an example yet
-
-- `rendering/props/breaking-thing.js`: A standing thing of stone that comes down: it leans, breaks across where it is weak, its pieces turn over as they fall, strike, go to blocks and rubble by size, and what lies bears what comes after it.
-- `rendering/props/lashing-chains.js`: Chains that lash down out of a sky (`createLashingChains`): each a line of huge iron links that snaps down from a point in the clouds to strike a point below, cracks there, and draws back up whipping as it goes, as a god's storm, a spell's bonds or a titan's flail would.

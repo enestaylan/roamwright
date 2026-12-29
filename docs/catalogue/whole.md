@@ -422,6 +422,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildTool` of `geometry/props/build-tool.js`: [its smallest example](geometry-props-a-f.md#a-tool-or-a-weapon-as-it-is-or-with-a-part-changed).
 
+## A tower, a statue or a wall that breaks and comes down in pieces
+
+`createBreakingThing` of `rendering/props/breaking-thing.js`: [its smallest example](rendering-props.md#a-tower-a-statue-or-a-wall-that-breaks-and-comes-down-in-pieces).
+
 ## A town's garden plants gathered in one list and drawn together
 
 `createPlantList` of `geometry/plants/plant-garden.js`: [its smallest example](geometry-plants.md#a-towns-garden-plants-gathered-in-one-list-and-drawn-together).

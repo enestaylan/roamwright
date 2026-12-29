@@ -30,6 +30,22 @@ const { people } = life; // of `createWorld`; its `build` calls `life.show(world
 
 **Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
+## A few houses set down where I say, built and lit
+
+`standHomes` of `rendering/world/world-homes.js` ([Groups and places](place.md)). The houses of a small world, drawn: planned homes (`planHomes`) built by the house kit of weathered stuffs (`createBuildingStuffs`), put together by where they stand so that those out of sight are not drawn, with windows that light up at dusk, and the sails and vanes of those that have some turning in the wind.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { planHomes } from 'roamwright/geometry/towns/home-rows.js';
+import { standHomes } from 'roamwright/rendering/world/world-homes.js';
+
+const homes = planHomes({ houses: [{ x: 0, z: 0, w: 12, d: 10, form: 'gable' }], ground: groundAt });
+const { light } = standHomes({ parent: scene, homes });
+light(1); // night: the windows glow
+```
+
+**Gives back:** `meshes`, `light`, `update`.
+
 ## A frame drawn through its passes, with mirrors and far shadows before it and names over it
 
 `createFramePicture` of `rendering/world/frame-picture.js` ([A world](world.md)). One frame of a world on the screen: what stands is placed, mirrors and far shadows are drawn, then the scene through its passes, and the names over it. In the hidden frames of an arrival only the one heavy pass whose turn it is.
@@ -461,6 +477,19 @@ films.update(1 / 60); // each frame, after the visitor's
 
 **Gives back:** `ready` is kept once the stage of those with a cast stands; `play` resolves when the film is over; `update` moves the camera and answers whether a film has it. **Ends:** `dispose()`.
 
+## Glow, soft shadows in the corners and an eye that grows used to the dark
+
+`createWorldPicture` of `rendering/world/world-picture.js` ([A world](world.md)). The picture of a world, from the drawn scene to the screen: contact shadows, bloom, shafts of sunlight, an eye that grows used to the dark, edges smoothed over time and the grade, with the figures a sky gives them each frame. It is `createPostProcessing` set up for a land under an open sky.
+
+```js
+import * as THREE from 'three';
+import { createWorldPicture } from 'roamwright/rendering/world/world-picture.js';
+
+const picture = createWorldPicture({ renderer, scene, camera, fxScene: new THREE.Scene(), sky });
+```
+
+**Gives back:** `use(preset, pixelRatio)` turns the passes on as a quality preset says (`post`, `samples`, `taa`, `contact`); `size(width, height, pixelRatio)`; `draw(seconds)`; `shade(share)`, how strongly corners darken from now on: 1, and less in a room whose own light is dimmer in its corners already; `materials()`, for warming; `post`, whose `scale` is the share of the screen's side the scene is drawn at; `pipeline`, all that `createPostProcessing` gave; `memory()`, the bytes the page holds, as `estimateMemory` reckons them; `dispose()`. **Ends:** `dispose()`.
+
 ## Goats on a slope, a pack mule by a market, street dogs and cats, all in a world told by its data
 
 `bringHerds` of `rendering/world/world-herds.js` ([A world](world.md)). The beasts of a world told by rows: herds that graze about a place, and dogs and cats that go about among its people. What it gives is the `bring` of the world's people, for a crowd draws only who is in it when it is raised.
@@ -696,11 +725,18 @@ garden.update(2.5); // each frame, with the seconds the world has stood
 
 **Gives back:** `plant(name, tone, matrix)`, for a site; `stand`, once, when everything has been planted; `update`, each frame, with how long the world has stood. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
-## Public, without an example yet
+## Which parts a world is made of, to take one of them alone
 
-- `rendering/world/world-homes.js`: The houses of a small world, drawn: planned homes (`planHomes`) built by the house kit of weathered stuffs (`createBuildingStuffs`), put together by where they stand so that those out of sight are not drawn, with windows that light up at dusk, and the sails and vanes of those that have some turning in the wind.
-- `rendering/world/world-parts.js`: The parts `createWorld` makes a world of: the call that makes each, by which it can be had without the whole, and the options it takes there.
-- `rendering/world/world-picture.js`: The picture of a world, from the drawn scene to the screen: contact shadows, bloom, shafts of sunlight, an eye that grows used to the dark, edges smoothed over time and the grade, with the figures a sky gives them each frame.
+`WORLD_PARTS` of `rendering/world/world-parts.js` ([A world](world.md)). The parts `createWorld` makes a world of: the call that makes each, by which it can be had without the whole, and the options it takes there. What a part is given by the world itself (the scene, the ground, the visitor ...) is not among them.
+
+```js
+import { WORLD_PARTS } from 'roamwright/rendering/world/world-parts.js';
+
+WORLD_PARTS.sky.call; // 'createWorldSky'
+WORLD_PARTS.sky.options.includes('dayMinutes'); // true
+```
+
+**In `WORLD_PARTS`:** `context`, `workers`, `land`, `stuffs`, `houses`, `machines`, `lamps`, `trees`, `grass`, `people`, `sky`, `picture`, `quality`, `visitor`, `bird`, `views`, `tells`, `names`, `sound`, `films`, `title`, `map`, `search`, `wiki`, `settings`, `controls`, `guide`, `buttons`, `warm`.
 
 ## Inner parts that several share
 

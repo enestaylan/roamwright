@@ -2,7 +2,12 @@
  * A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has
  * no cloth of its own.
  *
+ * ```js
+ * const canvasCloth = createSailclothMaterial({ time: { value: 0 } });
+ * ```
+ *
  * @level matter
+ * @need sails that the light shines through and the wind moves
  * @module
  */
 import * as THREE from 'three';

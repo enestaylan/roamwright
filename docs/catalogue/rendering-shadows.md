@@ -133,6 +133,17 @@ shades.end();
 
 **Gives back:** `add`, `begin`, `end`, `batch`, `mesh`, `dispose`. **Ends:** `dispose()`.
 
+## Fewer things drawn into the sun's shadow
+
+`createShadowCasterCulling` of `rendering/shadows/shadow-caster-bounds.js` ([A world](world.md)). Leaves out of the sun's shadow map what cannot throw a shadow into it.
+
+```js
+import * as THREE from 'three';
+import { createShadowCasterCulling } from 'roamwright/rendering/shadows/shadow-caster-bounds.js';
+
+const culling = createShadowCasterCulling(new THREE.DirectionalLight());
+```
+
 ## Shadows of hills and woods a kilometre off
 
 `createFarShadow` of `rendering/shadows/far-shadow.js` ([A world](world.md)). A second, wider shadow map for the sun: hills, towns and woods far off throw shadows too, and the near map can stay sharp round the visitor.
@@ -142,6 +153,19 @@ import { createFarShadow } from 'roamwright/rendering/shadows/far-shadow.js';
 
 const far = createFarShadow({ scene, camera, direction, ground: () => 0, config: { half: 900, depth: 3000 }, mapSize: 1024 });
 ```
+
+## Soft shadows without grain
+
+`steadyShadowFilter` of `rendering/shadows/shadow-filter.js` ([Matter and motion](matter.md)). Soft shadow edges without grain: every pixel reads the shadow map in the same pattern.
+
+```js
+import * as THREE from 'three';
+import { steadyShadowFilter } from 'roamwright/rendering/shadows/shadow-filter.js';
+
+const chunk = steadyShadowFilter(THREE.ShaderChunk.shadowmap_pars_fragment);
+```
+
+**Gives back:** The chunk with steady reads.
 
 ## The edges of shadows not to crawl while I walk or the sun turns
 
@@ -156,8 +180,3 @@ const middle = snap(new THREE.Vector3(), eye.x, eye.y, eye.z, new THREE.Vector3(
 ```
 
 **Gives back:** `(out, x, y, z, direction, texelWidth, texelHeight, anchor) => out`: writes the snapped centre to `out`; all lengths in metres. **Shown by:** [from-map.js](../../examples/from-map.js).
-
-## Public, without an example yet
-
-- `rendering/shadows/shadow-caster-bounds.js`: Leaves out of the sun's shadow map what cannot throw a shadow into it.
-- `rendering/shadows/shadow-filter.js`: Soft shadow edges without grain: every pixel reads the shadow map in the same pattern.

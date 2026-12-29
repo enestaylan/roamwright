@@ -1,7 +1,12 @@
 /**
  * Running counts of what recorded frames hand the card and the page. These helpers allocate only when a phase starts or ends.
  *
+ * ```js
+ * const totals = emptyTotals();
+ * ```
+ *
  * @level page
+ * @need how many draws and bytes the frames of a while took on average
  * @module
  */
 

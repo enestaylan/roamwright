@@ -122,6 +122,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `flightAttitude` of `motion/animals/flight-attitude.js`: [its smallest example](motion-animals.md#a-dragon-that-banks-into-its-turns-and-noses-down-as-it-falls).
 
+## A dried lake or mud that has cracked into plates
+
+`crustGLSL` of `rendering/materials/crust.js`: [its smallest example](rendering-materials.md#a-dried-lake-or-mud-that-has-cracked-into-plates).
+
 ## A face of rock, ice or stiff cloth, sharp where it folds and smooth between
 
 `sampleRockSheet` of `geometry/shapes/creased-sheet.js`: [its smallest example](geometry-shapes.md#a-face-of-rock-ice-or-stiff-cloth-sharp-where-it-folds-and-smooth-between).
@@ -366,6 +370,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `drawSection` of `geometry/shapes/drawn-section.js`: [its smallest example](geometry-shapes.md#a-rim-a-band-or-a-wire-that-follows-any-line-with-rounded-edges).
 
+## A ring that spreads on the water where something fell in
+
+`createRippleRingMaterial` of `rendering/water/ripple-ring.js`: [its smallest example](rendering-water.md#a-ring-that-spreads-on-the-water-where-something-fell-in).
+
 ## A rod, a rail or a tube bent round its corners
 
 `bentPath` of `geometry/shapes/bent-path.js`: [its smallest example](geometry-shapes.md#a-rod-a-rail-or-a-tube-bent-round-its-corners).
@@ -505,6 +513,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A wall, a road or a row of boats that follows a shore
 
 `shoreLine` of `geometry/ground/shore-line.js`: [its smallest example](geometry-ground.md#a-wall-a-road-or-a-row-of-boats-that-follows-a-shore).
+
+## A water mirror that draws only the part of the picture where water is
+
+`waterClipY` of `rendering/mirrors/planar-water-fit.js`: [its smallest example](rendering-mirrors.md#a-water-mirror-that-draws-only-the-part-of-the-picture-where-water-is).
 
 ## A way on foot round the stalls and wells of a square
 
@@ -814,6 +826,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `packLines` of `math/plane/packed-lines.js`: [its smallest example](math-plane.md#lines-worked-out-beforehand-kept-in-a-data-file).
 
+## Lit rooms behind a street's windows, with no furniture built
+
+`mappedRoom` of `rendering/materials/interior-mapping.js`: [its smallest example](rendering-materials.md#lit-rooms-behind-a-streets-windows-with-no-furniture-built).
+
 ## Litter, bones or stones strewn everywhere but on the way people walk
 
 `keptSink` of `geometry/builder/kept-sink.js`: [its smallest example](geometry-builder.md#litter-bones-or-stones-strewn-everywhere-but-on-the-way-people-walk).
@@ -842,6 +858,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSurfaceTextures` of `math/textures/surface-textures.js`: [its smallest example](math-textures.md#masonry-roof-tiles-planks-brick-and-earth-to-cover-walls-and-ground-made-in-code).
 
+## Mist, smoke or water that drifts, in a shader of my own
+
+`driftNoiseGLSL` of `rendering/materials/drift-noise-glsl.js`: [its smallest example](rendering-materials.md#mist-smoke-or-water-that-drifts-in-a-shader-of-my-own).
+
 ## More triangles only where my mesh needs them, still round
 
 `divided` of `geometry/meshes/mesh-divide.js`: [its smallest example](geometry-meshes.md#more-triangles-only-where-my-mesh-needs-them-still-round).
@@ -858,6 +878,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createFrameCap` of `runtime/frames/frame-cap.js`: [its smallest example](runtime-frames.md#no-more-than-sixty-frames-a-second-on-a-screen-that-shows-more).
 
+## Noise in a shader that agrees with the noise the page builds by
+
+`worldNoiseGLSL` of `rendering/materials/world-noise-glsl.js`: [its smallest example](rendering-materials.md#noise-in-a-shader-that-agrees-with-the-noise-the-page-builds-by).
+
 ## Number plates, house numbers and line numbers without a font
 
 `letterTexels` of `math/textures/letter-texels.js`: [its smallest example](math-textures.md#number-plates-house-numbers-and-line-numbers-without-a-font).
@@ -869,6 +893,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Old blue ice with cracks inside it and snow on top
 
 `createIceSheetTexture` of `rendering/land/ice-material.js`: [its smallest example](rendering-land.md#old-blue-ice-with-cracks-inside-it-and-snow-on-top).
+
+## Old windows of small panes in lead
+
+`quarryGlass` of `rendering/materials/quarry-glass.js`: [its smallest example](rendering-materials.md#old-windows-of-small-panes-in-lead).
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
@@ -917,6 +945,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## People far from the middle of a great world who do not tremble
 
 `skinAboutMesh` of `motion/bodies/skin-about-mesh.js`: [its smallest example](motion-bodies.md#people-far-from-the-middle-of-a-great-world-who-do-not-tremble).
+
+## People or boats that are drawn in the water's mirror only where they stand
+
+`initMirrorBounds` of `rendering/mirrors/mirror-bounds.js`: [its smallest example](rendering-mirrors.md#people-or-boats-that-are-drawn-in-the-waters-mirror-only-where-they-stand).
+
+## People or creatures with striped or painted skin
+
+`skinPatternShader` of `rendering/materials/skin-pattern.js`: [its smallest example](rendering-materials.md#people-or-creatures-with-striped-or-painted-skin).
 
 ## People who are lit as they walk under a street lamp at night
 
@@ -982,6 +1018,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `MOUND_FLANKS` of `rendering/land/mound-flanks.js`: [its smallest example](rendering-land.md#rubble-on-the-steep-sides-of-a-towns-mound).
 
+## Sails that the light shines through and the wind moves
+
+`createSailclothMaterial` of `rendering/ships/sailcloth-material.js`: [its smallest example](rendering-ships.md#sails-that-the-light-shines-through-and-the-wind-moves).
+
 ## Sand with the wind's ripples, dust and dry pans on a wide ground
 
 `sheetGrainGLSL` of `rendering/land/sheet-surface.js`: [its smallest example](rendering-land.md#sand-with-the-winds-ripples-dust-and-dry-pans-on-a-wide-ground).
@@ -994,6 +1034,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `applySkinPattern` of `geometry/people/skin-pattern-tags.js`: [its smallest example](geometry-people-s-z.md#scales-stripes-or-spots-on-somebodys-skin-on-the-parts-i-choose).
 
+## Scorched earth or snow laid over a ground that is made already
+
+`patchLandMaterial` of `rendering/materials/land-variants.js`: [its smallest example](rendering-materials.md#scorched-earth-or-snow-laid-over-a-ground-that-is-made-already).
+
 ## Several built shapes drawn as one
 
 `joinParts` of `geometry/meshes/part-ranges.js`: [its smallest example](geometry-meshes.md#several-built-shapes-drawn-as-one).
@@ -1005,6 +1049,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Shadows that are drawn once for what never moves
 
 `markStill` of `geometry/meshes/still-mark.js`: [its smallest example](geometry-meshes.md#shadows-that-are-drawn-once-for-what-never-moves).
+
+## Shadows warmed by the light the ground throws back
+
+`setReturnedLight` of `rendering/materials/returned-light.js`: [its smallest example](rendering-materials.md#shadows-warmed-by-the-light-the-ground-throws-back).
 
 ## Sheep tracks, tussocks and half-sunk stones on wild ground underfoot
 
@@ -1021,6 +1069,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Skin that bends softly at a joint and does not fold
 
 `skinWeights` of `geometry/bodies/skin-weights.js`: [its smallest example](geometry-bodies.md#skin-that-bends-softly-at-a-joint-and-does-not-fold).
+
+## Skin that takes light past the edge where a wall would be dark
+
+`litFrom` of `rendering/materials/lit-from.js`: [its smallest example](rendering-materials.md#skin-that-takes-light-past-the-edge-where-a-wall-would-be-dark).
+
+## Skin with pores, a beast's coat and worn cloth that look real close to
+
+`livingSurface` of `rendering/materials/living-surface.js`: [its smallest example](rendering-materials.md#skin-with-pores-a-beasts-coat-and-worn-cloth-that-look-real-close-to).
 
 ## Slopes too steep for grass to show rock in its beds
 
@@ -1041,6 +1097,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Smoke, dust or a swarm that the wind carries off at once
 
 `createBlownOff` of `rendering/effects/blown-off.js`: [its smallest example](rendering-effects.md#smoke-dust-or-a-swarm-that-the-wind-carries-off-at-once).
+
+## Soft shadows without grain
+
+`steadyShadowFilter` of `rendering/shadows/shadow-filter.js`: [its smallest example](rendering-shadows.md#soft-shadows-without-grain).
 
 ## Somebody who marches, limps, shuffles or walks stately
 
@@ -1069,6 +1129,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Stains, soot and wear on walls and before doors
 
 `kitWear` of `geometry/towns/house-kit-marks.js`: [its smallest example](geometry-towns-g-l.md#stains-soot-and-wear-on-walls-and-before-doors).
+
+## Stone or planks laid over any shape at their true size
+
+`triplanarColor` of `rendering/materials/surface-projection.js`: [its smallest example](rendering-materials.md#stone-or-planks-laid-over-any-shape-at-their-true-size).
 
 ## Stone, plaster, planks and tiles for buildings, painted off the page
 
@@ -1105,6 +1169,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The box, cylinder, cone and stone that everything is put together from
 
 `createUnitShapes` of `geometry/builder/primitives.js`: [its smallest example](geometry-builder.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from).
+
+## The colour of the sky at the horizon, for water or haze
+
+`sampleAtmosphereHorizon` of `rendering/sky/atmosphere.js`: [its smallest example](rendering-sky.md#the-colour-of-the-sky-at-the-horizon-for-water-or-haze).
 
 ## The colours of bark and leaves, mottled as in life, for a tree of my own
 
@@ -1425,6 +1493,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## What a car's paint, glass, lamps and tyres are told apart by
 
 `VehicleMesh` of `geometry/vehicles/vehicle-mesh.js`: [its smallest example](geometry-vehicles.md#what-a-cars-paint-glass-lamps-and-tyres-are-told-apart-by).
+
+## What I may tell of a place so that the map shows it
+
+`PLACE_KINDS` of `rendering/maps/place-kinds.js`: [its smallest example](rendering-maps.md#what-i-may-tell-of-a-place-so-that-the-map-shows-it).
 
 ## What stands near a place, among thousands of things
 

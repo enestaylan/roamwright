@@ -90,6 +90,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createLandTravel` of `runtime/visitor/land-travel.js`: [its smallest example](runtime-visitor.md#a-map-a-list-or-a-search-that-takes-the-visitor-to-a-point-on-this-land-or-another).
 
+## A name with a smaller line under it, painted for a sign over a place
+
+`renderNameplateCanvas` of `rendering/marks/nameplate-canvas.js`: [its smallest example](rendering-marks.md#a-name-with-a-smaller-line-under-it-painted-for-a-sign-over-a-place).
+
 ## A named place that a label, a map and an address all lead to
 
 `createPlaceTravel` of `runtime/visitor/place-travel.js`: [its smallest example](runtime-visitor.md#a-named-place-that-a-label-a-map-and-an-address-all-lead-to).
@@ -238,6 +242,18 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createShadeTurns` of `rendering/shadows/shade-turns.js`: [its smallest example](rendering-shadows.md#far-shadows-and-the-open-skys-shade-drawn-by-turns-never-two-in-a-frame).
 
+## Fewer things drawn into the sun's shadow
+
+`createShadowCasterCulling` of `rendering/shadows/shadow-caster-bounds.js`: [its smallest example](rendering-shadows.md#fewer-things-drawn-into-the-suns-shadow).
+
+## Fog that stays thick on the ground and lets me see the land from the air
+
+`flightFogDensity` of `rendering/sky/fog-far.js`: [its smallest example](rendering-sky.md#fog-that-stays-thick-on-the-ground-and-lets-me-see-the-land-from-the-air).
+
+## Glow, soft shadows in the corners and an eye that grows used to the dark
+
+`createWorldPicture` of `rendering/world/world-picture.js`: [its smallest example](rendering-world.md#glow-soft-shadows-in-the-corners-and-an-eye-that-grows-used-to-the-dark).
+
 ## Goats on a slope, a pack mule by a market, street dogs and cats, all in a world told by its data
 
 `bringHerds` of `rendering/world/world-herds.js`: [its smallest example](rendering-world.md#goats-on-a-slope-a-pack-mule-by-a-market-street-dogs-and-cats-all-in-a-world-told-by-its-data).
@@ -257,6 +273,14 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Houses that nobody walks or flies through
 
 `addHouses` of `motion/solids/house-solids.js`: [its smallest example](motion-solids.md#houses-that-nobody-walks-or-flies-through).
+
+## How dark it is and how the sky glows so long after sunset
+
+`createTwilight` of `rendering/sky/twilight.js`: [its smallest example](rendering-sky.md#how-dark-it-is-and-how-the-sky-glows-so-long-after-sunset).
+
+## How far off a lake is, to spare its mirror
+
+`distanceToBounds` of `rendering/mirrors/planar-reflection-options.js`: [its smallest example](rendering-mirrors.md#how-far-off-a-lake-is-to-spare-its-mirror).
 
 ## How long somebody takes to get up from the ground, and where the head is meanwhile
 
@@ -313,6 +337,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Shadows of hills and woods a kilometre off
 
 `createFarShadow` of `rendering/shadows/far-shadow.js`: [its smallest example](rendering-shadows.md#shadows-of-hills-and-woods-a-kilometre-off).
+
+## Shafts of light that show where something is to be seen
+
+`projectWaypoint` of `rendering/marks/scene-markers.js`: [its smallest example](rendering-marks.md#shafts-of-light-that-show-where-something-is-to-be-seen).
 
 ## Somebody of my own making who stands in a place of my world and turns to whoever comes near
 
@@ -473,6 +501,14 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Whether a pole or a jug somebody holds hides the face in the picture
 
 `createPropSightline` of `rendering/camera/prop-sightline.js`: [its smallest example](rendering-camera.md#whether-a-pole-or-a-jug-somebody-holds-hides-the-face-in-the-picture).
+
+## Which colours, hours and clouds a day has, to change some
+
+`resolveSkyPalette` of `rendering/sky/day-cycle-defaults.js`: [its smallest example](rendering-sky.md#which-colours-hours-and-clouds-a-day-has-to-change-some).
+
+## Which parts a world is made of, to take one of them alone
+
+`WORLD_PARTS` of `rendering/world/world-parts.js`: [its smallest example](rendering-world.md#which-parts-a-world-is-made-of-to-take-one-of-them-alone).
 
 ## Which parts of a frame cost what
 

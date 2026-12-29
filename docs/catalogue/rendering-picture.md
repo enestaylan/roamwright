@@ -34,6 +34,20 @@ lens.focusOn(4.5); // metres, each frame the shot asks for it
 
 **Gives back:** `dof` holds the pass's target and material; `focusOn(metres, frame, options)` names the distance that is sharp this frame. Where nobody names one, the pass costs nothing.
 
+## A pass of my own over the finished picture
+
+`fullScreen` of `rendering/picture/post-quad.js` ([Parts](part.md)). The quad a post-processing pass draws with: one plane covering the screen, and the camera that frames it.
+
+```js
+import * as THREE from 'three';
+import { fullScreen, quadCamera } from 'roamwright/rendering/picture/post-quad.js';
+
+const pass = fullScreen(new THREE.ShaderMaterial());
+renderer.render(pass, quadCamera());
+```
+
+**Gives back:** The scene, its quad its only child and never culled.
+
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
 `createPostProcessing` of `rendering/picture/post.js` ([Parts](part.md)). Post-processing: HDR scene, occlusion and light shafts, bloom -> ACES filmic, grade, vignette, sRGB.
@@ -105,6 +119,19 @@ const { adaptEye } = createEyeAdaptation();
 ```
 
 **Gives back:** `adaptEye(renderer, sceneTexture)` once a frame with the picture before tone mapping; `eye.level` is a texture of one texel that the final pass reads; `eyeMaterials` are its passes, to be compiled ahead.
+
+## Clear water without dark smudges on its bed
+
+`coversBed` of `rendering/picture/water-cover.js` ([Parts](part.md)). Keeps ambient occlusion off what lies under water. Water is see-through and leaves the scene's depth to the bed, so the occlusion worked out from that depth would darken the creases of a drowned boulder over the water's own light, as blurred lines on its face.
+
+```js
+import * as THREE from 'three';
+import { coversBed } from 'roamwright/rendering/picture/water-cover.js';
+
+const water = coversBed(new THREE.MeshStandardMaterial({ transparent: true }));
+```
+
+**Gives back:** The same.
 
 ## Edges, hair and rigging that do not crawl
 
@@ -179,8 +206,14 @@ await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js
 const composer = postAvailable ? new EffectComposer(renderer) : null; // live names: read them once the promise is kept
 ```
 
-## Public, without an example yet
+## The texts of the passes that give glow, soft corners and colour to the picture
 
-- `rendering/picture/post-quad.js`: The quad a post-processing pass draws with: one plane covering the screen, and the camera that frames it.
-- `rendering/picture/post-shaders.js`: The shaders of post-processing (post.js): light shafts, ambient occlusion, bloom's blur, the final pass that puts them together with tone mapping and the grade, and the two halves of the upscale.
-- `rendering/picture/water-cover.js`: Keeps ambient occlusion off what lies under water.
+`postShaders` of `rendering/picture/post-shaders.js` ([Parts](part.md)). The shaders of post-processing (post.js): light shafts, ambient occlusion, bloom's blur, the final pass that puts them together with tone mapping and the grade, and the two halves of the upscale. The bloom's blur and the grade are written from the caller's options (post.js), since they bake their figures in.
+
+```js
+import { postShaders } from 'roamwright/rendering/picture/post-shaders.js';
+
+const texts = postShaders({ bloom: { strength: 0.4 }, grade: { saturation: 1.05 } });
+```
+
+**Gives back:** The shader texts and `bloom`, the figures they were written with.

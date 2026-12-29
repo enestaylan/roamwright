@@ -141,6 +141,18 @@ group.removeFromParent(); // washed off
 
 **Gives back:** What hangs on the wrist, and in its frame where each fingertip is, the thumb's last.
 
+## A hat, a pack or a sword that goes with the body that wears it
+
+`placeWornProp` of `rendering/people/worn-props.js` ([Parts](part.md)). Hats, packs and swords that are not part of a figure's skin and follow one of its bones.
+
+```js
+import * as THREE from 'three';
+import { placeWornProp } from 'roamwright/rendering/people/worn-props.js';
+
+const hat = { bone: actor.head, obj: new THREE.Mesh(geometry) };
+placeWornProp(hat); // each frame, after the pose
+```
+
 ## A hundred people of a film who sit or stand far off, for one draw
 
 `createStillCast` of `rendering/people/cast-still.js` ([Wholes](whole.md)). The people of a scene who rest far off, drawn together: each pose is worked out once and kept, so a hundred cost one draw.
@@ -158,6 +170,20 @@ still.keep(actor); // no longer drawn by himself while he rests
 
 - `rendering/people/cast-still-sources.js`: What a still cast (rendering/people/cast-still.js) bakes besides a far body's own arrays: a lighter body as the workers built it, and a rider's horse, its far skin held from the horse's raising until it is baked and both its skins let go after.
 - `rendering/people/still-runs.js`: What a draw of resting bodies shows and keeps (cast-still.js): the runs of the bodies in it that are shown, and the arrays let go once the GPU has them.
+
+## A list of people I placed, given to the crowd that draws them
+
+`registerCrowd` of `rendering/people/crowd-register.js` ([Groups and places](place.md)). Crowd registration: normalizes crowd member specs into monomorphic `CrowdFigure` instances, assigns seeded tints, caches static ground heights, and appends the group to a world's crowd list, either synchronously (`registerCrowd`) or paced across frames (`registerCrowdPaced`).
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { registerCrowd } from 'roamwright/rendering/people/crowd-register.js';
+
+const crowds = [];
+registerCrowd(crowds, [{ ax: 0, az: 0, bx: 20, bz: 4, sp: 1.1 }], { tones: [0x667788], x: 10, z: 2, range: 120, kind: 'city', groundAt });
+```
+
+**Gives back:** Registered crowd record.
 
 ## A painted round shield on a warrior's arm
 
@@ -186,6 +212,19 @@ eyes.userData.look(new THREE.Vector3(1, 1.6, 2));
 ```
 
 **Gives back:** The irises; `userData.look(point)` turns them toward `point`, given in the frame of the mesh's parent.
+
+## A person's fine skin and hair fetched only as the camera comes near
+
+`dropNearSkins` of `rendering/people/figure-near-skins.js` ([Parts](part.md)). The skins of a figure's near body: the body's own, and for a known person (geometry/people/figure-person.js) the flesh of their head and hands and their hair, each a mesh on the same skeleton under the near one, in a material of its own (surface-material.js, `person`). They are given and taken together, so whoever raises a near body late or lets it go (cast-stage.js) minds only the one mesh.
+
+```js
+import * as THREE from 'three';
+import { NO_SKIN, dropNearSkins, giveNearSkins } from 'roamwright/rendering/people/figure-near-skins.js';
+
+const near = new THREE.SkinnedMesh(NO_SKIN, material);
+giveNearSkins(near, geometry); // as the camera comes near
+dropNearSkins(near); // and as it goes
+```
 
 ## A real face on whoever of a crowd stands near
 
@@ -259,6 +298,18 @@ const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base
 
 **Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
+## Arrows and javelins that fly between two hosts and raise dust where they land
+
+`createTroopVolleys` of `rendering/people/troop-volleys.js` ([Groups and places](place.md)). Instanced arrow/javelin volley pool bound to `createVolleyState`, warming its shader asynchronously before drawing and firing optional impact-dust and launch-foley callbacks with zero per-frame allocations.
+
+```js
+import { createTroopVolleys } from 'roamwright/rendering/people/troop-volleys.js';
+
+const volleys = createTroopVolleys({ group: worldGroup, camera });
+```
+
+**Gives back:** `mesh`, `reset`, `launch`, `loose`, `draw`.
+
 ## Edges without stairs on whoever walks close by
 
 `createNearWalkers` of `rendering/people/near-walkers.js` ([Parts](part.md)). Who walks near the lens in a frame, and where they were drawn: temporal anti-aliasing carries their points back by their own steps (`carryWalkers`, rendering/picture/taa.js), or what is a dozen pixels further on in each frame would show the hard stairs of one frame alone at its hems and arms.
@@ -273,6 +324,18 @@ console.log(near.list.length); // 1
 ```
 
 **Gives back:** `list`, `begin`, `note`.
+
+## Far people who walk though nobody works out their steps
+
+`bakeCrowdWalks` of `rendering/people/crowd-walks.js` ([Groups and places](place.md)). The walk of a far crowd, posed once and kept as rows of a texture.
+
+```js
+import { farCrowdFigure } from 'roamwright/geometry/people/crowd-far.js';
+import { bakeCrowdWalks } from 'roamwright/rendering/people/crowd-walks.js';
+
+const pose = () => {}; // a crowd's own is `crowdPose`
+const [walk] = bakeCrowdWalks([farCrowdFigure('distant')], { tall: 1 }, pose); // a texture to each far body
+```
 
 ## Figures of my world's people for a cast or a crowd, from my own builder of bodies
 
@@ -348,6 +411,18 @@ const mounts = createTroopMounts(); // its beasts are cast at the first `orderBe
 ```
 
 **Gives back:** `makeMounts`, `makeHerd`, `makeWagons`, `orderBeasts`.
+
+## How a crowd's looks, paces and colours are laid out for the card
+
+`poseRowFor` of `rendering/people/crowd-rows.js` ([Groups and places](place.md)). The crowd pose texture's rows for every member of the crowds batched together: each one's look, pace and stride, and its clothes', skin's and hair's tints written into the pose array. Planned a slice at a time (a generator) so that the tens of thousands of a land's hosts are planned over frames, and swapped into the batches at once (`crowd-batches.js`).
+
+```js
+import { poseRowFor } from 'roamwright/rendering/people/crowd-rows.js';
+
+const row = poseRowFor(7, true, 4); // where the next of a crowd, who has four arms, is written
+```
+
+**Gives back:** The row; whoever has more arms has the one after it too.
 
 ## How finely somebody is drawn at a distance, as a crowd does it
 
@@ -608,6 +683,24 @@ await statue.ready;
 
 **Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
+## Thousands of people in one draw, each in a pose of its own
+
+`createCrowdBatch` of `rendering/people/crowd-skinning.js` ([Groups and places](place.md)). Draws a crowd's bodies: many people in one draw, each bent by its own row of bones in a texture, and lighter copies of them for the distance and for shadows.
+
+```js
+import * as THREE from 'three';
+import { createCrowdBatch } from 'roamwright/rendering/people/crowd-skinning.js';
+
+const casting = [new THREE.MeshDepthMaterial(), new THREE.MeshDistanceMaterial()];
+const walkers = createCrowdBatch(scene, geometry, { name: 'walkers', capacity: 200, material, casting });
+```
+
+**Gives back:** `mesh`, `first`, `rows`, `count`, `capacity`, `casts`, `casting`, `depthFirst`, `afterDepthOrder`, `shadow`, `shadowRows`, `shadowCount`, `shadowCapacity`, `shadowIndependent`.
+
+**Made of:**
+
+- `rendering/people/crowd-own-shader.js`: The part of a crowd's vertex shaders that makes each one their own: the one resting body of a look, bent by the person's last texel (geometry/people/crowd-own.js) into their face and girth, without what others of the look wear, and in their second colour.
+
 ## Thousands of townspeople drawn in a few calls, each with a face and clothes near by
 
 `createCrowdBatches` of `rendering/people/crowd-batches.js` ([Groups and places](place.md)). Instanced crowd batch management: caches crowd materials, warms near-figure shaders ahead of need, orders welded look geometries from a worker pool, bakes distant/remote gait walk textures, and allocates the per-person pose texture and instanced draw/shadow batches. The optional depth pass rejects hidden fragments before the much more expensive colour pass.
@@ -673,17 +766,6 @@ const director = createTroopDirector({ camera, getTime: () => seconds, addCrowd:
 ```
 
 **Gives back:** `raiseHost`, `cue`, `resetHost`, `resetAll`, `releaseSpace`, `hostTroop`, `getHost`.
-
-## Public, without an example yet
-
-- `rendering/people/crowd-register.js`: Crowd registration: normalizes crowd member specs into monomorphic `CrowdFigure` instances, assigns seeded tints, caches static ground heights, and appends the group to a world's crowd list, either synchronously (`registerCrowd`) or paced across frames (`registerCrowdPaced`).
-- `rendering/people/crowd-rows.js`: The crowd pose texture's rows for every member of the crowds batched together: each one's look, pace and stride, and its clothes', skin's and hair's tints written into the pose array.
-- `rendering/people/crowd-skinning.js`: Draws a crowd's bodies: many people in one draw, each bent by its own row of bones in a texture, and lighter copies of them for the distance and for shadows.
-  - `rendering/people/crowd-own-shader.js`: The part of a crowd's vertex shaders that makes each one their own: the one resting body of a look, bent by the person's last texel (geometry/people/crowd-own.js) into their face and girth, without what others of the look wear, and in their second colour.
-- `rendering/people/crowd-walks.js`: The walk of a far crowd, posed once and kept as rows of a texture.
-- `rendering/people/figure-near-skins.js`: The skins of a figure's near body: the body's own, and for a known person (geometry/people/figure-person.js) the flesh of their head and hands and their hair, each a mesh on the same skeleton under the near one, in a material of its own (surface-material.js, `person`).
-- `rendering/people/troop-volleys.js`: Instanced arrow/javelin volley pool bound to `createVolleyState`, warming its shader asynchronously before drawing and firing optional impact-dust and launch-foley callbacks with zero per-frame allocations.
-- `rendering/people/worn-props.js`: Hats, packs and swords that are not part of a figure's skin and follow one of its bones.
 
 ## Inner parts that several share
 

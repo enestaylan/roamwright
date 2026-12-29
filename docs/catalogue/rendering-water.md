@@ -157,6 +157,16 @@ addStillPool(court, { y: 0.4, radius: 4.2, segments: 48, material: createStarWat
 
 **Gives back:** Unlit, and no fog lies on it.
 
+## A ring that spreads on the water where something fell in
+
+`createRippleRingMaterial` of `rendering/water/ripple-ring.js` ([Matter and motion](matter.md)). The stuff of one ring that spreads on water: a dark trough behind a bright crest, growing and fading by itself from the moment written with it.
+
+```js
+import { createRippleRingMaterial } from 'roamwright/rendering/water/ripple-ring.js';
+
+const ring = createRippleRingMaterial({ time: { value: 0 } });
+```
+
 ## A sea, a lake or a stream one can see into
 
 `createWaterMaterials` of `rendering/water/water-material.js` ([Parts](part.md)). Shader materials and vertex attributes for open water and flowing streams.
@@ -181,6 +191,19 @@ const walls = seaParameters({ moleCount: 0, quayCount: 0, moleReach: 0, moleWidt
 - `rendering/water/rain-rings.js`: The rings that raindrops make on open water, as text for the water's shader: more of them the harder it rains, and none beyond forty metres, where nobody could see them.
 - `rendering/water/stream-flow.js`: Running water: ripples that travel downstream, and the white water of a steep reach.
 - `rendering/water/water-reflection-taps.js`: How the water's shader reads its mirror: one look for smooth water, a few spread up and down for rough.
+
+## A sheet of water that fills a shore I drew
+
+`waterShape` of `rendering/water/water-shape.js` ([Groups and places](place.md)). Open water filling a closed shoreline.
+
+```js
+import * as THREE from 'three';
+import { waterShape } from 'roamwright/rendering/water/water-shape.js';
+
+const lake = new THREE.Mesh(waterShape([[0, 0], [30, 4], [24, 28], [-6, 20]]), material);
+```
+
+**Gives back:** One flat sheet at y = 0, every face looking up.
 
 ## A sheet of water, clear at its edge and dark where it is deep
 
@@ -487,11 +510,6 @@ surf.breakers(bay, [[-200, -20], [20, 200]]); // none before the quay between th
 ```
 
 **Gives back:** `beachAt` is how much of the shore a point so many metres inland is, for the ground's `aBeach`; `sand` lays the swash into the ground's standard material (a plain one of vertex colours, if none is given), before anything else patches it; `breakers(parent, [[from, to], ...], dress)` lays the white water along those stretches of the shore, its material handed to `dress` first.
-
-## Public, without an example yet
-
-- `rendering/water/ripple-ring.js`: The stuff of one ring that spreads on water: a dark trough behind a bright crest, growing and fading by itself from the moment written with it.
-- `rendering/water/water-shape.js`: Open water filling a closed shoreline.
 
 ## Inner parts that several share
 

@@ -1050,6 +1050,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `onCrown` of `geometry/people/headwear-crown.js`: [its smallest example](geometry-people-g-l.md#a-hat-a-cap-or-a-helmet-of-my-own-over-a-head).
 
+## A hat, a pack or a sword that goes with the body that wears it
+
+`placeWornProp` of `rendering/people/worn-props.js`: [its smallest example](rendering-people.md#a-hat-a-pack-or-a-sword-that-goes-with-the-body-that-wears-it).
+
 ## A head with its face, eyes, hair and beard, in any skin
 
 `head` of `geometry/people/head-part.js`: [its smallest example](geometry-people-g-l.md#a-head-with-its-face-eyes-hair-and-beard-in-any-skin).
@@ -1350,6 +1354,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildArcadeBridge` of `geometry/towns/arcade-bridge.js`: [its smallest example](geometry-towns-a-f.md#a-long-stone-bridge-of-many-arches-over-a-broad-river).
 
+## A looking-glass on a wall
+
+`createMirrorGlass` of `rendering/mirrors/mirror-glass.js`: [its smallest example](rendering-mirrors.md#a-looking-glass-on-a-wall).
+
 ## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
 
 `lookoutBasket` of `geometry/props/ship-lookout.js`: [its smallest example](geometry-props-s-z.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft).
@@ -1486,6 +1494,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `rockCleft` of `geometry/land/rock-cleft.js`: [its smallest example](geometry-land-m-r.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it).
 
+## A neck and a chest in the shade of the head over them
+
+`underHeadUniforms` of `rendering/materials/under-head.js`: [its smallest example](rendering-materials.md#a-neck-and-a-chest-in-the-shade-of-the-head-over-them).
+
 ## A neck that turns with the head without a crease in the throat
 
 `neckBetween` of `motion/bodies/neck-turn.js`: [its smallest example](motion-bodies.md#a-neck-that-turns-with-the-head-without-a-crease-in-the-throat).
@@ -1558,6 +1570,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `definePart` of `geometry/builder/assemble.js`: [its smallest example](geometry-builder.md#a-part-of-my-own-and-a-whole-put-together-from-parts).
 
+## A pass of my own over the finished picture
+
+`fullScreen` of `rendering/picture/post-quad.js`: [its smallest example](rendering-picture.md#a-pass-of-my-own-over-the-finished-picture).
+
 ## A patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown
 
 `layOnGround` of `rendering/land/laid-on-ground.js`: [its smallest example](rendering-land.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown).
@@ -1605,6 +1621,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A person who is not of the common build: long legs, broad shoulders, a short neck, a child's head
 
 `proportionsOf` of `geometry/people/body-proportions.js`: [its smallest example](geometry-people-a-f.md#a-person-who-is-not-of-the-common-build-long-legs-broad-shoulders-a-short-neck-a-childs-head).
+
+## A person's fine skin and hair fetched only as the camera comes near
+
+`dropNearSkins` of `rendering/people/figure-near-skins.js`: [its smallest example](rendering-people.md#a-persons-fine-skin-and-hair-fetched-only-as-the-camera-comes-near).
 
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
@@ -2206,6 +2226,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `stoveBody` of `geometry/props/kitchen-parts.js`: [its smallest example](geometry-props-g-l.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory).
 
+## A strange sky of stars, suns and clouds of light
+
+`createStarSphere` of `rendering/sky/star-sphere.js`: [its smallest example](rendering-sky.md#a-strange-sky-of-stars-suns-and-clouds-of-light).
+
 ## A streak of light behind a sword as it is swung
 
 `createBladeTrailPool` of `rendering/effects/blade-trails.js`: [its smallest example](rendering-effects.md#a-streak-of-light-behind-a-sword-as-it-is-swung).
@@ -2322,6 +2346,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `beastHeadFrame` of `geometry/animals/beast-skull.js`: [its smallest example](geometry-animals.md#a-thing-set-on-a-beasts-head-by-the-heads-own-lengths).
 
+## A thing that must not make the picture stutter the first time it is seen
+
+`createUnseenDraws` of `rendering/loading/unseen-draws.js`: [its smallest example](rendering-loading.md#a-thing-that-must-not-make-the-picture-stutter-the-first-time-it-is-seen).
+
 ## A thing with a broad foot on a slope
 
 `lieOnGround` of `geometry/land/ground-lie.js`: [its smallest example](geometry-land-g-l.md#a-thing-with-a-broad-foot-on-a-slope).
@@ -2362,6 +2390,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createPieceBatch` of `rendering/batches/piece-batch.js`: [its smallest example](rendering-batches.md#a-town-of-single-stones-in-one-draw-each-hidden-or-taken-out-by-itself).
 
+## A town that appears and does not throw all its shadows in one frame
+
+`createShadowReveal` of `rendering/loading/shadow-reveal.js`: [its smallest example](rendering-loading.md#a-town-that-appears-and-does-not-throw-all-its-shadows-in-one-frame).
+
 ## A town's or a castle's wall along a line of my own, over falling ground, with a walk and merlons
 
 `rampart` of `geometry/towns/rampart.js`: [its smallest example](geometry-towns-m-r.md#a-towns-or-a-castles-wall-along-a-line-of-my-own-over-falling-ground-with-a-walk-and-merlons).
@@ -2393,6 +2425,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A tray with a meal on it, a pile of trays, or a trolley for the used ones
 
 `tray` of `geometry/props/tray-parts.js`: [its smallest example](geometry-props-s-z.md#a-tray-with-a-meal-on-it-a-pile-of-trays-or-a-trolley-for-the-used-ones).
+
+## A tree's crown of thousands of leaves that costs less to draw
+
+`depthFirstMesh` of `rendering/materials/depth-first.js`: [its smallest example](rendering-materials.md#a-trees-crown-of-thousands-of-leaves-that-costs-less-to-draw).
 
 ## A trench that goes down into a tunnel, to walk or crawl through
 
@@ -2622,6 +2658,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `feltTent` of `geometry/props/plains-tents.js`: [its smallest example](geometry-props-m-r.md#a-yurt-or-a-ger-the-tent-of-a-people-of-the-plains).
 
+## All the textures and shapes a part of the scene will send to the card
+
+`collectSubtreeTextures` of `rendering/loading/pre-show-collect.js`: [its smallest example](rendering-loading.md#all-the-textures-and-shapes-a-part-of-the-scene-will-send-to-the-card).
+
 ## An anchor, a grapnel or a load let down on a rope while one looks
 
 `createAnchorCable` of `rendering/ships/anchor-cable.js`: [its smallest example](rendering-ships.md#an-anchor-a-grapnel-or-a-load-let-down-on-a-rope-while-one-looks).
@@ -2790,6 +2830,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `iceBody` of `geometry/stones/ice-block.js`: [its smallest example](geometry-stones.md#blocks-of-ice-fallen-from-a-glacier-with-snow-blown-up-behind-them).
 
+## Blood on a figure where an arrow or a blade struck
+
+`figureStateUniforms` of `rendering/materials/figure-wounds.js`: [its smallest example](rendering-materials.md#blood-on-a-figure-where-an-arrow-or-a-blade-struck).
+
 ## Blood, dust, sparks and splashes thrown out at one moment
 
 `createParticleBursts` of `rendering/effects/particle-bursts.js`: [its smallest example](rendering-effects.md#blood-dust-sparks-and-splashes-thrown-out-at-one-moment).
@@ -2882,6 +2926,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `chainHeap` of `geometry/props/chain-heap.js`: [its smallest example](geometry-props-a-f.md#chain-in-a-heap-over-a-grave-in-a-smithy-or-by-an-anchor).
 
+## Chains that strike down out of the sky
+
+`createLashingChains` of `rendering/props/lashing-chains.js`: [its smallest example](rendering-props.md#chains-that-strike-down-out-of-the-sky).
+
 ## Chairs and tables that stand on their floor and do not float over it
 
 `footShades` of `rendering/shadows/foot-shades.js`: [its smallest example](rendering-shadows.md#chairs-and-tables-that-stand-on-their-floor-and-do-not-float-over-it).
@@ -2889,6 +2937,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Chips and tufts of grass at the foot of a boulder, so that it has always lain there
 
 `gatherAtStones` of `geometry/stones/stone-feet.js`: [its smallest example](geometry-stones.md#chips-and-tufts-of-grass-at-the-foot-of-a-boulder-so-that-it-has-always-lain-there).
+
+## Clear water without dark smudges on its bed
+
+`coversBed` of `rendering/picture/water-cover.js`: [its smallest example](rendering-picture.md#clear-water-without-dark-smudges-on-its-bed).
+
+## Clothes of today with their seams, pockets and zips, seen near by
+
+`drawClothes` of `rendering/materials/clothes-surface.js`: [its smallest example](rendering-materials.md#clothes-of-today-with-their-seams-pockets-and-zips-seen-near-by).
 
 ## Clothes with nobody in them, or on a body of my own
 
@@ -2909,6 +2965,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Country past a land's own sheet, so that no horizon is empty
 
 `landEdgeGrid` of `geometry/land/land-edge.js`: [its smallest example](geometry-land-g-l.md#country-past-a-lands-own-sheet-so-that-no-horizon-is-empty).
+
+## Cows and horses of a crowd that each have their own coat, with white and dark
+
+`createBeastMaterial` of `rendering/materials/beast-coat.js`: [its smallest example](rendering-materials.md#cows-and-horses-of-a-crowd-that-each-have-their-own-coat-with-white-and-dark).
 
 ## Crabs that run sideways on a beach
 
@@ -3149,6 +3209,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Groups in a crowd who talk in turns and look at who speaks
 
 `shareTalk` of `motion/people/crowd-talk.js`: [its smallest example](motion-people.md#groups-in-a-crowd-who-talk-in-turns-and-look-at-who-speaks).
+
+## Hair near by that shines strand by strand, and thins out far away
+
+`hairShown` of `rendering/materials/person-strands.js`: [its smallest example](rendering-materials.md#hair-near-by-that-shines-strand-by-strand-and-thins-out-far-away).
 
 ## Hair or a beard on a head made of parts
 
@@ -3493,6 +3557,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People of a scene who look at whoever speaks or strikes
 
 `createFigureGaze` of `motion/people/figure-gaze.js`: [its smallest example](motion-people.md#people-of-a-scene-who-look-at-whoever-speaks-or-strikes).
+
+## People of a town of today lit by its street lamps
+
+`createStreetPeopleMaterial` of `rendering/towns/street-people-material.js`: [its smallest example](rendering-towns.md#people-of-a-town-of-today-lit-by-its-street-lamps).
 
 ## People of a town who walk in twos and families and stop together to talk
 
@@ -3862,6 +3930,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSpiralWalk` of `geometry/rooms/room-spiral-walk.js`: [its smallest example](geometry-rooms.md#someone-who-walks-up-a-winding-stair-and-does-not-hit-the-turn-above).
 
+## Something huge that looms in a dust storm
+
+`createStormSilhouetteMaterial` of `rendering/sky/storm-silhouette.js`: [its smallest example](rendering-sky.md#something-huge-that-looms-in-a-dust-storm).
+
 ## Something laid over the ground that is fine up close and costs little far off, without a jump between the two
 
 `raiseNearAndFar` of `rendering/batches/near-and-far.js`: [its smallest example](rendering-batches.md#something-laid-over-the-ground-that-is-fine-up-close-and-costs-little-far-off-without-a-jump-between-the-two).
@@ -4069,6 +4141,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The doors of a building with rooms, hung in its walls and ready to move
 
 `hangDoor` of `geometry/premises/hung-ways.js`: [its smallest example](geometry-premises.md#the-doors-of-a-building-with-rooms-hung-in-its-walls-and-ready-to-move).
+
+## The doors of a room that open for whoever comes
+
+`createRoomDoors` of `rendering/rooms/room-doors.js`: [its smallest example](rendering-rooms.md#the-doors-of-a-room-that-open-for-whoever-comes).
 
 ## The dress of a place or a time, used by many looks
 
@@ -4365,6 +4441,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The strips of a grid that lie in one outline and not in another
 
 `cellRuns` of `math/plane/cell-runs.js`: [its smallest example](math-plane.md#the-strips-of-a-grid-that-lie-in-one-outline-and-not-in-another).
+
+## The texts of the passes that give glow, soft corners and colour to the picture
+
+`postShaders` of `rendering/picture/post-shaders.js`: [its smallest example](rendering-picture.md#the-texts-of-the-passes-that-give-glow-soft-corners-and-colour-to-the-picture).
 
 ## The tide line of a beach, its dry weed and broken shell; the dead crown of a fallen palm
 

@@ -150,6 +150,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standHouses` of `geometry/towns/single-houses.js`: [its smallest example](geometry-towns-s-z.md#a-few-houses-of-a-town-set-down-one-by-one-from-a-list-to-be-seen-from-near-and-from-afar).
 
+## A few houses set down where I say, built and lit
+
+`standHomes` of `rendering/world/world-homes.js`: [its smallest example](rendering-world.md#a-few-houses-set-down-where-i-say-built-and-lit).
+
 ## A few still poses of a horse to draw a whole picket line or battlefield from
 
 `stillWork` of `rendering/animals/animal-still-cast.js`: [its smallest example](rendering-animals.md#a-few-still-poses-of-a-horse-to-draw-a-whole-picket-line-or-battlefield-from).
@@ -277,6 +281,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A lecture hall, a cinema or a theatre: rising rows of seats, a stage and what stands on it
 
 `tieredHall` of `geometry/rooms/tiered-hall.js`: [its smallest example](geometry-rooms.md#a-lecture-hall-a-cinema-or-a-theatre-rising-rows-of-seats-a-stage-and-what-stands-on-it).
+
+## A list of people I placed, given to the crowd that draws them
+
+`registerCrowd` of `rendering/people/crowd-register.js`: [its smallest example](rendering-people.md#a-list-of-people-i-placed-given-to-the-crowd-that-draws-them).
 
 ## A market place with stalls, sellers and buyers, or goods laid out on the ground
 
@@ -453,6 +461,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A set that is built only when the visitor comes near, a slice to a frame
 
 `createSetFrame` of `runtime/loading/lazy-sets.js`: [its smallest example](runtime-loading.md#a-set-that-is-built-only-when-the-visitor-comes-near-a-slice-to-a-frame).
+
+## A sheet of water that fills a shore I drew
+
+`waterShape` of `rendering/water/water-shape.js`: [its smallest example](rendering-water.md#a-sheet-of-water-that-fills-a-shore-i-drew).
 
 ## A shelter of rags, an awning over a street, a crumbled wall or a stone fence
 
@@ -722,6 +734,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `buildFrozenBeast` of `rendering/animals/ice-herds.js`: [its smallest example](rendering-animals.md#animals-frozen-into-the-ice-of-a-glacier-or-a-crevasse).
 
+## Arrows and javelins that fly between two hosts and raise dust where they land
+
+`createTroopVolleys` of `rendering/people/troop-volleys.js`: [its smallest example](rendering-people.md#arrows-and-javelins-that-fly-between-two-hosts-and-raise-dust-where-they-land).
+
 ## Bats, small birds or mice in number, each on a way of its own
 
 `createSwarmFlight` of `motion/animals/flier-swarm-flight.js`: [its smallest example](motion-animals.md#bats-small-birds-or-mice-in-number-each-on-a-way-of-its-own).
@@ -910,6 +926,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `meshTalusStones` of `rendering/land/strata-talus.js`: [its smallest example](rendering-land.md#fallen-stones-and-blocks-at-the-foot-of-a-cliff).
 
+## Far people who walk though nobody works out their steps
+
+`bakeCrowdWalks` of `rendering/people/crowd-walks.js`: [its smallest example](rendering-people.md#far-people-who-walk-though-nobody-works-out-their-steps).
+
 ## Farms scattered over a country, each at the end of a track of its own
 
 `planFarmsteads` of `geometry/towns/farmstead-plan.js`: [its smallest example](geometry-towns-a-f.md#farms-scattered-over-a-country-each-at-the-end-of-a-track-of-its-own).
@@ -1001,6 +1021,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Houses with gabled roofs that keep their look far away
 
 `PITCHED_DEFAULTS` of `geometry/towns/town-pitched.js`: [its smallest example](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away).
+
+## How a crowd's looks, paces and colours are laid out for the card
+
+`poseRowFor` of `rendering/people/crowd-rows.js`: [its smallest example](rendering-people.md#how-a-crowds-looks-paces-and-colours-are-laid-out-for-the-card).
 
 ## How far any place lies from a town's wall or a lake's shore
 
@@ -1566,6 +1590,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `remainsMeshes` of `rendering/props/remains.js`: [its smallest example](rendering-props.md#thousands-of-bones-and-skulls-on-an-old-battlefield-in-a-few-draws).
 
+## Thousands of people in one draw, each in a pose of its own
+
+`createCrowdBatch` of `rendering/people/crowd-skinning.js`: [its smallest example](rendering-people.md#thousands-of-people-in-one-draw-each-in-a-pose-of-its-own).
+
 ## Thousands of planned plants or stones turned into instanced batches, leaning and tinted
 
 `copiesInCells` of `geometry/land/cover-copies.js`: [its smallest example](geometry-land-a-f.md#thousands-of-planned-plants-or-stones-turned-into-instanced-batches-leaning-and-tinted).
@@ -1657,6 +1685,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## What grows up outside a town's gates: tents, shacks, fields and a garrison
 
 `createTownOutskirts` of `geometry/towns/town-outskirts.js`: [its smallest example](geometry-towns-s-z.md#what-grows-up-outside-a-towns-gates-tents-shacks-fields-and-a-garrison).
+
+## What I may tell of a mill, a crane or a pump in its row
+
+`MACHINE_FIELDS` of `rendering/machines/machine-fields.js`: [its smallest example](rendering-machines.md#what-i-may-tell-of-a-mill-a-crane-or-a-pump-in-its-row).
 
 ## Where a place of the data stands, and where one arrives at it
 

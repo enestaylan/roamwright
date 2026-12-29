@@ -20,6 +20,18 @@ const names = createLabelRange(30, 60);
 
 **Gives back:** `opacity(distance, limit)`, 0 to 1; and `selection()`, which finds the nearest member of a group in view each frame. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## A name with a smaller line under it, painted for a sign over a place
+
+`renderNameplateCanvas` of `rendering/marks/nameplate-canvas.js` ([A world](world.md)). Two-tier nameplate canvas rendering and balanced subtitle wrapping. Shared by `nameplates.js` and headless canvas tests.
+
+```js
+import { renderNameplateCanvas } from 'roamwright/rendering/marks/nameplate-canvas.js';
+
+const { canvas: plate, plateH } = renderNameplateCanvas('Old Harbour', 'where the salt ships land', '#d8c49a');
+```
+
+**Gives back:** `canvas`, `plateH`, `plateWide`.
+
 ## A pillar of light over a place the visitor may go to
 
 `createWaypointBeacons` of `rendering/marks/waypoint-beacons.js` ([Parts](part.md)). Waypoint beacons: pillars of coloured light standing on the places a visitor may go to, seen from afar over roofs and trees. Each finds its own height: in the open it rises over what stands about it (read back by `heightProbe`) and over the rim of a basin it stands in, so that it shows from outside; under a roof it is as tall as it is given. Near the eye they give the place room: a beacon close by stands short, rising to its height with distance, and of those in the open near the eye only a few, apart from one another on the screen, are drawn at once, the rest narrowing away until the view moves (beacons far off, as from the air, are all drawn). A beacon may be given a look of its own, one that goes out altogether with distance and as the eye rises over its foot, so that from the air a skyline of them reads as the town.
@@ -65,6 +77,20 @@ const watch = plates.attachGroup({}, { name: 'Harbour Watch', sub: 'Third Compan
 ```
 
 **Gives back:** `groupList`, `attachGroup`, `considerMember`, `releaseGroup`, `clearGroups`.
+
+## Shafts of light that show where something is to be seen
+
+`projectWaypoint` of `rendering/marks/scene-markers.js` ([A world](world.md)). Marks a visitor can walk up to: a shaft of light with a ring on the ground and a title.
+
+```js
+import { createSceneMarkers, projectWaypoint } from 'roamwright/rendering/marks/scene-markers.js';
+
+const labelRange = { far: 80, opacity: metres => 1 - metres / 80 };
+const marks = createSceneMarkers({ camera, defaultParent: scene, labelRange, getViewport: () => ({ width: 1280, height: 720 }) });
+const arrow = projectWaypoint({ x: 40, y: 0, z: -80 }, camera, { width: 1280, height: 720 }); // where on the screen it points
+```
+
+**Gives back:** `x`, `y`, `off`, `behind`.
 
 ## The films of a world to be found by walking up to them
 
@@ -135,8 +161,3 @@ tap(5, 5); // "nobody"
 ```
 
 **Gives back:** Takes the tap, from the stage's left and top, and gives what it met.
-
-## Public, without an example yet
-
-- `rendering/marks/nameplate-canvas.js`: Two-tier nameplate canvas rendering and balanced subtitle wrapping.
-- `rendering/marks/scene-markers.js`: Marks a visitor can walk up to: a shaft of light with a ring on the ground and a title.

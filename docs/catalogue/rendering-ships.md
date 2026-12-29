@@ -66,6 +66,18 @@ cable.pay(24); // so many metres of it are out
 
 **Gives back:** `pay` says how much cable is out. **Ends:** `dispose()`.
 
+## Sails that the light shines through and the wind moves
+
+`createSailclothMaterial` of `rendering/ships/sailcloth-material.js` ([Matter and motion](matter.md)). A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has no cloth of its own.
+
+```js
+import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
+
+const canvasCloth = createSailclothMaterial({ time: { value: 0 } });
+```
+
+**Gives back:** The material; its two textures are its own. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [small-world-life.js](../../examples/small-world-life.js).
+
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 
 `createMooringLines` of `rendering/ships/mooring-lines.js` ([Parts](part.md)). The hawsers a ship is made fast by: each from a bollard, which stands still, to a place on her rail, which rides and rolls with her. They are drawn anew as she moves, and not at all from so far off that nobody sees a rope.
@@ -95,7 +107,3 @@ ride(); // each frame, after her matrix was set
 ```
 
 **Gives back:** The group to fill, and what says that the matrix is another.
-
-## Public, without an example yet
-
-- `rendering/ships/sailcloth-material.js`: A ship's canvas and rope as one ready material that works in the wind, for a world that builds its ships with the ship kit and has no cloth of its own.

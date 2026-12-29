@@ -93,6 +93,21 @@ shaft.air.material.opacity = 0.02; // as the day outside goes
 
 **Gives back:** `air`, `opening`, `dispose`. **Ends:** `dispose()`.
 
+## The doors of a room that open for whoever comes
+
+`createRoomDoors` of `rendering/rooms/room-doors.js` ([Parts](part.md)). A room's doors at work: every leaf its builders hung (`R.doors`) swings for whoever comes to it (`motion/rooms/door-swing.js`), and is drawn where it stands. A leaf is built into the room's own meshes, so while every door is as it was built nothing is drawn, uploaded or placed for them that the room does not draw anyway. While one stands elsewhere, the meshes it is part of are drawn as what lies before and after it, still, and the leaf on its hinge, all from the same buffers and with the same materials: nothing is made on the card and no shader is compiled.
+
+```js
+import { createRoomDoors } from 'roamwright/rendering/rooms/room-doors.js';
+
+const door = { x: 0, y: 0, z: 0, ux: 1, uz: 0, nx: 0, nz: 1, width: 1, height: 2, parts: {} }; // as `R.doors` holds them
+const here = { list: [], count: 0 }; // who is about: `{ x, y, z, vx, vz, radius }` each
+const doors = createRoomDoors({ doors: [door], meshes: {}, bodies: () => here });
+doors.step(dt); // each frame
+```
+
+**Gives back:** The doors' swings, the one nearest a place (which a script may `hold`), whether a leaf is in the way of a body that opens none, what moves them each frame, and what puts them all back as they were built, at once (a scene's cut, an arrival). Null for a room without a door.
+
 ## The inside of a building of an open place, lit by its own lamps and windows
 
 `createIndoorKit` of `rendering/rooms/indoor-kit.js` ([Matter and motion](matter.md)). What a world's own building kit needs to build indoors, in a house that stands in the open: copies of its materials that read a room's baked light (`createIndoorKit`), and a sheet of darkness that hides what sits behind it (`darkVeil`). A room that is a space of its own is finished by `finishRoom` (rendering/rooms/room-space.js) instead.
@@ -121,7 +136,3 @@ const { uniforms, wood, plaster, glass } = createRoomMaterials(); // one set for
 ```
 
 **Gives back:** `{ uniforms, stone, rock, wood, cloth, plain, plaster, polished, metal, glass, flame }`: `uniforms` what every one of them reads of the room's light (`createInteriorLightUniforms`), written each frame by `updateRoomLight`.
-
-## Public, without an example yet
-
-- `rendering/rooms/room-doors.js`: A room's doors at work: every leaf its builders hung (`R.doors`) swings for whoever comes to it (`motion/rooms/door-swing.js`), and is drawn where it stands.

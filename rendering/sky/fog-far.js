@@ -2,7 +2,12 @@
  * Fog seen from the air: how thick it may be so that the land below stays visible, and how near the far plane may be drawn once the
  * fog hides what lies beyond.
  *
+ * ```js
+ * const density = flightFogDensity(0.004, 120); // seen from 120 metres up
+ * ```
+ *
  * @level world
+ * @need fog that stays thick on the ground and lets me see the land from the air
  * @module
  */
 

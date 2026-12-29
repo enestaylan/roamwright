@@ -174,6 +174,20 @@ lid.close(0.8, new Color(0x5a616c));
 
 **Gives back:** `close` says how much of the sky it hides, 0 to 1, and its colour.
 
+## A strange sky of stars, suns and clouds of light
+
+`createStarSphere` of `rendering/sky/star-sphere.js` ([Parts](part.md)). A sky of strange stars (`createStarSphere`): a sphere drawn round the viewer behind everything, with stars in two sizes, glowing swirls of nebula, and optional suns and worlds drawn as discs in the same pass (no mesh per body): the night of an alien world, a void between worlds, the sky seen through a hole in a warren.
+
+```js
+import { createStarSphere } from 'roamwright/rendering/sky/star-sphere.js';
+
+const sky = createStarSphere();
+scene.add(sky.mesh);
+sky.update(seconds);
+```
+
+**Gives back:** `mesh`, `material`, `update`, `dispose`. **Ends:** `dispose()`.
+
 ## A tear in the sky, a wound between worlds, a rent that opens in the air
 
 `createSkyRent` of `rendering/sky/sky-rent.js` ([Parts](part.md)). A rent torn in the sky, or in the air of a room: a ragged hole into some other place. Its lips are shreds that glow and thin out into the air round it, light winds about it as cloud does about a storm's eye, and what lies behind stands back in layers, so that the hole has a depth as one walks past. All of it drifts, slowly and for ever. Its lips may burn, and storms may wind out of it in long arms. One draw, no texture.
@@ -230,6 +244,18 @@ const clouds = createCloudDome({ renderer, field: createCloudField() });
 
 **Gives back:** `uniforms` and `sampleGLSL` for the sky's own shader to read the map with, and the functions that move the clouds on and draw the bands that are due. `setDetail(level)` says how finely; `prepare(levels)`, called after it while the world loads, has the other levels ready that a world may change to while it is watched. Both promise when the programs are ready. `isAtLevel()` says whether the clouds on show are drawn at the level asked for last.
 
+## Fog that stays thick on the ground and lets me see the land from the air
+
+`flightFogDensity` of `rendering/sky/fog-far.js` ([A world](world.md)). Fog seen from the air: how thick it may be so that the land below stays visible, and how near the far plane may be drawn once the fog hides what lies beyond.
+
+```js
+import { flightFogDensity } from 'roamwright/rendering/sky/fog-far.js';
+
+const density = flightFogDensity(0.004, 120); // seen from 120 metres up
+```
+
+**Gives back:** Fog density for the current view.
+
 ## Haze in the low ground and over the rim of the land
 
 `installHeightHaze` of `rendering/sky/height-haze.js` ([A world](world.md)). Haze that lies in the low ground and thins with height, takes the sun's colour towards the sun and closes over the rim of the land. It takes the place of the fog of Three.js in every material.
@@ -241,6 +267,19 @@ const haze = installHeightHaze(); // before any material with fog is compiled
 ```
 
 **Gives back:** `setHaze`, `setMist` and `setClip` to call once a frame, `hazeData` (the numbers the shaders read) and `dispose`, which gives Three.js its own fog back. A second install before that throws. **Ends:** `dispose()`.
+
+## How dark it is and how the sky glows so long after sunset
+
+`createTwilight` of `rendering/sky/twilight.js` ([A world](world.md)). The sky between sunset and night, reckoned by how deep the sun has sunk: civil twilight to 6° under the horizon, nautical to 12°, astronomical to 18°. A real sky after sunset turns a deep blue overhead (the ozone takes the red out of the last light), stays lighter over the afterglow and darker opposite it, where the Earth's shadow rises; the first stars come out near the end of civil twilight and the last near the end of nautical; the full moon's light overtakes the sky's about 9° down. The same twilight runs backwards before sunrise. Above the horizon and past astronomical night nothing here changes the sky.
+
+```js
+import { resolveSkyPalette } from 'roamwright/rendering/sky/day-cycle-defaults.js';
+import { createTwilight } from 'roamwright/rendering/sky/twilight.js';
+
+const twilight = createTwilight(resolveSkyPalette());
+```
+
+**Gives back:** `update` takes the sine of the sun's height and the hour's zenith and horizon colours (as the day and sunset left them), lays the twilight sky over them in place and returns `state`: `under` how far the twilight sky has taken over, `left` the share of the twilight's light left, `duskShare` and `arch` what the sky's sunset glow and low-sun shading are to be given (multiplier of the dusk glow; least low-sun share), `dark` how dark the sky is for the stars and the moon's disc, and `moonShare` how much of the moon's light the sky lets tell.
 
 ## Rain that slants with the wind
 
@@ -272,6 +311,35 @@ const beforePasses = (post, env) => aimSun(post, env); // each frame, given what
 ```
 
 **Gives back:** Told the passes and the sky's figures once a frame, before the passes are drawn: it sets the lens, the sun and its shafts in the last pass, and the dazzle in the bloom. `isUnderSky` is false in a closed room.
+
+## Something huge that looms in a dust storm
+
+`createStormSilhouetteMaterial` of `rendering/sky/storm-silhouette.js` ([Parts](part.md)). A shape looming in a storm (`createStormSilhouetteMaterial`): the shape drawn as darker dust where it stands, torn by the dust blowing across it, its grazing edges and its feet lost in the air. Any geometry takes it: the world supplies the shape and drives `show` (how much of it is there), `time` and the `light` the dust holds.
+
+```js
+import * as THREE from 'three';
+import { createStormSilhouetteMaterial } from 'roamwright/rendering/sky/storm-silhouette.js';
+
+const shape = new THREE.Mesh(geometry, createStormSilhouetteMaterial());
+```
+
+## The colour of the sky at the horizon, for water or haze
+
+`sampleAtmosphereHorizon` of `rendering/sky/atmosphere.js` ([Matter and motion](matter.md)). Shared atmospheric scattering and per-channel Rayleigh-like extinction model. Guarantees that the sky dome at the horizon (`dir.y = 0`), height haze on distant terrain/flocks, water sky reflections, cloud ambient, and particles evaluate the exact same radiance so distant land melts into the sky behind it without horizon seams on any land or hour.
+
+```js
+import * as THREE from 'three';
+import { sampleAtmosphereHorizon } from 'roamwright/rendering/sky/atmosphere.js';
+import { resolveSkyPalette } from 'roamwright/rendering/sky/day-cycle-defaults.js';
+
+const { dayZen: zenith, dayHor: horizon } = resolveSkyPalette();
+const haze = sampleAtmosphereHorizon(0, -1, {
+  ...{ sunDir: new THREE.Vector3(0.6, 0.7, 0.3), sunCol: new THREE.Color(1, 0.95, 0.85), zenith, horizon },
+  ...{ day: 1, low: 0, dusk: 0 },
+}, new THREE.Color());
+```
+
+**Gives back:** `out`, linear.
 
 ## The light of the sky on everything, without a stall as the hours pass
 
@@ -324,11 +392,12 @@ dust.update(seconds, 0.8, 0.9);
 
 **Gives back:** `mesh`, `geometry`, `material`, `update`, `dispose`. **Ends:** `dispose()`.
 
-## Public, without an example yet
+## Which colours, hours and clouds a day has, to change some
 
-- `rendering/sky/atmosphere.js`: Shared atmospheric scattering and per-channel Rayleigh-like extinction model.
-- `rendering/sky/day-cycle-defaults.js`: Default palettes and physical tuning for `createDayCycle`.
-- `rendering/sky/fog-far.js`: Fog seen from the air: how thick it may be so that the land below stays visible, and how near the far plane may be drawn once the fog hides what lies beyond.
-- `rendering/sky/star-sphere.js`: A sky of strange stars (`createStarSphere`): a sphere drawn round the viewer behind everything, with stars in two sizes, glowing swirls of nebula, and optional suns and worlds drawn as discs in the same pass (no mesh per body): the night of an alien world, a void between worlds, the sky seen through a hole in a warren.
-- `rendering/sky/storm-silhouette.js`: A shape looming in a storm (`createStormSilhouetteMaterial`): the shape drawn as darker dust where it stands, torn by the dust blowing across it, its grazing edges and its feet lost in the air.
-- `rendering/sky/twilight.js`: The sky between sunset and night, reckoned by how deep the sun has sunk: civil twilight to 6° under the horizon, nautical to 12°, astronomical to 18°.
+`resolveSkyPalette` of `rendering/sky/day-cycle-defaults.js` ([A world](world.md)). Default palettes and physical tuning for `createDayCycle`. Worlds override any subset with their own latitude, sky hues, clock rate, cloud cover, and fog density.
+
+```js
+import { resolveSkyPalette } from 'roamwright/rendering/sky/day-cycle-defaults.js';
+
+const palette = resolveSkyPalette({ dayZen: 0x3a6ea8 });
+```

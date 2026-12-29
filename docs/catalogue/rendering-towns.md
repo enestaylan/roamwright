@@ -490,6 +490,17 @@ const mound = raiseMoundRuins({
 
 **Gives back:** Static group attached to `parent` immediately; meshes appear once ready.
 
+## People of a town of today lit by its street lamps
+
+`createStreetPeopleMaterial` of `rendering/towns/street-people-material.js` ([Parts](part.md)). What the people of a town of today are drawn with: their clothes by how they are sewn (clothes-surface.js), and everything about them lit by the street lamps by night.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createStreetPeopleMaterial } from 'roamwright/rendering/towns/street-people-material.js';
+
+const material = createStreetPeopleMaterial(cityUniforms());
+```
+
 ## Rocks and buildings that nobody flies into, for as long as their space stands
 
 `markSolid` of `rendering/towns/standing-solids.js` ([Groups and places](place.md)). What nobody flies into in the spaces of a world: its great rocks and its buildings, each kept in the registry of solids (`motion/solids/keep-out.js`) for as long as its space stands. A rock is taken as filled, by distances baked from its mesh (`motion/solids/solid-field.js`); a building stops a flyer with its own drawn faces (`motion/solids/solid-shell.js`), so its doors, gates and courts are open. Walkers have their own walls and floors on all of them.
@@ -829,10 +840,6 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 - `rendering/towns/city-shop-dazzle-shader.js`: How loudly the shops of a town show what they have, as shader text for `city-glass.js`: pictures with light behind them over the shelves, and in the window plinths with one large thing on each, hung cards and small groups, in the shop's own colours.
 - `rendering/towns/city-shop-shader.js`: What the shops of a town of today sell, as shader text: shelves of folded clothes, tins and cartons, books, bottles, crockery, bread, flowers, shoes or lamps, a rail of clothes, instruments of music on a wall, crates of fruit, and the show in the window, all worked out by the pixel for rooms that have no geometry (`city-glass.js`).
 - `rendering/towns/city-shop-wares-shader.js`: What the shops of a square full of visitors sell, as shader text: gifts, sweets, gadgets, hot meals, scents, bags and toys, each drawn by the pixel as `city-shop-shader.js` draws loaves and shoes.
-
-## Public, without an example yet
-
-- `rendering/towns/street-people-material.js`: What the people of a town of today are drawn with: their clothes by how they are sewn (clothes-surface.js), and everything about them lit by the street lamps by night.
 
 ## Inner parts that several share
 
