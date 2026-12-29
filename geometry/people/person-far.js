@@ -8,16 +8,17 @@
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { HEAD } from '../bodies/figure-bones.js';
-import { facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones } from './far-face.js';
+import { browAt, facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones } from './far-face.js';
 import { farEarOf, farEye, lightEar } from './far-features.js';
 import { hangBeard } from './far-beard.js';
 import { ROOTED, SHADOWED, falls, hang, jawed, lockAt, parted, raisedAt, shellOver } from './far-hair.js';
 import { scalp } from './hair-cuts.js';
-import { HAIR_FAR } from './hair-tags.js';
+import { HAIR_FAR, thinHair } from './hair-tags.js';
 import { EYE } from './head-form.js';
 import { outward } from './head-mesh-ease.js';
 
 const SKIN = 1, // the body's tag of skin
+  BROW_SEEN = 0.04, // the least of a brow that is more than skin,
   FROM = 0.1, // how thick hair must stand for a point to be raised with it
   LIT = 0.86, // the body's surface is laid on brighter than a near head's
   HIDDEN = 12, // how far above a helmet's rim the head goes on under it (millimetres)
@@ -47,6 +48,7 @@ function buildFarHead(body, look, hair, set, lod) {
     { mesh, count, warp, cut, grows, close, near, drawn } = net,
     at = new Float64Array(mesh.at.length),
     hairy = new Uint8Array(count),
+    browLock = (hair.browColour ?? hair.colour).map(v => v * SHADOWED),
     tint = [];
   for (let i = 0; i < count; i++) {
     const point = [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]],
@@ -85,7 +87,10 @@ function buildFarHead(body, look, hair, set, lod) {
   for (let i = 0; i < count; i++) {
     const [x, y, z] = [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]];
     facingAt(net, out, i, _n, !!hairy[i]);
-    add(at.subarray(i * 3, i * 3 + 3), _n, tint[i], hairy[i] ? HAIR_FAR : SKIN, ...twoBones(jawAt(mesh, i), x, y, z));
+    // a brow is thin hair: what shows between it is its wearer's own skin
+    const brow = net.softBrows && !hairy[i] ? browAt(net, i) : 0,
+      [colour, tag] = brow > BROW_SEEN ? [browLock, thinHair(brow)] : [tint[i], hairy[i] ? HAIR_FAR : SKIN];
+    add(at.subarray(i * 3, i * 3 + 3), _n, colour, tag, ...twoBones(jawAt(mesh, i), x, y, z));
     if (look.dyed && drawn && z > 0 && !hairy[i]) body.painted(drawn.at(Math.abs(x), y, z));
   }
   if (close) {

@@ -75,6 +75,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {string} [config.bearer] Name of the default bearer's look forwarded to `createCrowdBatches`.
  * @param {Function} [config.pickLook] Custom look picker forwarded to `createCrowdBatches`.
  * @param {Function|null} [config.pickSkinHair] Custom skin/hair picker forwarded to `createCrowdBatches`.
+ * @param {boolean} [config.softHairline=false] Whether hair and brows run out into the skin's own colour, forwarded to `createCrowdBatches`.
  * @param {() => number} [config.getTime] Optional elapsed time source (seconds) to wire the updater immediately.
  * @param {() => number} [config.getFrame] Optional frame counter source.
  * @param {() => { x: number, y: number, z: number }} [config.getLightDir] Optional directional light vector source.
@@ -121,6 +122,7 @@ export function createCrowdSystem({
   bearer,
   pickLook,
   pickSkinHair,
+  softHairline,
   getTime = null,
   getFrame = () => 0,
   getLightDir = null,
@@ -164,6 +166,7 @@ export function createCrowdSystem({
   if (bearer) batchConfig.bearer = bearer;
   if (pickLook) batchConfig.pickLook = pickLook;
   if (pickSkinHair) batchConfig.pickSkinHair = pickSkinHair;
+  if (softHairline) batchConfig.softHairline = true;
 
   const heads = nearHeads && createCrowdHeads({ scene, ...nearHeads });
   batchConfig.nearHeads = !!heads;

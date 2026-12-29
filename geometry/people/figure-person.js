@@ -88,6 +88,7 @@ function readied(fig, face) {
       under: worn.helm && !hooded ? HELM_RIM : undefined, // above which height a helmet hides the head
       ears: !covered || (!hooded && EARS_OPEN.has(worn.helm)),
       paint: kit.paints[worn.tattoo],
+      softHairline: !!kit.softHairline,
       dyed: worn.dyed || worn.ofCrowd, // (hair and skin are then not mixed: a crowd's shader does it, with its wearer's own)
     },
   };

@@ -74,7 +74,7 @@ const bearingOf = ({ wears, has = [] }) => ({
  * @returns {(look: object, seed: number, lod: number) => object}
  */
 export const todaysBodies = list =>
-  createFigureBuilder({ kinds: todaysGarments(list), hairCuts: HAIR_TODAY, profile: true, putParts }).buildBody;
+  createFigureBuilder({ kinds: todaysGarments(list), hairCuts: HAIR_TODAY, profile: true, softHairline: true, putParts }).buildBody;
 
 /**
  * Builds one look of theirs for the crowd: the body near by, farther off and far off, each with what it carries.
@@ -201,6 +201,7 @@ export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city,
       return [looks[look]?.skin ?? pick(i, 39, skins), pick(i, 40, looks[look]?.grey ? GREY_HAIR : hair)];
     },
     buildCrowdLook: (look, seed) => buildTodaysLook((buildBody ??= todaysBodies(kinds)), look, seed),
+    softHairline: true,
     fars: () =>
       ['distant', 'remote', 'press'].map(level => farCrowdFigure(level, { skirt: false, pantsColor: 0x343a46, bootColor: 0x343a46 })),
   };

@@ -4,6 +4,7 @@ import { todaysBodies } from '../geometry/people/crowd-today.js';
 import { overBrow } from '../geometry/people/far-hair.js';
 import { HAIR_TODAY } from '../geometry/people/hair-today.js';
 import { HAIR_FAR, HAIR_THIN } from '../geometry/people/hair-tags.js';
+import { ownColours } from '../rendering/people/crowd-own-shader.js';
 
 const buildBody = todaysBodies(),
   LEVELS = [3, 1],
@@ -42,4 +43,13 @@ test('hair cut to one line ends at it from farther off as well', () => {
 
 test('a bun is seen from farther off', () => {
   for (const lod of LEVELS) assert.ok(least(hairOf('bun', lod), 2) < least(hairOf('pixie', lod), 2) - 0.008);
+});
+
+test('a brow of today thins out point by point, and hair in a crowd drawn so runs out into the skin', () => {
+  const look = { person: {}, garb: 'tunic', wears: [], c1: 0x445566, hairStyle: 'fade', skin: 0xededed, hair: 0x0000e7, ofCrowd: true },
+    tags = buildBody(look, 5, 3).parts.aTag,
+    thin = new Set(Array.from(tags, v => Math.round(v * 100)).filter(v => v > 43 && v < 74));
+  assert.ok(thin.size > 8, `${thin.size} steps between hair and skin`);
+  assert.match(ownColours(0, true), /mix\(0\.7, 1\.0, bare\)/);
+  assert.doesNotMatch(ownColours(0), /mix\(0\.7/);
 });

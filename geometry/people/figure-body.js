@@ -352,6 +352,10 @@ function buildBody(kit, look, seed, lod) {
  *   innermost first, each as `{ cut, colour }` with a garment's name (garment-kinds.js, GARMENTS, or one told of) and any of its own numbers,
  *   `cloth` (another stuff than it is usually of), `worn` (0 new, 1 rubbed and dusty), and `studs`, `buttons` or a cloak's `clasp`,
  *   each the colour of its metal. Default: a tunic, hose and boots.
+ * @param {boolean | object} [kit.profile] - Whether every face has a natural profile, each its own (face-profile.js): `true`, or some of its measures. A look's `profile`
+ *   says it for one. Without it a face is as the kit's own people have it.
+ * @param {boolean} [kit.softHairline] - Whether the brows of one of a crowd thin out into the skin point by point, for a crowd that is drawn so
+ *   (`createCrowdSystem`, `softHairline`); else a point near the brow is all of it or none.
  * @param {Object<string, object>} [kit.hairCuts] - Cuts of hair of the world's own, by a look's `hairStyle` or a face's `hair.cut`: rows like
  *   hair-cuts.js's CUTS, and `like`, the engine's cut that stands for it on a figure with no face or `person` of its own. Default none.
  * @param {Object<string, object>} [kit.beards] - Beards of the world's own, by a look's `beard` or a face's `hair.beard`: rows like

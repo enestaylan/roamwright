@@ -48,6 +48,13 @@ const NEAR = 3, // the level of detail of a crowd seen near by,
     [3, 1, 0],
   ]; // how far from its line a brow darkens the net (millimetres), how much, and how far lower it is drawn, by the level of detail: on a coarse net the
 //   point over the line carries it up the forehead, and a brow that took its full colour there would be a painted arch
+// The same where a brow runs out into the skin by shares (`softHairline`): broad enough for a net of that fineness to carry it without gaps.
+const SOFT_BROWED = [
+  [3, 1, 0],
+  [5.2, 0.8, 1],
+  [7, 0.75, 1],
+  [4.4, 0.88, 0.4],
+];
 const _n = [0, 0, 0],
   _follows = [1, 0];
 
@@ -165,6 +172,7 @@ function farNet(look, hair, lod, close = lod !== LIGHT) {
     drawn, // what is painted on the face
     person: complexion({ ...look, lips: lod > 1 ? look.skin : look.lips, paint: look.dyed ? null : drawn }), // (the coarsest net has no point within a lip)
     brow: browOf(hair),
+    softBrows: !alike && !!look.softHairline && !!look.dyed,
     hairColour: fromAfar(hair.colour, hair.grey).map(v => v * (alike ? DEEP : 1)),
     beardColour: fromAfar(hair.beardColour ?? hair.colour, hair.grey).map(v => v * (alike ? DEEP : 1)),
     grows: alike ? likeness(mesh, cut, kind) : growthOf(mesh, cut, kind, close),
@@ -182,9 +190,8 @@ function farNet(look, hair, lod, close = lod !== LIGHT) {
  * @returns {number[]} Linear.
  */
 function skinAt(net, i) {
-  const { mesh, look, hair, person, brow, lod, close } = net,
+  const { mesh, look, hair, person, close } = net,
     [x, y, z] = [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]],
-    [broad, darkens, lower] = BROWED[lod],
     colour = [0, 0, 0];
   skinColour(x, y, z, person, colour);
   const shade = lerp(clamp(1 - SHUT.share * (SHUT.open - mesh.hollow[i]), SHUT.least, 1), 1, close ? sstep(...FOOT, y) : 0);
@@ -198,13 +205,27 @@ function skinAt(net, i) {
   if (net.browned) {
     const share = Math.min(1, BROWN * net.browned(x, y, z));
     for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], (hair.browColour ?? hair.colour)[k] * SHADOWED, share);
-  } else if (z > 40) {
-    const u = (Math.abs(x) - brow.inner) / (brow.outer - brow.inner),
-      off = (y + lower - brow.line(clamp(u, 0, 1))) / (broad * lerp(0.85, 1.3, clamp((hair.brow ?? 1) - 0.5, 0, 1))),
-      share = darkens * Math.min(1, hair.brow ?? 1) * Math.exp(-off * off) * sstep(-0.14, 0.09, u) * sstep(1.18, 0.88, u);
-    for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], (hair.browColour ?? hair.colour)[k] * SHADOWED, Math.min(1, share));
+  } else if (!net.softBrows) {
+    const share = browAt(net, i);
+    for (let k = 0; k < 3; k++) colour[k] = lerp(colour[k], (hair.browColour ?? hair.colour)[k] * SHADOWED, share);
   }
   return colour;
+}
+
+/**
+ * How much of the skin the brow covers at a point of the net.
+ *
+ * @param {object} net farNet's.
+ * @param {number} i Which point.
+ * @returns {number} 0 to 1.
+ */
+function browAt({ mesh, brow, hair, lod, softBrows }, i) {
+  const [x, y, z] = [mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]];
+  if (z <= 40) return 0;
+  const [broad, darkens, lower] = (softBrows ? SOFT_BROWED : BROWED)[lod],
+    u = (Math.abs(x) - brow.inner) / (brow.outer - brow.inner),
+    off = (y + lower - brow.line(clamp(u, 0, 1))) / (broad * lerp(0.85, 1.3, clamp((hair.brow ?? 1) - 0.5, 0, 1)));
+  return Math.min(1, darkens * Math.min(1, hair.brow ?? 1) * Math.exp(-off * off) * sstep(-0.14, 0.09, u) * sstep(1.18, 0.88, u));
 }
 
 /**
@@ -284,4 +305,4 @@ function fillNostril(net, side, o) {
   fill(mesh, side, nostril, { ...o, at, colour: look.skin.map(v => v * 0.3), rim: () => look.skin.map(v => v * 0.6) });
 }
 
-export { facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones };
+export { browAt, facingAt, farNet, fill, fillNostril, jawAt, lidLoop, skinAt, twoBones };

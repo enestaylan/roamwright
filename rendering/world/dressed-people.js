@@ -29,6 +29,9 @@ import { creaseTile } from '../materials/sewn-clothes.js';
 const HAIR_GLOSS = 1, // clean and dry (person-strands.js)
   STAND_IN = { skin: 0xc09070, hair: 0x2a1c14 };
 
+// Whether rows are those of a wardrobe of today, which say where and when each is met.
+const ofToday = looks => looks.some(({ met }) => met);
+
 // Cloth by its sewn lines, under the world's own light.
 function clothMaterial({ far = false } = {}) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: far ? 0.86 : 0.62, side: THREE.DoubleSide });
@@ -54,14 +57,14 @@ function headMaterials() {
  * @param {number[]} [options.skins] Their skins instead, 0xrrggbb.
  * @param {number[]} [options.hair] Their hair instead.
  * @param {number} [options.persons=4] How many people, each with a face and an age of their own, wear one look, 1 to 4 (geometry/people/persons-today.js).
- * @param {?object} [options.cuts] The cuts of hair they have besides the look's own (`TODAY_CUTS`, the same module), as people of a `city` of today do; null for the look's
- *   own hair and beard alone, as where no city is told: a judge of another age is not shorn as one of today.
+ * @param {?object} [options.cuts] The cuts of hair they have besides the look's own (`TODAY_CUTS`, the same module), as people of today do; null for the look's own
+ *   hair and beard alone, as with rows that are none of a wardrobe of today (`met`, looks-today.js): a judge of another age is not shorn as one of ours.
  * @param {{ count?: number, within?: number } | null} [options.nearHeads] How many of the nearest get a head of their own, and within how many metres; null for
  *   none. Without workers nobody does.
  * @returns {(options: object) => ReturnType<typeof createCrowdSystem>} What `standWorldPeople` takes as `createCrowds`; its `looks` are those its rows may name,
  *   and `sendAhead(workers, kinds)` sends for the first of their bodies before there is a crowd.
  */
-export function dressedPeople({ looks, city, skins, hair, persons, cuts = city ? undefined : null, nearHeads = {} }) {
+export function dressedPeople({ looks, city, skins, hair, persons, cuts = ofToday(looks) ? undefined : null, nearHeads = {} }) {
   const told = looks.map(({ name, ...look }) => [name, look]);
   return Object.assign(createCrowds, { looks: told, sendAhead });
   function sendAhead(workers, kinds) {
