@@ -13,6 +13,7 @@
  * @need an address for each place, that the browser's Back and Forward follow
  * @module
  */
+import { withAskedQuality } from '../device/quality-store.js';
 
 /**
  * Collapses consecutive slashes so a typed path beginning with `//` is never read as a host.
@@ -123,7 +124,8 @@ export function createUrlRouter({
   const win = host.window ?? host;
   const perf = host.performance ?? globalThis.performance;
 
-  const base = normalizeSlash(basePath);
+  const base = normalizeSlash(basePath),
+    at = path => withAskedQuality(state.base + path, loc); // the address of a path: a quality named in the page's own stays
   const opened = normalizeSlash(loc?.pathname ?? '/');
   const here = opened.startsWith(base) ? opened.slice(base.length).replace(/\/+$/, '') : '';
   const queryPath = loc ? new URLSearchParams(loc.search).get('r') : null;
@@ -135,13 +137,13 @@ export function createUrlRouter({
     arriving: false, // a deep link taken up, in its delay before it is followed
   };
   if (state.pending && hist?.replaceState) {
-    hist.replaceState(null, '', state.base + state.pending.replace(/^\/+/, ''));
+    hist.replaceState(null, '', at(state.pending.replace(/^\/+/, '')));
   }
   const startPath = state.pending;
 
   function forgetAddress() {
     state.pending = null;
-    hist?.replaceState?.(null, '', state.base);
+    hist?.replaceState?.(null, '', at(''));
   }
 
   function shownPath() {
@@ -202,8 +204,8 @@ export function createUrlRouter({
     const mode = consumeHistoryMode();
     if (path === state.shown) return;
     state.shown = path;
-    if (mode.push) hist?.pushState?.(mode.state, '', state.base + path);
-    else hist?.replaceState?.(mode.state, '', state.base + path);
+    if (mode.push) hist?.pushState?.(mode.state, '', at(path));
+    else hist?.replaceState?.(mode.state, '', at(path));
     if (doc) doc.title = getTitle(path);
   }
 
