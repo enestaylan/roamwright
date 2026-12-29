@@ -31,6 +31,7 @@ import { bindBody } from '../../geometry/bodies/skeleton.js';
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';
 import { TAU, clamp, lerp } from '../../math/numbers/scalar.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
+import { plantBothFeet } from './both-feet.js';
 import { bucklePose, fallenPose, groundPose, hangPose, kneelPose, ridePose, sitPose, tipOver } from '../walking/body-poses.js';
 import { gestureAt, gesturePose, gestureStride } from './body-gesture.js';
 import { leanFor, reachTo, stoopFor } from '../walking/body-reach.js';
@@ -89,6 +90,7 @@ function moodOf(mood) {
  * @property {number} [seconds] (Alone) How long it takes.
  * @property {number[] | number} [to] (Alone) What it is done to.
  * @property {import('../../geometry/bodies/skeleton.js').BodyArm} [arm] (Alone) The arm that reaches.
+ * @property {object} [feet] (Alone) How one who stands plants their feet, if they do (both-feet.js).
  * @property {{ ph: number, vary: number, fall: number }} [person] (Alone) The same draws as a member of a crowd has them.
  */
 
@@ -108,6 +110,7 @@ export const MOVEMENTS = {
       _ease.t = now.t;
       _ease.look = now.look;
       idleLife(body, now.person, _ease);
+      if (now.feet) plantBothFeet(body, now.feet);
     },
   },
   sit: { title: 'Sit on a seat', pose: (body, { rest, shift }) => sitPose(body, rest, shift) },
@@ -171,12 +174,14 @@ function comeTo({ t, seconds }) {
  * @param {number} [options.arms=0] Which pair of arms it reaches with, the first or a further one.
  * @param {Array<Array<number[] | null>>} [options.habits] For `stand`: what this one does with their hands, by turns, instead of what anybody does; rows like those of
  *   `HABITS` (crowd-idle.js), the left arm's and the right one's.
+ * @param {{ ahead?: number, apart?: number, out?: number }} [options.feet] For `stand`: both feet kept flat on their places, for one who is seen from near by (both-feet.js, `plantBothFeet`);
+ *   without it the free leg is eased as a crowd's are.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
  * @returns {{ pose: (seconds: number) => void, body: import('../../geometry/bodies/skeleton.js').Body, travels: number, seconds: number }} `pose` turns the
  *   bones to a moment; `travels` is how fast it goes, metres a second, for whoever moves the figure along; `seconds` how long it takes, or Infinity.
  */
 export function createMovement(name, options = {}) {
-  const { skeleton, bones, weight = 0, seed = 0, to, hand, arms = 0, habits, list } = options,
+  const { skeleton, bones, weight = 0, seed = 0, to, hand, arms = 0, habits, feet, list } = options,
     row = kindOf('movement', name, { builtIn: BUILT_IN, list }),
     act = Array.isArray(row.act) ? defineAct(...row.act) : row.act,
     mood = moodOf(options.mood ?? 'calm'),
@@ -205,6 +210,7 @@ export function createMovement(name, options = {}) {
       arm: armFor(body, to, hand, arms),
       person,
       look: habits && { habits },
+      feet,
     };
   if (name === 'reach' && !Array.isArray(to)) throw new Error('A hand that reaches is told where: { to: [x, y, z] }');
   if (act) now.seconds = act.seconds / quick;

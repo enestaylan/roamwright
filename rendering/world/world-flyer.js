@@ -8,6 +8,7 @@
  * ```
  *
  * @level page
+ * @need small birds and people that see the visitor as a bird of prey
  * @module
  */
 import { BIRD_KEYS } from '../../runtime/pages/key-guide.js';
@@ -27,7 +28,7 @@ export const birdIn = (world, make, given) => about =>
   });
 
 /**
- * Where the people of a world see the visitor as a bird.
+ * Where the people and the small birds of a world see the visitor as a bird of prey: the `feared` of `createBirdFlock`.
  * @param {{ bird: ?{ isShown: () => boolean }, visitor: ?{ player: object } }} world
  * @returns {{ x: number, y: number, z: number } | null} The bird's place, or null while none is seen.
  */

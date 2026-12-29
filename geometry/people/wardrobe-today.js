@@ -24,6 +24,7 @@ import { defineKind, kindListOver, toldKind } from '../../runtime/kinds/kinds.js
 import { BAGS_TODAY } from './bags-today.js';
 import { armShare, downArm } from './body-build.js';
 import { hangsAt } from './cloth-hangs.js';
+import { gapOf, lappedOpening, shutAt } from './front-opening.js';
 import { addCollar } from './collars.js';
 import { addFoldedCollar } from './folded-collar.js';
 import { addHoodDown } from './hood-down.js';
@@ -32,9 +33,10 @@ import { layStrap } from './figure-straps.js';
 import { KIND, garmentTag } from '../bodies/garment-tags.js';
 import { C } from '../builder/primitives.js';
 import { SCARVES_TODAY } from './scarves-today.js';
-import { IRONED, PART, SEWN } from './sewn-lines.js';
+import { IRONED, LAPS, PART, SEWN } from './sewn-lines.js';
 import { addShoes } from './shoes-today.js';
 import { armGirth, trunkGirth } from './trunk-girth.js';
+import { neckOpens } from './neck-line.js';
 import { BELT_AT } from './wardrobe.js';
 
 const EVER = 9,
@@ -47,6 +49,7 @@ const EVER = 9,
     [0.014, -0.03],
     [0.04, -0.03],
   ], // how far above the end of a sleeve each of a cuff's buttons is, and how far behind the arm's middle
+  PRESSED = 0.045, // so far beside a crisp opening the cloth is still held by its strip (metres)
   UPPER = 0.13, // how far down the arm a sleeve is widest
   TUCKED = 0.95, // a hem above this is tucked in
   FLANKS = 0.5, // metres to a metre a top comes in under the fullest place at its sides and behind: a belly holds it out before, and it goes in to the hips
@@ -67,15 +70,6 @@ function neckOf({ deep = 0, loose = 0 }) {
   };
 }
 
-// Half the opening before at a height: `open` lists [height, half], from the neck down.
-const gapOf = open => y => {
-  let i = 1;
-  while (i < open.length - 1 && open[i][0] > y) i++;
-  const [y0, a] = open[i - 1],
-    [y1, b] = open[i];
-  return lerp(a, b, Math.min(1, Math.max(0, (y0 - y) / (y0 - y1))));
-};
-
 /**
  * What covers the trunk and the arms.
  * @param {object} o
@@ -92,6 +86,10 @@ const gapOf = open => y => {
  * @param {number} [o.shape=0.2] How far it goes in and out with the body between them: 0 straight, 1 wholly.
  * @param {number} [o.arms=1.16] How many times the arm's girth its sleeves are under the armpit, and `mouth` at their ends: straight between the two.
  * @param {number[][]} [o.open] Open before: [height, half the opening] from the neck down; nothing where that is under 0.
+ * @param {number} [o.lap=0] How far to the wearer's right of the middle that opening closes, metres: half the breadth of a strip of buttonholes that lies over
+ *   the other side, 0.016 a shirt's. At 0 it closes in the middle.
+ * @param {number} [o.crisp=0] How firmly the edges of that opening and of the neck keep the line they are cut in, 0 to 1: at 0 the opening gapes as
+ *   soft cloth does, near 1 it is as straight as a pressed strip of buttonholes keeps it.
  * @param {number} [o.drawn=0] How firmly its hem and its cuffs are drawn in, as ribbing is.
  * @param {number} [o.waisted=0] How firmly it is held at the waist.
  * @param {number} [o.deep=0.012] How deep the folds are it falls in, metres.
@@ -112,6 +110,8 @@ function top({
   mouth = arms,
   long = 1,
   open = null,
+  crisp = 0,
+  lap = 0,
   drawn = 0,
   waisted = 0,
   deep = 0.012,
@@ -123,6 +123,7 @@ function top({
   const tucked = hem > TUCKED,
     form = shape > 0.5 ? 'gown' : 'straight',
     gap = open && gapOf(open),
+    lapped = gap && lap ? lappedOpening(open, lap) : null,
     under = neckOf(neck),
     breast = wide * trunkGirth(BREAST, fem, form),
     seat_ = hips * trunkGirth(SEAT, fem, form);
@@ -135,15 +136,28 @@ function top({
       s < UPPER
         ? lerp(1.04, arms, sstep(0, UPPER, s))
         : Math.max(1.05, lerp(upper, cuff, Math.min(1, (s - UPPER) / (end - UPPER))) / armGirth(s, fem));
+  const within = (x, y, z, beside) => {
+      const arm = armShare(x, y, fem),
+        end = sleeve ? (arm > 0.5 ? sleeve - downArm(x, y, fem) : EVER) : (0.4 - arm) * 0.1;
+      return Math.min(
+        y - hem - curved * sstep(0.06, 0.17, Math.abs(x)),
+        end,
+        gap && z > -0.02 && arm < 0.5 ? beside(x, y) : EVER,
+        under(x, y, z),
+      );
+    },
+    besideGap = (x, y) => {
+      const half = gap(y);
+      return half > 0 ? Math.abs(x) - half : EVER;
+    };
   return {
     form,
     neck: under,
-    keep: (x, y, z) => {
-      const arm = armShare(x, y, fem),
-        end = sleeve ? (arm > 0.5 ? sleeve - downArm(x, y, fem) : EVER) : (0.4 - arm) * 0.1,
-        half = gap && z > -0.02 && arm < 0.5 ? gap(y) : -1;
-      return Math.min(y - hem - curved * sstep(0.06, 0.17, Math.abs(x)), end, half > 0 ? Math.abs(x) - half : EVER, under(x, y, z));
-    },
+    keep: (x, y, z) => within(x, y, z, lapped?.outside ?? besideGap),
+    // where its edges are drawn, which a strip's goes on beneath the opening
+    ...(lapped && {
+      edge: (x, y, z) => within(x, y, z, (...at) => (lapped.strip(...at) < 0 && y - hem < 0.03 ? EVER : lapped.strip(...at))),
+    }),
     ease: (x, y) => {
       if (sleeved(x, y, fem)) return [sleeveWide(downArm(x, y, fem)), long, 1];
       const own = trunkGirth(y, fem, form),
@@ -159,7 +173,23 @@ function top({
       if (tucked) return 0.9 * sstep(1.1, 1.06, y);
       return Math.max(drawn * sstep(0.055, 0.025, y - hem), waisted * sstep(0.03, 0.015, Math.abs(y - BELT_AT)));
     },
-    neat: 24,
+    ...(crisp && {
+      held: (x, y, z) =>
+        armShare(x, y, fem) > 0.3
+          ? 0
+          : crisp *
+            Math.max(
+              gap && z > 0
+                ? sstep(
+                    PRESSED,
+                    0.012,
+                    lapped ? Math.min(lapped.outside(x, y), Math.abs(lapped.strip(x, y))) : Math.abs(x) - Math.max(0, gap(y)),
+                  ) * sstep(shutAt(open) - 0.05, shutAt(open), y)
+                : 0,
+              sstep(PRESSED, 0.008, under(x, y, z)),
+            ),
+    }),
+    neat: crisp ? 4 : 24,
     thick: 0.0045,
     stiff: 0.2,
     folds: 0.5,
@@ -320,8 +350,6 @@ const LAPELLED = to => [
   [0.9, -0.01],
   [0.8, 0.012],
 ];
-// The height a garment that is open before is closed from.
-const shutAt = open => open.find(([, half]) => half <= 0.002)[0];
 // A shirt with its top button undone, and a jacket whose zip is drawn most of the way: [height, half the opening].
 const UNDONE = [
     [1.47, 0.027],
@@ -394,11 +422,19 @@ export const GARMENTS_TODAY = Object.freeze({
     usual: { arms: 1.14, mouth: 1.15, stiff: 0.32, hips: 1.02, hem: 0.875, neck: { loose: -0.004 }, open: UNDONE },
     cloth: 'linen',
     goes: 'gown',
-    sewn: ({ hem, pocket, ironed }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem, ironed),
+    sewn: ({ hem, pocket, ironed, lap }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem + (lap ? LAPS / 100 : 0), ironed),
     trims: on => {
-      const { open = UNDONE, hem = 0.875, button = 0xe4e0d6, cuffs, collar } = on.clothing;
-      addFoldedCollar(on, { ...(open ? { gap: gapOf(open), close: 0.009, spread: 0.7 } : { open: 0.02, close: 0.003 }), ...collar });
+      const { open = UNDONE, hem = 0.875, button = 0xe4e0d6, cuffs, collar, crisp, lap } = on.clothing,
+        ends = open && crisp ? { open: neckOpens(on.made, on.piece.cut, on.build.fem) } : {}; // (its strip stands where it was cut, and the collar runs out to it)
+      addFoldedCollar(on, {
+        ...(open ? { gap: gapOf(open), close: 0.009, spread: 0.7 } : { open: 0.02, close: 0.003 }),
+        ...ends,
+        ...collar,
+      });
       buttons(on, down(open ? shutAt(open) - 0.035 : 1.42, hem + 0.05, 0.085), 0, button, 0.0052);
+      // (the undone ones are on the side beneath, a little in from its edge)
+      if (open && lap)
+        for (const y of down(open[0][0] - 0.06, shutAt(open) + 0.02, 0.085)) buttons(on, [y], gapOf(open)(y) + lap * 1.2, button, 0.0052);
       if (cuffs) cuffButtons(on, button);
     },
   },

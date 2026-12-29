@@ -17,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, wr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { titleText } from '../runtime/loading/lay-title.js';
+import { HAS_TAB_ICON, tabIconLink } from '../runtime/pages/tab-icon.js';
 import { compactShaders } from './browser-scripts.mjs';
 import { precompressAssets } from './precompress.mjs';
 
@@ -112,7 +113,7 @@ async function writtenTitle({ root, page, isOwn }) {
   const file = path.join(page.folder, name),
     { TITLE } = await import(`${pathToFileURL(file)}?${statSync(file).mtimeMs}`);
   if (!TITLE?.name) throw new Error(`${page.file}: ${name} has no TITLE with a name`);
-  const { html, styles } = titleText(TITLE),
+  const { html, icon, styles } = titleText(TITLE),
     found = {
       name: 'found-title',
       setup: build => build.onLoad({ filter: /\/runtime\/loading\/lay-title\.js$/ }, () => ({ contents: FOUND_TITLE })),
@@ -125,6 +126,7 @@ async function writtenTitle({ root, page, isOwn }) {
   const sheets = styles
     .filter(([, css]) => css)
     .map(([id, css]) => `<style id="${id}">${esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim()}</style>`);
+  if (!HAS_TAB_ICON.test(page.html)) sheets.push(tabIconLink(icon));
   return { head: sheets.join('\n'), body: `${html}<script>${made.outputFiles[0].text.trim()}</script>` };
 }
 

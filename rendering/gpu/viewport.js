@@ -1,31 +1,19 @@
 /**
- * The size the picture is drawn at: the page's size, the screen's density and the most pixels a device can afford.
+ * The size the picture is drawn at: the page's own, at the screen's density, and never more than the limit of the device
+ * (`runtime/device/picture-limits.js`).
  *
  * ```js
- * const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight, budget: 3.7e6 });
+ * const viewport = createViewportSizer({ renderer, width: () => innerWidth, height: () => innerHeight });
  * viewport.resize();
+ * viewport.setShare(0.75); // from the next sizing on, a level of quality that draws less
  * ```
  *
  * @level part
  * @need a picture that fits its page and no more pixels than the device can draw
  * @module
  */
-
-/**
- * Fit a CSS viewport to a drawing-buffer budget while preserving its aspect ratio.
- * Supply a pixel count or rectangular limits in physical pixels. The returned
- * device pixel ratio never exceeds the requested density.
- *
- * @param {number} width Viewport width in CSS pixels.
- * @param {number} height Viewport height in CSS pixels.
- * @param {number} requested Requested pixels per CSS pixel.
- * @param {number | {width: number, height: number}} budget
- * @returns {number} Drawn pixels to a CSS pixel.
- */
-export function fittedPixelRatio(width, height, requested, budget = Infinity) {
-  if (typeof budget === 'number') return Math.min(requested, Math.sqrt(budget / (width * height)));
-  return Math.min(requested, budget.width / width, budget.height / height);
-}
+import { readDevice } from '../../runtime/device/device.js';
+import { drawnRatio, pictureLimit } from '../../runtime/device/picture-limits.js';
 
 /**
  * Project one world unit at unit depth with a perspective camera's vertical field of view.
@@ -39,41 +27,49 @@ export function perspectivePointScale(height, fovDegrees) {
 }
 
 /**
- * Size a renderer and notify its consumer of the actual framebuffer dimensions.
- * Normal resizes use the current CSS viewport and device density. A capture can
- * hold a size across resizes and release it by calling holdSize() without a width.
- * CSS layout remains under the host application's control.
+ * Sizes a renderer to its page and tells what the picture is drawn at. A capture can hold a size across resizes and let go of it with
+ * `holdSize()`. The page's own layout is left alone.
  *
- * @param {{renderer: import('three').WebGLRenderer, width: () => number, height: () => number,
- *   budget?: number | {width:number,height:number}, density?: () => number,
- *   onResize?: (cssWidth:number, cssHeight:number, physicalWidth:number, physicalHeight:number) => void}} options
- * @returns {{ resize: () => void, holdSize: (width?: number, height?: number) => void, drawnSize: () => object }} `drawnSize` gives
- *   the picture's size, pixels.
+ * @param {object} options
+ * @param {import('three').WebGLRenderer} options.renderer
+ * @param {() => number} options.width The page's, in its own pixels.
+ * @param {() => number} options.height
+ * @param {number | { width: number, height: number }} [options.limit] The most that is drawn, as `drawnRatio` takes it; that of the device
+ *   (`pictureLimit`) unless given.
+ * @param {() => number} [options.density] The screen's pixels to one of the page's.
+ * @param {(width: number, height: number, ratio: number) => void} [options.size] Sizes what is drawn on, `ratio` pixels to one of the page's.
+ * @param {(width: number, height: number, drawnWide: number, drawnHigh: number) => void} [options.onResize] Told after it, with the pixels drawn.
+ * @returns {{ resize: () => void, setShare: (share: number) => void, holdSize: (width?: number, height?: number, density?: number) => void,
+ *   drawnSize: () => [number, number] }} `setShare`: the share of each side of the limit that is drawn from the next sizing on; a screen under that keeps its
+ *   own pixels. `drawnSize`: the picture's size, pixels.
  */
 export function createViewportSizer({
   renderer,
   width,
   height,
-  budget = Infinity,
+  limit = pictureLimit(readDevice()),
   density = () => globalThis.devicePixelRatio || 1,
+  size = (wide, high, ratio) => renderer.setDrawingBufferSize(wide, high, ratio),
   onResize,
 }) {
-  let held;
+  let held = null,
+    drawn = limit;
   function resize() {
     const wide = held?.width ?? width(),
       high = held?.height ?? height();
     if (!(wide > 0 && high > 0)) return;
-    const ratio = fittedPixelRatio(wide, high, held?.density ?? density(), held?.budget ?? budget);
-    renderer.setDrawingBufferSize(wide, high, ratio);
-    onResize?.(wide, high, renderer.domElement.width, renderer.domElement.height);
+    size(wide, high, drawnRatio(wide, high, held?.density ?? density(), held ? limit : drawn));
+    onResize?.(wide, high, ...drawnSize());
   }
-  /** CSS viewport and density for a capture. A capture may supply its own physical pixel budget. */
-  function holdSize(width, height, density = 1, captureBudget = budget) {
-    held = width > 0 ? { width, height, density, budget: captureBudget } : undefined;
+  function setShare(share) {
+    drawn = typeof limit === 'number' ? limit * share * share : { width: limit.width * share, height: limit.height * share };
+  }
+  function holdSize(width, height, density = 1) {
+    held = width > 0 ? { width, height, density } : null;
     resize();
   }
   const drawnSize = () => [renderer.domElement.width, renderer.domElement.height];
-  return { resize, holdSize, drawnSize };
+  return { resize, setShare, holdSize, drawnSize };
 }
 
 /** Observe pixel-density changes, including a window moving between displays without a resize.

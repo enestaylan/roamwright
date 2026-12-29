@@ -39,6 +39,7 @@ import { cityMesh } from '../towns/city-mesh.js';
 import { fillCityStreets } from '../vehicles/city-streets.js';
 
 const TABLE = 0.8, // metres up: where cups are heard
+  WORDS = { houses: 'Raising the houses', people: 'Calling the people' }, // what the title's bar says meanwhile
   STEP_ROOM = 0.2; // metres kept from the sides of what one sits on
 
 /**
@@ -54,6 +55,7 @@ const TABLE = 0.8, // metres up: where cups are heard
  * @param {object} [o.quarter] More for `standCityQuarter`: `air`, `mirrors`, `polish`, `damp`, `dazzles`, `shade`, `isSolid`.
  * @param {object} [o.streets] `traffic`, `walkers` and `people` for `fillCityStreets`.
  * @param {(square: { signs: object | null, glassUniforms: object }) => Promise<void> | void} [o.onPeopled] Called once those who walk there are made: time for what may come last, as a cast for the screens.
+ * @param {{ houses?: string, people?: string }} [o.words] What the title says while its houses rise and its people come, where the usual words do not fit.
  * @param {object} [o.uniforms] What its surfaces share (`cityUniforms()`), where the land has them too. @param {object} [o.material] The material of the land, for its steps and rims.
  * @returns {{ city: object, streets: object, signs: object | null, sound: (sound: object) => void, update: (dt: number) => boolean }} `sound` lets its streets be heard, as `also` of `createWorldSound`; `update` once a frame with its seconds; true once all in reach stands and walks.
  */
@@ -74,11 +76,13 @@ export function standCitySquare({
   quarter: quarterOptions = {},
   streets: { walkers, ...life } = {},
   onPeopled = () => {},
+  words = {},
   uniforms = cityUniforms(),
   material = createCityMaterial(uniforms),
 }) {
   const { worldGroup: group, renderer, camera, ground: heightAt, seed, sky, spaces } = world,
     glassUniforms = cityGlassUniforms(uniforms, null),
+    told = { ...WORDS, ...words },
     laid = { heightAt, random: mulberry32(seed) },
     large = placeThings([...things, ...signalPosts(plan, { heightAt, seed, isStand })], laid),
     small = placeThings(strewn, { ...laid, kind: 'small', first: large.pieces.length }),
@@ -114,10 +118,9 @@ export function standCitySquare({
       birds?.update(dt, sky.env.day);
       far?.update(seconds, camera.position.y);
       const isStanding = city.update(),
-        isPeopled = streets.update(dt),
-        isSettled = isStanding && isPeopled;
-      world.canvas.dataset.settled = String(isSettled);
-      return isSettled;
+        isPeopled = streets.update(dt);
+      world.tellRaised({ [told.houses]: isStanding ? 1 : city.raised(), [told.people]: isPeopled ? 1 : streets.raised() });
+      return isStanding && isPeopled;
     },
   };
 }

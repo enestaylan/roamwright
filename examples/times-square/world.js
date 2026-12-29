@@ -8,7 +8,6 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { castScreens } from './actors.js';
 import { SIRENS, blocks, characters, flocks, sights, staying, steam, things } from './crowd.js';
 import { GRID, OWN, farHouses, island, parks, water } from './horizon.js';
@@ -42,12 +41,13 @@ const build = world => {
     horizon: { grid: GRID, own: OWN, houses: farHouses, water, parks, city: [island] },
     quarter: { air: AIR, ...GROUND, shade: { houses: [...houses, ...beyond, ...farHouses] }, isSolid: false },
     streets: { traffic: TRAFFIC, walkers: { ways, sights, blocks, count: 640, seats: staying(world.ground) }, people: PEOPLE },
+    words: { houses: 'Raising the towers' },
     onPeopled: async ({ signs, glassUniforms }) => signs.setCast(await castScreens(world, glassUniforms)),
   });
 };
 
 window.world = await createWorld({
-  ...BARE_PAGE,
+  tells: true,
   ...{ name: 'Times Square', seed: 7, places, views, build },
   onFrame: dt => square?.update(dt),
   start: { x: views[0].eye[0], z: views[0].eye[2], look: [views[0].look[0], views[0].look[2]] },

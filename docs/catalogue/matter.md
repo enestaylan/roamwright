@@ -980,6 +980,20 @@ import { installLocalLightCulling } from 'roamwright/rendering/light/local-light
 installLocalLightCulling(); // once, before the first material is compiled
 ```
 
+## No more than sixty frames a second on a screen that shows more
+
+`createFrameCap` of `runtime/frames/frame-cap.js`. At most sixty frames a second, on every level of quality: a screen of 120 or 144 Hz costs no more than one of 60.
+
+```js
+import assert from 'node:assert/strict';
+import { createFrameCap } from 'roamwright/runtime/frames/frame-cap.js';
+
+const isDue = createFrameCap();
+assert.deepEqual([0, 8.3, 16.7, 25, 33.3].map(isDue), [true, false, true, false, true]); // a screen of 120 Hz
+```
+
+**Gives back:** Asked at each refresh with its time in milliseconds: whether a frame is drawn at this one.
+
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
 `geometryView` of `geometry/meshes/geometry-view.js`. Turn builder arrays into BufferGeometry, and share a source geometry's buffers under a view's own identity. Kept apart from the larger coloured-part builder so disposal can also find a view's source.
@@ -1296,6 +1310,21 @@ import { KIT_KEYS, tagGround } from 'roamwright/geometry/builder/house-kit-palet
 tagGround(kit, 2.5); // its walls stand on ground 2.5 m high
 const colors = Object.fromEntries(KIT_KEYS.map(key => [key, key === 'roof' ? 0x8a4a34 : 0xcdbfa4])); // for a material each, sRGB hex
 ```
+
+## The largest picture a world draws, on a desk and on a phone
+
+`pictureLimit` of `runtime/device/picture-limits.js`. The largest picture that is ever drawn, on every level of quality: on a desk 3840 x 2160, on a phone 1920 x 1080. They are ceilings: a screen of fewer dots is drawn at its own. The most frames a second are in `frame-cap`.
+
+```js
+import assert from 'node:assert/strict';
+import { drawnRatio, pictureLimit } from 'roamwright/runtime/device/picture-limits.js';
+
+const limit = pictureLimit({ kind: 'desktop' });
+assert.equal(drawnRatio(3008, 1692, 2, limit) * 3008, 3840); // a screen of 6016 x 3384
+assert.equal(drawnRatio(1366, 768, 1, limit), 1);
+```
+
+**Gives back:** `width`, `height`.
 
 ## The layers of a rock, thick and thin, hard and soft
 

@@ -55,14 +55,26 @@ scene.add(createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' })
 scene.add(createHair({ cut: 'short', moustacheCut: 'walrus', fade: { from: 60, to: 5 } }).mesh);
 ```
 
-| Word, in the `hair` of a person       | What it does                                                                                                                   |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `beard: { long, shape }`              | how long it hangs (millimetres) and its outline: `cheek`, `jaw`, `narrow`, `round`, `forward` (`BeardShape`, `facial-hair.js`) |
-| `moustache: { long, sweep, over, … }` | how long, how far its ends turn up, how far it hangs over the lip (`Moustache`, `facial-hair.js`)                              |
-| `fade: { from, to, least, sides }`    | sides and nape clipped shorter from one height to another                                                                      |
-| `combed`, `quiff`, `through`          | which side a parted cut goes to, how far it is brushed up off the brow, how long its locks run                                 |
-| `hairline: { square, peak, edge }`    | how straight the front runs, where it lies, and over how many millimetres it reaches its full thickness                        |
-| `ribbon`                              | how many locks are drawn as one: 3 or 4 for smooth thick hair or a long beard, at a fraction of the points; curls keep 1       |
+| Word, in the `hair` of a person          | What it does                                                                                                                                                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `beard: { long, shape }`                 | how long it hangs (millimetres) and its outline: `cheek`, `jaw`, `narrow`, `round`, `forward`; `close` draws its end together, `trimmed` cuts its hairs to one length (`BeardShape`, `beard-outline.js`) |
+| `moustache: { long, sweep, over, … }`    | how long, how far its ends turn up, how far it hangs over the lip, and with `covers` how far it is spread over the red of it (`Moustache`, `moustache.js`)                                               |
+| `fade: { from, to, least, sides, over }` | sides and nape clipped shorter from one height to another; `over` how much lower the top lies on the side it is combed to                                                                                |
+| `combed`, `quiff`, `through`             | which side a parted cut goes to, how far it is brushed up off the brow, how long its locks run                                                                                                           |
+| `hairline: { square, peak, edge }`       | how straight the front runs, where it lies, and over how many millimetres it reaches its full thickness                                                                                                  |
+| `ribbon`                                 | how many locks are drawn as one: 3 or 4 for smooth thick hair or a long beard, at a fraction of the points; curls keep 1                                                                                 |
+
+A groomed full beard with a tall moustache over it, in the look of a person:
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const beard = { parts: {}, long: 98, full: 14, shape: { jaw: 38, round: 2.7, narrow: 1, dense: 1.5, dry: 0.3, close: 1, trimmed: 0.85 } },
+  moustache = { long: 66, wide: 1.4, sweep: -14, tips: 11, covers: 14, dense: 4, gathers: 0.86 };
+createPerson({ person: { hair: { cut: 'combed', beard, moustache } } });
+```
+
+A long beard is dark from afar because it shades itself: a colour near black takes the light off its locks, and `0x2a2829` still reads as black.
 
 ## What it keeps to
 

@@ -55,10 +55,10 @@ const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has
  *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
  * @param {() => number} [options.now] The clock, seconds, by which a house dissolves from one form into the next.
- * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number,
+ * @returns {{ update: (eye: import('three').Vector3, share?: number) => boolean, setReach: (scale: number) => void, faces: () => number, raised: () => number,
  *   dispose: () => void }} `update`, once a frame: shows the level each house is due and makes what is missing for up to `share`
  *   seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many
- *   faces the levels now shown have.
+ *   faces the levels now shown have. `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function createCityQuarterView({
   Batch,
@@ -344,7 +344,10 @@ export function createCityQuarterView({
     });
   }
 
+  const isRaised = house => !house.making && !house.change && lackedLevel(house, dueLevel(house)) < 0;
   return {
+    raised: () =>
+      houses.reduce((sum, house) => sum + (house.away !== undefined && isRaised(house) ? 1 : 0), 0) / Math.max(1, houses.length),
     update(eye, share = SLOWEST / 3) {
       const until = performance.now() + share * 1000;
       makeRoom();
@@ -371,7 +374,7 @@ export function createCityQuarterView({
         if (house.held[lacked]) settle(house, due, moment);
         if (performance.now() > until) return false;
       }
-      return houses.every(house => !house.making && !house.change && lackedLevel(house, dueLevel(house)) < 0);
+      return houses.every(isRaised);
     },
     setReach(times) {
       scale = times;

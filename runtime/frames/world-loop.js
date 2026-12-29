@@ -71,7 +71,7 @@ function openRows(rows, from = null, isSeenOnly = false, opened = []) {
  * @param {() => boolean} [options.isPaused] More that pauses it.
  * @param {Document | null} [options.doc] The page, to know when it is hidden.
  * @returns {{ frame: (now: number) => void, readings: object, update: (seconds: number, now?: number, isUnseen?: boolean, isPassing?: boolean) => void,
- *   rest: () => void, readOutSoon: () => void, dispose: () => void }} `frame`, `readings`, `rest` and `readOutSoon` as `createFrameLoop` gives
+ *   rest: () => void, readOutSoon: () => void, uncap: (isFree?: boolean) => void, dispose: () => void }} `frame`, `readings`, `rest`, `readOutSoon` and `uncap` as `createFrameLoop` gives
  *   them; `update` is one step of the world without its picture; `dispose()` stops listening to the page.
  */
 export function createWorldLoop({
