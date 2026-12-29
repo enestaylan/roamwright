@@ -42,7 +42,7 @@ function nearestOn({ from, to, length }, [x, z]) {
  *
  * @param {{ storeys: object[], front: object, fronts: object[], cellars: number }} plan
  * @returns {object[]} Each with its line `from` `to` (outside to its right), `length`, the numbers of its storeys, the `levels` of their floors and its top, its
- *   `words`, and `bare`, the stretches of its top that no wall stands on.
+ *   `words`, `bare`, the stretches of its top that no wall stands on, and `free`, those of its foot that stand on none.
  */
 export function frontsOf({ storeys, front, fronts, cellars }) {
   const all = [];
@@ -62,6 +62,8 @@ export function frontsOf({ storeys, front, fronts, cellars }) {
           levels: [storey.y, storey.y + storey.height],
           holes: [],
         };
+        const covered = below.flatMap(each => overlapsOf([from, to], [each.from, each.to], true));
+        made.free = leftOf(0, made.length, covered);
         all.push(made);
         return made;
       });

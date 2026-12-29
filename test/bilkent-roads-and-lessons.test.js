@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { plans } from '../examples/bilkent/buildings.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
+import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
+import { TEACHERS } from '../geometry/people/looks-staff.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
+import { houseJobs } from '../motion/towns/house-people.js';
+import { restOfHouse } from '../motion/towns/rest-of-house.js';
+
+const campus = layCountry(campusGround(plans)),
+  STEP = 1 / 20;
+
+test('some cars and a bus of the ring are always under way, on the west road too, and none stands for good', () => {
+  const { traffic, buses, update } = startRoads(campus.heightAt),
+    stood = [...traffic.vehicles, ...buses].map(() => 0);
+  let [fewest, most, bus, west] = [Infinity, 0, 0, 0];
+  const minutes = 12;
+  for (let i = 0; i < (minutes * 60) / STEP; i++) {
+    update(STEP);
+    fewest = Math.min(fewest, traffic.vehicles.filter(({ v }) => v > 0.5).length);
+    [...traffic.vehicles, ...buses].forEach(({ v }, n) => (most = Math.max(most, (stood[n] = v > 0.3 ? 0 : stood[n] + STEP))));
+    if (buses.some(({ v }) => v > 0.3)) bus += STEP;
+    if (traffic.bodies.some(({ x, z, v }) => v > 1 && Math.abs(x + 8) < 14 && z < -90 && z > -390)) west += STEP;
+  }
+  assert.ok(fewest > 10, `${fewest} cars moved at least`);
+  assert.ok(most < 90, `one stood ${most.toFixed(0)} s`);
+  assert.ok(
+    bus / (minutes * 60) > 0.95 && west / (minutes * 60) > 0.9,
+    `a bus moves ${bus.toFixed(0)} s, cars on the west road ${west.toFixed(0)}`,
+  );
+});
+
+test('every department house holds a lesson in about half of its classrooms, each with a teacher there is a figure for', () => {
+  const work = houseJobs(HOUSES_READ)['people indoors'];
+  for (const { plan, rows, usual, name, teachers } of HOUSES_READ) {
+    const classrooms = readBuilding(plan).rooms.filter(({ told: { use } }) => use === 'classroom').length;
+    if (classrooms < 4) continue;
+    const taught = restOfHouse(readBuilding(plan), rows, usual, 7).filter(({ does, teacher }) => does === 'lecture' && TEACHERS.includes(teacher)).length, // prettier-ignore
+      held = Object.values(teachers).reduce((sum, many) => sum + many, 0);
+    assert.ok(taught >= Math.floor(classrooms / 2), `${name}: ${taught} of ${classrooms}`);
+    assert.ok(held >= taught, `${name}: ${held} teachers for ${taught}`);
+  }
+  // one of them read whole: everybody has a figure, and whoever teaches stands in the house
+  const { plan, most, reach } = HOUSES_READ.find(({ name }) => name === 'eb'),
+    storeys = work('eb'),
+    lessons = storeys.flatMap(({ posts = [] }) => posts);
+  assert.ok(storeys.reduce((sum, { count }) => sum + count, 0) <= most);
+  assert.ok(lessons.length >= 5);
+  for (const { spots } of lessons) for (const [x, z] of spots) assert.ok(Math.hypot(x - plan.at[0], z - plan.at[1]) < 2 * reach);
+});

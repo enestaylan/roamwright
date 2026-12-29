@@ -17,10 +17,8 @@ import { restsInRite } from '../people/rites.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { footWay } from './pavement-ways.js';
 import { shareAt } from './place-hours.js';
+import { STANDING } from './seat-measures.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
-
-/** The ways to stay somewhere on one's feet. */
-export const STANDING = new Set(['talk', 'wait', 'phone', 'look', 'paint', 'make', 'run']);
 
 const RUNS = [2, 3.1]; // metres a second of one who runs on a belt
 
@@ -68,6 +66,8 @@ export function queueSpots({ line, apart, most, layer }) {
   return spots;
 }
 
+const WITH = { point: 'leaf' }, // what one does only while a friend beside does that: at the page they hold
+  BEFORE = new Set([...STANDING, 'bend']); // on their feet before something, and with their eyes on it
 const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
 
 /**
@@ -78,8 +78,8 @@ const ALIKE = 0.12; // how much less often one takes up what a friend beside the
  * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
  * @param {() => number} o.random
  * @returns {{ comesTo: (member: object) => number[], restAt: (member: object, rest: string) => void, settle: (member: object, rest: string, dt: number) => boolean,
- *   passTime: (party: object, member: object, rest: string, clock: { now: number, dt: number, hour?: number, isPut?: boolean }) => void, getUp: (member: object, rest: string, dt: number) => boolean }} `comesTo` is where a member stands before
- *   they come to rest, `restAt` puts them there at once; `settle` and `getUp` bring them there and back, a step at a time, and are true once done.
+ *   passTime: (party: object, member: object, rest: string, clock: { now: number, dt: number, hour?: number, isPut?: boolean }) => void, waitInLine: (party: object, clock: { now: number, dt: number }) => boolean, getUp: (member: object, rest: string, dt: number) => boolean }} `comesTo` is where a member stands before
+ *   they come to rest, `restAt` puts them there at once; `settle` and `getUp` bring them there and back, a step at a time, and are true once done; `waitInLine` moves a party up a queue, true once the counter has served one of them.
  *   `passTime` has the seconds since the place began, the hour, for a rite, and `isPut` for one who is only now put there: they are in the midst of it.
  */
 export function createSettling({ figures, steps, heightAt, manners, random }) {
@@ -90,7 +90,9 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       figure = figures[member.n];
     figure.role = rest === 'run' ? 'walk' : rest === 'look' ? 'wait' : rest === 'paint' || rest === 'make' ? 'talk' : rest;
     figure.perch = spot.perch ?? 0;
+    figure.footAhead = spot.footAhead ?? 0;
     figure.table = spot.table ?? 0;
+    figure.tilt = spot.tilt ?? null;
     if (STANDING.has(rest) && rest !== 'run') return;
     figure.ax = spot.x;
     figure.az = spot.z;
@@ -157,19 +159,23 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     if (works) workOn(figure, works, now, member.n * 2.399, dt);
     if (STANDING.has(rest)) {
       figure.role = works ? 'talk' : rest === 'look' ? 'wait' : rest;
-      figure.at = works ? '' : (member.carries ?? '');
       leadGaze(figure.gaze, 0, 0, 0, dt);
-      return;
+      if (works || rest !== 'look' || !Object.keys(at).length) {
+        figure.at = works ? '' : (member.carries ?? '');
+        return;
+      }
     }
     // nobody sets a bag down in a row that prays
-    figure.bag = member.setsDown && !table && !party.at.told.rite && rest !== 'sit' && rest !== 'lean';
+    figure.bag = member.setsDown && !table && !BEFORE.has(rest) && !party.at.told.rite && rest !== 'sit' && rest !== 'lean';
     if (keepsRite(figure, party.at.told, clock)) return leadGaze(figure.gaze, 0, 0, 0, dt);
     const isDue = now >= member.until && now < party.until - 3;
     if (isDue || figure.at === undefined) {
       const { chat = 0, ...alone } = at,
-        weights = party.chats && !own ? { ...alone, chat: chat || 1 } : { ...alone };
+        weights = party.chats && !own && !BEFORE.has(rest) ? { ...alone, chat: chat || 1 } : { ...alone };
       for (const friend of party.members)
         if (friend !== member && friend.task !== 'chat' && weights[friend.task]) weights[friend.task] *= ALIKE;
+      for (const [task, needs] of Object.entries(WITH))
+        if (weights[task] && !party.members.some(friend => friend !== member && friend.task === needs)) delete weights[task];
       member.task = Object.keys(weights).length ? drawnOf(weights, random()) : 'rest';
       member.until = now + lerp(...manners.task, random());
     }
@@ -180,7 +186,27 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       figure.at = member.task;
       figure.doing = 0.01;
     }
-    if (party.chats) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
+    if (party.chats && !BEFORE.has(rest)) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
+  }
+  // In a line, up to the next place as it comes free; true once the counter has served one of them.
+  function waitInLine({ members, goal, size }, { now, dt }) {
+    const { line, waits, told } = goal;
+    let isServed = false;
+    for (const member of members) {
+      const figure = figures[member.n],
+        place = waits.indexOf(member),
+        spot = line[Math.min(place, line.length - 1)];
+      if (!steps.creep(figure, spot.x, spot.z, dt)) {
+        member.until = now + (told.serves ?? manners.queue.serves) * (0.6 + 0.8 * random());
+        figure.role = 'walk';
+        continue;
+      }
+      figure.speed = 0;
+      figure.yaw += clamp(wrapRadians(spot.yaw - figure.yaw), -2.4 * dt, 2.4 * dt);
+      figure.role = place > 0 && member.habit === 'phone' ? 'phone' : size > 1 && place > 0 ? 'talk' : 'wait';
+      if (place === 0 && now > member.until) isServed = true;
+    }
+    return isServed;
   }
   function getUp(member, rest, dt) {
     const figure = figures[member.n];
@@ -198,5 +224,5 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     return true;
   }
 
-  return { comesTo, restAt, settle, passTime, getUp };
+  return { comesTo, restAt, settle, passTime, waitInLine, getUp };
 }

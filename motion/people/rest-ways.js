@@ -36,6 +36,7 @@ const leg = (ankle, knee, foot = null) => ({ ankle, knee, foot }),
   lie = { hips: [LYING, AHEAD], lean: -FLAT, chest: 0.05, head: 0.3, arms: 'behind' },
   prone = { hips: [LYING, AHEAD], lean: FLAT, chest: -0.82, head: -0.12, arms: 'propped' },
   wall = { hips: [0.895, 0], lean: -0.1, chest: 0.02, head: 0.12, arms: 'folded' },
+  table = { hips: [0.935, -0.1], lean: 0.36, chest: 0.2, head: 0.1, arms: 'edge' },
   LOW = [0, -1, 0],
   AHEAD_LOW = [0.14, -0.3, 1],
   heels = { hips: [0.225, 0], lean: 0.04, chest: 0.06, head: 0.08, arms: 'thighs', lap: true, skirt: true, level: true },
@@ -106,6 +107,11 @@ export const REST_WAYS = {
   lean: [
     { ...wall, skirt: true, legs: [leg([0.02, DOWN, 0.2], FORWARD), leg([-0.12, DOWN, 0.27], FORWARD)] },
     { ...wall, legs: [leg([0, DOWN, 0.2], FORWARD), leg([0.02, 0.42, -0.1], FORWARD, 0.5)] },
+  ],
+  // on one's feet before a table, over what lies on it
+  bend: [
+    { ...table, skirt: true, legs: [leg([0.02, DOWN, 0.02], FORWARD), leg([-0.02, DOWN, -0.06], FORWARD)] },
+    { ...table, legs: [leg([0, DOWN, -0.12], FORWARD), leg([0, DOWN, 0.06], FORWARD)] },
   ],
 }; // prettier-ignore
 
