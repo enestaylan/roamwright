@@ -494,7 +494,7 @@ export const MAPLE = Object.freeze({
   shoots: { step: 0.22, sight: 3, reached: 0.26, inertia: 0.78, rise: 0.12, wander: 0.26, sag: 0.008, most: 3600 },
   wood: { girth: 0.17, exponent: 2.1, roots: 0, flare: 0.45, colour: 0x857a6c, bark: BARKS.ridged, moss: 0.15, stubs: 1 },
   leaf: {
-    ...{ tile: 'broad', card: 0.72, each: 3, along: 2, spread: 0.85, level: 0.2, hang: 0.12, thick: 0.1, shade: 0.55 },
+    ...{ tile: 'broad', card: 0.55, each: 4, along: 2, spread: 0.85, level: 0.2, hang: 0.12, thick: 0.1, shade: 0.55 },
     greens: [0x5a7432, 0x557030, 0x607a37, 0x526d2f, 0x5d7734],
   },
   far: { tile: 'broadBough', card: 1.25, each: 2, cell: 0.8 },

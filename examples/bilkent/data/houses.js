@@ -59,6 +59,7 @@ export const HOUSES = [
   {
     file: 'a-h-ma',
     letter: 'A',
+    look: 'piers',
     name: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
     y: 5.1,
     storeys: [3.9, 3.6, 3.6, 3.6],
@@ -69,6 +70,7 @@ export const HOUSES = [
   {
     file: 'ab',
     letter: 'AB',
+    look: 'squares',
     name: 'AB',
     y: 6.8,
     storeys: [4.2, 3.7, 3.7, 3.7, 3.7],
@@ -78,6 +80,7 @@ export const HOUSES = [
   {
     file: 'b',
     letter: 'B',
+    look: 'colonnade',
     name: 'Hukuk Fakültesi (B)',
     y: 2,
     cellars: 1,
@@ -89,6 +92,7 @@ export const HOUSES = [
   {
     file: 'g',
     letter: 'G',
+    look: 'threes',
     name: 'Eğitim Fakültesi (G)',
     y: 2.9,
     cellars: 1,
@@ -100,6 +104,7 @@ export const HOUSES = [
   {
     file: 'l',
     letter: 'L',
+    look: 'panels',
     name: 'L Binası',
     y: -0.9,
     storeys: [3.75, 3.75],
@@ -108,6 +113,7 @@ export const HOUSES = [
   },
   {
     file: 'nanotam',
+    look: 'ribbons',
     name: 'NANOTAM',
     y: 14.2,
     storeys: [4, 3.7, 3.7],
@@ -126,6 +132,7 @@ export const HOUSES = [
   {
     file: 'sb',
     letter: 'SB',
+    look: 'squares',
     name: 'Fen Fakültesi (SB)',
     y: 4.4,
     storeys: [4.2, 3.6, 3.6, 3.6],
@@ -154,6 +161,7 @@ export const HOUSES = [
   {
     file: 'su',
     letter: 'SU',
+    look: 'tiles',
     name: 'UNAM (SU)',
     y: 6.6,
     storeys: [4.5, 4.1, 4.1, 4.1, 4.2, 3],
@@ -163,6 +171,7 @@ export const HOUSES = [
   {
     file: 't',
     letter: 'T',
+    look: 'fours',
     name: 'C Blok (T)',
     y: 5.1,
     cellars: 1,
@@ -174,6 +183,7 @@ export const HOUSES = [
   {
     file: 'fa',
     letter: 'FA',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FA)',
     y: 15.1,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -183,6 +193,7 @@ export const HOUSES = [
   {
     file: 'fb',
     letter: 'FB',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FB)',
     y: 14,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -192,6 +203,7 @@ export const HOUSES = [
   {
     file: 'fc',
     letter: 'FC',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FC)',
     y: 12.4,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -201,6 +213,7 @@ export const HOUSES = [
   {
     file: 'fd',
     letter: 'FD',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FD)',
     y: 12.7,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -210,6 +223,7 @@ export const HOUSES = [
   {
     file: 'ff',
     letter: 'FF',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FF)',
     y: 17.9,
     cellars: 1,

@@ -187,6 +187,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a camera that does not film into a tree](part.md#a-camera-that-does-not-film-into-a-tree): `createInstanceSight`
 - [a camp's fire, a chimney's smoke, mist over a marsh](part.md#a-camps-fire-a-chimneys-smoke-mist-over-a-marsh): `createParticleEmitters`
 - [a candle, a lantern, a torch or a hearth that gives light](part.md#a-candle-a-lantern-a-torch-or-a-hearth-that-gives-light): `createFlameSources`
+- [a car park: bays painted in rows, and where the cars stand in them](part.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them): `carPark`
 - [a card of a fortune teller's or a gambler's pack, with a sign of my own on it](part.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it): `paintedCard`
 - [a carved pillar](part.md#a-carved-pillar): `incisedColumnArrays`
 - [a cave one walks into through a split in the rock, standing out of a hillside](part.md#a-cave-one-walks-into-through-a-split-in-the-rock-standing-out-of-a-hillside): `cleftCavern`
@@ -252,7 +253,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a double-deck bus, open or closed](part.md#a-double-deck-bus-open-or-closed): `upperDeck`
 - [a dragon far off that costs next to nothing](part.md#a-dragon-far-off-that-costs-next-to-nothing): `wearRemoteSkin`
 - [a dragon that flies, lands and fights in a film](part.md#a-dragon-that-flies-lands-and-fights-in-a-film): `createWingedActing`
-- [a drain across a square, a gully's cover or a manhole in paving](part.md#a-drain-across-a-square-a-gullys-cover-or-a-manhole-in-paving): `slotDrain`
+- [a drain across a square, a gully by a kerb, a gully's cover or a manhole in paving or a road](part.md#a-drain-across-a-square-a-gully-by-a-kerb-a-gullys-cover-or-a-manhole-in-paving-or-a-road): `slotDrain`
 - [a drainpipe, a ventilation unit or a vent for a large house of today](part.md#a-drainpipe-a-ventilation-unit-or-a-vent-for-a-large-house-of-today): `downPipe`
 - [a drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another](part.md#a-drawing-a-plan-a-poster-a-painting-or-a-page-of-print-for-a-wall-a-table-or-a-board-each-another): `drawnSheet`
 - [a drawn shadow, a burn, a dark opening, or a line drawn in the sand or on a wall while somebody watches](part.md#a-drawn-shadow-a-burn-a-dark-opening-or-a-line-drawn-in-the-sand-or-on-a-wall-while-somebody-watches): `createLaidShapes`
@@ -848,7 +849,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the water of a fountain, still in its bowls and falling between them](part.md#the-water-of-a-fountain-still-in-its-bowls-and-falling-between-them): `createFountainWater`
 - [the watered fields round a walled city or along a river](part.md#the-watered-fields-round-a-walled-city-or-along-a-river): `createIrrigatedFields`
 - [the wave and the foam behind a boat under way](part.md#the-wave-and-the-foam-behind-a-boat-under-way): `createWakes`
-- [the white water of a fountain, a hydrant or a burst main, as drops that fly and fall back](part.md#the-white-water-of-a-fountain-a-hydrant-or-a-burst-main-as-drops-that-fly-and-fall-back): `createThrownDrops`
 - [the windows, bands and piers of a school, an office, a hospital or a hall as data](part.md#the-windows-bands-and-piers-of-a-school-an-office-a-hospital-or-a-hall-as-data): `planFront`
 - [the wreck of a ship or a boat: a keel, bare ribs and what is left of her planks](part.md#the-wreck-of-a-ship-or-a-boat-a-keel-bare-ribs-and-what-is-left-of-her-planks): `shipBones`
 - [things of my own standing on a ship, a cart or a lift that ride with it](part.md#things-of-my-own-standing-on-a-ship-a-cart-or-a-lift-that-ride-with-it): `createRidingGroup`
@@ -1156,6 +1156,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the traffic lights of a town, lit](place.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today](place.md#the-trees-along-the-pavements-of-a-town-of-today): `createStreetTrees`
 - [the water and the jets of a fountain, a basin or a pool of any outline](place.md#the-water-and-the-jets-of-a-fountain-a-basin-or-a-pool-of-any-outline): `createBasinWater`
+- [the white water of a fountain, a hydrant or a burst main, as drops that fly and fall back](place.md#the-white-water-of-a-fountain-a-hydrant-or-a-burst-main-as-drops-that-fly-and-fall-back): `createThrownDrops`
 - [things and houses from rows of data in one group that is shown, hidden or moved as one](place.md#things-and-houses-from-rows-of-data-in-one-group-that-is-shown-hidden-or-moved-as-one): `createStoodGroup`
 - [thousands of planned plants or stones turned into instanced batches, leaning and tinted](place.md#thousands-of-planned-plants-or-stones-turned-into-instanced-batches-leaning-and-tinted): `copiesInCells`
 - [tiers of benches round a floor, for a council, a lecture or a play](place.md#tiers-of-benches-round-a-floor-for-a-council-a-lecture-or-a-play): `ringTiers`
@@ -1212,6 +1213,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [ground to stand on, decks, walls and the edge of the world](world.md#ground-to-stand-on-decks-walls-and-the-edge-of-the-world): `createSpaces`
 - [haze in the low ground and over the rim of the land](world.md#haze-in-the-low-ground-and-over-the-rim-of-the-land): `installHeightHaze`
 - [houses that nobody walks or flies through](world.md#houses-that-nobody-walks-or-flies-through): `addHouses`
+- [many houses that stay shut, built away from the page](world.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
 - [one look for everything that stands round the world](world.md#one-look-for-everything-that-stands-round-the-world): `applyPageTheme`
 - [one part of the page telling the others that something happened](world.md#one-part-of-the-page-telling-the-others-that-something-happened): `createEvents`
 - [rain that slants with the wind](world.md#rain-that-slants-with-the-wind): `createRainStreaks`

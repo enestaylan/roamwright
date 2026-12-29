@@ -2,12 +2,13 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
- * its shapes hold. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * its shapes hold. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did, and `--profile` which functions the page's
+ * time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
@@ -77,6 +78,37 @@ try {
         writeFileSync(`${out}/never-stood.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
         throw error;
       });
+  // Which functions took the page's time since this was last asked: each with all it called, and by itself.
+  const profiler = 'profile' in flags ? await page.context().newCDPSession(page) : null;
+  if (profiler) await profiler.send('Profiler.enable');
+  async function tellTimes(name) {
+    if (!profiler) return;
+    const { profile } = await profiler.send('Profiler.stop'),
+      nodes = new Map(profile.nodes.map(node => [node.id, { ...node, self: 0 }])),
+      sums = new Map();
+    profile.samples.forEach((id, i) => (nodes.get(id).self += profile.timeDeltas[i] / 1000));
+    const walk = (node, above) => {
+      const { functionName, url, lineNumber } = node.callFrame,
+        key = `${functionName || 'a function'} (${url.split('/').pop()}:${lineNumber + 1})`,
+        sum = sums.get(key) ?? { self: 0, all: 0 },
+        all = (node.children ?? []).reduce((total, id) => total + walk(nodes.get(id), new Set(above).add(key)), node.self);
+      sums.set(key, sum);
+      sum.self += node.self;
+      if (!above.has(key)) sum.all += all;
+      return all;
+    };
+    walk(nodes.get(profile.nodes[0].id), new Set());
+    for (const by of ['self', 'all'])
+      console.log(
+        `${name}: ms ${by === 'self' ? 'by itself' : 'with all it calls'}: ${[...sums]
+          .filter(([key]) => !/^\((idle|root)/.test(key))
+          .sort(([, a], [, b]) => b[by] - a[by])
+          .slice(0, by === 'self' ? 14 : 40)
+          .map(([key, sum]) => `${sum[by].toFixed(0)} ${key}`)
+          .join(', ')}`,
+      );
+    await profiler.send('Profiler.start');
+  }
   let isOpen = false;
   for (const look of looks.length ? looks : ['']) {
     const place = look.match(/^([\w-]+):([-\d.,]+)>([-\d.,]+)(?:@([\d.]+))?$/),
@@ -84,10 +116,15 @@ try {
       began = Date.now();
     if (!place || !isOpen) {
       await page.goto('about:blank');
+      if (profiler) await profiler.send('Profiler.start');
       await page.goto(base + address + (place ? '' : look), { timeout: LOAD });
       await stands();
       isOpen = true;
       console.log(`${name}: stands after ${((Date.now() - began) / 1000).toFixed(1)} s`);
+      // a world of `createWorld` tells what its steps took, milliseconds
+      const took = await page.evaluate(() => window.world?.took ?? null);
+      if (took) console.log(`${name}: took ${JSON.stringify(took)}`);
+      await tellTimes(name);
     }
     if (place)
       await page.evaluate(
@@ -139,6 +176,7 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    if (isOpen && place) await tellTimes(name);
     if ('holds' in flags)
       for (const line of await page.evaluate(() =>
         window.heldUp.splice(0).map(({ startTime, duration, renderStart, scripts }) => {

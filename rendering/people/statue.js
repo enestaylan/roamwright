@@ -27,6 +27,7 @@
 import * as THREE from 'three';
 import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { buildThing } from '../../geometry/props/thing-kinds.js';
+import { floodShader } from '../light/flood-light.js';
 import { createMonumentMaterial } from '../materials/monument-material.js';
 import { statueShape } from './statue-shape.js';
 
@@ -53,6 +54,7 @@ const drawn = (geometry, material, parent) => {
  * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS} [o.baseStuff='granite'] What that is of. @param {number} [o.baseColour] Its colour, sRGB.
  * @param {number} [o.x=0] Where it stands. @param {number} [o.y=0] @param {number} [o.z=0] @param {number} [o.yaw=0] The way it looks, radians from +z towards +x.
  * @param {object | Promise<object>} [o.shape] Its shape where a worker has made it, or makes it (`statueJobs`, statue-shape.js): it is not made here then, which for a dressed person takes seconds.
+ * @param {readonly import('../light/flood-light.js').Flood[]} [o.floods] The floodlights at its foot, in the world. @param {{ value: number }} [o.night] The night they burn in, as `createMonumentMaterial` takes it.
  * @param {number} [o.seed=1]
  * @returns {{ group: THREE.Group, stands: number, high: number, solids: { points: number[][], y0: number, y1: number }[], ready: Promise<void>, dispose: () => void }} `stands` is how high its feet are
  *   over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base.
@@ -80,12 +82,15 @@ export function createStatue({
   z = 0,
   yaw = 0,
   shape,
+  floods,
+  night,
   seed = 1,
 }) {
-  const group = new THREE.Group(),
+  const lit = floods?.length ? floodShader(floods) : null,
+    group = new THREE.Group(),
     held = [], // geometries and materials that are the statue's own
     own = (word, more = {}) => {
-      const material = createMonumentMaterial(word, { age, seed, ...more });
+      const material = createMonumentMaterial(word, { age, seed, ...(lit && { floods: lit, night }), ...more });
       held.push(material);
       return material;
     },

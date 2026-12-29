@@ -14,11 +14,11 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BEDS, LAWNS, PARKING, PATHS, POINTS, ROADS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
+import { KERB, onRoads } from './roads.js';
 import { squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
-const KERB = 0.13, // metres
-  ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
+const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
   FOREST = { surface: 'grass', colour: 0x5d6b39, wear: 0.7, seed: 5 },
   LAWN = { surface: 'grass', colour: 0x7f8649, wear: 0.45, seed: 3 },
@@ -30,6 +30,8 @@ const KERB = 0.13, // metres
     edge: { width: 0.16, rise: 0.09, surface: 'granite', colour: 0xaaa59b, wear: 0.4 },
   },
   PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
+  // the panels of setts between smooth bands that all the campus's walks have
+  PANELS = { surface: 'setts', colour: 0x9c948b, seed: 5, wear: 0.45, turn: 0.055, group: 'paving' },
   STONES = {
     sett: { surface: 'setts', colour: 0x8f8b86, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
@@ -56,7 +58,7 @@ function zebras() {
       });
     if (!best) return [];
     const { px, pz, ux, uz, half } = best;
-    return [{ line: [[px - uz * half, pz + ux * half], [px + uz * half, pz - ux * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 } }]; // prettier-ignore
+    return [{ line: [[px - uz * half, pz + ux * half], [px + uz * half, pz - ux * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 }, rise: -KERB }]; // prettier-ignore
   });
 }
 
@@ -131,8 +133,9 @@ export function campusGround(plans) {
         width,
         edge: KERBSTONE,
       })),
+      ...onRoads(),
       ...roadMarks(zebras()),
-      { ...PAVERS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
+      { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
       ...each(BEDS, BED),
       ...squareAreas(),
       ...thingsInPaving(),
@@ -141,6 +144,8 @@ export function campusGround(plans) {
     flights: [...flights, ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: squareBasins(),
+    fans: [{}, { panel: 2.2 }],
+    water: { around: 0.2, foam: 1, dapple: 0.7, wind: 0.85 },
     cover: grassOfCampus(),
     round: { size: 3328, cell: 16, base: { surface: 'grass', colour: 0x8d8c55, wear: 0.6, seed: 4 }, hem: 5 },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({

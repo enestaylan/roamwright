@@ -40,10 +40,10 @@ export function layPatch(on, { x, y, wide, high, tilt = 0, thick = 0.003, top = 
     side = Math.sign(x) || 1,
     [across, up] = [Math.max(6, Math.round(wide / 0.012)), Math.max(4, Math.round(high / 0.012))],
     shares = n => [0, TIGHT, ...Array.from({ length: n - 1 }, (_, i) => (i + 1) / n), 1 - TIGHT, 1];
-  const [us, vs] = [shares(across), shares(up)],
+  const [acrossAt, upAt] = [shares(across), shares(up)],
     bases = [];
-  const rows = us.map((u, i) =>
-    vs.map((v, j) => {
+  const rows = acrossAt.map((u, i) =>
+    upAt.map((v, j) => {
       const [a, b] = [(u - 0.5) * wide, (v - 0.5) * high + v * top(u)],
         px = x + a * Math.cos(tilt) - b * Math.sin(tilt) * side,
         py = y + b * Math.cos(tilt) + a * Math.sin(tilt) * side;
@@ -53,7 +53,7 @@ export function layPatch(on, { x, y, wide, high, tilt = 0, thick = 0.003, top = 
       place = [px, py, lies.middle[2]];
       lies = cloth(place);
       (bases[i] ??= []).push(lies.base);
-      const isBorder = !i || !j || i === us.length - 1 || j === vs.length - 1;
+      const isBorder = !i || !j || i === acrossAt.length - 1 || j === upAt.length - 1;
       return moved(place, lies.faces, (isBorder ? DOWN : thick) - dot(minus(place, lies.middle), lies.faces));
     }),
   );

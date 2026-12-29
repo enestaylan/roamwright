@@ -11,7 +11,7 @@
  * time.value += 1 / 60; // each frame
  * ```
  *
- * @level part
+ * @level place
  * @need the white water of a fountain, a hydrant or a burst main, as drops that fly and fall back
  * @cost One draw; four corners a drop.
  * @module

@@ -7,7 +7,7 @@
  */
 
 import { lampSpillRead } from '../light/lamp-light.js';
-import { SURFACE } from '../../geometry/builder/city-surface.js';
+import { GLOSS, SURFACE } from '../../geometry/builder/city-surface.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 const is = name => `kind == ${SURFACE[name]}`;
@@ -23,7 +23,7 @@ uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain;
-uniform vec4 uSettFans[8];
+uniform vec4 uSettFans[12];
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -138,6 +138,7 @@ const walls = /* glsl */ `
     float rust = wear * max(all, max(runs * 1.2, pits * 0.7));
     tone *= 0.88 + 0.24 * mid.g; body = mix(body, vec3(0.2, 0.09, 0.045) * (0.6 + 0.8 * fine.g), rust * 0.75);
     cityMetal = 0.55 * (1.0 - rust); cityRough = mix(0.4 + 0.2 * mid.r, 0.95, rust);
+    if (seed == ${GLOSS.toFixed(1)}) { cityMetal = 0.0; cityRough = mix(0.24 + 0.14 * mid.r, 0.95, rust); } // a coat of gloss paint mirrors the sky though it is black
   } else if (${is('steel')}) {
     // rubbed along its length: fine lines that part the light, wiped clean in arcs, a little hollow between its folds; fat and fingers dull it
     float lines = afar < 1.0 ? mix(texture2D(uDetail, vec2(q.x * 0.23, q.y * 7.3) + own).r, 0.5, afar) : 0.5, dull = wear * smoothstep(0.4, 0.75, mid.b * 0.6 + broad.r * 0.4);
@@ -233,13 +234,22 @@ const grounds = /* glsl */ `
     relief = (1.0 - joint) * (0.9 + 0.1 * fine.g); cityRough = 0.85; cityStands = 0.006;
   } else if (${is('setts')}) {
     if (seed > 3.5 && seed < 7.5) {
-      int row = 2 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1]; vec2 f, one;
+      int row = 3 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1]; vec2 f, one;
       cityFans(q + 0.012 * (mid.rg - 0.5), laid, f, one);
       float joint = cityJoints(f, vec2(laid.y), laid.z, pixel), far = smoothstep(0.3, 1.1, pixel / laid.y), h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5;
       // flat stones, each its own; grit in the joints; and over many metres where feet have cleaned it and where rain lies
       vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.94 + 0.12 * fine.g);
       tone *= mix(stone, vec3(0.992), far) * mix(vec3(1.0), vec3(1.0 - look.x) * vec3(1.03, 1.0, 0.94), joint) * (0.84 + 0.32 * broad.r) * (0.93 + 0.14 * mid.r);
       relief = 1.0 - joint; cityRough = 0.8; cityStands = look.y;
+      vec4 frame = uSettFans[row + 2];
+      if (frame.x > 0.0) {
+        // smooth bands both ways, of stones as long as a panel is broad, with a joint at either side and at every crossing
+        vec2 at = q / frame.x, off = (0.5 - abs(fract(at) - 0.5)) * frame.x; float side = min(off.x, off.y) - frame.y, along = off.x < off.y ? off.y : off.x;
+        vec2 which = off.x < off.y ? vec2(floor(at.x + 0.5), floor(at.y) + 0.5) : vec2(floor(at.x) + 0.5, floor(at.y + 0.5));
+        float band = 1.0 - smoothstep(-pixel, pixel, side), gap = max(cityJoint(abs(side), 0.005, pixel), band * cityJoint(abs(along - frame.y), 0.004, pixel)), own = cityHash(which * 2.0 + 3.0);
+        vec3 stoneTone = vec3(frame.z) * (1.0 + frame.w * vec3(0.09, 0.0, -0.05)) * (0.9 + 0.2 * own) * (0.86 + 0.2 * mid.r) * (0.93 + 0.14 * fine.g) * (0.88 + 0.24 * broad.r);
+        tone = mix(tone, stoneTone, band) * (1.0 - 0.45 * gap); relief = mix(relief, 1.0, band) * (1.0 - gap); cityRough = mix(cityRough, 0.66, band);
+      }
     } else {
     // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows
     vec2 size = vec2(0.2, 0.11), c = q.xy / size;

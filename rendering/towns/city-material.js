@@ -98,7 +98,7 @@ export function darkMap() {
 /**
  * Small cubes laid in flat fans that lie over one another as scales, as in a square, for `setts` of the seeds 4 to 7: one row for each seed. A row changes what it names and has the rest from here.
  *
- * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number }}
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number }}
  */
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
@@ -109,6 +109,10 @@ export const SETT_FANS = Object.freeze({
   relief: 0.003, // metres the stones stand over the joints
   spread: 0.3, // how much lighter and darker one stone is than the next, 0 to 1
   hues: 0.5, // how far they go from warm to cold, 0 to 1
+  panel: 0, // metres from one smooth band to the next where the fans are laid in square panels, both ways; 0 for none
+  band: 0.35, // the breadth of such a band, metres
+  pale: 1.12, // how much lighter its stone is than the setts
+  rosy: 0.4, // and how much warmer, 0 to 1
 });
 const FANS = 4; // the seeds that name one
 
@@ -120,9 +124,10 @@ const FANS = 4; // the seeds that name one
  */
 export const settFans = (rows = []) =>
   Array.from({ length: FANS }, (_, i) => ({ ...SETT_FANS, ...rows[i] })).flatMap(
-    ({ wide, sett, joint, low, dark, relief, spread, hues }) => [
+    ({ wide, sett, joint, low, dark, relief, spread, hues, panel, band, pale, rosy }) => [
       new THREE.Vector4(wide / 2, sett, joint / 2, low),
       new THREE.Vector4(dark, relief, spread, hues),
+      new THREE.Vector4(panel, band / 2, pale, rosy),
     ],
   );
 

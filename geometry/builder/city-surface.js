@@ -11,6 +11,9 @@
 import { roomier } from '../../math/numbers/array-room.js';
 import { sphereOf } from '../meshes/geometry-view.js';
 
+/** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
+export const GLOSS = 254;
+
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
 export const SURFACE = Object.freeze({
   paint: 0,
@@ -43,9 +46,9 @@ export const SURFACE = Object.freeze({
 
 /**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
- * museum's rooms or a restaurant's are.
+ * museum's rooms or a restaurant's are; a `school` has pale rooms behind blinds of cloth and of slats, each drawn its own way, and lamps that burn by day in some.
  */
-export const ROOM = Object.freeze({ home: 0, office: 1, shop: 2, curtain: 3, stair: 4, lobby: 5, store: 6, rail: 7, hall: 8 });
+export const ROOM = Object.freeze({ home: 0, office: 1, shop: 2, curtain: 3, stair: 4, lobby: 5, store: 6, rail: 7, hall: 8, school: 9 });
 
 /** The faces of a {@link CityFaces.slab} that can be left out, added together. */
 export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 16, bottom: 32, all: 63, noBack: 61 });

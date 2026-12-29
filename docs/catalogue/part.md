@@ -750,6 +750,22 @@ flicker(hearth, 3.2); // how bright it is just then
 
 **Gives back:** `sourceOf`, `flicker`, `hourShare`.
 
+## A car park: bays painted in rows, and where the cars stand in them
+
+`carPark` of `geometry/ground/car-park.js`. A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
+
+```js
+import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
+  { bays, marks } = carPark({ points: lot });
+console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
+```
+
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## A card of a fortune teller's or a gambler's pack, with a sign of my own on it
 
 `paintedCard` of `geometry/props/painted-card.js`. Painted cards as things: one with its sign on it, lying or standing, and a pack with its backs up. The painting itself is `buildCardEmblem` of `geometry/props/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
@@ -1672,19 +1688,20 @@ const { poseActor } = createFigurePose({ creatures: { dragon: createWingedActing
 
 **Gives back:** `flier`, `motion`, `bearing`, `place`.
 
-## A drain across a square, a gully's cover or a manhole in paving
+## A drain across a square, a gully by a kerb, a gully's cover or a manhole in paving or a road
 
 `slotDrain` of `geometry/ground/drains.js`. What lies flush in paving: a drain with its slot along pale slabs, a round or a square cover of iron. Areas for `layGround`, laid over what is there.
 
 ```js
-import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { ironCover, kerbIron, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 
 const paving = { points: [[-20, 0], [-20, 12], [20, 12], [20, 0]], y: 0, surface: 'flags', colour: 0x9a948b };
-layGround({ areas: [paving, ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -4, x1: 24, z1: 16 } });
+const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour: 0x55565a };
+layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+**Gives back:** Areas, the slot after its slabs. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
 
@@ -7893,7 +7910,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -10348,21 +10365,6 @@ const wakes = createWakes();
 ```
 
 **Gives back:** `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader text and uniforms for the water's material.
-
-## The white water of a fountain, a hydrant or a burst main, as drops that fly and fall back
-
-`createThrownDrops` of `rendering/water/thrown-drops.js`. Water thrown up as a fountain throws it: no smooth rod but a crowd of drops, close and white where they leave the nozzle, torn apart as they rise, slow at the top and falling back as beads, each splashing up small ones where it strikes. Every drop flies as a thrown thing does; the card works out where each is, so a hundred jets are one draw.
-
-```js
-import * as THREE from 'three';
-import { createThrownDrops } from 'roamwright/rendering/water/thrown-drops.js';
-
-const time = { value: 0 },
-  drops = createThrownDrops({ parent: new THREE.Group(), jets: [{ x: 0, y: 0.4, z: 0, speed: 6, rises: Math.PI / 2, foot: 0.4, thick: 0.08 }], time });
-time.value += 1 / 60; // each frame
-```
-
-**Gives back:** `mesh`, `count`, `dispose`. **Ends:** `dispose()`. **Costs:** One draw; four corners a drop.
 
 ## The windows, bands and piers of a school, an office, a hospital or a hall as data
 

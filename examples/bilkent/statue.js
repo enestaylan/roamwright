@@ -40,7 +40,7 @@ export const founder = {
     { thing: 'book', at: [-0.325, 0.8, 0.19], wide: 0.2, long: 0.28, thick: 0.05, turn: 0.1 },
     { thing: 'book', at: [-0.32, 0.85, 0.18], wide: 0.18, long: 0.25, thick: 0.04, turn: -0.12 },
   ],
-  stuff: { colour: 0x6c695d, film: 0x8a9388, dirt: 0x2b2a24, bright: 0x8c8266, metal: 0.24, rough: 0.5, grain: 0.08 },
+  stuff: { colour: 0x827c6a, film: 0x8a9388, dirt: 0x2b2a24, bright: 0x8c8266, metal: 0.24, rough: 0.5, grain: 0.08 },
   ...{ tall: 2.8, offset: [0.12, 0], age: 0.45, seed: 4 },
   baseColour: 0x8a675d,
   base: {

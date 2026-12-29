@@ -11,15 +11,27 @@ import { LEVELS } from './levels.js';
 import { STATUE } from './square.js';
 
 const TRAVERTINE = 0xcdbfa4,
+  CAST = 0x3d4143, // black iron as it looks by day
   level = name => LEVELS.find(each => each.name === name);
+
+const BURNERS = '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6';
+/** What the four floodlights at the statue's foot throw on it by night. */
+export const FLOODS = readMapLine(BURNERS).map(([x, z]) => ({
+  at: [x, STATUE.y + 0.15, z],
+  to: [STATUE.x, STATUE.y + 3.1, STATUE.z],
+  colour: 0xffdcae,
+  strength: z < STATUE.z ? 16 : 8,
+  spread: 0.75,
+  reach: 5,
+}));
 
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
-  { kind: 'globe', at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92' },
+  { kind: 'globe', colour: CAST, at: '-50.4,14 -50.6,24 -50.8,34 -50.9,44 -9.4,14 -9.6,24 -9.9,34 -10.4,44 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69' },
-  { kind: 'bowl', at: '-34.6,24.4 -26,24.2' },
-  { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: '-31.7,26.9 -28.9,26.9 -31.7,29.6 -28.9,29.6' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69' },
+  { kind: 'bowl', round: 0.27, flutes: 10, colour: CAST, at: '-34.6,24.4 -26,24.2' },
+  { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
   { kind: 'postBin', to: 'pool', at: '-38.4,25.6 -19.4,26.3 -48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 11, at: '-51.2,19.4' },
@@ -73,7 +85,7 @@ export function buildThings(faces, groundAt) {
     for (const [x, z] of readMapLine(at)) {
       const y = groundAt(x, z);
       buildFitting(faces, { ...words, kind, x, y, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
-      if (kind === 'globe') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
+      if (kind === 'globe' || kind === 'bowl') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
       if (!solid) continue;
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore

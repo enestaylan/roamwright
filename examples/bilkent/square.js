@@ -87,7 +87,7 @@ export function squareBasins() {
       depth: 0.6,
       full: 0.72,
       rim: GREY,
-      floor: { surface: 'concrete', colour: 0x6f7b70, wear: 0.9 },
+      floor: { surface: 'tile', colour: 0x6b8785, seed: 10, wear: 0.8 },
     },
     {
       points: readMapLine(WATERS.bubble),
