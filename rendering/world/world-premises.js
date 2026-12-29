@@ -71,15 +71,17 @@ function createMirroredSky() {
   };
 }
 
-// The doors that lead in from the open, one of each house the main one: the widest, and of those the lowest.
+// The doors that lead in from the open, one on the street the main one: the widest, and of those the lowest.
 function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
   const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity)),
     doors = plans.flatMap(plan => {
-      const own = doorsOut(plan, { houses: plans.filter(other => other !== plan) }),
-        main = own.reduce(
-          (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
-          null,
-        );
+      const own = doorsOut(plan, { courts: true, houses: plans.filter(other => other !== plan) }),
+        main = own
+          .filter(door => door.court === null)
+          .reduce(
+            (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
+            null,
+          );
       return own.map(door => ({ ...door, isMain: door === main }));
     });
   return createDoorLights({ parent, camera, doors, topAt, groundAt: (x, z) => spaces.space.ground(x, z), look });
