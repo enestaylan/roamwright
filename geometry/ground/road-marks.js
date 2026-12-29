@@ -1,10 +1,10 @@
 /**
- * What lies on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or
+ * What lies on a road, as areas for a laid ground: broad bars where people cross, with flared ramps or studded plates at the kerbs, lines whole or
  * dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
  *
  * ```js
  * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
- * import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+ * import { roadMarks, crossingApron } from 'roamwright/geometry/ground/road-marks.js';
  *
  * const marks = roadMarks([
  *   { line: [[0, 0], [14, 0]], bars: { long: 3.4, wide: 0.6, gap: 0.6 }, plates: { colour: 0xd8a51f, rise: 0.15, group: 'pavement' } }, // a crossing
@@ -13,6 +13,7 @@
  *   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
  * ]);
  * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
+ * const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
  * ```
  *
  * @level part
@@ -286,4 +287,44 @@ export function roadMarks(rows) {
       });
     },
   );
+}
+
+/**
+ * Lower a pavement at a crossing, with sloping sides that meet the surrounding walk even on a hill.
+ * Lay after the walk and before the road. Extend the low end under the road so its kerb cuts the apron to shape.
+ *
+ * @param {object} options
+ * @param {number[]} options.from Point in the road, [x, z].
+ * @param {number[]} options.to Top on the walk, or a point on the opposite carriageway for a cut through a refuge.
+ * @param {number} [options.run=1.5] Final metres rising to the walk. Use zero across a refuge.
+ * @param {number} [options.width=2.4] Clear width at the foot, metres.
+ * @param {number} [options.flare=1] Metres the pavement slopes away on either side.
+ * @param {number} [options.rise=-0.13] The road's height relative to the land, metres.
+ * @param {object} [options.paving] Surface, colour and other finish of a ground area.
+ * @returns {object[]} Areas for `layGround`, including the cuts along the folds of the ramp.
+ */
+export function crossingApron({ from, to, run = 1.5, width = 2.4, flare = 1, rise = -0.13, paving }) {
+  const dx = to[0] - from[0],
+    dz = to[1] - from[1],
+    length = Math.hypot(dx, dz);
+  if (!(length > run && run >= 0 && width > 0 && flare > 0)) throw new RangeError('A crossing needs a low end, a clear way and two flares');
+  const at = (along, across) => [from[0] + (along * dx - across * dz) / length, from[1] + (along * dz + across * dx) / length],
+    half = width / 2,
+    full = half + flare,
+    foot = length - run,
+    finish = { surface: 'concrete', colour: 0xbcb8b1, group: 'paving', ...paving, edge: false, rise },
+    areas = [{ ...finish, points: [at(0, -half), at(0, half), at(foot, half), at(foot, -half)] }];
+  // Across a wing the rise depends only on distance from the clear strip. On its diagonal it equals the rise up the ramp.
+  for (const side of [-1, 1]) {
+    const inner = at(0, side * half),
+      outer = at(0, side * full);
+    areas.push({ ...finish, points: [inner, outer, at(length, side * full), at(foot, side * half)], meet: [...inner, ...outer] });
+  }
+  if (run)
+    areas.push({
+      ...finish,
+      points: [at(foot, -half), at(foot, half), at(length, full), at(length, -full)],
+      meet: [...at(foot, 0), ...to],
+    });
+  return areas;
 }
