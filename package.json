@@ -54,6 +54,7 @@
     "tools",
     "!tools/**/*.test.*",
     "examples",
+    "!examples/*/AGENTS.md",
     "docs/*.md",
     "docs/*.svg",
     "docs/catalogue",

@@ -171,3 +171,10 @@ test('a title fades from over the world, whose buttons are there at once and who
   await after(20);
   assert.equal(title.hidden, true);
 });
+
+test('a title may stand on a picture of its world: there is no canvas then', () => {
+  const { document: doc } = fakePage(),
+    title = layTitle({ name: 'Haven', picture: { src: './haven.webp' } }, doc);
+  assert.equal(title.querySelector('.tt-picture img').getAttribute('src'), './haven.webp');
+  assert.equal(title.querySelector('canvas'), null);
+});

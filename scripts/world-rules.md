@@ -21,6 +21,11 @@ The rules for every person and agent who works on this world.
 - **No shape, mesh, material, shader, movement or camera made by hand,** no copy of one of the engine's modules, and nothing taken from the inside of one: only what the catalogue names.
 - **No downloaded models, textures or sounds:** everything is made in code.
 
+## How it looks
+
+- **Realistic and natural, nothing sharp or geometric:** worn edges, smooth curves, rolling ground, no facets on leaves or people.
+- **No place is the end of the world:** at least 100 m of true surroundings on every side of what one comes to see, then a far background.
+
 ## Code
 
 - Each module opens with a comment that says what it is for. Names are words; comments say why.
