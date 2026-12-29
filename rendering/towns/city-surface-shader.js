@@ -186,10 +186,8 @@ const grounds = /* glsl */ `
     vec2 size = vec2(0.2, 0.11), c = q.xy / size;
     if (seed == 2.0) {
       float bay = q.x / 1.5, aside = (fract(bay) - 0.5) * 1.5, radius = 1.07; size = vec2(0.106);
-      c.y = (q.y - sqrt(radius * radius - aside * aside) + 0.05 * mod(floor(bay), 2.0)) / size.y + 0.16 * (texture2D(uDetail, q * 0.31).r - 0.5);
-      // a cube lies along the arc's own radius, not upright: without that a flat arc looks like a hill
-      float leans = aside / radius; aside -= fract(c.y) * size.y * leans * (1.0 - leans * leans);
-      c.x = asin(aside / radius) * radius / size.x + 37.0 * floor(bay);
+      c = vec2(asin(aside / radius) * radius, q.y - sqrt(radius * radius - aside * aside) + 0.05 * mod(floor(bay), 2.0)) / size + vec2(37.0 * floor(bay), 0.0);
+      c.y += 0.16 * (texture2D(uDetail, q * 0.31).r - 0.5);
     } else if (seed == 3.0) size = vec2(0.1), c = q / size;
     c.x += 0.5 * mod(floor(c.y), 2.0);
     vec2 f = fract(c); float joint = cityJoints(f, size, 0.009, pixel), far = smoothstep(0.3, 1.1, pixel / size.y), h = cityHash(floor(c));
