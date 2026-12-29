@@ -1166,7 +1166,7 @@ import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createSiteEffects } from 'roamwright/rendering/effects/site-effects.js';
 import { hearthsLit } from 'roamwright/runtime/towns/effect-sites.js';
 
-const effects = createSiteEffects({ fxScene, camera, groundAt, air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind.wind, lit: () => hearthsLit(sky.getHour()) });
+const effects = createSiteEffects({ fxScene, camera, groundAt, lit: () => hearthsLit(18) });
 effects.sites.push({ type: 'smoke', x: 4, y: 7, z: 0, size: 0.8, rate: 3, hearth: true }); // a chimney, for as long as it is there
 effects.update(1 / 60); // each frame, after the camera stands
 ```
