@@ -22,3 +22,5 @@ export { TOWN_TREES, createSettlementOrders } from './settlement-orders.js';
 export { createFarHouses } from './far-houses.js';
 export { createFarTraffic } from './far-traffic.js';
 export { createFarCountry } from './far-country.js';
+export { WIRE_MESH, createWireMesh } from './wire-mesh.js';
+export { SHEET_GLASS, createSheetGlass } from './sheet-glass.js';

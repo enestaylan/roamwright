@@ -293,6 +293,26 @@ groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, ra
 rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
 ```
 
+## A wood, a grove, a planted slope or undergrowth within an outline
+
+`standWoods` of `geometry/plants/wood-stands.js` ([Parts](part.md)). The trees and shrubs of woods that are given by their outlines: which kinds mix in what shares, how close they stand, by chance or in the rows they were planted in. Kinds keep together in small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
+
+```js
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+
+const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
+  plants = standWoods(
+    [
+      { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.8, 1.2] },
+      { points: hill, kinds: { bush: 1 }, apart: 2.4, size: [0.5, 1], kept: 0.4 }, // its undergrowth, between the stems of what is told before it
+    ],
+    { isOpen: (x, z) => x > 6, seed: 3 },
+  );
+plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
+```
+
+**Gives back:** Each plant; `stand` is the number of its row.
+
 ## An oak for woods and meadows, near and far
 
 `createBroadleaf` of `geometry/plants/plant-broadleaf.js` ([Wholes](whole.md)). An oak-like broadleaf about eight metres tall, near and far, and its arrays for a worker to hand over. Worker-safe.
@@ -620,7 +640,7 @@ const plants = plantWays({
 plants[0]; // { x, z, kind: 'lime', size, turn }
 ```
 
-**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Sheaves standing in rows on reaped fields, or the trees of a planted grove
 
@@ -684,7 +704,7 @@ const bark = barkTint(0x5a4634), // each takes a point and writes its colour
 
 ## The kinds of tree in a park, a campus or a garden, each told from the others
 
-`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+`treeForms` of `geometry/plants/park-tree-kinds.js` ([Wholes](whole.md)). The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine, a blue cedar and a green one, maple and ash as they grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
 
 ```js
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
@@ -696,9 +716,9 @@ const { linden } = growStreetTrees(['linden'], { kinds: PARK_TREES, seed: 7 });
 const { near, far } = linden[form.index]; // for `geometryOfParts`
 ```
 
-**Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
-**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`.
+**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `greenCedar`.
 
 ## The kinds of tree in a town of today, grown without holding the page
 
@@ -765,7 +785,7 @@ import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 const kinds = Object.keys(SHRUBS);
 ```
 
-**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `bush`, `clipped`, `thuja`.
+**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `bush`, `clipped`, `thuja`.
 
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 

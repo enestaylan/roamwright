@@ -33,6 +33,15 @@ test('bags of refuse are as large as told', () => {
   assert.ok(Math.abs(large / small - 1.5) < 0.01);
 });
 
+test('the rim of a tree pit reaches down where its paving falls away', () => {
+  assert.deepEqual(
+    reach(built({ kind: 'pit', half: 0.8 }), 0).map(x => +x.toFixed(2)),
+    [-0.87, 0.87],
+  );
+  assert.ok(Math.abs(reach(built({ kind: 'pit' }), 1)[0]) < 0.001);
+  assert.ok(Math.abs(reach(built({ kind: 'pit', down: 0.2 }), 1)[0] + 0.2) < 0.01);
+});
+
 test('a queue goes on behind those who buy at a cart, along its kerb', () => {
   const cart = { x: 4, z: 2, yaw: 0 },
     alone = atCart(cart),

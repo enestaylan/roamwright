@@ -111,6 +111,43 @@ test('the country round a land may be an oblong of its own middle, with its road
   assert.throws(() => layCountry({ size: 128, round: { rect: { ...rect, x1: 250 }, cell: 16 } }), RangeError);
 });
 
+test('where broad squares meet the finer ones of a road, neither stands over the other', () => {
+  const heightAt = (x, z) => 6 * Math.sin(x / 23) + 5 * Math.cos(z / 17),
+    road = { line: [[-240, -250], [-90, 40], [30, 250]], width: 6, surface: 'asphalt', colour: 0x555555 }, // prettier-ignore
+    country = layCountry({ size: 64, heightAt, round: { size: 512, cell: 16, fine: 4, ways: [road] } });
+  let most = 0,
+    seams = 0;
+  for (let line = -240; line <= 240; line += 16)
+    for (let at = -254; at < 254; at += 1)
+      for (const [dx, dz] of [
+        [1e-4, 0],
+        [0, 1e-4],
+      ]) {
+        const [x, z] = dx ? [line, at] : [at, line];
+        if (Math.max(Math.abs(x), Math.abs(z)) < 40) continue; // the land's own border
+        const [a, b] = [country.heightAt(x - dx, z - dz), country.heightAt(x + dx, z + dz)];
+        most = Math.max(most, Math.abs(a - b));
+        seams++;
+      }
+  assert.ok(seams > 1000);
+  assert.ok(most < 0.01, `${most} m`);
+});
+
+test('grass that is covered has the colour of its cover, from place to place', () => {
+  const cover = createNaturalCover({ country: 'lawn', areas: [{ x: 0, z: 0, radius: 8, soft: 5, dry: 1, damp: 0, tones: { straw: 0xa04020 } }] }), // prettier-ignore
+    redsOf = base => {
+      const country = layCountry({ size: 64, cover, base: { surface: 'grass', colour: 0x5c7a3a, ...base } }),
+        reds = new Set();
+      country.tiles.forEach((_, i) => {
+        const { faces, paint } = country.buildTile(i);
+        for (let corner = 0; corner < faces * 4; corner++) reds.add(paint[corner * 4]);
+      });
+      return reds;
+    };
+  assert.equal(redsOf({}).size, 1);
+  assert.ok(redsOf({ covered: true }).size > 12, 'no edge between the two');
+});
+
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {
   const options = { size: 128, heightAt: (x, z) => x * 0.03 + z * 0.01, round: { size: 512, cell: 16 } },
     jobs = landJobs(() => options),
@@ -130,6 +167,18 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.ok(trianglesOf(own) > 0);
   assert.equal(trianglesOf(shared), trianglesOf(own));
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
+});
+
+test('a job of the world itself asks the land its worker has laid, once', async () => {
+  let laid = 0;
+  const jobs = landJobs(
+    () => (laid++, { size: 64, heightAt: x => x * 0.1 }),
+    land => ({ 'how high': ({ x, z }) => land().heightAt(x, z) }),
+  );
+  assert.ok(Math.abs(jobs['how high']({ x: 10, z: 0 }) - 1) < 0.01);
+  jobs['how high']({ x: 4, z: 2 });
+  await beginLandTiles({ run: async (job, input) => jobs[job](input) }, 1).first[0].tiles;
+  assert.equal(laid, 1);
 });
 
 test('grass is worn where feet have trodden it, and blades grow on grass alone', async () => {

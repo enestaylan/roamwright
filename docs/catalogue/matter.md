@@ -622,6 +622,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `wearCoat` of `geometry/animals/coat-breeds.js`: [its smallest example](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced).
 
+## Chain link, a welded mesh, a court's net or any wire one sees through
+
+`createWireMesh` of `rendering/towns/wire-mesh.js`: [its smallest example](rendering-towns.md#chain-link-a-welded-mesh-a-courts-net-or-any-wire-one-sees-through).
+
 ## Chance that falls the same way on every visit
 
 `mulberry32` of `math/numbers/random.js`: [its smallest example](math-numbers.md#chance-that-falls-the-same-way-on-every-visit).
@@ -665,6 +669,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Furrows, young rows and ripe corn on the ground without a blade of geometry
 
 `fieldSurfaceGLSL` of `rendering/land/field-surface.js`: [its smallest example](rendering-land.md#furrows-young-rows-and-ripe-corn-on-the-ground-without-a-blade-of-geometry).
+
+## Glass one sees through out of doors: a glasshouse, a shelter, a screen
+
+`createSheetGlass` of `rendering/towns/sheet-glass.js`: [its smallest example](rendering-towns.md#glass-one-sees-through-out-of-doors-a-glasshouse-a-shelter-a-screen).
 
 ## Glowing lines round a house or a thing
 
@@ -1358,9 +1366,9 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `trackWorldMatrices` of `motion/bodies/world-matrices.js`: [its smallest example](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once).
 
-## To add, turn and cross points held as [x, y, z] without Three.js
+## To add, turn and cross points held as three numbers in a row, without Three.js
 
-`cross` of `math/numbers/vectors.js`: [its smallest example](math-numbers.md#to-add-turn-and-cross-points-held-as-x-y-z-without-threejs).
+`cross` of `math/numbers/vectors.js`: [its smallest example](math-numbers.md#to-add-turn-and-cross-points-held-as-three-numbers-in-a-row-without-threejs).
 
 ## To be told what is wrong in a film I wrote as data
 
@@ -1569,6 +1577,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Wool, leather or mail told apart on one figure's clothes
 
 `garmentTag` of `geometry/bodies/garment-tags.js`: [its smallest example](geometry-bodies.md#wool-leather-or-mail-told-apart-on-one-figures-clothes).
+
+## Words on a sign, a fascia or a wall, in the letters of many tongues
+
+`textWidth` of `geometry/towns/sign-letters.js`: [its smallest example](geometry-towns-s-z.md#words-on-a-sign-a-fascia-or-a-wall-in-the-letters-of-many-tongues).
 
 ## Work that waits until the page has a moment to spare
 

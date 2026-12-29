@@ -10,8 +10,8 @@ import { COUNTRY } from './around/hold.js';
 import { HOUSES } from './data/houses.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
 
-/** The campus's own land, metres: laid finely, down to past the dormitories. */
-export const LAND = { x0: -416, z0: -416, x1: 416, z1: 736 };
+/** The campus's own land, metres: laid finely, from over the staff's quarter down to past the dormitories. */
+export const LAND = { x0: -416, z0: -960, x1: 416, z1: 736 };
 const INNER = 416, // where the country begins
   OUTER = 2064, // how far out something may lie
   { hole } = COUNTRY,
@@ -40,7 +40,7 @@ const HILL = readMapLine('416,55 470,-15 570,60 570,700 122,700 130,690 215,560 
   VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
-  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), -z) > INNER + spare;
+  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), LAND.z0 + INNER - z) > INNER + spare;
 
 const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(({ points }) =>
   points.every(isHere),
