@@ -53,6 +53,7 @@ export const AREA_FIELDS = Object.freeze({
   'damp?': 'number', // 0 to 1: rank and dark
   'stony?': 'number', // 0 to 1: its soil is stones
   'worn?': 'number', // 0 to 1: trodden until the earth lies bare
+  'tones?': 'object', // of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth`
 });
 /** What a row of `ways` may hold: a path that feet have made, not a road that was laid. */
 export const WAY_FIELDS = Object.freeze({
