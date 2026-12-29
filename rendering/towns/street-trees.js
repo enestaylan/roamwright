@@ -14,6 +14,7 @@
  */
 
 import * as THREE from 'three';
+import { crownsOf } from '../../motion/solids/crowns.js';
 import { lampSpillRead } from '../light/lamp-light.js';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
 import { BARKS } from '../../geometry/plants/bark-atlas.js';
@@ -172,15 +173,22 @@ ${lampSpillRead}${PLATES}`,
  * @param {number} [o.seed=0] The same seed grows the same trees.
  * @param {{ from: number, to: number }} [o.passing={ from: 52, to: 70 }] Metres from the eye over which a tree in full passes into its plain
  *   form, leaf by leaf.
+ * @param {{ add: (trees: object[]) => void } | null} [o.crowns=null] Told of their crowns (`createSpaces(...).crowns`), for an eye that keeps out of the leaves.
  * @returns {{ update: (eye: THREE.Vector3) => void, setReach: (times: number) => void }} `update`, once a frame: draws those near the eye in full and the rest
  *   lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`).
  */
-export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: over = PASSING }) {
+export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: over = PASSING, crowns = null }) {
   const models = growStreetTrees(seed),
     planted = trees.map(({ x, y, z, pick }) => [x, z, 0.74 + pick * 0.36, y]),
     material = createStreetTreeMaterial(uniforms),
     half = (over.to - over.from) / 2,
     halfway = { value: over.from + half };
+  crowns?.add(
+    crownsOf(
+      models[0].far,
+      planted.map(([x, z, grown, y]) => ({ x, y, z, grown })),
+    ),
+  );
   // Plants all trees in one of their forms, in squares of its own size: `keep` says which of a square's two meshes that is.
   const plant = (beyond, cellSize, keep) => {
     const cells = [],

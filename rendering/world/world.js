@@ -38,6 +38,7 @@ import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
+import { createVisitorBird } from '../animals/visitor-bird.js';
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
@@ -48,6 +49,7 @@ import { offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
+import { birdIn, flyerIn, flyerKeys } from './world-flyer.js';
 import { raiseHouses } from './world-homes.js';
 import { standWorldLamps } from './world-lamps.js';
 import { ROAD_WIDTH, createWorldLand } from './world-land.js';
@@ -116,6 +118,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.quality] For `createWorldQuality`; without it the middle level holds.
  * @param {object | false | Function} [options.workers] For `createWorldWorkers`; without them the page does all the work itself.
  * @param {object | false | Function} [options.visitor] For `createWalkAndFly`; without one the camera is the world's own to move.
+ * @param {string | object | false | Function} [options.bird] What bird the visitor is while they fly: its kind, or for `createVisitorBird`. A golden eagle unless given; with `false`
+ *   they fly as an eye alone.
  * @param {object[] | object | Function} [options.views] Named views, rows of `VIEW_FIELDS`, or for `createNamedViews`: the world opens at the first, or at the
  *   one its address names (`#view=square`), and the camera drifts there until the visitor takes it. None unless given.
  * @param {true | object | Function} [options.tells] For `createWorldTells`: a card says what a thing is when it is tapped or looked at. None unless given.
@@ -173,6 +177,7 @@ export async function createWorld(options = {}) {
     picture: part('picture', createWorldPicture),
     quality: part('quality', createWorldQuality) ?? (more => createWorldQuality({ ...more, level: 'medium' })),
     visitor: part('visitor', createWalkAndFly),
+    bird: part('bird', createVisitorBird),
     sound: part('sound', createWorldSound),
     films: part('films', createWorldFilms),
     views: part('views', createNamedViews),
@@ -314,7 +319,8 @@ export async function createWorld(options = {}) {
     const settled = land.settle?.([...homeOutlines(world.homes), ...(world.machines?.outlines ?? [])]);
     if (makes.trees) {
       await begin('trees');
-      world.trees = makes.trees({ ...shared, groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen });
+      const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
+      world.trees = makes.trees({ ...shared, ...lot, crowns: spaces.crowns });
     }
     if (makes.sky) {
       await begin('sky');
@@ -336,7 +342,8 @@ export async function createWorld(options = {}) {
       });
     if (makes.people) {
       await begin('people');
-      world.people = makes.people({ ...shared, renderer, spaces, groundAt: land.groundAt, roads, homes: world.homes, kinds });
+      const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds };
+      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world) });
     }
     await begin('page');
     stand(land.groundAt);
@@ -477,10 +484,12 @@ export async function createWorld(options = {}) {
         spaces,
         host,
         stage: stage.view,
+        bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup, name: id }),
         onKey: event => world.views?.press?.(event) || press(event),
         onChange: () => world.page?.edges.fly?.show(),
         onMouse: isTaken => world.page && (world.page.edges.at('cross').hidden = !isTaken),
       }) ?? null;
+    world.bird = world.visitor?.bird ?? null;
     world.films =
       makes.films?.({
         camera,
@@ -533,6 +542,7 @@ export async function createWorld(options = {}) {
       keys: [
         ...(views?.views ? [[views.views.length > 1 ? `1 – ${Math.min(9, views.views.length)}` : '1', say.views]] : []),
         ...(sky?.turnTo ? [['N', say.day]] : []),
+        ...flyerKeys(world),
         ...keys.map(([key, does]) => [key, does]),
       ],
       touches: options.tells ? [['Tap', say.tells]] : [],

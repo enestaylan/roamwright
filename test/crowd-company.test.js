@@ -91,6 +91,20 @@ test('people look at a visitor on foot who comes near, not at a film camera, nor
   assert.equal(look(true, Math.PI).most, 0);
 });
 
+test('those near look up at a great bird that goes over low, and nobody steps aside for it', () => {
+  const company = createCrowdCompany(),
+    one = { ph: 0.4, s: 1 };
+  let highest = 0;
+  for (let t = 0; t < 40; t += STEP) {
+    const at = { x: 0, z: 0, yaw: 0, speed: 0, heed: 0, heedYaw: 0, heedPitch: 0, step: 1 };
+    company.begin(t, STEP, 2, 9, false, 9);
+    company.meet(one, at, false);
+    assert.ok(Math.abs(at.x) < 1e-6);
+    highest = Math.min(highest, at.heedPitch * at.heed);
+  }
+  assert.ok(highest < -0.5, `${highest}`);
+});
+
 test('a regard turns the head most of the way and the chest a little, within what a neck can do', () => {
   const bone = () => ({ rotation: { x: 0, y: 0 } }),
     chest = bone(),

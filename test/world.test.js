@@ -253,6 +253,7 @@ test('the edges of the view: the buttons of what a world has, the compass, the n
   const world = await createWorld({
       ...small,
       sound: false,
+      bird: false, // whose own switch would stand in the settings
       tells: true,
       buttons: { without: ['metrics'], names: { map: 'The chart' }, buttons: [{ name: 'Rain', letter: 'R', press: () => pressed++ }] },
     }),
@@ -601,6 +602,7 @@ function fileOf(call, folders) {
     createShaderWarmup: 'rendering/loading/shader-warmup',
     growGrass: 'rendering/plants/grass-about',
     createWalkAndFly: 'motion/visitor/walk-and-fly',
+    createVisitorBird: 'rendering/animals/visitor-bird',
     createNamedViews: 'runtime/visitor/named-views',
     createWorldTells: 'rendering/world/world-tells',
     createWorldNames: 'rendering/world/world-names',
