@@ -127,7 +127,7 @@ export function garlandGlows(garland, heightAt) {
   const count = Math.max(1, Math.round(Math.hypot(to[0] - from[0], to[2] - from[2]) / 4));
   return Array.from({ length: count }, (_, i) => {
     const [x, y, z] = along(garland, (i + 0.5) / count);
-    return { x, z, height: Math.max(2, y - heightAt(x, z)), reach: 12, strength: 0.34 };
+    return { x, z, height: Math.max(2, y - heightAt(x, z)), reach: 9, strength: 0.6 };
   });
 }
 

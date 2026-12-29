@@ -11,7 +11,6 @@ import { createSteeredBird } from '../motion/animals/steered-bird.js';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createBirdReins } from '../motion/visitor/bird-reins.js';
-import { createFollowingEye } from '../motion/visitor/following-eye.js';
 import { createPlayer } from '../motion/visitor/player.js';
 import { createVisitorBird } from '../rendering/animals/visitor-bird.js';
 
@@ -23,12 +22,11 @@ const FRAME = 1 / 60,
 function flown(kind = eagle) {
   const bird = createSteeredBird(kind, { random: mulberry32(3) }),
     way = { vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0 },
-    about = { isFast: false, isLeft: false, room: 100, over: 60 },
+    about = { room: 100 },
     last = new Float32Array(POSE.count).fill(NaN),
     kept = 1 - Math.exp(-6 * FRAME);
-  function go(seconds, { speed = 0, turns = 0, pitch = 0, ...more } = {}) {
+  function go(seconds, { speed = 0, turns = 0, pitch = 0 } = {}) {
     let most = 0;
-    Object.assign(about, { isFast: false, isLeft: false }, more);
     for (let i = 0; i < Math.round(seconds / FRAME); i++) {
       way.yaw += turns * FRAME;
       way.pitch = pitch;
@@ -58,45 +56,27 @@ test('a spring comes to its goal without passing it, at any frame rate', () => {
   assert.ok(Math.abs(after.at - 29.9) < 1e-6, 'and does not hang back from a goal whose speed it is told');
 });
 
-test('it hangs on the spot, beats to gather speed, and glides once it has it', () => {
+test('its wings lie open and still where nobody steers it, and beat softly as it climbs or goes along', () => {
   const { bird, go } = flown();
   go(2);
-  assert.ok(bird.hovering > 0.95 && bird.strokes > 3, 'on the spot');
-  go(0.8, { speed: 24 });
-  assert.ok(bird.beating > 0.7 && bird.hovering < 0.3, 'setting off');
-  go(2.4, { speed: 24 });
-  assert.ok(bird.beating < 0.1 && bird.stooping < 0.05, 'gliding');
-  const strokes = bird.strokes;
+  assert.ok(go(20) < 1e-3 && bird.strokes === 0 && bird.roll === 0, 'left alone nothing of it moves');
   go(20, { speed: 24 });
-  assert.ok(bird.strokes > strokes && bird.strokes < strokes + 25, 'a few beats now and then');
-  go(1.2, { speed: 24, pitch: 0.6 });
-  assert.ok(bird.beating > 0.8 && bird.pitch > 0.15, 'climbing');
+  assert.ok(bird.strokes > 0 && bird.strokes < 20, `a few beats now and then: ${bird.strokes}`);
+  go(2, { speed: 24, pitch: 0.6 });
+  assert.ok(bird.beating > 0.4 && bird.beating < 0.6, `softly up: ${bird.beating}`);
 });
 
-test('it leans into a turn, its left wing down in one to the left, and never over', () => {
-  const { bird, go } = flown();
-  go(3, { speed: 24 });
+test('it looks where its visitor looks, and leans a little into a turn, its left wing down in one to the left', () => {
+  const { bird, way, go } = flown();
   go(1.5, { speed: 24, turns: 0.8 });
-  assert.ok(bird.roll < -0.44 && bird.roll > -0.79, `an ordinary turn to the left, 25 to 45 degrees: ${bird.roll}`);
-  go(3, { speed: 24, turns: -2.4 });
-  assert.ok(bird.roll > 0.8 && bird.roll < 1.2, `hard to the right: ${bird.roll}`);
-});
-
-test('it stoops where it goes down fast, and throws its wings up to brake', () => {
-  const { bird, go } = flown();
-  go(2, { speed: 24 });
-  go(1.5, { speed: 24, pitch: -0.4 });
-  assert.ok(bird.stooping < 0.3, 'on open wings at an easy pace');
-  go(1.5, { speed: 70, pitch: -0.9, isFast: true });
-  assert.ok(bird.stooping > 0.9 && bird.pitch < -0.7);
-  go(1);
-  assert.ok(bird.braking > 0.4 && bird.stooping < 0.3);
+  assert.ok(bird.roll < -0.05 && bird.yaw === way.yaw, `${bird.roll}`);
+  go(3, { speed: 24, turns: -6 });
+  assert.ok(bird.roll > 0.2 && bird.roll < 0.25, `and never far: ${bird.roll}`);
 });
 
 test('no number of its pose jumps, whatever is asked of it', () => {
-  const { bird, go } = flown();
-  bird.rise();
-  const chance = mulberry32(11);
+  const { go } = flown(),
+    chance = mulberry32(11);
   let most = 0;
   for (let i = 0; i < 40; i++)
     most = Math.max(
@@ -105,25 +85,9 @@ test('no number of its pose jumps, whatever is asked of it', () => {
         speed: chance() < 0.3 ? 0 : chance() * 90 - 20,
         turns: (chance() - 0.5) * 8,
         pitch: (chance() - 0.5) * 2,
-        isFast: chance() < 0.4,
       }),
     );
-  assert.ok(most < 0.4, `the most in a frame: ${most}`); // a wing that beats goes a fifth of a radian in one
-});
-
-test('left alone high up it circles and stays near, and comes back when it is steered', () => {
-  const { bird, go } = flown();
-  go(7, { isLeft: true });
-  assert.ok(bird.isCircling);
-  let furthest = 0;
-  for (let i = 0; i < 20; i++) {
-    go(1, { isLeft: true });
-    furthest = Math.max(furthest, Math.hypot(bird.x, bird.z));
-    if (i > 2) assert.ok(Math.abs(bird.x) < 1.1 * (2.5 - bird.z), `before their eyes: ${bird.x}, ${bird.z}`);
-  }
-  assert.ok(furthest > 9 && furthest < 18 && bird.beating < 0.1 && Math.abs(bird.roll) > 0.4);
-  go(2, { speed: 24 });
-  assert.ok(!bird.isCircling && Math.hypot(bird.x, bird.y, bird.z) < 0.3);
+  assert.ok(most < 0.2, `the most in a frame: ${most}`);
 });
 
 const HOUSE = { points: [[-6, 6], [6, 6], [6, 16], [-6, 16]], y0: 0, y1: 12 }; // prettier-ignore
@@ -134,8 +98,10 @@ function visitorIn(options = {}) {
     camera = new THREE.PerspectiveCamera(),
     parent = new THREE.Group();
   camera.rotation.order = 'YXZ';
+  Object.assign(camera, { fov: 68, aspect: 16 / 9 });
+  camera.updateProjectionMatrix();
   addHouses(spaces, [HOUSE]);
-  const bird = createVisitorBird({ parent, spaces, player, input, host: {}, ...options });
+  const bird = createVisitorBird({ parent, spaces, player, input, ...options });
   function go(seconds, each = () => {}) {
     for (let i = 0; i < Math.round(seconds / FRAME); i++) {
       update(FRAME);
@@ -168,6 +134,56 @@ test('on foot nothing is changed; taking off the eye draws back, and landing it 
   assert.ok(player.grounded && away() === 0 && !bird.isShown());
 });
 
+test('at their lowest it glides a hand’s breadth over the ground, and stays where it is left without the picture moving', () => {
+  const { player, input, camera, bird, go } = visitorIn();
+  Object.assign(player, { x: 0, y: 8, z: -40, yaw: 0 });
+  input.fly = true;
+  bird.settle();
+  input.up = -1;
+  go(3);
+  input.up = 0;
+  go(1);
+  const breast = bird.group.position.y - 0.17 * 0.6;
+  assert.ok(breast > 0.05 && breast < 0.2, `${breast} m over the ground`);
+  const [eye, at] = [camera.position.clone(), bird.group.position.clone()];
+  go(12, () => assert.ok(camera.position.distanceTo(eye) < 1e-3 && bird.group.position.distanceTo(at) < 1e-3));
+  assert.ok(bird.isShown());
+});
+
+test('it is small and low in the picture, whichever way one looks', () => {
+  const { player, input, camera, bird, go } = visitorIn(),
+    seen = new THREE.Vector3();
+  Object.assign(player, { x: 0, y: 60, z: -40, yaw: 0 });
+  input.fly = true;
+  bird.settle();
+  for (const pitch of [0, -0.5, -0.9, 0.4]) {
+    player.pitch = pitch;
+    go(1);
+    camera.updateMatrixWorld();
+    seen.copy(bird.group.position).project(camera);
+    const span =
+      (bird.bird.frame.kind.span * 0.6) /
+      camera.position.distanceTo(bird.group.position) /
+      (2 * Math.tan((34 * Math.PI) / 180) * camera.aspect);
+    assert.ok(Math.abs(seen.x) < 0.01 && seen.y < -0.35 && seen.y > -0.85, `looking ${pitch}: at ${seen.y}`);
+    assert.ok(span < 0.08, `${span} of the picture’s width`);
+  }
+});
+
+test('close to a wall before it the bird is still seen, from the free side', () => {
+  const { player, input, camera, bird } = visitorIn();
+  Object.assign(player, { x: 0, y: 6, z: 5.7, yaw: Math.PI });
+  input.fly = true;
+  bird.settle();
+  for (let i = 0; i < 30; i++) {
+    Object.assign(camera.position, { x: player.x, y: player.y, z: player.z });
+    camera.rotation.set(0, player.yaw, 0);
+    bird.update(FRAME);
+    bird.applyTo(camera);
+  }
+  assert.ok(bird.isShown() && camera.position.z < 4, `the eye at ${camera.position.z}`);
+});
+
 test('the eye is never in a wall nor under the ground, whichever way one turns before a house', () => {
   const { spaces, player, input, camera, bird, go } = visitorIn();
   Object.assign(player, { x: 0, y: 5, z: 3.5, yaw: 0 });
@@ -185,25 +201,6 @@ test('the eye is never in a wall nor under the ground, whichever way one turns b
     );
   }
   assert.ok(least > 0.25, `${least} m from a face`);
-});
-
-test('in the bird’s own head the eye is where it was without one, and that is kept', () => {
-  const kept = new Map(),
-    localStorage = { getItem: name => kept.get(name) ?? null, setItem: (name, value) => kept.set(name, value) },
-    first = visitorIn({ name: 'yard', host: { localStorage } });
-  first.input.fly = true;
-  first.go(2);
-  assert.equal(first.bird.press('KeyV'), true);
-  first.go(3);
-  assert.ok(first.away() < 0.01 && !first.bird.isShown());
-  const second = visitorIn({ name: 'yard', host: { localStorage } });
-  second.input.fly = true;
-  let furthest = 0;
-  second.go(2, () => (furthest = Math.max(furthest, second.away())));
-  assert.ok(furthest < 0.01);
-  assert.equal(second.bird.zoom(1.3), true);
-  second.go(3);
-  assert.ok(second.away() > 2.5);
 });
 
 // Six seconds through a wood: how many frames the eye was among leaves, and whether it kept the bird in the picture and never jumped.
@@ -242,7 +239,7 @@ function throughWood(seed, eye) {
   assert.ok(player.z < -120);
   return among;
 }
-test('through a wood the eye goes round the crowns: the bird is seen all the way, and nothing jumps', () => {
+test('through a wood the eye comes nearer before the crowns: the bird is seen all the way, and nothing jumps', () => {
   const sum = eye => [1, 2, 3, 4, 5, 6].reduce((all, seed) => all + throughWood(seed, eye), 0),
     slips = sum({}),
     stays = sum({ slips: 1e-4 });
@@ -259,9 +256,8 @@ test('the reins of a bird that is not there yet turn the head, and then a key he
   const reins = createBirdReins({ make: () => bird, keys, isFlying: () => true, turn: told('turn') });
   reins.look(3, 4, 0.5);
   reins.update(FRAME);
-  assert.equal(reins.press('KeyV'), false);
   assert.deepEqual(asked, [['turn', 3, 4, 0.5]]);
-  bird = Object.fromEntries(['look', 'letGo', 'update', 'applyTo', 'press', 'zoom'].map(name => [name, told(name)]));
+  bird = Object.fromEntries(['look', 'letGo', 'update', 'applyTo', 'zoom'].map(name => [name, told(name)]));
   reins.applyTo('camera');
   reins.look(3, 4, 0.5);
   reins.update(FRAME);
@@ -271,15 +267,6 @@ test('the reins of a bird that is not there yet turn the head, and then a key he
   let isKept = false;
   reins.wheel({ deltaY: 100, preventDefault: () => (isKept = true) });
   assert.ok(isKept && asked.at(-1)[1] > 1);
-});
-
-test('who asks for less motion has a level horizon', () => {
-  const eye = createFollowingEye({ lean: 0 }),
-    camera = { position: { x: 0, y: 9, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
-  for (let i = 0; i < 60; i++) eye.update(FRAME, { yaw: 0, pitch: 0, roll: 1, haste: 0, share: 1 });
-  eye.applyTo(camera);
-  assert.equal(Math.abs(camera.rotation.z), 0);
-  assert.ok(camera.position.z > 2.4 && camera.position.y > 9.8);
 });
 
 test('the eye keeps out of the leaves of a tree the bird goes past', () => {

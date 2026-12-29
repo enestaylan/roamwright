@@ -27,6 +27,25 @@ scene.add(captive.group);
 
 **Gives back:** The figure: its `group`, `hi` and `lo`, its `height` and `kind`.
 
+## A boat at a quay that fries fish, or sells fruit or flowers, lit all evening
+
+`sellingBoat` of `geometry/vehicles/selling-boat.js`. Boats that lie at a quay and sell from their decks: a broad hull with a counter towards the land, a roof over it and strings of bulbs from bow to stern. One that fries fish, one heaped with fruit, one with flowers; any goods, colours and name. A row of `sellingBoat` is one of `createMooredBoats`.
+
+```js
+import { SELLING_BOATS, sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
+
+const quay = [[0, 0], [60, 4]]; // its edge, the water to the right of it
+const boats = [
+  sellingBoat('fryer', { on: quay, at: 8, name: 'FISH & BREAD', hull: 0x20497a }),
+  sellingBoat('fruit', { on: quay, at: 24, name: 'ORANGES', paint: 0x2f6a3a }),
+  sellingBoat({ ...SELLING_BOATS.flowers, long: 6 }, { on: quay, at: 40, paint: 0x8a3a5a }),
+];
+const glows = boats.flatMap(boat => sellingGlows(boat)); // her light on the paving, for `lightStreets`
+const folk = boats.flatMap(boat => sellingFolk(boat, { buyers: 5 })); // who sells and who waits, for `createStreetLife`'s `stayers`
+```
+
+**Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+
 ## A car, a bus, a lorry, a tram of today or a vehicle of my own
 
 `buildVehicle` of `geometry/vehicles/vehicle-build.js`. Builds a vehicle of today from the recipe of its kind (`vehicle-kinds.js`): its body, cut into panels, with all that is fixed to it and seen in it, at five levels of detail, ready to be drawn many times over; and tells its shape: where its axles and its seats are. Worker-safe.
@@ -244,7 +263,7 @@ buildStreetCart(faces, { base: 'barrow', paint: 0x2f5d3a, goods: [{ what: 'fruit
 smoke.length; // 1: where to let it rise
 ```
 
-**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`.
+**Gives back:** In the world: where who sells stands and who buys (`turn` as here), where smoke rises, where the pole of a parasol goes, where its lamp is, and how much ground it takes, `[along, across]`. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A footbridge that hangs over a river
 
@@ -343,6 +362,23 @@ greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { sta
 ```
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## A heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart
+
+`cargoLot` of `geometry/towns/cargo-lot.js`. Goods put down in a heap by one merchant: casks, crates, sacks, jars, bales, firewood or nets, as they lie on a quay, in a market's corner, in the yard of an inn or beside a cart. Say what is in it and how much ground it has; how many there are and how they lie comes from that. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { cargoLot } from 'roamwright/geometry/towns/cargo-lot.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+cargoLot(into, { of: 'casks', wide: 3, deep: 2 }); // for a ship that waits
+cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn, three deep
+cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
+```
+
+**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A horn, an ear or a hoof by itself
 
@@ -499,6 +535,23 @@ driver.position; // metres from the hip joints, facing +z
 ```
 
 **Gives back:** A figure facing +z with its hip joints at the origin, metres; its colours are linear.
+
+## A piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall
+
+`buildOldWall` of `geometry/towns/landmark-old-wall.js`. An old town wall in a town of today: what was left standing when the town outgrew it. Rough stones on both faces, their holes where beams once stood, a top that has fallen in or still has its battlements, blocks lying at its foot, weeds on its head and ivy up its sides. It follows its line over any ground, and is made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { OLD_WALLS, buildOldWall } from 'roamwright/geometry/towns/landmark-old-wall.js';
+
+const faces = new CityFaces(),
+  line = [[0, 0], [9, 2], [16, 9]];
+const { solids } = buildOldWall(faces, { line }); // a remnant with a broken head and ivy
+buildOldWall(faces, { ...OLD_WALLS.kept, line: [[0, 30], [40, 30]] }); // whole, its battlements mended
+buildOldWall(faces, { ...OLD_WALLS.garden, line: [[0, 50], [24, 50]], heightAt: x => x * 0.05 }); // a low one of brick round a garden, up a slope
+```
+
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## A potter's kiln, or a bread oven in a yard
 
@@ -848,6 +901,23 @@ const table = into.build();
 
 **Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
+## A tall lit sign with a name from top to foot that stands out from a house, as a theatre's, a diner's or a hotel's
+
+`buildTallSign` of `geometry/towns/tall-sign.js`. Tall signs that stand out from the front of a house and are read by who comes along the street: a case of painted sheet on brackets, a name in glass tubes from top to foot on both its sides, bulbs round its edge, and an arrow, a disc or a star over it. `makes one, {@link tallSigns` hangs them along the fronts of a town. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { buildTallSign, tallSigns } from 'roamwright/geometry/towns/tall-sign.js';
+
+const faces = new CityFaces();
+buildTallSign(faces, { name: 'DINER', high: 5, crown: 'arrow' }); // local: it stands out along +u from the wall at u = 0
+buildTallSign(faces, { name: 'HOTEL', high: 9, wide: 1.3, paint: 0x1c2a3a, light: 0x59d0ff, bulbs: 0, crown: 'none' }); // plain and tall, one colour of light
+const rows = tallSigns(planQuarter({ seed: 7 }).houses, { names: ['DINER', 'HATS', 'JAZZ'], every: 24 }); // rows for `placeThings`
+```
+
+**Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+
 ## A thing built from a few recipes, in a page that is not to load all of them
 
 `buildFrom` of `geometry/props/barrel-kind.js`. The barrel's recipe, and the call that builds a thing from a few recipes. A house kit stands barrels by its walls and is in a page's first load: it takes these two, and the furniture, vessels and lamps of `thing-kinds.js` are fetched with the first place that has any.
@@ -907,6 +977,20 @@ const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 
 **Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
 
+## A watch, scent, a shoe or a burger for an advertisement on a screen
+
+`screenGood` of `rendering/props/screen-goods.js`. Something for sale that turns before a camera in a studio, to be filmed for screens (`rendering/light/screen-cast.js`), and the stuff it is drawn with: it mirrors the studio's great soft lamps, so glass, metal and lacquer look as they do in advertisements, and no picture of surroundings is needed.
+
+```js
+import { createScreenCast } from 'roamwright/rendering/light/screen-cast.js';
+import { screenGood } from 'roamwright/rendering/props/screen-goods.js';
+
+const cast = createScreenCast({ things: [screenGood('watch'), screenGood('scent', { colour: 0xd05a7a }), screenGood('trainer', { swings: 0 })] });
+onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast)`
+```
+
+**Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
 ## A wave of mist or magic that comes down a passage, or a gate of light adrift
 
 `createVeilSheets` of `rendering/props/veil-sheets.js`. Several sheets of mist as one: a wave of raw power that fills a passage and curls over, sheets one behind the other to give it depth, or a gate adrift with a dim way through its middle. Each sheet is a `createPortalVeil` with a place and a sway of its own.
@@ -951,6 +1035,41 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const mill = { form: 'waterMill', x: 0, y: 0, z: 0, w: 7, d: 9, h: 5, rise: 3, rot: 0, seed: 2, parts: { bearing: { high: 5 } } };
 const { kits } = houses.housesFromSpecs([mill]); // its wheel to its right, over the stream
 ```
+
+## A wooden landing stage with goods on it, a fishermen's jetty, a small harbour's pier in use
+
+`landingStage` of `geometry/towns/landing-stage.js`. A landing stage at the edge of a town, whole: a jetty of planks on piles out over the water, what has been unloaded on it and on the shore behind, nets hung up to dry and rope in coils, with a way kept free for whoever carries. Tell it the goods, or let chance take them. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { landingStage } from 'roamwright/geometry/towns/landing-stage.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+const { hands } = landingStage(into, { long: 16, wide: 4, goods: ['casks', 'sacks', 'jars'], ashore: 3 }); // joints: a porter for each
+landingStage(into, { aside: 14, long: 7, wide: 1.6, goods: ['nets'], racks: 2, ashore: 0 }); // a fisherman's
+landingStage(into, { aside: 30, long: 22, wide: 6, goods: ['crates', 'crates', 'kegs'], ashore: 0, water: 2 }); // a lake steamer's pier
+```
+
+**Costs:** some 47,000 triangles with its goods, racks and ropes; with `detail: 1` a third
+
+## A yard behind a house with a well, a vine, washing, a vegetable bed, firewood and hens
+
+`houseYard` of `geometry/towns/house-yard.js`. The yard of a house in an old town, whole: its wall of stones or fence of boards, a path trodden to the door, and what the people of the house have in it: a well, a vine on a trellis, a bed of greens, washing on a line, firewood with its block, a lean-to, jars and baskets, hens, and the places of its trees. Tell it what it holds, or let chance take it by how `likely` each is. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { houseYard } from 'roamwright/geometry/towns/house-yard.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+const { trees } = houseYard(into, { wide: 9, deep: 8, seed: 5 }); // joints: plant what you like there
+houseYard(into, { aside: 14, wide: 12, deep: 7, bound: 'boards', holds: ['bed', 'bed', 'bed', 'tree', 'hens'] }); // a kitchen garden
+// its greens and its vine stand only on a site with a list of plants: `createWorldGarden`
+houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'washing', 'store'] }); // a common yard
+```
+
+**Costs:** some 1,500 triangles near by without its plants; with `detail: 1` a fifth
 
 ## An animal, a monster or a breed of my own that walks, grazes and fights
 
@@ -1048,6 +1167,22 @@ buildRoundTower({ x: 120, y: 0, z: 0 }, ROUND_TOWERS.light);
 
 **Gives back:** Its faces, for `cityMesh`, and how high over its foot the gallery's floor, the foot of its roof and its highest point are. **Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
 
+## An old street fountain of carved stone in a town of today, against a wall or by itself
+
+`buildFountain` of `geometry/towns/landmark-fountain.js`. A drinking fountain in the streets of a town of today that is older than the town about it: a front of dressed stone with a niche under an arch, a tablet of gilt writing over it, spouts, a trough, pilasters at its ends, a cornice and a flat eave. The sister of `wallFountain` (which is built with the house kit), made of a town's own faces, so that it is wet, dirty and lit as the houses about it are. Every part is told by numbers and can be left out. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { FOUNTAINS, buildFountain } from 'roamwright/geometry/towns/landmark-fountain.js';
+
+const faces = new CityFaces();
+buildFountain(faces, { x: 0, z: 0, yaw: 0 }); // of carved marble, with writing and an eave
+buildFountain(faces, { x: 8, z: 0, yaw: 0 }, FOUNTAINS.plain); // a small one of the street's own stone
+buildFountain(faces, { x: 18, z: 0, yaw: 0 }, { ...FOUNTAINS.trough, spouts: 3 }); // long and low, for beasts
+```
+
+**Gives back:** Where water may run from and where it stands, `[x, y, z]`, and what one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+
 ## An old town's houses of timber and stone, whose upper floors lean over the street
 
 `oldTownHouse` of `geometry/towns/overhung-houses.js`. The houses of an old hill town as kinds: timber floors thrust out over a stone ground floor, a tall narrow house of rubble and brick, and a low one of a single room. A world tells them to its kit under their names, or takes one's recipe for a kind of its own; `parts` in a house's row changes any of them by its name. Worker-safe.
@@ -1088,6 +1223,7 @@ update(3.4); // seconds since it left; it goes along +z
 `boatsAlong` of `rendering/vehicles/moored-boats.js`. Boats that lie at a quay or at anchor and are rocked by the water, each in its own time: small ones quicker than large ones, all of them more in a wind. Any forms of `work-boat.js`, or any other faces built round a hull.
 
 ```js
+import { WORK_BOATS } from 'roamwright/geometry/vehicles/work-boat.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { boatsAlong, createMooredBoats } from 'roamwright/rendering/vehicles/moored-boats.js';
 
@@ -1097,10 +1233,17 @@ const boats = createMooredBoats({
   boats: [
     { form: 'fishing', x: 0, z: 4, yaw: 1.57 },
     { form: 'dinghy', x: 6, z: 3.4, yaw: 1.5, colours: { hull: 0x2f6a5a }, line: [6, 1.4, 1] }, // made fast to a post on the quay
+    // one that sells from her deck, under strings of bulbs
+    {
+      ...{ form: { ...WORK_BOATS.launch, house: undefined, awning: undefined, deck: 0.7 }, x: 24, z: 6, yaw: 1.57 },
+      aboard: [{ form: { base: 'grill', wheels: { count: 0 }, clear: 0, name: 'FISH' }, y: 0.7, turn: Math.PI / 2 }],
+      strings: [{ from: [0, 3.4, -5], to: [0, 3.4, 5], posts: 2.7 }],
+    },
     ...boatsAlong([[10, 4], [60, 9]], { out: 2.4, forms: ['fishing', 'fishing', 'launch'], every: 13, seed: 3 }),
   ],
 });
 boats.update(seconds); // each frame
+boats.smoke; // [[x, y, z]]: over whose grills it rises, for `createSteam`
 ```
 
 **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
@@ -1178,6 +1321,24 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 ```
 
 **Gives back:** Metres to its crown, and what its body is scaled by.
+
+## Landing stages along a town's shore, and porters between them and the gates
+
+`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`). Worker-safe.
+
+```js
+import { aboutLandings, planLandings } from 'roamwright/geometry/towns/landing-plan.js';
+
+const stages = planLandings({
+  stages: [{ x: -40, long: 12, wide: 2.4 }, { x: 10, long: 20, wide: 4, goods: ['casks'] }],
+  shoreAt: (x, z) => 50 + x / 10 - z, // land to the north
+  heightAt: (x, z) => (50 + x / 10 - z) / 8,
+  out: () => 200, isNorth: true,
+});
+aboutLandings(stages, { gates: [[0, 20]], about: [{ aside: -4, ahead: -5, faces: 1.2, look: 'merchant', does: 'talk' }] }); // rows of people
+```
+
+**Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Many tables outside a cafe or in a square, with people at them
 
@@ -1333,7 +1494,25 @@ const singer = createScreenActor({ fem: true, hairStyle: 'wavy', skin: 0x8a5a3c,
 const cast = createScreenCast({ faces: [singer.face, elder.face], figures: [singer.figure, walker.figure] });
 ```
 
-**Gives back:** `face`, `figure`, `person`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** `face`, `figure`, `person`.
+
+## Somebody of my own making who comes into my world without the page standing still
+
+`personJobs` of `rendering/people/person-jobs.js`. The bodies of people a page knows by name, built on a worker: somebody in clothes of their own takes some seconds, which no page has while it is looked at.
+
+```js
+import { createPerson } from 'roamwright/rendering/people/person.js';
+import { personJobs } from 'roamwright/rendering/people/person-jobs.js';
+
+// what they are made of, in a module that the page and its worker both read
+const people = { smith: { person: { seed: 3, age: 55, build: 1.2 } } };
+// the worker does it with the rest of its work: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+const jobs = personJobs(people);
+// and the page asks for it by `world.workers.run('person bodies', { name: 'smith' })`
+const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
+```
+
+**Gives back:** The job, for `attachWorker`. It gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## Something dragged on a chain behind a horse, a cart or a person
 
@@ -1349,6 +1528,21 @@ const horse = new THREE.Group(),
 // each frame, once the horse stands where it is going
 drawn.drag(horse.position.x, horse.position.z, (x, z) => 0);
 ```
+
+## Something for sale: scent, a watch, headphones, a shoe, a cup, an ice cream, glasses, a handbag, a ring, a burger
+
+`shopGood` of `geometry/props/shop-goods.js`. Goods that a shop shows or a screen advertises, each made to be looked at close by: a flask of scent, a wrist watch, headphones, a trainer, a paper cup, an ice cream, sunglasses, a handbag, a ring with a stone, a burger. Each stands on the ground at the middle, about a metre high whatever it is, and looks along +z, so a picture or a stand takes them all alike; scale it down for a window. Worker-safe.
+
+```js
+import * as THREE from 'three';
+import { shopGood } from 'roamwright/geometry/props/shop-goods.js';
+
+const geometry = shopGood('watch', { colour: 0x2a3a5c, second: 0xd8b36a });
+const watch = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3 }));
+watch.scale.setScalar(0.12);
+```
+
+**Gives back:** One shape with `color` to a corner, and `shine`: how much of a metal it is there and how smooth, each 0 to 1.
 
 ## Straps, blades or a pendant on a person's breast
 
@@ -1460,6 +1654,20 @@ raise(town, [{ plot: 'market', kind: 'countingHouse', seed: 4, turn: Math.PI / 2
 
 **Gives back:** Raises a list of them, in its order; `random` is the stream their people are drawn from. It refuses, before anything is built, a row with a word that is not one of a landmark's.
 
+## The gutters, gratings, lids, plates and litter of a city's streets, laid by its kerbs and lanes
+
+`wornStreets` of `geometry/towns/worn-streets.js`. The ground of a street as years of use leave it, in one call: the gutter along every kerb with its silt and scraps, lids and gratings and cellar doors in the pavements, plates and paint and patches on the road, and what fell from somebody's hand. Areas for `layGround` and rows for `placeThings`; each part is one of the engine's own, by itself.
+
+```js
+import { wornStreets } from 'roamwright/geometry/towns/worn-streets.js';
+
+const square = [[0, 0], [40, 0], [40, 24], [0, 24]];
+const { areas, things } = wornStreets({ pavements: [square], roads: [{ line: [[-20, -7], [60, -7]], width: 12 }], isPavement: (x, z) => x > 0 && x < 40 && z > 0 && z < 24, seed: 3 });
+const quiet = wornStreets({ pavements: [square], every: { grating: 0, roadPlate: 0, sprayed: 0 }, litter: 30, gutter: { width: 0.7 } }); // a village: no railway under it
+```
+
+**Gives back:** `areas` go before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs. **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
+
 ## The head of a killed beast, or its skin with the head on
 
 `createBeastSkin` of `rendering/animals/beast-remains.js`. What is left of a beast somebody has killed: its head, held or thrown down, and its skin with the head still on it (geometry/animals/pelt.js).
@@ -1475,18 +1683,19 @@ scene.add(createBeastSkin(head, { sleepers: [0] }));
 
 **Gives back:** The group, as `peltGeometry` lies.
 
-## The light under the lamps of a terrace by night
+## The kinds of tree in a town of today, grown without holding the page
 
-`aroundGlows` of `geometry/premises/around-glows.js`. What lamps outside a house throw on the ground by night: those over a terrace, along a path, in a canopy, from the `things` of its `around` that are told `lights: true`, for `lightStreets`. Worker-safe.
+`streetTreeJobs` of `geometry/plants/street-tree-kinds.js`. The trees of a town of today by name, a plane pruned high over the walk, a tall weedy one, a light locust, a small round one, a cypress, and how a town's are grown: on its workers before it is shown, for a crown is some tens of milliseconds' work. `rendering/towns/street-trees.js` plants them. Worker-safe.
 
 ```js
-import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
-
-const house = { at: [40, 12], turn: 0.3, around: { things: [{ thing: 'doorCanopy', wide: 4, lamps: 2, lights: true, places: [[6, 0, Math.PI]] }] } };
-lightStreets(uniforms, { items: streetLamps, more: [house].flatMap(plan => aroundGlows(plan)) });
+import { orderStreetTrees, streetTreeJobs } from 'roamwright/geometry/plants/street-tree-kinds.js';
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+// the worker: attachWorker({ port: self, jobs: streetTreeJobs() });
+const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }) });
+const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed: 7 }); // for `createStreetTrees`
 ```
 
-**Gives back:** In the world: one for each lamp, those in a canopy too. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## The looks a crowd's people are picked from, by their kind
 

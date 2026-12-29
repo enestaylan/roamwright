@@ -13,6 +13,7 @@
  * @level page
  */
 import { PAGE_BASE_CSS } from '../pages/page-base.js';
+import { addTabIcon, tabIcon } from '../pages/tab-icon.js';
 import { addPageStyle, themeRule } from '../pages/page-theme.js';
 import { PAGE_KEYS, WALK_AND_FLY_KEYS } from '../pages/key-guide.js';
 import { titleLight } from './title-lights.js';
@@ -37,7 +38,10 @@ export const TITLE_WORDS = Object.freeze({
  * @param {Record<string, string>} [title.look={}] Its other custom properties, by their full names (`--tt-ground`, `title-style.js`).
  * @param {any} [title.backdrop] Its background (`openTitle`): the colours of its sky are the ground until it is drawn; with `false` there is
  *   no canvas for one.
- * @returns {{ html: string, styles: Array<[string, string]> }} `styles`: each style sheet with the id it goes by, in the order they stand.
+ * @param {{ src: string } | null} [title.picture] A picture of the world in the canvas's place, by its address beside the page
+ *   (`scripts/title-pictures.mjs` takes one); the colours of the backdrop's sky are the ground until it has come.
+ * @param {keyof typeof import('../pages/tab-icon.js').TAB_ICONS | string} [title.icon] The picture on the browser's tab, as `tabIcon` takes it, in the title's colours; without it the engine's own.
+ * @returns {{ html: string, icon: string, styles: Array<[string, string]> }} `icon`: its address; `styles`: each style sheet with the id it goes by, in the order they stand.
  */
 export function titleText({
   opening = TITLE_WORDS.opening,
@@ -47,13 +51,16 @@ export function titleText({
   hints,
   keys = hints ? [] : TITLE_WORDS.keys,
   backdrop = {},
+  picture = null,
+  icon,
   ...title
 }) {
   const lit = titleLight(light),
     sky = backdrop?.layers?.find?.(layer => layer.kind === 'sky')?.stops,
     ground = sky && { '--tt-ground': `linear-gradient(${sky.map(([at, colour]) => `${colour} ${at * 100}%`).join(', ')})` };
   return {
-    html: titleHtml({ ...title, hints, keys, bar: opening, canvas: !!backdrop }),
+    icon: tabIcon(icon, icon && theme.accent ? { ink: theme.accent } : {}),
+    html: titleHtml({ ...title, hints, keys, bar: opening, picture, canvas: !!backdrop && !picture }),
     styles: [
       ['pg-style', PAGE_BASE_CSS],
       ['tt-style', TITLE_CSS],
@@ -72,7 +79,8 @@ export function titleText({
 export function layTitle(title, doc = globalThis.document) {
   const standing = doc.querySelector('.tt-page');
   if (standing) return standing;
-  const { html, styles } = titleText(title);
+  const { html, icon, styles } = titleText(title);
+  addTabIcon(doc, icon);
   for (const [id, css] of styles.reverse()) addPageStyle(doc, id, css); // each goes before the last
   doc.body.insertAdjacentHTML('beforeend', html);
   return doc.querySelector('.tt-page');

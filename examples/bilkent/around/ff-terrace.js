@@ -65,7 +65,7 @@ export const terrace = {
       bears: [['paperCup', 0.7], ['teaGlass', 0.6], ['laptop', 0.15]], // prettier-ignore
     }),
     { thing: 'pottedPlant', wide: 0.6, y: FLOOR, places: [[22.6, 29.2, 0], [27.2, 29.2, 1], [12, 44.4, 2], [14.4, 26, 1]] }, // prettier-ignore
-    { thing: 'shadeLamp', y: 3.1, lights: true, places: [0.12, 0.3, 0.5, 0.7, 0.88].map(share => [...roundPoint(ROUND, 11.5, share), 0]) },
+    { thing: 'shadeLamp', y: 3.1, places: [0.12, 0.3, 0.5, 0.7, 0.88].map(share => [...roundPoint(ROUND, 11.5, share), 0]) },
     { thing: 'sortingBins', y: FLOOR, places: [[21.6, 24.2, -Math.PI / 2]] },
   ],
 };

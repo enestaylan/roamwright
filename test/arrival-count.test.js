@@ -29,7 +29,12 @@ function openPage(kept, address, opened = 'navigate', told = null) {
     count = createArrivalCount({ key: 'haven:arrival', storage: () => host.sessionStorage });
   const read = () => {
     const [, step, steps, text] = element.querySelector('span').textContent.match(/^(\d+) of (\d+) · (.+)$/);
-    return { step: +step, steps: +steps, text, width: parseFloat(element.querySelector('i').style.width) };
+    return {
+      step: +step,
+      steps: +steps,
+      text,
+      width: 100 * parseFloat(element.querySelector('i').style.transform.match(/scaleX\((.+)\)/)[1]),
+    };
   };
   return { bar: createLoadingBar({ element, count }), read };
 }

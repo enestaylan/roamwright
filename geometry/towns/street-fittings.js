@@ -25,11 +25,14 @@ import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
 import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool } from './doorstep-things.js';
 import { gully, lid, litter } from './underfoot-things.js';
-import { coil, crates, drums, nets } from './quay-things.js';
+import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
+import { STREET_IRON } from './street-iron.js';
+import { AVENUE_THINGS } from './avenue-things.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
+import { buildTallSign } from './tall-sign.js';
 
 const IRON = C(0x2b2f31),
   STEEL = C(0x8d9091),
@@ -50,8 +53,9 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
- *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol` or `stop`, with what `buildTableSet`, `buildParasol` or `buildStop`
- *   take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`.
+ *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
+ *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
+ *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
@@ -395,6 +399,8 @@ function pit(faces, { pick }) {
 
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...STREET_IRON,
+  ...AVENUE_THINGS,
   lid,
   gully,
   litter,
@@ -407,11 +413,12 @@ const BUILDERS = {
   pit,
   bracket,
   stop: buildStop,
+  tallSign: buildTallSign,
   tables: (faces, { ax, az, ...set }) => buildTableSet(faces, { ...set, turn: Math.atan2(az, ax) }),
   parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
   cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
     buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
-  ...{ crates, nets, coil, drums },
+  ...{ crates, nets, coil, drums, ring },
   ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);

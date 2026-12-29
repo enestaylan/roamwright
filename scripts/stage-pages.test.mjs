@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { makePages } from './make-pages.mjs';
 import { landingCards } from './public-pages.mjs';
 import { stagePages } from './stage-pages.mjs';
 
@@ -34,12 +35,7 @@ function engine(t, files) {
 function checkReferences(site, { folder, files }) {
   assert.match(folder, /^made-[0-9a-f]{12}$/);
   assert.deepEqual(readdirSync(path.join(site, folder)).sort(), [...files].sort());
-  const pages = [
-      'index.html',
-      ...readdirSync(path.join(site, 'examples'), { recursive: true })
-        .filter(name => name.endsWith('.html'))
-        .map(name => `examples/${name}`),
-    ],
+  const pages = [...readdirSync(site, { recursive: true }).filter(name => name.endsWith('.html') && !name.startsWith('docs/'))],
     there = (from, name) => assert.ok(existsSync(path.join(site, path.dirname(from), name)), `${from} asks for ${name}`);
   for (const page of pages) {
     const html = readFileSync(path.join(site, page), 'utf8');
@@ -113,6 +109,33 @@ test('a page is staged with what it imports, by its import map, and nothing else
 test('a page that asks for what is not there stops the build', async t => {
   const gone = engine(t, { 'examples/a.js': "import 'kit/more/gone.js';" });
   await assert.rejects(stagePages(gone, path.join(gone, 'site')), /examples\/a\.js.*kit\/more\/gone\.js is not there/);
+});
+
+test('a world may stand at a short address: links lead there, and so does the address it had', async t => {
+  const page = `<html><head>${MAP.replaceAll('../node', '../../node')}</head><body><a href="../a.html">a</a><script type="module" src="./world.js"></script></body></html>`,
+    root = engine(t, {
+      'index.html': '<a href="examples/bilkent/index.html">the campus</a> <a href="examples/a.html">a</a>',
+      'examples/bilkent/index.html': page,
+      'examples/bilkent/world.js': 'console.log(1);',
+      'examples/a.js': 'console.log(2);',
+    }),
+    site = path.join(root, 'site'),
+    htmlOf = file => readFileSync(path.join(site, file), 'utf8');
+  checkReferences(site, await stagePages(root, site));
+  assert.match(htmlOf('index.html'), /<a href="bilkent\/index\.html">the campus<\/a> <a href="examples\/a\.html">/);
+  assert.match(htmlOf('bilkent/index.html'), /<a href="\.\.\/examples\/a\.html">[\s\S]*src="\.\.\/made-/);
+  assert.match(htmlOf('examples/bilkent/index.html'), /noindex[\s\S]*url=\.\.\/\.\.\/bilkent\/"/);
+});
+
+test('a package installed further up than beside the engine is found', async t => {
+  const root = engine(t, {
+      'packages/engine/a.html': `${MAP.replaceAll('../node', './node')}<script type="module">import 'kit/more/part.js';</script>`,
+      'node_modules/kit/extra/part.js': "console.log('found above');",
+    }),
+    site = path.join(root, 'site'),
+    { folder, files } = await makePages({ root, pages: ['packages/engine/a.html'], placeOf: () => 'index.html', site, isOwn: () => true });
+  assert.ok(files.some(name => readFileSync(path.join(site, folder, name), 'utf8').includes('found above')));
+  assert.ok(existsSync(path.join(site, 'index.html.br')));
 });
 
 test('another content has another address, a worker’s too, and the same content the same', async t => {

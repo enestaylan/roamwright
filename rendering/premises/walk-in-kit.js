@@ -28,7 +28,9 @@ export const FURNITURE_STUFFS = Object.freeze({
   polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),
 });
 
-const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass shows: by day it mirrors the sky, by night one sees a lit hall through it
+  TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: COATED.day, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
+  CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   LAMP_TINT = [1, 0.9, 0.76], // of the lamps of `ROOM_LAMPS`, linear
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
@@ -73,6 +75,7 @@ export function createWalkInKit({
       { unlit: [], outdoors: share, through: { value: through } },
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
+    tinted = new THREE.MeshStandardMaterial(TINTED),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
     footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
@@ -86,14 +89,15 @@ export function createWalkInKit({
   dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, clear, glass, uniforms },
-    inside: { ...indoors.materials, clear, flame, footShade },
+    inside: { ...indoors.materials, clear, tinted, flame, footShade },
     lampLight,
     update(dt, sky) {
       updateRoomLight(light, dt, sky);
       lampLight.setRGB(...LAMP_TINT).multiplyScalar(indoors.uniforms.uLampGlow.value);
+      tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
     },
     dispose() {
-      for (const material of [outside, painted, clear, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, tinted, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
     },
   };
 }

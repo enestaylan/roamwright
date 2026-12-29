@@ -30,7 +30,7 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
 import { wallFrame } from '../builder/city-surface.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
-import { SLAB } from './plan-rooms.js';
+import { ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf } from './building-solids.js';
 import { innerWalls, lampPlaces } from './room-faces.js';
 
@@ -249,7 +249,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   if (room.isSky || room.over) return [];
   const use = servedBy(room),
     style = { ...building.style.things, ...room.told.style },
-    lid = Math.min(room.ceiling?.high ?? Infinity, room.height - SLAB),
+    lid = ceilingOf(room),
     above = building.rooms.filter(each => each.under === room),
     covered = room.isOpenAbove
       ? []

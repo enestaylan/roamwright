@@ -51,7 +51,8 @@ export function groveHolds({ points, clear = [], bare = [] }) {
  * @param {Grove[]} options.groves
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether any tree may stand at a place: dry ground, say.
  * @param {number} [options.seed=0] The next grove has the next one.
- * @returns {{ update: () => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a frame; `ready`, with how many stand;
+ * @returns {{ update: () => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
+ *   frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand;
  *   `places`, where.
  */
 export function standGroves({ groves, clearAt = () => true, seed = 0, ...among }) {
@@ -71,6 +72,7 @@ export function standGroves({ groves, clearAt = () => true, seed = 0, ...among }
   });
   return {
     update: () => stands.forEach(stand => stand.update()),
+    follow: level => stands.forEach(stand => stand.follow(level)),
     ready: Promise.all(stands.map(stand => stand.ready)).then(counts => counts.reduce((sum, count) => sum + count, 0)),
     places: stands.flatMap(stand => stand.places),
   };

@@ -74,6 +74,7 @@ export const GATHERING_USES = {
       aisle: 1.1,
       down: { many: 0.5, of: [['waterBottle'], ['sportsBag']] },
     },
+    ...[0.28, 0.72].map(across => ({ thing: 'pressBench', along: [across, 0.72] })), // beside the way in, where the rows found no room
     { thing: 'weightRack', against: 'left', along: 0.86, least: 60 },
     { thing: 'wallBars', against: 'right', along: 0.98, off: 0.02 },
     { thing: 'matPile', against: 'left', along: 0.99, off: 0.05 },

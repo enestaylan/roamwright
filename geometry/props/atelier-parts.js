@@ -3,11 +3,11 @@
  * rule among the scraps, pots of pencils and of brushes, tubes round a palette, a table lit from under, a lamp on two arms clamped to a table's edge.
  *
  * ```js
- * import { armLamp, cuttingMat, lightTable, paintKit, planChest, pencilPot, toolBoard } from 'roamwright/geometry/props/atelier-parts.js';
+ * import { armLamp, cuttingSheet, lightTable, paintKit, planChest, pencilPot, toolBoard } from 'roamwright/geometry/props/atelier-parts.js';
  *
  * toolBoard(into, { wide: 1.6, high: 1 }); // on a wall, its lower edge at the joint
  * const { top } = planChest(into, { drawers: 7 });
- * cuttingMat(into, { at: top.at, seed: 3 });
+ * cuttingSheet(into, { at: top.at, seed: 3 });
  * pencilPot(into, { holds: 'brushes', count: 9 });
  * ```
  *
@@ -140,9 +140,9 @@ export const planChest = definePart(
   },
 );
 
-/** A mat one cuts on, a knife and a steel rule on it, strips of card cut off and left. Joint: `top`. */
-export const cuttingMat = definePart(
-  'cuttingMat',
+/** A mat, the soft green sheet one cuts on: a knife and a steel rule on it, strips of card cut off and left. Joint: `top`. */
+export const cuttingSheet = definePart(
+  'cuttingSheet',
   {
     wide: [0.6, 0.2, 2, 'm'],
     deep: [0.45, 0.15, 1.5, 'm'],

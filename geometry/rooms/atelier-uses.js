@@ -3,15 +3,15 @@
  * `ROOM_USES` has it, for `furnishRoom`; the front wall, +z, has the door. Told less room they hold less.
  *
  * ```js
+ * import { ATELIER_USES } from 'roamwright/geometry/rooms/atelier-uses.js';
  * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
  * import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
  *
  * furnishRoom(startRoom('studio', { x: 0, z: 0 }), 'drawingStudio', { wide: 14, deep: 8, doors: [[0, 4]] });
- * furnishRoom(startRoom('prints', { x: 20, z: 0 }), 'printShop', { wide: 10, deep: 8, doors: [[0, 4]] });
+ * Object.keys(ATELIER_USES).forEach((use, i) => furnishRoom(startRoom(use, { x: 20 * i, z: 20 }), use, { wide: 10, deep: 8, doors: [[0, 4]] })); // one of each
  * ```
  *
  * @level place
- * @need a studio or a workshop of a school of art: drawing, painting, sculpture, prints, cloth, pots, models, photographs
  * @module
  */
 
@@ -33,17 +33,7 @@ const PINNED = [{ thing: 'pinUpWall', off: 0, up: 0.85 }, hung('plan', 0.84, 1.1
     hung('sketch', 0.42, 0.6, SHEET),
     hung('land', 1.1, 0.8, CANVAS),
   ],
-  // what somebody at work has beside them, and what they leave when they go
-  DRAWN = [
-    ['pencilPot'],
-    ['cuttingMat', { wide: 0.45, deep: 0.3 }],
-    ['paperCup'],
-    ['waterBottle'],
-    ['openBook'],
-    ['book'],
-    ['laptop'],
-    ['scroll'],
-  ],
+  // what somebody at work has beside them, and leaves when they go
   MADE = [['modelInMaking'], ['cuttingMat'], ['pencilPot'], ['paperCup'], ['cardModel'], ['papers'], ['clayTools']],
   BAGS = [['dayPack'], ['clothBag'], ['dayPack', { color: 0x2f4a6a }], ['waterBottle']];
 

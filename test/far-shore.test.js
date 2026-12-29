@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildFarShore, placeOf } from '../geometry/towns/far-shore.js';
+import { buildFarShore, domesOver, placeOf } from '../geometry/towns/far-shore.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const topOf = ({ position }) => {
@@ -63,4 +63,23 @@ test('rooms round a court have a dome each, more of them where the court is larg
   const [school, inn] = [30, 60].map(width => build({ kind: 'cells', x: 0, z: 0, width, deep: 26, height: 5 }));
   assert.ok(Math.abs(topOf(school) - (10 + 5 + 5.4 * 0.44 * 0.8)) < 0.1);
   assert.ok(inn.faces > school.faces * 1.3);
+});
+
+test('the quarters of an uneven town differ in height and in how close they stand, and some houses stand over the rest', () => {
+  const outline = [[0, 0], [600, 0], [600, 600], [0, 600]], // prettier-ignore
+    town = { kind: 'roofs', outline, every: 16, heights: [5, 8], tiled: 1 },
+    [even, uneven, tall] = [{}, { uneven: 1 }, { tall: { share: 0.1, heights: [14, 18], walls: [0xc9bda4] } }].map(own =>
+      build({ ...town, ...own }),
+    );
+  assert.ok(uneven.faces < even.faces * 0.98, 'houses stand apart in some quarters');
+  assert.ok(topOf(uneven) > topOf(even));
+  assert.ok(topOf(tall) > topOf(even) + 5 && topOf(tall) < topOf(even) + 14);
+  assert.deepEqual(build(town).position, build({ ...town, uneven: 0 }).position);
+});
+
+test('domes over a plan stand on its middle, along its first side, as wide as its narrower one', () => {
+  const { x, z, size, height, turn, stone } = domesOver([[10, 20], [40, 20], [40, 40], [10, 40]], { share: 0.8, stone: 0xc9b79a }); // prettier-ignore
+  assert.deepEqual([x, z, size, height, stone], [25, 30, 20, 16, 0xc9b79a]);
+  assert.equal(Math.abs(turn), 0);
+  assert.equal(domesOver([[0, 0], [4, 0], [4, 4], [0, 4]]).size, 9); // prettier-ignore
 });

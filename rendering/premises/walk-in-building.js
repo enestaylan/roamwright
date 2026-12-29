@@ -27,6 +27,7 @@ import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { buildingSolids } from '../../geometry/premises/building-solids.js';
 import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { drawAround } from './drawn-around.js';
@@ -252,13 +253,25 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
         );
       },
       nearest = ids => ids.filter(id => !built.has(id)).sort((a, b) => farTo(a) - farTo(b))[0] ?? null,
-      first = nearest([...seen]);
+      // a pane is painted until what lies behind the open sides of its room stands too: that comes before a room of its own farther in
+      waitedFor = [...seen]
+        .filter(id => built.has(id))
+        .flatMap(id => [...sight.wide.get(id)].flatMap(next => [next, ...sight.wide.get(next)])),
+      first = nearest(waitedFor.filter(id => seen.has(id))) ?? nearest([...seen]);
+    if (home === null) {
+      const here = courts.find(
+        id => !built.has(id) && cells.find(cell => cell.id === id).rooms.some(room => room.parts.some(part => insidePolygon(part, ex, ez))),
+      );
+      if (here !== undefined) return here; // one stands in it, and would see people sit on nothing until all behind its glass is there
+    }
     if (first !== null) return first;
+    // a court is looked into from every side of the house: what stands there comes before the rooms next door
+    const court = nearest(courts);
+    if (court !== null) return court;
     if (built.size > seen.size + far.most) return null;
     const beside = nearest([...seen].flatMap(id => [...sight.next.get(id)]));
     if (beside !== null) return beside;
-    const court = nearest(courts);
-    if (court !== null || home !== null) return court;
+    if (home !== null) return null;
     return nearest(doors.filter(door => door.isOuter && door.b === null).map(door => building.rooms[door.a].cell));
   }
   function keepFew(seen) {

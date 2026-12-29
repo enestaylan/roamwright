@@ -16,17 +16,21 @@
  * @module
  */
 
-import { clamp } from '../../math/numbers/scalar.js';
+import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { BODY_TERMINAL, GRAVITY } from '../physics/free-fall.js';
 import { resolveFlightCeiling, resolveFlightEnvelope } from '../solids/spaces.js';
 import { createWalkerDrop, fallingOn } from './walker-drop.js';
 
+const DRAWS = 4, // metres a second towards the middle of a door for each metre beside it, for a flyer who comes to it
+  INDOORS = 0.35; // metres a flyer keeps from walls within a building and in its doors
 const WALKER_DEPTH = 0.6; // how far within a solid, in clearances, a walker's eye is surely in it: a baked distance is coarse
 
 /**
  * A first-person controller for a createSpaces registry. Distances are metres,
  * speeds are metres per second, angles are radians, and update takes seconds.
  * Set input.right, forward and up to signed axes, and run, jump and fly to booleans.
+ * A space may tell by `quarters` (`motion/visitor/close-quarters.js`) where a flyer comes to a door or is within a building: there they fly slowly and
+ * close to the walls, are drawn to the middle of the door, and `player.close` says how much of that holds, 0 to 1.
  * After updating, call `applyCamera(camera)` to copy the eye position and view
  * angles to a Three.js camera with YXZ rotation order.
  * For a crawl-only cut set space.crawl to {eye, head, radius, step, walk, run}
@@ -97,7 +101,21 @@ export function createPlayer(spatial, options = {}) {
     start = {},
     onLand = null,
   } = options;
-  const player = { x: 0, y: eye, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: restingPitch, grounded: true, bob: 0, moved: 0, ...start };
+  const player = {
+    x: 0,
+    y: eye,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    yaw: 0,
+    pitch: restingPitch,
+    grounded: true,
+    bob: 0,
+    moved: 0,
+    close: 0,
+    ...start,
+  };
   const input = { right: 0, forward: 0, up: 0, run: false, jump: false, fly: false };
   const { collide, hit, overhead, solids } = spatial;
   const drop = createWalkerDrop({ eye, gravity, terminal, steepest: maxSlope });
@@ -160,13 +178,17 @@ export function createPlayer(spatial, options = {}) {
 
   function flyStep(space, deltaSeconds, mx, mz, sinYaw, cosYaw) {
     const env = resolveFlightEnvelope(space, flightDefaults, flightScratch);
-    const speed = input.run ? env.fastSpeed : env.speed;
+    // near a door they fly at, and within a building, they go as in a room
+    const near = space.quarters?.(player) ?? null,
+      drawn = near ? DRAWS * Math.min(1, Math.hypot(mx, mz)) : 0;
+    player.close = near?.share ?? 0;
+    const speed = lerp(input.run ? env.fastSpeed : env.speed, input.run ? flyRoomFast : flyRoom, player.close);
 
     const cosPitch = Math.cos(player.pitch),
       sinPitch = Math.sin(player.pitch);
-    const wantX = (-sinYaw * cosPitch * mz + cosYaw * mx) * speed,
-      wantZ = (-cosYaw * cosPitch * mz - sinYaw * mx) * speed,
-      wantY = (sinPitch * mz + input.up) * speed;
+    const wantX = (-sinYaw * cosPitch * mz + cosYaw * mx) * speed + (near ? near.dx * drawn : 0),
+      wantZ = (-cosYaw * cosPitch * mz - sinYaw * mx) * speed + (near ? near.dz * drawn : 0),
+      wantY = (sinPitch * mz + input.up) * speed + (near ? near.dy * drawn : 0);
     const ease = 1 - Math.exp(-deltaSeconds * flyEase);
     player.vx += (wantX - player.vx) * ease;
     player.vy += (wantY - player.vy) * ease;
@@ -182,6 +204,8 @@ export function createPlayer(spatial, options = {}) {
     player.z = clamp(player.z, env.cz - env.bz, env.cz + env.bz);
     if (solids) {
       sweeping.seconds = deltaSeconds;
+      sweeping.clearance = lerp(solidClearance, Math.min(solidClearance, INDOORS), player.close);
+      sweeping.close = Math.min(solidClose, sweeping.clearance);
       solids.sweep(player, from.x, from.y, from.z, sweeping);
     }
     const under = env.ground(player.x, player.z);
@@ -213,7 +237,7 @@ export function createPlayer(spatial, options = {}) {
   // Where the ground rises to meet a roof or a brow, it lifts a low flyer against the face: that step is not taken.
   function keepFromWedge() {
     const room = solids.distance(player.x, player.y, player.z);
-    if (room >= solidClose || room >= solids.distance(from.x, from.y, from.z)) return;
+    if (room >= sweeping.close || room >= solids.distance(from.x, from.y, from.z)) return;
     player.x = from.x;
     player.y = from.y;
     player.z = from.z;
@@ -236,6 +260,7 @@ export function createPlayer(spatial, options = {}) {
     const speed = input.run ? run : walk;
     if (flown) player.vy = Math.min(player.vy, jumpSpeed); // one who stops flying does not go on up as they flew
     flown = false;
+    player.close = 0;
     const wantX = (-sinYaw * mz + cosYaw * mx) * speed,
       wantZ = (-cosYaw * mz - sinYaw * mx) * speed;
     // nobody can walk on air: what way they have, they keep, save the haste of a flight

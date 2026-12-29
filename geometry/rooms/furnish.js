@@ -224,10 +224,11 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
   return joints;
 }
 
-// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, with the height of the board to write on, where it has one; and at one called `station` or `stations`
-// where they are at it who do not sit.
+// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, and on top of what is its `seat` and has no such joint, as a stool's; with
+// the height of the board to write on, where it has one; and at one called `station` or `stations` where they are at it who do not sit.
 function seatsOf(joints, thing) {
-  const parts = Object.values(joints).flat(),
+  const sat = [joints.seat ?? []].flat().map(part => (part.seat || part.seats ? part : { seat: part.top })),
+    parts = [...Object.entries(joints).flatMap(([name, part]) => (name === 'seat' ? [] : part)), ...sat],
     board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0;
   const noted = ({ at: { elements: e } }, more) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board, ...more }),
     stations = parts
@@ -235,12 +236,7 @@ function seatsOf(joints, thing) {
       .filter(station => station?.at)
       .map(station => noted(station, { isStation: true }));
   const seated = parts
-    // (a stool's or a chair's `seat` is a part by itself, a board on its legs)
-    .flatMap(part => [
-      part?.seat,
-      ...(Array.isArray(part?.seats) ? part.seats : []),
-      part === joints.seat && !part?.seat && part?.top?.wide < 0.8 && part.top,
-    ])
+    .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
     .filter(seat => seat?.at)
     .map(seat => noted(seat));
   return [...seated, ...stations];
@@ -260,12 +256,12 @@ function seatsOf(joints, thing) {
  *
  * @param {object} room The room, as `startRoom` gives it.
  * @param {({ thing: string, places?: (number[] | object)[] } & object)[]} rows Each names a thing and tells what `furnish` takes of it. With `places` one
- *   stands at each: `[x, z, yaw]`, or what is its own. `lights` is said to `aroundGlows` alone.
+ *   stands at each: `[x, z, yaw]`, or what is its own.
  * @param {(room: object, name: string, options: object) => any} [put=furnish] What sets one down: a room kit's `lamp`, for things that burn.
  * @returns {any[]} What `put` gives back for each, in their order.
  */
 export function furnishRows(room, rows, put = furnish) {
-  return rows.flatMap(({ thing, places = [{}], lights: _, ...told }) =>
+  return rows.flatMap(({ thing, places = [{}], ...told }) =>
     places.map(place => {
       const own = Array.isArray(place) ? { x: place[0], z: place[1], yaw: place[2] ?? told.yaw ?? 0 } : place;
       return put(room, thing, { ...told, ...own });

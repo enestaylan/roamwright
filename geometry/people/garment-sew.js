@@ -50,6 +50,7 @@ const FINE = NEAR_NET, // metres between the points of what is drawn near,
  * @property {number} [stands=0.045] - How far off the body it can hold what is worn over it, metres.
  * @property {number} [neat=0] - How evenly its edges run, as a hem sewn double does: how many times they are gone over (cloth-edges.js).
  * @property {{ knees?: number, between?: number }} [strides] - How its skirts go with the legs (garment-finish.js, gownBones).
+ * @property {number} [armhole=0.5] - Where its sleeves are sewn on: at how much of the arm's share, 0.5 at the joint and 0.8 two centimetres further out, on the shoulder's end.
  * @property {number} [folds=1] - How deep the folds it starts with are.
  * @property {function(number): number} [gathered] - How deep the folds run that it was sewn in, at a height: of what is thrown over someone.
  */

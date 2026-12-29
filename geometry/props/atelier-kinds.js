@@ -6,7 +6,7 @@
  * @module
  */
 import { plasterCast } from '../people/plaster-cast.js';
-import { armLamp, cuttingMat, lightTable, paintKit, pencilPot, planChest, toolBoard } from './atelier-parts.js';
+import { armLamp, cuttingSheet, lightTable, paintKit, pencilPot, planChest, toolBoard } from './atelier-parts.js';
 import { cardModel } from './card-models.js';
 import { plinth } from './exhibit-parts.js';
 import { noticeBoard } from './notice-parts.js';
@@ -32,7 +32,7 @@ export const ATELIER = {
     recipe: { board: { part: noticeBoard } },
   },
   planChest: { title: 'Chest of plan drawers', recipe: { chest: { part: planChest } } },
-  cuttingMat: { title: 'Cutting mat', bars: false, recipe: { mat: { part: cuttingMat } } },
+  cuttingMat: { title: 'Cutting mat', bars: false, recipe: { mat: { part: cuttingSheet } } },
   pencilPot: { title: 'Pot of pencils', bars: false, recipe: { pot: { part: pencilPot } } },
   brushPot: { title: 'Pot of brushes', bars: false, usual: { holds: 'brushes', count: 9, radius: 0.05, high: 0.12, pot: 0xc9ccd0 }, recipe: { pot: { part: pencilPot } } }, // prettier-ignore
   clayTools: {
@@ -87,6 +87,6 @@ export const ATELIER = {
   modelInMaking: {
     title: 'Model being made',
     bars: false,
-    recipe: { mat: { part: cuttingMat }, model: { part: cardModel, on: 'mat.top', wide: 0.42, deep: 0.3 } },
+    recipe: { mat: { part: cuttingSheet }, model: { part: cardModel, on: 'mat.top', wide: 0.42, deep: 0.3 } },
   },
 };

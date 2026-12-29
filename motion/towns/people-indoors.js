@@ -274,11 +274,11 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         [px, pz] = put(x, z);
       if (side) doors.push({ x: px, z: pz, yaw: yaw + building.turn, behind: -DOORWAY, busy: 2 });
     }
-    // (up from this storey, and down from it by the flight that comes up to it: at the same place, one way in)
-    for (const { room, above, mouth } of building.stairs) {
-      const own = rooms.find(({ id }) => id === room) ?? rooms.find(({ id }) => id === above);
-      if (!own) continue;
-      const
+    // by the stairs that go up from here, and on the topmost storey by those that end on it
+    const goesUp = building.stairs.some(({ storey: on }) => on === storey);
+    for (const { room, above, mouth, storey: on } of building.stairs) {
+      if (on !== (goesUp ? storey : storey - 1)) continue;
+      const own = rooms.find(({ id }) => id === (goesUp ? room : above)),
         [mx, mz] = Array.isArray(mouth) && typeof mouth[0] === 'number' ? mouth : middleOf((Array.isArray(mouth?.[0]) ? mouth : floorOf(own)[0]) ?? [[0, 0]]),
         [x, z] = put(mx, mz);
       if (!doors.some(door => Math.hypot(door.x - x, door.z - z) < 1)) doors.push({ x, z, busy: 1 });

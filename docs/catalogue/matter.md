@@ -467,16 +467,17 @@ near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes 
 `ringOfFloods` of `rendering/light/flood-light.js`. Floodlights: lamps at the foot of a tower, a wall or a monument that wash it from below by night, brightest low down and fading up its height. They light only what is made for them (`createCityMaterial(uniforms, { floods })`), throw no shadow and cost nothing by day. `sets them round a thing, {@link rowOfFloods` along one.
 
 ```js
-import { ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
+import { floodsRound, ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
 const round = ringOfFloods({ x: 0, y: 0, z: 0, away: 13, count: 6, up: 30 }); // a tower's, in warm white
 const wall = rowOfFloods({ from: [0, 0, 6], to: [40, 0, 6], count: 5, aim: [0, 9, -6], colour: 0xffb066 }); // along a city wall
+const skyline = floodsRound([{ x: 900, z: 400, size: 50, height: 40 }]); // each great thing of a far shore
 const bridge = rowOfFloods({ from: [0, 1, 0], to: [0, 1, 90], count: 4, aim: [8, 14, 0], colour: 0x6f8cff, strength: 3, spread: 0.9 }); // blue, on a pier
 const material = createCityMaterial(cityUniforms(), { floods: round });
 ```
 
-**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
+**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town of today on a hill lit by its street lamps
 
@@ -549,7 +550,7 @@ const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
 const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
 ```
 
-**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -653,7 +654,7 @@ const uniforms = cityUniforms(),
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uDamp`: how much its ground shows of a day's use when it has not rained, 0 to 1: patches hosed or spilt that have not dried, gum and stains; none unless set; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Broken stone at the foot of a cliff
 
@@ -837,7 +838,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -978,6 +979,20 @@ import { installLocalLightCulling } from 'roamwright/rendering/light/local-light
 
 installLocalLightCulling(); // once, before the first material is compiled
 ```
+
+## No more than sixty frames a second on a screen that shows more
+
+`createFrameCap` of `runtime/frames/frame-cap.js`. At most sixty frames a second, on every level of quality: a screen of 120 or 144 Hz costs no more than one of 60.
+
+```js
+import assert from 'node:assert/strict';
+import { createFrameCap } from 'roamwright/runtime/frames/frame-cap.js';
+
+const isDue = createFrameCap();
+assert.deepEqual([0, 8.3, 16.7, 25, 33.3].map(isDue), [true, false, true, false, true]); // a screen of 120 Hz
+```
+
+**Gives back:** Asked at each refresh with its time in milliseconds: whether a frame is drawn at this one.
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
@@ -1227,6 +1242,19 @@ paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it ou
 await personTexturesPainted();
 ```
 
+## The height one stands at on bridges, quays and stairs over the ground
+
+`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+
+const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+heightAt(1, -2); // 3
+```
+
 ## The heights of paths between counted flights of steps
 
 `gradeWays` of `geometry/ground/graded-ways.js`. The heights of a net of paths whose stairs are counted. A map of heights is smooth and knows no step; the steps on the ground do. So every flight takes exactly its steps, what is known to be level stays level, and the slopes between share out what is left of the fall.
@@ -1295,6 +1323,21 @@ import { KIT_KEYS, tagGround } from 'roamwright/geometry/builder/house-kit-palet
 tagGround(kit, 2.5); // its walls stand on ground 2.5 m high
 const colors = Object.fromEntries(KIT_KEYS.map(key => [key, key === 'roof' ? 0x8a4a34 : 0xcdbfa4])); // for a material each, sRGB hex
 ```
+
+## The largest picture a world draws, on a desk and on a phone
+
+`pictureLimit` of `runtime/device/picture-limits.js`. The largest picture that is ever drawn, on every level of quality: on a desk 3840 x 2160, on a phone 1920 x 1080. They are ceilings: a screen of fewer dots is drawn at its own. The most frames a second are in `frame-cap`.
+
+```js
+import assert from 'node:assert/strict';
+import { drawnRatio, pictureLimit } from 'roamwright/runtime/device/picture-limits.js';
+
+const limit = pictureLimit({ kind: 'desktop' });
+assert.equal(drawnRatio(3008, 1692, 2, limit) * 3008, 3840); // a screen of 6016 x 3384
+assert.equal(drawnRatio(1366, 768, 1, limit), 1);
+```
+
+**Gives back:** `width`, `height`.
 
 ## The layers of a rock, thick and thin, hard and soft
 
@@ -1519,7 +1562,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js), [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## Whether the page is on a phone, asked once
 

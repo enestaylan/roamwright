@@ -7,7 +7,7 @@
  * @module
  */
 
-import { mulberry32 } from '../../math/numbers/random.js';
+import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { STOP_FORM, stopPlaces } from '../../geometry/towns/street-stop.js';
 import { shareTalk } from '../people/crowd-talk.js';
@@ -37,12 +37,6 @@ const GO = 0, // along their way
   KERB = 1, // waits to cross
   STRIDE = 1.4, // metres, about
   REST = 2; // stands before a shop or over a telephone
-
-const drawn = (weights, chance) => {
-  const rows = Object.entries(weights);
-  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
-  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0])[0];
-};
 
 /**
  * One on foot.
@@ -370,7 +364,7 @@ export function createStreetWalkers({
   for (let i = 0; i < count; i++) {
     const leg = anyLeg(),
       side = random() < 0.5 ? 1 : -1,
-      habit = drawn(habits, random()),
+      habit = drawnOf(habits, random()),
       walker = walkerOf(i, habit, leg, side),
       begins = lerp(ways.stand(leg, 0), ways.stand(leg, 1), random()),
       to = random() < 0.5 ? 1 : 0,

@@ -1,7 +1,10 @@
 // People in lanes and squares without cars: they keep to the ways, go round what stands there, climb as the ground does and stop for a sight.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createOpenWalkers } from '../motion/towns/open-walkers.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { createFootLayer } from '../motion/towns/foot-net.js';
+import { OPEN_WALKING, createOpenWalkers } from '../motion/towns/open-walkers.js';
+import { footWay } from '../motion/towns/pavement-ways.js';
 
 const ways = [
     { line: [[-40, 0], [0, 0], [40, 0]], width: 5 }, // prettier-ignore
@@ -63,26 +66,51 @@ test('the same seed sets the same people on their ways', () => {
   assert.throws(() => createOpenWalkers({ ways: [], heightAt: () => 0, count: 1 }), /two points/);
 });
 
-test('who stays before a sight takes pictures in their own ways, some of the friends who stand before it', () => {
-  const { figures } = createOpenWalkers({
-      ways: [{ line: [[-60, 0], [60, 0]], width: 70 }], // prettier-ignore
-      sights: [{ x: 0, z: 0, up: 40, from: [8, 30], crowd: 160 }],
-      count: 0,
-      heightAt: () => 0,
-      talking: 0,
-      seed: 4,
-    }),
-    takers = figures.filter(({ role }) => role === 'snap'),
-    kneeling = takers.filter(({ manner }) => manner === 'knee'),
-    // those who look the other way than towards the sight
-    posing = figures.filter(({ role, ax, az, yaw }) => role === 'wait' && Math.sin(yaw) * -ax + Math.cos(yaw) * -az < 0);
-  assert.ok(takers.length > 60 && kneeling.length > 3 && kneeling.length < takers.length / 3, `${kneeling.length} of ${takers.length}`);
-  assert.ok(posing.length > 10, `${posing.length}`);
-  for (const one of posing) {
-    const near = takers.filter(({ ax, az }) => Math.hypot(ax - one.ax, az - one.az) < 3.4);
-    assert.ok(
-      near.some(({ ax, az }) => Math.sin(one.yaw) * (ax - one.ax) + Math.cos(one.yaw) * (az - one.az) > 1.8),
-      'they look at who takes the picture',
-    );
+const before = {
+  ways: [{ line: [[-60, 0], [60, 0]], width: 70 }], // prettier-ignore
+  sights: [{ x: 0, z: 0, up: 40, from: [8, 30], crowd: 160 }],
+  ...{ count: 0, talking: 0, seed: 4, heightAt: () => 0 },
+};
+
+test('who stays before a sight stands in parties of many kinds, not in rows that all face it', () => {
+  const { figures } = createOpenWalkers(before),
+    towards = figures.map(({ ax, az, yaw }) => (Math.sin(yaw) * -ax + Math.cos(yaw) * -az) / Math.hypot(ax, az)),
+    share = test => towards.filter(test).length / figures.length,
+    doing = role => figures.filter(one => one.role === role).length;
+  assert.ok(figures.length >= 160, `${figures.length}`);
+  assert.ok(share(cos => cos > 0.8) > 0.2 && share(cos => cos > 0.8) < 0.6, `${share(cos => cos > 0.8)} look at it`);
+  assert.ok(share(cos => cos < 0) > 0.25, `${share(cos => cos < 0)} have their backs to it`);
+  for (const role of ['snap', 'talk', 'wait', 'phone']) assert.ok(doing(role) > 5, `${doing(role)} ${role}`);
+  for (const [i, one] of figures.entries())
+    for (const other of figures.slice(i + 1)) assert.ok(Math.hypot(one.ax - other.ax, one.az - other.az) > 0.3, 'nobody stands in another');
+});
+
+test('those who stand look about, from the sight to a friend and down the street', () => {
+  const walkers = createOpenWalkers(before),
+    seen = walkers.figures.map(() => new Set());
+  for (let t = 0; t < 60; t += 0.5) {
+    walkers.update(0.5, t);
+    walkers.figures.forEach(({ gaze }, i) => seen[i].add(Math.round(gaze.yaw * 5)));
   }
+  assert.ok(seen.filter(looks => looks.size > 2).length > walkers.figures.length * 0.5);
+});
+
+test("how they stand is a world's own to say", () => {
+  const parties = [{ share: 1, many: [2, 3], stand: 'huddle', roles: { wait: 1 }, first: 'snap', manner: 'high' }],
+    { figures } = createOpenWalkers({ ...before, walking: { ...OPEN_WALKING, parties } });
+  assert.ok(figures.every(({ role, manner }) => (role === 'snap' ? manner === 'high' : role === 'wait')));
+  assert.throws(
+    () => createOpenWalkers({ ...before, walking: { ...OPEN_WALKING, parties: [{ ...parties[0], stand: 'heap' }] } }),
+    /abreast/,
+  );
+});
+
+test('a town full of things is walked round as few are, and set down in no time', () => {
+  const random = mulberry32(3),
+    crowd = Array.from({ length: 6000 }, () => ({ x: random() * 900 + 100, z: random() * 900 + 100, r: 0.6 })),
+    layer = createFootLayer({ heightAt: () => 0, blocks: [...crowd, { x: 0, z: 0, r: 1 }, { x: 1.2, z: 0, r: 0.5 }] }),
+    way = footWay();
+  layer.lay(way, { points: [[-10, 0], [10, 0]], length: 20, width: 5 }, 0, 1, 0); // prettier-ignore
+  assert.ok(way.x.every((x, i) => Math.hypot(x, way.z[i]) > 0.999 && Math.hypot(x - 1.2, way.z[i]) > 0.499));
+  assert.equal(way.x.at(-1), 10);
 });

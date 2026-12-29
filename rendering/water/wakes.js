@@ -21,14 +21,14 @@ import { standsInScene } from '../gpu/stands.js';
  * @param {number} [options.minSpeed=0.25] Metres a second under which a hull leaves none.
  * @param {number} [options.reach=450] Metres from the eye past which one is not drawn.
  * @param {number} [options.ease=4] How fast a wake follows a change of speed, a second.
- * @returns {object} `followWake(object, length, beam, velocity)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader
+ * @returns {object} `followWake(object, length, beam, velocity, beaten)` for each hull, `updateWakes(dt, eye)` once a frame, and the shader
  *   text and uniforms for the water's material.
  */
 export function createWakes({ slots = 6, minSpeed = 0.25, reach = 450, ease = 4 } = {}) {
   if (!Number.isInteger(slots) || slots < 1) throw new RangeError('Wake slot count must be a positive integer');
   const wakeUniforms = {
     uWake: { value: Array.from({ length: slots }, () => new THREE.Vector4()) }, // her middle x, z; her velocity x, z in m/s
-    uWakeS: { value: Array.from({ length: slots }, () => new THREE.Vector4()) }, // her length, beam in metres; 1 while in use
+    uWakeS: { value: Array.from({ length: slots }, () => new THREE.Vector4()) }, // her length, beam in metres; how white she beats it; 1 while in use
   };
   const hulls = []; // { obj, length, beam, x, z, vx, vz, known, d2 }
 
@@ -36,10 +36,12 @@ export function createWakes({ slots = 6, minSpeed = 0.25, reach = 450, ease = 4 
    * Track a hull centred on an object. Length and beam are in metres.
    * For scripted crossings pass a live world-space {vx,vz} in m/s. It keeps
    * the wake on a pause or seek without treating a change of space as motion.
+   * `beaten`, 0 to 1, is how white the water is beaten behind her: 0 under oars or sails, which leave a little lace, 1 by the screws of a
+   * ferry, whose white road lies on the water for lengths.
    * Call the returned function when removing the hull.
    */
-  function followWake(object, length, beam = length * 0.3, velocity = null) {
-    const hull = { obj: object, length, beam, velocity, x: 0, z: 0, vx: 0, vz: 0, known: false, d2: Infinity };
+  function followWake(object, length, beam = length * 0.3, velocity = null, beaten = 0) {
+    const hull = { obj: object, length, beam, velocity, beaten, x: 0, z: 0, vx: 0, vz: 0, known: false, d2: Infinity };
     hulls.push(hull);
     return () => {
       const i = hulls.indexOf(hull);
@@ -80,7 +82,7 @@ export function createWakes({ slots = 6, minSpeed = 0.25, reach = 450, ease = 4 
         continue;
       }
       at[slot].set(best.x, best.z, best.vx, best.vz);
-      size[slot].set(best.length, best.beam, 0, 1);
+      size[slot].set(best.length, best.beam, best.beaten, 1);
       best.d2 = Infinity; // taken
     }
   }
@@ -118,7 +120,10 @@ export function createWakes({ slots = 6, minSpeed = 0.25, reach = 450, ease = 4 
             float boils = mix(smoothstep(0.34, 0.72, seaNoise(vW.xz * 0.9 + uTime * 0.21) * 0.55 + seaNoise(vW.xz * 2.9 - uTime * 0.33) * 0.45), 0.5, smoothstep(0.12, 0.6, wakePx));
             float stern = churn * mix(0.4, 1.0, smoothstep(1.0, 5.0, speed)) * mix(boils * (0.6 + 0.4 * lace), lace * 0.8, smoothstep(0.0, L * 0.6, aft));
             float armFoam = envelope * exp(-back / L) * lace * 0.6;                    // the bow wave's white running out along the arms a little way
-            rapid = max(rapid, clamp(bowWave * (0.55 + 0.45 * lace) + stern + armFoam, 0.0, 1.0));
+            // screws beat air into it: a white road, torn at its edges, that turns milky and closes over a few lengths astern
+            float torn = mix(seaNoise(vW.xz * 0.45 - uTime * 0.12), 0.5, smoothstep(0.4, 2.0, wakePx)), road = off / (wide * (0.9 + 0.5 * torn));
+            float white_ = S.z * under * smoothstep(-L * 0.05, L * 0.04, astern) * exp(-road * road) * exp(-aft / (L * 2.4)) * mix(0.6 + 0.4 * boils, 0.35 + 0.5 * torn, smoothstep(0.0, L * 1.5, aft));
+            rapid = max(rapid, clamp(bowWave * (0.55 + 0.45 * lace) * (1.0 + 0.7 * S.z) + stern + armFoam + white_, 0.0, 1.0));
           }`;
   const WAKE_PARS = `/* glsl */
         uniform vec4 uWake[${slots}], uWakeS[${slots}];`;

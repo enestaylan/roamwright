@@ -5,7 +5,7 @@ import { HOUSES } from './data/houses.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
-  { name: 'statue', eye: [-28.4, 1.7, 13.2], look: [-30.6, 3.3, 28.3], hour: 9.5 },
+  { name: 'statue', eye: [-31.2, 1.5, 20.8], look: [-31.6, 1.9, 26.6], hour: 9.5, fly: true, begins: true },
   { name: 'terrace', eye: [-32.5, 1.7, 53.5], look: [-29, 2.6, 0], hour: 10.5 },
   { name: 'aerial', eye: [-145, 78, -133], look: [-41.5, 23, 90], hour: 10, fly: true },
   { name: 'fountain', eye: [-20.5, 1.7, 129], look: [-60, 3.5, 141], hour: 11 },
@@ -19,7 +19,7 @@ export const views = [
  * Places kept free for who stands there, by name: `x` and `z`, and the way they face, radians from south towards east. `statue-man` is on the flat of
  * the square, 2.6 m from the north-west corner of the plinth, with the statue at his shoulder; nobody walks nearer to him than `free` metres.
  */
-export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, yaw: Math.PI - 0.35, free: 0.7 } };
+export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, yaw: Math.PI - 0.95, free: 0.7 } };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;

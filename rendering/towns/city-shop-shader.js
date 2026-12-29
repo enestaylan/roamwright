@@ -1,6 +1,6 @@
 /**
  * What the shops of a town of today sell, as shader text: shelves of folded clothes, tins and cartons, books, bottles, crockery, bread,
- * flowers, shoes or lamps, a rail of clothes, crates of fruit, and the show in the window, all worked out by the pixel for rooms that
+ * flowers, shoes or lamps, a rail of clothes, instruments of music on a wall, crates of fruit, and the show in the window, all worked out by the pixel for rooms that
  * have no geometry (`city-glass.js`). Nothing bears a name.
  *
  * @level part
@@ -8,6 +8,7 @@
  */
 
 import { GOODS } from '../../geometry/towns/shop-trades.js';
+import { squareWares, wareRoom } from './city-shop-wares-shader.js';
 
 const trade = name => `trade == ${GOODS[name]}`;
 
@@ -16,7 +17,7 @@ const trade = name => `trade == ${GOODS[name]}`;
  * covers at `p`, metres from the middle of its foot, and its colour; `kin`, 0 to 1, is which of its kind it is. Lamps shine by
  * themselves, so theirs may be over 1.
  */
-const shopThings = /* glsl */ `
+const shopThings = /* glsl */ `${squareWares}
 float loaf(vec2 p, float kin, float px, out vec3 thing) {
   bool roll = kin > 0.62; vec2 half_ = roll ? vec2(0.05, 0.055) : vec2(0.105, 0.1 + 0.03 * kin); vec2 q = vec2(p.x, p.y + 0.012) / half_; float r = length(q);
   thing = mix(vec3(0.5, 0.27, 0.1), vec3(0.24, 0.1, 0.035), smoothstep(0.35, 1.0, r)) * (0.8 + 0.4 * fract(kin * 11.0)); thing *= 0.7 + 0.45 * clamp(q.y - 0.4 * q.x, 0.0, 1.0);
@@ -49,9 +50,31 @@ float tableLamp(vec2 p, float kin, float px, out vec3 thing) {
   float half_ = kin < 0.45 ? 0.02 + 0.04 * sin(clamp(p.y / foot, 0.0, 1.0) * 3.1416) : 0.007; half_ = max(half_, 0.05 * step(p.y, 0.014)); thing = shopHue(kin, 0.42) * (0.5 + 0.6 * sqrt(max(0.0, 1.0 - pow(p.x / half_, 2.0))));
   return shopStep(abs(p.x), half_, px);
 }
+// It hangs by its head: a guitar with a waist, a lute with a long neck and a body like half a pear, a guitar with horns, a drum with a skin.
+float instrument(vec2 p, float kin, float px, out vec3 thing) {
+  float x = abs(p.x), y = p.y, sort = kin < 0.4 ? 0.0 : kin < 0.68 ? 1.0 : kin < 0.88 ? 2.0 : 3.0, tone = fract(kin * 23.0), wide, body, edge;
+  if (sort > 2.5) { // a hoop, its skin and the screws round it
+    float r = length(vec2(p.x, y - 0.62)), rim = 0.15 + 0.05 * tone; thing = mix(vec3(0.72, 0.66, 0.54) * (1.0 - 0.25 * r / rim), vec3(0.34, 0.16, 0.06) * (0.7 + 0.6 * step(0.5, fract(atan(p.x, y - 0.62) * 1.91))), smoothstep(rim * 0.86, rim * 0.9, r)); return shopStep(r, rim, px);
+  }
+  float high = sort < 0.5 ? 0.5 : sort < 1.5 ? 0.42 : 0.4, t = clamp((y - 0.03) / high, 0.0, 1.0);
+  if (sort < 0.5) wide = max(max(0.19 * sqrt(max(0.0, 1.0 - pow((t - 0.33) / 0.34, 2.0))), 0.145 * sqrt(max(0.0, 1.0 - pow((t - 0.78) / 0.23, 2.0)))), 0.118 * step(abs(t - 0.56), 0.12));
+  else if (sort < 1.5) wide = 0.125 * pow(max(0.0, sin(3.1416 * pow(t, 0.72))), 0.7);
+  else wide = max(0.155 * sqrt(max(0.0, 1.0 - pow((t - 0.36) / 0.37, 2.0))), 0.135 * smoothstep(1.0, 0.62, t) * step(0.3, t)) - 0.075 * step(0.84, t) * step(x, 0.06);
+  body = shopStep(x, wide, px) * shopStep(0.03, y, px) * shopStep(y, 0.03 + high, px); edge = smoothstep(wide - 0.022, wide - 0.004, x);
+  vec3 wood = tone < 0.5 ? vec3(0.62, 0.38, 0.15) : tone < 0.75 ? vec3(0.4, 0.17, 0.05) : vec3(0.05, 0.04, 0.04), paint_ = tone < 0.3 ? vec3(0.5, 0.03, 0.03) : tone < 0.6 ? vec3(0.72, 0.7, 0.62) : tone < 0.8 ? vec3(0.04, 0.16, 0.3) : vec3(0.55, 0.3, 0.05);
+  thing = (sort > 1.5 ? paint_ : wood) * (0.75 + 0.5 * t); thing = mix(thing, sort < 0.5 ? vec3(0.13, 0.05, 0.02) : thing * 0.45, edge);
+  if (sort < 0.5) { thing = mix(thing, vec3(0.03, 0.02, 0.015), shopStep(length(vec2(p.x, y - 0.36)), 0.044, px)); thing = mix(thing, vec3(0.1, 0.05, 0.03), shopBox(vec2(p.x, y - 0.16), vec2(0.07, 0.011), px)); }
+  if (sort > 1.5) thing = mix(thing, vec3(0.03), shopBox(vec2(p.x, y - 0.2), vec2(0.04, 0.012), px) + shopBox(vec2(p.x, y - 0.29), vec2(0.04, 0.012), px));
+  // the neck with its frets, and the head with its pegs
+  float slim = sort < 0.5 ? 0.027 : sort < 1.5 ? 0.014 : 0.023, from = sort < 0.5 ? 0.42 : sort < 1.5 ? 0.3 : 0.32, neck = shopStep(x, slim, px) * shopStep(from, y, px) * shopStep(y, 0.9, px), head = shopStep(x, slim * 1.5, px) * shopStep(0.87, y, px) * shopStep(y, 1.0, px), pegs = shopStep(x, slim * 1.5 + 0.02, px) * step(0.89, y) * step(y, 0.99) * step(0.45, fract(y * 36.0));
+  if (pegs > 0.5) thing = vec3(0.6, 0.57, 0.5); if (head > 0.5) thing = wood * 0.5; if (neck > 0.5) thing = mix(vec3(0.07, 0.04, 0.025), vec3(0.5, 0.46, 0.38), step(0.86, fract(y * 27.0)) * (1.0 - smoothstep(0.003, 0.01, px)));
+  thing += 0.12 * (1.0 - smoothstep(0.002, 0.008, px)) * shopStep(x, slim * 0.6, px) * step(0.14, y) * step(0.5, fract(p.x / slim * 2.5)); // strings
+  return max(max(body, neck), max(head, pegs));
+}
 float shopThing(vec2 p, int trade, float kin, float px, out vec3 thing) {
   if (p.y < 0.0) { thing = vec3(0.0); return 0.0; }
-  return ${trade('bread')} ? loaf(p, kin, px, thing) : ${trade('flowers')} ? bouquet(p, kin, px, thing) : ${trade('shoes')} ? shoe(p, kin, px, thing) : tableLamp(p, kin, px, thing);
+  if (trade >= ${GOODS.gifts}) return squareWare(p, trade, kin, px, thing);
+  return ${trade('bread')} ? loaf(p, kin, px, thing) : ${trade('flowers')} ? bouquet(p, kin, px, thing) : ${trade('shoes')} ? shoe(p, kin, px, thing) : ${trade('instruments')} ? instrument(p, kin, px, thing) : tableLamp(p, kin, px, thing);
 }`;
 
 /**
@@ -70,7 +93,7 @@ vec3 shopHue(float own, float h) {
 }
 ${shopThings}
 vec3 shelves(vec2 m, int trade, float own, float px) {
-  float rise = ${trade('books')} || ${trade('shoes')} || ${trade('bread')} ? 0.33 : ${trade('crockery')} ? 0.42 : ${trade('flowers')} ? 0.5 : 0.4, bay = floor(m.x / 1.25), row = floor(m.y / rise), inBay = fract(m.x / 1.25) * 1.25;
+  float rise = ${trade('books')} || ${trade('shoes')} || ${trade('bread')} ? 0.33 : ${trade('crockery')} ? 0.42 : ${trade('flowers')} ? 0.5 : ${trade('instruments')} ? 1.12 : ${trade('scents')} || ${trade('meals')} ? 0.3 : 0.4, bay = floor(m.x / 1.25), row = floor(m.y / rise), inBay = fract(m.x / 1.25) * 1.25;
   float up = fract(m.y / rise) * rise, over = rise - up; vec3 back = vec3(0.2, 0.175, 0.15) * (0.35 + 0.65 * smoothstep(0.0, rise, up)), colour = back;
   float kept = 0.0, shine = 0.0;
   if (${trade('clothes')} && row >= 1.0 && row <= 4.0 && mod(bay, 2.0) < 0.5) {
@@ -90,7 +113,7 @@ vec3 shelves(vec2 m, int trade, float own, float px) {
     float band = shopBox(vec2(0.0, up - high * 0.72), vec2(1.0, 0.012 + 0.012 * h), px); colour = mix(back, mix(shopHue(own, h), vec3(0.7, 0.62, 0.4), band * step(0.5, h)) * mix(0.55 + 0.65 * sin(x * 3.1416), 0.95, smoothstep(0.006, 0.02, px)), kept);
   } else if (trade >= ${GOODS.bread}) {
     // single things a hand's breadth apart, a few places sold empty
-    float wide = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.225 : 0.115) : ${trade('flowers')} ? 0.2 : ${trade('shoes')} ? 0.31 : 0.31, id = floor(inBay / wide), one = paneHash(vec2(id + bay * 17.0, row + own * 23.0)); vec3 of;
+    float wide = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.225 : 0.115) : ${trade('flowers')} ? 0.2 : ${trade('instruments')} ? 0.41 : ${wareRoom}, id = floor(inBay / wide), one = paneHash(vec2(id + bay * 17.0, row + own * 23.0)); vec3 of;
     float kin = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.6 : 1.0) * (0.7 + 0.3 * paneHash(vec2(floor(id / 3.0) + bay, row))) : fract(one * 7.0);
     vec2 at = vec2((fract(inBay / wide) - 0.5) * wide, up - 0.024); kept = shopThing(at, trade, kin, px, of) * step(0.08, one);
     if (${trade('shoes')} && kept < 0.5) { vec3 other; float fellow = shopThing(at + vec2(0.035, -0.014), trade, kin, px, other) * step(0.08, one); of = mix(other * 0.6, of, kept); kept = max(kept, fellow); } // its fellow behind it
@@ -152,9 +175,14 @@ float show(vec2 at, int trade, float own, float px, out vec3 thing) {
       vec2 p = vec2((fract((x + 0.66 + 0.11 * float(tier)) / 0.22) - 0.5) * 0.22, y - foot); if (shopThing(p, trade, fract(kin * 5.0), px, thing) > 0.5) return 1.0; if (y < foot) { thing = vec3(0.13, 0.095, 0.06) * (0.6 + 0.5 * step(0.02, foot - y)); return 1.0; } }
     return 0.0;
   }
+  if (${trade('instruments')}) { // upright on their stands along a low step
+    float id = floor((x + 0.69) / 0.46), one = paneHash(vec2(id + slot * 3.0, own * 19.0)); vec2 p = vec2((fract((x + 0.69) / 0.46) - 0.5) * 0.46, y - 0.3); if (abs(x) > 0.69) return 0.0;
+    if (y < 0.3) { thing = vec3(0.2, 0.16, 0.12) * (0.6 + 0.4 * step(0.02, 0.3 - y)); return 1.0; }
+    return one < 0.12 ? 0.0 : shopThing(p, trade, fract(one * 9.0), px, thing);
+  }
   float steps_ = abs(x) < 0.3 ? 0.98 : 0.74, half_ = 0.62; vec3 cloth = mix(vec3(0.3, 0.27, 0.23), shopHue(own + 0.1, 0.45), 0.3);
   if (y < steps_) { there = shopStep(abs(x), half_, px); float fold = sin(x * 31.0 + slot) * sin(x * 13.0 + 2.0); thing = y > steps_ - 0.03 ? vec3(0.42, 0.38, 0.32) : cloth * (0.86 + 0.14 * fold * smoothstep(steps_, steps_ - 0.35, y)) * (0.5 + 0.5 * y / steps_); return there; }
-  float up = y - steps_, wide = ${trade('books')} ? 0.27 : ${trade('bottles')} ? 0.12 : ${trade('shoes')} || ${trade('lamps')} ? 0.31 : 0.24, id = floor((x + half_) / wide), one = paneHash(vec2(id, slot + own * 5.0)), u = (fract((x + half_) / wide) - 0.5) * wide; vec3 of = shopHue(own, one); if (abs(x) > half_ - 0.02) return 0.0;
+  float up = y - steps_, wide = ${trade('books')} ? 0.27 : ${trade('bottles')} ? 0.12 : trade >= ${GOODS.shoes} ? ${wareRoom} : 0.24, id = floor((x + half_) / wide), one = paneHash(vec2(id, slot + own * 5.0)), u = (fract((x + half_) / wide) - 0.5) * wide; vec3 of = shopHue(own, one); if (abs(x) > half_ - 0.02) return 0.0;
   if (trade >= ${GOODS.bread}) return shopThing(vec2(u, up), trade, one, px, thing);
   if (${trade('books')}) { // stood open to the street, their covers drawn on
     there = shopBox(vec2(u, up - 0.15), vec2(0.1, 0.15), px); thing = mix(of * 1.3, vec3(0.75, 0.7, 0.6), max(shopBox(vec2(u, up - 0.23), vec2(0.07, 0.014), px), shopStep(length(vec2(u, up - 0.12)), 0.04, px)));

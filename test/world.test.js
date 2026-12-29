@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { createWorldLand } from '../rendering/world/world-land.js';
 import { createWorld } from '../rendering/world/world.js';
 import { openTitle } from '../rendering/pages/open-title.js';
-import { BARE_PAGE, PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
+import { PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 import { fakePage } from '../tools/fake-page.mjs';
 import { contextOf, crowdsOf } from './world-around.js';
@@ -93,7 +93,7 @@ test('the title tells each step on its one bar and goes by itself once the first
     },
   });
   say();
-  assert.deepEqual(told, ['6 of 10 · Building the place', '7 of 11 · Raising the towers', '10 of 11 · Drawing the first picture']);
+  assert.deepEqual(told, ['6 of 10 · Building the place', '6 of 10 · Raising the towers', '9 of 10 · Drawing the first picture']);
   assert.equal(body.querySelectorAll('.ld-bar').length, 1, 'and nothing else tells of it');
   assert.match(world.title.element.textContent, /The valleyBy the water/);
   assert.equal(world.canvas.getAttribute('aria-label'), 'The valley', 'the world is not drawn on the title');
@@ -122,16 +122,25 @@ test('a world that goes on raising houses by its frames keeps its title until th
   const world = await createWorld({
     ...street,
     title: {},
-    build: ({ canvas }) => (canvas.dataset.settled = 'false'),
-    onFrame: (_, { canvas }) => drawn > 11 && (canvas.dataset.settled = 'true'),
+    build() {},
+    onFrame: (_, { tellRaised }) =>
+      tellRaised({ 'Raising the houses': Math.min(1, drawn / 6), 'Calling the people': Math.min(1, drawn / 12) }),
   });
-  run(9);
+  const bar = body.querySelector('.ld-bar'),
+    full = () => 100 * parseFloat(bar.querySelector('i').style.transform.match(/scaleX\((.+)\)/)[1]);
+  run(5);
+  await settled();
+  assert.match(bar.querySelector('span').textContent, /· Raising the houses$/);
+  const early = full();
+  run(4);
   await settled();
   assert.equal(world.title.isOpen(), true);
-  assert.match(body.querySelector('.ld-bar span').textContent, /· Raising what stands near$/);
+  assert.match(bar.querySelector('span').textContent, /· Calling the people$/, 'what comes next, in the same step');
+  assert.ok(full() > early && full() < 100, `${early} to ${full()}`);
   run(9);
   await settled();
   assert.equal(world.title.isOpen(), false);
+  assert.equal(full(), 100, 'the title goes with a full bar');
   assert.ok(world.took.settling >= 0);
 });
 
@@ -194,7 +203,7 @@ test('each part can be left out', async () => {
 });
 
 test('each part of the page and the visitor can be another', async () => {
-  for (const part of [...PAGE_PARTS, 'visitor', 'sound', 'trees']) {
+  for (const part of [...PAGE_PARTS.filter(name => name !== 'buttons'), 'visitor', 'sound', 'trees']) {
     let told = null;
     const mine = { mine: part, dispose() {} },
       world = await createWorld({ ...small, [part]: options => ((told = options), { ...mine, update() {} }) });
@@ -204,10 +213,12 @@ test('each part of the page and the visitor can be another', async () => {
   }
 });
 
-test('a page that is all picture: its views, its keys, its map, and what a thing in it is', async () => {
+test('a page with views: its keys, its keys, its map, and what a thing in it is', async () => {
   const world = await createWorld({
     ...small,
-    ...BARE_PAGE,
+    tells: true,
+    controls: false,
+    buttons: false,
     places: [{ name: 'The well', x: 0, z: 0, reach: 6, desc: 'Never dry.' }],
     views: [
       { name: 'well', eye: [0, 1.7, 14], look: [0, 0, 0] },
@@ -238,20 +249,55 @@ test('a page that is all picture: its views, its keys, its map, and what a thing
   world.dispose();
 });
 
-test('on a phone a page that is all picture tells what a finger does, and one with a panel of controls leaves it to that', async t => {
-  globalThis.matchMedia = query => ({ matches: /pointer: coarse/.test(query), addEventListener() {}, removeEventListener() {} });
+test('the edges of the view: the buttons of what a world has, the compass, the name of the place, and what each button does', async () => {
+  const world = await createWorld({
+      ...small,
+      sound: false,
+      bird: false, // whose own switch would stand in the settings
+      tells: true,
+      buttons: { without: ['metrics'], names: { map: 'The chart' }, buttons: [{ name: 'Rain', letter: 'R', press: () => pressed++ }] },
+    }),
+    { at } = world.page.edges,
+    ids = at('btns').children.map(({ id }) => id);
+  let pressed = 0;
+  assert.deepEqual(ids, ['b-map', 'b-search', 'b-fly', 'b-full', 'b-controls', 'b-own-1'], 'none for what there is not');
+  assert.match(at('b-map').getAttribute('title') ?? at('b-map').textContent, /The chart/);
+  at('b-own-1').tell('click');
+  assert.equal(pressed, 1);
+  at('b-map').tell('click');
+  assert.equal(world.map.isOpen(), true);
+  world.map.close();
+  at('b-fly').tell('click');
+  assert.equal(world.visitor.going(), 'fly');
+  assert.match(at('toast').textContent, /fly/i);
+  run(80);
+  assert.ok(at('compass-strip').childElementCount > 4, 'the points of the compass and the hill');
+  assert.match(
+    at('loc-at').textContent + at('loc-way').textContent,
+    /western hill/,
+    'where one stands, though the land has a name of its own',
+  );
+  assert.equal(at('debug').hidden, false, 'the numbers, at a desk');
+  assert.match(at('debug-t').textContent, /fps/i);
+  world.dispose();
+  await assert.rejects(createWorld({ ...small, buttons: { without: ['maps'] } }), /there is no button "maps"/);
+});
+
+test('on a phone the page turns on its side, the panel of controls tells what a finger does, and no key is told', async t => {
+  globalThis.matchMedia = query => ({
+    matches: /pointer: ?coarse|hover: none/.test(query),
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  Object.assign(globalThis, { innerWidth: 430, innerHeight: 932, screen: { width: 430, height: 932 } });
   t.after(() => delete globalThis.matchMedia);
-  const bare = await createWorld({ ...small, ...BARE_PAGE }),
-    told = bare.guide.element.textContent;
-  for (const line of [/Left thumb/, /Tap.*what a thing is/, /Small map/]) assert.match(told, line);
+  const world = await createWorld({ ...small, tells: true }),
+    told = world.controls.element.textContent;
+  for (const line of [/Thumb on the lower left/, /Tap.*what a thing is/]) assert.match(told, line);
   assert.doesNotMatch(told, /WASD/);
-  bare.dispose();
-  const still = await createWorld({ ...small, ...BARE_PAGE, map: false, tells: false });
-  assert.doesNotMatch(still.guide.element.textContent, /Tap|map/, 'only what there is');
-  still.dispose();
-  const whole = await createWorld(small);
-  assert.equal(whole.guide, null);
-  whole.dispose();
+  for (const name of ['touch', 'phone', 'turned']) assert.ok(body.classList.contains(name), name);
+  assert.equal(world.page.edges.at('debug').hidden, true, 'the numbers are asked for');
+  world.dispose();
 });
 
 test('a key of the world’s own is told and does what it says, and a repeat of it nothing', async () => {
@@ -491,7 +537,7 @@ test('a wrong option is told in one line, before anything is made', async () => 
   );
   await wrong(
     { roads: [{ name: 'Mill road', line, of: 'cobbles' }] },
-    /roads\[0\] \("Mill road"\): there is no field "of", only: line, name, width, surface/,
+    /roads\[0\] \("Mill road"\): there is no field "of", only: line, name, width, surface, riser/,
   );
   await wrong(
     { houses: [{ x: 0, z: 9, stories: 3 }] },
@@ -567,7 +613,7 @@ function fileOf(call, folders) {
     createSettings: 'runtime/pages/settings-panel',
     createControlsPanel: 'runtime/pages/key-guide',
     createKeyGuide: 'runtime/pages/key-guide',
-    createPageButtons: 'runtime/pages/page-buttons',
+    hudButtons: 'runtime/visitor/hud-buttons',
   };
   assert.ok(names[call], call);
   return names[call];

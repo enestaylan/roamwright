@@ -1,12 +1,11 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
 // `&hour=` is the hour of its day.
 import { createWorld } from 'roamwright';
-import { aroundGlows } from 'roamwright/geometry/premises/around-glows.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { peopleOf } from './life/people.js';
@@ -34,7 +33,7 @@ const asked = new URLSearchParams(location.search),
 let premises, ball;
 
 window.world = await createWorld({
-  ...BARE_PAGE,
+  tells: true,
   name: plan.name,
   views,
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
@@ -52,7 +51,7 @@ window.world = await createWorld({
     }),
   build(world) {
     premises = standWorldPremises(world, { plans: [plan] });
-    const glows = aroundGlows(plan);
+    const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
     ball = createGameBall(world.worldGroup, premises.kit.inside.cloth);
   },

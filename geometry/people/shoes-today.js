@@ -19,11 +19,24 @@ const HEEL = -0.082, // metres behind the leg's middle that a foot ends, and bef
 
 /**
  * The kinds of shoe, by name. `sole` how thick it is at the ball and `heel` at the heel, `top` how high the upper goes behind, `instep` over the
- * foot, `toe` how high its cap is, `broad` how many times a foot's breadth it is, `point` how pointed (2 round), `laced`, `shaft` how high a boot
- * goes. Metres.
+ * foot, `toe` how high its cap is, `broad` how many times a foot's breadth it is, `point` how pointed (2 round), `laced` whether laces are drawn on it, `laces` how
+ * many crossed ones lie over it as cords of their own (in `laceColour`, linear), `shaft` how high a boot goes. Metres.
  */
 export const SHOES_TODAY = Object.freeze({
   sneaker: { sole: 0.024, heel: 0.03, top: 0.088, instep: 0.088, toe: 0.05, broad: 1.06, point: 2.5, laced: 1, pale: true, cloth: 'linen' },
+  runner: {
+    sole: 0.02,
+    heel: 0.031,
+    top: 0.084,
+    instep: 0.093,
+    toe: 0.045,
+    broad: 0.98,
+    point: 2.25,
+    laced: 0,
+    laces: 5,
+    pale: true,
+    cloth: 'linen',
+  },
   oxford: { sole: 0.009, heel: 0.024, top: 0.078, instep: 0.08, toe: 0.043, broad: 0.98, point: 2, laced: 1, cloth: 'leather' },
   loafer: { sole: 0.009, heel: 0.018, top: 0.07, instep: 0.068, toe: 0.041, broad: 0.98, point: 2.1, laced: 0, cloth: 'leather' },
   boot: { sole: 0.016, heel: 0.03, top: 0.1, instep: 0.096, toe: 0.054, broad: 1.06, point: 2.5, laced: 1, shaft: 0.165, cloth: 'leather' },
@@ -38,6 +51,36 @@ function halves(t) {
 }
 // How much of its breadth is left near either end, which are round.
 const ends = (t, point) => Math.min(1 - clamp(1 - t / 0.16, 0, 1) ** 2.4, 1 - clamp((t - 0.76) / 0.24, 0, 1) ** point) ** (1 / point);
+
+const LACE = { from: 0.4, to: 0.66, reach: 0.62, half: 0.0021, high: 0.0024, across: 10, colour: [0.05, 0.05, 0.055] }; // between which shares of a foot's length
+//   the laces run, how far to either side of the instep's middle (radians), half a cord's breadth and how far it stands out (metres), the pieces one is drawn in
+
+// Lays crossed laces over an upper: each runs from an eyelet of the one side to the next one up of the other, and a pair of them crosses on the tongue.
+function laceUp({ body, build, follows, tag }, upperAt, { laces, laceColour = LACE.colour }) {
+  const step = (LACE.to - LACE.from) / laces;
+  for (let n = 0; n < laces; n++)
+    for (const way of [-1, 1]) {
+      const rows = Array.from({ length: LACE.across + 1 }, (_, i) => {
+        const v = i / LACE.across,
+          t = LACE.to - (n + v * 0.9) * step,
+          a = Math.PI / 2 + way * lerp(-LACE.reach, LACE.reach, v),
+          lifted = Math.sin(Math.PI * v) ** 0.5 * LACE.high + (way > 0 ? 0.0009 : 0);
+        return [-1, -0.5, 0.5, 1].map(k => {
+          const [x, y, z] = upperAt(t, a);
+          return [x, y + (Math.abs(k) < 1 ? lifted : -0.0008), z + k * LACE.half * 1.25];
+        });
+      });
+      if (way < 0) rows.reverse();
+      addSheet(body, build, {
+        rows,
+        follows,
+        colour: () => laceColour,
+        tag,
+        lines: () => [FREE, FREE, FREE, FREE],
+        cut: [0, PART.shoe, 0, 0],
+      });
+    }
+}
 
 /**
  * Puts a pair of shoes on someone.
@@ -68,22 +111,19 @@ export function addShoes({ body, build, clothing, far, colour }) {
           over = lerp(back, kind.instep, sstep(0.2, 0.42, t));
         return lerp(over, kind.toe, sstep(0.42, 0.8, t)) * Math.max(0.06, 1 - clamp((t - 0.84) / 0.16, 0, 1) ** 2.6) + ground(t) - 0.02;
       };
-    const rows = [];
-    for (let i = 0; i <= long; i++) {
-      // closer together toward the ends, where it is round
-      const t = 0.5 + 0.5 * Math.cos((Math.PI * i) / long),
-        low = ground(t) - 0.002,
+    // a place of the upper: along the foot, and round it from the one side over the instep to the other
+    const upperAt = (t, a) => {
+      const low = ground(t) - 0.002,
         up = Math.max(0.004, high(t) - low),
-        row = [];
-      for (let j = 0; j <= round; j++) {
-        const a = (Math.PI * j) / round,
-          c = Math.cos(a),
-          s = Math.sin(a),
-          square = lerp(0.8, 0.62, sstep(0.75, 0.4, t));
-        row.push([middle(t) + Math.sign(c) * Math.abs(c) ** square * half(t, c), low + up * Math.max(0, s) ** 0.86, place(t)]);
-      }
-      rows.push(row);
-    }
+        [c, s] = [Math.cos(a), Math.sin(a)],
+        square = lerp(0.8, 0.62, sstep(0.75, 0.4, t));
+      return [middle(t) + Math.sign(c) * Math.abs(c) ** square * half(t, c), low + up * Math.max(0, s) ** 0.86, place(t)];
+    };
+    const rows = [];
+    // closer together toward the ends, where it is round
+    for (let i = 0; i <= long; i++)
+      rows.push(Array.from({ length: round + 1 }, (_, j) => upperAt(0.5 + 0.5 * Math.cos((Math.PI * i) / long), (Math.PI * j) / round)));
+    if (kind.laces && !far) laceUp({ body, build, follows, tag }, upperAt, kind);
     addSheet(body, build, {
       rows,
       follows,

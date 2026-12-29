@@ -107,7 +107,7 @@ export const screenTable = definePart(
   },
   (into, own) => {
     const { wide, deep, high, open, metal, board, ink, tubs, mesh, seed, detail } = own,
-      [w, d] = [wide * 0.66, deep * 0.82],
+      [broad, long] = [wide * 0.66, deep * 0.82],
       left = -wide * 0.1,
       frameAt = standAt(own, [left, high + 0.012, -deep * 0.42]);
     within(into, 'iron', own, builder => {
@@ -136,16 +136,16 @@ export const screenTable = definePart(
     const inFrame = { ...own, at: frameAt.at };
     within(into, 'wood', inFrame, builder => {
       const { plate } = metalBench(builder, own, 0xb68f5e);
-      for (const s of [-1, 1]) plate([(s * w) / 2, 0.02, 0], [(s * w) / 2, 0.02, d], 0.035, 0.035);
-      for (const z of [0, d]) plate([-w / 2, 0.02, z], [w / 2, 0.02, z], 0.035, 0.035);
+      for (const s of [-1, 1]) plate([(s * broad) / 2, 0.02, 0], [(s * broad) / 2, 0.02, long], 0.035, 0.035);
+      for (const z of [0, long]) plate([-broad / 2, 0.02, z], [broad / 2, 0.02, z], 0.035, 0.035);
     });
     within(into, 'cloth', inFrame, builder => {
-      builder.box(0, 0.004, d / 2, w - 0.03, 0.001, d - 0.03, C(mesh));
+      builder.box(0, 0.004, long / 2, broad - 0.03, 0.001, long - 0.03, C(mesh));
       const random = mulberry32(seed * 3 + 1);
-      for (let i = 0; i < 5; i++) builder.box((random() - 0.5) * w * 0.5, 0.0052, d * (0.25 + 0.5 * random()), w * (0.1 + 0.3 * random()), 0.0008, d * (0.04 + 0.2 * random()), C(ink), random()); // prettier-ignore
-      builder.box(0, 0.0055, d * 0.9, w * 0.74, 0.002, 0.05, C(ink)); // what is left of the ink at its end
+      for (let i = 0; i < 5; i++) builder.box((random() - 0.5) * broad * 0.5, 0.0052, long * (0.25 + 0.5 * random()), broad * (0.1 + 0.3 * random()), 0.0008, long * (0.04 + 0.2 * random()), C(ink), random()); // prettier-ignore
+      builder.box(0, 0.0055, long * 0.9, broad * 0.74, 0.002, 0.05, C(ink)); // what is left of the ink at its end
     });
-    drawnSheet(into, { wide: w * 0.7, high: d * 0.66, shows: 'fields', lies: true, seed, detail, bone: own.bone, at: standAt(own, [left, high + 0.001, 0.02]).at }); // prettier-ignore
+    drawnSheet(into, { wide: broad * 0.7, high: long * 0.66, shows: 'fields', lies: true, seed, detail, bone: own.bone, at: standAt(own, [left, high + 0.001, 0.02]).at }); // prettier-ignore
     within(into, 'clay', own, builder => {
       tubs.forEach((tub, i) => {
         const [x, z] = [wide * 0.41, -deep * 0.34 + i * 0.15],
@@ -154,7 +154,7 @@ export const screenTable = definePart(
         turnedAt(builder, [x, high + 0.088, z], [[radius * 0.91, 0], [radius * 0.4, 0.004], [0, 0.002]], { sides: sidesFor(radius, detail) }, C(tub)); // prettier-ignore
       });
     });
-    within(into, 'wood', own, builder => builder.box(left + w * 0.05, high, deep * 0.44, w * 0.7, 0.05, 0.022, C(0xc39a63), 0.06));
+    within(into, 'wood', own, builder => builder.box(left + broad * 0.05, high, deep * 0.44, broad * 0.7, 0.05, 0.022, C(0xc39a63), 0.06));
     return {
       top: standAt(own, [0, high, 0], wide, deep),
       station: standAt(own, [0, 0, deep / 2 + 0.28], undefined, undefined, { turn: Math.PI }),
@@ -294,20 +294,20 @@ export const laserCutter = definePart(
       if (detail < 2)
         for (let i = 0; i < 9; i++) {
           // what has been cut out, its edge burnt
-          const [x, z, a, b] = [
+          const [x, z, cutWide, cutLong] = [
             -0.14 + (random() - 0.5) * w * 0.8,
             0.02 + (random() - 0.5) * d * 0.78,
             0.03 + 0.08 * random(),
             0.03 + 0.06 * random(),
           ];
-          builder.box(x, bed + 0.004, z, a + 0.004, 0.0004, b + 0.004, C(0x3a2416));
+          builder.box(x, bed + 0.004, z, cutWide + 0.004, 0.0004, cutLong + 0.004, C(0x3a2416));
           builder.box(
             x,
             bed + 0.0044,
             z,
-            a,
+            cutWide,
             0.0004,
-            b,
+            cutLong,
             C(sheet).map(v => v * 1.08),
           );
         }

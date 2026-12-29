@@ -7,7 +7,7 @@ import { cycleFrame, spokedWheel } from '../geometry/vehicles/bicycle.js';
 import { cargoBox } from '../geometry/vehicles/vehicle-bodywork.js';
 import { lampInsides, lineSign, mirrors, plates, trimmings } from '../geometry/vehicles/vehicle-fittings.js';
 import { busRoom, carSeats, doorCards } from '../geometry/vehicles/vehicle-inside.js';
-import { VEHICLE_LEVELS, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.js';
+import { VEHICLE_FACE, VEHICLE_LEVELS, VehicleMesh } from '../geometry/vehicles/vehicle-mesh.js';
 import { plainBody } from '../geometry/vehicles/vehicle-plain-body.js';
 import { chassis, roadWheel } from '../geometry/vehicles/vehicle-running.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
@@ -78,6 +78,26 @@ test('a part that has its place by itself is had alone, and one that needs anoth
     for (const level of levels) part(into(level), {});
   for (const part of [mirrors, plates, lineSign, lampInsides, trimmings, doorCards, cycleFrame])
     assert.throws(() => part(into(0), {}), /stands? on|line the/);
+});
+
+test("a box can bear its firm's paint, on its skin and never through it", () => {
+  const box = { long: 5, wide: 2.4, low: 1, high: 3.2 },
+    paintOf = (livery, level) => {
+      const mesh = new VehicleMesh();
+      cargoBox({ mesh, glass: new VehicleMesh(), level }, { ...box, livery });
+      return Array.from(mesh.face, (face, i) => (face === VEHICLE_FACE.paint ? mesh.position.slice(i * 3, i * 3 + 3) : null)).filter(
+        Boolean,
+      );
+    };
+  for (const level of levels) {
+    const [bare, painted] = [paintOf(false, level), paintOf(true, level)];
+    if (level === 4) assert.equal(painted.length, bare.length, 'none from afar');
+    else assert.ok(painted.length > bare.length + 40);
+    for (const [x, y, z] of painted.slice(bare.length)) {
+      assert.ok(y > box.low && y < box.high);
+      assert.ok(Math.abs(Math.abs(x) - box.wide / 2) < 0.02 || Math.abs(z + box.long) < 0.02, `${x} ${y} ${z}`);
+    }
+  }
 });
 
 test('a plain body takes any measures: a cab, a minibus and a craft without wheels', () => {

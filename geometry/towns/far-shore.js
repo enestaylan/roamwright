@@ -33,6 +33,7 @@
 
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
+import { clamp } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { CityFaces, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
@@ -48,6 +49,7 @@ const LAMPLIGHT = [
 ];
 const WALLS = [0xd8cdb8, 0xc8b89a, 0xcfc8ba, 0xb8a68c, 0xd9c6a8, 0xb9b4a8, 0xc6a78c, 0xe0dacb];
 const TILES = [0x9c5f48, 0x8d5442, 0xa56b52, 0x7f4f40, 0x94705c];
+const QUARTER = 75; // metres over which one quarter of a town of roofs goes over into the next
 const GREYS = [0x8f8b84, 0x9c978d, 0x7f7c77];
 
 /**
@@ -77,6 +79,10 @@ const GREYS = [0x8f8b84, 0x9c978d, 0x7f7c77];
  * @property {number[][]} [line] `wall`: where it runs, `[x, z]`. @property {number} [thick] `wall`: metres.
  * @property {number} [gardens] `roofs`: the share of the ground that lies open among them, in patches of some sixty metres; none if not given.
  * @property {number} [tiled] `roofs`: the share of them with a tiled roof; the others are flat.
+ * @property {number} [uneven] `roofs`: how far one quarter of them differs from the next, 0 to 1: in height, in breadth, in the colours of its roofs and walls
+ *   and in how close they stand; all alike if not given.
+ * @property {{ share: number, heights: number[], walls?: number[], tiles?: number[] }} [tall] `roofs`: the houses that stand over the others, one here and
+ *   one there: their share, 0 to 1, their heights in metres and their own colours.
  * @property {number} [windows] `roofs`: the share of their windows that is drawn: fewer do for what is farther.
  */
 
@@ -398,10 +404,13 @@ function smallHouse(faces, { wide, deep, high, tiled, windows, walls, tiles, ran
 
 function roofs(
   faces,
-  { outline, heights = [8, 16], every = 15, tiled = 0.6, windows = 0.6, walls = WALLS, tiles = TILES, gardens = 0 },
+  { outline, heights = [8, 16], every = 15, tiled = 0.6, windows = 0.6, walls = WALLS, tiles = TILES, gardens = 0, uneven = 0, tall },
   { heightAt, random, taken },
 ) {
   const { vnoise } = createNoise(Math.floor(random() * 1e6)),
+    // how a quarter differs from its neighbours, -1 to 1, by what is asked of it
+    quarter = (x, z, what) => clamp((vnoise(x / QUARTER + what * 31, z / QUARTER - what * 17) - 0.5) * 3, -1, 1) * uneven,
+    ofQuarter = (list, x, z, what) => [list[Math.floor(clamp((quarter(x, z, what) + 1) / 2, 0, 0.999) * list.length)]],
     isGarden = (x, z) => gardens > 0 && vnoise(x / 60, z / 60) * 0.7 + vnoise(x / 23, z / 23) * 0.3 < 0.2 + gardens * 0.6;
   const xs = outline.map(([x]) => x),
     zs = outline.map(([, z]) => z);
@@ -414,7 +423,24 @@ function roofs(
       const [fallX, fallZ] = [heightAt(x - 12, z) - heightAt(x + 12, z), heightAt(x, z - 12) - heightAt(x, z + 12)],
         turn = Math.hypot(fallX, fallZ) > 0.6 ? Math.atan2(fallX, fallZ) : Math.floor(x / 130) + Math.floor(z / 130) * 0.7;
       faces.place(frameOf({ x, z, turn }, heightAt(x, z)), { gap: every * 0.8, rise: heights[1] * 0.4 });
-      smallHouse(faces, { wide, deep, high: heights[0] + (heights[1] - heights[0]) * share * share, tiled, windows, walls, tiles, random });
+      const isTall = tall && random() < tall.share,
+        [least, most] = isTall ? tall.heights : heights,
+        size = 1 + 0.22 * quarter(x, z, 1),
+        house = {
+          ...{
+            wide: wide * size,
+            deep: deep * size,
+            high: (least + (most - least) * share * share) * (isTall ? 1 : 1 + 0.35 * quarter(x, z, 2)),
+          },
+          ...{ tiled, windows, walls, tiles, random },
+        };
+      if (isTall) Object.assign(house, { walls: tall.walls ?? walls, tiles: tall.tiles ?? tiles });
+      else if (uneven) {
+        if (random() < 0.4 * -quarter(x, z, 3)) continue; // houses stand far apart there
+        if (random() < uneven) house.tiles = ofQuarter(tiles, x, z, 4);
+        if (random() < uneven) house.walls = ofQuarter(walls, x, z, 5);
+      }
+      smallHouse(faces, house);
     }
 }
 
@@ -457,6 +483,21 @@ export function buildFarShore({ things, heightAt = () => 0, clear = [], from = {
     else throw new RangeError(`Unknown far thing "${kind}". Expected one of: domes, tower, arches, roofs, wall, cells`);
   });
   return faces.parts();
+}
+
+/**
+ * Domes over the plan of a building as a map gives it: they stand on its middle and fill its narrower side.
+ *
+ * @param {number[][]} outline The corners of its plan in order, `[x, z]`, metres.
+ * @param {Partial<FarThing> & { share?: number }} [form] What else is told of it; `share` (0.95) is its height as a share of its side.
+ * @returns {FarThing}
+ */
+export function domesOver(outline, { share = 0.95, least = 9, ...form } = {}) {
+  const [[x0, z0], [x1, z1]] = outline,
+    [x, z] = [0, 1].map(axis => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length),
+    offSide = ([ax, az], [bx, bz]) => Math.abs((bx - ax) * (z - az) - (bz - az) * (x - ax)) / Math.hypot(bx - ax, bz - az),
+    size = Math.max(least, 2 * Math.min(...outline.map((point, i) => offSide(point, outline[(i + 1) % outline.length]))));
+  return { kind: 'domes', x, z, size, height: size * share, halves: 0, turn: Math.atan2(-(z1 - z0), x1 - x0), ...form };
 }
 
 /**
