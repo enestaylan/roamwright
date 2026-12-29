@@ -36,8 +36,8 @@ export const isBeyond = point => isOut(point);
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [...patches, ...cityAreas()];
 
-/** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
 let around = null;
+/** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
 export const treesAround = () => (around ??= standAround());
 function standAround() {
   const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)].map(points => ({

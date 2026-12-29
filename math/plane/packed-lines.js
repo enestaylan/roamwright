@@ -25,13 +25,14 @@ function writeNumber(value) {
 }
 
 /**
- * @param {number[][][]} lines Lines of points, all of as many numbers.
+ * @param {number[][][]} lines Nonempty lines of points, all of as many numbers.
  * @param {number} [step=0.001] What the numbers are rounded to, metres.
  * @returns {string} The lines one after another, a space between them.
  */
 export const packLines = (lines, step = 0.001) =>
   lines
     .map(line => {
+      if (!line.length) throw new RangeError('A packed line needs a point');
       let last = line[0].map(() => 0);
       return line
         .map(point => {
@@ -49,7 +50,8 @@ export const packLines = (lines, step = 0.001) =>
  * @returns {number[][][]}
  */
 export function readPackedLines(text, axes = 2, step = 0.001) {
-  const each = Math.round(1 / step); // a whole number divided by this is the nearest there is to what was meant
+  if (!text) return [];
+  const each = 1 / step; // a whole number divided by this is the nearest there is to what was meant
   return text.split(' ').map(row => {
     const last = new Array(axes).fill(0),
       line = [];

@@ -35,6 +35,16 @@ function kinks(line, closed) {
   });
 }
 
+test('the first 48 ground tiles stay within the opening geometry budget', () => {
+  // The measured opening used 117,216 faces around the square. Count faces rather than time a busy machine.
+  const tiles = 48,
+    budget = 120000;
+  assert.ok(land.first >= tiles);
+  let faces = 0;
+  for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;
+  assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
+});
+
 test('every road and every kerb runs round its bends', () => {
   assert.deepEqual(
     ROUND_ROADS.flatMap(({ line }) => kinks(line, false)),
