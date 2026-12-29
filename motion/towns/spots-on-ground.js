@@ -72,7 +72,7 @@ export function spotOnGround(spot, rest, { heightAt, isFree = () => true }) {
     const isLevel = clear([[0, 0], [0.2, 0], [-0.2, 0]]) && planeUnder(heightAt, spot, [-0.15, 0.15], 0.15).off < STEPS; // prettier-ignore
     return isLevel ? spot : null;
   }
-  if (spot.table) return spot;
+  if (spot.table || spot.footAhead) return spot;
   const isLying = rest === 'lie' || rest === 'prone';
   if (!isSeat(rest) && spot.y === undefined) {
     // on the ground itself: they lie as it does

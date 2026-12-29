@@ -38,15 +38,17 @@ export function ownNumber(nth, covers, random) {
 
 /**
  * @param {object} o
- * @param {number} o.count How many people.
+ * @param {number} [o.count] How many people, unless the visits give the number.
  * @param {{ x: number, z: number }} o.from Where they stand until they are placed.
  * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
  * @param {() => number} o.random
+ * @param {object[]} [o.visits] For short trips out and back, one party per stay, one to three people as its spots allow.
  * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, figures = [] }) {
-  const parties = [],
+export function partiesOf({ count, from, manners, random, visits, figures = [] }) {
+  const total = visits ? visits.reduce((sum, stay) => sum + stay.spots.length, 0) : count,
+    parties = [],
     carriedBy = chance => {
       let left = chance;
       return Object.entries(manners.carries).find(([, share]) => (left -= share) < 0)?.[0] ?? '';
@@ -54,7 +56,7 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
   let made = 0;
   function join(party, first, covers) {
     const isSettler = party.settles,
-      isPhoning = !isSettler && party.size === 1 && random() < manners.phones;
+      isPhoning = visits?.[parties.length].rest === 'phone' || (!isSettler && party.size === 1 && random() < manners.phones);
     const row = {
         ...{ ax: from.x, az: from.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
         ...{
@@ -71,10 +73,10 @@ export function partiesOf({ count, from, manners, random, figures = [] }) {
       ...{ setsDown: random() < manners.bags, carries: isPhoning ? '' : carriedBy(random()), spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }
-  for (let left = count; left > 0; ) {
+  for (let left = total; left > 0; ) {
     const [alone, two] = manners.together,
       chance = random(),
-      size = Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
+      size = visits ? visits[parties.length].spots.length : Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
       first = Math.floor(random() * (WAYS - 2)),
       covers = [],
       party = {

@@ -588,6 +588,8 @@ const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow
 const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
 ```
 
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## Arrays that never stand twice in memory
 
 `roomier` of `math/numbers/array-room.js`. Typed arrays that grow and end without waiting for the collector. An array that outgrew its room, or whose work is over, stays in memory until the browser next collects, and a browser counts such arrays late: a builder that doubles its room holds two and three times what it needs, and a phone ends a page for it. These hand the memory back at once.
@@ -1626,7 +1628,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js), [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## Whether the page is on a phone, asked once
 

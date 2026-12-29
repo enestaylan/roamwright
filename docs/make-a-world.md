@@ -309,6 +309,21 @@ const people = {
 
 **On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
 
+**Groups outside a door.** Give `doorGroups` the outer doors of neighbouring buildings together so that the people at one keep the next approach clear too. It returns one set of `createPlacePeople` options for each entrance with room. Use `canStay` to leave roads clear, `blocks` for pillars and trees, and `seats` for spare places on steps or low walls. The groups leave and return through their own door. For a layout of your own, use `roundTrips: true` with a single door and one to three spots per stay. As the share out rises, the stays fill in order. `layPlaces` gives the connected ways and destinations separately.
+
+```js
+import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const entrances = doorGroups({
+  doors: [{ x: 0, z: 0, nx: 0, nz: 1, groups: 3 }],
+  heightAt: () => 0,
+  canStay: (x, z) => z < 7,
+  hours: [[7, 0], [9, 1], [17, 1], [20, 0]],
+});
+const visitors = entrances.map(group => createPlacePeople({ ...group, hour: 10 }));
+```
+
 **What is worn where.** Looks are drawn by chance, by how often each is met. A mover may name those that are not worn there (`without: ['summer dress']`), and `createPlacePeople` those that a few of its people have (`wears: ['gown', 'gown']`, one each, in other company each), so that what is rare in a town is met a known number of times and in known places.
 
 **Nobody before the eye as it opens.** The ground before a world's opening view is kept free of people for the first half minute: six metres about the eye, and between it and what it looks at. Whoever walks goes round it, on the side that is open, or waits before it; nobody stays, comes out or keeps a post in it. It is so in every world without a word, unless its eye stands high over people's heads. A view says what is unlike the usual by its `free`: `{ name: 'square', eye, look, free: { near: 4, wide: 6, seconds: 20 } }`, `wide` being metres across where it looks, and `{ seconds: 0 }` that nothing is kept. Movers of your own are given it as `free` (`keptBefore`, motion/towns/kept-free.js), and `createPlacePeople`, `createPosts` and the walkers of streets take it.

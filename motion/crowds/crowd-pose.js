@@ -338,6 +338,7 @@ export function createCrowdPoser({
     }
     if (isResting) {
       _rest.perch = (member.perch ?? 0) / scale;
+      _rest.footAhead = (member.footAhead ?? 0) / scale;
       _rest.table = member.table > 0;
       _rest.skirt = variant.look?.skirt > 0;
       _rest.at = member.at;

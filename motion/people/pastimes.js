@@ -71,7 +71,8 @@ function madeOf(body, name) {
 }
 // Each way, and each height of a step under it, has rows of its own.
 const PERCHES = 40, // to a metre
-  keyOf = (at, { table = false, perch = 0 }) => at * 200 + Math.min(99, Math.round(perch * PERCHES)) * 2 + (table ? 1 : 0);
+  keyOf = (at, { table = false, perch = 0, footAhead = 0 }) =>
+    ((at * 256 + clamp(Math.round(perch * PERCHES), -128, 127)) * 128 + clamp(Math.round(footAhead * 100), 0, 127)) * 2 + (table ? 1 : 0);
 
 // Where the hips' bone of one who rests so is, how far it leans and how far the chest does over it. Whoever stands is as the skeleton is.
 function rootOf({ rig, size }, way) {
@@ -249,9 +250,9 @@ function setArm({ side, upper, fore, hand }, row, share, sway = 0) {
 }
 
 // The legs of a way of resting, by the body's own lengths, their feet `perch` metres lower than where one sits.
-function legsOf(body, rest, n, { perch = 0 }) {
+function legsOf(body, rest, n, { perch = 0, footAhead = 0 }) {
   const known = madeOf(body, rest),
-    key = keyOf(n, { perch });
+    key = keyOf(n, { perch, footAhead });
   if (known.has(key)) return known.get(key);
   const { hips, lean, legs } = REST_WAYS[rest][n],
     { hipHeight, thigh, shin } = body.rig,
@@ -261,7 +262,8 @@ function legsOf(body, rest, n, { perch = 0 }) {
     posed = body.legs.map(({ side, at }, i) => {
       const { ankle, knee, foot } = legs[i],
         [out, up, far] = ankle.map(v => v * size),
-        before = rest === 'ground' && perch > LEDGE ? Math.min(far, ON_STEP * size) : far,
+        // Fold the legs to place the middle of each shoe on the rail or tread.
+        before = footAhead ? footAhead - (hips[1] + 0.045) * size : rest === 'ground' && perch > LEDGE ? Math.min(far, ON_STEP * size) : far,
         to = inRoot([at[0] + side * out, up - perch - hips[0] * size, before]),
         { turns, bend } = limbTo({ long: [thigh, shin], from: [at[0], hipHeight, 0], to: [to[0], to[1] + hipHeight, to[2]], joint: inRoot([side * knee[0], knee[1], knee[2]]) }); // prettier-ignore
       // a sole that is flat undoes all that turns it on the way
@@ -276,8 +278,8 @@ function legsOf(body, rest, n, { perch = 0 }) {
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.
- * @param {{ t: number, own: number, rest: number, shift: number, perch?: number, table?: boolean, skirt?: boolean, at?: string | null, share?: number }} now The clock, the figure's own draw 0 to 1, the breath's slow sway and where they
- *   look (-1 to 1), how many metres lower the feet of one on the `ground` stand, and, whether they sit at a `table`, and whether they wear a `skirt`. What they are `at` with something in the lap, and how far into it, 0 to 1: the legs lie for that.
+ * @param {{ t: number, own: number, rest: number, shift: number, perch?: number, footAhead?: number, table?: boolean, skirt?: boolean, at?: string | null, share?: number }} now The clock, the figure's own draw 0 to 1, the breath's slow sway and where they
+ *   look (-1 to 1), how far ahead the middle of each shoe rests on a rail or tread, how many metres lower the feet stand, whether they sit at a `table`, and whether they wear a `skirt`. What they are `at` with something in the lap, and how far into it, 0 to 1: the legs lie for that.
  * @returns {void}
  */
 export function restPose(body, name, now) {

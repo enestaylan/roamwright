@@ -59,6 +59,7 @@ export class CrowdFigure {
     // Whoever rests somewhere (people/pastimes.js): how many metres lower than their seat their feet stand, how far down they are (0 standing before it, 1 at rest),
     // what their hands are `at`, how far they are into it, how high the table before them is (0: none), and what then lies in their hands (crowd-pastimes.js).
     this.perch = src.perch ?? 0;
+    this.footAhead = src.footAhead ?? 0;
     this.settled = src.settled ?? 1;
     this.tilt = src.tilt ?? null; // `{ pitch, roll }`, how far the ground they rest on is out of level, radians, as an instance is turned (placement.js)
     this.at = src.at ?? '';

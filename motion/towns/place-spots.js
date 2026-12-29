@@ -32,8 +32,8 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
 
 /**
  * @typedef {object} Stay Where people come to rest, one or a few together.
- * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, table?: number, aside?: number, at?: Record<string, number> }[]} spots Each one's place and the way they face, radians, 0 to +z;
- *   `y` the height they rest on, metres (the ground's if left out), `perch` how much lower their feet stand; `table` how high the table before them is, and
+ * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, footAhead?: number, table?: number, aside?: number, at?: Record<string, number> }[]} spots Each one's place and the way they face, radians, 0 to +z;
+ *   `y` the height they rest on, metres (the ground's if left out), `perch` how much lower their feet stand, `footAhead` how far ahead the middle of each shoe rests on a rail or tread, `table` how high the table before them is, and
  *   `aside` on which side of the chair they come to it, metres to their left; `at` what this one does, where the others do something else.
  * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
  * @property {Record<string, number>} [at] What they do there, each with how often (`PASTIMES`, people/pastimes.js).

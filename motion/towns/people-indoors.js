@@ -27,7 +27,7 @@ import { buildCell } from '../../geometry/premises/room-faces.js';
 import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
-import { MOST_SEATS_APART, SEAT_HEIGHT, STOOL_RING } from './seat-measures.js';
+import { MOST_SEATS_APART, SEAT_HEIGHT } from './seat-measures.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
 export const INDOORS = Object.freeze({
@@ -240,11 +240,15 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         seated.push({ many: wanted, hours: row.hours, at: put(...frame.line[0]) });
         for (const party of parties(seats, random)) {
           const spots = party.map(seat => {
-            const over = seat.y - SEAT_HEIGHT - y, // how high their feet are over the room's floor, on a chair a little higher than most or on a stool
-              perch = room.told.hall ? 0 : over > STOOL_RING + 0.03 ? STOOL_RING : over;
-            const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
-            return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { perch, table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
-          }); // prettier-ignore
+            const { support } = seat,
+              perch = (support?.drop ?? seat.y - y) - SEAT_HEIGHT,
+              [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
+            return {
+              x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn,
+              ...(support && { footAhead: SEAT_BACK + support.ahead, perch }),
+              ...(seat.desk && { perch, table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }),
+            };
+          });
           stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
       }

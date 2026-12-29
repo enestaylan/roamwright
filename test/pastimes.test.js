@@ -22,6 +22,23 @@ test('whoever rests lies on the ground: not in it, and not over it', () => {
     }
 });
 
+test('both shoes fold back onto a stool rail or a narrow tier, even after sitting at a desk', () => {
+  person.pose({ focus: 'sit', table: 0.75 });
+  for (const footAhead of [0.241, 0.3, 0.39]) {
+    const perch = -0.011,
+      points = person.pose({ focus: 'sit', table: 0.67, perch, footAhead });
+    for (const side of [-1, 1]) {
+      const shoe = [];
+      for (let i = 0; i < points.length; i += 3) if (points[i] * side > 0 && points[i + 1] < 0.03 - perch) shoe.push(points[i + 2]);
+      assert.ok(
+        Math.min(...shoe) < footAhead && Math.max(...shoe) > footAhead,
+        `shoe ${side} spans ${Math.min(...shoe)} to ${Math.max(...shoe)} at ${footAhead}`,
+      );
+    }
+    assert.ok(Math.abs(lowest(points) + perch) < 0.03);
+  }
+});
+
 test('nobody goes through the ground or jumps as they sit down or get up', () => {
   for (const focus of AT_REST) {
     let was = null;

@@ -74,6 +74,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       figure = figures[member.n];
     figure.role = rest;
     figure.perch = spot.perch ?? 0;
+    figure.footAhead = spot.footAhead ?? 0;
     figure.table = spot.table ?? 0;
     figure.tilt = spot.tilt ?? null;
     if (STANDING.has(rest)) return;

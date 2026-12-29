@@ -4,9 +4,13 @@
  * @module
  */
 import { layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
@@ -19,8 +23,9 @@ import { treePlaces } from '../planting.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
-import { entrances } from './entrances.js';
+import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, SQUARE_OUT, STAY } from './hours.js';
+import { OUTDOOR_POSTS } from './staff.js';
 import { waitForBus } from './shuttle.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
@@ -250,7 +255,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
     trees = treesHere(),
     bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
     [boarding, alighting] = shuttle.doors;
-  return PARTS.map(({ name, within, count, rings, crowded, lawns, wears }, i) => {
+  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns, wears }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
       doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
@@ -283,4 +288,34 @@ export function campusOutdoors(landAt, shuttle, flights) {
       ...{ count, wears, seed: 40 + i },
     };
   });
+
+  const onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
+    inside = createOutlineField([...walls, ...waters]),
+    ramps = flights.filter(f => f.isRamp && f.y0 !== undefined && f.y1 !== undefined).map(layRamp),
+    edges = createOutlineField([
+      ...walls.flatMap(points => wayGround([...points, points[0]], 1.2).parts),
+      ...ramps.map(ramp => ramp.outline),
+    ]),
+    rampWalls = blocksOf(
+      ramps.flatMap(ramp => ramp.solids),
+      { heightAt: groundAt },
+    ),
+    seats = flights.flatMap((flight, i) =>
+      !flight.isRamp && flight.steps >= 3 && flight.width >= BROAD && flight.y0 !== undefined && flight.y1 !== undefined
+        ? onFlight({ ...flight, count: 4, seed: i, at: ON_STEPS, minutes: [2, 7] })
+        : [],
+    ),
+    reserved = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
+    posts = OUTDOOR_POSTS.flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
+    atDoors = doorGroups({
+      doors: gatheringDoors,
+      heightAt: groundAt,
+      seats,
+      reserved,
+      seed: 713,
+      blocks: [...ROUNDED, kept, ...bars, ...rampWalls, ...trees, ...posts],
+      isFree: (x, z) => inside(x, z) < 0,
+      canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0,
+    });
+  return [...parts, ...atDoors];
 }

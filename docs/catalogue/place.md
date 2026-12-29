@@ -1162,7 +1162,7 @@ const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped }`, `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }`, `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0.
 
 ## A thing stood on open ground, its shade under it
 
@@ -2317,6 +2317,24 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 
 **Gives back:** `ready` is kept once they stand, those near only as their own bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of those along the roads go in at night, and those of the list stay. `follow` takes a level of `createWorldQuality`: the share of the people shown, and how far out they keep their detail.
 
+## People meeting outside the doors of a school, theatre or office
+
+`doorGroups` of `motion/towns/door-groups.js`. Small groups beside entrances. They come through their own door, leave the approach clear while they wait, talk or sit and go back in. Each door has its own hours and its own crowd, so distant ones need no steps. Give the doors of neighbouring houses together to keep groups clear of one another.
+
+```js
+import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const groups = doorGroups({
+  doors: [{ x: 0, z: 0, nx: 0, nz: 1, groups: 4 }],
+  heightAt: () => 0,
+  hours: [[7, 0], [9, 1], [17, 1], [20, 0]],
+});
+const visitors = groups.map(group => createPlacePeople({ ...group, hour: 10 }));
+```
+
+**Gives back:** Options for `createPlacePeople`, one per door with room for a group. Doors with no ground at the sill are left out. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
 `createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour: as it empties the place, some get up and all go in at the door nearest to them. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
@@ -2795,6 +2813,22 @@ deep.motes.rotation.y = 0.1; // they drift as the world says
 
 **Gives back:** `dark`, `motes`, `dispose`. **Ends:** `dispose()`.
 
+## The doors, seats and queues reachable on a network of footpaths
+
+`layPlaces` of `motion/towns/place-layout.js`. Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+
+```js
+import { layPlaces } from 'roamwright/motion/towns/place-layout.js';
+
+const layout = layPlaces({
+  ways: [{ line: [[0, 0], [10, 0]] }],
+  doors: [{ x: 0, z: 0 }, { x: 10, z: 0 }],
+  heightAt: () => 0,
+});
+```
+
+**Gives back:** The routes and their destinations, the middle of the place and how far it reaches.
+
 ## The edge of a river or a harbour of today: its wall, its railing or its bollards and tyres
 
 `buildEmbankment` of `geometry/towns/city-embankment.js`. The wall of a river or a dock through a town of today: great blocks down into the water, a string-course and a coping over them, an iron railing, and what keepers and boats need along it: stairs down to a landing, ladders in their recesses, mooring rings, fenders and the mouths of drains. A quay where boats are worked has bollards and tyres in the place of the railing. Worker-safe.
@@ -2830,7 +2864,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped }`, `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
