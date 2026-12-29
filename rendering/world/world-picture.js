@@ -66,7 +66,8 @@ const DAY_LUMINANCE = -2.6, // the mean logarithm of a street's luminance by day
  * @param {object} [options.bloom] Over {@link WORLD_BLOOM}.
  * @param {object} [options.post] More for `createPostProcessing`.
  * @returns {object} `use(preset, pixelRatio)` turns the passes on as a quality preset says (`post`, `samples`, `taa`, `contact`);
- *   `size(width, height, pixelRatio)`; `draw(seconds)`; `materials()`, for warming; `post`, whose `scale` is the share of the screen's
+ *   `size(width, height, pixelRatio)`; `draw(seconds)`; `shade(share)`,
+ *   how strongly corners darken from now on: 1, and less in a room whose own light is dimmer in its corners already; `materials()`, for warming; `post`, whose `scale` is the share of the screen's
  *   side the scene is drawn at; `pipeline`, all that `createPostProcessing` gave; `dispose()`.
  */
 export function createWorldPicture({
@@ -85,7 +86,8 @@ export function createWorldPicture({
     canvasSmooth = !!renderer.getContext().getContextAttributes?.()?.antialias,
     passes = whole ? { wholePasses: true, raySteps: 64 } : light ? LIGHT_PASSES : { occlusionSmallDepth: true };
   const page = { frame: 0, elapsed: 0 };
-  let contact = 1.4;
+  let contact = 1.4,
+    corners = 1; // how strongly corners darken
   const pipeline = createPostProcessing({
       ...passes,
       ...more,
@@ -128,7 +130,11 @@ export function createWorldPicture({
       renderer.getDrawingBufferSize(buffer);
       if (post.composer) sizePost(buffer.x, buffer.y);
     },
+    shade(share) {
+      corners = share;
+    },
     draw(seconds) {
+      if (post.final) post.final.uniforms.uAO.value = corners;
       page.frame++;
       page.elapsed += seconds;
       drawFrame(seconds);

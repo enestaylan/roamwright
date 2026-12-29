@@ -49,6 +49,12 @@ test('a world opens at the first view, or at the one its address names', () => {
   assert.equal(lost.views.now().name, 'square');
 });
 
+test('a view with a level of its own stands over that, whatever pit the land has there', () => {
+  const { views, camera } = around({ views: [{ name: 'cellar', eye: [0, -1.3, 4], look: [0, -1.3, 0], level: 5 }], groundAt: () => -40 });
+  views.open();
+  assert.deepEqual(camera.position.toArray(), [0, 3.7, 4]);
+});
+
 test('the camera drifts slowly and not far until the visitor takes it', () => {
   const { views, camera, told, heard } = around(),
     stood = new THREE.Vector3();
@@ -73,6 +79,19 @@ test('the camera drifts slowly and not far until the visitor takes it', () => {
   assert.equal(told.rains.length, heardOf, 'the rain a visitor let fall is theirs');
   assert.equal(views.update(1 / 60), false);
   assert.equal(camera.fov, 60);
+});
+
+test('in a corridor the camera does not drift through its walls', () => {
+  // walls 1 m to either side of the eye
+  const solids = { distance: x => 1 - Math.abs(x) },
+    { views, camera } = around({ views: [{ name: 'corridor', eye: [0, 1.7, 0], look: [0, 1.7, -60] }], solids });
+  views.open();
+  let far = 0;
+  for (let i = 0; i < 200; i++) {
+    views.update(0.5);
+    far = Math.max(far, Math.abs(camera.position.x));
+  }
+  assert.ok(far > 0.4 && far <= 0.6, `it swings ${far} m`);
 });
 
 test('number keys lead to the views, and a key that walks takes the camera', () => {

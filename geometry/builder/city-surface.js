@@ -96,6 +96,13 @@ export class CityFaces {
     this.view = OPEN_SKY;
     this.shade = 1; // how much of its sky is left to a face in a recess or under a slab
     this.drip = 0; // how dirty the top of the next upright face is, from the ledge above it
+    /**
+     * What each corner of the next panels says in place of the dirt and the sky it sees, by its place `(u, v)`: of a wall indoors, how high over the floor it is, 0 to 1 for as high as the
+     * material reads it, and how much light comes to it.
+     *
+     * @type {((u: number, v: number) => number[]) | null}
+     */
+    this.seen = null;
     this.colour = [0.5, 0.5, 0.5];
     this.wear = 0.3;
     this.surface = SURFACE.paint;
@@ -235,16 +242,17 @@ export class CityFaces {
    */
   panel(u0, v0, u1, v1, out = 0) {
     if (u1 - u0 < 1e-4 || v1 - v0 < 1e-4) return;
-    const { nx, nz } = this.frame,
+    const { seen } = this,
+      { nx, nz } = this.frame,
       normal = [nx, 0, nz],
       low = skyShare(this.view, v0) * this.shade,
       high = skyShare(this.view, v1) * this.shade,
       start = this.claim(),
       lowDrip = Math.max(0, this.drip - (v1 - v0) / DRIP_FADES);
-    this.corner(start, this.point(u0, v0, out), normal, [u0, v0], [lowDrip, low]);
-    this.corner(start + 1, this.point(u1, v0, out), normal, [u1, v0], [lowDrip, low]);
-    this.corner(start + 2, this.point(u0, v1, out), normal, [u0, v1], [this.drip, high]);
-    this.corner(start + 3, this.point(u1, v1, out), normal, [u1, v1], [this.drip, high]);
+    this.corner(start, this.point(u0, v0, out), normal, [u0, v0], seen?.(u0, v0) ?? [lowDrip, low]);
+    this.corner(start + 1, this.point(u1, v0, out), normal, [u1, v0], seen?.(u1, v0) ?? [lowDrip, low]);
+    this.corner(start + 2, this.point(u0, v1, out), normal, [u0, v1], seen?.(u0, v1) ?? [this.drip, high]);
+    this.corner(start + 3, this.point(u1, v1, out), normal, [u1, v1], seen?.(u1, v1) ?? [this.drip, high]);
   }
 
   /**

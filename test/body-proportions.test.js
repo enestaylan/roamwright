@@ -6,6 +6,7 @@ import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { createWearer } from '../geometry/people/garment-sew.js';
 import { handSizeOf } from '../geometry/people/figure-limbs.js';
 import { headSizeOf } from '../geometry/people/head-traits.js';
+import { neckNumbers } from '../geometry/people/neck-form.js';
 import { ontoBody } from '../geometry/people/neck-join.js';
 import { haft } from '../geometry/props/tool-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
@@ -74,7 +75,11 @@ test('a thick arm is thick where its muscles are and slender at the elbow and th
 
 test('a heavy neck and shoulders still pass into each other without a step', () => {
   const { onto } = ontoBody(
-    createBuild({ w: 1.12, neck: 1.3, proportions: proportionsOf({ proportions: { shoulders: 1.2, slope: 1.4, depth: 1.1 } }) }),
+    createBuild({
+      w: 1.12,
+      neck: neckNumbers({ w: 1.12, proportions: { neck: 1.3, slope: 1.4 } }, 0),
+      proportions: proportionsOf({ proportions: { shoulders: 1.2, slope: 1.4, depth: 1.1 } }),
+    }),
   );
   for (const turn of [0, 0.8, 1.57, 2.4, 3.14]) {
     let last = null;

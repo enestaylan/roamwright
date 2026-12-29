@@ -57,6 +57,7 @@ export const CLOTH = {
   },
   curtain: {
     title: 'Pair of curtains on a rod',
+    takesRoom: ({ wide = 1.6, long = 2.1 }) => ({ wide: wide * 1.16, deep: 0.16, high: long + 0.06, back: 0 }),
     usual: { long: 2.1 },
     recipe: {
       rod: { part: curtainRod },
