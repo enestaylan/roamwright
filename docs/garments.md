@@ -69,7 +69,7 @@ const shirt = { cut: 'buttoned shirt', colour: 0xe9ebee, hem: 0.8, curved: 0.05,
 const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] }, { kinds: todaysGarments(), material: sewnClothes() });
 ```
 
-`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes and those of wearing it (from the armpit over the breast, at the elbow, above the cuff, the slack over the belt), `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`; `sharp` gives it two straight pointed ends). `lap` lays the strip of its buttonholes over the other side, as wide as it says, and `crisp` keeps the edges of an open one straight, as a pressed strip does; without them it opens in the middle and gapes softly. `armhole` says where a sleeve is sewn on: 0.5 at the arm's joint, 0.8 at the shoulder's end. Trousers with `taut` near 1 hang straight to the hem, and `heel` leads them out over the heel of a shoe.
+`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes and those of wearing it (from the armpit over the breast, at the elbow, above the cuff, the slack over the belt), `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`; `sharp` gives it two straight pointed ends, `clear` keeps it so far over cloth that rises under it, as a `crisp` open shirt's does by itself). `lap` lays the strip of its buttonholes over the other side, as wide as it says, and `crisp` keeps the edges of an open one straight, as a pressed strip does; without them it opens in the middle and gapes softly. `armhole` says where a sleeve is sewn on: 0.5 at the arm's joint, 0.8 at the shoulder's end. Trousers with `taut` near 1 hang straight to the hem, `heel` leads them out over the heel of a shoe, and `breaks` near 1 gives them the fold that cloth a little longer than the leg lies in over the shoe.
 
 Shoes are one kind too, by their `kind` (`geometry/people/shoes-today.js`): `runner` is a low cloth shoe on a pale sole, with crossed laces of their own.
 
@@ -112,6 +112,8 @@ const herald = createFigureBuilder().buildBody({ person: {}, garb: 'herald', c1:
 
 What no number says is a `cut` of your own: a function from its numbers to a pattern, as `geometry/people/wardrobe.js` has them. A worker that builds people is told of the same kinds as the page.
 
+**The dress of a people**, used by many looks, is `tailor` (`geometry/people/tailor.js`): a table of cuts under the names they have there, each then called with its colour. A sash (`cut: 'sash'`, cloth in several turns, its `end` hanging) lies close only where the cloth under it is drawn in as broadly: give the robe or tunic `belted` the breadth of the sash. An outer coat follows the winding across the folds. Set the sash’s `end` to 0 to tuck it in.
+
 ## What they take
 
 | Word                                                            | Of               | Notes                                                                                                                   |
@@ -119,10 +121,10 @@ What no number says is a `cut` of your own: a function from its numbers to a pat
 | `cut`                                                           | garment          | `shirt`, `tunic`, `robe`, `coat`, `waistcoat`, `hose`, `boots`, `kilt`, `cloak`, `cape`, `jack`, `hauberk`, `cuirass` … |
 | `colour`, `cloth`, `aged`                                       | garment          | `0xrrggbb`; what it is made of, a name of `KIND` (`geometry/bodies/garment-tags.js`); 0 new to 1 worn                   |
 | `hem`, `sleeve`, `drop`, `collar`                               | garment          | metres on a body 1.8 m tall: the height it ends at, how far down the arm, how deep at the neck, how high it stands      |
-| `wide`, `flare`, `arms`, `ragged`, `belted`, `cuffs`            | garment          | times the body's girth; 0 to 1; yes or no                                                                               |
+| `wide`, `flare`, `arms`, `ragged`, `belted`, `cuffs`            | garment          | times the body's girth; 0 to 1; yes, no or how broadly, metres; yes or no                                               |
 | `buttons`, `studs`, `clasp`                                     | garment          | their colour                                                                                                            |
 | `numbers`                                                       | garment          | any other number its cut knows                                                                                          |
-| `wears`                                                         | clothes          | a list of the same words, `belt` and `baldric` among the cuts                                                           |
+| `wears`                                                         | clothes          | a list of the same words, `belt`, `sash` and `baldric` among the cuts                                                   |
 | `size`                                                          | all of them      | times a grown one's                                                                                                     |
 | `fem`, `build`, `belly`, `gaunt`, `proportions`                 | garment, clothes | for whom it is cut                                                                                                      |
 | `lined`                                                         | garment, clothes | `false` where a body is in it, and nobody sees its inner side                                                           |

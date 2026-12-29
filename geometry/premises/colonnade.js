@@ -18,7 +18,8 @@
 import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
-import { buildBlock } from './level-faces.js';
+import { wornSquare } from './level-decks.js';
+import { WORN, buildBlock } from './level-faces.js';
 
 const COLUMN = Object.freeze({ kind: 'square', broad: 0.5 }),
   FLUTES = 16,
@@ -30,8 +31,8 @@ const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az),
 // The outline of a column, counter-clockwise; `[ax, az]` the way of the line it stands in.
 function outlineOf({ x, z, kind, broad, ax, az }) {
   const half = broad / 2;
-  if (kind === 'square') return cleanOutline([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (ax * u - az * v) * half, z + (az * u + ax * v) * half])); // prettier-ignore
-  const sides = kind === 'fluted' ? FLUTES * 2 : 14;
+  if (kind === 'square') return cleanOutline(wornSquare(broad, broad).map(([u, v]) => [x + ax * u - az * v, z + az * u + ax * v])); // prettier-ignore
+  const sides = kind === 'fluted' ? FLUTES * 2 : 24;
   return cleanOutline(
     Array.from({ length: sides }, (_, i) => {
       const radius = kind === 'fluted' && i % 2 ? half * 0.88 : half,
@@ -140,9 +141,9 @@ export function layColonnade(row) {
           outline = outlineOf(each);
         buildBlock(faces, outline, [foot, low]);
         // a plain foot and a plain head
-        if (kind !== 'square') for (const [from, to] of [[foot, foot + 0.12], [low - 0.12, low]]) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [from, to]); // prettier-ignore
+        if (kind !== 'square') for (const [from, to] of [[foot, foot + 0.12], [low - 0.12, low]]) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [from, to], { worn: WORN }); // prettier-ignore
       }
-      for (const outline of blocks) buildBlock(faces, outline, [low, top]);
+      for (const outline of blocks) buildBlock(faces, outline, [low, top], { worn: WORN });
       for (const outline of roofs) if (outline.length > 2) buildBlock(faces, outline, [top - 0.25, top - 0.05]);
       faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
     },

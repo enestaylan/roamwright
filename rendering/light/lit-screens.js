@@ -1,6 +1,6 @@
 /**
  * The screens of a square in one call: drawn, moving, and lighting the ground, the fronts, the cars and the people round them. By day they are as
- * bright as a white wall in the sun and hardly light anything; at dusk they take over, and by night the place has its light from them.
+ * bright as a white wall in the shade and hardly light anything; at dusk they take over, and by night the place has its light from them.
  *
  * ```js
  * import { createLitScreens } from 'roamwright/rendering/light/lit-screens.js';
@@ -23,7 +23,7 @@ import { createScreenLight } from './screen-light.js';
 import { createScreens } from './screens.js';
 
 /** How bright screens are, and how strong the light they throw, at noon and by night: an eye used to the dark sees both by other measures. */
-export const SCREEN_HOURS = Object.freeze({ level: [0.95, 1.3], strength: [0.5, 10] });
+export const SCREEN_HOURS = Object.freeze({ level: [0.66, 1.3], strength: [0.5, 10] });
 
 const REACH = 45; // metres round the outermost screens to which their light goes
 

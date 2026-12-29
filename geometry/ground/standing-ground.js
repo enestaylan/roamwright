@@ -29,12 +29,24 @@
  * @property {number} halfDeep Metres.
  * @property {number} turn Radians about the upright, from +z towards +x.
  * @property {boolean} round Whether it is round, `halfWide` its radius.
+ * @property {number} [high] How far it goes up from `y`, metres, and `down` how far down, where the part says so: what hides what is behind it.
+ * @property {number} [down]
  * @property {number} slope How much a floor rises for each metre towards its own front; 0 for one that is level.
  */
 
-function standing({ at, wide, deep = wide, round = false, slope = 0 }) {
+function standing({ at, wide, deep = wide, round = false, slope = 0, high, down }) {
   const e = at.elements;
-  return { x: e[12], y: e[13], z: e[14], halfWide: wide / 2, halfDeep: deep / 2, turn: Math.atan2(e[8], e[10]), round, slope };
+  return {
+    x: e[12],
+    y: e[13],
+    z: e[14],
+    halfWide: wide / 2,
+    halfDeep: deep / 2,
+    turn: Math.atan2(e[8], e[10]),
+    round,
+    slope,
+    ...(high && { high, down }),
+  };
 }
 
 /**

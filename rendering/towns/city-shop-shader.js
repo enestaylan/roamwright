@@ -13,7 +13,7 @@ import { squareWares, wareRoom } from './city-shop-wares-shader.js';
 const trade = name => `trade == ${GOODS[name]}`;
 
 /**
- * Single things that stand on a shelf and in the window alike. `shopThing(p, trade, kin, own, px, thing)`: how much of the pixel one
+ * Single things that stand on a shelf and in the window alike. `shopThing(p, trade, kin, px, thing)`: how much of the pixel one
  * covers at `p`, metres from the middle of its foot, and its colour; `kin`, 0 to 1, is which of its kind it is. Lamps shine by
  * themselves, so theirs may be over 1.
  */
@@ -116,7 +116,7 @@ vec3 shelves(vec2 m, int trade, float own, float px) {
     float wide = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.225 : 0.115) : ${trade('flowers')} ? 0.2 : ${trade('instruments')} ? 0.41 : ${wareRoom}, id = floor(inBay / wide), one = paneHash(vec2(id + bay * 17.0, row + own * 23.0)); vec3 of;
     float kin = ${trade('bread')} ? (mod(row, 2.0) < 0.5 ? 0.6 : 1.0) * (0.7 + 0.3 * paneHash(vec2(floor(id / 3.0) + bay, row))) : fract(one * 7.0);
     vec2 at = vec2((fract(inBay / wide) - 0.5) * wide, up - 0.024); kept = shopThing(at, trade, kin, px, of) * step(0.08, one);
-    if (${trade('shoes')} && kept < 0.5) { vec3 other; float fellow = shopThing(at + vec2(0.035, -0.014), trade, kin, px, other) * step(0.08, one); of = mix(other * 0.6, of, kept); kept = max(kept, fellow); } // its fellow behind it
+    if (${trade('shoes')} && kept < 0.5) { vec3 other = vec3(0.0); float fellow = at.y < 0.014 ? 0.0 : shoe(at + vec2(0.035, -0.014), kin, px, other) * step(0.08, one); of = mix(other * 0.6, of, kept); kept = max(kept, fellow); } // its fellow behind it
     colour = mix(back, of, kept);
   } else {
     // things that stand in rows of their own kind, as a shop faces them
@@ -172,13 +172,13 @@ float show(vec2 at, int trade, float own, float px, out vec3 thing) {
   }
   if (${trade('flowers')}) { // pails on a stand of three steps, the lowest before the others
     for (int tier = 0; tier < 3; tier++) { float foot = 0.1 + 0.32 * float(tier), id = floor((x + 0.66 + 0.11 * float(tier)) / 0.22), kin = paneHash(vec2(id + slot * 3.0, float(tier) + own * 11.0)); if (abs(x) > 0.66 || kin < 0.08) continue;
-      vec2 p = vec2((fract((x + 0.66 + 0.11 * float(tier)) / 0.22) - 0.5) * 0.22, y - foot); if (shopThing(p, trade, fract(kin * 5.0), px, thing) > 0.5) return 1.0; if (y < foot) { thing = vec3(0.13, 0.095, 0.06) * (0.6 + 0.5 * step(0.02, foot - y)); return 1.0; } }
+      vec2 p = vec2((fract((x + 0.66 + 0.11 * float(tier)) / 0.22) - 0.5) * 0.22, y - foot); if (p.y >= 0.0 && bouquet(p, fract(kin * 5.0), px, thing) > 0.5) return 1.0; if (y < foot) { thing = vec3(0.13, 0.095, 0.06) * (0.6 + 0.5 * step(0.02, foot - y)); return 1.0; } }
     return 0.0;
   }
   if (${trade('instruments')}) { // upright on their stands along a low step
     float id = floor((x + 0.69) / 0.46), one = paneHash(vec2(id + slot * 3.0, own * 19.0)); vec2 p = vec2((fract((x + 0.69) / 0.46) - 0.5) * 0.46, y - 0.3); if (abs(x) > 0.69) return 0.0;
     if (y < 0.3) { thing = vec3(0.2, 0.16, 0.12) * (0.6 + 0.4 * step(0.02, 0.3 - y)); return 1.0; }
-    return one < 0.12 ? 0.0 : shopThing(p, trade, fract(one * 9.0), px, thing);
+    return one < 0.12 ? 0.0 : instrument(p, fract(one * 9.0), px, thing);
   }
   float steps_ = abs(x) < 0.3 ? 0.98 : 0.74, half_ = 0.62; vec3 cloth = mix(vec3(0.3, 0.27, 0.23), shopHue(own + 0.1, 0.45), 0.3);
   if (y < steps_) { there = shopStep(abs(x), half_, px); float fold = sin(x * 31.0 + slot) * sin(x * 13.0 + 2.0); thing = y > steps_ - 0.03 ? vec3(0.42, 0.38, 0.32) : cloth * (0.86 + 0.14 * fold * smoothstep(steps_, steps_ - 0.35, y)) * (0.5 + 0.5 * y / steps_); return there; }

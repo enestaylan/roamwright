@@ -29,7 +29,7 @@ const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
   STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
   NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
   PAGE_LINK = /(<a\s[^>]*?\bhref=")(?![a-z]+:|\/|#)([^"?#]+\.html)/g,
-  TITLE_PICTURE = /(\ssrc=")(\.[^"]+)"/g, // the pictures in a title's own markup
+  TITLE_PICTURE = /(\ssrc(?:set)?=")(\.[^"]+)"/g, // the pictures in a title's own markup
   WORKER = /\bnew URL\(\s*(['"])(\.[^'"]+\.js)\1,\s*import\.meta\.url/g,
   SHADER_MARK = '/* glsl */',
   ELSEWHERE = /^(?:data|https?):/,

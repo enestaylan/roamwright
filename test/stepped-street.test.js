@@ -67,4 +67,7 @@ test('a road of a world with a riser is laid in steps, and people stand on them'
   assert.ok(new Set(heights.map(y => y.toFixed(3))).size < 45, 'it is a ramp');
   assert.ok(heights.every((y, i) => y >= smooth.groundAt(0, -20 + i * 0.5)));
   assert.equal(land.groundAt(9, 5), smooth.groundAt(9, 5));
+  const floors = [{ x: 30, z: 0, y: 9, wide: 4, long: 12 }],
+    decked = createWorldLand({ parent: new THREE.Group(), size: 200, heightAt, colorAt, floors });
+  assert.deepEqual([decked.groundAt(31, 6), decked.groundAt(34, 6)], [9, smooth.groundAt(34, 6)], 'and on a deck');
 });

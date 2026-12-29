@@ -5,6 +5,7 @@ import { acrossEar } from '../geometry/people/ear-form.js';
 import { buildTodaysLook, todaysBodies, todaysCrowd, todaysHead } from '../geometry/people/crowd-today.js';
 import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { clearOfFace, pressedBy, underCloth } from '../geometry/people/headwear-today.js';
+import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { VEIL } from '../geometry/people/scarves-today.js';
 import { peoplesOf, wardrobeOf } from '../geometry/people/peoples-today.js';
@@ -54,6 +55,20 @@ test('no skin is left under what is worn, where a stride or a chair would bring 
       `${name}: ${legs.length} points of skin in the trousers, ${breast.length} under the shirt`,
     );
   }
+});
+
+test('under shorts the shins are bare down to the shoe, at every level of detail', () => {
+  const inShorts = new Map(todaysCrowd({ looks: STUDENT_LOOKS }).looks).get('shorts and ponytail'),
+    { figures } = buildTodaysLook(buildBody, inShorts, 7);
+  figures.slice(0, 2).forEach((figure, level) => {
+    for (const bone of [SHIN_L, SHIN_R]) {
+      const heights = pointsOf(figure, (_at, palette, joint) => palette === SKIN && joint === bone).map(([, y]) => y);
+      assert.ok(
+        Math.min(...heights) < 0.2 && Math.max(...heights) > 0.4,
+        `level ${level}: ${Math.min(...heights)} to ${Math.max(...heights)}`,
+      );
+    }
+  });
 });
 
 test('a neck is closed: cloth lies within two centimetres of the skin all round it', () => {

@@ -26,8 +26,8 @@ export const TODAY_PEOPLES = Object.freeze([
   },
   { skins: [0xc99c80, 0xbf8f72, 0xb48669], hair: [0x2d2420, 0x34261d, 0x3a291f, 0x452f20], met: { american: 2, turkish: 7 } },
   { skins: [0xc59d78, 0xba906e], hair: [0x2a2422, 0x302825], met: { american: 1.3, turkish: 0.2 } },
-  { skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.8 } },
-  { skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.15 } },
+  { skins: [0xa87c62, 0x8a634e], hair: [0x2a2321, 0x312722], met: { american: 1.6, turkish: 0.15 } },
+  { skins: [0x705142, 0x584036, 0x44332c], hair: [0x272120, 0x2c2523], met: { american: 2, turkish: 0.05 } },
 ]);
 
 /** What a look that is `grey` takes in place of its people's own colours: silver to iron, linear 0xrrggbb. */
@@ -45,7 +45,7 @@ const often = ({ met = {} }, ways) => ways.reduce((share, way) => share * (met[w
  * @param {Partial<Record<'children'|'young'|'grown'|'old', number>>} [o.ages] How often people of an age are met beside others, 1 if it does not
  *   say: many young ones about a university, many children and old ones in a quiet street of flats.
  * @param {number} [o.umbrellas=0] The share of them, 0 to 1, that has an umbrella with them besides, which they hold up as it rains (`getRain` of the crowd).
- * @param {number} [o.most=22] How many looks at most, those met the most: each is a body of its own to make and to hold.
+ * @param {number} [o.most=22] How many looks at most, those met the most: each is a body of its own to make and to hold. Those for sport come besides.
  * @param {readonly TodayLook[]} [o.looks] What is chosen from.
  * @returns {(TodayLook & { weight: number })[]} For `todaysCrowd` (crowd-today.js); of those who alone do something, the riders and those with
  *   a dog, there are always some among them.
@@ -57,7 +57,9 @@ export function wardrobeOf({ city, season = 'cool', quarter, ages = {}, umbrella
       .filter(({ weight }) => weight > 0)
       .sort((a, b) => b.weight - a.weight),
     kept = new Set(ALONE.map(act => met.find(({ does }) => does.includes(act))).filter(Boolean));
-  for (const look of met) if (kept.size < most) kept.add(look);
+  const [asked, about] = [true, false].map(is => met.filter(({ does }) => does.includes('sport') === is));
+  for (const look of about) if (kept.size < most) kept.add(look);
+  for (const look of asked) kept.add(look); // (a body nobody is asked for is never made)
   const dressed = looks.map(({ name }) => [...kept].find(look => look.name === name)).filter(Boolean);
   return umbrellas > 0 ? withUmbrellas(dressed, umbrellas) : dressed;
 }

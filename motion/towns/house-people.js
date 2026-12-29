@@ -31,8 +31,10 @@ export const HOUSE_SEEN = 45;
  * @property {string} name What it is called.
  * @property {object} plan Its plan, `at` where it stands and with its `turn`.
  * @property {number} most How many are in it at most.
+ * @property {Record<string, number>} [dressed] How many of those are dressed for what they do there (`createLatePeople`): for `run` and `stretch`, `{ sport: 20 }`.
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
  * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, and the `storey` they are on (0).
  */
 
@@ -56,17 +58,18 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
  * @param {object | Promise<object | null> | null} [options.workers=null] The world's pool, or a promise of it, whose worker does `houseJobs` of the same houses.
  * @param {number} [options.hour=12] The hour it begins at. @param {number} [options.seed=7] Decides what is left to chance.
  * @param {number} [options.seen=45] Metres past a house to which those in it are drawn.
- * @returns {ReturnType<typeof createLatePeople>[]} One for each house.
+ * @returns {(ReturnType<typeof createLatePeople> & { inRooms: true })[]} One for each house.
  */
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed });
-  return houses.map(({ name, plan, most, middle: [x, z], reach }) => {
+  return houses.map(({ name, plan, most, dressed, middle: [x, z], reach }) => {
     const [mx, mz] = placesOf(plan)(x, z),
       read = Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
-    return createLatePeople({
-      ...{ most, reach, hour, seen, middle: { x: mx, z: mz } },
+    const people = createLatePeople({
+      ...{ most, dressed, reach, hour, seen, middle: { x: mx, z: mz } },
       told: read.then(storeys => storeys.map(indoorsOf)),
     });
+    return Object.assign(people, { inRooms: true }); // the rooms' lamps light them
   });
 }
 

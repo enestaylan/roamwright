@@ -19,13 +19,15 @@
  */
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { putParts } from '../../geometry/people/person-parts.js';
+import { skinPixels } from '../../math/people/skin-textures.js';
 import { FAR_LEVEL, personLook } from './person.js';
 
 /**
- * What a worker does for people of one's own: the job `'person bodies'`, asked for by `{ name }`.
+ * What a worker does for people of one's own: the job `'person bodies'`, asked for by `{ name }`, and `'person skin'`, the pixels everybody's skin is drawn with
+ * (`skinPixels`), for `paintPersonTexturesBy`.
  *
  * @param {Object<string, { person: object, people?: { kit?: object, kinds?: import('../../runtime/kinds/kinds.js').KindList } }>} known Them by names of your own: the words `createPerson` takes, and of its options `kit` and `kinds`.
- * @returns {Record<string, Function>} The job, for `attachWorker`. It gives `{ near, far }`, the `bodies` `createPerson` takes.
+ * @returns {Record<string, Function>} The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes.
  */
 export const personJobs = known => ({
   'person bodies'({ name }) {
@@ -34,4 +36,5 @@ export const personJobs = known => ({
       { buildBody } = createFigureBuilder({ ...kit, kinds, putParts });
     return { near: buildBody(look, seed, 0), far: buildBody({ ...look, alike: true }, seed, FAR_LEVEL) };
   },
+  'person skin': skinPixels,
 });
