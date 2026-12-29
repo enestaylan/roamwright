@@ -140,7 +140,9 @@ const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], st
 
 A shop that says no `wide` shares what the others leave. `walk.dress` changes the rule (`ARCADE`), or leaves it out with `null`; `shops` tells where each front is, for people and for signs. `rooms` may be one part of a larger cut, or `rows` has the walk and each row by itself, for a storey cut otherwise.
 
-A hall that is very large is cut into open parts, so that only what is near and in sight is drawn: `openHall({ name: 'market', x: [48, 80], z: [30], things, columns, ...words })` (`geometry/premises/open-hall.js`) tells it once, with everything by its place in the plan, and gives `rooms` for the storey and the `names` of its parts.
+A walk that is long is cut into stretches with nothing between them: `longArcade({ name, area, at, walk, back, front, own })` (`geometry/premises/long-arcade.js`) tells it once, with a list of shops for each stretch, and gives the `walk` and the `stretches` with their rows. A shop told `passage: ['yard']` is a way through to that room.
+
+A hall that is very large is cut into open parts, so that only what is near and in sight is drawn: `openHall({ name: 'market', x: [48, 80], z: [30], things, columns, ...words })` (`geometry/premises/open-hall.js`) tells it once, with everything by its place in the plan, and gives `rooms` for the storey and the `names` of its parts. Into a market go `marketAisles` and `tillLine` (`geometry/premises/market-aisles.js`): rows of long shelves with a board over each aisle and a line of tills, each with its `things` and the `ways` people take.
 
 ## Closed houses
 

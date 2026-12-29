@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { marketAisles, tillLine } from 'roamwright/geometry/premises/market-aisles.js';
 import { openHall } from 'roamwright/geometry/premises/open-hall.js';
 import { staffOf } from 'roamwright/geometry/rooms/stands.js';
 import { AISLES, COLD, FRESH, FRUIT, PILED, TICKETS, WARES } from './goods.js';
@@ -14,31 +15,20 @@ const EAST = Math.PI / 2, // the way a thing looks
   [FIRST, PITCH, RUNS] = [50.2, 3.1, 15], // the shelves: the first, from one to the next, how many
   BLOCKS = [22.75, 38.75], // the middles of the two blocks they stand in
   LONG = 12,
-  [TILLS, FIRST_TILL, BETWEEN_TILLS] = [21, 49.5, 2.6],
-  SHUT = new Set([1, 4, 6, 9, 11, 13, 15, 16, 18, 19, 20]); // tills nobody sits at just now
+  SHUT = [1, 4, 6, 9, 11, 13, 15, 16, 18, 19, 20], // tills nobody sits at just now
+  GREEN = 0x2b5d46;
 
-const range = (count, make) => Array.from({ length: count }, (_, i) => make(i)),
-  shelfAt = i => FIRST + PITCH * i,
-  tickets = TICKETS;
-
-const shelves = range(RUNS, i =>
-  BLOCKS.map((z, block) => ({
-    ...{ thing: 'longShelves', wide: LONG, places: [[shelfAt(i), z, EAST]], tickets },
-    shelves: { goods: AISLES[(i + block * 14) % AISLES.length].goods },
-  })),
-).flat();
-const boards = range(RUNS - 1, i =>
-  BLOCKS.map(z => ({
-    ...{ thing: 'aisleBoard', y: 6, drop: 2.7, places: [[shelfAt(i) + PITCH / 2, z + (z < 30 ? 6.4 : -6.4), 0]] },
-    ...{ words: { text: AISLES[i].board }, board: { color: 0x2b5d46 } },
-  })),
-).flat();
+const shelves = marketAisles({
+    ...{ first: FIRST, every: PITCH, count: RUNS, blocks: BLOCKS, long: LONG, stock: AISLES, tickets: TICKETS, reach: 2.4 },
+    boards: { y: 6, drop: 2.7, board: { color: GREEN } },
+  }),
+  tills = tillLine({ first: 49.5, every: 2.6, count: 21, at: 55, shut: SHUT, past: 7 });
 
 const poster = (x, z, title, price, yaw = 0) => ({
   ...{ thing: 'pricePoster', y: 6, drop: 2.9, places: [[x, z, yaw]] },
   ...{ title: { text: title }, price: { text: price } },
 });
-const band = (x, wide, text, colour = 0x2b5d46) => ({
+const band = (x, wide, text, colour = GREEN) => ({
   ...{ thing: 'departmentBand', y: 3.1, wide, places: [[x, WALL.north + 0.02, 0]] },
   ...{ band: { band: colour }, words: { text, fit: wide * 0.7 } },
 });
@@ -62,10 +52,10 @@ const counters = [
   ].map(row => band(...row)),
 ];
 const cold = [
-  { thing: 'coolShelves', wide: 12, places: [[65, 8.72, 0], [77.2, 8.72, 0]], goods: { goods: COLD.dairy, tickets } }, // prettier-ignore
-  { thing: 'coolShelves', wide: 12, places: [[89.4, 8.72, 0]], goods: { goods: COLD.deli, tickets } },
-  { thing: 'coolShelves', wide: 9.6, places: [[100.4, 8.72, 0]], goods: { goods: COLD.drinks, tickets } },
-  { thing: 'coolDoors', wide: 9.6, doors: 12, places: [[105.3, 19, WEST], [105.3, 28.8, WEST], [105.3, 38.6, WEST]], goods: { goods: COLD.frozen, tickets } }, // prettier-ignore
+  { thing: 'coolShelves', wide: 12, places: [[65, 8.72, 0], [77.2, 8.72, 0]], goods: { goods: COLD.dairy, tickets: TICKETS } }, // prettier-ignore
+  { thing: 'coolShelves', wide: 12, places: [[89.4, 8.72, 0]], goods: { goods: COLD.deli, tickets: TICKETS } },
+  { thing: 'coolShelves', wide: 9.6, places: [[100.4, 8.72, 0]], goods: { goods: COLD.drinks, tickets: TICKETS } },
+  { thing: 'coolDoors', wide: 9.6, doors: 12, places: [[105.3, 19, WEST], [105.3, 28.8, WEST], [105.3, 38.6, WEST]], goods: { goods: COLD.frozen, tickets: TICKETS } }, // prettier-ignore
   ...[18.6, 24.6, 35, 41].map((z, i) => ({ thing: 'coolChest', wide: 3.6, places: [[99.4, z, EAST]], goods: { goods: COLD.laid[i] } })),
 ];
 
@@ -120,24 +110,20 @@ const west = [
 ];
 
 // ── Tills, trolleys, and where one packs ──
-const till = i => [FIRST_TILL + BETWEEN_TILLS * i, 55, WEST],
-  tills = range(TILLS, i => ({
-    ...{ thing: 'checkout', places: [till(i)], number: { text: String(i + 1) }, sign: { isOpen: !SHUT.has(i) }, unmanned: SHUT.has(i) },
-  })),
-  front = [
-    { thing: 'watchedWay', places: [[30, 57.4, 0], [33.4, 57.4, 0], [36.8, 57.4, 0]] }, // prettier-ignore
-    { thing: 'lowWall', wide: 9.4, places: [[43.4, 57.4, 0]] },
-    { thing: 'trolleyRow', places: [[28.2, 61, EAST], [28.2, 63.4, EAST], [28.2, 65.8, EAST]] }, // prettier-ignore
-    { thing: 'handBaskets', places: [[39.8, 58.6, 0], [40.6, 58.6, 0]] }, // prettier-ignore
-    { thing: 'receptionDesk', places: [[102.6, 61.4, WEST]] },
-    { thing: 'palletPile', places: [[44, 60, 0]], goods: { goods: PILED.water } },
-    { thing: 'palletPile', places: [[46.4, 60, 0]], goods: { goods: PILED.tea } },
-    { thing: 'table', wide: 1.8, deep: 0.7, places: [58, 74, 82].map(x => [x, 60.6, 0]) },
-    { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[75.5, 51.4, 0]], words: { text: 'KASALAR' }, board: { color: 0xb3262b } },
-    { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[33.4, 58, 0]], words: { text: 'GİRİŞ' }, board: { color: 0x2b5d46 } },
-  ];
+const front = [
+  { thing: 'watchedWay', places: [[30, 57.4, 0], [33.4, 57.4, 0], [36.8, 57.4, 0]] }, // prettier-ignore
+  { thing: 'lowWall', wide: 9.4, places: [[43.4, 57.4, 0]] },
+  { thing: 'trolleyRow', places: [[28.2, 61, EAST], [28.2, 63.4, EAST], [28.2, 65.8, EAST]] }, // prettier-ignore
+  { thing: 'handBaskets', places: [[39.8, 58.6, 0], [40.6, 58.6, 0]] }, // prettier-ignore
+  { thing: 'receptionDesk', places: [[104.4, 65, WEST]] },
+  { thing: 'palletPile', places: [[44, 60, 0]], goods: { goods: PILED.water } },
+  { thing: 'palletPile', places: [[46.4, 60, 0]], goods: { goods: PILED.tea } },
+  { thing: 'table', wide: 1.8, deep: 0.7, places: [58, 74, 82].map(x => [x, 60.6, 0]) },
+  { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[75.5, 51.4, 0]], words: { text: 'KASALAR' }, board: { color: 0xb3262b } },
+  { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[33.4, 58, 0]], words: { text: 'GİRİŞ' }, board: { color: GREEN } },
+];
 
-const THINGS = [...shelves, ...boards, ...counters, ...cold, ...west, ...tills, ...front];
+const THINGS = [...shelves.things, ...counters, ...cold, ...west, ...tills.things, ...front];
 
 /** The rooms of the market for the plan's storey, and their names. */
 export const market = openHall({
@@ -156,23 +142,24 @@ export const market = openHall({
 /** Who keeps its counters and tills, `[x, z]` in the plan. */
 export const marketStaff = [
   ...staffOf(THINGS, { looks: { meatCounter: 'butcher', fishCounter: 'butcher' } }),
-  // who fills the shelves
+  // who fills the shelves, by the number of the shelf
   ...[
     [7, 25],
     [2, 36],
     [11, 40],
-  ].map(([i, z]) => ({ look: 'stocker', spots: [[shelfAt(i) + 0.98, z, WEST], [shelfAt(i) + 0.98, z + 1.6, WEST]], at: { fill: 6, '': 1 } })), // prettier-ignore
+  ].map(([i, z]) => ({ look: 'stocker', spots: [z, z + 1.6].map(down => [FIRST + PITCH * i + 0.98, down, WEST]), at: { fill: 6, '': 1 } })), // prettier-ignore
 ];
 
-const [NORTH, CROSS, FRONT, PAST] = [14, 30.75, 47.2, 62],
-  STREET = 73,
-  down = (x, from = NORTH, to = FRONT) => [[x, from], [x, to]]; // prettier-ignore
+const ACROSS = [14.35, 30.75, 47.15], // where one crosses from department to department, before and between the shelves
+  [WEST_END, SHELVES, SHELVES_END, EAST_END] = [29, 48.65, 95.15, 102.6],
+  [PAST, STREET] = [62, 73];
 /** The ways through it: across, down each aisle, in by the gates and out past the tills to the hall. */
 export const marketWays = [
-  ...[NORTH, CROSS, FRONT].map(z => [[29, z], [103, z]]), // prettier-ignore
-  ...[29, 33.1, 37.3, 41.5, 45.8, 48.65, 97.2, 102.6].map(x => down(x)),
-  ...range(RUNS - 1, i => down(shelfAt(i) + PITCH / 2)),
-  [[33.4, STREET], [33.4, FRONT]], // prettier-ignore
-  [[30.5, PAST], [101, PAST]], // prettier-ignore
+  ...shelves.ways,
+  ...ACROSS.flatMap(z => [[[WEST_END, z], [SHELVES, z]], [[SHELVES_END, z], [EAST_END, z]]]), // prettier-ignore
+  ...[WEST_END, 33.1, 37.3, 41.5, 45.8, SHELVES, 97.2, EAST_END].map(x => [[x, ACROSS[0]], [x, ACROSS[2]]]), // prettier-ignore
+  [[33.4, STREET], [33.4, ACROSS[2]]], // prettier-ignore
+  ...tills.ways,
+  [[30.5, PAST], [48.2, PAST]], // prettier-ignore
   ...[50, 66, 92].map(x => [[x, PAST], [x, STREET]]), // prettier-ignore
 ];

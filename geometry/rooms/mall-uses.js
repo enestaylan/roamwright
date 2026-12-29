@@ -1,5 +1,5 @@
 /**
- * How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place. They look
+ * How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a department store, a furniture shop, a counter that sells food and the tables before it, an eating place. They look
  * to their open front: a room of a plan says `towards` the way in: into the shop, away from that side.
  *
  * What the shelves of these shops hold goes by names (`'boxes'`, `'bottles'`, `'books'`, `'folded'`, `'shoes'`); {@link stockedWith} puts a world's own goods in their place, with
@@ -129,6 +129,45 @@ export const MALL_USES = {
     plant,
   ],
   // sold over a counter that closes the front, eaten elsewhere
+  // a whole storey of clothes: rails in two fields, folded and hung goods along every wall
+  departmentStore: [
+    pay(0.5, 0.9),
+    { thing: 'wallMirror', against: 'back', along: 0.2, up: 0.2, told: { wide: 0.9, high: 1.9 } },
+    { thing: 'dressForm', against: 'front', along: 0.3, off: 1 },
+    { thing: 'dressForm', against: 'front', next: 0.4, told: { coat: 0x8a3a34 } },
+    ...[0.24, 0.76].map(across => ({ thing: 'clothesRail', along: [across, 0.4], rows: [4, 5], beside: 1.1, aisle: 1.5 })),
+    along('displayShelves', 'left', { ...tall, goods: 'folded' }),
+    along('displayShelves', 'right', { ...tall, goods: ['folded', 'shoes'] }),
+    along('displayShelves', 'back', { ...tall, goods: 'folded' }),
+  ],
+  // tables laid as at home, beds in rows, cases and chests along the walls
+  furnitureShop: [
+    pay(0.5, 0.94),
+    ...[0.2, 0.8].map(across => ({
+      ...{ thing: 'table', along: [across, 0.45], rows: [2, 4], beside: 2.8, aisle: 3, told: { wide: 1.9, deep: 0.95, wood: 0x7a5638 } },
+      ...{ seats: 'paddedChair', sides: 2, bears: [['bowl', 0, 0]], laid: 0.7 },
+    })),
+    { thing: 'bed', along: [0.5, 0.35], rows: [3, 3], beside: 1.4, aisle: 1.6 },
+    { thing: 'bookcase', against: 'left', along: 0.5, every: 2.2 },
+    { thing: 'chestOfDrawers', against: 'right', along: 0.5, every: 1.9 },
+    { thing: 'tubChair', against: 'back', along: 0.5, every: 1.4 },
+  ],
+  // the tables before a row of food counters, somewhat askew, a tray left here and there
+  foodCourt: [
+    {
+      ...{
+        thing: 'table',
+        along: [0.5, 0.5],
+        rows: [4, 6],
+        beside: 2.1,
+        aisle: 1.5,
+        askew: 0.35,
+        told: { wide: 1.3, deep: 0.75, wood: 0xcdb28a },
+      },
+      ...{ seats: ['chair', { wood: 0x3a3634 }], sides: 2, laid: 0.3 },
+      bears: [['mealTray', -0.45, 0.3], ['mealTray', 0.45, -0.3, { yaw: Math.PI }], ['napkinBox', 0, 0]], // prettier-ignore
+    },
+  ],
   foodCounter: [
     { thing: 'warmCounter', against: 'front', along: 0.3, off: 0.45 },
     { thing: 'coldCounter', against: 'front', next: 0 },
