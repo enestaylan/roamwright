@@ -142,7 +142,9 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {(world: object, tell: (text: string) => Promise<void>) => void | Promise<void>} [options.build] Adds what is the world's own, once the rest
  *   stands and before it is shown. `await tell('Raising the towers')` says on the bar what comes next, and resolves once that has been drawn.
  * @param {(seconds: number, world: object) => void} [options.onFrame] Once a frame, before it is drawn. A world that goes on raising houses there tells how much
- *   of them stands, `world.tellRaised({ 'Raising the houses': 0.4 })`: the title stays, and its bar goes on, till all is told as 1.
+ *   of them stands, `world.tellRaised({ 'Raising the houses': 0.4 })`: the title stays, and its bar goes on, till all is told as 1
+ *   or nothing more of it comes for twenty seconds. What need not all be there at first is told as `{ all: 0.4, inSight: 1 }`: the title waits for what
+ *   is in sight. The engine tells of the world's own people.
  * @param {Array<[string, string, (() => void)?]>} [options.keys=[]] Keys of the world's own, told with the others: the key, what it does in words, and, for a
  *   letter, the function that does it: `[['R', 'rain', () => letItRain()]]`.
  * @param {object} [options.words] Over `WORLD_WORDS` and `PAGE_WORDS`.
@@ -232,9 +234,19 @@ export async function createWorld(options = {}) {
   }
   const page = { mode: 'play', elapsed: 0, frame: 0 };
   /** How much stands of all that the world goes on raising by its frames, each by the words that tell it, from 0 to 1. */
+  const raised = {};
   world.tellRaised = parts => {
-    canvas.dataset.settled = String(progress.raised(parts)); // what a tool that draws stills waits for
+    Object.assign(raised, parts);
+    canvas.dataset.settled = String(progress.raised(raised)); // what a tool that draws stills waits for
   };
+  // whoever is near in the first view stands there before the title goes, whether the world tells of them or not
+  let isPeopled = false;
+  function tellPeople() {
+    const stands = isPeopled ? null : world.people?.raised?.();
+    if (!stands) return;
+    isPeopled = stands.all >= 1;
+    world.tellRaised({ [say.people]: stands });
+  }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
   const standing = make();
@@ -567,6 +579,7 @@ export async function createWorld(options = {}) {
       isPaused: () => isBehind() || isOver,
       render(seconds) {
         drawPicture(seconds);
+        tellPeople();
         if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
         if (++drawn === FIRST_FRAMES && hasEntered) world.quality?.settle?.();
         if (hasCome || drawn < FIRST_FRAMES || progress.isRaising()) return;

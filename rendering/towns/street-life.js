@@ -6,6 +6,7 @@
  * const { plan, heightAt, fittings } = planQuarter({ seed: 7 }),
  *   signals = createSignals(plan),
  *   traffic = createStreetTraffic({ net: streetLanes(plan), signals, count: 4, seed: 7 });
+ * // `await dressStreetLife(pool, { city: 'turkish', season: 'warm' })` first, as early as may be
  * const life = createStreetLife({
  *   ...{ plan, heightAt, items: fittings.items, signals, traffic, poseOf: () => null, count: 40, seed: 7 }, // `poseOf` as `createStreetTrafficView` gives it
  *   ...{ city: 'turkish', season: 'warm', headDistance: 10, pool, uniforms: cityUniforms(), group: scene, scene, renderer, camera, sun },
@@ -26,9 +27,10 @@ import { createStreetWalkers } from '../../motion/towns/street-walkers.js';
 import { createSpaces } from '../../motion/solids/spaces.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
-import { createStreetPeople } from './street-people.js';
+import { createStreetPeople, paintStreetPeople, sendForStreetPeople } from './street-people.js';
 import { createFirstDraws } from '../loading/unseen-draws.js';
 
+const EARLY = 0.25; // the part of a crowd in which all who stay in one place are, first to be shown
 const WARMED = 300, // steps the walkers have gone before anyone sees them, of
   STEP = 0.1, // seconds
   TALL = 2.6; // metres over the ground up to which the eye is somebody's who stands there
@@ -46,6 +48,28 @@ function drawnBy(shares, hash) {
 }
 
 /**
+ * Has workers begin on those who will be about, as early as the page knows who they are: what they wear is painted, and their bodies are sent for.
+ *
+ * @param {ReturnType<typeof import('../../runtime/workers/pool.js').createPool>} pool The workers, those {@link createStreetLife} is given later.
+ * @param {object} [who] Whose city it is, as `createStreetLife` is told: `city`, `season`, `quarter`, `ages`, `umbrellas`, `characters`, `kinds`; the rest is not read.
+ * @returns {Promise<void>} Kept when their clothes are painted: `createStreetLife` may then be called.
+ */
+export function dressStreetLife(pool, { city, season, quarter, ages, umbrellas, characters, kinds } = {}) {
+  const painted = paintStreetPeople(pool);
+  sendForStreetPeople(pool, { looks: wardrobeOf({ city, season, quarter, ages, umbrellas }), characters, city, kinds });
+  return painted;
+}
+
+// Those who stay lie in the first `EARLY` of the ranks, the others in all of them: the first half of a crowd has all who stay while they are not too many, and some who walk.
+function placedFirst(numbers, stays) {
+  const ranked = [true, false].flatMap(still => {
+    const alike = numbers.filter(i => stays(i) === still);
+    return alike.map((i, k) => [i, (k / alike.length) * (still ? EARLY : 1)]);
+  });
+  return ranked.sort(([, one], [, other]) => one - other).map(([i]) => i);
+}
+
+/**
  * Adds one list of figures to a crowd whose people are of several kinds. A crowd is of one kind and puts its own records in the places of its list:
  * they are put back in the list that was given too, for whoever moves the figures moves those.
  *
@@ -53,15 +77,18 @@ function drawnBy(shares, hash) {
  * @param {object[]} figures Everybody, whose places the crowd's records take.
  * @param {(i: number) => string} kindOf What people one is of, by the number in the list.
  * @param {object} told What `addCrowd` is told of them all, but for their `kind`.
+ * @param {(i: number) => boolean} [stays] Who has a place of their own: at a stall, at a table, in a queue. A slower level of quality shows only the first part of a
+ *   crowd, and these are among the first, so that it leaves out who walks by before it empties the tables.
  */
-export function addPeoples(addCrowd, figures, kindOf, told) {
+export function addPeoples(addCrowd, figures, kindOf, told, stays = () => false) {
   const byKind = new Map();
   figures.forEach((_figure, i) => {
     const kind = kindOf(i);
     byKind.set(kind, [...(byKind.get(kind) ?? []), i]);
   });
-  for (const [kind, numbers] of byKind) {
-    const theirs = numbers.map(i => figures[i]);
+  for (const [kind, all] of byKind) {
+    const numbers = placedFirst(all, stays),
+      theirs = numbers.map(i => figures[i]);
     addCrowd(theirs, { ...told, kind });
     numbers.forEach((i, k) => (figures[i] = theirs[k]));
   }
@@ -110,11 +137,11 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {THREE.WebGLRenderer} o.renderer
  * @param {THREE.Camera} o.camera
  * @param {THREE.DirectionalLight} o.sun
- * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => number,
+ * @returns {{ folk: THREE.Group, crowd: object, walkers: object, update: (dt: number, seconds: number, night: boolean) => boolean, raised: () => { all: number, inSight: number },
  *   follow: (level: { crowd?: number, detail?: number }) => void }} `walkers.on`
  *   tells the traffic who is on a crossing. `update`, once a frame after the traffic's, moves and draws them, and is true once every one of
  *   their bodies is made and the card is ready for their heads and their dogs.
- *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
+ *   `raised()`: how much of it `all` stands, from 0 to 1, and how much of whoever is `inSight`, for `world.tellRaised`.
  */
 export function createStreetLife({
   plan,
@@ -203,8 +230,10 @@ export function createStreetLife({
     middle = places.reduce((sum, { x, z }) => [sum[0] + x / places.length, sum[1] + z / places.length], [0, 0]);
   const shares = typeof people === 'string' ? { [people]: 1 } : people,
     kindOf = drawnBy(shares, createHash(seed));
-  for (const { figures } of [walkers, riders])
-    addPeoples(crowd.addCrowd, figures, kindOf, { tones: TODAY_TONES, x: middle[0], z: middle[1], range });
+  const told = { tones: TODAY_TONES, x: middle[0], z: middle[1], range },
+    onTheirWay = new Set(walkers.walkers.flatMap(({ n, friend }) => (friend ? [n, friend.n] : [n])));
+  addPeoples(crowd.addCrowd, walkers.figures, kindOf, told, i => !onTheirWay.has(i));
+  addPeoples(crowd.addCrowd, riders.figures, kindOf, told);
   crowd.beastsLed('dog', dogs.figures, middle[0], middle[1], range);
   const straying = mulberry32(seed + 8011);
   for (const { kind, spots } of beasts) crowd.beastsAbout(kind, spots, straying, middle[0], middle[1], range);
@@ -218,13 +247,19 @@ export function createStreetLife({
     await Promise.all([crowd.batches.walkerOrdered(), overFrames(goneAbout())]);
     crowd.build();
     variants = crowd.batches.batches.variants;
-    for (const variant of variants) if (variant) crowd.batches.wantLook(variant);
     // nobody is seen before the card has linked what they are drawn with: linked in the frame that first shows them it holds that one
     await first.compiled(folk).catch(() => {});
     folk.visible = true;
   }
   folk.visible = false;
   raise();
+  // Whoever comes near before the camera asks for a body of their own; once all of those stand, the others have theirs made too.
+  let areAllWanted = false;
+  function wantTheOthers() {
+    if (areAllWanted || !folk.visible || crowd.inSight() < 1) return;
+    areAllWanted = true;
+    for (const variant of variants) if (variant && !variant.lod) crowd.batches.wantLook(variant);
+  }
 
   return {
     folk,
@@ -234,9 +269,11 @@ export function createStreetLife({
       [about, fineness] = [share, detail];
     },
     raised() {
-      if (!variants) return 0;
-      const parts = [folk.visible, dogsReady, crowd.heads?.ready ?? true, ...variants.map(variant => !variant || !!variant.lod)];
-      return parts.filter(Boolean).length / parts.length;
+      if (!variants) return { all: 0, inSight: 0 };
+      const first = [folk.visible, dogsReady, crowd.heads?.ready ?? true],
+        looks = variants.map(variant => !variant || !!variant.lod),
+        share = parts => parts.reduce((sum, part) => sum + Number(part), 0) / parts.length;
+      return { all: share([...first, ...looks]), inSight: share([...first, crowd.inSight()]) };
     },
     update(dt, seconds, night) {
       clock = seconds;
@@ -248,6 +285,7 @@ export function createStreetLife({
       riders.update();
       toSun.copy(sun.position).sub(sun.target.position).normalize();
       crowd.updateCrowds();
+      wantTheOthers();
       const headsReady = crowd.heads?.ready ?? true;
       if (first.step() || !headsReady) renderer.shadowMap.needsUpdate = true;
       return folk.visible && dogsReady && headsReady && variants.every(variant => !variant || variant.lod);
