@@ -32,6 +32,7 @@ export const WORLD_PARTS = Object.freeze({
     'heightAt',
     'hills',
     'keepLevel',
+    'floors',
     'country',
     'areas',
     'ways',
