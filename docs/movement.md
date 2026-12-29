@@ -80,6 +80,8 @@ function frame(seconds, eye, others) {
 
 Somebody in clothes of their own takes seconds to make. `personJobs` (`rendering/people/person-jobs.js`) has a worker do it, so that the page goes on. `standPerson` (`rendering/people/standing-person.js`) puts them in a place of a world of `createWorld`: `at` says where and which way they face, `make` who they are and how they stand, `heeds` what they look at, and `room` how far round them nobody walks. The worker paints their skin and their shapes go to the card a part in each frame, so no frame is held as they arrive.
 
+Several may be `at` several places: they are where the visitor comes to, and change it only while nobody sees. A place may have people `with` them (below).
+
 By night they are lit by the lamps they stand beside, each from its own side, so that a face has a bright cheek and a dark one: `lamps: { uniforms, beside: [{ x: 2, y: 3.5, z: 1 }] }`, with the uniforms of a town (`cityUniforms`), whose map of lamps falls on them too. Without a town `lampsBeside` (`rendering/light/lamps-beside.js`) does it for any object:
 
 ```js
@@ -92,6 +94,53 @@ lampsBeside([{ x: 1.5, y: 2.6, z: 1, colour: 0xffd9a6, light: 14, reach: 12 }], 
 ```
 
 Only what is told stands in that light: it is no light of the scene, which every surface would pay for.
+
+## People who stand together and talk
+
+`gather` (`rendering/people/company.js`) sets two to four people about one, each turned to the middle, and gives back their talk (`createTalk`, `motion/people/people-talking.js`). One speaks at a time and tells it with their hands; the others look at them, nod, and laugh now and then; the word goes on, to whoever was asked if it was a question. Between, everybody shifts their weight, takes a small step, rests their hands in one way or another, drinks, and looks at a telephone or a watch. Whoever comes near is looked up at, and the talk goes on.
+
+```js
+import { gather, giveHands } from 'roamwright/rendering/people/company.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const friend = seed => createPerson({ seed, grip: true, leftGrip: true }), // fingers that bend
+  host = friend(1),
+  talk = gather(
+    host,
+    [
+      { person: friend(2), at: [-0.7, 0.9], holds: { left: 'telephone' }, rests: ['hang', 'pocket'] }, // metres to the host's left and ahead
+      { person: friend(3), at: [0.7, 1], holds: { right: ['cup', { sleeve: { color: 0x2f5a46 } }] }, says: 0.6 },
+    ],
+    { seed: 0.4, as: { holds: giveHands(host, { right: 'cup' }), says: 1.5 } },
+  );
+// each frame: talk.update(seconds, { visitor: camera.position });
+```
+
+| Word              | Notes                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `holds`           | for `right` and `left` a `'cup'` (a coffee to go), a `'telephone'`, the `'strap'` of a pack, or a thing of your own; with words `[name, words]` |
+| `rests`           | how free hands rest: `hang`, `belt`, `pocket`, `folded`, `before`, `behind`; one told twice is taken twice as often                             |
+| `says`            | their share of the talking, 1 as the others                                                                                                     |
+| `tells`           | how much they tell with their hands, 1 as most people                                                                                           |
+| `smiles`          | how friendly their face is at rest, 0 to 1                                                                                                      |
+| `watch`           | the arm with a watch, looked at once in a while                                                                                                 |
+| `stands`, `heeds` | how they stand (`rests`, `feet`, `steps`), and what they heed besides, as for `createAttention`; `slow` is how late they notice a visitor       |
+
+Its parts can be taken by themselves: whose turn it is (`talk-turns.js`), an arm that goes from one thing to the next (`arm-travels.js`), what hands do meanwhile (`standing-hands.js`) and the small steps (`small-steps.js`), all in `motion/people/`.
+
+In a world, `standPerson` does all of it: `as` says what its person holds and does, and each place of `at` has the company `with` them, their bodies built by the workers and there from the first moment.
+
+```js
+import { standPerson } from 'roamwright/rendering/people/standing-person.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const make = bodies => createPerson({ grip: true }, { bodies }); // the bodies are built by the worker's `personJobs`
+export const build = world =>
+  standPerson(world, {
+    ...{ name: 'host', make, as: { holds: { right: 'cup' } } },
+    at: { x: 4, z: 9, yaw: 1, with: [{ name: 'guest', make, at: [0, 1.2] }], talk: { seed: 0.4 } },
+  }).ready;
+```
 
 ## A movement of your own
 

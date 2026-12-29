@@ -1,9 +1,10 @@
 /**
  * The graduate's place beside the statue, and what he looks at from there while nobody is near: where people come across the square to him, and the fronts of
- * the faculties beyond it; so too at the doors where he is met besides. All of it lies before him, since nobody looks round behind them.
+ * the faculties beyond it; so too at the doors where he is met besides. At each he stands with some students (graduate-company.js). All of it lies before him, since nobody looks round behind them.
  * @module
  */
 import { createGraduate } from './graduate.js';
+import { COMPANY, HIMSELF } from './graduate-company.js';
 import { spots } from './place.js';
 
 // what one sees from beside the statue: whoever comes in over the square, the way down to the library, the fronts at its sides
@@ -25,11 +26,12 @@ const ahead = ({ x, z, yaw }) =>
 export const graduateStands = {
   name: 'graduate',
   make: bodies => createGraduate({}, { bodies }),
-  at: [
-    { ...spots['statue-man'], heeds: { sights: BY_STATUE } },
-    { ...spots['man-economics'], heeds: { sights: ahead(spots['man-economics']) } },
-    { ...spots['man-rectorate'], heeds: { sights: ahead(spots['man-rectorate']) } },
-  ],
+  as: HIMSELF,
+  at: Object.keys(COMPANY).map(name => ({
+    ...spots[name],
+    ...COMPANY[name],
+    heeds: { sights: name === 'statue-man' ? BY_STATUE : ahead(spots[name]) },
+  })),
   high: 2,
   lamps: { beside: [{ x: -26, y: 3.6, z: 24.2, light: 16 }] }, // the bowl on its post at his left
   heeds: {

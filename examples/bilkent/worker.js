@@ -14,6 +14,7 @@ import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
 import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 import { plans } from './buildings.js';
 import * as graduate from './graduate.js';
+import { students } from './graduate-company.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
 import { founder } from './statue.js';
@@ -27,7 +28,7 @@ attachWorker({
       ...vehicleJobs(),
       ...landJobs(() => campusGround(plans)),
       ...statueJobs({ founder }),
-      ...personJobs({ graduate }),
+      ...personJobs({ graduate, ...students }),
     },
     'herd poses': input => herdWork(input),
     ...houseJobs(HOUSES_READ),

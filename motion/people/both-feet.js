@@ -18,7 +18,9 @@
 import { TAU, clamp } from '../../math/numbers/scalar.js';
 
 const STRAIGHT = 0.9985, // the share of its length a bearing leg is long: nobody locks a knee
-  TOES_OUT = 0.14; // radians each foot points out
+  TOES_OUT = 0.14, // radians each foot points out
+  TOES_HANG = 5, // and how far the toes of one that is lifted hang, for each metre
+  STAYS = Object.freeze({ x: 0, z: 0, up: 0, turn: 0 });
 
 // The hip of a leg in the world, and the root's turns, as `plantBothFeet` works on them.
 const _r = new Float64Array(9),
@@ -59,30 +61,35 @@ function hipInWorld(root, leg) {
  * @param {number} [how.ahead=0] How far before the right foot the left one stands (metres, of a person of common size; under 0 behind it).
  * @param {number} [how.apart=0] How much further out than under its hip each foot stands.
  * @param {number} [how.out=0.14] How far each foot points out, radians.
+ * @param {{ x: number, z: number, up: number, turn: number }[]} [how.moved] For each leg, in the body's order, how far its foot is from there: aside, forward and up in metres of a
+ *   person of common size, and how far it is turned, radians. One who takes a small step has theirs lifted over (small-steps.js).
  */
-export function plantBothFeet(body, { ahead = 0, apart = 0, out = TOES_OUT } = {}) {
+export function plantBothFeet(body, { ahead = 0, apart = 0, out = TOES_OUT, moved } = {}) {
   const { root, legs, size } = body;
   turnsOf(root.rotation);
   let rise = Infinity;
-  for (const leg of legs) {
+  for (let i = 0; i < legs.length; i++) {
+    const leg = legs[i],
+      { x: aside, z: on, up } = moved?.[i] ?? STAYS;
     hipInWorld(root, leg);
     const [upper, lower] = [longOf(leg.shin, leg.long[0]), longOf(leg.foot, leg.long[1])],
-      ankle = hipOf(leg, 1) - upper - lower,
+      ankle = hipOf(leg, 1) - upper - lower + up * size,
       far = (upper + lower) * STRAIGHT,
-      [x, z] = [hipOf(leg, 0) + leg.side * apart * size - _hip[0], footAhead(body, leg, ahead) - _hip[2]];
+      x = hipOf(leg, 0) + (leg.side * apart + aside) * size - _hip[0],
+      z = footAhead(body, leg, ahead) + on * size - _hip[2];
     rise = Math.min(rise, ankle + Math.sqrt(Math.max(0, far * far - x * x - z * z)) - _hip[1]);
   }
   if (rise === Infinity) return;
   root.position.y += rise;
-  for (const leg of legs) {
+  for (let i = 0; i < legs.length; i++) {
+    const leg = legs[i],
+      { x: aside, z: on, up, turn } = moved?.[i] ?? STAYS;
     hipInWorld(root, leg);
     const { thigh, shin, foot, side } = leg,
       [upper, lower] = [longOf(shin, leg.long[0]), longOf(foot, leg.long[1])],
-      [wx, wy, wz] = [
-        hipOf(leg, 0) + side * apart * size - _hip[0],
-        hipOf(leg, 1) - upper - lower - _hip[1],
-        footAhead(body, leg, ahead) - _hip[2],
-      ],
+      wx = hipOf(leg, 0) + (side * apart + aside) * size - _hip[0],
+      wy = hipOf(leg, 1) - upper - lower + up * size - _hip[1],
+      wz = footAhead(body, leg, ahead) + on * size - _hip[2],
       // from the hip to the ankle, as the hips are turned
       x = _r[0] * wx + _r[3] * wy + _r[6] * wz,
       y = _r[1] * wx + _r[4] * wy + _r[7] * wz,
@@ -97,7 +104,7 @@ export function plantBothFeet(body, { ahead = 0, apart = 0, out = TOES_OUT } = {
     else if (swing < -Math.PI) swing += TAU;
     thigh.rotation.set(swing, 0, splay);
     shin.rotation.x = knee;
-    foot.rotation.set(-swing - knee - root.rotation.x, side * out - root.rotation.y, -splay - root.rotation.z);
+    foot.rotation.set(-swing - knee - root.rotation.x + up * TOES_HANG, side * out + turn - root.rotation.y, -splay - root.rotation.z);
   }
 }
 

@@ -34,27 +34,9 @@ export const views = [
  * to him than `free` metres.
  */
 export const spots = {
-  'man-economics': {
-    x: 98.6,
-    z: 113.8,
-    yaw: 1.2,
-    free: 0.7,
-    students: [
-      [-1.6, 2.3],
-      [1.2, -2.6],
-    ],
-  }, // before the main door of A and H
-  'man-rectorate': {
-    x: 91.4,
-    z: -231.6,
-    yaw: 1.2,
-    free: 0.7,
-    students: [
-      [0.6, 2.6],
-      [-1.8, -2.2],
-    ],
-  }, // on the paving before the revolving doors of EA
-  'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 2.65, free: 0.7 },
+  'man-economics': { x: 10.3, z: 119.3, yaw: -1.3, free: 2.1 }, // three metres west of the wide pale stair to the main door of A and H, aside of its middle
+  'man-rectorate': { x: 91.4, z: -231.6, yaw: 1.2, free: 2.1 }, // on the paving before the revolving doors of EA
+  'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 2.65, free: 2.1 },
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),

@@ -18,6 +18,9 @@
  * };
  * ```
  *
+ * A place may have people `with` them, who stand about them there and talk with them (company.js). Those of the first place come with them; those of the others are built once
+ * that is done, and nobody sees any of them come or go.
+ *
  * @level world
  * @need somebody of my own making who stands in a place of my world and turns to whoever comes near
  * @module
@@ -28,6 +31,7 @@ import { createAttention } from '../../motion/people/person-attention.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { lampsBeside } from '../light/lamps-beside.js';
 import { createPreShow } from '../loading/pre-show.js';
+import { gather, giveHands } from './company.js';
 import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';
 
@@ -36,6 +40,18 @@ const CORNERS = 8, // of the post nobody walks through
   ASKED = 0.4, // seconds between two looks at where they are to be
   A_JUMP = 25, // metres between two such looks that no visitor walks or flies: they were set down elsewhere
   ABOUT = 1.5; // metres about them that count as they
+
+/**
+ * One place to stand in.
+ * @typedef {object} StandsAt
+ * @property {number} x Metres to the east.
+ * @property {number} z Metres to the south.
+ * @property {number} [yaw=0] Which way they face, radians from south towards east.
+ * @property {object} [heeds] What they heed there.
+ * @property {({ name: string, make: (bodies: object) => import('./person.js').Person, at: [number, number] } & object)[]} [with] Who stands about them there: their `name` among the people of
+ *   the workers' job, how they are made of their bodies, and the rest as `gather` (company.js) takes it.
+ * @property {object} [talk] How those talk: options of `createTalk` (people-talking.js).
+ */
 
 /**
  * Stands somebody in their place as soon as a worker has built them.
@@ -51,9 +67,10 @@ const CORNERS = 8, // of the post nobody walks through
  * @param {object} options
  * @param {string} options.name Their name among the people of that job.
  * @param {(bodies: { near: object, far: object }) => import('./person.js').Person} options.make Makes them of those bodies, in the movement they stand in.
- * @param {{ x: number, z: number, yaw?: number, heeds?: object } | { x: number, z: number, yaw?: number, heeds?: object }[]} options.at Where they stand, and which way
+ * @param {StandsAt | StandsAt[]} options.at Where they stand, and which way
  *   they face, radians from south towards east. With several places they are at the one the visitor comes to, and change it only while neither is before
  *   the visitor's eyes, or as the visitor is set down elsewhere; what a place's own `heeds` says goes before the rest.
+ * @param {object} [options.as] What they do as they talk with who is `with` them: a `Talker` (people-talking.js), with what each hand `holds` as `giveHands` (company.js) takes it.
  * @param {object} [options.heeds] What they heed: the options of `createAttention`.
  * @param {{ uniforms: object, beside?: object[] }} [options.lamps] What lights them by night: the `uniforms` of the town (`cityUniforms`: its hour and the map of its
  *   lamps), and the lamps close `beside` them, as `lampsBeside` (lamps-beside.js) takes them. Their materials are then their own.
@@ -65,12 +82,15 @@ const CORNERS = 8, // of the post nobody walks through
  */
 export function standPerson(
   { worldGroup, renderer, scene, workers, spaces, camera, land },
-  { name, make, at, heeds = {}, lamps, room = 0.32, high = 1.9, seen = 90 },
+  { name, make, at, as, heeds = {}, lamps, room = 0.32, high = 1.9, seen = 90 },
 ) {
   const about = { visitor: camera.position, others: [] },
     places = [at].flat().map(place => {
       const y = land.groundAt(place.x, place.z);
-      return { yaw: 0, ...place, y, ball: new THREE.Sphere(new THREE.Vector3(place.x, y + high / 2, place.z), ABOUT) };
+      return {
+        ...{ yaw: 0, ...place, y, how: place.talk, company: null, talk: null }, // (the company once it is built, and the talk once they are among them)
+        ball: new THREE.Sphere(new THREE.Vector3(place.x, y + high / 2, place.z), place.with ? ABOUT + 1 : ABOUT),
+      };
     }),
     view = new THREE.Frustum(),
     through = new THREE.Matrix4(),
@@ -79,18 +99,30 @@ export function standPerson(
     farOff = ({ ball }) => ball.center.distanceToSquared(camera.position);
   let person = null,
     attention = null,
+    held = null, // what they have in their hands
     stands = null, // the place they are at
     clock = 0,
     asked = 0,
     hasCome = false;
 
+  // Those who are with them at a place come to them there.
+  function join(place) {
+    const { company } = place;
+    if (!company) return;
+    const own = { ...as, holds: held, heeds: { ...heeds, ...place.heeds } };
+    if (place.talk) place.talk.begin();
+    else place.talk = gather(person, company, { ...place.how, as: own, groundAt: land.groundAt });
+    for (const { person: one } of company) one.group.visible = true;
+  }
   function goTo(place) {
     const { group, figure } = person;
+    for (const { person: one } of stands?.company ?? []) one.group.visible = false;
     stands = place;
     group.position.set(place.x, place.y, place.z);
     group.rotation.y = place.yaw;
     group.updateMatrixWorld(true);
     attention = createAttention(figure, { ...heeds, ...place.heeds });
+    join(place);
   }
   const nearest = () => places.reduce((best, place) => (farOff(place) < farOff(best) ? place : best));
   // Where the visitor comes to, once nobody can see them go or come.
@@ -98,30 +130,62 @@ export function standPerson(
     if (places.length < 2 || clock < asked) return;
     asked = clock + ASKED;
     const next = nearest(),
-      hasJumped = was.distanceTo(camera.position) > A_JUMP;
+      hasJumped = was.distanceTo(camera.position) > A_JUMP,
+      isAlone = !!stands.company && !stands.talk; // their company has been built since they came
     was.copy(camera.position);
-    if (next === stands) return;
-    if (hasJumped) return goTo(next);
+    if (next === stands && !isAlone) return;
+    if (hasJumped && next !== stands) return goTo(next);
     camera.updateMatrixWorld();
     view.setFromProjectionMatrix(through.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    if (next === stands) return isUnseen(stands) || hasJumped ? join(stands) : undefined;
     if (isUnseen(stands) && isUnseen(next)) goTo(next);
+  }
+
+  // Somebody of the bodies a worker makes, with what they hold in their hands, lit by the lamps.
+  async function bring(making, { make: makes, holds }) {
+    const bodies = await making;
+    await nextFrame(); // what came with it from the workers has had this one
+    const made = makes(bodies),
+      hands = giveHands(made, holds);
+    if (lamps) lampsBeside(lamps.beside ?? [], lamps.uniforms).shineOn(made.group);
+    return { made, hands };
+  }
+  // some tens of megabytes of shapes: sent all together they would hold the first picture they are in
+  async function send(made) {
+    const ahead = createPreShow({ renderer, scene, camera });
+    await ahead.prepare(made.group, { warmPipelines: false });
+    ahead.dispose();
+  }
+  const bodiesOf = one => workers.run('person bodies', { name: one.name });
+  // The company of a place, their shapes on the card but not shown.
+  async function assemble(place, making) {
+    const company = [];
+    for (const [i, one] of place.with.entries()) {
+      const { made, hands } = await bring(making?.[i] ?? bodiesOf(one), one);
+      await personTexturesPainted();
+      company.push({ ...one, person: made, holds: hands });
+      await send(made);
+      made.group.visible = false;
+      worldGroup.add(made.group);
+    }
+    place.company = company;
   }
 
   async function stand() {
     // what everybody's skin is drawn with takes the page a third of a second, if a crowd has not had it painted yet
     paintPersonTexturesBy(what => workers.run('person skin', what));
-    const bodies = await workers.run('person bodies', { name });
-    await nextFrame(); // what came with it from the workers has had this one
-    const made = (person = make(bodies));
+    const first = nearest(),
+      making = bodiesOf({ name }), // (they and their company at once, each by a worker)
+      others = first.with?.map(bodiesOf),
+      { made, hands } = await bring(making, { make, holds: as?.holds });
+    person = made;
+    held = hands;
+    if (first.with) await assemble(first, others);
     goTo(nearest());
-    if (lamps) lampsBeside(lamps.beside ?? [], lamps.uniforms).shineOn(made.group);
     await personTexturesPainted();
-    // some tens of megabytes of shapes: sent all together they would hold the first picture they are in
-    const ahead = createPreShow({ renderer, scene, camera });
-    await ahead.prepare(made.group, { warmPipelines: false });
-    ahead.dispose();
+    await send(made);
     worldGroup.add(made.group);
-    for (const { x, y, z } of room > 0 ? places : []) {
+    for (const { x, y, z } of room > 0 ? places.flatMap(standers) : []) {
       const points = Array.from({ length: CORNERS }, (_, i) => [
         x + Math.cos((i * TAU) / CORNERS) * room,
         z + Math.sin((i * TAU) / CORNERS) * room,
@@ -131,15 +195,27 @@ export function standPerson(
     hasCome = true;
     return made;
   }
+  // Where everybody of a place stands.
+  function standers({ x, y, z, yaw, with: others = [] }) {
+    const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+    return [{ x, y, z }, ...others.map(({ at: [aside, on] }) => ({ x: x + aside * cos + on * sin, y, z: z - aside * sin + on * cos }))];
+  }
+
+  const ready = stand();
+  // the company of the other places, one after the other, while the visitor looks about at the first
+  ready.then(async () => {
+    for (const place of places) if (place.with && !place.company) await assemble(place);
+  });
 
   return {
-    ready: stand(),
+    ready,
     update(seconds, others = []) {
       if (!hasCome) return;
       clock += seconds;
       follow();
       if (camera.position.distanceTo(person.group.position) > seen) return;
       about.others = others;
+      if (stands.talk) return stands.talk.update(clock, about);
       person.update(clock, camera.position);
       attention.update(clock, about);
     },
