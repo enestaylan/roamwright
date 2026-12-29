@@ -182,7 +182,9 @@ export function campusGround(plans) {
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
-    around = [...graded(roads, 1, 7).map(road => ({ ...road, first: true })), ...lots, ...graded(legs, 0.6, 5)],
+    // the ground is drawn from points a square apart: a car park is level as far beyond its kerb, so that the kerb runs even
+    level = lots.map(lot => ({ ...lot, flat: CELL * Math.SQRT2 })),
+    around = [...graded(roads, 1, 7).map(road => ({ ...road, first: true })), ...level, ...graded(legs, 0.6, 5)],
     grades = [
       ...around,
       steppedPaving({

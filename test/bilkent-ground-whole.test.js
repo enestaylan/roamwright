@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
@@ -77,6 +78,25 @@ test('car parks lie about level, but for the narrow ones along a steep road', ()
   assert.deepEqual(steep, []);
   // as the land lies a quarter of it would be steeper
   assert.ok(over / area < 0.09, `${((over / area) * 100).toFixed(1)} % of the lots is steep`);
+});
+
+test('the kerb of a car park runs even, whatever walk passes it at another height', () => {
+  const REACH = 3, // metres either way
+    drawn = heldHeights(land.worked, ground.cell);
+  let [count, uneven] = [0, 0];
+  for (const points of PARKING.map(line => readMapLine(line)))
+    points.forEach(([x0, z0], i) => {
+      const [x1, z1] = points[(i + 1) % points.length],
+        long = Math.hypot(x1 - x0, z1 - z0),
+        yAt = d => drawn(x0 + ((x1 - x0) * d) / long, z0 + ((z1 - z0) * d) / long);
+      for (let d = REACH; d < long - REACH; d++) {
+        const off = Math.abs(yAt(d) - (yAt(d - REACH) + yAt(d + REACH)) / 2);
+        count++;
+        if (off > 0.08) uneven++;
+        assert.ok(off < 0.6, `${told([x0 + ((x1 - x0) * d) / long, z0 + ((z1 - z0) * d) / long])}: ${off.toFixed(2)}`);
+      }
+    });
+  assert.ok(uneven / count < 0.03, `${((uneven / count) * 100).toFixed(1)} % of ${count}`);
 });
 
 test('every road and every kerb runs round its bends', () => {

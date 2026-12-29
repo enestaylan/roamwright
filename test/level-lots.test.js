@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { evenedLand, levelLots, lotHeights } from '../geometry/ground/level-lots.js';
-import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 
 const LOT = [[0, 0], [60, 0], [60, 30], [0, 30]], // prettier-ignore
   hill = (x, z) => z * 0.2,
@@ -74,4 +74,15 @@ test('how high a lot is, is told in it and as far beside it as is asked', () => 
   assert.ok(Math.abs(lotHeights(grades)(30, 15) - 3) < 1e-6);
   assert.equal(lotHeights(grades)(30, 31), null);
   assert.ok(Math.abs(lotHeights(grades, 2)(30, 31) - 3) < 1e-6);
+});
+
+test('a walk past a lot at another height leaves its kerb even, where the lot keeps a level margin', () => {
+  const [lot] = levelLots({ lots: [LOT], heightAt: () => 3 }),
+    walk = { line: [[30, 5.5, -30], [30, 5.5, -1]], width: 3, blend: 5 }, // prettier-ignore
+    laid = grades => heldHeights(workedHeights({ heightAt: () => 3, grades, cell: 2 }), 2),
+    offKerb = heightAt => Math.max(...Array.from({ length: 50 }, (_, i) => Math.abs(heightAt(5 + i, 0) - 3)));
+  assert.ok(offKerb(laid([lot, walk])) > 0.3, 'without one the walk lifts it');
+  const kept = laid([walk, { ...lot, flat: 2 * Math.SQRT2 }]);
+  assert.ok(offKerb(kept) < 0.01, `${offKerb(kept)}`);
+  assert.ok(Math.abs(kept(30, -20) - 5.5) < 0.01, 'and further off it has its own height');
 });
