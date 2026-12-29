@@ -57,6 +57,8 @@ await createWorld({
 
 `peopleIndoors` (`motion/towns/people-indoors.js`) puts people into its rooms from rows of data. It finds the chairs, benches and stools the rooms are furnished with by themselves, and the ways from door to door, up to the stairs; `createPlacePeople` sends people along them, who sit down to write, read, type, eat or talk, by the hours each row is told, and leave again. One storey after another: ask only for those that are seen.
 
+Not every room needs its row: `restOfHouse(building, rows, usual)` (`motion/towns/rest-of-house.js`, and `usual` of `houseMovers`) gives the rooms without one people by their use, a class here, two who work on there, nobody in the next.
+
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';

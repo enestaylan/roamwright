@@ -8,6 +8,7 @@ import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { INDOORS_HERE } from './indoors.js';
+import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { campusOutdoors } from './outdoors.js';
 
 // (the whole page has one season)
@@ -42,5 +43,7 @@ export const peopleOfCampus = hour => ({
 export function peopleOf(name, plan, hour, which = 0) {
   const told = INDOORS_HERE[name],
     rows = Array.isArray(told?.[0]) ? told[which] : told;
-  return rows ? { ...IN_THE_HOUSES, movers: () => houseMovers({ plan, rows, hour, seed: 7 }) } : false;
+  return rows
+    ? { ...IN_THE_HOUSES, movers: () => houseMovers({ plan, rows, usual: name in SOUTH_INDOORS ? USUALLY : undefined, hour, seed: 7 }) }
+    : false;
 }

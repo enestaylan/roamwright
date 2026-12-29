@@ -19,6 +19,7 @@ import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createCourtGame } from './court-game.js';
 import { peopleIndoors } from './people-indoors.js';
 import { createPlacePeople } from './place-people.js';
+import { restOfHouse } from './rest-of-house.js';
 
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
 
@@ -26,20 +27,24 @@ const GAME_SEEN = 60; // metres from which a game is drawn: the length of the ha
  * @param {object} o
  * @param {object} o.plan The house's plan, with its `at`, `y` and `turn`.
  * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds the words of `createCourtGame`, its `court` in the plan's metres.
+ * @param {Parameters<typeof restOfHouse>[2]} [o.usual] Who is in the rooms no row tells of, by their use (`restOfHouse`); without it those are empty.
  * @param {number} o.hour The hour it begins at.
  * @param {number} [o.seed=1]
  * @returns {object[]} Movers, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
  */
-export function houseMovers({ plan, rows, hour, seed = 1 }) {
+export function houseMovers({ plan, rows, usual, hour, seed = 1 }) {
   const { at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 } = plan,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     seated = rows.filter(({ game }) => !game),
-    games = rows.flatMap(({ game }) => game ?? []);
+    games = rows.flatMap(({ game }) => game ?? []),
+    building = readBuilding(plan);
   const everybody = [
-    ...peopleIndoors(readBuilding(plan), seated, { seed }).map(({ seen, ...options }) => ({
-      ...createPlacePeople({ ...options, hour }),
-      seen,
-    })),
+    ...peopleIndoors(building, usual ? [...seated, ...restOfHouse(building, seated, usual, seed)] : seated, { seed }).map(
+      ({ seen, ...options }) => ({
+        ...createPlacePeople({ ...options, hour }),
+        seen,
+      }),
+    ),
     ...games.map(({ court: { x, z, y = 0, yaw = 0, ...court }, ...game }) => ({
       ...createCourtGame({
         ...game,
