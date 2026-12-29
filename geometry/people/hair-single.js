@@ -8,6 +8,7 @@
 import { lerp, sstep } from '../../math/numbers/scalar.js';
 import { CHEST, HAIR } from '../bodies/figure-bones.js';
 import { alongEdge, surfaceOf } from './hair-combed.js';
+import { underEar } from './ear-form.js';
 import { scalp } from './hair-cuts.js';
 import { LIE, SEEDS, STRAND, drawLock, layLock } from './hair-ribbon.js';
 import { greyed, rootsAlong, rootsOver, withNeck } from './hair-roots.js';
@@ -97,34 +98,34 @@ function growEdge(grown, head, look, cut) {
   for (const { root, thick } of roots) {
     if (thick < line[0] || chance() > thick * (feathered ? 2.5 : 5) || cut.faded?.(...root) < (brushed ? 0.8 : 0.35)) continue;
     const long = Math.min(cut.long(...root) * (look.length ?? 1), lerp(...lengths, chance())) * lerp(0.5, 1, Math.min(1, thick * 2.5));
-    if (feathered) grown.lasting?.add(grown.mesh.corners.length);
-    drawLock(
-      grown,
-      layLock(root, {
-        long,
-        lift: Math.min(0.35, cut.lift) * chance(),
-        bend: cut.bend,
-        off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
-        stands: brushed && brushed(chance(), Math.min(1, cut.long(...root) / 26)),
-        segments: long > 24 ? 3 : brushed || (feathered && long < 14) ? 1 : 2,
-        flow: combing,
-        tie: cut.held ? cut.tie : null,
-        held: cut.held,
-        aside: (chance() - 0.5) * (brushed ? 0.25 : 0.7),
-        wave: cut.wave,
-        phase: chance() * 6.3,
-        level: cut.blunt ? cut.level - cut.blunt : cut.level,
-      }),
-      {
-        wide: lerp(...EDGE.wide, chance()),
-        colour: singleColour(look, chance),
-        tone: lerp(0.9, 1.35, chance()),
-        seed: Math.floor(chance() * SEEDS),
-        bones: hairBones,
-        kind: STRAND.single,
-        shade: () => 0.9,
-      },
-    );
+    const path = layLock(root, {
+      long,
+      lift: Math.min(0.35, cut.lift) * chance(),
+      bend: cut.bend,
+      off: LIE + cut.full * lerp(0.1, 0.5, chance()) * lerp(0.4, 1, thick),
+      stands: brushed && brushed(chance(), Math.min(1, cut.long(...root) / 26)),
+      segments: long > 24 ? 3 : brushed || (feathered && long < 14) ? 1 : 2,
+      flow: combing,
+      tie: cut.held ? cut.tie : null,
+      held: cut.held,
+      aside: (chance() - 0.5) * (brushed ? 0.25 : 0.7),
+      wave: cut.wave,
+      phase: chance() * 6.3,
+      level: cut.blunt ? cut.level - cut.blunt : cut.level,
+    });
+    if (feathered) {
+      if (path.points.some(underEar)) continue;
+      grown.lasting?.add(grown.mesh.corners.length);
+    }
+    drawLock(grown, path, {
+      wide: lerp(...EDGE.wide, chance()),
+      colour: singleColour(look, chance),
+      tone: lerp(0.9, 1.35, chance()),
+      seed: Math.floor(chance() * SEEDS),
+      bones: hairBones,
+      kind: STRAND.single,
+      shade: () => 0.9,
+    });
   }
 }
 

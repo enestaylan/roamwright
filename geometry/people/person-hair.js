@@ -117,6 +117,10 @@ const bendsOf = layer => (layer > 0.72 ? 3 : layer < 0.5 ? -1 : 0);
 const misplaced = ({ points }, cut) =>
   (cut.together && points.some(beforeFace)) || (cut.held ? points.some(underEar) : underEar(points[0]));
 
+// Whether a lock lies across an ear that its cut leaves free, or, drawn back to a tie, goes through one.
+const crossesEar = ({ points }, cut) =>
+  cut.offEars ? points.some((p, i) => i && acrossEar(p)) : cut.feathered && cut.held && points.some((p, i) => i && underEar(p));
+
 // The height the locks of a cut are laid along at their ends; a blunt one's are cut across instead, each a little lower than the next (`cutAcross`).
 const levelOf = ({ level, blunt }) => (blunt ? undefined : level);
 
@@ -212,7 +216,7 @@ function growScalp(grown, head, look, cut) {
     if (cut.blunt && !cutAcross(path, cut.level - cut.blunt * chance())) continue;
     if (cut.together && strays(path, cut)) continue;
     if (solid && misplaced(path, cut)) continue;
-    if (cut.offEars && path.points.some((p, i) => i && acrossEar(p))) continue;
+    if (crossesEar(path, cut)) continue;
     if (path.points.some(beforeFace)) grown.before.add(grown.mesh.corners.length);
     drawLock(grown, path, {
       wide:
@@ -272,7 +276,7 @@ function growScalp(grown, head, look, cut) {
       });
       if (cut.blunt && !cutAcross(path, cut.level - cut.blunt * chance())) continue;
       if (cut.together && strays(path, cut)) continue;
-      if (cut.offEars && path.points.some((p, i) => i && acrossEar(p))) continue;
+      if (crossesEar(path, cut)) continue;
       if (path.points.some(p => p[1] > ASTRAY.over && headNear.distance(...p) > cut.full * volume + ASTRAY.off)) continue;
       // nor one that hangs alone before the throat or over a shoulder, which would be a wire there
       if (path.rests || path.points.some(([, y, z]) => y < ASTRAY.throat[0] && z > ASTRAY.throat[1])) continue;

@@ -29,7 +29,7 @@ const GROWS = [
     [17, 1],
   ],
   CHILD = [11, 17], // the years over which a child's face becomes a grown one's
-  UNDER = { combed: 0.08, feathered: 0.45 }, // how light the skin is under the thickest of hair combed to one surface, and of hair with a feathered line
+  UNDER = { combed: 0.08, feathered: 0.6 }, // how light the skin is under the thickest of hair combed to one surface, and of hair with a feathered line
   NONE = ['bald', 'none', 'shaved'],
   COLOURS = ['colour', 'browColour', 'beardColour', 'moustacheColour', 'lashColour', 'cord'];
 
