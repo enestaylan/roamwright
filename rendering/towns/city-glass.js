@@ -68,7 +68,7 @@ const shade = /* glsl */ `
   if (${is('shop')}) paper = mix(vec3(0.42, 0.37, 0.3), vec3(0.2, 0.23, 0.25), step(0.55, a));
   if (${is('lobby')}) paper = mix(vec3(0.3, 0.27, 0.23), vec3(0.2, 0.2, 0.21), step(0.5, b));
   bool loud = ${is('shop')} && uDazzle > 0.5 && uPlain < 0.5; vec3 shine = vec3(0.0);
-  if (loud) { warm = mix(vec3(1.0, 0.9, 0.76), vec3(0.92, 0.97, 1.0), step(0.6, e)); lit *= 1.9; paper = c < 0.45 ? wareHue(b) * 0.9 : c < 0.8 ? vec3(0.7, 0.69, 0.66) : vec3(0.06, 0.06, 0.07); }
+  if (loud) { warm = mix(vec3(1.0, 0.9, 0.76), vec3(0.92, 0.97, 1.0), step(0.6, e)); lit *= mix(1.15, 1.9, uNight); paper = c < 0.45 ? wareHue(b) * 0.9 : c < 0.8 ? vec3(0.7, 0.69, 0.66) : vec3(0.06, 0.06, 0.07); }
   vec3 colour = paper; float glow = 0.0;
   vec3 m = h * ROOM; // metres
   float away = length(vL - cameraPosition), px = away * 0.0011; // metres that a pixel covers in the room
