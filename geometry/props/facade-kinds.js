@@ -6,6 +6,7 @@
  */
 import { downPipe, roofUnit, ventHood } from './facade-parts.js';
 import { fireStair, spiralFireStair } from './fire-stair.js';
+import { parcelLockers } from './parcel-lockers.js';
 import { sunPanels } from './sun-panels.js';
 import { wayBoard } from './telling-parts.js';
 import { windowGrille } from './window-grille.js';
@@ -57,6 +58,16 @@ export const FACADE = {
     title: 'Bars before a window',
     bars: false,
     recipe: { grille: { part: windowGrille } },
+  },
+  parcelLockers: {
+    takesRoom: ({ wide = 4.4, high = 2.1, deep = 0.62, roof = 0.7 }) => ({
+      wide: wide + (roof ? 0.4 : 0),
+      deep: deep + roof,
+      high: high + (roof ? 0.25 : 0),
+      back: 0,
+    }),
+    title: 'Parcel lockers',
+    recipe: { lockers: { part: parcelLockers } },
   },
   sunPanels: {
     takesRoom: ({ across = 6, rows = 2, wide = 1.05, long = 1.75, tilt = 0.16, apart = 0.35, foot = 0.22 }) => ({

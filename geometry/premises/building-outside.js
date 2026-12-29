@@ -16,7 +16,7 @@
  * @need the outside of a building whose rooms are walked into
  * @module
  */
-import { CityFaces, OPEN_SKY, ROOM, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, ROOM, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
@@ -40,7 +40,8 @@ const FELT = 0x77736b,
   GATHER = /hall|refectory|servery|kitchen|gym|studio|theatre|library/i, // uses of rooms full of light while the house is open
   UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
 
-const use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
+const use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9, slab }) =>
+  faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, seed));
 
 // What a pane shows of the room behind it: that of its front's own word, else by the room's use and size.
 function shownBy(told, rooms) {
@@ -195,13 +196,13 @@ export function buildOutside(building) {
     for (const piece of pitches) {
       if (roof.kind === 'pitched') pitch(faces, piece, { top, roof, within: storey.outline });
       else {
-        const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3 } = roof.ends ?? {};
+        const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3, slab } = roof.ends ?? {};
         use(faces, roof);
         layBarrelRoof(faces, piece, {
           ...roof,
           ridged: roof.kind === 'gable',
           top,
-          ends: { surface: SURFACE[surface], colour: C(colour), wear },
+          ends: { surface: SURFACE[surface], colour: C(colour), wear, seed: stuffSeed({ surface, slab }) },
         });
       }
     }

@@ -178,7 +178,7 @@ const walls = /* glsl */ `
     relief = 0.8 + 0.2 * fine.r - 0.5 * gone * wear; cityRough = 0.93; cityStands = 0.004;
   } else if (${is('cladding')}) {
     // slabs hung before a wall, their size told by the seed: courses begun each elsewhere, upright ones with their heads at no one height, great panels in line
-    vec2 size = 0.3 * vec2(floor(seed / 16.0), mod(seed, 16.0)), c = q / size; bool great = min(size.x, size.y) > 2.0;
+    vec2 size = 0.3 * max(vec2(floor(seed / 16.0), mod(seed, 16.0)), 1.0), c = q / size; bool great = min(size.x, size.y) > 2.0;
     if (!great && size.y > size.x) c.y += cityHash(vec2(floor(c.x), seed)); else if (!great) c.x += cityHash(vec2(floor(c.y), seed));
     float joint = cityJoints(fract(c), size, great ? 0.011 : 0.0035, pixel), h = cityHash(floor(c) + seed), far = smoothstep(0.3, 1.1, pixel / min(size.x, size.y));
     // the beds of the stone run along each slab

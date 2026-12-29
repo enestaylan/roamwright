@@ -3577,7 +3577,7 @@ const { outline, bays } = bayedOutline([[0, 0], [0, 9], [40, 9], [40, 0]], [
 const fronts = bays.map(({ near, look }) => ({ near, ...LOOKS[look] }));
 ```
 
-**Gives back:** The outline with their corners in it, and the rows with `near`, the middle of each one's wall. **Shown by:** [bilkent/dorms/shell.js](../../examples/bilkent/dorms/shell.js).
+**Gives back:** The outline with their corners in it, and the rows with `near`, the middle of each one's wall. **Shown by:** [bilkent/dorms/shell.js](../../examples/bilkent/dorms/shell.js), [bilkent/dorms/single.js](../../examples/bilkent/dorms/single.js).
 
 ## A long stone bench with worn edges and things left on it
 
@@ -4104,6 +4104,18 @@ const faces = new CityFaces();
 buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
+```
+
+## A parcel locker, a wall of lockers with a screen, for a pavement or a hall
+
+`parcelLockers` of `geometry/props/parcel-lockers.js`. A wall of lockers that parcels are left in, as stands before a dormitory or a shop: rows of doors of a few heights, a post with a screen among them, and a thin roof over whoever opens one.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { parcelLockers } from 'roamwright/geometry/props/parcel-lockers.js';
+
+parcelLockers(new GeometryBuilder(), { wide: 5, color: 0xf0c020, band: 0x24336b });
+parcelLockers(new GeometryBuilder(), { wide: 2.6, roof: 0, screen: 0.2 }); // indoors
 ```
 
 ## A part of a ship that the engine has not, written by myself

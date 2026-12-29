@@ -9,6 +9,7 @@ import { planFront } from '../geometry/premises/front-plan.js';
 import { bayedOutline } from '../geometry/premises/wall-bays.js';
 import { fireStair, spiralFireStair } from '../geometry/props/fire-stair.js';
 import { roundPavilion, shadeSail } from '../geometry/props/shade-parts.js';
+import { parcelLockers } from '../geometry/props/parcel-lockers.js';
 import { sunPanels } from '../geometry/props/sun-panels.js';
 import { windowGrille } from '../geometry/props/window-grille.js';
 
@@ -89,6 +90,9 @@ test('a winding fire stair, bars and solar panels keep to the room they are told
   assert.ok(grille[0][0] > -1.05 && grille[1][1] < 1.55);
   const { bounds, joints } = partOf(into => sunPanels(into, { across: 4, rows: 3 }));
   assert.ok(bounds[0][1] < 2.2 && bounds[1][0] > -0.01 && joints.middle);
+  const lockers = partOf(into => parcelLockers(into, { wide: 3, roof: 0 }));
+  near(lockers.bounds[0][1], 1.5, 0.02);
+  assert.ok(lockers.bounds[2][0] > -0.001 && lockers.joints.screen);
 });
 
 test('a fire stair has a landing at every floor, and sails and pavilions are as high as they are told', () => {
@@ -98,5 +102,6 @@ test('a fire stair has a landing at every floor, and sails and pavilions are as 
   const sail = partOf(into => shadeSail(into, { wide: 4, deep: 4, high: 3.4, low: 2.4 }));
   assert.equal(sail.joints.corners.length, 4);
   near(sail.bounds[1][1], 3.4, 0.3);
+  assert.ok(partOf(into => shadeSail(into, { wide: 4, deep: 4, girders: true })).bounds[0][1] > 2.1);
   near(partOf(into => roundPavilion(into, { wide: 3.6, high: 2.3, rise: 0.8 })).bounds[1][1], 3.1, 0.3);
 });

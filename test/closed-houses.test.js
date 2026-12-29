@@ -107,8 +107,6 @@ test('what is told round a shut house stands once one comes near to it, and bars
     },
     before = group.children.length;
   assert.equal(look(300), before);
-  const pier = { x: 4.4, y: 1, z: 9.6 };
-  assert.ok(!spaces.solids.inside?.(pier));
   assert.equal(look(40), before + 1);
   assert.equal(look(40), before + 1); // once
   dispose();

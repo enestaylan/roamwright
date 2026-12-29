@@ -92,12 +92,13 @@ export const shadeSail = definePart(
     low: [2.8, 1.5, 20, 'm'], // and of the two others
     hollow: [0.12, 0, 0.4], // how far its edges are drawn in, as a share of their length
     masts: [true],
+    girders: [false], // broad beams of steel in place of round masts
     founded: [0.3, 0, 4, 'm'],
     color: [0xf0ede4],
     metal: [0x3a3f42],
   },
   (into, own) => {
-    const { wide, deep, high, low, hollow, masts, founded, color, metal, detail } = own,
+    const { wide, deep, high, low, hollow, masts, girders, founded, color, metal, detail } = own,
       ties = [[-1, -1, high], [1, -1, low], [1, 1, high], [-1, 1, low]].map(([u, w, y]) => [(u * wide) / 2, y, (w * deep) / 2]), // prettier-ignore
       hue = C(color),
       bow = share => 4 * share * (1 - share); // 0 at both ends, 1 in the middle
@@ -115,9 +116,12 @@ export const shadeSail = definePart(
     );
     if (masts)
       within(into, 'iron', own, builder => {
-        const { tube } = metalBench(builder, own, metal);
+        const { tube, plate } = metalBench(builder, own, metal);
         for (const [x, y, z] of ties) {
-          tube([[x, -founded, z], [x, y + 0.25, z]], { thick: 0.11 }); // prettier-ignore
+          if (girders)
+            // two flanges and the web between them
+            for (const [off, broad, deepness] of [[-0.14, 0.26, 0.02], [0.14, 0.26, 0.02], [0, 0.016, 0.26]]) plate([x, -founded, z + off], [x, y + 0.45, z + off], broad, deepness, { across: [1, 0, 0] }); // prettier-ignore
+          else tube([[x, -founded, z], [x, y + 0.25, z]], { thick: 0.11 }); // prettier-ignore
           if (detail < 2) tube([[x, y, z], [x * 0.93, y, z * 0.93]], { thick: 0.02 }); // prettier-ignore
         }
       });

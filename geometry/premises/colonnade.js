@@ -15,7 +15,7 @@
  * @need a portico, a colonnade or a curved screen of columns
  * @module
  */
-import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
+import { OPEN_SKY, SURFACE, stuffSeed } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { wornSquare } from './level-decks.js';
@@ -26,7 +26,8 @@ const COLUMN = Object.freeze({ kind: 'square', broad: 0.5 }),
   KINDS = ['square', 'round', 'fluted'];
 
 const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az),
-  use = (faces, { surface = 'stone', colour = 0xcdbfa4, wear = 0.35 }) => faces.use(SURFACE[surface], C(colour), wear, 11);
+  use = (faces, { surface = 'stone', colour = 0xcdbfa4, wear = 0.35, slab }) =>
+    faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, 11));
 
 // The outline of a column, counter-clockwise; `[ax, az]` the way of the line it stands in.
 function outlineOf({ x, z, kind, broad, ax, az }) {

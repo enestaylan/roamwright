@@ -438,6 +438,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a palace's or a fort's gate barred from inside, whole or battered](part.md#a-palaces-or-a-forts-gate-barred-from-inside-whole-or-battered): `barredGate`
 - [a panel, a window, a tray, a canopy, a lamp, a seat or handlebars for a vehicle of my own](part.md#a-panel-a-window-a-tray-a-canopy-a-lamp-a-seat-or-handlebars-for-a-vehicle-of-my-own): `tray`
 - [a parasol over a table or a stall](part.md#a-parasol-over-a-table-or-a-stall): `buildParasol`
+- [a parcel locker, a wall of lockers with a screen, for a pavement or a hall](part.md#a-parcel-locker-a-wall-of-lockers-with-a-screen-for-a-pavement-or-a-hall): `parcelLockers`
 - [a part of a ship that the engine has not, written by myself](part.md#a-part-of-a-ship-that-the-engine-has-not-written-by-myself): `aboard`
 - [a part of my own, and a whole put together from parts](part.md#a-part-of-my-own-and-a-whole-put-together-from-parts): `definePart`
 - [a patch of rock, rubble or ash, or a few boulders, put down on any ground for as long as they are shown](part.md#a-patch-of-rock-rubble-or-ash-or-a-few-boulders-put-down-on-any-ground-for-as-long-as-they-are-shown): `layOnGround`

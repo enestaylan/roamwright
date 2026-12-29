@@ -65,6 +65,15 @@ export function slabSeed(size) {
 }
 
 /**
+ * The seed of a stuff told in words: of `cladding` it is the size of its slabs, which it must have, of anything else what it was given.
+ *
+ * @param {{ surface?: string, slab?: number[] | null }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told.
+ * @param {number} [seed=0] 0 to 255.
+ * @returns {number} 0 to 255.
+ */
+export const stuffSeed = ({ surface, slab }, seed = 0) => (surface === 'cladding' ? slabSeed(slab ?? [1.2, 0.6]) : seed);
+
+/**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
  * museum's rooms or a restaurant's are; a `school` has pale rooms behind blinds of cloth and of slats, each drawn its own way, and lamps that burn by day in some.
  * From `front` on it is no room but a whole front seen from afar, whose number tells how large its windows are (`frontKind`, geometry/towns/city-far-front.js).

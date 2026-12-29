@@ -49,13 +49,15 @@ export const planter = definePart(
     foot: [1, 0.3, 1.5], // how wide it is below, as a share of its rim
     wall: [0.06, 0.005, 0.4, 'm'],
     rim: [0, 0, 0.3, 'm'], // how far a rim stands out round its top
+    belly: [0, 0, 0.5], // how far a round one swells at half its height, as a share of its radius
+    band: [null], // the colour of a stripe round the middle of a round one
     of: ['stone'], // or 'wood', 'clay', 'iron', 'polished'
     color: [STONE],
     earth: [EARTH],
     low: [0.06, 0, 0.5, 'm'], // how far below its rim the earth lies
   },
   (into, own) => {
-    const { wide, high, round, foot, wall, rim, of, color, earth, detail } = own,
+    const { wide, high, round, foot, wall, rim, belly, band: stripe, of, color, earth, detail } = own,
       deep = round ? wide : (own.deep ?? wide),
       low = Math.min(own.low, high * 0.6),
       band = Math.min(0.08, high * 0.2),
@@ -63,8 +65,10 @@ export const planter = definePart(
     within(into, of, own, builder => {
       if (round) {
         const radius = wide / 2,
-          side = [[0, 0], [radius * foot, 0], [radius * lerp(foot, 1, 0.7), high * 0.45], [radius, high - (rim ? band : 0)], ...(rim ? [[radius + rim, high - band], [radius + rim, high]] : [[radius, high]]), [radius - wall, high], [radius - wall, high - low - 0.02, 0.6]]; // prettier-ignore
+          swollen = belly ? [[radius * (foot + belly * 0.7), high * 0.2], [radius * (1 + belly), high * 0.5], [radius * (1 + belly * 0.7), high * 0.8]] : [[radius * lerp(foot, 1, 0.7), high * 0.45]], // prettier-ignore
+          side = [[0, 0], [radius * foot, 0], ...swollen, [radius, high - (rim ? band : 0)], ...(rim ? [[radius + rim, high - band], [radius + rim, high]] : [[radius, high]]), [radius - wall, high], [radius - wall, high - low - 0.02, 0.6]]; // prettier-ignore
         turnedAt(builder, [0, 0, 0], side, { sides: sidesFor(radius, detail) }, C(color));
+        if (stripe !== null) turnedAt(builder, [0, high * 0.46, 0], [[radius * (1 + belly) - 0.01, 0], [radius * (1 + belly) + 0.006, 0.004], [radius * (1 + belly) + 0.006, high * 0.1], [radius * (1 + belly) - 0.01, high * 0.1 + 0.004]], { sides: sidesFor(radius, detail) }, C(stripe)); // prettier-ignore
         return;
       }
       const { casing } = metalBench(builder, own, color),

@@ -53,7 +53,7 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
+ *   `bicycles` or `pit` (a tree's); a `bollard` with a `cap` (sRGB hex) is a low painted stump under it; and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
@@ -430,7 +430,16 @@ const BUILDERS = {
     faces.use(SURFACE.paint, C(0x1c1d1d), 0.8);
     faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], 10);
   },
-  bollard(faces) {
+  bollard(faces, { cap = null, colour = 0xe2dfd6 }) {
+    if (cap !== null) {
+      // a low stump under a broad round cap, painted, as before the door of a school
+      faces.use(SURFACE.paint, C(colour), 0.6);
+      faces.drum([0, 0, 0], 0.26, [0.16, 0.13], 10);
+      faces.use(SURFACE.paint, C(cap), 0.5);
+      faces.drum([0, 0.26, 0], 0.07, [0.24, 0.23], 12);
+      faces.drum([0, 0.33, 0], 0.1, [0.23, 0.06], 12);
+      return;
+    }
     faces.use(SURFACE.metal, IRON, 0.5);
     faces.drum([0, 0, 0], 0.82, [0.065, 0.05], 8);
     faces.drum([0, 0.82, 0], 0.09, [0.075, 0.03], 8);

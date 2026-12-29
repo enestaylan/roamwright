@@ -26,7 +26,7 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
  * @property {number} [long=4.2] How long the shelter is, metres; with 0 there is only the post.
  * @property {number} [deep=1.1] How deep, metres.
  * @property {number} [high=2.4] How high its roof hangs over the pavement, metres.
- * @property {'flat' | 'arched'} [roof='flat']
+ * @property {'flat' | 'arched' | 'glass'} [roof='flat'] `glass` is a pane held over dark beams, on two stout posts behind.
  * @property {'panes' | 'boards' | null} [back='panes'] What is behind who waits: a frame of panes, boards, or nothing.
  * @property {boolean} [bench=true]
  * @property {boolean} [poster=true] Whether a poster stands at its end, lit by night.
@@ -132,6 +132,27 @@ function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover }) {
     if (cover) faces.use(SURFACE.metal, paint, 0.35);
     faces.slab([-half, half], [high - 0.03, high + 0.06], [front - 0.03, front], SIDE.all);
     faces.slab([-half, half], [high - 0.03, high + 0.06], [rear, rear + 0.03], SIDE.all);
+  } else if (roof === 'glass') {
+    // two beams along it, ribs that rise a little to the road, and the pane on its holders over them
+    const rise = 0.2,
+      ribs = Math.max(2, Math.round(long / 1.7)),
+      lift = out => ((out - rear) / (front - rear)) * rise;
+    for (const out of [rear + 0.12, front - 0.3])
+      faces.slab([-half, half], [high - 0.16 + lift(out), high + 0.02 + lift(out)], [out - 0.05, out + 0.05], SIDE.all);
+    for (let i = 0; i <= ribs; i++) {
+      const u = -half + 0.12 + ((2 * half - 0.24) * i) / ribs;
+      faces.face([[u - 0.04, high - 0.05, rear], [u + 0.04, high - 0.05, rear], [u - 0.04, high - 0.05 + rise, front], [u + 0.04, high - 0.05 + rise, front]]); // prettier-ignore
+      for (const [a, b] of [[u - 0.04, u + 0.04], [u + 0.04, u - 0.04]]) faces.face([[b, high - 0.05, rear], [b, high + 0.08, rear], [b, high - 0.05 + rise, front], [b, high + 0.08 + rise, front]].map(([, v, out]) => [a, v, out])); // prettier-ignore
+      for (const out of [rear + 0.12, front - 0.3]) faces.drum([u, high + lift(out), out], 0.13, [0.03, 0.03], 6);
+    }
+    faces.use(SURFACE.paint, cover ?? [0.55, 0.66, 0.66], 0.1);
+    const pane = (over, flip) => {
+      const four = [[-half, high + over, rear], [half, high + over, rear], [-half, high + over + rise, front], [half, high + over + rise, front]]; // prettier-ignore
+      faces.face(flip ? [four[1], four[0], four[3], four[2]] : four);
+    };
+    pane(0.15, false);
+    pane(0.135, true);
+    faces.slab([-half, half], [high + 0.135 + rise, high + 0.15 + rise], [front - 0.01, front], SIDE.all);
   } else faces.slab([-half, half], [high, high + 0.11], [rear, front], SIDE.all);
   if (!lit) return;
   faces.use(SURFACE.lamp, WHITE, 0);
@@ -178,9 +199,11 @@ export function buildStop(faces, form = {}) {
     faces.slab([end - 0.024, end + 0.024], [POST.high - 0.44, POST.high - 0.26], [front - 0.36, front - 0.14], SIDE.all);
   }
   if (!(long > 0)) return;
-  shelterBack(faces, whole);
+  if (whole.back) shelterBack(faces, whole);
   faces.use(SURFACE.metal, whole.paint, 0.3);
-  for (const u of [-long / 2, long / 2]) faces.slab([u - 0.035, u + 0.035], [0, high], [deep / 2 - 0.12, deep / 2 - 0.05], SIDE.all);
+  if (whole.roof === 'glass')
+    for (const u of [-long / 2 + 0.2, long / 2 - 0.2]) faces.slab([u - 0.13, u + 0.13], [0, high - 0.05], [-deep / 2 - 0.02, -deep / 2 + 0.28], SIDE.all); // prettier-ignore
+  else for (const u of [-long / 2, long / 2]) faces.slab([u - 0.035, u + 0.035], [0, high], [deep / 2 - 0.12, deep / 2 - 0.05], SIDE.all);
   shelterRoof(faces, whole);
   if (whole.poster) poster(faces, whole);
   if (!bench) return;

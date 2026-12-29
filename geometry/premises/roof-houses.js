@@ -10,7 +10,7 @@
  * @need the head of a stair or a lift, a tank room or a shaft on a roof
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
 const COPING = { high: 0.08, out: 0.05 }, // metres
@@ -46,9 +46,9 @@ export function roofHouseOutline({ at: [x, z], wide, deep, turn = 0 }) {
  */
 export function layRoofHouses(faces, houses, { top, wall, foot = 1 }) {
   for (const [i, house] of houses.entries()) {
-    const { high, panes = null, wide, deep, surface = wall.surface ?? 'render', colour = wall.colour ?? 0xcfc8ba, wear = wall.wear ?? 0.3 } = house, // prettier-ignore
+    const { high, panes = null, wide, deep, surface = wall.surface ?? 'render', colour = wall.colour ?? 0xcfc8ba, wear = wall.wear ?? 0.3, slab = wall.slab } = house, // prettier-ignore
       corners = roofHouseOutline(house),
-      seed = (i * 37 + 11) & 255,
+      seed = stuffSeed({ surface, slab }, (i * 37 + 11) & 255),
       stuff = () => faces.use(SURFACE[surface], C(colour), wear, seed);
     corners.forEach((from, k) => {
       const { frame, length } = wallFrame(from, corners[(k + 1) % 4], 0),

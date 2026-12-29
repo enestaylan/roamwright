@@ -14,7 +14,7 @@
  * @need one wall of a large building, its windows with their bars, its piers and its crown
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, slabSeed, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
@@ -25,8 +25,8 @@ const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
 
 const STAINED = 0.004, // metres before the wall
   SLIT = 0.006;
-const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35, slab = null }, seed) =>
-  faces.use(SURFACE[surface], C(colour), wear, slab ? slabSeed(slab) : seed);
+const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35, slab }, seed) =>
+  faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, seed));
 
 // The blind strips beside a window, where nothing else is.
 function buildSlits(faces, hole, { holes, length, floor, seed }) {
@@ -204,10 +204,18 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
 }
 
 function buildCrown(faces, { from, to }, { top, wall, own, crown }) {
-  const { kind = 'parapet', high = PARAPET.high, out = 0.06, surface = wall.surface, colour = wall.colour, wear = 0.5 } = crown ?? {},
+  const {
+      kind = 'parapet',
+      high = PARAPET.high,
+      out = 0.06,
+      surface = wall.surface,
+      colour = wall.colour,
+      wear = 0.5,
+      slab = wall.slab,
+    } = crown ?? {},
     { thick, cap } = PARAPET;
   if (kind === 'none') return;
-  paintedWith(faces, { surface, colour, wear }, own);
+  paintedWith(faces, { surface, colour, wear, slab }, own);
   if (kind === 'eave') {
     faces.slab([from - out, to + out], [top, top + high], [-0.5, out], SIDE.all);
     return;
