@@ -223,8 +223,8 @@ const PROJECTS = [
   { thing: 'wheeledRobot', y: 0.9, places: [[10, -17.6, -0.5]] },
   { thing: 'instrumentCabinet', places: [[13.35, -13.6, -Math.PI / 2], [13.35, -15.1, -Math.PI / 2]] }, // prettier-ignore
   { thing: 'glassCase', places: [[6.8, -17.6, 0]] },
-  { thing: 'wheeledRobot', wide: 0.8, deep: 1, mast: 0.7, places: [[8, -4.8, -2.6]] },
-  { thing: 'queueRail', places: [[8, -5.9, 0]] },
+  { thing: 'wheeledRobot', wide: 0.8, deep: 1, mast: 0.7, places: [[7.4, -4.8, -2.6]] },
+  { thing: 'queueRail', places: [[7.4, -5.9, 0]] },
 ];
 
 // The court: chairs of woven cane round tables of steel on red-brown brick, and a bed of white pebbles along the glass.
@@ -537,7 +537,7 @@ export default {
                   ...lounge(BLUE, [5, -5.6]),
                   ...lounge(0x8a4a38, [4.4, -18]),
                   ...studyTables(0x3b5a78, [7.6, -8.2], [8.7, -15.4]),
-                  { thing: 'hungScreen', wide: 1.1, places: [[10.6, -3.75, Math.PI]] }, // the posters of last year's projects
+                  { thing: 'hungScreen', wide: 1.1, places: [[11.5, -3.75, Math.PI]] }, // the posters of last year's projects
                   // slats of wood up the wall across from the glass, through all three storeys, and the students' pictures on them
                   { thing: 'slatPanel', wide: 8.6, high: 8.2, wood: 0xa8743f, y: 3.1, places: [[13.59, -12.8, -Math.PI / 2]] },
                   { thing: 'wallClock', wide: 0.6, y: 2.5, places: [[13.62, -10, -Math.PI / 2]] },

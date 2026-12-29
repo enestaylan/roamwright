@@ -157,14 +157,15 @@ test('two houses on one storey have their own people, and one goes out of a hous
   }
   // A row of people on their feet has no seat or approach, but still belongs to just one of the two ways in.
   const standing = peopleIndoors(parted, [
-    { room: 'clinic', does: 'wait', stands: [[4, 7]], share: 1 },
+    { room: 'clinic', does: 'wait', spots: [[4, 7]], isAlone: true, share: 1 },
     {
       room: 'cafe',
       does: 'wait',
-      stands: [
+      spots: [
         [16, 7],
         [14, 7],
       ],
+      isAlone: true,
       share: 1,
       busy: 3,
     },

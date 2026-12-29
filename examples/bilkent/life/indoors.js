@@ -250,10 +250,10 @@ export const HOUSES_WITH_PEOPLE = [
       { does: 'pass', many: 9 },
     ],
     staff: [
-      { look: 'cook', stands: [[15.75, 20.6], [15.75, 23]] },
-      { look: 'server', stands: [[15.75, 25.4], [15.75, 27.8]] },
-      { look: 'server', stands: [[15.75, 30.2]] },
-      { look: 'cook', stands: [[15.75, 34.4], [15.75, 36.2]] },
+      { look: 'cook', spots: [[15.75, 20.6], [15.75, 23]] },
+      { look: 'server', spots: [[15.75, 25.4], [15.75, 27.8]] },
+      { look: 'server', spots: [[15.75, 30.2]] },
+      { look: 'cook', spots: [[15.75, 34.4], [15.75, 36.2]] },
     ].map(post => ({ ...post, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
   {
@@ -261,16 +261,16 @@ export const HOUSES_WITH_PEOPLE = [
     ...{ most: 130, middle: [12, -24], reach: 40 },
     rows: [{ storey: 1, room: 'lowerHall', does: 'eat', share: 0.32, hours: MEALS }],
     staff: [
-      { look: 'cook', stands: [[1.55, -26], [1.55, -28.4]] },
-      { look: 'server', stands: [[1.55, -23.2]] },
-      { look: 'server', stands: [[1.55, -22.2]] },
+      { look: 'cook', spots: [[1.55, -26], [1.55, -28.4]] },
+      { look: 'server', spots: [[1.55, -23.2]] },
+      { look: 'server', spots: [[1.55, -22.2]] },
     ].map(post => ({ ...post, storey: 1, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
   {
     name: 'saygun',
     ...{ most: 40, middle: [14, 5], reach: 14 },
     rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE }],
-    staff: [{ look: 'barista', storey: 1, stands: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
+    staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
   }, // prettier-ignore
   comeInto('ff', { on: [0, 1], most: 230, middle: [13, 26], reach: 45 }),
   comeInto('fc', { most: 90, middle: [32, -35], reach: 30 }),
