@@ -1,0 +1,191 @@
+/**
+ * What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or
+ * a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+ *
+ * ```js
+ * import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
+ *
+ * const { things, films } = strewPaving({
+ *   groundAt: () => 0,
+ *   leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
+ *   kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+ *   trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
+ * });
+ * ```
+ *
+ * @level part
+ * @need fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { TAU } from '../../math/numbers/scalar.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { C } from '../builder/primitives.js';
+
+const LYING = 0.004, // metres over the paving
+  // half a leaf of five points, from its stalk to its tip, by its own length
+  LEAF = [[0, 0], [0.16, 0.02], [0.42, 0.1], [0.3, 0.26], [0.5, 0.52], [0.24, 0.56], [0.12, 0.72], [0, 1]], // prettier-ignore
+  OVAL = [[0, 0], [0.14, 0.12], [0.24, 0.36], [0.22, 0.62], [0.1, 0.86], [0, 1]], // prettier-ignore
+  SHAPES = { lobed: LEAF, oval: OVAL },
+  PAPERS = [0xe8e6de, 0xd8d3c4, 0xc7d3da, 0xd9c7a2],
+  GREYS = [0x4d4b48, 0x5c5955, 0x77736b, 0xa39d92], // of gum, the older the darker
+  SPOTS = { oil: 0x2f2c28, pale: 0x8f8a80 },
+  CIGARETTE = { filter: 0xb9803f, paper: 0xdedacd };
+
+function sheet() {
+  const position = [],
+    color = [],
+    index = [];
+  return {
+    ...{ position, color, index },
+    /** Corners `[x, y, z]` and their colours, and the triangles of them. */
+    lay(points, tones, corners) {
+      const first = position.length / 3;
+      for (const point of points) position.push(...point);
+      for (const tone of tones) color.push(...tone);
+      for (const corner of corners) index.push(first + corner);
+    },
+    arrays: () => ({ position: Float32Array.from(position), color: Float32Array.from(color), index: Uint32Array.from(index) }),
+  };
+}
+
+/**
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.groundAt How high the paving lies.
+ * @param {(x: number, z: number) => boolean} [o.isOpen] Whether something may lie there: nothing does in a pool or on a road.
+ * @param {{ x: number, z: number, reach: number, count: number, colours?: number[], long?: number, shape?: 'lobed' | 'oval' }[]} [o.leaves=[]] Trees: `count` leaves, most of them near
+ *   the trunk, few past `reach` metres. `long` is the length of one, 0.1 m if not said.
+ * @param {{ line: number[][], each: number, reach?: number, colours?: number[], long?: number, shape?: string }[]} [o.kerbs=[]] Lines that leaves are blown against, `each` a metre,
+ *   on both sides within `reach` (0.4 m), and gathered in heaps.
+ * @param {{ points: number[][], gum?: number, ends?: number, papers?: number, stains?: number }[]} [o.trodden=[]] Ground people use, and how many of each lie on a square metre of it.
+ * @param {{ x: number, z: number, reach: number, dark?: number, colour?: number }[]} [o.stains=[]] Single stains: under a bin, a bench, a spout; `dark` 0 to 1.
+ * @param {number} [o.seed=1]
+ * @returns {{ things: { position: Float32Array, color: Float32Array, index: Uint32Array }, films: { position: Float32Array, color: Float32Array, index: Uint32Array }, count: number }} `things` lie on the
+ *   paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
+ */
+export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs = [], trodden = [], stains = [], seed = 1 }) {
+  const random = mulberry32(seed * 131 + 17),
+    things = sheet(),
+    films = sheet(),
+    { cos, sin, sqrt, log, max, min, floor, hypot } = Math,
+    pick = list => list[floor(random() * list.length)],
+    // a bell's worth of straying, of one metre
+    stray = () => sqrt(-2 * log(max(1e-6, random()))) * cos(TAU * random());
+  let count = 0;
+  const leaf = (x, z, { colours = [0x7b5a2e, 0x8f6b33, 0x6e4a2a, 0xa8853c], long = 0.1, shape = 'lobed' }) => {
+    if (!isOpen(x, z)) return;
+    const half = SHAPES[shape],
+      turn = random() * TAU,
+      [across, along] = [cos(turn), sin(turn)],
+      size = long * (0.7 + 0.6 * random()),
+      curl = (random() * 0.9 - 0.15) * size,
+      tip = (random() - 0.4) * 0.5 * size,
+      y = groundAt(x, z) + LYING + random() * 0.006,
+      own = C(pick(colours)),
+      light = 0.65 + 0.6 * random(),
+      put = (u, v) => [
+        x + (u * across + (v - 0.5) * along) * size,
+        y + max(0, curl * u * u * 2 + tip * (v - 0.4) * (v - 0.4)),
+        z + ((v - 0.5) * across - u * along) * size,
+      ],
+      points = half.flatMap(([u, v]) => (u ? [put(-u, v), put(0, v), put(u, v)] : [put(0, v)])),
+      tones = half.flatMap(([u]) => (u ? [0.94, 1.12, 0.94] : [1])).map(tone => own.map(value => value * light * tone)),
+      corners = [];
+    // rows of three between the stalk and the tip
+    const row = i => 1 + (i - 1) * 3,
+      last = row(half.length - 1);
+    corners.push(0, 1, 2, 0, 2, 3); // prettier-ignore
+    for (let i = 1; i < half.length - 2; i++) {
+      const [a, b] = [row(i), row(i + 1)];
+      corners.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2); // prettier-ignore
+    }
+    corners.push(last - 3, last, last - 2, last - 2, last, last - 1);
+    things.lay(points, tones, corners);
+    count++;
+  };
+  const blot = (x, z, reach, tone, dark, rough = 0.35) => {
+    // a stain ends before what is not paving
+    const round = reach > 0.1 ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]]; // prettier-ignore
+    if (!round.every(([u, w]) => isOpen(x + u * reach, z + w * reach))) return;
+    const sides = reach > 0.1 ? 18 : 7,
+      own = Array.from({ length: 4 }, () => [random() * TAU, rough * (0.3 + 0.7 * random())]),
+      rim = k => 1 + own.reduce((sum, [phase, much], i) => sum + (sin((k / sides) * TAU * (i + 2) + phase) * much) / (i + 2), 0),
+      turn = random() * TAU,
+      long = 0.8 + 0.4 * random(),
+      ring = share =>
+        Array.from({ length: sides }, (_, k) => {
+          const way = (k / sides) * TAU,
+            [u, w] = [cos(way) * reach * share * rim(k) * long, (sin(way) * reach * share * rim(k)) / long],
+            [px, pz] = [x + u * cos(turn) - w * sin(turn), z + u * sin(turn) + w * cos(turn)];
+          return [px, groundAt(px, pz) + LYING * 0.6, pz];
+        }),
+      clear = [...tone, 0],
+      full = [...tone, dark],
+      corners = [];
+    for (let k = 0; k < sides; k++) {
+      const next = (k + 1) % sides;
+      corners.push(0, 1 + next, 1 + k, 1 + k, 1 + next, 1 + sides + k, 1 + next, 1 + sides + next, 1 + sides + k);
+    }
+    films.lay(
+      [[x, groundAt(x, z) + LYING * 0.6, z], ...ring(0.62), ...ring(1)],
+      [
+        full,
+        ...Array.from({ length: sides }, () => [...tone, dark * (0.7 + 0.3 * random())]),
+        ...Array.from({ length: sides }, () => clear),
+      ],
+      corners,
+    );
+    count++;
+  };
+  for (const tree of leaves)
+    for (let i = 0; i < tree.count; i++) {
+      const [u, w] = [stray() * tree.reach * 0.5, stray() * tree.reach * 0.5];
+      leaf(tree.x + u, tree.z + w, tree);
+    }
+  for (const { line, each, reach = 0.4, ...kind } of kerbs)
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
+        long = hypot(bx - ax, bz - az),
+        heaps = Array.from({ length: max(1, floor(long / 2.5)) }, () => [random(), 0.15 + 0.5 * random()]);
+      for (let n = 0; n < long * each; n++) {
+        const [at, broad] = pick(heaps),
+          t = random() < 0.65 ? min(1, max(0, at + (stray() * broad) / long)) : random(),
+          off = stray() * reach * 0.5;
+        leaf(ax + (bx - ax) * t + ((bz - az) / long) * off, az + (bz - az) * t - ((bx - ax) / long) * off, kind);
+      }
+    }
+  for (const { points, gum = 0, ends = 0, papers = 0, stains: spots = 0 } of trodden) {
+    const [xs, zs] = [points.map(([x]) => x), points.map(([, z]) => z)],
+      [x0, x1, z0, z1] = [min(...xs), max(...xs), min(...zs), max(...zs)],
+      strewn = (density, lay) => {
+        for (let i = 0; i < density * (x1 - x0) * (z1 - z0); i++) {
+          const [x, z] = [x0 + random() * (x1 - x0), z0 + random() * (z1 - z0)];
+          if (insidePolygon(points, x, z) && isOpen(x, z)) lay(x, z);
+        }
+      };
+    strewn(spots, (x, z) => blot(x, z, 0.12 + 0.75 * random() ** 3, C(random() < 0.75 ? SPOTS.oil : SPOTS.pale), 0.1 + 0.22 * random()));
+    strewn(gum, (x, z) => blot(x, z, 0.009 + 0.016 * random(), C(pick(GREYS)), 0.55 + 0.35 * random(), 0.2));
+    strewn(ends, (x, z) => {
+      const turn = (random() * TAU) / 2,
+        [u, w] = [cos(turn), sin(turn)],
+        y = groundAt(x, z) + LYING,
+        at = (along, across, up) => [x + u * along - w * across, y + up, z + w * along + u * across],
+        filter = C(CIGARETTE.filter),
+        white = C(CIGARETTE.paper);
+      const ring = along => [at(along, -0.004, 0), at(along, 0, 0.006), at(along, 0.004, 0)];
+      things.lay([...ring(-0.014), ...ring(-0.002), ...ring(0.012)], [filter, filter, filter, filter, white, white, white, white, white], [0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4, 3, 4, 6, 4, 7, 6, 4, 5, 7, 5, 8, 7]); // prettier-ignore
+      count++;
+    });
+    strewn(papers, (x, z) => {
+      const turn = random() * TAU,
+        [wide, long] = [0.03 + 0.05 * random(), 0.05 + 0.07 * random()],
+        tone = C(pick(PAPERS)),
+        y = groundAt(x, z) + LYING,
+        at = (u, w, up) => [x + cos(turn) * u - sin(turn) * w, y + up * random(), z + sin(turn) * u + cos(turn) * w];
+      things.lay([at(-wide, -long, 0.02), at(wide, -long, 0.004), at(-wide, 0, 0.004), at(wide, 0, 0.012), at(-wide, long, 0.004), at(wide, long, 0.025)], Array.from({ length: 6 }, () => tone), [0, 2, 1, 1, 2, 3, 2, 4, 3, 3, 4, 5]); // prettier-ignore
+      count++;
+    });
+  }
+  for (const { x, z, reach, dark = 0.3, colour = 0x2b2824 } of stains) blot(x, z, reach, C(colour), dark);
+  return { things: things.arrays(), films: films.arrays(), count };
+}
