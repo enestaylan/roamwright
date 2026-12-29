@@ -667,7 +667,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/dorms/life.js](../../examples/bilkent/dorms/life.js).
 
 ## A bust or a cast hand as true as a living one
 
@@ -2409,6 +2409,18 @@ seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
 ```
 
+## A garden pavilion over tables, a shade sail over a terrace
+
+`roundPavilion` of `geometry/props/shade-parts.js`. Shade before a café or in a garden, that stands by itself: a round pavilion of iron under a pointed cloth with a scalloped hem, and a sail of taut cloth between masts, high at two corners and low at the other two.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { roundPavilion, shadeSail } from 'roamwright/geometry/props/shade-parts.js';
+
+roundPavilion(new GeometryBuilder(), { wide: 3.6, color: 0x1d7a68 });
+shadeSail(new GeometryBuilder(), { wide: 5, deep: 5, color: 0xf0ede4 }); // one of a row
+```
+
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
 `grotesque` of `geometry/towns/carved-parts.js`. Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
@@ -3550,6 +3562,23 @@ console.log(easedProfile(points)(-55)); // the height underfoot, for whoever wal
 
 **Gives back:** How high it is there.
 
+## A long front with recesses and projections, told by its rhythm
+
+`bayedOutline` of `geometry/premises/wall-bays.js`. Bays in the walls of a house: stretches that stand back or stand out, cut into an outline by where they are along each wall, so that a long front is told by its rhythm and not corner by corner. What each bay's wall is like is told by its middle, as every row of a plan's `fronts`. Worker-safe.
+
+```js
+import { bayedOutline } from 'roamwright/geometry/premises/wall-bays.js';
+import { LOOKS } from 'roamwright/rendering/materials/bright-materials.js';
+
+const { outline, bays } = bayedOutline([[0, 0], [0, 9], [40, 9], [40, 0]], [
+  { side: 1, from: 8, to: 11.4, deep: 0.6, look: 'boarded' }, // the wall from the second corner to the third, 8 to 11.4 m along it, 60 cm back
+  { side: 1, from: 20, to: 24, deep: -0.8, look: 'porch' }, // and one that stands out
+]);
+const fronts = bays.map(({ near, look }) => ({ near, ...LOOKS[look] }));
+```
+
+**Gives back:** The outline with their corners in it, and the rows with `near`, the middle of each one's wall. **Shown by:** [bilkent/dorms/shell.js](../../examples/bilkent/dorms/shell.js).
+
 ## A long stone bench with worn edges and things left on it
 
 `stoneBench` of `geometry/towns/stone-bench.js`. A long bench of stone as a public square has it: blocks set one beside the other with a joint between, their edges rounded and rubbed pale by who sits there, and what people have put down on it for a moment: a paper cup, a bag, yesterday's paper. A kind of `buildFitting`. Worker-safe.
@@ -3576,6 +3605,19 @@ import { lookoutBasket, sternSweep } from 'roamwright/geometry/props/ship-lookou
 const into = new GeometryBuilder();
 lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor seventeen metres up
 sternSweep(into, { from: [0, 3.4, 8], to: [0, -0.8, 13] }); // from the helmsman's hands to under the water
+```
+
+## A low curved roof over a hall, a school, a dormitory or a station
+
+`layBarrelRoof` of `geometry/premises/barrel-roof.js`. A roof that curves over a house from one long side to the other: a low vault of sheets on eaves, its ends closed over the walls. Told in a plan as `roof: { kind: 'barrel', rise: 1.6, eave: 0.8 }` (docs/walk-in-buildings.md); over each four-sided piece of the top storey it runs along the longer side. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layBarrelRoof } from 'roamwright/geometry/premises/barrel-roof.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.metal, [0.05, 0.05, 0.05], 0.3);
+layBarrelRoof(faces, [[0, 0], [0, 9], [30, 9], [30, 0]], { top: 12, rise: 1.4, eave: 0.7, ends: { surface: SURFACE.render, colour: [0.7, 0.7, 0.68] } });
 ```
 
 ## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
@@ -7062,6 +7104,18 @@ const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', th
 
 **Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
+## An escape stair of steel on the back or the gable of a house of today
+
+`fireStair` of `geometry/props/fire-stair.js`. A stair of steel on the outside of a house, by which its floors are left when it burns: flights to and fro between landings, each landing at a floor's height before its door, in a cage of four posts with rails.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { fireStair } from 'roamwright/geometry/props/fire-stair.js';
+
+fireStair(new GeometryBuilder(), { floors: 5, each: 2.9, color: 0xa8322c }); // five floors, painted red
+fireStair(new GeometryBuilder(), { floors: 3, each: 3.2, wide: 5, barred: true }); // with upright bars from top to foot
+```
+
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
 
 `pedalBike` of `geometry/props/gym-parts.js`. What fills a room to train in, beside the weights and the belts of sport-parts.js: a bicycle that stays where it is, a tower with a cable to pull, a pile of mats, a mirror along a wall, and the cup that was won.
@@ -7157,7 +7211,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## An obelisk, a needle of stone or a tall pyramid, whole or withered on all sides but one
 
@@ -9291,7 +9345,7 @@ const stays = [
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
 
-**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/dorms/life.js](../../examples/bilkent/dorms/life.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
@@ -10856,6 +10910,16 @@ const createBatch = groundBatches(PieceBatch, { renderOrder: 3 }); // for terrai
 ```
 
 **Gives back:** Makes a material's batch, as `terrainChunks` takes it.
+
+## The head of a stair or a lift, a tank room or a shaft on a roof
+
+`layRoofHouses` of `geometry/premises/roof-houses.js`. What stands up through the roof of a large house: the heads of its stairs and lifts, tank rooms, vents built of the wall's own stuff, with a few small panes. Told in a plan as `roof: { houses: [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2] }] }` (docs/walk-in-buildings.md). Worker-safe.
+
+```js
+import { layRoofHouses } from 'roamwright/geometry/premises/roof-houses.js';
+
+layRoofHouses(faces, [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2], colour: 0xf0eee8 }], { top: 18, wall: { surface: 'render', colour: 0xd8d0c0 } });
+```
 
 ## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
 

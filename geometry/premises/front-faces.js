@@ -14,7 +14,7 @@
  * @need one wall of a large building, its windows with their bars, its piers and its crown
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, slabSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
@@ -23,9 +23,24 @@ const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
   STREAKED = [0.2, 0.8], // how dirty a new wall is under its sills and its coping, and how much more an old one
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
-const STAINED = 0.004; // metres before the wall
-const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35 }, seed) =>
-  faces.use(SURFACE[surface], C(colour), wear, seed);
+const STAINED = 0.004, // metres before the wall
+  SLIT = 0.006;
+const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35, slab = null }, seed) =>
+  faces.use(SURFACE[surface], C(colour), wear, slab ? slabSeed(slab) : seed);
+
+// The blind strips beside a window, where nothing else is.
+function buildSlits(faces, hole, { holes, length, floor, seed }) {
+  const { at, width = 0.18, sill, head, colour = 0x3a3d3f, wear = 0.3 } = hole.slits,
+    middle = (hole.u0 + hole.u1) / 2,
+    [v0, v1] = [sill === undefined ? hole.v0 : floor + sill, head === undefined ? hole.v1 : floor + head];
+  paintedWith(faces, { surface: 'paint', colour, wear }, seed);
+  for (const off of at) {
+    const [u0, u1] = [middle + off - width / 2, middle + off + width / 2];
+    if (u0 < 0.15 || u1 > length - 0.15) continue;
+    if (holes.some(other => other.u0 < u1 + 0.08 && other.u1 > u0 - 0.08 && other.v0 < v1 && other.v1 > v0)) continue;
+    faces.panel(u0, v0, u1, v1, SLIT);
+  }
+}
 
 /**
  * The bars of a window and the sides of its hole, out to the face of the wall.
@@ -85,6 +100,7 @@ function buildWindow(faces, hole, wall, seed, floor) {
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
  *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
+ *   `louvres`: `{ every, low, high, deep, thick, out, surface, colour }`, level blades across the whole front, before its windows too, from `low` metres over the first floor to `high`;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
@@ -116,6 +132,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       continue;
     }
     buildWindow(faces, hole, wall, own, levels[hole.storey]);
+    if (hole.slits) buildSlits(faces, hole, { holes, length, floor: levels[hole.storey], seed: own });
     for (const [panel, low, high] of [
       [hole.under, levels[hole.storey] + 0.02, hole.v0],
       [hole.over, hole.v1, levels[hole.storey + 1] - 0.02],
@@ -134,7 +151,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     paintedWith(faces, { surface, colour, wear }, own);
     for (let i = ends ? 0 : 1; i <= count - (ends ? 0 : 1); i++) {
       const u = Math.min(length - width / 2, Math.max(width / 2, (length * i) / count));
-      if (holes.some(hole => hole.kind === 'door' && hole.u0 < u + width / 2 && hole.u1 > u - width / 2)) continue;
+      if (holes.some(({ kind, u0, u1, v0, v1 }) => kind === 'door' && u0 < u + width / 2 && u1 > u - width / 2 && v0 < high && v1 > low)) continue; // prettier-ignore
       faces.slab([u - width / 2, u + width / 2], [low, high], [0, out], sides);
     }
   };
@@ -152,6 +169,12 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
         left = each.u1;
       }
     }
+  }
+  if (words.louvres) {
+    const { every = 0.6, low = 0.4, high = top - ground, deep = 0.22, thick = 0.05, out = 0.1, surface = 'metal', colour = 0x2b2f32, wear = 0.2 } = words.louvres; // prettier-ignore
+    paintedWith(faces, { surface, colour, wear }, own);
+    for (let v = ground + low; v + thick <= Math.min(top, ground + high); v += every)
+      faces.slab([0.02, length - 0.02], [v, v + thick], [out, out + deep], SIDE.all);
   }
   if (words.base && ground < top) {
     const { high = 0.8, out = 0.05, surface = 'stone', colour, wear = 0.5 } = words.base,

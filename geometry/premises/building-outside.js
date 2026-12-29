@@ -22,10 +22,12 @@ import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
+import { layBarrelRoof } from './barrel-roof.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
+import { layRoofHouses } from './roof-houses.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
@@ -120,7 +122,7 @@ export function buildOutside(building) {
     painted = new CityFaces(),
     panes = [],
     last = storeys.length - 1,
-    isPitched = roof.kind === 'pitched',
+    isSloping = roof.kind !== 'flat', // pitched, or a barrel
     leans = leansOf(fronts),
     strips = []; // of the flat roof over walls that lean out: where it lies and how high
   for (const front of fronts) {
@@ -128,11 +130,11 @@ export function buildOutside(building) {
       first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
-      isUnder = isPitched && front.storeys.includes(last);
+      isUnder = isSloping && front.storeys.includes(last);
     buildFront(faces, front, {
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
-      pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
+      pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE : undefined, // prettier-ignore
     });
     const ways = leans.get(front);
     if (ways) {
@@ -189,8 +191,15 @@ export function buildOutside(building) {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
-    for (const piece of pitches) pitch(faces, piece, { top, roof, within: storey.outline });
+    const pitches = i === last && isSloping ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    for (const piece of pitches) {
+      if (roof.kind === 'pitched') pitch(faces, piece, { top, roof, within: storey.outline });
+      else {
+        const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3 } = roof.ends ?? {};
+        use(faces, roof);
+        layBarrelRoof(faces, piece, { ...roof, top, ends: { surface: SURFACE[surface], colour: C(colour), wear } });
+      }
+    }
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
     for (const piece of pitches.reduce(
@@ -212,5 +221,6 @@ export function buildOutside(building) {
       for (const piece of out) lay(faces, piece, () => storey.y - SLAB, -1);
     }
   });
+  if (roof.houses?.length) layRoofHouses(faces, roof.houses, { top: building.top, wall: fronts[0]?.words.wall ?? {} });
   return { faces, painted, panes, lids };
 }

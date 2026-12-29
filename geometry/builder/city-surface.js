@@ -47,7 +47,22 @@ export const SURFACE = Object.freeze({
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
+  cladding: 31, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
+
+const SLAB_UNIT = 0.3; // metres
+
+/**
+ * The seed that tells `SURFACE.cladding` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
+ * panels over two metres both ways stand in line.
+ *
+ * @param {number[]} size `[wide, high]`, metres, taken to the next 30 cm, 4.5 at the most.
+ * @returns {number} 17 to 255.
+ */
+export function slabSeed(size) {
+  const [wide, high] = size.map(metres => Math.max(1, Math.min(15, Math.round(metres / SLAB_UNIT))));
+  return wide * 16 + high;
+}
 
 /**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a

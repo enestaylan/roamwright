@@ -18,7 +18,8 @@
 /**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
- * @property {number[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside.
+ * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside; or `{ u, ... }`, that middle with whatever these windows have
+ *   otherwise than the rest: `{ u: 4.2, group: 3 }`, `{ u: 9, width: 1.8, sill: 0.1 }`.
  * @property {number} [width=1.2] Of one window.
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
@@ -33,6 +34,8 @@
  * @property {{ surface?: string, colour: number }} [over] And one over it.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
  * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
+ * @property {{ at: number[], width?: number, sill?: number, head?: number, colour?: number }} [slits] Narrow blind strips of dark stone or glass in the wall beside it: `at`, the middle of each,
+ *   metres from the window's own, less than 0 to its left; `sill` and `head` over the floor, the window's own unless told. One that would run into a window, a door or a corner is left out.
  * @property {number} [stain=0] How dark the rain has run down the wall under it, 0 to 1; no two alike.
  */
 
@@ -101,10 +104,22 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       foot = levels[storey] + sill,
       top = levels[Math.min(levels.length - 2, storey + span - 1)] + head;
     if (room < Math.min(width, 0.5)) continue;
-    const add = (u0, u1) => {
-      if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
-      holes.push({ ...windows, kind: 'window', u0, u1, v0: foot, v1: top, storey });
+    const add = (u0, u1, own = windows, v0 = foot, v1 = top) => {
+      if (u1 - u0 < 0.25 || taken(u0, u1, v0, v1) || !isOpen((u0 + u1) / 2, storey)) return;
+      holes.push({ ...own, kind: 'window', u0, u1, v0, v1, storey });
     };
+    if (windows.at) {
+      for (const told of windows.at) {
+        const { u, ...own } = typeof told === 'number' ? { u: told, ...windows } : { ...windows, ...told },
+          step = own.width + own.gap,
+          last = levels[Math.min(levels.length - 2, storey + own.span - 1)];
+        for (let k = 0; k < own.group; k++) {
+          const middle = u + (k - (own.group - 1) / 2) * step;
+          add(middle - own.width / 2, middle + own.width / 2, own, levels[storey] + own.sill, last + own.head);
+        }
+      }
+      continue;
+    }
     if (band) {
       const count = Math.max(1, Math.round(room / every));
       for (let i = 0; i < count; i++) add(margin + (room * i) / count + 0.04, margin + (room * (i + 1)) / count - 0.04);
@@ -117,9 +132,9 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       add((length - Math.min(room, width)) / 2, (length + Math.min(room, width)) / 2);
       continue;
     }
-    for (const middle of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every))
+    for (let i = 0; i < count; i++)
       for (let k = 0; k < group; k++) {
-        const u0 = middle - wide / 2 + k * (width + gap);
+        const u0 = begins + i * every - wide / 2 + k * (width + gap);
         add(u0, u0 + width);
       }
   }

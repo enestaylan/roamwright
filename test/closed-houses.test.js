@@ -90,3 +90,26 @@ test('the same houses stand whether the page builds them, its workers do, or som
     here,
   );
 });
+
+test('what is told round a shut house stands once one comes near to it, and bars the way', () => {
+  const paint = () => new THREE.MeshBasicMaterial(),
+    kit = { outside: paint(), painted: paint(), inside: { cloth: paint(), wood: paint(), iron: paint(), glass: paint() } },
+    spaces = createSpaces({ ground: () => 0 }),
+    around = { porches: [{ outline: [[4, 8], [4, 10], [8, 10], [8, 8]], under: 2.6, thick: 0.3, surface: 'concrete', colour: 0xffffff, piers: { places: [[4.4, 9.6]], size: [0.4, 0.4] } }] }, // prettier-ignore
+    plans = [{ ...shed('A', 0, 0), around }, shed('B', 40, 0)],
+    { group, update, dispose } = standClosedHouses({ plans, kit, parent: new THREE.Group(), spaces, reach: 50 }),
+    camera = new THREE.PerspectiveCamera(),
+    look = x => {
+      camera.position.set(x, 1.7, 0);
+      camera.updateMatrixWorld();
+      update(camera);
+      return group.children.length;
+    },
+    before = group.children.length;
+  assert.equal(look(300), before);
+  const pier = { x: 4.4, y: 1, z: 9.6 };
+  assert.ok(!spaces.solids.inside?.(pier));
+  assert.equal(look(40), before + 1);
+  assert.equal(look(40), before + 1); // once
+  dispose();
+});

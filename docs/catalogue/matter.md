@@ -689,7 +689,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/dorms/new.js](../../examples/bilkent/dorms/new.js), [bilkent/dorms/planting.js](../../examples/bilkent/dorms/planting.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -823,7 +823,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/dorms/clear.js](../../examples/bilkent/dorms/clear.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 

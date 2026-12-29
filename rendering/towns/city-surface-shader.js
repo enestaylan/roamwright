@@ -176,6 +176,16 @@ const walls = /* glsl */ `
     // here and there a patch of newer coat
     tone *= 1.0 + 0.1 * step(0.9, cityHash(floor(q / vec2(3.1, 2.3)) + seed)) * step(0.35, wear);
     relief = 0.8 + 0.2 * fine.r - 0.5 * gone * wear; cityRough = 0.93; cityStands = 0.004;
+  } else if (${is('cladding')}) {
+    // slabs hung before a wall, their size told by the seed: courses begun each elsewhere, upright ones with their heads at no one height, great panels in line
+    vec2 size = 0.3 * vec2(floor(seed / 16.0), mod(seed, 16.0)), c = q / size; bool great = min(size.x, size.y) > 2.0;
+    if (!great && size.y > size.x) c.y += cityHash(vec2(floor(c.x), seed)); else if (!great) c.x += cityHash(vec2(floor(c.y), seed));
+    float joint = cityJoints(fract(c), size, great ? 0.011 : 0.0035, pixel), h = cityHash(floor(c) + seed), far = smoothstep(0.3, 1.1, pixel / min(size.x, size.y));
+    // the beds of the stone run along each slab
+    float beds = great || afar >= 1.0 ? 0.5 : mix(texture2D(uDetail, (size.y > size.x ? q.yx : q) * vec2(0.13, 1.9) + h).r, 0.5, afar);
+    tone *= mix(great ? 0.96 + 0.08 * h : 0.88 + 0.22 * h, 1.0, far) * (0.9 + 0.2 * broad.r) * (0.94 + 0.12 * mid.r) * (0.95 + 0.1 * fine.g) * (0.92 + 0.16 * beds) * (1.0 - (great ? 0.5 : 0.36) * joint);
+    if (!great) tone = mix(tone, tone * vec3(1.05, 1.0, 0.92), step(0.6, fract(h * 7.0)) * (1.0 - far));
+    relief = (1.0 - joint) * (0.88 + 0.12 * fine.r); cityRough = 0.8; cityStands = 0.005;
   } else if (${is('panel')}) {
     // sheets as they came from the works: lengths of several breadths, each lot of them a shade of its own, none lying quite flat
     float row = floor(q.y / 0.9), wide = 1.2 + 0.6 * step(0.5, fract(seed * 0.37)), run = wide * (2.0 + floor(3.0 * cityHash(vec2(row, seed))));

@@ -585,7 +585,7 @@ const kit = createWalkInKit({ mirrored: skyTexture }),
 standClosedHouses({ plans: [shed], kit, parent: scene });
 ```
 
-**Gives back:** `houses` as `addHouses` takes them, their outlines in the world; `ready` once all stand. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `houses` as `addHouses` takes them, their outlines in the world; `ready` once all stand; `update`, once a frame, has built what is around the houses one comes near to. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buttons on the page for what the keys do
 

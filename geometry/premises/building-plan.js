@@ -124,7 +124,7 @@ export function readBuilding(plan) {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && roof.kind === 'pitched' && !storeys[i + 1])
+      if (room.rooflights.length && (roof.kind ?? 'flat') !== 'flat' && !storeys[i + 1])
         throw new TypeError(`${room.where}: a roof light is for a flat roof`);
     }
   });
