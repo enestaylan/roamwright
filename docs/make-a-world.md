@@ -91,6 +91,7 @@ window.world = world; // to try things from the browser's console: world.sky.set
 /** The words, and the picture behind them. Sizes are shares of the screen. */
 export const TITLE = {
   name: 'The valley',
+  icon: 'houses',
   sub: 'A street of ten houses between the hills',
   backdrop: {
     layers: [
@@ -437,7 +438,7 @@ await createWorld({
 
 ## 4. Change the page
 
-The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.
+The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a column of buttons at the left, the compass and the name of the place above, a small map with the quality under it, and in a corner the keys. They open a map (M), a search (`/`), settings (O) and, on a phone, a panel that tells what a finger does; N turns the day, F flies or walks, F3 shows how the page runs. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.
 
 ```js
 let lanterns = true;
@@ -451,14 +452,12 @@ await createWorld({
 });
 ```
 
-**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and no buttons. The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
+The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. With `views` the world opens at the first, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). With `tells: true` a thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
-
 await createWorld({
   ...place,
-  ...BARE_PAGE,
+  tells: true,
   views: [
     { name: 'street', eye: [-44, 1.7, 3], look: [0, 4, 0], hour: 18.5 }, // [x, metres over the ground, z]
     { name: 'roofs', eye: [60, 40, 70], look: [0, 4, 0], hour: 18.5, rain: 1 },
@@ -467,34 +466,19 @@ await createWorld({
 });
 ```
 
-The same page takes other forms by its options alone: where the small map stands and how large it is, the colours of land, water and lines, where the keys stand, and how much each view drifts. This one is for a night over the hill, its map dark and low on the left, and its keys on the right:
+A still picture, for a wall or a screen nobody touches, has the page hidden once the world stands:
 
 ```js
-await createWorld({
+const world = await createWorld({
   ...place,
-  ...BARE_PAGE,
-  map: { mini: { corner: 'bottom left', size: 160 }, colours: { low: [24, 34, 48], water: [10, 18, 34], road: '#8fa3b8' } },
-  guide: { corner: 'bottom right' },
-  views: [{ name: 'hill', eye: [-190, 12, -30], look: [0, 0, 0], hour: 23, fov: 34, drift: 2, fly: true }],
-});
-```
-
-And this one is a still picture, for a wall or a screen nobody touches, with nothing at all over it:
-
-```js
-await createWorld({
-  ...place,
-  ...BARE_PAGE,
-  map: false,
-  guide: false,
-  tells: false,
   views: [{ name: 'door', eye: [6, 1.6, 9], look: [0, 1.4, 6], hour: 7.5, drift: 0 }],
 });
+world.page.hide();
 ```
 
 `MAP_LAND_COLOURS` and `MAP_LINE_COLOURS` (`rendering/maps/`) name every colour a map has.
 
-**A wiki** is its kinds of articles and the articles. Its button and `I` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
+**A wiki** is its kinds of articles and the articles. Its button and `P` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
 
 ```js
 await createWorld({
@@ -737,5 +721,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |             109 |       5 |
+| This guide: the files as they are laid, data and all |             110 |       5 |
 | The goal                                             |       up to 150 | up to 5 |

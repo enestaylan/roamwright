@@ -1,6 +1,6 @@
 // A square before two houses, with broad steps, a lawn, benches, tables and a kiosk, and people who come, stay and go by the hour of the page. `?count=` how many, `?rain` in the
 // rain; `?poses` all the ways of resting side by side with all that hands do there.
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorld } from 'roamwright';
 import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -130,7 +130,7 @@ window.world = await createWorld({
     clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d, 0x55705a, 0xb98a3a, 0x8b8f96, 0xa7b7c9, 0x6b4a6e, 0xc9b7a0],
     movers: asked.has('poses') ? poses : square,
   },
-  ...BARE_PAGE,
+  tells: true,
   onFrame(seconds, { people, canvas }) {
     const told = people.movers[0].told?.() ?? {};
     Object.assign(canvas.dataset, told);

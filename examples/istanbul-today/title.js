@@ -5,6 +5,7 @@ const PALE = { wall: '#8d7689', roof: '#7a6a86', glass: '#c79a83' }; // against 
 /** Evening over the tower, the bridge and the ferries: for `openTitle`, which draws `backdrop` behind the words. */
 export const TITLE = {
   name: 'Istanbul today',
+  icon: 'tower',
   over: 'An evening in Galata',
   sub: 'The tower, its square and the steep streets to the water',
   light: 'night',

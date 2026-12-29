@@ -4,8 +4,7 @@
  * @module
  */
 import { Vector2, Vector3 } from 'three';
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
-import { createWorld } from 'roamwright/rendering/world/world.js';
+import { createWorld } from 'roamwright';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { orderCityHouses, orderPlainHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
@@ -153,6 +152,10 @@ async function build(world) {
     material = batch => putUnderLamps(leafy(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD);
   createPlantBeds({ material, seed }).standRows(group, planting(hill.heightAt));
   const trees = createStreetTrees({ trees: quarter.fittings.trees, group, uniforms, models: await grown, crowns: world.spaces.crowns });
+  world.followLevel({ houses: true }, ({ reach }) => {
+    view.setReach(reach);
+    trees.setReach(reach);
+  });
   lightStreets(uniforms, {
     items: quarter.fittings.items,
     houses: quarter.houses,
@@ -184,7 +187,7 @@ async function build(world) {
     shores.update(world.canvas, camera);
     trees.update(camera.position);
     const [stands, isAbout] = [view.update(camera.position), live.update(seconds, dt)];
-    world.canvas.dataset.settled = String(stands && isAbout);
+    world.tellRaised({ 'Raising the houses': stands ? 1 : view.raised(), 'Calling the people': isAbout ? 1 : live.raised() });
   };
 }
 const world = await createWorld({
@@ -200,7 +203,7 @@ const world = await createWorld({
   sky: { hour: 16.6, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
-  ...BARE_PAGE,
+  tells: true,
   // the picture is the whole page: names stand on the map alone
   ...{ houses: false, trees: false, people: false, lamps: false, names: false },
 });

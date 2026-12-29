@@ -132,7 +132,7 @@ createTitleBackdrop(canvas, { layers: [{ kind: 'sky' }, { kind: 'skyline', forms
 
 ## How the loading is told
 
-One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. When the first picture is drawn, the title fades over it.
+One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. It is as full as the time the steps take: how long each took is kept in the browser, and the next visit's bar goes by that (`world.took` tells it). Inside a long step it goes on by itself towards the step's end, slower on a device that has been slow so far, also while the page is too busy to draw anything else; it is full when the title goes. When the first picture is drawn, the title fades over it.
 
 A world that makes much of its own in `build` tells of it there. `tell` puts a line on the bar and waits until it is seen:
 
@@ -148,14 +148,13 @@ await createWorld({
 });
 ```
 
-A world that goes on raising houses frame by frame, near ones first, says so on its canvas, and the title stays until they stand (at most twenty seconds):
+A world that goes on raising houses frame by frame, near ones first, tells how much of them stands, in words of its own. The title stays until all of it does, ten seconds at most, and its bar goes on meanwhile:
 
 ```js
 let near = 40; // houses still to be raised
 await createWorld({
   ...place,
-  build: ({ canvas }) => (canvas.dataset.settled = 'false'),
-  onFrame: (_, { canvas }) => (canvas.dataset.settled = String(--near < 0)),
+  onFrame: (_, world) => world.tellRaised({ 'Raising the houses': 1 - Math.max(0, --near) / 40 }),
 });
 ```
 
@@ -170,6 +169,50 @@ await createWorld({
   words: { enter: 'Come in' },
 });
 ```
+
+## The picture on the browser's tab
+
+Every page has one: the engine's own, unless its title names another. `icon` is `'hills'`, `'tower'`, `'tree'`, `'skyline'` or `'houses'`, drawn in the title's `accent`; or SVG shapes of your own in a square of 32; or the address of a picture:
+
+```js
+export const TITLE = { name: 'The valley', icon: 'tree', theme: { accent: '#ffb84d' } };
+```
+
+It is written into the page as a data address (`runtime/pages/tab-icon.js`), so no browser asks the server for a `favicon.ico`.
+
+## Its size, its pace and its quality
+
+Nothing is to be done for them. The picture is as large as the screen, at most 3840 x 2160 on a desk and 1920 x 1080 on a phone, and moves at sixty frames a second at the most. The settings offer Automatic, Low, Medium, High and Ultra, and a choice is kept in the browser. [Quality that fits the device](quality.md) tells what each level draws, and how a part of your own follows them.
+
+## What stands round the view
+
+Every world has the same edges, and shows of them what it has something for (`rendering/world/world-edges.js`):
+
+| Where                 | What                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| At the head           | The compass with the `places` on it, and under it the place one is at, or the nearest and how far                                    |
+| At the left           | The column of buttons: map, search, wiki, settings, day or night, flying, the numbers, full screen or controls, sound                |
+| At the right          | The small map, and under it the level of quality and whether it follows the device; a press opens the settings                       |
+| Under these, or by F3 | How the page runs: frames a second, the time of script and card, the picture's size, memory and threads. At a desk they show at once |
+| In a corner           | The keys, for those who have them                                                                                                    |
+| At the foot           | A short message, which comes and goes: `world.page.edges.say('The last boat goes at dusk.')`                                         |
+
+A world without a sky has no button for the day, one without a sound none to mute it. The words of a button, one more of your own, and one to leave out:
+
+```js
+await createWorld({
+  ...place,
+  buttons: {
+    names: { map: 'The chart of the bay' },
+    buttons: [{ name: 'Ring the bell', letter: 'B', press: () => bell.ring() }],
+    without: ['metrics'],
+  },
+});
+```
+
+`buttons: false` leaves out the column. Its colours are those of the page's [theme](../runtime/pages/page-theme.js).
+
+**On a phone** the page lies on its side however the phone is held, clear of the notch. A stick comes up under the left thumb, any other finger looks round, and while one flies two arrows rise and sink. The controls' button tells it. What you add to such a page asks `createStageView` ([`stage-view.js`](../runtime/pages/stage-view.js)) for its width, its height and where a finger is, since the browser answers for the phone as it is held.
 
 ## There with the page's first bytes
 

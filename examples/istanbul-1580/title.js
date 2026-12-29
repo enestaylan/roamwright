@@ -6,6 +6,7 @@ const LEAVES = [['#4a5a40', '#66774f'], ['#42523c', '#5c6e4a']]; // prettier-ign
 /** Dawn over the tower, the walled town and the Golden Horn: for `openTitle`, which draws `backdrop` behind the words. */
 export const TITLE = {
   name: 'Istanbul 1580',
+  icon: 'houses',
   over: 'Galata in the days of the galleys',
   sub: 'The tower, the walled town and the Golden Horn',
   theme: { accent: '#8a4524', display: "'Hoefler Text', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" },

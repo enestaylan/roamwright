@@ -1,23 +1,27 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { createQualityLadder } from '../runtime/device/quality-ladder.js';
 import { createHash } from 'node:crypto';
 import { resolveDevicePresets } from '../runtime/device/device-quality.js';
 import { levelFaults } from '../runtime/device/level-faults.js';
 import { createLevelFigures } from '../runtime/device/quality-ladder.js';
-import { LEVELS } from '../runtime/device/quality-store.js';
+import { LEVELS, presetOf } from '../runtime/device/quality-store.js';
+import { createWholeLadder } from '../runtime/device/whole-ladder.js';
+import { FOLLOWED_STEPS, createWorldLevels } from '../rendering/world/world-levels.js';
 import {
   DESK_FRAME,
+  DESK_MEDIUM,
   DESK_STEPS,
   PHONE_FRAME,
-  PHONE_LEVELS,
+  PHONE_MEDIUM,
   PHONE_STEPS,
   QUALITY_FULLER,
   QUALITY_LEVELS,
   createWorldQuality,
 } from '../rendering/world/world-quality.js';
 
+const DESK_LADDER = { steps: DESK_STEPS, medium: DESK_MEDIUM, frame: DESK_FRAME },
+  PHONE_LADDER = { steps: PHONE_STEPS, medium: PHONE_MEDIUM, frame: PHONE_FRAME };
 const PHONE = { kind: 'phone', handheld: true, aim: 'performance', memoryGB: 6, cores: 6 },
   DESK = { kind: 'desktop', handheld: false, aim: 'quality', memoryGB: 32, cores: 10 };
 /** A world of nothing but what a level changes; `kept` is the level a former visit left. */
@@ -52,7 +56,9 @@ function world(t, options, kept) {
   quality.start();
   return { quality, seen, sun, shadowCfg };
 }
-const leastOf = name => PHONE_STEPS.find(step => step.name === name).settings.at(-1);
+// what a part has at a phone's Medium, and how many parts have less than their whole there
+const leastOf = name => PHONE_STEPS.find(step => step.name === name).settings.at(PHONE_MEDIUM[name] ?? -1),
+  GIVEN_UP = PHONE_STEPS.filter(({ name }) => PHONE_MEDIUM[name] !== 0).length;
 
 test('a phone opens at Medium, with every part at its least, and says what is reduced', t => {
   const { quality, seen, sun, shadowCfg } = world(t, { device: PHONE });
@@ -62,14 +68,14 @@ test('a phone opens at Medium, with every part at its least, and says what is re
   assert.equal(seen.screen, leastOf('size').screen);
   assert.equal(seen.clouds, leastOf('air').clouds);
   assert.equal(quality.reducedNow()[0], 'size of the picture');
-  assert.equal(quality.reducedNow().length, PHONE_STEPS.length);
+  assert.equal(quality.reducedNow().length, GIVEN_UP);
 });
 
 test('it opens on the level between two presets that held on a former visit, called by its preset', t => {
   const { quality, seen } = world(t, { device: PHONE }, 'medium+card1');
   assert.equal(seen.name, 'medium');
   assert.equal(quality.getName(), 'medium');
-  assert.equal(quality.reducedNow().length, PHONE_STEPS.length - 1);
+  assert.equal(quality.reducedNow().length, GIVEN_UP - 1);
   assert.equal(quality.getLevel(), seen.level);
 });
 
@@ -104,15 +110,15 @@ test('a desk opens on High with everything whole, and gives up one part at a tim
   assert.equal(reduced.quality.getName(), 'medium');
   assert.ok(reduced.quality.reducedNow().length > 0);
   assert.equal(reduced.seen.screen, 1);
-  const { card } = createQualityLadder({ steps: DESK_STEPS }).orders,
-    first = createQualityLadder({ steps: DESK_STEPS }).reduced(card.at(-2));
+  const { orders, reduced: givenUp } = createWholeLadder(DESK_LADDER),
+    first = givenUp(orders.card.at(-2));
   assert.deepEqual(first, ['shadows'], 'shadows drawn every other frame go first: it gains a frame and is not seen');
   for (const { settings } of DESK_STEPS)
     for (const figures of settings) assert.ok(!('screen' in figures) && !('world' in figures), "no part makes a desk's picture smaller");
 });
 
 test("a desk's Medium is the last setting of every part, and a world's own part comes with both presets", t => {
-  const last = Object.assign({}, ...DESK_STEPS.map(({ settings }) => settings.at(-1))),
+  const last = Object.assign({}, ...DESK_STEPS.map(({ name, settings }) => settings.at(DESK_MEDIUM[name] ?? -1))),
     mirror = { name: 'mirror', settings: [{ mirror: true }, { mirror: false }], down: [{ card: 0.5, loss: 0.8 }] },
     { quality, seen } = world(t, { device: DESK, ladder: { steps: [mirror] } });
   assert.equal(seen.level.mirror, true);
@@ -125,10 +131,9 @@ test("a desk's Medium is the last setting of every part, and a world's own part 
 
 // The figures of every level a page may take by itself, as a world of the engine gets them, with the order Automatic goes in.
 function figuresOn(aim) {
-  const [steps, frame] = aim === 'performance' ? [PHONE_STEPS, PHONE_FRAME] : [DESK_STEPS, DESK_FRAME],
-    ladder = createQualityLadder({ steps, frame }),
+  const ladder = createWholeLadder(aim === 'performance' ? PHONE_LADDER : DESK_LADDER),
     laidOver = under => Object.fromEntries(LEVELS.map(each => [each, { ...under[each], ...ladder.figuresOf(each) }])),
-    figuresOf = createLevelFigures(resolveDevicePresets(laidOver(QUALITY_LEVELS), { aim }, laidOver(PHONE_LEVELS)), ladder),
+    figuresOf = createLevelFigures(resolveDevicePresets(laidOver(QUALITY_LEVELS), { aim }, laidOver({})), ladder),
     sorted = value =>
       Array.isArray(value) || !value || typeof value !== 'object'
         ? value
@@ -149,18 +154,71 @@ test('Low, Medium, High and what Automatic has between them are what they were: 
       .update(JSON.stringify(figuresOn(aim)))
       .digest('hex')
       .slice(0, 16);
-  assert.deepEqual([print('performance'), print('quality')], ['2bb392b73113ea14', 'e3cc27a155a3f90a']);
+  assert.deepEqual([print('performance'), print('quality')], ['5f964a02c5fd177e', 'ee0a3bb0aa9a55ef']);
 });
 
 test('Ultra has every figure of the levels, none at less than High, and Automatic never takes it', () => {
   const { ultra, ...rest } = QUALITY_LEVELS,
     parts = Object.assign({}, ...PHONE_STEPS.map(({ settings }) => settings[0]));
-  for (const [high, steps] of [
-    [rest.high, DESK_STEPS],
-    [{ ...rest.high, ...parts }, PHONE_STEPS],
+  for (const [high, ladder] of [
+    [rest.high, DESK_LADDER],
+    [{ ...rest.high, ...parts }, PHONE_LADDER],
   ]) {
-    const { orders, names } = createQualityLadder({ steps });
-    const levels = { ...rest, phone: PHONE_LEVELS.low, full: parts, high, ultra };
+    const { orders, names, figuresOf } = createWholeLadder(ladder);
+    const levels = { ...rest, phone: figuresOf('low'), full: parts, high, ultra };
     assert.deepEqual(levelFaults({ levels, fuller: QUALITY_FULLER, automatic: [...names, ...orders.card, ...orders.script] }), []);
   }
+});
+
+test('Low is reached by small steps, and what the eye misses most is given up there alone', () => {
+  for (const ladder of [DESK_LADDER, PHONE_LADDER]) {
+    const { orders, figuresOf, placeOf, reduced, timesOf } = createWholeLadder(ladder);
+    for (const order of Object.values(orders)) {
+      const below = order.slice(1, order.indexOf('medium'));
+      assert.ok(below.length >= 2 && below.every(level => presetOf(level) === 'low'), `${order}`);
+      for (const level of below) {
+        const { post, shadow, crowd } = figuresOf(level);
+        assert.ok(post && shadow > 0 && crowd === 1, `${level}: the passes, the sun's shadows and everybody are still there`);
+      }
+      order.slice(1).forEach((level, i) => {
+        const [less, more] = [placeOf(order[i]), placeOf(level)];
+        assert.ok(
+          Object.keys(more).every(name => more[name] <= less[name]),
+          `${level} gives back, and takes nothing`,
+        );
+        const { card, script } = timesOf(order[i], level);
+        assert.ok(card >= 1 && script >= 1, level);
+      });
+    }
+    assert.deepEqual(reduced('low').slice(0, 3).sort(), ['people about', 'shadows', 'soft edges and glow']);
+    const low = figuresOf('low');
+    assert.deepEqual([low.post, low.shadow, low.crowd], [false, 0, 0.5]);
+  }
+});
+
+test('a tool draws with any place on the ladder, and starts where the device does', t => {
+  const { quality, seen, sun } = world(t, { device: PHONE }),
+    { start, full, use, steps } = quality.byHand;
+  assert.equal(start.shadow, PHONE_MEDIUM.shadow);
+  assert.ok(steps.every(({ name }) => full[name] === 0));
+  use({ ...full, shadow: 3, size: 2 }, 0.5);
+  assert.equal(sun.shadow.mapSize.x, PHONE_STEPS.find(({ name }) => name === 'shadow').settings[3].shadow);
+  assert.equal(seen.screen, 0.375);
+  assert.equal(seen.level.crowd, 1);
+});
+
+test('a part that nothing here has is idle, and one that a world raises is told each level', () => {
+  const levels = createWorldLevels(),
+    told = [];
+  assert.deepEqual(levels.idle(), [...FOLLOWED_STEPS]);
+  levels.tell({ reach: 1 });
+  let isWet = false;
+  const leave = levels.follow({ houses: true, mirror: () => isWet }, ({ reach }) => told.push(reach));
+  assert.deepEqual(levels.idle(), ['people', 'crowd', 'mirror']);
+  isWet = true;
+  assert.deepEqual(levels.idle(), ['people', 'crowd']);
+  levels.tell({ reach: 0.6 });
+  leave();
+  levels.tell({ reach: 1 });
+  assert.deepEqual(told, [1, 0.6]);
 });

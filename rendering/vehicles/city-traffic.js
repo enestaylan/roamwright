@@ -65,8 +65,8 @@ function hangTramLine({ uniforms, group, ...line }) {
  * @param {THREE.Scene} o.scene
  * @param {THREE.Camera} o.camera
  * @returns {{ ready: Promise<void>, signals: object, traffic: object, walkers: { on: (id: number) => number }, poseOf: (id: number) => object | null,
- *   meshes: () => THREE.Object3D[], update: (dt: number, night: boolean) => number }} `walkers.on`, which `createStreetLife` gives, tells the
- *   drivers who is on a crossing. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds.
+ *   meshes: () => THREE.Object3D[], setReach: (times: number) => void, update: (dt: number, night: boolean) => number }} `walkers.on`, which `createStreetLife` gives, tells the
+ *   drivers who is on a crossing. `setReach`: `reach` times this, for a slower device. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds.
  */
 export function createCityTraffic({
   quarter,
@@ -101,11 +101,12 @@ export function createCityTraffic({
     for (let i = 0; i < WARMED; i++) yield traffic.update(STEP, i * STEP);
   }
   let clock = WARMED * STEP,
+    share = 1, // of the distances the vehicles keep their finer forms to
     fleet = null,
     view = null;
   const ready = Promise.all([orderVehicles(pool), overFrames(goneAbout()), beams.ready()]).then(([made]) => {
     fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, warm: first.draw });
-    fleet.setReach(reach);
+    fleet.setReach(reach * share);
     view = createStreetTrafficView({
       ...{ fleet, traffic, heightAt, beams, seed },
       standing: [
@@ -117,6 +118,10 @@ export function createCityTraffic({
   return {
     ...{ ready, signals, traffic, walkers },
     poseOf: id => view?.poseOf(id) ?? null,
+    setReach(times) {
+      share = times;
+      fleet?.setReach(reach * share);
+    },
     meshes: () => fleet?.meshes ?? [],
     update(dt, night) {
       clock += dt;
