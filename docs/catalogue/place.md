@@ -2876,6 +2876,7 @@ painter.paint(sheet, 0, 40, 20, 12, 1); // point 0, at (40, 20), 12 m up, clear 
 import { artSchoolDressing, underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 
 const style = { dressing: artSchoolDressing({ texts: ['Life drawing\nTuesday 18.00\nstudio 214'] }) }; // of a building's plan
+const passage = { dressing: artSchoolDressing({ waiting: { wide: 1.8 } }) }; // short benches before the display stands
 const stairs = { things: underStairs([4.2, 6.5]) }; // of the ground floor's words for the room of its stairs
 ```
 

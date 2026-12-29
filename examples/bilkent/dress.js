@@ -54,6 +54,12 @@ export const DRESSED = {
 /** The same for the houses of art, design and architecture: their corridors, halls and stairs hung with the students' work. */
 export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON }) };
 
+// In the short bays between studio doors there is room for three students on a bench.
+export const STUDIO_PASSAGE = {
+  dressing: artSchoolDressing({ texts: COMMON, waiting: { wide: 1.86, cloth: 0x473b36 } }),
+  style: { extinguisher: { cabinet: true }, sortingBins: { colors: [0x2f5f9a, 0xc79a2f, 0x3f7a4a] } },
+};
+
 /** Numbered rooms and the grey metal and glass doors to the drawing studios in the art school. */
 export const GLAZED_STUDIOS = {
   ...STUDIOS,

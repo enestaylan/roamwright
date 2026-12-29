@@ -8,6 +8,8 @@
  * doormat(into, { wide: 1.8, deep: 0.9 });
  * coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
  * extinguisher(into, {}); // on a wall, its joint on the floor
+ * extinguisher(into, { cabinet: true }); // behind glass in a passage
+ * extinguisher(into, { cabinet: true, enamel: 0xe5e2dc, high: 0.32, thick: 0.1, sign: 0 }); // in a small boat
  * ```
  *
  * @level part
@@ -17,6 +19,7 @@
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
+import { wallCase } from './wall-fittings.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { RUBBER, metalBench } from './sheet-metal.js';
 import { sidesFor, turned } from './turned.js';
@@ -138,7 +141,29 @@ export const coolingBox = definePart(
   },
 );
 
-/** A fire extinguisher on its hook with a sign above it. The wall is behind it. Joint: `sign`. */
+// The handle projects beyond the bottle, even on a small one. Leave room for it behind the pane.
+const bottleDepth = thick => Math.max(thick, thick / 2 + 0.12) + 0.03;
+const boxBottom = up => Math.max(0, up - 0.07);
+const bottleFoot = (up, cabinet) => (cabinet ? Math.max(0.02, up) : up);
+const markHeight = (sign, top) => (sign ? Math.max(sign, top + 0.12) : 0);
+
+/**
+ * Space for a bottle, hose, sign and optional glazed case, measured from the wall.
+ *
+ * @param {{ high?: number, thick?: number, up?: number, sign?: number, cabinet?: boolean }} [o] As for `extinguisher`.
+ * @returns {{ wide: number, deep: number, high: number, back: number }} Metres for `roomOf`.
+ */
+export function extinguisherRoom({ high = 0.52, thick = 0.16, up = 0.55, sign = 1.75, cabinet = false } = {}) {
+  const top = bottleFoot(up, cabinet) + high + (cabinet ? 0.08 : 0);
+  return {
+    wide: cabinet ? thick + 0.19 : Math.max(0.2, thick + 0.06),
+    deep: bottleDepth(thick) + (cabinet ? 0.07 : 0),
+    high: sign ? markHeight(sign, top) + 0.1 : top,
+    back: 0,
+  };
+}
+
+/** A fire extinguisher on its hook, in a glazed steel case when `cabinet` is set. The wall is behind it. Joint: `sign`. */
 export const extinguisher = definePart(
   'extinguisher',
   {
@@ -146,14 +171,34 @@ export const extinguisher = definePart(
     thick: [0.16, 0.05, 0.6, 'm'],
     up: [0.55, 0, 2, 'm'], // its foot over the floor
     sign: [1.75, 0, 4, 'm'], // the middle of the sign over the floor; 0 for none
+    cabinet: [false],
+    enamel: [0x99352c], // the case
     metal: [0xa8241f],
     dark: [RUBBER],
     label: [0xefece4],
   },
   (into, own) => {
-    const { high, thick, up, sign, metal, dark, label, detail } = own,
+    const { high, thick, metal, dark, label, detail, cabinet } = own,
+      up = bottleFoot(own.up, cabinet),
+      top = up + high + (cabinet ? 0.08 : 0),
+      sign = markHeight(own.sign, top),
       [half, z] = [thick / 2, thick / 2 + 0.03],
       neck = high * 0.82;
+    if (cabinet) {
+      const from = boxBottom(up);
+      wallCase(into, {
+        at: own.at,
+        bone: own.bone,
+        wide: extinguisherRoom(own).wide,
+        high: top - from,
+        deep: bottleDepth(thick) + 0.05,
+        from,
+        color: own.enamel,
+        pane: 0.63,
+        seed: own.seed,
+        detail,
+      });
+    }
     within(into, 'iron', own, builder => {
       const profile = [
         [half * 0.94, 0, 0.7],

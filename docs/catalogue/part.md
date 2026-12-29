@@ -1674,6 +1674,8 @@ import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doo
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+extinguisher(into, { cabinet: true }); // behind glass in a passage
+extinguisher(into, { cabinet: true, enamel: 0xe5e2dc, high: 0.32, thick: 0.1, sign: 0 }); // in a small boat
 ```
 
 ## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer

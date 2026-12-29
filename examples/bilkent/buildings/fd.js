@@ -7,7 +7,7 @@
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
-import { STUDIOS } from '../dress.js';
+import { STUDIOS, STUDIO_PASSAGE } from '../dress.js';
 
 const CREAM = 0xdccfa6,
   BLACK = 0x1c1c1e,
@@ -32,7 +32,7 @@ const WALLS = {
       at: [9, 16.3],
       parts: [
         { name: 'north1', doors: [{ to: 'hall', at: [9, 10.6], wide: 1.1, sign: 1 }] },
-        { name: 'hall', sides: { spine: 'open' }, floor: GREY },
+        { name: 'hall', ...STUDIO_PASSAGE, sides: { spine: 'open' }, floor: GREY },
         { name: 'north2', doors: door('hall', 2) },
       ],
     },
@@ -41,7 +41,7 @@ const WALLS = {
       at: [13.5, 16.3],
       parts: [
         { name: 'west', doors: door('spine', 3) },
-        { name: 'spine', use: 'studyCorridor', sides: { cross: 'open' }, floor: GREY },
+        { name: 'spine', ...STUDIO_PASSAGE, sides: { cross: 'open' }, floor: GREY },
         {
           cut: 'z',
           at: [23.6],
@@ -60,7 +60,7 @@ const WALLS = {
           cut: 'z',
           at: [33.6],
           parts: [
-            { name: 'cross', use: 'studyCorridor', sides: { link: 'open', way: 'open' }, floor: GREY },
+            { name: 'cross', ...STUDIO_PASSAGE, sides: { link: 'open', way: 'open' }, floor: GREY },
             {
               cut: 'x',
               at: [15.8, 18.6],
@@ -73,7 +73,7 @@ const WALLS = {
                     { name: 'south2', doors: [{ to: 'way', at: [15.8, 43.6], wide: 1.1, sign: 12 }] },
                   ],
                 },
-                { name: 'way', use: 'studyCorridor', floor: GREY },
+                { name: 'way', ...STUDIO_PASSAGE, floor: GREY },
                 {
                   cut: 'z',
                   at: [43.9],
@@ -94,18 +94,18 @@ const WALLS = {
               cut: 'x',
               at: [34],
               parts: [
-                { name: 'link', sides: { corridor: 'open' }, floor: GREY },
+                { name: 'link', ...STUDIO_PASSAGE, sides: { corridor: 'open' }, floor: GREY },
                 { name: 'far1', doors: door('corridor', 21) },
               ],
             },
-            { name: 'corridor', use: 'studyCorridor', sides: { farStairs: 'open' }, floor: GREY },
+            { name: 'corridor', ...STUDIO_PASSAGE, sides: { farStairs: 'open' }, floor: GREY },
             {
               cut: 'x',
               at: [35.6, 42.2],
               parts: [
                 { name: 'far2', doors: door('corridor', 22) },
                 { name: 'far3', doors: door('corridor', 23) },
-                { name: 'farStairs', floor: GREY },
+                { name: 'farStairs', ...STUDIO_PASSAGE, floor: GREY },
               ],
             },
           ],

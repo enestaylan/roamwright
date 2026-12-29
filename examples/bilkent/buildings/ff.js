@@ -8,7 +8,7 @@
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
 import { terrace } from '../around/ff-terrace.js';
-import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
+import { GLAZED_STUDIOS, PAIRED_DESKS, STUDIO_PASSAGE } from '../dress.js';
 import {
   NORTH_AUDITORIUM,
   WEST_AUDITORIUM,
@@ -55,7 +55,7 @@ const WALLS = {
             { name: 'south1', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1 }] },
           ],
         },
-        { name: 'crossing', sides: { corridorSouth: 'open' }, floor: TERRAZZO },
+        { name: 'crossing', ...STUDIO_PASSAGE, sides: { corridorSouth: 'open' }, floor: TERRAZZO },
         {
           cut: 'x',
           at: [-21.5],
@@ -96,7 +96,7 @@ const WALLS = {
               cut: 'z',
               at: [8.4],
               parts: [
-                { name: 'corridorEast', use: 'studyCorridor', sides: { hall: 'open' }, floor: TERRAZZO },
+                { name: 'corridorEast', ...STUDIO_PASSAGE, sides: { hall: 'open' }, floor: TERRAZZO },
                 {
                   cut: 'x',
                   at: [16, 24, 32, 39.4],
@@ -117,7 +117,7 @@ const WALLS = {
           cut: 'x',
           at: [-4.8],
           parts: [
-            { name: 'corridorSouth', use: 'studyCorridor', sides: { hall: 'open' }, floor: TERRAZZO },
+            { name: 'corridorSouth', ...STUDIO_PASSAGE, sides: { hall: 'open' }, floor: TERRAZZO },
             {
               cut: 'z',
               at: [32, 40.2, 48.3],
@@ -193,7 +193,7 @@ const HALL = { ceiling: ROUGH, ...COLUMNS },
         [2, 22.9, 1],
       ],
     },
-    { thing: 'extinguisher', y: 0.45, places: [[-7.66, 23, LEFT]] },
+    { thing: 'extinguisher', cabinet: true, places: [[-7.66, 23, LEFT]] },
     { thing: 'wallClock', wide: 0.4, y: 3.2, places: [[1.654, 9.2, LEFT]] },
     { thing: 'sortingBins', places: [[4.4, 23.2, Math.PI]] },
   ],

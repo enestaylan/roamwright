@@ -342,3 +342,32 @@ test('what tells and airs a house: a clock at its hour, points as they stand, a 
   assert.ok(extent('wayBoard', { posts: 0, rows: ['EXIT >'] }).count < extent('wayBoard', { rows: ['EXIT >', '< HALL'] }).count);
   assert.ok(extent('ballRack', { across: 8 }).reach[0][1] > extent('ballRack', { across: 4 }).reach[0][1] * 1.7);
 });
+
+test('a fire point leaves space for its hose, glass, latch and sign at every distance', () => {
+  for (const detail of [0, 1, 2]) {
+    for (const words of [
+      {},
+      { cabinet: true },
+      { cabinet: true, up: 0, thick: 0.1, high: 0.32, sign: 0 },
+      { cabinet: true, up: 1, high: 1.2, thick: 0.3 },
+    ]) {
+      const { wide, deep, high } = roomOf(THINGS.extinguisher, words);
+      const bounds = boundsOf(extinguisher, { ...words, detail });
+      for (const [i, limit] of [wide / 2, high, deep].entries()) {
+        assert.ok(
+          bounds.low[i] >= (i === 0 ? -limit : 0) - 1e-5 && bounds.high[i] <= limit + 1e-5,
+          JSON.stringify({ words, detail, i, limit, low: bounds.low, high: bounds.high }),
+        );
+      }
+      if (words.cabinet) {
+        const into = { clear: new GB(), cloth: new GB(), metal: new GB() };
+        extinguisher(into, { ...words, detail });
+        assert.ok(into.clear.drawn > 0);
+        const glass = into.clear.parts(false).position.filter((_, i) => i % 3 === 2);
+        assert.ok(Math.min(...glass) > (words.thick ?? 0.16) + 0.03);
+      }
+    }
+  }
+  assert.equal(roomOf(THINGS.paddedBench).high, 0.85);
+  assert.equal(roomOf(THINGS.paddedBench, { back: 0 }).high, 0.45);
+});

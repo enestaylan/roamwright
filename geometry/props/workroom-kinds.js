@@ -31,7 +31,11 @@ export const WORKROOM = {
       padding: { part: cushion, on: 'back.rest', upright: true, thick: 0.03, ...FITTED, firm: true },
     },
   },
-  paddedBench: { title: 'Padded bench along a wall', recipe: { bench: { part: longBench } } },
+  paddedBench: {
+    takesRoom: ({ wide = 3, deep = 0.55, high = 0.45, back = 0.85 }) => ({ wide, deep, high: Math.max(high, back) }),
+    title: 'Padded bench along a wall',
+    recipe: { bench: { part: longBench } },
+  },
   receptionDesk: {
     takesRoom: ({ wide = 2.4, deep = 0.8, high = 1.1 }) => ({ wide: wide + 0.04, deep: deep + 0.2, high, back: deep / 2 + 0.17 }),
     title: 'Desk where one is received',

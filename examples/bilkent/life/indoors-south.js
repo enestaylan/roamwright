@@ -19,6 +19,15 @@ const NORTH = Math.PI, // which way somebody looks
   /** A canteen. */
   MEALS = [[8.5, 0], [9, 0.12], [11.3, 0.2], [12, 1], [13.4, 1], [14.2, 0.25], [17.2, 0.2], [18, 0.7], [19.4, 0.7], [20.2, 0.2], [22, 0]], // prettier-ignore
   QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]], // prettier-ignore
+  betweenClasses = (storey, room, many) => ({
+    storey,
+    room,
+    does: { chat: 4, read: 2, phone: 3 },
+    seats: ['paddedBench'],
+    many,
+    minutes: [5, 24],
+    hours: open(8.3, 20.5),
+  }),
   studio = (storey, room, share, hours = CLASS) => ({ storey, room, does: 'draw', seats: ['highStool'], share, hours });
 
 /**
@@ -54,9 +63,14 @@ export const USUALLY = {
  */
 export const SOUTH_INDOORS = {
   ff: [
+    betweenClasses(0, 'corridorEast', 2),
+    betweenClasses(1, 'corridorEast', 3),
+    betweenClasses(1, 'crossing', 2),
+    betweenClasses(2, 'corridorSouth', 2),
+    betweenClasses(3, 'corridorEast', 1),
     { storey: 1, room: 'hall', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 23) },
     { storey: 1, room: 'hall', does: 'wait', seats: ['paddedBench'], share: 0.7, hours: open(8, 22) },
-    { storey: 1, room: 'corridorSouth', does: 'wait', share: 0.6, hours: open(8.3, 21) },
+    betweenClasses(1, 'corridorSouth', 2),
     {
       storey: 1,
       room: 'cafe',
@@ -200,6 +214,12 @@ export const SOUTH_INDOORS = {
     { storey: 3, does: 'pass', many: 4 },
   ],
   fd: [
+    betweenClasses(0, 'hall', 2),
+    betweenClasses(0, 'cross', 2),
+    betweenClasses(0, 'corridor', 1),
+    betweenClasses(1, 'way', 2),
+    betweenClasses(2, 'link', 1),
+    betweenClasses(3, 'spine', 2),
     { room: 'north1', does: 'look', share: 0.5, hours: open(9.8, 18.5) },
     { room: 'south1', does: 'make', share: 0.8, hours: CLASS },
     { room: 'south2', does: 'make', share: 0.4, hours: CLASS },

@@ -5,7 +5,7 @@
  * @module
  */
 import { entranceCanopy } from './canopy-parts.js';
-import { coolingBox, doormat, extinguisher } from './doorside-parts.js';
+import { coolingBox, doormat, extinguisher, extinguisherRoom } from './doorside-parts.js';
 import { noticeBoard } from './notice-parts.js';
 import { onWall } from './spread.js';
 
@@ -67,7 +67,7 @@ export const ENTRANCE = {
     recipe: { box: { part: coolingBox } },
   },
   extinguisher: {
-    takesRoom: ({ high = 0.52, up = 0.55, sign = 1.75 }) => ({ wide: 0.22, deep: 0.21, high: Math.max(up + high, sign + 0.1), back: 0 }),
+    takesRoom: extinguisherRoom,
     title: 'Fire extinguisher',
     hangs: true,
     bars: false,

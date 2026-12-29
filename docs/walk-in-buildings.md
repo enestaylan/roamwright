@@ -314,6 +314,16 @@ const stairs = [
 
 A school of art has a list of its own: `dressing: artSchoolDressing({ texts })` (`geometry/premises/art-school-dressing.js`) adds the students' work to the corridors, halls and stairs, pinned up, framed and on plinths, lockers and benches between, shelves and pictures in the offices, and leaves no wall bare for more than two or three metres. In a hall whose rows rise only what hangs over three metres is set: its `roundSpeaker`s.
 
+For a passage with many doors, use a single list of rules. Give `artSchoolDressing` a `waiting` object with the options for a `paddedBench`. It finds room for up to two benches and a fire point before placing display stands. This room needs no separate `use`.
+
+```js
+const passage = {
+  name: 'passage',
+  dressing: artSchoolDressing({ waiting: { wide: 1.86, cloth: 0x473b36 } }),
+  style: { extinguisher: { cabinet: true } },
+};
+```
+
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
 that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
 

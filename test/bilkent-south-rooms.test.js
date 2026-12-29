@@ -4,6 +4,7 @@ import test from 'node:test';
 import fa from '../examples/bilkent/buildings/fa.js';
 import fb from '../examples/bilkent/buildings/fb.js';
 import fc from '../examples/bilkent/buildings/fc.js';
+import fd from '../examples/bilkent/buildings/fd.js';
 import ff from '../examples/bilkent/buildings/ff.js';
 import v from '../examples/bilkent/buildings/v.js';
 import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
@@ -380,4 +381,50 @@ test('V uses two of its four lecture halls each period and leaves them empty at 
     lessons.push(busy);
   }
   for (const hour of periods) assert.equal(lessons.filter(busy => busy(hour)).length, 2);
+});
+
+test('the art school passages seat the groups between classes clear of the thresholds', () => {
+  for (const [wing, plan] of Object.entries({ fd, ff })) {
+    const building = readBuilding(plan);
+    const groups = SOUTH_INDOORS[wing].filter(row => row.seats?.includes('paddedBench') && row.many);
+    assert.ok(groups.length >= 4);
+    for (const row of groups) {
+      const room = building.rooms.find(r => r.name === row.room && r.storey === row.storey);
+      const where = [wing, row.storey, row.room].join(' ');
+      const within = buildCell(
+        building,
+        building.cells.find(c => c.id === room.cell),
+      ).floors.get(room.id);
+      const { seats } = fitRoom(building, room, within, { detail: 2 });
+      const pads = seats.filter(s => s.thing === 'paddedBench');
+      const doors = building.doors.filter(door => door.a === room.id || door.b === room.id);
+      const rules = room.told.dressing;
+      const fixtures = dressRoom(building, room, within, { rules, seed: room.id + 1 });
+      assert.ok(
+        fixtures.some(item => item.thing === 'extinguisher' && item.told.cabinet),
+        where,
+      );
+      assert.ok(
+        fixtures.some(item => item.thing === 'wallSocket'),
+        where,
+      );
+      assert.ok(
+        fixtures.some(item => item.thing === 'noticeBoard'),
+        where,
+      );
+      assert.ok(pads.length >= row.many, where + ' seats ' + pads.length);
+      for (const seat of pads) {
+        assert.ok(Math.abs(seat.y - room.y - 0.45) < 1e-5, where);
+        for (const door of doors) assert.ok(Math.hypot(door.x - seat.x, door.z - seat.z) > door.wide / 2 + 0.35, where);
+        for (const gap of [0, 0.9])
+          assert.ok(
+            within.some(poly => insidePolygon(poly, seat.x + gap * Math.sin(seat.yaw), seat.z + gap * Math.cos(seat.yaw))),
+            where,
+          );
+      }
+      const parts = readIndoors(building, [row], { seed: 7 });
+      const at = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
+      assert.ok(at(10) > 0 && at(23) === 0, where + ' at ten ' + at(10));
+    }
+  }
 });
