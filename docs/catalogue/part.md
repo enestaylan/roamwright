@@ -11001,7 +11001,7 @@ heardAt(coast, 0, 0, {}).shore; // 1
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { buildCell, lampPlaces } from 'roamwright/geometry/premises/room-faces.js';
+import { buildCell, ceilingParts, lampPlaces } from 'roamwright/geometry/premises/room-faces.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 
@@ -11012,6 +11012,7 @@ const building = readBuilding({
   }),
   { faces, windows, lamps } = buildCell(building, building.cells[0]);
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+const panels = ceilingParts(building, building.rooms[0]); // solid ceiling, clear of the stair and roof lights
 // A square panel, a row of battens, or a little recessed light.
 for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) {
   lampPlaces({ lamps: { size, every: 2 } }, [[[0, 0], [0, 8], [12, 8], [12, 0]]]);

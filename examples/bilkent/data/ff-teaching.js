@@ -9,6 +9,7 @@ import { GLAZED_STUDIOS, PAIRED_DESKS } from '../dress.js';
 const CARPET = { surface: 'cloth', colour: 0x68666a };
 const SMALL = {
   serves: 'lectureRoom',
+  towards: '-z',
   wall: { surface: 'cloth', colour: 0xc5ae90, dado: null },
   ceiling: { surface: 'panel', colour: 0x80614b },
   floor: CARPET,
@@ -24,8 +25,10 @@ const RAKE = {
   wide: 8.6,
   seats: { cloth: 0x593c54 },
   floor: { floor: CARPET.colour },
-  boards: { thing: 'wallScreen', wide: 4, high: 2.25, y: 0.85 },
+  boards: null,
 };
+// The screen's joint is its centre. Mount it against the wall even where the stage stops short of it.
+const screen = (x, z) => ({ thing: 'wallScreen', wide: 4, high: 2.25, y: 2.1, places: [[x, z, 0]] });
 
 /** Beyond the gallery stair, with a rear entrance on the level. */
 export const NORTH_AUDITORIUM = {
@@ -33,6 +36,7 @@ export const NORTH_AUDITORIUM = {
   hall: { ...RAKE, foot: [24, -10.35], rows: 9 },
   doors: [{ to: 'corridorEast', along: 0.5, wide: 1.6, leaves: 2 }],
   things: [
+    screen(24, -11.35),
     { thing: 'lectern', places: [[21.2, -10, 0]], y: 0.2 },
     { thing: 'equipmentRack', places: [[28.8, -10.6, 0]] },
   ],
@@ -41,6 +45,7 @@ export const NORTH_AUDITORIUM = {
 /** Off the main stair. The side aisle separates the rising rows from the doors. */
 export const WEST_AUDITORIUM = {
   serves: 'lectureRoom',
+  towards: '-z',
   hall: {
     ...RAKE,
     foot: [-17.5, 16.55],
@@ -53,6 +58,7 @@ export const WEST_AUDITORIUM = {
   floor: CARPET,
   wall: { surface: 'panel', colour: 0xcab997, dado: null },
   things: [
+    screen(-17.5, 15.55),
     { thing: 'lectern', places: [[-21, 16.8, 0]], y: 0.2 },
     { thing: 'tubeTable', places: [[-14.7, 16.8, 0]], wide: 1.8, deep: 0.7, y: 0.2 },
     { thing: 'laptop', places: [[-15, 16.8, Math.PI]], y: 0.94 },
@@ -65,6 +71,7 @@ export const SOUTH_AUDITORIUM = {
   ...SMALL,
   hall: { ...RAKE, foot: [-14.65, 39.98], rows: 6 },
   things: [
+    screen(-14.65, 38.8),
     { thing: 'lectern', places: [[-17.5, 40.2, 0]], y: 0.2 },
     { thing: 'equipmentRack', places: [[-19.6, 39.6, 0]] },
   ],

@@ -10,6 +10,7 @@
  *   }),
  *   { faces, windows, lamps } = buildCell(building, building.cells[0]);
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+ * const panels = ceilingParts(building, building.rooms[0]); // solid ceiling, clear of the stair and roof lights
  * // A square panel, a row of battens, or a little recessed light.
  * for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) {
  *   lampPlaces({ lamps: { size, every: 2 } }, [[[0, 0], [0, 8], [12, 8], [12, 0]]]);
@@ -175,6 +176,19 @@ function inItself(pieces, parts) {
   return pieces.flatMap(piece => parts.map(part => cutBy(piece, part).inside).filter(Boolean));
 }
 
+function insideWalls(lines, room) {
+  const loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
+    outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
+    within = inItself(
+      loops
+        .filter(loop => loop !== outer)
+        .flatMap(loop => convexParts(loop))
+        .reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)),
+      room.parts,
+    );
+  return { outer, within };
+}
+
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -249,19 +263,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   panes.use(0, [1, 1, 1], 0);
   for (const room of cell.rooms) {
     const lines = innerWalls(building, room),
-      above = rooms.filter(each => each.under === room),
       lid = room.y + ceilingOf(room),
       top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins
       foot = room.over ? room.under.y + ceilingOf(room.under) : room.y,
-      loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
-      outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
-      within = inItself(
-        loops
-          .filter(loop => loop !== outer)
-          .flatMap(loop => convexParts(loop))
-          .reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)),
-        room.parts,
-      );
+      { outer, within } = insideWalls(lines, room);
     floors.set(room.id, within);
     for (const [x, z] of outer)
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
@@ -279,12 +284,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
-    const covered = room.isOpenAbove
-      ? []
-      : roundRoofLights(
-          floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
-          room.rooflights,
-        );
+    const covered = ceilingParts(building, room, within);
     for (const light of room.rooflights) windows.push(buildRoofLightShaft(faces, panes, light, [lid, room.y + room.height], use));
     use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
     for (const piece of gridded(covered)) level(faces, piece, lid, -1);
@@ -521,6 +521,20 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   ])
     for (const each of joinRails(some)) buildRail(faces, each, building.style.rail, seen);
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
+}
+
+/**
+ * The solid parts of a room's ceiling, excluding wells, roof lights and openings to the next storey.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} room One of its rooms.
+ * @param {number[][][]} [within] Its floor within the walls when already known.
+ * @returns {number[][][]} Convex pieces in the plan's frame.
+ */
+export function ceilingParts(building, room, within) {
+  if (room.isOpenAbove) return [];
+  const above = building.rooms.filter(each => each.under === room),
+    holes = [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)];
+  return roundRoofLights(floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes), room.rooflights);
 }
 
 /**

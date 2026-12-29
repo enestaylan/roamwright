@@ -7,7 +7,7 @@
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { LECTURES } from '../dress.js';
+import { AUDIENCE, LECTURES } from '../dress.js';
 
 const STONE = 0xb9a08d,
   CREAM = 0xe2dfd2,
@@ -41,6 +41,8 @@ const LIFT_SIGN = {
 const lecture = (name, middle, door, side = door > middle ? -1 : 1) => ({
   name,
   serves: 'lectureRoom',
+  dressing: AUDIENCE,
+  towards: '-z',
   hall: {
     foot: [middle, 7.4],
     yaw: Math.PI,
@@ -50,13 +52,12 @@ const lecture = (name, middle, door, side = door > middle ? -1 : 1) => ({
     rise: 0.2,
     gap: 2,
     stage: { deep: 2.4, wood: 0xb98d58 },
-    boards: { thing: 'slidingBoards', wide: 4.8 },
+    boards: null, // fixed to the wall behind the stage
     desks: { wood: 0xddd2ba, paint: 0x9b9d9e }, // cream boards before grey skirts, seats of red-brown wood
     seats: { wood: 0x7a3f2a },
   },
   floor: { surface: 'granite', colour: 0x5c5650 },
   wall: { ...PANELS, dado: { high: 1.2, surface: 'wood', colour: 0xab7f4e } },
-  ceiling: { surface: 'panel', colour: 0xc9c7c2, high: 6.6 },
   things: [
     {
       thing: 'roundSpeaker',
@@ -67,7 +68,19 @@ const lecture = (name, middle, door, side = door > middle ? -1 : 1) => ({
       y: 3.75,
     },
     { thing: 'curtain', places: [[middle, 20.9, Math.PI]], y: 6.52, wide: 2.12, long: 1.73, cloth: 0x252426 },
-    { thing: 'rollScreen', places: [[middle, 5.9, 0]], y: 3.3, wide: 3.2, high: 2 },
+    { thing: 'slidingBoards', places: [[middle, 5.6, 0]], y: 1.1, wide: 4.8 },
+    { thing: 'rollScreen', places: [[middle, 5.6, 0]], y: 3.3, from: 0, wide: 3.2, high: 2 },
+    ...[
+      [11, 3.2],
+      [16.5, 4.3],
+    ].map(([z, y]) => ({
+      thing: 'roundSpeaker',
+      y,
+      places: [
+        [middle + side * 5.7, z, (-side * Math.PI) / 2],
+        [middle - side * 6.1, z, (side * Math.PI) / 2],
+      ],
+    })),
     { thing: 'tubeTable', places: [[middle + 3.4, 7.2, 0]], y: 0.2, wide: 1.6, deep: 0.7 },
     // what whoever speaks has about them, and what the last lecture left
     { thing: 'laptop', places: [[middle + 3.1, 7.2, Math.PI]], y: 0.94 },
@@ -76,7 +89,6 @@ const lecture = (name, middle, door, side = door > middle ? -1 : 1) => ({
     { thing: 'swivelChair', places: [[middle + 3.5, 6.45, 0.4]], y: 0.2 },
     { thing: 'lectern', places: [[middle - 3.1, 7.3, 0]], y: 0.2 },
     { thing: 'equipmentRack', places: [[middle + side * 5.3, 6.15, 0]] },
-    { thing: 'standingBoard', places: [[middle + side * 5.2, 8.3, -side * 1.1]], written: 0.6 },
     { thing: 'extinguisher', places: [[middle + side * 5.6, 5.72, 0]], y: 0.45 },
     { thing: 'wallClock', places: [[middle + side * 4.6, 5.6, 0]], y: 3 },
     { thing: 'dayPack', places: [[middle + 2.2, 6.4, 1]], y: 0.2 },
@@ -128,6 +140,11 @@ const GALLERY = {
   floor: FLOOR,
   walls: OAK_WALLS,
 };
+const HIGH_ROOM = {
+  wall: PANELS,
+  ceiling: { surface: 'panel', colour: 0xc9c7c2, high: 3 },
+  lamps: { every: 3.2, size: 0.2 },
+};
 const over = (north, stairs) => ({
   height: 3.6,
   rooms: roomsTold(
@@ -140,9 +157,9 @@ const over = (north, stairs) => ({
           cut: 'x',
           at: [12.2, 27.6],
           parts: [
-            { name: 'west', over: 'west', wall: PANELS },
+            { name: 'west', over: 'west', ...HIGH_ROOM },
             middle({ name: 'tutors', use: 'office', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] }),
-            { name: 'east', over: 'east', wall: PANELS },
+            { name: 'east', over: 'east', ...HIGH_ROOM },
           ],
         },
       ],

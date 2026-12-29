@@ -11,6 +11,8 @@ import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
 import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
+import { ceilingOf } from '../geometry/premises/plan-rooms.js';
+import { boxesOfRoom } from '../geometry/premises/room-boxes.js';
 import { dressRoom, signsOf } from '../geometry/premises/room-dressing.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -349,6 +351,26 @@ test('FF exhibits stand clear of visitors and the entrance under three lit track
   }
 });
 
+test('FF screens face the basement rows with the whole picture above the stage', () => {
+  const building = readBuilding(ff);
+  for (const [id, sign] of signsOf(building)) {
+    if (!FF_HALLS.includes(sign)) continue;
+    const room = building.rooms[id],
+      { hall, things } = room.told,
+      screen = things.find(t => t.thing === 'wallScreen'),
+      [[x, z, yaw]] = screen.places,
+      floor = floorOf(building, room),
+      [frame] = boxesOfRoom(building, room, floor),
+      mount = dressRoom(building, room, floor, { rules: building.style.dressing, frame, seed: room.id + 1 }).find(
+        row => row.thing === 'hungProjector',
+      );
+    assert.ok(screen.y - screen.high / 2 > 0.9 && screen.y + screen.high / 2 < ceilingOf(room), sign);
+    assert.equal(x, hall.foot[0], sign);
+    assert.ok(z < hall.foot[1] && Math.cos(yaw - hall.yaw) < -0.99, sign);
+    assert.ok(mount.z > z && Math.cos(mount.yaw - hall.yaw) > 0.99, sign);
+  }
+});
+
 test('FF leaves the auditorium doors and rear rows clear and spreads work across the west wing', () => {
   const building = readBuilding(ff);
   for (const [id, sign] of signsOf(building)) {
@@ -441,6 +463,37 @@ test('V has one lift opening into all four halls with a free landing beside the 
       );
       assert.ok(Math.hypot(seat.x - door.x, seat.z - door.z) > 1.4, seat.thing);
       assert.ok(Math.hypot(seat.x - other.x, seat.z - other.z) > 1, seat.thing);
+    }
+  }
+});
+
+test('V and the FB cinema have clear stages and a projector fixed to the high ceiling', () => {
+  for (const plan of [v, fb]) {
+    const building = readBuilding(plan),
+      halls = building.rooms.filter(room => room.told.hall && (plan === v || room.name === 'film'));
+    assert.equal(halls.length, plan === v ? 4 : 1);
+    for (const room of halls) {
+      const floor = floorOf(building, room),
+        upper = building.rooms.find(each => each.under === room),
+        [frame] = boxesOfRoom(building, room, floor),
+        mount = dressRoom(building, room, floor, { rules: room.told.dressing, frame, seed: room.id + 1 }).find(
+          row => row.thing === 'hungProjector',
+        ),
+        { fits, seats } = fitRoom(building, room, floor, { isMarked: true }),
+        parts = fits.flatMap(f => f.marks),
+        count = name => parts.filter(p => p.name === name).length;
+      assert.ok(Math.abs(mount.y + room.y - upper.y - ceilingOf(upper)) < 1e-6);
+      assert.ok(Math.cos(mount.yaw) < -0.99);
+      assert.equal(count('hungProjector'), 1);
+      assert.equal(count('exitSign'), 1);
+      assert.equal(count('standingBoard') + count('wallSheet') + count('framedPicture') + count('noticeBoard'), 0);
+      assert.equal(seats.length, plan === v ? 155 : 108);
+      if (plan === v) {
+        assert.equal(count('wallClock'), 1);
+        assert.equal(count('roundSpeaker'), 6);
+        assert.equal(count('slidingBoards'), 1);
+        assert.equal(count('rollScreen'), 1);
+      }
     }
   }
 });

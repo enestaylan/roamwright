@@ -6,7 +6,7 @@
  * @module
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
-import { STUDIOS } from '../dress.js';
+import { AUDIENCE, STUDIOS } from '../dress.js';
 
 const CREAM = 0xdedaca,
   DARK = 0x26262a,
@@ -75,6 +75,8 @@ const drawing = { use: 'drawingStudio' },
   seminar = { use: 'seminarRoom' },
   painting = { use: 'paintingStudio' };
 const FILM = {
+  dressing: AUDIENCE,
+  towards: '-z',
   serves: 'lectureRoom',
   hall: {
     foot: [39.7, 4],

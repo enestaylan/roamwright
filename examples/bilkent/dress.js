@@ -51,6 +51,12 @@ export const DRESSED = {
   },
 };
 
+/** In a raked hall the seats climb past the height of the notice boards. Keep the door and projection fittings. */
+export const AUDIENCE = DRESSED.dressing.filter(
+  ({ thing, at }) =>
+    at === 'seat' || ['lightSwitch', 'exitSign', 'hungProjector', 'wallSocket', 'smokeDetector', 'ceilingGrille'].includes(thing),
+);
+
 /** The same for the houses of art, design and architecture: their corridors, halls and stairs hung with the students' work. */
 export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON }) };
 
