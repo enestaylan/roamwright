@@ -9,7 +9,6 @@ import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
-import { CANOPY } from './canopy.js';
 import { peopleOf } from './life/people.js';
 
 const asked = new URLSearchParams(location.search),
@@ -49,9 +48,7 @@ window.world = await createWorld({
   people: peopleOf(name, plan, hour, Number(asked.get('which') ?? 0)),
   workers: { script: new URL('./worker.js', import.meta.url) },
   // what grows there, where its file says so
-  trees: file.trees
-    ? { count: 0, canopy: CANOPY, growth: file.growth, kinds: [...new Set(grown.map(({ kind }) => kind))], at: grown }
-    : false,
+  trees: file.trees ? { count: 0, growth: file.growth, kinds: [...new Set(grown.map(({ kind }) => kind))], at: grown } : false,
   context: { near: 0.18 },
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>

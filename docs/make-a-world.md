@@ -67,7 +67,7 @@ export const people = 20;
 /** What else has a name, for the map and the search. */
 export const places = [{ name: 'The western hill', x: -190, z: -30, kind: 'landmark', desc: 'From here the whole valley is seen.' }];
 
-/** Where a visitor begins, and what they look at. On the wing instead: `fly: true, up: 12`. */
+/** Where a visitor begins, and what they look at. One flies there, just over the ground; `up: 12` for higher, `fly: false` for on foot. */
 export const start = { x: -58, z: 2, look: [0, 0] };
 ```
 
@@ -223,6 +223,10 @@ await createWorld({
     }),
 });
 ```
+
+Pools reflect the open sky. For a pool enclosed by buildings or trees, give `createLaidLand` a smaller share of sky, such as `water: { skyShare: 0.3 }`. This keeps the highlights from direct sun.
+
+Grass grows by itself on every area whose surface is lawn, and keeps off kerbs, paving and pools. `turf` says how worn it is, with bald earth and straw where many walk; `turf: false` leaves the ground bare of blades. Give `cover` for a particular distribution of dry grass and trodden paths in place of the default turf.
 
 `gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them. Roads for vehicles go first: `gradeRoads` lays them even along their length, two carriageways of one road at one height and two roads that run close by each other near enough in height for a bank between them, and `roadHeights` gives a path that comes up to one its height there; `roadRounds` closes the wedge between the square ends of two that go on into each other in a bend. Given to `workedHeights` as `first` ways with a `bank` (2: one in two), a road is level from kerb to kerb and the land comes to it no steeper than that; past the laid land, `round: { ways }` has the roads of the country on ground as fine as the land's.
 
@@ -437,7 +441,7 @@ A house can also be put together from walls and roofs that are there, with a `re
 
 A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that. Trees that have their place, in a court or before a door, are `at: [{ x, z, size, kind }]`, beside the `count` that grows by itself, or alone with `count: 0`. For a high crown over a walk, use the street kit’s pruned plane, for example `trees: { kinds: ['plane'], count: 0, at: [{ kind: 'plane', x: 6, z: 8, size: 0.7 }] }`. The same tree grows from `growKind('plane')` in `geometry/plants/plant-trees.js`. Every name in `TREE_KINDS` works here, including `ash` for an open crown and `maple` for a close one. With a worker, it grows the tree and makes its distant picture together.
 
-For a lighter variety in a court, set the form and colours in `growth` by registered kind. Both the wood and leaves use sRGB. The whole stand shares a `canopy` material, also available as `foliageMaterial` from `rendering/materials/leaf-card-texture.js` for a stand of your own. Use `light: {}` for the usual light through the crown, or give the amounts of `sky`, `sun`, rim `glow` and the `lift` of indirect light. Leave out `light` for opaque leaves. A negative `bias` keeps fine leaves visible farther away.
+For a lighter variety in a court, set the form and colours in `growth` by registered kind. Both the wood and leaves use sRGB. The whole stand shares one `canopy`. It takes the `roughness` and `light` of `createTreeMaterial` from `rendering/plants/tree-material.js`, with the world's wind. For example, lower `through` to let less light through the leaves.
 
 ```js
 const trees = {
@@ -445,7 +449,7 @@ const trees = {
   count: 0,
   at: [{ x: 6, z: 8, kind: 'ash' }],
   growth: { ash: { form: 1, greens: [0x879745, 0x778d39], wood: 0xa39a85 } },
-  canopy: { light: { sun: 0.2 }, bark: true },
+  canopy: { light: { through: 0.2 } },
 };
 ```
 
@@ -511,7 +515,7 @@ await createWorld({
 
 The other families, tools and creatures among them, are in [Make a new kind](make-a-new-kind.md). Two worlds on one page keep a list each: `createKindList()` makes one, `defineKind(..., { list })` tells it, and `createWorld` takes it as `kinds`.
 
-**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear, and `sees: 4000` thins the haze where the view goes over water or down from a height. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
+**The sky** opens at an hour and lasts a day of so many minutes; `dayMinutes: 0` lets the hour stand still, `weather: false` keeps the sky clear, `sees: 4000` thins the haze where the view goes over water or down from a height, and `fill: 2` lifts what lies in shade by day, as the light of a bright open sky does; `picture: { grade: { open: 1.8 } }` opens deep shade as a camera does at noon, and leaves the night dark. **A film** is rows too: the seconds, where the camera is and what it looks at, from the film's own place.
 
 ```js
 const world = await createWorld({
@@ -708,7 +712,7 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
-**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
+**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';

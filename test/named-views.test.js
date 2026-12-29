@@ -34,9 +34,14 @@ const key = code => ({ code });
 test('a world opens at the first view, or at the one its address names', () => {
   const { views, camera, told } = around();
   views.open();
-  assert.equal(views.now().name, 'square');
-  assert.deepEqual(camera.position.toArray(), [0, 3.7, 30], 'over the ground there');
-  assert.deepEqual([told.hours, told.rains], [[17], [0]]);
+  assert.equal(views.now(), null, 'the visitor has the camera at once');
+  assert.deepEqual(told.begun, ['fly']);
+  assert.deepEqual(
+    [camera.position.x, +camera.position.y.toFixed(6), camera.position.z],
+    [0, 3.8, 30],
+    "a hand over where a walker's eyes would be",
+  );
+  assert.deepEqual([told.hours, told.rains], [[17], [0, null]], 'its hour stays, and the weather goes on');
   const other = around({ hash: '#view=roofs' });
   other.views.open();
   assert.equal(other.views.now().name, 'roofs');
@@ -46,19 +51,22 @@ test('a world opens at the first view, or at the one its address names', () => {
   assert.equal(other.views.now().name, 'square');
   const lost = around({ hash: '#view=nowhere' });
   lost.views.open();
-  assert.equal(lost.views.now().name, 'square');
+  assert.deepEqual([lost.views.now(), lost.camera.position.z], [null, 30]);
+  const afoot = around({ views: [{ ...VIEWS[0], fly: false }] });
+  afoot.views.open();
+  assert.deepEqual([afoot.told.begun, afoot.camera.position.y], [['walk'], 3.7]);
 });
 
 test('a view with a level of its own stands over that, whatever pit the land has there', () => {
   const { views, camera } = around({ views: [{ name: 'cellar', eye: [0, -1.3, 4], look: [0, -1.3, 0], level: 5 }], groundAt: () => -40 });
-  views.open();
+  views.go(0);
   assert.deepEqual(camera.position.toArray(), [0, 3.7, 4]);
 });
 
 test('the camera drifts slowly and not far until the visitor takes it', () => {
   const { views, camera, told, heard } = around(),
     stood = new THREE.Vector3();
-  views.open();
+  views.go(0);
   stood.copy(camera.position);
   let farthest = 0,
     fastest = 0;
@@ -85,7 +93,7 @@ test('in a corridor the camera does not drift through its walls', () => {
   // walls 1 m to either side of the eye
   const solids = { distance: x => 1 - Math.abs(x) },
     { views, camera } = around({ views: [{ name: 'corridor', eye: [0, 1.7, 0], look: [0, 1.7, -60] }], solids });
-  views.open();
+  views.go(0);
   let far = 0;
   for (let i = 0; i < 200; i++) {
     views.update(0.5);
@@ -96,7 +104,7 @@ test('in a corridor the camera does not drift through its walls', () => {
 
 test('number keys lead to the views, and a key that walks takes the camera', () => {
   const { views, told } = around();
-  views.open();
+  views.go(0);
   assert.equal(views.press(key('Digit2')), true);
   assert.deepEqual([views.now().name, told.address], ['roofs', ['#view=roofs']]);
   assert.equal(views.press(key('Digit7')), false, 'there are two');
@@ -111,7 +119,7 @@ test('number keys lead to the views, and a key that walks takes the camera', () 
 
 test('who is set down elsewhere by a map has the camera', () => {
   const { views, visitor } = around();
-  views.open();
+  views.go(0);
   visitor.begin(true);
   assert.equal(views.update(1 / 60), false);
   assert.equal(views.now(), null);
@@ -120,7 +128,7 @@ test('who is set down elsewhere by a map has the camera', () => {
 test('a phone held upright still sees the subject from side to side', () => {
   const { views, camera } = around();
   camera.aspect = 430 / 932;
-  views.open();
+  views.go(0);
   const across = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect) * 180) / Math.PI;
   assert.ok(across > 40 && camera.fov <= 78.001, `${across} of ${camera.fov}`);
 });

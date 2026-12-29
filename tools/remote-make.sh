@@ -4,7 +4,7 @@
 #   sh remote-make.sh <checkout> [make arguments...]     # e.g. build, or -C <engine folder> check
 #
 # The checkout, with its embedded engine worktree (<checkout>/<engine>) or else its installed engine package
-# (node_modules/<engine>), is copied to ~/<work>/build/<slot>/ there with rsync --delete, leaving out .git, node_modules,
+# (node_modules/<engine>), is copied to ~/<work>/build.noindex/<slot>/ there with rsync --delete, leaving out .git, node_modules,
 # .venv, .agents_run, .site, keys (*.key, .env*) and the outputs (REMOTE_MAKE_BACK). Its dependencies are installed there only when a lock changed
 # since the last install in that folder (npm-kept.sh --include=dev --ignore-scripts, uv sync --frozen). The make runs there holding
 # one of that Mac's three turns (turns.sh), its output streamed and its exit code returned, and the outputs it wrote are copied
@@ -56,7 +56,7 @@ BACK=
 for out in ${REMOTE_MAKE_BACK-index.html app vendor}; do
   git -C "$TREE" ls-files --error-unmatch -- "$out" >/dev/null 2>&1 || BACK="$BACK $out"
 done
-BUILDS=$WORK_DIR/build
+BUILDS=$WORK_DIR/build.noindex # so named, Spotlight leaves the copies alone: it took a quarter of a Mac to index them
 DIR=$BUILDS/$SLOT
 RUNNER_WORK_DIR=$WORK_DIR RUNNER_NAME=$NAME RUNNER_LANE=${RUNNER_LANE:-${TREE##*/}} RUNNER_TURN_TRIES=$((${REMOTE_MAKE_TURN_WAIT:-1800} / 2))
 RUNNER_TURN_WHAT=make

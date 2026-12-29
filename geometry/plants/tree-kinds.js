@@ -5,9 +5,10 @@
  * @level whole
  * @module
  */
-import { STREET_TREES } from './street-tree-kinds.js';
+import { CHESTNUT, JUNIPER, LIME, LIME_FORMS, PLUM, POPLAR, POPLAR_FORMS, SILVER_POPLAR, SILVER_POPLAR_FORMS } from './avenue-trees.js';
 import { BARKS } from './bark-atlas.js';
-import { CEDAR, CEDAR_FORMS, CYPRESS, OAK, OAK_FORMS, PINE, SPRUCE, SPRUCE_FORMS, WILLOW } from './tree-species.js';
+import { STREET_TREES } from './street-tree-kinds.js';
+import { BIRCH, CEDAR, CEDAR_FORMS, CYPRESS, OAK, OAK_FORMS, PINE, SPRUCE, SPRUCE_FORMS, WILLOW } from './tree-species.js';
 
 /** A maple of streets and lawns: a straight bole and a close egg of a crown, fresh green, its boughs seen where it opens. */
 export const MAPLE = Object.freeze({
@@ -141,7 +142,6 @@ export const BLUE_SPRUCE_FORMS = Object.freeze([
  * @type {Object<string, { species: object, forms: readonly object[], stream: number }>}
  */
 export const TREE_KINDS = Object.freeze({
-  plane: { ...STREET_TREES.plane, stream: 811 },
   maple: { species: MAPLE, forms: MAPLE_FORMS, stream: 443 },
   ash: { species: ASH, forms: ASH_FORMS, stream: 449 },
   blackPine: { species: BLACK_PINE, forms: BLACK_PINE_FORMS, stream: 457 },
@@ -152,4 +152,14 @@ export const TREE_KINDS = Object.freeze({
   pine: { species: PINE, forms: [{}], stream: 431 },
   willow: { species: WILLOW, forms: [{}], stream: 421 },
   cypress: { species: CYPRESS, forms: [{}], stream: 419 },
+  birch: { species: BIRCH, forms: [{}], stream: 433 },
+  poplar: { species: POPLAR, forms: POPLAR_FORMS, stream: 479 },
+  silverPoplar: { species: SILVER_POPLAR, forms: SILVER_POPLAR_FORMS, stream: 487 },
+  lime: { species: LIME, forms: LIME_FORMS, stream: 491 },
+  chestnut: { species: CHESTNUT, forms: [{}], stream: 499 },
+  plum: { species: PLUM, forms: [{}], stream: 503 },
+  juniper: { species: JUNIPER, forms: [{}], stream: 509 },
+  plane: { ...STREET_TREES.plane, stream: 521 },
+  locust: { ...STREET_TREES.locust, stream: 523 },
+  heaven: { ...STREET_TREES.heaven, stream: 541 },
 });

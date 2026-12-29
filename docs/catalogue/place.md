@@ -633,7 +633,7 @@ const groves = standGroves({
     { points: [[-400, 0], [-200, 0], [-200, 200], [-400, 200]], count: 120, kinds: ['fruitTree'] },
   ],
 });
-groves.update(); // each frame
+groves.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
@@ -1093,7 +1093,7 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
 
 ## A stream of things that fall, drift or are drawn through the air from one place to another, for ever
 
@@ -1152,7 +1152,7 @@ scene.add(propDig(mulberry32(5)));
 
 **Gives back:** `propDig(R)`: the dig as a THREE.Group of its earth, stone and woodwork.
 
-## A street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
@@ -2046,6 +2046,21 @@ meadow.update(); // each frame
 
 **Gives back:** `tuftPatch(home, ground, place, rings)`, which returns a patch. **Shown by:** [from-map-meadow.js](../../examples/from-map-meadow.js).
 
+## Grass on the lawns and in the woods of a square, a campus, a park or streets
+
+`createLaidCover` of `geometry/ground/laid-cover.js`. What grows on a land laid out in areas (`layGround`): the turf of its lawns, beds and woods, told as `createNaturalCover` tells an open country's, so that the same grass stands on both (`growGrass`). An area of `grass` is mown turf of its own colour, thicker or thinner by its `wear`; it is never even, but has dry places, trodden ones and bald ones; and it keeps off the stones of its edge.
+
+```js
+import { createLaidCover } from 'roamwright/geometry/ground/laid-cover.js';
+
+const lawn = { surface: 'grass', colour: 0x7f8649, wear: 0.4 },
+  cover = createLaidCover({ laidAt: x => (x > 0 ? lawn : { surface: 'asphalt', colour: 0x515255 }) });
+cover.at(5, 0, [])[3] < 0.3; // grass stands there
+cover.at(-5, 0, [])[3]; // 1: none
+```
+
+**Gives back:** `at` writes `[dry, damp, stony, worn]`, `worn` 1 where nothing grows; `colorAt` the turf's tone there, sRGB, 0 to 255; `grass`, the sward that grows there.
+
 ## Grass over the open country of a world that has no fields there
 
 `createOpenGrass` of `geometry/plants/open-grass.js`. The grass of an open country, cell by cell round the eye: from what its ground is like at a place it says which tuft stands there, how high, how dry and in what colour, and what else has its place among them: tide wrack on a shore, a wood's ferns, flowers, dead leaves where nothing grows. What a tuft patch asks (`rendering/plants/plant-tuft-patch.js`). Four to begin from: `OPEN_GRASS.meadow`; `OPEN_GRASS.steppe`, whose grass stands in thin bunches, cured to straw, and `OPEN_GRASS.bunches`, the same on ground as `createNaturalCover` tells it, green where it is damp; and `OPEN_GRASS.lawn`, mown short. Worker-safe, and nothing is allocated for a tuft.
@@ -2115,6 +2130,27 @@ const wall = [
   fromWall = polyField(wall, 10, 60); // read sixty metres round it and more
 fromWall(0, 0); // metres, less than nought inside
 ```
+
+## Lamps, signs, bins and benches along a road, a path, an avenue or a campus
+
+`furnishWays` of `geometry/towns/furnished-ways.js`. What stands along roads and paths, set out by rule: lamps every so many metres, bins, benches, signs that whoever drives by can read, twin lamps on the island between two carriageways. Each road names what it has; every thing stands behind the kerb, off crossings, junctions and whatever else a world keeps clear. The rows are told to `buildFitting` (street-fittings.js) or built by squares with `buildInSquares`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildInSquares, furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
+
+const rows = furnishWays({
+  ways: [{ line: [[0, 0], [200, 0]], width: 7, things: [
+    { kind: 'roadLamp', every: 30, side: 1, back: 0.5 },
+    { kind: 'roadSign', face: 'noParking', every: 70, side: 1, back: 0.5, looks: 'traffic' },
+    { kind: 'bench', every: 45, side: -1, back: 2.4 },
+  ] }],
+  seed: 4,
+});
+const squares = buildInSquares(rows, { heightAt: () => 0 }); // each a `CityFaces`, for `cityMesh`
+```
+
+**Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Lanes that wind between huts or tents, and which way each door faces
 
@@ -2631,6 +2667,26 @@ crew.near; // some 3,000 triangles each; crew.far, forty
 ```
 
 **Gives back:** Arrays for `geometryOf`, in the boat's frame, her bow to -z, with the colours at their corners. **Shown by:** [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
+
+## Rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+
+`plantWays` of `geometry/plants/planted-ways.js`. What a road or a walk is planted with, set out by rule: rows of trees at a gardener's distance, deep belts of many kinds behind them, hedges, shrubs and unmown grass along the kerb. A row keeps to one kind for as long as it was planted at one time (`run`), a gap stands where a tree died, and no two trunks come nearer than either needs. It says only what stands where: `standPlaceTrees` (`rendering/plants/place-trees.js`) stands the trees, `createPlantBeds` (`rendering/plants/plant-beds.js`) the rest. Worker-safe.
+
+```js
+import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+
+const plants = plantWays({
+  ways: [{ line: [[0, 0], [160, 0]], width: 7, plants: [
+    { kinds: ['lime', 'ash'], every: 6, run: 60, back: 3.4 }, // a row on either side
+    { kinds: ['blackPine', 'cedar', 'poplar'], every: 5, back: 9, deep: 14, side: 1, loose: 0.8 }, // a belt behind it
+    { kinds: ['clipped'], every: 1, back: 2.2, side: -1, isHedge: true, needs: 0.4 },
+  ] }],
+  seed: 5,
+});
+plants[0]; // { x, z, kind: 'lime', size, turn }
+```
+
+**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Seas, lakes, rivers and harbours that mirror what stands over them
 
@@ -3528,7 +3584,7 @@ import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 
 const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });
-trees.update(); // each frame
+trees.update(seconds); // each frame
 ```
 
 **Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).

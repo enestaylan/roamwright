@@ -15,6 +15,25 @@ const HUT = {
   storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6], wide: 1 }] } }],
 };
 
+test('entrance lights sit on the opening leaves of a turned house, including a pair in a glazed front', () => {
+  const plan = { ...HUT, at: [10, 20], turn: 0.6 },
+    [plain] = doorsOut(plan);
+  assert.deepEqual(
+    plain.leaves.map(({ x, z }) => [x, z]),
+    [[plain.x, plain.z]],
+  );
+  const glazed = { wide: 6, high: 2.8, across: 6, doors: [0.25, 0.75] },
+    doors = [{ at: [4, 6], wide: 1, glazed }],
+    [front] = doorsOut({ ...plan, storeys: [{ height: 3, rooms: { name: 'room', doors } }] });
+  assert.equal(front.leaves.length, 2);
+  for (const [i, leaf] of front.leaves.entries()) {
+    const off = i ? 1.5 : -1.5;
+    assert.ok(Math.abs(leaf.x - front.x - front.nz * off) < 1e-8);
+    assert.ok(Math.abs(leaf.z - front.z + front.nx * off) < 1e-8);
+    assert.equal(leaf.wide, 1);
+  }
+});
+
 function worldBy(hour, day) {
   const spaces = createSpaces({ id: 'land', bound: 100, ground: () => 0, ceiling: () => 60, waterLevel: -90 }),
     walker = createPlayer(spaces, { eye: 1.7, radius: 0.3 });

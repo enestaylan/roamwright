@@ -84,7 +84,10 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
             (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
             null,
           );
-      return own.map(door => ({ ...door, isMain: door === main }));
+      // the leaves shine, not the glazed front they stand in
+      return own.flatMap(door =>
+        door.leaves.map((leaf, i) => ({ ...door, ...leaf, isMain: door === main && i === door.leaves.length >> 1 })),
+      );
     });
   return createDoorLights({ parent, camera, doors, topAt, groundAt: (x, z) => spaces.space.ground(x, z), look });
 }

@@ -47,7 +47,7 @@ import { bakeCrowdWalks } from './crowd-walks.js';
 
 const defaultHash = createHash(42);
 
-const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...look });
+const dyed = look => ({ c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000ff, ...look });
 const seedIn = (looks, i) => looks[i][2] ?? lookSeed(i);
 const askedOf = ({ i, look }, looks, kinds) => [toBeSent(dyed(look), kinds), seedIn(looks, i)];
 /**

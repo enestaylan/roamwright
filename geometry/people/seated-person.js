@@ -151,7 +151,7 @@ export function seatPerson(number, { hands = null } = {}) {
     looks = Object.fromEntries(crowd.looks),
     name = SITTERS[number % SEATED_LOOKS],
     [skin, hair] = crowd.pickSkinHair(null, null, number, (_i, _salt, list) => pick(list), name),
-    look = { c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000e7, ...looks[name] },
+    look = { c1: CROWD_DYE, c2: CROWD_PANTS, shirt: CROWD_DYE, skin: 0xededed, hair: 0x0000ff, ...looks[name] },
     body = buildBody(look, 481 + number * 29, FAR),
     { position, normal, color, aPalette, aJoints, aWeight, index } = crowdArrays(body.parts, null, { hands: body.handSkin }),
     dyes = [null, rgb(pick(TODAY_TONES)), rgb(skin), rgb(hair)],

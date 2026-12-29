@@ -4,7 +4,7 @@
  *
  * ```js
  * const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900, count: 500 });
- * trees.update(); // each frame
+ * trees.update(seconds); // each frame
  * ```
  *
  * @level place
@@ -17,8 +17,8 @@ import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { foliageMaterial } from '../materials/leaf-card-texture.js';
 import { grownTreeKind, standPlaceTrees } from '../plants/place-trees.js';
+import { createTreeMaterial } from '../plants/tree-material.js';
 
 /** The kinds of trees a world may ask for by name. */
 export const WORLD_TREES = Object.freeze([
@@ -46,13 +46,14 @@ const TRIES = 30, // for each tree
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
  * @param {Record<string, { form?: number, greens?: number[], wood?: number }>} [options.growth] Form and colours by registered name, as for `growKind`.
- * @param {Parameters<typeof foliageMaterial>[0]} [options.canopy] Light through the leaves and the bark surface for the whole stand.
+ * @param {Omit<NonNullable<Parameters<typeof createTreeMaterial>[0]>, 'wind'>} [options.canopy] Light through the leaves and the bark surface for the whole stand.
  * @param {{ x: number, z: number, size?: number, kind?: string }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given,
  *   `kind` one of `kinds`, left to chance unless given.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
- * @returns {{ update: () => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
+ * @param {object | Function | null} [options.wind=null] The wind they stand in, or what gives it, as `createTreeMaterial` takes it; they stand still without one.
+ * @returns {{ update: (seconds?: number) => void, follow: (level: { reach?: number }) => void, ready: Promise<number>, places: { x: number, z: number }[] }} `update`, once a
  *   frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many
  *   stand; `places`, where.
  * @throws {TypeError} In one line, for a kind that is not there.
@@ -71,6 +72,7 @@ export function standWorldTrees({
   clearAt = () => true,
   seed = 0,
   workers = null,
+  wind = null,
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
@@ -80,6 +82,7 @@ export function standWorldTrees({
   const noise = createNoise(seed),
     random = mulberry32(seed * 7 + 11),
     trees = createTrees({ seed }),
+    { material, update } = createTreeMaterial({ ...canopy, wind }),
     numbers = [],
     places = [];
   for (const { x, z, size: share = 1, kind } of at) {
@@ -105,30 +108,30 @@ export function standWorldTrees({
       Math.min(0.999, 0.7 * sstep(0.3, 0.7, noise.vnoise(x * 0.008, z * 0.008, 9)) + 0.3 * random()),
     );
   }
-  // The picture of a kind, for where it is only a few points of the screen, is a twentieth of a second's work.
-  const asked = far => {
-      const { position, normal, color, aLeaf } = far.attributes,
-        arrays = Object.fromEntries(
-          Object.entries({ position, normal, color, aLeaf }).flatMap(([name, held]) => (held ? [[name, held.array]] : [])),
-        );
-      return workers.run('tree picture', { geometry: { ...arrays, index: far.index?.array ?? null } });
+  const standing = standPlaceTrees(
+    { heightAt: groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from(numbers) },
+    {
+      parent,
+      camera,
+      kinds: kinds.map(kind => {
+        if (Object.hasOwn(TREE_KINDS, kind)) return grownTreeKind(workers, kind, { seed, ...growth[kind] });
+        return () => {
+          const { near, far } = trees[kind](0);
+          return { near: partsGeometry(near), far: partsGeometry(far) };
+        };
+      }),
+      material,
+      seed,
+      workers,
     },
-    standing = standPlaceTrees(
-      { heightAt: groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => Float32Array.from(numbers) },
-      {
-        parent,
-        camera,
-        kinds: kinds.map(kind => {
-          if (Object.hasOwn(TREE_KINDS, kind)) return grownTreeKind(workers, kind, { seed, ...growth[kind] });
-          return () => {
-            const { near, far } = trees[kind](0);
-            return { near: partsGeometry(near), far: partsGeometry(far) };
-          };
-        }),
-        material: foliageMaterial(canopy),
-        seed,
-        ...(workers?.pooled() && { bakeRow: asked }),
-      },
-    );
-  return { update: standing.update, follow: ({ reach = 1 }) => standing.setReach(reach), ready: standing.ready, places };
+  );
+  return {
+    update(seconds = 0) {
+      update(seconds);
+      standing.update();
+    },
+    follow: ({ reach = 1 }) => standing.setReach(reach),
+    ready: standing.ready,
+    places,
+  };
 }

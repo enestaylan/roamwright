@@ -2,12 +2,14 @@
  * The ground of the campus as `createLaidLand` takes it: lawns, woods, roads with their kerbs, car parks, paving, beds and steps, by the map's outlines.
  * @module
  */
+import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
@@ -15,16 +17,17 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
+import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
-import { KERB, onRoads } from './roads.js';
+import { onRoads } from './roads.js';
+import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
-  KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
-  LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
+  KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
+  LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
     colour: 0x59683a,
@@ -32,41 +35,29 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
     seed: 2,
     edge: { width: 0.16, rise: 0.09, surface: 'granite', colour: 0xaaa59b, wear: 0.4 },
   },
-  PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
+  NORTH = -60, // the footways over the northern lawns are slabs
+  SLABS = { surface: 'flags', colour: 0xc6c5c4, seed: 3, wear: 0.55, group: 'paving' },
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
-    sett: { surface: 'setts', colour: 0x8f8b86, seed: 4 },
+    sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
-    asphalt: { surface: 'asphalt', colour: 0x66676a },
+    asphalt: { surface: 'asphalt', colour: 0xa5a29a },
   };
 
 const flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));
 
-// Every crossing the map has: where on the road, and the way over it.
-function crossings() {
-  const roads = ROUND_ROADS.filter(({ isLane }) => !isLane);
-  return readMapLine(POINTS.crossings).flatMap(([x, z]) => {
-    let best = null;
-    for (const { line, width } of roads)
-      line.slice(1).forEach(([bx, bz], i) => {
-        const [ax, az] = line[i],
-          long = Math.hypot(bx - ax, bz - az),
-          [ux, uz] = [(bx - ax) / long, (bz - az) / long],
-          along = Math.max(0, Math.min(long, (x - ax) * ux + (z - az) * uz)),
-          [px, pz] = [ax + ux * along, az + uz * along],
-          away = Math.hypot(x - px, z - pz);
-        if (away < 2 && (!best || away < best.away)) best = { away, px, pz, ux, uz, half: width / 2 - 0.3 };
-      });
-    if (!best) return [];
-    const { px, pz, ux, uz, half } = best;
-    return [{ x: px, z: pz, over: [uz, -ux], half }];
-  });
-}
+let crossed = null;
+/** @returns {object[]} Every crossing the map has: as `roadAt` gives a place on a road, `half` from its middle to where the last bar ends. */
+export const crossings = () =>
+  (crossed ??= readMapLine(POINTS.crossings)
+    .map(([x, z]) => roadAt(x, z, 2))
+    .filter(Boolean)
+    .map(here => ({ ...here, half: here.half - 0.3 })));
 // White bars over it.
 const zebras = () =>
   crossings().map(({ x, z, over: [ox, oz], half }) => ({
-    ...{ line: [[x - ox * half, z - oz * half], [x + ox * half, z + oz * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 }, rise: -KERB }, // prettier-ignore
+    ...{ line: [[x - ox * half, z - oz * half], [x + ox * half, z + oz * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 }, ...PAINT }, // prettier-ignore
   }));
 // At both its ends the kerb is lowered: the pavement runs down to the road.
 const LOWERED = { long: 1.5, width: 2.6, lip: 0.02 }; // metres
@@ -114,10 +105,20 @@ const isBy = (line, [x, z], reach) =>
 const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
-    ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
+    ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    unmown: ROUND_ROADS.flatMap(road =>
+      (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
+        line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
+        ...{ width: deep, soft: 0.8, tall },
+      })),
+    ),
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
+
+let led = [];
+/** @returns {{ x: number, z: number, nx: number, nz: number }[]} The doors that lead out of the houses one walks into, once the ground was laid (`campusGround`). */
+export const doorsOfCampus = () => led;
 
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
@@ -130,6 +131,7 @@ export function askedOfWays(plans) {
     doors = plans.map((plan, i) =>
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
+  led = doors.flat();
   return {
     ...{ rounds, doors },
     asked: {
@@ -182,41 +184,42 @@ export function campusGround(plans) {
       ...slab,
       ...LANDING,
     })),
-    asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
-    ),
+    asphalt = sheet.flatMap(({ lot, points }) => (lot === undefined ? [] : [{ ...ASPHALT, points, edge: false }])),
     ways = paths.map(({ line, width, surface }) => ({
-      ...PAVERS,
+      ...(line.every(([, , z]) => z < NORTH) ? SLABS : PANELS),
       ...STONES[surface],
       line: flat(line),
       width,
       edge: { width: 0.1, colour: 0x8d8981 },
     })),
+    beside = kerbSides(laid),
+    marked = [...onRoads(crossings()), ...roadMarks(zebras())],
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ rect: LAND, cell: CELL, bound: 2050, heightAt: bareLand },
-    base: { surface: 'grass', colour: 0x7c8250, wear: 0.5, seed: 4 },
+    base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [
-      ...each(WOODS, { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
+      ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       ...courts(),
+      ...beside.walks,
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },
       ...slabs.filter(isInSquare),
       ...each(BEDS, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
+      ...beside.islands,
       ...asphalt, // and with it the roads, over all that is told before them
-      ...onRoads(),
-      ...roadMarks(zebras()),
+      ...marked,
       ...squareAreas(),
       ...thingsInPaving(),
       ...ofHouses.filter(({ line }) => !line),
     ],
-    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 0 } })),
+    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
     flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
@@ -224,8 +227,9 @@ export function campusGround(plans) {
       { ...BASALT, wide: 1.75, low: 0.3 },
       { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
       { ...BASALT, pattern: 'rows' },
+      HEXAGONS,
     ],
-    water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
+    water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {
       size: 4800,
@@ -237,10 +241,10 @@ export function campusGround(plans) {
         ...countryAreas(),
         ...each(
           WOODS.filter(line => readMapLine(line).some(isBeyond)),
-          { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 },
+          { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...ways, ...asphalt].filter(isOver),
+      ways: [...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
       hem: 5,
     },
     roads: [

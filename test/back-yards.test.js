@@ -102,11 +102,11 @@ test('a court can grow a lighter variety without changing the species or the oth
   const parent = new Group(),
     growth = { ash: { form: 1, greens: [0x889942], wood: 0xbaba9c } },
     stand = { parent, camera: new PerspectiveCamera(), groundAt: () => 0, count: 0, kinds: ['ash'], at: [{ x: 1, z: 3 }] },
-    trees = standWorldTrees({ ...stand, growth, canopy: { light: { sun: 0.2 }, bark: true } });
+    trees = standWorldTrees({ ...stand, growth, canopy: { light: { through: 0.2 } } });
   assert.equal(await trees.ready, 1);
   const tree = parent.children.find(mesh => mesh.geometry.attributes.aBark);
-  assert.match(tree.material.customProgramCacheKey(), /:bark/);
-  assert.match(tree.material.customProgramCacheKey(), /"sun":0.2/);
+  assert.match(tree.material.customProgramCacheKey(), /trees:/);
+  assert.match(tree.material.customProgramCacheKey(), /"through":0.2/);
   const grow = worldJobs()['grown tree'],
     input = { name: 'ash', seed: 0, ...growth.ash },
     { near, far } = grow(input);
