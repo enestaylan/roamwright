@@ -37,6 +37,23 @@ const lantern = pointOnVehicle(lie, { side: 0.9, up: 1.8, ahead: 1 });
 
 **Gives back:** `lie`.
 
-## Public, without an example yet
+## Where a cart's axles are and where its horses stand
 
-- `motion/vehicles/vehicle-reach.js`: Where a vehicle's axles are along it, and where those stand that draw it, from the joints of its moving parts: what `layOnWay` (motion/vehicles/vehicle-rolling.js) lays it on its way by.
+`vehicleReach` of `motion/vehicles/vehicle-reach.js` ([Parts](part.md)). Where a vehicle's axles are along it, and where those stand that draw it, from the joints of its moving parts: what `layOnWay` (motion/vehicles/vehicle-rolling.js) lays it on its way by. Worker-safe.
+
+```js
+import { splitMoving } from 'roamwright/geometry/builder/moving-parts.js';
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createProps } from 'roamwright/geometry/props/props.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { vehicleReach } from 'roamwright/motion/vehicles/vehicle-reach.js';
+
+const houseKit = createHouseKit({ shapes: createUnitShapes() });
+const { movingVehicle } = createProps({ houseKit, shapes: createUnitShapes(), vnoise: createNoise(5).vnoise, hash: createHash(5) });
+const wagon = movingVehicle({ kitNew: houseKit.kitNew, takeApart: splitMoving }, mulberry32(4), 'oxWagon');
+const { beasts, fore, aft } = vehicleReach(wagon);
+```
+
+**Gives back:** Metres from its middle: where its beasts stand, its last axle, its foremost one, and where it is drawn from.

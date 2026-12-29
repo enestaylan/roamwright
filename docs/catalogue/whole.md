@@ -670,6 +670,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `personJobs` of `rendering/people/person-jobs.js`: [its smallest example](rendering-people.md#somebody-of-my-own-making-who-comes-into-my-world-without-the-page-standing-still).
 
+## Somebody who steps from a rocking boat onto the quay
+
+`bindGangwayPassenger` of `motion/people/gangway-passenger.js`: [its smallest example](motion-people.md#somebody-who-steps-from-a-rocking-boat-onto-the-quay).
+
 ## Somebody with a coffee, a telephone or a thing of mine in the hand
 
 `holdInHand` of `rendering/people/held-in-hand.js`: [its smallest example](rendering-people.md#somebody-with-a-coffee-a-telephone-or-a-thing-of-mine-in-the-hand).
@@ -777,6 +781,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## To change one part of a ship there is, or to know a ship of parts by her measures
 
 `shipRecipe` of `geometry/ships/ship-recipe.js`: [its smallest example](geometry-ships.md#to-change-one-part-of-a-ship-there-is-or-to-know-a-ship-of-parts-by-her-measures).
+
+## To send somebody to a place and have him be there in time
+
+`createFigureLocomotion` of `motion/walking/figure-locomotion.js`: [its smallest example](motion-walking.md#to-send-somebody-to-a-place-and-have-him-be-there-in-time).
 
 ## To stop a visitor at the walls and pillars of a building and let them up its steps
 

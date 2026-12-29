@@ -316,6 +316,35 @@ people.update(1 / 60, 12.5); // each frame, at half past twelve
 
 **Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on.
 
+## People of a town who keep to the pavement and wait at the kerb
+
+`createStreetWalkers` of `motion/towns/street-walkers.js` ([Groups and places](place.md)). The people of a town of today on foot: they go along the pavements and round the corners, wait at the kerb for their light or for a gap, cross, stop before a shop or over a telephone, sit on the benches and stand and talk. It moves the figures of an ordinary crowd (`rendering/people/crowd-system.js`) as their keeper; the crowd draws them, and lets them step round one another.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
+import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
+import { createStreetWalkers } from 'roamwright/motion/towns/street-walkers.js';
+
+const plan = planStreets({ lines: [{ kind: 'avenue', points: [[-80, 0], [80, 0]] }, { kind: 'street', points: [[0, -60], [0, 60]] }] });
+const walkers = createStreetWalkers({ plan, heightAt: groundAt, signals: createSignals(plan), count: 20 });
+```
+
+**Gives back:** `figures`: the list for the crowd's `addCrowd`, which puts its own records in their places. `on`: how many are on a crossing or about to step onto it, by its number (`street-lanes.js`). `update` moves them, once a frame before the crowd's own.
+
+## People of a village who go along its roads, some with a load, and stop to talk
+
+`planRoadWalkers` of `motion/towns/road-walkers.js` ([Parts](part.md)). People about a small place, planned from its roads alone: most go along a road, some with a load, stop on their way or go in at a door, and come back; some stand and talk at the roadside. For a town with squares, wells and stalls there is `planTownsfolk`.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { planRoadWalkers } from 'roamwright/motion/towns/road-walkers.js';
+
+const people = planRoadWalkers({ count: 12, roads, random: mulberry32(4) });
+```
+
+**Gives back:** People for `addCrowd` of a crowd system.
+
 ## People on foot in lanes without cars, over a square, before a sight, over the crossings of a real map
 
 `createOpenWalkers` of `motion/towns/open-walkers.js` ([Groups and places](place.md)). People on foot by the lines of a map, where no cars drive and where some do: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and take a picture. Where a way crosses a road they wait at the kerb for their light and for who drives, as `streets` tells (`footWays`, geometry/towns/foot-ways.js, gives such ways). The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
@@ -335,6 +364,19 @@ walkers.update(0.1, 0); // once a frame
 ```
 
 **Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways; `on` tells how many are on a crossing or about to step onto it. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
+## People on the bicycles of a street
+
+`createStreetRiders` of `motion/towns/street-riders.js` ([Groups and places](place.md)). Who rides the bicycles of a street's traffic: a figure of the crowd on each, moved with it. The crowd's poser gives them the `cycle` pose (`crowd-today-poses.js`).
+
+```js
+import { createStreetRiders } from 'roamwright/motion/towns/street-riders.js';
+
+const vehicles = [{ id: 0, kind: { name: 'bicycle' }, speed: 4 }]; // of a street's traffic
+const riders = createStreetRiders({ vehicles, poseOf: id => ({ x: 0, y: 0, z: 4, yaw: 0 }) }); // `riders.figures` go into the crowd
+```
+
+**Gives back:** `figures`: the list for the crowd's `addCrowd`, which puts its own records in their places; `update` moves them, once a frame after the vehicles were placed.
 
 ## People who go round posts, walls, rails and benches
 
@@ -385,6 +427,21 @@ const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their f
 ```
 
 **Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
+
+## People who walk their dogs
+
+`createDogsOnLeads` of `motion/towns/dogs-on-leads.js` ([Groups and places](place.md)). Dogs that go out on a lead: each keeps a little ahead of its owner on the side of the hand that holds it, runs on and hangs back within the length of the lead, and noses about or sits when they stop. It moves records of the crowd's herds (`rendering/animals/crowd-herd.js`), and tells each owner where the far end of the lead is (`motion/crowds/held-things.js`).
+
+```js
+import { CrowdFigure } from 'roamwright/motion/crowds/crowd-figure.js';
+import { createDogsOnLeads } from 'roamwright/motion/towns/dogs-on-leads.js';
+
+const people = [new CrowdFigure({ ax: 0, az: 0, yaw: 0.4, speed: 1.3 })];
+const dogs = createDogsOnLeads({ people, owners: [0] }); // `dogs.figures` go into a crowd of dogs
+dogs.update(dt, seconds);
+```
+
+**Gives back:** `figures`: the list for the crowd's `addCrowd` with the look of a herd of dogs, which puts its own records in their places. `update` moves them, once a frame after their owners.
 
 ## Places for people to sit in a ring, on a step, on a wall, about a lawn
 
@@ -574,13 +631,21 @@ people.update(1 / 60, 9); // each frame, at nine in the morning
 
 **Gives back:** One `createPlacePeople`, as `movers` gives them. **Shown by:** [istanbul-1580/day.js](../../examples/istanbul-1580/day.js).
 
-## Public, without an example yet
+## Traffic lights that change in turn, and when people may cross
 
-- `motion/towns/dogs-on-leads.js`: Dogs that go out on a lead: each keeps a little ahead of its owner on the side of the hand that holds it, runs on and hangs back within the length of the lead, and noses about or sits when they stop.
-- `motion/towns/road-walkers.js`: People about a small place, planned from its roads alone: most go along a road, some with a load, stop on their way or go in at a door, and come back; some stand and talk at the roadside.
-- `motion/towns/signal-phases.js`: Traffic lights by the clock: at each junction that has them the streets that face each other go together, one pair after another, and people cross a street while its own traffic waits.
-- `motion/towns/street-riders.js`: Who rides the bicycles of a street's traffic: a figure of the crowd on each, moved with it.
-- `motion/towns/street-walkers.js`: The people of a town of today on foot: they go along the pavements and round the corners, wait at the kerb for their light or for a gap, cross, stop before a shop or over a telephone, sit on the benches and stand and talk.
+`createSignals` of `motion/towns/signal-phases.js` ([Groups and places](place.md)). Traffic lights by the clock: at each junction that has them the streets that face each other go together, one pair after another, and people cross a street while its own traffic waits. What they show is read off the time, so nothing has to be kept.
+
+```js
+import { planStreets } from 'roamwright/geometry/towns/street-plan.js';
+import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
+
+const signals = createSignals(planStreets({ lines: [
+  { kind: 'avenue', points: [[-80, 0], [80, 0]] },
+  { kind: 'street', points: [[0, -60], [0, 60]] },
+] }));
+```
+
+**Gives back:** `has`: whether a junction has lights. `at`: what those before a junction show to who comes along a street, `end` 0 at the street's first junction and 1 at its last (`SIGNAL`; always `go` where there are none). `walk`: whether people may begin to cross that street there; `left`: seconds until its own traffic goes.
 
 ## Inner parts that several share
 

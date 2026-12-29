@@ -8,6 +8,45 @@ title: motion/people
 
 Every module of `motion/people/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A body twisted by magic, its arms swollen out of shape
+
+`warpFigure` of `motion/people/figure-warp.js` ([Parts](part.md)). A body wrenched out of its shape by a power running through it (a sorcery, a curse): the arms swell and lengthen into misshapen limbs, one more than the other, their muscles heaving, and the trunk hunches and writhes, the chest rolling one way as the hips roll the other, like a snake on hot stones. An actor's `warp` (0 to 1) eases towards its `warpTo`, which a scene sets; at 0 the body is its own again. A look's `knobs` ({ count, colour }) also pushes knobs of bone out along the warped arms, under the skin or the sleeve (colour: what covers the arm there).
+
+```js
+import { warpFigure } from 'roamwright/motion/people/figure-warp.js';
+
+const victim = Object.assign(actor, { warp: 0, warpTo: 1 }); // how far it is to go, 0 to 1
+warpFigure(victim, dt, seconds); // each frame, after its pose
+```
+
+## A broken arm that swings, or a leg that gives halfway
+
+`hangFolds` of `motion/people/figure-folds.js` ([Parts](part.md)). Optional intermediate joints in a figure's forearms and shins, as they hang and move (geometry/people/figure-folds.js binds the skin to them).
+
+```js
+import * as THREE from 'three';
+import { hangFolds, poseFolds } from 'roamwright/motion/people/figure-folds.js';
+
+const bones = Array.from({ length: 16 }, () => new THREE.Bone()); // a figure's own
+const joints = hangFolds(bones, [0.05, 0, 0, 0], THREE.Bone); // the left forearm gives by 5 cm
+poseFolds(joints); // each frame
+```
+
+**Gives back:** The added bones, for `poseFolds`.
+
+## A crate or a tray borne in both hands
+
+`borneShare` of `motion/people/prop-carry.js` ([Parts](part.md)). Carries a load in both hands: the thing goes between them and the hands follow its grips. Taken up out of one hand, or let go into it, it does so over a moment, so that neither the load nor an arm is elsewhere from one frame to the next.
+
+```js
+import { borneShare } from 'roamwright/motion/people/prop-carry.js';
+
+const crate = { hand: 'keeper' };
+const share = borneShare(crate, true, dt); // 0 in one hand to 1 in both
+```
+
+**Gives back:** 0, in the one hand, to 1, between the two.
+
 ## A dead beast that lies on the ground, neither sunk in it nor over it
 
 `layOnSide` of `motion/people/figure-rest.js` ([Parts](part.md)). Where a figure rests on its side. A body turned over about the line it stands on would sink or float by whatever its lowest point comes to: how far that lies below the figure's origin once it is rolled belongs to the body (a paw's reach to the side, a flank's depth), so it is read from the figure's own points, as it stands, and kept for its geometry.
@@ -20,6 +59,30 @@ const body = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.8, 0.3)),
   group = new THREE.Group().add(body);
 layOnSide({ seed: 0.7, yaw: 0, hi: body }, { lean: 0, size: 1 }, group, 1); // over on its side, its lowest point on the ground
 ```
+
+## A face that smiles, fears, blinks and moves its lips as it speaks
+
+`createFigureHead` of `motion/people/figure-head.js` ([Parts](part.md)). The face, the head and the breath of a person's figure: the face eases into its mood, the eyes blink and wander, the jaw works while its owner speaks (to the words of the caption being shown, if any); the head turns to whoever holds the stage and the shoulders rise with each breath, harder after a run or a fight. Both steps read the frame's work record (figure-pose.js). Angles are radians, lengths figure units.
+
+```js
+import { createFigureHead } from 'roamwright/motion/people/figure-head.js';
+
+const { face, head } = createFigureHead({ lookOf: () => ({ yaw: 0, pitch: 0 }) });
+```
+
+**Gives back:** face(a, work, dt, t): brows, lips, lids and jaw; head(a, work, i, dt, t): the breath, the shoulders, the head and the eyes.
+
+## A falling person who throws the arms out and tries to catch the balance
+
+`FALL_STARTS` of `motion/people/fall-acting.js` ([Parts](part.md)). What a body tries to do as it falls: catch its balance, reach for what it lost, tread the air, put its arms out before the ground. Fills the aims of motion/people/body-fall.js from the moment of the fall, by rules and not by clips, so a short fall and a long one each act as long as they last. No Three.js; angles in radians, times in seconds.
+
+```js
+import { FALL_STARTS } from 'roamwright/motion/people/fall-acting.js';
+
+const starts = Object.keys(FALL_STARTS);
+```
+
+**In `FALL_STARTS`:** `push`, `step`, `struck`, `faint`, `slip`, `saddle`, `crumble`, `thrown`, `dropped`.
 
 ## A few people who stand together and talk, seen from close by
 
@@ -53,6 +116,45 @@ const nod = defineAct(1.2, 'right', [[0.4, { nod: 0.3 }]]);
 ```
 
 **Gives back:** The act.
+
+## A hand laid on a shoulder, a handshake, a push that the other answers
+
+`createFigureContact` of `motion/people/figure-contact.js` ([Parts](part.md)). Hand contact, anticipation and timed responses between figures.
+
+```js
+import { startAct } from 'roamwright/motion/people/figure-acts.js';
+import { createFigureContact } from 'roamwright/motion/people/figure-contact.js';
+
+const touch = createFigureContact({ turnActor() {}, actorMoveTo() {}, startAct() {} });
+```
+
+**Gives back:** (actor, name, target) starts the exchange and returns whether the action was accepted.
+
+## A mouth that moves with the words of a line, though there is no sound
+
+`compileSpeechCadence` of `motion/people/speech-cadence.js` ([Parts](part.md)). The rhythm of a spoken line worked out from its text: when the mouth moves and when it rests, with no sound to go by.
+
+```js
+import { compileSpeechCadence, nextSpeechStress } from 'roamwright/motion/people/speech-cadence.js';
+
+const line = compileSpeechCadence('The gate is shut until morning.');
+const beat = nextSpeechStress(0.5, 0.4, 'The gate is shut until morning.', 3); // when the hand comes down
+```
+
+**Gives back:** `out`.
+
+## A movement of my own added to those people can do
+
+`createActTable` of `motion/people/act-table.js` ([Parts](part.md)). The acts a figure can do in one world: the engine's own (figure-acts.js) and those the world has told of with `defineKind('movement', name, { act })`. The cast's bodies and the look ahead of a film take them from here, so that a world's own gesture is foreseen as it is played.
+
+```js
+import { createActTable } from 'roamwright/motion/people/act-table.js';
+
+const { table } = createActTable();
+const names = Object.keys(table);
+```
+
+**Gives back:** The acts by name, and `startAct` of figure-acts.js by that table.
 
 ## A musician who plays a fiddle, a viol or a rebec under the chin
 
@@ -96,6 +198,25 @@ const parts = actOf(actor, 1 / 60); // each frame, by the seconds gone: the part
 
 - `motion/people/figure-body-acts.js`: One-shot actions which use the legs or put a palm on a moving part of the body.
 - `motion/people/figure-thing-acts.js`: The acts by which people put away what they carry in the hand, and have it again: slung on the back, laid on the ground, taken up, let fall.
+
+## A person who falls off a wall or is thrown, and lies as he landed
+
+`createFigureFall` of `motion/people/figure-fall.js` ([Parts](part.md)). People who fall: from the moment something takes their balance, over the edge and through the air, to rest on what stops them (`createFigureFall`). From that moment the pose pipeline's bones are laid over by a body of weights (motion/people/person-fall.js), which begins with the place and speed every part had. When it lies still the figure keeps the pose the ground gave it, until a pose, a move or another's hands take it up, and then rises out of that pose.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { letGo } from 'roamwright/math/numbers/array-room.js';
+import { takePose } from 'roamwright/motion/bodies/figure-pose-table.js';
+import { createFigureFall } from 'roamwright/motion/people/figure-fall.js';
+
+const falls = createFigureFall({ ground: groundAt, takePose() {}, letGo() {}, leaveSaddle() {}, pushOut: () => null, others: () => [] });
+```
+
+**Gives back:** `fall(a, how)` begins one, out of the saddle too, and answers false for someone who is getting into it or whom their horse carries dead; `travel` and `pose` are the pipeline's. `how` is: `start`, how it begins (a name of fall-acting.js FALL_STARTS, `'push'` by default, or `'leap'`); `to` ([x, z]) or `way` ([x, z], a direction): where or which way it goes, by default the way it faces, or back where it is to lie on its back (`'lie'`); `y`: the height of what stops it, where the ground does not know it (a deck, a roof); `water`: the height of the water it falls into; `up`: metres a second it is thrown upward; `outcome`: the pose it lies in after (`'dead'`, `'lie'`, `'prone'`), `'lie'` by default, or after a leap the pose it stands up in; `then`: the pose it gets up into once it has lain a moment; `speed` ([x, y, z]): how fast it goes as it begins, at once; `awake`; `totter` and `turn`, in place of the start's own; `left(a, {x, y, z, speed, seconds, awake})`, called as nothing holds it any more, with the seconds it has to fall; and `landed(a, {x, y, z, speed, wet})`, called as it meets the ground or the water.
+
+**Made of:**
+
+- `motion/people/figure-leap.js`: A leap down, by will: the knees gather, the legs drive, and the body goes the way of anything thrown, for as long as its height takes.
 
 ## A person who walks, sits, talks and looks round, from one call a frame
 
@@ -149,6 +270,46 @@ const hip = down(0.5); // half way: the hip's place and lean, how far the legs a
 
 **Gives back:** Sample 0 (seated) to 1 (ready). Blend the seated pose toward tucked limbs by tuck, and to a leg reach of negative or positive metres by the fraction unfold. Both soles stay planted while load shifts the torso into the final stance. **Shown by:** [scenes-flight.js](../../examples/scenes-flight.js).
 
+## A rider who mounts and gets down from the horse
+
+`byTheStirrup` of `motion/people/figure-mount-up.js` ([Parts](part.md)). Getting into the saddle and down from it. A rider mounts from the horse's left, its near side: turns to the horse, sets the near foot in the stirrup with both hands on the saddle, rises on that leg until they stand in the stirrup, leaning over the horse's back, swings the far leg over the croup and settles into the seat; getting down is the same the other way round. The horse stands in the world meanwhile, not carried by its rider's figure, and a rider who has got down leaves it standing there (`a.beside`) until they mount again or the scene ends.
+
+```js
+import { byTheStirrup } from 'roamwright/motion/people/figure-mount-up.js';
+
+const isThere = byTheStirrup({ x: 0, z: 0, yaw: 0 }, 0.7, 0.2); // whether the foot reaches it from here
+```
+
+## A rider who moves with the horse under him and leans into its turns
+
+`createFigureMount` of `motion/people/figure-mount.js` ([Parts](part.md)). A rider and the horse under them: the rider sits the horse's stride, lifted by it, rocked by each beat of it, banking and turning the shoulders into rein turns, and leaning into its speed, while the horse stays on the ground under them, and the reins run to the rider's fists. A rider can be put on foot, with the horse standing beside them to be mounted (figure-mount-up.js). The horse is the engine's (rendering/animals/animal-horse-figure.js, motion/animals/animal-bearing.js): an actor's `mount` is { y: the saddle's height in metres, H: the horse's figure }. Speeds are metres a second, angles radians.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createFigureMount } from 'roamwright/motion/people/figure-mount.js';
+
+const mounts = createFigureMount({ ground: groundAt });
+```
+
+**Gives back:** rideMount(a, work, dt, t): the frame's step for a rider (and a horse a rider fell from or got down from); setAfoot(a, afoot): a rider on foot for a scene (true: the horse not drawn; 'beside': the horse stands at the rider's right, to be mounted from its left), or back in the saddle (false). actions holds the scene cue hooks.
+
+**Made of:**
+
+- `motion/people/mount-actions.js`: Scene-directed movement of an existing mount and transfers out of its saddle.
+
+## A rider whose feet stay in the stirrups whatever the horse does
+
+`carryIrons` of `motion/people/figure-astride.js` ([Parts](part.md)). A rider's leg down the side of their horse: the thigh and the knee that put the ball of the foot on the stirrup's tread, whatever the rider's size, the length of the leathers and the lean of the trunk. Angles are radians; lengths are figure units, but for the irons' own (metres).
+
+```js
+import * as THREE from 'three';
+import { carryIrons, hangIrons } from 'roamwright/motion/people/figure-astride.js';
+
+const horse = { bones: Array.from({ length: 41 }, () => new THREE.Bone()) }; // a rig's, as `makeRig` gives it
+const irons = hangIrons(horse, { x: 0.35, y: 0.6, z: 0.1 }, 1.4);
+carryIrons({ rig: horse, irons }); // each frame, after the horse is posed
+```
+
 ## A skirt or a dress on somebody who sits
 
 `foldSkirt` of `motion/people/seated-skirt.js` ([Parts](part.md)). How the back of a skirt goes with whoever sits down or walks. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind. Of one who walks the leg that is behind pushes it back.
@@ -166,6 +327,34 @@ foldSkirt(back, body);
 
 **Gives back:** How far it lies, 0 hanging to 1 pressed on the seat.
 
+## A smooth way through places at given moments, that never overshoots
+
+`follow` of `motion/people/ground-paths.js` ([Matter and motion](matter.md)). The way a point of the body takes from the ground to its feet: a smooth line through places at given moments.
+
+```js
+import { follow } from 'roamwright/motion/people/ground-paths.js';
+
+const height = follow({ at: new Float64Array([0, 0.4, 1]), of: new Float64Array([0.1, 0.3, 0.9]) }, 0.5, 0.1, 0.9);
+```
+
+## A thing set down on a table or taken from another's hand
+
+`createPropContact` of `motion/people/prop-contact.js` ([Parts](part.md)). Contact-transition IK for scene props: guides one or two actors' hands to a shared handoff point, a tabletop slide elevation, or a world resting point before transferring grip ownership.
+
+```js
+import * as THREE from 'three';
+import { inHand } from 'roamwright/geometry/people/carried-tools.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createPropContact } from 'roamwright/motion/people/prop-contact.js';
+
+const jug = { hand: null, left: false, grip: 0.03, s: 1, obj: new THREE.Object3D() };
+const hands = { inHand() {}, closeHand() {}, openHand() {}, reachArm() {}, groundAt };
+const contact = createPropContact(jug, 1.2, { to: actor, at: new THREE.Vector3(0.3, 0.8, 0.4) }, hands); // taken from a table
+contact.advance(dt); // each frame
+```
+
+**Gives back:** Active contact controller.
+
 ## An arm that never jumps nor stops short when it is told to do something else
 
 `createArmTravel` of `motion/people/arm-travels.js` ([Matter and motion](matter.md)). An arm that goes from one thing it does to the next: the angles of its joints leave with the speed they have, whatever they were at, and come to rest at the new ones, the elbow a little after the shoulder and the wrist after the elbow. What it goes to may itself move, as an arm does that hangs.
@@ -180,6 +369,32 @@ arm.step(1 / 60); // arm.row: its angles now
 
 **Gives back:** `goTo` sets it on its way, `step` moves it on and gives its row, `put` has it there at once; `left` are the seconds until it is there.
 
+## An open, a pointing or a spread hand
+
+`flatPose` of `motion/people/figure-fingers.js` ([Parts](part.md)). How the fingers of a hand lie that holds nothing: open, slack, laid on a table, flat, spread or pointing (hand-grasp.js closes them on what a hand holds). The body's builder makes them in the pose between the open hand and the closed one (geometry/people/figure-hands.js), the skeleton hangs a bone at each joint (rendering/people/figure-skeleton.js) and the grip turns them (figure-grip.js). Plain arithmetic, for the pool's workers and the page alike. Lengths and the frame are hand-bones.js's.
+
+```js
+import { flatPose, handOf } from 'roamwright/motion/people/figure-fingers.js';
+
+const hand = handOf();
+const open = flatPose(hand);
+```
+
+**Gives back:** The populated hand pose.
+
+## Eyes that change colour as somebody grows angry
+
+`createIrisMoods` of `motion/people/iris-moods.js` ([Parts](part.md)). Eyes whose colour goes with their owner's mood: a colour for each mood that has one, eased from one to the next. The face's pose (figure-head.js) turns it and the flesh's material takes it in the place of the iris's own (rendering/materials/person-skin.js, `uIris`).
+
+```js
+import { createIrisMoods } from 'roamwright/motion/people/iris-moods.js';
+
+const iris = createIrisMoods({ calm: 0x5a7a9a, anger: 0xc04020 });
+iris.ease('anger', dt); // each frame; `iris.tint` is the colour
+```
+
+**Gives back:** `tint`: red, green and blue, linear, and how far they stand in the place of the iris's own; ease(mood, dt) brings it on.
+
 ## Fingers that close round a cup, a sword hilt or a book
 
 `heldAt` of `motion/people/hand-grasp.js` ([Parts](part.md)). A hand closed on something, as a hand closes: the thing lies against the palm, each finger bends joint by joint until its flesh meets it, and the thumb goes round the other way until it meets the thing or the fingers that have come round to it. So nothing of the hand is in what it holds, however thick that is or whatever its form.
@@ -189,6 +404,45 @@ import { heldAt } from 'roamwright/motion/people/hand-grasp.js';
 
 const [x, y, z] = heldAt(0.2, 1, 0.016); // where the middle of a rod 32 mm thick lies in a left hand that hangs
 ```
+
+## Fingers that close round a sword, a rope or a telephone
+
+`easeGrip` of `motion/people/figure-grip.js` ([Parts](part.md)). A hand's grip: the fingers and thumb of a hand whose fingers bend (figure-fingers.js) close round what the hand is given, by its radius, the thumb over, and open again when it is let go, eased, never at once. Each bone of each finger is a bone of the figure's skeleton, hung from the hand's; a grip is the record of one hand's, which turns them only while the hand is closing or opening: a hand at rest costs a comparison a frame, and a figure whose fingers do not bend has none. Lengths are figure units (a figure of full size stands 1.8 m), times seconds.
+
+```js
+import * as THREE from 'three';
+import { easeGrip, gripOn, newGrip } from 'roamwright/motion/people/figure-grip.js';
+
+const bones = Array.from({ length: 16 }, () => new THREE.Bone());
+const grip = newGrip(bones, 0, { side: 1, girth: 1, radius: 0 });
+gripOn(grip, 0.016); // round a hilt of 32 mm
+easeGrip(grip, dt); // each frame
+```
+
+## Groups in a crowd who talk in turns and look at who speaks
+
+`shareTalk` of `motion/people/crowd-talk.js` ([Parts](part.md)). Whose turn it is to speak among people who talk together: one speaks, the others listen and look at them, and the word goes round. A talk is a plain record on each who shares it (`talk`), and whose turn it is follows from the clock and the talk's own number, so no one keeps track of anybody else.
+
+```js
+import { shareTalk, speakerAt } from 'roamwright/motion/people/crowd-talk.js';
+
+const folk = [{ x: 0, z: 0 }, { x: 1.2, z: 0 }].map(at => ({ ...at, talk: null }));
+shareTalk(folk, [{ x: 0, z: 0, yaw: Math.PI / 2 }, { x: 1.2, z: 0, yaw: -Math.PI / 2 }]);
+const isSpeaking = speakerAt(folk[0].talk, seconds);
+```
+
+## Hands clasped before the belt or behind the back that touch and do not go into each other
+
+`outerHand` of `motion/people/hands-meet.js` ([Parts](part.md)). Two hands of one person that lie on one another, as clasped before the belt or behind the back, or each on the other arm: how far the one goes for them to touch and not to pass into each other. A hand is told by balls here, in its flesh from the wrist to the fingers' ends, as it hangs slack.
+
+```js
+import { outerHand } from 'roamwright/motion/people/hands-meet.js';
+
+const arm = side => ({ side, elbow: [0.3 * side, 1.1, 0], wrist: [0.05 * side, 1, 0.2], hand: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], large: 1 });
+const over = outerHand([arm(-1), arm(1)], false); // 1: the right hand lies on the left
+```
+
+**Gives back:** Its number.
 
 ## Hands that hold a book, a cup, a telephone, a ring of bread, a pen
 
@@ -216,6 +470,38 @@ rows.sip[1]; // the seven angles of the arm at x > 0 with the cup at the lips
 
 **Gives back:** By name the row of the arm at x < 0 and that of the one at x > 0, in the order of `HABITS` (crowd-idle.js).
 
+## How the hands, the knees and the head go when somebody gets up off the floor
+
+`GroundChange` of `motion/people/ground-change.js` ([Parts](part.md)). How a person gets up from the ground and down to it by their own strength: the way of the hips, the trunk, the head, the hands and the feet from one pose to the other, part by part as the limbs can carry the weight. From the back: the head and the shoulders come first, over a hand set down behind; the feet are drawn in, and the body goes over them and up. From the face: the hands push, the knees come under, a foot is set forward and the body goes up over it. Going down is the same way back.
+
+```js
+import { GroundChange } from 'roamwright/motion/people/ground-change.js';
+
+const change = new GroundChange(); // one for each person
+```
+
+## In which ways a person can get up, from the back or the front
+
+`GROUND_WAYS` of `motion/people/ground-ways.js` ([Matter and motion](matter.md)). The ways between lying and standing (motion/people/ground-change.js goes them): where the hips, the trunk, the hands and the feet are at each share of the way up. Lengths are in figure units (a person 1.8 m tall), angles in radians. The times of single parts are estimates; no measured course of somebody getting up was at hand.
+
+```js
+import { GROUND_WAYS } from 'roamwright/motion/people/ground-ways.js';
+
+const ways = Object.keys(GROUND_WAYS);
+```
+
+## In which ways one person can hold, carry, lead or drag another
+
+`COUPLINGS` of `motion/people/figure-couplings.js` ([Parts](part.md)). The kinds of link two people's figures can be held together by, as `figure-links.js` carries them out and tools that check a scene's words look them up.
+
+```js
+import { COUPLINGS } from 'roamwright/motion/people/figure-couplings.js';
+
+const ways = Object.keys(COUPLINGS);
+```
+
+**In `COUPLINGS`:** `carry`, `shoulderCarry`, `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `rideBack`, `pillion`, `acrossBack`, `holdBack`, `holdWrists`, `hoist`, `climbArm`, `cradle`.
+
 ## My own skeleton to nod, bow, wave, throw or do an act of my own
 
 `gestureAt` of `motion/people/body-gesture.js` ([Parts](part.md)). An act of the hands and the back (figure-acts.js: a nod, a bow, a throw, a drink, or a world's own) laid on any skeleton (geometry/bodies/skeleton.js). What it says of the left and the right arm, the first pair does, and each further pair after it a moment later. A near figure's muscles have the same acts for themselves, with what is in the hands (figure-pose.js, startAct).
@@ -231,6 +517,16 @@ if (parts) gesturePose(body, FIGURE_ACTS.bow, 0.6, parts, 1); // 0.6 s into a bo
 ```
 
 **Gives back:** Shared by every call; none before it begins and after its end.
+
+## One hand that gives a thing to another
+
+`createContactTransition` of `motion/people/contact-transition.js` ([Parts](part.md)). One hand gives a thing to another: reach, take it over, draw back.
+
+```js
+import { createContactTransition } from 'roamwright/motion/people/contact-transition.js';
+
+const give = createContactTransition({ duration: 1.6, pose() {}, transfer() {} });
+```
 
 ## One person who looks at whoever comes near, greets them, and looks about while nobody does
 
@@ -260,6 +556,30 @@ tellTrades(); // before `createWorld`
 
 **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
+## People of a crowd who shift their weight, fold their arms and laugh
+
+`habitAt` of `motion/people/crowd-idle.js` ([Parts](part.md)). The life of a crowd's people while they stand about: nobody idle stands like a post. Each holds their weight on one leg and shifts it to the other now and then, as people were watched to (standing-weight.js), the free knee eased; keeps their hands as people do (hanging, clasped behind, folded, a hand on the hip, clasped before them) and changes that now and then; and looks about, holding each glance a moment. One who talks takes turns: a beat spoken, the hand made ready, brought down in a stroke and let sink again, with a nod and a lean in, then a beat listening. Those of one knot share the turns (crowd-talk.js): one speaks and the others look at them.
+
+```js
+import { habitAt } from 'roamwright/motion/people/crowd-idle.js';
+
+const [from, to, share] = habitAt(seconds, 0.4, [0, 0, 0]); // from one of `HABITS` to another
+```
+
+**Gives back:** `into`.
+
+## People of a scene who look at whoever speaks or strikes
+
+`createFigureGaze` of `motion/people/figure-gaze.js` ([Parts](part.md)). Gaze: where people's heads turn. In a scene everyone looks at whoever last spoke, moved or struck (the director names them with `heed`), and that person looks at whoever held the stage before, or at the nearest of the others: so in a closer shot the speaker looks at the one spoken to, not past the lens. Someone with nobody to watch glances about now and then, each on a rhythm of their own. A script can also say what somebody looks at (`a.watch`: the moon, a coin spinning in the air). A head turns as far as a neck allows; what is behind is left to the body (body-attention.js). What happens suddenly (a blow, a fall, a scream, a blast: stage-reactions.js) takes the eyes for a while, of each at their own moment. Angles are radians, distances metres.
+
+```js
+import { createFigureGaze } from 'roamwright/motion/people/figure-gaze.js';
+
+const gaze = createFigureGaze();
+```
+
+**Gives back:** gaze: the stage ({ on, at, cast, who, was, ... }, read by those who place onlookers); heed(a): actor a does something now and holds the stage; setGaze(cast, at): a scene begins with its players (and the point its camera looks at, for when nobody has acted yet), or ends (null); lookOf(a, i, t): where the head of actor a (the i-th) turns at time t (seconds) from its body's facing ({ yaw, pitch, aside, hears, handoffAge, threat, threatAge, threatYaw, bearing, sudden }, shared by every call); blast(x, y, z, reach): something bursts there, noticed that many metres round (stage-reactions.js). An actor's `x`, `y`, `z`, `yaw`, `height`, `pose`, `seed`, `inScene`, `active`, `space`, `watch`, `lookAt`, `act`, `fx_`, `falls`, `mood` and `armed` are read.
+
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js` ([Parts](part.md)). People who sit in a round and talk: each looks from one to another, nods, and raises a hand when it is their turn. For figures that sit there already and do nothing else, as those far off round a camp's hearth; one that a crowd or a film moves has its own ways.
@@ -286,6 +606,19 @@ afloat.float(actor, (t, out) => Object.assign(out, { x: 0, y: 2, z: t * 0.1, yaw
 ```
 
 **Gives back:** `float(actor, driver, { posture, ease, clock })` hands an actor to a driver, `ease` seconds to come off its feet, `clock` the driver's time now; `posture(actor, name, seconds)`; `flail(actor, share, seconds)` sets its arms wheeling (0 stops them); `hold(actor, side, target, { seconds, radius })` puts its left (-1) or right (1) hand to a point, a function that writes the point into a vector, or a bone; `letGo(actor, side, seconds)`; `settle(actor, seconds, floor)` gives it back its weight and its own pose, standing on `floor` (world metres) when that is told; `state(actor)` where its driver has it now, or null; `tick(dt)`, after the figures are posed; `reset()` lets all go at once.
+
+## People who notice a shout or a blow one after another and not all at once
+
+`createStageReactions` of `motion/people/stage-reactions.js` ([Parts](part.md)). What happens suddenly among the people of a scene (a blow, somebody going down, a scream, a blast), and when each of the others notices it. Nobody answers at once and no two at the same moment: each has a delay of their own, drawn anew for every event, so that a ring of onlookers starts raggedly, as people do. What was noticed holds the eyes for a while, and then lets them go.
+
+```js
+import { createHash } from 'roamwright/math/numbers/random.js';
+import { createStageReactions } from 'roamwright/motion/people/stage-reactions.js';
+
+const reactions = createStageReactions({ hash: createHash(3) });
+```
+
+**Gives back:** `reset()`: a scene begins or ends; `watch(cast, t)`: once a frame, notes what each of the cast has just begun; `blast(x, y, z, reach)`: something burst at a place, felt that many metres round; `noticed(a, i, t, allRound)`: the event that holds actor a (the i-th) now, or null, as `{ kind, number, who, x, y, z, bearing, age, startle, holds }`: which it was of the scene's, its bearing off their facing, seconds since they noticed it, how hard they start (0 to 1, 0 once the start is over) and whether it still keeps their eyes. `allRound`: they see behind them too, as a horse does. The record is shared by every call.
 
 ## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
@@ -322,6 +655,128 @@ settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
 
 **Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
 
+## People who turn their feet as well when they listen for long
+
+`createBodyAttention` of `motion/people/body-attention.js` ([Parts](part.md)). The body after the head. Somebody who stands and has turned their head to another for a while brings the feet round too, part of the way: nobody listens for a minute over their own shoulder. Eyes and head go first (figure-gaze.js, figure-head.js) and the chest after them; this module lets the feet come last, each person after a wait of their own.
+
+```js
+import { createHash } from 'roamwright/math/numbers/random.js';
+import { createBodyAttention } from 'roamwright/motion/people/body-attention.js';
+
+const follow = createBodyAttention({ gaze: { on: true, scene: 1 }, hash: createHash(3) });
+```
+
+**Gives back:** `follow(a, i, look, dt)`: called for each of the cast as it is posed, after its look is known; it asks for a turn by setting `a.turn`, which the walk carries out (figure-locomotion.js).
+
+## Somebody lying on a slope or beside a wall without sinking into it
+
+`fallSideWithRoom` of `motion/people/biped-lie-ground.js` ([Parts](part.md)). How a body lying down or crawling meets the ground under it: the slope it lies along, and the steps (a wall, a parapet, a ledge) it lies beside rather than up.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { fallSideWithRoom, solveCrawlSlope } from 'roamwright/motion/people/biped-lie-ground.js';
+
+const way = fallSideWithRoom(groundAt, { x: 4, z: 2, yaw: 0, fall: 1 }, 1.8); // 1, or -1 where the wall is
+const tilt = solveCrawlSlope(groundAt, { x: 4, z: 2, yaw: 0 }, 0.7, 0.4);
+```
+
+**Gives back:** `lying.fall` or `-lying.fall`.
+
+## Somebody who carries another on the back or the shoulder, or drags him
+
+`pointLimb` of `motion/people/figure-body-links.js` ([Parts](part.md)). Paired figure placement after both skeletons have been posed. Distances are in unscaled figure units.
+
+```js
+import * as THREE from 'three';
+import { pointLimb } from 'roamwright/motion/people/figure-body-links.js';
+
+pointLimb(actor.armL, new THREE.Vector3(0, -1, 0), 0.5); // half of the way to hanging straight down
+```
+
+## Somebody who crawls over steps and rough ground on hands and knees
+
+`turnPalms` of `motion/people/figure-crawl.js` ([Parts](part.md)). Ground support on the assembled figure, after its ordinary pose. The solve runs in unscaled, yaw-local figure units. The contacts stay in world metres, including on a child's rig or a narrow build.
+
+```js
+import { releaseCrawl, turnPalms } from 'roamwright/motion/people/figure-crawl.js';
+
+turnPalms(actor); // flat on the ground, for one on hands and knees
+releaseCrawl(actor); // as they come back to their feet
+```
+
+## Somebody who falls against a wall and slides down it
+
+`FallObstacles` of `motion/people/fall-obstacles.js` ([Parts](part.md)). What stands beside a falling body: walls and whatever else a walker may not pass through, and other people on their feet. A part that comes into one is put out of it and loses the speed it had into it, so the body slides down it.
+
+```js
+import { FallObstacles } from 'roamwright/motion/people/fall-obstacles.js';
+
+const around = new FallObstacles({ pushOut: () => null, others: () => [] });
+```
+
+**Made of:**
+
+- `motion/people/body-beams.js`: The bodies a falling one may meet, as round beams: the barrel and the neck of a horse, standing or lying, and the trunk and the thighs of people who lie on the ground.
+
+## Somebody who gets up from the ground by himself, or lies down on it
+
+`createFigureGroundChange` of `motion/people/figure-ground-change.js` ([Parts](part.md)). People who get up from the ground, or lie down on it, by their own strength: a figure's bones over the ways of motion/people/ground-change.js. While it lasts the pose pipeline poses the figure as it will stand (or lie), and the bones go from where they were to there limb by limb, so that whatever the hands, the head and the clothes do in that pose is there at the end.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { takePose } from 'roamwright/motion/bodies/figure-pose-table.js';
+import { createFigureGroundChange } from 'roamwright/motion/people/figure-ground-change.js';
+
+const changes = createFigureGroundChange({ ground: groundAt, takePose() {} });
+```
+
+**Gives back:** `rise(a, free)` gets a lying figure up into the pose it was given, and answers whether it can; `watch(a, dt)`, told of every figure that is in no fall, before it is posed, sees by itself who was given a lying pose or a standing one.
+
+## Somebody who holds a cup level and sets it down on a table
+
+`cupShare` of `motion/people/cup-in-hand.js` ([Parts](part.md)). A cup in the hand: the fingers go round its side and it stands level, the thumb uppermost, as far as the wrist can turn. A hand that lies on a table with a cup in it stands on its edge there, as high as the cup's foot needs. A fist closed with its back up, as a hand lies that holds nothing, would have the cup stand on top of it.
+
+```js
+import { cupShare, cupTaken } from 'roamwright/motion/people/cup-in-hand.js';
+
+cupTaken(actor, false, 0.05); // in the right hand, its foot 5 cm under the grip
+const share = cupShare(actor, false);
+```
+
+## Somebody who nods now and then while another talks
+
+`nodAt` of `motion/people/listener-nod.js` ([Parts](part.md)). The nods of someone listening. People who listen nod some twelve times a minute, each nod a second or two long: half of them go down and up once, a third twice and the rest three times or more, each time less far; one in four begins with the head going up; and from its highest to its lowest a nod is 0.07 radians (arXiv 2607.12329, nods of listeners in talk between two).
+
+```js
+import { nodAt } from 'roamwright/motion/people/listener-nod.js';
+
+const down = nodAt(seconds, 0.4); // radians
+```
+
+## Somebody who sits down or stands up as a body does, the trunk forward first
+
+`poseUnderWay` of `motion/people/posture-change.js` ([Parts](part.md)). Getting up from a seat, from a knee, from the haunches and from the ground, and going down to a seat, a knee and the haunches: which part of the body moves when. Nobody rises straight up. The feet are drawn in under the knees and the trunk goes forward while the seat still has the weight; the hips leave it only when the body is over the feet, and the trunk straightens as they rise. Sitting down is that the other way round. So whoever has risen stands where their feet are, a step before the seat, and not inside it. Someone on their haunches has their feet under them already: they rise over them where they stand.
+
+```js
+import { poseUnderWay } from 'roamwright/motion/people/posture-change.js';
+
+const { share, lean } = poseUnderWay('sit', 'idle', 0.8); // eight tenths of a second after he began
+```
+
+**Gives back:** As `postureUnderWay` answers.
+
+## Somebody who sits for long and shifts a little, or turns to who speaks
+
+`restingPostureDrift` of `motion/people/biped-posture.js` ([Parts](part.md)). How a person's trunk behaves between the great movements: the small shifts of one who sits still, the turn of one who listens, the change from one posture to another.
+
+```js
+import { restingPostureDrift } from 'roamwright/motion/people/biped-posture.js';
+
+const drift = restingPostureDrift(seconds, 0.3, 'seated');
+```
+
+**Gives back:** `out`: small turns of the trunk, the head and the hands, radians.
+
 ## Somebody who stands for a long time and does not look rooted to the ground
 
 `createSmallSteps` of `motion/people/small-steps.js` ([Parts](part.md)). The small steps of somebody who stands: now and then the foot that bears nothing is lifted a little, set down a hand's breadth from where it was and turned a little, as people do who have stood for a while. A foot moves only while the weight is on the other, and never while it is on the ground.
@@ -335,6 +790,37 @@ steps.update(12, -0.8); // each frame: the clock, and which leg bears them (stan
 ```
 
 **Gives back:** `moved` is written by `update`, which is told the clock and where the weight is: -1 on the leg at -x to 1 on that at +x.
+
+## Somebody who stands with the weight on one leg and then on the other
+
+`standingWeight` of `motion/people/standing-weight.js` ([Parts](part.md)). Which leg somebody rests on where they stand. People were watched standing for half an hour (Duarte and Zatsiorsky 1999, Motor Control 3, 12; Duarte, Harvey and Zatsiorsky 2000, Ergonomics 43, 1759): the weight does not swing to and fro like a clock's; it stays on one leg for a time that is never the same twice, goes over to the other in a second or so, often not all the way, about two such changes of posture a minute; about once in 50 seconds it is taken off the leg for a moment and put back, a fidget; and all the while it wanders a few millimetres.
+
+```js
+import { standingWeight } from 'roamwright/motion/people/standing-weight.js';
+
+const side = standingWeight(seconds, 0.4); // 1 on one, -1 on the other
+```
+
+**Gives back:** 1 with the weight all on one leg, -1 all on the other, 0 on both.
+
+## Somebody who steps from a rocking boat onto the quay
+
+`bindGangwayPassenger` of `motion/people/gangway-passenger.js` ([Wholes](whole.md)). Articulated footing across a rolling sill.
+
+```js
+import * as THREE from 'three';
+import { geometryOf } from 'roamwright/geometry/meshes/geometry-view.js';
+import { bindGangwayPassenger } from 'roamwright/motion/people/gangway-passenger.js';
+import { createMovingGangway } from 'roamwright/rendering/ships/moving-gangway.js';
+
+const shore = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(7, 1.9, 9),
+  ship = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(-2, 1.18, 0);
+const look = { h: 1, w: 1, skin: 0xb98f6e, hair: 0x2a2018, c1: 0x445566, c2: 0x332211, garb: 'tunic', grip: true };
+const [far, near] = [0, 1].map(level => buildBody(look, 7, level)).map(body => ({ ...body, geo: geometryOf(body.parts) }));
+const pose = bindGangwayPassenger(assembleFigure(look, 'human', near, far), createMovingGangway({ shore, shoe: ship, length: 4 }));
+```
+
+**Gives back:** Poses the figure for one passenger's row at a time.
 
 ## The hands of a person who stands about, drinks, reads a message or talks
 
@@ -394,56 +880,67 @@ turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
 
 **Gives back:** `at`, `laughs`.
 
-## Public, without an example yet
+## To read where the arms are at one moment of a gesture
 
-- `motion/people/act-table.js`: The acts a figure can do in one world: the engine's own (figure-acts.js) and those the world has told of with `defineKind('movement', name, { act })`.
-- `motion/people/arm-to-place.js`: An arm brought to something: the angles of shoulder, elbow and wrist by which a hand closes on a place, the thing it holds lying along a given way and its palm turned to a given side.
-- `motion/people/biped-lie-ground.js`: How a body lying down or crawling meets the ground under it: the slope it lies along, and the steps (a wall, a parapet, a ledge) it lies beside rather than up.
-- `motion/people/biped-posture.js`: How a person's trunk behaves between the great movements: the small shifts of one who sits still, the turn of one who listens, the change from one posture to another.
-- `motion/people/body-attention.js`: The body after the head.
-- `motion/people/contact-transition.js`: One hand gives a thing to another: reach, take it over, draw back.
-- `motion/people/crowd-idle.js`: The life of a crowd's people while they stand about: nobody idle stands like a post.
-- `motion/people/crowd-talk.js`: Whose turn it is to speak among people who talk together: one speaks, the others listen and look at them, and the word goes round.
-- `motion/people/cup-in-hand.js`: A cup in the hand: the fingers go round its side and it stands level, the thumb uppermost, as far as the wrist can turn.
-- `motion/people/fall-acting.js`: What a body tries to do as it falls: catch its balance, reach for what it lost, tread the air, put its arms out before the ground.
-- `motion/people/fall-obstacles.js`: What stands beside a falling body: walls and whatever else a walker may not pass through, and other people on their feet.
-  - `motion/people/body-beams.js`: The bodies a falling one may meet, as round beams: the barrel and the neck of a horse, standing or lying, and the trunk and the thighs of people who lie on the ground.
-- `motion/people/figure-act-moments.js`: The parts of an act at any moment of it.
-- `motion/people/figure-astride.js`: A rider's leg down the side of their horse: the thigh and the knee that put the ball of the foot on the stirrup's tread, whatever the rider's size, the length of the leathers and the lean of the trunk.
-- `motion/people/figure-body-links.js`: Paired figure placement after both skeletons have been posed.
-- `motion/people/figure-contact.js`: Hand contact, anticipation and timed responses between figures.
-- `motion/people/figure-couplings.js`: The kinds of link two people's figures can be held together by, as `figure-links.js` carries them out and tools that check a scene's words look them up.
-- `motion/people/figure-crawl.js`: Ground support on the assembled figure, after its ordinary pose.
-- `motion/people/figure-fall.js`: People who fall: from the moment something takes their balance, over the edge and through the air, to rest on what stops them (`createFigureFall`).
-  - `motion/people/figure-leap.js`: A leap down, by will: the knees gather, the legs drive, and the body goes the way of anything thrown, for as long as its height takes.
-- `motion/people/figure-fingers.js`: How the fingers of a hand lie that holds nothing: open, slack, laid on a table, flat, spread or pointing (hand-grasp.js closes them on what a hand holds).
-- `motion/people/figure-folds.js`: Optional intermediate joints in a figure's forearms and shins, as they hang and move (geometry/people/figure-folds.js binds the skin to them).
-- `motion/people/figure-gaze.js`: Gaze: where people's heads turn.
-- `motion/people/figure-grip.js`: A hand's grip: the fingers and thumb of a hand whose fingers bend (figure-fingers.js) close round what the hand is given, by its radius, the thumb over, and open again when it is let go, eased, never at once.
-- `motion/people/figure-ground-change.js`: People who get up from the ground, or lie down on it, by their own strength: a figure's bones over the ways of motion/people/ground-change.js.
-- `motion/people/figure-head.js`: The face, the head and the breath of a person's figure: the face eases into its mood, the eyes blink and wander, the jaw works while its owner speaks (to the words of the caption being shown, if any); the head turns to whoever holds the stage and the shoulders rise with each breath, harder after a run or a fight.
-- `motion/people/figure-mount-up.js`: Getting into the saddle and down from it.
-- `motion/people/figure-mount.js`: A rider and the horse under them: the rider sits the horse's stride, lifted by it, rocked by each beat of it, banking and turning the shoulders into rein turns, and leaning into its speed, while the horse stays on the ground under them, and the reins run to the rider's fists.
-  - `motion/people/mount-actions.js`: Scene-directed movement of an existing mount and transfers out of its saddle.
-- `motion/people/figure-warp.js`: A body wrenched out of its shape by a power running through it (a sorcery, a curse): the arms swell and lengthen into misshapen limbs, one more than the other, their muscles heaving, and the trunk hunches and writhes, the chest rolling one way as the hips roll the other, like a snake on hot stones.
-- `motion/people/gangway-passenger.js`: Articulated footing across a rolling sill.
-- `motion/people/gesture-parts.js`: The parts of a person's figure that a gesture (figure-gestures.js) and an act (figure-acts.js) move, as places in an array.
-- `motion/people/ground-change.js`: How a person gets up from the ground and down to it by their own strength: the way of the hips, the trunk, the head, the hands and the feet from one pose to the other, part by part as the limbs can carry the weight.
-- `motion/people/ground-paths.js`: The way a point of the body takes from the ground to its feet: a smooth line through places at given moments.
-- `motion/people/ground-ways.js`: The ways between lying and standing (motion/people/ground-change.js goes them): where the hips, the trunk, the hands and the feet are at each share of the way up.
-- `motion/people/hands-meet.js`: Two hands of one person that lie on one another, as clasped before the belt or behind the back, or each on the other arm: how far the one goes for them to touch and not to pass into each other.
-- `motion/people/iris-moods.js`: Eyes whose colour goes with their owner's mood: a colour for each mood that has one, eased from one to the next.
-- `motion/people/listener-nod.js`: The nods of someone listening.
-- `motion/people/person-fall.js`: One person's fall from its cause to rest, by numbers alone: the weights of motion/people/body-fall.js, held at an edge or let go, with the strength and the aims of motion/people/fall-acting.js.
-  - `motion/people/body-fall.js`: A person's body as weights on joints, for as long as no leg carries it: from the hold it loses, through the air, to rest on what stops it.
-  - `motion/people/body-spin.js`: A body's middle, and the turn it has about it (body-fall.js): in the air no limb, however it works, gives it one or takes one from it.
-- `motion/people/pose-shapes.js`: Where a person's head, shoulders and hips come to rest in each pose of figure-pose-table.js, measured on the posed figure (test/pose-shapes.test.js measures them again), for what has to know a body's shape without posing it: a scene's forecast.
-- `motion/people/posture-change.js`: Getting up from a seat, from a knee, from the haunches and from the ground, and going down to a seat, a knee and the haunches: which part of the body moves when.
-- `motion/people/prop-carry.js`: Carries a load in both hands: the thing goes between them and the hands follow its grips.
-- `motion/people/prop-contact.js`: Contact-transition IK for scene props: guides one or two actors' hands to a shared handoff point, a tabletop slide elevation, or a world resting point before transferring grip ownership.
-- `motion/people/speech-cadence.js`: The rhythm of a spoken line worked out from its text: when the mouth moves and when it rests, with no sound to go by.
-- `motion/people/stage-reactions.js`: What happens suddenly among the people of a scene (a blow, somebody going down, a scream, a blast), and when each of the others notices it.
-- `motion/people/standing-weight.js`: Which leg somebody rests on where they stand.
+`momentParts` of `motion/people/figure-act-moments.js` ([Parts](part.md)). The parts of an act at any moment of it. An act is a table of moments (figure-acts.js); between them the body goes the least jerky way (Flash and Hogan 1985, Journal of Neuroscience 5, 1688): from rest to rest, and through a moment that lies on the way of a stroke without a stop there. It does not go all at once: the hips lead, then the trunk, the upper arms and last the forearms and hands (Putnam 1993, Journal of Biomechanics 26 Supplement 1, 125), and the head goes ahead of the hands, for the eyes are on a thing about half a second before the hand is (Land, Mennie and Rusted 1999, Perception 28, 1311), unless it is thrown about by a blow.
+
+```js
+import { ACT_PARTS, momentParts } from 'roamwright/motion/people/figure-act-moments.js';
+import { FIGURE_ACTS } from 'roamwright/motion/people/figure-acts.js';
+
+const parts = new Float32Array(ACT_PARTS);
+momentParts(parts, FIGURE_ACTS.nod, 0.5); // halfway through
+```
+
+## To work out how one person falls, from the first stumble to lying still
+
+`PersonFall` of `motion/people/person-fall.js` ([Parts](part.md)). One person's fall from its cause to rest, by numbers alone: the weights of motion/people/body-fall.js, held at an edge or let go, with the strength and the aims of motion/people/fall-acting.js. No Three.js: motion/people/figure-fall.js puts a figure's bones on it. Metres, seconds, radians; y up.
+
+```js
+import { PersonFall } from 'roamwright/motion/people/person-fall.js';
+
+const fall = new PersonFall(); // one for each who falls
+```
+
+**Made of:**
+
+- `motion/people/body-fall.js`: A person's body as weights on joints, for as long as no leg carries it: from the hold it loses, through the air, to rest on what stops it.
+- `motion/people/body-spin.js`: A body's middle, and the turn it has about it (body-fall.js): in the air no limb, however it works, gives it one or takes one from it.
+
+## Where the head and the hands of somebody are in a pose, without drawing him
+
+`poseShapeAt` of `motion/people/pose-shapes.js` ([Parts](part.md)). Where a person's head, shoulders and hips come to rest in each pose of figure-pose-table.js, measured on the posed figure (test/pose-shapes.test.js measures them again), for what has to know a body's shape without posing it: a scene's forecast. Metres at full size, for one who faces +Z.
+
+```js
+import { poseShapeAt } from 'roamwright/motion/people/pose-shapes.js';
+
+const { head, hips } = poseShapeAt({ x: 4, y: 0, z: 2, yaw: 0 }, 'sit');
+```
+
+**Gives back:** `[x, y, z]` each; `left` and `right` are the shoulders, the hands are where they close on a thing, `feet` where the figure hangs from (under the ground when it kneels or sits), and `gaze` the sine of how far up the face looks.
+
+## Which angles bring somebody's hand to a point, with the palm turned as I say
+
+`handOf` of `motion/people/arm-to-place.js` ([Parts](part.md)). An arm brought to something: the angles of shoulder, elbow and wrist by which a hand closes on a place, the thing it holds lying along a given way and its palm turned to a given side. Worked out once for a body, when it is made; what is posed each frame is only the row of angles found, in the order the crowd's habits have them (motion/people/crowd-idle.js, HABITS).
+
+```js
+import { handOf } from 'roamwright/motion/people/arm-to-place.js';
+
+const { at } = handOf([-0.6, 0, 0.1, -0.9, 0], 1, 0.2); // where these angles have the right hand
+```
+
+**Gives back:** The middle of what it holds, the way that lies through the fist (forward, of a hand that hangs), and the way the back of the hand looks.
+
+## Which numbers of a gesture are the arms, the head and the feet
+
+`LA` of `motion/people/gesture-parts.js` ([Parts](part.md)). The parts of a person's figure that a gesture (figure-gestures.js) and an act (figure-acts.js) move, as places in an array.
+
+```js
+import { LA, PARTS } from 'roamwright/motion/people/gesture-parts.js';
+
+const row = new Float32Array(PARTS);
+row[LA] = -0.6; // the left arm forward
+```
 
 ## Inner parts that several share
 

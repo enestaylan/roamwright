@@ -3,7 +3,12 @@
  * a given way and its palm turned to a given side. Worked out once for a body, when it is made; what is posed each frame is only the row
  * of angles found, in the order the crowd's habits have them (motion/people/crowd-idle.js, HABITS).
  *
+ * ```js
+ * const { at } = handOf([-0.6, 0, 0.1, -0.9, 0], 1, 0.2); // where these angles have the right hand
+ * ```
+ *
  * @level part
+ * @need which angles bring somebody's hand to a point, with the palm turned as I say
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

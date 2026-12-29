@@ -6,7 +6,12 @@
  * turns as far as a neck allows; what is behind is left to the body (body-attention.js). What happens suddenly (a blow, a fall, a
  * scream, a blast: stage-reactions.js) takes the eyes for a while, of each at their own moment. Angles are radians, distances metres.
  *
+ * ```js
+ * const gaze = createFigureGaze();
+ * ```
+ *
  * @level part
+ * @need people of a scene who look at whoever speaks or strikes
  * @module
  */
 import { TAU, clamp } from '../../math/numbers/scalar.js';

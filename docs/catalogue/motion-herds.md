@@ -23,6 +23,16 @@ herd.list.length + file.list.length; // the members of two crowds
 
 **Gives back:** The two crowds' members and where each is told to be, and the dogs' spots, `[x, z, count, reach]` (`beastsAbout`, motion/herds/crowd-beasts.js).
 
+## A cow that goes from grazing to walking to lying down with no jump between
+
+`herdStep` of `motion/herds/herd-step.js` ([Groups and places](place.md)). How one beast of a herd goes from act to act: its stride moves on by the ground it really covers; a slow step is a short one; walking, standing, grazing and lying flow into each other; and it bends into its way, the forehand first. It says which of its kind's cast poses its body shows at a moment (motion/bodies/pose-mix.js); its legs go by their own feet (motion/animals/herd-feet.js). Allocates nothing; worker-safe.
+
+```js
+import { herdStep } from 'roamwright/motion/herds/herd-step.js';
+
+const step = herdStep(); // kept by each beast
+```
+
 ## A herd at graze
 
 `grazeHerd` of `motion/herds/herd-graze.js` ([Groups and places](place.md)). A herd at graze, at any number (`layHerd`): it moves on over its pasture together, a step or two at a time with the head down, all facing much the same way, yet no two at one moment; now and then one lifts its head, and those about it one after another; for a while it stands and some lie down; the young keep to their mothers' sides. Each beast is a crowd member on a timed round (motion/crowds/crowd-routine.js), drawn by the crowd's herds (rendering/animals/crowd-herd.js). Arithmetic only, worker-safe.
@@ -67,6 +77,16 @@ console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in 
 **Made of:**
 
 - `motion/herds/herd-trek.js`: When each beast of a herd sets off for a place they all come to at one hour, so that none walks through another on the way: each goes straight from its place to its new one at an even pace, so how near any two come is known without playing it.
+
+## A rider's horse that changes from trot to gallop in the middle of a stride
+
+`paceStep` of `motion/herds/pace-step.js` ([Groups and places](place.md)). How one beast of a host or of a running herd goes from pace to pace: its stride moves on by the ground it covers, whatever the pace, so a change of pace is no jump to another moment of a stride; walk, trot and gallop flow into each other, into a halt and into what it does on the way (a buck, a fall). It says which of its kind's cast poses show at a moment (motion/bodies/pose-mix.js). Allocates nothing; worker-safe.
+
+```js
+import { paceStep } from 'roamwright/motion/herds/pace-step.js';
+
+const step = paceStep(); // kept by each of a host
+```
 
 ## A stampede over hills, its ground worked out before it starts
 
@@ -136,6 +156,18 @@ const [flock] = penFlocks([pen]);
 
 **Gives back:** The pen, where its first beast stands.
 
+## The bend a running herd takes to get from one place to another
+
+`bezier` of `motion/herds/herd-run-path.js` ([Parts](part.md)). The ways the beasts of a herd run take (herd-run.js): each adult's curve from where it comes from to its place in the ring, how it weaves and settles on it, and how a foal keeps to its mother's flank.
+
+```js
+import { bezier } from 'roamwright/motion/herds/herd-run-path.js';
+
+const x = bezier(0, 20, 60, 80, 0.5); // halfway along
+```
+
+**Gives back:** The x or z there.
+
 ## Where each beast of a stampede is at any second
 
 `planHerdRun` of `motion/herds/herd-run.js` ([Groups and places](place.md)). A running herd a scene can steer, as plain arithmetic (worker-safe, no Three.js): hundreds or thousands of beasts come in from far off along their own curves, gallop, ease down through the slower paces and halt, nearly all at once, each at its place in a ring facing its centre. They come as a herd does (`motion/herds/herd-layout.js`): in bands with lanes and open ground between them, stallions at the head of theirs, who buck and fling their heads as they run, mares with their foals at their flanks, a few beasts by themselves. Bands differ in pace and in when they halt, and each beast weaves a little on a line of its own, but none ever runs through another: who comes from behind on a line is never so much faster than those before it that it would reach them. A wild herd answering a call, a cavalry's loose horses, a flock of winged steeds come down to a field: what the herd is drawn as is the renderer's (rendering/animals/herd-run.js).
@@ -152,9 +184,3 @@ const { x, z, yaw } = herdRunAt(run, 12, herdRunState(run)); // a number a beast
 **Made of:**
 
 - `motion/herds/herd-run-order.js`: The order a running herd keeps on its lines (`planHerdRun`): who comes behind whom, and how fast each may come and how soon halt, so that none ever runs through another.
-
-## Public, without an example yet
-
-- `motion/herds/herd-run-path.js`: The ways the beasts of a herd run take (herd-run.js): each adult's curve from where it comes from to its place in the ring, how it weaves and settles on it, and how a foal keeps to its mother's flank.
-- `motion/herds/herd-step.js`: How one beast of a herd goes from act to act: its stride moves on by the ground it really covers; a slow step is a short one; walking, standing, grazing and lying flow into each other; and it bends into its way, the forehand first.
-- `motion/herds/pace-step.js`: How one beast of a host or of a running herd goes from pace to pace: its stride moves on by the ground it covers, whatever the pace, so a change of pace is no jump to another moment of a stride; walk, trot and gallop flow into each other, into a halt and into what it does on the way (a buck, a fall).

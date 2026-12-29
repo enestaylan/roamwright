@@ -1,7 +1,12 @@
 /**
  * Hand contact, anticipation and timed responses between figures.
  *
+ * ```js
+ * const touch = createFigureContact({ turnActor() {}, actorMoveTo() {}, startAct() {} });
+ * ```
+ *
  * @level part
+ * @need a hand laid on a shoulder, a handshake, a push that the other answers
  * @module
  */
 import { ANSWER, stepBackOf } from './figure-acts.js';

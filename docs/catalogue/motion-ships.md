@@ -89,6 +89,18 @@ const { rollPeriod } = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6
 
 **Gives back:** Full dimensions in metres (and metric tons for `weight`). **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## Lanterns, flags and nets that swing as the ship rolls
+
+`pendulumLag` of `motion/ships/ship-hanging.js` ([Parts](part.md)). Hanging attachments aboard a rolling and pitching vessel — lanterns, riding lights, flags, pennants, loose sheets, fenders and nets — modelled as damped physical pendulums forced by hull motion. Evaluated strictly as a pure function of absolute time `t` with zero per-frame allocations and zero frame-to-frame state so films seek forward or backward to the exact same pose.
+
+```js
+import { pendulumLag } from 'roamwright/motion/ships/ship-hanging.js';
+
+const lantern = pendulumLag(0.6, 1.2); // its period, and how far behind the hull it comes
+```
+
+**Gives back:** Pendulum dynamics.
+
 ## Ships at their berths, told by a world's builders one by one
 
 `createMoorings` of `motion/ships/moorings.js` ([Groups and places](place.md)). The vessels moored by a world's builders, waiting to be raised as one fleet (rendering/ships/moored-fleet.js). It needs no page, so a worker's pass can note its berths and the page moor them after: a ship goes from one to the other by the name of her kind.
@@ -166,7 +178,3 @@ const berth = berthAt({ ex: 0, ez: 0, dir: 0 }, { inward: 7, off: 4.4 }), // a p
 ```
 
 **Gives back:** Where she lies, bow out (a boat's bow is her -z); `at(out, off)` gives a point `out` metres out from the pier's end and `off` metres from it on her own side.
-
-## Public, without an example yet
-
-- `motion/ships/ship-hanging.js`: Hanging attachments aboard a rolling and pitching vessel — lanterns, riding lights, flags, pennants, loose sheets, fenders and nets — modelled as damped physical pendulums forced by hull motion.

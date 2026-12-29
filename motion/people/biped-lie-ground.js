@@ -2,7 +2,13 @@
  * How a body lying down or crawling meets the ground under it: the slope it lies along, and the steps (a wall, a parapet, a ledge) it
  * lies beside rather than up.
  *
+ * ```js
+ * const way = fallSideWithRoom(groundAt, { x: 4, z: 2, yaw: 0, fall: 1 }, 1.8); // 1, or -1 where the wall is
+ * const tilt = solveCrawlSlope(groundAt, { x: 4, z: 2, yaw: 0 }, 0.7, 0.4);
+ * ```
+ *
  * @level part
+ * @need somebody lying on a slope or beside a wall without sinking into it
  * @module
  */
 

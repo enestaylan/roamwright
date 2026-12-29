@@ -166,6 +166,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `platedBody` of `geometry/animals/plated-body.js`: [its smallest example](geometry-animals.md#a-body-in-rings-as-a-beetle-a-centipede-or-a-shrimp-has-it).
 
+## A body twisted by magic, its arms swollen out of shape
+
+`warpFigure` of `motion/people/figure-warp.js`: [its smallest example](motion-people.md#a-body-twisted-by-magic-its-arms-swollen-out-of-shape).
+
 ## A boiling kettle, a steam oven, a dishwasher, a tea urn, a juice dispenser, an air duct, a floor drain
 
 `steamOven` of `geometry/props/canteen-machine-parts.js`: [its smallest example](geometry-props-a-f.md#a-boiling-kettle-a-steam-oven-a-dishwasher-a-tea-urn-a-juice-dispenser-an-air-duct-a-floor-drain).
@@ -221,6 +225,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A bridge wherever a road crosses a river
 
 `planRoadBridges` of `geometry/towns/road-bridges.js`: [its smallest example](geometry-towns-m-r.md#a-bridge-wherever-a-road-crosses-a-river).
+
+## A broken arm that swings, or a leg that gives halfway
+
+`hangFolds` of `motion/people/figure-folds.js`: [its smallest example](motion-people.md#a-broken-arm-that-swings-or-a-leg-that-gives-halfway).
 
 ## A broken column, or the drums of a fallen one
 
@@ -490,6 +498,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `machineState` of `motion/machines/machine-work.js`: [its smallest example](motion-machines.md#a-crane-a-gate-or-an-engine-that-works-by-itself).
 
+## A crate or a tray borne in both hands
+
+`borneShare` of `motion/people/prop-carry.js`: [its smallest example](motion-people.md#a-crate-or-a-tray-borne-in-both-hands).
+
 ## A crater in the ground, or a boulder that fell and burst
 
 `buildCraterBowl` of `geometry/towns/ruins-crater.js`: [its smallest example](geometry-towns-m-r.md#a-crater-in-the-ground-or-a-boulder-that-fell-and-burst).
@@ -602,6 +614,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hungLeaf` of `geometry/props/hung-doors.js`: [its smallest example](geometry-props-g-l.md#a-door-of-today-flush-panelled-or-glazed-one-leaf-or-two-with-its-case-handle-and-closer).
 
+## A door that opens as somebody walks through and falls shut behind him
+
+`createDoorSwing` of `motion/rooms/door-swing.js`: [its smallest example](motion-rooms.md#a-door-that-opens-as-somebody-walks-through-and-falls-shut-behind-him).
+
 ## A door that revolves, its drum and its wings, or a turnstile of bars
 
 `drumWalls` of `geometry/props/revolving-parts.js`: [its smallest example](geometry-props-m-r.md#a-door-that-revolves-its-drum-and-its-wings-or-a-turnstile-of-bars).
@@ -678,6 +694,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `headFn` of `geometry/people/head-shape.js`: [its smallest example](geometry-people-g-l.md#a-face-sculpted-from-its-features).
 
+## A face that smiles, fears, blinks and moves its lips as it speaks
+
+`createFigureHead` of `motion/people/figure-head.js`: [its smallest example](motion-people.md#a-face-that-smiles-fears-blinks-and-moves-its-lips-as-it-speaks).
+
 ## A face, a niche or a relief cut into living rock
 
 `carvedOutcrop` of `geometry/land/carved-outcrop.js`: [its smallest example](geometry-land-a-f.md#a-face-a-niche-or-a-relief-cut-into-living-rock).
@@ -685,6 +705,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A face, in any skin and of any cast
 
 `face` of `geometry/people/face-part.js`: [its smallest example](geometry-people-a-f.md#a-face-in-any-skin-and-of-any-cast).
+
+## A falling person who throws the arms out and tries to catch the balance
+
+`FALL_STARTS` of `motion/people/fall-acting.js`: [its smallest example](motion-people.md#a-falling-person-who-throws-the-arms-out-and-tries-to-catch-the-balance).
 
 ## A fang, a claw or a horn that is bent, stained at its root and pale at its point
 
@@ -982,6 +1006,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `coverHand` of `rendering/people/covered-hand.js`: [its smallest example](rendering-people.md#a-hand-drawn-out-of-blood-mud-paint-or-dough).
 
+## A hand laid on a shoulder, a handshake, a push that the other answers
+
+`createFigureContact` of `motion/people/figure-contact.js`: [its smallest example](motion-people.md#a-hand-laid-on-a-shoulder-a-handshake-a-push-that-the-other-answers).
+
 ## A hand that comes to a cup, a rail or a rope with the elbow where a person's goes
 
 `createArmReach` of `motion/bodies/arm-reach.js`: [its smallest example](motion-bodies.md#a-hand-that-comes-to-a-cup-a-rail-or-a-rope-with-the-elbow-where-a-persons-goes).
@@ -1173,6 +1201,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A hunting spider that walks on its eight legs
 
 `spiderBody` of `geometry/animals/spider-body.js`: [its smallest example](geometry-animals.md#a-hunting-spider-that-walks-on-its-eight-legs).
+
+## A jar, a wall or a cart that breaks into pieces that roll and come to rest
+
+`BrokenFall` of `motion/physics/broken-fall.js`: [its smallest example](motion-physics.md#a-jar-a-wall-or-a-cart-that-breaks-into-pieces-that-roll-and-come-to-rest).
 
 ## A kind of bird of my own
 
@@ -1426,6 +1458,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `ellipseAxis` of `math/land/mountain-ranges-shape.js`: [its smallest example](math-land.md#a-mountain-range-an-escarpment-or-hills-where-i-want-them-on-a-land).
 
+## A mouth that moves with the words of a line, though there is no sound
+
+`compileSpeechCadence` of `motion/people/speech-cadence.js`: [its smallest example](motion-people.md#a-mouth-that-moves-with-the-words-of-a-line-though-there-is-no-sound).
+
+## A movement of my own added to those people can do
+
+`createActTable` of `motion/people/act-table.js`: [its smallest example](motion-people.md#a-movement-of-my-own-added-to-those-people-can-do).
+
 ## A musician who plays a fiddle, a viol or a rebec under the chin
 
 `createFiddlePlaying` of `motion/people/fiddle-playing.js`: [its smallest example](motion-people.md#a-musician-who-plays-a-fiddle-a-viol-or-a-rebec-under-the-chin).
@@ -1549,6 +1589,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A person does one of the known acts by its name
 
 `actOf` of `motion/people/figure-acts.js`: [its smallest example](motion-people.md#a-person-does-one-of-the-known-acts-by-its-name).
+
+## A person who falls off a wall or is thrown, and lies as he landed
+
+`createFigureFall` of `motion/people/figure-fall.js`: [its smallest example](motion-people.md#a-person-who-falls-off-a-wall-or-is-thrown-and-lies-as-he-landed).
 
 ## A person who is not of the common build: long legs, broad shoulders, a short neck, a child's head
 
@@ -1758,9 +1802,25 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createRenderContext` of `rendering/gpu/context.js`: [its smallest example](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with).
 
+## A rider on foot who goes round the horse and not through it
+
+`horseByRider` of `motion/walking/figure-round-horse.js`: [its smallest example](motion-walking.md#a-rider-on-foot-who-goes-round-the-horse-and-not-through-it).
+
 ## A rider who gets down from the horse
 
 `createDismount` of `motion/people/dismount.js`: [its smallest example](motion-people.md#a-rider-who-gets-down-from-the-horse).
+
+## A rider who mounts and gets down from the horse
+
+`byTheStirrup` of `motion/people/figure-mount-up.js`: [its smallest example](motion-people.md#a-rider-who-mounts-and-gets-down-from-the-horse).
+
+## A rider who moves with the horse under him and leans into its turns
+
+`createFigureMount` of `motion/people/figure-mount.js`: [its smallest example](motion-people.md#a-rider-who-moves-with-the-horse-under-him-and-leans-into-its-turns).
+
+## A rider whose feet stay in the stirrups whatever the horse does
+
+`carryIrons` of `motion/people/figure-astride.js`: [its smallest example](motion-people.md#a-rider-whose-feet-stay-in-the-stirrups-whatever-the-horse-does).
 
 ## A ring of light over a table or a hall, or a wheel of candles
 
@@ -1889,6 +1949,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A sandstorm or a blizzard that comes over the horizon like a wall
 
 `createStormWall` of `rendering/sky/storm-wall.js`: [its smallest example](rendering-sky.md#a-sandstorm-or-a-blizzard-that-comes-over-the-horizon-like-a-wall).
+
+## A scaffold that collapses
+
+`createScaffoldFall` of `motion/physics/scaffold-fall.js`: [its smallest example](motion-physics.md#a-scaffold-that-collapses).
 
 ## A scarecrow or an effigy on its stake, or a field of bound figures seen from far off
 
@@ -2241,6 +2305,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A thing of my own set in a room, against its wall or in its way
 
 `startRoom` of `geometry/rooms/room-frame.js`: [its smallest example](geometry-rooms.md#a-thing-of-my-own-set-in-a-room-against-its-wall-or-in-its-way).
+
+## A thing set down on a table or taken from another's hand
+
+`createPropContact` of `motion/people/prop-contact.js`: [its smallest example](motion-people.md#a-thing-set-down-on-a-table-or-taken-from-anothers-hand).
 
 ## A thing set on a beast's head, by the head's own lengths
 
@@ -2634,6 +2702,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `openSatchel` of `geometry/props/satchel-part.js`: [its smallest example](geometry-props-s-z.md#an-open-bag-or-satchel-standing-on-the-ground-or-held-in-two-arms).
 
+## An open, a pointing or a spread hand
+
+`flatPose` of `motion/people/figure-fingers.js`: [its smallest example](motion-people.md#an-open-a-pointing-or-a-spread-hand).
+
 ## An optical table with lenses, mirrors and a beam on it, a microscope of today or of brass
 
 `holedSlab` of `geometry/props/optics-parts.js`: [its smallest example](geometry-props-m-r.md#an-optical-table-with-lenses-mirrors-and-a-beam-on-it-a-microscope-of-today-or-of-brass).
@@ -2926,6 +2998,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lidShare` of `geometry/people/person-eyes.js`: [its smallest example](geometry-people-m-r.md#eyes-that-blink-with-the-lid-drawn-over-the-ball).
 
+## Eyes that change colour as somebody grows angry
+
+`createIrisMoods` of `motion/people/iris-moods.js`: [its smallest example](motion-people.md#eyes-that-change-colour-as-somebody-grows-angry).
+
 ## Eyes, ears, teeth and claws of a wolf or a dog; one with a scarred eye
 
 `canineEyeLost` of `geometry/animals/canine-face.js`: [its smallest example](geometry-animals.md#eyes-ears-teeth-and-claws-of-a-wolf-or-a-dog-one-with-a-scarred-eye).
@@ -2977,6 +3053,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Fingers that close round a cup, a sword hilt or a book
 
 `heldAt` of `motion/people/hand-grasp.js`: [its smallest example](motion-people.md#fingers-that-close-round-a-cup-a-sword-hilt-or-a-book).
+
+## Fingers that close round a sword, a rope or a telephone
+
+`easeGrip` of `motion/people/figure-grip.js`: [its smallest example](motion-people.md#fingers-that-close-round-a-sword-a-rope-or-a-telephone).
 
 ## Fire on something that is carried, thrown or put down
 
@@ -3050,6 +3130,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createCampWear` of `rendering/land/camp-ground.js`: [its smallest example](rendering-land.md#ground-trodden-by-a-camp-burnt-by-a-siege-or-rutted-by-carts).
 
+## Groups in a crowd who talk in turns and look at who speaks
+
+`shareTalk` of `motion/people/crowd-talk.js`: [its smallest example](motion-people.md#groups-in-a-crowd-who-talk-in-turns-and-look-at-who-speaks).
+
 ## Hair or a beard on a head made of parts
 
 `hair` of `geometry/people/hair-part.js`: [its smallest example](geometry-people-g-l.md#hair-or-a-beard-on-a-head-made-of-parts).
@@ -3065,6 +3149,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Hands and people that find the table beside them, and keep out of it
 
 `furnitureTop` of `geometry/props/furniture-tops.js`: [its smallest example](geometry-props-a-f.md#hands-and-people-that-find-the-table-beside-them-and-keep-out-of-it).
+
+## Hands clasped before the belt or behind the back that touch and do not go into each other
+
+`outerHand` of `motion/people/hands-meet.js`: [its smallest example](motion-people.md#hands-clasped-before-the-belt-or-behind-the-back-that-touch-and-do-not-go-into-each-other).
 
 ## Hands of a stout or heavily dressed person that do not go through the clothes
 
@@ -3142,6 +3230,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `FIGURE_HEIGHT` of `geometry/bodies/figure-bones.js`: [its smallest example](geometry-bodies.md#how-tall-a-grown-person-stands-and-at-what-height-the-shoulders-and-hips-are).
 
+## How the hands, the knees and the head go when somebody gets up off the floor
+
+`GroundChange` of `motion/people/ground-change.js`: [its smallest example](motion-people.md#how-the-hands-the-knees-and-the-head-go-when-somebody-gets-up-off-the-floor).
+
 ## How thick an arm or a leg of a given build is, to fit a sleeve or a ring on it
 
 `armGirth` of `geometry/people/figure-limbs.js`: [its smallest example](geometry-people-a-f.md#how-thick-an-arm-or-a-leg-of-a-given-build-is-to-fit-a-sleeve-or-a-ring-on-it).
@@ -3153,6 +3245,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Hundreds of tents drawn in full only near the eye, and as light shapes past it
 
 `createInstanceWindow` of `rendering/batches/instance-window.js`: [its smallest example](rendering-batches.md#hundreds-of-tents-drawn-in-full-only-near-the-eye-and-as-light-shapes-past-it).
+
+## In which ways one person can hold, carry, lead or drag another
+
+`COUPLINGS` of `motion/people/figure-couplings.js`: [its smallest example](motion-people.md#in-which-ways-one-person-can-hold-carry-lead-or-drag-another).
 
 ## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
 
@@ -3169,6 +3265,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card
 
 `hookRail` of `geometry/props/cookware-parts.js`: [its smallest example](geometry-props-a-f.md#ladles-on-a-rail-knives-on-a-rack-a-chopping-board-a-pile-of-plates-a-rack-of-glasses-bottles-on-a-shelf-salt-and-napkins-a-price-card).
+
+## Lanterns, flags and nets that swing as the ship rolls
+
+`pendulumLag` of `motion/ships/ship-hanging.js`: [its smallest example](motion-ships.md#lanterns-flags-and-nets-that-swing-as-the-ship-rolls).
 
 ## Leaves on a tree or a shrub of my own, a dry palm frond on the ground
 
@@ -3294,6 +3394,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `cowledShade` of `geometry/props/cowled-shade.js`: [its smallest example](geometry-props-a-f.md#one-ghost-wraith-or-spirit-that-floats-before-somebody).
 
+## One hand that gives a thing to another
+
+`createContactTransition` of `motion/people/contact-transition.js`: [its smallest example](motion-people.md#one-hand-that-gives-a-thing-to-another).
+
 ## One heavy cloud that stands on a peak or an island
 
 `cloudBankPuffs` of `geometry/land/cloud-bank.js`: [its smallest example](geometry-land-a-f.md#one-heavy-cloud-that-stands-on-a-peak-or-an-island).
@@ -3362,9 +3466,21 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `blinkOf` of `motion/crowds/crowd-face.js`: [its smallest example](motion-crowds.md#people-of-a-crowd-who-blink-and-look-at-who-talks-to-them).
 
+## People of a crowd who shift their weight, fold their arms and laugh
+
+`habitAt` of `motion/people/crowd-idle.js`: [its smallest example](motion-people.md#people-of-a-crowd-who-shift-their-weight-fold-their-arms-and-laugh).
+
+## People of a scene who look at whoever speaks or strikes
+
+`createFigureGaze` of `motion/people/figure-gaze.js`: [its smallest example](motion-people.md#people-of-a-scene-who-look-at-whoever-speaks-or-strikes).
+
 ## People of a town who walk in twos and families and stop together to talk
 
 `gatherCompanions` of `motion/crowds/crowd-companions.js`: [its smallest example](motion-crowds.md#people-of-a-town-who-walk-in-twos-and-families-and-stop-together-to-talk).
+
+## People of a village who go along its roads, some with a load, and stop to talk
+
+`planRoadWalkers` of `motion/towns/road-walkers.js`: [its smallest example](motion-towns.md#people-of-a-village-who-go-along-its-roads-some-with-a-load-and-stop-to-talk).
 
 ## People of one crowd who differ in hair, hood or pelt without a body for each
 
@@ -3390,6 +3506,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `readTops` of `geometry/rooms/board-tops.js`: [its smallest example](geometry-rooms.md#people-who-keep-out-of-the-tables-and-counters-of-a-room-without-being-told-of-each).
 
+## People who notice a shout or a blow one after another and not all at once
+
+`createStageReactions` of `motion/people/stage-reactions.js`: [its smallest example](motion-people.md#people-who-notice-a-shout-or-a-blow-one-after-another-and-not-all-at-once).
+
 ## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
 `restPose` of `motion/people/pastimes.js`: [its smallest example](motion-people.md#people-who-read-write-eat-lie-on-the-grass-sit-cross-legged-lean-at-a-wall).
@@ -3405,6 +3525,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People who stand in knots and talk, turned to one another
 
 `gatherKnots` of `motion/crowds/crowd-gather.js`: [its smallest example](motion-crowds.md#people-who-stand-in-knots-and-talk-turned-to-one-another).
+
+## People who turn their feet as well when they listen for long
+
+`createBodyAttention` of `motion/people/body-attention.js`: [its smallest example](motion-people.md#people-who-turn-their-feet-as-well-when-they-listen-for-long).
 
 ## People who walk with a cup, an umbrella, a stick or a phone at the ear
 
@@ -3654,9 +3778,45 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `isFalling` of `motion/fights/struck-down.js`: [its smallest example](motion-fights.md#somebody-killed-by-a-blow-a-shot-or-a-fall-from-the-saddle-who-goes-down-the-right-way).
 
+## Somebody lying on a slope or beside a wall without sinking into it
+
+`fallSideWithRoom` of `motion/people/biped-lie-ground.js`: [its smallest example](motion-people.md#somebody-lying-on-a-slope-or-beside-a-wall-without-sinking-into-it).
+
+## Somebody who carries another on the back or the shoulder, or drags him
+
+`pointLimb` of `motion/people/figure-body-links.js`: [its smallest example](motion-people.md#somebody-who-carries-another-on-the-back-or-the-shoulder-or-drags-him).
+
+## Somebody who crawls over steps and rough ground on hands and knees
+
+`turnPalms` of `motion/people/figure-crawl.js`: [its smallest example](motion-people.md#somebody-who-crawls-over-steps-and-rough-ground-on-hands-and-knees).
+
+## Somebody who falls against a wall and slides down it
+
+`FallObstacles` of `motion/people/fall-obstacles.js`: [its smallest example](motion-people.md#somebody-who-falls-against-a-wall-and-slides-down-it).
+
+## Somebody who gets up from the ground by himself, or lies down on it
+
+`createFigureGroundChange` of `motion/people/figure-ground-change.js`: [its smallest example](motion-people.md#somebody-who-gets-up-from-the-ground-by-himself-or-lies-down-on-it).
+
+## Somebody who holds a cup level and sets it down on a table
+
+`cupShare` of `motion/people/cup-in-hand.js`: [its smallest example](motion-people.md#somebody-who-holds-a-cup-level-and-sets-it-down-on-a-table).
+
 ## Somebody who is left-handed, or a scar on the right side of a face
 
 `isRightHanded` of `geometry/people/handedness.js`: [its smallest example](geometry-people-g-l.md#somebody-who-is-left-handed-or-a-scar-on-the-right-side-of-a-face).
+
+## Somebody who nods now and then while another talks
+
+`nodAt` of `motion/people/listener-nod.js`: [its smallest example](motion-people.md#somebody-who-nods-now-and-then-while-another-talks).
+
+## Somebody who sits down or stands up as a body does, the trunk forward first
+
+`poseUnderWay` of `motion/people/posture-change.js`: [its smallest example](motion-people.md#somebody-who-sits-down-or-stands-up-as-a-body-does-the-trunk-forward-first).
+
+## Somebody who sits for long and shifts a little, or turns to who speaks
+
+`restingPostureDrift` of `motion/people/biped-posture.js`: [its smallest example](motion-people.md#somebody-who-sits-for-long-and-shifts-a-little-or-turns-to-who-speaks).
 
 ## Somebody who stands for a long time and does not look rooted to the ground
 
@@ -3665,6 +3825,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Somebody who stands or paces about a camp
 
 `inCamp` of `geometry/towns/camp-primitives.js`: [its smallest example](geometry-towns-a-f.md#somebody-who-stands-or-paces-about-a-camp).
+
+## Somebody who stands with the weight on one leg and then on the other
+
+`standingWeight` of `motion/people/standing-weight.js`: [its smallest example](motion-people.md#somebody-who-stands-with-the-weight-on-one-leg-and-then-on-the-other).
 
 ## Somebody who walks from place to place all day and waits at each
 
@@ -3805,6 +3969,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The bed of a dried sea, its old shorelines, salt pans and dunes
 
 `createDryBasin` of `geometry/land/land-dry-basin.js`: [its smallest example](geometry-land-g-l.md#the-bed-of-a-dried-sea-its-old-shorelines-salt-pans-and-dunes).
+
+## The bend a running herd takes to get from one place to another
+
+`bezier` of `motion/herds/herd-run-path.js`: [its smallest example](motion-herds.md#the-bend-a-running-herd-takes-to-get-from-one-place-to-another).
 
 ## The blade of a scythe or a sickle; the pegs on a scythe's shaft
 
@@ -4330,6 +4498,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `tips` of `motion/machines/part-moves.js`: [its smallest example](motion-machines.md#to-move-the-parts-of-a-machine-or-a-vehicle-that-i-draw-myself).
 
+## To read where the arms are at one moment of a gesture
+
+`momentParts` of `motion/people/figure-act-moments.js`: [its smallest example](motion-people.md#to-read-where-the-arms-are-at-one-moment-of-a-gesture).
+
 ## To see on the page the houses I have built with the house kit
 
 `createHouseKitMeshes` of `rendering/towns/house-kit-meshes.js`: [its smallest example](rendering-towns.md#to-see-on-the-page-the-houses-i-have-built-with-the-house-kit).
@@ -4369,6 +4541,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## To walk on a bank, a ramp or a ridge of heaped earth
 
 `fileRidgeDecks` of `geometry/land/earth-decks.js`: [its smallest example](geometry-land-a-f.md#to-walk-on-a-bank-a-ramp-or-a-ridge-of-heaped-earth).
+
+## To work out how one person falls, from the first stumble to lying still
+
+`PersonFall` of `motion/people/person-fall.js`: [its smallest example](motion-people.md#to-work-out-how-one-person-falls-from-the-first-stumble-to-lying-still).
 
 ## Tongs, a staff or a rope that reaches from one moving thing to another
 
@@ -4478,6 +4654,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createWaterRide` of `motion/ships/water-ride.js`: [its smallest example](motion-ships.md#whatever-floats-on-my-water-to-rise-with-its-waves-and-heel-in-its-gusts).
 
+## Where a cart's axles are and where its horses stand
+
+`vehicleReach` of `motion/vehicles/vehicle-reach.js`: [its smallest example](motion-vehicles.md#where-a-carts-axles-are-and-where-its-horses-stand).
+
 ## Where a horse's knee, eye, back or tail is, to put a rider or a rope there
 
 `horseLandmarks` of `geometry/animals/horse-landmarks.js`: [its smallest example](geometry-animals.md#where-a-horses-knee-eye-back-or-tail-is-to-put-a-rider-or-a-rope-there).
@@ -4498,6 +4678,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `saddleExit` of `motion/animals/saddle-exit.js`: [its smallest example](motion-animals.md#where-somebody-thrown-out-of-the-saddle-comes-down).
 
+## Where the head and the hands of somebody are in a pose, without drawing him
+
+`poseShapeAt` of `motion/people/pose-shapes.js`: [its smallest example](motion-people.md#where-the-head-and-the-hands-of-somebody-are-in-a-pose-without-drawing-him).
+
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
 `scatteredPlaces` of `geometry/ground/scattered-places.js`: [its smallest example](geometry-ground.md#where-to-stand-many-things-by-chance-or-in-rows-with-the-way-between-them-kept-free).
@@ -4506,13 +4690,25 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `seatStone` of `geometry/stones/stone-seat.js`: [its smallest example](geometry-stones.md#whether-a-loose-stone-can-lie-at-a-place-on-a-slope-and-how-deep-and-how-far-tilted).
 
+## Which angles bring somebody's hand to a point, with the palm turned as I say
+
+`handOf` of `motion/people/arm-to-place.js`: [its smallest example](motion-people.md#which-angles-bring-somebodys-hand-to-a-point-with-the-palm-turned-as-i-say).
+
 ## Which cattle there are: cows, buffaloes, goats, camels, reindeer and their like
 
 `cattleBuild` of `geometry/animals/cattle-breeds.js`: [its smallest example](geometry-animals.md#which-cattle-there-are-cows-buffaloes-goats-camels-reindeer-and-their-like).
 
+## Which hand and knee move next when somebody crawls
+
+`createCrawlContacts` of `motion/walking/crawl-contacts.js`: [its smallest example](motion-walking.md#which-hand-and-knee-move-next-when-somebody-crawls).
+
 ## Which kind of body a creature's name stands for
 
 `familyOf` of `geometry/animals/creature-names.js`: [its smallest example](geometry-animals.md#which-kind-of-body-a-creatures-name-stands-for).
+
+## Which numbers of a gesture are the arms, the head and the feet
+
+`LA` of `motion/people/gesture-parts.js`: [its smallest example](motion-people.md#which-numbers-of-a-gesture-are-the-arms-the-head-and-the-feet).
 
 ## Windows of a house that are not all alike: some shuttered, some lit, some boarded up
 

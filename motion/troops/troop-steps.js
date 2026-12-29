@@ -3,7 +3,12 @@
  * each body really went, so that whoever is pushed aside, gives ground or runs to catch up steps that way and as far, and no
  * foot that bears slides over the ground.
  *
+ * ```js
+ * const isMoving = treadTroop([], dt); // each frame, after they were moved
+ * ```
+ *
  * @level place
+ * @need marching feet that go as far as the soldier was really moved
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

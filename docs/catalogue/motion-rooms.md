@@ -8,6 +8,20 @@ title: motion/rooms
 
 Every module of `motion/rooms/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A door that opens as somebody walks through and falls shut behind him
+
+`createDoorSwing` of `motion/rooms/door-swing.js` ([Parts](part.md)). How a door swings for whoever comes to it: a leaf on its hinge, pushed ahead of a body that walks through (or drawn open before it, where the leaf can only come towards it), held while anyone is in its way, and falling to behind them. The leaf is never where a body is. Pure: no meshes, no world; it is told who is near and says how far the leaf stands open.
+
+```js
+import { createDoorSwing } from 'roamwright/motion/rooms/door-swing.js';
+
+const door = createDoorSwing({ x: 9.5, y: 0, z: 0, ux: 1, uz: 0, nx: 0, nz: 1, width: 1, height: 2 });
+door.step(dt, [{ x: 10, y: 0, z: -0.8, vx: 0, vz: 1.2, radius: 0.3 }]); // each frame, with whoever is near
+const { angle } = door;
+```
+
+**Gives back:** `angle` is how far the leaf stands open now; `by` who it opens for, `side` the way it goes for them (1 or -1). `step` moves it and answers whether it moved. `hold(angle)` keeps it open for a script, `hold(null)` lets it go. `settle` puts it back as it was built, at once. `crosses` says whether a straight step from one point to another goes through the leaf, `bars` whether a circle at a point touches it where it stands.
+
 ## A door that revolves, pushed by whoever walks through it or driven by a motor, or a turnstile
 
 `createDoorRevolving` of `motion/rooms/door-revolving.js` ([Parts](part.md)). How a door of wings about a shaft turns for whoever goes through it: pushed on by the one who walks in it, or driven slowly as somebody comes, never into the back of anyone, and left to run down until its wings close both its mouths again. It is asked and answers as a leaf on a hinge does (`door-swing.js`), so whatever hangs the one can hang the other. Pure: no meshes, no world.
@@ -53,6 +67,22 @@ door.reset(); // shut at once, for a scene that starts again
 ```
 
 **Gives back:** `open` says how far it is to stand open from then on, 0 to 1; `tick` moves it and answers whether it moved; `reset` shuts it at once.
+
+## A file of people led through a tunnel, one behind the other
+
+`createPassageTravel` of `motion/rooms/passage-travel.js` ([Groups and places](place.md)). Swept, seekable movement through connected cuts.
+
+```js
+import { createPassageTravel } from 'roamwright/motion/rooms/passage-travel.js';
+
+const trip = createPassageTravel(route, [{ actor, from: 3 }], [{ upright: false, seconds: 2 }, { advance: 2, seconds: 3 }], { upright: true });
+trip.seek(3.5); // at any second, forward or back
+```
+
+**Made of:**
+
+- `motion/rooms/passage-plants.js`: Fits each loaded patch once per plant.
+- `motion/rooms/passage-rise.js`: Roll from knees to soles over the last two planted toes.
 
 ## A lift called by whoever comes to it, on a phone as with keys, and told its storey by a look at the button
 
@@ -129,6 +159,16 @@ const { list, count } = bodies(dt); // each frame, for the doors that swing
 
 **Gives back:** The bodies in the space now, in a list kept from frame to frame.
 
+## People who wait in line before a narrow stair or a gate
+
+`createPassageQueue` of `motion/rooms/passage-queue.js` ([Groups and places](place.md)). Single-file movement through a narrow passage, in metres along its floor.
+
+```js
+import { createPassageQueue } from 'roamwright/motion/rooms/passage-queue.js';
+
+const queue = createPassageQueue({ count: 6, start: 0, end: 20, barrier: 8 });
+```
+
 ## Somebody who crawls or walks through a tunnel, his hands on its floor
 
 `createPassageSurface` of `motion/rooms/passage-route.js` ([Groups and places](place.md)). Contacts and routes over cuts made with buildPassage.
@@ -143,11 +183,3 @@ const way = createPassageRoute([createPassageSurface(cut)]);
 ```
 
 **Gives back:** The passage's line, and the heights of its floor and its roof.
-
-## Public, without an example yet
-
-- `motion/rooms/door-swing.js`: How a door swings for whoever comes to it: a leaf on its hinge, pushed ahead of a body that walks through (or drawn open before it, where the leaf can only come towards it), held while anyone is in its way, and falling to behind them.
-- `motion/rooms/passage-queue.js`: Single-file movement through a narrow passage, in metres along its floor.
-- `motion/rooms/passage-travel.js`: Swept, seekable movement through connected cuts.
-  - `motion/rooms/passage-plants.js`: Fits each loaded patch once per plant.
-  - `motion/rooms/passage-rise.js`: Roll from knees to soles over the last two planted toes.

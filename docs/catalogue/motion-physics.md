@@ -8,6 +8,65 @@ title: motion/physics
 
 Every module of `motion/physics/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A barrel that rolls down to where I want it
+
+`createPropRoll` of `motion/physics/prop-roll.js` ([Matter and motion](matter.md)). Rolls a barrel or a wheel along the ground, turning as far as it goes.
+
+```js
+import * as THREE from 'three';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createPropRoll } from 'roamwright/motion/physics/prop-roll.js';
+
+const barrel = new THREE.Object3D();
+const roll = createPropRoll(barrel, { x: 4, z: 0, radius: 0.35, seconds: 3, groundAt });
+```
+
+**Gives back:** Advances the roll and returns whether it has settled.
+
+## A jar, a wall or a cart that breaks into pieces that roll and come to rest
+
+`BrokenFall` of `motion/physics/broken-fall.js` ([Parts](part.md)). What broken things do once nothing holds them: every piece, a box of its own weight, flies, tumbles, strikes the ground with its corners, slides and comes to rest, and what lies already bears what comes after it, so that they heap. By numbers alone (rendering/props/breaking-thing.js draws them), by fixed slices of time: one fall is the same each time it is played.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { BrokenFall } from 'roamwright/motion/physics/broken-fall.js';
+
+const pieces = new BrokenFall(20);
+pieces.begin({ x: 0, z: 0, reach: 5, ground: groundAt });
+pieces.add({ at: [0, 1.2, 0], half: [0.05, 0.03, 0.04], turn: [0, 0, 0, 1] }); // a shard, let go
+const isMoving = pieces.step(dt); // each frame
+```
+
+**Made of:**
+
+- `motion/physics/fallen-heap.js`: What broken things come to lie on: the ground, and the heap of those that fell before them.
+
+## A scaffold that collapses
+
+`createScaffoldFall` of `motion/physics/scaffold-fall.js` ([Parts](part.md)). A scaffold that comes down: a platform on its legs that goes over its ladder's foot.
+
+```js
+import { createScaffoldFall } from 'roamwright/motion/physics/scaffold-fall.js';
+
+const fall = createScaffoldFall(1.35);
+const lean = fall.at(0.8); // radians, so long after it began
+```
+
+**Gives back:** `at`: its tilt, radians, so long after it is let go; `strikes`: when it meets the ground, seconds; `speed`: metres a second its deck has then; `seconds`: when it lies still.
+
+## A statue, a tower or a gate that tips over
+
+`createTopple` of `motion/physics/topple.js` ([Matter and motion](matter.md)). A standing thing that goes over about its foot by its own weight: a gate off its hinges, a statue, a tower, a scaffold. It hardly moves at first, gathers speed as it leans, and strikes at the speed its height gives it: nobody says how long that takes. No Three.js; metres, seconds and radians.
+
+```js
+import { createTopple } from 'roamwright/motion/physics/topple.js';
+
+const statue = createTopple({ height: 4 });
+const lean = statue.at(1.5);
+```
+
+**Gives back:** `at`: its lean at a time after it is let go; `strikes`: when it first meets the ground, seconds; `speed`: metres a second its top has then; `seconds`: when it lies still.
+
 ## A thing or a person adrift in a spaceship
 
 `driftState` of `motion/physics/drift-path.js` ([Matter and motion](matter.md)). How a body moves where nothing has weight. `createDriftPath` carries it along a path the only way it can go: straight on at one pace and one slow turn from push to push, its heading and speed changing only where something touches it. `createRailCrawl` takes it along a pair of rails hand over hand: a hand holds one place on its rail while the body is drawn past it, then lets go and reaches ahead, and the pull shows in the body's pace. Both are drivers for `createWeightless`. Plain numbers, no Three.js.
@@ -79,11 +138,3 @@ import { createImpactPath } from 'roamwright/motion/physics/sky-impact.js';
 const path = createImpactPath({ origin: [100, 100, -200], contact: [0, 0, 0], impact: 6 });
 const { x, y, z } = path.positionAt(5, {}); // a second before it strikes
 ```
-
-## Public, without an example yet
-
-- `motion/physics/broken-fall.js`: What broken things do once nothing holds them: every piece, a box of its own weight, flies, tumbles, strikes the ground with its corners, slides and comes to rest, and what lies already bears what comes after it, so that they heap.
-  - `motion/physics/fallen-heap.js`: What broken things come to lie on: the ground, and the heap of those that fell before them.
-- `motion/physics/prop-roll.js`: Rolls a barrel or a wheel along the ground, turning as far as it goes.
-- `motion/physics/scaffold-fall.js`: A scaffold that comes down: a platform on its legs that goes over its ladder's foot.
-- `motion/physics/topple.js`: A standing thing that goes over about its foot by its own weight: a gate off its hinges, a statue, a tower, a scaffold.

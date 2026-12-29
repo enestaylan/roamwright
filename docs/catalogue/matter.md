@@ -14,6 +14,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `SHAPES` of `geometry/animals/animal-shapes.js`: [its smallest example](geometry-animals.md#a-ball-a-cone-or-a-rod-for-an-eye-a-hoof-or-a-horn-of-a-beast-i-build).
 
+## A barrel that rolls down to where I want it
+
+`createPropRoll` of `motion/physics/prop-roll.js`: [its smallest example](motion-physics.md#a-barrel-that-rolls-down-to-where-i-want-it).
+
 ## A beast's coat with white socks, a dark back and patches, at any spot of it
 
 `paintCoat` of `geometry/animals/coat-paint.js`: [its smallest example](geometry-animals.md#a-beasts-coat-with-white-socks-a-dark-back-and-patches-at-any-spot-of-it).
@@ -114,9 +118,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `clothTag` of `geometry/cloth/cloth-tags.js`: [its smallest example](geometry-cloth.md#a-flag-a-curtain-or-a-tents-cloth-of-my-own-that-the-wind-moves).
 
+## A flying camera or a bird that does not go through towers and mountains
+
+`createKeepOut` of `motion/solids/keep-out.js`: [its smallest example](motion-solids.md#a-flying-camera-or-a-bird-that-does-not-go-through-towers-and-mountains).
+
 ## A flying visitor who rises in time before a cliff
 
 `createReliefField` of `motion/solids/flight-relief.js`: [its smallest example](motion-solids.md#a-flying-visitor-who-rises-in-time-before-a-cliff).
+
+## A foot that stays on its spot and turns only as it is lifted
+
+`footNow` of `motion/walking/biped-foot-path.js`: [its smallest example](motion-walking.md#a-foot-that-stays-on-its-spot-and-turns-only-as-it-is-lifted).
 
 ## A footpath that is level across and climbs evenly
 
@@ -173,6 +185,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
 `easedKerb` of `geometry/ground/eased-kerb.js`: [its smallest example](geometry-ground.md#a-kerb-a-beds-edge-or-a-paths-border-that-runs-round-its-corners-as-stones-are-laid).
+
+## A knee bent so that the foot stands on the step
+
+`bentLegLength` of `motion/walking/biped-leg.js`: [its smallest example](motion-walking.md#a-knee-bent-so-that-the-foot-stands-on-the-step).
 
 ## A knee or an elbow that bends so that the foot or hand reaches a point
 
@@ -358,6 +374,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `spacedCurve` of `math/plane/curve.js`: [its smallest example](math-plane.md#a-smooth-road-river-or-wall-through-a-few-points).
 
+## A smooth way through places at given moments, that never overshoots
+
+`follow` of `motion/people/ground-paths.js`: [its smallest example](motion-people.md#a-smooth-way-through-places-at-given-moments-that-never-overshoots).
+
+## A statue, a tower or a gate that tips over
+
+`createTopple` of `motion/physics/topple.js`: [its smallest example](motion-physics.md#a-statue-a-tower-or-a-gate-that-tips-over).
+
 ## A step that leaves the ground and comes down without a jolt
 
 `footOnward` of `motion/bodies/foot-swing.js`: [its smallest example](motion-bodies.md#a-step-that-leaves-the-ground-and-comes-down-without-a-jolt).
@@ -421,6 +445,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A wall, a road or a row of boats that follows a shore
 
 `shoreLine` of `geometry/ground/shore-line.js`: [its smallest example](geometry-ground.md#a-wall-a-road-or-a-row-of-boats-that-follows-a-shore).
+
+## A way on foot round the stalls and wells of a square
+
+`createWalkGrid` of `motion/solids/walk-grid.js`: [its smallest example](motion-solids.md#a-way-on-foot-round-the-stalls-and-wells-of-a-square).
 
 ## A way round what lies between two places
 
@@ -582,6 +610,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createNoise` of `math/numbers/noise.js`: [its smallest example](math-numbers.md#hills-stains-and-patterns-that-are-the-same-on-every-visit).
 
+## How a person's hip, knee and ankle bend through a step
+
+`gaitSpeed` of `motion/walking/human-gait.js`: [its smallest example](motion-walking.md#how-a-persons-hip-knee-and-ankle-bend-through-a-step).
+
 ## How a vehicle lies on its way, on slopes and round bends
 
 `layOnWay` of `motion/vehicles/vehicle-rolling.js`: [its smallest example](motion-vehicles.md#how-a-vehicle-lies-on-its-way-on-slopes-and-round-bends).
@@ -606,6 +638,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `crowdLevel` of `rendering/people/crowd-levels.js`: [its smallest example](rendering-people.md#how-finely-somebody-is-drawn-at-a-distance-as-a-crowd-does-it).
 
+## How high and how fast the waves of a lake run in the wind
+
+`waterWarp` of `motion/weather/wind-waves.js`: [its smallest example](motion-weather.md#how-high-and-how-fast-the-waves-of-a-lake-run-in-the-wind).
+
 ## How high somebody stands on a bridge, a ramp or a heaped bank
 
 `rowsTop` of `math/land/row-height.js`: [its smallest example](math-land.md#how-high-somebody-stands-on-a-bridge-a-ramp-or-a-heaped-bank).
@@ -622,6 +658,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createGpuTiming` of `runtime/frames/gpu-timing.js`: [its smallest example](runtime-frames.md#how-long-the-graphics-card-works-on-a-frame).
 
+## How long the step of somebody of a crowd is at a speed
+
+`crowdStride` of `motion/walking/crowd-stride.js`: [its smallest example](motion-walking.md#how-long-the-step-of-somebody-of-a-crowd-is-at-a-speed).
+
 ## How slowly a ship of a given length and weight rolls and pitches
 
 `hullDimensions` of `motion/ships/hull-hydrostatics.js`: [its smallest example](motion-ships.md#how-slowly-a-ship-of-a-given-length-and-weight-rolls-and-pitches).
@@ -629,6 +669,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## How wide a river's valley is and how steep its banks, to change them for my land
 
 `LAND_WATERS_SHAPE` of `geometry/land/land-waters-shape.js`: [its smallest example](geometry-land-g-l.md#how-wide-a-rivers-valley-is-and-how-steep-its-banks-to-change-them-for-my-land).
+
+## In which ways a person can get up, from the back or the front
+
+`GROUND_WAYS` of `motion/people/ground-ways.js`: [its smallest example](motion-people.md#in-which-ways-a-person-can-get-up-from-the-back-or-the-front).
 
 ## Labels for goods, tins, jars and boxes, without a picture file
 
@@ -858,6 +902,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createBlownOff` of `rendering/effects/blown-off.js`: [its smallest example](rendering-effects.md#smoke-dust-or-a-swarm-that-the-wind-carries-off-at-once).
 
+## Somebody who marches, limps, shuffles or walks stately
+
+`createGait` of `motion/walking/gait-styles.js`: [its smallest example](motion-walking.md#somebody-who-marches-limps-shuffles-or-walks-stately).
+
 ## Somebody who stands at rest and yet is never quite still
 
 `wander` of `motion/bodies/wander.js`: [its smallest example](motion-bodies.md#somebody-who-stands-at-rest-and-yet-is-never-quite-still).
@@ -938,6 +986,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `gradeWays` of `geometry/ground/graded-ways.js`: [its smallest example](geometry-ground.md#the-heights-of-paths-between-counted-flights-of-steps).
 
+## The hips and feet at any share of a stride, for people in number
+
+`bipedCycleStride` of `motion/walking/biped-cycle.js`: [its smallest example](motion-walking.md#the-hips-and-feet-at-any-share-of-a-stride-for-people-in-number).
+
 ## The hole a great blow has left in the ground
 
 `craterDip` of `geometry/land/crater-profile.js`: [its smallest example](geometry-land-a-f.md#the-hole-a-great-blow-has-left-in-the-ground).
@@ -961,6 +1013,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The layers of a rock, thick and thin, hard and soft
 
 `createBedProfile` of `geometry/land/strata-beds.js`: [its smallest example](geometry-land-s-z.md#the-layers-of-a-rock-thick-and-thin-hard-and-soft).
+
+## The length and height of a person's steps, walking and running
+
+`FIGURE_STRIDE` of `motion/walking/figure-stride.js`: [its smallest example](motion-walking.md#the-length-and-height-of-a-persons-steps-walking-and-running).
 
 ## The light of a low sun and the weather on a ground of my own
 
@@ -1106,6 +1162,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `buildSightBvh` of `math/light/sight-bvh.js`: [its smallest example](math-light.md#to-know-quickly-whether-a-heavy-mesh-stands-between-the-eye-and-a-thing).
 
+## To know that the visitor has stopped, before heavy work is done
+
+`createViewerRest` of `motion/visitor/viewer-rest.js`: [its smallest example](motion-visitor.md#to-know-that-the-visitor-has-stopped-before-heavy-work-is-done).
+
 ## To know where a line of sight meets a body, a box or a triangle
 
 `createSightRay` of `math/light/sight-rays.js`: [its smallest example](math-light.md#to-know-where-a-line-of-sight-meets-a-body-a-box-or-a-triangle).
@@ -1186,6 +1246,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `faceMarks` of `geometry/people/face-marks.js`: [its smallest example](geometry-people-a-f.md#war-paint-a-tattoo-or-a-scar-across-a-face).
 
+## Washing, awnings and flags that move in one wind
+
+`CLOTH_WIND_GLSL` of `motion/weather/cloth-wind.js`: [its smallest example](motion-weather.md#washing-awnings-and-flags-that-move-in-one-wind).
+
 ## What a car's paint, glass, lamps and tyres are told apart by
 
 `VehicleMesh` of `geometry/vehicles/vehicle-mesh.js`: [its smallest example](geometry-vehicles.md#what-a-cars-paint-glass-lamps-and-tyres-are-told-apart-by).
@@ -1198,6 +1262,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `BICYCLE_AT` of `geometry/vehicles/rider-on-bicycle.js`: [its smallest example](geometry-vehicles.md#where-the-feet-the-hands-and-the-seat-of-a-cyclist-belong).
 
+## Where the visitor will be in a second, to have the ground ready
+
+`createGroundLookahead` of `motion/visitor/ground-lookahead.js`: [its smallest example](motion-visitor.md#where-the-visitor-will-be-in-a-second-to-have-the-ground-ready).
+
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
 `createOutlineField` of `math/plane/outline-field.js`: [its smallest example](math-plane.md#whether-a-place-lies-in-any-of-a-towns-houses-blocks-or-squares-asked-thousands-of-times).
@@ -1206,6 +1274,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createPlaneFinder` of `geometry/meshes/one-plane.js`: [its smallest example](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane).
 
+## Whether somebody stands in the way of a walker
+
+`isStationaryObstacle` of `motion/walking/walk-sums.js`: [its smallest example](motion-walking.md#whether-somebody-stands-in-the-way-of-a-walker).
+
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js`: [its smallest example](runtime-device.md#whether-the-page-is-on-a-phone-asked-once).
@@ -1213,6 +1285,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 
 `tileLeaves` of `geometry/plants/leaf-tiles.js`: [its smallest example](geometry-plants.md#which-leaves-the-engine-can-hang-on-a-tree-broad-round-narrow-needles).
+
+## Which parts of a floor somebody can get to on foot
+
+`floodFloor` of `motion/solids/floor-flood.js`: [its smallest example](motion-solids.md#which-parts-of-a-floor-somebody-can-get-to-on-foot).
 
 ## White water on a reef or a bar seen from the shore
 

@@ -90,6 +90,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `plantCopse` of `geometry/plants/plant-clumps.js`: [its smallest example](geometry-plants.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water).
 
+## A cow that goes from grazing to walking to lying down with no jump between
+
+`herdStep` of `motion/herds/herd-step.js`: [its smallest example](motion-herds.md#a-cow-that-goes-from-grazing-to-walking-to-lying-down-with-no-jump-between).
+
 ## A crowd of today's people, in the clothes of their city
 
 `paintStreetPeople` of `rendering/towns/street-people.js`: [its smallest example](rendering-towns.md#a-crowd-of-todays-people-in-the-clothes-of-their-city).
@@ -153,6 +157,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A field half ploughed, with its furrows, clods and wet ground
 
 `createWorkedField` of `geometry/towns/worked-field.js`: [its smallest example](geometry-towns-s-z.md#a-field-half-ploughed-with-its-furrows-clods-and-wet-ground).
+
+## A file of people led through a tunnel, one behind the other
+
+`createPassageTravel` of `motion/rooms/passage-travel.js`: [its smallest example](motion-rooms.md#a-file-of-people-led-through-a-tunnel-one-behind-the-other).
 
 ## A fire under a pot by a shore or a camp, a brazier at a gate, with its flames, smoke and light
 
@@ -370,6 +378,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `openMapPlace` of `geometry/maps/map-place.js`: [its smallest example](geometry-maps.md#a-real-place-from-its-map-heights-shores-streets-house-plans).
 
+## A rider's horse that changes from trot to gallop in the middle of a stride
+
+`paceStep` of `motion/herds/pace-step.js`: [its smallest example](motion-herds.md#a-riders-horse-that-changes-from-trot-to-gallop-in-the-middle-of-a-stride).
+
 ## A ring of standing stones, or a stone door into a mound
 
 `buildStandingStones` of `geometry/towns/standing-stones.js`: [its smallest example](geometry-towns-s-z.md#a-ring-of-standing-stones-or-a-stone-door-into-a-mound).
@@ -570,6 +582,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCompanyFlight` of `motion/animals/company-flight.js`: [its smallest example](motion-animals.md#a-troop-of-flying-riders-on-a-set-way-with-the-camera-beside-them).
 
+## A troop told by a film to march, fight, fall or cheer
+
+`applyTroopCue` of `motion/troops/troop-cues.js`: [its smallest example](motion-troops.md#a-troop-told-by-a-film-to-march-fight-fall-or-cheer).
+
 ## A valley, an island or a land of your own height function, with its roads
 
 `createWorldLand` of `rendering/world/world-land.js`: [its smallest example](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads).
@@ -653,6 +669,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## An arena with its rows of stone seats and gates
 
 `buildAmphitheatre` of `geometry/towns/amphitheatre.js`: [its smallest example](geometry-towns-a-f.md#an-arena-with-its-rows-of-stone-seats-and-gates).
+
+## An army of several troops, and how many riders and wagons it has
+
+`musterHost` of `motion/troops/host-muster.js`: [its smallest example](motion-troops.md#an-army-of-several-troops-and-how-many-riders-and-wagons-it-has).
 
 ## An army or a herd of great beasts, hundreds of them
 
@@ -1022,6 +1042,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createVehicleFleet` of `rendering/vehicles/vehicle-fleet.js`: [its smallest example](rendering-vehicles.md#many-vehicles-drawn-at-once-plainer-the-farther-they-are).
 
+## Marching feet that go as far as the soldier was really moved
+
+`treadTroop` of `motion/troops/troop-steps.js`: [its smallest example](motion-troops.md#marching-feet-that-go-as-far-as-the-soldier-was-really-moved).
+
 ## Market stalls that are covered at night and opened in the morning
 
 `createMarketHours` of `rendering/props/market-hours.js`: [its smallest example](rendering-props.md#market-stalls-that-are-covered-at-night-and-opened-in-the-morning).
@@ -1102,9 +1126,17 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `peopleNear` of `rendering/people/crowd-minding.js`: [its smallest example](rendering-people.md#people-of-a-crowd-who-make-way-for-one-another-and-look-up-as-one-passes).
 
+## People of a town who keep to the pavement and wait at the kerb
+
+`createStreetWalkers` of `motion/towns/street-walkers.js`: [its smallest example](motion-towns.md#people-of-a-town-who-keep-to-the-pavement-and-wait-at-the-kerb).
+
 ## People on foot in lanes without cars, over a square, before a sight, over the crossings of a real map
 
 `createOpenWalkers` of `motion/towns/open-walkers.js`: [its smallest example](motion-towns.md#people-on-foot-in-lanes-without-cars-over-a-square-before-a-sight-over-the-crossings-of-a-real-map).
+
+## People on the bicycles of a street
+
+`createStreetRiders` of `motion/towns/street-riders.js`: [its smallest example](motion-towns.md#people-on-the-bicycles-of-a-street).
 
 ## People to walk along the pavements of a real map and to cross where it says so
 
@@ -1125,6 +1157,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## People who run from an explosion, or crowd round a fight
 
 `createCrowdAlarms` of `motion/crowds/crowd-alarms.js`: [its smallest example](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight).
+
+## People who wait in line before a narrow stair or a gate
+
+`createPassageQueue` of `motion/rooms/passage-queue.js`: [its smallest example](motion-rooms.md#people-who-wait-in-line-before-a-narrow-stair-or-a-gate).
+
+## People who walk their dogs
+
+`createDogsOnLeads` of `motion/towns/dogs-on-leads.js`: [its smallest example](motion-towns.md#people-who-walk-their-dogs).
 
 ## People, souls or spirits shut up in a jewel, a sphere, a bubble or a phial
 
@@ -1237,6 +1277,18 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Soldiers in a camp who sit at the fires and walk between the tents
 
 `createCampGrid` of `motion/crowds/crowd-camp.js`: [its smallest example](motion-crowds.md#soldiers-in-a-camp-who-sit-at-the-fires-and-walk-between-the-tents).
+
+## Soldiers in ranks and files that are not a chessboard
+
+`formationSlot` of `motion/troops/formation.js`: [its smallest example](motion-troops.md#soldiers-in-ranks-and-files-that-are-not-a-chessboard).
+
+## Soldiers on a wall's walk, or bodies in a heap
+
+`troopMemberLift` of `motion/troops/troop-lift.js`: [its smallest example](motion-troops.md#soldiers-on-a-walls-walk-or-bodies-in-a-heap).
+
+## Soldiers who do not stand in one another on the march or in a melee
+
+`createTroopSpacing` of `motion/troops/troop-spacing.js`: [its smallest example](motion-troops.md#soldiers-who-do-not-stand-in-one-another-on-the-march-or-in-a-melee).
 
 ## Somebody who crawls or walks through a tunnel, his hands on its floor
 
@@ -1502,6 +1554,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `holdsSort` of `motion/troops/troop-find.js`: [its smallest example](motion-troops.md#to-find-the-soldiers-or-the-horses-of-one-sort-among-a-scenes-troops).
 
+## To fly among the houses of a town without going through them
+
+`createTownSolid` of `motion/solids/town-solid.js`: [its smallest example](motion-solids.md#to-fly-among-the-houses-of-a-town-without-going-through-them).
+
 ## To know where a worker has built the market stalls, to cover them at night
 
 `createStallNotes` of `runtime/towns/stall-notes.js`: [its smallest example](runtime-towns.md#to-know-where-a-worker-has-built-the-market-stalls-to-cover-them-at-night).
@@ -1521,6 +1577,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Townspeople who live in their houses and go about by the hour, a market, a fountain, a call to prayer
 
 `quarterDay` of `motion/towns/quarter-day.js`: [its smallest example](motion-towns.md#townspeople-who-live-in-their-houses-and-go-about-by-the-hour-a-market-a-fountain-a-call-to-prayer).
+
+## Traffic lights that change in turn, and when people may cross
+
+`createSignals` of `motion/towns/signal-phases.js`: [its smallest example](motion-towns.md#traffic-lights-that-change-in-turn-and-when-people-may-cross).
 
 ## Trees on the open ground of a map that knows only houses and streets
 
@@ -1545,6 +1605,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 
 `createWorldGarden` of `rendering/world/world-garden.js`: [its smallest example](rendering-world.md#vines-vegetables-and-bushes-that-the-parts-of-a-town-plant-drawn-in-a-world).
+
+## Volleys of arrows between two hosts
+
+`createVolleyState` of `motion/troops/troop-volleys.js`: [its smallest example](motion-troops.md#volleys-of-arrows-between-two-hosts).
 
 ## Walled fields with cattle and sheep round a town
 

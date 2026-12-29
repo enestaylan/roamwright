@@ -3,7 +3,13 @@
  * a gap, cross, stop before a shop or over a telephone, sit on the benches and stand and talk. It moves the figures of an ordinary crowd
  * (`rendering/people/crowd-system.js`) as their keeper; the crowd draws them, and lets them step round one another.
  *
+ * ```js
+ * const plan = planStreets({ lines: [{ kind: 'avenue', points: [[-80, 0], [80, 0]] }, { kind: 'street', points: [[0, -60], [0, 60]] }] });
+ * const walkers = createStreetWalkers({ plan, heightAt: groundAt, signals: createSignals(plan), count: 20 });
+ * ```
+ *
  * @level place
+ * @need people of a town who keep to the pavement and wait at the kerb
  * @module
  */
 

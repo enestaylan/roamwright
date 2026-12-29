@@ -52,6 +52,16 @@ console.log(cabin.ground(1, 1, 5)); // 3.2
 
 **Gives back:** For `spaces.addOverhead` and `spaces.solids.add`.
 
+## A flying camera or a bird that does not go through towers and mountains
+
+`createKeepOut` of `motion/solids/keep-out.js` ([Matter and motion](matter.md)). Keeps what moves out of solids: a mountain, a tower, a floating mass that drifts and turns. A move is swept along its whole way, so that no speed jumps through a face, and goes on along the face it meets. Among buildings (`motion/solids/solid-shell.js`) a slow body comes as near as its own breadth, and so through a door; a fast one keeps further off.
+
+```js
+import { createKeepOut } from 'roamwright/motion/solids/keep-out.js';
+
+const solids = createKeepOut();
+```
+
 ## A flying visitor who rises in time before a cliff
 
 `createReliefField` of `motion/solids/flight-relief.js` ([Matter and motion](matter.md)). The highest ground within a reach of any point of a land's height grid, as a coarse field of maxima. A flyable space hands it to the flyer as `flight.relief` (`resolveFlightCeiling` in `motion/solids/spaces.js`), so down in a gorge the flight ceiling clears the gorge's walls and the place can be seen whole, while over open country far from high ground the ceiling stays where it was. Pure and worker-safe: plain arithmetic over typed arrays.
@@ -93,6 +103,16 @@ ground.at(101, 0, Infinity); // 2.3
 ```
 
 **Gives back:** `at(x, z, ceiling)`, the height of its ground under a ceiling, or -Infinity; `wallBetween(x, z, toX, toZ, feet)`; and `point([x, z])`, a place of its own in the world.
+
+## A way on foot round the stalls and wells of a square
+
+`createWalkGrid` of `motion/solids/walk-grid.js` ([Matter and motion](matter.md)). Finds ways round what stands in a place, on a grid of cells one can walk on: for crowds that go to a gate, a well, a door.
+
+```js
+import { createWalkGrid } from 'roamwright/motion/solids/walk-grid.js';
+
+const grid = createWalkGrid({ x: 0, z: 0, cells: 80, discs: [{ x: 4, z: 0, r: 2 }] });
+```
 
 ## A whole town that hides what is behind it and that no flyer goes through
 
@@ -225,6 +245,18 @@ const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40
 heightAt(1, -2); // 3
 ```
 
+## To fly among the houses of a town without going through them
+
+`createTownSolid` of `motion/solids/town-solid.js` ([Groups and places](place.md)). The houses of a town as solids for whoever flies among them, from the parts the town is drawn of from afar (a wall, a roof, a dome: `createTowns`). Only the squares about the flier are made into faces, as they come near, and let go again behind them: a town of thousands of houses holds next to nothing for it.
+
+```js
+import { createTownSolid } from 'roamwright/motion/solids/town-solid.js';
+
+const town = createTownSolid({ box: [] }, { box: geometry });
+```
+
+**Gives back:** As `createSolidShell` gives; null for a town without a part.
+
 ## To walk on a mesh as it is: a bridge, a ruin, a ship's deck
 
 `createTriangleHeightField` of `motion/solids/triangle-height-field.js` ([Matter and motion](matter.md)). A walkable height field over a triangle soup, for a solid the player can walk on and be stopped by, a moving one included (query it in the solid's own frame). Faces are sorted into floors and cliffs by how steeply they stand, kept packed ten numbers each, and listed by the cells of a square grid they cover, so a query reads only the faces near it.
@@ -255,6 +287,16 @@ walls.show(false); // struck
 
 **Gives back:** `file` adds walls, now or later, half their breadth and depth and their turn in radians; `show` says whether all of them stand.
 
+## Which parts of a floor somebody can get to on foot
+
+`floodFloor` of `motion/solids/floor-flood.js` ([Matter and motion](matter.md)). How much of a floor a walker comes to, by their own steps.
+
+```js
+import { floodFloor } from 'roamwright/motion/solids/floor-flood.js';
+
+const reached = floodFloor((at, x, z) => 1.6, { x: 0, y: 1.6, z: 0 }, { cx: 0, cz: 0, bx: 4, bz: 3 }, { cell: 0.5 });
+```
+
 ## Which sounds of a town, a harbour, a river or the sea are heard at a place in the open, and where a town's paving lies
 
 `landPaving` of `motion/solids/land-conditions.js` ([A world](world.md)). What a land with towns, rivers and a coast is like at any point of it: whether paving lies underfoot, and how much of a stream, the shore, a town and its harbour is heard there. These are the samplers `stoneUnder` and `heardAt` ask of a land (motion/solids/space-conditions.js).
@@ -267,10 +309,3 @@ pavedAt(1, 40); // true
 const heard = landSounds({ frames: [], bank: x => Math.abs(x - 30), shore: () => 500, waterside: () => 0 })(31, 0, {});
 heard.stream; // 1, by the river at x 30
 ```
-
-## Public, without an example yet
-
-- `motion/solids/floor-flood.js`: How much of a floor a walker comes to, by their own steps.
-- `motion/solids/keep-out.js`: Keeps what moves out of solids: a mountain, a tower, a floating mass that drifts and turns.
-- `motion/solids/town-solid.js`: The houses of a town as solids for whoever flies among them, from the parts the town is drawn of from afar (a wall, a roof, a dome: `createTowns`).
-- `motion/solids/walk-grid.js`: Finds ways round what stands in a place, on a grid of cells one can walk on: for crowds that go to a gate, a well, a door.
