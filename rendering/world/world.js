@@ -44,7 +44,8 @@ import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
-import { offRoads, openGround } from './open-ground.js';
+import { viewInAddress } from '../../runtime/visitor/named-views.js';
+import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
@@ -151,7 +152,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `took`, how many milliseconds
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -217,11 +218,12 @@ export async function createWorld(options = {}) {
   world.took = progress.took;
   const levels = createWorldLevels(),
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
-  world.followLevel = levels.follow;
-  world.crowdsAbout = levels.crowds;
+  // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
+  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set() });
   function enter() {
     hasEntered = true;
     drawn = 0;
+    world.free?.begin();
     world.page?.show();
     fillPhone();
     if (!world.views?.now() && !world.visitor?.going?.()) world.visitor?.begin?.(!!start.fly);
@@ -249,6 +251,7 @@ export async function createWorld(options = {}) {
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
+  world.free = freeBefore(given.views, { start, named: viewInAddress(host) });
   const standing = make();
   world.title =
     makes.title?.({
@@ -355,7 +358,8 @@ export async function createWorld(options = {}) {
     if (makes.people) {
       await begin('people');
       const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds };
-      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world) });
+      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world), free: world.free });
+      if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
     }
     await begin('page');
     stand(land.groundAt);
@@ -567,6 +571,7 @@ export async function createWorld(options = {}) {
   function drawPicture(seconds) {
     if (world.picture) {
       world.bird?.carriedIn?.(world.picture.pipeline.temporalAA.carryHistory);
+      world.picture.pipeline.temporalAA.carryWalkers(world.nearby);
       world.picture.draw(seconds);
     } else renderer.render(scene, camera);
   }

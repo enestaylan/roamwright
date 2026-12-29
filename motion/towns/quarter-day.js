@@ -40,6 +40,7 @@ export const DAY_BY_THE_LIGHT = Object.freeze({
  * @param {{ out: number[][], stay: number[][] }} [options.day=DAY_BY_THE_LIGHT]
  * @param {number} [options.verge=0.5] Metres of a lane's width kept free on either side.
  * @param {number} [options.seed=0]
+ * @param {?object} [options.free] A place they keep free for a while (`createPlacePeople`).
  * @param {object} [options.manners] What differs from `PLACE_PEOPLE`; of themselves they have neither telephones nor bags.
  * @returns {object[]} One `createPlacePeople`, as `movers` gives them.
  */
@@ -55,6 +56,7 @@ export function quarterDay({
   verge = 0.5,
   seed = 0,
   manners = {},
+  free,
 }) {
   const ways = lanes
       .filter(({ line }) => line.some(([x, z]) => within(x, z)))
@@ -65,7 +67,7 @@ export function quarterDay({
     stays = meetings.map(ring => ringOf({ rest: 'talk', wide: 0.75, at: { chat: 1 }, ...ring }));
   return [
     createPlacePeople({
-      ...{ ways: joinWays(ways), doors, stays, queues, heightAt: groundAt, day, count, seed },
+      ...{ ways: joinWays(ways), doors, stays, queues, heightAt: groundAt, day, count, seed, free },
       manners: { ...PLACE_PEOPLE, phones: 0, bags: 0, minutes: [1, 6], ...manners },
     }),
   ];
