@@ -17,7 +17,7 @@ export const views = [
   { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
-  { name: 'economics', eye: [126, 1.7, 214], look: [96, 7, 190], hour: 9.5 },
+  { name: 'economics', eye: [0, 1.7, 121.7], look: [21, 6.8, 116], hour: 15 },
   { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5 },
   { name: 'engineering', eye: [109, 1.7, -331], look: [126, 7, -316], hour: 16 },
   { name: 'rectorate', eye: [112, 1.7, -212], look: [80, 13, -252], hour: 9 },

@@ -1,0 +1,198 @@
+/**
+ * The four public fronts of A, H and MA. Heights are above the west foyer. The shared court falls away towards the fountain.
+ *
+ * @module
+ */
+import { atDoor } from 'roamwright/geometry/rooms/furniture-groups.js';
+
+const EAST = Math.PI / 2,
+  WEST = -EAST,
+  INK = 0x181d1a,
+  SILVER = 0xe5e6e2,
+  BRASS = 0xeee4bc,
+  STEP = { surface: 'granite', colour: 0xc0c2c4 },
+  COURT = [
+    [0.5, -38.18],
+    [-3.35, -38.18],
+    [-3.35, -28],
+    [-2.12, -28],
+    [-2.1, -30.9],
+    [0.8, -31],
+  ],
+  SOUTH = [
+    [19.2, 53.1],
+    [25, 53],
+    [25.27, 55.7],
+    [18.3, 55.7],
+    [17.8, 55.2],
+    [17.8, 51.7],
+  ],
+  HUMANITIES = ['FACULTY OF HUMANITIES\nAND LETTERS', 'İNSANİ BİLİMLER\nVE EDEBİYAT FAKÜLTESİ'],
+  ECONOMICS = ['FACULTY OF ECONOMICS,\nADMINISTRATIVE AND SOCIAL SCIENCES', 'İKTİSADİ, İDARİ VE SOSYAL BİLİMLER\nFAKÜLTESİ'];
+
+// The terrace has the same pair one above the other on the splayed wall, both in brass.
+const faculty = ([english, turkish], place, y, wide, high, metal, color) => {
+  const letters = { high: high * 0.12, fit: wide * 0.93, stroke: 0.125, lead: 1.5, color };
+  return {
+    thing: 'roomSign',
+    plate: { from: 0, wide, high, thick: 0.04, off: 0.055, band: 0.5, color: metal, second: metal },
+    name: { ...letters, text: english },
+    under: { ...letters, text: turkish },
+    y,
+    places: [place],
+  };
+};
+
+const TERRACE = [31.2, -21.45, Math.atan2(2.5, 2)];
+
+/** In the frame of the three wings, as groundAround and layAround take them. */
+export const entrances = {
+  things: [
+    ...atDoor([0.6, -34.9, WEST], { wide: 3, lamps: false }),
+    ...atDoor([34.2, -22.7, 0], { lamps: false }),
+    ...atDoor([22.1, 53.05, 0], { wide: 5, y: 3.9, lamps: false }),
+    ...atDoor([82.7, 43.1, EAST], { wide: 2.5, y: 3.9, lamps: false }),
+    faculty(HUMANITIES, [-3.35, -35.65, WEST], 3.83, 3.25, 1.05, 0xc5c5c8, 0x494949),
+    faculty(ECONOMICS, [-3.35, -30.93, WEST], 3.83, 3.64, 1.05, 0x84909c, 0xffffff),
+    { thing: 'wallName', letters: { text: 'H', high: 0.34, out: 0.025, color: INK }, y: 3.66, places: [[-3.35, -37.7, WEST]] },
+    { thing: 'wallName', letters: { text: 'A', high: 0.34, out: 0.025, color: SILVER }, y: 3.66, places: [[-3.35, -28.6, WEST]] },
+    faculty(ECONOMICS, TERRACE, 2.95, 2.97, 0.96, 0x726c65, BRASS),
+    faculty(HUMANITIES, TERRACE, 1.98, 2.97, 0.96, 0x726c65, BRASS),
+    { thing: 'wallName', letters: { text: 'A', high: 0.26, out: 0.02, color: INK }, y: 2.52, places: [[32.47, -22.22, 0]] },
+    { thing: 'wallName', letters: { text: 'H', high: 0.26, out: 0.02, color: BRASS }, y: 2.52, places: [[35.86, -22.22, 0]] },
+    {
+      thing: 'roomSign',
+      plate: { from: 0, wide: 5.26, high: 0.96, thick: 0.14, band: 0.5, color: 0x7a7b7d, second: 0x7a7b7d },
+      name: { text: 'İŞLETME FAKÜLTESİ', high: 0.18, color: SILVER },
+      under: { text: 'FACULTY OF BUSINESS ADMINISTRATION', high: 0.18, fit: 4.94, color: SILVER },
+      y: 6.81,
+      places: [[82.72, 43.1, EAST]],
+    },
+    { thing: 'climber', wide: 5.2, high: 9.6, y: 3.9, places: [[77.63, 49.8, EAST]] },
+  ],
+  porches: [
+    {
+      outline: COURT,
+      under: 3.05,
+      thick: 1.56,
+      surface: 'concrete',
+      colour: 0xa9a8a7,
+      piers: {
+        places: [
+          [-2.48, -37.68],
+          [-2.48, -30.44],
+        ],
+        size: [1.45, 0.78],
+      },
+    },
+    {
+      outline: [
+        [32.2, -22.7],
+        [36.1, -22.7],
+        [36.1, -22.22],
+        [32.2, -22.22],
+      ],
+      under: 2.45,
+      thick: 0.92,
+      surface: 'concrete',
+      colour: 0xb7b5ab,
+    },
+    {
+      outline: SOUTH,
+      y: 3.9,
+      under: 2.9,
+      thick: 1.14,
+      surface: 'render',
+      colour: 0x98989a,
+      piers: {
+        places: [
+          [18.52, 54.96],
+          [19.08, 53.65],
+          [24.94, 53.65],
+        ],
+        size: [0.42, 0.42],
+        round: true,
+      },
+    },
+    {
+      outline: [
+        [82.6, 40.2],
+        [85.08, 40.32],
+        [85.08, 46.4],
+        [82.7, 46.4],
+        [82.7, 46],
+      ],
+      y: 3.9,
+      under: 6.4,
+      thick: 0.94,
+      surface: 'render',
+      colour: 0x948e85,
+      piers: { places: [[84.56, 45.95]], size: [0.68, 0.68], round: true },
+    },
+  ],
+  aprons: [
+    { outline: COURT, y: 0, ...STEP },
+    {
+      outline: [
+        [-20, -31.4],
+        [-8.15, -31.4],
+        [-8.15, -26],
+        [-20, -26],
+      ],
+      y: -2.24,
+      surface: 'setts',
+      colour: 0xa7a29a,
+    },
+    {
+      outline: [
+        [30.2, -20.2],
+        [32.2, -22.7],
+        [36.1, -22.7],
+        [38, -22.7],
+        [38, -18.54],
+        [30.2, -18.54],
+      ],
+      y: 0,
+      surface: 'flags',
+      colour: 0xa3a4a6,
+    },
+    { outline: SOUTH, y: 3.9, ...STEP },
+    {
+      outline: [
+        [15, 56.95],
+        [25.35, 56.95],
+        [25.35, 59.3],
+        [15, 59.3],
+      ],
+      y: 3.48,
+      surface: 'flags',
+      colour: 0xd9dadd,
+    },
+  ],
+  flights: [
+    {
+      from: [-8.15, -33],
+      to: [-3.35, -33],
+      y0: -2.24,
+      y1: 0,
+      width: 10,
+      steps: 16,
+      ...STEP,
+      rail: { at: [0.5], bars: 1, colour: INK, high: 0.93 },
+      cheeks: { width: 0.18, rise: 0.24, surface: 'concrete', colour: 0xb1b1b0 },
+    },
+    { from: [34.2, -17.4], to: [34.2, -18.54], y0: -0.42, y1: 0, width: 7.5, steps: 3, surface: 'flags', colour: 0xa3a4a6 },
+    { from: [21.8, 56.95], to: [21.8, 55.7], y0: 3.48, y1: 3.9, width: 6.8, steps: 3, ...STEP },
+    {
+      from: [85.9, 43.1],
+      to: [85.1, 43.1],
+      y0: 3.6,
+      y1: 3.9,
+      width: 5.4,
+      steps: 2,
+      ...STEP,
+      colour: 0xb6b4b5,
+      rail: { at: [1], colour: 0xc3c3c4 },
+    },
+  ],
+};

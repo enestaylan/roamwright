@@ -479,8 +479,8 @@ export const around = {
     // the deep dark roof over the door in the corner of T and A
     {
       thing: 'doorCanopy',
-      wide: 11,
-      deep: 4.2,
+      wide: 9.4,
+      deep: 2,
       high: 3.6,
       thick: 0.55,
       posts: 2,
@@ -493,6 +493,17 @@ export const around = {
   ],
   // paved before the café, under its lean-to, and before the health centre
   aprons: [
+    {
+      outline: [
+        [-17.2, -38.2],
+        [-7.8, -38.2],
+        [-7.8, -36.2],
+        [-17.2, -36.2],
+      ],
+      y: 0,
+      surface: 'granite',
+      colour: 0xc0c2c4,
+    },
     {
       outline: [
         [-27.9, -52.8],
@@ -516,7 +527,17 @@ export const around = {
   ],
   flights: [
     { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
-    { from: [-12.5, -32.6], to: [-12.5, -34], y0: -0.64, y1: 0, width: 9, steps: 4 },
+    {
+      from: [-12.5, -31.4],
+      to: [-12.5, -36.2],
+      y0: -2.24,
+      y1: 0,
+      width: 6,
+      steps: 16,
+      surface: 'granite',
+      colour: 0xc0c2c4,
+      rail: { colour: 0x262624 },
+    },
   ],
 };
 
