@@ -74,10 +74,10 @@ export function loggiaHoles(told, wall, windows) {
 /**
  * Builds one, the front's frame set on `faces`.
  *
- * @param {import('../builder/city-surface.js').CityFaces} faces
+ * @param {import('../builder/city-surface.js').CityFaces} faces What it is built into, by its `frame` and `view`.
  * @param {ReturnType<typeof loggiaHoles>[number]} hole
  * @param {{ surface?: string, colour?: number, wear?: number }} wall The wall's stuff.
- * @param {number} seed
+ * @param {number} seed The same draws the same things on it.
  * @param {(inner: object) => void} window Builds a window in the wall behind, the frame set to it (`buildFront` has it).
  */
 export function buildLoggia(faces, hole, wall, seed, window) {
