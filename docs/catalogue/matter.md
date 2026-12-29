@@ -467,16 +467,17 @@ near = withinDetailRange(38 ** 2, near, detailLens(camera), [40, 46]); // comes 
 `ringOfFloods` of `rendering/light/flood-light.js`. Floodlights: lamps at the foot of a tower, a wall or a monument that wash it from below by night, brightest low down and fading up its height. They light only what is made for them (`createCityMaterial(uniforms, { floods })`), throw no shadow and cost nothing by day. `sets them round a thing, {@link rowOfFloods` along one.
 
 ```js
-import { ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
+import { floodsRound, ringOfFloods, rowOfFloods } from 'roamwright/rendering/light/flood-light.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
 const round = ringOfFloods({ x: 0, y: 0, z: 0, away: 13, count: 6, up: 30 }); // a tower's, in warm white
 const wall = rowOfFloods({ from: [0, 0, 6], to: [40, 0, 6], count: 5, aim: [0, 9, -6], colour: 0xffb066 }); // along a city wall
+const skyline = floodsRound([{ x: 900, z: 400, size: 50, height: 40 }]); // each great thing of a far shore
 const bridge = rowOfFloods({ from: [0, 1, 0], to: [0, 1, 90], count: 4, aim: [8, 14, 0], colour: 0x6f8cff, strength: 3, spread: 0.9 }); // blue, on a pier
 const material = createCityMaterial(cityUniforms(), { floods: round });
 ```
 
-**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js).
+**Shown by:** [istanbul-today/tower.js](../../examples/istanbul-today/tower.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A town of today on a hill lit by its street lamps
 
@@ -837,7 +838,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 

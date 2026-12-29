@@ -23,5 +23,8 @@ test('what lies on a quay is as large as it is asked for, and no two are alike',
   const coil = built({ kind: 'coil', radius: 0.3, turns: 5, thick: 0.04 });
   assert.ok(Math.abs(coil.high - 0.2) < 0.03 && coil.deep < 0.75);
   assert.ok(built({ kind: 'drums', count: 4 }).long > built({ kind: 'drums', count: 1 }).long * 2);
+  const ring = built({ kind: 'ring', radius: 0.15 });
+  assert.ok(ring.high < 0.06 && ring.long < 0.5, 'a ring lies flat');
+  assert.ok(built({ kind: 'ring', radius: 0.15, tied: 0.9 }).count > ring.count);
   assert.notEqual(built({ kind: 'nets', pick: 0.1 }).long, built({ kind: 'nets', pick: 0.8 }).long);
 });

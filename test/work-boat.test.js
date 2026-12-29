@@ -46,3 +46,19 @@ test('boats lie along a quay on its water side, clear of its wall, and are rocke
   assert.ok(moored.meshes.every(({ visible }) => !visible));
   assert.throws(() => createMooredBoats({ group, uniforms: cityUniforms(), boats: [{ form: 'canoe', x: 0, z: 0, yaw: 0 }] }), RangeError);
 });
+
+test('a boat that sells from her deck carries her counter and her bulbs, and tells where it smokes', () => {
+  const group = new Group(),
+    plain = { form: { ...WORK_BOATS.launch, awning: undefined, house: undefined, deck: 0.7 }, x: 20, z: 6, yaw: Math.PI / 2 },
+    sells = {
+      ...plain,
+      aboard: [{ form: { base: 'grill', wheels: { count: 0 }, clear: 0 }, y: 0.7, turn: Math.PI / 2 }],
+      strings: [{ from: [0, 3.4, -4], to: [0, 3.4, 4], posts: 2.7 }],
+    },
+    moored = createMooredBoats({ group, uniforms: cityUniforms(), boats: [plain, sells] }),
+    [bare, full] = moored.meshes.map(({ geometry }) => geometry.index.count);
+  assert.ok(full > bare * 1.5);
+  assert.equal(moored.smoke.length, 1);
+  const [x, y, z] = moored.smoke[0];
+  assert.ok(Math.abs(x - 20) < 2 && Math.abs(z - 6) < 1 && y > 2.5 && y < 5, `${x}, ${y}, ${z}`);
+});
