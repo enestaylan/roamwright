@@ -19,7 +19,8 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { STEEL, metalBench } from './sheet-metal.js';
-import { sidesFor, turned, turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned, turnedAt } from './turned.js';
 import { Matrix4 } from 'three';
 
 // The colours of what is small on them and nobody tells.
