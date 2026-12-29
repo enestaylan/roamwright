@@ -424,7 +424,7 @@ function buildStair(mason, mirror) {
  * @param {ReturnType<import('./figures.js').rows>} theatre The rows they stand among.
  */
 export function buildBooths(mason, { rows, top }) {
-  const { box, block, panes, faces, use } = mason;
+  const { box, block, panes } = mason;
   buildSoundBooth(mason, rows);
   // the room of the lights, let into the gallery
   const r = top.radius - 4.4;

@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { COMMON } from '../notices.js';
 import { AT, FOYER, HOUSE, LEVELS, STONE } from '../odeon/figures.js';
 
 const { back, wall, reach, ways } = FOYER,
@@ -39,6 +40,19 @@ const { back, wall, reach, ways } = FOYER,
     name: side > 0 ? 'south' : 'north',
   });
 
+// What hangs on the walls, a sheet for each evening: what it says, its paper, and `[x, z, yaw]`.
+const HUNG = [
+  ['Yaz konserleri\nsenfoni orkestrası\nCuma 20.30', 0xf2ead8, back + IN, -3.6, EAST],
+  ['Açık havada caz\nüç akşam\n4 - 6 Haziran', 0xd9e4ea, back + IN, -2.4, EAST],
+  ['Oda müziği\nyaylı dörtlü\nPazar 16.00', 0xeed9b5, back + IN, 2.4, EAST],
+  ['Halk oyunları\nyıl sonu gösterisi\nCumartesi 19.00', 0xe9cfc4, back + IN, 3.6, EAST],
+  ['Mezuniyet töreni\nprova\nPerşembe 15.00', 0xf4f1e8, ways[1] + 1.4, -wall + IN, 0],
+  ['Spring concert\nstudent orchestra\nFriday 20.00', 0xd7e3d2, ways[0] + IN, 7.2, EAST],
+  ['Koro seçmeleri\nbütün sesler\nSalı 18.00', 0xf2ead8, ways[0] + IN, -7.2, EAST],
+  ['Film gecesi\nyıldızların altında\nbattaniyeni getir', 0xc9d7e6, ways[1] - IN, 9.4, WEST],
+  ['Tiyatro kulübü\nYanlış Kapı\nCuma 20.30', 0xe7d9a8, ways[1] - IN, -9.4, WEST],
+];
+
 /** The hall as a plan. */
 export default {
   name: 'Odeon',
@@ -72,19 +86,11 @@ export default {
           // where tickets are looked at and left, and who asks is told
           { thing: 'receptionDesk', places: [[back + 1.9, 0, EAST]] },
           { thing: 'swivelChair', places: [[back + 0.95, -0.35, EAST + 0.3]] },
-          {
-            thing: 'framedPicture',
-            y: 1.05,
-            shows: 'poster',
-            wide: 0.8,
-            high: 1.15,
-            places: [-3.6, -2.4, 2.4, 3.6].map(z => [back + IN, z, EAST]),
-          },
+          ...HUNG.map(([text, paper, ...place]) => ({ thing: 'wallSheet', y: 1.05, wide: 0.7, high: 1, text, paper, places: [place] })),
           { thing: 'framedPicture', y: 1.25, shows: 'land', wide: 1.5, high: 1, places: [[back + IN, 0, EAST]] },
           { thing: 'pottedPlant', wide: 0.5, places: [[FRONT - 0.95, wall - 0.85, 0.4], [FRONT - 0.9, wall - 2.5, 2.1], [back + 0.75, -wall + 0.75, 1]] }, // prettier-ignore
           { thing: 'beamSeats', count: 3, places: [[ways[1] + 1.35, wall - 0.8, NORTH], [ways[1] + 1.35, -wall + 0.8, 0]] }, // prettier-ignore
-          { thing: 'noticeBoard', y: 1, wide: 1.2, places: [[ways[1] + 1.4, wall - IN, NORTH]] },
-          { thing: 'framedPicture', y: 1.05, shows: 'poster', wide: 0.8, high: 1.15, places: [[ways[1] + 1.4, -wall + IN, 0], ...[-1, 1].flatMap(side => [[ways[0] + IN, side * 7.2, EAST], [ways[1] - IN, side * 9.4, WEST]])] }, // prettier-ignore
+          { thing: 'noticeBoard', y: 1, wide: 1.2, texts: COMMON, places: [[ways[1] + 1.4, wall - IN, NORTH]] },
           { thing: 'exitSign', y: 2.42, places: [[middle, reach - IN - 0.02, NORTH], [middle, -reach + IN + 0.02, 0]] }, // prettier-ignore
         ],
       },

@@ -12,8 +12,8 @@ import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet
 import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
-import { AT } from './figures.js';
 import { banks } from './ends.js';
+import { AT } from './figures.js';
 import { planted } from './forecourt.js';
 
 const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
@@ -30,12 +30,17 @@ const JUNIPER = [
   { names: ['thicket', 'bush', 'thicket'], every: 1.05, size: [0.6, 0.95], from: 0.1, leaf: [0x47543f, 0x52613f, 0x5d6a45] },
   { names: ['bush'], every: 1.7, size: [0.75, 1.1], from: 0.7, share: 0.6, clump: 3, leaf: [0x4b5a40, 0x3f4d38] },
 ];
+// And on the banks past both its ends, thinner: junipers, with firethorn that stands up between them.
+const ON_BANKS = [
+  { names: ['thicket', 'bush'], every: 1.6, size: [0.8, 1.35], from: 0.25, leaf: [0x47543f, 0x52613f, 0x5d6a45] },
+  { names: ['bush'], every: 3.4, size: [1.3, 2], from: 1, share: 0.5, clump: 5, leaf: [0x4b5a40, 0x55633c] },
+];
 function plantJunipers(group, { wind, time }) {
   const { shrubBatchMaterial: material, castMaterial: casts } = createSmallPlants({ seed: 21, uTime: time, ...wind });
-  createPlantBeds({ material, casts, seed: 21 }).standRows(
-    group,
-    planted().flatMap(({ points, y }, i) => plantBed(points, { layers: JUNIPER, heightAt: () => y, seed: 21 + i })),
-  );
+  createPlantBeds({ material, casts, seed: 21 }).standRows(group, [
+    ...planted().flatMap(({ points, y }, i) => plantBed(points, { layers: JUNIPER, heightAt: () => y, seed: 21 + i })),
+    ...banks().flatMap(({ points, heightAt }, i) => plantBed(points, { layers: ON_BANKS, heightAt, seed: 61 + i })),
+  ]);
 }
 
 const arrays = (geometry, names) => {
