@@ -51,8 +51,12 @@ export async function paintStreetPeople(pool) {
  */
 export function sendForStreetPeople(pool, { looks, characters, city, persons, kinds } = {}) {
   if (!pool.pooled()) return;
-  const { orderAhead } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs: readyForPeople(pool) });
-  for (const asked of looksAsked(todaysCrowd({ looks, characters, city, persons, kinds }).looks, kinds)) orderAhead(...asked);
+  const { orderAllAhead } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs: readyForPeople(pool) });
+  // the first body on a worker costs it seconds, and what the town itself is made of must not wait behind bodies: half of them at most
+  orderAllAhead(
+    looksAsked(todaysCrowd({ looks, characters, city, persons, kinds }).looks, kinds),
+    Math.max(1, Math.floor((pool.mostWorkers?.() ?? 2) / 2)),
+  );
 }
 
 /**

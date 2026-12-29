@@ -34,12 +34,13 @@ const sameOrder = (job, input) => JSON.stringify([job, input]);
  * @param {string} [names.job='figure bodies'] - The workers' job that builds a person's bodies.
  * @param {string} [names.lookJob='crowd look'] - The workers' job that builds a crowd's look.
  * @param {?string} [names.needs=null] - The preparation these jobs need of a worker (`pool.prepare`); none.
- * @returns {{readyBodies: Function, orderBodies: Function, orderCrowdLook: Function, orderAhead: Function}} readyBodies(): has every worker fetch the
+ * @returns {{readyBodies: Function, orderBodies: Function, orderCrowdLook: Function, orderAhead: Function, orderAllAhead: Function}} readyBodies(): has every worker fetch the
  *   job's script before the first order. orderBodies(look, seed, lods): the order of a person's bodies, those of `lods`
  *   (FAR_BODY or NEAR_BODY), whose `bodies` are null until they come (in the order of `lods`), whose `failed` is true if they
  *   never will, and whose `done` is kept either way; or null where workers cannot be had. orderCrowdLook(look, seed):
  *   the same, of a crowd's look. orderAhead(look, seed): sends for a crowd's look before there is a crowd; the first orderCrowdLook of
- *   that look and seed from any orders of this pool is given that order.
+ *   that look and seed from any orders of this pool is given that order. orderAllAhead(asked, atOnce): the same for a list of `[look, seed]`, no
+ *   more than `atOnce` of them with the workers at a time; one that a crowd asks for before its turn goes at once.
  */
 function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look', needs = null } = {}) {
   const placeOrder = (name, input, cost) => {
@@ -72,6 +73,24 @@ function createBodyOrders(pool, { job = 'figure bodies', lookJob = 'crowd look',
       if (!order) return;
       if (!AHEAD.has(pool)) AHEAD.set(pool, new Map());
       AHEAD.get(pool).set(sameOrder(lookJob, { look, seed }), order);
+    },
+    orderAllAhead(asked, atOnce) {
+      if (!pool.pooled()) return;
+      if (!AHEAD.has(pool)) AHEAD.set(pool, new Map());
+      const sent = AHEAD.get(pool),
+        waiting = asked.map(([look, seed]) => [sameOrder(lookJob, { look, seed }), look, seed]);
+      for (const [same] of waiting) if (!sent.has(same)) sent.set(same, null); // told, and not sent yet
+      const next = () => {
+        const one = waiting.shift();
+        if (!one) return;
+        const [same, look, seed] = one;
+        if (sent.get(same) !== null) return next(); // a crowd asked for it meanwhile
+        const order = placeOrder(lookJob, { look, seed }, LOOK_COST);
+        if (!order) return;
+        sent.set(same, order);
+        order.done.then(next);
+      };
+      for (let i = 0; i < atOnce; i++) next();
     },
   };
 }

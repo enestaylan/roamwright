@@ -57,17 +57,29 @@ test("the creases in a crowd's clothes are painted by a worker", async () => {
   assert.ok(Buffer.from(image.data).equals(Buffer.from(creasePixels())));
 });
 
-test('the bodies of those who will be about are sent for once, before there is a crowd', () => {
+test('the bodies of those who will be about are sent for before there is a crowd, half the workers full at most, and none twice', async () => {
   const asked = [],
-    pool = { pooled: () => true, run: (job, input) => (asked.push([job, JSON.stringify(input)]), new Promise(() => {})) },
-    who = { city: 'turkish', season: 'warm', quarter: 'shops', characters: tradesOf() };
-  dressStreetLife(pool, who);
-  const looks = asked.filter(([job]) => job === TODAY_JOBS.look),
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 6,
+      run: (job, input) => new Promise(done => job === TODAY_JOBS.look && asked.push({ input: JSON.stringify(input), done })),
+    },
+    who = { city: 'turkish', season: 'warm', quarter: 'shops', characters: tradesOf() },
     { city, characters, ...worn } = who,
-    table = todaysCrowd({ looks: wardrobeOf({ city, ...worn }), characters, city }).looks;
-  assert.equal(looks.length, table.length);
-  assert.equal(new Set(looks.map(([, input]) => input)).size, table.length);
-  const { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look });
-  for (const one of looksAsked(table)) assert.ok(orderCrowdLook(...one), 'the crowd is given what is under way');
-  assert.equal(asked.filter(([job]) => job === TODAY_JOBS.look).length, table.length, 'and nothing is made twice');
+    table = looksAsked(todaysCrowd({ looks: wardrobeOf({ city, ...worn }), characters, city }).looks);
+  dressStreetLife(pool, who);
+  assert.equal(asked.length, 3);
+  const { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look }),
+    orders = [table[0], table.at(-1)].map(one => orderCrowdLook(...one));
+  assert.equal(asked.length, 4, 'the first was under way; the last goes at once');
+  for (let i = 0; i < asked.length; i++) {
+    asked[i].done('a body');
+    await new Promise(setImmediate);
+  }
+  assert.equal(asked.length, table.length);
+  assert.equal(new Set(asked.map(({ input }) => input)).size, table.length);
+  assert.deepEqual(
+    orders.map(({ bodies }) => bodies),
+    ['a body', 'a body'],
+  );
 });
