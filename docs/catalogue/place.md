@@ -2153,7 +2153,7 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
-`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
+`createPlacePeople` of `motion/towns/place-people.js`. The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how many of those stay, goes by the hour: as it empties the place, some get up and all go in at the door nearest to them. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
 
 ```js
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';

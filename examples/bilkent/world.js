@@ -101,7 +101,8 @@ window.world = await createWorld({
   people: life.people,
   land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
-  sky: { hour: views[0].hour, dayMinutes: 48 },
+  // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
+  sky: { hour: views[0].hour, dayMinutes: 96 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
   ...BARE_PAGE,

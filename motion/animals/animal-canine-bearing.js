@@ -35,7 +35,8 @@ const CROUCH = 0, // the channels of a canine's bearing, each eased towards its 
   LEFT = 12, // left to itself, with nothing to do
   HAIL = 13, // greeting who has come up to it
   TONGUE = 14, // hanging out as it pants
-  CHANNELS = 15,
+  RESTS = 15, // its head down on its paws
+  CHANNELS = 16,
   PANTS = 15, // radians a second of the quick breath of an animal that is hot
   NO_HABIT = { kind: null, on: 0, beat: 0, lift: 0, side: 1 },
   AT_EAR = { y: 0.96, z: 0.02, out: 0.2, stroke: 0.055, a3: -2.5, a4: -0.7 }, // where a hind foot scratches, in leg lengths, how far each stroke goes, and its hock's and its paw's lean
@@ -43,6 +44,9 @@ const CROUCH = 0, // the channels of a canine's bearing, each eased towards its 
   SWELL = 0.02, // how much wider its ribs are at the top of a breath
   SHUT = 1.1, // how far past its bones' own meeting a sculpted jaw closes: its lips are soft
   SIT_BACK = 0.7, // how far the back tips up when a dog sits, radians
+  // lying: how far its forehand stays up, radians, how far it sinks past its elbows and how far ahead the forepaws lie, in leg lengths, how far its neck comes
+  // down where it looks at nothing and its chin up for the muzzle to lie on the paws, how far the tail hangs, and how far it is laid round to a side
+  LYING = { pitch: 0.125, sinks: 0.07, paws: 0.6, neck: 1.32, chin: 0.62, tail: 0.6, round: 0.4 },
   BACK_OVER_ROOT = 0.2, // how far the top of the back is over the body's root, in leg lengths
   NOSE_LIFT = 0.004, // how far the nose goes up as it works, in leg lengths
   EYES_LEAD = 0.55, // how much of what the head has still to turn the eyes are ahead of it
@@ -101,6 +105,7 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
   wanted[LEFT] = left ? 1 : 0;
   wanted[SIT] = pose === 'sit' ? 1 : settled;
   wanted[LIE] = pose === 'kneel' ? 1 : 0;
+  wanted[RESTS] = look === null ? wanted[LIE] : 0;
   wanted[LIMP] = dead ? 1 : 0;
   wanted[BACK] = supine ? 1 : 0;
   wanted[REACH] = blow ? blow.reach * fx : 0;
@@ -117,7 +122,8 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
       ? -0.5
       : 0.3 * run +
         (pose === 'prowl' ? 0.45 : 0) +
-        0.35 * wanted[CROUCH] -
+        0.35 * wanted[CROUCH] +
+        LYING.neck * wanted[RESTS] -
         0.2 * wanted[REACH] +
         0.5 * worry +
         (pose === 'cower' ? 0.3 : 0);
@@ -135,7 +141,11 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
   // A high-set tail already streams behind the animal. Raise a low brush further to meet it.
   const carry = 1 - 1.8 * rig.breed.tail[1];
   wanted[TAIL] =
-    dead || supine ? 0 : pose === 'cower' ? -0.6 : carry * (0.95 * run + 0.15 * brisk) + (wary ? 0.45 : 0) + 0.5 * wanted[REACH];
+    dead || supine
+      ? 0
+      : pose === 'cower'
+        ? -0.6
+        : carry * (0.95 * run + 0.15 * brisk) + (wary ? 0.45 : 0) + 0.5 * wanted[REACH] - LYING.tail * wanted[LIE];
   wanted[EARS] =
     dead || supine ? 0.4 : looking ? -0.25 * looking : Math.max(wanted[SNARL], run * 0.8, pose === 'cower' ? 1 : 0, 0.5 * wanted[HAIL]);
   const quick = Math.min(1, dt * (blow ? 20 : 5));
@@ -151,8 +161,12 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
     sy = joints[LEGS[0]][1] - joints[0][1], // the shoulders from the root: a sitting dog turns about them
     sz = joints[LEGS[0]][2] - joints[0][2],
     floor = joints[LEGS[0] + 1][1] - 0.06 * legLength; // how far the chest is from the ground
-  manner.pitch = tip + 0.1 * state[CROUCH] * (1 - limp) - 0.3 * reach - 0.17 * lie;
-  manner.dy = -0.26 * legLength * state[CROUCH] - floor * lie - (sy * Math.cos(tip) - sz * Math.sin(tip) - sy) - (a.cur ? a.cur[6] : 0);
+  manner.pitch = tip + 0.1 * state[CROUCH] * (1 - limp) - 0.3 * reach - LYING.pitch * lie;
+  manner.dy =
+    -0.26 * legLength * state[CROUCH] -
+    (floor + LYING.sinks * legLength) * lie -
+    (sy * Math.cos(tip) - sz * Math.sin(tip) - sy) -
+    (a.cur ? a.cur[6] : 0);
   // on its back: turned over about its root, which comes down to the back's height over its root, so the back lies on the ground
   manner.flip = back;
   manner.dy -= back * (joints[0][1] - BACK_OVER_ROOT * legLength);
@@ -198,7 +212,7 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
         0,
         (0.1 + 0.03 * sit) * legLength,
       );
-    else hold(leg, lie, 0, pz + 0.52 * legLength + odd * 0.03 * legLength, -1.3, 0);
+    else hold(leg, lie, 0, pz + LYING.paws * legLength + odd * 0.03 * legLength, -1.3, 0);
     if (up > 0)
       hold(
         leg,
@@ -256,7 +270,14 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
   }
   steadyNeck(rig, bones[BONE.neck]);
   bones[BONE.head].rotation.set(
-    -nx * 0.45 - 0.6 * hail - nod * 0.5 + 0.25 * limp - 0.45 * sniffing + 0.12 * sniffing * habit.beat - 0.3 * stretching,
+    -nx * 0.45 -
+      LYING.chin * state[RESTS] -
+      0.6 * hail -
+      nod * 0.5 +
+      0.25 * limp -
+      0.45 * sniffing +
+      0.12 * sniffing * habit.beat -
+      0.3 * stretching,
     turn * 0.4 + shake * 0.5,
     shake * 0.3 + ny * 0.12 + rig.breed.tilt + twist * 0.6 + habit.side * 0.2 * looking,
   );
@@ -300,7 +321,8 @@ function caninePose(a, dt, t, blow, ground = null, watch = a.lookAt) {
     bones[i > 2 ? BONE.tail4 : BONE.tail + i].rotation.set(
       lift * (i ? 0.25 : 0.7) + 0.06 * run * Math.sin(rig.ph * TAU - i),
       sway * ((1 - brisk) * Math.sin(beat - i * 0.9) + brisk * Math.sin(rig.ph * TAU - i * 0.7)) * (1 + i * 0.4) +
-        0.3 * glad * Math.sin(t * 13 - i * 0.7) * (1 + 0.3 * i),
+        0.3 * glad * Math.sin(t * 13 - i * 0.7) * (1 + 0.3 * i) +
+        LYING.round * lie * (a.seed > 0.5 ? 1 : -1),
       0.15 * shaking * habit.beat,
     );
   if (!bones[BONE.neck3]) return 0;

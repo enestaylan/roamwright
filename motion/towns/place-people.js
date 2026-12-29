@@ -1,7 +1,7 @@
 /**
  * The people of a place that has a day of its own: a campus, a station, a hospital, a market. They come out of one door and go in at another, by the shortest way; they
  * sit down where there is a seat, a step or a lawn, read, write, eat and talk there, get up and go on; they stand in a line where something is given out; and how many of them there are, and how
- * many of those stay, goes by the hour. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
+ * many of those stay, goes by the hour: as it empties the place, some get up and all go in at the door nearest to them. Who goes together stays together. The same figures as `createOpenWalkers` moves, for the same crowds.
  *
  * ```js
  * const people = createPlacePeople({
@@ -65,7 +65,8 @@ const HOURS = { out: 1, stay: 0.5 },
   ONE_BY_ONE = 1.3, // seconds between two who get off
   ABOARD = 14, // one party in so many is on a bus as it all begins
   LINGERS = 12, // seconds after which who has stood at the end of a way in full view turns round
-  THINK = 0.4; // seconds between two looks at how many are about
+  THINK = 0.4, // seconds between two looks at how many are about
+  GET_UP = 0.03; // the share of those too many who get up at each of them
 
 /**
  * Sets the people of a place going.
@@ -173,10 +174,22 @@ export function createPlacePeople({
     party.size > 2
       ? null
       : drawn(queuePlaces, place => place !== party.at && isDry(place) && place.waits.length + party.size <= place.line.length);
+  const allowed = () => share(day.out ?? 1, hour) * parties.length;
+  // The door nearest to them: whoever's lecture begins goes in where they are.
+  function nearDoorOf(party) {
+    const { ax, az } = figures[party.members[0].n];
+    let [best, least] = [null, Infinity];
+    for (const place of doorways) {
+      const { told } = place,
+        far = Math.hypot(told.x - ax, told.z - az);
+      if (far < least && place !== party.at && share(told.hours, hour) > 0) [best, least] = [place, far];
+    }
+    return best ?? doorFor(party);
+  }
   // How many of them stay, as the hour has it, and otherwise a door.
   function nextFor(party) {
-    const isTooMany = out > share(day.out ?? 1, hour) * parties.length + 1;
-    if (!isTooMany && random() < share(day.stay ?? HOURS.stay, hour)) {
+    if (out > allowed() + 1) return nearDoorOf(party);
+    if (random() < share(day.stay ?? HOURS.stay, hour)) {
       const lines = queuePlaces.length ? 0.25 : 0,
         place = random() < lines ? (queueFor(party) ?? stayFor(party)) : stayFor(party);
       if (place) return place;
@@ -409,7 +422,7 @@ export function createPlacePeople({
       place.taken = 0;
       if (place.waits) place.waits.length = 0;
     }
-    const wanted = share(day.out ?? 1, hour) * parties.length;
+    const wanted = allowed();
     out = 0; // (whoever was out at the hour before does not count)
     parties.forEach((party, i) => {
       const isAboard = alights.length && i % ABOARD === 1;
@@ -444,8 +457,17 @@ export function createPlacePeople({
   const isSeen = ({ members }) => members.some(({ n }) => figures[n].out === 1);
   function think() {
     isWet = !!isRaining();
-    const wanted = share(day.out ?? 1, hour) * parties.length;
+    const wanted = allowed();
     out = parties.reduce((sum, { isIn }) => sum + (isIn ? 0 : 1), 0);
+    // as the hour empties the place, those too many get up one after another
+    const leaving = parties.reduce((sum, { isIn, state, goal }) => sum + (!isIn && state === GO && isDoor(goal) ? 1 : 0), 0);
+    let over = Math.ceil((out - leaving - wanted) * GET_UP);
+    for (const party of parties) {
+      if (over <= 0) break;
+      if (party.state !== STAY || party.at.told.door !== undefined || random() > 0.2) continue; // (who waits for a bus waits on)
+      party.until = Math.min(party.until, now);
+      over--;
+    }
     for (const place of passing)
       if (place.told.comers !== undefined)
         place.told.comers = parties.reduce((sum, { state, goal, size }) => sum + (state === GO && goal === place ? size : 0), 0);

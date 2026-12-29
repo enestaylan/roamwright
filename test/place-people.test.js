@@ -42,6 +42,23 @@ test('a day of lessons is full between two of them', () => {
   assert.ok(Math.abs(shareAt([[2, 0], [22, 1]], 0) - 0.5) < 1e-9); // prettier-ignore
 });
 
+test('as the hour empties a place those too many get up and go in, one after another', () => {
+  const people = square({ day: { out: [[12, 1], [12.05, 0.2]], stay: 0.8 } }), // prettier-ignore
+    { out: full, staying } = people.told();
+  let most = 0,
+    before = full;
+  for (let i = 0; i < 3000; i++) {
+    people.update(1 / 30, 12 + i / 30000);
+    if (i % 30) continue;
+    const { out } = people.told();
+    most = Math.max(most, before - out);
+    before = out;
+  }
+  assert.ok(staying > 20, `${staying} of ${full} stayed`);
+  assert.ok(before < 0.45 * full, `${before} of ${full} are left`);
+  assert.ok(most < 0.15 * full, `${most} were gone within a second`);
+});
+
 test('people come, stay and go by the hour, and nobody jumps or walks through another', () => {
   const people = square(),
     was = people.figures.map(({ ax, az }) => [ax, az, 0]);
