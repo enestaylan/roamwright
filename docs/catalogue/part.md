@@ -4053,6 +4053,21 @@ pierBridge(into, { aside: 40, up: 6, long: 30, climbs: 1.5, piers: [-6, 6] }); /
 embankment(into, { line: [[-60, 0], [-50, 1], [-40, 0], [-30, 0]] });
 ```
 
+## A queue, or people at a stall
+
+`waitingLine` of `geometry/towns/who-waits.js`. Who stands waiting in a street: a queue along a line, where some talk to the next and some look at their phones; the one who sells at a cart and those who buy. Places for `fillCityStreets` (`seats` of its walkers). Worker-safe.
+
+```js
+import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
+
+const staying = [
+  ...waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // before a ticket booth at 0, 0, once round
+  ...atCart({ x: 8, z: 3, yaw: 0.4 }),
+];
+```
+
+**Gives back:** `x`, `z`, `yaw`, `role`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 
 `quiver` of `geometry/props/quiver-part.js`. A quiver: a case of leather bound at its mouth and its foot, its strap down one side, and the arrows in it with their feathers out.
@@ -7958,6 +7973,19 @@ flotsam(into, { wide: 40, deep: 26, count: 120 }); // after a wreck, on open wat
 flotsam(into, { wide: 12, deep: 80, count: 300, along: 0, strays: 0.5, keeps: (x) => Math.abs(x) > 3 }); // down both sides of a channel
 ```
 
+## Posts, people or trees at even or uneven steps along a line
+
+`placesAlong` of `math/plane/along-line.js`. Places along a drawn line, one after another: posts on a kerb, people in a queue. Free of three.
+
+```js
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
+
+placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
+placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
+```
+
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+
 ## Quality for phone and desk that fits itself to the device
 
 `createWorldQuality` of `rendering/world/world-quality.js`. How finely a world is drawn on the device it is shown on: three levels with everything they change, a first guess from the device, the frames timed on its graphics card and the level moved until they hold, and the visitor's own choice, kept for the next visit.
@@ -8764,7 +8792,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair; none at a stool, which is too low for the pose. **Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** One a chair; none at a stool, which is too low for the pose. **Shown by:** [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
 ## Tall grass that does not hide a film's people
 
@@ -10098,6 +10126,23 @@ posed.parts[1].frames[0]; // where its fore axle is now
 
 **Gives back:** `pose` works out for each part and each of its places `locals`, its frame on the part it stands on, and `frames`, the same in the world if `body`, where the whole stands, is given, else in the whole's own. Of a rope between two parts both are the latter. `lift`: the metres that the part which goes up highest can go, by the joint it hangs on.
 
+## To know whether a place is clear of streets and houses
+
+`clearGround` of `geometry/towns/clear-ground.js`. Where there is still room between a town's streets and houses, for whatever is planned round them: a skyline, trees, stalls. Worker-safe.
+
+```js
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
+
+const isFree = clearGround({
+  roads: [{ width: 20, line: [[-50, 0], [50, 0]] }],
+  houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
+});
+isFree(0, 8); // false: on the road
+isFree(-40, 60); // true
+```
+
+**Gives back:** Whether a place is clear. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+
 ## To move the parts of a machine or a vehicle that I draw myself
 
 `tips` of `motion/machines/part-moves.js`. How each moving part of a whole is turned or shifted in a frame, by what the whole does. A kind says in `moves` how each of its parts moves (`splitMoving`, geometry/builder/moving-parts.js): by a word, `'rolls'`; by one of the movements here with numbers of its own, `swings({ to: 2 })`; or by a function of what the whole does, `state => radians`, by which the part turns about the way out of its joint, as a mill's sails by the wind. They keep nothing of their own and make nothing new. Worker-safe.
@@ -10188,6 +10233,23 @@ layBetween(tongs, new Vector3(0, 1, 0), new Vector3(0.3, 1.2, 0), { long: 0.5 })
 ```
 
 **Gives back:** Metres from the one to the other. Where that is nothing, it is left as it was.
+
+## Towers of every age for a city's skyline, with set-backs, crowns, louvred storeys and full roofs
+
+`towerStyle` of `geometry/towns/tower-styles.js`. The towers of a city of a hundred and thirty years, each age with its own: lofts with a heavy cornice, blocks of stone and brick that step back like a cake, slender shafts of limestone with a crown, dark slabs with their storeys of louvres, white ones of fins, flats with balconies, granite under a pointed roof, blue glass that runs up past its own roof, and needles. Every row is a way of building for `buildHouse`: take it as it is, or change what is to be otherwise. Worker-safe.
+
+```js
+import { TOWER_STYLES, towerStyle } from 'roamwright/geometry/towns/tower-styles.js';
+import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+
+const footprint = [[0, 0], [52, 0], [52, -44], [0, -44]];
+buildHouse({ footprint, height: 180, age: 95, seed: 3, style: towerStyle({ height: 180, age: 95 }, () => 0.4) });
+// the same city in red stone and with green copper roofs
+const spire = { ...TOWER_STYLES.spire, walls: [['stone', [0x9a6a58]]], slates: [0x5f8f7c] };
+buildHouse({ footprint, height: 230, age: 95, seed: 3, style: spire });
+```
+
+**Gives back:** One of the rows; the nearest where none fits. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## Trees that change to their far versions as the visitor moves, turns or looks through a long lens
 

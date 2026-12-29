@@ -28,8 +28,11 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {number[]} frames Colours of window frames, sRGB.
  * @property {Array<[string, number]>} grounds What the lowest storey is (`shop`, `home`, `lobby`, `dock`), each with how often.
  * @property {'heavy' | 'plain' | 'coping' | 'cap'} top How the wall ends.
- * @property {'flat' | 'mansard' | 'gable' | 'hip' | Array<[string, number]>} roof The roof, or several, each with how often.
+ * @property {'flat' | 'mansard' | 'gable' | 'hip' | 'pyramid' | 'wedge' | 'lantern' | Array<[string, number]>} roof The roof, or several, each with how often.
+ * @property {Array<[string, number[]]>} [roofs] What a flat roof is covered with, as `walls`; felt if not given.
+ * @property {number[]} [parapet] How high its walls rise over the topmost flat roof, metres, at least and at most: a screen round what stands there.
  * @property {number} [setbacks] How many times the house steps back on its way up, at most.
+ * @property {import('./tower-masses.js').TowerMasses} [masses] How a tower's parts stand on each other, in place of `setbacks`.
  * @property {Object<string, number>} extras How often it has each of: `balconies`, `loggias`, `fireStair`, `awnings`, `oriels`, `tank`,
  *   `coolers`, `pilasters`, 0 to 1.
  * @property {WallDress} [walling] What is laid on its fronts of stone or plaster; as plain as its make of window has it if not given.
@@ -440,6 +443,11 @@ const AWNINGS = [0x7a2c26, 0x2f4a3a, 0xc8b88e, 0x33455c, 0x8c6a3a, 0x5a5752];
 const FELTS = [0x4c4a47, 0x6b6862, 0x3b3a39, 0x8a867d];
 const SLATES = [0x4b5056, 0x5a5c5e, 0x434a4e, 0x6a5248];
 
+function coveringOf(roofs, random) {
+  const [kind, colours] = roofs.length > 1 ? pickR(random, roofs) : roofs[0];
+  return { surface: SURFACE[kind], colour: varied(pickR(random, colours), random) };
+}
+
 /**
  * Draws one house's own dress from its row: its colours, what its lowest storey is and what hangs on it.
  *
@@ -467,7 +475,7 @@ export function dressHouse(style, age, random) {
     door: painted(style.doors ?? DOORS),
     fascia: painted(style.fascias ?? FASCIAS),
     awning: painted(style.awnings ?? AWNINGS),
-    roof: { surface: SURFACE.felt, colour: varied(pickR(random, FELTS), random) },
+    roof: coveringOf(style.roofs ?? [['felt', FELTS]], random),
     slate: { surface: tiled ? SURFACE.pantiles : SURFACE.slate, colour: varied(pickR(random, style.slates ?? SLATES), random) },
     iron: { surface: SURFACE.metal, colour: varied(0x26292a, random, 0.2) },
     wear: Math.min(0.95, 0.12 + (age / 140) * (0.5 + random() * 0.5)),

@@ -6,7 +6,7 @@
  * @module
  */
 
-import { insetPolygon, lineCrossing, polygonArea, polygonSides } from '../../math/plane/polygon.js';
+import { insetPolygon, lineCrossing, polygonArea, polygonDepth, polygonSides } from '../../math/plane/polygon.js';
 
 const LEAST_FRONT = 4.5; // metres: a front shorter than this is left to its neighbour
 const LEAST_DEPTH = 7; // metres: a row of houses less deep is not built
@@ -20,23 +20,6 @@ const LEAST_YARD = 3.5; // metres from the back of a row to the middle of its bl
  * @property {Array<'street' | 'party' | 'court'>} sides What each side looks at: a street, the neighbour's wall, or the yard behind.
  * @property {number[]} legs The street along each side, a number of the plan's `legs`, or -1.
  */
-
-/**
- * How far inside a block its innermost point lies.
- *
- * @param {number[][]} outline The block, counter-clockwise seen from above, bulging outward everywhere.
- * @returns {number} Metres to the nearest side.
- */
-export function blockDepth(outline) {
-  let least = 0,
-    most = Math.sqrt(Math.abs(polygonArea(outline)));
-  for (let i = 0; i < 18; i++) {
-    const middle = (least + most) / 2;
-    if (insetPolygon(outline, middle)) least = middle;
-    else most = middle;
-  }
-  return least;
-}
 
 // Widths that fill a length: each between the least and the most where that can be, no two alike.
 function widthsOf(length, [least, most], random) {
@@ -109,7 +92,7 @@ export function divideBlock({ outline, legs, outer }, { random, widths = [8, 15]
     if (!footprint) return { lots: [], yard: null };
     return { lots: [{ footprint, sides: outline.map(() => 'street'), legs }], yard: null };
   }
-  const room = outer ? Infinity : blockDepth(outline),
+  const room = outer ? Infinity : polygonDepth(outline),
     deep = room - LEAST_YARD >= depth ? depth : room - LEAST_YARD >= LEAST_DEPTH + 2 ? room - LEAST_YARD : room - 0.02;
   if (deep < LEAST_DEPTH) return { lots: [], yard: outer ? null : outline };
   const sides = polygonSides(outline),

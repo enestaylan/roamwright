@@ -156,7 +156,7 @@ function fadedSign({ walls, dress, level, painted = SHOP_TRADES }, [u0, u1], [v0
       high: tall,
       out: 0.05,
       pen: 0.17,
-      steps: level === LEVEL.near ? 8 : 4,
+      steps: [8, 4, 2][level],
     });
   }
 }
