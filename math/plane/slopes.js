@@ -23,7 +23,8 @@
  * @param {number[]} r One not in line with them on the ground plan.
  * @returns {number[] | null} `[a, b, c]`: its height is a x + b z + c; `null` for one that stands upright.
  */
-export function planeThrough([x0, y0, z0], [x1, y1, z1], [x2, y2, z2]) {
+export function planeThrough(p, q, r) {
+  const [[x0, y0, z0], [x1, y1, z1], [x2, y2, z2]] = [p, q, r];
   const flat = (x1 - x0) * (z2 - z0) - (x2 - x0) * (z1 - z0);
   if (Math.abs(flat) < 1e-6) return null;
   const a = ((y1 - y0) * (z2 - z0) - (y2 - y0) * (z1 - z0)) / flat,
@@ -42,8 +43,10 @@ export function planeThrough([x0, y0, z0], [x1, y1, z1], [x2, y2, z2]) {
  * @param {number} [size.deep=0.3] How far its foot is under the lower end.
  * @returns {{ points: number[][], y0: number, slopes: number[][] }} What `solidUnder` takes.
  */
-export function barOver([x0, y0, z0], [x1, y1, z1], { half, over, deep = 0.3 }) {
-  const long = Math.hypot(x1 - x0, z1 - z0),
+export function barOver(from, to, { half, over, deep = 0.3 }) {
+  const [x0, y0, z0] = from,
+    [x1, y1, z1] = to,
+    long = Math.hypot(x1 - x0, z1 - z0),
     [ax, az] = [(x1 - x0) / long, (z1 - z0) / long],
     climb = (y1 - y0) / long,
     head = y0 + over * Math.hypot(1, climb),
