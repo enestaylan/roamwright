@@ -52,7 +52,7 @@ function blockTriangles() {
 }
 
 /**
- * Lays one block, its base centred at a place, as {@link builder/builder!GeometryBuilder.box}.
+ * Lays one block, its base centred at a place, as `builder.box`.
  *
  * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
  * @param {number[]} at The middle of its foot, `[x, y, z]` metres.

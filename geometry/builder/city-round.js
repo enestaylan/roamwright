@@ -17,6 +17,7 @@
  * @module
  */
 
+import { sidesFor } from '../meshes/round-sides.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
 
 const TURN = Math.PI * 2;
@@ -35,9 +36,9 @@ function spokesOf(way) {
  * @param {number[]} foot `[u, v, out]`: the point of the line from which the profile is counted.
  * @param {number[]} way Which way the line runs, of any length.
  * @param {number[][]} profile `[radius, metres along the line]`, outer sides first to last along it; on the way back it is the inside of a rim.
- * @param {number} [sides=8] How many faces go round it.
+ * @param {number} [sides] How many faces go round it: as many as it needs to look round from near ({@link meshes/round-sides!sidesFor}), if not given.
  */
-export function layRound(faces, foot, way, profile, sides = 8) {
+export function layRound(faces, foot, way, profile, sides = sidesFor(Math.max(...profile.map(([radius]) => radius)))) {
   const { axis, side, up } = spokesOf(way),
     spokes = Array.from({ length: sides + 1 }, (_, i) => {
       const angle = (i / sides) * TURN;
