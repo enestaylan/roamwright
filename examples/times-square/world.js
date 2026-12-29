@@ -22,9 +22,9 @@ import { beyond, homes, houses } from './towers.js';
 const uniforms = cityUniforms(),
   material = createCityMaterial(uniforms),
   // of its rooms at least so many are lit all night, for nobody sleeps here; the towers' shaded sides look at the open sky
-  AIR = { late: 0.42, light: { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42], rooms: 2.4 } }, // prettier-ignore
+  AIR = { late: 0.42, light: { skylight: [1.12, 1.14, 1.22], window: 0.7, opposite: 0.6, clears: 0.9, front: [0.46, 0.44, 0.42], rooms: 2 } }, // prettier-ignore
   // the screens light the haze over the square far up, and under a cloud all of it
-  SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.062, 0.054, 0.072], nightHor: [0.2, 0.17, 0.185], ovNight: [0.3, 0.25, 0.25] }, // prettier-ignore
+  SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.03, 0.027, 0.039], nightHor: [0.12, 0.105, 0.122], ovNight: [0.225, 0.187, 0.192] }, // prettier-ignore
   // by night the worn plates and the asphalt mirror the screens; by day gum, spills and what was hosed show on them
   GROUND = { polish: 0.5, damp: 0.6, dazzles: true, mirrors: { x0: -150, x1: 130, back: -240, edge: 250 } },
   TRAFFIC = { count: 190, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street' },

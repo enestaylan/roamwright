@@ -169,7 +169,7 @@ export const AVENUE_THINGS = Object.freeze({
     for (let k = 0; k < steps; k++) {
       const [from, up] = [-u + k * deep, -(k + 1) * STAIR.rise];
       faces.slab([from, from + deep], [up - 0.02, up], [-out, out], SIDE.top);
-      faces.face([[from, up, -out], [from, up, out], [from, up + STAIR.rise, -out], [from, up + STAIR.rise, out]]); // prettier-ignore
+      faces.face([[from, up, out], [from, up, -out], [from, up + STAIR.rise, out], [from, up + STAIR.rise, -out]]); // prettier-ignore
     }
     faces.use(SURFACE.tile, TILES, 0.6, 15);
     for (const side of [-1, 1]) {
@@ -177,7 +177,7 @@ export const AVENUE_THINGS = Object.freeze({
       faces.face([[a, -down, side * out], [b, -down, side * out], [a, 0, side * out], [b, 0, side * out]]); // prettier-ignore
     }
     faces.use(SURFACE.paint, DARK, 0);
-    faces.face([[u, -down, out], [u, -down, -out], [u, 0, out], [u, 0, -out]]); // prettier-ignore
+    faces.face([[u, -down, -out], [u, -down, out], [u, 0, -out], [u, 0, out]]); // prettier-ignore
     // a kerb of stone, and the railing on it but where one goes in
     faces.use(SURFACE.granite, CURB, 0.6);
     for (const side of [-1, 1])

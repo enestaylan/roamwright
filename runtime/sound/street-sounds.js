@@ -4,7 +4,7 @@
  *
  * ```js
  * const sound = createSoundscape({ host: {}, listenerAt: () => camera.position }),
- *   streets = { traffic: null }; // `fillCityStreets`, once it is there
+ *   streets = { traffic: null }; // a `createStreetTraffic`, once it is there
  * const places = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt: () => 0, sirens: [[90, 3, -30]], tables: [[4, 0.8, 9]] }));
  * places.play(sound, 18.5); // as `also` of `createWorldSound`
  * ```
@@ -22,7 +22,7 @@ const pick = (list, random) => list[Math.floor(random() * list.length)];
 /**
  * @param {object} o
  * @param {() => { vehicles: object[], behind: (vehicle: object, metres: number, into: object) => { x: number, z: number } | null } | null | undefined} [o.traffic] What drives
- *   (`createCityTraffic`), once it is there. @param {(x: number, z: number) => number} [o.heightAt] The ground's height.
+ *   (`createStreetTraffic`), once it is there. @param {(x: number, z: number) => number} [o.heightAt] The ground's height.
  * @param {number[][]} [o.sirens=[]] `[x, y, z]` places where a siren goes by. @param {number[][]} [o.tables=[]] Those of the tables outside.
  * @param {number[]} [o.patience=[2, 9]] Seconds from one horn to the next, at the least and at the most. @param {number} [o.pitch=420] Hertz, of a horn in the middle of them all.
  * @returns {import('./sound-places.js').SoundPlace[]}

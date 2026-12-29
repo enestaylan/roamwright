@@ -101,7 +101,7 @@ export function standCitySquare({
   if (panes.faces) group.add(cityMesh(panes, createCityGlass(glassUniforms)));
   const streets = fillCityStreets({ world, city, quarter, ...life, ...(walkers && { walkers: { isStand, ...walkers } }) });
   const tables = things.filter(({ kind }) => kind === 'tables').map(({ x, z }) => [x, heightAt(x, z) + TABLE, z]),
-    heard = createSoundPlaces(streetSounds({ traffic: () => streets.traffic, heightAt, sirens, tables }));
+    heard = createSoundPlaces(streetSounds({ traffic: () => streets.traffic.traffic, heightAt, sirens, tables }));
   streets.ready.then(() => onPeopled({ signs, glassUniforms }));
   let seconds = 0;
   return {

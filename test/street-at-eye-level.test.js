@@ -75,3 +75,18 @@ test('those who sit do several things, those of a party do not all look one way'
   assert.ok(new Set(crowd.map(party => party.length)).size > 2);
   assert.ok(turns.filter(turn => turn < 0).length > turns.length * 0.2, 'some have their backs to it');
 });
+
+test('who looks down a stair sees its end, and who comes up its risers: neither looks away', () => {
+  const faces = new CityFaces();
+  buildFitting(faces, { kind: 'subwayStair', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6 });
+  const { position, normal } = faces.parts(),
+    looks = { up: 0, end: 0 };
+  for (let i = 0; i < position.length / 3; i += 4) {
+    const corners = [0, 1, 2, 3].map(k => position[(i + k) * 3]);
+    if (position[i * 3 + 1] >= 0 || Math.abs(normal[i * 4]) < 100 || new Set(corners).size > 1) continue;
+    const isEnd = Math.abs(corners[0] - 3) < 1e-6;
+    assert.equal(Math.sign(normal[i * 4]), isEnd ? -1 : 1);
+    looks[isEnd ? 'end' : 'up']++;
+  }
+  assert.ok(looks.up > 12 && looks.end === 1, JSON.stringify(looks));
+});
