@@ -348,28 +348,29 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldSky` of `rendering/world/world-sky.js`.
 
-| Option       | What it is                                                                                                                                                                    |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hour`       | The hour it opens at, 0 to 24.                                                                                                                                                |
-| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                                                                                                               |
-| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear.                                                                                              |
-| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                                                                                                                      |
-| `sees`       | How far one sees by a dry day, metres: there the haze leaves a twentieth of what stands. A place that lives by its view, over water or from a height, wants several thousand. |
-| `wind`       | As `createWind` takes it.                                                                                                                                                     |
-| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).                                                                                                     |
-| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...                                                                                                 |
-| `seed`       | Decides what is left to chance; the world's own unless given.                                                                                                                 |
+| Option       | What it is                                                                                                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hour`       | The hour it opens at, 0 to 24.                                                                                                                                                                                               |
+| `dayMinutes` | How long a day of the world lasts; 0 lets the hour stand still.                                                                                                                                                              |
+| `weather`    | What the space has where it says nothing itself; `false` for a sky always clear.                                                                                                                                             |
+| `clouds`     | How finely the clouds are drawn; `setClouds` changes it.                                                                                                                                                                     |
+| `sees`       | How far one sees by a dry day, metres: there the haze leaves a twentieth of what stands. A place that lives by its view, over water or from a height, wants several thousand.                                                |
+| `fill`       | How strongly the sky and the ground light by day what the sun does not reach, times the usual: some two under a wide pale sky over open ground, where shade is soft and blue; 1 among fronts and trees that hide most of it. |
+| `wind`       | As `createWind` takes it.                                                                                                                                                                                                    |
+| `palette`    | Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).                                                                                                                                                    |
+| `day`        | More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...                                                                                                                                                |
+| `seed`       | Decides what is left to chance; the world's own unless given.                                                                                                                                                                |
 
 ### picture
 
 `createWorldPicture` of `rendering/world/world-picture.js`.
 
-| Option  | What it is                             |
-| ------- | -------------------------------------- |
-| `light` | Fewer and smaller passes, for a phone. |
-| `grade` | Over `WORLD_GRADE`.                    |
-| `bloom` | Over `WORLD_BLOOM`.                    |
-| `post`  | More for `createPostProcessing`.       |
+| Option  | What it is                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------ |
+| `light` | Fewer and smaller passes, for a phone.                                                                 |
+| `grade` | Over `WORLD_GRADE`. `open`, 1 to 2: how far the shade of a bright day is opened, as a camera opens it. |
+| `bloom` | Over `WORLD_BLOOM`.                                                                                    |
+| `post`  | More for `createPostProcessing`.                                                                       |
 
 ### quality
 
