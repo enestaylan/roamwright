@@ -18,6 +18,7 @@ import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
+import { SLOPE_AREAS } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
@@ -208,6 +209,7 @@ export function campusGround(plans) {
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       coveredGround(),
+      ...SLOPE_AREAS,
       ...courts(),
       ...tennis.areas,
       ...ways,

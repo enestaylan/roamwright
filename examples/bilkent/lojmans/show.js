@@ -1,5 +1,5 @@
 /**
- * What the staff's quarter adds to the world as it is built: its courts with their fence, nets and masts, and the shrubs under its trees.
+ * What the staff's quarter adds to the world as it is built: its courts with their fence, nets and masts, the glasshouse on its slope, and the shrubs under its trees.
  * @module
  */
 import { Vector2, Vector3 } from 'three';
@@ -9,7 +9,9 @@ import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { NET_WEAVE } from 'roamwright/geometry/towns/play-court.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
 import { buildCourts } from './courts.js';
+import { buildSlope } from './slope.js';
 import { quarterPlants } from './wood.js';
 
 const GREENS = [
@@ -28,16 +30,28 @@ export function showQuarter(world, { faces, uniforms, ...place }) {
   const { worldGroup: group, land, seed } = world,
     { trees, shrubs } = quarterPlants(place),
     { panels, nets, solids, glows } = buildCourts(faces, land.groundAt),
+    slope = buildSlope(faces, land.groundAt),
     random = mulberry32(911),
     wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
     { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind }),
     beds = createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed });
-  group.add(createWireMesh(panels, { uniforms }), createWireMesh(nets, { ...NET_WEAVE, uniforms }));
+  group.add(
+    createWireMesh([...panels, ...slope.panels], { uniforms }),
+    createWireMesh(nets, { ...NET_WEAVE, uniforms }),
+    createSheetGlass(slope.panes, { uniforms }),
+  );
   beds.standRows(group, [
     {
       names: ['bush', 'bush', 'bush'],
-      rows: shrubs.map(({ x, z, size }) => [x, land.bareAt(x, z), z, size, random() * 6.28, GREENS[Math.floor(random() * GREENS.length)]]),
+      rows: [...shrubs, ...slope.beds.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() }))].map(({ x, z, size }) => [
+        x,
+        land.bareAt(x, z),
+        z,
+        size,
+        random() * 6.28,
+        GREENS[Math.floor(random() * GREENS.length)],
+      ]),
     },
   ]);
-  return { trees, solids, glows };
+  return { trees, solids: [...solids, ...slope.solids], glows };
 }

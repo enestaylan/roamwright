@@ -748,6 +748,21 @@ const glsl = fieldSurfaceGLSL({
 
 **Gives back:** Fragment statements for use within their own scope.
 
+## Glass one sees through out of doors: a glasshouse, a shelter, a screen
+
+`createSheetGlass` of `rendering/towns/sheet-glass.js`. Plain sheets of glass that stand in the open: the panes of a glasshouse, a bus shelter, a wind screen or a show case. One sees through them, less so the flatter one looks along them, for then they mirror the sky; old ones are dim with dust and whitewash.
+
+```js
+import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+
+const { panes } = buildGlasshouse(faces, { at: [40, -12] }); // geometry/towns/glasshouse.js
+scene.add(createSheetGlass(panes, { uniforms }));
+scene.add(createSheetGlass(shelter, { dust: 0.05, colour: 0xdfeeea }));
+```
+
+**Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
 ## Glowing lines round a house or a thing
 
 `createOutlineRecorder` of `geometry/meshes/outline-segments.js`. Collects the edges of buildings and props that may be drawn as glowing lines round them.
@@ -1362,7 +1377,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## The faces of a town of today as a mesh of their own
 

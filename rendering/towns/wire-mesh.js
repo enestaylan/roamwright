@@ -35,15 +35,11 @@ float wiresOver(float at, float wide, float seen) {
 }`;
 
 /**
+ * The panels of a fence or a glasshouse as one body, with `aAlong`: metres along each and its height.
  * @param {import('../../geometry/towns/mesh-fence.js').MeshPanel[]} panels
- * @param {Partial<typeof WIRE_MESH>} [options]
- * @returns {THREE.Mesh} One mesh of them all.
+ * @returns {THREE.BufferGeometry}
  */
-export function createWireMesh(panels, options = {}) {
-  checkOptions('createWireMesh', options, Object.keys(WIRE_MESH));
-  const { weave, cell, wire, colour, roughness, metalness, uniforms } = { ...WIRE_MESH, ...options };
-  if (weave !== 'diamond' && weave !== 'square')
-    throw new TypeError(`createWireMesh: there is no weave "${weave}". It is diamond or square.`);
+export function panelGeometry(panels) {
   const position = new Float32Array(panels.length * 12),
     along = new Float32Array(panels.length * 8),
     index = new Uint32Array(panels.length * 6);
@@ -58,6 +54,19 @@ export function createWireMesh(panels, options = {}) {
   geometry.setAttribute('aAlong', new THREE.BufferAttribute(along, 2));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * @param {import('../../geometry/towns/mesh-fence.js').MeshPanel[]} panels
+ * @param {Partial<typeof WIRE_MESH>} [options]
+ * @returns {THREE.Mesh} One mesh of them all.
+ */
+export function createWireMesh(panels, options = {}) {
+  checkOptions('createWireMesh', options, Object.keys(WIRE_MESH));
+  const { weave, cell, wire, colour, roughness, metalness, uniforms } = { ...WIRE_MESH, ...options };
+  if (weave !== 'diamond' && weave !== 'square')
+    throw new TypeError(`createWireMesh: there is no weave "${weave}". It is diamond or square.`);
   const material = new THREE.MeshStandardMaterial({
       ...{ color: colour, roughness, metalness },
       transparent: true,
@@ -84,7 +93,7 @@ export function createWireMesh(panels, options = {}) {
   };
   material.customProgramCacheKey = () => `wire-mesh:${weave}`;
   if (uniforms) putUnderLamps(material, uniforms);
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(panelGeometry(panels), material);
   mesh.receiveShadow = true;
   mesh.name = 'wire mesh';
   return mesh;

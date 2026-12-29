@@ -975,7 +975,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by.
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
@@ -1207,7 +1207,7 @@ const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3
 readBuilding(plan); // as `standClosedHouses` builds it
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A cloth spread on the ground, a banner pinned to it
 
@@ -2523,6 +2523,23 @@ const into = new GeometryBuilder(),
   { leaves } = glazedFront(into, { wide: 5, high: 3.4, across: 5, up: [2.3, 1.1], doors: [{ column: 2, leaves: 2, columns: 2 }] });
 for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x232528 });
 ```
+
+## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
+
+`buildGlasshouse` of `geometry/towns/glasshouse.js`. A glasshouse, as a nursery, a park's gardeners or a botanic garden have: one or more gabled spans side by side on a low foot of concrete, with thin bars between the panes, timber or iron at the eaves, the ridges and half-way up, and vents hung at the top that stand open. The frame is faces of the town; the panes are told as panels, which `createSheetGlass` (rendering/towns/sheet-glass.js) draws, so that one sees what grows inside. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+
+const faces = new CityFaces(),
+  { panes, solids, beds } = buildGlasshouse(faces, { at: [40, -12], turn: 0.1, spans: 2, long: 28 });
+scene.add(cityMesh(faces, kit.outside), createSheetGlass(panes, { uniforms }));
+```
+
+**Gives back:** Its glass, what one cannot walk through (`addHouses`), and places for what grows inside, `[x, z]`, in rows between the paths. **Shown by:** [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A glow in the air, holy or uncanny, that gathers and lights what is round it
 

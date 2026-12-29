@@ -69,6 +69,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [copies with no tint drawn by the program of tinted ones](matter.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones): `whiteInstanceColor`
 - [fallen or stacked drums of columnar basalt](matter.md#fallen-or-stacked-drums-of-columnar-basalt): `columnBlock`
 - [furrows, young rows and ripe corn on the ground without a blade of geometry](matter.md#furrows-young-rows-and-ripe-corn-on-the-ground-without-a-blade-of-geometry): `fieldSurfaceGLSL`
+- [glass one sees through out of doors: a glasshouse, a shelter, a screen](matter.md#glass-one-sees-through-out-of-doors-a-glasshouse-a-shelter-a-screen): `createSheetGlass`
 - [glowing lines round a house or a thing](matter.md#glowing-lines-round-a-house-or-a-thing): `createOutlineRecorder`
 - [ground made level under a square and graded under paths, running out into the land](matter.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land): `workedHeights`
 - [hills that throw their shadow over a wide land when the sun is low](matter.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low): `bakeHorizonAngles`
@@ -328,6 +329,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a giant, or a people heavier than others, who is not just a large man](part.md#a-giant-or-a-people-heavier-than-others-who-is-not-just-a-large-man): `giantBuild`
 - [a giant's or a buried statue's finger rising out of sand, snow or water](part.md#a-giants-or-a-buried-statues-finger-rising-out-of-sand-snow-or-water): `colossusFinger`
 - [a glass front with doors in it, straight or curved, for a hall, a shop or a station](part.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station): `glazedFront`
+- [a glasshouse, a greenhouse, a hothouse or a nursery one sees into](part.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into): `buildGlasshouse`
 - [a glow in the air, holy or uncanny, that gathers and lights what is round it](part.md#a-glow-in-the-air-holy-or-uncanny-that-gathers-and-lights-what-is-round-it): `createGlowCloud`
 - [a grave or a barrow of my own shape](part.md#a-grave-or-a-barrow-of-my-own-shape): `graveMound`
 - [a great flat head that is all mouth, for a monster of my own](part.md#a-great-flat-head-that-is-all-mouth-for-a-monster-of-my-own): `shieldHead`

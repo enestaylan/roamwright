@@ -745,6 +745,25 @@ const court = playCourt({ game: 'tennis', at: [40, -20], turn: 0.3, count: 2 }),
 world.worldGroup.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
+**A glasshouse** is told by its middle, its length and how many gables stand side by side: `buildGlasshouse` gives its frame, vents and foot to the town's faces, its panes for `createSheetGlass`, and places for what grows inside. The same glass serves for a shelter or a wind screen.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
+import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
+
+const { panes, solids, beds } = buildGlasshouse(new CityFaces(), { at: [40, -12], turn: 0.1, spans: 2, long: 28 });
+world.worldGroup.add(createSheetGlass(panes));
+```
+
+**A terrace the height file has smoothed away** comes back with `holdHeights`: it takes the file's heights and what is known better, single spots or lines with their level, and gives the land that goes through all of them.
+
+```js
+import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
+
+const heightAt = holdHeights((x, z) => 0.1 * x, [{ line: [[20, -30], [20, 30]], y: [-4, -3] }, { x: 60, z: 0, y: 6 }], { reach: 25 });
+```
+
 **A monument** is one call, `createStatue`: whom it shows in the words of a person, or any figure of yours, what it is cast in or hewn from (`bronze`, `copper`, `marble`, `limestone`, `granite`, `gilding`), how tall and how old, what is beside it, and its base (`monumentBase`: `steps`, `foot`, `shaft`, `slab`, `name`, `words`, each a part with its own measures; null leaves out one that nothing else stands on, as the slab). A dressed person takes a second or more to make: have a worker do it (`statueJobs`), and the base stands meanwhile.
 
 ```js
