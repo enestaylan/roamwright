@@ -18,6 +18,7 @@ import { furnitureTop } from '../props/furniture-tops.js';
 import { standing } from '../props/craft.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { THINGS, buildThing } from '../props/thing-kinds.js';
+import { standsOf } from './stands.js';
 
 const BAND = 0.025, // metres of height looked at together
   SHUT = 0.55, // the share of a side that must be filled for light not to come by
@@ -153,7 +154,7 @@ const barred = (room, x, z) =>
  * @param {boolean} [options.bars] Whether it bars a walker's way. A thing large enough to does, if it stands on no other and does not hang.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list, where a page has more than one world.
  * @returns {object} The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }`, `y` the height of the seat and `board` that
- *   of the arm to write on it has, or 0.
+ *   of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
  */
 export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ...options } = {}, list) {
   const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
@@ -220,7 +221,9 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         }),
       );
     }
-  if (!kindOf('thing', name, { builtIn: THINGS, list }).hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
+  const { hangs, stands: rows } = kindOf('thing', name, { builtIn: THINGS, list });
+  if (!hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
+  if (rows) room.stands?.push(...standsOf(rows, { thing: name, bulk: { low, high }, joints, at }));
   return joints;
 }
 

@@ -230,6 +230,10 @@ export const STORE_HOUSE = {
         name: 'hall',
         floor: { surface: 'granite', colour: 0xb9b4a8 },
         doors: [{ at: [15, 16], wide: 2.4, leaves: 2, name: 'main' }],
+        things: [
+          { thing: 'bankMachine', places: [[0.45, 6.6, Math.PI / 2]] },
+          { thing: 'ticketMachine', places: [[0.45, 7.8, Math.PI / 2]] },
+        ],
       },
       stairs: [
         { area: [5, 3, 12.8, 5.7], up: '+x', moving: {} },

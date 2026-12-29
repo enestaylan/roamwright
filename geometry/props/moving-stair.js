@@ -216,7 +216,8 @@ export const movingStair = definePart('movingStair', TAKES, (into, own) => {
   within(into, 'cloth', own, builder => {
     const [first, last] = outline;
     for (const { middle } of sides) {
-      const line = [...first.map(([y, z]) => [y, z]), ...inward.slice(1, -1).map(z => [railAt(z), z]), ...last.toReversed()];
+      const sunk = ([y, z], way) => [y - 0.07, z - way * 0.12], // where it goes into the deck
+        line = [sunk(first[0], -1), ...first, ...inward.slice(1, -1).map(z => [railAt(z), z]), ...last.toReversed(), sunk(last[0], 1)];
       bentRod(builder, line.map(([y, z]) => [middle, y, z]), { thick: 0.045, wide: 0.08, sides: [8, 6, 4][detail], sunk: true }, C(own.hand)); // prettier-ignore
     }
   });

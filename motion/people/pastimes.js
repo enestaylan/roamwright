@@ -50,6 +50,13 @@ export const PASTIMES = Object.freeze([
   'sweep',
   'rake',
   'serve',
+  'choose',
+  'fill',
+  'browse',
+  'scan',
+  'push',
+  'basket',
+  'carry',
   'listen',
   'chat',
 ]);
@@ -193,7 +200,12 @@ function rowsOf(body, rest, n, at, now) {
       looks = way.looks ?? (way.looksAt ? trunk.point(way.looksAt) : thing ? thing.in.at : null);
     rows = {
       rows: [way.left && arm(way.left, false, from), arm(way.right, true, from)],
-      turns: at === 'read' ? arm(...raised(way.right, thing, from)) : way.next ? arm({ ...way.left, trunk: way.next }, false, from) : null, // the hand that turns a page, or goes to another chord
+      turns:
+        at === 'read'
+          ? arm(...raised(way.right, thing, from))
+          : way.next
+            ? arm({ ...way[way.next.hand], trunk: way.next.trunk }, way.next.hand === 'right', from)
+            : null, // the hand that turns a page, goes to another chord, or to a shelf
       mouth: way.bites ? [way.left?.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
       lean: way.lean ?? 0,
       head: looks ? lookingAt(looks) : null,
@@ -338,7 +350,9 @@ const PAGE = { every: 34, takes: 1.6 },
   GLANCES = { every: 13, stays: 3.2 }, // up from the page, to whoever speaks, out over the lawn
   TUNE = { strums: 1.7, rests: 23, chord: 2.6 }, // strums a second, and how often one stops, and goes to another chord, seconds
   SWEEP = { turns: 0.42, wide: 0.34 }, // strokes there and back a second, and how far to a side, radians
-  JOTS = { every: 17, writes: 0.72 }; // the share of it one writes; then one thinks
+  JOTS = { every: 17, writes: 0.72 }, // the share of it one writes; then one thinks
+  SHELF = { every: 11, takes: 1.1, stays: 0.7, up: -0.12 }, // to the shelf for the next, and how far the head goes back to look there, radians
+  TILL = { every: 2.6, turned: 0.5 }; // from one of what is sold to the next, and how far one turns from the belt to the well, radians
 
 const within = (t, own, every) => {
   const long = every * (0.75 + 0.5 * own);
@@ -400,6 +414,26 @@ const DOING = {
     right.upper.rotation.x += 0.09 * stirs * Math.sin(turned);
     right.upper.rotation.z += 0.07 * stirs * Math.cos(turned);
     chest.rotation.y += 0.16 * (1 - stirs);
+  },
+  // one is looked at, set back, and the next taken down
+  choose({ chest, head, right }, { turns }, { t, own }) {
+    const { every, takes, stays, up } = SHELF,
+      since = within(t, own + 0.23, every),
+      out = sstep(0, takes, since) * sstep(2 * takes + stays, takes + stays, since);
+    if (out > 0) {
+      setArm(right, turns, out);
+      turnHead(head, up, 0.12 * (drawOf(Math.floor((t + own * 97) / every), own) - 0.5), out);
+      chest.rotation.x += 0.08 * out;
+    } else right.fore.rotation.y += 0.1 * Math.sin(t * 0.9 + own * 50); // what is written on its back
+  },
+  // from the belt over the glass into the well, and back for the next
+  scan({ chest, head, right }, { turns }, { t, own }) {
+    const { every, turned } = TILL,
+      at = ((t + own * 97) % every) / every,
+      over = sstep(0.05, 0.5, at) * sstep(1, 0.62, at);
+    setArm(right, turns, over);
+    chest.rotation.y += turned * (over - 0.5);
+    head.rotation.y += 0.3 * turned * (over - 0.5);
   },
   drink({ head, right }, { mouth }, { t, own }) {
     const sip = atMouth(SIP, t, own);

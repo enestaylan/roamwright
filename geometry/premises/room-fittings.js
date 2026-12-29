@@ -239,9 +239,9 @@ export const isFitted = (building, room) => {
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] The world's own kinds of things, how coarse they are built, and whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`).
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
+ *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; and its `stands`, where one stands before its things (`standsOf`, geometry/rooms/stands.js).
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -265,7 +265,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     style = { ...building.style.things, ...room.told.style },
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
-    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [] },
+    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [], stands: [] },
     add = (made, frame) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
@@ -285,6 +285,13 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
           yaw: seat.yaw + frame.yaw,
           desk: deskOf(seat, made.tops),
         });
+      for (const { x, z, line, through, ...stand } of made.stands) {
+        const points = own => own.map(([px, pz]) => Object.values(put(px, pz)));
+        found.stands.push({
+          ...{ ...stand, ...put(x, z), y: stand.y + frame.y, yaw: stand.yaw + frame.yaw },
+          ...(line && { line: points(line), through: points(through) }),
+        });
+      }
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
     start = () => {
