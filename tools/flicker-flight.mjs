@@ -235,17 +235,56 @@ function noteLines({ prototype }) {
 }
 
 async function planesNear({ round, least }) {
-  const [{ createPlaneFinder }, { Matrix4, Vector3 }] = await Promise.all([import('/geometry/meshes/one-plane.js'), import('three')]),
-    { camera, scene } = window.world,
+  const [{ createPlaneFinder }, { BufferAttribute, BufferGeometry, Matrix4, Vector3 }] = await Promise.all([
+      import('/geometry/meshes/one-plane.js'),
+      import('three'),
+    ]),
+    { camera, renderer, scene } = window.world,
+    gl = renderer.getContext(),
     finder = createPlaneFinder({ reach: round, least }),
     eye = camera.position,
     [corner, whole, own] = [new Vector3(), new Matrix4(), new Matrix4()];
   let [bodies, unread] = [0, 0];
   scene.updateMatrixWorld();
+  // The pieces of a batch (rendering/batches/piece-batch.js) that are shown near by, a town's houses above all: they lie on the card alone and are read back from it.
+  function* piecesOf(batch) {
+    for (const piece of batch.pieces) {
+      if (!piece?.shown || (piece.view && !camera.layers.test(piece.view.layers))) continue;
+      if (piece.sphere.center.distanceTo(eye) - piece.sphere.radius > round) continue;
+      const geometry = new BufferGeometry();
+      for (const [name, Type, size, normalized] of batch.layout) {
+        if (!['position', 'color', 'aPaint', 'aKind'].includes(name)) continue;
+        const array = new Type(piece.vertexCount * size);
+        gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.attributes[name].buffer);
+        gl.getBufferSubData(gl.COPY_READ_BUFFER, piece.vertexStart * size * Type.BYTES_PER_ELEMENT, array);
+        geometry.setAttribute(name, new BufferAttribute(array, size, normalized));
+      }
+      if (batch.geometry.index) {
+        const index = new Uint32Array(piece.count);
+        if (!batch.quadFaces) {
+          gl.bindBuffer(gl.COPY_READ_BUFFER, batch.geometry.index.buffer);
+          gl.getBufferSubData(gl.COPY_READ_BUFFER, piece.start * 4, index);
+        }
+        const whole = [0, 1, 2, 1, 3, 2];
+        geometry.setIndex(
+          new BufferAttribute(
+            index.map((at, i) => (batch.quadFaces ? Math.floor(i / 6) * 4 + whole[i % 6] : at - piece.vertexStart)),
+            1,
+          ),
+        );
+      }
+      gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+      yield geometry;
+    }
+  }
   scene.traverseVisible(body => {
     if (!body.isMesh || body.isSkinnedMesh || !camera.layers.test(body.layers)) return;
-    const { geometry } = body,
-      { position, color, kind, paint } = geometry.attributes,
+    if (body.parent?.isPieceBatch) return; // the same pieces in another material
+    if (body.isPieceBatch) for (const geometry of piecesOf(body)) take(body, geometry);
+    else take(body, body.geometry);
+  });
+  function take(body, geometry) {
+    const { position, color, aKind: kind = geometry.attributes.kind, aPaint: paint = geometry.attributes.paint } = geometry.attributes,
       materials = [body.material].flat(),
       [material] = materials;
     if (position && !(position.array ?? position.data?.array)) return void unread++;
@@ -320,7 +359,7 @@ async function planesNear({ round, least }) {
         bodies++;
       }
     }
-  });
+  }
   // what lies under the ground is not seen
   const { ground } = window.world,
     pairs = finder.find().filter(({ at: [x, y, z] }) => !ground || y > ground(x, z) - 0.02);
