@@ -21,12 +21,12 @@ import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
+import { ASPHALT, HEXAGONS, KERB, KERB_WIDTH, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
+  KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
@@ -43,6 +43,11 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     asphalt: { surface: 'asphalt', colour: 0xa5a29a },
   };
+
+/** @param {string} surface As `surfaceAt` names it. @returns {boolean} Whether plants, posts and signs stand in it: whatever else is laid is walked or driven on, or lies in a house. */
+export const isSoil = surface => surface === 'grass' || surface === 'soil' || surface === 'unpaved';
+/** @param {string} surface As {@link isSoil} takes it. @returns {boolean} Whether it is a stair, a landing or the slabs at its foot. */
+export const isSwept = surface => surface === 'stone' || surface === 'granite';
 
 const flat = line => line.map(([x, , z]) => [x, z]),
   each = (rows, look) => rows.map(line => ({ ...look, points: readMapLine(line) }));

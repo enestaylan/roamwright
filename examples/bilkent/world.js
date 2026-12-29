@@ -40,7 +40,7 @@ import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { furniture } from './furnished.js';
-import { campusGround, crossings, doorsOfCampus } from './ground.js';
+import { campusGround, crossings, doorsOfCampus, isSoil, isSwept } from './ground.js';
 import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -68,7 +68,6 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
-const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
@@ -103,7 +102,7 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    isOpen = (x, z) => isOutside(x, z) && !isHard.has(land.surfaceAt(x, z)),
+    isOpen = (x, z) => isOutside(x, z) && isSoil(land.surfaceAt(x, z)),
     furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: isOpen }),
     kept = [
       ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
@@ -131,7 +130,12 @@ function build(world) {
       isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt',
     }).group,
   );
-  group.add(createStrewnPaving({ ...weedsByRoads(), ...BY_ROADS, lit: byLamps, groundAt: land.groundAt }).group);
+  group.add(
+    createStrewnPaving({
+      ...{ ...weedsByRoads(), ...BY_ROADS, lit: byLamps, groundAt: land.groundAt },
+      isOpen: (x, z) => !isSwept(land.surfaceAt(x, z)), // before the doors feet and brooms leave none
+    }).group,
+  );
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);

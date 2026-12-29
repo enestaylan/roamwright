@@ -14,7 +14,7 @@ import { HOUSES } from './data/houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
-import { KERB, PAINT, kerbSides, paintedOnRoads } from './road-looks.js';
+import { KERB, KERB_WIDTH, PAINT, kerbSides, paintedOnRoads } from './road-looks.js';
 
 const HEART = [-30, 60],
   REACH = 330; // metres from the heart within which the roads are drawn in full
@@ -220,8 +220,8 @@ export const strewnByRoads = () => ({
 /** @returns {object} What came up in the joints of those kerbs, as `strewPaving` takes it: at their foot in the gutter, and behind the stone where the paving begins. */
 export const weedsByRoads = () => ({
   weeds: kerbsBy(560).flatMap(line => [
-    { line: besideLine(line, -0.12), each: 0.4, reach: 0.05, tall: 0.2 },
-    { line: besideLine(line, 0.13), each: 0.7, reach: 0.08, tall: 0.3 },
+    { line: besideLine(line, -0.03), each: 0.3, reach: 0.03, tall: 0.12 },
+    { line: besideLine(line, KERB_WIDTH + 0.02), each: 0.45, reach: 0.02, tall: 0.16 },
   ]),
   seed: 29,
 });

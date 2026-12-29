@@ -11,7 +11,7 @@ const PLANTS = ['grass', 'poppy', 'daisy'],
   triangle = () => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 1, 0, 1, 1, 0], 3));
 
 // A patch over flat ground, with what stands in it read back from what its one mesh draws for a camera that sees everything.
-function makePatch({ rings, place, density = () => 42, plantGeometry = triangle, hash = createHash(7), here = 'land' } = {}) {
+function makePatch({ rings, place, clearAt, density = () => 42, plantGeometry = triangle, hash = createHash(7), here = 'land' } = {}) {
   const camera = new THREE.PerspectiveCamera(),
     scene = new THREE.Scene(),
     all = new THREE.OrthographicCamera(-1e3, 1e3, 1e3, -1e3, -1e3, 1e3);
@@ -26,6 +26,7 @@ function makePatch({ rings, place, density = () => 42, plantGeometry = triangle,
       plantGeometry,
       batchMaterial: () => new THREE.MeshBasicMaterial(),
       hash,
+      clearAt,
     }),
     patch = tuftPatch(
       () => 'land',
@@ -174,6 +175,23 @@ test('all the runs go to the card in one draw, and one by one where it knows no 
   assert.equal(asked.length, 1 + runs);
   mesh.onAfterRender(renderer(true), null, null, null, new THREE.MeshBasicMaterial());
   assert.equal(asked.length, 1 + runs, 'a material that does not read the runs draws nothing');
+});
+
+test('a tuft as broad as its cell is drawn in beside a road, and one well away from it is not', () => {
+  const clearAt = x => x < 20 || x > 26, // a road six metres wide
+    place = x => clearAt(x),
+    settled = options => {
+      const plants = makePatch({ rings: SWARD_RINGS, place, ...options });
+      plants.settle();
+      return plants.drawn().map(({ at }) => plants.patch.batch.plantAt(at)[0]);
+    },
+    [free, drawn] = [settled(), settled({ clearAt })],
+    by = list => list.filter(x => x > 18.8 && x < 27.2).length;
+  assert.equal(drawn.length, free.length, 'none is left out');
+  assert.ok(drawn.every(clearAt), 'none is pushed onto it');
+  assert.ok(by(free) > 40 && by(drawn) < by(free) * 0.6, `${by(drawn)} of ${by(free)} stand at its very edge`);
+  const away = list => list.filter(x => x < 12).sort((a, b) => a - b);
+  assert.deepEqual(away(drawn), away(free));
 });
 
 test('ground asked about again when a clearing comes and goes, and not where it is not named', () => {

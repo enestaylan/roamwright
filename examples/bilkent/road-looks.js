@@ -15,6 +15,8 @@ import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
+/** Metres across the stone along it, which lies behind the asphalt's edge. */
+export const KERB_WIDTH = 0.18;
 /** The asphalt: old, paled by sun and dust, and how bright it shows through worn paint. */
 export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, colour: 0xb0ada6, group: 'road' };
 /** How every line and symbol on that asphalt lies and looks: on the road, not on the land, half worn off, the pale asphalt showing through. */

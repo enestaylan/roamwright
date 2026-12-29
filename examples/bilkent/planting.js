@@ -129,8 +129,9 @@ export function treePlaces(isOpen, seed, clear = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size) => numbers.push(x, 0, z, size, formOf(name, random())),
-    sized = size => sizedBy(random, size),
+    // what a tree is follows from its place, so that one more or fewer changes none of the rest
+    of = (x, z, what) => hash(Math.round(x * 100), Math.round(z * 100), what),
+    set = (name, x, z, size) => numbers.push(x, 0, z, size, formOf(name, of(x, z, 13))),
     standing = firstPlaces(isOpen, seed),
     isOffWalls = isClearOf(createOutlineField(outlines)),
     // on open ground on every side, so that no trunk stands at the very edge of the paving
@@ -139,7 +140,7 @@ export function treePlaces(isOpen, seed, clear = []) {
     ofClump = (x, z, clumps) => {
       const [i, j] = [Math.floor((x + 22 * vnoise(x / 19, z / 19, 3)) / CLUMP), Math.floor((z + 22 * vnoise(x / 19, z / 19, 7)) / CLUMP)];
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
-      return kinds[Math.floor(random() * kinds.length)];
+      return kinds[Math.floor(of(x, z, 17) * kinds.length)];
     };
   for (const { name, x, z, size } of standing) set(name, x, z, size);
   const along = plantWays({
@@ -161,7 +162,12 @@ export function treePlaces(isOpen, seed, clear = []) {
       if (stems.some(x, z, room, one => isBy(one, x, z, room)) || kept.some(x, z, 0, one => isBy(one, x, z, one.r), true)) return;
       if (!isFree(x, z)) return;
       stood.push({ x, z });
-      set(ofClump(x, z, clumps), x, z, sized(size));
+      set(
+        ofClump(x, z, clumps),
+        x,
+        z,
+        sizedBy(() => of(x, z, 19), size),
+      );
     };
   for (const wood of WOODS)
     for (const [x, z] of spread(readMapLine(wood), WOOD.apart, random)) if (random() < WOOD.chance) fill(x, z, WOOD, 3);
