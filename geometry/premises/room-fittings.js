@@ -21,6 +21,7 @@ import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
+import { movingStair } from '../props/moving-stair.js';
 import { roundStair } from '../props/round-stair.js';
 import { roomOf } from '../props/spread.js';
 import { gatherStock } from '../props/stock-rows.js';
@@ -225,7 +226,7 @@ export const isFitted = (building, room) => {
       told.use ||
       told.things ||
       told.hall ||
-      building.stairs.some(({ round, room }) => round && room === id) ||
+      building.stairs.some(({ round, moving, room }) => (round || moving) && room === id) ||
       building.walls.some(({ kind, a }) => kind === 'arches' && a === id),
   );
 };
@@ -293,13 +294,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     },
     boxes = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
     [frame] = boxes;
-  // what is built of it by parts: its round stairs, and its walls of arches
-  for (const { round, room: foot, rail } of building.stairs) {
-    if (!round || foot !== room.id) continue;
+  // what is built of it by parts: its round and moving stairs, and its walls of arches
+  for (const { round, moving, room: foot, rail } of building.stairs) {
+    if (!(round || moving) || foot !== room.id) continue;
     const made = start(),
-      { at, ...words } = round;
-    roundStair(made.B, { ...words, ...(rail ? {} : { rail: words.parapet ?? 0.72 }) });
-    add(made, { x: at[0], y: room.y, z: at[1], yaw: 0 });
+      { at, yaw = 0, ...words } = round ?? moving;
+    if (round) roundStair(made.B, { detail, ...words, ...(rail ? {} : { rail: words.parapet ?? 0.72 }) });
+    else movingStair(made.B, { detail, ...words });
+    add(made, { x: at[0], y: room.y, z: at[1], yaw });
     yield;
   }
   for (const wall of building.walls) {

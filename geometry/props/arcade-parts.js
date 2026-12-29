@@ -350,3 +350,52 @@ export const footKerb = definePart(
     return { rail: standAt(own, [0, up, out], wide) };
   },
 );
+
+/**
+ * A lit cross that stands out from a wall on two arms, seen from both ways along it: a dark case with a bright line round it and others within, as a chemist's is.
+ * Its joint is on the wall. Joints: `face`, its middle towards +x, `under`, for a board below it.
+ */
+export const crossSign = definePart(
+  'crossSign',
+  {
+    wide: [0.8, 0.2, 3, 'm'], // from tip to tip
+    arm: [0.34, 0.15, 0.6], // how broad an arm is, as a share of that
+    thick: [0.14, 0.03, 0.5, 'm'],
+    out: [0.12, 0, 2, 'm'], // from the wall to its nearer tip
+    lines: [3, 0, 8], // of light, one within the other
+    line: [0.022, 0.004, 0.1, 'm'],
+    color: [0x16211b],
+    lit: [0x35e07a],
+  },
+  (into, own) => {
+    const { wide, arm, thick, out, lines, line, color, lit, detail } = own,
+      [reach, half, middle] = [wide / 2, (wide * arm) / 2, out + wide / 2],
+      // the bars of a cross `within` metres inside its edge, as `[z0, z1, y0, y1]` from its middle
+      bars = inset => {
+        const [far, near] = [reach - inset, half - inset];
+        return [[-far, far, -near, near], [-near, near, near, far], [-near, near, -far, -near]]; // prettier-ignore
+      };
+    within(into, 'iron', own, builder => {
+      const { casing, tube } = metalBench(builder, own, color);
+      for (const [z0, z1, y0, y1] of bars(0)) casing([-thick / 2, y0, middle + z0], [thick / 2, y1, middle + z1], { ease: 0 });
+      if (out) for (const y of [-half * 0.6, half * 0.6]) tube([[0, y, 0], [0, y, out + 0.02]], { thick: 0.03, sunk: true }); // prettier-ignore
+    });
+    within(into, 'glow', own, builder => {
+      const shades = C(lit);
+      for (let i = 0; i < (detail > 1 ? Math.min(1, lines) : lines); i++) {
+        const inset = 0.012 + (i * half) / Math.max(1, lines),
+          [far, near] = [reach - inset, half - inset],
+          round = [[near, far], [near, near], [far, near], [far, -near], [near, -near], [near, -far], [-near, -far], [-near, -near], [-far, -near], [-far, near], [-near, near], [-near, far]]; // prettier-ignore
+        round.forEach(([z, y], k) => {
+          const [toZ, toY] = round[(k + 1) % round.length],
+            tone = 1 - i * 0.16;
+          builder.box(0, (y + toY) / 2, middle + (z + toZ) / 2, thick + 0.008, Math.abs(toY - y) + line, Math.abs(toZ - z) + line, shades.map(value => value * tone)); // prettier-ignore
+        });
+      }
+    });
+    return {
+      face: standAt(own, [thick / 2 + 0.006, 0, middle], wide, undefined, { turn: Math.PI / 2, high: wide }),
+      under: standAt(own, [0, -reach, middle], thick, wide),
+    };
+  },
+);

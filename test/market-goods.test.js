@@ -401,3 +401,20 @@ test('nearly all of a label is read from before a good, whatever its form', () =
     assert.ok(Math.abs(labelAcross(0, sharp) - 0.5) < 1e-9 && labelAcross(0.5, sharp) > labelAcross(0.3, sharp));
   }
 });
+
+test('machines that serve and a lit cross stand before their wall, and say what they are told', () => {
+  for (const name of ['bankMachine', 'ticketMachine', 'crossSign']) {
+    const into = table();
+    buildThing(into, name, {});
+    const [[, right], [foot, top], [back, front]] = boundsOf(into);
+    assert.ok(back > -0.005, `${name} is in its wall by ${back} m`);
+    if (name === 'crossSign') assert.ok(front > 0.85 && right < 0.1, 'the cross stands out from the wall');
+    else assert.ok(foot >= 0 && top < 2.1, `${name} stands on its floor, ${top} m high`);
+  }
+  const sizes = [1, 4].map(lines => {
+    const into = table();
+    buildThing(into, 'crossSign', { lines });
+    return Object.values(into).reduce((sum, { count = 0 }) => sum + count, 0);
+  });
+  assert.ok(sizes[1] > sizes[0], 'more lines of light within the cross');
+});

@@ -819,6 +819,17 @@ const post = geometryOf(incisedColumnArrays({ height: 3.4, grooves: 3, seed: 7 }
 
 **Gives back:** `position`, `normal`, `color`, `index`.
 
+## A cash machine, a ticket machine or a machine for parking
+
+`serviceMachine` of `geometry/props/service-machine-parts.js`. A machine that serves whoever stands before it: a tall case with a lit head for its name, a screen that leans back in a recess, keys, slots with a light round them and a tray. Told small or large it is a bank's machine, one for tickets or for parking, or a post one checks in at.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { serviceMachine } from 'roamwright/geometry/props/service-machine-parts.js';
+
+serviceMachine(new GeometryBuilder(), { wide: 0.7, high: 1.9, color: 0x1f4e79, keys: 0, screen: [0.5, 0.42] }); // for tickets
+```
+
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
 `cleftCavern` of `geometry/rooms/cleft-cavern.js`. A cave that stands out of the foot of a hill or a cliff and is walked into through a split in its rock, taller than it is wide. It is one closed body: an outer skin, broken and stepped in ledges, whose back runs on into the hill; an inner skin, a rounded vault; and the ragged sides of the split that join the two. Both skins share one grid, so the split is the same cells left out of each and its sides meet them exactly. The split looks to +z. Plain arrays, the same on a page and in a worker.
@@ -6829,6 +6840,19 @@ const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', th
 ```
 
 **Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
+
+## An escalator from one floor to the next in a shopping centre, a station or an airport
+
+`stepsOfMovingStair` of `geometry/props/moving-stair.js`. Moving stairs: lanes of grooved steps side by side that rise out of a comb plate and flatten again before the next, each between two balustrades of glass or of sheet metal with a black handrail that goes round their ends, on a clad girder. They stand still as they are built.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { movingStair, stepsOfMovingStair } from 'roamwright/geometry/props/moving-stair.js';
+
+const told = { high: 4.5, long: 7.8, lanes: 2 };
+movingStair(new GeometryBuilder(), told);
+stepsOfMovingStair(told); // how many steps lie between the two floors
+```
 
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
 

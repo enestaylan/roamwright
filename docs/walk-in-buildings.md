@@ -331,6 +331,8 @@ const doors = [
 
 A round one: `{ round: [x, z], well: 0.6, wide: 1.2, turn: 4.7, from: 0, steps }`, and the words of `roundStair`: `well` is the radius left free in its middle, `turn` the radians it goes round (more than 5.8 would come up under itself), `from` where it begins, 0 to the south and on towards the east. The floor above has a round hole for it but for the slice the stair leaves out, on which one arrives.
 
+A moving one: `{ area: [x0, z0, x1, z1], up: '+x', moving: {} }`. It climbs in its `area` (7.8 m of length for 4.5 m of height) and lays its plates before and behind that, so keep 2.8 m free at both ends. It gets as many lanes as its breadth has room for, 1.34 m each; `moving` takes the words of `movingStair`: `lanes`, `filled: 1` for sides of metal in place of glass, `lit: 1` for a line of light along them, `color` of its cladding. A walker goes up it as up any other stair; it stands still.
+
 Where a stair arrives at the open edge of a gallery, the rail leaves its breadth free by itself.
 
 ## The front

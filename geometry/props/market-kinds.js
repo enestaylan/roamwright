@@ -7,7 +7,7 @@
  * @level whole
  * @module
  */
-import { footKerb, glowBox, gridCeiling, hungBoard, patchPanels, shopFront, wallBand } from './arcade-parts.js';
+import { crossSign, footKerb, glowBox, gridCeiling, hungBoard, patchPanels, shopFront, wallBand } from './arcade-parts.js';
 import { beltCounter, handBaskets, laneSign, trolleys, watchedWay } from './checkout-parts.js';
 import { clothesRail, dressForm } from './clothes-parts.js';
 import { coolChest, coolWall } from './cold-parts.js';
@@ -16,6 +16,7 @@ import { displayShelves, shelfGoods } from './goods-shelves.js';
 import { iceBed, layGoods, leaningBeds, pallet } from './laid-goods.js';
 import { till } from './meeting-parts.js';
 import { counterCase, glassGuard, sunkPans } from './serving-parts.js';
+import { serviceMachine } from './service-machine-parts.js';
 import { letterRow } from './stroke-letters.js';
 
 const APPLE = { form: 'ball', wide: 0.075, high: 0.073, deep: 0.07, color: 0xb3261e },
@@ -188,6 +189,24 @@ export const MARKET = {
     title: 'Name of a department along a wall',
     bars: false,
     recipe: { band: { part: wallBand }, words: words('band.name', { high: 0.28, fit: 5, stroke: 0.17, out: 0.02, color: 0x24493a }) },
+  },
+  crossSign: { title: "Chemist's lit cross", bars: false, recipe: { sign: { part: crossSign } } },
+  bankMachine: {
+    title: "Bank's machine",
+    takesRoom: ({ wide = 0.75, deep = 0.6, high = 2.05 }) => ({ wide, deep, high, back: 0 }),
+    recipe: {
+      machine: { part: serviceMachine },
+      name: words('machine.head', { text: 'BANK', high: 0.13, fit: 0.6, of: 'glow', color: 0xffffff }),
+    },
+  },
+  ticketMachine: {
+    title: 'Ticket machine',
+    takesRoom: ({ wide = 0.7, deep = 0.5, high = 1.9 }) => ({ wide, deep, high, back: 0 }),
+    usual: { wide: 0.7, deep: 0.5, high: 1.9, head: 0.22, screen: [0.48, 0.44], keys: 0, color: 0x3c4246, lit: 0xd8a02a },
+    recipe: {
+      machine: { part: serviceMachine },
+      name: words('machine.head', { text: 'TICKETS', high: 0.1, fit: 0.56, of: 'glow', color: 0x1a1a1a }),
+    },
   },
   kerb: { title: 'Kerb with a bumper', bars: false, recipe: { kerb: { part: footKerb } } },
   shopFront: {

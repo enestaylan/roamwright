@@ -1,5 +1,5 @@
-// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate`; the gate house is
-// seen `from=gate|sky|round|arches|bay|bridge|over`. Arrow keys walk. Without
+// A small house one walks into: `?from=street|garden|hall|glass|gallery|class|cellar|office|court|canteen|above`, `&hour=night`, `&form=small|wing|court|gate|store`; the gate house is
+// seen `from=gate|sky|round|arches|bay|bridge|over`, the store `from=store|lanes|edge|landed|machines`. Arrow keys walk. Without
 // `from` a visitor goes in by the revolving door by themselves, which is the test.
 import * as THREE from 'three';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -33,6 +33,11 @@ const PLACES = {
   bay: [[6.4, 1.7, 12.6], [-1, 1, 6.5]],
   bridge: [[23, 2.2, -14], [12, 3.6, -2]],
   over: [[8, 5.3, 1.2], [15, 4.6, 8]],
+  store: [[1.2, 1.7, 14.6], [12, 2.2, 4]],
+  lanes: [[2.6, 1.7, 5.4], [9, 3, 4.2]],
+  edge: [[27.6, 1.7, 11.6], [20, 3.2, 6.6]],
+  landed: [[14.9, 6.2, 7.4], [8, 4, 5.4]],
+  machines: [[3.4, 1.65, 9.4], [0.3, 1.7, 7.2]],
 }; // prettier-ignore
 
 const asked = new URLSearchParams(location.search),
