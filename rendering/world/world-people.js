@@ -78,8 +78,9 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {() => ?{ x: number, y: number, z: number }} [options.flyer] Where the visitor flies as a bird, at whom those near look up; null while they do not.
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
- * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
- *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>} [options.free=null] A place kept free for a while, as a world's opening view gives it: who is planned along a road over it comes when that is over, and `movers` is given it.
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function, free?: object }) => { figures: object[], middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). Looks named in `without` nobody among them has by chance.
  * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
  *   are raised: who comes later is not drawn.
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
@@ -112,6 +113,7 @@ export function standWorldPeople({
   workers = null,
   crowds: more = {},
   flyer = () => null,
+  free = null,
   createCrowds = createCrowdSystem,
   bring,
 }) {
@@ -122,7 +124,7 @@ export function standWorldPeople({
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
     own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
-    moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [],
+    moved = movers?.({ groundAt, spaces, seed, clearAt, free }) ?? [],
     roomLight = moved.some(({ inRooms }) => inRooms) ? crowdRoomLight() : null, // nobody else's shaders know of it
     crowds = createCrowds({
       scene: parent,
@@ -138,9 +140,9 @@ export function standWorldPeople({
       ...more,
       kinds: own.kinds,
     });
-  for (const { figures, middle, reach, inRooms, seen = SEEN_WITHIN } of moved) {
+  for (const { figures, middle, reach, inRooms, seen = SEEN_WITHIN, without } of moved) {
     if (inRooms) for (const figure of figures) figure.inRoom = true;
-    crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
+    crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind, without });
   }
   const beastsHere = beasts?.({ groundAt, seed }) ?? [];
   if (beastsHere.length) {
@@ -148,6 +150,16 @@ export function standWorldPeople({
       { middle, reach } = aboutAll(spots);
     crowds.beastsAtRest(beastsHere, mulberry32(seed * 19 + 11), middle.x, middle.z, reach + BEASTS_SEEN);
   }
+  // whose way along a road leads over what is kept free is at home until it is over, and then comes out of sight of the visitor (crowd-update.js)
+  let heldBack = walkers
+    .filter(({ ax, az, bx, bz }) =>
+      free?.meets([
+        [ax, az],
+        [bx, bz],
+      ]),
+    )
+    .map(walker => [walker, walker.home]);
+  for (const [walker] of heldBack) walker.home = -1;
   let blown = null,
     passed = 0,
     frame = 0,
@@ -237,6 +249,10 @@ export function standWorldPeople({
     },
     update(seconds, lightDir, hour = 12, wind = null) {
       if (!stand) return;
+      if (heldBack.length && !free.isKept()) {
+        for (const [walker, home] of heldBack) walker.home = home;
+        heldBack = [];
+      }
       passed += seconds;
       frame++;
       light = lightDir;

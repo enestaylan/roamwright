@@ -9,6 +9,7 @@ import {
   OWN_AT,
   choicesOf,
   createChooser,
+  createDeal,
   crowdShift,
   ownShape,
   packColour,
@@ -83,4 +84,13 @@ test('nobody in a dense crowd is dressed and shorn as somebody beside them', () 
     }
   assert.ok(byChance > pairs / 15, 'chance alone puts many beside their like');
   assert.ok(alike < pairs / 200, `${alike} of ${pairs} neighbours are dressed alike`);
+});
+
+test('what is dealt goes round before anybody has it twice, in another order each time', () => {
+  const deal = createDeal(hash2, 38),
+    list = Array.from({ length: 24 }, (_, n) => `shirt ${n}`),
+    rounds = [0, 1, 2].map(round => list.map((_, i) => deal(round * 24 + i, list)));
+  for (const round of rounds) assert.equal(new Set(round).size, 24);
+  assert.notDeepEqual(rounds[0], rounds[1]);
+  assert.deepEqual(rounds[1], list.map((_, i) => createDeal(hash2, 38)(24 + i, list))); // prettier-ignore
 });

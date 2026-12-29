@@ -3,7 +3,10 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
+import { plans } from '../buildings.js';
+import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';
 import { doorsHere } from '../dorms/life.js';
 
@@ -20,7 +23,7 @@ const ENTRANCES = [
   { busy: 6, hours: EATING, at: '-48.3,314.6' },
   { busy: 4, hours: TEACHING, at: '-60,155.3 22.3,115.2' },
   { busy: 3, hours: TEACHING, at: '-78.2,53.1 -84.7,122.1 9.4,111.2 34.4,32.7 52.2,130.2 33.1,278.3 -48.5,336.6' },
-  { busy: 2, hours: TEACHING, at: '50.1,-125.3 -88.6,150.9 59.3,-19.1 103.4,98 89,222.3 18.7,266 54.3,307.9 12.6,307.4 -44.3,282.8 -43.3,264.8 -46.8,200.6 29.3,51.2' },
+  { busy: 2, hours: TEACHING, at: '-88.6,150.9 59.3,-19.1 103.4,98 89,222.3 18.7,266 54.3,307.9 12.6,307.4 -44.3,282.8 -43.3,264.8 -46.8,200.6 29.3,51.2' },
   { busy: 1, hours: TEACHING, at: '91.6,111.1 81.4,70.1 -96,150.5 83.1,292.6 82.5,313.4 33.7,324.1 24.9,324.8 10.5,315.8 21.3,307.5 11.6,287.7 62.8,266.2 -74,251.6 52.6,103' },
 ]; // prettier-ignore
 
@@ -41,4 +44,32 @@ export const entrances = [
     }),
   ),
   ...doorsHere,
+];
+
+// The canteens have most before them at meals, and the library keeps its readers late.
+const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
+  LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
+
+/** All entrances to the open air, including those away from a map path. The library still has only the doors of its mapped outlines. */
+export const gatheringDoors = [
+  ...plans.flatMap(plan => {
+    const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
+      doors = doorsOut(plan, { houses: plans });
+    return doors.map((door, i) => ({
+      ...door,
+      groups: meals || (i === 0 && door.width > 2.5) ? 4 : 3,
+      hours: meals ? MEALS : AT_DOORS,
+    }));
+  }),
+  ...doorsHere.map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS })),
+  ...entrances
+    .filter(({ house }) => house.file?.startsWith('library-'))
+    .map(({ x, z, yaw, busy, house }) => ({
+      x,
+      z,
+      nx: Math.sin(yaw),
+      nz: Math.cos(yaw),
+      groups: 4,
+      hours: busy === 8 && house.file === 'library-b' ? LATE : AT_DOORS,
+    })),
 ];

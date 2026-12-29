@@ -1831,7 +1831,7 @@ const place = dress({ kind: 'pilots' }).lookOf({}, 0, (index, salt, list) => lis
 looks[place][1].gear; // ['torch']
 ```
 
-**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`.
+**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`. Of the looks named in `without` nobody in it is given one by chance; whose row names one has it still.
 
 ## The pitched roofs and chimneys of a town that nobody flies through
 
@@ -1897,7 +1897,7 @@ const saloon = vehicleKind('saloon');
 defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
 ```
 
-**Gives back:** Its row. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** Its row. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js), [times-square/streets.js](../../examples/times-square/streets.js).
 
 ## To change one part of a ship there is, or to know a ship of parts by her measures
 

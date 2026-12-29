@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BELT, LEG_L, LEG_R } from '../geometry/bodies/figure-bones.js';
+import { BELT, HAND_L, HAND_R, LEG_L, LEG_R } from '../geometry/bodies/figure-bones.js';
 import { bindBody } from '../geometry/bodies/skeleton.js';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
 import { PASTIME_THINGS, pastimeThing } from '../geometry/people/pastime-things.js';
@@ -20,6 +20,23 @@ test('whoever rests lies on the ground: not in it, and not over it', () => {
       const low = lowest(person.pose({ focus, ph, t: 3 }));
       assert.ok(low > -0.065 && low < 0.02, `${focus} (${ph}): the lowest of them is at ${low.toFixed(3)} m`);
     }
+});
+
+test('both shoes fold back onto a stool rail or a narrow tier, even after sitting at a desk', () => {
+  person.pose({ focus: 'sit', table: 0.75 });
+  for (const footAhead of [0.241, 0.3, 0.39]) {
+    const perch = -0.011,
+      points = person.pose({ focus: 'sit', table: 0.67, perch, footAhead });
+    for (const side of [-1, 1]) {
+      const shoe = [];
+      for (let i = 0; i < points.length; i += 3) if (points[i] * side > 0 && points[i + 1] < 0.03 - perch) shoe.push(points[i + 2]);
+      assert.ok(
+        Math.min(...shoe) < footAhead && Math.max(...shoe) > footAhead,
+        `shoe ${side} spans ${Math.min(...shoe)} to ${Math.max(...shoe)} at ${footAhead}`,
+      );
+    }
+    assert.ok(Math.abs(lowest(points) + perch) < 0.03);
+  }
 });
 
 test('nobody goes through the ground or jumps as they sit down or get up', () => {
@@ -110,5 +127,27 @@ test('a laptop lies on the thighs, whichever way one sits', () => {
       // (between the thighs of one who sits cross-legged it lies over nothing)
       if (Number.isFinite(under))
         assert.ok(under > m[10] - 0.09 && under < m[10] + 0.06, `${focus} (${ph}): the lap is ${(m[10] - under).toFixed(3)} m under it`);
+    }
+});
+
+test('among books: a hand goes to the backs on a shelf, and whoever bends over a table has both hands on what lies there', () => {
+  const { aJoints, aWeight } = person.near,
+    middleOf = (points, hand) => {
+      const own = [...aWeight.keys()].filter(i => i % 2 === 0 && aJoints[i] === hand && aWeight[i] > 200).map(i => (i / 2) * 3);
+      return [0, 1, 2].map(k => own.reduce((sum, at) => sum + points[at + k], 0) / own.length);
+    };
+  let far = [0, 0, 0];
+  for (let t = 0; t < 20; t += 0.5) {
+    const at = middleOf(person.pose({ focus: 'wait', at: 'browse', ph: 1, t }), HAND_R);
+    if (at[2] > far[2]) far = at;
+  }
+  assert.ok(far[2] > 0.35 && far[2] < 0.6 && far[1] > 1.1 && far[1] < 1.6, `the hand comes to ${far.map(v => v.toFixed(2))}`);
+  assert.ok(!person.held()?.kind);
+  person.pose({ focus: 'wait', at: 'leaf', ph: 1, t: 3 });
+  assert.equal(person.held().kind, 'bookInHand');
+  for (const ph of [0.4, 1, 2.3])
+    for (const hand of [HAND_L, HAND_R]) {
+      const [, y, z] = middleOf(person.pose({ focus: 'bend', at: 'leaf', ph, t: 3 }), hand);
+      assert.ok(y > 0.73 && y < 0.92 && z > 0.2 && z < 0.65, `a hand is ${y.toFixed(2)} m up, ${z.toFixed(2)} m ahead`);
     }
 });

@@ -227,13 +227,13 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
- * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
- * @param {{ x: number, z: number, r: number }[]} clear What nothing grows near.
+ * @param {object} places What grows where (`standing.js`).
+ * @param {Float32Array} places.trees @param {object[]} places.low As {@link treePlaces} and {@link lowPlaces} tell them.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, isOpen, clear) {
+export function plantCampus(world, { trees: places, low }) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    sway = plantLow(world, lowPlaces(isOpen, seed, clear)),
+    sway = plantLow(world, low),
     { material, update } = createTreeMaterial({ wind: sky.wind });
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
@@ -246,7 +246,7 @@ export function plantCampus(world, isOpen, clear) {
       return { near: geometryOfParts(near), far: geometryOfParts(far), row };
     },
     trees = standPlaceTrees(
-      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed, clear)) },
+      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places) },
       {
         ...{ parent, camera, seed, workers },
         material: putPlantsUnderLamps(material, land.uniforms),

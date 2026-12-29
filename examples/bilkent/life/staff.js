@@ -37,8 +37,18 @@ function guards() {
 /** Those out of doors, for `createPosts`. */
 export const OUTDOOR_POSTS = [...OUTDOORS, ...POSTS_HERE, guards()];
 
-/** The houses of the campus with people in them and behind their counters, each with its plan: a file has one house, or this is its first. */
-export const HOUSES_READ = HOUSES_WITH_PEOPLE.map(house => ({ ...house, plan: [BUILDINGS[house.name].default].flat()[0] }));
+// The middle of a plan and how far it goes from there.
+function wholeOf({ outline }) {
+  const [xs, zs] = [0, 1].map(axis => outline.map(point => point[axis])),
+    [[x0, x1], [z0, z1]] = [xs, zs].map(at => [Math.min(...at), Math.max(...at)]); // prettier-ignore
+  return { middle: [(x0 + x1) / 2, (z0 + z1) / 2], reach: Math.hypot(x1 - x0, z1 - z0) / 2 };
+}
+
+/** The houses of the campus with people in them and behind their counters, each with its plan: the first house of the file of that name, or another `part` of another `file`. */
+export const HOUSES_READ = HOUSES_WITH_PEOPLE.map(house => {
+  const plan = [BUILDINGS[house.file ?? house.name].default].flat()[house.part ?? 0];
+  return { ...wholeOf(plan), ...house, plan };
+});
 
 // The street dogs of the city: broad in the chest and short in the coat, tawny or cream, with the plate in the ear that says the town has seen to them.
 const STREET_DOG = 'dog of the campus',
