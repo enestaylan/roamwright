@@ -48,9 +48,11 @@ export const painted = (maxWaitMs = 50) =>
   (typeof requestAnimationFrame === 'function' ? nextFrame(maxWaitMs) : Promise.resolve()).then(
     () => new Promise(resolve => setTimeout(resolve, 0)),
   );
-// Watches the frames drawn from now until the function it gives is called, which gives the longest time between two of them
-// in milliseconds: what a job run meanwhile cost the eye, whichever of its parts held the page. Frames are not drawn on a
-// hidden page, so a caller leaves a hidden page's answer out.
+/**
+ * Watches the frames drawn from now until the function it gives is called, which gives the longest time between two of them
+ * in milliseconds: what a job run meanwhile cost the eye, whichever of its parts held the page. Frames are not drawn on a
+ * hidden page, so a caller leaves a hidden page's answer out.
+ */
 export function watchFrames(now = () => performance.now()) {
   let last = now(),
     longest = 0,

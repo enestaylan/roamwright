@@ -2,7 +2,16 @@
  * The poster of a study, as it hangs in the halls of a faculty: a band with its title and who made it, columns of small print under headings, a graph with its curves, a chart of bars,
  * a drawing of what was built. `drawnSheet` (drawn-sheet.js) shows it as `study`; its title is one of the sheet's `titles`.
  *
+ * ```js
+ * import { drawStudy } from 'roamwright/geometry/props/drawn-study.js';
+ *
+ * // `pen` draws on the sheet as `drawnSheet` hands it out
+ * const inks = [[0.05, 0.06, 0.08], [0.1, 0.3, 0.6]];
+ * drawStudy(pen, inks, Math.random, { ratio: 0.75, high: 1.2, title: 'Light in thin glass' });
+ * ```
+ *
  * @level part
+ * @need a printed study for a corridor of a faculty, a fair or a laboratory
  * @module
  */
 import { strokesOf } from './stroke-letters.js';

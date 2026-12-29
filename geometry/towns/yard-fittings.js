@@ -3,12 +3,18 @@
  * on. `buildFitting` (street-fittings.js) makes each by its name. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ * import { YARD_FITTINGS } from 'roamwright/geometry/towns/yard-fittings.js';
+ *
  * const faces = new CityFaces();
+ * Object.keys(YARD_FITTINGS); // every kind there is
  * buildFitting(faces, { kind: 'swings', seats: 2, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'slide', colour: 0xc8402c, x: 6, y: 0, z: 1, ax: 0, az: 1, pick: 0.6 });
  * ```
  *
  * @level part
+ * @need swings, a slide, washing lines or a sandpit for a yard, a park or a school
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

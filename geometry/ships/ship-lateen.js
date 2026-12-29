@@ -31,8 +31,10 @@ import { TimberBuilder } from './ship-timber.js';
 import { aboard, canvasOf, canvasTag, jointAboard, shipOrGround } from './ship-vessel.js';
 import { mixed } from '../../math/numbers/vectors.js';
 
-// The poses a lateen yard is built in: hoisted at its mast as she sails; stowed, lowered along the boat, for a boat that never sets sail, drawn up on
-// a shore or laid up; apart, left out of her builders for a boat that both sails and lies, to be built of her own in both poses.
+/**
+ * The poses a lateen yard is built in: hoisted at its mast as she sails; stowed, lowered along the boat, for a boat that never sets sail, drawn up on
+ * a shore or laid up; apart, left out of her builders for a boat that both sails and lies, to be built of her own in both poses.
+ */
 const HOISTED = 'hoisted',
   STOWED = 'stowed',
   APART = 'apart';

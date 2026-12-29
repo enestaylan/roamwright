@@ -5,7 +5,17 @@
  * A mesh holds all of one stuff in a room, one thing after another. So it is asked piece by piece, a few hundred triangles each in the order they were built, and only the runs of pieces that the
  * light reaches are drawn into the shadow.
  *
+ * ```js
+ * import * as THREE from 'three';
+ * import { isLitBy } from 'roamwright/rendering/premises/sunlit-things.js';
+ *
+ * const table = new THREE.Box3(new THREE.Vector3(-0.5, 0, 1), new THREE.Vector3(0.5, 0.8, 2)),
+ *   opening = { x: 0, y: 1.5, z: 0, w: 1.2, h: 1.4, nx: 0, nz: 1 };
+ * isLitBy(opening, table, { x: 0, y: 0.6, z: -0.8 }); // true: its shadow is worth drawing
+ * ```
+ *
  * @level place
+ * @need the sun's shadows in a hall of many things without drawing every one of them
  * @module
  */
 import * as THREE from 'three';

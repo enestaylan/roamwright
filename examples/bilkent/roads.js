@@ -8,6 +8,7 @@ import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { disabledBay } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
@@ -186,9 +187,12 @@ export function onRoads(crossings) {
     };
   return [
     ...paintedOnRoads(isAlone, crossings),
-    // The blue bay on the right as one faces the committee house. Its yellow edge goes on to the kerb.
+    // The blue bay on the right as one faces the committee house, its paint thin on the grain of the asphalt. Its yellow edge goes on to the kerb.
+    ...disabledBay({
+      ...{ x: 110.81, z: -431.44, way: [-0.6754, -0.7374], bay: [2.56, 5.78], wear: 0.12, rise: -KERB, under: PAINT.under },
+      ...{ colour: 0x6f97a8, borderColour: 0x6f97a8, signColour: 0xdfe3de },
+    }),
     ...roadMarks([
-      { line: readMapLine('112.66,-429.42 108.96,-433.46'), width: 2.32, colour: 0x779aa6, wear: 0, rise: -KERB, under: PAINT.under },
       { line: readMapLine('113.59,-430.19 115.79,-427.8'), width: 0.12, colour: YELLOW, wear: 0.15, rise: -KERB, under: PAINT.under },
     ]),
     // no line of a bay runs over the kerb where the corner of a car park is round

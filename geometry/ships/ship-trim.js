@@ -2,7 +2,12 @@
  * How a square rig is trimmed: how far her yards are braced round for the wind she has, where a point of a yard or of the sail under
  * it lies then, and which way that sail bellies. Used by the rig (ship-rig.js) and by whoever stands on a yard. Bow to -z, metres.
  *
+ * ```js
+ * const spec = { ...SHIP_PRESETS.cog, brace: braceFor(0, { x: 1, z: -1 }) }; // the wind over her port quarter
+ * ```
+ *
  * @level part
+ * @need yards braced round to the wind, as a crew would trim them
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

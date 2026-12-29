@@ -1,7 +1,13 @@
 /**
  * A wall of stones laid without mortar: how it is built up, in one place for the walls of fields, farms and roads.
  *
+ * ```js
+ * const { stones, tints } = planDrystoneWall([0, 0], [8, 0], 1, mulberry32(5), { ground: groundAt });
+ * const wall = new THREE.InstancedMesh(drystoneStone(), new THREE.MeshStandardMaterial({ vertexColors: true }), stones.length / 16); // `stones` are its matrices
+ * ```
+ *
  * @level part
+ * @need a wall of loose field stones along a field or a road
  * @module
  */
 

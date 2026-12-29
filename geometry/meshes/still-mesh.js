@@ -3,7 +3,12 @@
  * configurable `matrixAutoUpdate` (enabled by default so subsequent `position`/`rotation`/`scale`
  * edits take effect without manual `updateMatrix()` calls).
  *
+ * ```js
+ * scene.add(stillMesh(geometry, material));
+ * ```
+ *
  * @level matter
+ * @need a mesh of something that stands still, with its shadow, in one line
  * @module
  */
 

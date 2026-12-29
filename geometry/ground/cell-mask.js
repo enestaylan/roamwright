@@ -1,7 +1,13 @@
 /**
  * A yes or no for every cell of a grid, one bit to each.
  *
+ * ```js
+ * const mask = packCellMask(64, 64, index => index % 64 < 20); // yes for the first twenty columns
+ * if (cellIsSet(mask, 12, 40)) into.box(12, 0.1, 40, 1, 0.2, 1, [0.2, 0.3, 0.1]);
+ * ```
+ *
  * @level matter
+ * @need to mark the squares of a grid, one bit for each, as where grass may grow
  * @module
  */
 

@@ -8,7 +8,10 @@ import { bale, plough, strewnStraw, trough, wellCurb, windlass } from './farmyar
 import { flatBoat } from './flat-boat.js';
 import { VESSELS } from './vessel-kinds.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What stands about a farmyard, by name. */
+/**
+ * What stands about a farmyard, by name.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const FARMYARD = {
   well: {
     title: 'Well with a windlass',

@@ -38,9 +38,11 @@ function angleAcross(across) {
   return (low + high) / 2;
 }
 
-// rows: heights from the chin up; across: columns over the face (millimetres at the eyes' level); behind: columns round the back
-// (degrees); backRows: the rows that go on behind the face (all of them if none are named); closed: whether the grid closes
-// over the crown and under the chin.
+/**
+ * Lays the grid of a face's points, dense over the face and thin round the back.
+ * rows: heights from the chin up; across: columns over the face (millimetres at the eyes' level); behind: columns round the back (degrees); backRows: the rows that go on behind the face (all of them if none are named); closed: whether the grid closes
+ * over the crown and under the chin.
+ */
 function faceGrid(rows, across, behind, backRows, closed = true) {
   const half = [...across.map(angleAcross), ...behind.map(deg => (deg * Math.PI) / 180)],
     angles = [

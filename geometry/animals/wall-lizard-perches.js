@@ -1,7 +1,14 @@
 /**
  * Finds warm places for lizards on the walls of a fort while it is built.
  *
+ * ```js
+ * const perches = wallLizardPerches({ patches: [{ u: 4, v: 0, side: 1, count: 2, spread: 1 }], world: (u, v) => [u, v], ground: groundAt, seed: 51 });
+ * perches.curtain(0, 0, 10, 0, 3); // each stretch of wall as it is built: from, to and how thick
+ * const places = perches.finish();
+ * ```
+ *
  * @level place
+ * @need lizards that bask on the walls of a fort
  * @module
  */
 

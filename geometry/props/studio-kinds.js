@@ -12,7 +12,10 @@ import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
 import { onWall } from './spread.js';
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what a studio, a workshop and an exhibition have, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const STUDIO = {
   draftingTable: { title: 'Drafting table', recipe: { table: { part: draftingTable } } },
   frameEasel: {

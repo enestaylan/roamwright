@@ -10,7 +10,10 @@ import { plinth, vitrine } from './exhibit-parts.js';
 import { instrumentCase } from './instrument-parts.js';
 import { postGrinder, turningLathe, uprightMill } from './machine-tool-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what is built, soldered and cut where people learn to make things, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const MAKERS = {
   circuitBoard: { title: 'Board of a circuit', recipe: { board: { part: circuitBoard } } },
   tryingBoard: {

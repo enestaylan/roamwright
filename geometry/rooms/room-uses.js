@@ -67,7 +67,11 @@ const SETTING = [
   ['dish', 0.62, -0.45],
 ];
 
-/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js and mall-uses.js. What does not fit is left out, so what matters most comes first. */
+/**
+ * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js and mall-uses.js. What does
+ * not fit is left out, so what matters most comes first.
+ * @type {Object<string, Placed[]>}
+ */
 export const ROOM_USES = {
   ...WORKPLACES,
   ...GATHERING_USES,

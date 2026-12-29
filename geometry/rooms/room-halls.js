@@ -3,7 +3,13 @@
  * and walk colliders, flagstone floors with optional cutouts, beam-and-slab flat ceilings, ribbed
  * barrel vaults, eight-sided chambers, and corbelled stone roofs. Worker-safe.
  *
+ * ```js
+ * const { wall } = createStoneHalls();
+ * wall(room, [-4, 0], [4, 0], 0, 3.4, [{ at: 4, w: 1.4, h: 2.2 }]); // with a doorway in its middle
+ * ```
+ *
  * @level place
+ * @need an underground hall of stone with a vault, flagstones and doorways
  * @module
  */
 

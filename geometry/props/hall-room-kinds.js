@@ -20,7 +20,10 @@ const POT = [
   [1, 1, 1.05],
 ]; // from its foot to its rim // prettier-ignore
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean, takesRoom?: Function }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what gives a hall of several storeys its shape, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean, takesRoom?: Function }>}
+ */
 export const HALL_SHAPES = {
   piercedWall: {
     takesRoom: ({ wide = 6, high = 4, thick = 0.25 }) => ({ wide, deep: thick, high }),

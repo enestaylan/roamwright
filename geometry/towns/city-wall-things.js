@@ -3,7 +3,17 @@
  * the plates of iron ties; and on the bare walls between houses the patches, the line of a roof long gone and a sign that has all but
  * faded, in a script nobody reads. Each is built in the frame of its wall. Worker-safe.
  *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { hangDish } from 'roamwright/geometry/towns/city-wall-things.js';
+ *
+ * const walls = new CityFaces();
+ * walls.frame = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }; // its wall runs along x
+ * hangDish({ walls, dress: { seed: 4 } }, 2.5, 4);
+ * ```
+ *
  * @level part
+ * @need a dish, rain pipes, cables or old patches on a wall of a town of today
  * @module
  */
 
