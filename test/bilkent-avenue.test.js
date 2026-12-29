@@ -565,6 +565,20 @@ test('the low white wall on the library hill leaves the crossing and the boardin
   }
 });
 
+test('at both library hill shelters the walk stays asphalt and the trees stand off the slab', () => {
+  for (const {
+    shelters: [frame],
+  } of [STOPS[2], STOPS[5]]) {
+    const { x, z, ax, az, nx, nz } = frame,
+      surface = (u, v) => land.surfaceAt(x + u * ax + v * nx, z + u * az + v * nz);
+    for (const along of [-4.3, -3.5, 0, 3.5, 4.3]) {
+      assert.equal(surface(along, 0), along ? 'grass' : 'concrete');
+      assert.equal(surface(along, -1.6), 'grass');
+      for (const across of [1.9, 2.2, 2.6]) assert.equal(surface(along, across), 'asphalt');
+    }
+  }
+});
+
 test('every ring shelter and its bench stand level beside a walk graded to the bus', () => {
   for (const { shelters } of STOPS)
     for (const { x, z, ax, az, nx, nz, form } of shelters) {

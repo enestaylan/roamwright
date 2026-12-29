@@ -138,7 +138,12 @@ test('a level shelter slab meets a sloping walk and the end screens leave room t
 test('the apron grades into the actual walk across its width and round both corners', () => {
   const frame = { x: 1, z: -1, ax: 0.8, az: 0.6, nx: -0.6, nz: 0.8 },
     heightAt = (x, z) => x * 0.08 + z * 0.05,
-    areas = stopPaving(frame, { long: 4, deep: 1.5 }, heightAt, { ends: [0.5, 0.5], approach: 2, sides: 1 }),
+    areas = stopPaving(frame, { long: 4, deep: 1.5 }, heightAt, {
+      ends: [0.5, 0.5],
+      approach: 2,
+      sides: 1,
+      verge: { surface: 'grass', colour: 0x597834 },
+    }),
     ground = layGround({ areas: structuredClone(areas), heightAt, rect: { x0: -8, z0: -8, x1: 8, z1: 8 } });
   for (const u of [-3.5, -3, -2.5, -2, 0, 2, 2.5, 3, 3.5]) {
     for (const v of [-1, 0, 1.25, 1.75, 2.25, 2.75, 3.25]) {
@@ -147,6 +152,14 @@ test('the apron grades into the actual walk across its width and round both corn
         share = Math.max(0, Math.abs(u) - 2.5, (v - 1.25) / 2),
         expected = areas[0].y * (1 - share) + heightAt(x, z) * share;
       assert.ok(Math.abs(ground.heightAt(x, z) - expected) < 1e-6, `at ${u},${v}`);
+    }
+  }
+  for (const u of [-3.4, -2.6, 2.6, 3.4]) {
+    for (const v of [1.24, 1.26, 2.25]) {
+      assert.equal(
+        ground.surfaceAt(frame.x + u * frame.ax + v * frame.nx, frame.z + u * frame.az + v * frame.nz),
+        v < 1.25 ? 'grass' : 'concrete',
+      );
     }
   }
   let graded = 0;
