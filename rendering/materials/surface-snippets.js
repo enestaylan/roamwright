@@ -41,7 +41,8 @@ export function tileRoofColorGLSL({ scale, gain }) {
       { vec2 tp = ruv * ${scale} * vec2(10.0, 12.0), tw = fwidth(tp); float row = floor(tp.y); tp.x += 0.5 * mod(row + 1.0, 2.0);                 // each tile of the texture's rows (surface-textures.js's roofTiles), by its own place on the roof:
         float tk = fract(sin(dot(vec2(floor(tp.x), row), vec2(41.3, 289.1))) * 43758.5453), tk2 = fract(tk * 23.7);                               // no two from the same firing, some sunk into their neighbours' shade, a few pale with age
         vec3 own = mix(vec3(0.84, 0.86, 0.9), vec3(1.16, 1.1, 1.04), tk) * mix(1.0, 0.5, step(0.965, tk2)) * mix(1.0, 1.28, step(tk2, 0.05));
-        diffuseColor.rgb *= mix(own, vec3(1.0), smoothstep(0.35, 0.9, max(tw.x, tw.y))); }
+        diffuseColor.rgb *= mix(own, vec3(1.0), smoothstep(0.35, 0.9, max(tw.x, tw.y)));
+        gH = mix(gH, 0.5, smoothstep(0.2, 0.5, max(tw.x, tw.y))); }                                                                              // courses of two to five pixels: what they rise from one pixel to the next is then chance, and the light on them would flicker
       { vec2 pq = vec2(ruv.x * 0.37, ruv.y * 0.55) + vec2(blot * 1.7, floor(ruv.x * 0.37) * 0.37), pc = floor(pq), pf = fract(pq);                 // runs of tiles relaid after a leak: newer and redder, or odd dark ones
         float pr = fract(sin(dot(pc, vec2(41.3, 289.1))) * 43758.5453), pr2 = fract(pr * 17.3);
         float relaid = step(0.8, pr) * step(pf.x, 0.3 + 0.6 * pr2) * step(pf.y, 0.25 + 0.65 * fract(pr * 5.7));

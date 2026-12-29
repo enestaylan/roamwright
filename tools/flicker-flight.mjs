@@ -2,11 +2,13 @@
  * Finds what flickers in the picture of a world's page: at each look it holds the page still, moves the eye by a millimetre a frame and counts the dots that change back
  * and forth, as two faces in one plane do, a shadow that shimmers, or a grating that crawls. What only slides past with the eye comes and goes over several frames and is not counted.
  *
- *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--steps=14] [--step=0.001] [--wait=5]
+ *   node tools/flicker-flight.mjs <page> [look ...] [--views] [--rooms] [--sun] [--planes] [--lines] [--most=40] [--shows=<names>] [--out=flickers] [--root=<engine>] [--size=1280x720] [--level=high] [--steps=14] [--step=0.001] [--wait=5]
  *
  * A look is `name:x,y,z>x,y,z@hour`, where `y` counts from the ground, or `#view=name`, or `?hour=12#view=name` where the page is opened anew; `--views` takes every
  * view the world names, `--rooms` every room of the houses one walks into, where the page tells them as `window.premises`. `--root` serves another copy of the engine, for a before and an after. For each look it saves the
  * still, the same with the dots that flicker in red, and tells the largest places with what lies there; twice, `still` for a camera that rests and `moving` for one that moves.
+ * With `--sun` a third time, `sun`: the camera rests and the hour goes on, for the edges of shadows that crawl or jump.
+ * The page is held at `--level` and does not fit itself to the machine: two flights are alike only where the line of each look names the same level and size.
  * A page that does not tell its world as `window.world` says with `--shows='renderer, scene, camera, ground: groundAt'` what its own script calls these.
  * `--planes` also lists the faces about the eye, 90 metres round, that lie over each other in one plane (geometry/meshes/one-plane.js), those a picture of one moment may not show;
  * with `--lines` these are told by the lines of code that built them, where the page itself did so with a `GB` and no worker.
@@ -25,7 +27,8 @@ const words = process.argv.slice(2),
   root = flags.root ? resolve(flags.root) : fileURLToPath(new URL('../', import.meta.url)),
   out = flags.out ?? 'flickers',
   [width, height] = (flags.size ?? '1280x720').split('x').map(Number),
-  LOAD = 240000; // milliseconds a page may take to stand
+  LOAD = 240000, // milliseconds a page may take to stand
+  STANDS = 60000; // and what lies about a look, once one is there
 if (!address) throw new Error('flicker-flight: name a page, as examples/small-world.html');
 mkdirSync(out, { recursive: true });
 
@@ -93,8 +96,8 @@ function standAt({ eye, aim, hour, isOverGround }) {
 }
 
 // In the page: draws a few frames and measures how much each dot goes back and forth.
-function measure({ steps, step }) {
-  const { camera, picture, renderer, scene } = window.world,
+function measure({ steps, step, isPassing = false }) {
+  const { camera, picture, renderer, scene, sky } = window.world,
     gl = renderer.getContext(),
     [wide, high] = [gl.drawingBufferWidth, gl.drawingBufferHeight],
     size = wide * high,
@@ -110,6 +113,7 @@ function measure({ steps, step }) {
     const far = i * step;
     camera.position.set(x + side[0] * far - ahead[0] * far * 0.7, y + far * 0.4, z + side[1] * far - ahead[1] * far * 0.7);
     camera.updateMatrixWorld();
+    if (isPassing) sky.update(1 / 60);
     draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.readPixels(0, 0, wide, high, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -127,7 +131,7 @@ function measure({ steps, step }) {
   camera.updateMatrixWorld();
   // blocks of 16 dots a side in which many go back and forth, those next to each other as one place
   const SIDE = 16,
-    LOUD = 60, // of 255, all its turns taken together: what the smoothing of a picture leaves is under it
+    LOUD = (60 / 14) * steps, // of 255, all its turns taken together: what the smoothing of a picture leaves is under it
     MANY = 14,
     [columns, rows] = [Math.ceil(wide / SIDE), Math.ceil(high / SIDE)],
     [dots, loud] = [new Uint16Array(columns * rows), new Float32Array(columns * rows)];
@@ -358,11 +362,15 @@ try {
     });
   const open = async to => {
       await page.goto('about:blank');
-      await page.goto(base + address + to, { timeout: LOAD });
+      const asked = new URL(address + to, base);
+      asked.searchParams.set('quality', level);
+      await page.goto(asked.href, { timeout: LOAD });
       await page.waitForFunction(() => window.world?.loop && document.querySelector('canvas')?.width > 300, null, { timeout: LOAD });
       await page.waitForFunction(() => !window.world.title?.isOpen(), null, { timeout: LOAD }); // while it loads a title lies over it
+      await page.evaluate(() => window.world.quality?.hold?.('flight', true)); // on a busy machine it would draw smaller, and two flights could not be compared
       await page.waitForTimeout(3000);
     },
+    level = flags.level ?? 'high',
     settle = Number(flags.wait ?? 5) * 1000,
     [steps, step] = [Number(flags.steps ?? 14), Number(flags.step ?? 0.001)];
   const toldPairs = new Set();
@@ -372,12 +380,26 @@ try {
     isOpen = true;
     if (place) await page.evaluate(standAt, place);
     await page.waitForTimeout(settle);
+    // what the world raises by its frames stands, near things as near ones, before a dot is counted
+    await page
+      .waitForFunction(() => document.querySelector('canvas').dataset.settled !== 'false', null, { timeout: STANDS })
+      .catch(() => console.log(`${name}: not all of it stands after ${STANDS / 1000} s`));
+    const drawn = await page.evaluate(() => {
+      const { width, height } = document.querySelector('canvas');
+      return `${window.world.quality?.levelNow?.() ?? 'its own level'}, ${width} x ${height}`;
+    });
     if (!place) await page.evaluate(() => (window.world.visitor?.end?.(), window.world.views?.leave?.()));
     await page.evaluate(() => window.holdFrames(true));
     if (place) await page.evaluate(standAt, place); // the page's own walker may have moved the eye since
     writeFileSync(`${out}/${name}.jpg`, await page.screenshot({ type: 'jpeg', quality: 88 }));
-    for (const [kind, far] of Object.entries({ still: 0, moving: step })) {
-      const { share, places, marked } = await page.evaluate(measure, { steps, step: far });
+    const kinds = [
+      { kind: 'still', step: 0 },
+      { kind: 'moving', step },
+      ...('sun' in flags ? [{ kind: 'sun', step: 0, isPassing: true }] : []),
+    ];
+    console.log(`${name}: ${drawn}`);
+    for (const { kind, ...asked } of kinds) {
+      const { share, places, marked } = await page.evaluate(measure, { steps, ...asked });
       writeFileSync(`${out}/${name}-${kind}.jpg`, Buffer.from(marked.split(',')[1], 'base64'));
       console.log(`${name}, ${kind}: ${(share * 100).toFixed(3)} % of the picture goes back and forth, in ${places.length} places`);
       if (!places.length) continue;
