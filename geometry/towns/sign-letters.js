@@ -70,7 +70,7 @@ const waist = 0.7,
   arch = shoulder(0, 0.5),
   undotted = line([0.04, 0], [0.04, waist]),
   dot = (x, y) => line([x - 0.045, y], [x + 0.045, y]),
-  dotAbove = dot(0.04, 0.96),
+  dotAbove = line([0, 0.96], [0.08, 0.96]),
   upright = line([0.54, 0], [0.54, 1]),
   tail = joined(line([0.54, waist]), bend(0.27, -0.04, 0.24, 0, -0.41, 0.27));
 const SMALL = {
