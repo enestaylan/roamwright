@@ -61,6 +61,16 @@ const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 
 **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
+## Something that is drawn only near the eye and does not come and go at the edge
+
+`isInReach` of `math/numbers/kept-in-reach.js` ([Matter and motion](matter.md)). What is drawn only within some reach of the eye, without coming and going at the edge: once there it stays until the eye is a little farther off, so that an eye that sways about the very edge, as a walker's does, sees it stand still.
+
+```js
+import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
+
+mesh.visible = isInReach(mesh.visible, eye.distanceTo(mesh.position), 60);
+```
+
 ## Public, without an example yet
 
 - `math/numbers/between.js`: Values read between marks: a height along a road, a width along a hull, anything that is known at a few places on a line and wanted at every place between them.

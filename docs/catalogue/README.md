@@ -231,6 +231,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [sheep tracks, tussocks and half-sunk stones on wild ground underfoot](geometry-land-g-l.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot): `createNearRelief`
 - [shelves full of goods in a supermarket or a shop at sixty frames a second](rendering-props.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second): `createGoodsStock`
 - [small jobs done in what a frame has to spare](runtime-frames.md#small-jobs-done-in-what-a-frame-has-to-spare): `createFrameBudget`
+- [something that is drawn only near the eye and does not come and go at the edge](math-numbers.md#something-that-is-drawn-only-near-the-eye-and-does-not-come-and-go-at-the-edge): `isInReach`
 - [soot, rain runs and trodden earth over a wall or a yard](rendering-materials.md#soot-rain-runs-and-trodden-earth-over-a-wall-or-a-yard): `createStainMaterial`
 - [stains, soot and wear on walls and before doors](geometry-towns-g-l.md#stains-soot-and-wear-on-walls-and-before-doors): `kitWear`
 - [stones and wet earth at the edge of a lake](rendering-water.md#stones-and-wet-earth-at-the-edge-of-a-lake): `lakeShore`
@@ -273,6 +274,8 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [trees blown down, with the boughs of those that stand](geometry-plants.md#trees-blown-down-with-the-boughs-of-those-that-stand): `laidCrown`
 - [what stands near a place, among thousands of things](geometry-ground.md#what-stands-near-a-place-among-thousands-of-things): `PointBuckets`
 - [whether a place lies in any of a town's houses, blocks or squares, asked thousands of times](math-plane.md#whether-a-place-lies-in-any-of-a-towns-houses-blocks-or-squares-asked-thousands-of-times): `createOutlineField`
+- [whether anything built flickers because two faces lie in one plane](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane): `createPlaneFinder`
+- [whether anything built flickers because two faces lie in one plane](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane): `createPlaneFinder`
 - [whether anything built flickers because two faces lie in one plane](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane): `createPlaneFinder`
 - [whether the page is on a phone, asked once](runtime-device.md#whether-the-page-is-on-a-phone-asked-once): `readDevice`
 - [white water on a reef or a bar seen from the shore](rendering-effects.md#white-water-on-a-reef-or-a-bar-seen-from-the-shore): `surfSpray`
@@ -1890,7 +1893,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/land, m-r](geometry-land-m-r.md): 21 components, 1 other module
 - [geometry/machines](geometry-machines.md): 7 components, 4 other modules
 - [geometry/maps](geometry-maps.md): 7 components, 8 other modules
-- [geometry/meshes](geometry-meshes.md): 8 components, 15 other modules
+- [geometry/meshes](geometry-meshes.md): 10 components, 15 other modules
 - [geometry/people](geometry-people.md): 73 components, 163 other modules
 - [geometry/plants](geometry-plants.md): 37 components, 25 other modules
 - [geometry/premises](geometry-premises.md): 41 components, 10 other modules
@@ -1909,7 +1912,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/vehicles](geometry-vehicles.md): 23 components, 13 other modules
 - [math/land](math-land.md): 2 components, 10 other modules
 - [math/light](math-light.md): 0 components, 7 other modules
-- [math/numbers](math-numbers.md): 4 components, 6 other modules
+- [math/numbers](math-numbers.md): 5 components, 6 other modules
 - [math/people](math-people.md): 0 components, 5 other modules
 - [math/plane](math-plane.md): 19 components, 12 other modules
 - [math/textures](math-textures.md): 0 components, 13 other modules

@@ -486,6 +486,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createFrameBudget` of `runtime/frames/frame-budget.js`: [its smallest example](runtime-frames.md#small-jobs-done-in-what-a-frame-has-to-spare).
 
+## Something that is drawn only near the eye and does not come and go at the edge
+
+`isInReach` of `math/numbers/kept-in-reach.js`: [its smallest example](math-numbers.md#something-that-is-drawn-only-near-the-eye-and-does-not-come-and-go-at-the-edge).
+
 ## Soot, rain runs and trodden earth over a wall or a yard
 
 `createStainMaterial` of `rendering/materials/stain-material.js`: [its smallest example](rendering-materials.md#soot-rain-runs-and-trodden-earth-over-a-wall-or-a-yard).
@@ -657,6 +661,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Whether anything built flickers because two faces lie in one plane
 
 `createPlaneFinder` of `geometry/meshes/one-plane.js`: [its smallest example](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane).
+
+## Whether anything built flickers because two faces lie in one plane
+
+`createPlaneFinder` of `geometry/meshes/zz-old-plane.js`: [its smallest example](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane).
+
+## Whether anything built flickers because two faces lie in one plane
+
+`createPlaneFinder` of `geometry/meshes/zz-was-plane.js`: [its smallest example](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane).
 
 ## Whether the page is on a phone, asked once
 
