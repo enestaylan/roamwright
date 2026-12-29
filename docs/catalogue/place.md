@@ -365,6 +365,28 @@ if (shore) driveToWater(herd, { cx: 0, cz: 0, wx: shore.x, wz: shore.z, seed: 7 
 console.log(herd[0].lead, herd[0].trips); // when it sets out, and how often in a day
 ```
 
+## A key that takes the visitor out of a building
+
+`createWayOut` of `rendering/world/way-out.js`. The way out of the buildings of a world one walks into: which of them the visitor is in, by which door they came, and where they stand once they have left it at a key, before that door with the house behind them.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { createWayOut } from 'roamwright/rendering/world/way-out.js';
+
+const school = {
+  name: 'School',
+  at: [0, 0],
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'class', use: 'classroom', doors: [{ at: [6, 8], wide: 1.2 }] } }],
+};
+const out = createWayOut([{ plan: school, building: readBuilding(school) }]);
+out.follow([6, 0, 7]); // each frame: where the visitor's feet are
+out.isIn(); // true
+out.spot().z > 8; // true: out of doors, before the door
+```
+
+**Gives back:** `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+
 ## A laid-out land with country round it, its tiles built in any order or by several workers
 
 `layCountry` of `geometry/ground/laid-country.js`. A land laid out in areas with coarser country round it and pools in it: what `createLaidLand` draws, before anything is drawn. A page and its workers each lay the same one from the same options, and share out its tiles. Worker-safe.
@@ -1441,7 +1463,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
