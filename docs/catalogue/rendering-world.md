@@ -640,7 +640,7 @@ addresses.list.pathOf(addresses.list.rows[0]); // 'location/the-old-mill'
 addresses.goTo(mill); // before it, just over the ground, and the bar says so
 ```
 
-**Gives back:** `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at, where the place its address says has one; `begin` sets the visitor down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is null for a page behind which no address can stand (`worldFolder`). **Ends:** `dispose()`.
+**Gives back:** `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at, where the place its address says has one; `free`: the ground before a place the page opens at, kept free of people for its first seconds as the people are about to come, null where its view keeps it or there is no such place; `begin` sets the visitor down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is null for a page behind which no address can stand (`worldFolder`). **Ends:** `dispose()`.
 
 ## The compass, the name of the place, the quality, the numbers and a message round the view of a world
 

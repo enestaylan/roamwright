@@ -256,6 +256,7 @@ test('every place of a world has its address: the page opens there, and the bar 
   const world = await createWorld(town),
     [x, z] = where(world);
   assert.ok(Math.hypot(x + 40, z - 30) < 25, `set down at the market (${x}, ${z})`);
+  assert.ok(world.free.holds(x, z) && !world.free.holds(0, 14), 'nobody is about them, and the street is not kept');
   assert.equal(world.visitor.going(), 'fly');
   assert.ok(world.visitor.where().y - world.ground(x, z) < 2.2, 'just over the ground');
   run(9);
