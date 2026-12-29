@@ -2500,7 +2500,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [sound: wind, sea, rain, birds, talk and steps](runtime-sound.md#sound-wind-sea-rain-birds-talk-and-steps): `createWorldSound`
 - [sound: wind, water, a crowd, footsteps, with no recordings](runtime-sound.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
 - [the address bar, the tab's title and Back and Forward that follow a visitor from place to place](runtime-pages.md#the-address-bar-the-tabs-title-and-back-and-forward-that-follow-a-visitor-from-place-to-place): `createAddressBar`
-- [the address of every place of a `createWorld` world, and the way to a place from wherever it was asked for](rendering-world.md#the-address-of-every-place-of-a-createworld-world-and-the-way-to-a-place-from-wherever-it-was-asked-for): `createWorldAddresses`
+- [the address of every place of a world, and the way to a place from wherever it was asked for](rendering-world.md#the-address-of-every-place-of-a-world-and-the-way-to-a-place-from-wherever-it-was-asked-for): `createWorldAddresses`
 - [the edges of shadows not to crawl while I walk or the sun turns](rendering-shadows.md#the-edges-of-shadows-not-to-crawl-while-i-walk-or-the-sun-turns): `createShadowSnap`
 - [the films of a world to be found by walking up to them](rendering-marks.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the light of a town of today under a world's own sky, at any hour and in any weather](rendering-towns.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
