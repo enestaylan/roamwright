@@ -13,7 +13,7 @@
  * @module
  */
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { layBaldric, layBelt } from './belts.js';
+import { layBaldric, layBelt, laySash } from './belts.js';
 import { PATTERNS } from './wardrobe.js';
 
 /**
@@ -39,6 +39,7 @@ import { PATTERNS } from './wardrobe.js';
 export const GARMENTS = Object.freeze({
   ...PATTERNS,
   belt: { title: 'Belt', lay: layBelt },
+  sash: { title: 'Sash', lay: laySash },
   baldric: { title: 'Baldric', lay: layBaldric },
   gloves: { title: 'Gloves', hands: true },
 });
