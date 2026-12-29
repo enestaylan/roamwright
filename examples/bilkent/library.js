@@ -11,9 +11,9 @@ import { HOUSES } from './data/houses.js';
 const OAK = 0x482f1f;
 const CARPET = { surface: 'paint', colour: 0xc9c0a2, wear: 0.22 };
 
-/** Levels and finishes shared with the bodies on the map. */
+/** Block A, the west drum, shares levels and finishes with its body on the map. */
 export const libraryA = HOUSES.find(house => house.file === 'library-a');
-/** The east wing stands a metre higher on the slope. */
+/** Block B, the east wing, stands a metre higher on the slope. */
 export const libraryB = HOUSES.find(house => house.file === 'library-b');
 
 /** The stone landings and the white, low-ceilinged reading halls in both blocks. */
@@ -56,7 +56,14 @@ export const crossing = {
 /** The doors at the ends of the covered walk, with the broad glazed leaves of the study halls. */
 export const passage = { wide: 1.8, high: 2.28, leaves: 2, look: { of: 'wood', color: OAK, panes: [1, 3] }, name: 'bridge' };
 
-/** A hall of stacks, work tables and current journals, reached by its glazed doors. */
+/**
+ * A hall of stacks, work tables and current journals, reached by its glazed doors.
+ *
+ * @param {string} name The room on this floor.
+ * @param {string} to The adjoining room that its double doors open onto.
+ * @param {object} [more] Other furnishings, columns or finishes for this hall.
+ * @returns {object} The furnished room for a cut in the floor plan.
+ */
 export const reading = (name, to, more) => ({
   name,
   use: 'readingRoom',

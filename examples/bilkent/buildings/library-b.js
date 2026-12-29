@@ -154,6 +154,7 @@ const floor = i => ({
 });
 const GRID = { every: 2.35, width: 1.24, panes: [3, 7], sill: 0.25, head: 3.08, frame: WHITE, bar: 0.065, sunk: 0.24 };
 
+/** The east block has a stair at either end and a lift off the landing of the bridge. */
 export default {
   ...libraryPlan,
   name,
