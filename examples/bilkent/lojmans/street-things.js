@@ -41,8 +41,8 @@ const RED = 0xb02a2a;
 /** The signs of the quarter and of the slope, as the rows of `signs.js`. */
 export const QUARTER_SIGNS = [
   // the island where the way to the upper car park leaves the second street
-  { at: [133.4, -831.4], from: [127, -829], kind: 'roadSign', face: ['eitherSide', 'chevrons'], up: 1.75 },
-  { at: [136.6, -833], from: [146, -838], kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1 },
+  { at: [146.8, -833], from: [136, -828], kind: 'roadSign', face: ['eitherSide', 'chevrons'], up: 1.75 },
+  { at: [150.6, -834], from: [160, -830.6], kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1 },
   { at: [124.4, -818], from: [120, -808], kind: 'roadSign', face: 'keepRight', up: 1.9 },
   { at: [82.6, -703.4], from: [77, -708], kind: 'wayBoard', wide: 1.2, each: 0.17, foot: 0.35, rows: [{ text: 'Lojmanlar' }, { text: 'Müzik ve Bale Okulu' }] },
   { at: [281.4, -446], from: [284, -436], kind: 'roadSign', face: 'children', up: 2.1 },

@@ -6,6 +6,7 @@
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { PLAYGROUND } from './playground.js';
 
 const read = readMapLine,
   PINES = { blackPine: 1 },
@@ -131,5 +132,7 @@ const SINGLE_TREES = SINGLES.flatMap(({ kind, at, size }) => read(at).map(([x, z
  */
 export function quarterPlants(place) {
   const { trees, shrubs } = standWoodsAmong({ ...place, trees: PARTS.map(({ cover: _, ...row }) => row), shrubs: UNDER, seed: 29 });
-  return { trees: [...trees, ...SINGLE_TREES], shrubs };
+  // on the sand of the children's park no shrub grows, though the ground is as soft
+  const isSand = ({ x, z }) => PLAYGROUND.floors.some(({ points }) => insidePolygon(points, x, z));
+  return { trees: [...trees, ...SINGLE_TREES], shrubs: shrubs.filter(shrub => !isSand(shrub)) };
 }

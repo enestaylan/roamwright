@@ -36,7 +36,7 @@ export const PLAYGROUND = {
     { kind: 'bench', at: [59, -702.4], turn: -0.63, colour: 0xd9b21f },
     { kind: 'bench', at: [55.4, -699.2], turn: -0.63, colour: 0x3d6b45 },
     { kind: 'postBin', at: [71.6, -704.6], turn: -0.7, colour: GREEN },
-    { kind: 'noticeBoard', at: [73.2, -710.4], turn: -0.9, papers: 3, wide: 1.9, feltColour: 0xe9e9e4 },
+    { kind: 'noticeBoard', at: [73.2, -710.4], turn: -0.9, papers: 8, wide: 1.9, feltColour: 0xe9e9e4 },
   ],
 };
 

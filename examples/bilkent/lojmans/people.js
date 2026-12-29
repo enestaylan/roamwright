@@ -12,9 +12,10 @@ import { HOUSE_PATHS } from './house-paths.js';
 import { PLAYGROUND } from './playground.js';
 import { STREET_THINGS } from './street-things.js';
 
+// The young among them are dressed as the campus is (looks-students.js); of their own are the elders, the children and whoever pushes a pram: each look more is one more body to hold.
 const WHO = {
-  walks: { parent: 2, uncle: 2, aunt: 2, shopper: 1.4, tee: 2, dress: 2, stout: 1, 'old hand': 1, 'out running': 0.8, rucksack: 0.6 },
-  stays: { uncle: 3, stout: 1.4, dress: 2, tee: 1.4, veiled: 0.5 },
+  walks: { parent: 2, uncle: 2, aunt: 2, 'plain tee': 1.4, 'summer dress': 1.4, 'beard and tee': 1.2, 'lob and tee': 1.4, cardigan: 1 },
+  stays: { uncle: 3, 'summer dress': 1.4, cardigan: 1.6, 'beard and tee': 1 },
   children: { boy: 1, girl: 1 },
   withChild: 0.55,
 };
