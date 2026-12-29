@@ -22,7 +22,7 @@ import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
+import { ASPHALT, HEXAGONS, KERB, PAINT, RESEARCH_VERGES, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
@@ -216,6 +216,7 @@ export function campusGround(plans) {
       ...each(BEDS, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
+      ...RESEARCH_VERGES,
       ...asphalt, // and with it the roads, over all that is told before them
       ...marked,
       ...squareAreas(),

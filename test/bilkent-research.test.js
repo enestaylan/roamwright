@@ -5,6 +5,11 @@ import * as THREE from 'three';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import science, { around as scienceCourt } from '../examples/bilkent/buildings/sa.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
+import { RESEARCH_TREES } from '../examples/bilkent/data/planting.js';
+import { RESEARCH_FURNITURE } from '../examples/bilkent/data/furniture.js';
+import { furniture } from '../examples/bilkent/furnished.js';
+import { flowersAt, ROUNDED } from '../examples/bilkent/things.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { RESEARCH_PARKING, RESEARCH_PATHS } from '../examples/bilkent/data/map.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
@@ -231,5 +236,49 @@ test('garden paths meet the aprons and both ends of the railed stair, across mar
           pz = z + Math.cos(yaw) * along + Math.sin(yaw) * out;
         for (const { line, width } of walks) assert.ok(lineDistance(line, px, pz) > width / 2, String([x, z]));
       }
+  }
+});
+
+test('the research verges carry the ash trees, low lights and flower beds clear of paths, parking and driveways', () => {
+  const ground = campusGround(plans),
+    { surfaceAt } = layGround(ground),
+    { isOnRoad } = roadSheet(),
+    walks = RESEARCH_PATHS.map(({ line, width }) => ({ line: readMapLine(line), width })),
+    isFree = (x, z) => ['grass', 'soil'].includes(surfaceAt(x, z)),
+    planted = (x, z) => {
+      assert.ok(!isOnRoad(x, z) && isFree(x, z), `${surfaceAt(x, z)} at ${x},${z}`);
+      for (const { line, width } of walks) assert.ok(lineDistance(line, x, z) > width / 2, String([x, z]));
+    },
+    rows = furniture({ standing: ROUNDED, crossings: crossings(), isFree }),
+    lamps = rows.filter(row => row.kind === 'bollardLamp' && RESEARCH_FURNITURE.includes(row));
+  assert.equal(lamps.filter(row => row.x < -175).length, 4);
+  assert.ok(lamps.some(row => row.x > -150));
+  assert.ok(rows.some(row => row.face === 'children' && row.x < -190 && row.z > 140 && row.z < 155));
+  assert.ok(rows.some(row => row.face === 'parking' && row.x < -180 && row.z > 215 && row.z < 222));
+  for (const item of RESEARCH_FURNITURE) {
+    const { x, z } = item;
+    assert.ok(rows.includes(item));
+    planted(x, z);
+    assert.ok(
+      rows.every(row => row === item || Math.hypot(row.x - x, row.z - z) > 0.8),
+      String([x, z]),
+    );
+  }
+  for (const [, , line] of RESEARCH_TREES)
+    for (const [x, z] of readMapLine(line)) {
+      planted(x, z);
+      assert.ok(
+        rows.every(row => Math.hypot(row.x - x, row.z - z) > 0.65),
+        String([x, z]),
+      );
+    }
+  const beds = flowersAt(() => 0).filter(({ points }) => points[0][0] < -170);
+  assert.ok(beds.length >= 2);
+  for (const { points } of beds) for (const [x, z] of points) planted(x, z);
+  for (const { line, surface } of ground.areas) {
+    if (surface !== 'marking' || !line) continue;
+    const [[x, z]] = line;
+    if (x < -191 || x > -179 || z < 169 || z > 215) continue;
+    for (const point of line) assert.ok(isOnRoad(...point), String(point));
   }
 });

@@ -147,12 +147,33 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet.
+ * The beds below the maples, the lavender borders of the west steps and the roses against the cream wall.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
-export const flowersAt = groundAt =>
-  readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 }));
+export const flowersAt = groundAt => [
+  ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
+  ...['-183.55,183.38 -183.35,182.25 -180.4,182.6 -180.5,183.42', '-186.1,192.5 -182.5,191.5 -181.9,192.5 -185.3,193.9'].map((line, i) => ({
+    points: readMapLine(line),
+    groundAt,
+    seed: 17 + i,
+    high: 0.47,
+    apart: 0.21,
+    head: 0.029,
+    leaf: 0x738158,
+    blossoms: [0x9381a4, 0xb09db8, 0x796882],
+  })),
+  ...readMapLine('-175.55,176.1 -175.3,178.4 -175,180.6').map(([x, z], i) => ({
+    points: roundOutline(x, z, 0.45),
+    groundAt,
+    seed: 21 + i,
+    high: 0.86,
+    apart: 0.24,
+    each: 2,
+    head: 0.046,
+    blossoms: [0xb83a46, 0xe09589],
+  })),
+];
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */
 export function strewnThere() {

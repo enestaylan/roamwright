@@ -31,6 +31,7 @@ import {
   LOW,
   LOW_BY_ROADS,
   LOW_BY_WALKS,
+  RESEARCH_TREES,
   SINGLES,
   STANDS,
   TREES_BY_ROADS,
@@ -114,6 +115,7 @@ function firstPlaces(isOpen, seed) {
         if (isOpen(px, pz)) stand(kinds[Math.floor(pick() * kinds.length)], px, pz, sizedBy(pick, size));
     }
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
+  for (const [name, size, line] of RESEARCH_TREES) for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   return first;
 }
 

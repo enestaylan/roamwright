@@ -7,9 +7,9 @@ import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { PATHS } from './data/map.js';
+import { PATHS, RESEARCH_PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
-import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
+import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, RESEARCH_FURNITURE, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { classOf } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
@@ -43,7 +43,7 @@ export function furniture({ standing, crossings, isFree }) {
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, crossings }),
-    placed = [...lots, ...stops, ...known],
+    placed = [...lots, ...stops, ...known, ...RESEARCH_FURNITURE],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
@@ -58,7 +58,8 @@ export function furniture({ standing, crossings, isFree }) {
       clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
       ...{ isOnRoad, isFree, standing: [...standing, ...placed, ...byRoads], seed: 32 },
     });
-  const ways = PATHS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
+  const ways = PATHS.filter(way => !RESEARCH_PATHS.includes(way))
+    .map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
     .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
     .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
   return [

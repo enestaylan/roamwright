@@ -22,6 +22,22 @@ export const PAINT = { rise: -KERB, under: 0.4, wear: 0.5 };
 /** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
 export const YELLOW = 0xf0ca5e;
 
+// The island at the west car park has an asphalt footway edged with a grey strip and a planted half.
+// The dry earth beside the southern lot runs up to its first bays.
+export const RESEARCH_VERGES = [
+  { surface: 'grass', colour: 0x827e54, wear: 0.75, seed: 4, points: readMapLine('-195,135 -193.2,135 -188.3,175.4 -189.8,175.3') },
+  {
+    surface: 'asphalt',
+    colour: 0xb2aba0,
+    wear: 0.55,
+    width: 1.65,
+    line: readMapLine('-195.8,135 -190.1,175.8'),
+    edge: { width: 0.09, colour: 0xada496 },
+  },
+  { surface: 'flags', colour: 0x8d8c89, width: 0.27, line: readMapLine('-196.25,135 -190.55,175.8') },
+  { surface: 'soil', colour: 0xb3a28b, wear: 0.84, points: readMapLine('-183.2,215.5 -180.8,215.5 -177.3,237 -180.9,237') },
+];
+
 /** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 7 are laid by. */
 export const HEXAGONS = { pattern: 'hexagons', sett: 0.23, joint: 0.007, dark: 0.42, relief: 0.003, spread: 0.2, hues: 0.35, moss: 0.5 };
 const PAVERS = { surface: 'setts', seed: 7, colour: 0xb3aea3, wear: 0.6, group: 'paving' },
@@ -163,6 +179,11 @@ export function paintedOnRoads(isAlone, crossings) {
         .flatMap(line => roadMarks([{ ...PAINT, ...middle, line }]))
         .filter(({ line }) => !middle.dash || line.every(([x, z]) => isOpen(x, z)));
     }),
+    ...roadMarks([
+      { ...PAINT, line: [[-187.8,174.1],[-184,173.6]], width: 0.19, colour: YELLOW },
+      { ...PAINT, line: [[-188.95,192.3],[-187.25,187.4],[-186.45,185]], width: 0.14 },
+      { ...PAINT, line: [[-183.2,213.1],[-180.3,213.4]], width: 0.18, colour: YELLOW },
+    ]),
     ...kerbSides().marks.map(mark => ({ ...mark, seed: Math.round(PAINT.under * 250) })),
     // a line to stop at before each crossing, on the side one comes from
     ...crossings.flatMap(({ x, z, way: [ux, uz], over: [ox, oz], half, road }) =>
