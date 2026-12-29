@@ -16,6 +16,23 @@ import { basinArea } from './basin.js';
 import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
 
+// The edge of a coarse square is straight between its corners. Put the finer nodes on that same line, including under a road.
+function joinedHeight(heightAt, { x0, x1, z0, z1 }, cell = 16) {
+  return (x, z) => {
+    if (x === x0 || x === x1) {
+      const from = Math.floor(z / cell) * cell,
+        t = (z - from) / cell;
+      return (1 - t) * heightAt(x, from) + t * heightAt(x, from + cell);
+    }
+    if (z === z0 || z === z1) {
+      const from = Math.floor(x / cell) * cell,
+        t = (x - from) / cell;
+      return (1 - t) * heightAt(from, z) + t * heightAt(from + cell, z);
+    }
+    return heightAt(x, z);
+  };
+}
+
 // The coarser country round a land; its own squares end where the land's begin.
 function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
   const half = Math.ceil(size / 2 / cell) * cell,
@@ -34,7 +51,7 @@ function roundOf({ size, cell = 16, base, areas = [] }, heightAt, inner) {
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number, isDrawn?: boolean }} [o.round] The country round it; not drawn (`isDrawn: false`)
+ * @param {{ size: number, cell?: number, base?: object, areas?: object[], hem?: number, isDrawn?: boolean }} [o.round] The country round it. The fine land meets the straight sides of its squares. Not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does.
  * @returns {{ heightAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `worked` is the bare land with what is graded, `half` and `whole` how far the land and
@@ -61,7 +78,7 @@ export function layCountry({
     isInside = (x, z) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1,
     ground = layGround({
       ...{ base, flights, holes, cell, rect },
-      heightAt: worked,
+      heightAt: round ? joinedHeight(worked, rect, round.cell) : worked,
       areas: [...areas, ...pools.map(({ area }) => area)],
       skirt: round ? (round.hem ?? 2) : 0,
     }),

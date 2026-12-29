@@ -6,6 +6,7 @@ import { Ray, Vector3 } from 'three';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
 import { convexParts, cutBy, wayGround } from '../math/plane/polygon-cut.js';
@@ -285,4 +286,45 @@ test('a flight has the steps it is told, level landings, and refuses more landin
   const lane = flightsAlong([[0, 0, 0], [0, 4, -20], [6, 4, -20], [6, 6, -24]], { width: 2 }); // prettier-ignore
   assert.deepEqual(lane.map(({ steps }) => steps), [25, 13]); // prettier-ignore
   assert.equal(lane[0].landings.length, 2);
+});
+
+test('a shared edge between the two halves of a road belongs to the road throughout', () => {
+  const line = [
+      [1.1, 0.3],
+      [55.5, 277.7],
+    ],
+    ground = layGround({
+      rect: { x0: 0, x1: 64, z0: 0, z1: 288 },
+      heightAt: () => 0,
+      areas: [{ line, width: 7, surface: 'asphalt', rise: -0.13 }],
+    });
+  for (let i = 0; i <= 2000; i++) {
+    const [x, z] = line[0].map((v, axis) => v + ((line[1][axis] - v) * i) / 2000);
+    assert.equal(ground.surfaceAt(x, z), 'asphalt');
+    near(ground.heightAt(x, z), -0.13);
+  }
+});
+
+test('a road crosses from fine to broad squares on a slope without a step', () => {
+  const area = {
+      line: [
+        [-60, -11],
+        [60, -11],
+      ],
+      width: 6,
+      surface: 'asphalt',
+      rise: -0.13,
+    },
+    country = layCountry({
+      size: 64,
+      cell: 2,
+      heightAt: (x, z) => (x * x + z * z) * 0.003,
+      areas: [area],
+      round: { size: 128, cell: 16, areas: [area] },
+    });
+  for (const edge of [-32, 32]) {
+    near(country.heightAt(edge, -11), country.heightAt(edge + Math.sign(edge) * 1e-6, -11));
+    near(country.heightAt(-9, edge), country.heightAt(-9, edge + Math.sign(edge) * 1e-6));
+  }
+  near(country.heightAt(0, -11), 0.003 * 122 - 0.13);
 });

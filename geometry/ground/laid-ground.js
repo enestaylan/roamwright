@@ -30,6 +30,7 @@ import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
 const FILED = 8, // metres, of the squares the areas are filed in
+  ROUNDING = 1e-8, // square metres, so the two halves of a long road cannot both reject a point on their shared line
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
   BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
   SLOPE = 0.5; // metres either side at which the lie of the ground is read
@@ -66,7 +67,7 @@ const boxOf = points => {
 
 const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
-    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < 0) return false;
+    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -ROUNDING) return false;
   return true;
 };
 
