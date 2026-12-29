@@ -355,7 +355,7 @@ export function bridgeGlows({ x, z, yaw = 0, size: [length, breadth] }, { walk =
     (side ? [-side] : [1, -1]).map(way => {
       const along = u - length / 2,
         out = side * (breadth / 2 - walk + 0.35) + way * 1.65;
-      return { x: x + ax * along - az * out, z: z + az * along + ax * out, height: 7.5, reach: 24, strength: 0.95 };
+      return { x: x + ax * along - az * out, z: z + az * along + ax * out, height: 8.5, reach: 27, strength: 1.9 };
     }),
   );
 }
