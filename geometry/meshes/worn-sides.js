@@ -112,15 +112,15 @@ export function wornSides(position, faces = position.length / 12, { sharp = 55, 
   const before = (a, b) =>
       way[a] * (middle[b] - middle[a]) + way[a + 1] * (middle[b + 1] - middle[a + 1]) + way[a + 2] * (middle[b + 2] - middle[a + 2]),
     lights = normal ? normal.length / (faces * 4) : 0,
+    light = (at, k) => normal[((at & ~3) + FROM[at & 3]) * lights + k] + normal[((at & ~3) + TO[at & 3]) * lights + k],
     // whether two faces are lit as one along a side of each: how the light lies at the middle of the side
     asOne = (a, b) => {
       let both = 0,
         first = 0,
         second = 0;
       for (let k = 0; k < 3; k++) {
-        const [one, other] = [a, b].map(
-          at => normal[((at & ~3) + FROM[at & 3]) * lights + k] + normal[((at & ~3) + TO[at & 3]) * lights + k],
-        );
+        const one = light(a, k),
+          other = light(b, k);
         both += one * other;
         first += one * one;
         second += other * other;

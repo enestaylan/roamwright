@@ -21,23 +21,38 @@ const FEW = 65535, // corners a short index can tell apart
 
 // Bytes that say a mark by their length and, taken back to a length of one and rounded, are still the normal they were (`exactNormal`): tiles are
 // laid along it from hundreds of metres off, and a hundredth of a degree would smear them. The same few normals come again and again.
-const known = new Map();
+const known = new Map(),
+  LIMIT = 8192, // a worker sees new slopes on every crossing
+  offset = [0, 1, -1];
 function saying(x, y, z, mark) {
   const key = (((x + 128) << 16) | ((y + 128) << 8) | (z + 128)) * 4 + mark;
   if (known.has(key)) return known.get(key);
-  const long = 127 * (1 - SHORT * mark);
+  const long = 127 * (1 - SHORT * mark),
+    length = Math.hypot(x, y, z);
   let found = null;
   for (let step = 0; step < TRIES && !found; step++) {
     // a little longer and a little shorter by turns
-    const share = (long + (step & 1 ? 1 : -1) * (step >> 1) * 0.5) / Math.hypot(x, y, z);
+    const share = (long + (step & 1 ? 1 : -1) * (step >> 1) * 0.5) / length,
+      a = Math.round(x * share),
+      b = Math.round(y * share),
+      c = Math.round(z * share);
     for (let near = 0; near < 27 && !found; near++) {
-      const at = [x, y, z].map((value, k) => Math.round(value * share) + ([0, 1, -1][Math.floor(near / 3 ** k) % 3] || 0)),
-        own = Math.hypot(...at);
-      if (Math.abs(own - long) < SURE && [x, y, z].every((value, k) => Math.abs((at[k] * 127) / own - value) < 0.48)) found = at;
+      const nx = a + offset[near % 3],
+        ny = b + offset[Math.floor(near / 3) % 3],
+        nz = c + offset[Math.floor(near / 9)],
+        own = Math.hypot(nx, ny, nz);
+      if (
+        Math.abs(own - long) < SURE &&
+        Math.abs((nx * 127) / own - x) < 0.48 &&
+        Math.abs((ny * 127) / own - y) < 0.48 &&
+        Math.abs((nz * 127) / own - z) < 0.48
+      )
+        found = [nx, ny, nz];
     }
   }
   // a few have no such bytes: an upright face has no tiles that would tell, and one on a slope stays as sharp as it was
   if (!found && !y) found = [x, y, z].map(value => Math.round(value * (1 - SHORT * mark)));
+  if (known.size >= LIMIT) known.clear();
   known.set(key, found);
   return found;
 }
