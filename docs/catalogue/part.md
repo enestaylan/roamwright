@@ -3154,10 +3154,11 @@ const sedimentAt = createShoreSediment({ noise: createNoise(7) }),
 `lampsBeside` of `rendering/light/lamps-beside.js`. The light of the one or two lamps somebody stands beside, on them alone: it comes from where the lamp is, so that a face has a bright and a dark side by night. What else a town's lamps throw is read from their map (`putUnderLamps`, lamp-light.js), which knows no direction. No real light is made, which every surface of the scene would pay for: only what is told stands in it.
 
 ```js
-import { lampsBeside } from 'roamwright/rendering/light/lamps-beside.js';
+import * as THREE from 'three';
 
-const beside = lampsBeside([{ x: 2, y: 3.5, z: 1 }], { uNight: { value: 1 } }); // the uniforms of a town (`cityUniforms`), or a night of your own
-beside.shineOn(keeper.group); // once, before they are first drawn
+const keeper = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.8, 0.4), new THREE.MeshStandardMaterial()),
+  beside = lampsBeside([{ x: 2, y: 3.5, z: 1 }], { uNight: { value: 1 } }); // the uniforms of a town (`cityUniforms`), or a night of your own
+beside.shineOn(keeper); // once, before they are first drawn
 ```
 
 **Gives back:** `under` lets a material that is lit take it, over whatever it does to its shader itself, and `shineOn` all that are drawn below an object, each before it is first drawn.

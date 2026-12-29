@@ -4,8 +4,11 @@
  * of the scene would pay for: only what is told stands in it.
  *
  * ```js
- * const beside = lampsBeside([{ x: 2, y: 3.5, z: 1 }], { uNight: { value: 1 } }); // the uniforms of a town (`cityUniforms`), or a night of your own
- * beside.shineOn(keeper.group); // once, before they are first drawn
+ * import * as THREE from 'three';
+ *
+ * const keeper = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.8, 0.4), new THREE.MeshStandardMaterial()),
+ *   beside = lampsBeside([{ x: 2, y: 3.5, z: 1 }], { uNight: { value: 1 } }); // the uniforms of a town (`cityUniforms`), or a night of your own
+ * beside.shineOn(keeper); // once, before they are first drawn
  * ```
  *
  * @level part
