@@ -533,6 +533,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a ship that lies in the water, not on the picture of it](part.md#a-ship-that-lies-in-the-water-not-on-the-picture-of-it): `createHullWater`
 - [a ship's lanterns, flag, fenders, nets and stores](part.md#a-ships-lanterns-flag-fenders-nets-and-stores): `sternLantern`
 - [a shop or a coffee house: a menu board, a queue, tables, tub chairs and bins](part.md#a-shop-or-a-coffee-house-a-menu-board-a-queue-tables-tub-chairs-and-bins): `menuBoard`
+- [a shop's sign over its door, a marquee's letters of bulbs, a sign lit by lamps on arms](part.md#a-shops-sign-over-its-door-a-marquees-letters-of-bulbs-a-sign-lit-by-lamps-on-arms): `letterBulbs`
 - [a shrouded body, a bundle, a bedroll, a cloth over something](part.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something): `boundCloth`
 - [a sign over a door, a round of rings on a wall, or cloth hung down a front](part.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front): `hangingSign`
 - [a signpost or direction board, a wall clock, a scoreboard](part.md#a-signpost-or-direction-board-a-wall-clock-a-scoreboard): `wayBoard`

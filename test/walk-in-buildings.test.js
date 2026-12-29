@@ -444,3 +444,30 @@ test('what hangs is set on the face of a wall when it is told inside it, and wha
   const around = { name: 'around', id: -1, y: 0, told: { things: [{ ...picture, places: [[5, -0.05, Math.PI]] }] } };
   assert.equal(fitRoom({ ...building, stairs: [], walls: [] }, around, []).fits.length, 1, 'what hangs outside has no room to hang in');
 });
+
+test('an upper row clears the door below and its barred windows, with no second hole in an opening', () => {
+  const words = {
+    windows: {
+      at: [1.5, 4, 6.5],
+      width: 1.6,
+      sill: 0.4,
+      head: 2.4,
+      guard: { bars: 6 },
+      rows: [
+        { sill: 2.8, head: 3.5, width: 0.7, guard: null },
+        { sill: 3.1, head: 3.7 },
+      ],
+    },
+  };
+  const levels = [0, 4],
+    holes = planFront(words, { length: 8, levels, doors: [{ u: 4, storey: 0, width: 2, high: 2.6 }] });
+  assert.equal(holes.filter(h => h.guard).length, 2);
+  assert.equal(holes.filter(h => h.v0 === 2.8 && !h.guard).length, 3);
+  assert.equal(holes.length, 6);
+  const count = openings => {
+    const faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], levels, holes: openings, words }, { foot: 0, crowned: false });
+    return faces.faces;
+  };
+  assert.equal(count(holes) - count(holes.map(h => ({ ...h, guard: null }))), 2 * 6 * 4);
+});

@@ -417,6 +417,8 @@ The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/
 
 What a wall is goes by this order, the later over the earlier: `front`, the storey's own `front`, the rows of `fronts`. **A cellar has no windows** unless its storey's `front` or a row that names the storey gives it some: `front: { windows: {} }` in the storey gives them all round, and `fronts: [{ near, storeys: [0], windows: null }]` takes them from the one wall that is under the ground.
 
+For a shop window with bars and a smaller window above, set `windows: { width: 3, sill: 0.4, head: 2.5, guard: { bars: 8 }, rows: [{ width: 0.7, sill: 3, head: 3.7, guard: null }] }`. Each extra row inherits the first row's settings, leaving out holes taken by earlier rows and doors. Set `guard.upright` for vertical bars. `thick` and `out` set their thickness and distance from the glass in metres. The finish defaults to the frame's `colour`.
+
 The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
 
 ## Around a house

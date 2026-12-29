@@ -37,7 +37,7 @@ const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35
  * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
 function buildWindow(faces, hole, wall, seed, floor) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole;
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, guard, stain = 0, under } = hole;
   faces.shade = IN_SHADE;
   paintedWith(faces, wall, seed);
   faces.recess([u0, u1], [v0, v1], [-sunk, 0]);
@@ -55,6 +55,18 @@ function buildWindow(faces, hole, wall, seed, floor) {
     rail(v1 - bar, v1);
     for (let i = 1; i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
     for (let i = 1; i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
+  }
+  if (guard) {
+    const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame } = guard,
+      [from, to] = upright ? [u0 + bar, u1 - bar] : [v0 + bar, v1 - bar],
+      deep = [out - sunk - thick / 2, out - sunk + thick / 2];
+    paintedWith(faces, { surface: 'paint', colour, wear: 0.2 }, seed);
+    for (let i = 1; i <= bars; i++) {
+      const at = from + ((to - from) * i) / (bars + 1),
+        across = [at - thick / 2, at + thick / 2];
+      if (upright) faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
+      else faces.slab([u0, u1], across, deep, SIDE.front + SIDE.back + SIDE.top + SIDE.bottom);
+    }
   }
   // what the rain has washed off the sill: darker at its two ends, where it runs over
   if (stain && !under) {

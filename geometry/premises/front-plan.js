@@ -28,6 +28,9 @@
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
  * @property {number} [bar=0.05] The breadth of the bars. @property {number} [frame=0x4a4642] Their colour.
+ * @property {{ bars: number, thick?: number, out?: number, upright?: boolean, colour?: number }} [guard] Thin bars before the pane, evenly apart from sill to head, or from side to side where
+ *   `upright`: a shop's grille, a ground floor's bars. `thick` 0.022 and `out` of the pane 0.07 metres; of the frame's colour unless they say.
+ * @property {object[]} [rows] More windows in the same storey, over or under these: each what it says otherwise, as `{ sill, head, width, every }`.
  * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`; `'school'` for a faculty's, with its blinds.
  * @property {{ surface?: string, colour: number }} [under] A panel under it, down to the floor or to the window below.
  * @property {{ surface?: string, colour: number }} [over] And one over it.
@@ -90,38 +93,47 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
     })),
     taken = (u0, u1, v0, v1) =>
       holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
-  for (let storey = 0; storey + 1 < levels.length; storey++) {
-    const own = front.storeys?.[storey - lowest];
-    if (own === null || (storey < lowest && own === undefined && !front.cellar)) continue;
-    const here = frontWith(whole, storey < lowest ? front.cellar : own),
-      { windows, margin } = here;
-    if (!windows) continue;
+  const addRow = (windows, storey, margin, extra = false) => {
     const { every, width, group, gap, sill, head, span, band } = windows,
       room = length - margin * 2,
       foot = levels[storey] + sill,
       top = levels[Math.min(levels.length - 2, storey + span - 1)] + head;
-    if (room < Math.min(width, 0.5)) continue;
+    if (room < Math.min(width, 0.5)) return;
     const add = (u0, u1) => {
       if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
+      if (extra && holes.some(hole => hole.u0 < u1 && hole.u1 > u0 && hole.v0 < top && hole.v1 > foot)) return;
       holes.push({ ...windows, kind: 'window', u0, u1, v0: foot, v1: top, storey });
     };
     if (band) {
       const count = Math.max(1, Math.round(room / every));
       for (let i = 0; i < count; i++) add(margin + (room * i) / count + 0.04, margin + (room * (i + 1)) / count - 0.04);
-      continue;
+      return;
     }
     const wide = group * width + (group - 1) * gap,
       count = Math.max(1, Math.floor((room - wide) / every) + 1),
       begins = length / 2 - ((count - 1) * every) / 2;
     if (wide > room + 0.01) {
       add((length - Math.min(room, width)) / 2, (length + Math.min(room, width)) / 2);
-      continue;
+      return;
     }
     for (const middle of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every))
       for (let k = 0; k < group; k++) {
         const u0 = middle - wide / 2 + k * (width + gap);
         add(u0, u0 + width);
       }
+  };
+  for (let storey = 0; storey + 1 < levels.length; storey++) {
+    const own = front.storeys?.[storey - lowest];
+    if (own === null || (storey < lowest && own === undefined && !front.cellar)) continue;
+    const here = frontWith(whole, storey < lowest ? front.cellar : own),
+      { windows, margin } = here;
+    if (!windows) continue;
+    if (!windows.rows) addRow(windows, storey, margin);
+    else {
+      const { rows, ...first } = windows;
+      addRow(first, storey, margin);
+      for (const row of rows) addRow({ ...first, ...row }, storey, margin, true);
+    }
   }
   // a storey skipped by the windows of the one below has none of its own
   return holes

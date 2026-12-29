@@ -3918,6 +3918,7 @@ import { GeometryBuilder } from 'roamwright';
 import { letterRow } from 'roamwright/geometry/props/stroke-letters.js';
 
 letterRow(new GeometryBuilder(), { text: 'LIBRARY', high: 0.4, out: 0.04, of: 'iron', color: 0x2b2d30 }); // solid, on a wall
+letterRow(new GeometryBuilder(), { text: 'OPEN', high: 0.3, out: 0.03, rim: 0.35, rimColor: 0xd8b25a, color: 0x8a1f1f }); // red letters edged with brass
 letterRow(new GeometryBuilder(), { text: 'B-204', high: 0.05, stroke: 0.12, color: 0x1d3557 }); // painted, on a door's plate
 ```
 
@@ -5440,6 +5441,20 @@ tubChair(into, { cloth: 0x3f5a4a });
 menuBoard(into, { panels: 3 }); // its joint is under its lower edge, on a wall
 footTable(into, { wide: 0.7 });
 sortingBins(into, { colors: [0x2f5f9a, 0x3f7a4a, 0xc79a2f] });
+```
+
+## A shop's sign over its door, a marquee's letters of bulbs, a sign lit by lamps on arms
+
+`letterBulbs` of `geometry/props/sign-board-parts.js`. The sign of a shop: a flat board or a box that stands out of its wall, with rows of letters on it that are painted, raised, edged, lit from within or set with bulbs; the same words on its two ends for whoever comes along the wall; and lamps on arms over it. And the bulbs alone, along the strokes of any word.
+
+```js
+import { letterBulbs, signBoard, signLamp } from 'roamwright/geometry/props/sign-board-parts.js';
+
+signBoard(into, { wide: 2.8, high: 0.9, color: 0x17181a, lines: [{ text: 'CINEMA', high: 0.6, bulbs: 0.07 }], lit: true }); // a word in bulbs
+signBoard(into, { wide: 4, high: 0.8, deep: 0.9, color: 0x8d9396, arms: 3, ends: [{ text: 'BOOKS', high: 0.2 }], lines: [{ text: 'BOOKS' }] }); // a box
+signBoard(into, { wide: 1.6, high: 0.4, of: 'wood', color: 0x5b4028, frame: 0.05, lines: [{ text: 'INN', out: 0.02, color: 0xd8b25a }] }); // cut in wood
+signLamp(into, { armOut: 0.45, lit: true }); // over a poster
+letterBulbs(into, { text: '24', high: 0.5, every: 0.05 }); // no board: on a wall, a stage, a cart
 ```
 
 ## A shrouded body, a bundle, a bedroll, a cloth over something

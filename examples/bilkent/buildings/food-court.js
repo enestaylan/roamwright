@@ -505,6 +505,33 @@ const foodCourt = {
                   {
                     name: 'corner',
                     ...SLATS,
+                    floor: { surface: 'wood', colour: 0xa78059, wear: 0.4 },
+                    things: [
+                      {
+                        thing: 'doorCanopy',
+                        ...{ wide: 5.6, deep: 3.2, high: 3.72, thick: 0.09, posts: 0, lamps: 6 },
+                        ...{ of: 'wood', soffit: 'slats', slatPitch: 0.16, color: 0x211f1b, under: 0x574534 },
+                        places: [[28, 43.68, Math.PI]],
+                      },
+                      { thing: 'plantWall', wide: 2.36, high: 2.55, y: 0.93, grown: 0.76, seed: 19, places: [[25.05, 43.68, Math.PI]] },
+                      { thing: 'radiator', wide: 1.7, high: 0.65, color: 0xb74042, places: [[25.05, 43.68, Math.PI]] },
+                      {
+                        thing: 'shopSign',
+                        ...{ wide: 3.1, high: 0.8, deep: 0.14, color: 0x111013, lit: true, glass: 0xffd091 },
+                        lines: [
+                          {
+                            text: 'KIRAÇ',
+                            high: 0.54,
+                            broad: 1.28,
+                            stroke: 0.2,
+                            bulbs: 0.062,
+                            channel: { color: 0x774429, rim: 0.2, rimColor: 0xbb7947 },
+                          },
+                        ],
+                        y: 2.85,
+                        places: [[28, 43.68, Math.PI]],
+                      },
+                    ],
                     sides: { hall: 'open' },
                     use: [
                       table([7, 2], 'tubChair', 0.5, 0.5, 1.3),
@@ -545,7 +572,7 @@ const foodCourt = {
               {
                 name: 'redHall',
                 ceiling: { surface: 'paint', colour: 0x9c2f28, high: 4.2 },
-                doors: [{ to: 'corner', at: [28, 43.8], wide: 3, high: 2.8, kind: 'open', sign: 'RESTORAN' }],
+                doors: [{ to: 'corner', at: [28, 43.8], wide: 3, high: 2.8, kind: 'open' }],
                 things: [
                   {
                     thing: 'bulbHoop',
@@ -623,7 +650,26 @@ const bookshop = {
   style: STYLE,
   front: FRONT,
   fronts: [
-    { near: [40.5, 14], windows: { every: 2.6, width: 2.2, sill: 0.5, head: 3, frame: WHITE } },
+    {
+      near: [40.5, 14],
+      wall: { surface: 'panel', colour: 0xe4d6bc, wear: 0.24 },
+      bands: { low: 3.35, high: 3.42, out: 0.12, storeys: [0], surface: 'concrete', colour: 0xd6c9b1 },
+      windows: {
+        ...{ at: [3.25, 13.55], width: 4.48, panes: [4, 1], sill: 0.42, head: 2.56, frame: WHITE, bar: 0.075 },
+        guard: { bars: 10, colour: 0xcbd0cd },
+        rows: [
+          {
+            at: Array.from({ length: 10 }, (_, i) => 1.25 + i * 1.6),
+            width: 0.78,
+            panes: [1, 1],
+            sill: 3.49,
+            head: 4.27,
+            bar: 0.045,
+            guard: null,
+          },
+        ],
+      },
+    },
     { near: [30, 0], windows: { every: 3, width: 1, sill: 2.6, head: 3.4, frame: WHITE } },
   ],
   roof: ROOF,
@@ -722,7 +768,7 @@ const bookshop = {
         doors: [
           {
             at: [40.5, 8.5],
-            glazed: { wide: 5, high: 3, across: 5, frame: WHITE },
+            glazed: { wide: 5, high: 2.56, across: 5, frame: WHITE },
             wide: 1.8,
             leaves: 2,
             look: { color: WHITE, panes: true },
@@ -893,7 +939,6 @@ const aroundFoodCourt = {
       ],
     },
     { thing: 'usedTray', y: STREET + 0.74, places: [[48.2, 37.2, 0.1]] },
-    { thing: 'wallName', text: 'YEMEK ALANI', high: 0.42, y: 3.72, color: 0x4a4e52, places: [[45.3, 30.7, LEFT]] },
     { thing: 'footTable', y: STREET, top: 0xb9b6ad, places: TABLES.map(z => [48.2, z, 0]) },
     {
       thing: 'shellChair',
@@ -925,8 +970,21 @@ const aroundBookshop = {
     },
   ],
   things: [
-    { thing: 'wallName', text: 'KİTABEVİ', high: 0.36, y: 3.4, color: 0x4a4e52, places: [[40.54, 8.5, LEFT]] },
-    { thing: 'doorCanopy', wide: 6, deep: 1.3, posts: 0, lamps: 2, places: [[40.5, 8.5, LEFT]] },
+    {
+      thing: 'shopSign',
+      ...{ wide: 5.18, high: 0.74, deep: 1.26, frame: 0.028, frameColor: 0x777e80, color: 0xa7abad },
+      ...{ arms: 3, armOut: 0.44, armUp: 0.19, lit: true, glass: 0xffefd0 },
+      lines: [
+        { text: 'METEKSAN', high: 0.41, broad: 1.48, stroke: 0.22, color: 0x216246, out: 0.018, y: 0.26 },
+        { text: 'KİTAP & KIRTASİYE', high: 0.135, gap: 0.84, broad: 1.38, color: 0x692e2b, y: 0.06 },
+      ],
+      ends: [
+        { text: 'METEKSAN', high: 0.16, stroke: 0.19, color: 0x216246 },
+        { text: 'KİTAP & KIRTASİYE', high: 0.085, color: 0x692e2b },
+      ],
+      y: 2.59,
+      places: [[40.5, 8.5, LEFT]],
+    },
     {
       thing: 'drainpipe',
       square: true,
@@ -960,8 +1018,8 @@ const aroundBookshop = {
     // what is set out before the door in the morning
     { thing: 'standingBoard', wide: 0.9, places: [[42.2, 5.2, LEFT]] },
     { thing: 'bookDisplay', high: 1.1, shelves: 3, places: [[40.95, 4.4, LEFT]] },
-    { thing: 'sortingBins', places: [[41, 13.4, LEFT]] },
-    { thing: 'pottedPlant', wide: 0.55, places: [[41.4, 11.8, 0]] },
+    { thing: 'sortingBins', places: [[41, 2.15, LEFT]] },
+    { thing: 'pottedPlant', wide: 0.55, places: [[41.4, 5.84, 0]] },
   ],
 };
 
