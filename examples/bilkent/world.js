@@ -22,11 +22,12 @@ import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { raiseStatue } from './statue.js';
-import { peopleOfCampus } from './life/people.js';
+import { campusLife } from './life/people.js';
 import { buildThings } from './things.js';
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
   ground = campusGround(plans),
+  life = campusLife(views[0].hour),
   outlines = HOUSES.map(({ line }) => readMapLine(line));
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -43,6 +44,7 @@ const drawMap = given =>
   });
 
 const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']);
+const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 let frame = () => {};
 
 function build(world) {
@@ -57,14 +59,16 @@ function build(world) {
   raiseStatue(group);
   addHouses(spaces, solids, { room: 0.2 });
   lightStreets(kit.uniforms, { items: lamps, houses: [] });
+  const buses = life.show(world, kit.glass);
   let stands = false;
-  trees.ready.then(() => (stands = true));
+  Promise.all([trees.ready, buses.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
     premises.update(
       seconds,
       people?.movers.flatMap(({ bodies }) => bodies),
     );
     trees.update();
+    life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     world.canvas.dataset.settled = String(stands);
   };
 }
@@ -72,7 +76,7 @@ function build(world) {
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
-  people: peopleOfCampus(views[0].hour),
+  people: life.people,
   land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48 },

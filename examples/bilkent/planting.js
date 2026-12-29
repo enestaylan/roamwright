@@ -53,7 +53,13 @@ function* spread(points, apart, random) {
     }
 }
 
-function places(isOpen, seed) {
+/**
+ * Where every tree stands.
+ *
+ * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed
+ * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
+ */
+export function treePlaces(isOpen, seed) {
   const random = mulberry32(seed * 7 + 3),
     numbers = [],
     set = (name, x, z, size) => numbers.push(x, 0, z, size, (NAMES.indexOf(name) + 0.5) / NAMES.length),
@@ -101,7 +107,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
       return workers.run('tree picture', { geometry: { ...arrays, index: far.index?.array ?? null } });
     };
   return standPlaceTrees(
-    { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => places(isOpen, seed) },
+    { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => treePlaces(isOpen, seed) },
     {
       ...{ parent, camera, seed },
       kinds: NAMES.map(name => () => {

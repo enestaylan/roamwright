@@ -8,6 +8,7 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS } from './data/map.js';
 import { STATUE } from './square.js';
+import { buildStops } from './stops.js';
 
 const IRON = C(0x24272a),
   GLOBE = [1, 0.93, 0.8],
@@ -106,6 +107,6 @@ export function buildThings(faces, groundAt) {
   const block = (x, z, wide, deep, up) => ({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y(x, z) - 1, y1: y(x, z) + up }); // prettier-ignore
   return {
     lamps,
-    solids: [block(STATUE.x, STATUE.z, 0.6, 0.6, 5), ...PLANTERS.map(({ x, z }) => block(x, z, 1.7, 0.8, 1.1))],
+    solids: [...buildStops(faces, y), block(STATUE.x, STATUE.z, 0.6, 0.6, 5), ...PLANTERS.map(({ x, z }) => block(x, z, 1.7, 0.8, 1.1))],
   };
 }
