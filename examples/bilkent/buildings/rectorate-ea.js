@@ -297,7 +297,7 @@ export default {
                         places: [[-3.1, -8.91, 0]],
                       },
                       standing(ENGINEERING, [-8.4, 7.9, Math.PI]),
-                      picture([-8.6, -8.9, 0]),
+                      picture([-9.15, -8.9, 0]),
                       pots([-0.9, -8.1], [-0.9, 8.1], [-9.2, -8]),
                       hose([-10.6, -8.89, 0]),
                       { thing: 'doormat', wide: 5.6, deep: 1.5, cloth: 0x2b2a2a, places: [[-3.1, 0, EAST]] },

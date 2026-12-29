@@ -205,7 +205,7 @@ const UPPER_WEST = {
 };
 // The place to sit at the end of the bridge, its chairs in one colour or another.
 const loftIn = colour => ({
-  loft: { things: [...lounge(colour, [6, -5]), picture([9.6, -3.71, Math.PI], [11.8, -3.71, Math.PI]), pots([1.2, -4.2], [13.2, -4.1])] },
+  loft: { things: [...lounge(colour, [6, -5]), picture([8.2, -3.71, Math.PI], [11.8, -3.71, Math.PI]), pots([1.2, -4.2], [13.2, -4.1])] },
 });
 
 // What every storey over the ground has, but for its west.
