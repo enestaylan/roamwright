@@ -35,7 +35,7 @@ export const views = [
  */
 export const spots = {
   'man-economics': { x: 10.3, z: 119.3, yaw: -1.3, free: 2.1 }, // three metres west of the wide pale stair to the main door of A and H, aside of its middle
-  'man-rectorate': { x: 91.4, z: -231.6, yaw: 1.2, free: 2.1 }, // on the paving before the revolving doors of EA
+  'man-rectorate': { x: 91.2, z: -228.8, yaw: 1.2, free: 2.1 }, // on the paving six metres before the revolving doors of EA, aside of the way to them
   'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 2.65, free: 2.1 },
 };
 
