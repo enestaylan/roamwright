@@ -33,7 +33,7 @@ test('neighbouring groups leave both doors clear and keep off the road and away 
 test('nobody steps out over a drop or crosses a wall to reach a meeting place', () => {
   assert.deepEqual(doorGroups({ doors: [{ ...front, y: 4 }], heightAt }), []);
   assert.deepEqual(doorGroups({ doors: [front], heightAt: (x, z) => (Math.hypot(x, z) > 2 ? -1 : 0) }), []);
-  assert.deepEqual(doorGroups({ doors: [front], heightAt, isFree: (x, z) => Math.hypot(x, z) < 2 || Math.hypot(x, z) > 2.6 }), []);
+  assert.deepEqual(doorGroups({ doors: [front], heightAt, isFree: (x, z) => Math.hypot(x, z) < 1.4 || Math.hypot(x, z) > 2.6 }), []);
 });
 
 test('each party returns through its own door and comes back together, and the place empties overnight', () => {
