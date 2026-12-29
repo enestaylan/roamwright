@@ -43,3 +43,20 @@ test('what does not fit is refused, and a gate open to the sky breaks the coping
   assert.throws(() => count([{ wide: 2 }]), /`at` or by `every`/);
   assert.throws(() => layFreeWall({ line: [[0, 0]] }), /two points/);
 });
+
+test('a splayed gate widens at both jambs and rises under the lintel towards the right face', () => {
+  const wall = { line: [[-4,0],[4,0]], high: 4, thick: 1, cap: null }, // prettier-ignore
+    gate = { at: [0, 0], wide: 2, to: 2.5, splay: 0.75 },
+    { solids, build } = layFreeWall({ ...wall, openings: [gate] });
+  for (const x of [-1.4, 1.4]) {
+    assert.ok(at(solids, x, -0.4, 1));
+    assert.ok(!at(solids, x, 0.4, 1));
+  }
+  const faces = new CityFaces();
+  build(faces);
+  const { position } = faces.parts();
+  const has = (x, y, z) => position.some((v, i) => i % 3 === 0 && v === x && position[i + 1] === y && position[i + 2] === z);
+  assert.ok(has(-1, 2.5, -0.5) && has(1, 2.5, -0.5) && has(-1.75, 3.25, 0.5) && has(1.75, 3.25, 0.5));
+  assert.throws(() => layFreeWall({ ...wall, openings: [{ ...gate, to: 3.6 }] }), /room over/);
+  assert.throws(() => layFreeWall({ ...wall, openings: [gate, { at: [2, 0], wide: 1 }] }), /no room/);
+});

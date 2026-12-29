@@ -18,7 +18,7 @@
  * @module
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
-import { SURFACE } from '../builder/city-surface.js';
+import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { buildBlock } from './level-faces.js';
 
@@ -27,7 +27,7 @@ const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb3aea2, wear: 0.35 }
   FRAME = Object.freeze({ broad: 0.4, deep: 1 }),
   SLIM = 0.5, // metres under which nobody passes an opening: it stops one as the wall does
   KEEP = 0.35, // metres of wall an opening of a row leaves at each end and beside another
-  OPENING = ['at', 'every', 'wide', 'from', 'to', 'frame'];
+  OPENING = ['at', 'every', 'wide', 'from', 'to', 'frame', 'splay'];
 
 const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear }) => faces.use(SURFACE[surface], C(colour), wear, 23);
 
@@ -59,7 +59,7 @@ function openIn(openings, legs, leg, high) {
     single = openings
       .filter(({ at }) => at && legs.reduce((best, one) => (off(one, at) < off(best, at) - 1e-9 ? one : best)) === leg)
       .map(opening => span(opening, along(opening.at))),
-    broad = ({ u0, u1, frame }) => [u0 - (frame?.broad ?? 0) - KEEP, u1 + (frame?.broad ?? 0) + KEEP],
+    broad = ({ u0, u1, frame, splay = 0 }) => [u0 - (frame?.broad ?? splay) - KEEP, u1 + (frame?.broad ?? splay) + KEEP],
     rows = openings
       .filter(({ every }) => every)
       .flatMap(opening => {
@@ -77,9 +77,10 @@ function openIn(openings, legs, leg, high) {
  * @param {number[][]} wall.line `[[x, z], ...]` along its middle; a bent one has a point every metre or two. @param {boolean} [wall.closed=false] Whether it comes back to its first point.
  * @param {number} [wall.y=0] The floor it stands on. @param {number} [wall.sunk=0.6] How far it goes down under that.
  * @param {number} [wall.high=2.2] @param {number} [wall.thick=0.3]
- * @param {{ at?: number[], every?: number, wide: number, from?: number, to?: number, frame?: { broad?: number, deep?: number, high?: number, surface?: string, colour?: number, wear?: number } }[]} [wall.openings]
+ * @param {{ at?: number[], every?: number, wide: number, from?: number, to?: number, splay?: number, frame?: { broad?: number, deep?: number, high?: number, surface?: string, colour?: number, wear?: number } }[]} [wall.openings]
  *   Each at the place of the wall nearest to `at`, or in a row, one `every` so many metres, that leaves out those told by `at`; `from` its sill (0) `to` its head (the wall's top). A `frame` of `broad`
- *   sides stands round it, `deep` across the wall, up to `high` (its head and `broad`).
+ *   sides stands round it, `deep` across the wall, up to `high` (its head and `broad`). Instead of a frame, `splay` opens both jambs and the head out by that many metres
+ *   on the right of the line (+z for a wall along +x).
  * @param {{ high?: number, out?: number, surface?: string, colour?: number, wear?: number } | null} [wall.cap] Its coping; null for none.
  * @param {string} [wall.surface='concrete'] A name of `SURFACE`. @param {number} [wall.colour] sRGB. @param {number} [wall.wear=0.35]
  * @returns {{ solids: { points: number[][], y0: number, y1: number }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
@@ -94,25 +95,35 @@ export function layFreeWall(wall) {
       throw new TypeError('An opening in a free wall is told by `at` or by `every`, and by how `wide` it is');
   }
   const blocks = [],
+    lintels = [],
     coping = cap && { ...CAP, ...cap },
     legs = legsOf(line, closed);
   for (const leg of legs) {
     const { from, long, way, starts, ends } = leg,
       point = (u, out) => [from[0] + way[0] * u - way[1] * out, from[1] + way[1] * u + way[0] * out],
       // from `u0` to `u1`, `half` to each side, and at the ends of the leg as its corners go
-      strip = (u0, u1, half) =>
+      strip = (u0, u1, half, left = 0, right = 0) =>
         cleanOutline(
-          [[u0, -half], [u0, half], [u1, half], [u1, -half]].map(([u, out]) => point(u + (u <= 0 ? out * starts : u >= long ? -out * ends : 0), out)), // prettier-ignore
+          [[u0, -half], [u0 - left, half], [u1 + right, half], [u1, -half]].map(([u, out]) => point(u + (u <= 0 ? out * starts : u >= long ? -out * ends : 0), out)), // prettier-ignore
         ),
       put = (points, y0, y1, stuff, isSolid = true) => y1 - y0 > 1e-3 && blocks.push({ points, y0, y1, stuff, isSolid }),
       open = openIn(openings, legs, leg, high);
-    let done = 0;
-    for (const { u0, u1, from: sill, to: head, frame } of open) {
-      if (u0 < done - 1e-6 || u1 > long + 1e-6) throw new RangeError(`An opening ${(u1 - u0).toFixed(2)} m wide has no room in a free wall at ${point((u0 + u1) / 2, 0).map(value => value.toFixed(1))}`); // prettier-ignore
+    let done = 0,
+      flare = 0;
+    for (const { u0, u1, from: sill, to: head, frame, splay = 0 } of open) {
+      if (splay && (frame || splay < 0 || head + splay > high || u1 - u0 < SLIM))
+        throw new RangeError('A splayed opening needs room over its head, a clear width and no frame');
+      if (u0 - splay < done + flare - 1e-6 || u1 + splay > long + 1e-6) throw new RangeError(`An opening ${(u1 - u0).toFixed(2)} m wide has no room in a free wall at ${point((u0 + u1) / 2, 0).map(value => value.toFixed(1))}`); // prettier-ignore
       const isPassed = u1 - u0 >= SLIM;
-      if (u0 - done > 1e-3) put(strip(done, u0, thick / 2), y - sunk, y + high, wall);
-      put(strip(u0, u1, thick / 2), y - sunk, y + sill, wall, isPassed);
-      put(strip(u0, u1, thick / 2), y + head, y + high, wall, isPassed);
+      if (u0 - done > 1e-3) put(strip(done, u0, thick / 2, -flare, -splay), y - sunk, y + high, wall);
+      const opening = strip(u0, u1, thick / 2, splay, splay);
+      put(opening, y - sunk, y + sill, wall, isPassed);
+      if (splay) {
+        // The cheeks go to the top. Only the four faces between them show. Keep the lowest clearance for flight.
+        put(opening, y + head, y + high, null);
+        lintels.push({ frame: wallFrame(from, point(long, 0), y).frame, u0, u1, head, splay });
+      } else put(opening, y + head, y + high, wall, isPassed);
+      flare = splay;
       if (!isPassed) blocks.push({ points: strip(u0, u1, thick / 2), y0: y - sunk, y1: y + high, isSolid: true });
       if (frame) {
         const { broad, deep, high: top = head + broad, ...stuff } = { ...FRAME, ...frame },
@@ -126,7 +137,7 @@ export function layFreeWall(wall) {
       }
       done = u1;
     }
-    if (long - done > 1e-3) put(strip(done, long, thick / 2), y - sunk, y + high, wall);
+    if (long - done > 1e-3) put(strip(done, long, thick / 2, -flare), y - sunk, y + high, wall);
     if (!coping) continue;
     // over all that reaches the top: not over a gate that is open to the sky, nor through a frame that stands higher
     const breaks = open.filter(({ to, frame }) => to >= high || (frame && (frame.high ?? to + (frame.broad ?? FRAME.broad)) > high)),
@@ -141,6 +152,18 @@ export function layFreeWall(wall) {
   return {
     solids: blocks.filter(({ isSolid }) => isSolid).map(({ points, y0, y1 }) => ({ points, y0, y1 })),
     build(faces) {
+      for (const { frame, u0, u1, head, splay } of lintels) {
+        use(faces, wall);
+        faces.place(frame, OPEN_SKY);
+        const front = thick / 2,
+          left = u0 - splay,
+          right = u1 + splay,
+          lip = head + splay;
+        faces.panel(left, lip, right, high, front);
+        faces.face([[u1, head, -front], [u0, head, -front], [u1, high, -front], [u0, high, -front]]); // prettier-ignore
+        faces.face([[u0, head, -front], [u1, head, -front], [left, lip, front], [right, lip, front]]); // prettier-ignore
+        faces.face([[left, high, front], [right, high, front], [u0, high, -front], [u1, high, -front]]); // prettier-ignore
+      }
       for (const { points, y0, y1, stuff } of blocks) {
         if (!stuff) continue;
         use(faces, stuff);

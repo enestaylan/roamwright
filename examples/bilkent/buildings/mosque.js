@@ -391,6 +391,8 @@ export const around = {
     },
   ],
   walls: [
+    // The court's facing splays back to the frame of the wooden doors.
+    { line: [[9.85, -29.3], [-9.85, -29.3]], high: 6.65, thick: 0.7, ...STONE, cap: null, openings: [{at: [0, -29.3], wide: 2.84, to: 2.92, splay: 0.84}] }, // prettier-ignore
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
@@ -414,8 +416,8 @@ export const around = {
     { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
   ],
   things: [
-    { thing: 'starRoundel', wide: 1.82, points: 16, skip: 7, rings: 2, line: 0.035, of: 'stone', color: 0xf2ebdb, figure: 0xd6ac52, y: 1.92, places: both([[4.4, COURT.south, Math.PI]]) }, // prettier-ignore
-    { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xe7bc66, y: 3.95, places: [[0, COURT.south - 0.015, Math.PI]] }, // prettier-ignore
+    { thing: 'starRoundel', wide: 1.82, points: 16, skip: 7, rings: 2, line: 0.035, of: 'stone', color: 0xf2ebdb, figure: 0xd6ac52, y: 1.92, places: both([[4.4, COURT.south - 0.7, Math.PI]]) }, // prettier-ignore
+    { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xe7bc66, y: 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
     { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0x948970, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -73.27]]) }, // prettier-ignore
     { thing: 'planter', wide: 2.55, high: 0.31, wall: 0.23, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 1.98, high: 0.24, stem: 0, long: 0.08, shaggy: 0.3, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
@@ -440,7 +442,7 @@ export const around = {
       high: 0.21,
       color: 0xf2ce77,
       y: 5.25,
-      places: [[0, COURT.south, Math.PI]],
+      places: [[0, COURT.south - 0.7, Math.PI]],
     },
   ],
 };
