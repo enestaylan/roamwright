@@ -88,9 +88,19 @@ function shapeOfParts(made) {
   };
 }
 
-// Farther off the panes are painted with what is behind them, by where the driver's head is: known once the seats are.
-function lookInAt({ face, mark }, head) {
-  for (let i = 0; i < face.length; i++) if (face[i] === VEHICLE_FACE.pane) mark.set(head, i * 3);
+// Only assembly knows the driver's head behind a distant pane and the axles that throw spray onto the paint.
+// The shell already put panel coordinates in these marks. Keep the distance to the seam in the first slot.
+function markSurfaces({ face, mark }, head, { length, axles }) {
+  const first = axles.length ? length / 2 - axles[0] : 0,
+    last = axles.length ? length / 2 - axles.at(-1) : 0;
+  for (let i = 0; i < face.length; i++) {
+    const surface = face[i];
+    if (surface === VEHICLE_FACE.pane) mark.set(head, i * 3);
+    else if (surface === VEHICLE_FACE.paint || surface === VEHICLE_FACE.second || surface === VEHICLE_FACE.gloss) {
+      mark[i * 3 + 1] = first;
+      mark[i * 3 + 2] = last;
+    }
+  }
 }
 
 // Moves all that was built, so that the middle of its length is where it turns about.
@@ -125,7 +135,7 @@ export function buildVehicle(kind, level = 0, { list } = {}) {
     [head] = allOf(made, 'head'),
     [x, y, z] = head ? placeOf(head) : [0, 0, 0];
   for (const one of panes ? [parts, panes] : [parts]) {
-    lookInAt(one, [x, y, head ? z - ahead : 0]);
+    markSurfaces(one, [x, y, head ? z - ahead : 0], shape);
     if (ahead) centre(one, ahead);
   }
   return { ...parts, glass: panes, shape };

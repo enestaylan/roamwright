@@ -61,6 +61,15 @@ test('a sign says what the shop sells, and every word can be written', () => {
     }
 });
 
+test('no sign hangs twice while there are other words for a trade', () => {
+  const random = mulberry32(3),
+    signs = dealTrades(
+      Array.from({ length: 40 }, (_, i) => ({ x: i * 9, z: 0 })),
+      random,
+    ).map(({ sign }) => sign);
+  assert.equal(new Set(signs).size, signs.length);
+});
+
 test('no two shops near one another sell the same, round a corner and over the street too', () => {
   const at = Array.from({ length: 60 }, (_, i) => ({ x: (i % 30) * 6, z: i < 30 ? 0 : 18 })),
     dealt = dealTrades(at, mulberry32(9), { apart: 20 });

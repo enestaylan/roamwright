@@ -36,6 +36,7 @@ import { createCityHorizon } from '../towns/city-horizon.js';
 import { standCityQuarter } from '../towns/city-in-world.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
+import { createFrontFlags } from '../towns/front-flags.js';
 import { fillCityStreets } from '../vehicles/city-streets.js';
 
 const TABLE = 0.8, // metres up: where cups are heard
@@ -50,7 +51,7 @@ const TABLE = 0.8, // metres up: where cups are heard
  * @param {(x: number, z: number) => boolean} [o.isStand] Whether something or somebody may stand at a place; posts and people keep to it.
  * @param {{ build?: (walls: object, panes: object) => void, solids: object[] }[]} [o.stands=[]] Steps to sit on and the like (`stepStand`); `solids` alone for what one of the `things` keeps visitors out of (`stairSolid`).
  * @param {object | null} [o.screens] `rows` of screens, with what else `createLitScreens` takes of `words`, `lines` and light; null for none.
- * @param {{ rows: object[], wind?: number[] } | null} [o.steam] Where it rises, as `createSteam` takes it. @param {object | null} [o.horizon] The city beyond, as `createCityHorizon` takes it.
+ * @param {{ rows: object[], wind?: number[] } | null} [o.steam] Where it rises, as `createSteam` takes it. @param {{ rows: object[], wind?: number[] } | null} [o.flags] Flags on its fronts, as `createFrontFlags` takes them. @param {object | null} [o.horizon] The city beyond, as `createCityHorizon` takes it.
  * @param {object[]} [o.flocks=[]] Birds that stand about in it, as rows of `createStandingFlocks`. @param {number[][]} [o.sirens=[]] `[x, y, z]` places where one hears a siren go by.
  * @param {object} [o.quarter] More for `standCityQuarter`: `air`, `mirrors`, `polish`, `damp`, `dazzles`, `shade`, `isSolid`.
  * @param {object} [o.streets] `traffic`, `walkers` and `people` for `fillCityStreets`.
@@ -70,6 +71,7 @@ export function standCitySquare({
   stands = [],
   screens = null,
   steam = null,
+  flags = null,
   horizon = null,
   flocks = [],
   sirens = [],
@@ -97,9 +99,10 @@ export function standCitySquare({
   const { rows, ...shown } = screens ?? {},
     signs = rows ? createLitScreens(rows, { ...shown, renderer, uniforms, faces: walls }) : null,
     plumes = steam && createSteam(steam.rows, { uniforms, wind: steam.wind }),
+    cloths = flags?.rows.length ? createFrontFlags(flags.rows, { uniforms, wind: flags.wind }) : null,
     far = horizon && createCityHorizon({ parent: group, glassUniforms, ...horizon });
   const birds = flocks.length ? createStandingFlocks(flocks, { heightAt, lens: camera, random: mulberry32(seed + 1) }) : null;
-  for (const part of [signs, plumes]) if (part) group.add(part.mesh);
+  for (const part of [signs, plumes, cloths]) if (part) group.add(part.mesh);
   if (birds) group.add(birds.group);
   if (walls.faces) group.add(cityMesh(walls, material));
   if (panes.faces) group.add(cityMesh(panes, createCityGlass(glassUniforms)));
@@ -115,6 +118,7 @@ export function standCitySquare({
       seconds += dt;
       signs?.update(seconds, sky.env.day);
       plumes?.update(seconds, sky.env.day);
+      cloths?.update(seconds);
       birds?.update(dt, sky.env.day);
       far?.update(seconds, camera.position.y);
       const isStanding = city.update(),

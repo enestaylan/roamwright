@@ -148,15 +148,16 @@ export function demijohns(faces, { pick, count = 3 }) {
   }
 }
 
-/** Tied bags of refuse, put out for the evening's round. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number }} row `count` of them, 3 unless told. */
-export function bags(faces, { pick, count = 3 }) {
-  const chance = chanceOf(pick);
+/** Tied bags of refuse, put out for the evening's round. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number, size?: number, colours?: number[] }} row `count` of them, 3 unless told; `size` times as large as a kitchen's, each in one of its `colours`, sRGB hex. */
+export function bags(faces, { pick, count = 3, size: large = 1, colours }) {
+  const chance = chanceOf(pick),
+    sacks = colours ? linear(colours) : SACK;
   for (let i = 0; i < count; i++) {
-    const size = 0.17 + 0.09 * chance(i, 1),
-      u = (i - (count - 1) / 2) * 0.36 + (chance(i, 2) - 0.5) * 0.1,
-      out = (chance(i, 3) - 0.5) * 0.26,
+    const size = (0.17 + 0.09 * chance(i, 1)) * large,
+      u = ((i - (count - 1) / 2) * 0.36 + (chance(i, 2) - 0.5) * 0.1) * large,
+      out = (chance(i, 3) - 0.5) * 0.26 * large,
       lean = (chance(i, 4) - 0.5) * 0.12;
-    faces.use(SURFACE.cloth, SACK[Math.floor(chance(i, 5) * SACK.length)], 0.1);
+    faces.use(SURFACE.cloth, sacks[Math.floor(chance(i, 5) * sacks.length)], 0.1);
     const ring = (up, wide, k) => ({ at: [u + lean * up, size * up, out], wide: size * wide * (0.94 + 0.12 * chance(i, k, 6)), high: size * wide * (0.94 + 0.12 * chance(i, k, 7)), tilt: Math.PI / 2, square: 0.12 }); // prettier-ignore
     loftFaces(faces, [ring(0.01, 0.6, 0), ring(0.25, 0.98, 1), ring(0.75, 1.02, 2), ring(1.25, 0.72, 3), ring(1.55, 0.26, 4), ring(1.62, 0.12, 5), ring(1.9, 0.3, 6)], { sides: 9 }); // prettier-ignore
   }

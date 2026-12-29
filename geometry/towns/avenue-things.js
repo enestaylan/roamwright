@@ -320,19 +320,6 @@ export const AVENUE_THINGS = Object.freeze({
     for (let i = 0; i < bays; i++)
       faces.slab([-u + (long * (i + 0.3)) / bays, -u + (long * (i + 0.7)) / bays], [high + 0.05, high + 0.09], [-0.05, 0.05], SIDE.all);
   },
-  /** A seat of polished stone cut to a wedge, `long` and `wide`, metres: from `low` at one end it rises to `high` at the other, its long sides falling in to the foot. */
-  wedgeBench(faces, { long = 10, wide = 1.1, low = 0.42, high = 0.95, paint = 0x24252a }) {
-    const [u, out, foot] = [long / 2, wide / 2, wide / 2 - 0.14],
-      top = [[-u, low, out], [u, high, out], [-u, low, -out], [u, high, -out]]; // prettier-ignore
-    faces.use(SURFACE.granite, C(paint), 0.15);
-    faces.face(top, [[-u, out], [u, out], [-u, -out], [u, -out]]); // prettier-ignore
-    faces.face([[-u, 0.06, foot], [u, 0.06, foot], top[0], top[1]]); // prettier-ignore
-    faces.face([[u, 0.06, -foot], [-u, 0.06, -foot], top[3], top[2]]); // prettier-ignore
-    faces.face([[-u, 0.06, -foot], [-u, 0.06, foot], top[2], top[0]]); // prettier-ignore
-    faces.face([[u, 0.06, foot], [u, 0.06, -foot], top[1], top[3]]); // prettier-ignore
-    faces.use(SURFACE.paint, DARK, 0.6);
-    faces.slab([-u + 0.1, u - 0.1], [0, 0.07], [-foot + 0.08, foot - 0.08], SIDE.all - SIDE.top);
-  },
   /** A slim pillar to call from and to charge a telephone at, a picture alight on both its broad sides. */
   callPillar(faces, { high = 2.9, wide = 0.86, deep = 0.28, pick }) {
     const chance = chanceOf(pick),

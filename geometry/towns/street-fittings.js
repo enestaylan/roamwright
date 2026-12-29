@@ -23,6 +23,7 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
+import { stoneBench } from './stone-bench.js';
 import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool } from './doorstep-things.js';
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
@@ -414,6 +415,7 @@ const BUILDERS = {
   bracket,
   stop: buildStop,
   tallSign: buildTallSign,
+  wedgeBench: stoneBench,
   tables: (faces, { ax, az, ...set }) => buildTableSet(faces, { ...set, turn: Math.atan2(az, ax) }),
   parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
   cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
