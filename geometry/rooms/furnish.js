@@ -224,12 +224,13 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
 
 const ONE_SEAT = 0.12; // metres: joints nearer than this are one seat, as a beam's and the shell's on it
 
-// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, with the height of the board to write on, where it has one.
+// Where people sit on a thing: at every joint of its parts called `seat` or `seats`, or on top of a part that is called so itself, as a stool's, with the height of the board to write on, where it has one.
 function seatsOf(joints, thing) {
   const parts = Object.values(joints).flat(),
     board = joints.arm?.top ? corner.setFromMatrixPosition(joints.arm.top.at).y : 0;
   return parts
     .flatMap(part => [part?.seat, ...(Array.isArray(part?.seats) ? part.seats : [])])
+    .concat(joints.seat?.seat ? [] : joints.seat?.top)
     .filter(seat => seat?.at)
     .map(({ at: { elements: e } }) => ({ thing, x: e[12], y: e[13], z: e[14], yaw: Math.atan2(e[8], e[10]), board }))
     .filter(({ x, y, z }, i, all) => !all.slice(i + 1).some(other => Math.hypot(other.x - x, other.y - y, other.z - z) < ONE_SEAT));

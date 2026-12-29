@@ -68,6 +68,19 @@ test('a bench a plan has put into a wall stands before it', () => {
   assert.ok(Math.abs(seatAt(2) - 2) < 0.02);
 });
 
+test('one sits on a stool as on a chair: at the height of its top, and once', () => {
+  for (const [thing, high] of [
+    ['highStool', 0.68],
+    ['shellChair', 0.44],
+  ]) {
+    // prettier-ignore
+    const room = { ...bare(), seats: [] };
+    furnish(room, thing, { x: 1, z: 2 });
+    assert.equal(room.seats.length, 1, thing);
+    assert.ok(Math.abs(room.seats[0].y - high) < 0.06, `${thing}: ${room.seats[0].y}`);
+  }
+});
+
 test('what stands out of doors, and what is built into a wall, stays where it is told', () => {
   const building = hall(),
     row = { thing: 'beamSeats', places: [[3, -4, 0]] };
