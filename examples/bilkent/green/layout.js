@@ -47,7 +47,7 @@ export const TUB = along(7.5, -74.8, 7.8, 2.8),
   GROVE = along(31, -74.6, 14.4, 4.6);
 
 /** Between the planks and the trees on the slope in the south: a low wall, and shrubs behind it. */
-export const SLOPE_BED = outline('32,-66.8 56.4,-65.2 79.2,-63.8 103.6,-61.4 103.4,-59 94,-59.6 37.6,-59.4 33.4,-60.6');
+export const SLOPE_BED = outline('32,-66.8 56.4,-65.2 79.2,-63.8 100.4,-61.8 100.2,-59.2 94,-59.6 37.6,-59.4 33.4,-60.6');
 
 /** Lawns a hand lower than the planks, and the benches on their rims: `[x, z]` of a bench's middle and its length. */
 export const SUNK = [
