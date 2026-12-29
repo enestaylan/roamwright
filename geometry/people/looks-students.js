@@ -65,7 +65,7 @@ export const STUDENT_LOOKS = Object.freeze([
   },
   {
     ...{ name: 'summer dress', ...SHE, does: STAYS, met: { warm: 1.4, cool: 0.2, cold: 0, wet: 0 }, garb: 'gown', hairStyle: 'wavy', age: 0.08 },
-    wears: [shoes('sneaker', WHITE), wear('dress', DYE, { hem: 0.38, hips: 1.03, flare: 1.8, deep: 0.05, folds: 1.4, strides: DRAPED })],
+    wears: [shoes('sneaker', WHITE), wear('dress', DYE, { hem: 0.38, hips: 1.02, flare: 1.42, deep: 0.05, folds: 1.4, strides: DRAPED })],
   },
   {
     ...{ name: 'shirt and pixie', ...SHE, does: STAYS, met: { warm: 1, cool: 0.6, cold: 0 }, hairStyle: 'pixie', age: 0.11 },
