@@ -197,7 +197,8 @@ function buildShutter(work, [left, right], top, seed) {
   const { walls, dress, level } = work;
   const near = level === LEVEL.near,
     steel = () => walls.use(SURFACE.metal, [0.36, 0.37, 0.37], 0.35 + dress.wear * 0.3, seed);
-  if (near) walls.use(SURFACE.paint, [0.05, 0.05, 0.052], 0, seed);
+  // behind the slats the same steel in shade: black between them would glitter from across the street, where a slat is a pixel high
+  if (near) walls.use(SURFACE.paint, [0.17, 0.175, 0.175], 0, seed);
   else steel();
   walls.panel(left, 0, right, top, -0.06);
   if (!near) return;
@@ -207,8 +208,8 @@ function buildShutter(work, [left, right], top, seed) {
     walls.face([
       [left, v, -0.018],
       [right, v, -0.018],
-      [left, v + 0.08, -0.05],
-      [right, v + 0.08, -0.05],
+      [left, v + 0.09, -0.05],
+      [right, v + 0.09, -0.05],
     ]);
   walls.slab([left, right], [0.02, 0.14], [-0.06, 0.005]);
   for (const u of [left, right - 0.07]) walls.slab([u, u + 0.07], [0, top], [-0.06, 0.02]);
