@@ -3,6 +3,7 @@
  * puts one by the grey shrubs opposite the restaurant and one just north of the willow. Intervals away from them are estimates.
  * @module
  */
+import { OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { medianFittings, placeThings } from 'roamwright/geometry/towns/quarter-things.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -27,11 +28,21 @@ export function gateWarning(heightAt) {
       x: u,
       z: v,
       aside: [dx, dz],
-    } = nearestOnLine(back.line, 595, -1360),
-    x = u + 7.6 * dx,
-    z = v + 7.6 * dz,
+    } = nearestOnLine(back.line, 595.6, -1360.4),
+    x = u + 8.4 * dx,
+    z = v + 8.4 * dz,
     turn = Math.atan2(dz, dx) + 0.52;
-  return { kind: 'humpSign', x, z, y: heightAt(x, z), ax: Math.cos(turn), az: Math.sin(turn), name: 'HIZ KASISI', pick: 0.3 };
+  return {
+    kind: 'humpSign',
+    view: OPEN_SKY,
+    x,
+    z,
+    y: heightAt(x, z),
+    ax: Math.cos(turn),
+    az: Math.sin(turn),
+    name: 'HIZ KASISI',
+    pick: 0.3,
+  };
 }
 
 /**
@@ -41,18 +52,18 @@ export function gateWarning(heightAt) {
 export function avenueLamps(heightAt) {
   const rows = [
     ...medianFittings(out, back, {
-      from: 36,
+      from: 39,
       every: 40,
       inset: 1.4,
       isFree: clear,
-      item: { kind: 'lamp', twin: true, up: 9.8, arm: 3.1 },
+      item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xc2c4c6, up: 9.8, arm: 3.1 },
     }),
     ...medianFittings(south, north, {
-      from: 46.6,
+      from: 39,
       every: 40.6,
       inset: 1.2,
       isFree: clear,
-      item: { kind: 'lamp', twin: true, up: 10.5, arm: 2.6, bow: 0.65 },
+      item: { kind: 'lamp', twin: true, view: OPEN_SKY, coat: 0xd6d8d9, up: 10.5, arm: 2.6, bow: 0.65 },
     }),
   ];
   return placeThings(rows, { heightAt, random: mulberry32(157) }).items;

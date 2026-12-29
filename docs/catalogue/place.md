@@ -1125,11 +1125,11 @@ scene.add(propDig(mulberry32(5)));
 `buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
 ```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces();
-buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
 buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```

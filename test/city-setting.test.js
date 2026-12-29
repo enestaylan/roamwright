@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { buildEmbankment } from '../geometry/towns/city-embankment.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { quarterBounds, skylineHouses } from '../geometry/towns/city-skyline.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY, SURFACE } from '../geometry/builder/city-surface.js';
 import { FERRY } from '../geometry/vehicles/ferry.js';
 import { createCityFerry } from '../rendering/towns/city-ferry.js';
 import { glowTexels } from '../math/light/lamp-texels.js';
@@ -166,6 +166,21 @@ test('one-colour streets keep the same light in every row, including overlapping
   assert.deepEqual(own.uGlowColours.value, palette);
   mono.dispose();
   own.uLampMap.value.dispose();
+});
+
+test('painted lamps in the open receive the whole sky down to the foot', () => {
+  const lamp = { kind: 'lamp', pick: 0.6, ax: 1, az: 0, x: 4, y: 0, z: 7 };
+  const parts = options => {
+    const faces = new CityFaces();
+    buildFitting(faces, { ...lamp, ...options });
+    return faces.parts().kind;
+  };
+  const bare = parts({}),
+    painted = parts({ coat: 0xd6d8d9, view: OPEN_SKY });
+  assert.equal(bare[0], SURFACE.metal);
+  assert.ok(bare[3] < 255);
+  assert.equal(painted[0], SURFACE.paint);
+  assert.equal(painted[3], 255);
 });
 
 test('twin street lamps throw their two pools from the centres of the lenses on the sloping road', () => {

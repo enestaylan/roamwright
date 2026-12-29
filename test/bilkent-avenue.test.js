@@ -148,6 +148,7 @@ test('the two flag courses meet the guide at full joints and only the carriagewa
 test('paired lights stand on the median clear of the turns, from Engineering to the east gate', () => {
   const lamps = avenueLamps(land.heightAt),
     roads = AVENUE.map(({ line, width }) => ({ line: readMapLine(line), width }));
+  assert.ok(lamps.some(({ x, z, bow }) => bow && Math.abs(x - 1253) < 6 && z < -1119 && z > -1128));
   for (const { x, y, z, twin, ax, az } of lamps) {
     assert.ok(twin);
     assert.equal(y, land.heightAt(x, z));

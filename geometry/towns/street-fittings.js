@@ -4,11 +4,11 @@
  * of faces. Worker-safe.
  *
  * ```js
- * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { CityFaces, OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
- * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+ * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
  * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
@@ -60,6 +60,8 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  *   on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
+ * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
+ * @property {number} [coat] Paint on the lamp pole and arms, sRGB. Omit for bare metal.
  * @property {number} [up] Height in metres of a lamp post (8.2), or where a bracket hangs.
  * @property {number} [arm] How far a street lamp reaches from its pole, in metres (1.7).
  * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
@@ -201,12 +203,13 @@ export function planFittings(plan, { heightAt, seed = 0, stands = [] }) {
   return { items, trees };
 }
 
-function lampPost(faces, { pick, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0 }) {
-  const paint = pick < 0.5 ? GALVANISED : STEEL;
-  faces.use(SURFACE.metal, paint, 0.5);
+function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0 }) {
+  const surface = coat === undefined ? SURFACE.metal : SURFACE.paint,
+    paint = coat === undefined ? (pick < 0.5 ? GALVANISED : STEEL) : C(coat);
+  faces.use(surface, paint, 0.5);
   faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, up], [0, up]], { sides: 10 }); // prettier-ignore
   for (const side of twin ? [1, -1] : [1]) {
-    faces.use(SURFACE.metal, paint, 0.5);
+    faces.use(surface, paint, 0.5);
     const sections = bow ? 6 : 1,
       point = t => [0, up + 0.12 - (bow ? bow * (1 - t) ** 2 : 0.27 * (1 - t)), side * (arm - 0.5) * t];
     for (let i = 0; i < sections; i++) faces.bar(point(i / sections), point((i + 1) / sections), 0.032);
@@ -484,7 +487,7 @@ export const FITTING_KINDS = Object.freeze(Object.keys(BUILDERS));
 export function buildFitting(faces, item) {
   const build = BUILDERS[item.kind];
   if (!build) throw new RangeError(`Unknown thing on a pavement "${item.kind}". Expected one of: ${FITTING_KINDS.join(', ')}`);
-  faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, { gap: 16, rise: 12 });
+  faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, item.view ?? { gap: 16, rise: 12 });
   faces.seed = Math.floor(item.pick * 255);
   build(faces, item);
 }
