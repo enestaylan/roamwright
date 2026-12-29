@@ -9,6 +9,9 @@ import * as ff from '../examples/bilkent/buildings/ff.js';
 import { layAround, groundAround } from '../geometry/premises/around-house.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { layFlight } from '../geometry/ground/outdoor-flight.js';
+import { buildingSolids, railsOf } from '../geometry/premises/building-solids.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 
 const westOrEast = (building, x) => building.fronts.find(({ from, to }) => Math.abs(from[0] - x) < 0.01 && Math.abs(to[0] - x) < 0.01);
@@ -169,4 +172,56 @@ test('the west yard has seven steps before the paving, benches on the flags and 
   assert.ok(phone.wall);
   assert.equal(yaw, -Math.PI / 2);
   assert.ok(wall.holes.every(h => h.storey || h.u0 >= along + phone.wide / 2 || h.u1 <= along - phone.wide / 2));
+});
+
+test('the tall FF doors light an open gallery with a clear way to the jury and FF-111', () => {
+  const building = readBuilding({ ...ff.default, at: [0, 0], turn: 0, y: 0 }),
+    { rooms, doors } = building,
+    find = (storey, name) => rooms.find(r => r.storey === storey && r.name === name),
+    hall = find(1, 'hall'),
+    upper = find(2, 'hall'),
+    well = find(2, 'well'),
+    main = doors.find(d => d.name === 'main'),
+    north = doors.find(d => d.name === 'north'),
+    front = main.wall.front.holes.find(h => h.kind === 'door' && h.storey === 1),
+    floor = buildingSolids(building).filter(s => s.floor && s.y1 === upper.y),
+    bears = (x, z) => floor.some(s => insidePolygon(s.points, x, z)),
+    rails = railsOf(building).filter(r => r.room === upper.id && r.before === well.id);
+  assert.equal(main.a, hall.id);
+  assert.equal(north.a, hall.id);
+  assert.equal(main.ways.length, 1);
+  assert.equal(north.ways.length, 2);
+  assert.ok(front.v1 > upper.y + 3 && front.v0 === hall.y);
+  assert.equal(well.cell, hall.cell);
+  assert.equal(bears(main.x, 19.15), false);
+  assert.equal(bears(main.x, 26.1), false);
+  assert.ok(bears(-3.1, 28.55));
+  assert.ok(building.style.rail.filled && rails.length > 6);
+  assert.ok(building.stairs.some(s => s.room === hall.id && s.above === upper.id && s.rail && !s.rail.filled));
+  const fit = r => {
+    const inside = buildCell(
+      building,
+      building.cells.find(c => c.id === r.cell),
+    ).floors.get(r.id);
+    return fitRoom(building, r, inside, { detail: 2 });
+  };
+  for (const r of [hall, upper]) {
+    const { solids } = fit(r),
+      near = doors.filter(d => d.a === r.id || d.b === r.id);
+    for (const [name, x, z] of [
+      ['film', -7.8, 20.45],
+      ['east1', 0.2, 24.7],
+    ]) {
+      const next = find(r.storey, name),
+        door = near.find(d => d.a === next.id || d.b === next.id);
+      assert.ok(Math.hypot(door.x - x, door.z - z) < 0.01, name);
+      const side = Math.sign(-3 - x);
+      for (const ahead of [0.2, 0.6, 1, 1.25])
+        for (const across of [-0.35, 0, 0.35])
+          assert.ok(!solids.some(s => s.y1 > r.y + 0.1 && s.y0 < r.y + 1.9 && insidePolygon(s.points, x + side * ahead, z + across)), name);
+    }
+  }
+  const classroom = find(2, 'east1');
+  assert.equal(classroom.told.doors[0].sign, 'FF-111');
+  assert.equal(fit(classroom).seats.filter(s => s.desk && s.thing === 'shellChair').length, 24);
 });

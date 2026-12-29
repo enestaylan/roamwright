@@ -159,7 +159,7 @@ import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
 const seats = placesOnArc({ count: 14, radius: 11, from: Math.PI, to: 2 * Math.PI }); // fourteen, on the north half
 ```
 
-**Gives back:** Each `[x, z]`.
+**Gives back:** Each `[x, z]`. **Shown by:** [bilkent/data/ff-hall.js](../../examples/bilkent/data/ff-hall.js).
 
 ## Tents, trees or people spaced so that none touches another
 

@@ -149,6 +149,13 @@ export const JURY_ROOM = {
 const [desks, ...boards] = WORKPLACES.deskClassroom;
 const [stations, ...equipment] = WORKPLACES.computerRoom;
 
+/** The paired tables of FF-111 fit in four files with the way along the gallery wall. */
+export const GALLERY_CLASS = {
+  ...PAIRED_DESKS,
+  use: [{ ...desks, beside: 0.16, way: 0, along: [0.54, 0.6] }, ...boards],
+  towards: '-z',
+};
+
 /** The wider west classrooms face south, away from the windows, with a clear passage from the hall on the east. */
 export const LARGE_CLASS = {
   ...PAIRED_DESKS,
