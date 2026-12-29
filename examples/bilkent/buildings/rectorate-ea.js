@@ -17,7 +17,8 @@ const CREAM = 0xe6dfcd,
   WHITE = 0xeeeae0,
   BOARDS = { surface: 'wood', colour: 0x5a3a26 },
   TERRAZZO = { surface: 'granite', colour: 0x4a4540, wear: 0.08 },
-  LIFT_WALL = { surface: 'granite', colour: 0x1b1a1a, wear: 0.03 },
+  LIFTS_AT = [-7.6, -5.2, -2.8], // each 2.4 m, side by side across the hall from the revolving doors
+  LIFT_WALLS = LIFTS_AT.map(z => ({ near: [-12.4, z + 1.2], surface: 'granite', colour: 0x1b1a1a, wear: 0.03 })),
   EAST = Math.PI / 2,
   WEST = -EAST,
   STONE = { surface: 'stone', colour: 0xb9ad98 };
@@ -33,15 +34,14 @@ const STAIR_TOWERS = [
   { area: [-13, 42.1, -9.8, 46.1], up: '+z', turns: 1, wide: 1.3 },
 ];
 const MAIN_STAIR = { area: [-13.3, 0.6, -9.9, 6], up: '+z', turns: 1, wide: 1.6 };
-// Three side by side, across the hall from the revolving doors.
-const LIFTS = [-7.6, -5.2, -2.8].map(z => ({
-  ...{ area: [-14.4, z, -12.4, z + 2], door: '+x', cabin: { walls: 'wood', mirror: true } },
+const LIFTS = LIFTS_AT.map(z => ({
+  ...{ area: [-14.4, z, -12.4, z + 2.4], door: '+x', cabin: { walls: 'wood', mirror: true } },
   look: { color: 0xc3bcae },
 }));
 // What tells from afar where they are, on every storey.
-const LIFT_SIGN = { thing: 'wordSign', sign: { wide: 2.4, high: 0.3 }, words: { text: 'ASANSÖR / LIFT', high: 0.15, fit: 2.2 }, y: 2.62, places: [[-12.3, -4.2, EAST]] }; // prettier-ignore
+const LIFT_SIGN = { thing: 'wordSign', sign: { wide: 2.4, high: 0.3 }, words: { text: 'ASANSÖR / LIFT', high: 0.15, fit: 2.2 }, y: 2.62, places: [[-12.3, -4, EAST]] }; // prettier-ignore
 const LIFT_HALL = {
-  walls: [{ near: [-12.4, -4.2], ...LIFT_WALL }],
+  walls: LIFT_WALLS,
   things: [LIFT_SIGN, seats([-9.1, -7.5, 0]), pots([-9, 0.2]), { thing: 'sortingBins', places: [[-11.4, -7.55, 0]] }],
 };
 
@@ -98,7 +98,7 @@ const inner = (at, ...rooms) => ({
 });
 const NORTH = [-28, -18],
   SOUTH = [18, 28];
-const upper = main => ({ height: 3.5, outline: BAR, rooms: withTowers(ring(main)), stairs: [...STAIR_TOWERS, MAIN_STAIR], lifts: LIFTS });
+const upper = main => ({ height: 3.5, outline: BAR, rooms: withTowers(ring(main)), stairs: [...STAIR_TOWERS, MAIN_STAIR] });
 const numbered = (name, sign, corridor) => ({ name, use: 'classroom', doors: [{ to: corridor, along: 0.12, sign }] });
 
 // The first floor is a gallery round the upper half of the entrance hall.
@@ -207,7 +207,6 @@ export default {
         ],
       },
       stairs: [...STAIR_TOWERS, MAIN_STAIR],
-      lifts: LIFTS,
     },
     {
       height: 3.5,
@@ -279,7 +278,7 @@ export default {
                     name: 'lobby',
                     floor: TERRAZZO,
                     wall: { surface: 'paint', colour: WHITE, wear: 0.06, skirting: { colour: 0x34302c, surface: 'granite' } },
-                    walls: [{ near: [-12.4, -4.2], ...LIFT_WALL }],
+                    walls: LIFT_WALLS,
                     ceiling: { ...BOARDS, high: 3.05 },
                     lamps: WARM,
                     columns: { at: [[-6.2, -7.2], [-6.2, 1.2], [-6.2, 7.6]], wide: 0.6, surface: 'paint', colour: WHITE }, // prettier-ignore
@@ -344,7 +343,6 @@ export default {
         ],
       },
       stairs: [...STAIR_TOWERS, MAIN_STAIR],
-      lifts: LIFTS,
     },
     ofOffices(overTheHall),
     ofOffices(),
@@ -404,9 +402,9 @@ export default {
           { name: 'terraceEast', sky: true, floor: { surface: 'flags', colour: 0x3c4146 }, doors: [{ to: 'crossNorth' }] },
         ],
       }),
-      lifts: LIFTS,
     },
   ],
+  lifts: LIFTS,
   front: {
     wall: { surface: 'concrete', colour: CREAM },
     // one window to a bay, 25 of them, in the shade behind its balcony; a fin between two

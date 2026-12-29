@@ -9,6 +9,7 @@ import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
+import { buildYards } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { buildThings } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -29,7 +30,7 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  CAMPUS = { x0: -180, z0: -345, x1: 320, z1: 380 },
+  CAMPUS = { x0: -180, z0: -670, x1: 320, z1: 380 },
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -127,6 +128,7 @@ function drawOutside() {
   }
   const things = new CityFaces();
   buildThings(things, campus.heightAt);
+  buildYards(things, campus.heightAt);
   outside.add(things, 'thing');
 
   const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }),

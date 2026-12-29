@@ -385,7 +385,7 @@ Where a stair arrives at the open edge of a gallery, the rail leaves its breadth
 
 ## Lifts
 
-`lifts: [{ area: [x0, z0, x1, z1], door: '+x' }]` on the plan itself. A shaft is cut out of whatever rooms stand there, through all storeys or `from: 'Z', to: '3'` by their names, and each room keeps what is left of it; `door` is the side one goes in by.
+`lifts: [{ area: [x0, z0, x1, z1], door: '+x' }]` on the plan itself. A shaft is cut out of whatever rooms stand there, through all storeys or `from: 'Z', to: '3'` by their names, and each room keeps what is left of it; `door` is the side one goes in by. Several side by side share their walls where their areas meet; a storey that is told `lifts` of its own is refused.
 
 - **It works by itself.** Whoever comes up to its doors calls it, or waits before them; the doors draw apart where the cabin stands and nowhere else. Within, one looks at a button and is taken there, or looks at none and rides on to the next storey. Its place shows over the buttons, inside and beside each landing's doors.
 - `area` counts the walls to their middle; one of the house's own outer walls lies whole within it. Two metres and a fifth each way hold a cabin for six; 1.2 is the least. `wide` and `high` are its doors'.

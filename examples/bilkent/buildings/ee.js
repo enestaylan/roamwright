@@ -695,6 +695,18 @@ export const around = {
     { outline: [[-8.6, 6.8], [-3.4, 6.8], [-3.4, 11.8], [-8.2, 11.8]], y: -0.02, surface: 'setts', colour: 0x8b8781, wear: 0.5 }, // prettier-ignore
     // the landing before the east door
     { outline: [[48, -19.3], [52.4, -19.3], [52.4, -5.3], [48, -5.3]], y: -8.42, surface: 'granite', colour: 0xb0aca2 }, // prettier-ignore
+    // and between its two flights
+    {
+      outline: [
+        [56.2, -15.5],
+        [58, -15.5],
+        [58, -9.1],
+        [56.2, -9.1],
+      ],
+      y: -10,
+      surface: 'granite',
+      colour: 0xa9a59b,
+    },
   ],
   porches: [
     // the wall over the portal, and the beams under it, each lower than the one before it
@@ -718,20 +730,19 @@ export const around = {
     { thing: 'wallGlobe', y: -5.8, places: [[48.04, -14.4, Math.PI / 2], [48.04, -10.2, Math.PI / 2]] }, // prettier-ignore
     { thing: 'bench', y: -8.42, places: [[49, -6.6, Math.PI / 2], [49, -17.8, Math.PI / 2]] }, // prettier-ignore
   ],
+  // two of them, with a landing between, from the paving by the road (north/89)
   flights: [
-    {
-      from: [56.2, -12.3],
-      to: [52.4, -12.3],
-      y0: -10,
-      y1: -8.42,
-      width: 6.4,
-      steps: 11,
-      cheeks: { width: 0.3, rise: 0.75, surface: 'render', colour: 0xe4e2dc },
-      rail: { at: [0, 1] },
-      surface: 'granite',
-      colour: 0xa9a59b,
-    },
-  ],
+    { from: [61.8, -12.3], to: [58, -12.3], y0: -11.58, y1: -10 },
+    { from: [56.2, -12.3], to: [52.4, -12.3], y0: -10, y1: -8.42 },
+  ].map(run => ({
+    ...run,
+    width: 6.4,
+    steps: 11,
+    cheeks: { width: 0.3, rise: 0.75, surface: 'render', colour: 0xe4e2dc },
+    rail: { at: [0, 1] },
+    surface: 'granite',
+    colour: 0xa9a59b,
+  })),
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

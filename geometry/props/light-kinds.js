@@ -222,7 +222,7 @@ export const LIGHTS = {
     flame: { size: 0.01, light: 0.12, tint: [1, 0.96, 0.88] },
     recipe: {
       sign: { part: litSign, wide: 1.2, high: 0.26, thick: 0.07, shows: [], ground: 0xf1efe6, color: 0x2b2d30 },
-      words: { part: letterRow, on: 'sign.face', text: 'LIFT', high: 0.13, fit: 1.1, of: 'glow', color: 0x15171a, over: 0.002 },
+      words: { part: letterRow, on: 'sign.foot', text: 'LIFT', high: 0.13, fit: 1.1, of: 'glow', color: 0x15171a, over: 0.002 },
     },
   },
   torch: { title: 'Torch', flame: { size: 0.26, light: 0.8 }, recipe: { torch: { part: torchStave } } },

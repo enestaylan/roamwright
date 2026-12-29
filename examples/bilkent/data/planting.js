@@ -238,12 +238,6 @@ export const STANDS = [
 /** Single trees, `x,z` each: four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
 export const SINGLES = {
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
-  cypress: {
-    tree: 'cypress',
-    forms: 1,
-    whorls: { foot: 0.28, reach: 3.65, pitch: [0.38, 1.02], profile: [0.84, 1, 0.92, 0.74, 0.55, 0.36, 0.1] },
-    greens: [0x6e763a, 0x898c4d, 0x555e30, 0x757e41, 0x626b34],
-  },
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
   silverPoplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
   plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],

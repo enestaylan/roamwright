@@ -414,6 +414,6 @@ export const staffDoors = [
 export const yardBenches = placesOf(`${YARD.bench} 197.0,-371.5,-2.16`).map(([x, z, turn]) => ({ x, z, looks: (-turn * Math.PI) / 4 }));
 /** Where children play and their elders stand by, `x,z` each. */
 export const yardStays = {
-  rings: '200.4,-381.2 200.2,-374.6 202.4,-364.3 104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 189.6,-472.4 176.4,-413.6',
+  rings: '200.4,-381.2 200.2,-374.6 202.4,-364.3 104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 187.6,-469.4 176.4,-413.6',
   play: '110.6,-534 106.8,-532.6 109.6,-528.6',
 };
