@@ -13,6 +13,9 @@ export const AABB_STRIDE = 6;
 export const AO_MIN_FLOOR = 0.28;
 /** Minimum box half-height (metres) for a full-height partition wall blocking indirect room bounce. */
 export const PARTITION_HALF_HEIGHT_METERS = 1.05;
+// Metres of a box's surface that count as outside it.
+const SKIN = 1e-4,
+  GRAZE = 2e-3; // and of a ray from there: one that has left the box by then was never in it
 
 /**
  * Slab intersection distance along a ray `(ox, oy, oz) + t * (dx, dy, dz)` against packed OBB `boxIndex`.
@@ -88,7 +91,7 @@ export function intersectPackedBox(occ, boxIndex, ox, oy, oz, dx, dy, dz, maxT) 
     if (tMin >= tMax) return maxT;
   }
 
-  return tMin > 0 ? tMin : tMax > 0 ? tMax : maxT;
+  return tMin > 0 ? tMin : tMax > GRAZE ? tMax : maxT;
 }
 
 /**
@@ -134,19 +137,20 @@ export function isSegmentBlocked(occ, aabb, indices, indexCount, ox, oy, oz, dx,
 }
 
 /**
- * Whether `(px, py, pz)` lies strictly inside packed OBB `boxIndex` (shrunk by 4 mm to avoid surface graze).
+ * Whether `(px, py, pz)` lies strictly inside packed OBB `boxIndex` (shrunk by `SKIN`: a point on its face
+ * is outside). A thicker skin would leave points that are neither, dark among bright ones: every ray from them starts within the box.
  *
  * @param {Float32Array} occ The boxes that block light, packed.
  */
 export function pointInsidePackedBox(occ, boxIndex, px, py, pz) {
   const base = boxIndex * OCC_STRIDE;
-  const hy = occ[base + 4] - 0.004;
+  const hy = occ[base + 4] - SKIN;
   const ry = py - occ[base + 1];
   if (ry < -hy || ry > hy) return false;
   const rx = px - occ[base];
   const rz = pz - occ[base + 2];
-  const hx = occ[base + 3] - 0.004;
-  const hz = occ[base + 5] - 0.004;
+  const hx = occ[base + 3] - SKIN;
+  const hz = occ[base + 5] - SKIN;
   const cosY = occ[base + 6];
   const sinY = occ[base + 7];
   const lx = cosY * rx - sinY * rz;

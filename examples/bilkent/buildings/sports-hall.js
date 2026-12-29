@@ -396,7 +396,7 @@ export default {
                     deep: 3,
                     places: [[33, 34.6, 0]],
                   },
-                  { thing: 'standingNotices', board: { roofed: false, of: 'metal', frame: 0x8e9499 }, places: [[39.7, 31.4, 0.7]] },
+                  { thing: 'standingNotices', board: { roofed: false, of: 'iron', frame: 0x8e9499 }, places: [[39.7, 31.4, 0.7]] },
                   { thing: 'paddedBench', places: [[43.9, 27.4, RIGHT]] },
                   // the cups that were won
                   {

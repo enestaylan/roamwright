@@ -23,10 +23,10 @@ import { metalBench } from './sheet-metal.js';
 // How each kind grows out of its pocket: how many leaves, how long (metres), half a leaf's breadth against that, how far they spread to the sides (radians), how far they
 // rise at first and how far they hang at their ends, both against their length.
 const HABITS = Object.freeze({
-    broad: { leaves: 5, long: 0.2, half: 0.34, spread: 1.25, rise: 0.35, hang: 0.55, tones: [0x3f6d33, 0x4f7f3c, 0x33592c] },
-    fern: { leaves: 8, long: 0.27, half: 0.12, spread: 1.4, rise: 0.4, hang: 0.75, tones: [0x5d8a3f, 0x6c9948, 0x4b7836] },
-    grass: { leaves: 9, long: 0.3, half: 0.05, spread: 1, rise: 0.6, hang: 0.8, tones: [0x7f9c4e, 0x6b8a42, 0x93a963] },
-    trailing: { leaves: 6, long: 0.18, half: 0.26, spread: 0.9, rise: 0, hang: 1.35, tones: [0x2f5230, 0x3b6338, 0x45703f] },
+    broad: { leaves: 9, long: 0.22, half: 0.4, spread: 1.25, rise: 0.35, hang: 0.55, tones: [0x3f6d33, 0x4f7f3c, 0x33592c] },
+    fern: { leaves: 12, long: 0.28, half: 0.15, spread: 1.4, rise: 0.4, hang: 0.75, tones: [0x5d8a3f, 0x6c9948, 0x4b7836] },
+    grass: { leaves: 16, long: 0.3, half: 0.065, spread: 1, rise: 0.6, hang: 0.8, tones: [0x6d8a44, 0x5f7d3c, 0x7c9452] },
+    trailing: { leaves: 10, long: 0.18, half: 0.3, spread: 0.9, rise: 0, hang: 1.35, tones: [0x2f5230, 0x3b6338, 0x45703f] },
   }),
   ALONG = [
     [0, 0.25],
@@ -66,8 +66,8 @@ export const plantWall = definePart(
     within(into, 'leaf', own, builder => {
       for (let row = 0; row < up; row++)
         for (let column = 0; column < across; column++) {
-          const x = ((column + 0.5 + (row % 2 ? 0.25 : -0.25)) / across - 0.5) * wide + (chance() - 0.5) * apart * 0.5,
-            y = ((row + 0.5) / up) * high + (chance() - 0.5) * apart * 0.4;
+          const x = ((column + 0.5 + (row % 2 ? 0.25 : -0.25)) / across - 0.5) * wide + (chance() - 0.5) * apart * 1.2,
+            y = ((row + 0.5) / up) * high + (chance() - 0.5) * apart * 1.5; // pockets in even rows would show between broad leaves
           if (chance() > full) continue;
           const habit = HABITS[kindAt(x + (chance() - 0.5) * drift * 0.25, y)],
             vigour = grown * (0.75 + 0.5 * chance()) * (detail ? apart / APART[0] : 1) ** 0.7,
@@ -76,7 +76,7 @@ export const plantWall = definePart(
           for (let i = 0; i < count; i++) {
             const long = habit.long * vigour * (0.75 + 0.5 * chance()),
               aside = ((i + 0.5) / count - 0.5) * 2 * habit.spread + (chance() - 0.5) * 0.4,
-              lift = habit.rise * (0.5 + 0.7 * chance()),
+              lift = habit.rise * (0.3 + 1.3 * chance()),
               [sin, cos] = [Math.sin(aside), Math.cos(aside)],
               // out of the board and to its side, up at first and down at its end; within the wall's sides
               spine = ALONG.map(([share]) => [
@@ -115,6 +115,7 @@ function leaf(builder, spine, across, half, tone) {
         [tipRight, tip],
         [tipLeft, tip],
       ];
-    for (const k of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) builder.raw(...corners[k][0], ...normal, ...corners[k][1]);
+    // nobody comes behind it: one face each, wound the way it looks
+    for (const k of turned > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) builder.raw(...corners[k][0], ...normal, ...corners[k][1]);
   }
 }

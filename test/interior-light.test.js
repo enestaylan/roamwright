@@ -449,3 +449,23 @@ test('interior bake BVH matches linear scan at large room origins and vertex cac
   assert.deepEqual([...baked.lamp.subarray(0, 3)], [...baked.lamp.subarray(6, 9)]);
   assert.deepEqual([...baked.lamp.subarray(3, 6)], [...baked.lamp.subarray(9, 12)]);
 });
+
+test('a shell that rises through the lid of the box it shades by has no dark points among its bright ones', () => {
+  const lid = 0.725,
+    context = prepareInteriorBake({
+      bounds: { x0: -4, x1: 4, y0: 0, y1: 3.4, z0: -4, z1: 4 },
+      occluders: [{ x: 0, y: lid / 2, z: 0, hx: 0.38, hy: lid / 2, hz: 0.34, ry: 0.4 }],
+      lamps: [{ x: 0.4, y: 3.2, z: 0.3, r: 1, g: 1, b: 1, power: 1.6, range: 9 }],
+    }),
+    heights = Array.from({ length: 41 }, (_, i) => lid - 0.02 + i * 0.001),
+    { lamp } = bakeInteriorLightBuffers({
+      context,
+      position: new Float32Array(heights.flatMap(y => [0.2, y - 0.035, 0.1])),
+      normal: new Float32Array(heights.flatMap(() => [0, 1, 0])),
+    });
+  for (let i = 1; i < heights.length; i++)
+    assert.ok(
+      Math.abs(lamp[i * 3] - lamp[i * 3 - 3]) < 0.1 * lamp[0],
+      `${heights[i].toFixed(3)} m up: ${lamp[i * 3]} after ${lamp[i * 3 - 3]}`,
+    );
+});

@@ -337,7 +337,7 @@ export default {
               },
               {
                 thing: 'standingNotices',
-                board: { roofed: false, of: 'metal', frame: 0x8e9499 },
+                board: { roofed: false, of: 'iron', frame: 0x8e9499 },
                 places: [
                   [3.4, 8.2, 0.6],
                   [-5.9, 22.2, 2.4],

@@ -340,7 +340,7 @@ const foodCourt = {
                           [17.5, 17.68, Math.PI],
                         ],
                       },
-                      { thing: 'standingNotices', board: { roofed: false, of: 'metal', frame: 0x8e9499 }, places: [[17.8, 15.4, 2.6]] },
+                      { thing: 'standingNotices', board: { roofed: false, of: 'iron', frame: 0x8e9499 }, places: [[17.8, 15.4, 2.6]] },
                       { thing: 'sortingBins', places: [[17, 17.45, Math.PI]] },
                       { thing: 'wallClock', y: 2.7, places: [[18.8, 17.68, Math.PI]] },
                       { thing: 'doormat', wide: 1.6, places: [[20, 16.9, 0]] },
@@ -443,11 +443,8 @@ const foodCourt = {
                     ...SLATS,
                     sides: { hall: 'open' },
                     walls: [20, 30].map(x => ({ near: [x, 17.8], surface: 'paint', colour: 0x2f4a28, wear: 0, dado: null })),
-                    // the wall of plants, on both sides of the door to the students
-                    things: [
-                      { thing: 'plantWall', wide: 7.7, high: 3.7, seed: 4, places: [[24.95, 17.98, 0]] },
-                      { thing: 'plantWall', wide: 6.2, high: 3.7, seed: 9, places: [[34.3, 17.98, 0]] },
-                    ],
+                    // the wall of plants, from the door to the students to the corner
+                    things: [{ thing: 'plantWall', wide: 16.4, high: 3.7, seed: 4, places: [[29.4, 17.98, 0]] }],
                     use: [
                       table([8, 1], 'tubChair', 0.5, 0.75),
                       { thing: 'pottedPlant', against: 'right', along: 0.1 },
