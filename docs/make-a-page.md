@@ -14,14 +14,14 @@ A campus, two centuries of one harbor and a town by a river open, look and are u
 
 A world brings what is its own, and the page follows:
 
-| A world gives                              | The page has                                                               |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| `name`, `title`                            | the title, its picture and the steps on its bar                            |
-| `places`                                   | their names over the roofs, on both maps, on the compass and in the search |
-| `roads`, `people`                          | streets on both maps, and the names of both in the search                  |
-| `wiki`, `films`, `sound`                   | their buttons, keys and rows; without them there are none                  |
-| `settings.rows`, `keys`, `buttons.buttons` | rows, keys and buttons of its own beside those of every world              |
-| `words`, and the custom properties `--rw-` | its language, colors and letters                                           |
+| A world gives                              | The page has                                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `name`, `title`                            | the title, its picture and the steps on its bar                                                                                 |
+| `places`                                   | their names over the roofs, on both maps, on the compass and in the search; each has an address of its own, which the bar shows |
+| `roads`, `people`                          | streets on both maps, and the names of both in the search                                                                       |
+| `wiki`, `films`, `sound`                   | their buttons, keys and rows; without them there are none                                                                       |
+| `settings.rows`, `keys`, `buttons.buttons` | rows, keys and buttons of its own beside those of every world                                                                   |
+| `words`, and the custom properties `--rw-` | its language, colors and letters                                                                                                |
 
 What the page cannot do yet is added to the engine, by an option, and every world has it from then on. `npx roamwright check page` holds a world to that: it tells each line that listens to the keys, asks which device it is, keeps something in the browser, runs frames or lays its own words over the picture, and names the part that does it. A world with several lands and pages of its own takes the same parts one by one, as `createWorld` does.
 
