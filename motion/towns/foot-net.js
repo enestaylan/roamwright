@@ -1,0 +1,303 @@
+/**
+ * The ways on foot of a map as a net: where they meet, the shortest way from one place on them to another, and a line of one's own laid along
+ * them, round what stands there and in from the walls. For whoever moves people on foot without pavements (open-walkers.js, place-people.js).
+ *
+ * ```js
+ * const net = footNet([{ line: [[0, 0], [40, 0]], width: 4 }, { line: [[40, 0], [40, 30]] }]),
+ *   { nearest, route } = createFootRoutes(net),
+ *   { lay } = createFootLayer({ heightAt: () => 0 }),
+ *   way = footWay(); // pavement-ways.js
+ * for (const { link, from, to } of route(nearest(2, 1), nearest(40, 28))) lay(way, net.links[link], from, to, 0.4);
+ * ```
+ *
+ * @level part
+ * @need the shortest way on foot through the lanes of a map, a line of their own for each who walks
+ * @module
+ */
+import { clamp } from '../../math/numbers/scalar.js';
+
+const MEET = 0.8, // metres at which two points of the map's lines are one
+  SAME = 0.1, // and at which they are drawn as one
+  NARROWED = 7, // times a way that runs into a wall is drawn in
+  LAID = 1.25; // metres between two points of a way on foot
+
+/** Metres people keep from the houses beside a way, unless told. */
+export const FROM_WALLS = 0.7;
+
+/**
+ * Ways of a map with a point wherever two of them cross, or one ends on another, for `footNet` to join them there: a drawn line tells only of its own bends.
+ *
+ * @template {{ line: number[][] }} T
+ * @param {readonly T[]} ways
+ * @returns {T[]} The same ways, each with a line of its own.
+ */
+export function joinWays(ways) {
+  const adds = ways.map(({ line }) => line.map(() => [])); // behind each point: `[share of the piece, x, z]`
+  ways.forEach(({ line: own }, n) => {
+    for (let i = 1; i < own.length; i++) {
+      const [[ax, az], [bx, bz]] = [own[i - 1], own[i]],
+        [dx, dz] = [bx - ax, bz - az],
+        long = Math.hypot(dx, dz);
+      if (long < MEET) continue;
+      const add = (x, z) => {
+        const share = ((x - ax) * dx + (z - az) * dz) / (long * long);
+        if (share * long > MEET && (1 - share) * long > MEET) adds[n][i - 1].push([share, x, z]);
+      };
+      ways.forEach(({ line }, other) => {
+        if (other === n) return;
+        for (const [x, z] of [line[0], line.at(-1)]) {
+          const off = Math.abs((x - ax) * dz - (z - az) * dx) / long;
+          if (off < MEET) add(x, z);
+        }
+        for (let k = 1; k < line.length; k++) {
+          const [[px, pz], [qx, qz]] = [line[k - 1], line[k]],
+            sides = [px, pz, qx, qz, ax, az, bx, bz],
+            meets = crossingOf(sides);
+          if (meets) add(...meets);
+        }
+      });
+    }
+  });
+  // two that all but coincide are the same to the last digit, for `footNet` rounds them
+  const known = [],
+    same = point => {
+      const met = known.find(([x, z]) => Math.hypot(x - point[0], z - point[1]) < SAME);
+      if (!met) known.push(point);
+      return met ?? point;
+    };
+  return ways.map((way, n) => ({
+    ...way,
+    line: way.line.flatMap((point, i) => [point, ...adds[n][i].sort((a, b) => a[0] - b[0]).map(([, x, z]) => [x, z])]).map(same),
+  }));
+}
+function crossingOf([px, pz, qx, qz, ax, az, bx, bz]) {
+  const [ux, uz, vx, vz] = [qx - px, qz - pz, bx - ax, bz - az],
+    turn = ux * vz - uz * vx;
+  if (Math.abs(turn) < 1e-9) return null;
+  const s = ((ax - px) * vz - (az - pz) * vx) / turn,
+    t = ((ax - px) * uz - (az - pz) * ux) / turn;
+  return s >= 0 && s <= 1 && t >= 0 && t <= 1 ? [px + ux * s, pz + uz * s] : null;
+}
+
+/**
+ * The places where ways meet, and the links between them.
+ *
+ * @param {{ line: number[][], width?: number, crowded?: number, crosses?: number }[]} ways As for `createOpenWalkers`; those that share a point meet there.
+ * @returns {{ nodes: { x: number, z: number, links: number[] }[], links: { points: number[][], length: number, width: number, ends: number[], crosses?: number, busy: number }[] }}
+ */
+export function footNet(ways) {
+  const nodes = [],
+    links = [],
+    used = new Map(),
+    keyOf = ([x, z]) => `${Math.round(x / MEET)},${Math.round(z / MEET)}`;
+  for (const { line } of ways) for (const point of line) used.set(keyOf(point), (used.get(keyOf(point)) ?? 0) + 1);
+  const known = new Map();
+  const nodeAt = point => {
+    const key = keyOf(point);
+    if (!known.has(key)) known.set(key, nodes.push({ x: point[0], z: point[1], links: [] }) - 1);
+    return known.get(key);
+  };
+  for (const { line, width = 4, crowded = 1, crosses } of ways) {
+    let from = 0;
+    for (let i = 1; i < line.length; i++) {
+      if (i < line.length - 1 && used.get(keyOf(line[i])) < 2) continue;
+      const points = line.slice(from, i + 1),
+        length = points.slice(1).reduce((sum, [x, z], k) => sum + Math.hypot(x - points[k][0], z - points[k][1]), 0),
+        ends = [nodeAt(points[0]), nodeAt(points.at(-1))];
+      from = i;
+      if (length < MEET && ends[0] === ends[1]) continue;
+      const link = links.push({ points, length, width, ends, crosses, busy: crowded * length * Math.sqrt(width) }) - 1;
+      for (const end of new Set(ends)) nodes[end].links.push(link);
+    }
+  }
+  return { nodes, links };
+}
+
+/**
+ * Which of a net's links hang together.
+ *
+ * @param {ReturnType<typeof footNet>} net
+ * @returns {{ of: number[], most: number }} The island of each link, by a number, and the number of the one with the longest ways.
+ */
+export function islandsOf({ nodes, links }) {
+  const of = links.map(() => -1),
+    long = [];
+  links.forEach((_link, first) => {
+    if (of[first] >= 0) return;
+    const island = long.push(0) - 1,
+      left = [first];
+    of[first] = island;
+    while (left.length) {
+      const { length, ends } = links[left.pop()];
+      long[island] += length;
+      for (const end of ends)
+        for (const next of nodes[end].links)
+          if (of[next] < 0) {
+            of[next] = island;
+            left.push(next);
+          }
+    }
+  });
+  return { of, most: long.indexOf(Math.max(...long)) };
+}
+
+/**
+ * Finds the way through a net.
+ *
+ * @param {ReturnType<typeof footNet>} net
+ * @returns {{ nearest: (x: number, z: number) => ?{ link: number, share: number, x: number, z: number, off: number }, route: (from: { link: number, share: number }, to: { link: number, share: number }) =>
+ *   ?{ link: number, from: number, to: number }[] }} `nearest` is the place of the net next to a point, by its link and the share of that; `route` the shares of the
+ *   links gone along one after another, or null where no way leads there. What leads to a place is kept once it has been asked for.
+ */
+export function createFootRoutes({ nodes, links }) {
+  const towards = new Map(); // by node: how far each other one is from it, and by which link one goes on to it
+
+  function nearest(x, z) {
+    let best = null;
+    links.forEach(({ points, length }, link) => {
+      let past = 0;
+      for (let i = 1; i < points.length; i++) {
+        const [[x0, z0], [x1, z1]] = [points[i - 1], points[i]],
+          [ux, uz] = [x1 - x0, z1 - z0],
+          long = Math.hypot(ux, uz),
+          s = clamp(((x - x0) * ux + (z - z0) * uz) / (long * long || 1), 0, 1),
+          off = Math.hypot(x0 + ux * s - x, z0 + uz * s - z);
+        if (!best || off < best.off) best = { link, share: clamp((past + s * long) / length, 0, 1), x: x0 + ux * s, z: z0 + uz * s, off };
+        past += long;
+      }
+    });
+    return best;
+  }
+
+  function leadingTo(goal) {
+    let known = towards.get(goal);
+    if (known) return known;
+    const far = new Float64Array(nodes.length).fill(Infinity),
+      by = new Int32Array(nodes.length).fill(-1),
+      open = new Set([goal]);
+    far[goal] = 0;
+    while (open.size) {
+      let next = -1;
+      for (const node of open) if (next < 0 || far[node] < far[next]) next = node;
+      open.delete(next);
+      for (const link of nodes[next].links) {
+        const { ends, length } = links[link],
+          other = ends[0] === next ? ends[1] : ends[0];
+        if (far[next] + length >= far[other]) continue;
+        far[other] = far[next] + length;
+        by[other] = link;
+        open.add(other);
+      }
+    }
+    towards.set(goal, (known = { far, by }));
+    return known;
+  }
+
+  function route(from, to) {
+    const goal = links[to.link],
+      start = links[from.link];
+    let best = from.link === to.link ? Math.abs(to.share - from.share) * goal.length : Infinity,
+      ends = null;
+    for (const last of [0, 1]) {
+      const { far } = leadingTo(goal.ends[last]),
+        after = (last ? 1 - to.share : to.share) * goal.length;
+      for (const first of [0, 1]) {
+        const whole = (first ? 1 - from.share : from.share) * start.length + far[start.ends[first]] + after;
+        if (whole < best - 1e-6) [best, ends] = [whole, [first, last]];
+      }
+    }
+    if (best === Infinity) return null;
+    if (!ends) return [{ link: from.link, from: from.share, to: to.share }];
+    const legs = [{ link: from.link, from: from.share, to: ends[0] }],
+      { by } = leadingTo(goal.ends[ends[1]]);
+    for (let node = start.ends[ends[0]]; node !== goal.ends[ends[1]]; ) {
+      const link = by[node],
+        isOnward = links[link].ends[0] === node;
+      legs.push({ link, from: isOnward ? 0 : 1, to: isOnward ? 1 : 0 });
+      node = links[link].ends[isOnward ? 1 : 0];
+    }
+    legs.push({ link: to.link, from: ends[1], to: to.share });
+    return legs.filter(leg => Math.abs(leg.to - leg.from) * links[leg.link].length > 0.05);
+  }
+  return { nearest, route };
+}
+
+/**
+ * Lays people's own lines along the links of a net.
+ *
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can stand at a place: a line that runs into a wall is drawn in.
+ * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
+ * @param {number} [o.walls=FROM_WALLS] Metres kept from the edges of a way.
+ * @returns {{ put: (way: import('./pavement-ways.js').FootWay, x: number, z: number) => void, lay: (way: import('./pavement-ways.js').FootWay, link: object, from: number, to: number, aside: number) => void,
+ *   again: (way: import('./pavement-ways.js').FootWay) => void }} `put` leads a way on to a point; `lay` along a link from one share of it to another, `aside` of its half
+ *   width to the right of its middle, -1 to 1; `again` begins it anew where it ended.
+ */
+export function createFootLayer({ heightAt, isFree = () => true, blocks = [], walls = FROM_WALLS }) {
+  function put(way, x, z) {
+    // round what stands in the way
+    for (const block of blocks) {
+      const [dx, dz] = [x - block.x, z - block.z],
+        off = Math.hypot(dx, dz) || 1e-3;
+      if (off < block.r) [x, z] = [block.x + (dx / off) * block.r, block.z + (dz / off) * block.r];
+    }
+    const last = way.x.length - 1,
+      gone = last < 0 ? 0 : Math.hypot(x - way.x[last], z - way.z[last]);
+    if (last >= 0 && gone < 0.05) return;
+    way.at.push(last < 0 ? 0 : way.at[last] + gone);
+    way.x.push(x);
+    way.y.push(heightAt(x, z));
+    way.z.push(z);
+  }
+  // How far aside one goes at each place of a straight piece: their own line, and beside whatever stands on it, on the side that has room.
+  function roundBlocks({ x0, z0, ux, uz, long, half, off }) {
+    const met = blocks.flatMap(({ x, z, r }) => {
+      const at = (x - x0) * ux + (z - z0) * uz,
+        by = (z - z0) * ux - (x - x0) * uz;
+      if (at < -r || at > long + r || Math.abs(by - off) > r) return [];
+      const [left, right] = [by - r, by + r],
+        isRight = left < -half ? true : right > half ? false : off >= by;
+      return [{ at, r, by, side: isRight ? 1 : -1 }];
+    });
+    return s => {
+      let aside = off;
+      for (const { at, r, by, side } of met) {
+        const wide = Math.sqrt(Math.max(0, r * r - (s - at) ** 2));
+        if (wide && (aside - by) * side < wide) aside = by + wide * side;
+      }
+      return aside;
+    };
+  }
+  function lay(way, { points, length, width }, from, to, aside) {
+    const onwards = to >= from,
+      line = onwards ? points : [...points].reverse(),
+      [first, end] = onwards ? [from * length, to * length] : [(1 - from) * length, (1 - to) * length],
+      off = clamp(aside, -1, 1) * Math.max(0.15, width / 2 - walls);
+    let past = 0;
+    for (let i = 1; i < line.length; i++) {
+      const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
+        long = Math.hypot(x1 - x0, z1 - z0);
+      if (long < 1e-6) continue;
+      const [ux, uz] = [(x1 - x0) / long, (z1 - z0) / long],
+        asideAt = roundBlocks({ x0, z0, ux, uz, long, half: width / 2, off }),
+        many = Math.ceil(long / LAID);
+      for (let k = 0; k <= many; k++) {
+        const s = clamp((long * k) / many, first - past, end - past);
+        if (s < 0 || s > long) continue;
+        let by = asideAt(s);
+        // drawn in towards the middle from a wall
+        for (let n = 0; n < NARROWED && !isFree(x0 + ux * s - uz * by, z0 + uz * s + ux * by); n++) by *= 0.72;
+        put(way, x0 + ux * s - uz * by, z0 + uz * s + ux * by);
+      }
+      past += long;
+    }
+  }
+  function again(way) {
+    const last = way.x.length - 1,
+      begins = last < 0 ? null : [way.x[last], way.z[last]];
+    way.x.length = way.y.length = way.z.length = way.at.length = 0;
+    if (begins) put(way, ...begins);
+  }
+  return { put, lay, again };
+}

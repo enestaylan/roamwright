@@ -1,6 +1,6 @@
 /**
  * Welds a sculpted figure's attribute arrays and optional over-clothes into the compact,
- * 17-bone instanced crowd layout (position, byte normal/colour, palette slot, garment tag,
+ * instanced crowd layout, of `CROWD_BONES` bones (position, byte normal/colour, palette slot, garment tag,
  * two joint indices, blend weight, and index). Pure typed-array arithmetic; worker-safe.
  *
  * @level part
@@ -45,7 +45,7 @@ import { TAG_STEPS } from '../bodies/garment-tags.js';
 import { chestShare } from './figure-skin.js';
 
 /** Number of bones written per crowd figure into the pose texture. */
-export const CROWD_BONES = 17;
+export const CROWD_BONES = 18;
 
 /** Bone slot repurposed as the crowd figure's upper chest (the named rig's jaw slot). */
 export const CROWD_CHEST = JAW;
@@ -89,10 +89,9 @@ const PAINT_SEEN = 0.02, // fainter paint is none
 // Brightness of brow vertices under the hair tint (0..255).
 const BROW_SHADE = 150;
 
-// Maps named-rig bones beyond the 17 crowd bones onto the crowd bone that carries them:
-// belt and stowed gear to root, open fingers to hands, brows and mouth corners to head.
+// Maps named-rig bones beyond the crowd's own onto the crowd bone that carries them:
+// stowed gear to root, open fingers to hands, brows and mouth corners to head.
 const CROWD_JOINT = {
-  17: 0,
   18: 14,
   19: 13,
   20: 0,
@@ -119,7 +118,7 @@ const CROWD_JOINT = {
  * The first bone of further arms (more-arms.js) in a crowd. The bones of one of its people are the first texels of a row of the pose texture, and
  * theirs, from this one on, are the first of the row after it but two (rendering/people/crowd-rows.js, `poseRowFor`): clear of the tints that end every row.
  */
-export const CROWD_MORE = 19;
+export const CROWD_MORE = 20;
 const CROWD_MOST = CROWD_MORE + 2 * MOST_PAIRS * ARM_BONES;
 
 /**

@@ -32,6 +32,8 @@ import { pictureLimit } from '../../runtime/device/picture-limits.js';
 import { openedByHand } from '../../runtime/device/quality-store.js';
 import { painted } from '../../runtime/frames/frame-yield.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
+import { cardFinishes } from '../gpu/gpu-fence.js';
+import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
@@ -85,7 +87,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | Function} [options.land] For `createWorldLand`: `size`, `heightAt`, `hills`, `sea`, `colorAt` ... Without a height of its own
  *   the land is a valley, level where the roads and the houses are. A function may give another land, or a promise of one (`createLaidLand`,
  *   `quarterLand`): `groundAt`, `seaLevel`, `size`, `bound`, `roads`; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
- *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...).
+ *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
+ *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.
@@ -262,6 +265,7 @@ export async function createWorld(options = {}) {
         workers: world.workers,
         surfaces: world.stuffs?.uniforms,
         keepLevel: rows.map(({ x, z }) => [x, z]),
+        breathe: createBreather({ unseen: () => !drawn }), // no frame shows anything yet: one given back is only waited for
       })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
@@ -439,7 +443,12 @@ export async function createWorld(options = {}) {
       ]);
     world.newcomers = createNewcomers({ root: scene, link });
     undo.push(world.newcomers.dispose);
-    await Promise.all([link(scene), picture && warmup.warmPostPasses()]);
+    await Promise.all([
+      link(scene),
+      picture && warmup.warmPostPasses(),
+      // the names over the picture are drawn last, straight to the page
+      picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
+    ]);
   }
 
   // ── Who is there, and the page ──
@@ -560,7 +569,8 @@ export async function createWorld(options = {}) {
         if (hasCome || drawn < FIRST_FRAMES || progress.isRaising()) return;
         hasCome = true;
         progress.end();
-        pictureCame();
+        // what the card is still at would stand still before the visitor
+        void cardFinishes(renderer).then(() => isOver || pictureCame());
       },
       fit: world.quality?.timing,
       onReadout({ seconds, frames, scriptMs }) {

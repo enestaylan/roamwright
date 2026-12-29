@@ -1,7 +1,7 @@
 /**
  * Those whose work is in the streets of today, as looks beside the everyday ones (looks-today.js): a waiter with a tray, sellers in their aprons' colours, a
- * player with a long-necked lute, one in a cap and one in a scarf. They are met only where a world puts them, by the part they have there: a seat whose `role`
- * is `serve`, `sell` or `play` (`createOpenWalkers`' `seats`).
+ * player with a long-necked lute, one in a cap and one in a scarf, and anglers with their rods. They are met only where a world puts them, by the part they have there: a seat whose `role`
+ * is `serve`, `sell`, `play` or `fish` (`createOpenWalkers`' `seats`).
  *
  * ```js
  * import { tradesOf } from 'roamwright/geometry/people/street-trades.js';
@@ -12,7 +12,7 @@
  * ```
  *
  * @level part
- * @need a waiter with a tray, a street seller or a street musician among a town's people
+ * @need a waiter with a tray, a street seller, a street musician or an angler among a town's people
  * @module
  */
 
@@ -63,6 +63,44 @@ export const STREET_TRADES = Object.freeze([
     has: [
       ['lute', MAPLE],
       ['flat cap', 0x33353a],
+    ],
+  },
+  {
+    name: 'angler in a cap',
+    does: ['fish'],
+    waist: 0.022,
+    grey: true,
+    beard: 'short',
+    hairStyle: 'short',
+    age: 0.7,
+    w: 1.05,
+    wears: [shoes('boot', 0x2a2420), wear('trousers', 0x4a4a42, { cloth: 'linen' }), wear('jersey', 0x3a4a3c)],
+    has: [
+      ['fishing rod', 0x24282c],
+      ['flat cap', 0x4a4438],
+    ],
+  },
+  {
+    name: 'young angler',
+    does: ['fish'],
+    waist: 0.012,
+    hairStyle: 'crew',
+    age: 0.2,
+    wears: [shoes('sneaker', WHITE), wear('jeans', DENIM), wear('hoodie', 0x33507a)],
+    has: [['fishing rod', 0x5a2a20]],
+  },
+  {
+    name: 'angler in a knitted cap',
+    does: ['fish'],
+    waist: 0.026,
+    beard: 'short',
+    hairStyle: 'combed',
+    age: 0.5,
+    w: 1.08,
+    wears: [shoes('boot', INK), wear('jeans', INK), wear('jersey', 0x6a2a26)],
+    has: [
+      ['fishing rod', 0x2c3f52],
+      ['knitted cap', 0x22262c],
     ],
   },
 ]);

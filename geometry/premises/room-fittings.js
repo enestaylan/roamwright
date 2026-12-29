@@ -20,6 +20,7 @@
 import { Matrix4 } from 'three';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { piercedWall } from '../props/hall-parts.js';
+import { offTop } from '../props/furniture-tops.js';
 import { roundStair } from '../props/round-stair.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS } from '../props/thing-kinds.js';
@@ -38,6 +39,7 @@ const FRESH = 0.02, // metres a prism may rise over what is found and still be o
   SEAT = 0.56, // metres of a row to each who sits in it
   SEATED = 0.85, // metres a row of seats is high
   AISLES = 2.4, // metres of its breadth that are stairs
+  DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
   LEAST = 1.2; // metres: in less nothing is furnished
 
@@ -56,6 +58,15 @@ function prismsOf(solids, { x, y, z, yaw }) {
           : Array.from({ length: 6 }, (_, i) => [px + Math.sin((i * Math.PI) / 3) * r, pz + Math.cos((i * Math.PI) / 3) * r]);
     return { points: corners.map(point => put(...point)), y0: y + foot, y1: y + Math.max(foot + 0.1, top) };
   });
+}
+
+// How high the table before a seat is, or its own board to write on.
+const edge = { far: 0, x: 0, z: 0 };
+function deskOf({ x, z, yaw, board }, tops) {
+  if (board) return board;
+  const [px, pz] = [x + Math.sin(yaw) * DESK.ahead, z + Math.cos(yaw) * DESK.ahead],
+    table = tops.find(top => top.top > DESK.low && top.top < DESK.high && offTop(top, px, pz, edge).far < DESK.near);
+  return table?.top ?? 0;
 }
 
 // The floor of a hall whose rows rise, as prisms to stand on.
@@ -147,8 +158,9 @@ export const isFitted = (building, { id, told }) =>
  *   its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[] }} Each of `fits` built in a
- *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already.
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
+ *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
+ *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -169,7 +181,7 @@ export function fitRoom(building, room, within, o) {
  */
 export function* fittingSteps(building, room, within, { list, detail = 0 } = {}) {
   const { use, things, hall, style } = room.told,
-    found = { fits: [], solids: [], occluders: [], lamps: [] },
+    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [] },
     add = (made, frame) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
@@ -177,6 +189,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       found.solids.push(...prismsOf(made.solid, frame));
       for (const each of made.occluders)
         found.occluders.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y, ry: (each.ry ?? 0) + frame.yaw });
+      for (const seat of made.seats)
+        found.seats.push({
+          thing: seat.thing,
+          ...put(seat.x, seat.z),
+          y: seat.y + frame.y,
+          yaw: seat.yaw + frame.yaw,
+          desk: deskOf(seat, made.tops),
+        });
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
     start = () => startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail }),

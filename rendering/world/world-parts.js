@@ -52,7 +52,7 @@ export const WORLD_PARTS = Object.freeze({
   lamps: row('standWorldLamps', 'list', 'every', 'color', 'light', 'reach', 'iron'),
   trees: row('standWorldTrees', 'size', 'count', 'kinds', 'clearAt', 'seed'),
   grass: row('growGrass', 'flowers', 'reach', 'clearAt', 'seed'),
-  people: row('standWorldPeople', 'count', 'list', 'clothes', 'kind', 'clearAt', 'seed', 'crowds', 'createCrowds'),
+  people: row('standWorldPeople', 'count', 'list', 'clothes', 'kind', 'clearAt', 'seed', 'crowds', 'createCrowds', 'movers'),
   sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'sees', 'wind', 'palette', 'day', 'seed'),
   picture: row('createWorldPicture', 'light', 'grade', 'bloom', 'post'),
   quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'device', 'onChange'),

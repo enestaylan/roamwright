@@ -43,11 +43,10 @@ function letRiverRun({ renderer, scene, camera, worldGroup: group }, uniforms) {
       fended: [[FERRY - 24, FERRY + 24]],
     }),
     ferry = createCityFerry({ group, uniforms, x: FERRY, river });
-  let count = 0;
   return (dt, seconds, water) => {
-    ferry.update(dt, seconds, camera);
+    ferry.update(dt, seconds);
     river.light(water);
-    river.draw(seconds, count++);
+    river.draw(seconds);
   };
 }
 

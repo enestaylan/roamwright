@@ -22,7 +22,7 @@
 import * as THREE from 'three';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { CROWD_BONES, CROWD_CHEST, crowdJoint } from '../../geometry/people/crowd-weld.js';
-import { HEAD_AT } from '../../geometry/people/neck-join.js';
+import { HEAD_AT } from '../../geometry/people/head-form.js';
 import { BONES, BROW_L, BROW_R, EYE_L, EYE_R, HEAD, JAW, LIDS, MOUTH_L, MOUTH_R, NECK } from '../../geometry/bodies/figure-bones.js';
 import { neckBetween } from '../../motion/bodies/neck-turn.js';
 import { crowdFace, crowdFaceAt } from '../../motion/crowds/crowd-face.js';

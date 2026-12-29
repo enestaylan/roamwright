@@ -8,21 +8,25 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
+import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
+import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedBody } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { HOUSES } from './data/houses.js';
-import { CREDITS } from './data/map.js';
+import { CREDITS, WATERS } from './data/map.js';
 import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
-import { raiseStatue } from './statue.js';
-import { buildThings } from './things.js';
+import { peopleOfCampus } from './life/people.js';
+import { founder } from './statue.js';
+import { buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
   ground = campusGround(plans),
@@ -42,6 +46,12 @@ const drawMap = given =>
   });
 
 const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile']);
+// What people walk on in the square: leaves lie there, but not in the water.
+const isTrodden = land => {
+  const waters = [WATERS.square, WATERS.bubble].map(readMapLine);
+  return (x, z) =>
+    ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
+};
 let frame = () => {};
 
 function build(world) {
@@ -53,13 +63,29 @@ function build(world) {
     trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
   standClosedHouses({ plans: closed.map(house => closedBody(house, land.groundAt)), kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
-  raiseStatue(group);
-  addHouses(spaces, solids, { room: 0.2 });
+  group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
+  group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  // the pool's leaves lie on its water
+  const pool = ground.basins[0],
+    inPool = readMapLine(WATERS.square);
+  group.add(
+    createStrewnPaving({
+      ...floatingThere(),
+      groundAt: () => pool.y + pool.rise - pool.depth * (1 - pool.full),
+      isOpen: (x, z) => insidePolygon(inPool, x, z) && land.surfaceAt(x, z) === 'concrete',
+    }).group,
+  );
+  const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
+  group.add(statue.group);
+  addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
   lightStreets(kit.uniforms, { items: lamps, houses: [] });
   let stands = false;
-  trees.ready.then(() => (stands = true));
-  frame = seconds => {
-    premises.update(seconds);
+  Promise.all([trees.ready, statue.ready]).then(() => (stands = true));
+  frame = (seconds, people) => {
+    premises.update(
+      seconds,
+      people?.movers.flatMap(({ bodies }) => bodies),
+    );
     trees.update();
     world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
@@ -67,12 +93,13 @@ function build(world) {
 
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
-  onFrame: seconds => frame(seconds),
+  onFrame: (seconds, { people }) => frame(seconds, people),
+  people: peopleOfCampus(views[0].hour),
   land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
   tells: true,
-  ...{ houses: false, trees: false, people: false, lamps: false },
+  ...{ houses: false, trees: false, lamps: false },
 });

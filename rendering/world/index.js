@@ -25,6 +25,7 @@ export {
   createWorldQuality,
 } from './world-quality.js';
 export { createWorldSky } from './world-sky.js';
+export { standGroves } from './world-groves.js';
 export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { worldJobs } from './world-jobs.js';
 export { createWorldWorkers } from './world-workers.js';

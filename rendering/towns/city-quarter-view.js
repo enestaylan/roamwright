@@ -29,8 +29,8 @@ import { cityGeometry } from './city-mesh.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
 
-/** How far a level of detail reaches, metres from the eye: in full, with less, and how much farther it is made ready and kept. */
-export const CITY_REACH = Object.freeze({ near: 60, middle: 190, kept: 1.12, fittings: 260, marks: 300 });
+/** How far a level of detail reaches, metres from the eye: in full, with less, how much farther it is made ready and kept, and how near the things of its streets are drawn. */
+export const CITY_REACH = Object.freeze({ near: 60, middle: 190, kept: 1.12, fittings: 260, marks: 300, small: 70 });
 
 const CHANGES = 6; // how many houses may dissolve at once from one form into the next; any more change in one frame
 
@@ -121,7 +121,33 @@ export function createCityQuarterView({
     mirrored = houseViews(RENDER_LAYERS.mirrorOnly);
   let scale = 1;
 
+  // What is small is made as one comes near and let go again behind one's back.
+  const smalls = quarter.pieces
+    .filter(({ kind }) => kind === 'small')
+    .map(piece => ({ piece, id: null, away: Infinity, isMade: false, radius: piece.wide * Math.SQRT1_2 }));
+  function keepSmalls(eye) {
+    const lacking = [];
+    for (const small of smalls) {
+      const { piece, radius } = small,
+        reach = far.small * scale;
+      small.away = Math.hypot(piece.x - eye.x, eye.y - (quarter.heightAt?.(piece.x, piece.z) ?? 0), piece.z - eye.z) - radius;
+      if (!small.isMade && small.away < reach * 1.15) lacking.push(small);
+      else if (small.isMade && small.away > reach * 1.6) {
+        if (small.id !== null) batches.things.remove(small.id);
+        small.isMade = false;
+        small.id = null;
+      } else if (small.id !== null) batches.things.show(small.id, small.away < reach);
+    }
+    return lacking.sort((a, b) => a.away - b.away);
+  }
+  function makeSmall(small) {
+    const parts = buildQuarterPiece(quarter, small.piece);
+    small.isMade = true;
+    small.id = parts.faces ? batches.things.add(cityGeometry(parts)) : null;
+  }
+
   const pieces = quarter.pieces.flatMap(piece => {
+    if (piece.kind === 'small') return [];
     const parts = buildQuarterPiece(quarter, piece);
     if (!parts.faces) return [];
     const batch = piece.kind === 'marks' ? batches.marks : piece.kind === 'fittings' ? batches.things : batches.ground,
@@ -289,6 +315,10 @@ export function createCityQuarterView({
       }
       wanted.sort((a, b) => a[0].away - b[0].away);
       const until = performance.now() + share * 1000;
+      for (const small of keepSmalls(eye)) {
+        makeSmall(small);
+        if (performance.now() > until) return false;
+      }
       for (const [house, due, lacked] of wanted) {
         make(house, lacked);
         if (house.held[lacked]) settle(house, due, moment);

@@ -1,33 +1,29 @@
 /** The hill of Galata with the ditch dug before its wall, and the lands across the water. */
-import { createHeightfieldMesh } from 'roamwright/geometry/land/heightfield.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { lerp, sstep } from 'roamwright/math/numbers/scalar.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { createOpenGroundMaterial } from 'roamwright/rendering/land/open-ground.js';
+import { layFarLand } from 'roamwright/rendering/land/far-land.js';
 import { createGalataGround } from '../galata-ground/ground.js';
-import { DITCH, SEA_WALL, WALL } from './place.js';
+import { DITCH, OLD_CITY, SEA_WALL, seed, WALL } from './place.js';
 
 /** Metres of the near land's side: beyond it the ground is laid in broad cells. */
 export const SIZE = 900;
+/** The outline of the town of Galata, along its walls. */
+export const TOWN = [...WALL.line, ...SEA_WALL.line.slice(1, -1).reverse()];
 const hill = createGalataGround({ keeps: () => false }),
-  TOWN = [...WALL.line, ...SEA_WALL.line.slice(1, -1).reverse()],
   BEACH = { out: -12, in: 13, deep: -3.2 }, // metres from the water's edge, and its depth out there
-  FAR = { side: 6400, x: 650, z: 400, cells: 320, under: 6 };
+  // the colours in linear RGB
+  FAR = {
+    ...{ size: 6400, middle: [650, 400], cells: 320, under: 6 },
+    tones: { open: [0.27, 0.24, 0.125], grown: [0.12, 0.15, 0.065], every: 167, fields: [90, 130] }, // scrub and woods over dry grass, and fields between
+    zones: [
+      { points: OLD_CITY.park, open: [0.11, 0.14, 0.06], grown: [0.15, 0.17, 0.06], every: 167 },
+      // the old city: trodden earth in the lanes, and yards with something in them
+      { points: [[-2700, -1254], [-900, 600], [1100, 600], [1100, 3600], [-2700, 3600]], open: [0.27, 0.225, 0.155], grown: [0.15, 0.17, 0.075], every: 55, soft: [0.45, 0.7], octaves: 1 },
+    ], // prettier-ignore
+  };
 
-// The wall's stretches: where each begins, its way, and one over its length squared.
-const STRETCHES = WALL.line.slice(1).map(([bx, bz], i) => {
-  const [ax, az] = WALL.line[i],
-    [dx, dz] = [bx - ax, bz - az];
-  return { ax, az, dx, dz, per: 1 / (dx * dx + dz * dz) };
-});
-function fromWall(x, z) {
-  let least = Infinity;
-  for (const { ax, az, dx, dz, per } of STRETCHES) {
-    const share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) * per)),
-      [east, south] = [x - ax - dx * share, z - az - dz * share];
-    least = Math.min(least, east * east + south * south);
-  }
-  return Math.sqrt(least);
-}
+const fromWall = (x, z) => lineDistance(WALL.line, x, z);
 
 /**
  * How far a point is from the wall's line.
@@ -44,6 +40,14 @@ export const isInTown = (x, z) => outsideWall(x, z) < -4 && hill.shoreAt(x, z) >
 export const landAt = hill.heightAt;
 /** Metres from the water's edge, less than 0 in it. @type {(x: number, z: number) => number} */
 export const shoreAt = hill.shoreAt;
+
+/**
+ * A place out on the Golden Horn.
+ *
+ * @param {number} x Metres to the east.
+ * @returns {number} Metres to the south.
+ */
+export const OUT_ON_THE_HORN = x => (x < -1000 ? -400 : 560);
 
 /**
  * The ground: the hill with the ditch dug into it.
@@ -70,20 +74,4 @@ export function heightAt(x, z) {
  * @param {import('three').Object3D} parent
  * @returns {import('three').Mesh}
  */
-export function layFarLands(parent) {
-  const reach = SIZE / 2 - 40,
-    mesh = createHeightfieldMesh({
-      size: FAR.side,
-      segs: FAR.cells,
-      heightAt: (x, z) =>
-        hill.heightAt(x + FAR.x, z + FAR.z) - (Math.max(Math.abs(x + FAR.x), Math.abs(z + FAR.z)) < reach ? FAR.under : 0),
-      colorAt(x, y, z, up, out) {
-        const green = 0.5 + 0.5 * Math.sin((x + FAR.x) * 0.021) * Math.cos((z + FAR.z) * 0.017);
-        out.setRGB(0.2 + green * 0.05, 0.21 + green * 0.03, 0.1 + green * 0.02);
-      },
-      material: createOpenGroundMaterial(),
-    });
-  mesh.position.set(FAR.x, 0, FAR.z);
-  parent.add(mesh);
-  return mesh;
-}
+export const layFarLands = parent => layFarLand({ parent, heightAt: landAt, near: SIZE / 2 - 40, ...FAR, seed });

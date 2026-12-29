@@ -3,6 +3,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { entrances } from './life/entrances.js';
 
 const FOOT = 5, // metres its walls go down under its lowest floor: the campus lies on a slope
   LOW = 0.6; // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest
@@ -52,15 +53,19 @@ export function floorOf({ y, line }, groundAt) {
 const paler = colour =>
   [16, 8, 0].reduce((all, at, i) => all | (Math.round(((colour >> at) & 255) * 0.86 + 255 * [0.14, 0.13, 0.11][i]) << at), 0);
 
-// The middle of its longest wall: there its door is, shut.
-function doorOf(points) {
+// Its doors are where the ways of the campus lead to it, shut; with none of them, in the middle of its longest wall.
+const DOOR = { wide: 1.8, leaves: 2, barred: true };
+function doorsOf(line, points) {
+  const own = entrances.filter(({ house }) => house.line === line);
+  if (own.length) return own.map(({ x, z }) => ({ ...DOOR, at: [x - points[0][0], z - points[0][1]] }));
   let best = { long: 0 };
-  points.forEach(([bx, bz], i) => {
-    const [ax, az] = points.at(i - 1),
+  const outline = points.map(([x, z]) => [x - points[0][0], z - points[0][1]]);
+  outline.forEach(([bx, bz], i) => {
+    const [ax, az] = outline.at(i - 1),
       long = Math.hypot(bx - ax, bz - az);
     if (long > best.long) best = { long, at: [(ax + bx) / 2, (az + bz) / 2] };
   });
-  return { at: best.at, wide: 1.8, leaves: 2, barred: true };
+  return [{ ...DOOR, at: best.at }];
 }
 
 /**
@@ -81,7 +86,7 @@ export function closedBody({ name = 'Bina', letter, line, storeys, cellars = 0, 
   return {
     ...{ name: letter ?? name, at: [x0, z0], y: floorOf({ ...rest, line }, groundAt), outline, cellars: cellars + 1 },
     front: { ...LOOKS[look], wall: { surface: 'render', colour: paler(colour), wear: 0.12 } },
-    storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: [doorOf(outline)] }) } })),
+    storeys: levels.map((level, i) => ({ ...level, rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: doorsOf(line, points) }) } })),
     roof: roof === 'tiles' ? TILES : FELT,
   };
 }

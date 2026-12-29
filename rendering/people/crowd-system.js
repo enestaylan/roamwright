@@ -27,6 +27,7 @@ import { createCrowdPoser } from '../../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from './crowd-batches.js';
 import { createHerdRenderer, createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdHeads } from './crowd-heads.js';
+import { createThingsAtHand } from './things-at-hand.js';
 import { createCrowdUpdater } from './crowd-update.js';
 import { registerCrowd } from './crowd-register.js';
 import { createCrowdVisibility } from './crowd-visibility.js';
@@ -80,6 +81,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {() => boolean} [config.getShadowsEnabled] Optional shadow-enabled predicate.
  * @param {number} [config.shadowRange=120] Default shadow frustum half-extent (metres).
  * @param {number} [config.shadowFar=320] Default shadow frustum far depth (metres).
+ * @param {() => THREE.Material} [config.createThingMaterial] Makes what the books, laptops and bags of those who rest are drawn with (`createThingsAtHand`).
  * @param {object} [config.updaterOptions] Additional options forwarded to `createCrowdUpdater`.
  * @param {Function} [config.createFarMaterial] Makes the material of those too far off for bones of their own, forwarded to `createCrowdBatches`.
  * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count` and
@@ -125,6 +127,7 @@ export function createCrowdSystem({
   getShadowsEnabled = () => (renderer ? !!renderer.shadowMap?.enabled : true),
   shadowRange = 120,
   shadowFar = 320,
+  createThingMaterial,
   updaterOptions = {},
   nearHeads = null,
 }) {
@@ -196,6 +199,7 @@ export function createCrowdSystem({
     return batches.buildCrowdBatches(fars, crowds);
   }
 
+  const things = createThingsAtHand({ parent: scene, createMaterial: createThingMaterial });
   let activeUpdater = null;
   function createUpdater(overrides = {}) {
     const {
@@ -222,6 +226,7 @@ export function createCrowdSystem({
       crowdPose,
       herds: { ...resolvedHerdRenderer, orderHerd: herdSkins.orderHerd },
       nearHeads: heads,
+      things,
       ...updaterOptions,
       ...rest,
     });
@@ -240,6 +245,7 @@ export function createCrowdSystem({
 
   function dispose() {
     heads?.dispose();
+    things.dispose();
     batches.dropCrowdBatches();
   }
 
