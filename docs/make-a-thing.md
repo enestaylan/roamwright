@@ -680,7 +680,22 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 ## Rooms for sport, craft, trade and prayer
 
-Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `critiqueStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
+
+In a `critiqueStudio` the jury faces plans on screens. Larger rooms fit models and an audience. For a textile review, change what hangs on the screens. For a public consultation, keep only the displays.
+
+```js
+import { ATELIER_USES } from 'roamwright/geometry/rooms/atelier-uses.js';
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+
+const [screens, ...rest] = ATELIER_USES.critiqueStudio;
+const space = { wide: 14, deep: 12, doors: [[0, 6]] };
+furnishRoom(startRoom('review', { x: 0, z: 0 }), 'critiqueStudio', space);
+const samples = { ...screens, told: { ...screens.told, before: { shows: 'fields' } } };
+furnishRoom(startRoom('textiles', { x: 20, z: 0 }), [samples, ...rest], space);
+furnishRoom(startRoom('plans', { x: 40, z: 0 }), [{ ...screens, along: [0.5, 0.5], rows: [2, 3], aisle: 2 }], space);
+```
 
 What lies about in the studios are things like any other: `cuttingMat`, `pencilPot`, `brushPot`, `clayTools`, `paintKit` and `modelInMaking` for a table, `toolBoard` and `pinUpWall` for a wall, `drawingPlace` (a drafting table with its `armLamp`), `planChest`, `lightTable`, `widePrinter`, `laserCutter`; `floorLoom`, `sewingMachine`, `tailorsForm`, `drapedForm`, `clothRolls` and `yarnCones`; `etchingPress`, `screenTable`, `dryingRack` and `enlarger`; and in plaster `plasterHead`, `plasterHand`, `plasterSolids` and `castOnPlinth`, which a world with people may have cast from life (`castsFromLife`, `geometry/people/life-casts.js`).
 
