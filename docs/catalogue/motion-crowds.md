@@ -8,6 +8,19 @@ title: motion/crowds
 
 Every module of `motion/crowds/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A crowd that makes way for the visitor and looks up as he passes
+
+`createCrowdCompany` of `motion/crowds/crowd-company.js` ([Groups and places](place.md)). How the people of a crowd share a street: they step round one another and round the visitor instead of through them, look at whoever comes near, and beasts at graze lift their heads as someone walks up and give way. Those who go together (crowd-companions.js) keep their places beside each other as they do, and look at one another now and then.
+
+```js
+import { createCrowdCompany } from 'roamwright/motion/crowds/crowd-company.js';
+
+const company = createCrowdCompany();
+company.begin(seconds, dt, eye.x, eye.z, true); // each frame, before its people are placed
+```
+
+**Gives back:** `begin` opens a step at a clock: where the eye is, and whether it is a visitor on foot whom people can see (not a film's camera, nor one in the air); `above` are the metres over the ground of one who goes over as a bird, whom they look up at, 0 for none. `meet` moves a member's place `at` ({ x, z, yaw, speed }) aside of whoever is in their way and leaves there where they look: `heed` (0 to 1), `heedYaw` and `heedPitch` from where they face; one an alarm or a surge drives (`driven`) minds nobody. `graze` lets a beast's lowered head (`at.head`) come up, and walks it out of the way of the visitor and of whoever goes by, and back.
+
 ## A dense crowd round a stage or in deep ranks that is cheap where nobody looks
 
 `markCrowdPress` of `motion/crowds/crowd-press.js` ([Groups and places](place.md)). Press-depth classification for dense, packed crowds (gatherings around a ring, spectators in an arena, or deep army ranks). Marks each member's `press` depth (`0` open/front, `1` front gathering rank, `2` deep packed press) and `pressShadow` flag so figures standing deep inside a crowd draw in the lightweight baked `'press'` silhouette regardless of camera distance, while outer/front ranks keep close detail and cast shadows onto the surrounding ground. Worker-safe.
@@ -20,6 +33,33 @@ markCrowdPress(folk, { center: [0, 0], frontRadius: 8, deepRadius: 15 }); // who
 ```
 
 **Gives back:** The mutated `list`.
+
+## A flag or a lance that stays in the hand of somebody of a crowd
+
+`crowdHold` of `motion/crowds/crowd-hold.js` ([Parts](part.md)). Standard-bearer arm hold and world-space pole grip tracking for instanced crowd figures. Sets the right arm around a carried pole over any underlying pose, and records the posed fist position and upright axis in world space each frame so standard meshes align cleanly.
+
+```js
+import { crowdHold } from 'roamwright/motion/crowds/crowd-hold.js';
+
+const lance = crowdHold(); // for `held` of whoever bears it
+const [gx, gy, gz] = [lance.fx, lance.fy, lance.fz]; // where the hand has it
+```
+
+**Gives back:** `fx`, `fy`, `fz`, `ux`, `uy`, `uz`, `x`, `y`, `z`, `ax`, `ay`, `az`, `floor`, `frame`.
+
+## A market that empties in the evening and guards who stay all night
+
+`createHoursAway` of `motion/crowds/crowd-hours.js` ([Groups and places](place.md)). The hours a crowd keeps, by names a world gives. A crowd keeps the hours it is registered with (`hours`, `''` for everybody's own) and a member may keep another's besides, as those who sell and buy keep a market's. A world answers one question, what share of those who keep the hours of a name has gone in by now, and a feast, a watch or a noon rest is one more name.
+
+```js
+import { createHoursAway } from 'roamwright/motion/crowds/crowd-hours.js';
+
+const hours = createHoursAway(name => (name === 'market' ? 0.9 : 0)); // the share of each that is away now
+hours.begin(); // each frame
+const away = hours.awayOf('market');
+```
+
+**Gives back:** `begin()` starts a frame; `awayOf(hours)` is the share in it.
 
 ## A people of my own in a crowd: what they wear, carry and do
 
@@ -69,6 +109,19 @@ const motion = crowdMotion(); // written afresh for each of them; `pose(member, 
 - `motion/crowds/crowd-pastimes.js`: What a crowd's people do with their hands as they rest or stand: a member's `at` (`read`, `write`, `type`, `eat`, `listen`, `chat`) laid over how they rest, and where the thing they do it with is by then, for whoever draws it (rendering/people/things-at-hand.js).
 - `motion/crowds/crowd-play-pose.js`: The arms of people at a ball game, or at an easel or a bench on their feet, over the walk and the run of a crowd's rig (`crowd-pose.js`): ready, with the ball before the breast, bouncing it, up for it or for a throw, and out to both sides before somebody who has it; with a brush, and with both hands at what lies before them.
 
+## Hands of a stout or heavily dressed person that do not go through the clothes
+
+`armsOut` of `motion/crowds/habits-clear.js` ([Parts](part.md)). The habits of the hands of people who stand about (crowd-idle.js) for one body: they are set down as an arm's angles, which bring the hands before or behind a slim one. Where a body or what it wears stands out farther, the hands are moved clear of it here, once, when the look is made: the wrist is put off its surface and the arm bent anew to reach it, its elbow kept to the side it was on.
+
+```js
+import { armsOut } from 'roamwright/motion/crowds/habits-clear.js';
+
+const padded = { position: [-0.3, 0.8, 0, 0.3, 0.8, 0], aJoints: [0, 0, 0, 0] }; // a body's points and bones
+const [left, right] = armsOut(padded, 0.2); // how far out each arm hangs
+```
+
+**Gives back:** Radians, for the arm at -x and the one at +x.
+
 ## More than two arms on one of a crowd
 
 `poseMoreArms` of `motion/crowds/crowd-more-arms.js` ([Parts](part.md)). The further arms of a crowd's people (geometry/people/more-arms.js), posed after everything else of them is: each does what the first arm of the other side does, as a figure's own does (arm-follow.js), so that no pose of a crowd has to know of them.
@@ -86,6 +139,31 @@ const rig = crowdRig(createPerson({ garb: 'tunic', shoulders: [1.43, 1.24] }, { 
 walkBones(rig, world); // the seventeen that every body has
 poseMoreArms(rig, world, 0, new Float32Array(2 * CROWD_POSE_WIDTH * 4)); // and those `rig.more` tells of, in two rows of the poses
 ```
+
+## People in a scene who do not walk through one another
+
+`createBodySpacing` of `motion/crowds/body-spacing.js` ([Groups and places](place.md)). Bodies in a scene that do not pass through each other: each frame, people on their feet (and riders, with their horses' length) who have come closer than their bodies allow are eased apart, the lighter more than the heavier, so a fighter driven at another, a walker crossing another's line or a horse ridden through a crowd meets them instead of passing inside them. Only those a scene stages are spaced (`inScene`); a body that is carried or carries another, lies on the ground, or holds another in its arms is left out; one that sits, kneels or is bound stays where the scene put it, though one on its feet is still eased away from it. Lengths are metres; a person's radius scales with the figure.
+
+```js
+import { createBodySpacing } from 'roamwright/motion/crowds/body-spacing.js';
+
+const spacing = createBodySpacing();
+spacing.space([{ x: 0, z: 0, active: true }, { x: 0.2, z: 0, active: true }], dt); // each frame
+```
+
+**Gives back:** space(actors, dt) eases apart the bodies among `actors` that a scene stages and that overlap, by `dt` seconds' worth; returns how many pairs it eased.
+
+## People of a crowd who blink and look at who talks to them
+
+`blinkOf` of `motion/crowds/crowd-face.js` ([Parts](part.md)). The face of one of a crowd seen from near by: the blink, the eyes that go to what is looked at before the head does and rest on one point of it after another, and the mouth of whoever's turn it is to speak (crowd-idle.js). All from the clock and the figure's own phase `ph`, so that nothing is kept between frames. Plain numbers.
+
+```js
+import { blinkOf } from 'roamwright/motion/crowds/crowd-face.js';
+
+const shut = blinkOf({ ph: 0.7 }, seconds);
+```
+
+**Gives back:** 0 to 1.
 
 ## People of a town who walk in twos and families and stop together to talk
 
@@ -159,6 +237,28 @@ const knots = gatherKnots(folk, 4); // so many of them stand together now
 
 **Gives back:** How many knots were made.
 
+## People who walk with a cup, an umbrella, a stick or a phone at the ear
+
+`holdsOf` of `motion/crowds/held-things.js` ([Parts](part.md)). Things people of a crowd truly hold as they stand and walk: a cup that is drunk from, a telephone at the ear, an umbrella, a stick that goes to the ground with every other step, a child's carriage pushed by its bar, a dog's lead, a tray with glasses, the strap of a pack, a long-necked lute that is played, a fishing rod. The arms are brought to what they hold once for each look (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two places, is put where the hand is by then (`placeThing`).
+
+```js
+import { holdsOf } from 'roamwright/motion/crowds/held-things.js';
+
+const holds = holdsOf({ has: ['cup'] }, 0.2, [0.03, 1.66, 0.1]);
+```
+
+**Gives back:** For `holdThings` and `placeThing`; null for a look whose hands are free.
+
+## People with a phone in the hand, taking pictures, waving or on a bicycle
+
+`SNAP_MANNERS` of `motion/crowds/crowd-today-poses.js` ([Parts](part.md)). What people of today do that others did not, as poses of the crowd's rig (`crowd-pose.js`): look at a telephone, take a picture with it, wave to who goes by, and ride a bicycle.
+
+```js
+import { SNAP_MANNERS } from 'roamwright/motion/crowds/crowd-today-poses.js';
+
+const { length } = SNAP_MANNERS; // so many ways of taking a picture
+```
+
 ## Porters who carry goods from the harbour, and travellers through a town's gates
 
 `giveSettlementErrands` of `motion/crowds/crowd-errands.js` ([Groups and places](place.md)). A settlement's errands: a few of its walkers sent through its gates in pairs that pass each other, and porters carrying loads between a waterfront's goods and its stores. They change a planner's plain records in place (`crowd-routine.js`).
@@ -215,18 +315,27 @@ const plan = layTown({ half: 160, depth: 220, town: { margin: 6, kept: [], squar
 
 **Gives back:** Rows of a crowd (motion/crowds/crowd-stander.js).
 
-## Public, without an example yet
+## The record of one person of a crowd, with all it can say
 
-- `motion/crowds/body-spacing.js`: Bodies in a scene that do not pass through each other: each frame, people on their feet (and riders, with their horses' length) who have come closer than their bodies allow are eased apart, the lighter more than the heavier, so a fighter driven at another, a walker crossing another's line or a horse ridden through a crowd meets them instead of passing inside them.
-- `motion/crowds/crowd-company.js`: How the people of a crowd share a street: they step round one another and round the visitor instead of through them, look at whoever comes near, and beasts at graze lift their heads as someone walks up and give way.
-- `motion/crowds/crowd-face.js`: The face of one of a crowd seen from near by: the blink, the eyes that go to what is looked at before the head does and rest on one point of it after another, and the mouth of whoever's turn it is to speak (crowd-idle.js).
-- `motion/crowds/crowd-figure.js`: Monomorphic record for a person or beast belonging to an instanced crowd.
-- `motion/crowds/crowd-hold.js`: Standard-bearer arm hold and world-space pole grip tracking for instanced crowd figures.
-- `motion/crowds/crowd-hours.js`: The hours a crowd keeps, by names a world gives.
-- `motion/crowds/crowd-pace.js`: How a crowd's walkers go along the ways laid out for them (`crowd-routine.js`): they gather pace and slow down over a step or two, round their corners, turn on their feet before they set off again (a beast goes round in a curve: motion/animals/beast-way.js), and a child runs ahead of its people and waits.
-- `motion/crowds/crowd-today-poses.js`: What people of today do that others did not, as poses of the crowd's rig (`crowd-pose.js`): look at a telephone, take a picture with it, wave to who goes by, and ride a bicycle.
-- `motion/crowds/habits-clear.js`: The habits of the hands of people who stand about (crowd-idle.js) for one body: they are set down as an arm's angles, which bring the hands before or behind a slim one.
-- `motion/crowds/held-things.js`: Things people of a crowd truly hold as they stand and walk: a cup that is drunk from, a telephone at the ear, an umbrella, a stick that goes to the ground with every other step, a child's carriage pushed by its bar, a dog's lead, a tray with glasses, the strap of a pack, a long-necked lute that is played, a fishing rod.
+`CrowdFigure` of `motion/crowds/crowd-figure.js` ([Groups and places](place.md)). Monomorphic record for a person or beast belonging to an instanced crowd. Every crowd builder initializes its members through `CrowdFigure` so hot per-frame loops read and write fields in place with a single V8 hidden class and zero allocation.
+
+```js
+import { CrowdFigure } from 'roamwright/motion/crowds/crowd-figure.js';
+
+const porter = new CrowdFigure({ ax: 0, az: 0, bx: 20, bz: 4, sp: 1.1, role: 'carry' });
+```
+
+## Walkers who slow down before a corner and speed up after it
+
+`PACING` of `motion/crowds/crowd-pace.js` ([Parts](part.md)). How a crowd's walkers go along the ways laid out for them (`crowd-routine.js`): they gather pace and slow down over a step or two, round their corners, turn on their feet before they set off again (a beast goes round in a curve: motion/animals/beast-way.js), and a child runs ahead of its people and waits. All of it is worked out from the clock alone, and a way takes as long as it was laid out to take.
+
+```js
+import { PACING } from 'roamwright/motion/crowds/crowd-pace.js';
+
+const { most } = PACING;
+```
+
+**In `PACING`:** `ramp`, `turn`, `corner`, `most`.
 
 ## Inner parts that several share
 

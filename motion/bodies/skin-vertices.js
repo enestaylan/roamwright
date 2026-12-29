@@ -1,7 +1,14 @@
 /**
  * Read a skeletal pose on the CPU for static meshes and baked animation.
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'wolf', h: 0.7 }, material);
+ * let top = 0; // how high it reaches as it is posed now
+ * visitSkinnedVertices(dog.hi, dog.hi.geometry, (i, x, y) => (top = Math.max(top, y)));
+ * ```
+ *
  * @level matter
+ * @need the points of a posed body: to freeze it, to measure it, to hang something on it
  * @module
  */
 import { Matrix4 } from 'three';

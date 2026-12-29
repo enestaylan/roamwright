@@ -306,6 +306,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createDroppingScaffold` of `rendering/props/dropping-scaffold.js`: [its smallest example](rendering-props.md#a-scaffold-a-gallows-or-a-stage-of-planks-that-is-kicked-away-and-falls-over).
 
+## A scene that can be started again with everybody as at first
+
+`rememberCastMotion` of `motion/films/cast-rewind.js`: [its smallest example](motion-films.md#a-scene-that-can-be-started-again-with-everybody-as-at-first).
+
 ## A scimitar, a billhook, a stone axe or a war hammer with my own measures
 
 `sweptKind` of `geometry/props/weapon-kinds.js`: [its smallest example](geometry-props-s-z.md#a-scimitar-a-billhook-a-stone-axe-or-a-war-hammer-with-my-own-measures).
@@ -649,6 +653,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Sheaves stood together to dry in a cut cornfield
 
 `createStook` of `geometry/props/prop-stook.js`: [its smallest example](geometry-props-m-r.md#sheaves-stood-together-to-dry-in-a-cut-cornfield).
+
+## Small fish that turn together as one shoal
+
+`createShoal` of `motion/animals/shoal-swim.js`: [its smallest example](motion-animals.md#small-fish-that-turn-together-as-one-shoal).
 
 ## Smoke out of a town's chimneys, or a camp's fires, with nothing else set up
 

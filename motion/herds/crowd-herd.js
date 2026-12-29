@@ -1,7 +1,12 @@
 /**
  * Halt-head lowering, lying, and poultry pecking motion curves (worker-safe, no Three.js).
  *
+ * ```js
+ * const down = peckAt(seconds, 1); // 0 upright to 1 at the ground
+ * ```
+ *
  * @level place
+ * @need sheep and hens that lower the head to feed and lift it to look
  * @module
  */
 

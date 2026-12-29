@@ -5,7 +5,12 @@
  * hind legs first; `lieDepth`: how far the back comes down when they lie, against the leg; `graze`: how far a forefoot steps out, against the leg,
  * and the forehand is let down, radians, to reach the grass; `trunk`: how far haunch and chest roll and turn over the legs (motion/animals/trunk-sway.js); `nod`: how far the neck goes up and down with each step of a walk, radians, with the croup (`nodWith` 1) or the withers (0).
  *
+ * ```js
+ * const kinds = Object.keys(CATTLE_HABITS);
+ * ```
+ *
  * @level part
+ * @need how cows, sheep, goats and bison walk, each in its own way
  * @module
  */
 const WALK = [0.25, 0.75, 0, 0.5],

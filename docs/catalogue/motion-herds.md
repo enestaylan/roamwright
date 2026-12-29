@@ -37,6 +37,19 @@ cattle.length; // the grown and their young, for `addCrowd` with the kind 'herd'
 
 **Gives back:** Crowd members, the grown first, then the young; each young one's `mother` is her place in the list. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
+## A herd of any number spread over the plain as beasts stand, in bands and pairs
+
+`layHerd` of `motion/herds/herd-layout.js` ([Groups and places](place.md)). Where the beasts of a herd stand, at any number from a handful to thousands: arithmetic only (worker-safe, no Three.js).
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { layHerd } from 'roamwright/motion/herds/herd-layout.js';
+
+const herd = layHerd({ count: 200, random: mulberry32(4), draw: at => Object.assign(at, { x: 0, z: 0 }) });
+```
+
+**Gives back:** The grown beasts, then the young: where each stands and how far it is turned from the herd's way there; its band and how many joined that before it; whether it is one of its band's leads; and of the young, its mother (else -1) and how far it stands to her left (+) and behind her, against the way the herd faces where she stands.
+
 ## A herd that goes down to the water and back, by the hour
 
 `driveToWater` of `motion/herds/crowd-water.js` ([Groups and places](place.md)). Daily watering treks for grazing herds and their herders: assigns a shore offset and departure lead time per member, advances each member toward water and back smoothly on the daily clock, and locates the nearest river or lake edge within walking reach.
@@ -99,6 +112,16 @@ defineKind('creature', 'yard goose', { title: 'Goose', breed: 'goose', street: {
 
 **In `STREET_BEAST_KINDS`:** `dog`, `cat`, `hen`.
 
+## Sheep and hens that lower the head to feed and lift it to look
+
+`peckAt` of `motion/herds/crowd-herd.js` ([Groups and places](place.md)). Halt-head lowering, lying, and poultry pecking motion curves (worker-safe, no Three.js).
+
+```js
+import { peckAt } from 'roamwright/motion/herds/crowd-herd.js';
+
+const down = peckAt(seconds, 1); // 0 upright to 1 at the ground
+```
+
 ## Sheep in a fold and cows in a pasture that graze and move a few steps
 
 `looseHerd` of `motion/herds/pen-flocks.js` ([Groups and places](place.md)). Flocks and herds that keep to their places, in a pen, a fold, a paddock or a pasture: each beast grazes, looks up, lies down and now and then moves a pace or two within the room it has, on a round of its own (motion/herds/crowd-herd.js). The beasts of many pens are gathered into a few crowds, which a crowd registry draws as herds (rendering/people/crowd-register.js). Arithmetic only.
@@ -132,8 +155,6 @@ const { x, z, yaw } = herdRunAt(run, 12, herdRunState(run)); // a number a beast
 
 ## Public, without an example yet
 
-- `motion/herds/crowd-herd.js`: Halt-head lowering, lying, and poultry pecking motion curves (worker-safe, no Three.js).
-- `motion/herds/herd-layout.js`: Where the beasts of a herd stand, at any number from a handful to thousands: arithmetic only (worker-safe, no Three.js).
 - `motion/herds/herd-run-path.js`: The ways the beasts of a herd run take (herd-run.js): each adult's curve from where it comes from to its place in the ring, how it weaves and settles on it, and how a foal keeps to its mother's flank.
 - `motion/herds/herd-step.js`: How one beast of a herd goes from act to act: its stride moves on by the ground it really covers; a slow step is a short one; walking, standing, grazing and lying flow into each other; and it bends into its way, the forehand first.
 - `motion/herds/pace-step.js`: How one beast of a host or of a running herd goes from pace to pace: its stride moves on by the ground it covers, whatever the pace, so a change of pace is no jump to another moment of a stride; walk, trot and gallop flow into each other, into a halt and into what it does on the way (a buck, a fall).

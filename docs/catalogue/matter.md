@@ -62,6 +62,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createStrataMaterial` of `rendering/land/strata-material.js`: [its smallest example](rendering-land.md#a-cliff-of-bedded-rock-with-dust-lichen-and-snow-on-it).
 
+## A cloak that swings after its wearer, and a hand that trails the elbow
+
+`createCloakState` of `motion/bodies/action-dynamics.js`: [its smallest example](motion-bodies.md#a-cloak-that-swings-after-its-wearer-and-a-hand-that-trails-the-elbow).
+
 ## A color for a part, or a stuff with its wear
 
 `paint` of `geometry/builder/stuff.js`: [its smallest example](geometry-builder.md#a-color-for-a-part-or-a-stuff-with-its-wear).
@@ -94,6 +98,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `shadeIndex` of `geometry/meshes/shade-index.js`: [its smallest example](geometry-meshes.md#a-detailed-body-that-casts-its-shadow-cheaply).
 
+## A dragon that banks into its turns and noses down as it falls
+
+`flightAttitude` of `motion/animals/flight-attitude.js`: [its smallest example](motion-animals.md#a-dragon-that-banks-into-its-turns-and-noses-down-as-it-falls).
+
 ## A face of rock, ice or stiff cloth, sharp where it folds and smooth between
 
 `sampleRockSheet` of `geometry/shapes/creased-sheet.js`: [its smallest example](geometry-shapes.md#a-face-of-rock-ice-or-stiff-cloth-sharp-where-it-folds-and-smooth-between).
@@ -122,6 +130,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createFriezeFigures` of `math/textures/frieze-figures.js`: [its smallest example](math-textures.md#a-frieze-of-soldiers-horsemen-and-a-king-on-his-throne-for-a-palace-wall).
 
+## A gait stored for the graphics card, so that a thousand can walk
+
+`packPoseTable` of `motion/bodies/pose-table.js`: [its smallest example](motion-bodies.md#a-gait-stored-for-the-graphics-card-so-that-a-thousand-can-walk).
+
 ## A great mesh of which only what is in view is drawn
 
 `tileTriangles` of `geometry/meshes/triangle-tiles.js`: [its smallest example](geometry-meshes.md#a-great-mesh-of-which-only-what-is-in-view-is-drawn).
@@ -145,6 +157,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A height, a width or a colour that is set at a few places and read at any between
 
 `betweenMarks` of `math/numbers/between.js`: [its smallest example](math-numbers.md#a-height-a-width-or-a-colour-that-is-set-at-a-few-places-and-read-at-any-between).
+
+## A herd drawn as copies of one mesh whose legs still move one by one
+
+`markLegs` of `motion/animals/leg-weights.js`: [its smallest example](motion-animals.md#a-herd-drawn-as-copies-of-one-mesh-whose-legs-still-move-one-by-one).
 
 ## A jar, a bowl, a barrel or a table leg from its outline
 
@@ -282,6 +298,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `PUPIL_TAG` of `geometry/bodies/eye-tags.js`: [its smallest example](geometry-bodies.md#a-pupil-that-opens-in-the-dark-on-an-eye-i-built-myself).
 
+## A rider who strikes on the side the enemy is on
+
+`flankOf` of `motion/fights/melee-flank.js`: [its smallest example](motion-fights.md#a-rider-who-strikes-on-the-side-the-enemy-is-on).
+
 ## A rim, a band or a wire that follows any line, with rounded edges
 
 `drawSection` of `geometry/shapes/drawn-section.js`: [its smallest example](geometry-shapes.md#a-rim-a-band-or-a-wire-that-follows-any-line-with-rounded-edges).
@@ -337,6 +357,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A smooth road, river or wall through a few points
 
 `spacedCurve` of `math/plane/curve.js`: [its smallest example](math-plane.md#a-smooth-road-river-or-wall-through-a-few-points).
+
+## A step that leaves the ground and comes down without a jolt
+
+`footOnward` of `motion/bodies/foot-swing.js`: [its smallest example](motion-bodies.md#a-step-that-leaves-the-ground-and-comes-down-without-a-jolt).
 
 ## A stone broken from a cliff, rolled by a river or lying in a field
 
@@ -426,6 +450,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `attachWorker` of `runtime/workers/worker.js`: [its smallest example](runtime-workers.md#a-worker-that-does-named-jobs-for-the-page).
 
+## An arm of a beast or a machine with three joints that reaches a point
+
+`bindLimbChain` of `motion/bodies/limb-chain.js`: [its smallest example](motion-bodies.md#an-arm-of-a-beast-or-a-machine-with-three-joints-that-reaches-a-point).
+
 ## An arm that never jumps nor stops short when it is told to do something else
 
 `createArmTravel` of `motion/people/arm-travels.js`: [its smallest example](motion-people.md#an-arm-that-never-jumps-nor-stops-short-when-it-is-told-to-do-something-else).
@@ -501,6 +529,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Fallen or stacked drums of columnar basalt
 
 `columnBlock` of `geometry/land/column-drums.js`: [its smallest example](geometry-land-a-f.md#fallen-or-stacked-drums-of-columnar-basalt).
+
+## Feet that stay put on the ground for a machine or a creature on two legs
+
+`createPlantedGait` of `motion/animals/planted-limb.js`: [its smallest example](motion-animals.md#feet-that-stay-put-on-the-ground-for-a-machine-or-a-creature-on-two-legs).
 
 ## Freshly broken rock, with flat faces, ledges and cracks
 
@@ -646,6 +678,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `nextFrame` of `runtime/frames/frame-yield.js`: [its smallest example](runtime-frames.md#long-work-that-lets-the-page-draw-between-its-steps).
 
+## Many beasts that go from walk to trot smoothly though the card draws them
+
+`PoseMix` of `motion/bodies/pose-mix.js`: [its smallest example](motion-bodies.md#many-beasts-that-go-from-walk-to-trot-smoothly-though-the-card-draws-them).
+
 ## Many lamps in a street, of which each wall is lit only by those that reach it
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`: [its smallest example](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it).
@@ -717,6 +753,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## People and a visitor who walk out on a jetty or a deck
 
 `floorsOver` of `geometry/ground/floors-over.js`: [its smallest example](geometry-ground.md#people-and-a-visitor-who-walk-out-on-a-jetty-or-a-deck).
+
+## People far from the middle of a great world who do not tremble
+
+`skinAboutMesh` of `motion/bodies/skin-about-mesh.js`: [its smallest example](motion-bodies.md#people-far-from-the-middle-of-a-great-world-who-do-not-tremble).
 
 ## People who are lit as they walk under a street lamp at night
 
@@ -817,6 +857,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Smoke, dust or a swarm that the wind carries off at once
 
 `createBlownOff` of `rendering/effects/blown-off.js`: [its smallest example](rendering-effects.md#smoke-dust-or-a-swarm-that-the-wind-carries-off-at-once).
+
+## Somebody who stands at rest and yet is never quite still
+
+`wander` of `motion/bodies/wander.js`: [its smallest example](motion-bodies.md#somebody-who-stands-at-rest-and-yet-is-never-quite-still).
+
+## Somebody who stays seated or kneeling while the hands do something
+
+`supportFor` of `motion/bodies/figure-support.js`: [its smallest example](motion-bodies.md#somebody-who-stays-seated-or-kneeling-while-the-hands-do-something).
 
 ## Soot, rain runs and trodden earth over a wall or a yard
 
@@ -958,6 +1006,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `planeThrough` of `math/plane/slopes.js`: [its smallest example](math-plane.md#the-plane-of-a-roof-that-people-rain-or-birds-come-down-on).
 
+## The points of a posed body: to freeze it, to measure it, to hang something on it
+
+`visitSkinnedVertices` of `motion/bodies/skin-vertices.js`: [its smallest example](motion-bodies.md#the-points-of-a-posed-body-to-freeze-it-to-measure-it-to-hang-something-on-it).
+
 ## The same picture lit the short way on a phone
 
 `createLeanLit` of `rendering/light/lean-lit.js`: [its smallest example](rendering-light.md#the-same-picture-lit-the-short-way-on-a-phone).
@@ -1069,6 +1121,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To know which parts of a place the camera can see, a little before they come in
 
 `createPaddedFrustum` of `rendering/batches/cell-lod-frustum.js`: [its smallest example](rendering-batches.md#to-know-which-parts-of-a-place-the-camera-can-see-a-little-before-they-come-in).
+
+## To know which poses a person has, or how fast they go from one to another
+
+`easeRateOf` of `motion/bodies/figure-pose-table.js`: [its smallest example](motion-bodies.md#to-know-which-poses-a-person-has-or-how-fast-they-go-from-one-to-another).
 
 ## To know who speaks, who is spoken to and who laughs in a group of people at any moment
 

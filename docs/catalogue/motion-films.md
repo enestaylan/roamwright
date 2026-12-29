@@ -23,6 +23,30 @@ console.log(mira.x, mira.z, actorNameSeed('mira')); // 4 9, and the number her l
 
 **Gives back:** Unsigned 32-bit integer seed.
 
+## A film with a large cast that does not pose who is out of the picture
+
+`createPoseSpare` of `motion/films/cast-pose-spare.js` ([A world](world.md)). Spares the posing of a cast's actors that the camera does not see: one wholly outside the view is posed one frame in several, and given at once the time of the frames it was not posed, so it moves as far as if it had been posed each frame.
+
+```js
+import { createPoseSpare } from 'roamwright/motion/films/cast-pose-spare.js';
+
+const spare = createPoseSpare(4); // one frame in four for whoever is not seen
+```
+
+**Gives back:** `owed` gives the seconds to pose the actor by now (its own `dt` and those of the frames it was spared), or -1 when it is spared this frame.
+
+## A scene that can be started again with everybody as at first
+
+`rememberCastMotion` of `motion/films/cast-rewind.js` ([Wholes](whole.md)). Puts the players of a scene back as they were when it began, for a scene that is started again or wound back.
+
+```js
+import { rememberCastMotion } from 'roamwright/motion/films/cast-rewind.js';
+
+const rewind = rememberCastMotion(actor);
+actor.x += 4; // the scene is played
+rewind(); // and wound back
+```
+
 ## A script's steps carried out: walk there, take the cup, turn round, say this
 
 `createScenePerformer` of `motion/films/scene-performer.js` ([A world](world.md)). Performs a scene's script: each step `[seconds, verb, ...]` told to the figures, their hands and horses, the props, the air and the effects that carry it out. A world passes what it has of each, and adds verbs of its own.
@@ -73,6 +97,19 @@ putBack();
 
 **Gives back:** Puts it back, turned as it was.
 
+## How long somebody takes to get up from the ground, and where the head is meanwhile
+
+`groundWayOf` of `motion/films/ground-forecast.js` ([A world](world.md)). Where the trunk of somebody is who gets up from the ground or lies down on it, for what has to know it without posing them: a scene's forecast. The same ways as the figures go (figure-ground-change.js), read for the hips and the trunk alone. Lengths are figure units, times seconds, angles radians.
+
+```js
+import { groundWayOf, walksAfter } from 'roamwright/motion/films/ground-forecast.js';
+
+const way = groundWayOf('lie', 'idle');
+const wait = walksAfter(way); // seconds until he may walk off
+```
+
+**Gives back:** The name of the way (`GROUND_WAYS`), how far they step to their own place, how long the way takes and how long all of it.
+
 ## Named people, each with a home, who are at hand in every scene
 
 `createCastManager` of `motion/films/cast-manager.js` ([A world](world.md)). Cast manager for a procedural world: enlists actors and multi-home echoes, manages home placement across ground anchors, interior spaces and moving frames, coordinates worker prefetching and LOD switching, emits contact shadows, and drives the per-frame actor loop.
@@ -108,15 +145,50 @@ foley.update(1 / 60, { cast: { smith: {} } }); // each frame: the steps of a fil
 
 **Gives back:** `step`: a step of the script, as it fires. `scuff(x, y, z, hard?)`: a foot planted hard. `bodyFalls(x, y, z)`: what the ground throws up under a body. `leaves(actor, fall)` and `lands(actor, landing)` as the performer's `onLeft` and `onLanded` tell them. `update` follows the cast of the film that plays, a new one's from its first frame. `hostClash(x, y, z, 0..1)` and `hostVolley(x, y, z)`: two hosts far off. `clear` as it ends.
 
-## Public, without an example yet
+## To know before a scene is played who will be looking at whom
 
-- `motion/films/cast-pose-spare.js`: Spares the posing of a cast's actors that the camera does not see: one wholly outside the view is posed one frame in several, and given at once the time of the frames it was not posed, so it moves as far as if it had been posed each frame.
-- `motion/films/cast-rewind.js`: Puts the players of a scene back as they were when it began, for a scene that is started again or wound back.
-- `motion/films/cast-stage-headless.js`: The stage a cast manager plays on when none is given: actors are enlisted, placed and posed with no scene objects and no bodies built (a Node test, a tool that walks a cast without drawing it).
-- `motion/films/gaze-forecast.js`: Whom each of a scripted scene's cast will look at, for scene-forecast.js: the script's own word, or whoever did something last, as the cast's gaze has it (figure-gaze.js).
-- `motion/films/ground-forecast.js`: Where the trunk of somebody is who gets up from the ground or lies down on it, for what has to know it without posing them: a scene's forecast.
-- `motion/films/scene-forecast.js`: Where a scripted scene's cast will be: the script is walked through once, ahead of the picture, by stand-ins that hold no bodies.
-  - `motion/films/prop-forecast.js`: Where a scripted scene's props will be: `tell` is told each `prop` step as it falls due and keeps what becomes of the prop as legs in time order: it stands or is sent somewhere, somebody holds or wears it, it flies, it is gone.
-  - `motion/films/saddle-forecast.js`: What a scene's script has a horse do, as far as it moves the rider, for scene-forecast.js: a horse that bolts takes them along, one that founders or throws them leaves them on the ground beside it, whoever gets down stands to its left, and whoever mounts walks up to it first.
-  - `motion/films/scene-stand-in.js`: The stand-ins scene-forecast.js walks a scene through with, in place of its cast: numbers with the fields the locomotion, the fights and the spacing read of an actor, and a log of what each is doing.
-  - `motion/films/sway-forecast.js`: How far what somebody does moves their trunk and arms off the pose they are in: an act (a bow, a reach down, a start back) or a blow, for scene-forecast.js and whoever lays it over a body's shape (pose-shapes.js).
+`createStageLog` of `motion/films/gaze-forecast.js` ([A world](world.md)). Whom each of a scripted scene's cast will look at, for scene-forecast.js: the script's own word, or whoever did something last, as the cast's gaze has it (figure-gaze.js). The glances and startles that depend on a clock are no part of it. Metres, radians and seconds.
+
+```js
+import { createStageLog } from 'roamwright/motion/films/gaze-forecast.js';
+
+const log = createStageLog();
+log.heed('keeper', 4); // the keeper does something at the fourth second
+const { who } = log.at(6);
+```
+
+**Gives back:** `heed` tells that somebody does something at a second (told in time order), `at` answers who did so last by then, and who before them.
+
+## To walk a film's cast through a scene without drawing it, in a test
+
+`createHeadlessStage` of `motion/films/cast-stage-headless.js` ([A world](world.md)). The stage a cast manager plays on when none is given: actors are enlisted, placed and posed with no scene objects and no bodies built (a Node test, a tool that walks a cast without drawing it).
+
+```js
+import { createHeadlessStage } from 'roamwright/motion/films/cast-stage-headless.js';
+
+const stage = createHeadlessStage();
+```
+
+**Gives back:** The stage `createCastManager` takes as `stage`.
+
+## Where everybody of a film will stand at any second, for the camera
+
+`createSceneForecast` of `motion/films/scene-forecast.js` ([A world](world.md)). Where a scripted scene's cast will be: the script is walked through once, ahead of the picture, by stand-ins that hold no bodies. They walk by the same locomotion as the cast (figure-locomotion.js: curved ways, the ramp of a walk, people stepped round), fight by the same blows (melee-combat.js) and are kept from passing through each other as it is (body-spacing.js), always in the same fixed steps, so what is foretold depends on the script and the ground alone and never on the frames a visitor is shown.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createSceneForecast } from 'roamwright/motion/films/scene-forecast.js';
+
+const forecast = createSceneForecast({ ground: groundAt, heightAt: () => 0, actors: { keeper: actor } });
+const script = { dur: 8, cast: { keeper: { p: [0, 0] } }, steps: [[1, 'move', 'keeper', 0, 6, 2]] };
+const { x, z } = forecast.open(script, { x: 0, y: 0, z: 0 }).at(3).cast.keeper; // at the third second
+```
+
+**Gives back:** `open` begins the forecast of one scene: `run(until, deadline)` walks it on and says whether it got there, `at(t)` answers who stands where, `propAt` where a prop that stands is and `propLegs` all a prop does (prop-forecast.js), of what was walked to already.
+
+**Made of:**
+
+- `motion/films/prop-forecast.js`: Where a scripted scene's props will be: `tell` is told each `prop` step as it falls due and keeps what becomes of the prop as legs in time order: it stands or is sent somewhere, somebody holds or wears it, it flies, it is gone.
+- `motion/films/saddle-forecast.js`: What a scene's script has a horse do, as far as it moves the rider, for scene-forecast.js: a horse that bolts takes them along, one that founders or throws them leaves them on the ground beside it, whoever gets down stands to its left, and whoever mounts walks up to it first.
+- `motion/films/scene-stand-in.js`: The stand-ins scene-forecast.js walks a scene through with, in place of its cast: numbers with the fields the locomotion, the fights and the spacing read of an actor, and a log of what each is doing.
+- `motion/films/sway-forecast.js`: How far what somebody does moves their trunk and arms off the pose they are in: an act (a bow, a reach down, a start back) or a blow, for scene-forecast.js and whoever lays it over a body's shape (pose-shapes.js).

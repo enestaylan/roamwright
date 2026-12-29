@@ -3,7 +3,12 @@
  * one point of it after another, and the mouth of whoever's turn it is to speak (crowd-idle.js). All from the clock and the
  * figure's own phase `ph`, so that nothing is kept between frames. Plain numbers.
  *
+ * ```js
+ * const shut = blinkOf({ ph: 0.7 }, seconds);
+ * ```
+ *
  * @level part
+ * @need people of a crowd who blink and look at who talks to them
  * @module
  */
 

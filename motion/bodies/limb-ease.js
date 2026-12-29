@@ -8,7 +8,13 @@
  * A blow or a throw is as quick as its frames have it and is left as it is. Over a cut of the camera nothing is eased: the new shot shows
  * each body as it now stands.
  *
+ * ```js
+ * const limbs = createLimbEase();
+ * limbs.begin(dt); // before the poses of a frame
+ * ```
+ *
  * @level part
+ * @need arms and legs that never snap when somebody is told to do something else
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

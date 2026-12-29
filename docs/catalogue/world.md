@@ -34,6 +34,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createScenePlayer` of `runtime/films/scene-player.js`: [its smallest example](runtime-films.md#a-film-to-pause-and-to-jump-to-any-second-of-it).
 
+## A film with a large cast that does not pose who is out of the picture
+
+`createPoseSpare` of `motion/films/cast-pose-spare.js`: [its smallest example](motion-films.md#a-film-with-a-large-cast-that-does-not-pose-who-is-out-of-the-picture).
+
 ## A film with people in it, told as data
 
 `createFilmStage` of `rendering/films/film-stage.js`: [its smallest example](rendering-films.md#a-film-with-people-in-it-told-as-data).
@@ -226,6 +230,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `addHouses` of `motion/solids/house-solids.js`: [its smallest example](motion-solids.md#houses-that-nobody-walks-or-flies-through).
 
+## How long somebody takes to get up from the ground, and where the head is meanwhile
+
+`groundWayOf` of `motion/films/ground-forecast.js`: [its smallest example](motion-films.md#how-long-somebody-takes-to-get-up-from-the-ground-and-where-the-head-is-meanwhile).
+
 ## Lightning or a blow that lights up a film's scene for a moment
 
 `createSceneFlash` of `rendering/films/scene-flash.js`: [its smallest example](rendering-films.md#lightning-or-a-blow-that-lights-up-a-films-scene-for-a-moment).
@@ -362,6 +370,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createCurtain` of `runtime/loading/curtain.js`: [its smallest example](runtime-loading.md#to-fade-the-page-to-black-move-the-visitor-and-fade-in-again).
 
+## To know before a scene is played who will be looking at whom
+
+`createStageLog` of `motion/films/gaze-forecast.js`: [its smallest example](motion-films.md#to-know-before-a-scene-is-played-who-will-be-looking-at-whom).
+
 ## To play a film in the world and put the visitor back where he was
 
 `createSceneDirector` of `runtime/films/scene-director.js`: [its smallest example](runtime-films.md#to-play-a-film-in-the-world-and-put-the-visitor-back-where-he-was).
@@ -369,6 +381,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## To say what each key does, and when
 
 `createKeyTable` of `runtime/pages/key-table.js`: [its smallest example](runtime-pages.md#to-say-what-each-key-does-and-when).
+
+## To walk a film's cast through a scene without drawing it, in a test
+
+`createHeadlessStage` of `motion/films/cast-stage-headless.js`: [its smallest example](motion-films.md#to-walk-a-films-cast-through-a-scene-without-drawing-it-in-a-test).
 
 ## Two mages in a film whose beams meet in the air
 
@@ -401,6 +417,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## What an address of a world leads to, and where an old one leads now
 
 `createSiteAddresses` of `runtime/pages/site-addresses.js`: [its smallest example](runtime-pages.md#what-an-address-of-a-world-leads-to-and-where-an-old-one-leads-now).
+
+## Where everybody of a film will stand at any second, for the camera
+
+`createSceneForecast` of `motion/films/scene-forecast.js`: [its smallest example](motion-films.md#where-everybody-of-a-film-will-stand-at-any-second-for-the-camera).
 
 ## Which parts of a frame cost what
 

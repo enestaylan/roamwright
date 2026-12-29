@@ -47,6 +47,21 @@ const handOver = createHandOver({ painted: () => new Promise(requestAnimationFra
 
 **Gives back:** The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it. The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once. `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world. **Shown by:** [from-map.js](../../examples/from-map.js).
 
+## A village or a fort built on a worker as one piece of work
+
+`createRegionPass` of `runtime/workers/region-pass.js` ([Groups and places](place.md)). A place's builders run whole as one pass, on a worker of a pool or on the page, and what they make is handed back as plain data (structured-clone safe) for the page to lay (`createRegionPasses`). A pass changes nothing where it runs: what the builders leave in shared lists is taken back out. Worker-safe: no Three.js and no page.
+
+```js
+import { createRegionPass } from 'roamwright/runtime/workers/region-pass.js';
+
+const begin = createRegionPass({ town: () => ({ items: [] }) });
+const { quarter, space, done } = begin('valley'); // what the builders of the place add to
+quarter.add({ form: 'cottage', x: 4, z: 2 }, []);
+const built = done(); // plain data, for the page to lay
+```
+
+**Gives back:** `beginPass(land)`: a pass of a place on the land `land` (`'world'`): a town that gathers the far version's parts, a quarter that only notes the whole houses with the ids of their parts in the town, and a space that notes the colliders. `done(more)` returns all of it as plain data (`town`: its items, `houses`, `colliders`), with what each note took, and `more`.
+
 ## A worker that does named jobs for the page
 
 `attachWorker` of `runtime/workers/worker.js` ([Matter and motion](matter.md)). Handle named jobs on the worker side of the Roamwright pool protocol.
@@ -109,6 +124,24 @@ skinsOf('moth') === skinsOf('moth'); // true: one order, one promise
 
 **Gives back:** Gives what was made. What is asked for is a word, or a row of plain values: two rows that hold the same are one.
 
+## To order a place from a worker and lay what comes back into the world
+
+`createRegionPasses` of `runtime/workers/region-pass-lay.js` ([Groups and places](place.md)). The page's side of the places whose builders run whole as one pass (`createRegionPass`): it asks a pool for a pass, on a worker where there are workers and on the page where none answers, and lays what comes back. A place's own module only names its pass and lays what is its own beyond the common parts. Free of Three.js: what is laid goes through the world's own hooks.
+
+```js
+import { createRegionPasses } from 'roamwright/runtime/workers/region-pass-lay.js';
+
+const pool = { prepareOnce() {}, runOrHere: (job, input, here) => here() }; // a page's own is `createWorkerPool`'s
+const { regionPass, layPass } = createRegionPasses({
+  ...{ pool, ground: { name: 'ground', input: () => ({}) }, addCollider: (land, collider) => land.push(collider) },
+  passes: async () => () => ({ town: [], houses: [], colliders: [{ x: 4, z: 2, r: 3 }] }),
+});
+const colliders = [];
+layPass(await regionPass('village', {}), {}, { add() {} }, colliders);
+```
+
+**Gives back:** `regionPass(job, input, cost, { load, ground, signal })`: the pass `job` with `input`, worth `cost` of the pool's ordinary jobs (so that short jobs pass a long one by), `load()` giving its builder on the page in place of `passes(job)`; `layPass(plan, town, quarter, space)`: the far parts into `town`, the whole houses into `quarter`, the colliders into `space`, and the rest through `lay`.
+
 ## Work done on other threads, so that the picture never waits
 
 `createPool` of `runtime/workers/pool.js` ([A world](world.md)). Schedule jobs across workers, prepare per-worker data and release idle workers.
@@ -124,8 +157,6 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 
 ## Public, without an example yet
 
-- `runtime/workers/region-pass-lay.js`: The page's side of the places whose builders run whole as one pass (`createRegionPass`): it asks a pool for a pass, on a worker where there are workers and on the page where none answers, and lays what comes back.
-- `runtime/workers/region-pass.js`: A place's builders run whole as one pass, on a worker of a pool or on the page, and what they make is handed back as plain data (structured-clone safe) for the page to lay (`createRegionPasses`).
 - `runtime/workers/run-here.js`: Work that a pool of workers would do, done on the page.
 - `runtime/workers/withdrawable-task.js`: One long piece of work shared by everybody who asks for it while it runs, which can be called off when nobody wants it any more.
 - `runtime/workers/worker-imports.js`: Lets the workers of a page without a bundler load modules that name others as the page's import map does (`three`), since the map does not reach into a worker, and lets them all start at once, whatever they are made of.

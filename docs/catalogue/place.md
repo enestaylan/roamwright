@@ -94,6 +94,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `paintStreetPeople` of `rendering/towns/street-people.js`: [its smallest example](rendering-towns.md#a-crowd-of-todays-people-in-the-clothes-of-their-city).
 
+## A crowd that makes way for the visitor and looks up as he passes
+
+`createCrowdCompany` of `motion/crowds/crowd-company.js`: [its smallest example](motion-crowds.md#a-crowd-that-makes-way-for-the-visitor-and-looks-up-as-he-passes).
+
 ## A crowd that stands before a sight in small parties, not in rows that all face it
 
 `standingParty` of `motion/towns/standing-parties.js`: [its smallest example](motion-towns.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it).
@@ -158,6 +162,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createRiversideKit` of `geometry/towns/riverside-kit.js`: [its smallest example](geometry-towns-m-r.md#a-fishing-villages-shore-huts-drying-nets-shacks-on-stilts-and-plank-ways).
 
+## A flood of rats or locusts that pours along the ground
+
+`createCarpetFlight` of `motion/animals/flier-carpet-flight.js`: [its smallest example](motion-animals.md#a-flood-of-rats-or-locusts-that-pours-along-the-ground).
+
 ## A galloping horse baked into poses for a stampede of thousands
 
 `runWork` of `rendering/animals/animal-run-cast.js`: [its smallest example](rendering-animals.md#a-galloping-horse-baked-into-poses-for-a-stampede-of-thousands).
@@ -214,6 +222,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `creatureHerd` of `rendering/animals/creature-herd-cast.js`: [its smallest example](rendering-animals.md#a-herd-of-a-creature-of-my-own-kind).
 
+## A herd of any number spread over the plain as beasts stand, in bands and pairs
+
+`layHerd` of `motion/herds/herd-layout.js`: [its smallest example](motion-herds.md#a-herd-of-any-number-spread-over-the-plain-as-beasts-stand-in-bands-and-pairs).
+
 ## A herd or a pack of any creature that has a name
 
 `createHerdSkins` of `rendering/animals/crowd-herd.js`: [its smallest example](rendering-animals.md#a-herd-or-a-pack-of-any-creature-that-has-a-name).
@@ -257,6 +269,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A market place with stalls, sellers and buyers, or goods laid out on the ground
 
 `planMarket` of `geometry/towns/market-rows.js`: [its smallest example](geometry-towns-m-r.md#a-market-place-with-stalls-sellers-and-buyers-or-goods-laid-out-on-the-ground).
+
+## A market that empties in the evening and guards who stay all night
+
+`createHoursAway` of `motion/crowds/crowd-hours.js`: [its smallest example](motion-crowds.md#a-market-that-empties-in-the-evening-and-guards-who-stay-all-night).
 
 ## A mine's mouth with its timbers, its track and tub, and a watch-tower
 
@@ -558,6 +574,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createWorldLand` of `rendering/world/world-land.js`: [its smallest example](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads).
 
+## A village or a fort built on a worker as one piece of work
+
+`createRegionPass` of `runtime/workers/region-pass.js`: [its smallest example](runtime-workers.md#a-village-or-a-fort-built-on-a-worker-as-one-piece-of-work).
+
 ## A village strung along its road, with yards, carts and shade trees
 
 `layVillage` of `geometry/towns/village-layout.js`: [its smallest example](geometry-towns-s-z.md#a-village-strung-along-its-road-with-yards-carts-and-shade-trees).
@@ -665,6 +685,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Animals frozen into the ice of a glacier or a crevasse
 
 `buildFrozenBeast` of `rendering/animals/ice-herds.js`: [its smallest example](rendering-animals.md#animals-frozen-into-the-ice-of-a-glacier-or-a-crevasse).
+
+## Bats, small birds or mice in number, each on a way of its own
+
+`createSwarmFlight` of `motion/animals/flier-swarm-flight.js`: [its smallest example](motion-animals.md#bats-small-birds-or-mice-in-number-each-on-a-way-of-its-own).
 
 ## Beasts grazing in pens and about a village
 
@@ -874,6 +898,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createTroopStandards` of `rendering/people/troop-standards.js`: [its smallest example](rendering-people.md#flags-and-standards-carried-at-the-head-of-a-marching-troop).
 
+## Flies round a head, bees at flowers, butterflies over a meadow
+
+`createInsectFlight` of `motion/animals/insect-flight.js`: [its smallest example](motion-animals.md#flies-round-a-head-bees-at-flowers-butterflies-over-a-meadow).
+
 ## Furniture and small things on a stage, from a list, with what stops a visitor
 
 `standThings` of `geometry/props/things-on-set.js`: [its smallest example](geometry-props-s-z.md#furniture-and-small-things-on-a-stage-from-a-list-with-what-stops-a-visitor).
@@ -910,6 +938,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `terrainChunks` of `geometry/land/terrain-chunks.js`: [its smallest example](geometry-land-s-z.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off).
 
+## Gulls over a harbour or crows over a field that come down on the roofs
+
+`createBirdFlight` of `motion/animals/bird-flight.js`: [its smallest example](motion-animals.md#gulls-over-a-harbour-or-crows-over-a-field-that-come-down-on-the-roofs).
+
 ## Hedges between my fields, the same bushes from either side
 
 `createFieldHedges` of `geometry/land/field-hedges.js`: [its smallest example](geometry-land-a-f.md#hedges-between-my-fields-the-same-bushes-from-either-side).
@@ -937,6 +969,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## How far any place lies from a town's wall or a lake's shore
 
 `polyField` of `geometry/ground/outline-grid.js`: [its smallest example](geometry-ground.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore).
+
+## Hundreds of birds that each flap, soar or sit on their own
+
+`birdRows` of `motion/animals/bird-rows.js`: [its smallest example](motion-animals.md#hundreds-of-birds-that-each-flap-soar-or-sit-on-their-own).
 
 ## Lamps, signs, bins and benches along a road, a path, an avenue or a campus
 
@@ -1046,6 +1082,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `crowdRoomLight` of `rendering/people/crowd-room-light.js`: [its smallest example](rendering-people.md#people-in-a-room-at-night-who-are-as-well-lit-as-the-room).
 
+## People in a scene who do not walk through one another
+
+`createBodySpacing` of `motion/crowds/body-spacing.js`: [its smallest example](motion-crowds.md#people-in-a-scene-who-do-not-walk-through-one-another).
+
 ## People in every room of a house without a row for each
 
 `restOfHouse` of `motion/towns/rest-of-house.js`: [its smallest example](motion-towns.md#people-in-every-room-of-a-house-without-a-row-for-each).
@@ -1114,6 +1154,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `sendTroopMember` of `motion/troops/troop-director.js`: [its smallest example](motion-troops.md#ranks-of-soldiers-who-march-meet-the-enemy-and-fall).
 
+## Rats or ants that run along with somebody, or lizards that dash up a wall
+
+`createCrawlerPackMotion` of `motion/animals/crawler-pack.js`: [its smallest example](motion-animals.md#rats-or-ants-that-run-along-with-somebody-or-lizards-that-dash-up-a-wall).
+
 ## Rats that pour over the ground like a carpet
 
 `createCarpetSwarm` of `rendering/animals/flier-carpet.js`: [its smallest example](rendering-animals.md#rats-that-pour-over-the-ground-like-a-carpet).
@@ -1169,6 +1213,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Sheaves standing in rows on reaped fields, or the trees of a planted grove
 
 `createFieldOrchard` of `geometry/plants/field-rows.js`: [its smallest example](geometry-plants.md#sheaves-standing-in-rows-on-reaped-fields-or-the-trees-of-a-planted-grove).
+
+## Sheep and hens that lower the head to feed and lift it to look
+
+`peckAt` of `motion/herds/crowd-herd.js`: [its smallest example](motion-herds.md#sheep-and-hens-that-lower-the-head-to-feed-and-lift-it-to-look).
 
 ## Sheep in a fold and cows in a pasture that graze and move a few steps
 
@@ -1378,6 +1426,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `herdWork` of `rendering/animals/animal-herd-cast.js`: [its smallest example](rendering-animals.md#the-poses-of-a-grazing-beast-baked-on-another-core-for-a-herd-of-hundreds).
 
+## The record of one person of a crowd, with all it can say
+
+`CrowdFigure` of `motion/crowds/crowd-figure.js`: [its smallest example](motion-crowds.md#the-record-of-one-person-of-a-crowd-with-all-it-can-say).
+
 ## The rest of a town of today, seen round its quarter and over its river
 
 `quarterBounds` of `geometry/towns/city-skyline.js`: [its smallest example](geometry-towns-a-f.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river).
@@ -1457,6 +1509,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## To know who of a crowd is in the picture, in the water's mirror or throws a shadow into it
 
 `createCrowdVisibility` of `rendering/people/crowd-visibility.js`: [its smallest example](rendering-people.md#to-know-who-of-a-crowd-is-in-the-picture-in-the-waters-mirror-or-throws-a-shadow-into-it).
+
+## To order a place from a worker and lay what comes back into the world
+
+`createRegionPasses` of `runtime/workers/region-pass-lay.js`: [its smallest example](runtime-workers.md#to-order-a-place-from-a-worker-and-lay-what-comes-back-into-the-world).
 
 ## Townspeople about their day, planned
 
