@@ -1,7 +1,12 @@
 /**
  * A dry palm frond lying on the ground, for a builder. Worker-safe.
  *
+ * ```js
+ * fallenPalmFrond(into, 2.4, 0.4, [0.42, 0.32, 0.16]);
+ * ```
+ *
  * @level part
+ * @need dry palm fronds lying under the palms
  * @module
  */
 

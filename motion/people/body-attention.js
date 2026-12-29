@@ -7,7 +7,12 @@
  * their back to the rest keeps it, and as soon as the script asks something of the body that has a direction (to aim, to
  * reach, to sit), it is given its facing back. Angles are radians, times seconds.
  *
+ * ```js
+ * const follow = createBodyAttention({ gaze: { on: true, scene: 1 }, hash: createHash(3) });
+ * ```
+ *
  * @level part
+ * @need people who turn their feet as well when they listen for long
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

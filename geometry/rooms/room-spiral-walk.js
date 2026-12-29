@@ -3,7 +3,14 @@
  * headroom over it, on the turn nearest the walker's feet, since every turn stands over the same ground in plan. The stair
  * rises clockwise seen from above (bearings growing from +x towards +z), as `spiralStair` lays it. Worker-safe.
  *
+ * ```js
+ * const stair = createSpiralWalk({ start: 0, rise: 4, turns: 3 });
+ * const tread = stair.floor(1.4, 0.6, 4.2), // under feet that are 4.2 m up
+ *   above = stair.overhead(1.4, 0.6, 4.2);
+ * ```
+ *
  * @level part
+ * @need someone who walks up a winding stair and does not hit the turn above
  * @module
  */
 

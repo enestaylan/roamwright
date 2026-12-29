@@ -3,7 +3,12 @@
  * two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it. Worker-safe and
  * free of Three.js.
  *
+ * ```js
+ * const veil = portalVeilArrays({ width: 2.2, height: 3.4 });
+ * ```
+ *
  * @level part
+ * @need a shimmering veil in an arch, to step through
  * @module
  */
 

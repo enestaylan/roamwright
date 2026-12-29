@@ -3,7 +3,13 @@
  * which the shader of a herd's beasts paints by too (rendering/materials/coat-marks.js), pixel by pixel; `paintCoat` is the same sum for a beast drawn alone,
  * whose corners it colours once.
  *
+ * ```js
+ * const hair = [0.8, 0.8, 0.8]; // a share of its colour, as the skin has it at this point
+ * paintCoat(hair, coatBySeed(COATS.ox, 7), [0.1, 0.9, 0.3, 0], [0, 0, 0]); // now the coat's own colour there
+ * ```
+ *
  * @level matter
+ * @need a beast's coat with white socks, a dark back and patches, at any spot of it
  * @module
  */
 import { fraction, lerp, sstep } from '../../math/numbers/scalar.js';

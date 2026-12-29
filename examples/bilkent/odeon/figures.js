@@ -3,7 +3,7 @@
  * Measured on the map, from the air and by angle in the photographs; heights hold to some two metres.
  * @module
  */
-import { roundTheatre } from 'roamwright/geometry/towns/round-theatre.js';
+import { roundTheatre } from 'roamwright/geometry/premises/round-theatre.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 
 /** Where that origin lies in the campus: `y` over the main square. */
@@ -30,6 +30,9 @@ export const HOUSE = Object.freeze({
 
 /** What the map, the search and the labels tell of it besides its name. */
 export const PLACE = {
+  // the middle of the round, near enough to its hall that whoever comes by its address stands before its doors
+  x: AT.x,
+  z: AT.z,
   desc: 'The open-air theatre of the university: some four thousand seats in the round under a stretched roof, for concerts and for the graduations.',
 };
 

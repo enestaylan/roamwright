@@ -3,7 +3,12 @@
  * deep water, and a share of rises also launch a fish that throws itself clear of the surface, its tail still beating and the water
  * streaming off it, and plunges back where the rings start.
  *
+ * ```js
+ * const rises = createWaterRises({ parent: scene, camera, time: { value: 0 }, ground: () => -3, waterLevel: 0, random: mulberry32(7), material: () => new THREE.MeshStandardMaterial() });
+ * ```
+ *
  * @level place
+ * @need fish that rise and leave rings on a lake
  * @module
  */
 

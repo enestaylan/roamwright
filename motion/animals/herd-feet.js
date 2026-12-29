@@ -4,7 +4,12 @@
  * need it. So a beast sets off, stops, turns and moves on over its grass by steps. Every foot is told as a place in its kind's cast stride,
  * how much of that stride's pose its leg takes, and what is left between that pose's foot and the real one. Allocates nothing; worker-safe.
  *
+ * ```js
+ * const feet = herdFeet(); // kept by each beast
+ * ```
+ *
  * @level part
+ * @need a herd whose hoofs do not slide over the ground
  * @module
  */
 

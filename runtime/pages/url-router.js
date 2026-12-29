@@ -79,6 +79,7 @@ export function parseRoutePath(path, slugFn = defaultSlug) {
  *
  * @param {object} options
  * @param {string} options.basePath Site base pathname (for example `'/'` or `'/world/'`).
+ * @param {(path: string) => string} [options.addressOf] The whole address of a relative path; behind the base, with the quality the page's own address names, unless given.
  * @param {() => boolean} options.isActive Returns true when the world is running (e.g. play or scene mode).
  * @param {() => boolean} [options.isTransitioning] Returns true while a fade/cut is active so the address bar waits.
  * @param {() => string} options.getCurrentPath Computes the canonical relative path for what is currently on screen.
@@ -104,6 +105,7 @@ export function parseRoutePath(path, slugFn = defaultSlug) {
  */
 export function createUrlRouter({
   basePath,
+  addressOf = null,
   isActive,
   isTransitioning = () => false,
   getCurrentPath,
@@ -125,9 +127,9 @@ export function createUrlRouter({
   const perf = host.performance ?? globalThis.performance;
 
   const base = normalizeSlash(basePath),
-    at = path => withAskedQuality(state.base + path, loc); // the address of a path: a quality named in the page's own stays
+    at = addressOf ?? (path => withAskedQuality(state.base + path, loc)); // the address of a path: a quality named in the page's own stays
   const opened = normalizeSlash(loc?.pathname ?? '/');
-  const here = opened.startsWith(base) ? opened.slice(base.length).replace(/\/+$/, '') : '';
+  const here = opened.startsWith(base) ? opened.slice(base.length).replace(/\/+$|^index\.html$/, '') : '';
   const queryPath = loc ? new URLSearchParams(loc.search).get('r') : null;
   const state = {
     base,

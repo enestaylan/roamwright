@@ -5,7 +5,14 @@
  * with the grain standing in it. Lying, it is the same turned
  * on its side and pressed flatter by what lies on it. Worker-safe.
  *
+ * ```js
+ * const cloth = [0.45, 0.36, 0.22];
+ * sackStanding(into, cloth, { x: 0, y: 0, z: 0, ry: 0.3, tall: 0.9, wide: 0.5 });
+ * sackLying(into, cloth, { x: 0.8, y: 0, z: 0, ry: 1.2, long: 0.9, wide: 0.5, high: 0.3 });
+ * ```
+ *
  * @level part
+ * @need sacks of grain or flour, standing or lying in a heap
  * @module
  */
 

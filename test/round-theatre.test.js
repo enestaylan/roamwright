@@ -10,7 +10,7 @@ import { acousticCanopy } from '../geometry/towns/acoustic-canopy.js';
 import { bowlFountain } from '../geometry/towns/bowl-fountain.js';
 import { archLine, layTruss } from '../geometry/towns/lattice-truss.js';
 import { roofed } from '../geometry/builder/roofed-faces.js';
-import { roundTheatre } from '../geometry/towns/round-theatre.js';
+import { roundTheatre } from '../geometry/premises/round-theatre.js';
 import { polygonArea } from '../math/plane/polygon.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 

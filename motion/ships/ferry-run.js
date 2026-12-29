@@ -2,7 +2,13 @@
  * A ferry's run between two landings by the clock: she lies at one, crosses in a bow that brings her alongside, lies at the other and comes
  * back. Where she is is read off the time, so nothing has to be kept.
  *
+ * ```js
+ * const run = createFerryRun({ from: { x: 0, z: 0 }, to: { x: 40, z: 300 }, stream: [1, 0] });
+ * const now = run.at(seconds, {}); // where she is, the way she faces and how fast she goes
+ * ```
+ *
  * @level place
+ * @need a ferry that keeps to its timetable between two landings
  * @module
  */
 

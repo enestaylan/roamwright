@@ -5,7 +5,13 @@
  * goes into a builder of the town kit's (its grey stone by default), the water into a builder of its own handed back as a
  * still-water order (`{ mesh, mat: 'pool' }`), so the canal adds no material or program of its own. Worker-safe.
  *
+ * ```js
+ * const { roadCanal } = createRoadCanal();
+ * const { runs, water } = roadCanal(Object.assign(city, { orders: [] }), { pts: [[0, 0], [60, 0]], offset: 7, crossings: [30] });
+ * ```
+ *
  * @level place
+ * @need a stone channel of water beside a road, with crossings
  * @module
  */
 

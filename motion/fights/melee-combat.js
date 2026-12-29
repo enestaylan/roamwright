@@ -3,7 +3,13 @@
  * stepping for exchanges, duels, bystander reactions and blade trails. The reach it
  * measures a blow by is `melee-reach.js`, and the fight state it reads is `melee-state.js`.
  *
+ * ```js
+ * const fight = createSceneCombat({ actors: { one: actor }, actorList: [actor] });
+ * fight.updateCombat(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need two people who fight: blows, parries, dust and blood on them as it goes on
  * @module
  */
 

@@ -20,7 +20,13 @@
  * A rider is baked with its horse (`actor.mount.H`: its far skin, kept from the horse's raising until it is baked, then let go with the
  * horse's other skin once the GPU has them), the horse into draws of its own layers beside the rider's.
  *
+ * ```js
+ * const still = createStillCast({ scene, material, gatheringOf: actor => actor.gathering });
+ * still.keep(actor); // no longer drawn by himself while he rests
+ * ```
+ *
  * @level whole
+ * @need a hundred people of a film who sit or stand far off, for one draw
  * @module
  */
 import * as THREE from 'three';

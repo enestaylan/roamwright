@@ -13,9 +13,11 @@
 import * as THREE from 'three';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
-// Create a canvas of the requested width and height. samplePixel(u, v, out) writes RGBA bytes at each pixel centre. A light's texture is
-// made this way, never by a canvas's own gradient: WebKit (an iPhone's engine) dithers a gradient a little in each channel
-// apart, which a night's exposure turns into red and green specks over a lantern's pool or a window's patch of light.
+/**
+ * Create a canvas of the requested width and height. samplePixel(u, v, out) writes RGBA bytes at each pixel centre. A light's texture is
+ * made this way, never by a canvas's own gradient: WebKit (an iPhone's engine) dithers a gradient a little in each channel
+ * apart, which a night's exposure turns into red and green specks over a lantern's pool or a window's patch of light.
+ */
 const pixelCanvas = (width, height, samplePixel) => atOnce(pixelCanvasWork(width, height, samplePixel));
 
 const ROWS_A_STEP = 8;

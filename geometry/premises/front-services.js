@@ -14,6 +14,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { nearestSide } from './level-faces.js';
+import { roofHeight } from './sloped-roof.js';
 import { FOOTING } from './plan-rooms.js';
 
 const BOX = { wide: 1.1, high: 0.56, under: 0.16 }, // metres: the room a cooling box takes under its window
@@ -44,7 +45,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
     chance = mulberry32(seed * 6101 + 5),
     bareSides = bare.map(point => nearestSide(outline, point).side),
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
-    eave = roof.kind === 'pitched' ? roof.eave * 0.85 : 0,
+    eave = ['pitched', 'gabled'].includes(roof.kind) ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
   for (const front of fronts) {
     const { from, to, holes, levels, storeys: own } = front,
@@ -54,6 +55,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
       isLeft = insidePolygon(line, (from[0] + to[0]) / 2 + az * 0.05, (from[1] + to[1]) / 2 - ax * 0.05),
       yaw = isLeft ? Math.atan2(-az, ax) : Math.atan2(az, -ax),
       place = u => [from[0] + ax * u, from[1] + az * u, yaw],
+      topOver = u => (roof.kind === 'sloped' ? Math.min(levels.at(-1), (roofHeight(roof, ...place(u).slice(0, 2)) ?? Infinity) - roof.thick) : levels.at(-1)), // prettier-ignore
       used = [];
     if (length < 3 || isBare(front)) continue;
     if (pipes && !own[0])
@@ -66,7 +68,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
         );
         if (shift === undefined) continue;
         used.push({ u0: u + shift - PIPE, u1: u + shift + PIPE, v0: -Infinity, v1: Infinity });
-        found.pipes.push({ high: levels.at(-1) - base + FOOTING - 0.55, place: place(u + shift) });
+        found.pipes.push({ high: topOver(u + shift) - base + FOOTING - 0.55, place: place(u + shift) });
       }
     for (const hole of holes) {
       if (hole.kind !== 'window' || chance() >= boxes) continue;
@@ -77,7 +79,7 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
       found.boxes.push({ y, place: place(u) });
     }
   }
-  if (roof.kind !== 'pitched') {
+  if (roof.kind === 'flat') {
     const line = storeys.at(-1).outline ?? outline,
       [low, high] = [Math.min, Math.max].map(most => [0, 1].map(axis => most(...line.map(point => point[axis])))),
       taken = building.rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),

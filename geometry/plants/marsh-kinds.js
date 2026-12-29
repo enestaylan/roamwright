@@ -1,7 +1,12 @@
 /**
  * What `geometry/plants/plant-marsh.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
  *
+ * ```js
+ * const kinds = Object.keys(MARSH_PLANTS);
+ * ```
+ *
  * @level whole
+ * @need reeds, rushes, water lilies or a water plant of my own
  * @module
  */
 

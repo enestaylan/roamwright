@@ -3,7 +3,12 @@
  * dome: `createTowns`). Only the squares about the flier are made into faces, as they come near, and let go again behind them:
  * a town of thousands of houses holds next to nothing for it.
  *
+ * ```js
+ * const town = createTownSolid({ box: [] }, { box: geometry });
+ * ```
+ *
  * @level place
+ * @need to fly among the houses of a town without going through them
  * @module
  */
 import { TRS } from '../../geometry/builder/primitives.js';

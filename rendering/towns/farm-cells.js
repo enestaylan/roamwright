@@ -1,7 +1,15 @@
 /**
  * Puts a planned farm into the world: its walls stone by stone, and what the season has left lying in its fields.
  *
+ * ```js
+ * const cover = []; // for a page's `createCellLod`
+ * const sheaf = { near: new THREE.ConeGeometry(0.4, 1.2, 12), far: new THREE.ConeGeometry(0.4, 1.2, 4) };
+ * const lots = new Map([['0,0', { id: 'stook', near: 60, sites: [[4, 7, 0.2, 1, 0xffffff], [9, 7, 1.1, 1, 0xffffff]] }]]);
+ * scatterFarmLots({ lots, shapes: { stook: sheaf }, material, ground: groundAt, parent: scene, cover });
+ * ```
+ *
  * @level place
+ * @need field walls, sheaves and haycocks set out over farmland
  * @module
  */
 

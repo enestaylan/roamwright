@@ -3,7 +3,17 @@
  * and flames, the dust in its air, and the space a visitor enters (where they may walk and fly, its floors and ceilings, its
  * ways in, what bars the way, and the room's light following the hour while it is ticked), handed to the world to register.
  *
+ * ```js
+ * const kit = createRoomKit({ shapes: createUnitShapes(), hash: createHash(5) });
+ * const cell = kit.startRoom('cell', { x: 100, z: -40 });
+ * kit.boards(cell, -2, 2, -2, 2);
+ * kit.wallRun(cell, [-2, -2], [2, -2], 3);
+ * const world = { materials: createRoomMaterials(), register: space => space, warm: async () => {}, updateLight() {} };
+ * const space = await finishRoom(cell, { name: 'A cell', spawn: { x: 0, z: 1, yaw: 0 }, bx: 2, bz: 2, ceiling: () => 3 }, world);
+ * ```
+ *
  * @level place
+ * @need a room that can be walked into: its walls, lamps and light finished and ready
  * @module
  */
 

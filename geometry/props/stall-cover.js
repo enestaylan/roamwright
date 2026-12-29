@@ -1,7 +1,12 @@
 /**
  * A market stall's night cover, by itself: a page lays it over stalls that its workers have built.
  *
+ * ```js
+ * stallCover(kit, mulberry32(3));
+ * ```
+ *
  * @level whole
+ * @need a market stall that is shut for the night under a cloth
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

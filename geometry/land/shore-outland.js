@@ -10,7 +10,15 @@
  *
  * Plain arithmetic, for a worker or a page; the first points are the square's own edge, so the two meshes meet point for point.
  *
+ * ```js
+ * const country = createShoreOutland({
+ *   ...{ centerX: 0, centerZ: 0, size: 400, segments: 20, reach: 2000, sea: 0, noise: createNoise(3), seed: 3 },
+ *   ...{ heightAt: (x, z) => z * 0.05, tint: () => [120, 112, 80] },
+ * });
+ * ```
+ *
  * @level place
+ * @need the coast and country round a harbour or a beach, seen from the air
  * @module
  */
 

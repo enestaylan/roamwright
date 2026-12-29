@@ -2,7 +2,14 @@
  * The height of a surface laid in rows of points, as a mesh is made of them, and of a deck: what a body on heaped earth, a ramp, a bank or a
  * bridge stands on.
  *
+ * ```js
+ * const deck = { x: 0, z: 0, hx: 2, hz: 8, y: 3, c: 1, s: 0 };
+ * const height = deckHeight(deck, 1, 4);
+ * const bank = rowsTop([[[0, 2, 0], [4, 2, 0]], [[0, 0, 6], [4, 0, 6]]], 1, 3);
+ * ```
+ *
  * @level matter
+ * @need how high somebody stands on a bridge, a ramp or a heaped bank
  * @module
  */
 

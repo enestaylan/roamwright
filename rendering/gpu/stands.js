@@ -1,7 +1,12 @@
 /**
  * Whether an object of a scene is there now: what is hidden or taken down is not in anybody's way either.
  *
+ * ```js
+ * const isThere = standsInScene(scene.add(new THREE.Mesh(geometry)).children[0]);
+ * ```
+ *
  * @level matter
+ * @need whether a thing in the scene is to be seen at all, with all it hangs under
  * @module
  */
 

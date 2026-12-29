@@ -2,7 +2,15 @@
  * Pooled additive ribbon trails that follow the outer edge of swinging blades and fade out over
  * a brief lifetime without per-frame allocation.
  *
+ * ```js
+ * const trails = createBladeTrailPool({ scene, duration: 0.22 });
+ * const trail = trails.acquire(); // when a stroke begins
+ * trails.push(trail, new THREE.Vector3(0, 1.2, 0.3), new THREE.Vector3(0.2, 1.9, 0.9)); // each frame of it: the hilt and the point
+ * trails.update(dt);
+ * ```
+ *
  * @level part
+ * @need a streak of light behind a sword as it is swung
  * @module
  */
 

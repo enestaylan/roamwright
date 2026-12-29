@@ -2,7 +2,12 @@
  * How a person's trunk behaves between the great movements: the small shifts of one who sits still, the turn of one who listens, the
  * change from one posture to another.
  *
+ * ```js
+ * const drift = restingPostureDrift(seconds, 0.3, 'seated');
+ * ```
+ *
  * @level part
+ * @need somebody who sits for long and shifts a little, or turns to who speaks
  * @module
  */
 

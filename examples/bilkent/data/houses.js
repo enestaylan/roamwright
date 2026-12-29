@@ -368,7 +368,14 @@ export const HOUSES = [
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-311,364.1 -282.3,367.3 -283.6,379 -312.3,375.8' },
   { name: 'Cyberplaza C Blok', storeys: [4.2, 3.6, 3.6], colour: 0xcfc6b4, line: '-407,-100.6 -289.7,-104.7 -290.7,-133.1 -408,-129.1' },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-342.4,-220.6 -321.4,-221.7 -320.2,-198.4 -341.2,-197.3' },
-  { name: 'Meteksan', storeys: [5, 4.4], colour: 0xb9bcbc, look: 'works', line: '-315.9,-292.8 -250,-296.3 -246.8,-233.9 -312.6,-230.4' },
+  {
+    name: 'Meteksan',
+    called: 'Meteksan East',
+    storeys: [5, 4.4],
+    colour: 0xb9bcbc,
+    look: 'works',
+    line: '-315.9,-292.8 -250,-296.3 -246.8,-233.9 -312.6,-230.4',
+  },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-327.2,-320.2 -357.9,-319.1 -358.6,-337.7 -327.9,-338.8' },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-269.9,315.9 -218.8,315.7 -218.9,288.4 -270,288.5' },
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-379.7,239.8 -356.3,234.7 -346.1,281.2 -369.6,286.3' },
@@ -379,6 +386,7 @@ export const HOUSES = [
   { storeys: [4.4, 3.8], colour: 0xb9bcbc, look: 'works', line: '-271,297.1 -271,317.7 -291.5,317.7 -291.6,297.2' },
   {
     name: 'Meteksan',
+    called: 'Meteksan West',
     storeys: [4.4, 3.8],
     colour: 0xb9bcbc,
     look: 'works',
@@ -416,6 +424,7 @@ export const HOUSES = [
   },
   {
     name: 'Meteksan',
+    called: 'Meteksan South',
     storeys: [5, 4.4],
     colour: 0xb9bcbc,
     look: 'works',
@@ -435,8 +444,15 @@ export const HOUSES = [
     look: 'flats',
     line: '145.5,-468.8 145.6,-470.7 144.4,-470.8 144.4,-472.7 145.6,-472.7 145.8,-476.8 149.5,-476.7 149.5,-477.7 156.3,-477.5 156.1,-472.1 158,-472 157.9,-469.4 160.1,-469.3 159.9,-464 157.7,-464 157.6,-461 151.5,-461.2 151.6,-462.5 145.3,-462.7 145.4,-465.7',
   },
-  { storeys: [3.6], colour: 0xb4bdb4, look: 'works', line: '263.8,-440.8 276.5,-440.8 276.5,-412.1 263.9,-412' },
-  { storeys: [3], colour: 0xcfc6b4, line: '269.1,-407.2 269.2,-400.1 269.3,-395.5 276.8,-395.7 276.6,-407.3' },
+  {
+    onSlope: 'glasshouse',
+    name: 'Sera',
+    storeys: [3.6],
+    colour: 0xb4bdb4,
+    look: 'works',
+    line: '263.8,-440.8 276.5,-440.8 276.5,-412.1 263.9,-412',
+  },
+  { onSlope: 'hut', storeys: [3], colour: 0xcfc6b4, line: '269.1,-407.2 269.2,-400.1 269.3,-395.5 276.8,-395.7 276.6,-407.3' },
   {
     name: '2. Lojman',
     storeys: [3.2, 3, 3],
@@ -446,11 +462,14 @@ export const HOUSES = [
     line: '194.1,-465.4 193.7,-441.9 176.8,-442.1 176.9,-448.9 163.8,-449.1 164.1,-465.9',
   },
   {
+    onSlope: 'redHut',
     storeys: [3.2],
     colour: 0xcfc6b4,
     line: '269.1,-412 269.1,-407.2 269.2,-400.1 260.7,-399.9 260.6,-409.5 262.9,-409.6 262.8,-411.9 263.9,-412',
   },
   {
+    onSlope: 'kindergarten',
+    name: 'Anaokulu',
     storeys: [4.2, 3.6],
     colour: 0xcfc6b4,
     line: '267.4,-479.3 265.8,-479.3 266.1,-466.1 252.2,-465.8 251.2,-509 265.1,-509.3 265.5,-493.8 267,-493.8',
@@ -475,5 +494,24 @@ export const HOUSES = [
     storeys: [4.6],
     colour: 0xcfc6b4,
     line: '-229.9,-231.8 -225.8,-232.1 -216.4,-193.9 -232.2,-189.3 -230.4,-203.2 -231.9,-203.2 -233.4,-203.2 -234.7,-211.2 -233,-211.4 -231.3,-211.5',
+  },
+  // the plans of these are made in lojmans/school.js
+  {
+    ofSchool: 'school',
+    name: 'Müzik ve Bale Okulu',
+    line: '191.6,-751.4 199,-751.2 198,-716.9 185,-717.3 185.6,-735.1 178,-735.4 178.4,-748 185.9,-747.7 186.1,-751.6',
+  },
+  {
+    ofSchool: 'saygun',
+    name: 'Ahmed Adnan Saygun Araştırma Merkezi',
+    line: '212.8,-762.2 195.4,-762.7 195.3,-760 191.8,-760.1 191.6,-751.4 212.4,-750.7',
+  },
+  { ofSchool: 'hut', line: '249,-804 256,-804 256,-814 249,-814' },
+  {
+    file: 'coffee-house', // two kilometres north, by the traffic lights
+    name: 'Starbucks',
+    storeys: [3.2],
+    colour: 0xefebe1,
+    line: '1039,-1581.7 1033.6,-1579.4 1031.4,-1573.9 1034,-1568.6 1039.3,-1566.5 1045.7,-1570.9 1049.5,-1569.2 1050.5,-1573 1048.9,-1575.4 1044.4,-1579.4',
   },
 ];

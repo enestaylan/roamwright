@@ -2,7 +2,12 @@
  * Generic fallen-masonry rubble heaps and scree scatters for ruined walls, collapsed buildings and rocky slopes.
  * Pure geometry assembly into a `GB` builder; worker-safe.
  *
+ * ```js
+ * buildRubbleHeap(into, mulberry32(7), { x: 2, z: -3, radius: 4, count: 16, ground: groundAt });
+ * ```
+ *
  * @level part
+ * @need a heap of fallen masonry, or rubble strewn about a ruin
  * @module
  */
 

@@ -2,11 +2,13 @@
  * Streets that climb in steps, laid over the land: the paving of their treads and the stones at their edges, two draws a street, and how high one stands there.
  *
  * ```js
- * const land = createWorldLand({ parent, heightAt: (x, z) => z * 0.12, roads: [{ line: [[0, 0], [0, 60]], width: 4, surface: 'fieldstones', riser: 0.15 }] });
- * land.groundAt(0, 30); // the height of the tread there
+ * const earth = createStreetSurfaces().earth;
+ * const streets = [{ line: [[-20, 0], [20, 0]], width: 4, riser: 0.16, surface: earth }];
+ * const heightAt = laySteppedStreets({ streets, parent: scene, ground: (x, z) => 0.1 * x, size: 100, stone: new THREE.Color(0x958b7a) });
  * ```
  *
  * @level place
+ * @need a street that climbs a hill in steps
  * @module
  */
 import * as THREE from 'three';

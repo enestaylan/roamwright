@@ -1,7 +1,12 @@
 /**
  * What a person's arms and legs share: how thick a limb is for a build, and the rings a limb is lofted through.
  *
+ * ```js
+ * const arm = armGirth(1, 0); // against a middling man's
+ * ```
+ *
  * @level part
+ * @need how thick an arm or a leg of a given build is, to fit a sleeve or a ring on it
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

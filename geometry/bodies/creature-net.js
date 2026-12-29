@@ -7,7 +7,14 @@
  * whole of the body and the air round it: a body all in one piece is found whole from the first cell of it. Each of these is a generator that
  * yields every fraction of a millisecond (runtime/frames/in-steps.js).
  *
+ * ```js
+ * const ball = { at: (x, y, z) => Math.hypot(x, y, z) - 1 };
+ * const line = latticeLines(-1.2, 1.2, () => 0.2);
+ * const { position, index } = atOnce(creatureNet(ball, { x: line, y: line, z: line }));
+ * ```
+ *
  * @level matter
+ * @need triangles over a shape I only know as a distance, finer in some places than in others
  * @module
  */
 

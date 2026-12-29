@@ -1,7 +1,13 @@
 /**
  * A horse's coat (animal-horse-body.js builds the horse): its colours from the body's colour, and the skin's colour at each point.
  *
+ * ```js
+ * const [bay] = [horseCoats(0x6a4630)],
+ *   colours = coatPalette([bay, horseCoats(0x2a2523)], 4, () => new THREE.Color()); // eight, no two of them marked alike
+ * ```
+ *
  * @level part
+ * @need horses of a herd or a troop in the bays, greys and blacks horses go in
  * @module
  */
 

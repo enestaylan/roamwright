@@ -2,7 +2,14 @@
  * Shared centreline for a trench and the drift at its foot. Distances follow the
  * graded bed, before laying down loose stones and sills.
  *
+ * ```js
+ * const half = 1.3;
+ * const lowered = createTrench({ stations: [{ x: 0, z: 0, floor: 0, tilt: 0.08, half }, { x: 0, z: 10, floor: -1.2, tilt: 0.08, half }], sills: [] });
+ * const height = lowered(0.4, 6, 0, {}); // of ground that lay at 0
+ * ```
+ *
  * @level part
+ * @need the ground opened where a trench runs down into it
  * @module
  */
 import { createCentripetalProfile } from '../../math/plane/curve.js';

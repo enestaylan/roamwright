@@ -1,7 +1,13 @@
 /**
  * Tiles for woven cloth, worked out in code: the weave itself, the long folds of a hanging garment, and the crumple of worn cloth.
  *
+ * ```js
+ * const { weave, folds } = createClothTextures({ seed: 3 });
+ * const pixels = fillPixels({ size: 64, make: weave });
+ * ```
+ *
  * @level matter
+ * @need woven cloth with threads, folds and creases, with no image file
  * @module
  */
 

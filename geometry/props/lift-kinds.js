@@ -11,7 +11,11 @@ const LAMP = 0xffa63d;
 
 const PLATE = 0.42; // metres: the plate with its buttons hangs beside the frame, and as much is kept free at the other side
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of lifts as one sees them from a floor, with the plate one calls them by and the number over the door, by name, as `buildThing`
+ * takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const LIFTS = {
   liftDoor: {
     title: 'Lift door with its button',

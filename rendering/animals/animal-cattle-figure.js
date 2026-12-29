@@ -1,7 +1,13 @@
 /**
  * Cattle, sheep and camels as figures that stand near the visitor: skinned meshes on a skeleton that a gait or a pose can move.
  *
+ * ```js
+ * const ox = buildCattleFigure({ build: 'ox' }, { material, skins: atOnce(cattleSkinsWork('ox', [1, 0])) });
+ * scene.add(ox.group);
+ * ```
+ *
  * @level part
+ * @need an ox, a sheep or a camel near the visitor that walks and grazes
  * @module
  */
 

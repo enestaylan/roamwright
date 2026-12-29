@@ -4,7 +4,7 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { roundTheatre } from 'roamwright/geometry/towns/round-theatre.js';
+ * import { roundTheatre } from 'roamwright/geometry/premises/round-theatre.js';
  *
  * const theatre = roundTheatre({ radius: 6, banks: [{ rows: 8, deep: 0.8, high: 0.4 }], stairs: [-0.6, 0.6] }), // a small Greek one
  *   faces = new CityFaces();
@@ -23,7 +23,7 @@ import { polygonArea } from '../../math/plane/polygon.js';
 import { SURFACE, wallFrame } from '../builder/city-surface.js';
 import { layTube } from '../builder/city-tube.js';
 import { C } from '../builder/primitives.js';
-import { WORN, buildBlock } from '../premises/level-faces.js';
+import { WORN, buildBlock } from './level-faces.js';
 
 /** What a theatre is that does not say; metres. */
 export const ROUND_THEATRE = Object.freeze({
@@ -398,7 +398,8 @@ export function roundTheatre(options = {}) {
     for (const {
       at: angle,
       rows: [low, high],
-    } of stairs) // prettier-ignore
+    } of stairs)
+      // prettier-ignore
       for (const { inner, outer: end, y: level, bank, number } of rows.slice(low, high + 1)) {
         if (number >= rails.rows || (bank === 0 && banks.length > 1 && number > 3)) continue;
         const [ox, oz] = placeAt(angle, 1),

@@ -2,7 +2,12 @@
  * What the near meshes' draws cost in WebGL calls (submissions, program binds, uniform uploads), and same-content trials that change
  * only that per-draw work, for the self-measuring probe (`perf-probe.js`).
  *
+ * ```js
+ * const meterOf = meshes => createDrawWorkMeter({ renderer, meshes, getFrame: () => 1 }); // `capture` it, then read what they cost
+ * ```
+ *
  * @level page
+ * @need how many calls the things near the camera cost
  * @module
  */
 

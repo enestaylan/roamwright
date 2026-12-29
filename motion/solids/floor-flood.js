@@ -1,7 +1,12 @@
 /**
  * How much of a floor a walker comes to, by their own steps.
  *
+ * ```js
+ * const reached = floodFloor((at, x, z) => 1.6, { x: 0, y: 1.6, z: 0 }, { cx: 0, cz: 0, bx: 4, bz: 3 }, { cell: 0.5 });
+ * ```
+ *
  * @level matter
+ * @need which parts of a floor somebody can get to on foot
  * @module
  */
 

@@ -1,7 +1,14 @@
 /**
  * The dark drawn over the page while the visitor is moved: faded in and out, or cut to at once.
  *
+ * ```js
+ * const element = document.createElement('div'); // dark and as large as the page
+ * const curtain = createCurtain({ element: () => element });
+ * curtain.cutToBlack();
+ * ```
+ *
  * @level world
+ * @need to fade the page to black, move the visitor and fade in again
  * @module
  */
 

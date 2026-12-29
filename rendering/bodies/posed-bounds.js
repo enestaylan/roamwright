@@ -6,7 +6,12 @@
  * fitted round every bone where it stands now, padded by its reach. A skinned vertex is a weighted mean of where its bones would put
  * it, and each of those lies within its bone's reach of the bone, so the sphere holds every vertex of the pose.
  *
+ * ```js
+ * fitPosedBounds(actor.hi); // each frame, after its pose
+ * ```
+ *
  * @level part
+ * @need a figure that does not vanish at the picture's edge as it stretches out
  * @module
  */
 

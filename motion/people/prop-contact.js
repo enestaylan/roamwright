@@ -2,7 +2,15 @@
  * Contact-transition IK for scene props: guides one or two actors' hands to a shared handoff
  * point, a tabletop slide elevation, or a world resting point before transferring grip ownership.
  *
+ * ```js
+ * const jug = { hand: null, left: false, grip: 0.03, s: 1, obj: new THREE.Object3D() };
+ * const hands = { inHand() {}, closeHand() {}, openHand() {}, reachArm() {}, groundAt };
+ * const contact = createPropContact(jug, 1.2, { to: actor, at: new THREE.Vector3(0.3, 0.8, 0.4) }, hands); // taken from a table
+ * contact.advance(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need a thing set down on a table or taken from another's hand
  * @module
  */
 
