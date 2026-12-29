@@ -45,6 +45,14 @@ export const spots = {
   'statue-man': { place: 'statue-man', x: -33.4, z: 25, yaw: 2.5, free: 2.1 },
 };
 
+// what is told of a house that is not walked into
+const TOLD = {
+  Anaokulu:
+    'The kindergarten under the staff’s quarter: a long house with a red roof, its yard with slides and huts beside the glasshouse.',
+  Sera: 'The glasshouse under the slope: white bars, propped vents and roses along its foot.',
+  'Müzik ve Bale Okulu': 'The school of music and ballet, among the houses of the staff.',
+};
+
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;
 
@@ -61,6 +69,7 @@ const buildings = [...HOUSES, ...PLAIN]
       kind: 'landmark',
       reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
       ...(AROUND.are.test(name) && { far: AROUND.far }),
+      ...(TOLD[name] && { desc: TOLD[name] }),
       ...BUILDINGS[file]?.place,
     };
   });
@@ -88,6 +97,14 @@ export const places = [
   { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
   { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
   {
+    name: 'Merkez Lojmanlar',
+    x: 122,
+    z: -760,
+    reach: 60,
+    kind: 'district',
+    desc: 'The staff’s quarter: houses of three and four storeys under red roofs, deep in their wood on the hill north of the campus.',
+  },
+  {
     name: 'Merkez Lojmanlar Çocuk Parkı',
     x: 60,
     z: -709,
@@ -102,7 +119,7 @@ export const places = [
     z: -570,
     reach: 45,
     kind: 'district',
-    desc: 'The great car park under the slope. It fills on the evenings of the Odeon.',
+    desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
   },
   ...buildings,
 ];
