@@ -170,18 +170,18 @@ export function createPrismField(prisms) {
     },
     distance(x, y, z) {
       const own = [Math.floor((x - x0) / SQUARE), Math.floor((z - z0) / SQUARE)],
-        i0 = Math.max(0, Math.floor((x - REACH - x0) / SQUARE)),
-        i1 = Math.min(across - 1, Math.floor((x + REACH - x0) / SQUARE)),
-        k0 = Math.max(0, Math.floor((z - REACH - z0) / SQUARE)),
-        k1 = Math.min(down - 1, Math.floor((z + REACH - z0) / SQUARE)),
-        isWithin = own[0] >= i0 && own[0] <= i1 && own[1] >= k0 && own[1] <= k1;
+        left = Math.max(0, Math.floor((x - REACH - x0) / SQUARE)),
+        right = Math.min(across - 1, Math.floor((x + REACH - x0) / SQUARE)),
+        front = Math.max(0, Math.floor((z - REACH - z0) / SQUARE)),
+        rear = Math.min(down - 1, Math.floor((z + REACH - z0) / SQUARE)),
+        isWithin = own[0] >= left && own[0] <= right && own[1] >= front && own[1] <= rear;
       // where one is first: what is near leaves little to look for in the squares round it
       let best = isWithin ? nearestOf(squares[own[1] * across + own[0]], x, y, z, REACH) : REACH;
-      for (let k = k0; k <= k1; k++) {
+      for (let k = front; k <= rear; k++) {
         const down0 = z0 + k * SQUARE,
           farDown = Math.max(down0 - z, z - down0 - SQUARE, 0);
         if (farDown >= best) continue;
-        for (let i = i0; i <= i1; i++) {
+        for (let i = left; i <= right; i++) {
           const across0 = x0 + i * SQUARE;
           if (isWithin && i === own[0] && k === own[1]) continue;
           if (Math.max(across0 - x, x - across0 - SQUARE) >= best) continue;
