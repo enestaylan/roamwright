@@ -44,6 +44,7 @@ import { campusGround, crossings, doorsOfCampus } from './ground.js';
 import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
+import { openGround } from './planting-places.js';
 import { campusLife } from './life/people.js';
 import { BAYS, BY_ROADS, avenue, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
 import { founder } from './statue.js';
@@ -68,7 +69,6 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
-const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
@@ -103,14 +103,13 @@ function build(world) {
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
-    isOpen = (x, z) => isOutside(x, z) && !isHard.has(land.surfaceAt(x, z)),
-    furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: isOpen }),
+    furnished = furniture({ standing: ROUNDED, crossings: crossings(), isFree: openGround(land) }),
     kept = [
       ...[...furnished, ...ROUNDED].map(({ x, z }) => ({ x, z, r: 2 })),
       ...crossings().map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
-    trees = plantCampus(world, isOpen, kept);
+    trees = plantCampus(world, kept, kit.outside);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))

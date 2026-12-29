@@ -11,7 +11,7 @@ import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
-import { treePlaces } from '../planting.js';
+import { treePlaces } from '../planting-places.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';

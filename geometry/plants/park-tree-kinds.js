@@ -1,6 +1,6 @@
 /**
- * The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, and two bushes, spreading juniper and privet, each with its own
- * habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
+ * The trees of a park, a campus or a garden by name: plane, linden, maple, crimson maple, ash, birch, white poplar, purple plum, blue spruce, black pine and cedar, maple and ash as they
+ * grow in a close row (`rowMaple`, `rowAsh`), and two bushes, spreading juniper and privet, each with its own habit, bark and green. They are told as the trees of a street are, so that the same work grows them on a page or on its workers (`growStreetTrees`, `orderStreetTrees`).
  *
  * ```js
  * import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
@@ -66,6 +66,20 @@ const PLANE = likeA(STREET_PLANE, {
     wood: { bark: BARKS.furrowed, colour: 0x7a7264, girth: 0.15 },
     leaf: { tile: 'feather', card: 0.62, shade: 0.55, hang: 0.18, greens: [0x6b8140, 0x788d49, 0x5c7239, 0x849653, 0x708645] },
     far: { tile: 'featherBough', card: 1.3 },
+  }),
+  // the same two as they grow in a close row or on a street of trees, drawn up by their neighbours' shade: a clean slender stem, and a crown that begins over a walker's head and arches out
+  ROW_MAPLE = likeA(MAPLE, {
+    bole: { height: 7.6, clear: 3.6, lean: 0.3, wander: 0.1 },
+    crown: { foot: 4, top: 12.6, reach: 3.8, lobes: 25, size: [0.95, 1.55], profile: [0.8, 1.08, 1, 0.74, 0.24], light: 2500 },
+    shoots: { most: 3200 },
+    wood: { girth: 0.145, colour: 0x5d564e },
+    leaf: { card: 0.52 },
+  }),
+  ROW_ASH = likeA(ASH, {
+    bole: { height: 8.4, clear: 3.7, lean: 0.4 },
+    crown: { foot: 4.2, top: 13.2, reach: 3.5, lobes: 22, size: [0.95, 1.5], light: 2200 },
+    shoots: { most: 3200 },
+    wood: { girth: 0.155, colour: 0x625b50 },
   }),
   POPLAR = likeA(STREET_PLANE, {
     bole: { height: 13.5, clear: 1.8, lean: 0.3, wander: 0.07 },
@@ -140,6 +154,8 @@ export const PARK_TREES = Object.freeze({
   maple: { species: MAPLE, forms: [{}, form(MAPLE, { height: 4.4 }, { foot: 2, top: 7.2, reach: 2.1, lobes: 15, light: 1700 })] },
   crimson: { species: CRIMSON, forms: [form(MAPLE, { height: 4.4 }, { foot: 2, top: 7.2, reach: 2.6, lobes: 19 })] },
   ash: { species: ASH, forms: [{}, form(ASH, { height: 5 }, { foot: 2.4, top: 8, reach: 2, lobes: 12, light: 1400 })] },
+  rowMaple: { species: ROW_MAPLE, forms: [{}] },
+  rowAsh: { species: ROW_ASH, forms: [{}] },
   birch: { species: WHITE_BIRCH, forms: [{}] },
   poplar: { species: POPLAR, forms: [{}] },
   plum: { species: PLUM, forms: [{}, form(PLUM, { height: 2 }, { foot: 1.1, top: 4.6, reach: 1.9, lobes: 14 })] },

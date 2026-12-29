@@ -714,7 +714,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 
@@ -815,7 +815,7 @@ const groundAt = (x, z) => 30 * fbm(x / 100, z / 100, 4, 7);
 const grainAt = (u, v) => tfbm(u, v, 8, 3, 11);
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+**Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [galata-ground/ground.js](../../examples/galata-ground/ground.js).
 
 ## How a vehicle lies on its way, on slopes and round bends
 
@@ -1389,7 +1389,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The faces of one building out of a kit that holds a whole street
 
@@ -1740,7 +1740,7 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
@@ -1754,7 +1754,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Whether the page is on a phone, asked once
 

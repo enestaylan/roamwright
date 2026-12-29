@@ -10,6 +10,7 @@ import { plantModels } from '../../geometry/plants/plant-models.js';
 import { standPlants } from './plant-stand.js';
 
 const ANOTHER = 101, // what parts the seeds of two plants of one kind
+  FLAT = 8, // numbers of a plant in one array of them all
   TOWN_NEAR = 14; // metres: a garden is walked in close; from over its wall its far plants do
 
 /**
@@ -24,7 +25,7 @@ const ANOTHER = 101, // what parts the seeds of two plants of one kind
  *   - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it;
  *   - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of
  *     `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear
- *     colour, with `standPlants`'s options and `foot`, how far their roots are set into the
+ *     colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the
  *     ground, metres; returns the one batch of them all, or null;
  *   - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group.
  */
@@ -43,13 +44,17 @@ export function createPlantBeds({ material, casts = null, seed = 5 }) {
   const modelsOf = names => names.map((name, k) => modelOf(name, names.slice(0, k).filter(one => one === name).length));
 
   function bedOf({ names, rows }, foot) {
-    const matrices = new Float32Array(rows.length * 16),
-      colours = new Float32Array(rows.length * 3);
-    rows.forEach(([x, y, z, size, turn, shade = 1], i) => {
+    const isFlat = ArrayBuffer.isView(rows),
+      count = isFlat ? rows.length / FLAT : rows.length,
+      matrices = new Float32Array(count * 16),
+      colours = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const [x, y, z, size, turn, shade = 1, ...others] = isFlat ? rows.subarray(i * FLAT, (i + 1) * FLAT) : rows[i];
       matrix.compose(place.set(x, y - foot, z), turned.setFromAxisAngle(up, turn), scale.setScalar(size)).toArray(matrices, i * 16);
-      if (typeof shade === 'number') colours.fill(shade, i * 3, i * 3 + 3);
+      if (isFlat) colours.set([shade, ...others], i * 3);
+      else if (typeof shade === 'number') colours.fill(shade, i * 3, i * 3 + 3);
       else colours.set(shade, i * 3);
-    });
+    }
     return { matrices, colours, models: modelsOf(names) };
   }
   const standRows = (group, beds, { foot = 0.02, ...options } = {}) =>

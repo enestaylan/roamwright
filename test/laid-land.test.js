@@ -99,6 +99,18 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
 });
 
+test('a job of the world itself asks the land its worker has laid, once', async () => {
+  let laid = 0;
+  const jobs = landJobs(
+    () => (laid++, { size: 64, heightAt: x => x * 0.1 }),
+    land => ({ 'how high': ({ x, z }) => land().heightAt(x, z) }),
+  );
+  assert.ok(Math.abs(jobs['how high']({ x: 10, z: 0 }) - 1) < 0.01);
+  jobs['how high']({ x: 4, z: 2 });
+  await beginLandTiles({ run: async (job, input) => jobs[job](input) }, 1).first[0].tiles;
+  assert.equal(laid, 1);
+});
+
 test('grass is worn where feet have trodden it, and blades grow on grass alone', async () => {
   const lawn = [[-20, -20], [-20, 20], [20, 20], [20, -20]], // prettier-ignore
     cover = createNaturalCover({ country: 'lawn', ways: [{ line: [[-20, 0], [20, 0]], width: 2 }] }), // prettier-ignore

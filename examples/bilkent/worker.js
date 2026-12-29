@@ -1,5 +1,5 @@
 /**
- * What the workers of the campus do besides a world's usual: they build its ground, grow its trees, cast its founder, dress its people, read who is in its houses, and make its cats, its dogs and its
+ * What the workers of the campus do besides a world's usual: they build its ground, set out what grows on it, grow its trees, cast its founder, dress its people, read who is in its houses, and make its cats, its dogs and its
  * buses.
  * @module
  */
@@ -20,6 +20,7 @@ import { BUILDINGS, plans } from './buildings.js';
 import * as graduate from './graduate.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
+import { plantedPlaces } from './planting-places.js';
 import { founder } from './statue.js';
 
 attachWorker({
@@ -31,7 +32,10 @@ attachWorker({
       ...vehicleJobs(),
       ...streetTreeJobs({ bake: bakeTreeImpostorRow }),
       ...closedJobs(() => closedPlans(Object.keys(BUILDINGS))),
-      ...landJobs(() => campusGround(plans)),
+      ...landJobs(
+        () => campusGround(plans),
+        land => ({ 'campus planting': told => plantedPlaces(land(), told) }),
+      ),
       ...statueJobs({ founder }),
       ...personJobs({ graduate }),
     },

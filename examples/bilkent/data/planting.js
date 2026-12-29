@@ -16,6 +16,8 @@ export const KINDS = {
   privet: { park: 'privet' },
   ash: { park: 'ash' },
   maple: { park: 'maple' },
+  rowMaple: { park: 'rowMaple' }, // those of the main walk
+  rowAsh: { park: 'rowAsh' },
   crimson: { park: 'crimson' },
   lime: { park: 'linden' },
   plane: { park: 'plane' },
@@ -34,12 +36,15 @@ export const BUSHES = { juniper: 1.6, privet: 0.9 };
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
   privet: { plant: 'clipped', size: 0.95, tones: [[0.075, 0.13, 0.04], [0.085, 0.14, 0.045], [0.07, 0.12, 0.042]] }, // prettier-ignore
+  tallHedge: { plant: 'clipped', size: 1.35, tones: [[0.1, 0.155, 0.045], [0.115, 0.17, 0.05], [0.09, 0.14, 0.045]] }, // prettier-ignore
   barberry: { plant: 'bush', size: 1.15, tones: [[0.19, 0.045, 0.05], [0.16, 0.05, 0.045]] }, // prettier-ignore
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
   lilac: { plant: 'thicket', size: 1.45 },
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },
+  ivyBank: { plant: 'ivyBank', size: 1.05, room: 0.35 },
+  ivy: { plant: 'ivyMat', size: 1.05, room: 0.5 },
   bramble: { plant: 'bramble', size: 0.9 },
   oleaster: { plant: 'saltbush', size: 1.5 },
   broom: { plant: 'broom', size: 1.05 },
@@ -217,20 +222,65 @@ export const STANDS = [
     apart: 5.6,
     size: [0.7, 1.05],
   },
-  {
-    beds: ['-17,236', '-15,173', '-23,301'],
-    kinds: ['maple', 'lime', 'maple', 'ash', 'blueSpruce', 'birch'],
-    apart: 6.6,
-    size: [0.75, 1.05],
-  },
   { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'lime', 'plane', 'ash'], apart: 7.8, size: [0.75, 1.05] },
-  // the junipers that lie over the rims of the beds, and the bushes along the promenade
+  // the junipers that lie over the rims of the beds, and the bushes before T
   { beds: ['-58,-21', '-10,-50', '21,-41'], kinds: ['juniper'], apart: 2.3, size: [0.8, 1.2] },
-  { beds: ['-17,236', '-15,173', '-23,301', '11,154'], kinds: ['privet', 'privet', 'juniper'], apart: 3.6, size: [0.8, 1.15] },
+  { beds: ['11,154'], kinds: ['privet', 'privet', 'juniper'], apart: 3.6, size: [0.8, 1.15] },
 ];
 
-/** Single trees, `x,z` each: four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
+const ROW = { every: 4.7, back: 0.3, loose: 0.1, needs: 3.4 }, // of tall trees hard by the walk, whose heads meet over it
+  IN_PITS = { kinds: ['rowMaple', 'rowAsh', 'plane'], every: 5, back: 1.7, side: 1, loose: 0.03, size: [0.85, 1.05], needs: 3.4 }, // where the paving goes on behind them
+  BEHIND = { every: 5.2, back: 4.7, loose: 0.25, needs: 3.2 };
+
+/**
+ * The main walk from the arts faculties down to the fountain, a green tunnel: slender maples and ashes every four to six metres on both sides whose heads meet over it, a second and a third
+ * row of other kinds behind. Below, by stretches: a bank of ivy and privet on the east that hangs over the walk, then a lawn with a tall clipped hedge at its back; ivy under the western
+ * trees; junipers at the stairs. Right (1) is its western side. `seek`, because its paving is wider than the way of the map, by another measure at every place; a row in `pits` stands in the paving itself.
+ */
+export const MAIN_WALK = [
+  {
+    line: '-23.6,155 -25,168 -25.1,184.9 -25.7,198.3',
+    pits: [IN_PITS],
+    trees: [
+      { ...ROW, kinds: ['rowMaple', 'rowAsh', 'rowMaple', 'plane'], back: 0.8, seek: 7, side: -1, size: [0.85, 1.05] },
+      { ...BEHIND, kinds: ['ash', 'maple', 'cedar', 'lime'], back: 6.2, seek: 7, side: -1, size: [0.85, 1.15] },
+      { ...ROW, kinds: ['rowAsh', 'rowMaple', 'cedar'], seek: 8, side: 1, size: [0.8, 1] },
+    ],
+    low: [
+      { kinds: ['ivyBank'], every: 1.45, back: 0.1, deep: 2.6, apart: 1.3, seek: 7, side: -1, loose: 0.12, needs: 0.9, size: [0.9, 1.15] },
+      { kinds: ['ivy', 'ivyBank', 'ivy'], run: 9, every: 1.6, back: 0, deep: 1.6, apart: 1.5, seek: 8, side: 1, loose: 0.2, needs: 1, size: [0.7, 1] },
+      { kinds: ['lowJuniper', 'lilac', 'thicket'], every: 2, run: 8, back: 4.6, deep: 4, seek: 8, loose: 0.8, needs: 1, chance: 0.5, size: [0.7, 1.15] },
+    ],
+  },
+  {
+    line: '-25.9,203 -26.4,214 -27.2,233.2 -28.2,259.8 -28.4,266',
+    pits: [IN_PITS],
+    trees: [
+      { ...ROW, kinds: ['rowMaple', 'rowMaple', 'rowAsh'], back: 0.7, seek: 7, side: -1, size: [0.85, 1.05] },
+      { ...ROW, kinds: ['rowAsh', 'plane', 'rowMaple', 'silverPoplar'], seek: 13, side: 1, size: [0.9, 1.08] },
+      { ...BEHIND, kinds: ['rowAsh', 'maple', 'birch', 'lime'], back: 5.6, seek: 7, side: -1, size: [0.75, 1] },
+      { ...BEHIND, kinds: ['birch', 'ash', 'birch', 'maple', 'cedar'], deep: 5, seek: 13, side: 1, loose: 0.4, size: [0.85, 1.15] },
+    ],
+    low: [
+      { kinds: ['privet'], every: 2.7, back: 4.3, seek: 7, side: -1, loose: 0.01, needs: 1.1, isHedge: true, size: [0.95, 1.08] },
+      { kinds: ['ivy', 'ivy', 'ivyBank', 'ivy'], run: 7, every: 1.6, back: 0, deep: 3.2, apart: 1.5, seek: 13, side: 1, loose: 0.25, needs: 1, size: [0.7, 1.05], chance: 0.92 },
+      { kinds: ['lowJuniper', 'lilac', 'thicket', 'ball'], every: 2, run: 8, back: 4.4, deep: 6, seek: 13, side: 1, loose: 0.8, needs: 1, chance: 0.5, size: [0.7, 1.15] },
+      { kinds: ['lilac', 'thicket', 'lowJuniper'], every: 2.1, run: 9, back: 6, deep: 3, seek: 7, side: -1, loose: 0.7, needs: 1, chance: 0.6, size: [0.8, 1.15] },
+    ],
+  },
+  {
+    line: '-28.8,281 -29.4,322',
+    trees: [
+      { ...ROW, kinds: ['rowMaple'], back: 0.9, seek: 7, side: -1, size: [0.8, 1] },
+      { ...BEHIND, kinds: ['rowMaple', 'ash', 'birch'], back: 5, seek: 7, side: -1, size: [0.7, 0.95] },
+    ],
+    low: [{ kinds: ['ivyBank', 'lilac', 'thicket'], every: 1.7, run: 10, back: 3.6, deep: 1.4, apart: 1.4, seek: 7, side: -1, loose: 0.3, needs: 0.9, chance: 0.85, size: [0.75, 1.05] }],
+  },
+]; // prettier-ignore
+
+/** Single trees, `x,z` each: the junipers beside the long stair of the main walk, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
 export const SINGLES = {
+  juniper: ['-19.2,225 -18.9,229.5 -19,234', 1.15],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
   silverPoplar: ['88,-96 96,-98 101,-108 80,-90', 0.8],
