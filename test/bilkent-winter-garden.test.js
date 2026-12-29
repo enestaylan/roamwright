@@ -10,7 +10,8 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { glowsOutside } from '../geometry/premises/glows-outside.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
-import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { peopleIndoors, placesOf } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
@@ -60,11 +61,23 @@ test('from between the parasols through both moving leaves, up to the café and 
 
 test('the garden and café share a lunchtime route to the terrace, with a place on each fitted chair', () => {
   const { rows, most } = HOUSES_WITH_PEOPLE.find(house => house.name === 'b'),
-    parts = peopleIndoors(readBuilding(plan), rows, { seed: 7 }),
+    building = readBuilding(plan),
+    parts = peopleIndoors(building, rows, { seed: 7 }),
     door = doorsOut(plan).find(({ y }) => y < plan.y),
     atGarden = parts.find(part => part.doors.some(({ x, z }) => Math.hypot(x - door.x, z - door.z) < 0.4));
   assert.ok(atGarden);
-  assert.equal(atGarden.stays.flatMap(({ spots }) => spots).length, 7 + 18);
+  // The law library shares this route too. Count the fitted seats on each side of the pastry hall door separately.
+  const put = placesOf(plan),
+    seats = atGarden.stays.flatMap(({ spots }) => spots);
+  for (const [name, count] of [
+    ['winterGarden', 7],
+    ['lowerCafe', 18],
+    ['lawBooks', 30],
+  ]) {
+    const room = building.rooms.find(room => room.name === name),
+      polygons = room.parts.map(part => part.map(([x, z]) => put(x, z)));
+    assert.equal(seats.filter(({ x, z }) => polygons.some(polygon => insidePolygon(polygon, x, z))).length, count, name);
+  }
   assert.ok(parts.reduce((sum, part) => sum + part.count, 0) <= most);
   assert.ok(createPlacePeople({ ...atGarden, hour: 12.5 }).told().staying > 0);
 });

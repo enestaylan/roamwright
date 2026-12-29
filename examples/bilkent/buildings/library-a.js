@@ -170,7 +170,8 @@ const drum = i => ({
   cut: 'z',
   at: [-7, 10.8],
   parts: [
-    reading('northStacks', DRUM_FLOORS[i].north[0]),
+    // On the top floor the shelves continue into the north bay, without a detour through the silent room.
+    reading('northStacks', DRUM_FLOORS[i].north[0], DRUM_FLOORS[i].hall === 'stacks' ? { sides: { stacks: 'open' } } : undefined),
     DRUM_FLOORS[i].hall === 'gallery'
       ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
       : reading(DRUM_FLOORS[i].hall, 'landing', {
