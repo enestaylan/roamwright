@@ -103,14 +103,15 @@ const middleOf = points => [
   points.reduce((sum, [, z]) => sum + z, 0) / points.length,
 ];
 
-// The line one walks along in a box of a room, with a tap to each of its doors: down the middle of a corridor, before the furniture of a room that has some.
-function waysOfBox({ x, z, yaw, wide, deep, doors: hung }, isFurnished, open) {
+// The line one walks along in a box of a room, with a tap to each of its doors: down the middle of a corridor, before the furniture of a room that has some,
+// and behind those who pray in rows: nobody passes before them.
+function waysOfBox({ x, z, yaw, wide, deep, doors: hung }, isFurnished, open, praying) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
     doors = [...hung, ...open.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos])],
     out = ([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos],
     isAcross = isFurnished || wide >= deep,
     half = (isAcross ? wide : deep) / 2 - WALL,
-    level = isFurnished ? deep / 2 - WALL : 0,
+    level = isFurnished ? (praying && Math.cos(praying.yaw - yaw) > 0 ? -1 : 1) * (deep / 2 - WALL) : 0,
     on = at => (isAcross ? [at, level] : [level, at]),
     clamped = v => Math.max(-half, Math.min(half, v)),
     taps = doors.map(([u, v]) => ({ door: [u, v], at: clamped(isAcross ? u : v) })),
@@ -120,7 +121,7 @@ function waysOfBox({ x, z, yaw, wide, deep, doors: hung }, isFurnished, open) {
     line,
     width: Math.max(0.8, Math.min(isFurnished ? 1 : 4, (isAcross ? deep : wide) - 0.4)),
     taps: taps.map(({ door, at }) => [out(on(at)), out(door)]),
-    // from the front, along the side wall and in between the rows
+    // from there, along the side wall and in between the rows
     into: (px, pz) => {
       const [dx, dz] = [px - x, pz - z],
         [u, v] = [dx * cos - dz * sin, dx * sin + dz * cos],
@@ -147,7 +148,7 @@ function dayOf(seated, passing) {
     sitting = times.map(hour => seated.reduce((sum, { many, hours = 1 }) => sum + many * shareAt(hours, hour), 0));
   return {
     out: times.map((hour, i) => [hour, (sitting[i] + passing) / whole]),
-    stay: times.map((hour, i) => [hour, sitting[i] / Math.max(1, sitting[i] + passing)]),
+    stay: times.map((hour, i) => [hour, sitting[i] / (sitting[i] + passing || 1)]),
   };
 }
 
@@ -155,10 +156,10 @@ function dayOf(seated, passing) {
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, stays?: import('./place-spots.js').Stay[], share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, stays?: import('./place-spots.js').Stay[], share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], rite?: { name: string, hours?: number | [number, number][] }, looks?: string[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. With `stays` nobody is on the seats, but on these spots, in the building's own frame and `y` over the room's floor: those in what stands there are left out, and
- *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. `looks` names what those of the row wear, one of these each, among the looks of the world's people (`dressedPeople`). A row that `does: 'pass'` tells how many go along the corridors.
+ *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. `rite` is what all of a row keep together (`RITES`, motion/people/rites.js), on their seats too. `looks` names what those of the row wear, one of these each, among the looks of the world's people (`dressedPeople`). A row that `does: 'pass'` tells how many go along the corridors.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
@@ -209,6 +210,9 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         throw new Error(`peopleIndoors: storey ${storey} has no room "${row.room}"`);
     for (const room of rooms) {
       const rests = others.some(({ room: name, stays: own }) => own && name === room.name),
+        praying = others
+          .flatMap(({ room: name, stays: own = [], rite }) => (name === room.name ? own.filter(stay => stay.rite ?? rite) : []))
+          .map(({ spots: [{ yaw = 0 }] }) => ({ yaw }))[0],
         isPassage = !room.told.use && !room.told.hall && !stairs.has(room.id) && !rests; // (nobody goes through the midst of those who rest there)
       if (!isPassage && !told.has(room.name)) continue;
       const within = floorOf(room),
@@ -217,7 +221,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         open = building.walls
           .filter(({ a, b, kind, falls }) => kind === 'open' && !falls && (a === room.id || b === room.id))
           .map(({ from, to }) => middleOf([from, to])),
-        lines = boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open)),
+        lines = boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open, praying)),
         fitted = fittingsOf(room, within);
       lines.forEach(({ line, width, taps }, i) => {
         ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
@@ -249,7 +253,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             const [mx, mz] = middleOf(spots.map(({ x, z }) => [x, z])),
               { yaw = 0 } = spots[0];
             stays.push({
-              ...{ rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, ...stay },
+              ...{ rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, ...(row.rite && { rite: row.rite }), roofed: true, ...stay },
               spots: spots.map(spot => {
                 const [x, z] = put(spot.x, spot.z);
                 return { ...spot, x, z, y: building.y + y + (spot.y ?? 0), yaw: (spot.yaw ?? 0) + building.turn };
@@ -270,7 +274,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             const [x, z] = put(seat.x - Math.sin(seat.yaw) * SEAT_BACK, seat.z - Math.cos(seat.yaw) * SEAT_BACK);
             return { x, z, y: building.y + seat.y - SEAT_HEIGHT, yaw: seat.yaw + building.turn, ...(seat.desk && { table: seat.desk + SEAT_HEIGHT - (seat.y - y), aside: 0.45 }) };
           }); // prettier-ignore
-          stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
+          stays.push({ spots, rest: 'sit', at: own.at, minutes: row.minutes ?? own.minutes, hours: row.hours, ...(row.rite && { rite: row.rite }), roofed: true, by: frame.into(party[0].x, party[0].z).map(point => put(...point)) });
         } // prettier-ignore
       }
     }

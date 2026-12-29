@@ -206,7 +206,7 @@ export function createPlacePeople({
   }
   // How many of them stay, as the hour has it, and otherwise a door.
   function nextFor(party) {
-    if (out > allowed() + 1) return nearDoorOf(party);
+    if (party.isSent || out >= allowed() + 1) return nearDoorOf(party);
     if (random() < share(day.stay ?? HOURS.stay, hour)) {
       const lines = queuePlaces.length ? 0.25 : 0,
         place = random() < lines ? (queueFor(party) ?? stayFor(party)) : stayFor(party);
@@ -316,7 +316,7 @@ export function createPlacePeople({
       Object.assign(figure, { ax, az, ground: heightAt(ax, az), yaw: told.yaw ?? random() * 6 });
       figure.dir = figure.yaw;
     });
-    party.isLate = false;
+    party.isLate = party.isSent = false;
     show(party, true);
     setOut(party, nextFor(party));
   }
@@ -484,8 +484,9 @@ export function createPlacePeople({
     const wanted = allowed();
     out = parties.reduce((sum, { isIn }) => sum + (isIn ? 0 : 1), 0);
     // as the hour empties the place, those too many get up one after another
-    const leaving = parties.reduce((sum, party) => sum + (makesForDoor(party) ? 1 : 0), 0);
-    let over = Math.ceil((out - leaving - wanted) * GET_UP),
+    const leaving = parties.reduce((sum, party) => sum + (party.isSent || makesForDoor(party) ? 1 : 0), 0);
+    const many = out - leaving - wanted; // (the hour allows a part of a party: nobody gets up for less than a whole one)
+    let over = many < 1 ? 0 : Math.ceil(many * GET_UP),
       late = Math.ceil((out - wanted) * TURN);
     if (out > wanted * 1.1 + 1)
       for (const party of parties) {
@@ -496,8 +497,9 @@ export function createPlacePeople({
       }
     for (const party of parties) {
       if (over <= 0) break;
-      if (party.state !== STAY || party.at.told.door !== undefined || random() > 0.2) continue; // (who waits for a bus waits on)
+      if (party.isSent || party.state !== STAY || party.at.told.door !== undefined || random() > 0.2) continue; // (who waits for a bus waits on)
       party.until = Math.min(party.until, now);
+      party.isSent = true;
       over--;
     }
     for (const place of passing)

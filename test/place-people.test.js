@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
-import { createPlacePeople } from '../motion/towns/place-people.js';
+import { createPlacePeople, PLACE_PEOPLE } from '../motion/towns/place-people.js';
 import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
@@ -140,6 +140,31 @@ test('two on a bench sit side by side, their hips on it and before its back', ()
       assert.ok(deep > -0.08 && deep < 0.1 && Math.abs(Math.abs(along) - 0.42) < 1e-9);
     }
   }
+});
+
+test('where the hour allows a part of a party nobody gets up for it, and those too many go out for good', () => {
+  const settled = { ...PLACE_PEOPLE, minutes: [60, 90], settlers: 1, together: [1, 0, 0] },
+    beach = own => square({ queues: [], count: 8, manners: settled, ...own }),
+    run = (people, seconds, hour) => {
+      let walked = 0;
+      for (let i = 0; i < seconds * 10; i++) {
+        people.update(1 / 10, hour);
+        walked += people.figures.filter(({ out, speed }) => out === 1 && speed > 0).length;
+      }
+      return walked;
+    };
+  // three and a half of eight are wanted: they stay where they are
+  const few = beach({ day: { out: 0.44, stay: 1 }, seed: 2 }),
+    { staying } = few.told();
+  assert.ok(staying > 2, `${staying} stay`);
+  assert.equal(run(few, 120, 12), 0);
+  assert.equal(few.told().staying, staying);
+  // from six down to two: each who gets up makes for a door, and no more of them than that
+  const hours = [[12, 0.75], [12.01, 0.25], [24, 0.25]], // prettier-ignore
+    many = beach({ day: { out: hours, stay: 1 }, seed: 2 });
+  assert.ok(run(many, 400, 12.02) > 0);
+  const { out, staying: left } = many.told();
+  assert.ok(out === left && out >= 2 && out <= 3, `${left} of ${out} stay`);
 });
 
 test('the rain sends in who sat outside', () => {

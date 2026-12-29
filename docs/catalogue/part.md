@@ -4265,7 +4265,7 @@ const sung = gatheringHours([{ at: 9, long: 0.5, share: 0.3 }, 11], { long: 1.2 
 shareAt(sung, 10.8); // a third of them are there already
 ```
 
-**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
+**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js), [bilkent/life/mosque.js](../../examples/bilkent/life/mosque.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -8989,7 +8989,7 @@ const stays = [
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
 
-**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/mosque.js](../../examples/bilkent/life/mosque.js).
 
 ## Plain painted things, or far stand-ins, with no texture
 
@@ -10460,7 +10460,7 @@ sun.shadowOf(1); // when a post's shadow is as much longer than at noon as the p
 sun.below(18); // [3.3, 22.4]: the sun stands 18 degrees under the edge of the land
 ```
 
-**Gives back:** 1 on the first of January.
+**Gives back:** 1 on the first of January. **Shown by:** [bilkent/life/mosque.js](../../examples/bilkent/life/mosque.js).
 
 ## The houses of an old quarter, no two alike, without telling each
 

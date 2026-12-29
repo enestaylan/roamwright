@@ -4,6 +4,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { inRows } from '../motion/towns/place-spots.js';
 
@@ -160,6 +161,23 @@ test('a hall whose people rest on its floor: they come round what stands there, 
     for (const point of line) assert.ok(inHouse(point)[1] > 9, `${inHouse(point)}`);
 });
 
+test('nobody walks before those who pray, wherever the door is; and whoever is there alone stays all the hours of it', () => {
+  const chapel = readBuilding({
+      ...{ name: 'Chapel', at: [0, 0], turn: 0, y: 0, outline: [[0, 0], [0, 12], [10, 12], [10, 0]] }, // prettier-ignore
+      storeys: [{ height: 4, rooms: { name: 'nave', doors: [{ at: [5, 12], wide: 1.4 }] } }],
+    }),
+    waysFor = yaw => {
+      const stays = inRows({ x: 5, z: 6, yaw, wide: 6, rows: 2, rest: 'heels', rite: { name: 'bows' } }),
+        [{ ways }] = peopleIndoors(chapel, [{ room: 'nave', stays }]);
+      return ways.filter(({ width }) => width >= 0.8 && width !== 1).concat(ways.slice(0, 1)).flatMap(({ line }) => line.map(([, z]) => z));
+    }; // prettier-ignore
+  for (const z of waysFor(0)) assert.ok(z < 2, `they look towards the door, the way is at ${z}`);
+  for (const z of waysFor(Math.PI)) assert.ok(z > 10, `they look away from it, the way is at ${z}`);
+  const hours = [[8, 0], [9, 0.6], [12, 0.6], [13, 0]], // prettier-ignore
+    [{ day }] = peopleIndoors(chapel, [{ room: 'nave', stays: [{ spots: [{ x: 5, z: 3, yaw: 0 }] }], hours }]);
+  assert.ok(Math.abs(shareAt(day.out, 10) - 0.6) < 1e-9 && shareAt(day.stay, 10) === 1);
+});
+
 test('those of a row that names looks are a crowd of their own, dressed so, and nobody else is', () => {
   const chapel = readBuilding({
       ...{ name: 'Chapel', at: [0, 0], turn: 0, y: 0, outline: [[0, 0], [0, 17], [10, 17], [10, 0]] }, // prettier-ignore
@@ -182,4 +200,19 @@ test('those of a row that names looks are a crowd of their own, dressed so, and 
   // and a row without looks is read as it was before there were any
   const [alone] = peopleIndoors(chapel, [plain], { seed: 6 });
   assert.ok(alone.count === 4 && !('looks' in alone));
+});
+
+test('those on the seats of a room keep a rite as those on a floor do: a service, all up to sing and down to hear', () => {
+  const [service] = peopleIndoors(building, [{ room: 'class', does: 'lecture', rite: { name: 'congregation' }, minutes: [60, 90] }], {
+      seed: 3,
+    }),
+    people = createPlacePeople({ ...service, hour: 10 });
+  let [together, most] = [0, 0];
+  for (let i = 0; i < 1400; i++) {
+    people.update(1 / 10, 10);
+    const keeping = people.figures.filter(({ rite }) => rite === 'congregation');
+    most = Math.max(most, keeping.length);
+    if (keeping.length > 5 && new Set(keeping.map(({ riteAt }) => riteAt)).size === 1) together++;
+  }
+  assert.ok(most > 5 && together > 500, `${most} at it, together for ${together / 10} s`);
 });
