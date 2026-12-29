@@ -59,9 +59,7 @@ export const GLADES = [
   '902,-1192 918,-1196 918,-1183 902,-1182',
   // the lawn west of the second chain, a clearing by the pumps
   '776,-1152 800,-1160 804,-1140 780,-1132',
-]
-  .map(read)
-  .concat([FORECOURT]);
+].map(read);
 
 /** Each part of the wood, as `standWoods` takes it, with how its ground lies as `cover`; `terraced` where it was planted along the slope. */
 export const PARTS = [

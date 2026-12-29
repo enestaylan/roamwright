@@ -127,7 +127,7 @@ export function clubParasols() {
     for (let j = 0; j < 22; j++) {
       const [on, out] = [i * 4.4 + (j % 2) * 1.4, j * 3.9],
         [x, z] = [1170 + 0.92 * on - 0.39 * out, -1540 + 0.39 * on + 0.92 * out];
-      if (isFree(x, z) && chance(i, j, 1) > 0.42) places.push({ x, z, pick: chance(i, j, 2) });
+      if (isFree(x, z) && chance(i, j, 1) > 0.62) places.push({ x, z, pick: chance(i, j, 2) });
     }
   return places;
 }

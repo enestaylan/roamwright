@@ -11,7 +11,7 @@ import { hullOf } from 'roamwright/math/plane/taut-line.js';
 import { COURTS } from './paths.js';
 
 const TENNIS = { floor: 0x64639a, surround: 0x6b9474, wear: 0.4, masts: 0, benches: 1 },
-  BALL = { floor: 0x9dc4ba, surround: 0xb9824f, line: 0xe2d2cc, wear: 0.6, net: null, masts: 0, benches: 1 },
+  BALL = { floor: 0x9dc4ba, surround: 0xb9824f, line: 0xe2d2cc, wear: 0.6, ends: 1.9, sides: 1.9, net: null, masts: 0, benches: 1 },
   GREEN = 0x2f4a3b, // of posts and rails
   // the club's courts as they lie side by side, by the map's outlines
   GROUPS = [
@@ -26,10 +26,11 @@ const groups = [
   ...GROUPS.map(lines => ({ game: 'tennis', look: TENNIS, high: 3.6, outlines: lines.map(readMapLine) })),
   ...COURTS.map(points => ({ game: 'basketball', look: BALL, high: 4, outlines: [points] })),
 ].map(({ game, look, high, outlines }) => {
-  const line = hullOf(outlines.flat()),
+  const courts = outlines.map(points => playCourt({ ...courtOnOutline(points, game), ...look, fence: null })),
+    line = hullOf(courts.flatMap(({ points }) => points)),
     [x, z] = [0, 1].map(axis => line.reduce((sum, point) => sum + point[axis] / line.length, 0));
   // `fence` is the group's, none round each court
-  return { line, high, at: [x, z], courts: outlines.map(points => playCourt({ ...courtOnOutline(points, game), ...look, fence: null })) };
+  return { line, high, at: [x, z], courts };
 });
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether an outline of the map that begins there is one of these. */
