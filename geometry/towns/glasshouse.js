@@ -73,76 +73,76 @@ export function buildGlasshouse(faces, form) {
     },
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     wide = spans * span,
-    [u0, u1, w0, w1] = [-long / 2, long / 2, -wide / 2, wide / 2],
+    [left, right, back, front] = [-long / 2, long / 2, -wide / 2, wide / 2],
     out = ([u, up, w]) => [at[0] + u * cos - w * sin, y + up, at[1] + u * sin + w * cos],
     panes = [],
     pane = (a, b, c, d) => panes.push({ foot: [out(a), out(b)], top: [out(c), out(d)] }),
     count = Math.max(2, Math.round(long / bar)),
-    alongAt = i => u0 + (long * i) / count,
-    ridgeOf = k => w0 + span * (k + 0.5);
+    alongAt = i => left + (long * i) / count,
+    ridgeOf = k => back + span * (k + 0.5);
   faces.place({ x: at[0], y, z: at[1], ax: cos, az: sin, nx: -sin, nz: cos });
 
   // its foot
   faces.use(SURFACE.concrete, C(stone), wear);
-  for (const w of [w0, w1]) faces.slab([u0 - 0.08, u1 + 0.08], [-SUNK, foot], [w - 0.08, w + 0.08], SIDE.all - SIDE.bottom);
-  for (const u of [u0, u1]) faces.slab([u - 0.08, u + 0.08], [-SUNK, foot], [w0 + 0.08, w1 - 0.08], SIDE.all - SIDE.bottom);
+  for (const w of [back, front]) faces.slab([left - 0.08, right + 0.08], [-SUNK, foot], [w - 0.08, w + 0.08], SIDE.all - SIDE.bottom);
+  for (const u of [left, right]) faces.slab([u - 0.08, u + 0.08], [-SUNK, foot], [back + 0.08, front - 0.08], SIDE.all - SIDE.bottom);
 
   // what carries the glass
   faces.use(SURFACE.wood, C(frame), wear);
   const beam = (a, b, thick = 0.05) => faces.bar(a, b, thick),
     middle = foot + (eave - foot) * 0.52;
-  for (const w of [w0, w1]) {
-    for (const up of [foot + 0.03, middle]) beam([u0, up, w], [u1, up, w], 0.028);
-    beam([u0, eave, w], [u1, eave, w], 0.07);
+  for (const w of [back, front]) {
+    for (const up of [foot + 0.03, middle]) beam([left, up, w], [right, up, w], 0.028);
+    beam([left, eave, w], [right, eave, w], 0.07);
   }
   for (let k = 0; k < spans; k++) {
-    beam([u0, eave + rise, ridgeOf(k)], [u1, eave + rise, ridgeOf(k)]);
-    if (k) beam([u0, eave, w0 + span * k], [u1, eave, w0 + span * k], 0.07); // the gutter between two of them
-    for (const [side, u] of [u0, u1].entries()) {
-      const [left, right] = [w0 + span * k, w0 + span * (k + 1)];
-      for (const w of [left, right]) {
+    beam([left, eave + rise, ridgeOf(k)], [right, eave + rise, ridgeOf(k)]);
+    if (k) beam([left, eave, back + span * k], [right, eave, back + span * k], 0.07); // the gutter between two of them
+    for (const [side, u] of [left, right].entries()) {
+      const [near, far] = [back + span * k, back + span * (k + 1)];
+      for (const w of [near, far]) {
         beam([u, eave, w], [u, eave + rise, ridgeOf(k)], 0.04);
-        if (side || w > w0) beam([u, foot, w], [u, eave, w], 0.045);
+        if (side || w > back) beam([u, foot, w], [u, eave, w], 0.045);
       }
-      for (const up of [foot + 0.03, middle, eave]) beam([u, up, left], [u, up, right], 0.028);
+      for (const up of [foot + 0.03, middle, eave]) beam([u, up, near], [u, up, far], 0.028);
     }
   }
-  beam([u0, foot, w0], [u0, eave, w0], 0.045);
+  beam([left, foot, back], [left, eave, back], 0.045);
 
   // the bars, and the panes between them
   faces.use(SURFACE.metal, C(bars), wear * 0.6);
   const vents = [];
-  if (vent) for (let u = u0 + vent * 0.6; u + VENT.wide < u1 - 0.3; u += vent) vents.push([u, u + VENT.wide]);
-  for (const w of [w0, w1]) {
+  if (vent) for (let u = left + vent * 0.6; u + VENT.wide < right - 0.3; u += vent) vents.push([u, u + VENT.wide]);
+  for (const side of [back, front]) {
     for (let i = 1; i < count; i++) {
       const u = alongAt(i),
         isCut = vents.some(([from, to]) => u > from && u < to);
-      beam([u, foot, w], [u, isCut ? eave - VENT.high : eave, w], half);
+      beam([u, foot, side], [u, isCut ? eave - VENT.high : eave, side], half);
     }
-    let from = u0;
-    for (const [a, b] of [...vents, [u1, u1]]) {
-      if (a > from) pane([from, foot, w], [a, foot, w], [from, eave, w], [a, eave, w]);
-      if (b > a) pane([a, foot, w], [b, foot, w], [a, eave - VENT.high, w], [b, eave - VENT.high, w]);
+    let from = left;
+    for (const [a, b] of [...vents, [right, right]]) {
+      if (a > from) pane([from, foot, side], [a, foot, side], [from, eave, side], [a, eave, side]);
+      if (b > a) pane([a, foot, side], [b, foot, side], [a, eave - VENT.high, side], [b, eave - VENT.high, side]);
       from = b;
     }
     // a vent hangs from the eaves and stands out at its foot
-    const side = Math.sign(w),
+    const hand = Math.sign(side),
       [drop, stands] = [Math.cos(open) * VENT.high, Math.sin(open) * VENT.high];
     for (const [a, b] of vents) {
-      const [top, low, off] = [eave - 0.07, eave - 0.07 - drop, w + side * (0.05 + stands)];
-      pane([a, low, off], [b, low, off], [a, top, w + side * 0.05], [b, top, w + side * 0.05]);
-      for (const u of [a, (a + b) / 2, b]) beam([u, low, off], [u, top, w + side * 0.05], 0.022);
+      const [top, low, off] = [eave - 0.07, eave - 0.07 - drop, side + hand * (0.05 + stands)];
+      pane([a, low, off], [b, low, off], [a, top, side + hand * 0.05], [b, top, side + hand * 0.05]);
+      for (const u of [a, (a + b) / 2, b]) beam([u, low, off], [u, top, side + hand * 0.05], 0.022);
       beam([a, low, off], [b, low, off], 0.024);
     }
   }
   for (let k = 0; k < spans; k++) {
     const ridge = ridgeOf(k);
-    for (const w of [w0 + span * k, w0 + span * (k + 1)]) {
+    for (const w of [back + span * k, back + span * (k + 1)]) {
       for (let i = 0; i <= count; i++) beam([alongAt(i), eave, w], [alongAt(i), eave + rise, ridge], half);
       const across = (w + ridge) / 2;
-      beam([u0, eave + rise / 2, across], [u1, eave + rise / 2, across], half);
-      pane([u0, eave, w], [u1, eave, w], [u0, eave + rise, ridge], [u1, eave + rise, ridge]);
-      for (const u of [u0, u1]) {
+      beam([left, eave + rise / 2, across], [right, eave + rise / 2, across], half);
+      pane([left, eave, w], [right, eave, w], [left, eave + rise, ridge], [right, eave + rise, ridge]);
+      for (const u of [left, right]) {
         pane([u, foot, w], [u, foot, ridge], [u, eave, w], [u, eave + rise, ridge]);
         for (let i = 1; i * bar < span / 2; i++) {
           const at0 = w + Math.sign(ridge - w) * i * bar;
@@ -156,10 +156,10 @@ export function buildGlasshouse(faces, form) {
   const beds = [];
   for (let k = 0; k < spans; k++)
     for (const off of [-0.3, 0.3])
-      for (let u = u0 + 0.9; u < u1 - 0.7; u += 1.15) {
+      for (let u = left + 0.9; u < right - 0.7; u += 1.15) {
         const [x, , z] = out([u, 0, ridgeOf(k) + off * span]);
         beds.push([x, z]);
       }
-  const corners = [[u0, w0], [u1, w0], [u1, w1], [u0, w1]].map(([u, w]) => { const [x, , z] = out([u, 0, w]); return [x, z]; }); // prettier-ignore
+  const corners = [[left, back], [right, back], [right, front], [left, front]].map(([u, w]) => { const [x, , z] = out([u, 0, w]); return [x, z]; }); // prettier-ignore
   return { panes, solids: [{ points: corners, y0: y - SUNK, y1: y + eave + rise }], beds };
 }
