@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
+import { todaysBodies } from '../geometry/people/crowd-today.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { readIndoors } from '../motion/towns/people-indoors.js';
+import { personToday } from './posed-people.js';
 import { GB } from '../geometry/builder/builder.js';
 import { alongRow, rowDesk, tipSeats } from '../geometry/props/hall-seat-parts.js';
 import { SHEET_SHOWS, drawnSheet } from '../geometry/props/drawn-sheet.js';
@@ -88,6 +92,81 @@ test('seats and desks run along the row they stand on, straight or bent', () => 
     places.every(place => Math.hypot(at(place).x, at(place).z - 9) < Math.min(...off)),
     'the desk is before them',
   );
+});
+
+test('lecture desks serve every tier and both sides of a curved aisle', () => {
+  for (const radius of [0, 8]) {
+    const room = startRoom('hall', { x: 12, z: 9 }),
+      { seats, heightAt } = tieredHall(room, {
+        rows: 4,
+        wide: 9,
+        radius,
+        aisles: [[0, 1.2]],
+        desks: { high: 0.77 },
+        stage: null,
+        boards: null,
+      });
+    assert.ok(seats.length > 50 && seats.every(seat => !seat.tipped));
+    assert.equal(room.seats.length, seats.length);
+    for (const seat of room.seats) assert.ok(Math.abs(seat.board - heightAt(seat.x - room.O.x, seat.z - room.O.z) - 0.77) < 1e-6);
+  }
+  const theatre = startRoom('theatre', { x: 0, z: 0 }),
+    { seats } = tieredHall(theatre, { kind: 'auditorium', seats: { tipped: 1 }, boards: null, stage: null });
+  assert.ok(seats.length && seats.every(seat => seat.tipped));
+  assert.ok(theatre.seats.every(seat => !seat.board));
+});
+
+test('lecture desks leave the knees behind the panel and the feet of the desk on the tread', () => {
+  const room = startRoom('hall', { x: 0, z: 0 }),
+    row = { rows: 1, deep: 0.88, wide: 8, boards: null, stage: null, gap: 2 },
+    { seats } = tieredHall(room, row),
+    { position } = room.B.metal.parts(false),
+    foot = [5, 7],
+    hall = { ...row, foot, yaw: 0 },
+    rooms = { name: 'hall', hall, doors: [{ at: [0, 6] }] },
+    building = readBuilding({
+      name: 'School',
+      outline: [
+        [0, 0],
+        [0, 9],
+        [10, 9],
+        [10, 0],
+      ],
+      storeys: [{ height: 4, rooms }],
+    }),
+    spots = readIndoors(building, [{ room: 'hall', does: 'lecture', share: 1 }]).flatMap(part => part.stays.flatMap(stay => stay.spots));
+  assert.equal(spots.length, seats.length);
+  assert.ok(spots.length > 8 && spots.every(spot => spot.table > 0.7));
+  let panel = Infinity;
+  for (let i = 0; i < position.length; i += 3) {
+    const x = position[i],
+      y = position[i + 1],
+      z = position[i + 2];
+    if (y < 0.025) assert.ok(z < 0 && z > -row.deep, 'a base beyond the step');
+    if (y > 0.29 && y < 0.32 && z > -0.15) panel = Math.min(panel, z);
+    if (y < 0.025 && z > -row.deep / 2)
+      assert.ok(
+        seats.every(seat => Math.abs(seat.x - x) > 0.16),
+        'a post in front of a leg',
+      );
+  }
+  assert.ok(Number.isFinite(panel));
+  const person = personToday(todaysBodies(), 'tee'),
+    spot = spots[0],
+    origin = spot.z - (foot[1] - row.gap - 0.15); // half the stage allowance for a hall without one
+  for (const at of ['listen', 'write', 'type']) {
+    const points = person.pose({ focus: 'sit', at, table: spot.table, t: 3, ph: 1 });
+    let knee = -Infinity,
+      heel = Infinity;
+    for (let i = 0; i < points.length; i += 3) {
+      const y = points[i + 1],
+        z = origin + points[i + 2];
+      if (y > 0.31 && y < 0.69) knee = Math.max(knee, z);
+      if (y < 0.025) heel = Math.min(heel, z);
+    }
+    assert.ok(knee > origin && knee + 0.02 < panel, at + ' knee ' + knee + ' panel ' + panel);
+    assert.ok(heel > -row.deep && heel < -0.1, at + ' heel ' + heel);
+  }
 });
 
 test('a hall tells where people sit and speak, and bars its rows', () => {

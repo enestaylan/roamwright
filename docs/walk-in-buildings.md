@@ -108,6 +108,8 @@ A game goes on beside them: `createCourtGame({ court: { x, z, yaw, y, long, wide
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
 
+In a hall, `lectureRows` pairs each stretch of seats with its own desk, including the ends of a curve. A `deskRow` does the same on a level floor. The desk feet stand between places. The seats at desks and in an `auditorium` start down. Set `seats: { tipped: 0.4 }` to fold some away. On a folding seat, `back` places the hinge relative to the row centre and `sit` places the seat joint in metres forward of that hinge. For instance, `seats: { back: -0.25, sit: 0.08 }` leaves room for the knees at a writing desk.
+
 A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. The lamps of the rooms light them (`inRooms`), and a look that says `onlyOutside` is on none of them. Who runs, stretches or plays ball there is `dressedFor` sport and wears one of the looks that name `sport` in their `does`. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
 
 ```js
