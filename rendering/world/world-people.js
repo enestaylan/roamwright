@@ -18,6 +18,7 @@ import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { walkerAsked } from '../people/crowd-batches.js';
+import { createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
 /** The colours people's clothes are dyed in unless a world has its own. */
@@ -31,7 +32,16 @@ function awayAt(hour) {
 }
 const TURNED = 0.5; // hours in a second, past which the day does not pass but is turned: nobody is then waited for to be out of sight
 const LONGEST = 0.25; // seconds a step of theirs is at most: after a stall nobody is thrown forward
+const AHEAD = 20; // metres before people are drawn at which they are moved
+const BEASTS_SEEN = 90; // metres past the outermost cat or dog
 const SEEN_WITHIN = 300; // metres past the outermost of them
+
+// The middle of so many places, and how far the outermost is from it.
+function aboutAll(places) {
+  const [xs, zs] = [places.map(({ x }) => x), places.map(({ z }) => z)],
+    middle = { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
+  return { middle, reach: Math.max(...places.map(({ x, z }) => Math.hypot(x - middle.x, z - middle.z))) };
+}
 
 /**
  * Sends for the body that all are drawn as from afar, which a world waits for before it opens, ahead of the rest of the workers' work.
@@ -69,6 +79,9 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
+ *   cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's
+ *   own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.
  * @returns {{ people: object[], movers: object[], crowds: object, ready: Promise<void>, whole: Promise<void>, update: (seconds: number, lightDir: object, hour?: number, wind?: object) => void, follow: (level: {
  *   crowd: number, detail: number }) => void }} `ready` is kept once they stand, those near only as their own
  *   bodies come from the workers, the nearest first, and `whole` once all have: until `ready` `update` does nothing; by its hour of the day most of
@@ -84,6 +97,7 @@ export function standWorldPeople({
   groundAt,
   list = [],
   movers,
+  beasts,
   count = list.length || movers ? 0 : 20,
   roads = [],
   homes = [],
@@ -112,12 +126,20 @@ export function standWorldPeople({
       spaceKit: spaces,
       workers,
       ...(workers?.pooled() && { orderCrowdLook: createBodyOrders(workers).orderCrowdLook }),
+      // (some tenths of a second's work for each kind of beast)
+      ...(beasts && workers?.pooled() && { herdSkins: createHerdSkins({ run: (job, input) => workers.run(job, input) }) }),
       ...more,
       kinds: own.kinds,
     });
   const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
   for (const { figures, middle, reach, seen = SEEN_WITHIN } of moved)
     crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
+  const beastsHere = beasts?.({ groundAt, seed }) ?? [];
+  if (beastsHere.length) {
+    const spots = beastsHere.flatMap(({ places }) => places),
+      { middle, reach } = aboutAll(spots);
+    crowds.beastsAtRest(beastsHere, mulberry32(seed * 19 + 11), middle.x, middle.z, reach + BEASTS_SEEN);
+  }
   let blown = null,
     passed = 0,
     frame = 0,
@@ -202,7 +224,11 @@ export function standWorldPeople({
       const gone = Math.abs(hour - (hourWas ?? hour));
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;
       hourWas = hour;
-      for (const mover of moved) mover.update(Math.min(seconds, LONGEST), hour);
+      const { x: eyeX, z: eyeZ } = camera.position;
+      // (nobody is moved where nobody is drawn; once one comes near, they are as the hour has them)
+      for (const mover of moved)
+        if (Math.hypot(mover.middle.x - eyeX, mover.middle.z - eyeZ) < mover.reach + (mover.seen ?? SEEN_WITHIN) + AHEAD)
+          mover.update(Math.min(seconds, LONGEST), hour);
       updater.updateCrowds();
       if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();
     },

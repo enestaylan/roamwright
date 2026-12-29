@@ -362,6 +362,7 @@ update(1 / 60);
 bird.update(1 / 60);
 applyCamera(camera); // of createPlayer: the visitor's own eyes
 bird.applyTo(camera);
+bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
 ```
 
 **Gives back:** `update` once a frame, after the visitor has moved; `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
@@ -781,19 +782,6 @@ guide.update(1 / 60, seconds); // each frame
 ```
 
 **Gives back:** `stand` sets a marker at each film whose space stands and has none; `refresh` shows those that can be played; `suggest` picks the next anew; `arrived` disarms them, so that a light is stepped into and never woken in; `letGo` forgets those of a space that is gone.
-
-## The height one stands at on bridges, quays and stairs over the ground
-
-`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
-
-```js
-import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
-import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
-
-const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
-const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
-heightAt(1, -2); // 3
-```
 
 ## The light of a town of today under a world's own sky, at any hour and in any weather
 

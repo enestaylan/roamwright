@@ -209,4 +209,15 @@ test('createPavedGroundMaterial binds uniforms, cache keys and valid GLSL inject
 
   const customCap = createPavedGroundMaterial({ limits: { rings: 3, strips: 2, pools: 4 } });
   assert.equal(customCap.customProgramCacheKey(), 'paved-ground:3:2:4');
+  // stones as they were found are a program of their own, and are drawn by their neighbours
+  const drawn = [true, false].map(rough => {
+    const paving = createPavedGroundMaterial({ cobble: 0.27, rough }),
+      own = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
+    paving.onBeforeCompile(own);
+    return [paving.customProgramCacheKey(), own.fragmentShader.includes('strewn(')];
+  });
+  assert.deepEqual(drawn, [
+    ['paved-ground:rough', true],
+    ['paved-ground', false],
+  ]);
 });

@@ -135,6 +135,12 @@ function vane(t, tip) {
   return root * end;
 }
 
+// Where the pieces of a feather end that is seen near: half of them on its tip, closer and closer, so that the tip is round and not cut.
+function rounded(share, tip) {
+  if (share <= 0.5) return share * 2 * tip;
+  return tip + (1 - tip) * Math.sin((share * 2 - 1) * Math.PI * 0.5);
+}
+
 /**
  * One feather, lying along a path over what is beneath it.
  * @param {BirdMesh} mesh
@@ -157,13 +163,13 @@ export function feather(mesh, { path, half, rows, colour, bind, shaft = true, ti
   let before = null,
     last = path(0);
   for (let i = 0; i <= rows; i++) {
-    const t = i === rows ? 1 : (i / rows) ** 0.92,
+    const t = rows > 5 ? rounded(i / rows, tip) : i === rows ? 1 : (i / rows) ** 0.92,
       here = path(t),
       ahead = i === rows ? null : path(Math.min(1, t + 0.04)),
       way = unit(ahead ? ahead.p.map((v, k) => v - here.p[k]) : here.p.map((v, k) => v - last.p[k])),
       side = unit(cross(here.n, way)),
       up = unit(cross(way, side)),
-      wide = half * vane(Math.min(t, 0.985), tip) * (1 - notch * Math.min(1, Math.max(0, (t - 0.42) * 7))),
+      wide = half * vane(Math.min(t, rows > 5 ? 0.997 : 0.985), tip) * (1 - notch * Math.min(1, Math.max(0, (t - 0.42) * 7))),
       row = [],
       held = bindAt(t),
       tag = plumeTag(way);

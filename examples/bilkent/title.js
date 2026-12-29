@@ -1,6 +1,6 @@
 /** The title of Bilkent's campus: the founder's statue on its square, the students about it and the faculties, as the sun goes down. @module */
 
-/** The square at the end of an autumn day, taken from the world itself (`node scripts/title-pictures.mjs examples/bilkent`), for `openTitle`. */
+/** The square at the end of an autumn day, taken from the world itself (`node scripts/world-pictures.mjs examples/bilkent`), for `openTitle`. */
 export const TITLE = {
   name: 'Bilkent University',
   icon: 'tree',

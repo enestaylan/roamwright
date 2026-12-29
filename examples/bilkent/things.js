@@ -9,6 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
 import { LEVELS } from './levels.js';
 import { STATUE } from './square.js';
+import { buildStops } from './stops.js';
 
 const TRAVERTINE = 0xcdbfa4,
   level = name => LEVELS.find(each => each.name === name);
@@ -68,7 +69,7 @@ export const ROUNDED = [
  */
 export function buildThings(faces, groundAt) {
   const lamps = [],
-    solids = [];
+    solids = buildStops(faces, groundAt);
   let count = 0;
   const pickOf = () => (++count * 0.618) % 1;
   for (const { kind, at, to, solid, ...words } of STANDING)

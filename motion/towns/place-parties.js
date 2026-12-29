@@ -1,0 +1,89 @@
+/**
+ * Who the people of a place are, before they set out (place-people.js): who goes with whom, how fast, who ever sits down and who only passes, what each has in the hand on the way. No two
+ * friends are given the same way of sitting or books of one colour, nor the same clothes (`kin`, which whoever dresses the crowd reads).
+ *
+ * ```js
+ * const { figures, parties } = partiesOf({ count: 40, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: Math.random });
+ * ```
+ *
+ * @level place
+ * @module
+ */
+import { lerp } from '../../math/numbers/scalar.js';
+import { footWay } from './pavement-ways.js';
+import { createGaze } from './street-gaze.js';
+
+const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
+  DRAWS = 16;
+
+/**
+ * A figure's own number that is no friend's: how one sits and what colour one's things are both go by it (rest-ways.js, rendering/people/things-at-hand.js).
+ *
+ * @param {number} nth Which of the ways of sitting one has: another for each friend.
+ * @param {number[]} covers The colours their friends' things have; one's own is added.
+ * @param {() => number} random
+ * @returns {number}
+ */
+export function ownNumber(nth, covers, random) {
+  const own = ((nth % WAYS) + 0.5) / WAYS;
+  let [number, cover] = [0, 0];
+  for (let draw = 0; draw < DRAWS; draw++) {
+    number = (Math.floor(random() * 24) + own) / 0.618034;
+    cover = Math.floor(number * 7.13) % 12;
+    if (!covers.some(other => cover % 4 === other % 4 || cover % 3 === other % 3)) break;
+  }
+  covers.push(cover);
+  return number;
+}
+
+/**
+ * @param {object} o
+ * @param {number} o.count How many people.
+ * @param {{ x: number, z: number }} o.from Where they stand until they are placed.
+ * @param {typeof import('./place-people.js').PLACE_PEOPLE} o.manners
+ * @param {() => number} o.random
+ * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones.
+ * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
+ */
+export function partiesOf({ count, from, manners, random, figures = [] }) {
+  const parties = [],
+    carriedBy = chance => {
+      let left = chance;
+      return Object.entries(manners.carries).find(([, share]) => (left -= share) < 0)?.[0] ?? '';
+    };
+  let made = 0;
+  function join(party, first, covers) {
+    const isSettler = party.settles,
+      isPhoning = !isSettler && party.size === 1 && random() < manners.phones;
+    const row = {
+        ...{ ax: from.x, az: from.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
+        ...{
+          role: isSettler ? 'sit' : isPhoning ? 'phone' : 'walk',
+          ph: ownNumber(first + party.members.length, covers, random),
+          s: 0.945 + random() * 0.1,
+        },
+        ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
+      },
+      n = made++;
+    figures[n] = Object.assign(figures[n] ?? {}, row); // prettier-ignore
+    party.members.push({
+      ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
+      ...{ setsDown: random() < manners.bags, carries: isPhoning ? '' : carriedBy(random()), spot: null, from: null, settled: 0, task: '', until: 0, party },
+    }); // prettier-ignore
+  }
+  for (let left = count; left > 0; ) {
+    const [alone, two] = manners.together,
+      chance = random(),
+      size = Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
+      first = Math.floor(random() * (WAYS - 2)),
+      covers = [],
+      party = {
+        ...{ size, members: [], settles: random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
+        ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false },
+      }; // prettier-ignore
+    for (let i = 0; i < size; i++) join(party, first, covers);
+    parties.push(party);
+    left -= size;
+  }
+  return { figures, parties };
+}

@@ -106,6 +106,7 @@ export function pageFaults(folder, isPage = () => true, { address = '' } = {}) {
       };
     if (address) for (const link of pageLinks(html, address, file)) if (link !== nameOf(file)) ledTo.add(link);
     const url = only('canonical address', /<link rel="canonical" href="([^"]*)"/g);
+    if (address && url && URL.canParse(url) && new URL(url).origin !== new URL(address).origin) continue; // it is found at another site, and only shown here
     if (/<meta http-equiv="refresh"/.test(html)) {
       aliases.push([file, url]);
       continue;

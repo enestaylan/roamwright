@@ -11,6 +11,7 @@
  * bird.update(1 / 60);
  * applyCamera(camera); // of createPlayer: the visitor's own eyes
  * bird.applyTo(camera);
+ * bird.carriedIn(temporalAA.carryHistory); // the smoothed picture is told that it goes along
  * ```
  *
  * `createWalkAndFly` and `createWorld` do that by themselves.
@@ -36,12 +37,13 @@ const DRAWS_BACK = 1.15, // seconds the eye takes from the visitor's own eyes to
   OVER = 0.15, // metres its shoulders are over the steps, the tables and the floors under it
   ROOM = 32, // metres about the bird in which it is asked what is near
   THROWN = 14, // metres in one frame, over what it flies, at which the visitor has been put somewhere else
-  STEPS = 28, // of the way from the bird to the eye, at the most
+  STEPS = 36, // of the way from the bird to the eye, at the most
   LOWEST = 0.1, // metres its breast is over the ground where a visitor flies as low as they can,
   BREAST = 0.17, // and its shoulders over its breast, for one of its kind's own size
   SHEEN = ['0.35', '1.5'], // of the sky's light, along the rims of its feathers, by day, and how much more in the dark: they stand out from the ground at dusk, and are never as light as what is white there
-  ON_TOP = '0.16', // of that, on all that lies open to the sky
-  CALLS = [40, 110]; // seconds between two of its calls
+  ON_TOP = '0.1', // of that, on all that lies open to the sky
+  CALLS = [40, 110], // seconds between two of its calls
+  FILLS = { across: 0.54, along: 0.36, under: 0.2, over: 0.38 }; // of its span, the room it and its wings take about its shoulders
 
 /**
  * What a bird near the eye is drawn with where a world has no material of its own for figures: feathers without a gloss, through which the light behind a spread wing comes.
@@ -84,7 +86,7 @@ export function featherMaterial() {
  * @param {number} [options.eyeHeight=1.7] Metres the visitor's place is over their feet, as `createPlayer` has it.
  * @param {(strength: number) => void} [options.onStroke] Told of each stroke of its wings, 0 to 1: how hard.
  * @param {() => void} [options.onCall] Told when it calls, which is seldom.
- * @returns {{ group: THREE.Group, bird: object, eye: object, update: (seconds: number) => void, applyTo: (camera: THREE.Camera) => void, look: (across: number, up: number) => void,
+ * @returns {{ group: THREE.Group, bird: object, eye: object, update: (seconds: number) => void, applyTo: (camera: THREE.Camera) => void, carriedIn: (carry: (object: THREE.Object3D | null, room?: THREE.Box3) => void) => void, look: (across: number, up: number) => void,
  *   letGo: () => void, zoom: (by: number) => boolean, hide: () => void, rest: () => void, settle: () => void, isShown: () => boolean, dispose: () => void }} `update` once a frame, after the visitor has moved;
  *   `applyTo` once the camera stands at their eyes; `look` turns the eye about the bird till `letGo`; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird
  *   out of the picture until `applyTo` is called again, as for a film; `rest` ends the flight at once; `settle` has it on the wing at once, where the visitor has been put.
@@ -120,7 +122,13 @@ export function createVisitorBird({
     strokes = 0,
     calls = CALLS[0];
 
-  const whole = group.scale.x;
+  const whole = group.scale.x,
+    span = kind.span / frame.stands.height, // in the group's own measure
+    fills = new THREE.Box3(
+      new THREE.Vector3(-FILLS.across, -FILLS.under, -FILLS.along).multiplyScalar(span),
+      new THREE.Vector3(FILLS.across, FILLS.over, FILLS.along).multiplyScalar(span),
+    );
+  let isCarried = false; // whether the picture has been told of it
   group.visible = false;
   parent.add(group);
 
@@ -141,9 +149,11 @@ export function createVisitorBird({
       const atX = x + dx * gone,
         atY = y + dy * gone,
         atZ = z + dz * gone,
-        near = Math.min(solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity, atY - floorAt(atX, atY, atZ));
-      if (!i) least = Math.min(clear, near * 0.8);
-      const free = near - Math.min(clear, least + gone * 0.25);
+        wall = solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity,
+        height = atY - floorAt(atX, atY, atZ);
+      if (!i) least = Math.min(clear, wall * 0.8, height * 0.8);
+      // over the ground a low bird's eye rises slowly: asked for more it would creep, and never come to its place
+      const free = Math.min(wall - Math.min(clear, least + gone * 0.25), height - Math.min(clear, least + gone * 0.1));
       if (free <= 0) return gone;
       gone += Math.max(0.06, free * 0.9);
     }
@@ -205,6 +215,11 @@ export function createVisitorBird({
     applyTo(camera) {
       if (drawn > 0) eye.applyTo(camera);
       group.visible = drawn > 0 && mayShow() && camera.position.distanceTo(group.position) > SEEN_FROM * lerp(1, INDOORS.size, close.at);
+    },
+    carriedIn(carry) {
+      if (group.visible) carry(group, fills);
+      else if (isCarried) carry(null);
+      isCarried = group.visible;
     },
     look: eye.look,
     letGo: eye.letGo,

@@ -54,6 +54,11 @@ const PAD = 0.0085, // from the middle of a finger's bone to what it presses on
     [0.12, -0.62, 0.77],
     [0.06, -0.72, 0.69],
   ],
+  THUMB_PEN = [
+    [0.36, -0.85, 0.39], // its tip against the first finger's, a pen between them
+    [0.45, -0.89, 0.05],
+    [0.55, -0.83, -0.08],
+  ],
   THUMB_POINT = [
     [0.52, -0.62, 0.52], // laid over the curled middle finger instead of arching out over a grip
     [0.55, -0.78, -0.3],
@@ -298,5 +303,29 @@ function bendingHands(L, hold, hand) {
     left = L.leftGrip || (!!L.horse && !L.onearm) || (!!hold && !!hold.r && !!(hold.both || hold.left || (hold.supportGrip && !L.onearm)));
   return { right: BONES, left: left ? BONES + count : -1, bones: BONES + count * (left ? 2 : 1) };
 }
-
-export { HAND_LIES, bendingHands, flatPose, handOf, jointsOf, laidPose, pointPose, slackPose, spreadPose, tapPose };
+// The hand that writes: first finger and thumb meet at the pen, the middle finger bends under it and the last two are drawn in beneath.
+const PEN_CURL = [
+  [0.65, 1.5, 1.75],
+  [0.8, 1.75, 2.1],
+  [0.95, 2, 2.5],
+  [1.02, 2.1, 2.6],
+];
+/** Where a pen goes through the hand of `penPose`: the place where its fingers meet about it, and the way its upper end points; metres, the hand's frame. */
+const PEN_LIES = Object.freeze({ at: [0.063, -0.746, 0.037], way: [-0.888, 0.424, 0.177] });
+/**
+ * The hand that writes, or that eats with a fork, into `pose`.
+ *
+ * @param {object} hand The hand's chains (`handOf`).
+ * @param {object} [pose] Written to.
+ * @returns {object} `pose`.
+ */
+function penPose(hand, pose = newPose(hand)) {
+  pose.splay.fill(0);
+  for (let f = 0; f < hand.fingers; f++) {
+    const curl = alongFingers(PEN_CURL, hand.place[f]);
+    for (let i = 0; i < hand.each; i++) setCurl(pose, f * hand.each + i, last(curl, i));
+  }
+  setThumb(pose, hand, THUMB_PEN);
+  return pose;
+}
+export { HAND_LIES, PEN_LIES, bendingHands, flatPose, handOf, jointsOf, laidPose, penPose, pointPose, slackPose, spreadPose, tapPose };
