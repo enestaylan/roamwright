@@ -1,6 +1,6 @@
 /**
  * The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js):
- * the pools of the street lamps, and what falls out of shop windows and from signs.
+ * the pools of the street lamps, the short pools beneath the louvres of path lights, and what falls out of shop windows and from signs.
  *
  * ```js
  * const { fittings, houses } = planQuarter({ seed: 7 }),
@@ -22,6 +22,7 @@ import { lampMapTexture } from '../light/lamp-maps.js';
 
 const SHADED = 0.6; // a street lamp throws its light down, so its pool is narrower than a bare lamp's of that height: a share of it
 const SHELTER = { height: 2.3, reach: 9, strength: 0.6 }; // the light under the roof of a stop
+const BOLLARD = { reach: 4, strength: 0.32 }; // louvres keep the beam near the path
 const REACH = 27; // metres from the foot of a street lamp to where its light is lost
 
 /**
@@ -57,10 +58,14 @@ export const lampsOf = items =>
  * @param {number} [town.reach=27] How far a lamp's light reaches over the ground, metres.
  */
 export function lightStreets(uniforms, { items, houses = [], more = [], strength = 1, reach = REACH }) {
-  const lamps = lampsOf(items).map(({ x, z, high, kind }) => ({
-      ...{ x, z, height: Math.max(2.4, high * SHADED), reach },
-      strength: strength * (kind === 'lamp' || kind === 'roadLamp' ? 1 : 0.9),
-    })),
+  const lamps = lampsOf(items).map(({ x, z, high, kind }) =>
+      kind === 'bollardLamp'
+        ? { x, z, height: high, reach: Math.min(reach, BOLLARD.reach), strength: strength * BOLLARD.strength }
+        : {
+            ...{ x, z, height: Math.max(2.4, high * SHADED), reach },
+            strength: strength * (kind === 'lamp' || kind === 'roadLamp' ? 1 : 0.9),
+          },
+    ),
     shelters = items
       .filter(({ kind, long = STOP_FORM.long, lit = true }) => kind === 'stop' && long > 0 && lit)
       .map(item => ({ x: item.x, z: item.z, ...SHELTER })),

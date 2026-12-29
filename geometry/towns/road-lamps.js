@@ -1,6 +1,6 @@
 /**
  * The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit
- * head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+ * head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -11,6 +11,7 @@
  *   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+ * buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
  * buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
  * buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
  * const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
@@ -25,6 +26,7 @@ import { C } from '../builder/primitives.js';
 
 const LIT = [1, 0.93, 0.8],
   IRON = 0x24272a,
+  BOLLARD = 0.8, // metres to the cap, with the glass centred a tenth of a metre below it
   BENT = 7, // pieces a bent arm is of
   ROUND = 8; // faces round a head
 
@@ -38,6 +40,7 @@ export const ROAD_LAMP = Object.freeze({ up: 8, arm: 1.7, arms: 1, bend: 'neck',
  * @returns {{ x: number, y: number, z: number }[]} One place for each head, metres.
  */
 export function roadLampLights({ x, y, z, ax, az, kind, up, arm = ROAD_LAMP.arm, arms = ROAD_LAMP.arms }) {
+  if (kind === 'bollardLamp') return [{ x, y: y + (up ?? BOLLARD) - 0.1, z }];
   if (kind !== 'roadLamp') return [{ x, y: y + (up ?? 4), z }];
   return (arms > 1 ? [1, -1] : [1]).map(side => ({ x: x - az * arm * side, y: y + (up ?? ROAD_LAMP.up), z: z + ax * arm * side }));
 }
@@ -91,6 +94,25 @@ export const ROAD_LAMPS = Object.freeze({
       for (let i = 0; i + 1 < points.length; i++) faces.bar(points[i], points[i + 1], 0.034);
       head(faces, { up, from: way * (reach - 0.06), way, colour: headColour });
     }
+  },
+  /** A path light, `up` metres to its cap. Three sloping rings shade the glass from above. */
+  bollardLamp(faces, { up = BOLLARD, colour = IRON }) {
+    const high = up - 0.1;
+    faces.use(SURFACE.paint, C(colour), 0.34, GLOSS);
+    faces.turned([0, 0, 0], [[0.084, 0], [0.084, 0.017], [0.062, 0.028], [0.056, high - 0.09], [0.079, high - 0.08], [0.079, high - 0.073], [0.05, high - 0.073]], { sides: 16 }); // prettier-ignore
+    for (const offset of [-0.035, 0, 0.035]) {
+      faces.turned([0, high + offset, 0], [[0.05, 0], [0.086, -0.012], [0.086, -0.005], [0.05, 0.008]], { sides: 16 }); // prettier-ignore
+    }
+    faces.turned([0, high, 0], [[0.05, 0.068], [0.083, 0.068], [0.083, 0.078], [0.064, 0.092], [0, 0.1]], { sides: 16 }); // prettier-ignore
+    faces.use(SURFACE.lamp, LIT, 0);
+    faces.turned(
+      [0, high, 0],
+      [
+        [0.05, -0.073],
+        [0.05, 0.068],
+      ],
+      { sides: 16 },
+    );
   },
   /** A post with a flat dish over a glass, `up` metres to its rim and `round` the dish's radius. */
   dishLamp(faces, { up = 4, round = 0.36, colour = 0x7f8280, dishColour = colour }) {
