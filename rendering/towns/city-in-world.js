@@ -28,9 +28,10 @@ import { RENDER_LAYERS } from '../gpu/context.js';
 import { createCityAir } from './city-air.js';
 import { cityGlassUniforms } from './city-glass.js';
 import { cityUniforms } from './city-material.js';
+import { createLampDrizzle } from './lamp-drizzle.js';
 import { createCityQuarterView } from './city-quarter-view.js';
 import { createWetStreetMirror } from './city-wet-mirror.js';
-import { lightStreets } from './street-light-map.js';
+import { lampsOf, lightStreets } from './street-light-map.js';
 import { createStreetTrees } from './street-trees.js';
 
 const FOOT = 6, // metres a house's walls go down into the ground, for a street that falls beside it
@@ -50,6 +51,8 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  * @param {object} [o.air] More for `createCityAir`: who is up at which hour, when the lamps burn, the light between its fronts.
  * @param {import('../../geometry/towns/city-skyline.js').QuarterBounds | null} [o.mirrors] The ground that mirrors the town when it is wet; a quarter with a
  *   quay knows its own; `null` for a town without the mirror.
+ * @param {number} [o.polish=0] How much of a mirror its dry ground is by night, 0 to 1: worn plates and asphalt under many lights.
+ * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
  * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, dispose: () => void }} `update`, once a frame before the
  *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
  */
@@ -61,6 +64,8 @@ export function standCityQuarter({
   glassUniforms = cityGlassUniforms(uniforms, null),
   air: airOptions = {},
   mirrors = hasQuay(quarter) ? quarterBounds(quarter.plan) : null,
+  polish = 0,
+  isSolid = true,
 }) {
   const { worldGroup: group, renderer, scene, camera, spaces, sky, workers, seed } = world,
     { houses, landmarks = [], fittings, heightAt = () => 0 } = quarter,
@@ -72,13 +77,18 @@ export function standCityQuarter({
     trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
     air = createCityAir({ sky, uniforms: glassUniforms, ...airOptions }),
     mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
+    drizzle = createLampDrizzle({ lamps: lampsOf(fittings.items), uniforms }),
     size = { width: 0, height: 0 };
   let frame = 0;
+  drizzle.mesh.layers.set(RENDER_LAYERS.unmirrored);
+  group.add(drizzle.mesh);
   camera.layers.enable(RENDER_LAYERS.unmirrored);
   lightStreets(uniforms, { items: fittings.items, houses });
   addHouses(
     spaces,
-    [...houses, ...landmarks].flatMap(one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }]),
+    (isSolid ? [...houses, ...landmarks] : []).flatMap(
+      one => one.solids?.(one) ?? [{ points: one.footprint, y0: one.y - FOOT, y1: one.y + one.height }],
+    ),
   );
   return {
     ...{ uniforms, glassUniforms, view, air },
@@ -87,16 +97,19 @@ export function standCityQuarter({
         { width, height } = renderer.domElement;
       air.update();
       trees?.update(camera.position);
+      drizzle.update(performance.now() / 1000, sky.env.rain ?? 0);
       if (mirror) {
         if (width !== size.width || height !== size.height) mirror.size();
         Object.assign(size, { width, height });
         const road = heightAt(x, z);
-        mirror.draw(road, uniforms.uWet.value > WET && y < road + MIRRORS_UNDER, frame++);
+        uniforms.uPolish.value = polish * (1 - sky.env.day);
+        mirror.draw(road, Math.max(uniforms.uWet.value, uniforms.uPolish.value) > WET && y < road + MIRRORS_UNDER, frame++);
       }
       return view.update(camera.position);
     },
     dispose() {
       view.dispose();
+      drizzle.dispose();
       mirror?.dispose();
     },
   };

@@ -1,6 +1,6 @@
 /**
  * The ways into a world from a title that stands in the page's own markup (`titleHtml`), where it is seen before any script has run: its
- * buttons, the bar that shows the world being made once one is pressed, and the title's end. `createTitlePage` makes a title and gives it
+ * buttons, the bar that shows the world being made once one is pressed, and the title's end. `createWorldTitle` makes a title and gives it
  * these.
  *
  * ```js
@@ -43,12 +43,12 @@ function checkWays(ways) {
  * @param {(way: object) => void} [options.onEnter] Called when the world stands, as the title begins to fade.
  * @param {(error: Error, way: object) => string | void} [options.onFail] Called when a way failed; a text it gives is what the visitor reads.
  * @param {number} [options.fadeMs=900] How long after it begins to fade it is taken away, milliseconds; `--tt-fade` says how long the fade takes.
- * @param {object} [options.loading] The world's own bar, by `createLoadingBar`; the title makes one in its column unless given. For ways that
- *   `go`, its `hide` and `fail` are enough.
+ * @param {object} [options.loading] The world's own bar, by `createLoadingBar`; unless given, the title takes the one in its markup or makes
+ *   one in its column. For ways that `go`, its `hide` and `fail` are enough.
  * @param {Document} [options.doc]
  * @returns {{ element: HTMLElement, loading: object, choose: (name: string, to?: any) => Promise<boolean>, offer: (ways: object[]) => void,
  *   leave: () => void, isOpen: () => boolean, dispose: () => void }} `choose` takes a way by its name and resolves true once the visitor is in;
- *   `offer` puts other ways in place of these; `leave` fades the title away without one.
+ *   `offer` puts other ways in place of these; `leave` fades the title away without one. Once it is out of the page its element hears `gone`.
  */
 export function createTitleWays({
   element,
@@ -66,7 +66,7 @@ export function createTitleWays({
     canvas = element.querySelector('canvas'),
     isOwnBar = !loading;
   if (isOwnBar) {
-    loading = createLoadingBar({ doc, mount: element });
+    loading = createLoadingBar({ doc, mount: element, element: element.querySelector('.ld-bar') });
     loading.element.classList.add('ld-inline'); // a line of the title's column
   }
 
@@ -110,6 +110,7 @@ export function createTitleWays({
     element.hidden = true;
     endBackdrop?.();
     endBackdrop = null;
+    element.dispatchEvent(new globalThis.Event('gone')); // for what another script draws on it (`openTitle`)
     if (isOwnBar) loading.hide();
   }
   function leave() {

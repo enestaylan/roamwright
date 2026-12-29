@@ -19,6 +19,7 @@
 import { painted } from '../frames/frame-yield.js';
 import { createArrivalCount } from './arrival-count.js';
 import { runLoadingSteps } from './loading-steps.js';
+import { escapeHtml } from '../pages/html-text.js';
 import { addPageStyle, pageElement, themed, themedShare } from '../pages/page-theme.js';
 
 /**
@@ -81,11 +82,12 @@ export const LOADING_CSS = `
 /**
  * The bar as HTML, hidden, with the ids by which a page's first script finds it (`load`, `load-text`, `load-bar`).
  *
- * @param {{ inline?: boolean }} [options] `inline`: it stands in a column, and not at the middle of the page.
+ * @param {{ inline?: boolean, text?: string }} [options] `inline`: it stands in a column, and not at the middle of the page; `text`: what it
+ *   says from the page's first bytes on, before any step; without one it is hidden until then.
  * @returns {string}
  */
-export const loadingBarHtml = ({ inline = false } = {}) =>
-  `<div id="load" class="ld-bar${inline ? ' ld-inline' : ''}" role="status" hidden><span id="load-text"></span>` +
+export const loadingBarHtml = ({ inline = false, text = '' } = {}) =>
+  `<div id="load" class="ld-bar${inline ? ' ld-inline' : ''}" role="status"${text ? '' : ' hidden'}><span id="load-text">${escapeHtml(text)}</span>` +
   '<div class="ld-line"><i id="load-bar"></i></div></div>';
 
 /** What the bar says, each to be replaced by a world's own. */

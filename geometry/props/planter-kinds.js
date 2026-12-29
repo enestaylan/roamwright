@@ -28,6 +28,7 @@ export const PLANTED = {
     },
   },
   windowBox: {
+    takesRoom: ({ wide = 1.1, deep = 0.22, high = 0.2 }) => ({ wide: wide + 0.04, deep: deep + 0.08, high: high + 0.3 }), // its leaves hang over
     title: 'Window box with a low hedge',
     hangs: true,
     recipe: {

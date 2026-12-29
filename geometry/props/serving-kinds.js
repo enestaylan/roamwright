@@ -1,6 +1,6 @@
 /**
  * The recipes of a serving line and of what is carried away from it: warm, cold and plain counters that join end to end, the till, the stand of
- * cutlery, a tray with a meal on it, a pile of trays, and the trolley for the used ones.
+ * cutlery, a tray with a meal on it, a pile of trays, tea, coffee and water, and the trolley for the used ones.
  *
  * @level whole
  * @module
@@ -30,6 +30,38 @@ const DEEP_PLATE = [
     [0.78, 0],
     [0.84, 0.1],
     [1, 1],
+  ],
+  // the glass tea is drunk from in Istanbul: a full foot, a waist, a rim that opens
+  TULIP = [
+    [0.6, 0],
+    [0.78, 0.06],
+    [0.9, 0.24],
+    [0.76, 0.52],
+    [0.84, 0.8],
+    [1, 1],
+  ],
+  BEAKER = [
+    [0.72, 0],
+    [1, 1],
+  ],
+  SLEEVE = [
+    [0.75, 0],
+    [0.935, 1],
+  ],
+  LID = [
+    [1, 0],
+    [1, 0.6],
+    [0.92, 1],
+  ],
+  PLASTIC_BOTTLE = [
+    [0.92, 0],
+    [1, 0.03],
+    [1, 0.3],
+    [0.94, 0.36],
+    [1, 0.42],
+    [1, 0.7],
+    [0.42, 0.93],
+    [0.4, 1],
   ];
 
 const line = { case: { part: counterCase, opened: 0.68 }, pans: { part: sunkPans, on: 'case.opening', ...FITTED } },
@@ -108,6 +140,42 @@ export const SERVING = {
       soup: dish('tray.places.1', DEEP_PLATE, 0.135, 0.05, 0xc07a34, 0.2),
       saucer: dish('tray.places.2', FLAT_PLATE, 0.13, 0.018, 0x6d8f3f, 0),
       cutlery: { part: cutlery, on: 'tray.places.3', napkin: false },
+    },
+  },
+  teaGlass: {
+    title: 'Glass of tea on its saucer',
+    usual: { wide: 0.056, high: 0.092 },
+    recipe: {
+      saucer: { part: vessel, outline: FLAT_PLATE, wide: 0.105, high: 0.014, thick: 0.003, wear: 0, color: 0xf0eee8 },
+      glass: {
+        part: vessel,
+        on: 'saucer.inside',
+        outline: TULIP,
+        thick: 0.0015,
+        wear: 0,
+        of: 'clear',
+        color: 0xe2e6e2,
+        drink: 0x8a2408,
+        full: 0.85,
+      },
+      spoon: { part: looseCutlery, on: 'saucer.inside', wide: 0.03, deep: 0.1, of: 'spoon', long: 0.11, count: 1 },
+    },
+  },
+  paperCup: {
+    title: 'Paper cup with its lid',
+    usual: { wide: 0.088, high: 0.115, color: 0xefebe2 },
+    recipe: {
+      cup: { part: vessel, outline: BEAKER, thick: 0.002, wear: 0, closed: true },
+      sleeve: { part: vessel, outline: SLEEVE, wide: 0.089, high: 0.075, thick: 0.001, wear: 0.05, color: 0xa87c4f, closed: true },
+      lid: { part: vessel, on: 'cup.rim', outline: LID, wide: 0.092, high: 0.012, thick: 0.002, wear: 0, closed: true, color: 0x2a2624 },
+    },
+  },
+  waterBottle: {
+    title: 'Bottle of water',
+    usual: { wide: 0.065, high: 0.215 },
+    recipe: {
+      body: { part: vessel, outline: PLASTIC_BOTTLE, thick: 0.001, wear: 0, of: 'clear', color: 0xd9e6ec, drink: 0xc3d6df, full: 0.6 },
+      cap: { part: vessel, on: 'body.rim', outline: LID, wide: 0.03, high: 0.016, thick: 0.002, wear: 0, closed: true, color: 0x2f6fb0 },
     },
   },
   trayTrolley: {

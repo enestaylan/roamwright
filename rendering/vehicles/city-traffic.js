@@ -20,6 +20,7 @@
 import { CityFaces } from '../../geometry/builder/city-surface.js';
 import { layTramLine } from '../../geometry/towns/tram-line.js';
 import { orderVehicles } from '../../geometry/vehicles/vehicle-jobs.js';
+import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createSignals } from '../../motion/towns/signal-phases.js';
 import { streetLanes } from '../../motion/towns/street-lanes.js';
 import { quarterRounds } from '../../motion/towns/street-rounds.js';
@@ -54,6 +55,7 @@ function hangTramLine({ uniforms, group, ...line }) {
  * @param {number} [o.trams=2] How many trams go their round; with 0 there are neither rails nor wires.
  * @param {number} [o.buses=3] How many buses go theirs.
  * @param {number} [o.taken=0.72] The share of the parking bays that are taken.
+ * @param {(leg: object) => boolean} [o.parks] In which streets of the plan cars stand at the kerbs; wherever there are bays unless given.
  * @param {number} [o.reach=1] How far the vehicles' finer forms reach, in shares of the usual.
  * @param {THREE.Object3D} o.group Where it is added.
  * @param {object} o.uniforms What the town's surfaces share (`cityUniforms`).
@@ -73,6 +75,7 @@ export function createCityTraffic({
   trams = 2,
   buses = 3,
   taken = 0.72,
+  parks = () => true,
   reach = 1,
   group,
   uniforms,
@@ -94,16 +97,21 @@ export function createCityTraffic({
   if (trams && rounds.length) hangTramLine({ plan, net, round: rounds[0].round, group, uniforms, heightAt });
   group.add(lamps.mesh);
   // the town has been about its business for a while
-  for (let i = 0; i < WARMED; i++) traffic.update(STEP, i * STEP);
+  function* goneAbout() {
+    for (let i = 0; i < WARMED; i++) yield traffic.update(STEP, i * STEP);
+  }
   let clock = WARMED * STEP,
     fleet = null,
     view = null;
-  const ready = orderVehicles(pool).then(made => {
+  const ready = Promise.all([orderVehicles(pool), overFrames(goneAbout()), beams.ready()]).then(([made]) => {
     fleet = createVehicleFleet({ group, uniforms: glassUniforms, ...made, warm: first.draw });
     fleet.setReach(reach);
     view = createStreetTrafficView({
       ...{ fleet, traffic, heightAt, beams, seed },
-      standing: [...standingCars(plan, { heightAt, seed, taken }), ...standingBicycles(fittings.items, { seed })],
+      standing: [
+        ...standingCars({ ...plan, legs: plan.legs.filter(parks) }, { heightAt, seed, taken }),
+        ...standingBicycles(fittings.items, { seed }),
+      ],
     });
   });
   return {
@@ -113,9 +121,9 @@ export function createCityTraffic({
     update(dt, night) {
       clock += dt;
       first.step();
-      traffic.update(dt, clock);
       lamps.update(clock);
       if (!view) return clock;
+      traffic.update(dt, clock);
       view.update(camera, clock, night);
       beams.draw(night);
       return clock;

@@ -83,8 +83,8 @@ export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = '
         if (here > taken) continue;
         const section = sectionAt(leg.way, start + (i + 0.5) * bay + (slip - 0.5) * 0.7),
           [x, z] = beside(section, side * (offset + 0.12 + (skew - 0.5) * 0.14)),
-          // each stands the way its side is driven
-          along = side > 0 === (drive === 'right') ? -1 : 1,
+          // each stands the way its side is driven, on both sides the same where all drive one way
+          along = !(leg.oneWay || leg.lanes === 1) && side > 0 === (drive === 'right') ? -1 : 1,
           [lx, lz] = section.left,
           { name } = pickOf(parked, ({ often }) => often, which),
           look = lookOf(vehicleKind(name, list), shade, own);

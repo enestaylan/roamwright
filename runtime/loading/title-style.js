@@ -465,6 +465,14 @@ body.crossing .tt-page > :not(.ld-bar, canvas) {
   font-weight: 600;
   text-align: right;
 }
+/* the rows of the page's corner: room for a world's own keys, so that nothing moves when they are told */
+.tt-keys {
+  gap: 1px 12px;
+  align-content: start;
+  min-height: calc(8 * 1.45em);
+  font-size: 12px;
+  line-height: 1.4;
+}
 /* the keys are named for those who have a keyboard; a touched screen is told how to move once inside */
 body.touch .tt-hints {
   display: none;

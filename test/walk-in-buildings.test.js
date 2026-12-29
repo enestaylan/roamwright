@@ -279,3 +279,34 @@ test('the floor of a room stays in the room where walls of two thicknesses all b
       }
   }
 });
+
+test('where a wall goes on as an open side, the end of the wall that comes in between is closed', () => {
+  const building = readBuilding({
+      name: 'Two rooms on a corridor',
+      outline: [[0, 0], [0, 12], [10, 12], [10, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3,
+          rooms: {
+            cut: 'x',
+            at: [4],
+            parts: [
+              { name: 'corridor', sides: { hall: 'open' }, doors: [{ at: [2, 12], wide: 1 }] },
+              { cut: 'z', at: [6], parts: [{ name: 'office', doors: ['corridor'] }, { name: 'hall' }] },
+            ],
+          },
+        },
+      ],
+    }),
+    between = building.walls.find(({ kind, from, to }) => kind === 'wall' && Math.abs(from[1] - 6) < 0.01 && Math.abs(to[1] - 6) < 0.01),
+    half = between.thick / 2,
+    corridor = building.rooms.find(({ name }) => name === 'corridor'),
+    { position } = buildCell(building, building.cells[corridor.cell]).faces,
+    has = (x, z) => {
+      for (let i = 0; i < position.length; i += 3)
+        if (Math.abs(position[i] - x) < 0.01 && Math.abs(position[i + 2] - z) < 0.01 && position[i + 1] > 1) return true;
+      return false;
+    };
+  assert.ok(half > 0.02);
+  assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
+});

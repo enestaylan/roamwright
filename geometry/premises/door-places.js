@@ -55,15 +55,19 @@ export function leadsOn(plan, before, plans) {
  *
  * @param {object} plan As `readBuilding` takes it, with what stands round it as `around`.
  * @param {object[]} [plans=[]] All the houses near, for {@link leadsOn}.
- * @param {{ half?: number, deep?: number, blend?: number }} [place] Metres to either side of a door's middle (1.8), out from the wall (2.6), and in which the land
+ * @param {{ sunk?: number[][][], half?: number, deep?: number, blend?: number }} [place] The outlines in the world that are dug down to a door (`sunk` of `groundAround`), before
+ *   which the land stays as it is; metres to either side of a door's middle (1.8), out from the wall (2.6), and in which the land
  *   comes up to the place (5).
  * @returns {{ points: number[][], y: number, blend: number }[]} As the `grades` of `layCountry` and `createLaidLand`.
  */
-export function doorPlaces(plan, plans = [], { half = 1.8, deep = 2.6, blend = 5 } = {}) {
+export function doorPlaces(plan, plans = [], { sunk = [], half = 1.8, deep = 2.6, blend = 5 } = {}) {
   const { doors, y } = readBuilding(plan),
     put = putBy(plan);
   return doors
-    .filter(({ isOuter, barred, b, x, z, nx, nz }) => isOuter && !barred && b === null && !leadsOn(plan, [x + nx, z + nz], plans))
+    .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
+    .filter(
+      ({ x, z, nx, nz }) => !leadsOn(plan, [x + nx, z + nz], plans) && !sunk.some(points => insidePolygon(points, ...put(x + nx, z + nz))),
+    )
     .map(({ x, z, nx, nz, y: over }) => ({
       points: [[-half, 0], [half, 0], [half, deep], [-half, deep]].map(([along, out]) => put(x + nx * out - nz * along, z + nz * out + nx * along)), // prettier-ignore
       ...{ y: y + over, blend },

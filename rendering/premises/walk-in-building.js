@@ -227,7 +227,12 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       if (missing !== null) buildRoom(missing);
     }
     for (const [id, each] of built) each.group.visible = seen.has(id) || courts.includes(id);
-    glaze(id => built.has(id) && seen.has(id));
+    // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
+    const isThere = id => built.has(id) || !seen.has(id);
+    glaze(
+      id =>
+        built.has(id) && seen.has(id) && [...sight.wide.get(id)].every(next => isThere(next) && [...sight.wide.get(next)].every(isThere)),
+    );
     for (const door of doors) {
       const isSeen = sidesOf(door).some(id => id !== null && seen.has(id) && built.has(id));
       if (isSeen && !hung.has(door.id)) hang(door);

@@ -75,7 +75,7 @@ export function campusGround(plans) {
       ...graded(paths, 0.6, 6),
       ...graded(steps, 0, 3),
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
-      ...plans.flatMap(plan => doorPlaces(plan, plans)),
+      ...plans.flatMap((plan, i) => doorPlaces(plan, plans, { sunk: rounds[i].sunk })),
       ...rounds.flatMap(({ grades }) => grades),
     ],
     areas: [

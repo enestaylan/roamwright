@@ -9,6 +9,27 @@ import { sstep } from '../../math/numbers/scalar.js';
 
 import { screenLightRead } from './screen-light-read.js';
 
+const SPILL_NEAR = 4.5, // which of the map's smaller pictures is read: one whose points are some seventeen metres apart,
+  SPILL_FAR = 6.5, // and one of a whole block
+  SPILL_CLIMBS = 0.045; // how fast it is lost by the metre up a front
+
+/**
+ * How a surface in a street takes the light that the whole street round it throws back by night: what the lamps and the shop windows lay on the
+ * ground comes up again from it and goes to and fro between the fronts, so that nothing between two lamps is black. It is read from the
+ * map of the lamps' light itself (`uLampMap`), blurred by its own smaller pictures; a town says how much of it there is by `uSpill`. GLSL that
+ * declares `vec3 lampSpillAt(vec3 at, float height, vec3 way)`, to stand after `uLampMap`, `uLampRect`, `uLampColour` and `uGlowColours`: the light at a
+ * place of the world, so many metres over the street, on a face turned that way; without any it costs one comparison.
+ */
+export const lampSpillRead = /* glsl */ `
+uniform float uSpill;
+vec3 lampSpillAt(vec3 at, float height, vec3 way) {
+  if (uSpill <= 0.0) return vec3(0.0);
+  vec2 spot = (at.xz - uLampRect.xy) * uLampRect.zw;
+  vec4 round_ = mix(textureLod(uLampMap, spot, ${SPILL_NEAR.toFixed(1)}), textureLod(uLampMap, spot, ${SPILL_FAR.toFixed(1)}), 0.4);
+  return (uLampColour * round_.r + uGlowColours * round_.gba) * uSpill * exp(-max(height, 0.0) * ${SPILL_CLIMBS}) * (0.8 - 0.2 * way.y);
+}
+`;
+
 // the light a little before a surface, so that a wall has none from behind it, and none from over the lantern it comes from
 const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r * (1.0 - smoothstep(-0.4, 2.4, vStands.y - uLampRise.x - uLampRise.y * pool.g));`;
@@ -16,7 +37,16 @@ const LIT_FROM = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turne
 // Low over a street the shops' windows and signs shine on whoever goes by, and the sky over a town is never quite dark.
 const LIT_AMONG_SHOPS = /* glsl */ `vec4 pool = texture2D(uLampMap, (vStands.xz + turned.xz * 0.9 - uLampRect.xy) * uLampRect.zw);
           float lamp = pool.r;
-          vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.34, 0.34, 0.42) * (0.75 + 0.25 * over);`;
+          vec3 besides = uGlowColours * pool.gba * mix(0.75, 0.4, abs(over)) + vec3(0.34, 0.34, 0.42) * (0.75 + 0.25 * over) + lampSpillAt(vStands, 0.0, turned);`;
+// Between two rows of houses the light of the sky comes from the strip over the street, and more of it from the side of the sun: whoever stands there
+// is dark under the chin and under an arm, and one cheek is brighter than the other.
+const FORMED_BY_STREET = /* glsl */ `
+          float sided = 0.0;
+          #if NUM_DIR_LIGHTS > 0
+            vec3 sunward = inverseTransformDirection(directionalLights[0].direction, viewMatrix);
+            sided = dot(turned.xz, sunward.xz) / max(length(sunward.xz), 0.05);
+          #endif
+          reflectedLight.indirectDiffuse *= mix(0.42, 1.2, smoothstep(-0.9, 0.75, over)) * (1.0 + 0.3 * sided);`;
 const DUSK = [0.15, 0.65]; // how dark it is as the first and the last flame is lit
 
 /**
@@ -41,7 +71,7 @@ export const ANY_WORLD = `modelMatrix
  * Lets a lit material's shader take the lamps' light by night.
  *
  * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
- * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object, uScreenLight?: object, uScreenLightRect?: object, uScreenLightGrid?: object }} uniforms The town's own (`cityUniforms`,
+ * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object, uSpill?: object, uScreenLight?: object, uScreenLightRect?: object, uScreenLightGrid?: object }} uniforms The town's own (`cityUniforms`,
  *   city-material.js); with `uLampRise`, what the heights in the map stand for (`lampTexels`), nothing over the lamps is lit, and a wall only
  *   on the side the lamps are on; with those of `screenLightUniforms`, the light of screens falls on it too; with `uGlowColours` and without
  *   `uLampRise`, shop windows and signs shine on it, as on people in a street.
@@ -49,18 +79,31 @@ export const ANY_WORLD = `modelMatrix
  */
 export function standUnderLamps(
   shader,
-  { uNight, uLampMap, uLampRect, uLampColour, uLampRise, uGlowColours, uScreenLight, uScreenLightRect, uScreenLightGrid },
+  {
+    uNight,
+    uLampMap,
+    uLampRect,
+    uLampColour,
+    uLampRise,
+    uGlowColours,
+    uSpill = { value: 0 },
+    uScreenLight,
+    uScreenLightRect,
+    uScreenLightGrid,
+  },
   world = 'modelMatrix',
 ) {
   const amongShops = !!uGlowColours && !uLampRise,
-    more = [uLampRise && ' uniform vec2 uLampRise;', amongShops && ' uniform mat3 uGlowColours;'].filter(Boolean).join('');
+    more = [uLampRise && ' uniform vec2 uLampRise;', amongShops && ` uniform mat3 uGlowColours;\n${lampSpillRead}`]
+      .filter(Boolean)
+      .join('');
   Object.assign(shader.uniforms, {
     uNight,
     uLampMap,
     uLampRect,
     uLampColour,
     ...(uLampRise && { uLampRise }),
-    ...(amongShops && { uGlowColours }),
+    ...(amongShops && { uGlowColours, uSpill }),
     ...(uScreenLight && { uScreenLight, uScreenLightRect, uScreenLightGrid }),
   });
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
@@ -82,7 +125,7 @@ export function standUnderLamps(
           // the lamps hang over the street: light falls on what is turned up, and the road throws some of it back
           vec3 turned = normalize(vTurned) * (gl_FrontFacing ? 1.0 : -1.0);
           float over = turned.y;
-          ${uLampRise ? LIT_FROM : amongShops ? LIT_AMONG_SHOPS : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
+          ${uLampRise ? LIT_FROM : amongShops ? LIT_AMONG_SHOPS + FORMED_BY_STREET : 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;'}
           reflectedLight.directDiffuse += BRDF_Lambert(diffuseColor.rgb) * (uLampColour * lamp * (0.62 + 0.38 * over)${amongShops ? ' + besides' : ''}) * uNight;${uScreenLight ? '\n          reflectedLight.directDiffuse += diffuseColor.rgb * screenLightAt(vStands + turned * 0.2, turned);' : ''}
         }`,
     );

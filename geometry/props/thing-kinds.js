@@ -25,6 +25,7 @@ import { CORRIDOR } from './corridor-kinds.js';
 import { SERVICES } from './service-kinds.js';
 import { DESK_WORK } from './desk-kinds.js';
 import { DOORS } from './door-kinds.js';
+import { FACADE } from './facade-kinds.js';
 import { FARMYARD } from './farmyard-kinds.js';
 import { FURNITURE } from './furniture-kinds.js';
 import { GATHERING } from './gathering-kinds.js';
@@ -55,6 +56,7 @@ export const THINGS = {
   ...DOORS,
   ...CORRIDOR,
   ...SERVICES,
+  ...FACADE,
   ...LABORATORY,
   ...SICKROOM,
   ...HALL_SHAPES,
