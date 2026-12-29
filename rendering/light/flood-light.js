@@ -6,6 +6,7 @@
  * ```js
  * const round = ringOfFloods({ x: 0, y: 0, z: 0, away: 13, count: 6, up: 30 }); // a tower's, in warm white
  * const wall = rowOfFloods({ from: [0, 0, 6], to: [40, 0, 6], count: 5, aim: [0, 9, -6], colour: 0xffb066 }); // along a city wall
+ * const skyline = floodsRound([{ x: 900, z: 400, size: 50, height: 40 }]); // each great thing of a far shore
  * const bridge = rowOfFloods({ from: [0, 1, 0], to: [0, 1, 90], count: 4, aim: [8, 14, 0], colour: 0x6f8cff, strength: 3, spread: 0.9 }); // blue, on a pier
  * const material = createCityMaterial(cityUniforms(), { floods: round });
  * ```
@@ -47,6 +48,27 @@ export function ringOfFloods({ x, y = 0, z, away, count = 6, turn = 0, up = 20, 
       foot = heightAt(ax, az) + 0.3;
     return { ...lamp, at: [ax, foot, az], to: [x, foot + up, z] };
   });
+}
+
+/**
+ * Floodlights round each of many great things far off, as large as they need: domes, halls and towers of a skyline that are washed with light every night.
+ *
+ * @param {readonly { x: number, z: number, size?: number, width?: number, height: number, turn?: number }[]} things As `buildFarShore` takes them, each by its
+ *   place: `size` or `width` is its side, `height` how high it is, metres.
+ * @param {object} [o]
+ * @param {(x: number, z: number) => number} [o.heightAt] The ground's height, metres.
+ * @param {number} [o.count=4] How many lamps to each: together with the others they are all worked out at every point of what is lit.
+ * @param {number} [o.strength=8] How bright each is. @param {number} [o.spread=1] How far its cone opens to each side, radians.
+ * @param {Partial<Flood>} [o.lamp] What else is told of each ({@link Flood}); how far they reach goes by the height.
+ * @returns {Flood[]}
+ */
+export function floodsRound(things, { heightAt, count = 4, strength = 8, spread = 1, ...lamp } = {}) {
+  return things.flatMap(({ x, z, width = 10, size = width, height, turn = 0 }) =>
+    ringOfFloods({
+      ...{ x, z, heightAt, count, strength, spread, reach: height * 2.4, ...lamp },
+      ...{ away: size * 1.05, up: height * 0.75, turn: turn + Math.PI / count },
+    }),
+  );
 }
 
 /**

@@ -35,8 +35,10 @@ import { NO_SKIN, hangHeadSkins, nearGeometry } from './figure-near-skins.js';
 
 const COUNT = 6,
   WITHIN = 7, // metres
-  AHEAD = 1.7, // times as far, at which a head is ordered,
-  KEPT = 1.2, //   and at which one that is up is taken down again
+  WHOLE = 28, // metres, on the level that holds nothing back: past it a head is under twenty pixels tall in the largest picture that is drawn
+  KEPT = 1.2, // times as far, at which one that is up is taken down again,
+  AHEAD = 3.5, //   and metres past that at which a head is ordered
+  ORDERED = 12, // heads in the making at once, the nearest first
   COMES = 0.4, // seconds it takes to come in, and to go
   SPARE = 3, // heads kept beside those that are up, for who comes back
   TINTS = CROWD_BONES * 3, // the texels of a row that hold its colours: cloth, skin, hair
@@ -83,9 +85,11 @@ function posedBones() {
  * @param {(root: THREE.Object3D) => Promise<unknown>} [options.prepare] Has the card ready to draw what hangs under `root` (shader-warmup.js, into
  *   the target the scene is drawn into): asked once, when the first head is made, and no head is up before it is done. Left out, the first
  *   one's shaders are built in the frame that shows it, which waits for them.
- * @param {number} [options.count] How many are up at once.
- * @param {() => number} [options.getCount] How many may be up now, `count` or fewer: asked each frame, for a preset to say.
- * @param {number} [options.within] Metres from the eye within which somebody gets one.
+ * @param {number} [options.count=6] How many are up at once.
+ * @param {() => number} [options.getCount] How many may be up now, `count` unless said: asked each frame, for a preset to say. Infinity on a level that holds
+ *   nothing back: everybody within `whole` metres then has one, however many they are.
+ * @param {number} [options.within=7] Metres from the eye within which somebody gets one.
+ * @param {number} [options.whole=28] The same while there is no limit to how many.
  * @returns {CrowdHeads}
  */
 export function createCrowdHeads({
@@ -95,12 +99,17 @@ export function createCrowdHeads({
   prepare = null,
   count = COUNT,
   within = WITHIN,
+  whole = WHOLE,
   getCount = () => count,
 }) {
   const group = new THREE.Group(),
     made = new Map(), // by who wears it: { head, geometry, used, seed }
-    near = Array.from({ length: count * 3 }, () => ({
+    near = [],
+    slots = [],
+    createSeen = () => ({
       g: null,
+      slot: null,
+      rank: 0,
       variant: null,
       row: 0,
       d2: 0,
@@ -109,8 +118,8 @@ export function createCrowdHeads({
       rest: 0,
       focus: undefined,
       place: new Float32Array(16),
-    })),
-    slots = Array.from({ length: count }, () => {
+    }),
+    createSlot = () => {
       const skeleton = posedBones(),
         materials = createMaterials(),
         // what a figure's near mesh is to its head's skins
@@ -123,17 +132,25 @@ export function createCrowdHeads({
       }
       group.add(root);
       return { g: null, kept: null, hands: null, root, skins, skeleton, face: crowdFace(), come: 0, sent: 0, seen: null };
-    }),
+    },
     flagged = [];
   group.name = 'Crowd near heads';
   scene.add(group);
   let n = 0,
+    making = 0,
+    most = getCount() ?? count,
     clock = 0,
     frame = 0,
     ready = !prepare,
     asked = false,
     standIn = null, // the head that is drawn once with no size before anybody's (warm)
     seated = false; // whether anybody was near before this frame: at the first, and after a cut, heads are there at once
+
+  const addTo = (list, one) => (list.push(one), one),
+    freeSlot = () => slots.find(slot => !slot.g) ?? (slots.length < most ? addTo(slots, createSlot()) : null),
+    reachNow = () => (most === Infinity ? Math.max(whole, within) : within);
+  // Room for as many as are usual; for more it is made as they come.
+  while (slots.length < Math.max(1, Math.min(most, count, COUNT * 2))) slots.push(createSlot());
 
   // --- who is near -------------------------------------------------------------------------------------------------------------------
 
@@ -142,13 +159,15 @@ export function createCrowdHeads({
    * theirs is ordered: it is there when they come near.
    */
   function consider(figure, variant, row, away, focus, matrices, at, wears = true) {
-    const reach = within * (wears ? AHEAD : 1); // (those farther off pass by oftener than they come)
+    const reach = wears ? reachNow() * KEPT + AHEAD : within; // (those farther off pass by oftener than they come)
     if (away > reach * reach) return;
-    let k = n < near.length ? n++ : -1;
-    if (k < 0) {
+    let k = n;
+    if (n < Math.max(1, most) * 3) {
+      if (++n > near.length) near.push(createSeen());
+    } else {
       // full: the farthest gives way
       k = 0;
-      for (let i = 1; i < near.length; i++) if (near[i].d2 > near[k].d2) k = i;
+      for (let i = 1; i < n; i++) if (near[i].d2 > near[k].d2) k = i;
       if (near[k].d2 <= away) return;
     }
     const seen = near[k],
@@ -185,15 +204,21 @@ export function createCrowdHeads({
       key = [variant.i, skin, hair, ...(one ? [data[own + OWN_AT], data[own + OWN_AT + 1], one.breadth, ...one.choices] : [])].join();
     let kept = made.get(key);
     if (!kept) {
+      if (making >= ORDERED) return null;
+      making++;
       kept = { head: null, geometry: null, used: frame, failed: false };
       made.set(key, kept);
       const mine = kept;
       order({ ...(one ? { ...lookWith(look, one.choices), own: one } : look), skin, hair }, variant.seed).then(
         head => {
+          making--;
           mine.head = head;
           mine.failed = !head;
         },
-        () => (mine.failed = true),
+        () => {
+          making--;
+          mine.failed = true;
+        },
       );
       forget();
     }
@@ -202,7 +227,7 @@ export function createCrowdHeads({
   }
 
   function forget() {
-    if (made.size <= count + SPARE) return;
+    if (made.size <= slots.length + SPARE) return;
     let oldest = null;
     for (const [key, kept] of made) {
       if (slots.some(slot => slot.kept === kept) || kept.used === frame || (!kept.head && !kept.failed)) continue;
@@ -372,26 +397,29 @@ export function createCrowdHeads({
     flagged.length = 0;
     if (standIn) drawStandIn();
     const cut = !seated,
-      most = getCount();
+      reach = reachNow();
     seated = n > 0;
     // the nearest first, those who have theirs a little before the others
-    const rank = seen => seen.d2 / (slotOf(seen.g) ? KEPT * KEPT : 1);
+    for (let i = 0; i < n; i++) {
+      near[i].slot = slotOf(near[i].g);
+      near[i].rank = near[i].d2 / (near[i].slot ? KEPT * KEPT : 1);
+    }
     for (let i = 1; i < n; i++)
-      for (let k = i; k > 0 && rank(near[k]) < rank(near[k - 1]); k--) [near[k], near[k - 1]] = [near[k - 1], near[k]];
+      for (let k = i; k > 0 && near[k].rank < near[k - 1].rank; k--) [near[k], near[k - 1]] = [near[k - 1], near[k]];
     let up = 0,
       sending = false;
     for (let i = 0; i < n; i++) {
       const seen = near[i],
-        held = slotOf(seen.g),
-        wanted = seen.wears && up < most && rank(seen) < within * within;
+        held = seen.slot,
+        wanted = seen.wears && up < most && seen.rank < reach * reach;
       if (most && i < most + 2) headFor(seen, data); // ordered while they come nearer
       if (wanted) up++;
       if (held) held.wanted = wanted;
       else if (wanted) {
-        const free = slots.find(slot => !slot.g),
-          kept = headFor(seen, data);
-        if (free && kept.head && !asked && !ready) askReady(free, kept);
-        if (free && kept.head && ready) {
+        const kept = headFor(seen, data),
+          free = kept?.head ? freeSlot() : null;
+        if (free && !asked && !ready) askReady(free, kept);
+        if (free && ready) {
           free.g = seen.g;
           free.kept = kept;
           free.hands = kept.head.hands ? crowdHandsState(kept.head.hands, seen.variant, seen.g.ph) : null;
@@ -427,6 +455,7 @@ export function createCrowdHeads({
       flagged.push(seen.row);
     }
     n = 0;
+    most = getCount() ?? count; // for whom the next frame tells of
   }
 
   /** Takes everything down and gives its memory back. */

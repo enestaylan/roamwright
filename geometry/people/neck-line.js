@@ -11,6 +11,35 @@ const NEAR_EDGE = 0.006, // metres from the neck's line within which a point of 
   LOWEST = 1.34, // and the height it is above
   TAU = Math.PI * 2;
 
+// The points of a garment's edge that lie on its neck's line, and the middle of them.
+function edgeOf({ at, base, edge }, cut, fem) {
+  const ring = [],
+    middle = [0, 0, 0];
+  for (let i = 0; i < edge.length; i++) {
+    const [x, y, z] = [base[i * 3], base[i * 3 + 1], base[i * 3 + 2]];
+    if (!edge[i] || y < LOWEST || armShare(x, y, fem) > 0.5 || Math.abs(cut.neck(x, y, z)) > NEAR_EDGE) continue;
+    ring.push(i);
+    for (let k = 0; k < 3; k++) middle[k] += at[i * 3 + k];
+  }
+  return { ring, middle: middle.map(v => v / (ring.length || 1)) };
+}
+
+/**
+ * How far from the front the neck's line of a garment that is open before begins, as it is worn.
+ *
+ * @param {{ at: Float64Array, base: Float64Array, edge: Uint8Array }} made The garment on its wearer (garment-fit.js).
+ * @param {object} cut Its cut, with its `neck`.
+ * @param {number} fem 0 for a man's body, 1 for a woman's.
+ * @returns {number} Radians to either side of the front: what `neckLine` takes as `open`.
+ */
+export function neckOpens(made, cut, fem) {
+  const {
+    ring,
+    middle: [mx, , mz],
+  } = edgeOf(made, cut, fem);
+  return Math.min(1.2, ...ring.map(i => Math.abs(Math.atan2(made.at[i * 3] - mx, made.at[i * 3 + 2] - mz))));
+}
+
 /**
  * The line of a garment's neck as it is worn: at even angles from the front, where it runs and which way is out.
  *
@@ -23,17 +52,12 @@ const NEAR_EDGE = 0.006, // metres from the neck's line within which a point of 
  * @returns {{ at: number[], out: number[], base: number[], angle: number }[]} From the one side of the front round to the other.
  */
 export function neckLine({ at, base, edge }, cut, fem, count, open = 0) {
-  const ring = [],
-    middle = [0, 0, 0];
-  for (let i = 0; i < edge.length; i++) {
-    const [x, y, z] = [base[i * 3], base[i * 3 + 1], base[i * 3 + 2]];
-    if (!edge[i] || y < LOWEST || armShare(x, y, fem) > 0.5 || Math.abs(cut.neck(x, y, z)) > NEAR_EDGE) continue;
-    ring.push(i);
-    for (let k = 0; k < 3; k++) middle[k] += at[i * 3 + k];
-  }
+  const {
+    ring,
+    middle: [mx, , mz],
+  } = edgeOf({ at, base, edge }, cut, fem);
   if (ring.length < 6) return [];
-  const [mx, , mz] = middle.map(v => v / ring.length),
-    placed = ring
+  const placed = ring
       .map(i => ({
         angle: Math.atan2(at[i * 3] - mx, at[i * 3 + 2] - mz),
         far: Math.hypot(at[i * 3] - mx, at[i * 3 + 2] - mz),

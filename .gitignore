@@ -3,6 +3,7 @@ node_modules
 *.tgz
 .DS_Store
 /AGENTS.md
+examples/*/AGENTS.md
 /.venv/
 /.ruff_cache/
 /.prettier-cache/

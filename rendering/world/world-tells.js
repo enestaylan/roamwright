@@ -20,6 +20,7 @@
  */
 import * as THREE from 'three';
 import { createInfoCard } from '../../runtime/pages/info-card.js';
+import { createStageView } from '../../runtime/pages/stage-view.js';
 import { PLACE_KINDS } from '../maps/place-kinds.js';
 
 const TAP = Object.freeze({ ms: 300, px: 10 }),
@@ -70,6 +71,7 @@ export function createSightRay({ groundAt, solids = { distance: () => Infinity }
  * @param {() => boolean} [options.isAbout] Whether the visitor goes about; what is looked at is told only then.
  * @param {number} [options.far=400] Metres a tap reaches.
  * @param {HTMLElement} [options.mount]
+ * @param {ReturnType<typeof import('../../runtime/pages/stage-view.js').createStageView>} [options.stage] The page as it is seen, on a phone that turns it on its side.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ at: (x: number, y: number) => object | null, tap: (x: number, y: number) => object | null, card: object,
  *   update: (seconds: number) => void, dispose: () => void }} `at` finds what is under a point of the canvas, CSS pixels from its left and top;
@@ -88,6 +90,7 @@ export function createWorldTells({
   isAbout = () => true,
   far = 400,
   host = globalThis,
+  stage = createStageView(host),
   mount = host.document.body,
 }) {
   const card = createInfoCard({ stays, doc: host.document, mount }),
@@ -137,11 +140,12 @@ export function createWorldTells({
   // ── A tap: a press that neither lasts nor moves ──
   const down = { x: 0, y: 0, when: -Infinity, inMiddle: false };
   function onDown(event) {
-    const { left = 0, top = 0 } = canvas.getBoundingClientRect?.() ?? {},
+    const { left, top } = stage.rectOf(canvas),
+      { x, y } = stage.pointOf(event),
       inMiddle = host.document.pointerLockElement === canvas; // the mouse is taken, and has no place on the page
     Object.assign(down, {
-      x: event.clientX - left,
-      y: event.clientY - top,
+      x: x - left,
+      y: y - top,
       when: event.timeStamp,
       inMiddle,
       px: event.clientX,

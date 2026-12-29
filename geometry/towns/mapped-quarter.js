@@ -110,7 +110,7 @@ function boxesAt(boxes, cell = 16) {
   return (x, z) => cells.get(keyOf(of(x), of(z))) ?? [];
 }
 
-// Finds the house, if any, that covers a point.
+// Finds the house or the square, if any, that covers a point.
 function houseFinder(outlines) {
   const bounds = outlines.map(boundsOf),
     maybe = boxesAt(bounds);
@@ -150,14 +150,14 @@ function wayFinder(ways, reach) {
 }
 
 // What a place before a side is: against a neighbour, on a street or a square, or in a yard.
-function roleAt([x, z], out, own, { houseAt, wayBy, squares }) {
+function roleAt([x, z], out, own, { houseAt, wayBy, squareAt }) {
   if (houseAt(x + out[0] * TOUCH, z + out[1] * TOUCH, own) >= 0) return 'party';
   const [px, pz] = [x + out[0] * 1.5, z + out[1] * 1.5];
   // a square lies before it at once, or beyond a verge as broad as a street's may be
   for (const away of [1.5, VERGE * 0.6, VERGE]) {
     const [sx, sz] = [x + out[0] * away, z + out[1] * away];
     if (houseAt(sx, sz, own) >= 0) break;
-    if (squares.some(square => insidePolygon(square, sx, sz))) return 'street';
+    if (squareAt(sx, sz) >= 0) return 'street';
   }
   const at = wayBy(px, pz);
   if (!at) return 'court';
@@ -324,10 +324,11 @@ export function planMappedQuarter({
     houses = [...known, ...blocks.flatMap(block => housesOf(block, divided))],
     outlines = houses.map(({ outline }) => cleanOutline(outline)),
     houseAt = houseFinder(outlines),
+    squareAt = houseFinder(squares),
     wayBy = wayFinder(streets, VERGE),
     planned = [];
   houses.forEach((told, own) => {
-    const parted = turnToFront(partSides(outlines[own], own, { houseAt, wayBy, squares })),
+    const parted = turnToFront(partSides(outlines[own], own, { houseAt, wayBy, squareAt })),
       [x, z] = polygonCentre(parted.footprint),
       plot = { ...parted, ...layFeet(parted, heightAt), x, z },
       beside = planned.filter(other => Math.hypot(other.x - x, other.z - z) < 24);

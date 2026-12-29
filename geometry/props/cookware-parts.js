@@ -312,6 +312,7 @@ export const bottleRows = definePart(
         for (let i = 0; i < count; i++) {
           const kind = Math.floor(i / run),
             shade = C(colors[(first + kind) % colors.length]),
+            lid = Math.min(1.4, 1 / Math.max(...shade)), // bare metal, brighter than the paint, and never past white
             isCan = ((kind * 37 + seed) % 100) / 100 < canned,
             tall = isCan ? Math.min(high, 0.12) : high * (0.82 + 0.18 * (((kind * 53 + seed) % 10) / 10)),
             x = (i - (count - 1) / 2) * each * 1.08;
@@ -321,7 +322,7 @@ export const bottleRows = definePart(
             if (z < -deep / 2 + radius) break;
             for (let level = 0; level < (isCan && tall * 2 < high ? 2 : 1); level++) {
               const profile = isCan
-                ? [[radius * 0.86, 0, 0.8], [radius * 0.94, tall * 0.05], [radius * 0.94, tall * 0.93], [radius * 0.78, tall, 1.4], [0, tall, 1.3]] // prettier-ignore
+                ? [[radius * 0.86, 0, 0.8], [radius * 0.94, tall * 0.05], [radius * 0.94, tall * 0.93], [radius * 0.78, tall, lid], [0, tall, lid * 0.93]] // prettier-ignore
                 : [[radius * 0.94, 0, 0.7], [radius * 0.94, tall * 0.6], [radius * 0.36, tall * 0.84], [radius * 0.36, tall], [0, tall]]; // prettier-ignore
               turned(builder, profile, { sides, at: [x, level * tall, z] }, shade);
             }
@@ -383,7 +384,7 @@ export const napkinBox = definePart(
     if (detail < 2)
       within(into, 'cloth', own, builder => {
         const { plate, casing } = metalBench(builder, own, paper);
-        casing([-wide * 0.36, high, -deep * 0.12], [wide * 0.36, high + 0.0015, deep * 0.12], { tone: 0.5 });
+        casing([-wide * 0.36, high, -deep * 0.12], [wide * 0.36, high + 0.0015, deep * 0.12], { ease: 0, tone: 0.5 });
         plate([0, high, 0], [wide * 0.04, high + wide * 0.3, deep * 0.16], wide * 0.52, 0.0012, { ease: 0 });
       });
     return { top: standAt(own, [0, high, 0], wide, deep) };

@@ -5,13 +5,16 @@
  */
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { placesBeside, strewBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { FERRY_HALLS } from 'roamwright/geometry/towns/ferry-hall.js';
 import { bridgeAnglers } from 'roamwright/geometry/towns/landmark-road-bridge.js';
 import { tableSeats } from 'roamwright/geometry/towns/pavement-tables.js';
+import { buildStreetCart } from 'roamwright/geometry/towns/street-cart.js';
 import { zigzagOver } from 'roamwright/geometry/towns/street-garlands.js';
 import { trackLine } from 'roamwright/geometry/towns/tram-line.js';
 import { FERRY_FORMS } from 'roamwright/geometry/vehicles/ferry.js';
+import { sellingBoat, sellingFolk, sellingGlows } from 'roamwright/geometry/vehicles/selling-boat.js';
 import { boatsAlong } from 'roamwright/rendering/vehicles/moored-boats.js';
 import { BRIDGES } from '../galata-ground/map.js';
 import { CAUSEWAY, LEVELS, QUAY_LINE, byBridge } from './karakoy.js';
@@ -129,23 +132,42 @@ function asPlace([x, z]) {
   return { x, z };
 }
 const beside = offLanding(0, GAP + LANDING.form.width + 0.35 + FERRY_FORMS.harbour.beam / 2);
-/** From where to where the ferries go: those of Karaköy lie at its hall. */
+// The steamers go at ten knots and more, the launches at nine, and leave white water behind them.
+const STEAMING = { pace: 6.2 },
+  CROSSING = { pace: 5, sweep: 40 };
+/** From where to where the ferries go: those of Karaköy lie at its hall, the launches along the mole and the quay. */
 export const FERRY_LINES = [
-  { from: asPlace(beside), to: { x: 1500, z: 1300 }, stream: [ax, az], form: 'harbour', late: 5 },
-  { from: { x: -60, z: 905 }, to: { x: 1700, z: 700 }, stream: [0.86, 0.5], form: 'harbour', late: 160 },
-  { from: { x: -330, z: 640 }, to: { x: -900, z: 280 }, stream: [0.86, 0.5], form: 'launch', late: 20 },
-  { from: { x: 330, z: 470 }, to: { x: 120, z: 860 }, stream: [0.86, 0.5], form: 'launch', late: 60 },
+  { from: asPlace(beside), to: { x: 1600, z: 1200 }, stream: [ax, az], run: STEAMING, form: 'harbour', late: 5 },
+  { from: { x: 250, z: 877 }, to: { x: 1750, z: 640 }, stream: [0.99, -0.08], run: STEAMING, form: 'harbour', late: 160 },
+  { from: { x: -228, z: 410.4 }, to: { x: -377, z: 650 }, stream: [1, 0], run: CROSSING, form: 'launch', late: 20 },
+  { from: { x: 236.4, z: 485 }, to: { x: 150, z: 880 }, stream: [0.234, 0.972], run: { ...CROSSING, sweep: 90 }, form: 'launch', late: 60 },
 ];
 
 // ── The boats ──
 const west = QUAY_LINE.filter(([x]) => x < 2),
   east = QUAY_LINE.filter(([x]) => x > 128 && x < 200),
   PAINTS = [0xe9e6da, 0xe9e6da, 0x2c5f86, 0x2f6a5a, 0xb5482c, 0xdccf9a, 0x3a6a94];
+const SHORE = x => QUAY_LINE.findIndex(([at], i) => at <= x && QUAY_LINE[i + 1][0] > x),
+  onShore = x => QUAY_LINE.slice(SHORE(x), SHORE(x) + 2);
+// The boats that fry fish and mussels aboard and hand them up to the quay, lit all evening.
+const COOK_BOATS = [
+    sellingBoat('fryer', { on: onShore(-15), at: 6.6, name: 'BALIK EKMEK' }),
+    sellingBoat('fryer', { on: onShore(-45), at: 11.5, name: 'MİDYE TAVA', paint: 0x1d5a6a, second: 0xf0ece0, hull: 0xa3161a }),
+  ],
+  isClear = ({ x, z }) =>
+    COOK_BOATS.every(cook => Math.hypot(cook.x - x, cook.z - z) > 9) &&
+    FERRY_LINES.every(({ from }) => Math.hypot(from.x - x, from.z - z) > 15);
+/** What fries on the quay itself, for the smoke over it. */
+export const quayGrills = () =>
+  SELLERS.flatMap(({ x, z, yaw, form }) => buildStreetCart(new CityFaces(), form, { x, y: LEVELS.quay, z, turn: yaw }).smoke);
+/** What lights the quay before them by night, for `lightStreets`. */
+export const cookGlows = COOK_BOATS.flatMap(boat => sellingGlows(boat));
 /** The boats that lie at the quay, for `createMooredBoats`. */
 export const BOATS = [
-  ...boatsAlong(west, { out: 0.5, forms: ['fishing', 'fishing', 'launch', 'dinghy', 'fishing'], every: 11.5, taken: 0.86, paints: PAINTS, post: LEVELS.quay + 0.35, seed: 5 }), // prettier-ignore
+  ...COOK_BOATS,
+  ...boatsAlong(west, { out: 0.5, forms: ['fishing', 'fishing', 'launch', 'dinghy', 'fishing'], every: 11.5, taken: 0.86, paints: PAINTS, post: LEVELS.quay + 0.35, seed: 5 }).filter(isClear), // prettier-ignore
   // a second row outside the first
-  ...boatsAlong(west, { out: 4.4, forms: ['dinghy', 'fishing'], every: 14, taken: 0.45, paints: PAINTS, seed: 8 }),
+  ...boatsAlong(west, { out: 4.4, forms: ['dinghy', 'fishing'], every: 14, taken: 0.45, paints: PAINTS, seed: 8 }).filter(isClear),
   ...boatsAlong(east, {
     out: 0.5,
     forms: ['launch', 'fishing', 'dinghy'],
@@ -236,6 +258,16 @@ export const quayThings = [
   ...strewBeside(west, { kind: 'bowls', every: 23, back: [6.4, 7.4], seed: 97 }),
   ...strewBeside(MARKET, { kind: 'bags', every: 21, back: [7, 8], seed: 98, more: own => ({ count: 1 + Math.floor(own(1) * 4) }) }),
   ...strewBeside(QUAY_WALK, { kind: 'cones', every: 41, back: [2.2, 6], taken: 0.5, seed: 99, more: () => ({ count: 2 }) }),
+  // rings to make fast to, some with an end of rope, and gullies where the fish water runs off
+  ...strewBeside(QUAY_WALK, {
+    kind: 'ring',
+    every: 6.5,
+    back: [0.55, 0.62],
+    taken: 0.9,
+    seed: 101,
+    more: own => ({ radius: 0.11 + own(1) * 0.05, tied: own(2) < 0.35 ? 0.5 + own(3) : 0 }),
+  }),
+  ...strewBeside(QUAY_WALK, { kind: 'gully', every: 17, back: [6.1, 6.3], seed: 102 }),
   // the square: bollards along the roadway, bins, benches under its trees
   ...[-1, 1].flatMap(side => Array.from({ length: 30 }, (_, i) => ({ kind: 'bollard', ...asPlace(byBridge(-4 - i * 1.9, side * 18)) }))),
   ...[-10, -38, -62].flatMap(along =>
@@ -263,7 +295,7 @@ export const quayGarlands = [
   zigzagOver({ line, wide: 8, y: LEVELS.quay, more: { every: 0.75 } }),
 );
 /** Trees on the square and before the hall. */
-export const quayTrees = TREES.map(asPlace);
+export const quayTrees = TREES.map((at, i) => ({ ...asPlace(at), species: ['plane', 'plane', 'locust', 'plane', 'heaven'][i % 5] }));
 
 // ── Who is about ──
 const WALKS = [
@@ -293,8 +325,8 @@ export const quayStaying = heightAt => [
     .filter(({ x, z }, i, all) => all.slice(0, i).every(other => Math.hypot(other.x - x, other.z - z) > 1))
     .map(({ yaw, ...place }, i) => ({ ...place, yaw: yaw + (hash(i, 109) - 0.5) * 0.5, role: 'fish' })),
   ...placesBeside(west, 0.55, 14, 6)
-    .filter((_, i) => hash(i, 111) < 0.7)
-    .map(([x, z, yaw]) => ({ x, z, yaw: yaw + (hash(x, 112) - 0.5) * 0.5, role: 'fish' })),
+    .filter(([x, z], i) => hash(i, 111) < 0.7 && isClear({ x, z }))
+    .map(([x, z, yaw]) => ({ x, z, yaw: yaw + (hash(x, 112) - 0.5) * 0.5, role: 'fish', home: 0.3 + 0.7 * hash(x, 114) })),
   ...placesBeside(
     QUAY_LINE.filter(([x]) => x > 40 && x < 84),
     0.55,
@@ -305,7 +337,9 @@ export const quayStaying = heightAt => [
     const back = base === 'wagon' ? 0.1 : 0.85;
     return { x: x - Math.sin(yaw) * back, z: z - Math.cos(yaw) * back, yaw, role: 'sell' };
   }),
-  ...STALLS.map(({ x, z, yaw }) => ({ x: x + 0.3, z: z - 1.05, yaw, role: 'sell' })),
+  ...STALLS.map(({ x, z, yaw }) => ({ x: x + 0.3, z: z - 1.05, yaw, role: 'sell', home: 1 })),
+  // two behind the counter of each boat, and on the quay those who wait for theirs or eat it standing
+  ...COOK_BOATS.flatMap(boat => sellingFolk(boat)),
   // who looks at the fish, and who eats at the low tables
   ...STALLS.flatMap(({ x, z, yaw }, i) =>
     [-0.8, 0.1, 0.9].slice(i % 2).map((aside, k) => ({
@@ -318,7 +352,10 @@ export const quayStaying = heightAt => [
   ...quayThings
     .filter(({ chair }) => chair)
     .flatMap(({ yaw, ...set }, i) =>
-      tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw }).filter((_, k) => hash(i, k, 151) < 0.55),
+      tableSeats({ ...set, y: heightAt(set.x, set.z), turn: -yaw })
+        .filter((_, k) => hash(i, k, 151) < 0.6)
+        // the later it is, the fuller the tables under the bulbs
+        .map((seat, k) => ({ ...seat, home: 0.35 + 0.65 * hash(i, k, 152) })),
     ),
   // on the landing, along its rail and before its doors
   ...Array.from({ length: 22 }, (_, i) => {

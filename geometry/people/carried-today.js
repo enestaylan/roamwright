@@ -12,6 +12,7 @@ import { GB } from '../builder/builder.js';
 import { CARRIED_OF_OLD, HANDLES_OF_OLD } from './carried-of-old.js';
 import { handle, ring } from './carried-parts.js';
 import { CROWD_DYE } from './crowd-weld.js';
+import { DUTY_THINGS } from './duty-things.js';
 import { loft } from './figure-sculpt.js';
 import { HANGS, KIND, garmentTag } from '../bodies/garment-tags.js';
 import { COSTUME_HEADS } from './costume-heads.js';
@@ -55,6 +56,7 @@ const THINGS = {
   ...HEADWEAR,
   ...COSTUME_HEADS,
   ...HELD_TODAY,
+  ...DUTY_THINGS,
   ...CARRIED_OF_OLD,
   /** A paper or cloth bag from a shop, hanging from the left hand by two loops. */
   shopping({ made, shapes, low, canvas }, sx, colour) {

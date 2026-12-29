@@ -12,6 +12,7 @@
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
+import { drawnOf } from '../../math/numbers/random.js';
 import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
 
@@ -31,12 +32,6 @@ export function standsAt({ yaw, table, aside = 0.5 }, rest) {
 }
 
 const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
-
-const pickOf = (weights, chance) => {
-  const rows = Object.entries(weights);
-  let left = chance * rows.reduce((sum, [, weight]) => sum + weight, 0);
-  return (rows.find(([, weight]) => (left -= weight) <= 0) ?? rows[0])[0];
-};
 
 /**
  * @param {object} o
@@ -112,7 +107,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
         weights = party.chats ? { ...alone, chat: chat || 1 } : { ...alone };
       for (const friend of party.members)
         if (friend !== member && friend.task !== 'chat' && weights[friend.task]) weights[friend.task] *= ALIKE;
-      member.task = Object.keys(weights).length ? pickOf(weights, random()) : 'rest';
+      member.task = Object.keys(weights).length ? drawnOf(weights, random()) : 'rest';
       member.until = now + lerp(...manners.task, random());
     }
     // one thing is put away before the next is taken out

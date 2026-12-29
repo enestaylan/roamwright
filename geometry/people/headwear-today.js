@@ -1,5 +1,5 @@
 /**
- * What people of today wear on their heads: a cap with a peak, a flat cap, a knitted cap, a rider's helmet, glasses, headphones. Each is laid
+ * What people of today wear on their heads: a cap with a peak, a service cap, a flat cap, a knitted cap, a rider's helmet, glasses, headphones. Each is laid
  * over a head of the usual measure with room for the hair under it, and says which hair it presses down ({@link pressedBy}).
  *
  * @level part
@@ -18,6 +18,7 @@ const TAU = Math.PI * 2,
   FREE = 32000,
   BLACK = C(0x17181a),
   STRAP = C(0x23211f),
+  BADGE = C(0xc9c6b8),
   BARE = { hold: 0.93, over: 0.006 }; // what is under a cap reaches so far out toward it, and so far under its top (metres)
 
 /** @type {Record<string, import('./headwear-crown.js').Crown>} */
@@ -46,6 +47,15 @@ const CROWNS = {
     rim: a => 1.678 + 0.022 * Math.cos(a) + 0.004 * Math.cos(2 * a),
     round: [0.62, 1],
     full: (a, t) => 1 + 0.012 * Math.sin(a * 5 + t * 6) * t + 0.03 * sstep(2, 3, Math.abs(a)) * Math.sin(Math.PI * t),
+  },
+  // stiff, its top wider than the head and tilted up to the front
+  'service cap': {
+    half: [0.0895, 0.1055],
+    middle: 0,
+    top: 1.812,
+    rim: a => 1.699 + 0.012 * Math.cos(a),
+    round: [0.3, 0.9],
+    full: (a, t) => 1 + 0.24 * sstep(0.12, 0.62, t) * (1 + 0.25 * Math.cos(a)) * sstep(1.4, 0.9, t),
   },
   helmet: {
     half: [0.1, 0.122],
@@ -113,6 +123,17 @@ export const HEADWEAR = Object.freeze({
       kit.made.add(kit.shapes.sph ?? kit.shapes.box, colour, TRS(0, CROWNS.cap.top, 0.001, 0.014, 0.007, 0.014));
       kit.made.bone = 0;
     }
+  },
+  /** The cap of a police officer or a guard: a broad stiff top over a band, a badge before it, a short dark peak. */
+  'service cap'(kit, _sx, colour) {
+    const shape = CROWNS['service cap'];
+    crown(kit, shape, { colour, tag: kit.cloth, panels: 4 });
+    peak(kit, shape, { colour: BLACK, tag: kit.hide, wide: 1.0, out: 0.052, bow: 0.02, down: 0.026 });
+    if (kit.low) return;
+    const [, y, z] = onCrown(shape, 0, 0.3, 0.004);
+    kit.made.bone = HEAD;
+    kit.made.add(kit.shapes.box, BADGE, TRS(0, y - 0.012, z, 0.03, 0.036, 0.006));
+    kit.made.bone = 0;
   },
   /** A flat cap of wool, its crown drawn forward over a short peak. */
   'flat cap'(kit, _sx, colour) {

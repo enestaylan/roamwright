@@ -85,7 +85,7 @@ test('a finished job hands the bar to the next, and hides it where none comes', 
   const { document: doc } = fakePage(),
     bar = createLoadingBar({ doc, handOnMs: 15 });
   bar.show(1, 2, 'The land');
-  assert.equal(bar.element.querySelector('i').style.width, '50%');
+  assert.equal(bar.element.querySelector('i').style.transform, 'scaleX(0.5)');
   bar.handOn();
   bar.show(1, 3, 'The scene'); // taken over
   await after(30);
@@ -170,4 +170,11 @@ test('a title fades from over the world, whose buttons are there at once and who
   assert.equal(doc.activeElement, canvas);
   await after(20);
   assert.equal(title.hidden, true);
+});
+
+test('a title may stand on a picture of its world: there is no canvas then', () => {
+  const { document: doc } = fakePage(),
+    title = layTitle({ name: 'Haven', picture: { src: './haven.webp' } }, doc);
+  assert.equal(title.querySelector('.tt-picture img').getAttribute('src'), './haven.webp');
+  assert.equal(title.querySelector('canvas'), null);
 });

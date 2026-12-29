@@ -53,11 +53,14 @@ const hasQuay = ({ plan }) => !!plan?.legs?.some(({ kind }) => kind === 'quay');
  * @param {import('../../geometry/towns/city-skyline.js').QuarterBounds | null} [o.mirrors] The ground that mirrors the town when it is wet; a quarter with a
  *   quay knows its own; `null` for a town without the mirror.
  * @param {number} [o.polish=0] How much of a mirror its dry ground is by night, 0 to 1: worn plates and asphalt under many lights.
+ * @param {number} [o.damp=0] How much of a day's use its ground shows when it has not rained, 0 to 1: what was hosed or spilt and has not dried, gum and stains.
+ * @param {boolean} [o.dazzles=false] Whether its shops outshine each other, with lit pictures over the shelves and large things in the windows, as on a square of lights.
  * @param {object | null} [o.shade={}] More for `createCitySunShade`, the long shadows of its houses: how far they go (`reach`), other `houses` that throw one; null for the
  *   world's own shadow alone, which ends a hundred metres off.
  * @param {boolean} [o.isSolid=true] Whether its houses are walls to whoever walks and flies; false where the world has them from its own `houses`.
- * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, dispose: () => void }} `update`, once a frame before the
+ * @returns {{ uniforms: object, glassUniforms: object, view: object, air: object, update: () => boolean, raised: () => number, dispose: () => void }} `update`, once a frame before the
  *   picture; true once every house in reach stands in the form it is due. `air` tells `isDark()` and the light on the `water`.
+ *   `raised()`: how much of it all stands, from 0 to 1, for `world.tellRaised`.
  */
 export function standCityQuarter({
   world,
@@ -68,6 +71,8 @@ export function standCityQuarter({
   air: airOptions = {},
   mirrors = hasQuay(quarter) ? quarterBounds(quarter.plan) : null,
   polish = 0,
+  damp = 0,
+  dazzles = false,
   shade: shadeOptions = {},
   isSolid = true,
 }) {
@@ -84,7 +89,16 @@ export function standCityQuarter({
     shade = shadeOptions && createCitySunShade({ renderer, uniforms, houses: [...houses, ...beyond], ...shadeOptions }),
     drizzle = createLampDrizzle({ lamps: lampsOf(fittings.items), uniforms }),
     size = { width: 0, height: 0 };
-  let frame = 0;
+  let frame = 0,
+    isShining = false, // the road is wet enough to show the town again, seen from near it
+    mayMirror = true;
+  world.followLevel?.({ houses: true, mirror: () => isShining }, ({ reach = 1, mirror: may = true }) => {
+    view.setReach(reach);
+    trees?.setReach(reach);
+    mayMirror = may;
+  });
+  uniforms.uDamp.value = damp;
+  glassUniforms.uDazzle.value = Number(dazzles);
   drizzle.mesh.layers.set(RENDER_LAYERS.unmirrored);
   group.add(drizzle.mesh);
   camera.layers.enable(RENDER_LAYERS.unmirrored);
@@ -96,7 +110,7 @@ export function standCityQuarter({
     ),
   );
   return {
-    ...{ uniforms, glassUniforms, view, air },
+    ...{ uniforms, glassUniforms, view, air, raised: view.raised },
     update() {
       const { x, y, z } = camera.position,
         { width, height } = renderer.domElement;
@@ -109,7 +123,8 @@ export function standCityQuarter({
         Object.assign(size, { width, height });
         const road = heightAt(x, z);
         uniforms.uPolish.value = polish * (1 - sky.env.day);
-        mirror.draw(road, Math.max(uniforms.uWet.value, uniforms.uPolish.value) > WET && y < road + MIRRORS_UNDER, frame++);
+        isShining = Math.max(uniforms.uWet.value, uniforms.uPolish.value) > WET && y < road + MIRRORS_UNDER;
+        mirror.draw(road, isShining && mayMirror, frame++);
       }
       return view.update(camera.position);
     },

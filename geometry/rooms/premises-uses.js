@@ -1,6 +1,6 @@
 /**
  * Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen with its scullery, a
- * room to meet in, a laboratory of electronics, a studio, a washroom. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front wall, +z, has the
+ * room to meet in, a laboratory of electronics, a shop of machines, a studio, a washroom. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front wall, +z, has the
  * door. Told less room they hold less.
  *
  * ```js
@@ -76,8 +76,8 @@ export const PREMISES_USES = {
     { thing: 'warmCounter', next: 0.9, least: 150, bears: CARDS },
     { thing: 'coldCounter', next: 0, least: 150, bears: CARDS },
     { thing: 'plainCounter', next: 0, least: 150, bears: AT_THE_TILL },
-    { thing: 'menuBoard', against: 'back', along: 0.45, off: 0, up: 2.05, flat: true, told: { panels: 4 } },
-    { thing: 'menuBoard', against: 'back', along: 0.85, off: 0, up: 2.05, flat: true, least: 150, told: { panels: 4 } },
+    { thing: 'menuBoard', against: 'back', anyway: true, along: 0.45, off: 0, up: 2.05, flat: true, told: { panels: 4 } },
+    { thing: 'menuBoard', against: 'back', anyway: true, along: 0.85, off: 0, up: 2.05, flat: true, least: 150, told: { panels: 4 } },
     {
       thing: 'plainCounter',
       against: 'left',
@@ -284,7 +284,7 @@ export const PREMISES_USES = {
         ['laptop', -0.4, -0.4],
       ],
     },
-    { thing: 'wallScreen', against: 'back', along: 0.5, off: 0, up: 1.45 },
+    { thing: 'wallScreen', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.45 },
     { thing: 'glassCabinet', against: 'left', along: 0.1 },
     { thing: 'shellChair', against: 'right', along: 0.1, off: 0.08 },
     { thing: 'shellChair', against: 'right', along: 0.9, off: 0.08 },
@@ -292,22 +292,87 @@ export const PREMISES_USES = {
   electronicsLab: [
     {
       thing: 'steelTable',
-      along: [0.5, 0.62],
-      rows: [4, 5],
+      along: [0.55, 0.44],
+      rows: [5, 4],
       beside: 0.3,
       aisle: 1.15,
       seats: 'highStool',
       sides: 1,
+      askew: 0.4,
       bears: [
         ['oscilloscope', -0.6, -0.45],
         ['powerSupply', 0.1, -0.5],
-        ['laptop', 0.62, 0],
+        ['laptop', 0.62, 0, undefined, 0.6],
+        ['tryingBoard', -0.1, 0.35],
+        ['circuitBoard', -0.55, 0.45, undefined, 0.5],
+      ],
+      left: { many: 1, of: [['papers'], ['cup'], ['circuitBoard', { chips: 9, wires: 0, color: 0x24486b }], ['openBook']] },
+      down: {
+        many: 0.3,
+        of: [
+          ['dayPack', { color: 0x2d3a4a }],
+          ['dayPack', { color: 0x5a3030 }],
+        ],
+      },
+    },
+    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.5, off: 0, up: 0.9 },
+    // where they solder: along the wall behind them, each with a lens, its own fumes and small drawers of what goes on a board
+    {
+      thing: 'steelTable',
+      along: [0.55, 0.9],
+      rows: [4, 1],
+      beside: 0.3,
+      least: 40,
+      seats: 'highStool',
+      sides: 1,
+      askew: 0.4,
+      bears: [
+        ['solderStation', -0.62, -0.4],
+        ['smallDrawers', 0.62, -0.5],
+        ['magnifierLamp', 0, -0.45],
+        ['circuitBoard', 0, 0.35],
       ],
     },
-    { thing: 'whiteboard', against: 'back', along: 0.5, off: 0, up: 0.9 },
     { thing: 'equipmentRack', against: 'back', along: 0.06 },
     { thing: 'steelShelves', against: 'back', along: 0.95 },
+    { thing: 'equipmentRack', against: 'back', along: 0.14, least: 60 },
+    { thing: 'noticeBoard', against: 'right', along: 0.3, off: 0, up: 0.95, least: 55 },
+    { thing: 'lockers', against: 'right', along: 0.6, least: 55 },
+    { thing: 'lockers', next: 0.01, least: 55 },
+    { thing: 'filingCabinet', against: 'right', along: 0.82, least: 70 },
+    { thing: 'stockedShelves', against: 'left', along: 0.3, least: 40 },
     { thing: 'steelShelves', against: 'left', along: 0.05, least: 40 },
+    { thing: 'workBench', against: 'left', along: 0.65, least: 55, bears: [['wheeledRobot', -0.45, 0], ['multicopter', 0.4, 0], ['smallDrawers', 0, -0.6]] }, // prettier-ignore
+    { thing: 'fuseBox', against: 'front', along: 0.95, off: 0, up: 1.3 },
+    { thing: 'extinguisher', against: 'front', along: 0.88, off: 0, up: 0.45 },
+  ],
+  machineShop: [
+    { thing: 'turningLathe', along: [0.36, 0.46], rows: [2, 2], beside: 1.1, aisle: 1.3 },
+    { thing: 'uprightMill', against: 'right', along: 0.3, off: 0.15 },
+    { thing: 'uprightMill', against: 'right', along: 0.62, off: 0.15, least: 60, told: { raised: 0.2 } },
+    { thing: 'columnDrill', against: 'back', along: 0.06, off: 0.1 },
+    { thing: 'bandSaw', against: 'back', along: 0.2, off: 0.1 },
+    { thing: 'postGrinder', against: 'back', along: 0.32, off: 0.1 },
+    { thing: 'viceBench', against: 'back', along: 0.55 },
+    { thing: 'viceBench', against: 'back', along: 0.76, least: 50 },
+    { thing: 'steelTable', along: [0.72, 0.5], least: 60, yaw: Math.PI / 2, bears: [['circuitBoard', -0.5, 0.1], ['papers', 0.2, 0.2], ['cup', 0.7, -0.4]] }, // prettier-ignore
+    { thing: 'stockedShelves', against: 'left', along: 0.25 },
+    { thing: 'steelShelves', against: 'left', along: 0.6, least: 40 },
+    { thing: 'smallDrawers', against: 'left', along: 0.85, off: 0, up: 1.1, told: { wide: 0.7, high: 0.6 } },
+    // chips and swarf, bar stock, what they are shown by the wall of how to stay whole
+    { thing: 'roundBin', against: 'left', along: 0.45, off: 0.05 },
+    { thing: 'roundBin', next: 0.08 },
+    { thing: 'mopBucket', against: 'left', along: 0.9, off: 0.1 },
+    { thing: 'pallet', along: [0.12, 0.12], yaw: 0.1, least: 60 },
+    { thing: 'crate', along: [0.3, 0.14], yaw: -0.2, least: 60 },
+    { thing: 'trolley', along: [0.55, 0.16], yaw: 0.5, least: 60 },
+    { thing: 'wallSheet', against: 'right', along: 0.1, off: 0, up: 1.2 },
+    { thing: 'wallSheet', next: 0.12, off: 0, up: 1.2 },
+    { thing: 'wallSheet', against: 'left', along: 0.75, off: 0, up: 1.2 },
+    { thing: 'apronHooks', against: 'front', along: 0.2, off: 0, up: 1.5 },
+    { thing: 'extinguisher', against: 'front', along: 0.05, off: 0, up: 0.45 },
+    { thing: 'firstAidCase', against: 'front', along: 0.95, off: 0, up: 1.4 },
+    { thing: 'fuseBox', against: 'front', along: 0.85, off: 0, up: 1.3 },
   ],
   soundStudio: [
     {

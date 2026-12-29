@@ -83,7 +83,7 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
-`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list.
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/title-pictures.mjs`.
 
 ```js
 /** Its title, which stands on the page before the rest is there. @module */
@@ -91,6 +91,7 @@ window.world = world; // to try things from the browser's console: world.sky.set
 /** The words, and the picture behind them. Sizes are shares of the screen. */
 export const TITLE = {
   name: 'The valley',
+  icon: 'houses',
   sub: 'A street of ten houses between the hills',
   backdrop: {
     layers: [
@@ -250,6 +251,30 @@ await createWorld({
 ```
 
 On such ground stands **a true square of a town of today**: `roadMarks` (`geometry/ground/road-marks.js`) paints its lines and crossings, `stepStand` (`geometry/towns/step-stand.js`) builds a flight of steps to sit on, `buildHouse` (`geometry/towns/city-building.js`) raises each house from its own plan, in one mass or in `tiers`, and `planSkyline` (`geometry/towns/skyline.js`) lays the city beyond. `createLitScreens` (`rendering/light/lit-screens.js`) hangs moving pictures on any front, and the place has its light from them by night. `footWays` (`geometry/towns/foot-ways.js`) makes the ways people walk of the map's own blocks and crossings, and `mapCrossings` tells the traffic lights of them: `createOpenWalkers` (`motion/towns/open-walkers.js`) then waits at the kerb for its light, and cars wait for who is on the road. The steps' own `seats` are where people sit, `plushCostume` (`geometry/people/costume-heads.js`) dresses who plays to the public, and `createSteam` (`rendering/effects/steam.js`) rises from manholes and food carts. [`examples/times-square/`](https://github.com/enestaylan/roamwright/tree/main/examples/times-square) is one, small enough to read. Where the numbers are open data, `map: { credits: [{ text, url }] }` names whose they are at the foot of the open map.
+
+All of that is **one call as well**: `standCitySquare` (`rendering/world/city-square.js`) takes the streets, the houses and rows of whatever else there is, and leaves out what it is not told of. At eye level a square lives by what its rows say: a `wedgeBench`, a `newsstand`, `paperBoxes`, a `callPillar`, a `subwayStair` over its `stairHole`, a `pavementShed`, a `steamStack`, `crowdFence` (`geometry/towns/avenue-things.js`), and `tallSigns` in glass tubes down the fronts. `wornStreets` lays plates, covers and grates and the silt along the kerbs; `quarter: { damp, polish, dazzles }` wets the ground here and there, lets it mirror the lamps, and has the shops shout, with lit pictures over their shelves and one large thing on each plinth. `dealShops` with `SQUARE_TRADES` gives them what visitors buy. `flocks` are pigeons that fly up before whoever walks through them, and `sound` lets the traffic be heard, from the cars that hoot:
+
+```js
+import { createWorld } from 'roamwright';
+import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
+import { standCitySquare } from 'roamwright/rendering/world/city-square.js';
+
+const { plan, houses } = planQuarter({ seed: 7 }); // or the streets and houses of a map
+let square = null;
+await createWorld({
+  name: 'The square',
+  build: world =>
+    void (square = standCitySquare({
+      ...{ world, plan, houses },
+      things: [{ kind: 'newsstand', x: 4, z: 9, yaw: 1.1, name: 'NEWS' }, { kind: 'wedgeBench', x: -6, z: 2, yaw: 1.1 }], // prettier-ignore
+      quarter: { damp: 0.6, polish: 0.5, dazzles: true },
+      flocks: [{ x: 0, z: 6, count: 20, reach: 5 }],
+      sirens: [[90, 3, -30]],
+    })),
+  sound: { surfaceAt: () => 'stone', also: sound => square?.sound(sound) },
+  onFrame: dt => square?.update(dt),
+});
+```
 
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 
@@ -417,7 +442,7 @@ People can act in one, and it then finds its camera by itself: [Make a film](mak
 
 A name, an option or a field of a row that is not there is told in one line, with what there is instead.
 
-**The bird one flies as.** In flight the visitor is a golden eagle, seen from behind and a little above. It is steered as ever: the bird only shows the flight, and nobody waits for it. It beats its wings to rise and to gather speed, glides, leans into its turns, folds its wings where it goes down fast with Shift, hangs on the spot, circles on the wind when it is left alone high up, and lands on its feet. V goes through its eyes and out again, which is kept for the next visit (on a phone, a switch in the settings); the wheel brings the eye nearer; X, held, looks about while it flies on. A world says which bird, how it flies and where the eye stands:
+**The bird one flies as.** In flight the visitor is a golden eagle, small and low in the picture: it is there to show what one is and how large the world is, and is not to be watched. The eye stands still behind it and looks where the visitor looks; the bird keeps its place on open wings, leans a little into a turn, beats softly now and then as it climbs or goes along, and at the lowest glides a hand's breadth over the ground. X, held, looks about it, and the wheel brings the eye nearer.
 
 ![The golden eagle over the campus of examples/bilkent](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/fly-as-a-bird.jpg)
 
@@ -426,18 +451,20 @@ await createWorld({
   ...place,
   bird: {
     kind: 'gull', // or `eagle`, `bonelli`, `raven`, `hawk`: any bird `birdKind` knows, or a breed of your own
-    size: 1.4, // times its living size
-    eye: { back: 3.4, up: 0.95, lean: 0 }, // metres behind it and above it, else by its span; a level horizon
-    flight: { bank: 0.8, glide: [3, 7] }, // it leans less, and beats its wings more often
+    size: 0.8, // times its living size; 0.6 unless told
+    eye: { back: 6, up: 1.4 }, // metres behind the visitor's place and above it
+    flight: { bank: 0, glide: [20, 40] }, // it never leans, and beats its wings less often
   },
 });
 ```
 
-`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs and the ground, and goes into the bird's head where there is no room behind it, as in a room. It goes round the crowns of trees where it can, and through the leaves where it cannot. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+`bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. `FOLLOWING_EYE` (`motion/visitor/following-eye.js`) and `STEERED_FLIGHT` (`motion/animals/steered-bird.js`) name every number there is. The eye keeps out of walls, roofs, the ground and the leaves of trees by coming nearer along its own line. A film, a named view and a walk show no bird, and who asks their system for less motion has a level horizon. `createWorld` joins the bird to the world by `birdIn`, `flyerIn` and `flyerKeys` (`rendering/world/world-flyer.js`): its wings and call go to the world's sound, its people look up at it, and its keys stand in the corner. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird` (`rendering/animals/visitor-bird.js`), and its keys and wheel by `createBirdReins` (`motion/visitor/bird-reins.js`): `player.x`, `y` and `z` are the bird's place, and only the camera stands behind it.
+
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each, and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 
-The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a map (M), a search (`/`), settings (O), the controls (K), buttons for a finger, and a corner that tells the keys, or on a phone what a finger does. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.
+The page comes with a title over a drawn picture, which tells step by step how the world is made and goes by itself; a column of buttons at the left, the compass and the name of the place above, a small map with the quality under it, and in a corner the keys. They open a map (M), a search (`/`), settings (O) and, on a phone, a panel that tells what a finger does; N turns the day, F flies or walks, F3 shows how the page runs. What you add stands beside what is there. [Make the page round a world](make-a-page.md) tells of each part, and how the title is there with the page's first bytes.
 
 ```js
 let lanterns = true;
@@ -451,14 +478,12 @@ await createWorld({
 });
 ```
 
-**A page that is all picture** is `BARE_PAGE`: the keys at the bottom left and the small map at the top right, and no buttons. The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. On a phone the same corner tells what a finger does in place of the keys; `guide: { touches }` tells it in words of your own. The world opens at the first of its `views`, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). A thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
+The world's `places` are named over their roofs, from as far off as each is tall, and on both maps; a wall that hides a place hides its name, `h` and `far` of its row say otherwise, and `names: false` leaves them out. The small map or `M` opens the whole one, which is moved and zoomed by mouse, by touch and by the arrows, `+` and `-`; `Esc` closes it. With `views` the world opens at the first, where the camera drifts slowly until somebody drags, taps or walks. The number keys lead from view to view, and so does the page's address (`#view=roofs`). With `tells: true` a thing says what it is when it is tapped or looked at for a moment: each place within its `reach`, and whatever `tells.whatAt` answers for a point. A key of the world's own is a row of `keys`, told with the others: `keys: [['R', 'rain', () => world.sky.holdRain(1)]]`.
 
 ```js
-import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
-
 await createWorld({
   ...place,
-  ...BARE_PAGE,
+  tells: true,
   views: [
     { name: 'street', eye: [-44, 1.7, 3], look: [0, 4, 0], hour: 18.5 }, // [x, metres over the ground, z]
     { name: 'roofs', eye: [60, 40, 70], look: [0, 4, 0], hour: 18.5, rain: 1 },
@@ -467,34 +492,19 @@ await createWorld({
 });
 ```
 
-The same page takes other forms by its options alone: where the small map stands and how large it is, the colours of land, water and lines, where the keys stand, and how much each view drifts. This one is for a night over the hill, its map dark and low on the left, and its keys on the right:
+A still picture, for a wall or a screen nobody touches, has the page hidden once the world stands:
 
 ```js
-await createWorld({
+const world = await createWorld({
   ...place,
-  ...BARE_PAGE,
-  map: { mini: { corner: 'bottom left', size: 160 }, colours: { low: [24, 34, 48], water: [10, 18, 34], road: '#8fa3b8' } },
-  guide: { corner: 'bottom right' },
-  views: [{ name: 'hill', eye: [-190, 12, -30], look: [0, 0, 0], hour: 23, fov: 34, drift: 2, fly: true }],
-});
-```
-
-And this one is a still picture, for a wall or a screen nobody touches, with nothing at all over it:
-
-```js
-await createWorld({
-  ...place,
-  ...BARE_PAGE,
-  map: false,
-  guide: false,
-  tells: false,
   views: [{ name: 'door', eye: [6, 1.6, 9], look: [0, 1.4, 6], hour: 7.5, drift: 0 }],
 });
+world.page.hide();
 ```
 
 `MAP_LAND_COLOURS` and `MAP_LINE_COLOURS` (`rendering/maps/`) name every colour a map has.
 
-**A wiki** is its kinds of articles and the articles. Its button and `I` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
+**A wiki** is its kinds of articles and the articles. Its button and `P` open it, the search finds what it tells of, and an article called as a place or a person of the world leads there; the map then says "Read about it". `place` names another place, or `{ x, z }`. Nothing of it is fetched before somebody opens it. [Make a wiki](make-a-wiki.md) tells what else an article may hold.
 
 ```js
 await createWorld({
@@ -737,5 +747,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |             109 |       5 |
+| This guide: the files as they are laid, data and all |             110 |       5 |
 | The goal                                             |       up to 150 | up to 5 |

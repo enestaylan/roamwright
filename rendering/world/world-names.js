@@ -20,6 +20,7 @@
  */
 import * as THREE from 'three';
 import { clamp } from '../../math/numbers/scalar.js';
+import { createStageView } from '../../runtime/pages/stage-view.js';
 import { createPlaceNames, DEFAULT_PLACE_TAG_STYLES } from '../marks/place-names.js';
 import { createSightRay } from './world-tells.js';
 
@@ -50,6 +51,7 @@ const OVER = 2.5, // metres a name stands above its roof
  * @param {() => number} [options.getNight] 0 by day, 1 at night.
  * @param {() => Array<HTMLElement | null | undefined>} [options.keepClear] What of the page they keep off.
  * @param {(sprite: THREE.Sprite) => void} [options.add] Where a name is put: the overlay of the picture, or a scene.
+ * @param {ReturnType<typeof import('../../runtime/pages/stage-view.js').createStageView>} [options.stage] The page as it is seen, on a phone that turns it on its side.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ names: object, shown: () => string[], update: (seconds: number) => void, dispose: () => void }} `names` is what `createPlaceNames`
  *   gave; `shown`, those that are read just now.
@@ -67,6 +69,7 @@ export function createWorldNames({
   keepClear = () => [],
   add = () => {},
   host = globalThis,
+  stage = createStageView(host),
 }) {
   const { solids } = spaces,
     groundAt = spaces.worldSpace.ground,
@@ -128,11 +131,12 @@ export function createWorldNames({
   function measureCorners() {
     if (now - measured < LAID_OUT) return;
     measured = now;
-    const { left = 0, top = 0 } = canvas.getBoundingClientRect?.() ?? {};
+    const { left, top } = stage.rectOf(canvas);
     corners = keepClear()
-      .map(element => element?.getBoundingClientRect?.())
-      .filter(box => box?.width)
-      .map(box => [box.left - left, box.top - top, box.right - left, box.bottom - top]);
+      .filter(Boolean)
+      .map(stage.rectOf)
+      .filter(box => box.width)
+      .map(box => [box.left - left, box.top - top, box.left - left + box.width, box.top - top + box.height]);
   }
   const isBlocked = (x0, y0, x1, y1) => corners.some(([left, top, right, bottom]) => x0 < right && x1 > left && y0 < bottom && y1 > top);
 

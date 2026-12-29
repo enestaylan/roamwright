@@ -24,6 +24,7 @@ const FREE = 32000,
   NOTCH = { half: 0.007, deep: 0.45 }, // half the opening between collar and lapel at the edge, and how much of the breadth is left at its foot
   PLAIN_END = 0.016, // so far from its end a collar is no longer only round,
   EVENED = 6, //   and so many times the round of it is evened
+  SHARP_FROM = 0.3, // where along its half a collar with sharp points begins to run out into them
   ROUND = 0.012; // how long the round of a corner is
 
 /**
@@ -164,8 +165,9 @@ function evenRound(lines) {
  * @param {number} [o.falls=0.036] How far it falls again behind,
  * @param {number} [o.point=0.062] and at its two ends before.
  * @param {number} [o.spread=0.5] How far its ends point outward, a share of how far they point down.
+ * @param {number} [o.sharp=0] How sharply it runs out into its two points, 0 to 1: at 0 they are round and soft, at 1 straight edges meet in them.
  * @param {number} [o.close=0.006] How far off the neck it stands, metres.
- * @param {number} [o.open=0.05] Radians left open to either side of the front, of a garment that is not open below.
+ * @param {number} [o.open] Radians left open to either side of the front; without it hardly any, or for a garment with a `gap` as many as that has at the neck.
  * @param {number} [o.thick=0.0045] How far off the garment it lies: stiffened cloth more than a shirt's two layers.
  * @param {number} [o.belly=0.005] How much further it stands off between its fold and its edge.
  * @param {function(number): number} [o.gap] Half the garment's opening at a height, of one that is.
@@ -173,11 +175,11 @@ function evenRound(lines) {
  */
 export function addFoldedCollar(
   on,
-  { stand = 0.026, falls = 0.036, point = 0.062, spread = 0.5, close = 0.006, open = 0.05, thick = THICK, belly = BELLY, gap, lapel },
+  { stand = 0.026, falls = 0.036, point = 0.062, spread = 0.5, sharp = 0, close = 0.006, open, thick = THICK, belly = BELLY, gap, lapel },
 ) {
   const { made, piece, build, bones, body, wearer, colour, kind, far } = on,
     { fem } = build,
-    corner = gap ? Math.asin(Math.min(0.95, gap(1.455) / 0.069)) : open,
+    corner = open ?? (gap ? Math.asin(Math.min(0.95, gap(1.455) / 0.069)) : 0.05),
     ring = neckLine(made, piece.cut, fem, far ? 20 : 48, corner);
   if (!ring.length) return;
   const cloth = clothAbout(made, fem),
@@ -211,7 +213,7 @@ export function addFoldedCollar(
     return places.map((place, i) => {
       const length = lengths[i],
         t = lapel ? Math.max(0, (length - neckTo) / (whole - neckTo)) : 0,
-        before = sstep(0.45, 1, length / neckTo),
+        before = lerp(sstep(0.45, 1, length / neckTo), Math.max(0, length / neckTo - SHARP_FROM) ** 1.8 / (1 - SHARP_FROM) ** 1.8, sharp),
         up = stand * (lapel ? sstep(neckTo + 0.03, neckTo - 0.07, length) : lerp(1, 0.8, before));
       let wide = lerp(falls, point, before);
       if (length > neckTo + 1e-6) wide = lapel.broad * Math.min(1, (1 - t) ** 0.72 * 1.06) + 0.001;

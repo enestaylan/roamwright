@@ -30,7 +30,7 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
 import { wallFrame } from '../builder/city-surface.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
-import { SLAB } from './plan-rooms.js';
+import { ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf } from './building-solids.js';
 import { innerWalls, lampPlaces } from './room-faces.js';
 
@@ -142,8 +142,15 @@ export function boxRound(points, y0, y1) {
 
 const meets = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0 && a.y0 < b.y1 && a.y1 > b.y0;
 
-// The faces of a room's walls that things hang on, each with its frame, how far along it the room goes, and the holes in that stretch.
-function stretchesOf(building, room) {
+/**
+ * The faces of a room's walls that things hang on.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} room One of its `rooms`.
+ * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} Each with its frame, how far along it the room goes (`u0` to
+ *   `u1`), the holes in that stretch, and whether it is a wall at all: not glass, nor open.
+ */
+export function stretchesOf(building, room) {
   return innerWalls(building, room).flatMap(line =>
     line.map(({ wall, line: { from, to }, inner, offset, isB }) => {
       const { frame, length } = wallFrame(to, from, 0),
@@ -238,7 +245,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   if (room.isSky || room.over) return [];
   const use = servedBy(room),
     style = { ...building.style.things, ...room.told.style },
-    lid = Math.min(room.ceiling?.high ?? Infinity, room.height - SLAB),
+    lid = ceilingOf(room),
     above = building.rooms.filter(each => each.under === room),
     covered = room.isOpenAbove
       ? []

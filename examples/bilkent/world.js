@@ -3,7 +3,7 @@
  * `buildings/`); all that is built of it is the engine's.
  * @module
  */
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -13,14 +13,17 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { standPerson } from 'roamwright/rendering/people/standing-person.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedBody } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
+import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -78,16 +81,16 @@ function build(world) {
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  lightStreets(kit.uniforms, { items: lamps, houses: [] });
+  const graduate = standPerson(world, graduateStands);
+  lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
   let stands = false;
-  Promise.all([trees.ready, statue.ready]).then(() => (stands = true));
+  Promise.all([trees.ready, statue.ready, graduate.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
-    premises.update(
-      seconds,
-      people?.movers.flatMap(({ bodies }) => bodies),
-    );
+    const others = people?.movers.flatMap(({ bodies }) => bodies);
+    premises.update(seconds, others);
+    graduate.update(seconds, others);
     trees.update();
-    world.canvas.dataset.settled = String(stands);
+    world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
   };
 }
 
@@ -98,8 +101,9 @@ window.world = await createWorld({
   land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48 },
+  quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
-  ...BARE_PAGE,
+  tells: true,
   ...{ houses: false, trees: false, lamps: false },
 });

@@ -24,6 +24,7 @@ import { THING_GRIPS } from '../../motion/crowds/held-things.js';
 import { todaysGarments } from './wardrobe-today.js';
 
 const NEAR = 3; // the level of detail of a body near by (figure-body.js): people of a street are many, and none is a hero
+const CLOTH = -1; // what is worn is tagged under this (figure-body.js)
 
 // What each hand does (hand-poses.js): it closes on what it holds, and otherwise hangs slack.
 const GRIPS = {
@@ -101,9 +102,9 @@ export function buildTodaysLook(buildBody, told, seed) {
     const { parts, short, handSkin, made } = body,
       press = pressedBy(look);
     if (press) {
-      // (what is worn there is told by a tag below nothing, and stays where it was sewn: a headscarf pressed with the head would lie in its skin)
+      // (the head and its hair, not the scarf over them, which stays where it was sewn, or it would lie in the very skull)
       const { position, skinIndex, aTag } = parts;
-      for (let i = 0; i < position.length / 3; i++) if (aTag[i] >= 0 && crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
+      for (let i = 0; i < position.length / 3; i++) if (aTag[i] > CLOTH && crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
     }
     const at = sees(look) ? (eyes[i] ??= clearOfFace(parts.position, body.eyeP)) : body.eyeP;
     return crowdArrays(parts, carriedToday(look.has ?? [], far.sx, level, at), {

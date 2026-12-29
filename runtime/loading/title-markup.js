@@ -48,6 +48,10 @@ const nameHtml = ({ name, sub, parts }) =>
     : '') +
   '</h1>';
 
+/** The picture behind the words, the first thing a page asks for. */
+const pictureHtml = ({ src }) =>
+  `<div class="tt-picture" aria-hidden="true"><img src="${escapeHtml(src)}" alt="" fetchpriority="high" /></div>`;
+
 /** One way in: the button that leads there. */
 const wayHtml = ({ name, id, value }) =>
   `<button type="button" class="tt-way"${id ? ` id="${escapeHtml(id)}"` : ''}${value ? ` data-way="${escapeHtml(value)}"` : ''}>${escapeHtml(name)}</button>`;
@@ -83,6 +87,7 @@ export const linesHtml = lines => lines.map(([keys, does]) => `<b>${escapeHtml(k
  *   there.
  * @param {ReadonlyArray<{ name: string, href: string }>} [options.links=[]] Smaller links under the ways.
  * @param {boolean} [options.canvas=true] Whether there is a canvas behind the words, for a backdrop.
+ * @param {{ src: string } | null} [options.picture=null] A picture behind the words, by its address beside the page.
  * @param {boolean | string} [options.bar=true] Whether the loading bar stands in the column; as a text, what it says before the first step.
  * @returns {string}
  */
@@ -100,12 +105,15 @@ export function titleHtml({
   keys = [],
   links = [],
   canvas = true,
+  picture = null,
   bar = true,
 }) {
   checkRows('titleHtml', 'ways', ways, { name: 'text', 'id?': 'text', 'value?': 'text' });
   checkRows('titleHtml', 'links', links, { name: 'text', href: 'text' });
+  if (picture) checkRows('titleHtml', 'picture', [picture], { src: 'text', 'from?': 'any' });
   const lines = [
     canvas && '<canvas id="t-sky" aria-hidden="true"></canvas>',
+    picture && pictureHtml(picture),
     over && `<div class="tt-over">${escapeHtml(over)}</div>`,
     nameHtml({ name, sub, parts }),
     updated && `<p id="t-updated" class="tt-updated">${escapeHtml(updated)} <time datetime="@build:updated-iso">@build:updated</time></p>`,

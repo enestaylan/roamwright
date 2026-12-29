@@ -32,8 +32,10 @@ import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
 // Between which distances from the eye somebody goes over from their near body to their plain one and back (metres, of a person of common height):
 // from there on a face is a few points of the picture, and nobody sees the change. The one lies farther than the other, or whoever stands on the line would flicker.
 const PLAIN = [24, 27],
-  BETWEEN = 3, // the level of detail of that plain body: in the clothes of the near one, in fewer triangles, so that no hem moves at the change
   _where = new THREE.Vector3();
+
+/** The level of detail of that plain body: in the clothes of the near one, in fewer triangles, so that no hem moves at the change. */
+export const FAR_LEVEL = 3;
 
 let plain = null; // the materials of everyone who is told none, made for the first of them
 
@@ -101,7 +103,7 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount, plai
     }),
     { buildFigure } = createFigureMaker({ buildBody, assembleFigure, keepsPoints: true });
   return (look, seed, isNear = true, bodies) => {
-    const far = bodies?.far ?? buildBody(isNear && level === BETWEEN ? { ...look, alike: true } : look, seed, isNear ? level : 1),
+    const far = bodies?.far ?? buildBody(isNear && level === FAR_LEVEL ? { ...look, alike: true } : look, seed, isNear ? level : 1),
       near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null;
     return { figure: buildFigure(look, seed, isNear, [far, near]), far, near };
   };
@@ -129,7 +131,7 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount, plai
 export function createPerson(words = {}, { detail = 0, material, head, kit = {}, bodies, kinds } = {}) {
   const { seed = 1, ...said } = words,
     look = personLook(said, kinds),
-    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds, plain: BETWEEN })(look, seed, !detail, bodies),
+    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds, plain: FAR_LEVEL })(look, seed, !detail, bodies),
     parts = jointsBack(near ?? far),
     tall = figure.group.scale.y;
   // a world's people stand on the layer that its still water leaves out; one made alone is seen by a camera that knows of no layers

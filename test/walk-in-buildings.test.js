@@ -237,6 +237,17 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
 });
 
+test('what a house says of its lamps is added to what lamps are, and they shine', () => {
+  const plan = {
+      ...{ name: 'house', outline: [[0, 0], [0, 6], [8, 6], [8, 0]] }, // prettier-ignore
+      ...{ style: { lamps: { every: 3 } }, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [4, 0] }] } }] },
+    },
+    building = readBuilding(plan),
+    { lamps } = buildCell(building, building.cells[0]);
+  assert.ok(lamps.length > 1 && lamps.every(({ r, g, b, power }) => Math.min(r, g, b) > 0.5 && power > 0));
+  assert.equal(readBuilding({ ...plan, style: { lamps: null } }).rooms[0].lamps, null);
+});
+
 test('a hall is lit under its gallery too, and the lamps of a high ceiling reach its floor', () => {
   const building = readBuilding(SMALL_HOUSE),
     hall = building.rooms.find(({ name }) => name === 'hall'),
@@ -309,4 +320,64 @@ test('where a wall goes on as an open side, the end of the wall that comes in be
     };
   assert.ok(half > 0.02);
   assert.ok(has(4 - half, 6 + half) && has(4, 6 + half), 'the step goes round the end of the wall');
+});
+
+test('over a ceiling that hangs low nobody looks through the house: a high hall has its walls past it, a high window a board behind its top', () => {
+  const low = { ceiling: { high: 2.6 } },
+    building = readBuilding({
+      name: 'House with a gallery',
+      outline: [[0, 0], [0, 8], [12, 8], [12, 0]], // prettier-ignore
+      front: { windows: { every: 3, sill: 0.9, head: 3.4 } },
+      storeys: [
+        { height: 4, rooms: { cut: 'x', at: [6], parts: [{ name: 'hall', ...low, doors: [{ at: [3, 8] }] }, { name: 'side', ...low, doors: ['hall'] }] } },
+        { height: 4, rooms: { cut: 'x', at: [6], parts: [{ name: 'void', over: 'hall', ...low }, { name: 'gallery', ...low }] } },
+      ],
+    }), // prettier-ignore
+    facesOf = name => {
+      const { position, normal, faces } = buildCell(building, building.cells.find(({ rooms }) => rooms.some(room => room.name === name))).faces;
+      return Array.from({ length: faces }, (_, i) => {
+        const points = [0, 1, 2, 3].map(k => [...position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]),
+          span = axis => [Math.min(...points.map(p => p[axis])), Math.max(...points.map(p => p[axis]))];
+        return { x: span(0), y: span(1), z: span(2), out: normal[i * 16] / 127 };
+      });
+    }, // prettier-ignore
+    covers = (y, z) => f => f.out < -0.9 && f.y[0] < y && f.y[1] > y && f.z[0] < z && f.z[1] > z;
+  // the wall between the hall and the room beside it, from its foot to the ceiling over the void
+  const hall = facesOf('hall');
+  for (let y = 0.35; y < 6.5; y += 0.1) assert.ok(hall.some(covers(y, 1.45)), `the hall's wall has a gap ${y.toFixed(2)} m up`);
+  // the windows of the side room, seen from out of doors
+  const boards = facesOf('side').filter(({ out, x, y }) => out > 0.9 && x[0] > 11 && y[1] > 3);
+  assert.ok(boards.length > 0, 'one looks in over the ceiling');
+  for (const { y } of boards) assert.ok(Math.abs(y[0] - 2.6) < 0.01 && y[1] <= 4);
+});
+
+test('what hangs is set on the face of a wall when it is told inside it, and what stands is left where it is', () => {
+  const picture = { thing: 'framedPicture', wide: 1, high: 0.8, y: 1.4 },
+    building = readBuilding({
+      name: 'One room',
+      outline: [[0, 0], [0, 8], [10, 8], [10, 0]], // prettier-ignore
+      storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [5, 8], wide: 1 }] } }],
+    }),
+    [room] = building.rooms,
+    floor = buildCell(building, building.cells[room.cell]).floors.get(room.id),
+    // how far from the line of the wall z = 0 what is told at `z` begins
+    fromLine = (thing, z, yaw = 0) => {
+      const told = { dressing: null, things: [{ ...thing, places: [[5, z, yaw]] }] },
+        { fits } = fitRoom(building, { ...room, told }, floor, { detail: 2 });
+      let least = Infinity;
+      for (const { builders, matrix } of fits)
+        for (const builder of Object.values(builders).filter(({ count }) => count)) {
+          const { array } = builder.build().applyMatrix4(matrix).attributes.position;
+          for (let i = 2; i < array.length; i += 3) least = Math.min(least, array[i]);
+        }
+      return least;
+    };
+  const onFace = fromLine(picture, 0.35);
+  assert.ok(onFace > 0.3, 'the wall is 0.35 thick, all of it within the outline');
+  for (const z of [0, 0.075, 0.2]) assert.ok(Math.abs(fromLine(picture, z) - onFace) < 0.001, `told at ${z}`);
+  assert.ok(fromLine(picture, 2) > 1.9, 'one that is told out in the room stays there');
+  assert.ok(Math.abs(fromLine(picture, 0.2, Math.PI) - onFace) > 0.05, 'nor does one that looks into the wall move');
+  assert.ok(fromLine({ thing: 'doormat' }, 0.2) < 0.2, 'a mat may lie in a doorway');
+  const around = { name: 'around', id: -1, y: 0, told: { things: [{ ...picture, places: [[5, -0.05, Math.PI]] }] } };
+  assert.equal(fitRoom({ ...building, stairs: [], walls: [] }, around, []).fits.length, 1, 'what hangs outside has no room to hang in');
 });

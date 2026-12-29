@@ -11,7 +11,7 @@ import { BLOCKS_BELOW, GROVE_GROUND, HEAD_SQUARE, QUAY } from './karakoy.js';
 import { quayThings, quayTrees } from './quay.js';
 import { players, things, trees } from './square.js';
 import { OUTLINES } from './outlines.js';
-import { TRADES } from './words.js';
+import { MUSIC_STREET, TRADES } from './words.js';
 
 const SEED = 7;
 
@@ -49,6 +49,9 @@ export function planTown({ heightAt, map }) {
       small: { every: 3.4, others: players },
       underfoot: {},
     },
-    trade: { trades: TRADES, places: [] },
+    trade: {
+      ...{ trades: TRADES, places: [] },
+      known: map.streets.filter(({ name }) => name === MUSIC_STREET).map(({ line }) => ({ line, goods: 'instruments', reach: 11 })),
+    },
   });
 }

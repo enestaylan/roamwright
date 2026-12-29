@@ -21,7 +21,8 @@ import { EDGE_HAIR, nextColour, rootsAlong, rootsOver, withNeck } from './hair-r
 import { jawShare } from './person-head.js';
 import { beardOf, cutOf, moustacheOf } from './hair-choice.js';
 import { growEdge, growGreys, hairBones, singleColour } from './hair-single.js';
-import { growMoustache, growShapedBeard } from './facial-hair.js';
+import { growShapedBeard } from './facial-hair.js';
+import { growMoustache } from './moustache.js';
 import { alongEdge, bandOf, brushedUp, comesUp, surfaceOf, trimmed } from './hair-combed.js';
 
 const LOOSE = 120, // hairs that lie as they will, over a head of hair
@@ -355,7 +356,7 @@ function growBeard(grown, head, look, kind) {
  * @property {string|object} [beard] - A name of its BEARDS, or a row like theirs.
  * @property {number[]} colour - Linear, 0 to 1 each; `beardColour`, `browColour` and `lashColour` where they differ.
  * @property {number | import('./hair-single.js').Greys} [grey=0] - The share of the locks that are streaked with grey, or how many single hairs are grey in each part of the head.
- * @property {string|object} [moustache] - A name of its MOUSTACHES, or a row like theirs (facial-hair.js, Moustache), worn alone or over a beard; `moustacheColour` where it differs.
+ * @property {string|object} [moustache] - A name of its MOUSTACHES, or a row like theirs (moustache.js, Moustache), worn alone or over a beard; `moustacheColour` where it differs.
  * @property {import('./hair-choice.js').Fade} [fade] - The sides and the nape clipped.
  * @property {'left' | 'right'} [combed] - The side of the person the hair of a parted cut is combed over to; without it as the cut is built. `mirrored` tells that the figure is
  *   drawn as the mirror image of what is built, as a right-handed one is (handedness.js): buildPerson knows it.

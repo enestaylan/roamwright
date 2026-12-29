@@ -69,7 +69,9 @@ const shirt = { cut: 'buttoned shirt', colour: 0xe9ebee, hem: 0.8, curved: 0.05,
 const guest = createPerson({ wears: [{ cut: 'jeans', colour: 0x2f3d55 }, shirt] }, { kinds: todaysGarments(), material: sewnClothes() });
 ```
 
-`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes, `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`). Trousers with `taut` near 1 hang straight to the hem, and `heel` leads them out over the heel of a shoe.
+`curved` gives it round tails, `lined` draws its inner side so far above the hem, `ironed` leaves it only the long soft folds a body makes and those of wearing it (from the armpit over the breast, at the elbow, above the cuff, the slack over the belt), `cuffs` buttons its cuffs, `pocket` sews one on its breast, `open` says how far it is undone, and `collar` how its collar lies (`addFoldedCollar`; `sharp` gives it two straight pointed ends). `lap` lays the strip of its buttonholes over the other side, as wide as it says, and `crisp` keeps the edges of an open one straight, as a pressed strip does; without them it opens in the middle and gapes softly. `armhole` says where a sleeve is sewn on: 0.5 at the arm's joint, 0.8 at the shoulder's end. Trousers with `taut` near 1 hang straight to the hem, and `heel` leads them out over the heel of a shoe.
+
+Shoes are one kind too, by their `kind` (`geometry/people/shoes-today.js`): `runner` is a low cloth shoe on a pale sole, with crossed laces of their own.
 
 A folded collar goes round the one under it: a jacket's lies over a shirt's points and lets none of them through, whatever the body (`roundLaid`, `geometry/people/lies-over.js`).
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { buildHouse } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { LEVEL } from '../geometry/towns/city-window.js';
 import { bridgeLine, bridgeSolids, buildSuspensionBridge } from '../geometry/towns/landmark-bridge.js';
@@ -100,7 +101,17 @@ test('the cables hang from the towers and never touch the deck, which can be wal
 class Batch extends THREE.Object3D {
   pieces = new Map();
   count = 0;
+  isFull = false;
+  reserve() {}
+  tend() {
+    this.isFull = false; // a frame later there is more room
+    return 0;
+  }
+  prepareRoom() {
+    return !this.isFull;
+  }
   add({ attributes }) {
+    assert.ok(!this.isFull, 'nothing is added where there is no room');
     this.pieces.set(++this.count, { corners: attributes.position.count, shown: true, view: null });
     return this.count;
   }
@@ -169,5 +180,33 @@ test('whoever comes nearer sees one form of a house give way to the next, and ne
     assert.equal(shown.filter(({ view: seen }) => !seen?.layers.isEnabled(RENDER_LAYERS.mirrorOnly)).length, 1);
   }
   assert.ok(CITY_REACH.near < CITY_REACH.middle);
+  view.dispose();
+});
+
+test('a house is put in when its batch has room for it, and not before', async () => {
+  const quarter = planQuarter({ seed: 7 }),
+    house = quarter.houses.find(({ x, z }) => Math.abs(x) < 60 && z < -60),
+    group = new THREE.Group(),
+    uniforms = cityUniforms(),
+    view = createCityQuarterView({
+      ...{ Batch, group, uniforms, glassUniforms: cityGlassUniforms(uniforms, null) },
+      quarter: { ...quarter, houses: [house], pieces: [], landmarks: [] },
+      makeHouse: async (spec, level) => buildHouse(spec, { level }),
+    }),
+    walls = group.children.filter(({ castShadow }) => castShadow),
+    held = () => walls.reduce((sum, { pieces }) => sum + pieces.size, 0),
+    eye = { x: house.x, y: 1.7, z: house.z + 30 },
+    before = held();
+  view.update(eye, 1);
+  await null;
+  for (const batch of walls) {
+    batch.isFull = true;
+    batch.tend = () => 0; // the card is still making it
+  }
+  assert.equal(view.update(eye, 1), false);
+  assert.equal(held(), before);
+  for (const batch of walls) batch.isFull = false;
+  view.update(eye, 1);
+  assert.equal(held(), before + 1);
   view.dispose();
 });
