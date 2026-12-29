@@ -30,6 +30,7 @@ export const STEERED_FLIGHT = Object.freeze({
   bankRate: 3,
   tilt: 0.3, // the most its nose goes up and down, half as far as they look
   tiltRate: 3,
+  nods: 0.2, // how far its nose hangs under where it looks: one behind it sees its back and wings, not their edge
   spread: 0.62, // how far its wings are open, 0 to 1
   beatPace: 0.8, // of its kind's wingbeat
   beatRate: 1.6,
@@ -72,7 +73,7 @@ export function createSteeredBird(frame, { random = Math.random, ...changes } = 
     const turned = lastYaw === lastYaw && seconds > 0 ? angleDiff(yaw, lastYaw) / seconds : 0;
     lastYaw = yaw;
     roll.towards(clamp(-turned * how.banks, -how.bank, how.bank), how.bankRate, seconds);
-    pitch.towards(clamp(looks * 0.5, -how.tilt, how.tilt), how.tiltRate, seconds);
+    pitch.towards(clamp(looks * 0.5, -how.tilt, how.tilt) + how.nods, how.tiltRate, seconds);
 
     const goes = Math.hypot(vx, vz) > STROLLS;
     if (goes) glides -= seconds;
