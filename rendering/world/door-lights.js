@@ -1,5 +1,5 @@
 /**
- * The doors one can go in by, told by light: a warm glow on the door itself, along its case and on the ground before it, and one pillar of light for each building at its main door, which is seen
+ * The doors one can go in by, told by light: a warm glow along the case of the leaves that open and on the ground before it, and one pillar of light for each building at its main door, which is seen
  * from afar and from the air. Close by both are faint, so that the door is a door. A building with no light on it is not entered.
  *
  * ```js
@@ -87,7 +87,7 @@ void main() {
     float past = max(out2.x, out2.y), // metres past the case, under 0 within it
       halo = length(max(out2, 0.0)),
       line = exp(-pow(past / 0.07, 2.0)),
-      within = past < 0.0 ? 0.30 + 0.30 * exp(3.0 * past) + 0.12 * (1.0 - vAt.y / vHalf.y) : 0.0,
+      within = past < 0.0 ? 0.05 + 0.5 * exp(9.0 * past) : 0.0, // the pane keeps its own colour, the light lies along its case
       round_ = past >= 0.0 ? 0.5 * exp(-3.2 * halo) * (1.0 - smoothstep(0.6, 1.0, halo / ${REACH.toFixed(2)})) : 0.0;
     light = within + round_ + 0.9 * line;
   }

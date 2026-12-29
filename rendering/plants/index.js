@@ -7,6 +7,7 @@ export { createPlantBeds } from './plant-beds.js';
 export { BLOWN_LEAVES_DEFAULTS, createBlownLeaves } from './blown-leaves.js';
 export { standPlaceTrees } from './place-trees.js';
 export { createShadeTrees } from './plant-shade-trees.js';
+export { createTreeMaterial, TREE_LIGHT } from './tree-material.js';
 export { createTreading } from './treading.js';
 export { createRegrowth } from './regrowth.js';
 export { createFallingTrees } from './falling-trees.js';

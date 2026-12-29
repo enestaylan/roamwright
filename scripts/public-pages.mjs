@@ -237,8 +237,8 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     }
     const card = cards.get(file) ?? { ...cover, name: titleOf(html).replace(` · ${NAME}`, ''), text: descriptionOf(html) }; // (a page the landing page only links to)
     if (!card.text) throw new Error(`${file} has no card on the landing page and no description of its own`);
-    const title = `${card.name} · Three.js example · ${NAME}`,
-      description = describePage(card.text, `A live example of ${NAME}, the procedural worldbuilding engine for Three.js.`);
+    const title = `${card.name} · ${NAME}`,
+      description = describePage(card.text, `A live world made with ${NAME}, the procedural worldbuilding engine.`);
     write(file, html, {
       title,
       description,
