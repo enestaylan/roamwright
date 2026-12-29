@@ -36,6 +36,7 @@ import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
+import { greenStrewn } from './green/things.js';
 import { campusGround } from './ground.js';
 import { PLAIN } from './outskirts.js';
 import { places, views } from './place.js';
@@ -64,13 +65,14 @@ const drawMap = given =>
     credits: CREDITS,
   });
 
-const isHard = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
+const isHard = new Set(['asphalt', 'flags', 'precast', 'setts', 'granite', 'concrete', 'tile', 'drain']);
 const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps are lit
 // What people walk on in the square: leaves lie there, but not in the water.
 const isTrodden = land => {
   const waters = [WATERS.square, WATERS.bubble].map(readMapLine);
   return (x, z) =>
-    ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
+    ['setts', 'granite', 'concrete', 'flags', 'precast'].includes(land.surfaceAt(x, z)) &&
+    !waters.some(points => insidePolygon(points, x, z));
 };
 // No grass grows in a house.
 const boxes = outlines.map(points => {
@@ -107,6 +109,7 @@ function build(world) {
   group.add(quarters);
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   group.add(createStrewnPaving({ ...strewnThere(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  group.add(createStrewnPaving({ ...greenStrewn(), groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   group.add(
     createStrewnPaving({ ...strewnByRoads(), groundAt: land.groundAt, isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt' }).group,
   );
