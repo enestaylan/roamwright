@@ -35,7 +35,11 @@ function guards() {
 /** Those out of doors, for `createPosts`. */
 export const OUTDOOR_POSTS = [...OUTDOORS, guards()];
 
-/** The plan of a file that has one house, or its first. */
+/**
+ * The plan of a file that has one house, or its first.
+ * @param {string} file Its name in `../buildings/`.
+ * @returns {object}
+ */
 export const planOf = file => [BUILDINGS[file].default].flat()[0];
 
 /** Those behind the counters of the canteens and the café. */
@@ -50,7 +54,11 @@ export const COUNTER_POSTS = HOUSES_WITH_PEOPLE.flatMap(({ file, staff }) => {
   }));
 });
 
-/** The cats and dogs of the campus: a cat on the planter by the terrace and one that goes about the library's steps, two dogs asleep in the sun. */
+/**
+ * The cats and dogs of the campus: a cat on the planter by the terrace and one that goes about the library's steps, two dogs asleep in the sun.
+ * @param {object} here Where they are: the ground's height, metres (`groundAt`).
+ * @returns {object[]} The `beasts` of `standWorldPeople`.
+ */
 export const BEASTS = ({ groundAt }) => [
   { kind: 'cat', coat: 0xe0a060, places: [{ x: -46.3, z: 52.6, y: groundAt(-45.3, 54.5) + 1.1, yaw: 1.9, rest: 'lie' }] },
   { kind: 'cat', coat: 0x9a9a9a, places: [{ x: -49.4, z: 36.4, yaw: 1.3, rest: 'sit', seconds: 90 }, { x: -48.6, z: 40.8, yaw: 2.2, rest: 'lie', seconds: 200 }] },

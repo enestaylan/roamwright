@@ -218,8 +218,9 @@ export function heelBeasts(beasts, people, { heel }, seed) {
  * @param {() => number} random
  * @returns {object} Its row for a crowd.
  */
-export function restingBeast(preset, { places, size = preset.size[0] + random() * preset.size[1], coat }, random) {
-  const restAt = ({ rest = 'lie' }) => {
+export function restingBeast(preset, { places, size: told, coat }, random) {
+  const size = told ?? preset.size[0] + random() * preset.size[1],
+    restAt = ({ rest = 'lie' }) => {
       const nth = preset.rests.findIndex(([name]) => name === rest);
       if (nth < 0) throw new RangeError(`A beast does not "${rest}": it can ${preset.rests.map(([name]) => name).join(', ')}`);
       return nth;

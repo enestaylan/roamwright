@@ -226,7 +226,7 @@ export function createBusLine({
   } // prettier-ignore
   function go(bus, dt) {
     const off = toStop(bus);
-    if (off < 0.12 || (off > way.length - 1 && bus.v < 1)) {
+    if (off < 0.12 || (off < Infinity && off > way.length - 1 && bus.v < 1)) {
       bus.stop = bus.next;
       bus.s = marks[bus.next];
       bus.until = lerp(...manners.stands, random());

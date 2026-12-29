@@ -23,7 +23,8 @@ export const startShuttle = (groundAt, onFoot) =>
 /**
  * Draws them.
  *
- * @param {object} world What `createWorld` hands to `build`. @param {object} uniforms What windows share. @param {ReturnType<typeof createBusLine>} shuttle
+ * @param {object} world What `createWorld` hands to `build`: the group they stand in (`worldGroup`) and who makes their forms (`workers`).
+ * @param {object} uniforms What windows share. @param {ReturnType<typeof createBusLine>} shuttle
  * @returns {ReturnType<typeof createLineBuses>}
  */
 export const showShuttle = ({ worldGroup: group, workers }, uniforms, { buses }) =>

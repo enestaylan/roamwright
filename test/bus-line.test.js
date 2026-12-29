@@ -37,6 +37,9 @@ test('it stops before somebody on the road, and goes on once they are gone', () 
   someone.out = 0;
   for (let i = 0; i < 30 * 5; i++) line.update(1 / 30);
   assert.ok(bus.v > 2);
+  const { gone } = bus;
+  for (let i = 0; i < 30 * 200; i++) line.update(1 / 30);
+  assert.ok(bus.gone > gone + 500); // a line of one stop goes round too
 });
 
 test('who waits at a stop gets on, and others get off', () => {

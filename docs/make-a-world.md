@@ -280,6 +280,41 @@ const people = {
 };
 ```
 
+**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
+
+```js
+import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { createBusLine } from 'roamwright/motion/towns/bus-line.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+
+const ROAD = [[60, 20], [-60, 20], [-60, 90], [60, 90]], // the way the buses go round: their doors are on their right
+  houses = [{ x: -40, z: 0, yaw: 0 }, { x: 40, z: 0, yaw: 0 }];
+let shuttle; // `shuttle.update(seconds)` and `createLineBuses` in the page's `onFrame`
+
+const people = {
+  createCrowds: dressedPeople({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }),
+  movers({ groundAt }) {
+    shuttle = createBusLine({ line: ROAD, stops: [{ x: 0, z: 15 }], heightAt: groundAt });
+    return [
+      createPlacePeople({
+        ways: [{ line: [[-40, 4], [0, 13], [40, 4]], width: 4 }],
+        doors: [...houses, ...shuttle.doors],
+        stays: [{ spots: [{ x: 3, z: 13, yaw: 0 }, { x: 4, z: 13, yaw: 0.3 }], rest: 'wait', door: 2 }], // for the front door of the bus
+        heightAt: (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z),
+        count: 30,
+      }),
+      createPosts({ posts: [{ look: 'gardener', spots: [[9, 4, 1], [11, 6, 2]], at: { rake: 1 } }], heightAt: groundAt }),
+    ];
+  },
+  beasts: () => [{ kind: 'dog', places: [{ x: -8, z: 7, yaw: 1, rest: 'lie' }] }],
+};
+```
+
+People whose places a worker finds while the page is open already, those in the rooms of a house say, are `createLatePeople` (`motion/towns/late-people.js`).
+
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
 **The roads** are lines of two points or more, `width` metres wide, of `earth` or of `cobbles`. **The houses** are a number, and then they stand along the roads, or a row each. A row needs `x` and `z`; what else it may say of itself, its forms and its measures, is in the [list of a house's fields](catalogue/lists.md#a-house).
