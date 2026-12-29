@@ -199,8 +199,8 @@ function layFrame(faces, points, [y0, y1], { rim, deep }) {
       { frame, length } = wallFrame([from.x, from.z], [to.x, to.z], 0),
       [left, right] = [i ? 0 : -rim, i + 2 < points.length ? length : length + rim];
     faces.place(frame);
-    // a flat box behind the picture, with a rim that stands a hand before it
-    faces.slab([left, right], [y0 - rim, y1 + rim], [-deep, -0.03], SIDE.all);
+    // a flat box behind the picture, with a rim that stands a hand before it; at a fold it ends short of the next side's picture, or its end would lie in that one's plane
+    faces.slab([i ? 0.03 : left, i + 2 < points.length ? length - 0.03 : right], [y0 - rim, y1 + rim], [-deep, -0.03], SIDE.all);
     for (const [a, b] of [
       [y0 - rim, y0],
       [y1, y1 + rim],
