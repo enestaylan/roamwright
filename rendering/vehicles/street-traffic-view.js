@@ -72,7 +72,8 @@ function leftCar(parked, { which, shade, own, turned }, list) {
 /**
  * Decides which cars stand in a car park, or in any row of bays.
  *
- * @param {{ x: number, z: number, yaw: number }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ * @param {{ x: number, z: number, yaw: number, lot?: * }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js). Of those with the same `lot` as
+ *   many are taken as `taken` makes, and at least one, and where there are three or more one stays free: however small, no car park stands empty and none is full.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres.
  * @param {number} [options.seed=0] The same seed fills the same bays.
@@ -83,10 +84,21 @@ function leftCar(parked, { which, shade, own, turned }, list) {
  */
 export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, list }) {
   const parked = drivenKinds(list).filter(({ parks }) => parks),
-    random = mulberry32(seed + 71993);
-  return bays.flatMap(bay => {
-    const [here, which, shade, slip, skew, own, turned, way] = Array.from({ length: 8 }, random);
-    if (here > (typeof taken === 'function' ? taken(bay) : taken)) return [];
+    random = mulberry32(seed + 71993),
+    drawn = bays.map(() => Array.from({ length: 8 }, random)),
+    shares = bays.map(bay => (typeof taken === 'function' ? taken(bay) : taken)),
+    isTaken = drawn.map(([here], i) => here <= shares[i]),
+    lots = new Map();
+  bays.forEach(({ lot }, i) => lot !== undefined && (lots.get(lot) ?? lots.set(lot, []).get(lot)).push(i));
+  // of a car park as many as that makes are taken, those who drew the lowest for their place
+  for (const inLot of lots.values()) {
+    const many = Math.round(inLot.reduce((sum, i) => sum + shares[i], 0)),
+      kept = Math.max(1, Math.min(many, inLot.length < 3 ? inLot.length : inLot.length - 1));
+    inLot.sort((a, b) => drawn[a][0] / (shares[a] + 1e-6) - drawn[b][0] / (shares[b] + 1e-6)).forEach((i, n) => (isTaken[i] = n < kept));
+  }
+  return bays.flatMap((bay, i) => {
+    const [, which, shade, slip, skew, own, turned, way] = drawn[i];
+    if (!isTaken[i]) return [];
     // none stands quite in the middle, nor quite straight
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],

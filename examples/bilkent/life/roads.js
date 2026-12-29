@@ -12,6 +12,7 @@ import { RING, STOPS } from '../stops.js';
 
 const SEEN = [-560, -700, 640, 730], // as far as one sees a car from the campus
   WEST = /^1606/, // whose cars turn off behind the trees at its end, before the small ring there
+  DORMITORIES = /^160[78]/, // between which there is always something under way
   AVENUE = /Cadde/, // two lanes each way with a median between them
   PACE = { avenue: 10.5, street: 7.5, crossing: 4.2 }, // metres a second: forty an hour, as the signs say, and slower between the houses
   // how often each is met: small cars and saloons most, a yellow taxi, the minibus of a department, now and then a delivery
@@ -29,10 +30,12 @@ const driven = planRoads({
         ...(isOneWay && width < 7 && { lanes: 1 }),
         pace: isAvenue ? PACE.avenue : PACE.street,
         rank: isAvenue ? 3 : 2,
+        ...(DORMITORIES.test(name) && width < 7 && { drawn: 3 }),
       };
     },
   ),
   within: SEEN,
+  near: 4, // the roads between the dormitories end a step short of those they come from
   leadsOn: ([x, z]) => x < -390 && z < -410,
   slows: readMapLine(POINTS.crossings).map(([x, z]) => ({ x, z, pace: PACE.crossing, long: 5 })),
 });
@@ -68,9 +71,9 @@ export const startRoads = (heightAt, onFoot) =>
   createRoadLife({
     roads: driven,
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
-    count: 56,
+    count: 74,
     kinds,
-    line: { line: RING, stops: STOPS, count: 3, right: 1.85 },
+    line: { line: RING, stops: STOPS, count: 4, right: 1.85 },
     heightAt,
     onFoot,
     seed: 4,

@@ -1,6 +1,7 @@
 /**
  * A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are
- * the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
+ * the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Where that leaves a lot all but empty, a bent strip beside a road or one its lane runs
+ * askew through, its bays are tried from the other side and then along its border, and it keeps what holds the most. Worker-safe.
  *
  * ```js
  * import { carPark } from 'roamwright/geometry/ground/car-park.js';
@@ -53,7 +54,10 @@ const offLine = (line, x, z) =>
     return Math.min(near, Math.hypot(x - a[0] - dx * along, z - a[1] - dz * along));
   }, Infinity);
 
-const ALONG = 5.6; // metres of a bay in which a car stands along the road
+const ALONG = 5.6, // metres of a bay in which a car stands along the road
+  KERBSIDE = [ALONG, 2.2], // such a bay beside the border of a lot
+  SHARP = 0.87, // cosine of the bend from which a border has a corner there
+  THIN = 100; // square metres of a lot for each bay, over which it is all but empty
 
 // The bays of a lot that is narrower than a car is long, else none.
 function stripOf(points, deep) {
@@ -65,8 +69,8 @@ function stripOf(points, deep) {
   return broad < deep - 0.4 ? [ALONG, Math.min(2.4, broad)] : null;
 }
 
-// Aisles of its own for a lot that has none: along its longest side, each with a row at either hand; a narrow lot is driven past and has its rows beside its own border.
-function ownAisles(points, [, deep], aisle) {
+// Aisles of its own for a lot that has none: along its longest side, each with a row at either hand; a narrow lot is driven past and has its rows beside its own border, `isBack` the farther one.
+function ownAisles(points, [, deep], aisle, isBack = false) {
   const sides = points.map((a, i) => [a, points[(i + 1) % points.length]]),
     [a, b] = sides.reduce((best, side) => (lengthOf(...side) > lengthOf(...best) ? side : best)),
     long = lengthOf(a, b),
@@ -81,7 +85,29 @@ function ownAisles(points, [, deep], aisle) {
   if (count)
     return Array.from({ length: count }, (_, i) => ({ line: line(v0 + (v1 - v0 - count * room) / 2 + (i + 0.5) * room), width: aisle }));
   // the aisle keeps the border it lies nearest to, half of it outside where the lot is but one row deep
-  return [{ line: line(v1 - v0 >= deep + aisle ? v0 + aisle / 2 : v0 - aisle / 2), width: aisle }];
+  const off = v1 - v0 >= deep + aisle ? aisle / 2 : -aisle / 2;
+  return [{ line: line(isBack ? v1 - off : v0 + off), width: aisle }];
+}
+
+// The border of a lot in steps as long as a bay, for cars that stand along it however it bends: each step a line of its own, driven past on the lot's side.
+function borderSteps(points, step) {
+  const steps = [];
+  let from = points[0];
+  for (let i = 1; i <= points.length; i++) {
+    const to = points[i % points.length];
+    for (let left = lengthOf(from, to); left >= step; left = lengthOf(from, to)) {
+      const on = [from[0] + ((to[0] - from[0]) * step) / left, from[1] + ((to[1] - from[1]) * step) / left];
+      steps.push({ line: [from, on], width: 0 });
+      from = on;
+    }
+    // round a sharp corner none stands: the next side begins at it
+    const next = points[(i + 1) % points.length],
+      turn =
+        ((to[0] - points[i - 1][0]) * (next[0] - to[0]) + (to[1] - points[i - 1][1]) * (next[1] - to[1])) /
+        (lengthOf(points[i - 1], to) * lengthOf(to, next) || 1);
+    if (turn < SHARP) from = to;
+  }
+  return steps;
 }
 
 // Arrows along an aisle where it lies within the lot.
@@ -110,30 +136,81 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number, isOneWay?: boolean }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given. An arrow in one that is driven both ways points either way by turns.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
+ * @param {(bay: { x: number, z: number, way: number[], yaw: number }) => boolean} [o.isUsable] Whether one bay as a whole is of use, asked last.
  * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] @param {number} [o.arrows] @param {number} [o.arrowColour] As {@link CAR_PARK}.
  * @param {number} [o.under] How bright the asphalt under the paint is, as `roadMarks` takes it. @param {(bay: { x: number, z: number }) => boolean} [o.isKept] Whether a bay is kept for the disabled, painted blue. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
  * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
- *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
+ *   of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1.
  */
-export function carPark({ points, aisles, isFree = () => true, rise, under, isKept = () => false, fits: told = null, ...more }) {
+export function carPark({
+  points,
+  aisles,
+  isFree = () => true,
+  isUsable = () => true,
+  rise,
+  under,
+  isKept = () => false,
+  fits: told = null,
+  ...more
+}) {
   const { bay: asked, aisle, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
     strip = aisles?.length ? null : stripOf(points, asked[1]),
-    bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
-    [wide, deep] = bay,
-    ways = aisles?.length ? aisles : ownAisles(points, bay, aisle),
+    lanes = aisles ?? [],
+    // what is tried, one after another, until a lot is not all but empty
+    ways = [
+      () =>
+        lanes.length
+          ? { ways: lanes, bay: asked }
+          : { ways: ownAisles(points, strip ?? asked, aisle), bay: strip ?? asked, isStrip: !!strip },
+      () => ({ ways: ownAisles(points, asked, aisle), bay: asked }),
+      () => ({ ways: ownAisles(points, asked, aisle, true), bay: asked }),
+      () => ({ ways: borderSteps(points, KERBSIDE[0] + 0.01), bay: KERBSIDE, isStrip: true }),
+    ],
+    lay = (which, fits) => ({ which, ...layBays({ ...ways[which](), points, lanes, isFree, isUsable, told: fits }) });
+  let laid = told ? lay(+told[0], told.slice(1)) : lay(0);
+  if (!told)
+    for (let which = 1; which < ways.length && laid.bays.length * THIN < areaOf(points); which++) {
+      const other = lay(which);
+      if (other.bays.length > laid.bays.length) laid = other;
+    }
+  const { bay } = laid,
+    look = { wear, rise, under },
+    bays = laid.bays.map(each => (isKept(each) ? { ...each, isKept: true } : each));
+  return {
+    ...{ bays, fits: laid.which + laid.noted },
+    marks: [
+      ...bays.filter(each => each.isKept).flatMap(({ x, z, way }) => disabledBay({ x, z, way, bay, ...look })),
+      ...roadMarks(laid.lines.map(line => ({ line, ...look, width: paint, colour }))),
+      ...(arrows
+        ? (lanes.length ? lanes : laid.ways).flatMap(way => arrowsAlong(way, { points, every: arrows, ...look, colour: arrowColour }))
+        : []),
+    ],
+  };
+}
+
+const areaOf = points =>
+  Math.abs(points.reduce((sum, [x, z], i) => sum + x * points[(i + 1) % points.length][1] - points[(i + 1) % points.length][0] * z, 0)) / 2;
+
+// The bays at either hand of such ways that lie whole in a lot, with the lines between them. `told` says which do, where that is known.
+function layBays({ ways, bay, isStrip = false, points, lanes, isFree, isUsable, told }) {
+  const [wide, deep] = bay,
+    kept = [...new Set([...ways, ...lanes])],
     bays = [],
     lines = [];
   let noted = '';
+  // (a car that stands along a bent border has its corners a little over it)
+  const less = isStrip ? 0.3 : 0.15;
   const holds = spot =>
-    cornersOf(spot, bay, 0.15).every(
-      ([x, z]) => insidePolygon(points, x, z) && isFree(x, z) && !ways.some(({ line, width }) => offLine(line, x, z) < width / 2 - 0.2),
+    cornersOf(spot, bay, less).every(
+      ([x, z]) => insidePolygon(points, x, z) && isFree(x, z) && !kept.some(({ line, width }) => offLine(line, x, z) < width / 2 - 0.2),
     ) &&
     !bays.some(
       other =>
         Math.abs(other.x - spot.x) + Math.abs(other.z - spot.z) < 2 * (wide + deep) &&
-        (cornersOf(spot, bay, 0.2).some(([x, z]) => insidePolygon(cornersOf(other, bay), x, z)) ||
+        (cornersOf(spot, bay, less + 0.05).some(([x, z]) => insidePolygon(cornersOf(other, bay), x, z)) ||
           insidePolygon(cornersOf(other, bay), spot.x, spot.z)),
-    );
+    ) &&
+    isUsable(spot);
   for (const { line, width } of ways)
     for (let leg = 0; leg + 1 < line.length; leg++) {
       const [a, b] = [line[leg], line[leg + 1]],
@@ -145,28 +222,20 @@ export function carPark({ points, aisles, isFree = () => true, rise, under, isKe
         const way = [-uz * side, ux * side],
           off = width / 2 + deep / 2,
           edge = u => [a[0] + ux * u + way[0] * (width / 2), a[1] + uz * u + way[1] * (width / 2)],
-          divide = u => lines.push({ line: [edge(u), [edge(u)[0] + way[0] * deep, edge(u)[1] + way[1] * deep]] });
+          divide = u => lines.push([edge(u), [edge(u)[0] + way[0] * deep, edge(u)[1] + way[1] * deep]]);
         let isOpen = false;
         for (let i = 0; i < count; i++) {
           const u = first + (i + 0.5) * wide,
-            spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way };
+            yaw = Math.atan2(way[0], way[1]) + (isStrip ? Math.PI / 2 : 0),
+            spot = { x: a[0] + ux * u + way[0] * off, z: a[1] + uz * u + way[1] * off, way, yaw };
           const fits = told ? told[noted.length] === '1' : holds(spot);
           noted += +fits;
-          if (fits)
-            bays.push({ ...spot, yaw: Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0), ...(isKept(spot) && { isKept: true }) });
+          if (fits) bays.push(spot);
           if (fits || isOpen) divide(u - wide / 2);
           isOpen = fits;
         }
         if (isOpen) divide(first + count * wide);
       }
     }
-  const look = { wear, rise, under };
-  return {
-    ...{ bays, fits: noted },
-    marks: [
-      ...bays.filter(each => each.isKept).flatMap(({ x, z, way }) => disabledBay({ x, z, way, bay, ...look })),
-      ...roadMarks(lines.map(row => ({ ...row, ...look, width: paint, colour }))),
-      ...(arrows ? ways.flatMap(way => arrowsAlong(way, { points, every: arrows, ...look, colour: arrowColour })) : []),
-    ],
-  };
+  return { bays, lines, noted, ways, bay };
 }

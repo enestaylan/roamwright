@@ -34,6 +34,17 @@ test('the aisles a map has are kept free, and what lies in the way takes its bay
   assert.equal(some.length, 24);
 });
 
+test('a bent strip beside a road has its cars one behind another along it, and a lot its lane leaves no room in lays its bays along the border', () => {
+  const arc = r => Array.from({ length: 13 }, (_, i) => [r * Math.cos((i / 12) * 1.4), r * Math.sin((i / 12) * 1.4)]),
+    bent = carPark({ points: [...arc(40), ...arc(43).reverse()] }).bays;
+  assert.ok(bent.length > 6, `${bent.length} along the bend`);
+  for (const { x, z, yaw } of bent) assert.ok(Math.abs(Math.sin(yaw) * x + Math.cos(yaw) * z) < 3, 'they stand along it');
+  const askew = { points: lot(40, 9), aisles: [{ line: [[0, 0], [40, 9]], width: 4 }] }, // prettier-ignore
+    { bays, fits } = carPark(askew);
+  assert.ok(bays.length > 4, `${bays.length} beside the lane`);
+  assert.deepEqual(carPark({ ...askew, fits }).bays, bays, 'laid again as it was noted');
+});
+
 test('two aisles that cross share no bay', () => {
   const points = lot(40, 40),
     aisles = [{ line: [[0, 20], [40, 20]], width: 6 }, { line: [[20, 0], [20, 40]], width: 6 }], // prettier-ignore
@@ -60,6 +71,12 @@ test('cars stand in their bays along them, and bar the way', () => {
     carsInBays(bays, { heightAt: () => 0, taken: ({ x }) => (x > 50 ? 1 : 0) }).every(({ x }) => x > 49),
     true,
   );
+});
+
+test('no car park stands empty, however few would come, and none is full', () => {
+  const bays = [0, 1].flatMap(which => carPark({ points: lot(12, 17) }).bays.map(bay => ({ ...bay, lot: which })));
+  assert.equal(carsInBays(bays, { heightAt: () => 0, taken: 0 }).length, 2);
+  assert.equal(carsInBays(bays, { heightAt: () => 0, taken: 1 }).length, bays.length - 2);
 });
 
 test('gullies lie at both kerbs of a road, never outside it', () => {
