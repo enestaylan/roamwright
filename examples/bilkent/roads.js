@@ -59,7 +59,7 @@ const layLots = isAnew =>
         // The two single spaces on the west side of 1608. Cadde share one street count.
         lot: lot === 29 || lot === 46 ? '1608-west' : lot,
         aisles,
-        ...(kerb && { kerb, bay: [5.8, 2.3] }),
+        ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
         isFree,
         rise: -KERB,
         fits: isAnew ? null : fitting[i],

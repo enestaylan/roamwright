@@ -803,7 +803,7 @@ import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
   { bays, marks } = carPark({ points: lot });
 console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
-const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]] }); // four cars facing east
+const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]], paint: 0 }); // four cars facing east without painted dividers
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
 ```
 
