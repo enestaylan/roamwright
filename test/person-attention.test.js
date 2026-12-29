@@ -51,6 +51,27 @@ test('a visitor who comes near is looked at wherever somebody stands, the eyes f
   assert.ok(figure.face.corner[0].position.y < 0.0005);
 });
 
+test('the eyes keep to somebody lower through the nod and the bow of the movement, and the face stays up', () => {
+  const figure = stands(),
+    heeds = createAttention(figure, { seed: 0.3 }),
+    visitor = { x: 0, y: 1.37, z: 1.2 },
+    wanted = Math.atan2(visitor.y - 1.67, visitor.z),
+    bow = 0.12;
+  let off = 0,
+    up = 0;
+  for (let t = 0; t < 4.5; t += 1 / 60) {
+    figure.chest.rotation.set(bow / 2, 0, 0);
+    figure.head.rotation.set(bow / 2, 0, 0);
+    heeds.update(t, { visitor });
+    if (t < 0.7) continue;
+    const head = -figure.chest.rotation.x - figure.head.rotation.x;
+    off = Math.max(off, Math.abs(head - figure.face.eye[0].rotation.x - wanted));
+    if (t > 3.5) up = head;
+  }
+  assert.ok(off < 0.05, `the eyes ${off} rad beside them`);
+  assert.ok(up > wanted / 2, `the head at ${up} of ${wanted}`);
+});
+
 test('nobody turns to what is behind them, and who only stands there is not looked after', () => {
   const figure = stands(),
     heeds = createAttention(figure);
