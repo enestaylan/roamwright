@@ -217,7 +217,7 @@ export const strewnByRoads = () => ({
   seed: 23,
 });
 
-/** What came up in the joints of those kerbs: at their foot in the gutter, and behind the stone where the paving begins. */
+/** @returns {object} What came up in the joints of those kerbs, as `strewPaving` takes it: at their foot in the gutter, and behind the stone where the paving begins. */
 export const weedsByRoads = () => ({
   weeds: kerbsBy(560).flatMap(line => [
     { line: besideLine(line, -0.12), each: 0.4, reach: 0.05, tall: 0.2 },
