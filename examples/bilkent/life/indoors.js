@@ -186,7 +186,7 @@ export const HOUSES_WITH_PEOPLE = [
     name: 'bookshop',
     ...{ file: 'food-court', part: 1, most: 16, middle: [31, 9], reach: 12 },
     rows: SOUTH_INDOORS['food-court'][1],
-    staff: [{ look: 'shopkeeper', spots: [[38.55, 13.6], [38.6, 13.2]], yaw: -Math.PI / 2, hours: [[8.2, 0], [8.4, 1], [20.9, 1], [21, 0]] }],
+    staff: [{ look: 'shopkeeper', at: { '': 4, leaf: 1 }, spots: [[38.55, 13.6], [38.6, 13.2]], yaw: -Math.PI / 2, hours: [[8.2, 0], [8.4, 1], [20.9, 1], [21, 0]] }],
   }, // prettier-ignore
   {
     name: 'marmara',
