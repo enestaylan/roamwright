@@ -27,7 +27,8 @@ const BAR = 0.045,
   VALANCE = 0.14;
 // How far out from the wall a glazing bar's stand-in in the shell stands: inside the near bar's box (0.015..0.085), and far enough in
 // front of the glass (0.035) that the glass's depth offset does not hide it within the middle distance's reach.
-const BAR_STAND_IN = 0.08;
+const BAR_STAND_IN = 0.08,
+  GLAZING_PLANE = 0.035; // metres out from the wall, shared by glass, bottom rail and the flat curtains and shutters
 // The light a curtain's plain stand-in in the shell (kitWindow) is given over its cloth's folds' mean: the cloth program draws its
 // folds lighter than the wood program draws the same colour (at 200 m by day a curtain's luma ~25 near, ~18 for its stand-in at
 // 1), so the stand-in is lifted to read as the near cloth from the middle distance.
@@ -156,14 +157,24 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         dim(col, shade * FOLD_MEAN * SHELL_CLOTH),
         u + side * (width / 2 - curtainWidth / 2),
         y,
-        0.035,
+        GLAZING_PLANE,
         curtainWidth,
         lightsHeight,
         1,
       );
     }
     put(kit.cloth, shapes.quad, dim(col, 0.8 * INDOORS), u, y + lightsHeight * (1 - VALANCE), 0.054, width, lightsHeight * VALANCE, 1);
-    put(kit.wood, shapes.quad, dim(col, 0.8 * INDOORS * SHELL_CLOTH), u, y + glassHeight, 0.035, glassWidth, lightsHeight * VALANCE, 1);
+    put(
+      kit.wood,
+      shapes.quad,
+      dim(col, 0.8 * INDOORS * SHELL_CLOTH),
+      u,
+      y + glassHeight,
+      GLAZING_PLANE,
+      glassWidth,
+      lightsHeight * VALANCE,
+      1,
+    );
   }
 
   // The frame of a window on the front: its jambs and head, the mullion, and over a taller one a transom.
@@ -237,13 +248,13 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       glassWidth = inner ? width / 2 : width - 2 * curtainWidth, // the light left open
       glassU = u - (inner * width) / 4,
       glassHeight = curtained ? lightsHeight * (1 - VALANCE) : lightsHeight;
-    put(kit.glass, shapes.quad, lit || BLACK, glassU, y, 0.035, glassWidth, glassHeight, 1);
-    if (archRise) put(kit.glass, head.glass, lit || BLACK, u, y + lightsHeight, 0.035, width, width, 1);
+    put(kit.glass, shapes.quad, lit || BLACK, glassU, y, GLAZING_PLANE, glassWidth, glassHeight, 1);
+    if (archRise) put(kit.glass, head.glass, lit || BLACK, u, y + lightsHeight, GLAZING_PLANE, width, width, 1);
     if (curtained) {
       drawnCurtains({ chance, curtainWidth, put, kit, u, width, y, lightsHeight, glassHeight, glassWidth });
     } else if (inner) {
       put(kit.trim, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.052, width / 2, lightsHeight, 1);
-      put(kit.wood, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.035, width / 2, lightsHeight, 1);
+      put(kit.wood, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, GLAZING_PLANE, width / 2, lightsHeight, 1);
     }
     if (lit && close)
       put(
@@ -258,8 +269,8 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
         1,
       );
     // The sill rises 10 mm above the feet of the jambs. Close the remaining strip of plaster up to the glass,
-    // also in the shell. The jambs and the projecting sill hide all four ends of the bottom rail.
-    put(kit.wood, shapes.quad, frameColour, u, y - frameWidth + 0.01, options.lite ? 0.05 : BAR_STAND_IN, width, frameWidth - 0.01, 1);
+    // also in the shell. Both faces must meet in depth or a view from above sees plaster through the joint.
+    put(kit.wood, shapes.quad, frameColour, u, y - frameWidth + 0.01, GLAZING_PLANE, width, frameWidth - 0.01, 1);
     if (options.lite) {
       flatFrame({ put, kit, frameColour, u, width, frameWidth, y, lightsHeight });
     } else {

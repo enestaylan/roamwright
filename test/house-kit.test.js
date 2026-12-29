@@ -934,20 +934,22 @@ test('a board that lies is tagged by the way it runs, so that its grain runs alo
 
 test('near mouldings keep the opening and the joint at the wall, with a rounded lip on the street side', () => {
   const houses = createHouseKit({ shapes });
-  const lay = lean => {
+  const lay = (lean, lite = false) => {
     const kit = houses.kitNew(lean);
     const colour = [0.3, 0.2, 0.1];
     const put = facePut(0, 2, 2);
-    houses.kitWindow(kit, put, 0, 1, 1, 1.2, { frame: colour, sill: colour, lintel: colour, dry: true, bare: true });
+    houses.kitWindow(kit, put, 0, 1, 1, 1.2, { frame: colour, sill: colour, lintel: colour, dry: true, bare: true, lite });
     houses.kitDoor(kit, { st: { material: 'stone' }, trim: colour, plinth: colour }, put, 1.5, { w: 1, colour, canopy: false });
     return kit;
   };
   const near = lay(false),
     middle = lay(true);
   assert.deepEqual(near.glass.parts(true), middle.glass.parts(true));
-  for (const built of [near, middle]) {
+  for (const built of [near, middle, lay(false, true)]) {
     const points = built.wood.parts(true).position,
+      glass = built.glass.parts(true).position,
       bottom = Array.from(points.slice(0, 18)).filter((_, i) => i % 3 === 1);
+    for (let i = 2; i < 18; i += 3) assert.equal(points[i], glass[2], 'a slanting view sees no plaster through the joint');
     assert.ok(Math.abs(Math.min(...bottom) - 0.92) < 1e-6 && Math.max(...bottom) === 1, 'bottom rail joins the sill to the glass');
   }
   for (const [kind, members] of [
