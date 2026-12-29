@@ -262,6 +262,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `paintedCard` of `geometry/props/painted-card.js`: [its smallest example](geometry-props-m-r.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it).
 
+## A carpet or a field of boards in a floor of tiles
+
+`patchedFloor` of `geometry/premises/floor-patches.js`: [its smallest example](geometry-premises.md#a-carpet-or-a-field-of-boards-in-a-floor-of-tiles).
+
 ## A carved pillar
 
 `incisedColumnArrays` of `geometry/towns/incised-column.js`: [its smallest example](geometry-towns-g-l.md#a-carved-pillar).
@@ -289,6 +293,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A ceiling of tiles, boards or slats, level or sloping, with places for its lamps and roof lights
 
 `tileCeiling` of `geometry/props/ceiling-parts.js`: [its smallest example](geometry-props-a-f.md#a-ceiling-of-tiles-boards-or-slats-level-or-sloping-with-places-for-its-lamps-and-roof-lights).
+
+## A ceiling of wooden boards, a slatted ceiling, white beams under a sloping ceiling, a ring beam over columns
+
+`layBoards` of `geometry/premises/hung-ceiling.js`: [its smallest example](geometry-premises.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns).
 
 ## A cellar, a tomb or a cell of rough-hewn stone with an arch
 
@@ -398,6 +406,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildCornerCobweb` of `geometry/animals/corner-cobweb.js`: [its smallest example](geometry-animals.md#a-cobweb-in-the-corner-of-an-old-room).
 
+## A coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling
+
+`barCounter` of `geometry/props/cafe-parts.js`: [its smallest example](geometry-props-a-f.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-café-table-an-air-conditioner-in-a-ceiling).
+
+## A coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine
+
+`createHouseSounds` of `runtime/sound/house-sounds.js`: [its smallest example](runtime-sound.md#a-coffee-house-a-hall-or-a-shop-that-is-heard-from-within-talk-by-its-hours-cups-a-machine).
+
 ## A coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them
 
 `cupHeld` of `geometry/props/paper-cup.js`: [its smallest example](geometry-props-m-r.md#a-coffee-to-carry-away-a-cup-its-sleeve-and-its-lid-and-how-a-hand-holds-them).
@@ -478,6 +494,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `sampleSurface` of `geometry/shapes/sampled-surface.js`: [its smallest example](geometry-shapes.md#a-curved-sheet-from-a-formula-a-sail-a-vault-a-slide).
 
+## A cushion, the arm of a sofa, anything stuffed that must have no sharp edge
+
+`softBox` of `geometry/props/soft-box.js`: [its smallest example](geometry-props-s-z.md#a-cushion-the-arm-of-a-sofa-anything-stuffed-that-must-have-no-sharp-edge).
+
 ## A dais of steps for a throne, an altar or a statue; a throne of stone, whole or smashed; an armillary or a clockwork of nested rings; the marks of claws
 
 `steppedDais` of `geometry/props/ruined-seats.js`: [its smallest example](geometry-props-m-r.md#a-dais-of-steps-for-a-throne-an-altar-or-a-statue-a-throne-of-stone-whole-or-smashed-an-armillary-or-a-clockwork-of-nested-rings-the-marks-of-claws).
@@ -534,9 +554,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `plankLeaf` of `geometry/props/door-leaf.js`: [its smallest example](geometry-props-a-f.md#a-door-by-itself-pulled-back-against-a-wall-broken-in-fallen).
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js`: [its smallest example](geometry-props-a-f.md#a-door-mat-an-air-conditioners-box-on-a-wall-a-fire-extinguisher-with-its-sign).
+`doormat` of `geometry/props/doorside-parts.js`: [its smallest example](geometry-props-a-f.md#a-door-mat-an-air-conditioners-box-on-a-wall-a-fire-extinguisher-with-its-sign-a-post-that-bends-when-a-car-touches-it).
 
 ## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
 
@@ -646,9 +666,17 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `roundPaint` of `geometry/props/round-paint.js`: [its smallest example](geometry-props-m-r.md#a-figure-a-mark-or-a-stain-painted-on-a-tree-a-post-or-a-column).
 
+## A filter coffee brewer, an orange press, a small quick oven
+
+`filterBrewer` of `geometry/props/bar-machines.js`: [its smallest example](geometry-props-a-f.md#a-filter-coffee-brewer-an-orange-press-a-small-quick-oven).
+
 ## A fireplace in a hall, a kitchen or an inn, with its mantel and its hood
 
 `chimneyBreast` of `geometry/props/chimney-parts.js`: [its smallest example](geometry-props-a-f.md#a-fireplace-in-a-hall-a-kitchen-or-an-inn-with-its-mantel-and-its-hood).
+
+## A fireplace in the middle of a room, a stove with a hood and a flue
+
+`hoodedStove` of `geometry/props/tiled-stove.js`: [its smallest example](geometry-props-s-z.md#a-fireplace-in-the-middle-of-a-room-a-stove-with-a-hood-and-a-flue).
 
 ## A first frame that does not wait for the card to build what draws it
 
@@ -761,6 +789,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A gangway from a quay up to a ship, to walk over
 
 `buildGangway` of `geometry/towns/harbour-gangway.js`: [its smallest example](geometry-towns-g-l.md#a-gangway-from-a-quay-up-to-a-ship-to-walk-over).
+
+## A garden table, a heater for a terrace
+
+`slatTable` of `geometry/props/terrace-parts.js`: [its smallest example](geometry-props-s-z.md#a-garden-table-a-heater-for-a-terrace).
 
 ## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
 
@@ -1538,6 +1570,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `beamRoof` of `geometry/towns/shed-parts.js`: [its smallest example](geometry-towns-s-z.md#a-roof-of-boards-over-an-open-shed-or-a-hall-with-no-ceiling-its-rafters-seen-from-within).
 
+## A roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
+
+`roundSlopes` of `geometry/premises/sloped-roof.js`: [its smallest example](geometry-premises.md#a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step).
+
 ## A roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall
 
 `entranceCanopy` of `geometry/props/canopy-parts.js`: [its smallest example](geometry-props-a-f.md#a-roof-over-a-door-or-an-entrance-a-flat-folded-arched-or-glass-canopy-on-posts-or-hung-from-the-wall).
@@ -1706,6 +1742,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `beastSkull` of `geometry/props/bone-parts.js`: [its smallest example](geometry-props-a-f.md#a-skull-of-my-own-of-a-person-or-a-beast).
 
+## A skylight on a tent roof, a glass lantern over a hall
+
+`readLantern` of `geometry/premises/roof-lantern.js`: [its smallest example](geometry-premises.md#a-skylight-on-a-tent-roof-a-glass-lantern-over-a-hall).
+
 ## A slaughtered sheep, a goat or game hung up by its hind legs
 
 `strungBeast` of `geometry/props/strung-beast.js`: [its smallest example](geometry-props-s-z.md#a-slaughtered-sheep-a-goat-or-game-hung-up-by-its-hind-legs).
@@ -1725,6 +1765,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A smooth face of rock before a land's own steep wall
 
 `rolledWall` of `geometry/land/kept-wall.js`: [its smallest example](geometry-land-g-l.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall).
+
+## A sofa, an upholstered armchair, a seat with a high soft back
+
+`sofa` of `geometry/props/sofa-parts.js`: [its smallest example](geometry-props-s-z.md#a-sofa-an-upholstered-armchair-a-seat-with-a-high-soft-back).
 
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
 
