@@ -30,7 +30,7 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
  *   ({@link geometry/towns/food-pictures!FOOD_PICTURES}).
  * @property {ReadonlyArray<number>} [boards] The colours of those boards, one after another.
  * @property {number} [clear=0.32] How far its body hangs over the ground.
- * @property {{ count?: number, radius?: number, spokes?: number, at?: number }} [wheels] `count` 2 or 4; `spokes` 0 for a tyre on a rim, under a
+ * @property {{ count?: number, radius?: number, spokes?: number, at?: number }} [wheels] `count` 2 or 4, or 0 for one that stands on its body, a counter on a boat or in a hall; `spokes` 0 for a tyre on a rim, under a
  *   mudguard where there are two; `at` how far from its middle they are, as a share of half its length. With two it stands on legs besides.
  * @property {{ long?: number, high?: number }} [handle] Bars to push it by, at its left end.
  * @property {{ high?: number, shelves?: number, across?: number[], deep?: number, lit?: boolean }} [glass] A case on its counter: `across` as shares of its

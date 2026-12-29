@@ -153,9 +153,9 @@ const walls = /* glsl */ `
     tone *= (0.72 + 0.5 * cityHash(vec2(floor(c), seed))) * (0.76 + 0.5 * grain.g) * (1.0 - 0.6 * joint); relief = 1.0 - joint; cityRough = 0.88; cityStands = 0.005;
   } else if (${is('quay')}) {
     // great blocks in courses, their height counted from the water: slime under it, weed at its edge, a dark band as high as the waves wet
-    float row = floor(q.y / 0.56), wide = 1.15 + 0.5 * cityHash(vec2(row, seed)), h, ragged = 0.32 * (broad.g - 0.5) + 0.3 * (mid.r - 0.5) + 0.42 * (streak.r - 0.5);
-    vec2 size = vec2(wide, 0.56), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / 0.56), f = fract(c); h = cityHash(floor(c) + seed);
-    float joint = cityJoints(f, size, 0.011, pixel), draught = 1.0 - smoothstep(0.02, 0.05 + pixel, min(min(f.x, 1.0 - f.x) * wide, min(f.y, 1.0 - f.y) * 0.56));
+    float high = level ? 0.41 : 0.56, row = floor(q.y / high), wide = level ? 0.56 + 0.22 * cityHash(vec2(row, seed)) : 1.15 + 0.5 * cityHash(vec2(row, seed)), h, ragged = 0.32 * (broad.g - 0.5) + 0.3 * (mid.r - 0.5) + 0.42 * (streak.r - 0.5);
+    vec2 size = vec2(wide, high), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / high), f = fract(c); h = cityHash(floor(c) + seed);
+    float joint = cityJoints(f, size, level ? 0.005 : 0.011, pixel), draught = 1.0 - smoothstep(0.02, 0.05 + pixel, min(min(f.x, 1.0 - f.x) * wide, min(f.y, 1.0 - f.y) * high));
     tone *= (0.78 + 0.4 * h) * (0.84 + 0.32 * mid.r) * (0.9 + 0.2 * fine.g) * (1.0 - 0.55 * joint) * (1.0 + 0.06 * draught * (1.0 - joint));
     body = mix(body, body * vec3(1.12, 0.94, 0.74), smoothstep(0.55, 0.75, streak.g) * 0.5);
     float up = q.y + ragged, wetted = 1.0 - smoothstep(0.85, 1.35, up), weed = 1.0 - smoothstep(0.42, 0.62, up), slime = 1.0 - smoothstep(0.05, 0.2, up);
@@ -169,7 +169,11 @@ const walls = /* glsl */ `
       float oil = smoothstep(0.62, 0.8, vast.b * 0.45 + broad.b * 0.55) * smoothstep(0.35, 0.65, mid.r), trod = cityHash(floor(vL.xz * 2.3) + 3.0); vec2 at = fract(vL.xz * 2.3) - 0.3 - 0.4 * vec2(trod, fract(trod * 9.0));
       tone *= mix(1.0, 1.0 / (0.78 + 0.4 * h), 0.6) * (1.0 + 0.1 * step(0.94, h) - 0.12 * step(h, 0.07)) * (1.0 - 0.42 * oil) * (1.0 - 0.36 * step(0.72, trod) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at))));
       tone = mix(tone, tone * vec3(1.12, 0.9, 0.72), smoothstep(0.66, 0.84, broad.g * 0.7 + mid.g * 0.3)); tone *= 0.86 + 0.28 * smoothstep(0.3, 0.7, vast.r);
-      float spilt = smoothstep(0.66, 0.7, vast.g * 0.35 + broad.r * 0.5 + mid.b * 0.15 + 0.12 * joint); tone *= 1.0 - 0.38 * spilt; cityRough = mix(cityRough, 0.22, spilt * 0.8);
+      // earth and slime in the joints, wider where they are never swept, and the tide lines that fish water dried in
+      float beside = min(min(f.x, 1.0 - f.x) * wide, min(f.y, 1.0 - f.y) * high), dirt = 1.0 - smoothstep(0.0, 0.004 + 0.024 * smoothstep(0.45, 0.8, broad.b) + pixel, beside + 0.03 * (fine.r - 0.5));
+      tone *= 1.0 - 0.24 * dirt * (1.0 - afar); body = mix(body, vec3(0.06, 0.066, 0.035), 0.5 * dirt * (1.0 - afar) * smoothstep(0.5, 0.7, broad.b));
+      float dried = broad.g * 0.6 + mid.b * 0.4, line = 1.0 - smoothstep(0.0, 0.03, abs(dried - 0.42)); tone *= 1.0 - (0.07 * line + 0.1 * smoothstep(0.41, 0.52, dried)) * smoothstep(0.5, 0.66, vast.b) * (1.0 - afar);
+      float spilt = smoothstep(0.66, 0.7, vast.g * 0.35 + broad.r * 0.5 + mid.b * 0.15 + 0.12 * joint); tone *= 1.0 - 0.38 * spilt; cityRough = mix(cityRough, 0.42, spilt * 0.8);
     }
   } else if (${is('cloth')}) {
     // canvas: the weave near by, seams from breadth to breadth, the sun's bleaching and the green where water stands

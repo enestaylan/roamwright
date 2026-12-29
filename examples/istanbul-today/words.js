@@ -13,5 +13,9 @@ export const TRADES = Object.freeze([
   { goods: 'bottles', words: ['ŞERBETÇİ', 'ZEYTİNYAĞI', 'ESANS'] },
   { goods: 'flowers', words: ['ÇİÇEKÇİ', 'ÇİÇEK EVİ'] },
   { goods: 'shoes', words: ['AYAKKABI', 'KUNDURACI', 'DERİ'] },
+  { goods: 'instruments', words: ['MÜZİK EVİ', 'SAZ EVİ', 'GİTAR', 'ÇALGI'] },
   { goods: 'lamps', words: ['AVİZE', 'LAMBACI', 'ELEKTRİK'] },
 ]);
+
+/** The street known for its music shops. */
+export const MUSIC_STREET = 'Galip Dede Caddesi';
