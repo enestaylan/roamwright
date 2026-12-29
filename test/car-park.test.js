@@ -69,3 +69,25 @@ test('gullies lie at both kerbs of a road, never outside it', () => {
   const sides = new Set(iron.filter(({ points }) => points.length === 4).map(({ points }) => Math.sign(points[0][1])));
   assert.equal(sides.size, 2);
 });
+
+test('parallel bays follow a directed kerb around the bend and keep the cars facing traffic', () => {
+  const kerb = [
+      [0, 0],
+      [17, 0],
+      [34, 4],
+    ],
+    points = [...kerb, [34, 6.5], [17, 2.5], [0, 2.5]];
+  const { bays, fits, marks } = carPark({ points, kerb, bay: [5.6, 2.3] });
+  assert.equal(bays.length, 6);
+  assert.ok(marks.length >= 7);
+  assert.deepEqual(carPark({ points, kerb, bay: [5.6, 2.3], fits }).bays, bays);
+  for (const { x, z, way, yaw } of bays) {
+    assert.ok(insidePolygon(points, x, z));
+    assert.ok(way[0] > 0.95 && (x < 17 ? Math.abs(way[1]) < 1e-6 : way[1] > 0.2));
+    assert.ok(Math.abs(Math.sin(yaw) - way[0]) < 1e-6);
+  }
+  const cars = carsInBays(bays, { heightAt: () => 0, taken: 1, backed: 1 });
+  assert.ok(cars.every(({ yaw }) => Math.sin(yaw) > 0.94));
+  const inferred = carPark({ points: lot(36, 2.4) }).bays;
+  assert.ok(inferred.length && inferred.every(({ way, yaw }) => Math.abs(Math.sin(yaw) - way[0]) < 1e-6));
+});
