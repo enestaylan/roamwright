@@ -100,6 +100,7 @@ window.world = await createWorld({
   land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48 },
+  quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
   tells: true,

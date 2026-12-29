@@ -302,6 +302,7 @@ const PARTS = {
  * @param {(share: number) => void} [options.resize] Sizes the picture again, at this share of each side of the device's limit.
  * @param {string} [options.name='world'] Under which the visitor's choice is kept in the browser.
  * @param {string} [options.level] The level it holds, whatever the device; without it the level fits itself.
+ * @param {string} [options.opens] The level it opens on at a desk until the visitor chooses another, or Automatic; a phone opens on what suits it.
  * @param {Record<string, object>} [options.levels] Over {@link QUALITY_LEVELS}, level by level.
  * @param {Record<string, object>} [options.phone] The same on a phone, over what its ladder gives ({@link PHONE_STEPS}).
  * @param {{ steps?: object[], medium?: Record<string, number>, order?: string[], pin?: Record<string, number>, opensWithin?: number } | false} [options.ladder] How
@@ -332,6 +333,7 @@ export function createWorldQuality({
   resize = () => {},
   name = 'world',
   level,
+  opens,
   levels = {},
   phone = {},
   ladder: own = {},
@@ -344,7 +346,7 @@ export function createWorldQuality({
   onChange = () => {},
 }) {
   const names = Object.keys(QUALITY_LEVELS);
-  for (const given of [...(level ? [level] : []), ...Object.keys(levels), ...Object.keys(phone)])
+  for (const given of [level, opens, ...Object.keys(levels), ...Object.keys(phone)].filter(Boolean))
     if (!names.includes(given)) throw new TypeError(`createWorldQuality: there is no level "${given}", only: ${names.join(', ')}`);
   const over = (under, more) => Object.fromEntries(names.map(each => [each, { ...under[each], ...more[each] }])),
     { steps: more = [], ...rest } = own || {},
@@ -367,7 +369,7 @@ export function createWorldQuality({
     { post } = picture,
     { cardBlocks, cardDone } = createGpuTiming(renderer),
     { deviceQuality } = createDeviceQuality({ renderer, device }),
-    store = createQualityStore(name, { device, levels: ladder?.names });
+    store = createQualityStore(name, { device, levels: ladder?.names, first: opens });
   const figuresOf = createLevelFigures(presets, ladder);
   let drawn = null; // the figures in use
 

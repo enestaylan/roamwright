@@ -35,3 +35,14 @@ test('without storage a choice is not kept, and nothing throws', () => {
   store.keepChoice('high');
   assert.equal(store.keptChoice(), null);
 });
+
+test('a world that opens on a level keeps it until the visitor chooses, Automatic too', () => {
+  const { storage } = browser(),
+    open = (more = {}) => createQualityStore('w', { storage, first: 'high', ...more });
+  assert.equal(open().keptChoice(), 'high');
+  assert.equal(open({ device: { aim: 'performance' } }).keptChoice(), null, 'a phone opens on what suits it');
+  open().keepChoice(null);
+  assert.equal(open().keptChoice(), null, 'Automatic was chosen, and holds on the next visit');
+  open().keepChoice('low');
+  assert.equal(open().keptChoice(), 'low');
+});

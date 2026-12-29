@@ -55,7 +55,7 @@ export const WORLD_PARTS = Object.freeze({
   people: row('standWorldPeople', 'count', 'list', 'clothes', 'kind', 'clearAt', 'seed', 'crowds', 'createCrowds', 'movers'),
   sky: row('createWorldSky', 'hour', 'dayMinutes', 'weather', 'clouds', 'sees', 'wind', 'palette', 'day', 'seed'),
   picture: row('createWorldPicture', 'light', 'grade', 'bloom', 'post'),
-  quality: row('createWorldQuality', 'name', 'level', 'levels', 'phone', 'ladder', 'device', 'onChange'),
+  quality: row('createWorldQuality', 'name', 'level', 'opens', 'levels', 'phone', 'ladder', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
   bird: row('createVisitorBird', 'kind', 'look', 'size', 'material', 'eye', 'flight', 'onStroke', 'onCall'),
   views: row('createNamedViews', 'views', 'address', 'drift', 'onView'),
@@ -65,7 +65,7 @@ export const WORLD_PARTS = Object.freeze({
   films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
   title: row(
     'createWorldTitle',
-    ...['name', 'over', 'sub', 'parts', 'credits', 'hints', 'links', 'opening', 'light', 'theme', 'look', 'backdrop'],
+    ...['name', 'over', 'sub', 'parts', 'credits', 'hints', 'links', 'opening', 'light', 'theme', 'look', 'backdrop', 'picture'],
     ...['waits', 'onChoose', 'onFail', 'fadeMs'],
   ),
   map: row('createWorldMap', 'colours', 'atlas', 'legend', 'legendMore', 'shadeOf', 'groups', 'listWords', 'words', 'sheet', 'hooks', 'drawGlyph', 'font', 'key', 'mini', 'credits', 'read', 'hasArticle', 'travel'), // prettier-ignore
