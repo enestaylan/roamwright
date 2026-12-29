@@ -6,6 +6,7 @@ import { wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
 import { carPark } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
+import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -164,6 +165,9 @@ export const takenAt = ({ x, z }) =>
       ? 0.8
       : Math.max(0.42, 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH));
 
+// The old streets among the staff's houses: patched, with a worn white line along both edges.
+const isOfStaff = ({ line }) => line.every(([x, z]) => x > -60 && x < 262 && z < -555 && z > -960);
+
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {
   // no line runs across another road's mouth, and what follows a kerb ends where that turns off
@@ -180,6 +184,7 @@ export function onRoads() {
       return true;
     };
   return [
+    ...ROUND_ROADS.filter(isOfStaff).flatMap((road, i) => roadMends(road, { rise: -KERB, seed: i, every: 13, isOpen: isAlone(road, 0.8) })),
     ...streets.flatMap(road => {
       const { line, width, isOneWay } = road,
         own = (row, spare) => {
@@ -188,6 +193,9 @@ export function onRoads() {
         };
       return [
         ...(width >= 6 ? own({ width: 0.12, dash: [3, 5], wear: 0.45 }, 0.6) : []),
+        ...(isOfStaff(road)
+          ? own({ at: [-1, 1].map(side => side * (width / 2 - 0.28)), width: 0.13, dash: [9, 0.4], wear: 0.6 }, 0.8)
+          : []),
         ...(isOneWay ? own({ at: [-(width / 2 - 0.25)], width: 0.1, dash: [6, 0.01], colour: YELLOW, wear: 0.55 }, 4.5) : []),
       ];
     }),
@@ -197,9 +205,14 @@ export function onRoads() {
       ...{ points: [[x - BED, z - BED], [x - BED, z + BED], [x + BED, z + BED], [x + BED, z - BED]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
       edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
     })),
-    ...roads.flatMap((road, i) => {
+    ...[...roads, ...ROUND_ROADS.filter(isOfStaff)].flatMap((road, i) => {
       const isOpen = isAlone(road, 4.5);
-      return kerbIron(road, { rise: -KERB, seed: i, every: road.isLane ? 34 : 22, isOpen: (x, z) => isNear([x, z], 220) && isOpen(x, z) });
+      return kerbIron(road, {
+        rise: -KERB,
+        seed: i,
+        every: road.isLane ? 34 : 22,
+        isOpen: (x, z) => (z < -555 || isNear([x, z], 220)) && isOpen(x, z),
+      });
     }),
   ];
 }

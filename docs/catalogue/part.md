@@ -7283,6 +7283,19 @@ causewayHeights({ pieces: 4, long: 12, heightAt: ground }).forEach((y, i) => {
 
 **Gives back:** The height of each one's paving.
 
+## An old street whose asphalt was dug up and patched
+
+`roadMends` of `geometry/ground/road-mends.js`. Where a road was dug up and mended, as areas for a laid ground: squares and short lengths of newer or older asphalt, and now and then a narrow trench from kerb to kerb where a pipe was laid. They lie on the road's own area and under its marks. Worker-safe.
+
+```js
+import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
+
+const mends = roadMends({ line: [[0, 0], [80, 0]], width: 7 }, { seed: 4 }); // after the road's own area in `layGround`, before `roadMarks`
+console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
+```
+
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## An open bag or satchel standing on the ground or held in two arms
 
 `openSatchel` of `geometry/props/satchel-part.js`. A satchel of hide, open, with room in its mouth for what sticks out of it: letters, cards, scrolls, herbs. One that hangs shut at a belt is `satchel` in `geometry/people/bag-parts.js`.
