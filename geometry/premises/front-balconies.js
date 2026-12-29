@@ -7,7 +7,7 @@
  *
  * // one storey over another from the first floor up, as `balconies` of a front (`planFront`, `buildFront`) has them
  * const balconies = { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } };
- * balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 4
+ * balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 6
  * ```
  *
  * @level part
