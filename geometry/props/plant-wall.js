@@ -29,7 +29,6 @@ const HABITS = Object.freeze({
     trailing: { leaves: 10, long: 0.18, half: 0.3, spread: 0.9, rise: 0, hang: 1.35, tones: [0x2f5230, 0x3b6338, 0x45703f] },
   }),
   // a leaf's outline: how far along it, and its breadth there, near and from across a room
-  // a leaf's outline: how far along it, and its breadth there, near and from across a room
   ALONG = [
     [[0, 0.3], [0.32, 1], [0.7, 0.72], [1, 0]],
     [[0, 0.25], [0.45, 1], [1, 0]],

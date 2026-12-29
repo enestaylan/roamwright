@@ -32,3 +32,18 @@ test('from afar fewer leaves are drawn, and they still lie over the whole wall',
   for (const [at, [all, kept]] of squares) if (all > 500) assert.ok(kept / all > 0.2 && kept / all < 0.5, `${at}: ${kept / all}`);
   assert.equal(shareAt(0), 1);
 });
+
+test('unlimited reach leaves all the leaves and their shadows intact', () => {
+  const builder = new GeometryBuilder();
+  plantWall(builder, { wide: 1, high: 1 });
+  const geometry = builder.build(),
+    mesh = thinWithDistance(new Mesh(geometry), { whole: true }),
+    camera = new PerspectiveCamera(),
+    count = geometry.getAttribute('position').count;
+  camera.position.z = 60;
+  camera.updateMatrixWorld();
+  mesh.onBeforeRender(null, null, camera);
+  assert.ok(geometry.drawRange.count >= count);
+  mesh.onBeforeShadow();
+  assert.ok(geometry.drawRange.count >= count);
+});

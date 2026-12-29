@@ -535,4 +535,4 @@ What it costs, measured on the three buildings of the page on a Mac:
 | Draws, from the street with nine rooms in sight | 133 draws, 207,000 triangles, a classroom's chairs the most of them                                                             |
 | Draws, from within the hall                     | 83 draws, 41,000 triangles                                                                                                      |
 
-Rooms are drawn by themselves, not in batches, and nothing is thinned out by distance yet: give a building of many windows a shorter `reach.seesIn` where many stand side by side.
+Rooms are drawn separately. For many windows side by side, shorten `reach.seesIn`. A wall of plants keeps all its leaves within 6 metres and about a third from 30 metres away. On Ultra, `standWorldPremises` takes the level’s unlimited `reach` and sets `whole: true` on `createWalkInKit`. The leaves and their shadows then keep full detail at every distance. A room drawn alone takes the same option on `drawCell` or `thinWithDistance`.

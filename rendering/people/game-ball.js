@@ -19,6 +19,7 @@ import { Mesh } from 'three';
 import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { buildThing } from '../../geometry/props/thing-kinds.js';
 
+const hasBall = mover => mover.ball;
 const TURNS = 5; // radians a second
 
 /**
@@ -37,7 +38,7 @@ export function createGameBall(parent, material, words = {}) {
   return {
     mesh,
     follow(movers, seconds) {
-      const ball = movers?.find(mover => mover.ball)?.ball;
+      const ball = movers?.find(hasBall)?.ball;
       mesh.visible = Boolean(ball?.on);
       if (!mesh.visible) return;
       mesh.position.set(ball.x, ball.y, ball.z);

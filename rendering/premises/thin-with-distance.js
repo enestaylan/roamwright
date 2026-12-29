@@ -29,9 +29,12 @@ export const shareAt = metres => 1 - (1 - LEAST) * Math.min(1, Math.max(0, (metr
 
 /**
  * @param {import('three').Mesh} mesh Its geometry without an index, in the world's frame or laid there by the mesh.
+ * @param {object} [options]
+ * @param {boolean} [options.whole=false] Leave the mesh and its shadow at full detail.
  * @returns {import('three').Mesh} The same. A mirror or a second eye draws it by its own distance; its shadow is that of the least share.
  */
-export function thinWithDistance(mesh) {
+export function thinWithDistance(mesh, { whole = false } = {}) {
+  if (whole) return mesh;
   const { geometry } = mesh,
     { count } = geometry.getAttribute('position'),
     eye = new Vector3(),
