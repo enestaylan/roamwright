@@ -9,6 +9,7 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { placesOf } from '../motion/towns/people-indoors.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
 const [a, b] = [libraryA, libraryB].map(block => plans.find(plan => plan.name === block.name));
@@ -25,7 +26,10 @@ for (const plan of [a, b])
     if (plan === a) {
       const bays = building.fronts.flatMap(front => front.holes).filter(hole => hole.kind === 'window' && Math.abs(hole.v0 - 0.08) < 0.001);
       assert.equal(bays.length, 10);
-      assert.ok(bays.every(hole => hole.v1 === 3 && hole.panes[1] === 5));
+      for (const hole of bays) {
+        assert.ok(Math.abs(hole.v1 - 3) < 0.001, 'head at ' + hole.v1);
+        assert.deepEqual(hole.panes, [1, 5]);
+      }
       const fascia = plan.around.porches[0],
         sign = plan.around.things.find(row => row.thing === 'wallName');
       assert.equal(sign.letters.text, 'KÜTÜPHANE');
@@ -90,7 +94,10 @@ test('the side ramp from the walk under the bridge and the eight south steps joi
 test('the map and Turkish and English searches lead to the same approach beneath the bridge', () => {
   const entrance = places.find(place => place.approach?.name === 'library-door'),
     index = createWorldSearchIndex(places.map(place => ({ ...place, id: place.name, spots: [place] }))),
-    door = doorsOut(a, { houses: plans }).find(way => Math.hypot(way.x - entrance.x, way.z - entrance.z) < 0.1);
+    [x, z] = placesOf(a)(...crossing.from);
+  // The pin is on the outside face. The leaves hang halfway through the wall.
+  assert.ok(Math.hypot(x - entrance.x, z - entrance.z) < 0.1);
+  const door = doorsOut(a, { houses: plans }).find(way => Math.hypot(way.x - x, way.z - z) < 0.2);
   assert.ok(door);
   assert.equal(
     entrance.approach,
