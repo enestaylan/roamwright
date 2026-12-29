@@ -8,6 +8,7 @@ import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
 import { BEDS, PARKING, ROADS } from './data/map.js';
 
 const HEART = [-30, 60],
@@ -17,9 +18,13 @@ const HEART = [-30, 60],
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
 
-const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1]) < reach,
+// the quarter of the staff and the market, x and z it lies between, is as full
+const QUARTER = [24, -660, 262, -330];
+
+const isNear = ([x, z], reach = REACH) =>
+    Math.hypot(x - HEART[0], z - HEART[1]) < reach || (x > QUARTER[0] && z > QUARTER[1] && x < QUARTER[2] && z < QUARTER[3]),
   roads = ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line }) => line.some(point => isNear(point))),
-  blocks = [...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);
+  blocks = [...STAFF_ROWS.map(({ line }) => line), ...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);
 
 const offLine = (line, x, z) =>
   line.slice(1).reduce((near, [bx, bz], i) => {

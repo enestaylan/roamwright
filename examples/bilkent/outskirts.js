@@ -10,10 +10,11 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { ROADS } from './data/map.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([]);
+export const MADE = new Set(STAFF_ROWS.map(({ way }) => way)); // `staff-quarter.js`
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];

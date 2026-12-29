@@ -5,8 +5,10 @@ import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { LABELS } from './data/groceries.js';
 import { peopleOf } from './life/people.js';
 
 const asked = new URLSearchParams(location.search),
@@ -49,7 +51,7 @@ window.world = await createWorld({
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {
-    premises = standWorldPremises(world, { plans: [plan] });
+    premises = standWorldPremises(world, { plans: [plan], kit: { stock: createGoodsStock({ labels: LABELS }) } });
     const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
   },

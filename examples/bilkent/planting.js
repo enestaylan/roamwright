@@ -13,6 +13,7 @@ import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/plac
 import { treesAround } from './country.js';
 import { BEDS, WOODS } from './data/map.js';
 import { LOT_TREES } from './roads.js';
+import { gardenTrees } from './staff-quarter.js';
 
 /** The kinds, by the engine's name for the tree, how many of its forms stand here, and the colours of its leaves where they are its own. */
 const KINDS = {
@@ -29,7 +30,7 @@ const KINDS = {
     Array.from({ length: forms }, (_, form) => ({ name, tree, form, greens })),
   ),
   APART = 6.2, // metres between the trees of a wood
-  FAR = 500; // metres from the middle past which no tree is set by itself
+  FAR = { x: 500, north: 670, south: 500 }; // metres from the middle past which no tree is set by itself
 
 // What stands in a bed or a wood: the kinds that mix there, metres between them, and how tall, times a common tree.
 const STANDS = [
@@ -58,8 +59,8 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
 function* spread(points, apart, random) {
   const xs = points.map(point => point[0]),
     zs = points.map(point => point[1]);
-  for (let x = Math.max(-FAR, Math.min(...xs)); x < Math.min(FAR, Math.max(...xs)); x += apart)
-    for (let z = Math.max(-FAR, Math.min(...zs)); z < Math.min(FAR, Math.max(...zs)); z += apart) {
+  for (let x = Math.max(-FAR.x, Math.min(...xs)); x < Math.min(FAR.x, Math.max(...xs)); x += apart)
+    for (let z = Math.max(-FAR.north, Math.min(...zs)); z < Math.min(FAR.south, Math.max(...zs)); z += apart) {
       const [px, pz] = [x + random() * apart * 0.9, z + random() * apart * 0.9];
       if (insidePolygon(points, px, pz)) yield [px, pz];
     }
@@ -87,6 +88,7 @@ function places(isOpen, seed) {
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
+  for (const { kind, x, z, size } of gardenTrees()) if (isOpen(x, z)) set(kind, x, z, size);
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
   return Float32Array.from(numbers);
 }

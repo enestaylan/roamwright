@@ -15,6 +15,8 @@
  * @module
  */
 
+import { balconyDoors, balconyPlaces } from './front-balconies.js';
+
 /**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
@@ -68,17 +70,18 @@ export function frontWith(front, more = {}) {
 /**
  * Plans the holes of one wall.
  *
- * @param {object} front What it says, over {@link FRONT_DEFAULTS}: `wall`, `margin`, `windows` ({@link FrontWindows}, or null for none), and `storeys`, a list of
+ * @param {object} front What it says, over {@link FRONT_DEFAULTS}: `wall`, `margin`, `windows` ({@link FrontWindows}, or null for none), `balconies` (`FrontBalconies`), whose doors are among the holes, and `storeys`, a list of
  *   what a storey says otherwise, the lowest first; a storey that says `null` has no windows.
  * @param {object} wall
  * @param {number} wall.length Metres.
  * @param {number[]} wall.levels The height of each floor and, last, of the wall's top.
  * @param {number} [wall.lowest=0] How many of the storeys are cellars: `front.storeys` counts from the first over them.
+ * @param {number} [wall.ground] The same for its balconies, where `front.storeys` tells of the cellars too.
  * @param {{ u: number, storey: number, width: number, high: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle; no window stands in their way.
  * @param {(u: number, storey: number) => boolean} [wall.isOpen] Whether a window may be here: false where the ground stands against the wall.
  * @returns {object[]} From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
  */
-export function planFront(front, { length, levels, lowest = 0, doors = [], isOpen = () => true }) {
+export function planFront(front, { length, levels, lowest = 0, ground = lowest, doors = [], isOpen = () => true }) {
   const whole = frontWith({ ...FRONT_DEFAULTS, wall: { ...FRONT_DEFAULTS.wall }, windows: FRONT_DEFAULTS.windows }, front),
     holes = doors.map(door => ({
       ...door,
@@ -90,6 +93,10 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
     })),
     taken = (u0, u1, v0, v1) =>
       holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
+  const balconies = balconyPlaces(front.balconies, { length, levels, lowest: ground }).filter(
+    ({ u0, u1, storey }) => !taken(u0, u1, levels[storey], levels[storey] + 2.4) && isOpen((u0 + u1) / 2, storey),
+  );
+  holes.push(...balconyDoors(front.balconies, balconies, levels, whole.windows));
   for (let storey = 0; storey + 1 < levels.length; storey++) {
     const own = front.storeys?.[storey - lowest];
     if (own === null || (storey < lowest && own === undefined && !front.cellar)) continue;
@@ -103,6 +110,7 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
     if (room < Math.min(width, 0.5)) continue;
     const add = (u0, u1) => {
       if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
+      if (balconies.some(at => at.storey === storey && at.u0 < u1 + 0.1 && at.u1 > u0 - 0.1)) return;
       holes.push({ ...windows, kind: 'window', u0, u1, v0: foot, v1: top, storey });
     };
     if (band) {

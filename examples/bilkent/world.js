@@ -3,6 +3,7 @@
  * `buildings/`); all that is built of it is the engine's.
  * @module
  */
+import { Vector2, Vector3 } from 'three';
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -28,9 +29,14 @@ import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
+import { LABELS } from './data/groceries.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
@@ -40,12 +46,13 @@ import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { peopleOfCampus } from './life/people.js';
 import { BAYS, avenue, strewnByRoads, takenAt } from './roads.js';
+import { STAFF_HOUSES, buildYards, gardenShrubs } from './staff-quarter.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const ground = campusGround(plans),
   light = cityUniforms({ fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+  outlines = [...[...HOUSES, ...STAFF_HOUSES].map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
 const drawMap = given =>
@@ -79,16 +86,28 @@ const NIGHT = {
   day: { lighting: { moonStrength: 0.26, twilightFill: 2.1 } },
 };
 
+// The shrubs of the staff's gardens, by night under the lamps.
+function plantGardens({ worldGroup: group, land, seed }, { uNight, uLampMap, uLampRect, uLampColour }, isOpen) {
+  const wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
+    { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind }),
+    material = batch => putUnderLamps(leafy(batch), { uNight, uLampMap, uLampRect, uLampColour }, ANY_WORLD);
+  createPlantBeds({ material, seed }).standRows(group, gardenShrubs(land.groundAt, isOpen));
+}
+
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans, awake }),
+    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, solids } = buildThings(faces, land.groundAt),
+    yards = new CityFaces(),
+    fenced = buildYards(yards, land.groundAt),
     outskirts = new CityFaces(),
-    trees = plantCampus(world, (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)));
+    isPlanted = (x, z) => !isHard.has(land.surfaceAt(x, z)) && !outlines.some(points => insidePolygon(points, x, z)),
+    trees = plantCampus(world, isPlanted);
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
-  group.add(cityMesh(faces, kit.outside));
+  group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
+  plantGardens(world, kit.uniforms, isPlanted);
   buildQuarters(outskirts, land.groundAt);
   const quarters = cityMesh(outskirts, kit.outside);
   quarters.castShadow = false; // a kilometre off
@@ -115,7 +134,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
+  addHouses(spaces, [...solids, ...fenced.solids, ...statue.solids], { room: 0.2 });
   const graduate = standPerson(world, graduateStands);
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],

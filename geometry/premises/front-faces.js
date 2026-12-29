@@ -16,6 +16,7 @@
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { buildFrontBalconies } from './front-balconies.js';
 import { FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
 
@@ -85,13 +86,15 @@ function buildWindow(faces, hole, wall, seed, floor) {
  *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
  *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
+ *   `balconies`: `FrontBalconies` (`front-balconies.js`);
  *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
  * @param {object} o
  * @param {number} o.foot How far down it goes, metres.
  * @param {number} [o.pierTop] Where its piers and fins end at the highest, metres: the underside of an eave over them. The wall's top unless given.
  * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none.
+ * @param {import('../builder/city-surface.js').CityFaces} [o.painted] Where the panes go of balconies that are glazed in, its frame set by this.
  */
-export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity }) {
+export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity, painted = null }) {
   const { from, to, levels, lowest = 0, holes, words, number = 0, bare } = front,
     { frame, length } = wallFrame(from, to, 0),
     wall = { ...FRONT_DEFAULTS.wall, ...words.wall },
@@ -171,6 +174,10 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       }
       put(u0, left, low, rim);
     }
+  }
+  if (words.balconies) {
+    painted?.place(frame, OPEN_SKY);
+    buildFrontBalconies(faces, painted, front, wall);
   }
   if (crowned) for (const stretch of bare ?? [{ from: 0, to: length }]) buildCrown(faces, stretch, { top, wall, own, crown: words.crown });
 }

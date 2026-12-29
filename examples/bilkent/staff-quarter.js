@@ -1,0 +1,258 @@
+/**
+ * The quarter north of EE where the staff live, and the ground round its houses: the path to every door, the low walls with their iron fences along the pavements, a playground, lines of washing, bins,
+ * and what grows in the gardens. Outlines and roads are the map's; fences, playground and gardens are set after what one sees from the road, not measured.
+ * @module
+ */
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { HOUSES } from './data/houses.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
+import { bareLand } from './levels.js';
+
+const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
+  TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xa85a40, wear: 0.5, parts: 'wings', chimneys: 2 };
+
+const STOREY = 3, // metres
+  STEP = 0.17; // of the sill before a door
+
+// A house has its ground floor by its door, and under it the storeys the slope leaves open.
+function standOf({ line, door }) {
+  const y = bareLand(...readMapLine(door)[0]) + STEP,
+    low = Math.min(...readMapLine(line).map(([x, z]) => bareLand(x, z)));
+  return { y, cellars: Math.max(0, Math.floor((y - low - 0.4) / STOREY)) };
+}
+
+/** Every one of them as a row of `HOUSES`, with its `door`, `x,z`. */
+export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, ...row }, i) => ({
+  ...{ ...row, ...standOf(row) },
+  storeys: Array.from({ length: storeys + standOf(row).cellars }, () => STOREY),
+  colour: CREAMS[i % CREAMS.length],
+  look: 'staff',
+  roof: { ...TILES, chimneys: storeys > 3 ? 4 : 2 },
+}));
+
+const corner = HOUSES.filter(({ isInCorner }) => isInCorner), // the houses by the market
+  WAYS = STAFF_ROWS.map(({ path }) => readMapLine(path)),
+  PAVED = { surface: 'flags', colour: 0x9d978c, seed: 2, wear: 0.6, group: 'paving', edge: { width: 0.1, colour: 0x8d8981 } };
+
+// along the pavements before the gardens
+const FENCES = [
+    '109.5,-484.5 120.2,-465.7 126,-456.9 136,-444.6 148.9,-434.9',
+    '201,-459.5 195.5,-447.5 184.6,-422.5',
+    '116.8,-558 91.6,-521.5 97.5,-508.5 105,-495.8',
+    '142,-560.1 198.5,-560',
+    '127,-614 163,-613.4',
+    '115.2,-613 115,-584',
+    '92.2,-411 91.8,-390',
+  ],
+  FENCE = { high: 1.15, post: 2.2, bar: 0.12, colour: 0x2a2320, wall: { high: 0.4, thick: 0.24, stuff: ['concrete', 0xb3aea2, 0.6] } },
+  GAP = 1.1, // metres left open to each side of a path
+  PLAY = [109, -533],
+  // `kind x,z turn`, a list to each kind: `turn` in eighths of a circle
+  YARD = {
+    swings: '112.5,-535.5,1',
+    slide: '105,-531,6',
+    seesaw: '109.5,-530,3',
+    rider: '113.6,-530.4,2 106.6,-536.2,5',
+    sandpit: '109.4,-538.6,1 153.4,-452.6,0',
+    clothesLines:
+      '146.6,-453.6,1 131.5,-480.5,0 129.6,-530.8,2 146,-506.8,0 188.6,-470.6,0 217,-502,1 163,-532,0 104,-588,2 163.6,-588.4,0',
+    carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
+    container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-455.4,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
+    bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
+    postBin: '123.4,-459.8,0 199.4,-449.6,0 102.4,-500.4,0 187.2,-412.8,0 163.6,-428.4,0',
+    bench: '107.6,-526.6,0 115.6,-532,2 158,-488.6,0 124.8,-430.6,1',
+  },
+  MORE = { carpetBeam: [{ carpet: 0x7a2a2c }, {}, { carpet: 0x8a6a4a }, {}], swings: [{ seats: 3 }] };
+
+// The names on boards by the gates.
+const BOARDS = [
+  { at: '122.4,-433.6', to: [116, -441], lines: ['UNICEF', 'TÜRKİYE'], colour: 0xf4f5f4, ink: 0x1f8fc9, wide: 1.5 },
+  { at: '100.6,-398', to: [88, -398], lines: ['ÖĞRENCİ DEKANLIĞI', 'U BİNASI'], colour: 0xe9e6da, ink: 0x2b3f63, wide: 2.1 },
+  { at: '124.6,-461.8', to: [118, -457], lines: ['1. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '197.4,-450.4', to: [204, -447], lines: ['2. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '191.2,-495.8', to: [197, -495], lines: ['3. LOJMAN', '4. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '125.2,-497.6', to: [125, -489], lines: ['5. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+];
+
+/** @returns {object[]} The paths to the doors, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
+export const staffAreas = () => [
+  ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
+  {
+    points: roundOutline(...PLAY, 1).map(([x, z]) => [
+      PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
+      PLAY[1] + (z - PLAY[1]) * (7 + Math.cos(z * 2)),
+    ]),
+    ...{ surface: 'unpaved', colour: 0xb9a37c, wear: 0.6 },
+    edge: { width: 0.14, surface: 'granite', colour: 0x9a958c },
+  },
+];
+
+// How far the slope above a house is dug away for it: to under its lowest sills, or where the hill is too high for that, to the floor over them.
+const dugTo = (y, x, z) => {
+  const land = bareLand(x, z);
+  return land > y ? Math.max(Math.min(land, y + 0.4), land - STOREY) : land;
+};
+
+/** @returns {object[]} The land as it was made for the houses: the slope dug away above each, and level before its door; as `grades` of `createLaidLand`. */
+export const staffGrades = () => [
+  ...STAFF_HOUSES.map(({ line, y }) => {
+    const points = readMapLine(line),
+      walls = [...points, points[0]].flatMap(([bx, bz], i, all) => {
+        if (!i) return [[bx, dugTo(y, bx, bz), bz]];
+        const [ax, az] = all[i - 1],
+          count = Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5);
+        return Array.from({ length: count }, (_, k) => {
+          const share = (k + 1) / count,
+            [x, z] = [ax + (bx - ax) * share, az + (bz - az) * share];
+          return [x, dugTo(y, x, z), z];
+        });
+      });
+    return { line: walls, width: 3.4, blend: 4, bank: 1.6, first: true };
+  }),
+  ...STAFF_HOUSES.map(({ y }, i) => {
+    const [[ax, az], [bx, bz]] = WAYS[i],
+      long = Math.hypot(bx - ax, bz - az),
+      [ux, uz] = [(bx - ax) / long, (bz - az) / long],
+      at = (out, side) => [ax + ux * out - uz * side, az + uz * out + ux * side];
+    return { points: [at(-0.4, -1.4), at(2.4, -1.4), at(2.4, 1.4), at(-0.4, 1.4)], y: y - STEP + 0.05, blend: 3.5 };
+  }),
+];
+
+// where along a fence paths go through it
+function gapsOf(line) {
+  const gaps = [];
+  let from = 0;
+  line.slice(1).forEach(([bx, bz], i) => {
+    const [ax, az] = line[i],
+      long = Math.hypot(bx - ax, bz - az);
+    for (const way of WAYS)
+      way.slice(1).forEach(([qx, qz], k) => {
+        const [px, pz] = way[k],
+          turn = (bx - ax) * (qz - pz) - (bz - az) * (qx - px);
+        if (Math.abs(turn) < 1e-6) return;
+        const s = ((px - ax) * (qz - pz) - (pz - az) * (qx - px)) / turn,
+          t = ((px - ax) * (bz - az) - (pz - az) * (bx - ax)) / turn;
+        if (s >= 0 && s <= 1 && t >= 0 && t <= 1) gaps.push([from + s * long - GAP, from + s * long + GAP]);
+      });
+    from += long;
+  });
+  return gaps.sort((a, b) => a[0] - b[0]);
+}
+
+// half as wide, half as deep and as high as what one cannot walk through, metres
+const BARS = { swings: [1.9, 0.5, 2.2], slide: [1.7, 0.35, 1.4], seesaw: [1.6, 0.2, 0.8], sandpit: [1.6, 1.6, 0.25], container: [0.9, 0.6, 1.3], bicycles: [1.1, 0.8, 1], postBin: [0.2, 0.2, 1], bench: [0.9, 0.3, 0.8], carpetBeam: [1, 0.08, 1.6], nameBoard: [0.9, 0.1, 2] }; // prettier-ignore
+
+/**
+ * Builds what stands in the gardens and yards.
+ * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces @param {(x: number, z: number) => number} groundAt
+ * @returns {{ solids: object[] }} As `addHouses` takes them.
+ */
+export function buildYards(faces, groundAt) {
+  const solids = FENCES.flatMap(row => {
+    const line = readMapLine(row);
+    return buildIronFence(faces, { ...FENCE, line, open: gapsOf(line), heightAt: groundAt }).solids;
+  });
+  let count = 0;
+  const set = (kind, x, z, angle, more) => {
+    const [y, ax, az] = [groundAt(x, z), Math.cos(angle), Math.sin(angle)];
+    buildFitting(faces, { ...more, kind, x, y, z, ax, az, pick: (++count * 0.618) % 1 });
+    if (!BARS[kind]) return;
+    const [wide, deep, high] = BARS[kind],
+      points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + ax * wide * u - az * deep * v, z + az * wide * u + ax * deep * v]); // prettier-ignore
+    solids.push({ points, y0: y - 1, y1: y + high });
+  };
+  for (const [kind, list] of Object.entries(YARD))
+    list.split(' ').forEach((place, i) => {
+      const [x, z, turn] = place.split(',').map(Number);
+      set(kind, x, z, (turn * Math.PI) / 4, MORE[kind]?.[i]);
+    });
+  for (const { at, to, ...board } of BOARDS) {
+    const [[x, z]] = readMapLine(at);
+    set('nameBoard', x, z, Math.atan2(-(to[0] - x), to[1] - z), board);
+  }
+  return { solids };
+}
+
+// ── What grows there ──
+const walls = [...STAFF_ROWS, ...corner].map(({ line }) => readMapLine(line)),
+  ALL = [...walls, readMapLine(HOUSES.find(({ file }) => file === 'meteksan').line)],
+  offWalls = (points, x, z) => {
+    if (insidePolygon(points, x, z)) return -1;
+    let near = Infinity;
+    points.forEach(([bx, bz], i) => {
+      const [ax, az] = points.at(i - 1),
+        [dx, dz] = [bx - ax, bz - az],
+        share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      near = Math.min(near, Math.hypot(x - ax - dx * share, z - az - dz * share));
+    });
+    return near;
+  },
+  fromHouse = (x, z) => Math.min(...ALL.map(points => (Math.hypot(points[0][0] - x, points[0][1] - z) > 60 ? 60 : offWalls(points, x, z)))), // prettier-ignore
+  isOnWay = (x, z, spare) =>
+    WAYS.some(line =>
+      line.slice(1).some(([bx, bz], i) => {
+        const [ax, az] = line[i],
+          [dx, dz] = [bx - ax, bz - az],
+          share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(x - ax - dx * share, z - az - dz * share) < spare;
+      }),
+    ),
+  QUARTER = [22, -662, 262, -352], // x and z it lies between
+  KINDS = [['maple', 4], ['ash', 4], ['blackPine', 3], ['cedar', 1.5], ['blueSpruce', 1.5], ['copper', 0.6]], // prettier-ignore
+  APART = 8.4; // metres between two trees of a garden
+
+/** @returns {{ kind: string, x: number, z: number, size: number }[]} The trees of the gardens: near the houses, never in a window. */
+export function gardenTrees() {
+  const random = mulberry32(4711),
+    whole = KINDS.reduce((sum, [, often]) => sum + often, 0),
+    [x0, z0, x1, z1] = QUARTER,
+    trees = [];
+  for (let gx = x0; gx < x1; gx += APART)
+    for (let gz = z0; gz < z1; gz += APART) {
+      const [x, z, luck, size] = [gx + random() * APART * 0.8, gz + random() * APART * 0.8, random(), random()];
+      let left = random() * whole;
+      const kind = KINDS.find(([, often]) => (left -= often) < 0)?.[0] ?? 'ash',
+        off = fromHouse(x, z);
+      if (off < 3.4 || off > 24 || luck > 0.72 || isOnWay(x, z, 1.8) || Math.hypot(x - PLAY[0], z - PLAY[1]) < 9.5) continue;
+      trees.push({ kind, x, z, size: 0.42 + 0.5 * size });
+    }
+  return trees;
+}
+
+/** @returns {{ names: string[], rows: number[][] }[]} Shrubs along the walls and the fences, as `standRows` of `createPlantBeds` takes them. */
+export function gardenShrubs(groundAt, isOpen) {
+  const random = mulberry32(1307),
+    low = [],
+    blossoms = [],
+    greens = [[0.075, 0.12, 0.04], [0.1, 0.14, 0.05], [0.06, 0.1, 0.06], [0.12, 0.13, 0.05]], // prettier-ignore
+    pinks = [[0.55, 0.06, 0.08], [0.6, 0.25, 0.3], [0.7, 0.62, 0.5]], // prettier-ignore
+    of = list => list[Math.floor(random() * list.length)];
+  const along = (line, off, every, share, put) => {
+    line.slice(1).forEach(([bx, bz], i) => {
+      const [ax, az] = line[i],
+        long = Math.hypot(bx - ax, bz - az);
+      for (let u = every * random(); u < long; u += every * (0.7 + 0.6 * random())) {
+        const out = off + (random() - 0.5) * 0.35,
+          [x, z] = [ax + ((bx - ax) * u - (bz - az) * out) / long, az + ((bz - az) * u + (bx - ax) * out) / long];
+        if (random() < share && isOpen(x, z) && !isOnWay(x, z, 1.5) && fromHouse(x, z) > 0.55) put(x, groundAt(x, z), z);
+      }
+    });
+  };
+  const bush = (x, y, z) => low.push([x, y, z, 0.55 + 0.65 * random(), random() * 6.28, of(greens)]),
+    rose = (x, y, z) => blossoms.push([x, y, z, 0.6 + 0.4 * random(), random() * 6.28, of(pinks)]),
+    any = (x, y, z) => (random() < 0.2 ? rose : bush)(x, y, z);
+  for (const points of walls) for (const side of [-1, 1]) along([...points, points[0]], side * 1.05, 1.5, 0.42, any);
+  for (const row of FENCES) {
+    along(readMapLine(row), 0.75, 0.95, 0.85, bush);
+    along(readMapLine(row), 1.7, 2.1, 0.5, any);
+  }
+  return [
+    { names: ['bush', 'bush', 'bush'], rows: low },
+    { names: ['blossom', 'blossom'], rows: blossoms },
+  ];
+}

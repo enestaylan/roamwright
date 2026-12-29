@@ -16,8 +16,9 @@ import { SLAB } from './plan-rooms.js';
  * @param {number[][]} piece Counter-clockwise from above.
  * @param {(x: number, z: number) => number} heightAt
  * @param {number} [looks=1] 1 for one seen from above, -1 from below.
+ * @param {(x: number, z: number) => number[]} [alongAt] Metres along and up its stuff, where that has a way of its own, as tiles have; east and south unless given.
  */
-export function lay(faces, piece, heightAt, looks = 1) {
+export function lay(faces, piece, heightAt, looks = 1, alongAt = (x, z) => [x, z]) {
   const corners = (looks > 0 ? piece : [...piece].reverse()).map(([x, z]) => [x, heightAt(x, z), z]),
     // over all its sides, for two of its corners may be one
     normal = corners.reduce(([x, y, z], [ax, ay, az], i) => {
@@ -29,7 +30,7 @@ export function lay(faces, piece, heightAt, looks = 1) {
   for (let i = 1; i + 1 < corners.length; i += 2) {
     const start = faces.claim();
     [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach((point, k) =>
-      faces.corner(start + k, point, unit, [point[0], point[2]], [0, 1]),
+      faces.corner(start + k, point, unit, alongAt(point[0], point[2]), [0, 1]),
     );
   }
 }

@@ -104,6 +104,17 @@ const shortest = (one, other) =>
   one.flatMap(from => other.map(to => [from, to])).reduce((best, pair) => (lengthOf(pair) < lengthOf(best) ? pair : best));
 const lengthOf = ([[ax, az], [bx, bz]]) => Math.hypot(ax - bx, az - bz);
 
+// The lines one is told to walk along between what stands in a room, with a tap from each door to the nearest of them.
+function toldWays(aisles, taps) {
+  const pieces = aisles.flatMap(line => line.slice(1).map((to, i) => [line[i], to])),
+    onto = ([x, z], [[ax, az], [bx, bz]]) => {
+      const [dx, dz] = [bx - ax, bz - az],
+        share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      return [ax + dx * share, az + dz * share];
+    };
+  return aisles.map((line, i) => ({ line, width: 1, taps: i ? [] : taps.map(([, door]) => shortest(pieces.map(piece => onto(door, piece)), [door])), into: () => [] })); // prettier-ignore
+}
+
 // How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
 function dayOf(seated, passing) {
   const whole = Math.max(
@@ -122,9 +133,10 @@ function dayOf(seated, passing) {
 
 /**
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[] }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does: string | Record<string, number>, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], stands?: number[][], rest?: string, aisles?: number[][][] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
- *   as `shareAt` reads them; `seats` only on these things. A row that `does: 'pass'` tells how many go along the corridors.
+ *   as `shareAt` reads them; `seats` only on these things. `stands`, `[x, z, yaw]` in the plan's metres, are places on their feet in place of seats: before a shelf, behind a counter; `rest` how, `wait` (unless told), `phone` or
+ *   `talk`. `aisles`, lines `[[x, z], ...]`, are where one walks in a room between what stands in it, in place of its middle. A row that `does: 'pass'` tells how many go along the corridors.
  * @param {object} [o]
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @param {typeof INDOORS} [o.doings=INDOORS]
@@ -169,12 +181,14 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         open = building.walls
           .filter(({ a, b, kind, falls }) => kind === 'open' && !falls && (a === room.id || b === room.id))
           .map(({ from, to }) => middleOf([from, to])),
-        lines = boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open)),
+        aisles = here.flatMap(row => (row.room === room.name && row.aisles) || []),
+        middles = boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open)),
+        lines = aisles.length ? toldWays(aisles, middles.flatMap(({ taps }) => taps)) : middles, // prettier-ignore
         fitted = isFitted(building, room) ? fitRoom(building, room, within, { detail: 2, list: kinds }) : { seats: [], solids: [] };
       lines.forEach(({ line, width, taps }, i) => {
         ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
         // (a room of two boxes: its doors are reached from the larger, and the others from there)
-        const links = i ? [shortest(line, lines[0].line)] : taps;
+        const links = i && !aisles.length ? [shortest(line, lines[0].line)] : taps;
         for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
       });
       for (const { points, y0, y1, floor } of fitted.solids) {
@@ -186,6 +200,16 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         else walls.push(points.map(([px, pz]) => put(px, pz)));
       }
       for (const row of here.filter(({ room: name }) => name === room.name)) {
+        if (row.stands) {
+          for (const [px, pz, yaw = 0] of row.stands) {
+            const [x, z] = put(px, pz);
+            stays.push({ spots: [{ x, z, yaw: yaw + building.turn }], rest: row.rest ?? 'wait', minutes: row.minutes ?? [0.5, 2.5], hours: row.hours, roofed: true });
+          }
+          const many = Math.min(row.stands.length, row.many ?? Math.round(row.stands.length * (row.share ?? 0.5)));
+          count += many;
+          seated.push({ many, hours: row.hours });
+          continue;
+        } // prettier-ignore
         const own = typeof row.does === 'string' ? doings[row.does] : { at: row.does, minutes: [5, 20] };
         if (!own) throw new Error(`peopleIndoors: nobody knows how to "${row.does}"; there are ${Object.keys(doings).join(', ')}`);
         const seats = fitted.seats.filter(({ thing }) => !KEPT_OUT.has(thing) && (!row.seats || row.seats.includes(thing))),

@@ -16,6 +16,7 @@
  * @module
  */
 import { bentOutline } from '../../math/plane/curve.js';
+import { wingsOf } from './roof-wings.js';
 
 const FOOT = 5, // metres its walls go down under its lowest floor, unless told
   LOW = 0.6, // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest
@@ -68,7 +69,7 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @param {object} house
  * @param {number[][]} house.points Its outline in the world, `[x, z]`, metres. @param {string} [house.name='House'] What it is called.
  * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor: with windows, for a slope leaves them open.
- * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's.
+ * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's; `parts: 'wings'` lays a pitched one over the rectangles its outline is made of (`wingsOf`).
  * @param {string} house.look Which of `looks` its fronts are of.
  * @param {{ from: number[], to: number[], look: string }[]} [house.fronts=[]] Stretches of its wall, from one corner on to another in the order of its outline, that have a front of their own.
  * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
@@ -100,7 +101,14 @@ export function houseBody(
     ],
     places = doors?.length ? doors.map(here) : [middleOfLongest(outline)];
   return {
-    ...{ name, at: [x0, z0], y: y ?? floorOnSlope(told, groundAt), outline, cellars: cellars + 1, roof },
+    ...{
+      name,
+      at: [x0, z0],
+      y: y ?? floorOnSlope(told, groundAt),
+      outline,
+      cellars: cellars + 1,
+      roof: roof?.parts === 'wings' ? { ...roof, parts: wingsOf(outline) } : roof,
+    },
     front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
     fronts: fronts.flatMap(({ from, to, ...stretch }) =>
       stretchOf({ ...stretch, from: here(from), to: here(to) }, outline, looks, cellars),

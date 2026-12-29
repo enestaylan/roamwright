@@ -18,6 +18,7 @@ import { BEDS, LAWNS, PARKING, PATHS, POINTS, WALLS, WOODS } from './data/map.js
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, NEAR_ROADS, courts, lakes } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
+import { staffAreas, staffGrades } from './staff-quarter.js';
 import { squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
@@ -99,6 +100,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
+      ...staffGrades(),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
     ],
@@ -151,6 +153,7 @@ export function campusGround(plans) {
       ...each(LAWNS, LAWN),
       ...courts(),
       ...ways,
+      ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),
       ...asphalt,
       ...onRoads(),

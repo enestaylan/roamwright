@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { HOUSES } from './data/houses.js';
+import { STAFF_HOUSES } from './staff-quarter.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -85,6 +86,49 @@ const LOOKS = {
     crown: { kind: 'parapet', high: 1.1, out: 0.1, surface: 'stone', colour: 0xd5cbb6 },
   },
 };
+// the staff's flats: brown wooden windows, and on every storey long parapets before shaded loggias
+LOOKS.staff = {
+  windows: {
+    every: 3.1,
+    width: 1.35,
+    sill: 0.95,
+    head: 2.35,
+    panes: [2, 1],
+    bar: 0.075,
+    frame: 0x4a3122,
+    room: 'home',
+    ledge: { out: 0.09, colour: 0xcfc8b8 },
+    stain: 0.45,
+  },
+  balconies: {
+    ...{ every: 7.4, wide: 5.6, depth: 1.15, from: 0, least: 8.5, cheeks: 0.16, wear: 0.45 },
+    kinds: [
+      ['solid', 0.86],
+      ['closed', 0.14],
+    ],
+    things: { washing: 0.3, plants: 0.45, cooler: 0.18, dish: 0.22 },
+    door: { wide: 1.7, high: 2.3, off: -0.9 },
+    window: { wide: 1.2, sill: 0.95, head: 2.3, off: 1.4 },
+  },
+  base: { high: 0.55, out: 0.05, ...STONE },
+};
+// a small house of one storey among trees
+LOOKS.cottage = {
+  windows: {
+    every: 2.7,
+    width: 1.3,
+    sill: 0.9,
+    head: 2.3,
+    panes: [2, 1],
+    bar: 0.07,
+    frame: 0xf0eee8,
+    room: 'office',
+    ledge: { out: 0.09 },
+    stain: 0.3,
+  },
+  base: { high: 0.5, out: 0.05, ...STONE },
+};
+
 /** The fronts of single stretches of a house's wall. */
 const STRETCHES = {
   ...LOOKS,
@@ -148,6 +192,8 @@ const STRETCHES = {
 };
 const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   SHEET = { kind: 'flat', surface: 'metal', colour: 0x7a8388 },
+  HIPPED = { kind: 'pitched', slope: 0.42, eave: 0.7, surface: 'pantiles', colour: 0xa4523a, wear: 0.45, parts: 'wings', chimneys: 1 },
+  ROOFS = { tiles: TILES, hipped: HIPPED },
   FELT = { kind: 'flat', surface: 'gravel', colour: 0x97938a };
 
 /**
@@ -162,18 +208,18 @@ const corner = text => readMapLine(text)[0];
 /**
  * @param {object} house A row of `HOUSES`, as `houseBody` takes it but for what follows.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
- * @param {string} [house.roof] `'tiles'`, or flat with gravel. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {string | object} [house.roof] `'tiles'`, `'hipped'`, or as a plan has it; flat with gravel unless told. @param {string} [house.door] Where its door is, `x,z`, where no way of the map leads to it. @param {string} [house.look='faculty'] One of the kinds of front above.
  * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.
  */
-export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], ...house }, groundAt) =>
+export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], door, ...house }, groundAt) =>
   houseBody(
     {
       ...{ ...house, name: letter ?? name, points: readMapLine(line), look },
       fronts: fronts.map(({ from, to, ...row }) => ({ ...row, from: corner(from), to: corner(to) })),
-      doors: entrances.filter(door => door.house.line === line).map(({ x, z }) => [x, z]), // where the ways of the campus lead to it
-      roof: roof === 'tiles' ? TILES : look === 'works' ? SHEET : FELT,
+      doors: door ? [corner(door)] : entrances.filter(each => each.house.line === line).map(({ x, z }) => [x, z]), // where the ways of the campus lead to it
+      roof: ROOFS[roof] ?? roof ?? (look === 'works' ? SHEET : FELT),
     },
     { looks: STRETCHES, groundAt },
   );
@@ -184,6 +230,6 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
  * @returns {object[]}
  */
 export const closedPlans = open => [
-  ...HOUSES.filter(({ file }) => !open.includes(file)).map(house => closedBody(house, bareLand)),
+  ...[...HOUSES.filter(({ file }) => !open.includes(file)), ...STAFF_HOUSES].map(house => closedBody(house, bareLand)),
   ...plainPlans(bareLand),
 ];

@@ -355,7 +355,10 @@ export function wallsOf({ storeys, style, fronts, who }) {
       );
     const sides = own.flatMap(wall => courtSide(wall, front)),
       isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
-      planned = planFront({ ...front.words, storeys: front.own }, { length: front.length, levels: front.levels, doors: told });
+      planned = planFront(
+        { ...front.words, storeys: front.own },
+        { length: front.length, levels: front.levels, ground: front.lowest, doors: told },
+      );
     front.holes = [...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, style.thick)].sort(
       (a, b) => a.u0 - b.u0 || a.v0 - b.v0,
     );

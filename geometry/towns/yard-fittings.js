@@ -1,0 +1,199 @@
+/**
+ * What stands in the yard between houses of flats: a frame of swings, a slide with its ladder, a seesaw, a duck on a spring, a sandpit within boards, posts with lines of washing, a beam to beat carpets
+ * on. `buildFitting` (street-fittings.js) makes each by its name. Worker-safe.
+ *
+ * ```js
+ * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'swings', seats: 2, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'slide', colour: 0xc8402c, x: 6, y: 0, z: 1, ax: 0, az: 1, pick: 0.6 });
+ * ```
+ *
+ * @level part
+ * @need a playground of today, a line of washing in the yard of a block of flats
+ * @module
+ */
+import { mulberry32 } from '../../math/numbers/random.js';
+import { layRound } from '../builder/city-round.js';
+import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { layWriting, textWidth } from './sign-letters.js';
+
+const STEEL = 0x8b8f90,
+  LINEN = [0xe8e6e0, 0xdcdfe4, 0x5f7d9c, 0xb9474a, 0xd8c08a, 0x3d4654, 0x9db59a, 0xc98a9a];
+
+const pipe = (faces, from, to, thick, sides = 8) => {
+  const way = to.map((n, k) => n - from[k]),
+    long = Math.hypot(...way);
+  layRound(faces, from, way, [[thick, 0], [thick, long], [0, long]], sides); // prettier-ignore
+};
+const painted = (faces, colour, wear = 0.45) => faces.use(SURFACE.metal, C(colour), wear, GLOSS);
+
+/** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
+export const YARD_FITTINGS = Object.freeze({
+  /** A beam on two pairs of legs with `seats` swings on chains; `colour` of the frame, `seat` of the seats. */
+  swings(faces, { seats = 2, high = 2.25, colour = 0x2f6a9c, seat = 0x2a2c2e, pick }) {
+    const half = seats * 0.75 + 0.35,
+      random = mulberry32(Math.floor(pick * 9973) + 11);
+    painted(faces, colour);
+    pipe(faces, [-half, high, 0], [half, high, 0], 0.045);
+    for (const u of [-half, half]) for (const out of [-0.85, 0.85]) pipe(faces, [u, high, 0], [u + Math.sign(u) * 0.12, -0.2, out], 0.038);
+    for (let i = 0; i < seats; i++) {
+      const u = (i - (seats - 1) / 2) * 1.5,
+        lean = (random() - 0.5) * 0.24, // the wind and whoever sat there last
+        at = (side, down) => [u + side * 0.23, high - down * Math.cos(lean), down * Math.sin(lean)];
+      faces.use(SURFACE.metal, C(STEEL), 0.5);
+      for (const side of [-1, 1]) faces.bar(at(side, 0.03), at(side, high - 0.5), 0.008);
+      const [, v, out] = at(0, high - 0.48);
+      faces.use(SURFACE.paint, C(seat), 0.5);
+      faces.slab([u - 0.26, u + 0.26], [v - 0.035, v], [out - 0.1, out + 0.1], SIDE.all);
+      // trodden hollow under it
+      faces.use(SURFACE.soil, C(0x6f5b42), 0.8);
+      faces.slab([u - 0.4, u + 0.4], [0, 0.012], [-0.3, 0.3], SIDE.top);
+    }
+  },
+  /** A ladder up to a small deck under rails and a chute down from it, along the frame. */
+  slide(faces, { high = 1.45, colour = 0xc4402c, frame = 0xe0a52a }) {
+    const deck = [-0.3, 0.35],
+      foot = deck[1] + high * 1.55;
+    painted(faces, frame);
+    for (const u of deck)
+      for (const out of [-0.28, 0.28]) {
+        pipe(faces, [u, -0.2, out], [u, high + 0.75, out], 0.026);
+        if (u === deck[0]) pipe(faces, [u, 0.02, out], [u - 0.62, -0.02, out], 0.02, 6);
+      }
+    for (const out of [-0.28, 0.28]) {
+      pipe(faces, [deck[0], high + 0.75, out], [deck[1], high + 0.75, out], 0.022);
+      pipe(faces, [deck[0] - 0.62, 0, out], [deck[0], high, out], 0.024);
+    }
+    for (let v = 0.24; v < high; v += 0.24) pipe(faces, [deck[0] - 0.62 * (1 - v / high), v, -0.28], [deck[0] - 0.62 * (1 - v / high), v, 0.28], 0.016, 6); // prettier-ignore
+    faces.use(SURFACE.wood, C(0x8c6f4d), 0.6);
+    faces.slab(deck, [high - 0.05, high], [-0.27, 0.27], SIDE.all);
+    // the chute: down steeply and level at its foot, its rims turned up
+    const line = [[deck[1], high], [deck[1] + 0.25, high - 0.1], [foot - 0.75, 0.42], [foot - 0.35, 0.27], [foot, 0.24]]; // prettier-ignore
+    painted(faces, colour, 0.35);
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [[u0, v0], [u1, v1]] = [line[i], line[i + 1]],
+        strip = (a, b, up) => {
+          faces.face([[u0, v0 + up, b], [u1, v1 + up, b], [u0, v0 + up, a], [u1, v1 + up, a]]); // prettier-ignore
+          faces.face([[u1, v1 + up - 0.02, b], [u0, v0 + up - 0.02, b], [u1, v1 + up - 0.02, a], [u0, v0 + up - 0.02, a]]); // prettier-ignore
+        };
+      strip(-0.24, 0.24, 0);
+      for (const out of [-0.25, 0.25]) {
+        faces.face([[u0, v0 - 0.02, out], [u1, v1 - 0.02, out], [u0, v0 + 0.15, out], [u1, v1 + 0.15, out]]); // prettier-ignore
+        faces.face([[u1, v1 - 0.02, out], [u0, v0 - 0.02, out], [u1, v1 + 0.15, out], [u0, v0 + 0.15, out]]); // prettier-ignore
+        pipe(faces, [u0, v0 + 0.15, out], [u1, v1 + 0.15, out], 0.018, 6);
+      }
+    }
+    painted(faces, frame);
+    for (const out of [-0.2, 0.2]) pipe(faces, [foot - 0.4, -0.2, out], [foot - 0.4, 0.26, out], 0.022);
+  },
+  /** A plank on a post, one end down. */
+  seesaw(faces, { long = 3, colour = 0x3a7a4c }) {
+    const lean = 0.19,
+      at = (u, up) => [u * Math.cos(lean) - up * Math.sin(lean), 0.52 + u * Math.sin(lean) + up * Math.cos(lean), 0];
+    painted(faces, 0xe0a52a);
+    for (const out of [-0.18, 0.18]) pipe(faces, [0, 0.52, 0], [0, -0.1, out], 0.035);
+    pipe(faces, [0, 0.52, -0.16], [0, 0.52, 0.16], 0.04);
+    painted(faces, colour);
+    faces.bar(at(-long / 2, 0.03), at(long / 2, 0.03), 0.05);
+    for (const s of [-1, 1]) {
+      const u = s * (long / 2 - 0.62),
+        [a, v] = at(u, 0.08);
+      pipe(faces, [a, v, 0], [a, v + 0.32, 0], 0.018, 6);
+      pipe(faces, [a, v + 0.3, -0.17], [a, v + 0.3, 0.17], 0.018, 6);
+      const [end, low] = at(s * (long / 2 - 0.2), 0.08);
+      faces.slab([end - 0.17, end + 0.17], [low, low + 0.04], [-0.12, 0.12], SIDE.all);
+    }
+  },
+  /** A beast to ride on a coiled spring, its body two boards cut round. */
+  rider(faces, { colour = 0xe9b52c }) {
+    faces.use(SURFACE.metal, C(0x33373a), 0.5);
+    for (let i = 0; i < 26; i++) {
+      const point = k => [Math.cos(k * 1.15) * 0.085, 0.02 + k * 0.0145, Math.sin(k * 1.15) * 0.085];
+      faces.bar(point(i), point(i + 1), 0.013);
+    }
+    painted(faces, colour, 0.3);
+    const round = (u, v, r, half) => layRound(faces, [u, v, -half], [0, 0, 1], [[0, 0], [r, 0], [r, half * 2], [0, half * 2]], 14); // prettier-ignore
+    round(0, 0.6, 0.22, 0.09);
+    round(0.24, 0.84, 0.13, 0.08);
+    round(-0.2, 0.66, 0.12, 0.075);
+    faces.use(SURFACE.paint, C(0xd2562a), 0.2);
+    round(0.39, 0.82, 0.05, 0.05);
+    painted(faces, 0x33373a);
+    pipe(faces, [0.13, 0.8, -0.2], [0.13, 0.8, 0.2], 0.014, 6);
+    pipe(faces, [0.05, 0.44, -0.2], [0.05, 0.44, 0.2], 0.014, 6);
+  },
+  /** Sand within a frame of old boards one can sit on; `wide` each way. */
+  sandpit(faces, { wide = 3 }) {
+    const half = wide / 2;
+    faces.use(SURFACE.soil, C(0xc9b083), 0.25);
+    faces.slab([-half, half], [-0.05, 0.1], [-half, half], SIDE.top);
+    faces.use(SURFACE.wood, C(0x86694a), 0.7);
+    for (const s of [-1, 1]) {
+      faces.slab([-half - 0.12, half + 0.12], [-0.1, 0.25], [s * half - 0.1, s * half + 0.1], SIDE.all);
+      faces.slab([s * half - 0.1, s * half + 0.1], [-0.1, 0.24], [-half, half], SIDE.all);
+    }
+  },
+  /** Two posts with arms and four lines between them, `long` metres; `washing`, 0 to 1, how much hangs there. */
+  clothesLines(faces, { long = 5, washing = 0.6, pick }) {
+    const random = mulberry32(Math.floor(pick * 9973) + 29),
+      high = 1.85;
+    painted(faces, 0x6a7a72, 0.6);
+    for (const u of [-long / 2, long / 2]) {
+      pipe(faces, [u, -0.2, 0], [u, high, 0], 0.03);
+      pipe(faces, [u, high - 0.04, -0.6], [u, high - 0.04, 0.6], 0.02, 6);
+    }
+    for (const out of [-0.55, -0.2, 0.2, 0.55]) {
+      const sag = u => high - 0.04 - 0.07 * (1 - (2 * u / long) ** 2); // prettier-ignore
+      faces.use(SURFACE.metal, C(0xa9a9a2), 0.3);
+      for (let i = 0; i < 6; i++) {
+        const [a, b] = [i, i + 1].map(k => -long / 2 + (long * k) / 6);
+        faces.bar([a, sag(a), out], [b, sag(b), out], 0.003);
+      }
+      for (let u = -long / 2 + 0.3; u < long / 2 - 0.7; ) {
+        const wide = 0.3 + random() * 0.5,
+          deep = 0.4 + random() * 0.55,
+          sway = (random() - 0.35) * 0.12;
+        if (random() < washing) {
+          faces.use(SURFACE.cloth, C(LINEN[Math.floor(random() * LINEN.length)]), 0.15);
+          for (const side of [1, -1]) {
+            const at = (s, t) => [u + wide * (side > 0 ? s : 1 - s), sag(u) - deep * t, out + side * 0.004 + sway * t];
+            faces.face([at(0, 1), at(1, 1), at(0, 0), at(1, 0)]);
+          }
+        }
+        u += wide + 0.06;
+      }
+    }
+  },
+  /** A board on two posts with `lines` of plain capitals on both faces, `wide` metres; `colour` of the board, `ink` of the letters. */
+  nameBoard(faces, { lines = [], wide = 1.6, colour = 0xf2f1ec, ink = 0x2a3f66 }) {
+    const row = 0.2,
+      high = 0.18 + row * Math.max(1, lines.length),
+      foot = 1.05;
+    painted(faces, 0x6d7174, 0.5);
+    for (const u of [-wide / 2 + 0.08, wide / 2 - 0.08]) pipe(faces, [u, -0.3, 0], [u, foot + high + 0.05, 0], 0.028);
+    faces.use(SURFACE.paint, C(colour), 0.35);
+    faces.slab([-wide / 2, wide / 2], [foot, foot + high], [0.03, 0.055], SIDE.all);
+    faces.use(SURFACE.paint, C(ink), 0.25);
+    lines.forEach((text, i) => {
+      const size = Math.min(0.115, (wide - 0.24) / textWidth(text));
+      layWriting(faces, text, {
+        u: (-textWidth(text) * size) / 2,
+        v: foot + high - 0.09 - row * (i + 0.5) - size / 2,
+        high: size,
+        out: 0.058,
+      });
+    });
+  },
+  /** The beam one hangs a carpet over to beat it, with one left on it where `carpet` gives its colour. */
+  carpetBeam(faces, { wide = 1.9, carpet = null }) {
+    painted(faces, 0x5a5f58, 0.7);
+    for (const u of [-wide / 2, wide / 2]) pipe(faces, [u, -0.2, 0], [u, 1.55, 0], 0.03);
+    pipe(faces, [-wide / 2, 1.55, 0], [wide / 2, 1.55, 0], 0.032);
+    if (carpet === null) return;
+    faces.use(SURFACE.cloth, C(carpet), 0.35);
+    faces.slab([-0.68, 0.6], [0.55, 1.6], [0.034, 0.05], SIDE.all);
+    faces.slab([-0.68, 0.6], [0.95, 1.6], [-0.05, -0.034], SIDE.all);
+    faces.slab([-0.68, 0.6], [1.585, 1.605], [-0.05, 0.05], SIDE.all);
+  },
+});

@@ -94,3 +94,36 @@ test('one sits on whatever has a seat: on the high stool of a bench and on a cha
     assert.ok(Math.hypot(x - 2, z - 1) < 0.2 && y > 0.3 && y < 0.8 && Math.abs(yaw - 0.5) < 1e-6, thing);
   }
 });
+
+test('some stand where they are told, and walk along the aisles between what is there', () => {
+  const shop = readBuilding({
+      name: 'Shop',
+      turn: 0.4,
+      outline: [[0, 0], [0, 10], [12, 10], [12, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: {
+            name: 'hall',
+            things: [{ thing: 'counter', wide: 6, places: [[6, 5, 0]] }], // right across its middle
+            doors: [{ at: [3, 10] }, { at: [9, 10] }],
+          },
+        },
+      ],
+    }),
+    [told] = peopleIndoors(shop, [
+      { room: 'hall', does: 'wait', stands: [[6, 3.8, 0], [4, 3.8, 0]], share: 1, aisles: [[[1.5, 3], [10.5, 3]], [[1.5, 3], [1.5, 8.5], [10.5, 8.5], [10.5, 3]]] }, // prettier-ignore
+      { does: 'pass', many: 3 },
+    ]);
+  assert.equal(told.stays.length, 2);
+  assert.ok(told.stays.every(({ rest }) => rest === 'wait'));
+  assert.equal(told.count, 5);
+  const people = createPlacePeople({ ...told, hour: 12 });
+  let stood = 0;
+  for (let i = 0; i < 4000; i++) {
+    people.update(1 / 20, 12);
+    stood = Math.max(stood, people.told().staying);
+    for (const { ax, az, speed, out } of people.figures) if (out === 1 && speed > 0.2) assert.ok(told.isFree(ax, az));
+  }
+  assert.ok(stood > 0);
+});
