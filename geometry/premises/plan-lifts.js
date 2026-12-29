@@ -101,12 +101,10 @@ export function withShafts(rooms, lifts, { index, name: storey }) {
 export const stopsOf = (lifts, { storeys, doors }) =>
   lifts.map(lift => ({
     ...lift,
-    stops: storeys
-      .slice(lift.first, lift.last + 1)
-      .map(({ index, name, y }) => ({
-        storey: index,
-        name,
-        y,
-        door: doors.find(door => door.lift === lift.name && door.storey === index),
-      })),
+    stops: storeys.slice(lift.first, lift.last + 1).map(({ index, name, y }) => ({
+      storey: index,
+      name,
+      y,
+      door: doors.find(door => door.lift === lift.name && door.storey === index),
+    })),
   }));
