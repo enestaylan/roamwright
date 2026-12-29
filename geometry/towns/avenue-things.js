@@ -171,6 +171,8 @@ export const AVENUE_THINGS = Object.freeze({
       faces.slab([from, from + deep], [up - 0.02, up], [-out, out], SIDE.top);
       faces.face([[from, up, out], [from, up, -out], [from, up + STAIR.rise, out], [from, up + STAIR.rise, -out]]); // prettier-ignore
     }
+    // the landing at its foot, on to the end
+    if (steps * deep < long) faces.slab([-u + steps * deep, u], [-down - 0.02, -down], [-out, out], SIDE.top);
     faces.use(SURFACE.tile, TILES, 0.6, 15);
     for (const side of [-1, 1]) {
       const [a, b] = side < 0 ? [-u, u] : [u, -u];
