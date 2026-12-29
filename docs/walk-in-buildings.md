@@ -348,7 +348,7 @@ const doors = [
   { to: 'corridor', along: 0.2, wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged' },
   { at: [6, 8], wide: 1.8, high: 2.4, leaves: 2, name: 'main' }, // no `to`: it leads out of doors
   { at: [6, 8], kind: 'revolving', radius: 1.2 },
-  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [2.3, 1.1] }, wide: 2, leaves: 2 }, // within a glazed front
+  { at: [6, 8], glazed: { wide: 6, high: 3.4, across: 6, up: [0.8, 1.5, 1.1], blind: [0], board: 0x875934 }, wide: 2, leaves: 2 }, // within a glazed front
 ];
 ```
 
@@ -363,6 +363,9 @@ const doors = [
 | `look`         | the words of `hungLeaf` (`panes`, `peep`, `grille`, `handle`, `color`, `of`) or of `doorDrum`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | the style's                  |
 | `glazed`       | `{ wide, high, across, up, frame, bar, doors }`: the glass front the door stands in. `high` may go up through several storeys; `across` is how many columns (or how broad each is beside the others), `up` the rows from the foot, as shares; `frame` the colour of its bars, `coat` the colour of glass coated against the sun (clear if not said): it hides the hall by day and shows it by night. **Several doors in one front:** `doors: [0.1, 0.35, 0.65, 0.9]`, where along it each stands, 0 to 1 from its left end as seen from outside; `wide`, `high` and `leaves` are then each one's. Without `doors` there is one in the middle | none                         |
 | `barred: true` | it is there and shut: nobody goes in                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |                              |
+
+For a shopfront with a low solid panel, give its door `glazed: { wide: 5, across: 5, up: [0.8, 1.5, 0.7], blind: [0], board: 0x875934, of: 'wood' }`.
+As on `glazedFront`, `blind` counts rows from zero at the foot, `board` colours their panels and `of` sets the material of the surround. The moving leaves keep their own `look` and the panels stop at the jambs.
 
 **An outer door is the only way in.** Its sill is the floor of its storey: the ground, steps or ramp before it are the land's (`layGround`, `layFlight`). A door in an upper storey leads onto a terrace or a bridge.
 
