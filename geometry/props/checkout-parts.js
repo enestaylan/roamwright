@@ -275,7 +275,11 @@ export const handBaskets = definePart(
           }
           plate(put(0, out * 0.84, 0), put(0, out * 0.9, high * 0.4), long * 0.88, wall, { ...open, across });
           plate(put(0, out * 0.985, high * 0.88), put(0, out, high), long, wall * 2, { ...open, across });
-          const bars = detail ? 0 : Math.round(long / 0.045);
+          if (detail) {
+            plate(put(0, out * 0.9, high * 0.4), put(0, out * 0.985, high * 0.9), long * 0.94, wall, { ...open, across }); // from afar its bars run together
+            continue;
+          }
+          const bars = Math.round(long / 0.045);
           for (let k = 0; k <= bars; k++)
             plate(
               put((k / bars - 0.5) * long * 0.92, out * 0.9, high * 0.4),
@@ -287,7 +291,7 @@ export const handBaskets = definePart(
         }
       }
     });
-    const top = 0.02 + (count - 1) * step + high;
+    const top = (count - 1) * step + high;
     within(into, 'iron', own, builder => {
       const { tube } = metalBench(builder, own, handle);
       for (const s of [-1, 1]) tube([[-wide / 2, top - 0.01, s * 0.02], [-wide / 2 + 0.02, top + 0.01, s * deep * 0.3], [wide / 2 - 0.02, top + 0.01, s * deep * 0.3], [wide / 2, top - 0.01, s * 0.02]], { thick: 0.012 }); // prettier-ignore
