@@ -956,6 +956,27 @@ chains.bind(0, 3, 0.7, 2, { round: 0.14, tilt: 0.45 });
 
 **Gives back:** `bind(i, x, y, z, collar)` lays the chain `i` to a place in `parent`'s space, its ring there turned by `collar`: `{ round, yaw, tilt }`, times a link's size and radians. `free(i)` leaves of it only what runs on behind its hold. **Ends:** `dispose()`.
 
+## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
+
+`buildMeshFence` of `geometry/towns/mesh-fence.js`. A fence of wire mesh between steel posts, as round a playing court, a playground, a works yard or a building site: posts with their caps, a rail at the top, one half-way up where it is high, and one at the foot; gates in frames of their own, shut or standing open. It follows its line round any corner and over any slope. The posts are faces of the town; the mesh between them is told as panels, which `createWireMesh` (rendering/towns/wire-mesh.js) draws as what one sees through. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const faces = new CityFaces(),
+  { panels, solids } = buildMeshFence(faces, {
+    line: [[0, 0], [36, 0], [36, 18], [0, 18]],
+    closed: true,
+    gates: [{ at: 4, width: 1.1, open: 0.9 }], // metres along the line
+  });
+scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
+```
+
+**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by.
+
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
 `tubeFrame` of `geometry/props/tube-parts.js`. What a seat or a table of bent steel tube is put together from: its frame, a moulded shell to sit in, an arm to write on and a coated top. Each stands upright at its joint, x across and its front to +z, and gives back the joints the next part stands on.
@@ -6908,6 +6929,26 @@ const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05]
 
 **Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`).
 
+## A wood, a grove, a planted slope or undergrowth within an outline
+
+`standWoods` of `geometry/plants/wood-stands.js`. The trees and shrubs of woods that are given by their outlines: which kinds mix in what shares, how close they stand, by chance or in the rows they were planted in. Kinds keep together in small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
+
+```js
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+
+const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
+  plants = standWoods(
+    [
+      { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.8, 1.2] },
+      { points: hill, kinds: { bush: 1 }, apart: 2.4, size: [0.5, 1], kept: 0.4 }, // its undergrowth, between the stems of what is told before it
+    ],
+    { isOpen: (x, z) => x > 6, seed: 3 },
+  );
+plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
+```
+
+**Gives back:** Each plant; `stand` is the number of its row.
+
 ## A wooden jetty or a pier on piles, sound or broken off
 
 `timberJetty` of `geometry/towns/timber-jetty.js`. A jetty of timber on piles, sound or wrecked: bays of planks between two rows of mooring piles, and past the last sound one, where a storm or a fire has had the rest, splintered boards that hang down, leaning piles broken off over the water and planks that drift.
@@ -11523,6 +11564,24 @@ import { brokenTiles } from 'roamwright/geometry/props/broken-tiles.js';
 const leaf = [[[-0.2, 0], [0.1, 0.12], [0.1, -0.12]]]; // corners in metres about the middle of its tile
 brokenTiles(new GeometryBuilder(), { across: 9, along: 11, figure: leaf, groundAt: (x, z) => 0.1 * z });
 ```
+
+## The trees and shrubs of a quarter that stands in a wood, or of a park between streets
+
+`standWoodsAmong` of `geometry/towns/wood-among-houses.js`. A wood among houses and ways: the stands of `standWoods` with the trees kept off walls and kerbs, and the shrubs between them closer in. Worker-safe.
+
+```js
+import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
+
+const { trees, shrubs } = standWoodsAmong({
+  trees: [{ points: quarter, kinds: { ash: 3, blackPine: 2 }, apart: 5.3, size: [0.5, 1] }],
+  shrubs: [{ points: quarter, kinds: { bush: 1 }, apart: 3, size: [0.5, 1.2], kept: 0.4 }],
+  roads: [{ width: 6, line: [[0, 0], [90, 0]] }],
+  houses: [[[20, 10], [34, 10], [34, 22], [20, 22]]],
+  isSoft: (x, z) => land.surfaceAt(x, z) === 'grass',
+});
+```
+
+**Gives back:** As `standWoods` gives them. **Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js).
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 

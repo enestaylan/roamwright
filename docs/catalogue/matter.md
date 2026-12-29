@@ -678,6 +678,21 @@ import { setSeaPlume } from 'roamwright/rendering/water/sea-plume.js';
 setSeaPlume(sea, { mouth: { x: 0, z: 0 }, direction: [1, 0], length: 900, halfWidths: [40, 260], color: [0.2, 0.16, 0.1] });
 ```
 
+## Chain link, a welded mesh, a court's net or any wire one sees through
+
+`createWireMesh` of `rendering/towns/wire-mesh.js`. Mesh one sees through: the wire of a fence, a cage about bins, the net across a court. A wire is thinner than a pixel from a few metres on, so how much of each pixel it covers is worked out and not sampled: from afar the mesh is an even haze and never a shimmer of dots.
+
+```js
+import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const { panels } = buildMeshFence(faces, { line, closed: true }); // geometry/towns/mesh-fence.js
+scene.add(createWireMesh(panels)); // chain link, galvanised
+scene.add(createWireMesh(cage, { weave: 'square', cell: [0.05, 0.05], colour: 0x3f6b4a, uniforms }));
+```
+
+**Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
 ## Chance that falls the same way on every visit
 
 `mulberry32` of `math/numbers/random.js`. Repeatable random streams and coordinate hashes for procedural placement.
@@ -689,7 +704,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [camps-and-villages.js](../../examples/camps-and-villages.js).
+**Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Copies with no tint drawn by the program of tinted ones
 

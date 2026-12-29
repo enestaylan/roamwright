@@ -44,16 +44,14 @@ const spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])),
 
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
 const layLots = isAnew =>
-  PARKING.map(readMapLine)
-    .filter(points => points.some(point => isNear(point)))
-    .map((points, i) => {
-      const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
-        others = roads.filter(road => !aisles.includes(road) && isBy(points, road)),
-        near = blocksBy(points),
-        isFree = (x, z) =>
-          !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
-      return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
-    });
+  PARKING.map(readMapLine).map((points, i) => {
+    const aisles = ROUND_ROADS.filter(({ isLane, line }) => isLane && legsIn(line, points)),
+      others = ROUND_ROADS.filter(road => !aisles.includes(road) && isBy(points, road)),
+      near = blocksBy(points),
+      isFree = (x, z) =>
+        !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
+    return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+  });
 const lots = layLots(false);
 /** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
 export const workBays = () =>
@@ -155,11 +153,12 @@ export function avenue() {
 }
 
 /**
- * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
+ * How likely a bay is taken: nearly all by the faculties, half of them where people live, next to none in the great car parks of the odeon, which fill when it plays.
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
  * @returns {number} 0 to 1.
  */
-export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+export const takenAt = ({ x, z }) =>
+  x > 262 && z < -350 ? 0.05 : Math.max(0.42, 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH));
 
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {

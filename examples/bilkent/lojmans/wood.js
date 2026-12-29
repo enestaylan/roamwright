@@ -1,0 +1,129 @@
+/**
+ * The wood the staff's houses stand in, from the avenue to the hill beyond the great car park: pines planted in rows, ash, maple and self-sown trees between the houses, the dense bank over the car
+ * park, young pines on the dry slope, and what grows and lies under them. Each part is an outline drawn by eye, with what mixes there and how close it stands.
+ * @module
+ */
+import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+
+const read = readMapLine,
+  PINES = { blackPine: 1 },
+  // planted by the houses and what has sown itself since
+  GARDEN = { ash: 5, maple: 4, blackPine: 3, cedar: 1.2, spruce: 1, blueSpruce: 0.5, copper: 0.35 },
+  BANK = { blackPine: 5, ash: 4, maple: 1.5, cedar: 1.5 },
+  BROAD = { ash: 5, maple: 3, blackPine: 2, cedar: 0.6 };
+
+const GLADES = ['158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771'].map(read); // prettier-ignore
+
+/** The whole quarter, in which the ground is dry grass and bare earth. */
+export const QUARTER = read('-26,-676 -10,-740 45,-838 108,-912 128,-950 292,-950 296,-860 292,-780 236,-762 219,-735 216,-700 226,-672 280,-668 276,-600 271,-535 277,-505 268,-450 262,-452 215,-470 206,-440 186,-424 120,-446 88,-490 60,-498 8,-440 -9,-440 -20,-520 -30,-600'); // prettier-ignore
+
+/** Each part of the wood, as `standWoods` takes it, with how its ground lies as `cover` (`createNaturalCover`). */
+export const PARTS = [
+  {
+    ...{ name: 'the triangle of pines', points: read('10,-436 66,-484 73,-480 77,-456 84,-418 84,-393 66,-394 40,-401 22,-409'), kinds: PINES }, // prettier-ignore
+    ...{ apart: 4.6, rows: 1.2, size: [0.78, 1.08] },
+    cover: 'needles',
+  },
+  {
+    ...{ name: 'the rows north of the second street', points: read('112,-905 126,-948 205,-948 186,-884 172,-866 132,-846 112,-842 86,-868'), kinds: { blackPine: 9, cedar: 1 } }, // prettier-ignore
+    ...{ apart: 5, rows: 0.5, size: [0.7, 1.05], holes: [read('108,-862 128,-862 140,-848 112,-846')] },
+    cover: 'needles',
+  },
+  {
+    ...{ name: 'the rows over the odeon', points: read('240,-932 258,-908 284,-912 283,-852 252,-842 244,-868'), kinds: { blackPine: 1 } }, // prettier-ignore
+    ...{ apart: 4.8, rows: 1.45, size: [0.7, 1] },
+    cover: 'needles',
+  },
+  {
+    ...{ name: 'the odeon’s north bank', points: read('246,-846 292,-856 292,-782 272,-768 238,-770 236,-806'), kinds: { blackPine: 3, ash: 2, maple: 1 } }, // prettier-ignore
+    ...{ apart: 5.6, size: [0.4, 0.85], kept: 0.72 },
+    cover: 'dry',
+  },
+  {
+    ...{ name: 'the green strip under the long car park', points: read('292,-905 314,-930 322,-925 312,-850 300,-842 292,-790 284,-790 293,-850'), kinds: { ash: 4, maple: 2 } }, // prettier-ignore
+    ...{ apart: 4.6, size: [0.45, 0.8] },
+    cover: 'green',
+  },
+  {
+    ...{ name: 'the bank over the great car park', points: read('234,-672 281,-660 277,-600 272,-530 262,-513 250,-510 247,-468 228,-466 229,-486 230,-560 246,-578 249,-620'), kinds: BANK }, // prettier-ignore
+    ...{ apart: 4.5, size: [0.62, 1.12] },
+    cover: 'litter',
+  },
+  {
+    ...{ name: 'behind the odeon', points: read('217,-700 221,-672 246,-664 232,-648 219,-660 212,-690'), kinds: BROAD, apart: 4.6, size: [0.5, 0.85] }, // prettier-ignore
+    cover: 'litter',
+  },
+  {
+    ...{ name: 'the bank of the avenue', points: read('-26,-676 -30,-640 -36,-618 -30,-575 -22,-530 -20,-505 -12,-446 6,-444 62,-498 24,-514 14,-536 10,-562 -14,-572 -20,-592 -2,-625 -14,-660'), kinds: BROAD }, // prettier-ignore
+    ...{ apart: 4.7, size: [0.62, 1.1] },
+    cover: 'litter',
+  },
+  {
+    ...{ name: 'the upper bank of the avenue', points: read('-22,-690 -12,-742 28,-808 56,-845 92,-866 116,-842 104,-800 84,-782 78,-760 48,-745 20,-735 6,-700'), kinds: BROAD }, // prettier-ignore
+    ...{
+      apart: 5.2,
+      size: [0.5, 1],
+      kept: 0.8,
+      holes: [read('52,-838 74,-826 70,-812 50,-818'), read('80,-862 104,-858 100,-840 82,-846')],
+    },
+    cover: 'litter',
+  },
+  {
+    ...{ name: 'the grove below the slope', points: read('278,-468 286,-476 300,-468 316,-474 316,-446 300,-443 280,-448'), kinds: { ash: 4, blackPine: 3, maple: 2 } }, // prettier-ignore
+    ...{ apart: 4.4, size: [0.8, 1.2] },
+    cover: 'litter',
+  },
+  { name: 'between the road and the great car park', points: read('279,-524 291,-522 292,-478 280,-476'), kinds: { ash: 3, maple: 2, copper: 0.4 }, apart: 4.6, size: [0.6, 0.95], cover: 'litter' }, // prettier-ignore
+  { name: 'by the long red roof', points: read('264,-512 277,-512 274,-452 266,-452'), kinds: { blackPine: 2, copper: 1, ash: 2 }, apart: 4.8, size: [0.55, 0.9], cover: 'litter' }, // prettier-ignore
+  // pines set by a line along the car parks, and what of them stands out on the dry hill
+  { name: 'the pines along the car park', points: read('314,-616 322,-700 334,-700 330,-620 322,-560 318,-520 314,-520 312,-560'), kinds: { blackPine: 6, cedar: 1 }, apart: 4.2, size: [0.8, 1.1], cover: 'needles' }, // prettier-ignore
+  { name: 'below them', points: read('309,-515 318,-515 320,-480 316,-470 308,-482'), kinds: BANK, apart: 4.4, size: [0.7, 1.05], cover: 'litter' }, // prettier-ignore
+  { name: 'rows on the hill', points: read('326,-664 366,-654 366,-640 330,-638'), kinds: PINES, apart: 4.6, rows: 0.35, size: [0.55, 0.85], cover: 'dry' }, // prettier-ignore
+  { name: 'rows on the hill', points: read('324,-612 344,-598 362,-592 358,-582 324,-590'), kinds: PINES, apart: 4.6, rows: 0.4, size: [0.55, 0.9], cover: 'dry' }, // prettier-ignore
+  { name: 'rows on the hill', points: read('320,-580 345,-572 343,-562 322,-564'), kinds: PINES, apart: 4.6, rows: 0.4, size: [0.55, 0.9], cover: 'dry' }, // prettier-ignore
+  { name: 'above the works road', points: read('343,-556 372,-572 384,-590 392,-590 380,-548 366,-520 352,-500 346,-478 338,-478 344,-520'), kinds: { blackPine: 3, ash: 2 }, apart: 5.4, size: [0.45, 0.85], kept: 0.7, cover: 'dry' }, // prettier-ignore
+  { name: 'along the works road', points: read('386,-672 394,-672 392,-598 384,-598'), kinds: { ash: 3, blackPine: 2 }, apart: 4.6, size: [0.5, 0.8], cover: 'dry' }, // prettier-ignore
+  { name: 'here and there on the hill', points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), kinds: { blackPine: 3, ash: 1 }, apart: 9, size: [0.3, 0.75], kept: 0.42, cover: 'dry' }, // prettier-ignore
+  // the south: over the works road, and the plantation on its far side
+  { name: 'under the lower car park', points: read('310,-446 330,-462 344,-452 336,-420 318,-388 300,-366 314,-392 318,-420'), kinds: BROAD, apart: 4.8, size: [0.5, 0.95], cover: 'litter' }, // prettier-ignore
+  { name: 'between the two roads', points: read('348,-446 358,-436 360,-404 344,-362 322,-350 306,-352 334,-392'), kinds: { blackPine: 3, ash: 3, copper: 0.5 }, apart: 5, size: [0.4, 0.85], cover: 'dry' }, // prettier-ignore
+  { name: 'the plantation', points: read('364,-470 384,-500 400,-540 408,-520 414,-460 414,-330 372,-340 366,-372 382,-400 383,-424'), kinds: PINES, apart: 4.6, rows: 1.75, size: [0.42, 0.74], cover: 'dry' }, // prettier-ignore
+  { name: 'by the market’s bank', points: read('206,-462 218,-458 212,-436 222,-412 224,-368 236,-352 240,-376 228,-420 236,-440 214,-452 203,-430'), kinds: { ash: 4, maple: 2, blackPine: 2 }, apart: 4.4, size: [0.55, 0.95], cover: 'green' }, // prettier-ignore
+  { name: 'young trees on the bank of the sheds', points: read('222,-452 258,-440 254,-402 262,-400 262,-384 236,-398 226,-420'), kinds: { ash: 3, maple: 2, blackPine: 1 }, apart: 5.2, rows: 0.9, size: [0.2, 0.42], kept: 0.62, cover: 'dry' }, // prettier-ignore
+  // and between the houses, wherever none of these stand
+  { name: 'the gardens', points: QUARTER, holes: GLADES, kinds: GARDEN, apart: 5.3, size: [0.46, 1.02], kept: 0.86 },
+];
+
+/** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here. */
+export const isOfQuarter = (x, z) => PARTS.some(({ points }) => insidePolygon(points, x, z));
+
+const SHRUBS = { kinds: { bush: 1 }, size: [0.5, 1.25] };
+const UNDER = [
+  ...PARTS.filter(({ cover }) => cover === 'litter' || cover === 'green').map(({ points }) => ({ ...SHRUBS, points, apart: 2.7, kept: 0.5 })), // prettier-ignore
+  { ...SHRUBS, points: QUARTER, holes: GLADES, apart: 3.2, kept: 0.42 },
+  { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
+];
+
+/** Trees known one by one, `x,z` each, and how large: those with dark red leaves in the car parks. */
+export const SINGLES = [
+  { kind: 'copper', at: '283,-534', size: 0.7 },
+  { kind: 'copper', at: '300,-524', size: 1.02 },
+  { kind: 'copper', at: '309,-615', size: 0.82 },
+  { kind: 'ash', at: '299.5,-533', size: 0.62 },
+  { kind: 'ash', at: '290,-615.5 295,-615', size: 0.4 },
+  { kind: 'ash', at: '281,-440 298,-440', size: 0.3 },
+];
+
+const SINGLE_TREES = SINGLES.flatMap(({ kind, at, size }) => read(at).map(([x, z]) => ({ kind, x, z, size })));
+
+/**
+ * All that grows here.
+ * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
+ * @returns {{ trees: object[], shrubs: object[] }} `{ kind, x, z, size }` each.
+ */
+export function quarterPlants(place) {
+  const { trees, shrubs } = standWoodsAmong({ ...place, trees: PARTS.map(({ cover: _, ...row }) => row), shrubs: UNDER, seed: 29 });
+  return { trees: [...trees, ...SINGLE_TREES], shrubs };
+}

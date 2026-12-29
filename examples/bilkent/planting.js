@@ -12,6 +12,7 @@ import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roa
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { treesAround } from './country.js';
 import { BEDS, WOODS } from './data/map.js';
+import { isOfQuarter } from './lojmans/wood.js';
 import { LOT_TREES } from './roads.js';
 
 /** The kinds, by the engine's name for the tree, how many of its forms stand here, and the colours of its leaves where they are its own. */
@@ -29,7 +30,7 @@ const KINDS = {
     Array.from({ length: forms }, (_, form) => ({ name, tree, form, greens })),
   ),
   APART = 6.2, // metres between the trees of a wood
-  FAR = 500; // metres from the middle past which no tree is set by itself
+  FAR = { x: 500, north: 960, south: 500 }; // metres from the middle past which no tree is set by itself
 
 // What stands in a bed or a wood: the kinds that mix there, metres between them, and how tall, times a common tree.
 const STANDS = [
@@ -58,8 +59,8 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
 function* spread(points, apart, random) {
   const xs = points.map(point => point[0]),
     zs = points.map(point => point[1]);
-  for (let x = Math.max(-FAR, Math.min(...xs)); x < Math.min(FAR, Math.max(...xs)); x += apart)
-    for (let z = Math.max(-FAR, Math.min(...zs)); z < Math.min(FAR, Math.max(...zs)); z += apart) {
+  for (let x = Math.max(-FAR.x, Math.min(...xs)); x < Math.min(FAR.x, Math.max(...xs)); x += apart)
+    for (let z = Math.max(-FAR.north, Math.min(...zs)); z < Math.min(FAR.south, Math.max(...zs)); z += apart) {
       const [px, pz] = [x + random() * apart * 0.9, z + random() * apart * 0.9];
       if (insidePolygon(points, px, pz)) yield [px, pz];
     }
@@ -68,10 +69,10 @@ function* spread(points, apart, random) {
 /**
  * Where every tree stands.
  *
- * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed
+ * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed @param {object[]} [more] Others, `{ kind, x, z, size }`.
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
-export function treePlaces(isOpen, seed) {
+export function treePlaces(isOpen, seed, more = []) {
   const random = mulberry32(seed * 7 + 3),
     numbers = [],
     set = (name, x, z, size) => {
@@ -89,27 +90,28 @@ export function treePlaces(isOpen, seed) {
     }
   for (const wood of WOODS)
     for (const [x, z] of spread(readMapLine(wood), APART, random))
-      if (random() < 0.8 && isOpen(x, z)) set(woodKind(random()), x, z, 0.65 + 0.55 * random());
+      if (random() < 0.8 && !isOfQuarter(x, z) && isOpen(x, z)) set(woodKind(random()), x, z, 0.65 + 0.55 * random());
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * random()));
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of more) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), and the `seed` of it all.
- * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
+ * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {object[]} [more] Trees that are set elsewhere, `{ kind, x, z, size }`.
  * @returns {{ update: () => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
+export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen, more) {
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
   const leaves = plantTexturesPainted();
   return standPlaceTrees(
-    { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
+    { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed, more)) },
     {
       ...{ parent, camera, seed },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),

@@ -16,6 +16,8 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
+import { courtGround } from './lojmans/courts.js';
+import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
@@ -115,7 +117,7 @@ const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
-    areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+    areas: [...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })), ...quarterCover()],
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
 
@@ -157,6 +159,7 @@ export function campusGround(plans) {
       .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width })))
       .filter(({ line: [a, b] }) => !apart.some(points => insidePolygon(points, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2))),
     open = lakes(bareLand),
+    tennis = courtGround(bareLand),
     fixed = [
       ...LEVELS.map(({ points, y }) => ({ points, y, blend: 3 })),
       ...doors.flat().map(door => placeBefore(door)),
@@ -176,6 +179,7 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
+      ...tennis.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -202,7 +206,9 @@ export function campusGround(plans) {
     areas: [
       ...each(WOODS, { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
+      coveredGround(),
       ...courts(),
+      ...tennis.areas,
       ...ways,
       ...slabs.filter(slab => !isInSquare(slab)),
       { ...PANELS, points: PRECINCT, edge: { width: 0.12, colour: 0x8d8981 } },

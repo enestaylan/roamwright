@@ -1,0 +1,43 @@
+/**
+ * What the staff's quarter adds to the world as it is built: its courts with their fence, nets and masts, and the shrubs under its trees.
+ * @module
+ */
+import { Vector2, Vector3 } from 'three';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+import { NET_WEAVE } from 'roamwright/geometry/towns/play-court.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+import { buildCourts } from './courts.js';
+import { quarterPlants } from './wood.js';
+
+const GREENS = [
+  [0.075, 0.115, 0.04],
+  [0.1, 0.13, 0.05],
+  [0.065, 0.095, 0.055],
+  [0.13, 0.13, 0.06],
+]; // linear
+
+/**
+ * @param {object} world What `createWorld` hands to `build`.
+ * @param {{ faces: object, uniforms: object, isSoft: Function, roads: object[], houses: number[][][] }} place Where its faces go, the lamps' light, and what `quarterPlants` asks.
+ * @returns {{ trees: object[], solids: object[], glows: object[] }} Its trees for `plantCampus`, what bars the way, and the light of its masts.
+ */
+export function showQuarter(world, { faces, uniforms, ...place }) {
+  const { worldGroup: group, land, seed } = world,
+    { trees, shrubs } = quarterPlants(place),
+    { panels, nets, solids, glows } = buildCourts(faces, land.groundAt),
+    random = mulberry32(911),
+    wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
+    { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind }),
+    beds = createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed });
+  group.add(createWireMesh(panels, { uniforms }), createWireMesh(nets, { ...NET_WEAVE, uniforms }));
+  beds.standRows(group, [
+    {
+      names: ['bush', 'bush', 'bush'],
+      rows: shrubs.map(({ x, z, size }) => [x, land.bareAt(x, z), z, size, random() * 6.28, GREENS[Math.floor(random() * GREENS.length)]]),
+    },
+  ]);
+  return { trees, solids, glows };
+}

@@ -64,6 +64,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [broken stone at the foot of a cliff](matter.md#broken-stone-at-the-foot-of-a-cliff): `screeApron`
 - [bronze, marble or granite of a statue that has stood in the rain for years](matter.md#bronze-marble-or-granite-of-a-statue-that-has-stood-in-the-rain-for-years): `createMonumentMaterial`
 - [brown water where a river runs into the sea](matter.md#brown-water-where-a-river-runs-into-the-sea): `setSeaPlume`
+- [chain link, a welded mesh, a court's net or any wire one sees through](matter.md#chain-link-a-welded-mesh-a-courts-net-or-any-wire-one-sees-through): `createWireMesh`
 - [chance that falls the same way on every visit](matter.md#chance-that-falls-the-same-way-on-every-visit): `mulberry32`
 - [copies with no tint drawn by the program of tinted ones](matter.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones): `whiteInstanceColor`
 - [fallen or stacked drums of columnar basalt](matter.md#fallen-or-stacked-drums-of-columnar-basalt): `columnBlock`
@@ -218,6 +219,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chain from a wall to a wrist, over a well or under a lamp](part.md#a-chain-from-a-wall-to-a-wrist-over-a-well-or-under-a-lamp): `linkShape`
 - [a chain of light or of a spell, thrown over a land or round somebody](part.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
 - [a chain to a collar or a wrist of somebody who walks about, a hound on its chain, captives before a wagon](part.md#a-chain-to-a-collar-or-a-wrist-of-somebody-who-walks-about-a-hound-on-its-chain-captives-before-a-wagon): `createBoundChains`
+- [a chain-link fence or a mesh cage round a court, a playground, a yard or bins](part.md#a-chain-link-fence-or-a-mesh-cage-round-a-court-a-playground-a-yard-or-bins): `buildMeshFence`
 - [a chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top](part.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top): `tubeFrame`
 - [a change of the picture that nobody sees happen](part.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
 - [a check that the highest quality level holds nothing back](part.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
@@ -632,6 +634,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a windowless palace, a jumbled keep: blind masses of stone with thrust-out upper walls, ledges and broken roofs](part.md#a-windowless-palace-a-jumbled-keep-blind-masses-of-stone-with-thrust-out-upper-walls-ledges-and-broken-roofs): `blindMass`
 - [a wing, a feather or a bird's head by itself](part.md#a-wing-a-feather-or-a-birds-head-by-itself): `birdPart`
 - [a wood seen from afar, each tree one picture of itself](part.md#a-wood-seen-from-afar-each-tree-one-picture-of-itself): `bakeTreeImpostorRow`
+- [a wood, a grove, a planted slope or undergrowth within an outline](part.md#a-wood-a-grove-a-planted-slope-or-undergrowth-within-an-outline): `standWoods`
 - [a wooden jetty or a pier on piles, sound or broken off](part.md#a-wooden-jetty-or-a-pier-on-piles-sound-or-broken-off): `timberJetty`
 - [a workshop's machines and its bench: a vice, a drill, a band saw, a kiln, a potter's wheel](part.md#a-workshops-machines-and-its-bench-a-vice-a-drill-a-band-saw-a-kiln-a-potters-wheel): `workBench`
 - [a wound where a blade or an arrow went in, on a body or a carcass](part.md#a-wound-where-a-blade-or-an-arrow-went-in-on-a-body-or-a-carcass): `wound`
@@ -942,6 +945,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the strips of a grid that lie in one outline and not in another](part.md#the-strips-of-a-grid-that-lie-in-one-outline-and-not-in-another): `cellRuns`
 - [the tide line of a beach, its dry weed and broken shell; the dead crown of a fallen palm](part.md#the-tide-line-of-a-beach-its-dry-weed-and-broken-shell-the-dead-crown-of-a-fallen-palm): `wrackLine`
 - [the tiled floor of a ruin, or tiles laid bare in the side of a pit](part.md#the-tiled-floor-of-a-ruin-or-tiles-laid-bare-in-the-side-of-a-pit): `brokenTiles`
+- [the trees and shrubs of a quarter that stands in a wood, or of a park between streets](part.md#the-trees-and-shrubs-of-a-quarter-that-stands-in-a-wood-or-of-a-park-between-streets): `standWoodsAmong`
 - [the trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far](part.md#the-trees-palms-scrub-and-stones-of-a-whole-land-raised-from-where-they-were-planned-to-stand-near-and-far): `raisePlantCover`
 - [the two sides of a gully, a riverbank, a low ridge beside a road, a line that is not ruled](part.md#the-two-sides-of-a-gully-a-riverbank-a-low-ridge-beside-a-road-a-line-that-is-not-ruled): `besideLine`
 - [the wall round a round court or an arena, with bays and pilasters](part.md#the-wall-round-a-round-court-or-an-arena-with-bays-and-pilasters): `roundWall`
@@ -1189,6 +1193,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a street dug up for repair](place.md#a-street-dug-up-for-repair): `createPropDig`
 - [a street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus](place.md#a-street-lamp-a-globe-lamp-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-or-a-glazed-notice-board-for-a-street-a-square-a-park-or-a-campus): `buildFitting`
 - [a swarm of lights that gathers from many places and goes out in one](place.md#a-swarm-of-lights-that-gathers-from-many-places-and-goes-out-in-one): `createDrawnLights`
+- [a tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights](place.md#a-tennis-court-a-basketball-court-or-a-pitch-out-of-doors-with-its-fence-net-and-floodlights): `playCourt`
 - [a tent of canvas to go into, a soldier's or an officer's](place.md#a-tent-of-canvas-to-go-into-a-soldiers-or-an-officers): `pitchRidgeTent`
 - [a thing set down in a room, barring the way and holding what stands on it](place.md#a-thing-set-down-in-a-room-barring-the-way-and-holding-what-stands-on-it): `furnish`
 - [a thing stood on open ground, its shade under it](place.md#a-thing-stood-on-open-ground-its-shade-under-it): `standOnGround`

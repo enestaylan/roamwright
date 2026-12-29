@@ -224,3 +224,6 @@ export { OLD_WALLS, buildOldWall } from './landmark-old-wall.js';
 export { buildIvy } from './wall-ivy.js';
 export { FOUNTAINS, buildFountain } from './landmark-fountain.js';
 export { IRON_FENCES, buildIronFence } from './iron-fence.js';
+export { buildMeshFence } from './mesh-fence.js';
+export { NET_WEAVE, PLAY_COURT, buildPlayCourt, playCourt } from './play-court.js';
+export { KEPT_CLEAR, standWoodsAmong } from './wood-among-houses.js';

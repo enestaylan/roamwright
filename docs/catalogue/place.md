@@ -1181,6 +1181,22 @@ wisps.step(7); // in every frame, the seconds since they first showed
 
 **Gives back:** The swarm, and what sets it for a second.
 
+## A tennis court, a basketball court or a pitch out of doors, with its fence, net and floodlights
+
+`playCourt` of `geometry/towns/play-court.js`. A court in the open, as a school, a park or a quarter has it: one or more side by side, each a floor of its own colour in a surround of another, with its game's lines, a net where the game has one, a mesh fence with its gate about them all, floodlight masts at the corners and benches along the side. `says what lies on the land, {@link buildPlayCourt` what stands on it. Worker-safe.
+
+```js
+import { NET_WEAVE, buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const court = playCourt({ game: 'tennis', at: [144, -642], turn: 1.51, count: 2 });
+// the land: grades: [court.grade], areas: [...court.areas]
+const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt(...court.at) });
+scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
+```
+
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
 ## A tent of canvas to go into, a soldier's or an officer's
 
 `pitchRidgeTent` of `geometry/rooms/room-ridge-tent.js`. The inside of a ridge tent as a room: two slopes of canvas over a ridge pole, walls to stand up beside, and a doorway off its middle in the wall toward +z, both its flaps tied back. The cloth is darker inside and takes the baked light of the room's lamps, its seams show, and it stops that light, which a tent built to be seen from outside (`ridgeCanvas`, `geometry/props/tent-parts.js`) does not. A square marquee to go into is `room-tent.js`'s.

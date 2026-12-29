@@ -696,7 +696,7 @@ await createWorld({
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
 
-**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
+**A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 
 ```js
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
@@ -709,6 +709,36 @@ world.worldGroup.add(
     trodden: [{ points: square, gum: 0.4, ends: 0.03, stains: 0.03 }], // so many a square metre
   }).group,
 );
+```
+
+**A quarter in a wood** is told by outlines. `standWoods` sets out what grows in each: the kinds and their shares, how close they stand, by chance or in the rows they were planted in, and under them the shrubs; no stem comes too near another. `standWoodsAmong` (`geometry/towns/wood-among-houses.js`) keeps them off the walls and ways of a place besides. Give its trees to `standPlaceTrees` and its shrubs to `createPlantBeds`. The ground beneath goes over from needles to dry grass to bare earth without an edge where its area is `covered`: it then takes its colour from the land's `cover`, whose rows may bring `tones` of their own soil.
+
+```js
+import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+
+const hill = [[0, 0], [80, 0], [80, 50], [0, 50]],
+  plants = standWoods([
+    { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.7, 1.1] },
+    { points: hill, kinds: { bush: 1 }, apart: 2.6, size: [0.5, 1], kept: 0.4 },
+  ]);
+const ground = {
+  areas: [{ points: hill, surface: 'grass', colour: 0x84664a, covered: true }],
+  cover: createNaturalCover({ areas: [{ points: hill, soft: 4, dry: 0.9, tones: { straw: 0x84664a } }] }), // needles
+};
+```
+
+**A court to play on out of doors** is one call for the land and one for what stands on it: `playCourt` gives its level, floors and lines, for as many courts side by side as there are, and `buildPlayCourt` the fence with its gate, the nets, the floodlight masts and the benches. `buildMeshFence` alone fences a yard or a playground; `createWireMesh` draws its mesh, a net or a cage as what one sees through.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { NET_WEAVE, buildPlayCourt, playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+
+const court = playCourt({ game: 'tennis', at: [40, -20], turn: 0.3, count: 2 }), // `areas` and, with a height `y`, `grade` go to the land
+  faces = new CityFaces(),
+  { panels, nets } = buildPlayCourt(faces, court, { y: 2 });
+world.worldGroup.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
 **A monument** is one call, `createStatue`: whom it shows in the words of a person, or any figure of yours, what it is cast in or hewn from (`bronze`, `copper`, `marble`, `limestone`, `granite`, `gilding`), how tall and how old, what is beside it, and its base (`monumentBase`: `steps`, `foot`, `shaft`, `slab`, `name`, `words`, each a part with its own measures; null leaves out one that nothing else stands on, as the slab). A dressed person takes a second or more to make: have a worker do it (`statueJobs`), and the base stands meanwhile.
