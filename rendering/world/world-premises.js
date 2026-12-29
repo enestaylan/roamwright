@@ -31,6 +31,7 @@ import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
 import { mainDoor } from '../../geometry/premises/doors-out.js';
 import { createHouseFronts } from '../../geometry/premises/house-fronts.js';
+import { createForesight } from '../../motion/visitor/foresight.js';
 import { createCloseQuarters } from '../../motion/visitor/close-quarters.js';
 import { createDoorLights } from './door-lights.js';
 import { createWayOut } from './way-out.js';
@@ -117,12 +118,13 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...(land?.uniforms && { uniforms: land.uniforms }),
       ...more,
     }),
-    fronts = createHouseFronts(plans),
+    fronts = createHouseFronts(plans, { buildingOf: plan => buildings[plans.indexOf(plan)].building }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
     lights = doorLights && lightDoors(world, plans, fronts, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
+  const foresight = createForesight();
   let corners = 1,
     isInside = false, // until they are clear of the door again
     sill = null;
@@ -176,11 +178,12 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.update(seconds, light);
     world.people?.lightRooms?.(kit.lampLight);
     camera.updateMatrixWorld();
+    const soon = foresight.follow(seconds, camera.position);
     lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !(visitor?.going?.() ? out.isIn() : isSetIndoors()) });
-    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies, lightDir });
+    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies, soon, lightDir });
     else {
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
-      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body, lightDir });
+      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body, soon, lightDir });
       // a door that turns takes them along
       if (body.y !== player.y - eye) player.y = body.y + eye; // a lift bore them up
       if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });

@@ -50,11 +50,11 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
- * @param {{ run: Function } | null} [o.workers] The world's workers, to work out the light of its rooms ('room light' of `worldJobs`); without them the page does it.
+ * @param {{ run: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
  * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
- *   `turns` and `bakeWorker` are for who builds rooms with it.
+ *   `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
   mirrored,
@@ -103,6 +103,7 @@ export function createWalkInKit({
     ...{ outside, painted, clear, glass, uniforms, stock, whole },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
+    furnisher: workers ? input => workers.run('room furniture', input) : undefined,
     inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
     lampLight,
     update(dt, sky) {

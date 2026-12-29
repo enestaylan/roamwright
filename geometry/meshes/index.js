@@ -1,6 +1,7 @@
 /** Meshes as arrays: cut, joined, made finer or thinner, tiled, given their normals, and handed to the card: what `roamwright` gives of them. @module */
 
 export { attributeOver, attributeStore, keepArrays, paddedColour, releaseRetainedArrays, retainUploadedArrays } from './geometry-view.js';
+export { numbersOf } from './dropped-arrays.js';
 export { quadIndices, quadParts } from './quad-parts.js';
 export { ONE_PLANE, createPlaneFinder } from './one-plane.js';
 export { tilePoints, tileTriangles, tileTrianglesWork } from './triangle-tiles.js';

@@ -280,20 +280,27 @@ const STEADY = `/* glsl */
     float gain = shade * (1.0 - softShare) * ex;
     vec3 lift = toYCoCg((soft * softShare * shade + rays + bloom) * ex), y = toYCoCg(min(raw, vec3(48.0))), m1 = y, m2 = y * y;
     ivec2 nbLo = max(fc - 1, ivec2(0)), nbHi = min(fc + 1, lim);
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
+    vec4 beside;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, fc.y), 0).rgb)); m1 += y; m2 += y * y; beside.x = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, fc.y), 0).rgb)); m1 += y; m2 += y * y; beside.y = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y; beside.z = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y; beside.w = y.x;
     // (the light of the four corners, squashed, tells how it rises over the pixel)
     vec4 corner;
     y = toYCoCg(sane(texelFetch(tScene, nbLo, 0).rgb)); m1 += y; m2 += y * y; corner.x = y.x;
     y = toYCoCg(sane(texelFetch(tScene, nbHi, 0).rgb)); m1 += y; m2 += y * y; corner.y = y.x;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y; corner.z = y.x;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y; corner.w = y.x;
+    // how much lighter or darker the pixel is than both its sides, along the lines through it: something thinner than a pixel
+    vec4 low = vec4(beside.xz, corner.xz) * gain, high = vec4(beside.yw, corner.yw) * gain;
+    float own = toYCoCg(min(raw, vec3(48.0))).x * gain;
+    low = own / (1.0 + own) - low / (1.0 + low); high = own / (1.0 + own) - high / (1.0 + high);
+    low = max(min(low, high), min(-low, -high));
+    float ridge = max(max(low.x, low.y), max(low.z, low.w));
     corner /= 1.0 + corner;
     vec2 edge = vec2(corner.y + corner.z - corner.x - corner.w, corner.y + corner.w - corner.x - corner.z);
     vec3 mean = m1 / 9.0, spread = sqrt(max(m2 / 9.0 - mean * mean, 0.0));
-    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, edge, gain), depthKept(depth));`;
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, edge, gain, ridge), depthKept(depth));`;
 const STEADY_FAST = `/* glsl */
     float ex = uExposure * eyeEx / 0.6;
     if (uFresh > 0.5) { gl_FragColor = vec4(squash(c * ex), 1.0); return; }
@@ -305,7 +312,7 @@ const STEADY_FAST = `/* glsl */
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
     vec3 mean = m1 * 0.2, spread = sqrt(max(m2 * 0.2 - mean * mean, 0.0));
-    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, vec2(0.0), gain), 1.0);`;
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, vec2(0.0), gain, 0.0), 1.0);`;
 const finalFragment = (
   gradeText,
   taaText,
