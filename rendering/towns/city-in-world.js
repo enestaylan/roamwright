@@ -28,9 +28,10 @@ import { RENDER_LAYERS } from '../gpu/context.js';
 import { createCityAir } from './city-air.js';
 import { cityGlassUniforms } from './city-glass.js';
 import { cityUniforms } from './city-material.js';
+import { createLampDrizzle } from './lamp-drizzle.js';
 import { createCityQuarterView } from './city-quarter-view.js';
 import { createWetStreetMirror } from './city-wet-mirror.js';
-import { lightStreets } from './street-light-map.js';
+import { lampsOf, lightStreets } from './street-light-map.js';
 import { createStreetTrees } from './street-trees.js';
 
 const FOOT = 6, // metres a house's walls go down into the ground, for a street that falls beside it
@@ -77,8 +78,11 @@ export function standCityQuarter({
     trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
     air = createCityAir({ sky, uniforms: glassUniforms, ...airOptions }),
     mirror = mirrors && createWetStreetMirror({ renderer, scene, camera, uniforms, bounds: mirrors }),
+    drizzle = createLampDrizzle({ lamps: lampsOf(fittings.items), uniforms }),
     size = { width: 0, height: 0 };
   let frame = 0;
+  drizzle.mesh.layers.set(RENDER_LAYERS.unmirrored);
+  group.add(drizzle.mesh);
   camera.layers.enable(RENDER_LAYERS.unmirrored);
   lightStreets(uniforms, { items: fittings.items, houses });
   addHouses(
@@ -94,6 +98,7 @@ export function standCityQuarter({
         { width, height } = renderer.domElement;
       air.update();
       trees?.update(camera.position);
+      drizzle.update(performance.now() / 1000, sky.env.rain ?? 0);
       if (mirror) {
         if (width !== size.width || height !== size.height) mirror.size();
         Object.assign(size, { width, height });
@@ -105,6 +110,7 @@ export function standCityQuarter({
     },
     dispose() {
       view.dispose();
+      drizzle.dispose();
       mirror?.dispose();
     },
   };

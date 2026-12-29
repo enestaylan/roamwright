@@ -2,12 +2,12 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
- * its shapes hold. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
+ * its shapes hold. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
  * share of its width and height; the still is taken a second after.
  */
 import { spawn } from 'node:child_process';
@@ -57,6 +57,12 @@ try {
   });
   page.on('requestfailed', request => told.add(`not loaded: ${request.url()}: ${request.failure()?.errorText}`));
   page.on('response', answer => answer.status() >= 400 && told.add(`not loaded: ${answer.url()}: ${answer.status()}`));
+  if ('holds' in flags)
+    // each frame that took long from the page's first moment on, and the scripts in it that did
+    await page.addInitScript(() => {
+      window.heldUp = [];
+      new PerformanceObserver(list => window.heldUp.push(...list.getEntries())).observe({ type: 'long-animation-frame', buffered: true });
+    });
   await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
   const stands = () =>
     page
@@ -134,6 +140,15 @@ try {
         return `, scripts hold ${inMegabytes(performance.memory.usedJSHeapSize)} MB, shapes ${inMegabytes(held)} MB`;
       });
     writeFileSync(`${out}/${name}${isPhone ? '-phone' : ''}.jpg`, await page.screenshot({ type: 'jpeg', quality: 86 }));
+    if ('holds' in flags)
+      for (const line of await page.evaluate(() =>
+        window.heldUp.splice(0).map(({ startTime, duration, renderStart, scripts }) => {
+          const drawn = renderStart ? startTime + duration - renderStart : 0,
+            by = scripts.toSorted((a, b) => b.duration - a.duration).slice(0, 3);
+          return `  at ${(startTime / 1000).toFixed(2)} s held ${duration.toFixed(0)} ms, ${drawn.toFixed(0)} of them to draw: ${by.map(one => `${one.duration.toFixed(0)} ${one.sourceFunctionName || one.invoker} (${one.sourceURL.split('/').pop()})`).join(', ')}`;
+        }),
+      ))
+        console.log(line);
     const data = await page.evaluate(() => ({ ...document.querySelector('canvas[data-drawn], canvas')?.dataset }));
     console.log(`${name}:${frames} ${JSON.stringify(data)}`);
   }

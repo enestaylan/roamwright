@@ -14,6 +14,7 @@
  */
 
 import * as THREE from 'three';
+import { lampSpillRead } from '../light/lamp-light.js';
 import { partsGeometry } from '../../geometry/plants/foliage.js';
 import { BARKS } from '../../geometry/plants/bark-atlas.js';
 import { OAK } from '../../geometry/plants/tree-species.js';
@@ -116,14 +117,16 @@ const platesLie = /* glsl */ `#include <normal_fragment_maps>
 /**
  * The material of the street trees: leaves cut from the leaf cards, light through them, and flaking bark.
  *
- * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} uniforms What the town's surfaces share: the rain and the lamps.
+ * @param {ReturnType<typeof import('./city-material.js').cityUniforms>} uniforms What the town's surfaces share: the rain (`uWet`), the lamps
+ *   (`uNight`, `uLampMap`, `uLampRect`, `uLampColour`), the colours of what else shines on the ground (`uGlowColours`), and how much of that light the
+ *   street throws back up into the crowns (`uSpill`).
  * @returns {THREE.MeshStandardMaterial} For the geometries of `growStreetTrees`.
  */
-export function createStreetTreeMaterial({ uWet, uNight, uLampMap, uLampRect, uLampColour }) {
+export function createStreetTreeMaterial({ uWet, uNight, uLampMap, uLampRect, uLampColour, uGlowColours, uSpill }) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
   material.onBeforeCompile = shader => {
     shader.uniforms.uBark = { value: barkTexture() };
-    Object.assign(shader.uniforms, { uWet, uNight, uLampMap, uLampRect, uLampColour });
+    Object.assign(shader.uniforms, { uWet, uNight, uLampMap, uLampRect, uLampColour, uGlowColours, uSpill });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\ninvariant gl_Position; attribute vec3 aBark; varying vec3 vBark, vStands;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = aBark;')
@@ -135,8 +138,8 @@ export function createStreetTreeMaterial({ uWet, uNight, uLampMap, uLampRect, uL
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vBark, vStands; uniform mediump sampler2DArray uBark; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour; uniform float uWet, uNight;
-${PLATES}`,
+varying vec3 vBark, vStands; uniform mediump sampler2DArray uBark; uniform sampler2D uLampMap; uniform vec4 uLampRect; uniform vec3 uLampColour; uniform mat3 uGlowColours; uniform float uWet, uNight;
+${lampSpillRead}${PLATES}`,
       )
       .replace('#include <map_fragment>', '#include <map_fragment>' + plates)
       .replace('#include <normal_fragment_maps>', platesLie)
@@ -144,6 +147,7 @@ ${PLATES}`,
         '#include <lights_fragment_end>',
         /* glsl */ `#include <lights_fragment_end>
         reflectedLight.directDiffuse += diffuseColor.rgb * uLampColour * uNight * 0.09 * texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r * exp(-pow((vStands.y - 6.0) * 0.2, 2.0));
+        if (uNight > 0.0) reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * uNight * lampSpillAt(vStands, 0.0, vec3(0.0));
         // under a crown the light has come through leaves and off the road, not from a blue sky
         if (vCard.z > 0.5) { reflectedLight.indirectDiffuse *= vec3(1.55, 1.42, 0.86); reflectedLight.indirectSpecular *= 0.35; }
         #if NUM_DIR_LIGHTS > 0
