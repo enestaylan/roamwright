@@ -71,7 +71,7 @@ export const LEVEL_HERE = [
 
 const field = createOutlineField(LEVEL_HERE.map(({ points }) => points));
 /** @param {number} x @param {number} z @returns {boolean} Whether a place lies on one of them: nothing grows there. */
-export const isPlayedOn = (x, z) => field(x, z) >= -1;
+export const isPlayedOn = (x, z) => field(x, z) >= 0;
 
 /** The ways over them, rows as `WAYS_HERE` has them: once round the track, and in from the two paths that come to it. */
 export const WAYS_THERE = (() => {
