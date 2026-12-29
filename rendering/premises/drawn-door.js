@@ -15,7 +15,7 @@ import { cornersOf, turnLight } from './late-light.js';
 const SHUT = 0.02, // radians, or shares of its way
   OUT = 0.25, // metres before the wall at which a door's face is asked for its light, so that the wall does not hide it
   MOTIONS = { hinged: createDoorSwing, sliding: createDoorSliding, revolving: createDoorRevolving },
-  UNLIT = ['clear', 'flame'];
+  UNLIT = ['clear', 'tinted', 'flame'];
 
 /**
  * Hangs a door.
