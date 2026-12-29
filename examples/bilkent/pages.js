@@ -7,6 +7,7 @@
  */
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
+import { GREEN_PAGES } from './green/pages.js';
 
 const UNIVERSITY = {
   '@type': 'CollegeOrUniversity',
@@ -58,6 +59,7 @@ const PLACES = [
       'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. In the 3D campus you arrive on the paved forecourt with both buildings before you, and can walk or fly round them.',
     ],
   },
+  ...GREEN_PAGES,
   {
     ...{ slug: 'faculty-of-science', view: 'science', at: [-62, 156] },
     name: 'Faculty of Science',

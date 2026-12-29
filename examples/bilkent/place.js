@@ -2,7 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
-import { GREEN_PLACES } from './green/places.js';
+import { GREEN_PLACES, GREEN_VIEWS } from './green/places.js';
 import { PLAIN } from './outskirts.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
@@ -28,6 +28,7 @@ export const views = [
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
+  ...GREEN_VIEWS,
 ];
 
 /**

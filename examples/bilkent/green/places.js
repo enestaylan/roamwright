@@ -29,3 +29,12 @@ export const GREEN_PLACES = [
     desc: 'The terrace of the refectory, over the valley.',
   },
 ];
+
+/** The views of the green in the campus guide. */
+export const GREEN_VIEWS = [
+  { name: 'library-plaza', eye: [4, 1.7, -70], look: [40, 1.5, -80], hour: 10 },
+  { name: 'library-green', eye: [71.5, 1.7, -79.5], look: [55, 2, -92], hour: 10 },
+  { name: 'rectorate-square', eye: [109, 18, -136], look: [77, 1, -174], hour: 11, fly: true },
+  { name: 'square-cafe', eye: [90, 1.7, -166.6], look: [84, 1.4, -180], hour: 12 },
+  { name: 'marmara-terrace', eye: [140.75, 1.7, -139.5], look: [141.6, 1.5, -152], hour: 12.5 },
+];

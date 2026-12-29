@@ -5,6 +5,7 @@
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { plantBed } from 'roamwright/geometry/plants/planted-bed.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { ANY_WORLD, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
@@ -141,18 +142,19 @@ export function greenTrees() {
   return rows;
 }
 
+const greenBeds = createOutlineField([
+  GREEN,
+  GROVE,
+  TUB,
+  SLOPE_BED,
+  ...SUNK.map(({ points }) => points),
+  ...LAWNS_THERE,
+  ...BEDS_THERE,
+  ...STRIPS.map(({ points }) => points),
+]);
+
 /** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here, so that nothing else is planted. */
-export const isPlantedHere = (x, z) =>
-  [
-    GREEN,
-    GROVE,
-    TUB,
-    SLOPE_BED,
-    ...SUNK.map(({ points }) => points),
-    ...LAWNS_THERE,
-    ...BEDS_THERE,
-    ...STRIPS.map(({ points }) => points),
-  ].some(points => insidePolygon(points, x, z));
+export const isPlantedHere = (x, z) => greenBeds(x, z) >= 0;
 
 /**
  * Stands the shrubs and the flowers.

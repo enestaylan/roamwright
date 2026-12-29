@@ -13,12 +13,14 @@ import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { ANY_WORLD, putPlantsUnderLamps, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
+import { plans } from './buildings.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
@@ -64,6 +66,11 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
   walks = PATHS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),
   outlines = HOUSES.map(({ line }) => readMapLine(line)),
+  // Decks project over open ground. Rails need the same clearance from branches as walls.
+  decks = plans.flatMap(({ at = [0, 0], turn = 0, around }) => {
+    const point = turnedAbout(at[0], at[1], turn);
+    return (around?.decks ?? []).map(({ outline }) => outline.map(([x, z]) => point(x, z)));
+  }),
   // the walls of a house as a way round it, what grows there outside it
   round = outlines.map(points => {
     const line = polygonArea(points) < 0 ? [...points].reverse() : points;
@@ -149,7 +156,7 @@ export function treePlaces(isOpen, seed, clear = []) {
     // the green, the plaza and the place between the houses have their own
     isOthers = (x, z) => isOpen(x, z) && !isPlantedHere(x, z),
     standing = [...firstPlaces(isOthers, seed), ...greenTrees().map(({ kind, ...place }) => ({ name: kind, ...place, r: 4.5 }))],
-    isOffWalls = isClearOf(createOutlineField(outlines)),
+    isOffWalls = isClearOf(createOutlineField([...outlines, ...decks])),
     // on open ground on every side, so that no trunk stands at the very edge of the paving
     isFree = (x, z) =>
       isOthers(x, z) && ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) && isOffWalls(x, z, CROWN),
