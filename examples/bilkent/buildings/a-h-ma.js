@@ -11,7 +11,7 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -94,6 +94,9 @@ const NORTH = {
             board(TRADE, [11.4, -38.09], [21, -38.09]),
             seats([18.2, -37.86]),
             ...studyTables(BLUE, [22.6, -32.6], [26, -32.6]),
+            ...lounge(BRICK_RED, [9.4, -33.6], [13.4, -33.6]),
+            { thing: 'sortingBins', places: [[8.5, -37.8, 0]] },
+            { thing: 'standingNotices', places: [[18.6, -32.6, QUARTER]] },
             pots([29.5, -31.4]),
           ],
         },
