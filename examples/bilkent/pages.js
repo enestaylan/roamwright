@@ -20,7 +20,7 @@ const UNIVERSITY = {
 /** The places people look for, each with a page of its own; the first is the one the visit opens at. */
 const PLACES = [
   {
-    ...{ slug: 'ihsan-dogramaci-statue', view: 'statue-near', at: [-30.3, 28.3] },
+    ...{ slug: 'ihsan-dogramaci-statue', view: 'statue', at: [-30.3, 28.3] },
     name: 'İhsan Doğramacı Statue',
     native: 'İhsan Doğramacı Heykeli',
     title: 'İhsan Doğramacı statue, Bilkent University, in 3D',
@@ -220,10 +220,7 @@ export const PAGES = {
     description:
       'A map of Bilkent University’s main campus in Ankara with its faculties, library, square, canteen and sports hall, each with a picture and a 3D way in.',
     heading: 'Bilkent campus map and places',
-    text: [
-      'The main campus of Bilkent University, Merkez Kampüs, lies on a hillside west of Ankara. The engineering buildings and the rectorate stand at its lower, northern end; the library, the main square and the faculties follow up the hill, and the art and architecture buildings close it at the top.',
-      'Pick a place on the map or in the list to read about it, and step into the 3D campus at that very spot.',
-    ],
+    text: ['Merkez Kampüs, on its hillside west of Ankara. Pick a place to read about it and step into the 3D campus at that very spot.'],
     picture: 'aerial',
   },
   map: { houses: HOUSES.map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
