@@ -1,11 +1,13 @@
 // Faces that lie over each other in one plane and so flicker (`createPlaneFinder`, geometry/meshes/one-plane.js), in buildings one walks into: their outside, every
 // room with its furniture, doors and what stands round them, built under Node.
 //
-//   node tools/one-plane.mjs <module> [--only <name>] [--workers 2] [--least 0.0004] [--bare] [--json out.json]
+//   node tools/one-plane.mjs <module> [--only <name>] [--workers 8] [--least 0.0004] [--bare] [--json out.json]
 //
 // The module's `plans`, or its default, is a plan (docs/walk-in-buildings.md) or a list of them. `--bare` leaves the furniture out. Each line: the square
 // metres the two share, the gap between them in millimetres, where (in the plan's metres, height over its ground floor), what the two are of and their colours.
+import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
+import { once } from 'node:events';
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -25,7 +27,9 @@ import { startRoom } from '../geometry/rooms/room-frame.js';
 const NAMES = Object.keys(SURFACE),
   WITHIN = 35, // metres from which a thing in a room is seen at the most
   WITHOUT = 110, // and the outside of a house
-  THINGS_WITHIN = 25; // and what a thing is made of
+  THINGS_WITHIN = 25, // and what a thing is made of
+  CELLS = 6, // of a building that one part of the work furnishes
+  WORDS = 2 ** 17; // that workers remember together at the most
 
 const bytes = (r, g, b) => (r << 16) | (g << 8) | b,
   byte = value => Math.max(0, Math.min(255, Math.round(value * 255)));
@@ -105,18 +109,36 @@ const bodiesOfFits = (fits, name, more) =>
   );
 
 /**
+ * What was seen before, for several workers that share the buffer: each word is new to one of them, once.
+ *
+ * @param {SharedArrayBuffer} [buffer]
+ * @returns {{ buffer: SharedArrayBuffer, isNew: (word: string) => boolean }}
+ */
+export function rememberTogether(buffer = new SharedArrayBuffer(WORDS * 8)) {
+  const seen = new BigInt64Array(buffer);
+  const isNew = word => {
+    const own = createHash('sha256').update(word).digest().readBigInt64LE() || 1n; // nought is an empty place
+    for (let i = 0, at = Number(BigInt.asUintN(32, own)) % seen.length; i < seen.length; i++, at = (at + 1) % seen.length) {
+      const there = Atomics.compareExchange(seen, at, 0n, own);
+      if (there === 0n || there === own) return there === 0n;
+    }
+    return true;
+  };
+  return { buffer, isNew };
+}
+
+/**
  * Things by themselves, each in every way it was set down (`marks` of `fitRoom`).
  *
  * @param {{ name: string, told: object }[]} marks
- * @param {{ list?: object, told?: Set<string> }} [o] The world's own kinds of things; those that were already seen, which it fills.
+ * @param {{ list?: object, isNew?: (word: string) => boolean }} [o] The world's own kinds of things; whether one was not seen before (`rememberTogether`).
  * @yields {{ reach: number, bodies: object[] }}
  * @returns {Generator<{ reach: number, bodies: object[] }>}
  */
-export function* lotsOfThings(marks, { list, told = new Set() } = {}) {
+export function* lotsOfThings(marks, { list, isNew = rememberTogether().isNew } = {}) {
   for (const { name, told: words } of marks) {
     const key = `${name} ${JSON.stringify({ ...words, seed: 0 })}`;
-    if (told.has(key)) continue;
-    told.add(key);
+    if (!isNew(key)) continue;
     const room = startRoom(name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
     gatherStock(room.B);
     try {
@@ -147,42 +169,14 @@ function bodiesOfDoor(door, building) {
   ];
 }
 
-/**
- * All of a building in lots, each as `createPlaneFinder` takes it, in the plan's frame: its walls, floors and doors in one; its outside with what stands round it; and
- * each of its rooms with its doors and its furniture.
- *
- * @param {object} plan
- * @param {{ isBare?: boolean, list?: object, told?: Set<string> }} [o] Without its furniture; the world's own kinds of things; the things seen before, which are not looked at again.
- * @yields {{ reach: number, bodies: object[] }} `reach`: from how far off one sees it at the most, metres.
- * @returns {Generator<{ reach: number, bodies: object[] }>}
- */
-export function* lotsOfBuilding(plan, { isBare = false, list, told } = {}) {
-  const marks = [],
+// The outside of a building with what stands round it, and all its walls, floors and doors (`within`) in one.
+function* lotsOfShell(plan, building, { isBare, list, fitted, within }) {
+  const { faces, painted } = buildOutside(building),
     before = [], // the things that stand round it
-    fitted = (...asked) => {
-      const { fits } = fitRoom(...asked);
-      for (const each of fits) marks.push(...(each.marks ?? []));
-      return fits;
-    },
-    building = readBuilding(plan),
-    { faces, painted } = buildOutside(building),
     outside = [
       ...bodiesOfFaces(faces, 'outside', { light: 'open' }),
       ...bodiesOfFaces(painted, 'windows', { light: 'open' }).map(body => ({ ...body, stuff: 'pane' })),
-    ],
-    doors = building.doors.map(door => ({ door, bodies: bodiesOfDoor(door, building) })),
-    cells = building.cells.map(cell => {
-      if (cell.isSky) return { cell, floors: new Map(cell.rooms.map(room => [room.id, room.parts])), bodies: [] };
-      const name = cell.rooms.map(room => room.name).join('+'),
-        { floors, faces, panes } = buildCell(building, cell);
-      return {
-        ...{ cell, floors },
-        bodies: [
-          ...bodiesOfFaces(faces, `room ${name}`, { light: cell.id }),
-          ...bodiesOfFaces(panes, `glass of ${name}`, { light: cell.id }).map(asGlass),
-        ],
-      };
-    });
+    ];
   if (plan.around) {
     const [solid, panes] = [new CityFaces(), new CityFaces()],
       { things, build } = layAround(building, plan.around),
@@ -197,51 +191,160 @@ export function* lotsOfBuilding(plan, { isBare = false, list, told } = {}) {
   yield { reach: WITHOUT, bodies: outside };
   if (before.length) yield { reach: WITHIN, bodies: [...outside, ...before] };
   const drawnWithRooms = outside.filter(({ name }) => name !== 'windows'); // a pane with a painted room is drawn only while the true one is not there
-  yield { reach: WITHIN, bodies: [...drawnWithRooms, ...doors.flatMap(({ bodies }) => bodies), ...cells.flatMap(({ bodies }) => bodies)] };
+  yield { reach: WITHIN, bodies: [...drawnWithRooms, ...within] };
+}
+
+/**
+ * All of a building in lots, each as `createPlaneFinder` takes it, in the plan's frame: its walls, floors and doors in one; its outside with what stands round it; and
+ * each of its rooms with its doors and its furniture.
+ *
+ * @param {object} plan
+ * @param {object} [o]
+ * @param {boolean} [o.isBare=false] Without its furniture.
+ * @param {object} [o.list] The world's own kinds of things.
+ * @param {(word: string) => boolean} [o.isNew] Whether a thing was not seen before (`rememberTogether`): others are not looked at again.
+ * @param {number[]} [o.part=[0, 1]] Which part of the work, of how many: the first has the walls and the outside, and each has its share of the furnished rooms.
+ * @yields {{ reach: number, bodies: object[] }} `reach`: from how far off one sees it at the most, metres.
+ * @returns {Generator<{ reach: number, bodies: object[] }>}
+ */
+export function* lotsOfBuilding(plan, { isBare = false, list, isNew, part: [part, parts] = [0, 1] } = {}) {
+  const marks = [],
+    fitted = (...asked) => {
+      const { fits } = fitRoom(...asked);
+      for (const each of fits) marks.push(...(each.marks ?? []));
+      return fits;
+    },
+    building = readBuilding(plan),
+    laidOut = cell => {
+      if (cell.isSky) return { cell, floors: new Map(cell.rooms.map(room => [room.id, room.parts])), bodies: [] };
+      const name = cell.rooms.map(room => room.name).join('+'),
+        { floors, faces, panes } = buildCell(building, cell);
+      return {
+        ...{ cell, floors },
+        bodies: [
+          ...bodiesOfFaces(faces, `room ${name}`, { light: cell.id }),
+          ...bodiesOfFaces(panes, `glass of ${name}`, { light: cell.id }).map(asGlass),
+        ],
+      };
+    },
+    doors = building.doors.map(door => ({ door, bodies: null })),
+    leavesOf = asked => asked.flatMap(own => (own.bodies ??= bodiesOfDoor(own.door, building))),
+    isOwn = i => i % parts === part;
+  let cells = null;
+  if (part === 0) {
+    cells = building.cells.map(laidOut);
+    yield* lotsOfShell(plan, building, {
+      ...{ isBare, list, fitted },
+      within: [...leavesOf(doors), ...cells.flatMap(({ bodies }) => bodies)],
+    });
+  }
   if (isBare) return;
-  for (const { cell, floors, bodies } of cells) {
-    const things = cell.rooms.flatMap(room =>
-      bodiesOfFits(fitted(building, room, floors.get(room.id), { list, isStocked: true, isMarked: true }), `in ${room.name}`, {
-        light: cell.id,
-      }),
-    );
+  for (const [i, each] of building.cells.entries()) {
+    if (!isOwn(i)) continue;
+    const { cell, floors, bodies } = cells?.[i] ?? laidOut(each),
+      things = cell.rooms.flatMap(room =>
+        bodiesOfFits(fitted(building, room, floors.get(room.id), { list, isStocked: true, isMarked: true }), `in ${room.name}`, {
+          light: cell.id,
+        }),
+      );
     if (!things.length) continue;
-    const own = doors.filter(({ door }) => cell.rooms.some(({ id }) => id === door.a || id === door.b)).flatMap(door => door.bodies);
+    const own = leavesOf(doors.filter(({ door }) => cell.rooms.some(({ id }) => id === door.a || id === door.b)));
     yield { reach: WITHIN, bodies: [...bodies, ...own, ...things] };
   }
-  yield* lotsOfThings(marks, { list, told });
+  yield* lotsOfThings(marks, { list, isNew });
 }
 
 // Whether nobody sees it who sees a thing where it stands: the soles of its feet.
 const isUnder = ({ at, normal }) => normal[1] < -0.9 && Math.abs(at[1]) < 0.01;
 
+// Pairs each once: those between the same bodies at the same place are one.
+function eachOnce(all) {
+  const pairs = [];
+  for (const pair of all) {
+    const isTold = pairs.some(
+      ({ at, normal, bodies }) =>
+        pair.bodies.every(name => bodies.includes(name)) &&
+        pair.normal[1] * normal[1] > -0.1 &&
+        Math.hypot(...pair.at.map((value, axis) => value - at[axis])) < 0.01,
+    );
+    if (!isTold) pairs.push(pair);
+  }
+  return pairs.sort((a, b) => b.area - a.area);
+}
+
 /**
  * The faces of a building that flicker.
  *
  * @param {object} plan
- * @param {object} [o] As `lotsOfBuilding` and `createPlaneFinder` take them.
- * @param {boolean} [o.isBare=false]
+ * @param {object} [o] As `createPlaneFinder` takes it, and besides:
+ * @param {boolean} [o.isBare=false] As `lotsOfBuilding` takes it, as are the next.
  * @param {object} [o.list]
- * @param {Set<string>} [o.told]
+ * @param {(word: string) => boolean} [o.isNew]
+ * @param {number[]} [o.part]
  * @returns {{ triangles: number, pairs: object[] }} `pairs` as `createPlaneFinder` gives them, each once.
  */
-export function flickersOf(plan, { isBare, list, told, ...more } = {}) {
-  const pairs = [],
-    isTold = ({ at, normal, bodies }) =>
-      pairs.some(
-        pair =>
-          bodies.every(name => pair.bodies.includes(name)) &&
-          pair.normal[1] * normal[1] > -0.1 &&
-          Math.hypot(...at.map((value, axis) => value - pair.at[axis])) < 0.01,
-      );
+export function flickersOf(plan, { isBare, list, isNew, part, ...more } = {}) {
+  const pairs = [];
   let triangles = 0;
-  for (const { reach, bodies, isAlone } of lotsOfBuilding(plan, { isBare, list, told })) {
+  for (const { reach, bodies, isAlone } of lotsOfBuilding(plan, { isBare, list, isNew, part })) {
     const finder = createPlaneFinder({ reach, ...more });
     for (const body of bodies) finder.add(body);
     triangles += finder.triangles;
-    pairs.push(...finder.find().filter(pair => !isTold(pair) && !(isAlone && isUnder(pair))));
+    pairs.push(...finder.find().filter(pair => !(isAlone && isUnder(pair))));
   }
-  return { triangles, pairs: pairs.sort((a, b) => b.area - a.area) };
+  return { triangles, pairs: eachOnce(pairs) };
+}
+
+/**
+ * The faces that flicker in all the buildings of a file, on several workers beside each other, a large building in parts.
+ *
+ * @param {string | URL} module Its address.
+ * @param {object} [o]
+ * @param {number} [o.workers] How many; half the cores unless told.
+ * @param {(plan: object) => boolean} [o.isWanted] Which of its plans.
+ * @param {(told: object) => void} [o.tell] Called with each building as it is done.
+ * @param {object} [o.options] What `flickersOf` takes and a worker can be sent.
+ * @returns {Promise<{ name: string, triangles: number, pairs: object[], seconds: number, wrong?: string }[]>} In the order of the file. `seconds`: of all its parts.
+ */
+export async function flickersOfAll(
+  module,
+  { workers = Math.max(2, availableParallelism() >> 1), isWanted = () => true, tell, options = {} } = {},
+) {
+  const plans = await plansOf(module),
+    told = [],
+    jobs = plans.flatMap((plan, i) => {
+      if (!isWanted(plan)) return [];
+      const parts = options.isBare ? 1 : Math.max(1, Math.ceil(readBuilding(plan).cells.length / CELLS));
+      told[i] = { name: plan.name, triangles: 0, pairs: [], seconds: 0, left: parts, found: [] };
+      return Array.from({ length: parts }, (_, k) => ({ i, part: [k, parts] }));
+    }),
+    { buffer } = rememberTogether();
+  // the walls of the largest first, for no other worker can take a share of those; then the rooms
+  jobs.sort((a, b) => Number(a.part[0] > 0) - Number(b.part[0] > 0) || b.part[1] - a.part[1]);
+  await Promise.all(
+    Array.from({ length: Math.min(workers, jobs.length) }, async () => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: { module: `${module}`, options, buffer } });
+      try {
+        for (let job = jobs.shift(); job; job = jobs.shift()) {
+          const own = told[job.i];
+          worker.postMessage(job);
+          const [{ pairs, triangles, seconds, wrong }] = await once(worker, 'message');
+          own.found[job.part[0]] = pairs;
+          own.triangles += triangles;
+          own.seconds += seconds;
+          own.wrong ??= wrong;
+          if (--own.left) continue;
+          own.pairs = eachOnce(own.found.flat());
+          delete own.left;
+          delete own.found;
+          tell?.(own);
+        }
+      } finally {
+        await worker.terminate();
+      }
+    }),
+  );
+  return told.filter(Boolean);
 }
 
 const hex = colour => colour.toString(16).padStart(6, '0');
@@ -266,6 +369,7 @@ export const plansOf = async module => {
   return (told.plans ?? [told.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [told.around].flat()[i] }))).filter(({ storeys }) => storeys);
 }; // prettier-ignore
 
+// One building with its pairs, a line each.
 function tell({ name, triangles, pairs, seconds, wrong }) {
   const area = pairs.reduce((sum, pair) => sum + pair.area, 0).toFixed(2);
   console.log(`\n${name}: ${wrong ?? `${pairs.length} pairs, ${area} m2 (${triangles} triangles, ${seconds.toFixed(1)} s)`}`);
@@ -274,41 +378,31 @@ function tell({ name, triangles, pairs, seconds, wrong }) {
 
 async function main(args) {
   const word = (name, usual) => (args.includes(name) ? args[args.indexOf(name) + 1] : usual),
-    module = pathToFileURL(args[0]).href,
-    plans = await plansOf(module),
-    only = word('--only', null)?.toLowerCase(),
-    wanted = plans.map((plan, i) => ({ i, name: plan.name })).filter(({ name }) => !only || name.toLowerCase().includes(only)),
-    options = { isBare: args.includes('--bare'), least: Number(word('--least', 0.0004)) },
-    all = [],
-    began = performance.now();
-  await Promise.all(
-    Array.from({ length: Math.min(Number(word('--workers', Math.min(2, availableParallelism()))), wanted.length) }, async () => {
-      const worker = new Worker(new URL(import.meta.url), { workerData: { module, options } }),
-        ask = i => new Promise((done, fail) => (worker.once('message', done), worker.once('error', fail), worker.postMessage(i)));
-      for (let next = wanted.shift(); next; next = wanted.shift()) {
-        const told = await ask(next.i);
-        all.push(told);
-        tell(told);
-      }
-      await worker.terminate();
-    }),
-  );
+    only = word('--only', '').toLowerCase(),
+    began = performance.now(),
+    all = await flickersOfAll(pathToFileURL(args[0]), {
+      ...(word('--workers') && { workers: Number(word('--workers')) }),
+      isWanted: ({ name }) => name.toLowerCase().includes(only),
+      options: { isBare: args.includes('--bare'), least: Number(word('--least', 0.0004)) },
+      tell,
+    });
   console.log(
-    `\n${all.reduce((sum, { pairs = [] }) => sum + pairs.length, 0)} pairs in ${all.length} buildings, ${((performance.now() - began) / 1000).toFixed(1)} s`,
+    `\n${all.reduce((sum, { pairs }) => sum + pairs.length, 0)} pairs in ${all.length} buildings, ${((performance.now() - began) / 1000).toFixed(1)} s`,
   );
   if (word('--json')) await writeFile(word('--json'), JSON.stringify(all));
 }
 
-if (!isMainThread && workerData?.module) {
+if (!isMainThread && workerData?.buffer) {
   const plans = await plansOf(workerData.module),
-    told = new Set();
-  parentPort.on('message', i => {
+    { isNew } = rememberTogether(workerData.buffer);
+  parentPort.on('message', ({ i, part }) => {
     const began = performance.now();
+    let told;
     try {
-      const { triangles, pairs } = flickersOf(plans[i], { ...workerData.options, told });
-      parentPort.postMessage({ name: plans[i].name, triangles, pairs, seconds: (performance.now() - began) / 1000 });
+      told = flickersOf(plans[i], { ...workerData.options, isNew, part });
     } catch (error) {
-      parentPort.postMessage({ name: plans[i].name, wrong: error.stack, pairs: [], triangles: 0, seconds: 0 });
+      told = { wrong: error.stack, pairs: [], triangles: 0 };
     }
+    parentPort.postMessage({ ...told, seconds: (performance.now() - began) / 1000 });
   });
 } else if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));
