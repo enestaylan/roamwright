@@ -55,7 +55,7 @@ export function buildForecourt(mason) {
     ];
   for (const [za, zb, x] of stretches) {
     for (let i = 0; i < STEPS; i++)
-      box(x - 0.3 + i * TREAD, x + (i + 1) * TREAD, za, zb, LEVELS.court - 0.4, LEVELS.plaza - (i * (LEVELS.plaza - LEVELS.court)) / STEPS, { worn: 0.02, stuff: { ...STONE, colour: 0xb3a894, wear: 0.6 } }); // prettier-ignore
+      box(x - (i ? 0.3 : 0) + i * TREAD, x + (i + 1) * TREAD, za, zb, LEVELS.court - 0.4, LEVELS.plaza - (i * (LEVELS.plaza - LEVELS.court)) / STEPS, { worn: 0.02, stuff: { ...STONE, colour: 0xb3a894, wear: 0.6 } }); // prettier-ignore
     if (x < 47) continue;
     field(mason, [x + run, za, east, zb], LEVELS.court, SETTS);
   }

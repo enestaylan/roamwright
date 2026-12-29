@@ -194,7 +194,7 @@ export function landUnder(x, z) {
   const [px, pz] = [x - AT.x, z - AT.z];
   // right under the upper forecourt, on whose height whoever comes by its address is set down, and where the drives come in, or there would be a step
   const isEnd = pz < COURT.north + 5 || pz > COURT.south - 5;
-  if (px > 14 && px < 42) return AT.y + LEVELS.plaza - 0.06;
+  if (px > 14 && px < 42) return AT.y + LEVELS.plaza - (isEnd ? 0.06 : 0.15);
   if (px > 52 && isEnd) return AT.y + LEVELS.court - 0.06;
   if (px > 40) return AT.y + LEVELS.court - 0.5;
   if (px > 6) return AT.y + LEVELS.plaza - 0.5;

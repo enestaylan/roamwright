@@ -66,7 +66,11 @@ export function buildStage(mason) {
     trodden = { ...STONE, colour: 0xb9ae9b, wear: 0.7 };
   floor(rect(-THEATRE.radius - 3, -HOUSE.side.z0, head, HOUSE.side.z0), 0, trodden);
   floor(rect(head, -HOUSE.tower.aside, FOYER.back - 0.05, HOUSE.tower.aside), 0, trodden);
-  for (const sign of SIDES) floor(rect(head, SUNK.z1 * sign, HOUSE.screen.x, HOUSE.side.z0 * sign), 0, trodden);
+  const [sill, screen] = [HOUSE.screen.x - 0.3, HOUSE.screen.x]; // on through the wall's way in, whose sill is the wall's own
+  for (const sign of SIDES) {
+    floor(rect(head, SUNK.z1 * sign, sill, HOUSE.side.z0 * sign), 0, trodden);
+    mason.solids.push({ points: rect(sill, SUNK.z1 * sign, screen, HOUSE.side.z0 * sign), y0: -1, y1: 0, floor: true });
+  }
   // the round of stone, and before it the apron of wood
   const side = arc(radius, fore, end, 22);
   block([...side, ...side.map(([x, z]) => [x, -z]).reverse()], [-0.3, LEVELS.stage], {
@@ -87,7 +91,7 @@ export function buildStage(mason) {
   block([[plane, -wide], [plane, wide], [back, narrow], [back, -narrow]], [LEVELS.foyer + FOYER.high + 0.01, LEVELS.stage], { stuff: BLOND, worn: 0 }); // prettier-ignore
   for (const sign of SIDES) {
     block([[plane + 0.3, wide * sign], [back, narrow * sign], [back, (narrow + 1.8) * sign], [plane + 0.3, (wide + 0.9) * sign]], [LEVELS.stage, high], { stuff: LINING, worn: 0 }); // prettier-ignore
-    column(plane - 0.1, (wide - 0.05) * sign, 0.44, [LEVELS.stage, high]);
+    column(plane - 0.1, (wide - 0.05) * sign, 0.44, [LEVELS.stage - 0.03, high]);
   }
   box(back, back + 0.3, -narrow - 1.8, narrow + 1.8, LEVELS.stage, high, { stuff: LINING, worn: 0 });
   box(plane - 0.4, back + 0.4, -HOUSE.tower.beside, HOUSE.tower.beside, high, high + 0.9);
@@ -295,7 +299,7 @@ export function buildWings(mason) {
     box(11, 11.4, loggia.bay * mirror, 42 * mirror, 2.7, 4.4);
     for (let z = loggia.bay + 1; z < 42; z += 4.4) box(10.7, 11.45, z * mirror, (z + 0.8) * mirror, LEVELS.loggia, 2.7);
     // its roof on beams, in squares
-    box(loggia.x0 + 1.6, loggia.x1, near * mirror, far * mirror, loggia.top - 0.45, loggia.top, { stuff: WHITE_STONE });
+    box(loggia.x0 + 1.65, loggia.x1 - 0.05, near * mirror, far * mirror, loggia.top - 0.45, loggia.top, { stuff: WHITE_STONE });
     box(loggia.x1 - 0.55, loggia.x1, near * mirror, far * mirror, loggia.low, loggia.top + 0.25);
     box(loggia.x0 + 1.6, loggia.x0 + 2.1, near * mirror, far * mirror, loggia.low + 1.2, loggia.top + 0.25);
     for (let z = near + 2.2; z < far - 1; z += 2.35) box(loggia.x0 + 2.1, loggia.x1 - 0.55, (z - 0.2) * mirror, (z + 0.2) * mirror, loggia.low + 1.5, loggia.top - 0.45, { stuff: WHITE_STONE, isFree: true, worn: 0 }); // prettier-ignore
@@ -430,7 +434,7 @@ export function buildBooths(mason, { rows, top }) {
   // the room of the lights, let into the gallery
   const r = top.radius - 4.4;
   box(-(r + 4), -r, -1.9, 1.9, top.y - 0.4, top.y + 2.6, { stuff: PALE });
-  box(-r - 0.02, -r + 0.1, -1.95, 1.95, top.y + 2.35, top.y + 2.75, { stuff: { surface: 'metal', colour: 0x6b6a62, wear: 0.4 } });
+  box(-r - 0.02, -r + 0.1, -1.95, 1.95, top.y + 2.33, top.y + 2.75, { stuff: { surface: 'metal', colour: 0x6b6a62, wear: 0.4 } });
   panes.place(wallFrame([-r + 0.03, 1.6], [-r + 0.03, -1.6], 0).frame, OPEN_SKY);
   for (const u of [0, 1.62]) addPane(panes, [u, u + 1.55], [top.y + 0.9, top.y + 2.3], 0, { kind: ROOM.office, u: 0, v: top.y, width: 3.2, height: 2.6, seed: 9, colour: C(0xb9b4a6) }); // prettier-ignore
   for (const mirror of SIDES) {
@@ -441,7 +445,7 @@ export function buildBooths(mason, { rows, top }) {
       slope = radius => from.y + ((radius - from.inner) / (to.outer - from.inner)) * (to.y - from.y) + 0.72;
     // a floor that goes on into the bank to a dark door, between two cheeks of pale stone
     block(wedge(a, b, from.inner, to.outer), [from.under - 1, from.under + 0.02], { stuff: { ...STONE, wear: 0.6 } });
-    for (const [p, q] of [[a - 0.013, a], [b, b + 0.013]]) // prettier-ignore
+    for (const [p, q] of [[a - 0.013, a + 0.0006], [b - 0.0006, b + 0.013]]) // prettier-ignore
       block(wedge(p, q, from.inner - 0.1, to.outer), [from.under - 0.5, (px, pz) => slope(Math.hypot(px, pz))], { stuff: { ...STONE, colour: 0xe0d6c2, wear: 0.3 } }); // prettier-ignore
     block(wedge(a, b, to.outer - 0.35, to.outer + 0.1), [from.under, to.y + 0.75]);
     block(wedge(a + 0.012, b - 0.012, to.outer - 0.38, to.outer - 0.34), [from.under + 0.02, from.under + 2.15], { stuff: DARK, worn: 0 });
@@ -468,7 +472,8 @@ function buildSoundBooth({ block, faces, panes, use }, rows) {
           });
       return [[back, wide - less], ...corner(1).reverse(), ...corner(-1), [back, less - wide]];
     };
-  block([way(-half, first.inner), way(half, first.inner), way(half, last.outer), way(0, last.outer), way(-half, last.outer)], [floor - 1, floor + 0.01]); // prettier-ignore
+  const inside = half - 0.006; // (under the walls beside it, not in their plane)
+  block([way(-inside, first.inner), way(inside, first.inner), way(inside, last.outer), way(0, last.outer), way(-inside, last.outer)], [floor - 1, floor + 0.01]); // prettier-ignore
   // beside it the rows end in walls that go down to its floor
   for (const sign of SIDES)
     for (const { inner, outer, y } of rows.slice(BOOTH[0], BOOTH[1] + 1))

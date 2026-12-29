@@ -347,7 +347,9 @@ export function roundTheatre(options = {}) {
         stuff(0.9 + random() * 0.08);
         faces.face([at(r0, half, under), at(r0, -half, under), at(r0, half, level - EDGE), at(r0, -half, level - EDGE)], [[0, under], [stairWide, under], [0, level], [stairWide, level]]); // prettier-ignore
         faces.face([at(r0, half, level - EDGE), at(r0, -half, level - EDGE), at(r0 + EDGE, half, level), at(r0 + EDGE, -half, level)], null, [[-ox, 0, -oz], [-ox, 0, -oz], [0, 1, 0], [0, 1, 0]]); // prettier-ignore
-        faces.face([at(r0 + EDGE, half, level), at(r0 + EDGE, -half, level), at(r1, half, level), at(r1, -half, level)]);
+        // where it comes out on a level way its straight end goes under that way's round one
+        const end = walks.some(walk => walk.y === level && walk.inner === r1) ? level - 0.015 : level;
+        faces.face([at(r0 + EDGE, half, level), at(r0 + EDGE, -half, level), at(r1, half, end), at(r1, -half, end)]);
         for (const side of [-1, 1]) {
           const [near, far] = side > 0 ? [r1, r0] : [r0, r1];
           faces.face([
