@@ -602,6 +602,20 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## An arm that never jumps nor stops short when it is told to do something else
+
+`createArmTravel` of `motion/people/arm-travels.js`. An arm that goes from one thing it does to the next: the angles of its joints leave with the speed they have, whatever they were at, and come to rest at the new ones, the elbow a little after the shoulder and the wrist after the elbow. What it goes to may itself move, as an arm does that hangs.
+
+```js
+import { createArmTravel } from 'roamwright/motion/people/arm-travels.js';
+
+const arm = createArmTravel([0, 0, 0.1, -0.2, 0, 0, 0]); // the row it hangs by
+arm.goTo([-0.3, -0.2, 0.2, -1.5, 0, 0, 0], 0.7);
+arm.step(1 / 60); // arm.row: its angles now
+```
+
+**Gives back:** `goTo` sets it on its way, `step` moves it on and gives its row, `put` has it there at once; `left` are the seconds until it is there.
+
 ## An outline cut into convex pieces, or by another outline
 
 `convexParts` of `math/plane/polygon-cut.js`. Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
@@ -1702,6 +1716,20 @@ trackWorldMatrices(scene);
 ```
 
 **Gives back:** Call it once a frame before drawing.
+
+## To know who speaks, who is spoken to and who laughs in a group of people at any moment
+
+`createTurns` of `motion/people/talk-turns.js`. How the word goes round among two to five who stand together: who speaks, for how long, to whom, what is asked of somebody and then answered by them, and what is laughed at. No turn is as long as the last, whoever speaks may go on, and nothing comes round again. It is worked out from the clock and a seed alone, so it can be asked for any moment and be wound back.
+
+```js
+import { createTurns } from 'roamwright/motion/people/talk-turns.js';
+
+const turns = createTurns(3, { seed: 0.4, shares: [2, 1, 1] }), // the first of them talks as much as the other two
+  now = turns.at(12.5); // { speaker: 1, to: 0, voice: 1, since: 2.1, … }
+turns.laughs(2, 12.5); // how far the third is into a laugh, 0 to 1
+```
+
+**Gives back:** `at`, `laughs`.
 
 ## To lay a thing along a line, one side of it turned as you want
 

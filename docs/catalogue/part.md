@@ -1238,6 +1238,24 @@ hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broa
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
+## A coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them
+
+`cupHeld` of `geometry/props/paper-cup.js`. A paper cup for a hot drink as a counter hands it out: the cup, a sleeve of card about it, and a lid with a raised rim and a hole to drink through. Each is a part of its own and takes its own words; `cupHeld` says where and how thick a hand finds it, for any figure that is to carry one (rendering/people/held-in-hand.js).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { cupHeld } from 'roamwright/geometry/props/paper-cup.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+buildThing(into, 'paperCup', { high: 0.14, sleeve: { color: 0x2f5a46 }, lid: { color: 0xeceae4 } }); // a tall one in a green sleeve
+buildThing(into, 'paperCup', { sleeve: null, lid: null }); // a plain one, open
+const cups = into.build();
+const { round, up } = cupHeld({ high: 0.14 }); // a hand closes to this half thickness, so far over the foot
+```
+
+**Gives back:** Half its thickness there, how far over its foot that is, and from there how far up and how far out the edge is that one drinks from, metres.
+
 ## A coffin or a tomb of stone, open or shut
 
 `stoneCoffin` of `geometry/props/tomb-parts.js`. What a burial chamber is furnished with: a coffin hollowed out of stone, open or with its lid on, or pushed aside.
@@ -5951,6 +5969,21 @@ import { pebbleBed } from 'roamwright/geometry/props/pebble-bed.js';
 pebbleBed(new GeometryBuilder(), { wide: 6, deep: 0.8 });
 ```
 
+## A student or another young person of today who is seen from near by
+
+`todaysPeople` of `geometry/people/young-today.js`. Somebody of today between eighteen and twenty-five who is seen from near by, told by what is their own: how tall they are, their face, hair and clothes. What the young share is laid under it: soft cheeks, clear skin, hair that grows low at the brow, fingers that bend.
+
+```js
+import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+import { todaysPeople, youngToday } from 'roamwright/geometry/people/young-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const words = youngToday({ seed: 31, fem: true, tall: 1.68, age: 21, hairStyle: 'wavy', wears: [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x5f7896), wear('jersey', 0x7d2f34)] });
+scene.add(createPerson(words, todaysPeople()).group);
+```
+
+**Gives back:** `kinds`, `kit`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js).
+
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
 `draftingTable` of `geometry/props/studio-parts.js`. What a studio of drawing, painting or photography is fitted with: a table whose board tilts under a rule, an easel on a frame that rolls, a wide paper that comes down a wall and runs out over the floor, lamps in soft boxes on their stands.
@@ -8088,6 +8121,21 @@ await schedule.warmShaders(scene, { blocking: true });
 
 **Gives back:** As `createCompilationSchedule` calls it. Once the land is `warmed`, what is built while the world is drawn is compiled a program at a time, unless it is `blocking`; `paced` is a slice of a few milliseconds at a time, so a loading bar can be drawn between.
 
+## Everyday clothes of today for a person or a crowd
+
+`wear` of `geometry/people/looks-today.js`. How everyday people of a big city of today are dressed, as rows for the crowd (crowd-today.js), and how often each is met: by the city, the season and the quarter. A world adds rows of its own, changes the numbers, or takes a few by name.
+
+```js
+import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const wears = [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x2f3d55), wear('crew tee', 0x7d2f34, { hem: 0.94 })]; // the innermost first
+scene.add(createPerson({ wears }, { kinds: todaysGarments() }).group);
+```
+
+**Gives back:** For a look's `wears`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js).
+
 ## Everything a land bakes once and then reads, in one square grid
 
 `createLandSheet` of `geometry/land/land-sheet.js`. A land's sheet: one square grid of points holding everything a land bakes once and then reads (heights, normals, the horizon's angles for low-sun shadows, and whatever channels the land names: colours, covers, water depth). The meshes (`terrainChunks`), what walks on the land and its map all read the same sheet, on the page and in workers.
@@ -8414,7 +8462,7 @@ const reader = createPerson({ age: 60 });
 wearGlasses(reader, { frame: 0x141210 }); // or on a person of createPerson, fitted to their nose and ears
 ```
 
-**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## Glowing stones, crystals or panels in the walls of a vault, a mine or a buried keep
 
@@ -8498,6 +8546,19 @@ const pose = fingersAbout(handOf(), GRASPS.page, 0.4); // the hand at the edge o
 ```
 
 **Gives back:** The pose.
+
+## Hands that hold a cup, show a telephone, read a watch or tell something
+
+`rowsOf` of `motion/people/hand-places.js`. Where the hands of somebody who stands go for what they do with them: a cup held before them and at the mouth, a telephone looked at or shown, a wrist whose watch is read, the strap of a pack, and the gestures of one who speaks. Each is a place, the way the thumb's side of the hand points and the way its back looks, in metres on the figure as it is modelled, told for a hand at x > 0; `rowsOf` brings the arms of one body to them, once.
+
+```js
+import { rowsOf } from 'roamwright/motion/people/hand-places.js';
+
+const rows = rowsOf({ breadth: 0.17, eyes: [0, 1.6, 0.08] }, ['cup', 'sip']);
+rows.sip[1]; // the seven angles of the arm at x > 0 with the cup at the lips
+```
+
+**Gives back:** By name the row of the arm at x < 0 and that of the one at x > 0, in the order of `HABITS` (crowd-idle.js).
 
 ## Hands that open or close by themselves, a giant's or a statue's, many at one draw
 
@@ -9116,7 +9177,7 @@ dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 
 
 ## One person who looks at whoever comes near, greets them, and looks about while nobody does
 
-`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. The eyes keep to what is looked at while the head nods or the movement bows it, and to somebody lower they go down more than the head does, so that a brow or the frame of a pair of glasses does not hide them. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
+`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. The eyes keep to what is looked at while the head nods or the movement bows it, and to somebody lower they go down more than the head does, so that a brow or the frame of a pair of glasses does not hide them. One who is in a talk minds whom they talk with: a visitor is looked up at and greeted, and the talk goes on, with a look at them now and then (people-talking.js tells whom they mind). Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
 
 ```js
 import { createAttention } from 'roamwright/motion/people/person-attention.js';
@@ -9683,7 +9744,7 @@ const wears = [{ cut: 'jeans', colour: 0x2f3d55 }, { cut: 'buttoned shirt', colo
 const friend = createPerson({ wears }, { kinds: todaysGarments(), material: sewnClothes() });
 ```
 
-**Gives back:** Do not dispose of it. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+**Gives back:** Do not dispose of it. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## Seats side by side on one beam, for a waiting room or a station
 
@@ -10014,6 +10075,20 @@ const hare = plushCostume({ name: 'hare', colour: 0xd9d2c4, ears: 'long', snout:
 ```
 
 **Gives back:** The character: a look as looks-today.js has them. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+
+## Somebody who stands for a long time and does not look rooted to the ground
+
+`createSmallSteps` of `motion/people/small-steps.js`. The small steps of somebody who stands: now and then the foot that bears nothing is lifted a little, set down a hand's breadth from where it was and turned a little, as people do who have stood for a while. A foot moves only while the weight is on the other, and never while it is on the ground.
+
+```js
+import { createSmallSteps } from 'roamwright/motion/people/small-steps.js';
+
+const steps = createSmallSteps({ seed: 0.3 }),
+  feet = { ahead: 0.06, moved: steps.moved }; // what `plantBothFeet` and the movement `stand` take
+steps.update(12, -0.8); // each frame: the clock, and which leg bears them (standing-weight.js)
+```
+
+**Gives back:** `moved` is written by `update`, which is told the clock and where the weight is: -1 on the leg at -x to 1 on that at +x.
 
 ## Somebody who stands or paces about a camp
 
@@ -10981,6 +11056,23 @@ const createBatch = groundBatches(PieceBatch, { renderOrder: 3 }); // for terrai
 ```
 
 **Gives back:** Makes a material's batch, as `terrainChunks` takes it.
+
+## The hands of a person who stands about, drinks, reads a message or talks
+
+`createStandingHands` of `motion/people/standing-hands.js`. What the hands of somebody who stands do: one holds a coffee and now and then lifts it to drink, a telephone that is looked at or shown, or the strap of a pack; the other hangs, is put on the hip or in a pocket, tells what is being said, or comes up so that the watch on it is read; two that hold nothing are folded or clasped as well. One thing goes over into the next without a stop (arm-travels.js), a cup is kept level all the way to the lips, and the strokes of a hand that speaks fall on the words that are stressed (speech-cadence.js).
+
+```js
+import { createStandingHands } from 'roamwright/motion/people/standing-hands.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const friend = createPerson({ seed: 4, grip: true, leftGrip: true }),
+  hands = createStandingHands(friend.figure, { seed: 0.4, holds: { right: { name: 'cup' } } });
+// each frame, after `friend.update(seconds)`: whether they speak, and how loud
+hands.update(12.5, { voice: 1, mine: true });
+hands.now.sips; // how far the cup is at the lips, 0 to 1
+```
+
+**Gives back:** `now`: how far the cup is at the lips and whether it goes there, the bone of the hand they look at if they do, whether they show what is in it, and how far a hand is up that speaks. `update` is told whether it is their turn (`mine`), how far their voice is there, how many seconds are `left` of the turn, and how far they laugh.
 
 ## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
 

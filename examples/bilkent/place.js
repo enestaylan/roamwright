@@ -32,31 +32,13 @@ export const views = [
 
 /**
  * Places kept free for who stands there, by name: `x` and `z`, and the way they face, radians from south towards east. `statue-man` is on the flat of
- * the square beside the north-east corner of the plinth, with the statue at his shoulder and the sun of the morning and of noon on his face; nobody walks nearer
+ * the square to the right of the statue for whoever faces it, a step and a half from the stairs of its plinth, and looks at who comes in; nobody walks nearer
  * to him than `free` metres.
  */
 export const spots = {
-  'man-economics': {
-    x: 98.6,
-    z: 113.8,
-    yaw: 1.2,
-    free: 0.7,
-    students: [
-      [-1.6, 2.3],
-      [1.2, -2.6],
-    ],
-  }, // before the main door of A and H
-  'man-rectorate': {
-    x: 91.4,
-    z: -231.6,
-    yaw: 1.2,
-    free: 0.7,
-    students: [
-      [0.6, 2.6],
-      [-1.8, -2.2],
-    ],
-  }, // on the paving before the revolving doors of EA
-  'statue-man': { place: 'statue-man', x: -27.9, z: 25.8, yaw: 2.65, free: 0.7 },
+  'man-economics': { x: 1.4, z: 118.9, yaw: -1.3, free: 2.1 }, // on the wide paving that leads to the west door of A, clear of the stairs and of the way to T
+  'man-rectorate': { x: 90.5, z: -229, yaw: 1, free: 2.1 }, // on the paving six metres before the revolving doors of EA, aside of the way to them
+  'statue-man': { place: 'statue-man', x: -33.4, z: 25, yaw: 2.5, free: 2.1 },
 };
 
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
