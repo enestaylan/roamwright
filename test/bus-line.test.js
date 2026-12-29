@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createBusLine } from '../motion/towns/bus-line.js';
+import { createRoadWatch } from '../motion/towns/road-watch.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 
 const LINE = [[0, 0], [90, 0], [90, 70], [0, 70]], // clockwise as seen from above: its right is inside
@@ -30,7 +31,7 @@ test('buses go round, stand at each stop with their doors to the pavement, and n
 
 test('it stops before somebody on the road, and goes on once they are gone', () => {
   const someone = { ax: 70, az: 0, ground: 0, out: 1 },
-    line = createBusLine({ line: LINE, stops: [STOPS[1]], heightAt: () => 0, onFoot: () => [someone] }),
+    line = createBusLine({ line: LINE, stops: [STOPS[1]], heightAt: () => 0, watch: createRoadWatch({ onFoot: () => [someone] }) }),
     [bus] = line.buses;
   for (let i = 0; i < 30 * 40; i++) line.update(1 / 30);
   assert.ok(bus.x + 6 < 70 && bus.x + 6 > 60 && bus.v < 0.05, `${bus.x} ${bus.v}`);
