@@ -88,7 +88,7 @@ export { COLOUR_KEPT } from './flesh-mesh.js';
 export { RAW } from './person-skin-colour.js';
 export { CHART_CODE } from './hand-skin.js';
 export { crowdGeometry, arraysOf, crowdFigure } from './crowd-geometry.js';
-export { HEAD_AT } from './neck-join.js';
+export { HEAD_AT } from './head-form.js';
 export { lookWith } from './crowd-either.js';
 export { apartFromSkin } from './cloth-colour.js';
 export { headSizeOf } from './head-traits.js';

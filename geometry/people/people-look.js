@@ -29,7 +29,7 @@ const AGES = [20, 80], // the years a look's age goes through from 0 to 1
     [18, 1],
   ],
   CHILD = 14; // the years up to which somebody has a child's face
-const PARTED = ['hands', 'head', 'person', 'proportions'], // the words that are tables themselves: each takes what the other lacks
+const PARTED = ['hands', 'head', 'neck', 'person', 'proportions'], // the words that are tables themselves: each takes what the other lacks
   ALIKE = { build: 'w', size: 'h' }; // a people's words by the names every level has for them, and a look's own
 
 /**
