@@ -5358,6 +5358,9 @@ const [pad] = areas;
 faces.place({ ...frame, y: pad.y });
 buildStop(faces, form);
 const solids = stopSolids({ ...frame, y: pad.y }, form);
+// On a steep street, grade the ends under a longer roof. Lay these areas before using the resulting ground height for the posts.
+const long = { ...form, long: 8 };
+const hillside = stopPaving(frame, long, (x, z) => x * 0.07, { ends: [-2, -2], sides: 2, approach: 2, rear: 2 });
 buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
 ```
 

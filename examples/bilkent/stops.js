@@ -23,7 +23,9 @@ const TUNUS = '-64.4,-44.1',
 
 /** Bottle-green steel under white barrel roofs, with a bench of slats. */
 const GREEN = [0.015, 0.04, 0.027],
-  SHORT = { long: 4.2, frosted: [0.98, 0.87, 0.56], ribs: 3, fascia: 0.32 },
+  SCREEN = { frosted: [0.98, 0.87, 0.56], ribs: 3, fascia: 0.32 },
+  SHORT = { ...SCREEN, long: 4.2 },
+  LONG = { ...SCREEN, long: 7.4, ribs: 5, high: 2.72 },
   FLAG = { long: 0, paint: GREEN, plate: [0.48, 0.115, 0.018], postHeight: 2.64, plateSize: [0.31, 0.4] },
   FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
 
@@ -64,7 +66,7 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
     },
     shelters = (i ? [0] : [-7.8, 0, 7.8]).map((along, index) => {
       const { x, z, ux, uz } = at(station + along, SHELTER + parking);
-      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: !setbacks && index === 0 } };
+      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : LONG), post: !setbacks && index === 0 } };
     });
   // The uphill stops have a separate flag on the verge, edge-on from the opposite pavement.
   const { x, z, ux, uz } = at(station - 3.52, SHELTER + parking - 1.02),
@@ -83,12 +85,12 @@ const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).
  */
 export const shelterPads = (heightAt, verge) =>
   STOPS.flatMap(({ shelters, setbacks }) =>
-    shelters.flatMap((frame, i) =>
+    shelters.flatMap(frame =>
       stopPaving(frame, frame.form, heightAt, {
         apron: 0.18,
-        approach: 1.8,
+        // At the long stop the pavement rises by two metres. Keep only the bench bay level.
+        ...(shelters.length > 1 ? { ends: [-1.9, -1.9], sides: 2, approach: 2.35, rear: 1.5 } : { sides: 1.5, approach: 1.8 }),
         ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, rear: 1.5 }),
-        ...(shelters.length > 1 ? { ends: [0.14, i ? 0.14 : 0.55] } : { sides: 1.5 }),
       }),
     ),
   );
@@ -118,10 +120,11 @@ export function waitingAt({ shelters }) {
 export function buildStops(faces, groundAt) {
   return STOPS.flatMap(({ shelters, flag }) =>
     (flag ? [...shelters, flag] : shelters).flatMap(({ form, ...frame }) => {
-      const placed = { ...frame, y: groundAt(frame.x, frame.z) };
+      const placed = { ...frame, y: groundAt(frame.x, frame.z) },
+        slope = shelters.length > 1 ? groundAt : undefined;
       faces.place(placed);
-      buildStop(faces, form);
-      return stopSolids(placed, form);
+      buildStop(faces, form, slope);
+      return stopSolids(placed, form, slope);
     }),
   );
 }

@@ -17,6 +17,9 @@
  * faces.place({ ...frame, y: pad.y });
  * buildStop(faces, form);
  * const solids = stopSolids({ ...frame, y: pad.y }, form);
+ * // On a steep street, grade the ends under a longer roof. Lay these areas before using the resulting ground height for the posts.
+ * const long = { ...form, long: 8 };
+ * const hillside = stopPaving(frame, long, (x, z) => x * 0.07, { ends: [-2, -2], sides: 2, approach: 2, rear: 2 });
  * buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
  * ```
  *
@@ -91,6 +94,7 @@ const PALE = [0.78, 0.78, 0.74],
   ],
   PAD = { surface: 'concrete', colour: 0xb6b3a8, wear: 0.45 },
   BENCH = { high: 0.46, deep: 0.36, from: 0.12, span: 0.58 }, // metres: how high one sits, how deep, and how far from the back
+  POST_RADIUS = 0.031,
   POST_GAP = 0.32; // metres beyond the shelter’s end
 
 /**
@@ -148,20 +152,30 @@ function screen(faces, colour, sill, top, start, end) {
   }
 }
 
-function shelterBack(faces, form) {
+// A long roof may span both the level bench bay and the sloping pavement beside it.
+// Seat each upright at its lowest corner so the downhill edge never shows daylight.
+function footing(frame, groundAt, left, right, back, front) {
+  if (!groundAt) return 0;
+  return Math.min(...footprint(frame, left, right, back, front).map(([x, z]) => groundAt(x, z))) - frame.y;
+}
+
+function shelterBack(faces, form, groundAt) {
   const { long, deep, high, back, paint, frosted, poster } = form,
     half = long / 2,
     rear = -deep / 2;
   faces.use(SURFACE.metal, paint, 0.3);
+  let highest = 0;
   for (const u of uprights(form)) {
-    faces.slab([u - 0.03, u + 0.03], [0, high], [rear - 0.03, rear + 0.03], SIDE.all);
+    const bottom = footing(faces.frame, groundAt, u - 0.03, u + 0.03, rear - 0.03, rear + 0.03);
+    highest = Math.max(highest, bottom);
+    faces.slab([u - 0.03, u + 0.03], [bottom, high], [rear - 0.03, rear + 0.03], SIDE.all);
   }
   if (back === 'boards') {
     faces.use(SURFACE.wood, OAK, 0.6);
     for (let v = 0.12; v < high - 0.3; v += 0.2) faces.slab([-half, half], [v, v + 0.185], [rear - 0.012, rear + 0.012], SIDE.all);
   } else if (back === 'panes') {
     if (frosted) {
-      const sill = 0.38,
+      const sill = Math.max(0.38, highest + 0.15),
         top = high - 0.12,
         front = deep / 2 - 0.085;
       const ends = poster ? [half] : [-half, half];
@@ -274,8 +288,9 @@ function poster(faces, { long, deep, paint }) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to, in the frame it stands in.
  * @param {StopForm} [form] How it is made; {@link STOP_FORM} for what is left out.
+ * @param {(x:number,z:number)=>number} [groundAt] Finished paving in world metres for the feet of the uprights and sign where the ends slope.
  */
-export function buildStop(faces, form = {}) {
+export function buildStop(faces, form = {}, groundAt) {
   const seed = faces.seed,
     whole = { ...STOP_FORM, ...form },
     { long, deep, high, bench, plate } = whole,
@@ -285,9 +300,10 @@ export function buildStop(faces, form = {}) {
         postHeight,
         plateSize: [width, height],
       } = whole,
-      top = postHeight - 0.08;
+      foot = footing(faces.frame, groundAt, end - POST_RADIUS, end + POST_RADIUS, front - POST_RADIUS, front + POST_RADIUS),
+      top = foot + postHeight - 0.08;
     faces.use(SURFACE.metal, whole.paint, 0.35, GLOSS);
-    faces.drum([end, 0, front], postHeight, [0.031, 0.026], 10);
+    faces.drum([end, foot, front], postHeight, [POST_RADIUS, 0.026], 10);
     // The turned lip of the plate meets the shaft.
     faces.use(SURFACE.paint, plate, 0.2, seed);
     faces.slab([end - 0.02, end + 0.02], [top - height, top], [front - width, front - 0.016], SIDE.all);
@@ -301,9 +317,12 @@ export function buildStop(faces, form = {}) {
   }
   if (!(long > 0)) return;
   faces.seed = GLOSS;
-  shelterBack(faces, whole);
+  shelterBack(faces, whole, groundAt);
   faces.use(SURFACE.metal, whole.paint, 0.3);
-  for (const u of [-long / 2, long / 2]) faces.slab([u - 0.035, u + 0.035], [0, high], [deep / 2 - 0.12, deep / 2 - 0.05], SIDE.all);
+  for (const u of [-long / 2, long / 2]) {
+    const bottom = footing(faces.frame, groundAt, u - 0.035, u + 0.035, deep / 2 - 0.12, deep / 2 - 0.05);
+    faces.slab([u - 0.035, u + 0.035], [bottom, high], [deep / 2 - 0.12, deep / 2 - 0.05], SIDE.all);
+  }
   shelterRoof(faces, whole);
   faces.seed = seed;
   if (whole.poster) poster(faces, whole);
@@ -337,7 +356,8 @@ function footprint({ x, z, ax, az, nx, nz }, left, right, back, front) {
  * @param {StopForm} form As for `buildStop`.
  * @param {(x:number,z:number)=>number} heightAt The pavement before laying the slab.
  * @param {object} [options]
- * @param {number[]} [options.ends=[0.55,0.55]] Level metres past the left and right ends of the shelter.
+ * @param {number[]} [options.ends=[0.55,0.55]] Level metres past the left and right ends of the shelter. Negative values start the side
+ *   grades under the roof. Keep the seat and bench feet level and pass the finished ground to `buildStop` and `stopSolids`.
  * @param {number} [options.apron=0.5] Level metres in front of and behind the shelter.
  * @param {number} [options.approach=1.5] Metres from the front of the slab to the unaltered pavement, zero for a bare step.
  * @param {object} [options.paving] Surface, colour and wear of the graded strips. Defaults to the concrete of the slab.
@@ -360,6 +380,8 @@ export function stopPaving(
     y = heightAt(frame.x + frame.nx * reach, frame.z + frame.nz * reach),
     points = footprint(frame, left, right, -reach, reach),
     outer = footprint(frame, left - sides, right + sides, -reach - rear, reach + approach),
+    inset = Math.min(-left, right),
+    spread = Math.min(...ends) < 0 && inset > 0 ? sides / inset : 0,
     areas = [{ ...PAD, points, y }];
 
   // Mitre the corners so both slopes reach the same height on their common diagonal.
@@ -369,6 +391,7 @@ export function stopPaving(
     const across = (index, t) => points[index].map((v, i) => v + (outer[index][i] - v) * t),
       origin = points[start],
       meet = [...origin, origin[0] + east, origin[1] + south];
+    if (spread) meet.push(spread);
     for (let i = 0; i < count; i++) {
       const from = i / count,
         to = (i + 1) / count;
@@ -400,19 +423,23 @@ const postOf = ({ long, deep }) => [long / 2 + (long ? POST_GAP : 0), long ? dee
  * What blocks a walker: screen, bench, end panels and sign.
  * @param {StopFrame & { y:number }} frame As for `stopPaving`, with the floor height.
  * @param {StopForm} [form] As for `buildStop`.
+ * @param {(x:number,z:number)=>number} [groundAt] Finished paving as for `buildStop`.
  * @returns {object[]} Footprints with bottom and top heights for `addHouses`.
  */
-export function stopSolids(frame, form = {}) {
+export function stopSolids(frame, form = {}, groundAt) {
   const whole = { ...STOP_FORM, ...form },
     { long, deep, high, bench, back, poster, frosted, post } = whole,
     half = long / 2,
     rear = -deep / 2,
     front = deep / 2,
-    block = (a, b, c, d, h) => ({ points: footprint(frame, a, b, c, d), y0: frame.y - 0.1, y1: frame.y + h }),
+    block = (a, b, c, d, h, free = false) => {
+      const foot = footing(frame, groundAt, a, b, c, d);
+      return { points: footprint(frame, a, b, c, d), y0: frame.y + foot - 0.1, y1: frame.y + h + (free ? foot : 0) };
+    },
     solids = [];
   if (post || !long) {
     const [u, v] = postOf(whole);
-    solids.push(block(u - 0.04, u + 0.04, v - 0.04, v + 0.04, whole.postHeight));
+    solids.push(block(u - POST_RADIUS, u + POST_RADIUS, v - POST_RADIUS, v + POST_RADIUS, whole.postHeight, true));
   }
   if (!long) return solids;
   if (back) solids.push(block(-half, half, rear - 0.03, rear + 0.03, high));
