@@ -311,4 +311,6 @@ What it costs, measured on the three buildings of the page on a Mac:
 | Draws, from the street with nine rooms in sight | 133 draws, 207,000 triangles, a classroom's chairs the most of them                                                             |
 | Draws, from within the hall                     | 83 draws, 41,000 triangles                                                                                                      |
 
-Rooms are drawn by themselves, not in batches, and nothing is thinned out by distance yet: give a building of many windows a shorter `reach.seesIn` where many stand side by side.
+- In a room of more than 150 square metres (`reach.wide`) the furniture farther off than 14 metres (`reach.coarse`) is drawn in its coarse form, `detail` 1 of the same things in the same places, a third or a quarter of the triangles; the two hand over pixel by pixel. It costs that room's furnishing about a third more. `reach: { coarse: 0 }` leaves all of it fine, a shorter one helps a hall with hundreds of chairs. What is built into a room by hand, not by `furnish`, goes into both forms (`formsOf(room)`, `geometry/rooms/room-frame.js`).
+
+Rooms are drawn by themselves, not in batches: give a building of many windows a shorter `reach.seesIn` where many stand side by side.

@@ -41,6 +41,8 @@ export const WALK_IN = Object.freeze({
   doors: 60, // its doors are drawn
   around: 160, // the canopies, letters and lamps outside it are built, and stay
   most: 14, // rooms kept beside those that are seen
+  coarse: 14, // the furniture of a wide room is drawn coarser from here on; 0 for never
+  wide: 150, // square metres: a room of more is a wide one
 });
 
 /**
@@ -143,7 +145,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     const removals = [],
       cell = cells.find(each => each.id === id),
       drawn = drawCell({
-        ...{ building, cell, materials: kit.inside, list, yieldFrame },
+        ...{ building, cell, materials: kit.inside, list, yieldFrame, coarse: { from: far.coarse, over: far.wide } },
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);
         },
@@ -176,6 +178,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   }
 
   const eye = new THREE.Vector3(),
+    eyeHere = new THREE.Vector3(), // in the plan's frame
     matrix = new THREE.Matrix4(),
     turned = { vx: 0, vz: 0 },
     isShut = door => hung.get(door.id)?.isShut() ?? false,
@@ -223,7 +226,10 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       const missing = nextToBuild(seen, home, [ex, ey, ez]);
       if (missing !== null) buildRoom(missing);
     }
-    for (const [id, each] of built) each.group.visible = seen.has(id) || courts.includes(id);
+    for (const [id, each] of built) {
+      each.group.visible = seen.has(id) || courts.includes(id);
+      if (each.group.visible) each.look(eyeHere.set(ex, ey, ez));
+    }
     // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
     const isThere = id => built.has(id) || !seen.has(id);
     glaze(

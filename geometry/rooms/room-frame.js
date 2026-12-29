@@ -46,12 +46,13 @@ export const ROOM_SURFACES = Object.freeze(['stone', 'rock', 'wood', 'plaster', 
  * @param {readonly string[]} [options.surfaces] - The surfaces it has a builder for ({@link ROOM_SURFACES}).
  * @param {number} [options.detail=0] - How coarse the things set down in it are made (`furnish`): 0 for a room the camera comes near
  * them in, 1 for one they are seen across, 2 for a crowd of them.
+ * @param {number | null} [options.coarse=null] - How coarse a second form of all its things is, built beside the first into `coarse.B`, for who sees them from the
+ * far end of a wide room; null for none.
  * @returns {object} The room: `{ id, O, g, detail, solid, fireboxes, windows, lamps, occluders, doors, wallSpans, tops, seats, maxTopY, B }`, `seats` where one can sit (`furnish`), `B` its
  * builders by surface.
  */
-export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, detail = 0 } = {}) {
-  const builders = {};
-  for (const surface of surfaces) builders[surface] = new GB();
+export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, detail = 0, coarse = null } = {}) {
+  const buildersFor = () => Object.fromEntries(surfaces.map(surface => [surface, new GB()]));
   return {
     id,
     O: origin,
@@ -67,9 +68,13 @@ export function startRoom(id, origin, { group = null, surfaces = ROOM_SURFACES, 
     tops: [],
     seats: [],
     maxTopY: 3,
-    B: builders,
+    B: buildersFor(),
+    coarse: coarse === null ? null : { detail: coarse, B: buildersFor() },
   };
 }
+
+/** The builders of a room's forms, the fine one first: what is built into a room without `furnish` goes into each. @param {object} room @returns {object[]} */
+export const formsOf = ({ B, coarse }) => (coarse ? [B, coarse.B] : [B]);
 
 /**
  * A point turned by yaw about (x, z): u along the thing's width, v along its depth.

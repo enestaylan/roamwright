@@ -157,12 +157,8 @@ const barred = (room, x, z) =>
 export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ...options } = {}, list) {
   const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
     before = Object.fromEntries(Object.entries(room.B).map(([surface, builder]) => [surface, builder.count / 3])),
-    joints = buildThing(
-      room.B,
-      name,
-      { seed: (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1, detail: room.detail, ...options, at },
-      list,
-    ),
+    told = { seed: (Math.round(x * 1301 + y * 709 + z * 797) >>> 0) + 1, detail: room.detail, ...options, at },
+    joints = buildThing(room.B, name, told, list),
     home = at.clone().invert(),
     { low, high, wide, deep, reach, shut } = bulkOf(room, before, home),
     turn = Math.atan2(at.elements[8], at.elements[10]),
@@ -171,6 +167,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     broad = Math.max(wide, deep),
     closed = shut[0]?.[0] < STEPPED_OVER,
     stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
+  if (room.coarse) buildThing(room.coarse.B, name, { ...told, detail: Math.max(told.detail ?? 0, room.coarse.detail) }, list); // the same thing in the same place
   if (broad > KICKED_ASIDE)
     for (const [from, to] of shut)
       room.occluders.push({

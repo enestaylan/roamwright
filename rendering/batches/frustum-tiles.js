@@ -34,7 +34,7 @@ export function tileGeometry(geometry, options) {
 }
 
 // The same in steps (runtime/frames/in-steps.js).
-function* tileGeometryWork(geometry, { maxTriangles = TILE_TRIANGLES } = {}) {
+export function* tileGeometryWork(geometry, { maxTriangles = TILE_TRIANGLES } = {}) {
   const position = geometry.attributes.position;
   if (!position?.array || position.isInterleavedBufferAttribute) return [geometry];
   if (geometry.index ? !geometry.index.array : position.count / 3 <= maxTriangles) return [geometry];

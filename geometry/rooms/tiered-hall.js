@@ -26,7 +26,7 @@ import { panelling } from '../props/shelf-parts.js';
 import { THINGS } from '../props/thing-kinds.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { furnish } from './furnish.js';
-import { bar } from './room-frame.js';
+import { bar, formsOf } from './room-frame.js';
 
 const FLOOR_WORDS = ['wide', 'rows', 'deep', 'rise', 'base', 'radius', 'aisles', 'steps'],
   BOARDS_UP = 0.9, // metres from the stage to what is written on
@@ -117,20 +117,22 @@ export function tieredHall(
     const thick = Math.min(STAGE_FLOOR, high / 2),
       frame = (px, pz, yaw) => standing(room.O.x + px, 0, room.O.z + pz, yaw),
       skirt = { high: high - thick, panelled: high > 0.5, kick: 0, ...plank };
-    plankTop(room.B, {
-      at: standing(room.O.x + x, high, room.O.z + from + stageDeep / 2),
-      wide: stageWide,
-      deep: stageDeep,
-      thick,
-      ...plank,
-    });
-    panelling(room.B, { at: frame(x, from + 0.03, Math.PI), wide: stageWide - 0.04, ...skirt });
-    for (const side of [-1, 1])
-      panelling(room.B, {
-        at: frame(x + side * (stageWide / 2 - 0.03), from + stageDeep / 2, (side * Math.PI) / 2),
-        wide: stageDeep - 0.04,
-        ...skirt,
+    for (const builders of formsOf(room)) {
+      plankTop(builders, {
+        at: standing(room.O.x + x, high, room.O.z + from + stageDeep / 2),
+        wide: stageWide,
+        deep: stageDeep,
+        thick,
+        ...plank,
       });
+      panelling(builders, { at: frame(x, from + 0.03, Math.PI), wide: stageWide - 0.04, ...skirt });
+      for (const side of [-1, 1])
+        panelling(builders, {
+          at: frame(x + side * (stageWide / 2 - 0.03), from + stageDeep / 2, (side * Math.PI) / 2),
+          wide: stageDeep - 0.04,
+          ...skirt,
+        });
+    }
   }
   const level = raised ? high : 0,
     wall = from + stageDeep;

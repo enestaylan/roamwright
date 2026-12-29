@@ -11,9 +11,16 @@ import { buildCell } from '../../geometry/premises/room-faces.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
+import { tileGeometryWork } from '../batches/frustum-tiles.js';
+import { createHandOver } from '../batches/near-and-far.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
+const PIECE = 30, // square metres of a wide room's floor whose things are drawn together
+  LEAST = 3000, // and as many triangles of a stuff at least
+  FINE_ONLY = ['flame', 'mirror'], // stuffs with no coarse form
+  UNLIT = ['clear', 'tinted', 'flame'], // and those that take no light worked out beforehand
+  COARSE = 1; // the `detail` of the coarse form
 const SLICE = 3; // milliseconds of a frame that furnishing may take
 const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
@@ -27,6 +34,8 @@ const courtOf = ({ rooms }) => ({
   bounds: null,
   floors: new Map(rooms.map(room => [room.id, room.parts])),
 });
+
+const NEVER = Object.freeze({ from: 0, over: Infinity });
 
 function lightEvenly(geometry) {
   const count = geometry.getAttribute('position').count,
@@ -48,14 +57,18 @@ function lightEvenly(geometry) {
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
+ * @param {{ from: number, over: number, band?: number }} [o.coarse] From how many metres of the eye on the furniture of a room of more than `over` square metres is drawn
+ *   in its coarse form, the two handed over pixel by pixel across a `band`; `from` 0 for never.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame.
- * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, dispose: () => void }} `light` is what its baked light is worked out from.
+ * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, look: (eye: { x: number, y: number, z: number }) => void, dispose: () => void }} `light` is what its
+ *   baked light is worked out from; `look`, once a frame while it is drawn, is told the eye in the building's frame.
  */
-export function drawCell({ building, cell, materials, list, onSolids, yieldFrame = nextFrameOrTurn }) {
+export function drawCell({ building, cell, materials, list, onSolids, coarse = NEVER, yieldFrame = nextFrameOrTurn }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders] },
-    lit = [];
+    lit = [],
+    handing = coarse.from > 0 && !cell.isSky ? createHandOver({ reach: coarse.from, band: coarse.band }) : null;
   let isGone = false;
   group.name = cell.rooms[0].name;
   const add = (mesh, casts = true) => {
@@ -72,12 +85,44 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
 
+  // What was built of one stuff as a geometry in the building's frame, under the even light.
+  function laid(builder, stuff, matrix) {
+    if (!builder.count) return null;
+    const geometry = builder.build().applyMatrix4(matrix);
+    builder.release();
+    // what stands in a court has the light of the open sky
+    if (!UNLIT.includes(stuff) && !cell.isSky) {
+      lightEvenly(geometry);
+      lit.push(cornersOf(geometry));
+    }
+    return geometry;
+  }
+  // One form of a wide room's things, cut into pieces that are shown by how far off each is.
+  async function inPieces(geometry, stuff, isFar, area) {
+    if (!geometry || isGone) return;
+    const triangles = (geometry.index ?? geometry.attributes.position).count / 3,
+      work = tileGeometryWork(geometry, { maxTriangles: Math.max(LEAST, Math.ceil((triangles * PIECE) / area)) });
+    let step = work.next();
+    for (let began = performance.now(); !step.done; step = work.next()) {
+      if (performance.now() - began < SLICE) continue;
+      await yieldFrame();
+      if (isGone) return;
+      began = performance.now();
+    }
+    for (const part of step.value) {
+      const mesh = add(new THREE.Mesh(part, materials[stuff]), !UNLIT.includes(stuff));
+      handing.add(mesh, isFar);
+      mesh.visible = false; // until it is known from where it is seen
+    }
+  }
+
   async function goOn() {
     for (const room of cell.rooms) {
       if (!isFitted(building, room)) continue;
       await yieldFrame();
       if (isGone) return;
-      const steps = fittingSteps(building, room, floors.get(room.id), { list });
+      const isWide = handing !== null && room.area > coarse.over,
+        steps = fittingSteps(building, room, floors.get(room.id), { list, coarse: isWide ? COARSE : null });
       let step = steps.next(),
         began = performance.now();
       while (!step.done) {
@@ -92,18 +137,15 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
       onSolids?.(fitted.solids);
       light.occluders.push(...fitted.occluders);
       light.lamps.push(...fitted.lamps);
-      for (const { builders, matrix } of fitted.fits)
-        for (const [stuff, builder] of Object.entries(builders)) {
-          if (!builder.count) continue;
-          const geometry = builder.build().applyMatrix4(matrix),
-            isBaked = stuff !== 'clear' && stuff !== 'flame';
-          builder.release();
-          // what stands in a court has the light of the open sky
-          if (isBaked && !cell.isSky) {
-            lightEvenly(geometry);
-            lit.push(cornersOf(geometry));
+      for (const { builders, coarse: twins, matrix } of fitted.fits)
+        for (const stuff of Object.keys(builders)) {
+          if (!twins || FINE_ONLY.includes(stuff)) {
+            const geometry = laid(builders[stuff], stuff, matrix);
+            if (geometry) add(new THREE.Mesh(geometry, materials[stuff]), !UNLIT.includes(stuff));
+            continue;
           }
-          add(new THREE.Mesh(geometry, materials[stuff]), isBaked);
+          for (const [form, isFar] of [[builders, false], [twins, true]]) await inPieces(laid(form[stuff], stuff, matrix), stuff, isFar, room.area); // prettier-ignore
+          if (isGone) return;
         }
     }
     await yieldFrame();
@@ -128,6 +170,7 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
     group,
     light,
     ready: goOn(),
+    look: eye => handing?.show(eye),
     dispose() {
       isGone = true;
       group.removeFromParent();
