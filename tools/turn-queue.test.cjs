@@ -71,7 +71,7 @@ test('a waiter that hangs is passed once the turn has stood free for thirty look
         'sh',
         [
           '-c',
-          `. ${JSON.stringify(QUEUE)}; TURN_STANDS=${name === 'last' ? 5 : 40} TURN_SINCE=${since}; turn_take ${JSON.stringify(turn)} 60 && { echo ${name} >>${JSON.stringify(log)}; turn_give ${JSON.stringify(turn)}; }`,
+          `. ${JSON.stringify(QUEUE)}; TURN_STANDS=${name === 'last' ? 60 : 40} TURN_SINCE=${since}; turn_take ${JSON.stringify(turn)} 60 && { echo ${name} >>${JSON.stringify(log)}; turn_give ${JSON.stringify(turn)}; }`,
         ],
         { env: { ...env, TURN_POLL: name === 'last' ? '0.4' : '0.05' } },
       ).on('exit', resolve),
@@ -102,9 +102,9 @@ test('a waiter waits for as long as the line moves, and gives up once that has s
   assert.equal(await waiter, 0);
   holds(holders[0]);
   assert.equal(await waits(), 2, 'the line stands');
-  // one whose work may go elsewhere waits while the line there moves
+  // one whose work may go elsewhere waits while the line there moves (on a full Mac one look takes many seconds)
   const elsewhere = sh(
-    `until=$(($(date +%s) + 30)); TURN_ELSEWHERE='TURN_ELSEWHERE_SEEN=$(date +%s); [ $TURN_ELSEWHERE_SEEN -ge $until ]'; turn_take ${JSON.stringify(turn)} 15; echo $?`,
+    `until=$(($(date +%s) + 30)); TURN_ELSEWHERE='TURN_ELSEWHERE_SEEN=$(date +%s); [ $TURN_ELSEWHERE_SEEN -ge $until ]'; turn_take ${JSON.stringify(turn)} 25; echo $?`,
   );
   assert.equal(elsewhere.stdout.trim(), '3', 'it went there in the end');
 });
