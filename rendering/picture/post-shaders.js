@@ -263,12 +263,16 @@ const STEADY = `/* glsl */
     y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, fc.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, nbLo, 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, nbHi, 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
-    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
+    // (the light of the four corners, squashed, tells how it rises over the pixel)
+    vec4 corner;
+    y = toYCoCg(sane(texelFetch(tScene, nbLo, 0).rgb)); m1 += y; m2 += y * y; corner.x = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, nbHi, 0).rgb)); m1 += y; m2 += y * y; corner.y = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbHi.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y; corner.z = y.x;
+    y = toYCoCg(sane(texelFetch(tScene, ivec2(nbLo.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y; corner.w = y.x;
+    corner /= 1.0 + corner;
+    vec2 edge = vec2(corner.y + corner.z - corner.x - corner.w, corner.y + corner.w - corner.x - corner.z);
     vec3 mean = m1 / 9.0, spread = sqrt(max(m2 / 9.0 - mean * mean, 0.0));
-    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), depthKept(depth));`;
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, edge, gain), depthKept(depth));`;
 const STEADY_FAST = `/* glsl */
     float ex = uExposure * eyeEx / 0.6;
     if (uFresh > 0.5) { gl_FragColor = vec4(squash(c * ex), 1.0); return; }
@@ -280,7 +284,7 @@ const STEADY_FAST = `/* glsl */
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbLo.y), 0).rgb)); m1 += y; m2 += y * y;
     y = toYCoCg(sane(texelFetch(tScene, ivec2(fc.x, nbHi.y), 0).rgb)); m1 += y; m2 += y * y;
     vec3 mean = m1 * 0.2, spread = sqrt(max(m2 * 0.2 - mean * mean, 0.0));
-    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth), 1.0);`;
+    gl_FragColor = vec4(steady(c * ex, mean * gain + lift, spread * gain, depth, vec2(0.0), gain), 1.0);`;
 const finalFragment = (
   gradeText,
   taaText,

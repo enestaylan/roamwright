@@ -8515,6 +8515,24 @@ const { distance } = createSolidField(rock.field), // of its solid: how far any 
 
 **Gives back:** Each `[x, y, z, the way out in radians]`.
 
+## Nobody who walks or stands before the eye as a world opens
+
+`keptBefore` of `motion/towns/kept-free.js`. A place kept free of people for a while: before the eyes of whoever opens a world, and between them and what they look at. Ways on foot are bent round it (`createFootLayer`), nobody stays, comes out or keeps a post in it, and after its time it is ground like any other. A whole world makes one of its opening view and gives it to its people as `free`.
+
+```js
+import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const free = keptBefore({ eye: [0, 1.7, 0], look: [0, 2, 9] }, { wide: 5 }), // about the eye, and to 5 m broad where it looks
+  people = createPlacePeople({ ways: [{ line: [[-20, 4], [20, 4]] }], doors: [{ x: -20, z: 4 }, { x: 20, z: 4 }], heightAt: () => 0, count: 12, free });
+free.begin(); // the visitor sees it: its time runs
+free.pass(1 / 60); // each frame
+people.update(1 / 60);
+console.log(free.isKept(), free.holds(0, 5)); // true true
+```
+
+**Gives back:** Null for an eye that looks over people's heads.
+
 ## One ghost, wraith or spirit that floats before somebody
 
 `cowledShade` of `geometry/props/cowled-shade.js`. A cowled shade that hangs in the air upright: a narrow pointed cowl, open and hollow in front, gaunt shoulders, a shroud swept back that ends in rags, thin wisps streaming from it and two sleeves that reach ahead. A ghost, a wraith or a soul that circles somebody, where `shadeKnot` of torn-shade.js runs over the ground. It faces +z, its hem over the origin. Worker-safe.

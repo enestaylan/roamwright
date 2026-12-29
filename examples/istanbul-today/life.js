@@ -59,7 +59,7 @@ export function bringLife({ world, uniforms, glassUniforms, water, pool, streets
           ...STREETS_BELOW,
           ...quayWays,
         ],
-        heightAt: ground,
+        ...{ heightAt: ground, free: world.free },
         sights: [
           { x: TOWER.x, z: TOWER.z, up: 45, from: [TOWER.radius + 4, 30], crowd: 46 },
           { x: players[0].x, z: players[0].z, up: 1.3, from: [2.6, 5.5], crowd: 9 },

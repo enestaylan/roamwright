@@ -1004,7 +1004,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A wiki of a world, whose articles know their places
 

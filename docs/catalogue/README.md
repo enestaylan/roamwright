@@ -731,6 +731,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [my beast to understand the poses my films ask of people](part.md#my-beast-to-understand-the-poses-my-films-ask-of-people): `createPoseWords`
 - [my own skeleton to nod, bow, wave, throw or do an act of my own](part.md#my-own-skeleton-to-nod-bow-wave-throw-or-do-an-act-of-my-own): `gestureAt`
 - [nests and perches for ravens, eagles or gulls on a crag](part.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag): `rockRoosts`
+- [nobody who walks or stands before the eye as a world opens](part.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens): `keptBefore`
 - [one ghost, wraith or spirit that floats before somebody](part.md#one-ghost-wraith-or-spirit-that-floats-before-somebody): `cowledShade`
 - [one level of quality put to use over a whole picture, and a close view that asks for less](part.md#one-level-of-quality-put-to-use-over-a-whole-picture-and-a-close-view-that-asks-for-less): `createPictureQuality`
 - [one part many times: a pair, a row, or wherever a list says](part.md#one-part-many-times-a-pair-a-row-or-wherever-a-list-says): `placedPart`

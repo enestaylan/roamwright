@@ -4,12 +4,14 @@
  * @level place
  * @module
  */
+import { keptBefore } from '../../motion/towns/kept-free.js';
 import { nearestOnRoads } from '../../geometry/towns/home-rows.js';
 
 const SHORE = 1.5, // metres over the sea from which trees grow
   VERGE = 7, // metres from the middle of a road
   CROWN = 3.5, // and from a house
   GLADE = 16, // and from where the visitor begins
+  EYE = { onFoot: 1.7, aloft: 12 }, // metres over the ground at which one begins who is not told how high
   ON_FOOT = 3.4, // metres over the ground under which one looks through the trees, not over them
   VIEW = { far: 45, side: 5 }; // what no tree stands in of what they first look at, and to either side of it
 
@@ -57,3 +59,18 @@ export function openGround({ groundAt, seaLevel }, homes, roads, start, views = 
  * @returns {(x: number, z: number) => boolean}
  */
 export const offRoads = (roads, usual) => (x, z) => !roads.some(road => nearestOnRoads([road], x, z).away < (road.width ?? usual) / 2);
+
+/**
+ * What is kept free of people as a world opens: the ground before its opening view, about the eye and between it and what it looks at, for the first half minute.
+ *
+ * @param {{ views?: object[] } | false} views The world's named views: it opens at the one its address names, else at the first, whose own `free` says what is unlike
+ *   `KEPT_FREE` (motion/towns/kept-free.js), or `{ seconds: 0 }` that nothing is.
+ * @param {{ start: { x: number, z: number, up?: number, look: number[], fly?: boolean }, named?: ?string }} o Where the visitor begins in a world without views, and the view the page's address names (`viewInAddress`).
+ * @returns {?ReturnType<typeof keptBefore>} Null where the world opens high over people's heads.
+ */
+export function freeBefore(views, { start, named = null }) {
+  const rows = views?.views ?? [],
+    { x, z, up = start.fly ? EYE.aloft : EYE.onFoot, look } = start,
+    { free, ...opening } = rows.find(({ name }) => name === named) ?? rows[0] ?? { eye: [x, up, z], look: [look[0], 0, look[1]] };
+  return keptBefore(opening, free);
+}

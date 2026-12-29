@@ -78,7 +78,7 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
 
   function openWalkers(streets) {
     const houseAt = createOutlineField(houses.map(({ footprint }) => footprint));
-    return createOpenWalkers({ heightAt, seed, streets, isFree: (x, z) => houseAt(x, z) < 0, ...open });
+    return createOpenWalkers({ heightAt, seed, streets, isFree: (x, z) => houseAt(x, z) < 0, free: world.free, ...open });
   }
   async function begin() {
     await Promise.all([traffic.ready, paintStreetPeople(pool)]);
@@ -89,9 +89,10 @@ export function fillCityStreets({ world, city, quarter, traffic: driving = {}, w
     life = createStreetLife({
       ...{ ...drawn, plan, heightAt, items: fittings.items, sun: sky.sun, getWind: () => sky.wind?.wind },
       ...{ signals, traffic: driven, poseOf },
-      ...(open && { walkers }),
+      ...(open ? { walkers } : { free: world.free }),
       ...people,
     });
+    world.nearby?.add(life.crowd.near);
     life.follow(level);
     traffic.walkers.on = life.walkers.on;
   }

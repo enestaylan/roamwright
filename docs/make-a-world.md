@@ -311,6 +311,8 @@ const people = {
 
 **What is worn where.** Looks are drawn by chance, by how often each is met. A mover may name those that are not worn there (`without: ['summer dress']`), and `createPlacePeople` those that a few of its people have (`wears: ['gown', 'gown']`, one each, in other company each), so that what is rare in a town is met a known number of times and in known places.
 
+**Nobody before the eye as it opens.** The ground before a world's opening view is kept free of people for the first half minute: six metres about the eye, and between it and what it looks at. Whoever walks goes round it, on the side that is open, or waits before it; nobody stays, comes out or keeps a post in it. It is so in every world without a word, unless its eye stands high over people's heads. A view says what is unlike the usual by its `free`: `{ name: 'square', eye, look, free: { near: 4, wide: 6, seconds: 20 } }`, `wide` being metres across where it looks, and `{ seconds: 0 }` that nothing is kept. Movers of your own are given it as `free` (`keptBefore`, motion/towns/kept-free.js), and `createPlacePeople`, `createPosts` and the walkers of streets take it.
+
 **Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
 
 ```js

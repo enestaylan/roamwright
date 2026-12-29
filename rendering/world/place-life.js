@@ -48,12 +48,12 @@ export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], post
   function* onFoot() {
     for (const { figures } of everybody) yield* figures;
   }
-  function movers({ groundAt }) {
+  function movers({ groundAt, free = null }) {
     line = startLine?.(groundAt, onFoot) ?? null;
-    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ ...options, hour }));
+    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ free, ...options, hour }));
     const behind = housePosts(houses),
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
-        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, hour, ...told }), seen }),
+        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, free, hour, ...told }), seen }),
       );
     return [...everybody, ...createHousePeople(houses, { workers, hour }), ...working].map(mover => Object.assign(mover, { without }));
   }

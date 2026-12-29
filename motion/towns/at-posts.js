@@ -49,11 +49,12 @@ const pickOf = (weights, chance) => {
  * @param {object} o
  * @param {Post[]} o.posts
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): whoever works in it or goes through it comes when that is over.
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same people.
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, update: (dt: number, hour?: number) => void }} One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
  */
-export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
+export function createPosts({ posts, heightAt, free = null, hour: begins = 12, seed = 0 }) {
   if (!posts?.length) throw new RangeError('createPosts: give one of its `posts` or more, each with its `spots`');
   const random = mulberry32(seed + 71993),
     covers = [],
@@ -68,7 +69,7 @@ export function createPosts({ posts, heightAt, hour: begins = 12, seed = 0 }) {
     steps = createFootSteps({ heightAt, figures });
   let now = 0,
     hour = begins;
-  const isOn = keeper => shareAt(keeper.hours, hour) > 0.5;
+  const isOn = ({ hours, spots }) => shareAt(hours, hour) > 0.5 && !free?.meets([...spots, spots[0]]);
   function begin(keeper) {
     keeper.task = pickOf(keeper.at, random());
     keeper.until = now + 60 * lerp(...keeper.minutes, random());

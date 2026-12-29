@@ -34,11 +34,11 @@ const HE = { waist: 0.016 },
 /** Rows as of looks-today.js (`TodayLook`); who `sit`s has nothing on the back. */
 export const STUDENT_LOOKS = Object.freeze([
   {
-    ...{ name: 'plain tee', ...HE, does: STAYS, met: { warm: 2, cool: 0.4, cold: 0 }, hairStyle: 'fade', age: 0.08 },
+    ...{ name: 'plain tee', ...HE, does: STAYS, met: { warm: 1.2, cool: 0.4, cold: 0 }, hairStyle: 'fade', age: 0.08 },
     wears: [shoes('sneaker', WHITE), wear('jeans', LEGS), wear('crew tee', DYE)],
   },
   {
-    ...{ name: 'wide jeans', ...SHE, does: STAYS, met: { warm: 2, cool: 0.5, cold: 0 }, hairStyle: 'long straight', age: 0.06 },
+    ...{ name: 'wide jeans', ...SHE, does: STAYS, met: { warm: 1.2, cool: 0.5, cold: 0 }, hairStyle: 'long straight', age: 0.06 },
     wears: [shoes('sneaker', WHITE), wear('jeans', LEGS, CHUNKY), wear('crew tee', DYE, { hem: 0.94 })],
   },
   {
@@ -81,7 +81,7 @@ export const STUDENT_LOOKS = Object.freeze([
     wears: [shoes('flat', BLACK), wear('trousers', LEGS), wear('crew tee', WHITE, UNDER), wear('jacket', DYE, { hem: 0.78 })],
   },
   {
-    ...{ name: 'lob and tee', ...SHE, does: STAYS, met: { warm: 1.6, cool: 0.4, cold: 0 }, hairStyle: 'lob', age: 0.07, w: 1.03 },
+    ...{ name: 'lob and tee', ...SHE, does: STAYS, met: { warm: 1, cool: 0.4, cold: 0 }, hairStyle: 'lob', age: 0.07, w: 1.03 },
     wears: [shoes('sneaker', MAROON), wear('jeans', LEGS), wear('crew tee', DYE)],
     has: [['glasses', BLACK]],
   },
@@ -94,11 +94,51 @@ export const STUDENT_LOOKS = Object.freeze([
     wears: [shoes('sneaker', WHITE), wear('trousers', BLACK), wear('jersey', DYE), wear('headscarf', LEGS)],
   },
   {
+    ...{ name: 'loose tee', ...HE, does: STAYS, met: { warm: 1.2, cool: 0.3, cold: 0 }, hairStyle: 'curls', age: 0.06 },
+    wears: [shoes('sneaker', WHITE), wear('trousers', SAND, CHUNKY), wear('crew tee', DYE, { hem: 0.8, wide: 1.2, hips: 1.12, sleeve: 0.29, arms: 1.45 })],
+  },
+  {
+    ...{ name: 'short sleeves', ...HE, does: STAYS, met: { warm: 1.2, cool: 0.2, cold: 0 }, hairStyle: 'combed', age: 0.1 },
+    wears: [shoes('sneaker', WHITE), wear('trousers', LEGS), wear('buttoned shirt', DYE, { sleeve: 0.24, arms: 1.35, hem: 0.84 })],
+  },
+  {
+    ...{ name: 'shirt over a tee', ...HE, does: STAYS, met: { warm: 1.2, cool: 0.8, cold: 0 }, hairStyle: 'wavy', age: 0.08 },
+    wears: [shoes('sneaker', GREY), wear('jeans', LEGS), wear('crew tee', WHITE, UNDER), wear('jacket', DYE, { hem: 0.82, sleeve: 0.42 })],
+  },
+  {
+    ...{ name: 'denim jacket', ...SHE, does: STAYS, met: { warm: 1, cool: 1.2, cold: 0.4 }, hairStyle: 'wavy', age: 0.07 },
+    wears: [shoes('sneaker', WHITE), wear('trousers', BLACK), wear('crew tee', DYE, UNDER), wear('jacket', 0x4a5f80, { hem: 0.94 })],
+  },
+  {
+    ...{ name: 'sleeveless', ...SHE, does: STAYS, met: { warm: 1.2, cool: 0, cold: 0 }, hairStyle: 'high bun', age: 0.06 },
+    wears: [shoes('sneaker', WHITE), wear('jeans', LEGS, CHUNKY), wear('crew tee', DYE, { sleeve: 0, hem: 0.95 })],
+  },
+  {
+    ...{ name: 'tee and skirt', ...SHE, does: STAYS, met: { warm: 1.1, cool: 0.2, cold: 0, wet: 0 }, garb: 'gown', hairStyle: 'long straight', age: 0.07 },
+    wears: [shoes('sneaker', WHITE), wear('skirt', LEGS, { hem: 0.3, flare: 1.35, folds: 1.2, strides: DRAPED }), wear('crew tee', DYE, { hem: 0.98 })],
+  },
+  {
+    ...{ name: 'blouse and skirt', ...SHE, does: STAYS, met: { warm: 0.8, cool: 0.3, cold: 0, wet: 0 }, garb: 'gown', hairStyle: 'lob', age: 0.1 },
+    wears: [shoes('flat', SAND), wear('skirt', DYE, { hem: 0.36, flare: 1.4, folds: 1.3, strides: DRAPED }), wear('buttoned shirt', WHITE, { hem: 0.98 })],
+  },
+  {
+    ...{ name: 'plain dress', ...SHE, does: STAYS, met: { warm: 0.8, cool: 0.1, cold: 0, wet: 0 }, garb: 'gown', hairStyle: 'ponytail', age: 0.07 },
+    wears: [shoes('flat', BLACK), wear('dress', LEGS, { hem: 0.3, hips: 1.02, flare: 1.25, deep: 0.03, folds: 1, strides: DRAPED })],
+  },
+  {
+    ...{ name: 'cross bag and shirt', ...HE, does: ABOUT, met: { warm: 1, cool: 0.5, cold: 0 }, hairStyle: 'crew', stubble: 1, age: 0.12 },
+    wears: [shoes('sneaker', BLACK), wear('trousers', SAND), wear('buttoned shirt', DYE, { hem: 0.86 }), wear('cross bag', BLACK)],
+  },
+  {
+    ...{ name: 'blazer', ...SHE, does: ABOUT, met: { warm: 0.7, cool: 0.8, cold: 0.2 }, hairStyle: 'long straight', age: 0.12 },
+    wears: [shoes('flat', BLACK), wear('jeans', LEGS), wear('crew tee', WHITE, UNDER), wear('blazer', DYE), wear('shoulder bag', BLACK)],
+  },
+  {
     ...{ name: 'jacketed', ...HE, does: STAYS, met: { warm: 0, cool: 1, cold: 2 }, hairStyle: 'crew', age: 0.12 },
     wears: [shoes('boot', 0x5a4632), wear('jeans', LEGS), wear('crew tee', WHITE, UNDER), wear('jacket', DYE)],
   },
   {
-    ...{ name: 'backpack and tee', ...HE, does: ABOUT, met: { warm: 1.8, cool: 0.5, cold: 0 }, hairStyle: 'short', age: 0.07 },
+    ...{ name: 'backpack and tee', ...HE, does: ABOUT, met: { warm: 1.2, cool: 0.5, cold: 0 }, hairStyle: 'short', age: 0.07 },
     wears: [shoes('sneaker', GREY), wear('jeans', LEGS), wear('crew tee', DYE), wear('backpack', BLACK)],
   },
   {
@@ -115,7 +155,7 @@ export const STUDENT_LOOKS = Object.freeze([
     wears: [shoes('boot', BLACK), wear('jeans', LEGS), wear('jersey', WHITE), wear('jacket', DYE, { hem: 0.7 }), wear('backpack', MAROON)],
   },
   {
-    ...{ name: 'coffee', ...SHE, does: ABOUT, met: { warm: 1.2, cold: 1.2 }, hairStyle: 'long straight', age: 0.07 },
+    ...{ name: 'coffee', ...SHE, does: ABOUT, met: { warm: 1, cold: 1.2 }, hairStyle: 'long straight', age: 0.07 },
     wears: [shoes('sneaker', WHITE), wear('jeans', LEGS), wear('crew tee', DYE), wear('shoulder bag', SAND)],
     has: [['cup', WHITE]],
   },

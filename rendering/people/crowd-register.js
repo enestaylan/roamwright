@@ -10,7 +10,7 @@
 import { curveWay, turnsAtMost } from '../../motion/animals/beast-way.js';
 import * as THREE from 'three';
 import { wearCoat } from '../../geometry/animals/coat-breeds.js';
-import { createApart, crowdShift } from '../../geometry/people/crowd-own.js';
+import { createApart, createDeal, crowdShift } from '../../geometry/people/crowd-own.js';
 import { createHash } from '../../math/numbers/random.js';
 import { CrowdFigure } from '../../motion/crowds/crowd-figure.js';
 import { joinTalks } from '../../motion/people/crowd-talk.js';
@@ -51,12 +51,14 @@ function giveManner(list, { pace, apart }) {
 
 function initCrowdMembers(list, tones, from, to, { space, groundAt, hash, beasts, shift }) {
   const coats = beasts?.coats,
-    apart = createApart();
+    apart = createApart(),
+    deal = createDeal(hash, 31 + shift),
+    dyes = tones.map((_, n) => n);
   for (let i = from; i < to; i++) {
     Object.assign(list[i], GROUND_UNKNOWN);
     // a beast's own coat is its colour; a soldier's is the number of the horse he may ride, and no colour of his clothes
     const own = beasts ? list[i].coat : undefined,
-      t = own ?? tones[apart(list[i].kin, again => (hash(i + shift + again, 5, 31) * tones.length) | 0)],
+      t = own ?? tones[apart(list[i].kin, again => deal(i + again, dyes))],
       k = 0.75 + hash(i + shift, 9, 32) * 0.45;
     const dye = _tint.setHex(t);
     if (coats)

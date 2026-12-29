@@ -33,6 +33,7 @@ export const VIEW_FIELDS = Object.freeze({
   'drift?': 'number',
   'fly?': 'boolean',
   'begins?': 'boolean',
+  'free?': 'object',
 });
 
 /**
@@ -67,6 +68,15 @@ export function checkViews(call, views) {
         throw new TypeError(`${call}: views[${i}] ("${name}"): ${field} is [x, up, z] in metres (it is ${JSON.stringify(view[field])})`);
   });
   return views;
+}
+
+/**
+ * @param {Window} [host=globalThis]
+ * @returns {?string} The view that the page's address names, if it names one.
+ */
+export function viewInAddress(host = globalThis) {
+  const found = host.location?.hash?.match(IN_ADDRESS);
+  return found ? decodeURIComponent(found[1]) : null;
 }
 
 /**
@@ -156,10 +166,7 @@ export function createNamedViews({
     if (view.begins) take();
     return true;
   }
-  function named() {
-    const found = address && host.location?.hash?.match(IN_ADDRESS);
-    return found ? decodeURIComponent(found[1]) : null;
-  }
+  const named = () => (address ? viewInAddress(host) : null);
   const open = () => void (go(named()) || go(0));
   function leave() {
     if (!now) return;

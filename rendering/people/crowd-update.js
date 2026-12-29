@@ -89,6 +89,7 @@ const _cc = new THREE.Color();
  * @param {Function | null} [config.onFootShade=null] Called with each near foot, to lay a contact shadow under it.
  * @param {Function | null} [config.onMemberSeen=null] Called with each person in view who can be named.
  * @param {ReturnType<typeof import('./crowd-heads.js').createCrowdHeads> | null} [config.nearHeads=null] Gives the nearest heads of their own.
+ * @param {ReturnType<typeof import('./near-walkers.js').createNearWalkers> | null} [config.near=null] Is told who walks near the lens, for the picture's smoothing.
  * @param {ReturnType<typeof import('./things-at-hand.js').createThingsAtHand> | null} [config.things=null] Draws what those who are near have in their hands and laps.
  */
 export function createCrowdUpdater({
@@ -139,6 +140,7 @@ export function createCrowdUpdater({
   onMemberSeen = null,
   nearHeads = null,
   things = null,
+  near = null,
 }) {
   const view = crowdView(),
     batchOf = createTierChoice(batches, view);
@@ -364,6 +366,7 @@ export function createCrowdUpdater({
       place.rx += tilt.pitch * lies;
       place.rz = tilt.roll * lies;
     } else place.rz = 0;
+    if (near && inCamera && speed > 0) near.note(member, { x, y, z, scale, distanceSquared });
     if (drawColour) {
       lay(batch.mesh.instanceMatrix.array, batch.count * 16, place);
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);
@@ -406,6 +409,7 @@ export function createCrowdUpdater({
     if (watch) alarms.watch(watch.x, watch.z);
     viewFrame();
     things?.begin();
+    near?.begin();
     minding.begin(view, eye, currentSpace, getVisitorSeen());
     let fits = FITS_A_FRAME;
     hours.begin();

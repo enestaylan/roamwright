@@ -264,7 +264,11 @@ test('what moves by itself is found by the depth the running picture keeps, and 
   const full = taaFragment(),
     fast = taaFragment({ fast: true });
   assert.match(full, /float slid\(float depth\)/);
-  assert.match(full, /mix\(mix\(0\.060, 0\.200[^;]*0\.700, own\)/, 'more of this frame is taken where something moved');
+  assert.match(
+    full,
+    /mix\(max\(mix\(0\.060, 0\.200[^;]*0\.200 \* walked\), 0\.700, own\)/,
+    'more of this frame is taken where something moved',
+  );
   assert.doesNotMatch(fast, /float slid\(|depthKept|uJitLast/);
   assert.match(postShaders().FINAL_FS, /depthKept\(depth\)\);/);
   assert.doesNotMatch(postShaders({ taa: { fast: true } }).FINAL_FS, /depthKept/);

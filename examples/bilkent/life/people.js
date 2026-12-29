@@ -20,7 +20,7 @@ const CLOTHES = [
 ];
 // (the whole page has one season)
 const DRESS = {
-  looks: wardrobeOf({ season: 'warm', city: 'turkish', looks: STUDENT_LOOKS }),
+  looks: wardrobeOf({ season: 'warm', city: 'turkish', most: 34, looks: STUDENT_LOOKS }),
   ...{ characters: STAFF_LOOKS, city: 'turkish', seconds: STUDENT_SECONDS },
 };
 

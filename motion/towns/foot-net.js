@@ -301,14 +301,15 @@ function filedBlocks(blocks) {
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can stand at a place: a line that runs into a wall is drawn in.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through; they stay where they are.
  * @param {number} [o.walls=FROM_WALLS] Metres kept from the edges of a way.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place nobody goes over for a while: `bend` leads a way round it, and `clear` moves out of it too.
  * @returns {{ put: (way: import('./pavement-ways.js').FootWay, x: number, z: number) => void, lay: (way: import('./pavement-ways.js').FootWay, link: object, from: number, to: number, aside: number) => void,
- *   again: (way: import('./pavement-ways.js').FootWay) => void }} `put` leads a way on to a point; `lay` along a link from one share of it to another, `aside` of its half
- *   width to the right of its middle, -1 to 1; `again` begins it anew where it ended; `clear` moves a point `{ x, z }` out of whatever stands there.
+ *   again: (way: import('./pavement-ways.js').FootWay) => void, bend: (way: import('./pavement-ways.js').FootWay, own?: number) => boolean, clear: (at: { x: number, z: number }, spare?: number) => object }} `put` leads a way on to a point; `lay` along a link from one share of it to another, `aside` of its half
+ *   width to the right of its middle, -1 to 1; `again` begins it anew where it ended; `bend` leads one that is laid round what is kept free, false where nothing is open there; `clear` moves a point `{ x, z }` out of whatever stands there.
  */
-export function createFootLayer({ heightAt, isFree = () => true, blocks = [], walls = FROM_WALLS }) {
+export function createFootLayer({ heightAt, isFree = () => true, blocks = [], walls = FROM_WALLS, free = null }) {
   const filed = filedBlocks(blocks);
   // Off whatever stands at a place, `spare` metres nearer to it than ways are laid. Pushed off one thing it may stand in the next, of another cell.
-  function clear(at, spare = 0) {
+  function clearOfBlocks(at, spare = 0) {
     let { x, z } = at;
     for (let here = filed.at(x, z), k = 0; k < here.length; k++) {
       const n = here[k],
@@ -334,7 +335,7 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
   function put(way, x, z) {
     _at.x = x;
     _at.z = z;
-    ({ x, z } = clear(_at)); // round what stands in the way
+    ({ x, z } = clearOfBlocks(_at)); // round what stands in the way
     const last = way.x.length - 1,
       gone = last < 0 ? 0 : Math.hypot(x - way.x[last], z - way.z[last]);
     if (last >= 0 && gone < 0.05) return;
@@ -394,5 +395,22 @@ export function createFootLayer({ heightAt, isFree = () => true, blocks = [], wa
     way.x.length = way.y.length = way.z.length = way.at.length = 0;
     if (begins) put(way, ...begins);
   }
-  return { put, lay, again, clear };
+  const clear = (at, spare) => clearOfBlocks(free ? free.clear(at) : at, spare);
+  function isOpen(x, z) {
+    _at.x = x;
+    _at.z = z;
+    clearOfBlocks(_at);
+    return _at.x === x && _at.z === z && isFree(x, z);
+  }
+  function bend(way, own = 0) {
+    if (!free?.isKept()) return true;
+    const points = way.x.map((x, i) => [x, way.z[i]]);
+    if (!free.meets(points)) return true;
+    const bent = free.round(points, { isOpen, heightAt, own });
+    if (!bent) return false;
+    way.x.length = way.y.length = way.z.length = way.at.length = 0;
+    for (const point of bent) put(way, ...point);
+    return true;
+  }
+  return { put, lay, again, bend, clear };
 }
