@@ -1141,6 +1141,8 @@ const champion = buildBody({ garb: 'armor', helm: 1 }, 2, 0);
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { houseBody } from 'roamwright/geometry/premises/house-body.js';
+
 const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3 }, crown: { kind: 'parapet', high: 0.4 } } },
   plan = houseBody({ points: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [3, 3, 3], colour: 0xd8cfba, look: 'flats' }, { looks, groundAt: (x, z) => z * 0.05 });
 readBuilding(plan); // as `standClosedHouses` builds it
@@ -8060,7 +8062,12 @@ ladder.figuresOf('medium+card1'); // { glow: 0.5, grass: 42 }: the glow is the f
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 
-const building = readBuilding({ name: 'Hut', outline: [[0, 0], [0, 6], [8, 6], [8, 0]], storeys: [{ height: 3 }], windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } });
+const building = readBuilding({
+  name: 'Hut',
+  outline: [[0, 0], [0, 6], [8, 6], [8, 0]],
+  storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6], wide: 1 }] } }],
+  front: { windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } },
+});
 frontGlows(building); // [{ x, z, to, out, channel, strength, reach }, ...]
 ```
 

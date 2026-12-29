@@ -4,6 +4,8 @@
  *
  * ```js
  * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { houseBody } from 'roamwright/geometry/premises/house-body.js';
+ *
  * const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3 }, crown: { kind: 'parapet', high: 0.4 } } },
  *   plan = houseBody({ points: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [3, 3, 3], colour: 0xd8cfba, look: 'flats' }, { looks, groundAt: (x, z) => z * 0.05 });
  * readBuilding(plan); // as `standClosedHouses` builds it

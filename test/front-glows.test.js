@@ -9,7 +9,7 @@ const plan = {
     ...{ name: 'Hut', at: [100, 50], turn: Math.PI / 2, y: 2 },
     outline: [[-4, -3], [-4, 3], [4, 3], [4, -3]], // prettier-ignore
     storeys: [3, 3, 3].map((height, i) => ({ height, rooms: { name: `room ${i}`, ...(i || { doors: [{ at: [0, 3], wide: 2 }] }) } })),
-    style: { windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } },
+    front: { windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } },
   },
   building = readBuilding(plan);
 

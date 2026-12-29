@@ -2,7 +2,15 @@
  * What light falls out of a house's doors and low windows by night onto the ground before them, as `lightStreets` (rendering/towns/street-light-map.js) takes it as `more`.
  *
  * ```js
- * const building = readBuilding({ name: 'Hut', outline: [[0, 0], [0, 6], [8, 6], [8, 0]], storeys: [{ height: 3 }], windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } });
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
+ *
+ * const building = readBuilding({
+ *   name: 'Hut',
+ *   outline: [[0, 0], [0, 6], [8, 6], [8, 0]],
+ *   storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6], wide: 1 }] } }],
+ *   front: { windows: { every: 2, width: 1.2, sill: 0.9, head: 2.2 } },
+ * });
  * frontGlows(building); // [{ x, z, to, out, channel, strength, reach }, ...]
  * ```
  *
