@@ -127,6 +127,11 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;
     kit.glass.uAwake.value = awakeAt(kit.glass.uHour.value);
   }
+  // whether a camera that is set down, with nobody walking, stands in a house: a view of a room
+  function isSetIndoors() {
+    const { x, y, z } = camera.position;
+    return buildings.some(({ building }) => storeyAt(building, [x, y - eye, z]) !== null);
+  }
   function update(seconds, bodies = []) {
     const player = visitor?.player,
       comesIn = visitor?.going?.() === 'walk' || player?.close > 0; // on foot, or in flight at a door or within
@@ -138,7 +143,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     lightBy(world.sky);
     kit.update(seconds, light);
     camera.updateMatrixWorld();
-    lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !out.isIn() });
+    lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !(visitor?.going?.() ? out.isIn() : isSetIndoors()) });
     if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies });
     else {
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
