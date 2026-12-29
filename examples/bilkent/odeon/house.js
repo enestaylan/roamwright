@@ -100,7 +100,7 @@ export function buildStage(mason) {
     back: 3.8,
     inner: 0.5,
     tilt: 0.07,
-    wood: 0xe0c79e,
+    wood: 0xdccdb4,
     rim: 0xc6b28c,
     seams: 0x9c8258,
     laid: 'sheets',
