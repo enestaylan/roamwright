@@ -16,7 +16,10 @@ const stocked = (title, things, usual = {}) => ({
   usual: { ...FURNITURE.shelves.usual, ...usual },
   recipe: { ...FURNITURE.shelves.recipe, goods: { part: spread, on: 'case.boards', ...FITTED, things, mixed: true, told: { detail: 1 } } },
 });
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} Shelves with what is kept on them. */
+/**
+ * Shelves with what is kept on them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const STOCKED = {
   pantry: stocked('Pantry shelves', [VESSELS.jar, VESSELS.jug, VESSELS.bowl, VESSELS.basket, VESSELS.flask], { deep: 0.44 }),
   bottleRack: stocked('Shelves of bottles', [VESSELS.bottle, VESSELS.bottle, VESSELS.flask, VESSELS.jug], { deep: 0.26 }),

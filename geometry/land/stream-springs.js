@@ -1,7 +1,14 @@
 /**
  * Where a stream comes out of the ground and how the earth round it is soaked.
  *
+ * ```js
+ * const fine = Array.from({ length: 60 }, (_, i) => [i * 3, 0]), // it runs along x, from the hill down
+ *   river = { fine, level: Float32Array.from(fine, ([x]) => 30 - x * 0.13), w: 3 };
+ * const [{ rocks, frame }] = planSprings({ rivers: [river], ground: (x, z) => 29.6 - x * 0.13 + Math.abs(z) * 0.1, random: mulberry32(7) });
+ * ```
+ *
  * @level part
+ * @need a spring where a stream comes out of the hill, with wet ground and stones about it
  * @module
  */
 

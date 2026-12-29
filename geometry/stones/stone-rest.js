@@ -2,7 +2,12 @@
  * Lets stones down into the ground they stand on: a stone laid level on a slope, or set down on its underside like a cup, is turned
  * with the ground and sunk in it, so that none shows its underside or stands on an edge. Where it lies across the ground stays as it was.
  *
+ * ```js
+ * const moved = settleStonesUnder(worldGroup, groundAt); // after they are placed, before the first picture
+ * ```
+ *
  * @level part
+ * @need boulders that lie in the slope they stand on, none tilted off the ground
  * @module
  */
 

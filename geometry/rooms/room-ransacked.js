@@ -4,7 +4,13 @@
  * door kicked from its hinges that lies on the boards. For a sacked town, a raid, a flight. It stands apart from the room kit, so that
  * only a room that was searched loads it.
  *
+ * ```js
+ * const { fallenDoor } = createRoomRansacked({ kit: createRoomKit() });
+ * fallenDoor(room, 0, 1);
+ * ```
+ *
  * @level place
+ * @need a poor room that has been searched, its chest thrown open and its door kicked in
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

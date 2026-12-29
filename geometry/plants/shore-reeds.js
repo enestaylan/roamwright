@@ -1,7 +1,12 @@
 /**
  * Beds of reeds in shallow, still water.
  *
+ * ```js
+ * const rows = bankReeds({ box: [-40, 40, 10, 24], ground: heightAt, wet: (x, z, y) => (y < 1.2 ? 0.8 : 0), random: mulberry32(4) });
+ * ```
+ *
  * @level place
+ * @need a bed of reeds along a pond, a river or a quiet shore
  * @module
  */
 

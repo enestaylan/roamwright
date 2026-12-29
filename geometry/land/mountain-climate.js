@@ -1,7 +1,14 @@
 /**
  * How height colours the ground: peat, bare scree, snow and its melting edge.
  *
+ * ```js
+ * const profile = { snow: [235, 238, 242], peat: [62, 50, 36], snowStart: 800, snowFull: 950 },
+ *   rgb = [110, 118, 70]; // the ground's own colour, changed in place
+ * const snowed = mountainGround(rgb, profile, 870, 0, 0.6); // 0 to 1, to keep plants off it
+ * ```
+ *
  * @level part
+ * @need snow on the heights, bare scree under it and peat in the hollows
  * @module
  */
 

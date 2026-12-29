@@ -2,7 +2,13 @@
  * Limbed beasts to begin from: a heavy hunter on four legs that has hands before and a scaled hide, and a climber with three pairs of hands under a hump.
  * A world's own are rows of the same numbers, or these with some of them changed.
  *
+ * ```js
+ * const pale = { ...SIX_HANDED, hip: 1.4 }; // the climber, half as large again
+ * const shape = geometryOf(atOnce(limbedSkins(pale, {}))[0]);
+ * ```
+ *
  * @level whole
+ * @need a four-legged hunter or a six-handed climber to make a monster from
  * @module
  */
 import { SAURIAN_HEAD } from './saurian-builds.js';

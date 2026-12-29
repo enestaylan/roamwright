@@ -2,7 +2,12 @@
  * A saurian, whole: its body sculpted as one skin from its build (saurian-anatomy.js), and what is set in it and on it: eyes, fangs, claws and the
  * blades along its back. Arithmetic only, so a pool's workers can build it; in steps (runtime/frames/in-steps.js), so a page that must do it itself is not held.
  *
+ * ```js
+ * const shape = geometryOf(saurianAtOnce(THEROPOD, { level: FAR })); // NEAR for one that is looked at closely
+ * ```
+ *
  * @level whole
+ * @need a dinosaur or a reptile on two legs, sculpted from numbers
  * @module
  */
 import { lerp, sstep } from '../../math/numbers/scalar.js';
@@ -25,7 +30,7 @@ import { saurianLimbs } from './saurian-flesh.js';
 import { saurianRidge } from './saurian-ridge.js';
 import { saurianWings } from './saurian-wing.js';
 
-/** The details a saurian is made at: a silhouette, one of a host, an actor's far skin and its near one. */
+/** The details a saurian is made at: a silhouette (`DISTANT`), one of a host (`REMOTE`), an actor's far skin and its near one. */
 const DISTANT = 0,
   REMOTE = 1,
   FAR = 2,

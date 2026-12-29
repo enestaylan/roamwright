@@ -25,12 +25,14 @@ const _o = new THREE.Vector3(),
   _e1 = new THREE.Vector3(),
   _e2 = new THREE.Vector3();
 
-// The mass of a cut. scale: how far out from the skull its fullest stands (across, up, fore and aft, as shares of the skull);
-// inHair(x, y, z): how far inside the hairline a direction lies; drop: how far it hangs below the ears; lumps: how deep its
-// lumps are (a share of the skull) and lumpy: how many there are round the head; tucked(direction): where it lies under a fall of long
-// hair and is drawn in to the skull, 0 to 1.
-// Returns at(direction, lift, out, outward): the point of the mass at a direction from the head's middle, raised off it by lift
-// (metres), and the way out there; and full(direction): how much of its fullness the mass has at a direction, 0 to 1.
+/**
+ * The mass of a cut. scale: how far out from the skull its fullest stands (across, up, fore and aft, as shares of the skull);
+ * inHair(x, y, z): how far inside the hairline a direction lies; drop: how far it hangs below the ears; lumps: how deep its
+ * lumps are (a share of the skull) and lumpy: how many there are round the head; tucked(direction): where it lies under a fall of long
+ * hair and is drawn in to the skull, 0 to 1.
+ * Returns at(direction, lift, out, outward): the point of the mass at a direction from the head's middle, raised off it by lift
+ * (metres), and the way out there; and full(direction): how much of its fullness the mass has at a direction, 0 to 1.
+ */
 function massOf({ skull, scale, inHair, drop = 0, lumps = 0, lumpy = 5, tucked = null }) {
   const full = direction =>
       (EDGE + (1 - EDGE) * sstep(-0.01, RISE, inHair(direction.x, direction.y, direction.z))) * (tucked ? 1 - TUCK * tucked(direction) : 1),
