@@ -3,7 +3,13 @@
  * a head under large plates, a whip of a tail in rings, nearly twice the body's length, and sprawling legs with long thin toes.
  * Proportions (a body of 6 to 7 cm, a tail 1.7 times it) are estimated from photographs.
  *
+ * ```js
+ * const near = geometryOf(lizardBody()),
+ *   far = geometryOf(lizardBody({ far: true, colours: { back: 0x4f5a34 } }));
+ * ```
+ *
  * @level part
+ * @need a small lizard on a wall or a stone
  * @module
  */
 

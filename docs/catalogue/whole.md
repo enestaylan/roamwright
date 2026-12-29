@@ -42,6 +42,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `gabledHall` of `geometry/towns/gabled-hall.js`: [its smallest example](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall).
 
+## A cobra, a viper or a slim quick snake that lies along any path
+
+`serpentBody` of `geometry/animals/serpent-body.js`: [its smallest example](geometry-animals.md#a-cobra-a-viper-or-a-slim-quick-snake-that-lies-along-any-path).
+
 ## A cog, a rowing boat, a longboat, a galley or a three-master to begin from
 
 `SHIP_PRESETS` of `geometry/ships/ship-presets.js`: [its smallest example](geometry-ships.md#a-cog-a-rowing-boat-a-longboat-a-galley-or-a-three-master-to-begin-from).
@@ -57,6 +61,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A date palm with its fronds and fruit, near and far
 
 `growPalm` of `geometry/plants/plant-palm.js`: [its smallest example](geometry-plants.md#a-date-palm-with-its-fronds-and-fruit-near-and-far).
+
+## A dinosaur or a reptile on two legs, sculpted from numbers
+
+`saurianAtOnce` of `geometry/animals/saurian-body.js`: [its smallest example](geometry-animals.md#a-dinosaur-or-a-reptile-on-two-legs-sculpted-from-numbers).
 
 ## A dragon of my own from a few numbers
 
@@ -89,6 +97,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A footbridge that hangs over a river
 
 `buildSuspensionBridge` of `geometry/towns/landmark-bridge.js`: [its smallest example](geometry-towns-g-l.md#a-footbridge-that-hangs-over-a-river).
+
+## A four-legged hunter or a six-handed climber to make a monster from
+
+`SIX_HANDED` of `geometry/animals/limbed-builds.js`: [its smallest example](geometry-animals.md#a-four-legged-hunter-or-a-six-handed-climber-to-make-a-monster-from).
 
 ## A giant shape seen for a moment in a storm of dust, with the ground cracking and glowing before it
 
@@ -126,6 +138,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `screenHorse` of `rendering/animals/screen-horse.js`: [its smallest example](rendering-animals.md#a-horse-for-an-advertisement-on-a-screen).
 
+## A horse or a mule that stands still, saddled or in harness, as one shape
+
+`horseGeometry` of `geometry/animals/animal-horse-body.js`: [its smallest example](geometry-animals.md#a-horse-or-a-mule-that-stands-still-saddled-or-in-harness-as-one-shape).
+
 ## A horse that stands, grazes and walks
 
 `rigHorseAtOnce` of `rendering/animals/animal-horse-figure.js`: [its smallest example](rendering-animals.md#a-horse-that-stands-grazes-and-walks).
@@ -153,6 +169,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
 `tellLandHouses` of `geometry/towns/land-houses.js`: [its smallest example](geometry-towns-g-l.md#a-longhouse-a-keep-a-hut-of-reeds-or-a-round-house-under-turf).
+
+## A monster on any number of legs and arms, sculpted from numbers
+
+`limbedSkins` of `geometry/animals/limbed-body.js`: [its smallest example](geometry-animals.md#a-monster-on-any-number-of-legs-and-arms-sculpted-from-numbers).
 
 ## A person who sits in a vehicle, seen through its windows
 
@@ -182,6 +202,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildRoadBridge` of `geometry/towns/landmark-road-bridge.js`: [its smallest example](geometry-towns-g-l.md#a-road-bridge-over-a-harbour-or-a-broad-river-of-today).
 
+## A row of domed brick stores for grain or for the dead
+
+`buildBeehiveStoreRow` of `geometry/towns/beehive-store.js`: [its smallest example](geometry-towns-a-f.md#a-row-of-domed-brick-stores-for-grain-or-for-the-dead).
+
 ## A saddle off its horse, or a bit, to lie about or be held
 
 `looseSaddle` of `geometry/props/hand-props.js`: [its smallest example](geometry-props-g-l.md#a-saddle-off-its-horse-or-a-bit-to-lie-about-or-be-held).
@@ -194,9 +218,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `sweptKind` of `geometry/props/weapon-kinds.js`: [its smallest example](geometry-props-s-z.md#a-scimitar-a-billhook-a-stone-axe-or-a-war-hammer-with-my-own-measures).
 
+## A scorpion, of a hand's length or as large as a dog
+
+`scorpionBody` of `geometry/animals/scorpion.js`: [its smallest example](geometry-animals.md#a-scorpion-of-a-hands-length-or-as-large-as-a-dog).
+
 ## A severed head, a mask or an oracle's head that looks about and blinks
 
 `createBlinkingHead` of `rendering/people/blinking-head.js`: [its smallest example](rendering-people.md#a-severed-head-a-mask-or-an-oracles-head-that-looks-about-and-blinks).
+
+## A shark, a catfish or a shoal's fish, with its fins and its colours
+
+`fishWork` of `geometry/animals/fish-body.js`: [its smallest example](geometry-animals.md#a-shark-a-catfish-or-a-shoals-fish-with-its-fins-and-its-colours).
 
 ## A ship or a boat of my own, built from parts
 
@@ -261,6 +293,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A thing built from a few recipes, in a page that is not to load all of them
 
 `buildFrom` of `geometry/props/barrel-kind.js`: [its smallest example](geometry-props-a-f.md#a-thing-built-from-a-few-recipes-in-a-page-that-is-not-to-load-all-of-them).
+
+## A toad that sits, in colours of my own
+
+`toadAtOnce` of `geometry/animals/toad-body.js`: [its smallest example](geometry-animals.md#a-toad-that-sits-in-colours-of-my-own).
 
 ## A tool or a weapon, as it is or with a part changed
 
@@ -421,6 +457,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Rocks or things strewn over whatever ground a scene is shown on
 
 `thingsOnGround` of `rendering/land/things-on-ground.js`: [its smallest example](rendering-land.md#rocks-or-things-strewn-over-whatever-ground-a-scene-is-shown-on).
+
+## Seals or walruses lying on a beach
+
+`sealAtOnce` of `geometry/animals/seal-body.js`: [its smallest example](geometry-animals.md#seals-or-walruses-lying-on-a-beach).
 
 ## Several things as one: an armful, a load on a back, a laid table, a hoard
 

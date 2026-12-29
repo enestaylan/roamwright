@@ -46,6 +46,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `paint` of `geometry/builder/stuff.js`: [its smallest example](geometry-builder.md#a-color-for-a-part-or-a-stuff-with-its-wear).
 
+## A creature of my own in scales, plates or wet skin, built part by part
+
+`HideBuilder` of `geometry/animals/hide-builder.js`: [its smallest example](geometry-animals.md#a-creature-of-my-own-in-scales-plates-or-wet-skin-built-part-by-part).
+
 ## A cut stone whose every face catches the light on its own
 
 `flatNormals` of `geometry/meshes/part-ops.js`: [its smallest example](geometry-meshes.md#a-cut-stone-whose-every-face-catches-the-light-on-its-own).
@@ -281,6 +285,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Brown water where a river runs into the sea
 
 `setSeaPlume` of `rendering/water/sea-plume.js`: [its smallest example](rendering-water.md#brown-water-where-a-river-runs-into-the-sea).
+
+## Cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
+
+`wearCoat` of `geometry/animals/coat-breeds.js`: [its smallest example](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced).
 
 ## Chance that falls the same way on every visit
 
@@ -629,6 +637,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To move thousands of copies every frame without a matrix object for each
 
 `placeBankedAt` of `geometry/builder/placement.js`: [its smallest example](geometry-builder.md#to-move-thousands-of-copies-every-frame-without-a-matrix-object-for-each).
+
+## To say which part of a creature is scales, horn, wet skin or an eye
+
+`folded` of `geometry/animals/hide-tags.js`: [its smallest example](geometry-animals.md#to-say-which-part-of-a-creature-is-scales-horn-wet-skin-or-an-eye).
 
 ## Trees blown down, with the boughs of those that stand
 

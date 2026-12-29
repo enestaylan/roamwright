@@ -3,7 +3,12 @@
  * and roadside lean-to shelters; and fanned cobbled gate aprons with kerbstones, approach verge lamps, horse troughs,
  * waiting-traffic props, and outskirt shacks. Worker-safe.
  *
+ * ```js
+ * buildGateApron({ gate: { x: 0, z: 0, nx: 0, nz: -1, approachLamps: [8, 16] }, ground: groundAt, stone: into, lamp: (x, z) => into.box(x, 1, z, 0.2, 2, 0.2, [0.1, 0.1, 0.1]) });
+ * ```
+ *
  * @level part
+ * @need a cobbled place before a town's gate, or a raised road up to it
  * @module
  */
 
