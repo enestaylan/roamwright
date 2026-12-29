@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createFootRoutes, footNet } from '../motion/towns/foot-net.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
-import { onBench, onRoundSteps, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
+import { onBench, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
   square = own =>
@@ -203,4 +203,19 @@ test('on the round steps of a bowl one looks to its middle, a step higher in eve
     assert.ok(z > 6.9 && Math.abs(far - (y > 1.4 ? 5.9 : 4.3)) < 0.02);
     assert.ok((Math.sin(yaw) * dx + Math.cos(yaw) * dz) / far > 0.99);
   }
+});
+
+test('one of some friends takes a picture of the others, who look at the telephone with the sight behind them', () => {
+  const { spots, rest } = pictureOf({ x: 2, z: 3, yaw: 0.6, count: 4 }),
+    [taker, ...others] = spots;
+  assert.equal(rest, 'look');
+  assert.deepEqual(taker, { x: 2, z: 3, yaw: 0.6, at: { picture: 1 } });
+  assert.equal(others.length, 3);
+  for (const { x, z, yaw } of others) {
+    const [dx, dz] = [x - taker.x, z - taker.z],
+      far = Math.hypot(dx, dz);
+    assert.ok(far > 2 && far < 3 && (Math.sin(0.6) * dx + Math.cos(0.6) * dz) / far > 0.9, 'before who takes it');
+    assert.ok((Math.sin(yaw) * -dx + Math.cos(yaw) * -dz) / far > 0.95, 'their faces to it');
+  }
+  assert.ok(others.every((one, i) => others.every((other, k) => k <= i || Math.hypot(one.x - other.x, one.z - other.z) > 0.5)));
 });

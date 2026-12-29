@@ -16,7 +16,7 @@ import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js
 import { joinWays, waysApart } from 'roamwright/motion/towns/foot-net.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
-import { onBench, onFlight, onRoundSteps, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { plans } from '../buildings.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
@@ -104,6 +104,14 @@ const PARTS = [
   },
 ]; // prettier-ignore
 
+/** Where friends take pictures of one another: who holds the telephone, `x,z`, and what is behind the others, `x,z`. */
+const PICTURES = [
+  '-45.7,26.3 -30.3,28.3', // the statue, over the square
+  '-24.4,42.6 -30.3,28.3', // and across the pool
+  '53.3,-96.9 46.9,-103.3', // the library
+  '-28.5,140.5 -38,135', // the fountain of the faculties of science
+];
+
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
@@ -173,6 +181,10 @@ const flightStays = (within, flights) =>
     if (!isBroad || !isIn(within, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2)) return [];
     return onFlight({ ...flight, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [3, 14], busy: 2 });
   });
+const pictureStays = within =>
+  PICTURES.map(readMapLine)
+    .filter(([from]) => isIn(within, ...from))
+    .map(([[x, z], [toX, toZ]]) => pictureOf({ x, z, yaw: Math.atan2(toX - x, toZ - z), busy: 8 }));
 const ringStays = rings =>
   readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
 
@@ -291,6 +303,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ...benchStays(within, groundAt),
         ...flightStays(within, flights),
         ...ringStays(rings),
+        ...pictureStays(within),
         ...lawnStays(lawns, standing, groundAt),
         ...(isSquare
           ? [

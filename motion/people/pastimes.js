@@ -59,6 +59,7 @@ export const PASTIMES = Object.freeze([
   'teach',
   'board',
   'paint',
+  'picture',
   'listen',
   'doze',
   'chat',

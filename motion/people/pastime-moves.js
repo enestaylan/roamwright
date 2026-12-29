@@ -165,6 +165,13 @@ export const DOING = {
     right.fore.rotation.x += 0.05 * Math.sin(t * 9 + own * 20) - 0.06 * Math.sin(line * 3.1);
     right.hand.rotation.x += 0.1 * Math.sin(t * 12 + own * 30);
   },
+  picture({ head, right }, _way, { t, own }) {
+    // held still for a while, then down to see how it came out
+    const now = t + own * 97,
+      sees = sstep(0.6, 0.85, Math.sin(now * 0.4));
+    right.upper.rotation.x += 0.35 * sees + 0.012 * Math.sin(now * 1.7);
+    head.rotation.x += 0.3 * sees;
+  },
   paint({ right }, _way, { t, own }) {
     // strokes over the canvas, and a pause now and then with the hand down to look at it
     const now = t + own * 97,
