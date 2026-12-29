@@ -91,7 +91,7 @@ export function solidsOfHouse(spec, { sunk = 6, styles } = {}) {
     over = [];
     ends = y + tier.top;
     if (!tier.joined)
-      roofTier({ ...workOf(tier), stands, endsAt: height => (ends = height) }, tier, { spec, isLast: i === tiers.length - 1 });
+      roofTier({ ...workOf(tier), stands, endsAt: height => (ends = height) }, tier, { house: spec, isLast: i === tiers.length - 1 });
     return { points: tier.outline, y0: y + tier.foot - (tier.foot ? 0 : sunk), y1: ends, over };
   });
 }
@@ -102,7 +102,9 @@ const REACH = { over: 14, wide: 1.8 }; // metres a roof may stand over its walls
  * A house for `addHouses` that is worked out only when somebody first comes near it: a town has thousands, and a visit sees the roofs of a few.
  *
  * @param {import('./city-building.js').HouseSpec} spec The house, as `buildHouse` takes it.
- * @param {object} [options] As {@link solidsOfHouse} takes them.
+ * @param {object} [options]
+ * @param {number} [options.sunk=6] Metres its walls go on under its foot, for a street that falls along them.
+ * @param {Object<string, import('./city-styles.js').CityStyle>} [options.styles] The ways of building to choose from, if not the engine's.
  * @returns {{ bounds: { x: number, y: number, z: number, r: number }, parts: () => object[] }} A ball round it, and what gives its parts.
  */
 export function standingHouse(spec, { sunk = 6, styles } = {}) {

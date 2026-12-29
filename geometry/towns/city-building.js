@@ -172,7 +172,7 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
       if (foot === 0 && wall.role !== 'party') buildGroundFloor(own, wall, divideFront(own, wall).floors[0]);
       buildFront(own, wall);
     });
-    if (!given.joined) roofTier(own, given, { spec, isLast: tier === tiers.length - 1 });
+    if (!given.joined) roofTier(own, given, { house: spec, isLast: tier === tiers.length - 1 });
   });
   return { walls: work.walls.parts(), glass: work.glass.parts(), style: name };
 }
@@ -181,11 +181,12 @@ export function buildHouse(spec, { level = LEVEL.near, styles = CITY_STYLES } = 
  * Roofs one part of a house.
  *
  * @param {import('./city-window.js').HouseWork & { age: number }} work The part's own work.
- * @param {object} tier The part.
- * @param {{ spec: HouseSpec, isLast: boolean }} of The house, and whether no part stands on this one.
+ * @param {object} tier The part, one of the `tiers` that {@link houseWork} gives.
+ * @param {{ house: HouseSpec, isLast: boolean }} of The house, and whether no part stands on this one.
  */
-export function roofTier(work, { outline, roles, top, bare }, { spec, isLast }) {
-  buildRoof(work, { outline, roles, y: spec.y ?? 0, top, highest: spec.tiers ? !bare : isLast });
+export function roofTier(work, tier, { house, isLast }) {
+  const { outline, roles, top } = tier;
+  buildRoof(work, { outline, roles, y: house.y ?? 0, top, highest: house.tiers ? !tier.bare : isLast });
 }
 
 /**
