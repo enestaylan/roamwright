@@ -77,11 +77,13 @@ const LOOK = {
   carried: [0.1, 0.06, 0.046], // how far past its edge the light is carried in each colour: evenly, for how round a form is can only be read triangle by triangle, and shows as patches
   from: -0.45, // how far past its edge any light is seen at all (carried, and in the down): there too it is asked whether something stands in the way (lit-from.js)
   fold: [0.2, 0.75], // how shut a place is where the light in it begins to take the skin's own colour, and has it whole: an open cheek keeps the light's
+  open: 0.8, // how open an even cheek and brow lie, which no skin is darker for: what is less open is a fold
   under: 0.32, // how much of the light from all about comes from over the head
   wet: 0.3, // how much of what is about them the wet edges of the lids mirror, between the lashes and the ball
   film: { sharper: 0.62, share: 0.09, bounce: 0.55 }, // the second, sharper shine of the film, how much of it there is, and how much a face throws back at all beside a plain surface
   catch: { spot: 260, share: 1.25, least: 0.07 }, // the light an eye catches from about it: how small the spot is, how much of what falls on the face it throws back, and in the dark
-  bounded: [0.4, 0.27], // the brightness from which skin close to a strong lamp is held back, and how much more it can take on
+  bounded: [0.4, 0.27], // the brightness from which skin close to a strong lamp is held back by night, and how much more it can take on
+  sunlit: 1, // and that from which it is by day: the sun lies on a fair skin as on all else
 };
 const vec = v => `vec3(${v.map(literal).join(', ')})`;
 
@@ -134,7 +136,7 @@ const COLOUR = `/* glsl */
         float lines = pow(fract(vFlesh + 0.0005), 1.4);
         float code = floor(vFace.z / 256.0), marks = mod(code, 16.0);
         gOil = floor(code / 16.0) / 7.0;
-        gOpen = clamp((vFace.z - 256.0 * code) / 255.0, 0.0, 1.0);
+        gOpen = clamp((vFace.z - 256.0 * code) / ${literal(255 * LOOK.open)}, 0.0, 1.0);
         vec2 at = vFace.xy, ax = dFdx(at), ay = dFdy(at);
         if (gKind < 0.5) {
           // a hand's places are told finer, and lie in a chart of their own beside the face's
@@ -371,9 +373,9 @@ const CLOSED = `/* glsl */
           float spot = pow(max(dot(normal, normalize(eye + normalize(vec3(-0.26, 0.42, 0.87)))), 0.0), ${literal(LOOK.catch.spot)});
           reflectedLight.directSpecular += spot * (${literal(LOOK.catch.least)} + ${literal(LOOK.catch.share)} * dot(come, vec3(0.3333)));
         }
-        float top = max(lit.r, max(lit.g, lit.b)), over = top - ${literal(LOOK.bounded[0])};
+        float top = max(lit.r, max(lit.g, lit.b)), from = mix(${literal(LOOK.sunlit)}, ${literal(LOOK.bounded[0])}, uNight), over = top - from;
         if (over > 0.0) {
-          float held = (${literal(LOOK.bounded[0])} + ${literal(LOOK.bounded[1])} * (1.0 - exp(-over / ${literal(LOOK.bounded[1])}))) / top;
+          float held = (from + ${literal(LOOK.bounded[1])} * (1.0 - exp(-over / ${literal(LOOK.bounded[1])}))) / top;
           reflectedLight.directDiffuse *= held;
           reflectedLight.indirectDiffuse *= held;
         } }`;
