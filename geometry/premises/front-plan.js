@@ -18,7 +18,8 @@
 /**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
- * @property {number[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside.
+ * @property {(number | number[])[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside; or `[middle, width, sill, head]` for one
+ *   that is otherwise than the rest, as far as it is told.
  * @property {number} [width=1.2] Of one window.
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
@@ -101,9 +102,9 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       foot = levels[storey] + sill,
       top = levels[Math.min(levels.length - 2, storey + span - 1)] + head;
     if (room < Math.min(width, 0.5)) continue;
-    const add = (u0, u1) => {
-      if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
-      holes.push({ ...windows, kind: 'window', u0, u1, v0: foot, v1: top, storey });
+    const add = (u0, u1, v0 = foot, v1 = top) => {
+      if (u1 - u0 < 0.25 || taken(u0, u1, v0, v1) || !isOpen((u0 + u1) / 2, storey)) return;
+      holes.push({ ...windows, kind: 'window', u0, u1, v0, v1, storey });
     };
     if (band) {
       const count = Math.max(1, Math.round(room / every));
@@ -117,11 +118,13 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
       add((length - Math.min(room, width)) / 2, (length + Math.min(room, width)) / 2);
       continue;
     }
-    for (const middle of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every))
+    for (const each of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every)) {
+      const [middle, broad = width, low = sill, high = head] = [each].flat();
       for (let k = 0; k < group; k++) {
-        const u0 = middle - wide / 2 + k * (width + gap);
-        add(u0, u0 + width);
+        const u0 = middle - (group * broad + (group - 1) * gap) / 2 + k * (broad + gap);
+        add(u0, u0 + broad, foot + low - sill, top + high - head);
       }
+    }
   }
   // a storey skipped by the windows of the one below has none of its own
   return holes

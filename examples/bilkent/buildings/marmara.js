@@ -16,6 +16,8 @@ const TRAVERTINE = 0xcdb793,
 /** The glass door from the lower hall to the terrace, in the plan's frame. */
 export const TERRACE_DOOR = [21.7, -13.9];
 
+const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
+
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
 // black and red chairs by turns at long tables, the dark bench along the side of the counters
@@ -512,6 +514,19 @@ export default {
     crown: { kind: 'none' },
   },
   fronts: [
+    // slots as they are strewn over the west wall: upright ones under the eave, by ones, twos and threes, and panes as tall as doors between narrower ones below
+    { near: [-0.4, -24], storeys: [2], windows: { at: [9.4, 10.5, 11.6, 14, 16.9, 18, 21, 23.2, 24.4, 25.6, 28.2, 31.3, 32.4, 36.2, 37.3, 39.1, 40.9, 42], ...SLOT } }, // prettier-ignore
+    {
+      near: [-0.4, -24],
+      storeys: [1],
+      windows: {
+        ...{ at: [[10, 0.5], 12, [14.4, 0.5], 16.4, [18.6, 0.5], 20.5, [23, 0.5], 25, [27.4, 0.5], [29, 1.9], [31, 0.5], [32.2, 1.15]], group: 1 }, // prettier-ignore
+        ...{ width: 1.5, sill: 0.03, head: 3.2, panes: [2, 2] },
+      },
+    },
+    { near: [6.7, 9], storeys: [2], windows: { at: [1.3, [3.6, 0.45, 0.2, 3.25], 9.4, 10.6], ...SLOT } },
+    { near: [6.7, 9], storeys: [1], windows: { at: [[2.3, 0.6, 0.4, 2.7]], group: 1 } },
+    { near: [16.5, 14], windows: null }, // the south end is bare
     { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
@@ -523,10 +538,17 @@ export default {
   // pale sheet in one low fold, its eave far out over the walk in the west; its openings are over the lights of the upper room
   roof: {
     ...{ kind: 'folded', ridge: [[10.4, -61], [10.4, 15]], slope: 0.055, thick: 0.34 }, // prettier-ignore
-    eave: [0.9, 1.5, 1.5, 1.5, 1.4, 0.9, 1.2], // from the north end round by the west
+    eave: [0.9, 1.5, 1.5, 2.1, 1.4, 0.9, 1.2], // from the north end round by the west; its corner stands far out over the main door
     wall: { surface: 'stone', colour: TRAVERTINE },
     openings: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide + 0.6, LIGHTS.long + 0.6]),
-    dormers: [[7.4, -52.4], [7, -41.7], [7.2, -6.7], [16.4, 8]].map(at => ({ at, wide: 4.2, deep: 1.9, high: 1.05, turn: 0.12 })), // prettier-ignore
+    dormers: [[7.8, -44.9], [7.2, -35.1], [7.3, -2.8], [15.8, 11]].map(at => ({ at, wide: 4.2, deep: 1.9, high: 1.05, turn: 0.12 })), // prettier-ignore
+    // two by two over the kitchen's shafts, and the stack of the stoves
+    boxes: [
+      ...[-36.5, -33.6, -26.6, -10.8, -8, -3.7, -0.8].flatMap(z =>
+        [13.8, 15.4].map(x => ({ at: [x, z], wide: 1.25, deep: 0.75, high: 0.36 })),
+      ),
+      { at: [9.6, -16.4], wide: 2.2, deep: 1.5, high: 1.7 },
+    ],
   },
 };
 
@@ -549,6 +571,7 @@ const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12,
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]], // prettier-ignore
   PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [26.9, z, Math.PI / 4 + 0.05 * Math.sin(i * 7)]),
+  DARK = { surface: 'metal', colour: 0x474c50 },
   flatRoof = (from, to) => ({
     ...{ outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 }, // prettier-ignore
     piers: {
@@ -590,6 +613,8 @@ export const around = {
   decks: [{ outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
   porches: [
     flatRoof(-14, 0.6),
+    // the column under the corner of the eave
+    { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 7.74, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
     flatRoof(-39.6, -24.8),
     { ...flatRoof(-56.6, -44.6), y: -3.6, under: 3.1 },
     // what carries the terrace
