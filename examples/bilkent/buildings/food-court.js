@@ -435,7 +435,7 @@ const foodCourt = {
               },
               {
                 cut: 'z',
-                at: [22.4, 38.9],
+                at: [22.4, 39],
                 parts: [
                   {
                     name: 'plants',
@@ -806,7 +806,7 @@ const aroundFoodCourt = {
   things: [
     {
       thing: 'roofUnit',
-      y: 5,
+      y: 5.02, // over the plane of the roof's edge, past which its duct goes
       wide: 3.6,
       fans: 2,
       duct: 2,

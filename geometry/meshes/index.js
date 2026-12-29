@@ -2,6 +2,7 @@
 
 export { attributeOver, attributeStore, keepArrays, paddedColour, releaseRetainedArrays, retainUploadedArrays } from './geometry-view.js';
 export { quadIndices, quadParts } from './quad-parts.js';
+export { ONE_PLANE, createPlaneFinder } from './one-plane.js';
 export { tilePoints, tileTriangles, tileTrianglesWork } from './triangle-tiles.js';
 export { clusterTriangleMesh } from './vertex-cluster.js';
 export { writeSmoothNormals } from './smooth-normals.js';

@@ -44,7 +44,7 @@ const WAITING = [
 ];
 // Where the corridor widens between two blocks: two machines with drinks and a high table to stand at.
 const NICHE = [
-    { thing: 'drinksCabinet', places: [[20.4, -2.2, QUARTER], [20.4, -2.95, QUARTER]] }, // prettier-ignore
+    { thing: 'drinksCabinet', wide: 0.74, places: [[20.4, -2.2, QUARTER], [20.4, -2.95, QUARTER]] }, // prettier-ignore
     { thing: 'highTable', wide: 0.7, places: [[24, -2.9]] },
     { thing: 'sortingBins', places: [[27, -2.2, Math.PI]] },
   ],

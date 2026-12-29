@@ -439,7 +439,12 @@ export const throwingWheel = definePart(
         steel = metalBench(builder, own, bright);
       for (const a of [-1, 1])
         for (const b of [-1, 1])
-          plate([a * (wide / 2 - 0.05), 0, b * (deep / 2 - 0.05)], [a * (wide / 2 - 0.05), shelf, b * (deep / 2 - 0.05)], 0.035, 0.035);
+          plate(
+            [a * (wide / 2 - 0.05), 0, b * (deep / 2 - 0.05)],
+            [a * (wide / 2 - 0.05), shelf - 0.01, b * (deep / 2 - 0.05)],
+            0.035,
+            0.035,
+          );
       casing([-wide * 0.36, 0.12, -deep * 0.42], [wide * 0.36, shelf - 0.02, deep * 0.12], ease);
       steel.tube(
         [
