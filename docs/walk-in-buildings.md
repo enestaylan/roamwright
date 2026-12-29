@@ -85,15 +85,18 @@ const people = {
 };
 ```
 
-| Word      | What it is                                                                                                                                | If left out           |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `storey`  | the storey, 0 the ground floor                                                                                                            | 0                     |
-| `room`    | the room's name in the plan                                                                                                               | needed but for `pass` |
-| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass` | needed                |
-| `share`   | the share of the seats that is taken; or `many`, how many people                                                                          | 0.5                   |
-| `minutes` | how long one stays, `[from, to]`                                                                                                          | that of `does`        |
-| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                        | always                |
-| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
+| Word      | What it is                                                                                                                                                     | If left out                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `storey`  | the storey, 0 the ground floor                                                                                                                                 | 0                                        |
+| `room`    | the room's name in the plan                                                                                                                                    | needed but f`pass` or `queue`            |
+| `does`    | a word of `INDOORS` (`lecture`, `exam`, `study`, `work`, `meet`, `eat`, `wait`), weights of your own (`{ read: 3, phone: 1 }`), or `pass`                      | needed                                   |
+| `share`   | the share of the seats that is taken; or `many`, how many people                                                                                               | 0.5                                      |
+| `minutes` | how long one stays, `[from, to]`                                                                                                                               | that of `does`                           |
+| `hours`   | how full it is by the hour, `[[hour, share], ...]`                                                                                                             | always                                   |
+| `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                                       | on any                                   |
+| `along`   | the lines one walks along in the room, `[[[x, z], ...], ...]`: for a room of a shape, or with a stove or a counter in it, that the plain ones would go through | down its middle, or before its furniture |
+
+A row that does `queue` has people wait before a counter: `{ room: 'cafe', does: 'queue', line: [[2, 4], [6, 4]], serves: 25, many: 4 }`, the `line` from the counter back and `serves` the seconds each is at it.
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
@@ -196,7 +199,8 @@ A tent of unequal slopes, one that ends in a step, a hall whose ceiling is the u
 ```js
 import { roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
 
-const eaves = [[-5, -5], [-5, 5], [5, 5], [5, -5]]; // prettier-ignore
+const eaves = [[-5, -5], [-5, 5], [5, 5], [5, -5]], // prettier-ignore
+  opening = roundOpening({ far: 1.4 });
 export const plan = {
   name: 'Pavilion',
   outline: [[-4, -4], [-4, 4], [4, 4], [4, -4]], // prettier-ignore
@@ -220,13 +224,13 @@ export const plan = {
   ],
   roof: {
     ...{ kind: 'sloped', surface: 'pantiles', colour: 0xb4694a, thick: 0.3 },
-    slopes: roundSlopes({ top: 5, low: 3, eaves, open: 1.4 }),
-    lantern: { outline: roundOpening({ eaves, open: 1.4 }), foot: 5 },
+    slopes: roundSlopes({ top: 5.5, low: 3, eaves, opening }),
+    lantern: { outline: opening, foot: 4.8, curb: 0.4 },
   },
 };
 ```
 
-- **`slopes`** are flat, convex pieces `[[x, y, z], ...]`, counter-clockwise from above, metres over the ground floor. `roundSlopes` makes them from the eaves round one point: a corner farther out has the flatter slopes, two corners in one direction from the middle are a step, whose wall is built. The storey is told as high as the walls would go without a roof: walls, piers, panes and columns end at its underside.
+- **`slopes`** are flat, convex pieces `[[x, y, z], ...]`, counter-clockwise from above, metres over the ground floor. `roundSlopes` makes them from the eaves round one point, but for an `opening` round it: a corner farther out has the flatter slopes, two corners in one direction from the middle are a step, whose wall is built. The storey is told as high as the walls would go without a roof: walls, piers, panes and columns end at its underside.
 - **`thick`**, **`edge`** `{ high, surface, colour }` (the board along every free edge), **`gutter`** `{ wide, deep, colour }` along level ones, **`caps`** `{ wide, high, colour }` over hips; `null` leaves the last two out. **`under`** `{ surface, colour }` is what one sees under the eaves, or `under: { boards }`: eaves that reach far out are a veranda, and its piers are things or `colonnades` of `around`.
 - **`lantern`** `{ outline, foot, curb, rise, colour, glass }` glazes the opening its slopes leave: the day falls through it, one sees in from above.
 - **`ceiling.follows: 'roof'`** makes the underside of the roof the room's ceiling, level at `high` where the roof is higher.

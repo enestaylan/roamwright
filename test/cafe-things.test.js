@@ -1,0 +1,74 @@
+/** The things of a coffee house: each stands on its joint, within the room it says it takes, looks outward, and is plainer from afar. */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GeometryBuilder } from '../index.js';
+import { C } from '../geometry/builder/primitives.js';
+import { CAFE } from '../geometry/props/cafe-kinds.js';
+import { softBox } from '../geometry/props/soft-box.js';
+import { buildThing } from '../geometry/props/thing-kinds.js';
+
+const built = (name, words = {}) => {
+  const into = new GeometryBuilder(),
+    joints = buildThing(into, name, words),
+    geometry = into.build();
+  return {
+    joints,
+    position: geometry.getAttribute('position').array,
+    normal: geometry.getAttribute('normal').array,
+    index: geometry.index?.array,
+  };
+};
+
+// The share of its triangles whose corners look the way the triangle does.
+function outward({ position, normal, index }) {
+  const many = index?.length ?? position.length / 3,
+    at = (list, i) => [0, 1, 2].map(axis => list[(index ? index[i] : i) * 3 + axis]);
+  let [good, all] = [0, 0];
+  for (let i = 0; i < many; i += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => at(position, i + k)),
+      [u, v] = [b, c].map(to => to.map((value, axis) => value - a[axis])),
+      cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+      size = Math.hypot(...cross);
+    if (size < 1e-9) continue;
+    const looks = [0, 1, 2].reduce((sum, k) => sum + at(normal, i + k).reduce((dot, value, axis) => dot + value * cross[axis], 0), 0);
+    all += size;
+    if (looks > 0) good += size;
+  }
+  return good / all;
+}
+
+test('each is whole near and far, looks outward and keeps within its room', () => {
+  for (const [name, { takesRoom, usual = {} }] of Object.entries(CAFE)) {
+    const near = built(name, { detail: 0 }),
+      far = built(name, { detail: 2 }),
+      { position } = near;
+    assert.ok(position.length && position.every(Number.isFinite), name);
+    assert.ok(far.position.length <= near.position.length, `${name} is no plainer from afar`);
+    assert.ok(outward(near) > 0.97, `${name}: ${outward(near).toFixed(3)} of it looks outward`);
+    if (!takesRoom) continue;
+    const room = takesRoom(usual),
+      span = axis => Math.max(...position.filter((_, i) => i % 3 === axis)) - Math.min(...position.filter((_, i) => i % 3 === axis));
+    assert.ok(span(0) < room.wide + 0.16 && span(2) < room.deep + 0.16 && span(1) < room.high + 0.05, `${name}: ${[0, 1, 2].map(span)} in ${JSON.stringify(room)}`); // prettier-ignore
+  }
+});
+
+test('a sofa has a seat for each, a stove a fire while it is lit', () => {
+  assert.equal(built('sofa', { seats: 3 }).joints.sofa.seats.length, 3);
+  assert.ok(built('hoodedStove').joints.stove.flame);
+  assert.equal(built('hoodedStove', { lit: false }).joints.stove.flame, undefined);
+});
+
+test('a menu board says what it is told', () => {
+  const says = [['ESPRESSO', ['Flat white', '165'], ['Türk kahvesi', '110']]];
+  assert.ok(built('menuBoard', { panels: 1, says }).position.length > built('menuBoard', { panels: 1, says: [[]] }).position.length + 300);
+});
+
+test('a soft body has no sharp edge', () => {
+  const into = new GeometryBuilder();
+  softBox(into, [0, 0, 0], [0.7, 0.2, 0.6], { crown: 0.03 }, C(0x808080));
+  const { array } = into.build().getAttribute('position'),
+    top = Math.max(...array.filter((_, i) => i % 3 === 1));
+  assert.ok(Math.abs(top - 0.23) < 1e-6);
+  const corner = array.some((_, i) => i % 3 === 0 && Math.abs(array[i]) > 0.34 && Math.abs(array[i + 2]) > 0.29);
+  assert.ok(!corner, 'its corners are round');
+});

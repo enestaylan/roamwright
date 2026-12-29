@@ -155,7 +155,7 @@ export function layBeams(faces, beams, at) {
       });
     use(faces, stuff);
     for (let i = 0; i < (closed ? count : count - 1); i++) {
-      const [[r0, l0], [r1, l1]] = [edges[i], edges[(i + 1) % count]],
+      const [[rightStart, leftStart], [rightEnd, leftEnd]] = [edges[i], edges[(i + 1) % count]],
         [wx, wz] = ways[i],
         size = Math.hypot(points[(i + 1) % count][0] - points[i][0], points[(i + 1) % count][1] - points[i][1]),
         low = ([x, y, z]) => [x, y - deep, z],
@@ -164,9 +164,9 @@ export function layBeams(faces, beams, at) {
           const first = faces.claim();
           corners.forEach((corner, n) => faces.corner(first + n, corner, normal, along[n], [0, 1]));
         };
-      quad([low(r1), low(r0), low(l1), low(l0)], [0, -1, 0], [[size, 0], [0, 0], [size, wide], [0, wide]]); // prettier-ignore
-      quad([low(r0), low(r1), top(r0), top(r1)], [-wz, 0, wx], [[0, 0], [size, 0], [0, deep], [size, deep]]); // prettier-ignore
-      quad([low(l1), low(l0), top(l1), top(l0)], [wz, 0, -wx], [[size, 0], [0, 0], [size, deep], [0, deep]]); // prettier-ignore
+      quad([low(rightEnd), low(rightStart), low(leftEnd), low(leftStart)], [0, -1, 0], [[size, 0], [0, 0], [size, wide], [0, wide]]); // prettier-ignore
+      quad([low(rightStart), low(rightEnd), top(rightStart), top(rightEnd)], [-wz, 0, wx], [[0, 0], [size, 0], [0, deep], [size, deep]]); // prettier-ignore
+      quad([low(leftEnd), low(leftStart), top(leftEnd), top(leftStart)], [wz, 0, -wx], [[size, 0], [0, 0], [size, deep], [0, deep]]); // prettier-ignore
     }
     if (closed) continue;
     for (const [[right, left], [wx, wz], isEnd] of [

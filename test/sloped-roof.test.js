@@ -11,19 +11,21 @@ import { createRoomSight } from '../geometry/premises/room-sight.js';
 import { roofHeight, roundOpening, roundSlopes } from '../geometry/premises/sloped-roof.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
-const EAVES = [[-5, -5], [-5, 5], [5, 5], [5, -5]], // prettier-ignore
+const OPENING = [[-1, -1], [-1, 1], [1, 1], [1, -1]], // prettier-ignore
+  EAVES = [[-5, -5], [-5, 5], [5, 5], [5, -5]], // prettier-ignore
   planOf = (roof = {}, ceiling = { follows: 'roof', high: 4.4 }) => ({
     name: 'Pavilion',
     outline: [[-4, -4], [-4, 4], [4, 4], [4, -4]],
     storeys: [{ height: 5.2, rooms: { name: 'hall', doors: [{ at: [0, 4] }], ceiling } }],
-    roof: { kind: 'sloped', slopes: roundSlopes({ top: 5, low: 3, eaves: EAVES, open: 1.4 }), surface: 'pantiles', colour: 0xb4694a, ...roof },
+    roof: { kind: 'sloped', slopes: roundSlopes({ top: 5.5, low: 3, eaves: EAVES, opening: OPENING }), surface: 'pantiles', colour: 0xb4694a, ...roof },
   }), // prettier-ignore
-  LANTERN = { outline: roundOpening({ eaves: EAVES, open: 1.4 }), foot: 5 },
+  LANTERN = { outline: OPENING, foot: 5 },
   cornersOf = faces => Array.from({ length: faces.faces * 4 }, (_, i) => [...faces.position.slice(i * 3, i * 3 + 3)]);
 
 test('its slopes rise from the eaves to the opening, flatter where they reach farther', () => {
   const { roof } = readBuilding(planOf());
-  assert.equal(roof.slopes.length, 4);
+  assert.ok(roof.slopes.every(({ plane }) => Math.abs(Math.hypot(plane.a, plane.b) - 0.5) < 1e-6));
+  assert.equal(roundOpening({ far: 2 }).length, 8);
   assert.ok(Math.abs(roofHeight(roof, 0, 4.99) - 3) < 0.01);
   assert.ok(roofHeight(roof, 0, 2) > 4.4);
   assert.equal(roofHeight(roof, 0, 0.5), null, 'the opening');
@@ -57,7 +59,7 @@ test('a ceiling follows it only where it is right over the room', () => {
   const { rooms } = readBuilding(planOf()),
     [{ lid }] = rooms;
   assert.equal(lid.at(0, 1.2), 4.4, 'level where the roof is higher');
-  assert.ok(Math.abs(lid.at(0, 4) - (3 + (2 / (5 - 1.4 * Math.SQRT1_2)) * 1 - 0.3)) < 0.02);
+  assert.ok(Math.abs(lid.at(0, 4) - (3.5 - 0.3)) < 0.02);
 });
 
 test('boards cover a ceiling but for their joints and what they leave free', () => {

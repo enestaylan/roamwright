@@ -5,11 +5,11 @@
  * ```js
  * import { roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
  *
- * const eaves = [[-5, -5], [-5, 5], [5, 5], [5, -5]];
+ * const opening = roundOpening({ far: 1.5 });
  * export const roof = {
  *   kind: 'sloped',
- *   slopes: roundSlopes({ top: 5, low: 3, eaves, open: 1.5 }),
- *   lantern: { outline: roundOpening({ eaves, open: 1.5 }), foot: 5, curb: 0.3, rise: 0.8 },
+ *   slopes: roundSlopes({ top: 5, low: 3, eaves: [[-5, -5], [-5, 5], [5, 5], [5, -5]], opening }),
+ *   lantern: { outline: opening, foot: 4.4, curb: 0.5, rise: 0.6 },
  * };
  * ```
  *

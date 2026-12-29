@@ -22,8 +22,8 @@
  * @need a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
  * @module
  */
-import { cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
-import { polygonArea } from '../../math/plane/polygon.js';
+import { cleanOutline, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layBoards } from './hung-ceiling.js';
@@ -53,40 +53,39 @@ const use = (faces, { surface = 'paint', colour, wear = 0.3, seed = 7 }) => face
  *
  * @param {object} o
  * @param {number[]} [o.middle=[0, 0]] `[x, z]` under its top.
- * @param {number} o.top How high it is there, or all along the opening, metres over the ground floor.
+ * @param {number} o.top How high the point is they rise to, metres over the ground floor.
  * @param {number} [o.low] How high its eaves lie; a corner may say its own.
  * @param {number[][]} o.eaves Its corners, `[x, z]` or `[x, z, height]`, counter-clockwise from above. Where one lies farther out than the next its slopes are flatter; two in one direction
  *   from the middle make a step.
- * @param {number} [o.open=0] How far from the middle its slopes end, metres: a skylight's place.
- * @returns {number[][][]} For each two corners a slope, `[[x, y, z], ...]`.
+ * @param {number[][]} [o.opening] A convex outline round the middle that is left free: a skylight's place, as `roundOpening` gives it.
+ * @returns {number[][][]} Convex, each `[[x, y, z], ...]`.
  */
-export function roundSlopes({ middle: [mx, mz] = [0, 0], top, low, eaves, open = 0 }) {
-  const corners = eaves.map(([x, z, y = low]) => {
-    const long = Math.hypot(x - mx, z - mz);
-    return { x, y, z, long, inner: [mx + ((x - mx) * open) / long, top, mz + ((z - mz) * open) / long] };
-  });
-  return corners.flatMap((from, i) => {
-    const to = corners[(i + 1) % corners.length],
-      turn = (from.z - mz) * (to.x - mx) - (from.x - mx) * (to.z - mz);
-    if (turn < 1e-6 * from.long * to.long) return []; // the two at a step
-    const outer = [[from.x, from.y, from.z], [to.x, to.y, to.z]]; // prettier-ignore
-    return [open ? [...outer, to.inner, from.inner] : [...outer, [mx, top, mz]]];
+export function roundSlopes({ middle: [mx, mz] = [0, 0], top, low, eaves, opening }) {
+  const free = opening ? cleanOutline(opening) : null;
+  return eaves.flatMap(([ax, az, ay = low], i) => {
+    const [bx, bz, by = low] = eaves[(i + 1) % eaves.length],
+      turn = (az - mz) * (bx - mx) - (ax - mx) * (bz - mz);
+    if (turn < 1e-6 * farFrom([ax, az], [mx, mz]) * farFrom([bx, bz], [mx, mz])) return []; // the two at a step
+    const { a, b, c } = planeOf([[ax, ay, az], [bx, by, bz], [mx, top, mz]], 'A slope'), // prettier-ignore
+      whole = [[ax, az], [bx, bz], [mx, mz]]; // prettier-ignore
+    return (free ? cutBy(whole, free).outside : [whole])
+      .filter(piece => polygonArea(piece) > 1e-3)
+      .map(piece => piece.map(([x, z]) => [x, a * x + b * z + c, z]));
   });
 }
 
 /**
- * The opening {@link roundSlopes} leaves, for a lantern.
+ * An even outline round a place, for a skylight.
  *
- * @param {object} o Its `middle`, `eaves` and `open`.
- * @returns {number[][]} `[x, z]` points.
+ * @param {object} o
+ * @param {number[]} [o.middle=[0, 0]] `[x, z]`. @param {number} o.far From there to its corners, metres. @param {number} [o.corners=8] @param {number} [o.turn=0] Of its first corner from the south, radians.
+ * @returns {number[][]} `[x, z]` points, counter-clockwise from above.
  */
-export const roundOpening = ({ middle: [mx, mz] = [0, 0], eaves, open }) =>
-  eaves
-    .map(([x, z]) => {
-      const long = Math.hypot(x - mx, z - mz);
-      return [mx + ((x - mx) * open) / long, mz + ((z - mz) * open) / long];
-    })
-    .filter((point, i, all) => farFrom(point, all.at(i - 1)) > SAME);
+export const roundOpening = ({ middle: [mx, mz] = [0, 0], far, corners = 8, turn = 0 }) =>
+  Array.from({ length: corners }, (_, i) => {
+    const angle = turn + (i * 2 * Math.PI) / corners;
+    return [mx + Math.sin(angle) * far, mz + Math.cos(angle) * far];
+  });
 
 // The plane through a slope's corners, as `y = a x + b z + c`.
 function planeOf(points, where) {
@@ -242,6 +241,8 @@ function layTiled(faces, piece, { a, b, c }) {
   }
 }
 
+const isOneWith = (one, other) => Math.abs(one.a - other.a) + Math.abs(one.b - other.b) < 1e-3;
+
 // The edges of a roof: each with the slope on its other side, if it has one, and what of that lies as high as it.
 function edgesOf(roof) {
   return roof.slopes.flatMap((slope, own) =>
@@ -267,7 +268,7 @@ function edgesOf(roof) {
  * @param {number[][][]} within The house under it, as convex pieces: there it has its rooms' ceilings for an underside.
  */
 export function buildSlopes(faces, roof, within) {
-  const { slopes, thick, edge, under, gutter, caps } = roof;
+  const { slopes, thick, edge, under, gutter, caps, lantern } = roof;
   faces.place(LEVEL_FRAME, OPEN_SKY);
   use(faces, roof);
   for (const { plan, plane } of slopes) layTiled(faces, plan, plane);
@@ -282,8 +283,18 @@ export function buildSlopes(faces, roof, within) {
       );
     else for (const piece of out) lay(faces, piece, (x, z) => heightOn(plane, x, z) - thick, -1);
   }
-  for (const { from, to, a, b, long, own, beside } of edgesOf(roof)) {
-    const { frame } = wallFrame(a, b, 0),
+  for (const { from, to, a: begins, b: ends, long, own, beside } of edgesOf(roof)) {
+    if (
+      beside < 0 &&
+      lantern &&
+      insidePolygon(
+        lantern.outline,
+        (begins[0] + ends[0] + (ends[1] - begins[1]) * -SAME * (2 / long)) / 2,
+        (begins[1] + ends[1] + (ends[0] - begins[0]) * SAME * (2 / long)) / 2,
+      )
+    )
+      continue; // its curb stands there
+    const { frame } = wallFrame(begins, ends, 0),
       other = beside < 0 ? null : slopes[beside].plane,
       foot = ([x, y, z]) => (other ? Math.min(y, heightOn(other, x, z)) : y - thick),
       [low, high] = [foot(from), foot(to)],
@@ -300,7 +311,12 @@ export function buildSlopes(faces, roof, within) {
       faces.face([[0, board[0][1], 0], [long, board[1][1], 0], [0, board[0][1], 0.022], [long, board[1][1], 0.022]]); // prettier-ignore
       if (gutter && Math.abs(to[1] - from[1]) < LEVEL * long && from[1] < Math.max(...slopes[own].points.map(([, y]) => y)) - 0.05)
         buildGutter(faces, long, from[1] - 0.03, gutter);
-    } else if (caps && beside > own && [from, to].every(([x, y, z]) => Math.abs(heightOn(other, x, z) - y) < SAME))
+    } else if (
+      caps &&
+      beside > own &&
+      !isOneWith(slopes[own].plane, other) &&
+      [from, to].every(([x, y, z]) => Math.abs(heightOn(other, x, z) - y) < SAME)
+    )
       buildCap(faces, [from, to], { ...caps, colour: caps.colour ?? roof.colour });
   }
 }

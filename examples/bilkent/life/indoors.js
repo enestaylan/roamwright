@@ -2,6 +2,7 @@
  * Who is in which room of the campus's houses, and when: rows for `peopleIndoors`, by the names of the files in `../buildings/`.
  * @module
  */
+import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { heldAt, OUT } from './hours.js';
 
 const LECTURES = [0, 1, 2, 3, 5, 6, 7, 8],
@@ -44,6 +45,7 @@ const teaching = (storey, many) => [
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  'coffee-house': coffeeHouseRows,
   sa: [
     ...lectures(['Z18', 'Z19', 'Z20', 'Z01', 'Z02', 'Z04']),
     { room: 'Z03', does: 'meet', share: 0.8, hours: heldAt(SEMINARS) },

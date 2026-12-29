@@ -1,0 +1,51 @@
+/**
+ * The coffee house that stands alone by the traffic lights (Üniversiteler Mah. No 72, Bilkent Park): one hall under a tiled roof with a lantern, a
+ * veranda and two gardens. Its body is in `coffee-house/shape.js`, its rooms in `inside.js`, its veranda and gardens in `outside.js`.
+ * @module
+ */
+import { around, LEVEL } from './coffee-house/outside.js';
+import { rooms } from './coffee-house/inside.js';
+import { WING_SOUTH, WING_EAST, WING_NORTH, NORTH, NORTH_WEST, OUTLINE, roof, TONES, wallOf } from './coffee-house/shape.js';
+
+const TALL = { width: 0.95, sill: 0.35, head: 2.85, panes: [1, 1], frame: TONES.black, bar: 0.05 },
+  near = (from, to) => wallOf(from, to).at(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2, 0);
+
+/** Its plan, for `readBuilding`: where it stands in the world, its outline, rooms, fronts and roof. */
+export default {
+  name: 'Starbucks',
+  ...{ at: [1042, -1571.7], y: 0, turn: 0, outline: OUTLINE },
+  storeys: [{ height: 5.4, rooms }],
+  front: {
+    wall: { surface: 'render', colour: TONES.render, wear: 0.35 },
+    windows: null,
+    crown: { kind: 'none' },
+    base: { high: 0.45, out: 0.01, surface: 'render', colour: 0x8d857a },
+  },
+  fronts: [
+    { near: near(NORTH, NORTH_WEST), windows: { ...TALL, at: [1.25, 2.85] } },
+    { near: near(WING_SOUTH, WING_EAST), windows: { ...TALL, at: [1, 2.9] } },
+    { near: near(WING_EAST, WING_NORTH), windows: { ...TALL, at: [1.4] } },
+  ],
+  style: { dressing: null, door: { frame: TONES.black } },
+  roof,
+};
+export { around };
+
+/** The land round it, seen from its floor. */
+export const street = LEVEL;
+
+/** Where one sees it best: `eye` and `look` as `[x, height over its floor, z]`. */
+export const views = [
+  { name: 'front', eye: [9.6, 1.1, -24], look: [5, 1.4, -8] },
+  { name: 'garden', eye: [20, 1.2, -12], look: [8, 1.2, -5] },
+  { name: 'back', eye: [3, 1.2, 19], look: [1, 1.6, 0] },
+  { name: 'above', eye: [18, 14, -20], look: [2, 1, -2] },
+  { name: 'veranda', eye: [3.6, 1.65, -8.2], look: [10, 1.2, -4], fov: 68 },
+  { name: 'entrance', eye: [1.5, 1.65, -6.2], look: [-1, 1.5, 2], fov: 72 },
+  { name: 'counter', eye: [-2.2, 1.65, -3.6], look: [-6, 1.5, 0.4], fov: 72 },
+  { name: 'stove', eye: [-2.4, 1.55, 1.6], look: [2, 1.4, 1], fov: 68 },
+  { name: 'wing', eye: [5.2, 1.65, 0.2], look: [4.6, 1.7, -8], fov: 72 },
+  { name: 'windows', eye: [2.6, 1.65, -2.2], look: [-3, 1.5, -6.6], fov: 72 },
+  { name: 'south', eye: [-1.2, 1.65, -3.4], look: [0.6, 1.7, 6], fov: 72 },
+  { name: 'lantern', eye: [-2.2, 1.4, -2.2], look: [0.4, 5.2, 0.6], fov: 80 },
+];
