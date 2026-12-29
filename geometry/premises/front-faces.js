@@ -21,6 +21,7 @@ import { FRONT_DEFAULTS } from './front-plan.js';
 import { wallRound } from './wall-round.js';
 
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
+  STREAKED = [0.2, 0.8], // how dirty a new wall is under its sills and its coping, and how much more an old one
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
 const STAINED = 0.004, // metres before the wall
@@ -110,8 +111,9 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     isFree = free.length === 1 && free[0].to - free[0].from > length - NEAR,
     rows = [isFree ? foot : levels[0], ...levels.slice(1)];
   rows.slice(1).forEach((high, k) => {
-    paintedWith(faces, { ...wall, ...front.own?.[k].wall }, own);
-    wallRound(faces, { across: [0, length], up: [rows[k], high], holes });
+    const stuff = { ...wall, ...front.own?.[k].wall };
+    paintedWith(faces, stuff, own);
+    wallRound(faces, { across: [0, length], up: [rows[k], high], holes, drip: STREAKED[0] + STREAKED[1] * (stuff.wear ?? 0.35) });
     // under its lowest floor only where it stands on no other wall, which goes up to there
     if (!k && !isFree) for (const { from: left, to: right } of free) wallRound(faces, { across: [left, right], up: [foot, levels[0]] });
   });
@@ -273,6 +275,8 @@ function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
     run([top, top + high], [() => -EAVE_BACK, wide => wide], SIDE.all, true);
     return;
   }
+  faces.drip = STREAKED[0] + STREAKED[1] * wear;
   run([top, top + high], [() => -thick, () => 0], SIDE.front + SIDE.back, false);
+  faces.drip = 0;
   run([top + high, top + high + cap], [wide => -thick - wide, wide => wide], SIDE.all, true);
 }
