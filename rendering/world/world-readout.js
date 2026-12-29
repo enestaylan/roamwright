@@ -27,7 +27,7 @@ export function createWorldReadout(world, card = null) {
       workerCount: () => world.workers?.poolSize?.() ?? 0,
     },
     loop: {
-      timeCard: () => (world.page.edges.hasNumbers() ? (card ??= createGpuTiming(world.renderer)).timeCard() : null),
+      timeCard: () => (world.page.edges.numbers.isShown() ? (card ??= createGpuTiming(world.renderer)).timeCard() : null),
       onReadout({ seconds, frames, scriptMs }) {
         const { width: wide, height: high } = world.renderer.domElement,
           cardMs = card?.cardWork() ?? world.quality?.cardTime?.() ?? 0;

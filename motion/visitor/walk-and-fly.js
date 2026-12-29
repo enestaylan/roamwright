@@ -211,7 +211,6 @@ export function createWalkAndFly({
     bird?.rest();
     become(null);
   }
-  if (bird) canvas.addEventListener('wheel', reins.wheel, { passive: false });
 
   const controls = createWorldControls({
     canvas,
@@ -220,6 +219,7 @@ export function createWalkAndFly({
     look: reins.look,
     isPlaying: () => going !== null,
     onDoubleClick: freeMouse,
+    ...(bird && { onWheel: reins.wheel }),
     canDoubleSpace: () => going !== null,
     onDoubleSpace() {
       if (input.fly) keys.delete('Space');
@@ -269,7 +269,6 @@ export function createWalkAndFly({
       end();
       controls.dispose();
       for (const part of [hint, stick, lift]) part.remove();
-      canvas.removeEventListener('wheel', reins.wheel);
       bird?.dispose();
     },
   };

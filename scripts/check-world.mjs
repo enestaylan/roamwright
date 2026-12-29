@@ -1,15 +1,16 @@
 /**
  * Checks a world: `npx roamwright check` in its folder. It holds a world to being thin: data, recipes that call the engine's parts, and the
- * few lines that hand the one to the other. Five checks, side by side:
+ * few lines that hand the one to the other. Six checks, side by side:
  *
  * - `layers`: no module imports another in a circle and, where the world says its layers, none from a layer above;
  * - `levels`: the world takes from the engine what the engine gives to every world, never the inside of a component (`levels.mjs`);
  * - `code`: no code that any world could use, which belongs in the engine (`world-code.mjs`);
  * - `shape`: no shape, mesh, material, shader or movement made by hand (`world-shape.mjs`);
+ * - `page`: no title, map, settings, keys or quality of its own, which every world has from the engine alike (`world-page.mjs`);
  * - `readable`: every module says what it is for, and things are named in words (`readable.mjs`).
  *
  * ```sh
- * npx roamwright check                        # all five
+ * npx roamwright check                        # all six
  * npx roamwright check shape --table          # those that are named; how far each folder is a thin world
  * npx roamwright check src/places/mill.js     # every place in a file or folder that one of them tells
  * npx roamwright check --lower                # takes what was mended out of the lists
@@ -29,6 +30,7 @@ import { checkImportCycles, checkLayers } from './layers.mjs';
 import { runLevels } from './levels.mjs';
 import { runReadable } from './readable.mjs';
 import { runWorldCode } from './world-code.mjs';
+import { runWorldPage } from './world-page.mjs';
 import { worldSettings } from './world-settings.mjs';
 import { runWorldShape } from './world-shape.mjs';
 
@@ -112,9 +114,10 @@ export const CHECKS = Object.freeze({
     runWorldCode({ ...readingOf(settings), entries: settings.generic, counts: settings.lists.code, hintsFor: catalogueHints, args, out }),
   shape: (settings, args, out) =>
     runWorldShape({ ...readingOf(settings), entries: settings.code, counts: settings.lists.shape, hintsFor: catalogueHints, args, out }),
+  page: ({ root, code }, args, out) => runWorldPage({ root, entries: code, args, out }),
   readable: ({ root, readable, lists }, args, out) => runReadable({ root, parse, entries: readable, counts: lists.readable, args, out }),
 });
-const TELLS_FILES = ['code', 'shape', 'readable']; // the checks that can show every place of a file
+const TELLS_FILES = ['code', 'shape', 'page', 'readable']; // the checks that can show every place of a file
 
 /**
  * Runs one check here.

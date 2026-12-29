@@ -107,11 +107,16 @@ export function resolveDevicePresets(basePresets, device, performanceOverrides =
  * @param {object} options
  * @param {{ post?: boolean, samples?: number, taa?: boolean }} options.preset Active quality preset figures.
  * @param {boolean} [options.canvasSmooth=false] Whether the WebGL canvas was created with `antialias: true`.
- * @param {number} [options.pixelRatio=1] Current display pixel ratio (`devicePixelRatio`).
+ * @param {number} [options.pixelRatio] The display's pixels to a CSS pixel; the page's own screen's unless given.
  * @param {number} [options.highDensityThreshold=1.75] Pixel ratio at or above which >2 MSAA samples drop to 2.
  * @returns {{ enabled: boolean, samples: number, taa: boolean }}
  */
-export function choosePostPipeline({ preset, canvasSmooth = false, pixelRatio = 1, highDensityThreshold = 1.75 }) {
+export function choosePostPipeline({
+  preset,
+  canvasSmooth = false,
+  pixelRatio = globalThis.devicePixelRatio,
+  highDensityThreshold = 1.75,
+}) {
   const direct = !preset.post && canvasSmooth;
   const rawSamples = preset.post ? (preset.samples ?? 0) : 4;
   const samples = rawSamples > 2 && (pixelRatio || 1) >= highDensityThreshold ? 2 : rawSamples;
