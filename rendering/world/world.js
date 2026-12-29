@@ -35,7 +35,6 @@ import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
-import { createFirstUse } from '../../runtime/loading/first-use.js';
 import { createNamedViews } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
 import { createVisitorBird } from '../animals/visitor-bird.js';
@@ -43,7 +42,6 @@ import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
-import { createLevelPrograms } from '../loading/level-programs.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
@@ -57,6 +55,7 @@ import { ROAD_WIDTH, createWorldLand } from './world-land.js';
 import { standWorldMachines } from './world-machines.js';
 import { createWorldNames } from './world-names.js';
 import { createWorldTells } from './world-tells.js';
+import { createWorldWarmup } from './world-warmup.js';
 import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
@@ -143,7 +142,9 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {(world: object, tell: (text: string) => Promise<void>) => void | Promise<void>} [options.build] Adds what is the world's own, once the rest
  *   stands and before it is shown. `await tell('Raising the towers')` says on the bar what comes next, and resolves once that has been drawn.
  * @param {(seconds: number, world: object) => void} [options.onFrame] Once a frame, before it is drawn. A world that goes on raising houses there tells how much
- *   of them stands, `world.tellRaised({ 'Raising the houses': 0.4 })`: the title stays, and its bar goes on, till all is told as 1.
+ *   of them stands, `world.tellRaised({ 'Raising the houses': 0.4 })`: the title stays, and its bar goes on, till all is told as 1
+ *   or nothing more of it comes for twenty seconds. What need not all be there at first is told as `{ all: 0.4, inSight: 1 }`: the title waits for what
+ *   is in sight. The engine tells of the world's own people.
  * @param {Array<[string, string, (() => void)?]>} [options.keys=[]] Keys of the world's own, told with the others: the key, what it does in words, and, for a
  *   letter, the function that does it: `[['R', 'rain', () => letItRain()]]`.
  * @param {object} [options.words] Over `WORLD_WORDS` and `PAGE_WORDS`.
@@ -233,9 +234,19 @@ export async function createWorld(options = {}) {
   }
   const page = { mode: 'play', elapsed: 0, frame: 0 };
   /** How much stands of all that the world goes on raising by its frames, each by the words that tell it, from 0 to 1. */
+  const raised = {};
   world.tellRaised = parts => {
-    canvas.dataset.settled = String(progress.raised(parts)); // what a tool that draws stills waits for
+    Object.assign(raised, parts);
+    canvas.dataset.settled = String(progress.raised(raised)); // what a tool that draws stills waits for
   };
+  // whoever is near in the first view stands there before the title goes, whether the world tells of them or not
+  let isPeopled = false;
+  function tellPeople() {
+    const stands = isPeopled ? null : world.people?.raised?.();
+    if (!stands) return;
+    isPeopled = stands.all >= 1;
+    world.tellRaised({ [say.people]: stands });
+  }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
   const standing = make();
@@ -338,7 +349,7 @@ export async function createWorld(options = {}) {
     if (makes.grass && land.cover)
       world.grass = makes.grass({
         ...{ parent: worldGroup, camera, seed, waterLevel: land.seaLevel, wind: world.sky?.wind },
-        ...{ cover: land.cover, groundAt: land.groundAt, openAt: offRoads(roads, ROAD_WIDTH) },
+        ...{ cover: land.cover, groundAt: land.groundAt, openAt: land.growsAt ?? offRoads(roads, ROAD_WIDTH) },
         ...(isWhole && { reach: GRASS_WHOLE }),
       });
     if (makes.people) {
@@ -359,6 +370,11 @@ export async function createWorld(options = {}) {
       tell(text);
       await painted();
     });
+    const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
+    if (programs) undo.push(programs.dispose);
+    // the card makes its shaders while the page waits for its workers; not yet where lamps are still to shine, which changes them
+    const begun = world.lamps?.shineOn ? null : programs?.all();
+    begun?.catch(() => {}); // (it is told of below)
     await begin('waiting');
     await progress.everyOne({
       ground: settled,
@@ -369,7 +385,12 @@ export async function createWorld(options = {}) {
     });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
-    await warm();
+    if (programs) {
+      world.newcomers = createNewcomers({ root: scene, link: programs.link });
+      undo.push(world.newcomers.dispose);
+      await Promise.all([begun, programs.all()]);
+      if (world.picture) linkLevel = programs.levels(world.sky.cycle.sun);
+    }
     await begin('first');
     viewport.resize();
     world.loop.start();
@@ -436,29 +457,6 @@ export async function createWorld(options = {}) {
       }).dispose,
     );
   }
-  async function warm() {
-    if (!makes.warm) return;
-    const { picture } = world,
-      // a program's first use asks the card for all its uniforms: as each has linked, not all in the first frame
-      { useProgram } = createFirstUse({ renderer }),
-      warmup = makes.warm({ renderer, scene, camera, useProgram, ...(picture && { postMaterials: picture.materials }) });
-    undo.push(warmup.dispose);
-    const link = those =>
-      Promise.all([
-        warmup.compiledPaced(those, camera, scene, picture?.post.on ? picture.post.sceneRT : null),
-        warmup.warmShadowPass(those),
-      ]);
-    world.newcomers = createNewcomers({ root: scene, link });
-    undo.push(world.newcomers.dispose);
-    await Promise.all([
-      link(scene),
-      picture && warmup.warmPostPasses(),
-      // the names over the picture are drawn last, straight to the page
-      picture?.pipeline?.overlay?.children.length && warmup.compiledPaced(picture.pipeline.overlay, camera, picture.pipeline.overlay, null),
-    ]);
-    if (picture) linkLevel = createLevelPrograms({ warmup, scene, camera, sun: world.sky.cycle.sun });
-  }
-
   // ── Who is there, and the page ──
   function stand(groundAt) {
     camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? FLIGHT : EYES)), start.z);
@@ -525,7 +523,7 @@ export async function createWorld(options = {}) {
       homes,
       seaLevel: land.seaLevel,
     });
-    undo.push(soundFromFirstTouch(world.sound, host));
+    undo.push(soundFromFirstTouch(world.sound, host, { after: firstPicture }));
   }
   function makePage() {
     const { spaces, visitor, land, homes, sky, quality, sound, films, views } = world,
@@ -581,6 +579,7 @@ export async function createWorld(options = {}) {
       isPaused: () => isBehind() || isOver,
       render(seconds) {
         drawPicture(seconds);
+        tellPeople();
         if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
         if (++drawn === FIRST_FRAMES && hasEntered) world.quality?.settle?.();
         if (hasCome || drawn < FIRST_FRAMES || progress.isRaising()) return;

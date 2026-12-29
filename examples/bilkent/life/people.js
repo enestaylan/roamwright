@@ -33,12 +33,12 @@ const DRESS = {
 /**
  * Whoever is about on the campus, in its canteens and on its shuttle.
  *
- * @param {number} hour The hour the page begins at.
+ * @param {number} hour The hour the page begins at. @param {object} [lamps] The light of the ground they walk on, by night on them too (`dressedPeople`).
  * @returns {ReturnType<typeof createPlaceLife>}
  */
-export const campusLife = hour =>
+export const campusLife = (hour, lamps) =>
   createPlaceLife({
-    ...{ hour, crowds: { ...DRESS, clothes: CLOTHES }, outdoors: campusOutdoors, houses: HOUSES_READ, beasts: BEASTS },
+    ...{ hour, crowds: { ...DRESS, lamps, clothes: CLOTHES }, outdoors: campusOutdoors, houses: HOUSES_READ, beasts: BEASTS },
     ...{ startLine: startShuttle, showLine: showShuttle },
     posts: [{ posts: OUTDOOR_POSTS, seed: 3 }],
   });

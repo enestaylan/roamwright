@@ -177,7 +177,7 @@ The wind of a world's sky blows their hair. A crowd by itself is told of it by t
 
 ## In clothes of another time
 
-`dressedPeople` makes the crowds of a small world from rows that say what each wears, piece by piece, and what is on their heads and in their hands. The rows are those of a street of today (`TodayLook`), so a town of any age is written the same way. Hats of old are a turban, a small turban, a felt cap, a sleeve cap, a skullcap, a bonnet, a round hat and a fur cap (`HEADWEAR_NAMES`), and each takes other numbers: a judge's turban has more turns, and a reaper's hat of straw is the round hat with a broad brim. In their hands or on their backs they have a `hand basket`, a `jug` or a `back load` (`carried-of-old.js`), whose numbers make a creel, a pedlar's pack or a bale of hay.
+`dressedPeople` makes the crowds of a small world from rows that say what each wears, piece by piece, and what is on their heads and in their hands. The rows are those of a street of today (`TodayLook`), so a town of any age is written the same way. Hats of old are a turban, a small turban, a felt cap, a sleeve cap, a skullcap, a bonnet, a round hat and a fur cap (`HEADWEAR_NAMES`), and each takes other numbers: a judge's turban has more turns, and a reaper's hat of straw is the round hat with a broad brim. In their hands or on their backs they have a `hand basket`, a `jug` or a `back load` (`carried-of-old.js`), whose numbers make a creel, a pedlar's pack or a bale of hay. With `lamps`, the uniforms of the ground they walk on, its lamps and lit doors shine on them by night too; `putPlantsUnderLamps` (`rendering/light/lamp-light.js`) does the same for trees.
 
 ```js
 import { createWorld } from 'roamwright';
@@ -230,6 +230,8 @@ import { createSurfaceMaterialFactory } from 'roamwright/rendering/materials/sur
 const { surfaceMaterial } = createSurfaceMaterialFactory();
 surfaceMaterial({ kind: 'tri', vc: true, skin: true, person: 'flesh', freckled: 0.2, tex: null, folds: [null, null] }); // every fifth, over the nose and the cheeks
 ```
+
+Whoever comes near gets a head of their own, hair by hair (`createCrowdHeads`). It takes the plain one's place at once, while their eyes are shut: a figure is told to blink for it (`blinkNow`, `motion/crowds/crowd-face.js`), so that nobody is seen with two faces.
 
 Cuts of hair of today are in `geometry/people/hair-today.js`. `blunt` cuts hair to one line at its `level`, `stout` makes a tail, a plait or a bun thicker, and `curtain` says how far round from behind long hair hangs when it is seen from farther off, in degrees: over 100 it lies round the cheeks, under 80 it stays behind the ears. Hands close on what somebody `has`: a `phone`, a `cup`, an `umbrella`, a `book` by its edge, the `strap` of the pack on their back.
 

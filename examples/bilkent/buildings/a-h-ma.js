@@ -389,6 +389,7 @@ export default {
   name: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
   ...{ at: [20, 150], y: 5.1, turn: -0.05 },
   outline: [...ALL, ...SOUTH, ...WEST],
+  grounded: true, // the lowest storey lies under A alone
   style: {
     ...dressedAs(TRADE, ['wonCup', 'book', 'globe', 'books', 'openBook']),
     wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1, skirting: { colour: 0x8f8c82, surface: 'granite' } },

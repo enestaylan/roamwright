@@ -1,6 +1,6 @@
 /**
  * The buildings of the campus as bodies: where each stands, how high its storeys are and what its walls are of. One with a `file` is walked into as
- * soon as `buildings/<file>.js` is there (`buildings/index.js`), and stands closed until then.
+ * soon as `buildings/<file>.js` is there (`buildings.js`), and stands closed until then.
  *
  * Outlines: map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0), which
  * holds for this file. Storeys and colours are judged by eye. Metres as in `map.js`.
@@ -174,6 +174,7 @@ export const HOUSES = [
   {
     file: 'fa',
     letter: 'FA',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FA)',
     y: 15.1,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -183,6 +184,7 @@ export const HOUSES = [
   {
     file: 'fb',
     letter: 'FB',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FB)',
     y: 14,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -192,6 +194,7 @@ export const HOUSES = [
   {
     file: 'fc',
     letter: 'FC',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FC)',
     y: 12.4,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -201,6 +204,7 @@ export const HOUSES = [
   {
     file: 'fd',
     letter: 'FD',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FD)',
     y: 12.7,
     storeys: [3.7, 3.7, 3.7, 3.7],
@@ -210,6 +214,7 @@ export const HOUSES = [
   {
     file: 'ff',
     letter: 'FF',
+    look: 'slits',
     name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi (FF)',
     y: 17.9,
     cellars: 1,
@@ -294,7 +299,7 @@ export const HOUSES = [
     line: '-399,393.4 -412.4,395 -412.7,392.5 -426.1,394.2 -425.3,400.4 -434.1,401.5 -433.7,404.9 -398.1,400.6',
   },
   { storeys: [3.2], colour: 0xcfc6b4, line: '-199.5,-49.8 -190.4,-51.4 -191.6,-58.4 -195.8,-57.7 -195.3,-54.7 -200.2,-53.8' },
-  { storeys: [3.6], colour: 0xc9d3d2, look: 'works', line: '231.7,-237.8 236.7,-278.9 254,-276.9 249,-235.7' },
+  { storeys: [3.6], colour: 0xb4bdb4, look: 'works', line: '231.7,-237.8 236.7,-278.9 254,-276.9 249,-235.7' },
   {
     name: 'Cyberplaza A Blok',
     storeys: [4.2, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6],
@@ -414,7 +419,7 @@ export const HOUSES = [
     look: 'flats',
     line: '145.5,-468.8 145.6,-470.7 144.4,-470.8 144.4,-472.7 145.6,-472.7 145.8,-476.8 149.5,-476.7 149.5,-477.7 156.3,-477.5 156.1,-472.1 158,-472 157.9,-469.4 160.1,-469.3 159.9,-464 157.7,-464 157.6,-461 151.5,-461.2 151.6,-462.5 145.3,-462.7 145.4,-465.7',
   },
-  { storeys: [3.6], colour: 0xc9d3d2, look: 'works', line: '263.8,-440.8 276.5,-440.8 276.5,-412.1 263.9,-412' },
+  { storeys: [3.6], colour: 0xb4bdb4, look: 'works', line: '263.8,-440.8 276.5,-440.8 276.5,-412.1 263.9,-412' },
   { storeys: [3], colour: 0xcfc6b4, line: '269.1,-407.2 269.2,-400.1 269.3,-395.5 276.8,-395.7 276.6,-407.3' },
   {
     name: '2. Lojman',
@@ -434,7 +439,7 @@ export const HOUSES = [
     colour: 0xcfc6b4,
     line: '267.4,-479.3 265.8,-479.3 266.1,-466.1 252.2,-465.8 251.2,-509 265.1,-509.3 265.5,-493.8 267,-493.8',
   },
-  { storeys: [3.6], colour: 0xc9d3d2, look: 'works', line: '238.8,-297.3 242.2,-337.3 259.6,-335.8 256.2,-295.8' },
+  { storeys: [3.6], colour: 0xb4bdb4, look: 'works', line: '238.8,-297.3 242.2,-337.3 259.6,-335.8 256.2,-295.8' },
   {
     storeys: [3.2],
     colour: 0xcfc6b4,

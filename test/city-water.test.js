@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { cardFinishes } from '../rendering/gpu/gpu-fence.js';
+import { createCityRiver } from '../rendering/towns/city-river.js';
 import { createCityWater } from '../rendering/towns/city-water.js';
 import { createMockRenderer } from './reflection-mock.js';
 
@@ -46,6 +47,34 @@ test('water without a reach is mirrored from anywhere, at its own level', () => 
   const { mirrored, water } = harbour({ level: 12 });
   assert.equal(water.mesh.position.y, 12);
   assert.ok(mirrored(0, 14, -700, [0, 12, 300]) > 0);
+});
+
+test('a mirror told of the picture is of its kind, for a card builds a program anew for each kind it draws into', () => {
+  const picture = new THREE.WebGLRenderTarget(8, 8, {
+    type: THREE.HalfFloatType,
+    format: THREE.RGBFormat,
+    depthTexture: new THREE.DepthTexture(8, 8),
+  });
+  picture.texture.internalFormat = 'R11F_G11F_B10F';
+  const kindOf = matchTarget => {
+    const drawnInto = [],
+      renderer = Object.assign(createMockRenderer(), { getDrawingBufferSize: out => out.set(800, 500) }),
+      camera = new THREE.PerspectiveCamera(60, 1.6, 0.25, 3000),
+      setTarget = renderer.setRenderTarget;
+    renderer.setRenderTarget = (target, ...rest) => (target && drawnInto.push(target), setTarget.call(renderer, target, ...rest));
+    const river = createCityRiver({
+      ...{ renderer, camera, group: new THREE.Group(), scene: new THREE.Scene(), matchTarget },
+      material: new THREE.MeshBasicMaterial(),
+      bounds: { x0: -100, x1: 100, edge: 40, back: -100 },
+    });
+    camera.position.set(0, 1.7, 38);
+    camera.lookAt(0, -4, 90);
+    camera.updateMatrixWorld();
+    river.draw(1);
+    return drawnInto.map(target => [target.texture.internalFormat, !!target.depthTexture]);
+  };
+  assert.deepEqual(kindOf(() => picture)[0], ['R11F_G11F_B10F', true]);
+  assert.notDeepEqual(kindOf(null)[0], ['R11F_G11F_B10F', true]);
 });
 
 test('a page waits for its card without holding it up, and not at all where there is none', async () => {
