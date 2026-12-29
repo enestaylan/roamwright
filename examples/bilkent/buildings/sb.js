@@ -22,7 +22,12 @@ const RENDER = 0xe3e3df,
   BLUE = 0x3b5a78,
   LINEN = 0x9aa39a;
 
-const way = { floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 } },
+// The corridors: grey as high as a shoulder, and a ceiling that hangs lower than the rooms'.
+const way = {
+    floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 },
+    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.12, dado: { high: 1.15, surface: 'paint', colour: 0xa5aaa8 }, skirting: { colour: 0x8f8b80, surface: 'granite' } }, // prettier-ignore
+    ceiling: { high: 3 },
+  },
   hallFloor = { floor: { surface: 'granite', colour: 0xb7b2a8, wear: 0.2 } };
 
 // The hall's walls are clad with pale stone as high as a hand reaches.
@@ -194,7 +199,11 @@ export default {
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
   // nine broad steps in the deep porch, up to the two doors
-  flights: [{ from: [4.95, 2.7], to: [1.6, 2.7], y0: -1.8, y1: 0, width: 6.4, steps: 11, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }], // prettier-ignore
+  flights: [
+    // from the lane beside B up to the terrace
+    { from: [2.9, -9.3], to: [3.5, -5.7], y0: -3.2, y1: -1.8, width: 3.4, steps: 9, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.4, rise: 0.25, surface: 'stone', colour: TRAVERTINE }, rail: { at: [1] } }, // prettier-ignore
+    { from: [4.95, 2.7], to: [1.6, 2.7], y0: -1.8, y1: 0, width: 6.4, steps: 11, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }, // prettier-ignore
+  ],
   // one level under the canopy and before the steps
   aprons: [{ outline: [[0.1, -5.2], [0.1, -1], [5, -1], [5, 6.2], [7.6, 6.2], [11, 2.4], [13.6, -2], [13.8, -8.4], [8, -6.6]], y: -1.8 }], // prettier-ignore
   // the canopy that flies in a curve towards the square, as a bridge would, on double square columns

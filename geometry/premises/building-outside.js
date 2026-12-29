@@ -87,7 +87,9 @@ function pitch(faces, outline, { top, roof, within }) {
     faces.place(frame, OPEN_SKY);
     faces.panel(0, low - EDGE, length, low);
   });
-  for (const piece of cutBy(out, outline).outside) lay(faces, piece, () => low - EDGE, -1);
+  // also where the house steps back under it
+  const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
+  for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
 }
 
 /**
