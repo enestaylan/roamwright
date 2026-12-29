@@ -43,7 +43,7 @@ const wrapped = value => value - Math.floor(value);
  * @param {{ update: Function } | null} [options.skyPMREM=null] Incremental PMREM probe from `createSkyPMREM`.
  * @param {object | null} [options.surfaceUniforms=null] Shared surface uniform bag (`uSunLight`, `uNightSky`, `uGroundLift`, `uHorizonLight`, `uSky`, `uDamp`, `uDust`).
  * @param {(env: object, dt: number, hour: number) => void} [options.weather] Optional per-frame weather stepper updating `env.wet`, `env.rain`, `env.damp`, `env.dust`, `env.mist`, `env.cloud`.
- * @param {object} [options.clouds] Cloud field/dome hooks (`overhead`, `place`, `updateDome`, `getWindDrift`) and thresholds (`sheetSpan`, `lift`, `closedSky`, `fewer`, `sun`, `dusk`, `moon`, `lastSun`, `dustHides`).
+ * @param {object} [options.clouds] Cloud field/dome hooks (`overhead`, `place`, `updateDome`, `getWindDrift`) and thresholds (`sheetSpan`, `lift`, `closedSky`, `fewer`, `sun`, `dusk`, `moon`, `lastSun`, `dustHides`, `turned`).
  * @param {object} [options.haze] Height-haze hooks (`setHaze`, `setMist`, `setClip`) and parameters (`fixedHeight`, `followSeconds`, `cutDistance`, `fogDensity`, `dustThick`, `nearFree`, `dawnHaze`).
  * @param {object} [options.clock] Clock settings (`start`, `startDay`, `dayLength`, `nightRate`, `clockTurn`, `sceneGlide`, `lunarMonth`).
  * @param {object} [options.orbit] Sun/moon orbital geometry (`sunRise`, `sunOffset`, `sunTilt`, `moonEast`, `moonRise`, `moonOffset`, `moonTilt`).
@@ -372,6 +372,7 @@ export function createDayCycle({
       u.uCloud.value = cloudThreshold;
       u.uWet.value = wet;
       u.uDust.value = dust;
+      if (u.uCloudTurned) u.uCloudTurned.value = cloudCfg.turned * skyLow;
       const sunOnClouds = sstep(cloudCfg.lastSun, -0.02, sy);
       if (sy > cloudCfg.lastSun) {
         u.uCloudDir.value.copy(env.sunDir);

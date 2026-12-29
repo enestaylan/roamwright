@@ -25,14 +25,20 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { inFrame } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
+import { TRS } from '../builder/primitives.js';
 import { paint } from '../builder/stuff.js';
+import { AS_GROWN } from '../plants/plant-ways.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 
-const DARK = 0x15120f; // behind a slit
+const DARK = 0x15120f, // behind a slit
+  COAT = Object.freeze({ from: 1, color: 0xcdbd9d, stuff: 'wall', whole: 0.94 }),
+  MENDED = Object.freeze({ color: 0xb8ab92, share: 0.16 }),
+  JOINTS = Object.freeze({ grows: Object.freeze(['shieldFern']), every: 9, size: 0.4 });
 
-/** Courses of brick in a wall: the lowest `from` so high up, then one `every` so many metres, each `high`. */
-export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0xb0806a, stuff: 'brick' });
+/** Courses of brick in a wall: the lowest `from` so high up, then one `every` so many metres, each `high`. `whole` is
+ * the share of their length that is left: the rest was mended with stone. */
+export const COURSES = Object.freeze({ from: 2.2, every: 2.4, high: 0.42, out: 0.02, stone: 0xb0806a, stuff: 'brick', whole: 1 });
 
 /**
  * How high the ground is over a part's joint, at a place told from that joint.
@@ -124,7 +130,10 @@ export const rampart = placedPart(
     uneven: [0.07, 0, 1, 'm'],
     mottled: [0.14, 0, 1],
     foot: [0.28, 0, 1], // how much darker it is where the damp climbs
-    courses: [null], // `COURSES` of brick; `{}` for the usual ones, null for none
+    courses: [null], // `COURSES` of brick; `{}` for the usual ones, null or `{ whole: 0 }` for none
+    coat: [null], // of plaster: `{ from, color, stuff, whole }`, from so high up; `whole` is the share that has not come off. Null for bare stone
+    mended: [null], // the stone it was patched with here and there, `{ color, share }`; null, it never was
+    joints: [null], // what grows out of them: `{ grows, every, size }`, one every so many square metres; null for nothing
     parapet: ['merlons'], // on its outer edge: `merlons`, `wall` or `none`
     inner: [false], // whether the inner edge has one too
     parapetHigh: [0.9, 0.1, 6, 'm'],
@@ -150,6 +159,8 @@ export const rampart = placedPart(
       wall = stoneOf(into, own.wall),
       walk = own.walk === null ? dim(wall, 1.12) : paint(into, own.walk),
       courses = own.courses && { ...COURSES, ...own.courses },
+      coat = own.coat && { ...COAT, ...own.coat },
+      mended = own.mended && { ...MENDED, ...own.mended },
       stations = stationsOf(closed ? outward(line) : line, { closed }),
       half = thick / 2,
       groundAt = groundUnder(into, own.at),
@@ -167,8 +178,8 @@ export const rampart = placedPart(
     const low = Math.min(...stations.map(({ base, ground }) => ground - base)) - sunk,
       // heights of its faces' rows, over the base: its rows, and the edges of its courses
       bands = [];
-    if (courses) for (let up = courses.from; up + courses.high < high; up += courses.every) bands.push([up, up + courses.high]);
-    const rows = [low, 0, high, ...bands.flat()];
+    if (courses?.whole > 0) for (let up = courses.from; up + courses.high < high; up += courses.every) bands.push([up, up + courses.high]);
+    const rows = [low, 0, high, ...bands.flat(), ...(coat && coat.from < high ? [coat.from] : [])];
     for (let k = 1; k < Math.round(high / LIFT); k++) {
       const up = (k / Math.round(high / LIFT)) * high;
       if (!rows.some(row => Math.abs(row - up) < 0.35)) rows.push(up);
@@ -204,6 +215,7 @@ export const rampart = placedPart(
       if (!closed) for (const [s, way] of [[stations[0], -1], [stations.at(-1), 1]]) endOf(s, way); // prettier-ignore
       if (own.parapet !== 'none') for (const side of own.inner ? [1, -1] : [1]) breastwork(side);
       if (own.slits) arrowSlits();
+      if (own.joints && into.plant) growInJoints({ ...JOINTS, ...own.joints });
     });
 
     function faces(here, next, side) {
@@ -213,11 +225,16 @@ export const rampart = placedPart(
       for (let j = 0; j + 1 < rows.length; j++) {
         const [from, to] = [rows[j], rows[j + 1]];
         if (from >= Math.max(here.stands, next.stands)) break;
-        const isBrick = bands.some(([a, b]) => from > a - 0.01 && to < b + 0.01),
-          color = isBrick ? paint(into, courses.stone) : wall,
+        const isBand = bands.some(([a, b]) => from > a - 0.01 && to < b + 0.01),
+          // by a slow noise, so that what is gone is gone in stretches
+          isLeft = (share, over) => share >= 1 || vnoise(here.along * 0.16 + side * 31 + over, from * 0.42 + over) < 0.24 + share * 0.52,
+          isBrick = isBand && isLeft(courses.whole, 11),
+          isCoated = !isBrick && !!coat && from > coat.from - 0.01 && isLeft(coat.whole, 23),
+          isMended = !isBrick && !isCoated && !!mended && !isLeft(1 - mended.share, 47),
+          color = isBrick ? paint(into, courses.stone) : isCoated ? paint(into, coat.color) : isMended ? paint(into, mended.color) : wall,
           tops = [Math.min(to, here.stands), Math.min(to, next.stands)].map(up => Math.max(up, from));
         face(
-          isBrick && courses.stuff ? into[courses.stuff] : builder,
+          isBrick && courses.stuff ? into[courses.stuff] : isCoated ? into[coat.stuff] : builder,
           [across(here, from, side), across(next, from, side), across(next, tops[1], side), across(here, tops[0], side)],
           out,
           [tone(color, here, from), tone(color, next, from), tone(color, next, tops[1]), tone(color, here, tops[0])],
@@ -293,6 +310,21 @@ export const rampart = placedPart(
         whole: last.stands > high * 0.985 && next.stands > high * 0.985,
       };
     }
+    // tufts that root between its stones and lean out for the light, more of them high up, where nobody pulls them out
+    function growInJoints({ grows, every, size }) {
+      const total = stations.at(-1).along,
+        number = Math.round((total * high * 2) / every);
+      for (let k = 0; k < number; k++) {
+        const at = pointAt(chance() * total),
+          side = chance() < 0.5 ? 1 : -1,
+          up = Math.sqrt(chance()) * (at.top - at.base) * 0.97,
+          reach = side * (half + batter * (high - up)),
+          across = size * (0.4 + 0.6 * chance()),
+          name = grows[Math.floor(chance() * grows.length)],
+          lean = side * (0.7 + 0.4 * chance());
+        into.plant(name, AS_GROWN, TRS(at.x + at.nx * reach, at.base + up, at.z + at.nz * reach, across, across, across, Math.atan2(at.nx, at.nz), lean)); // prettier-ignore
+      }
+    }
     function arrowSlits() {
       const total = stations.at(-1).along,
         number = Math.floor(total / own.slits),
@@ -316,7 +348,7 @@ export const rampart = placedPart(
     for (let i = 0; i + 1 < count; i++) {
       const [s, t] = [stations[i], stations[i + 1]],
         long = Math.hypot(t.x - s.x, t.z - s.z);
-      stretches.push(uprightJoint(own, [(s.x + t.x) / 2, (s.base + s.stands + t.base + t.stands) / 2, (s.z + t.z) / 2], { wide: long, deep: thick }, Math.atan2(s.nx + t.nx, s.nz + t.nz))); // prettier-ignore
+      stretches.push(uprightJoint(own, [(s.x + t.x) / 2, (s.base + s.stands + t.base + t.stands) / 2, (s.z + t.z) / 2], { wide: long, deep: thick, high: parapetHigh, down: Math.max(s.stands, t.stands) + 1 }, Math.atan2(s.nx + t.nx, s.nz + t.nz))); // prettier-ignore
     }
     const endJoint = (s, way) => uprightJoint(own, [s.x, s.base, s.z], { wide: thick, high }, Math.atan2(way * s.nz, -way * s.nx));
     return {
