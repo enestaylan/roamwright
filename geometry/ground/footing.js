@@ -4,7 +4,13 @@
  * elevations plus sunken foundation (`foot`) and raised platform (`top`) elevations so no slope shows daylight under a
  * plinth or buries a floor. Worker-safe.
  *
+ * ```js
+ * const { foot, top } = rectFooting(groundAt, 20, -8, { width: 9, depth: 6, sink: 0.5, lift: 0.3 });
+ * into.box(20, (foot + top) / 2, -8, 9, top - foot, 6, [0.45, 0.42, 0.37]); // no daylight under any corner
+ * ```
+ *
  * @level matter
+ * @need how deep a foundation goes and how high a floor lies for a building on a slope
  * @module
  */
 

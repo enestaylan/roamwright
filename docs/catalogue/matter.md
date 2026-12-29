@@ -10,9 +10,17 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 
 Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
+## A bent pipe, a rope, a branch or a tentacle along a curve
+
+`sweepTube` of `geometry/shapes/swept-tube.js`: [its smallest example](geometry-shapes.md#a-bent-pipe-a-rope-a-branch-or-a-tentacle-along-a-curve).
+
 ## A bone of a beast by its name, to hang something on or to move
 
 `rememberBoneRest` of `motion/animals/quadruped-rig.js`: [its smallest example](motion-animals.md#a-bone-of-a-beast-by-its-name-to-hang-something-on-or-to-move).
+
+## A boulder, a cobble, a slab or gravel to lay by the thousand
+
+`stoneShape` of `geometry/stones/stones.js`: [its smallest example](geometry-stones.md#a-boulder-a-cobble-a-slab-or-gravel-to-lay-by-the-thousand).
 
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
@@ -28,7 +36,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A chunk of ground worked out on a worker
 
-`buildChunkArrays` of `geometry/land/terrain-chunk-arrays.js`: [its smallest example](geometry-land.md#a-chunk-of-ground-worked-out-on-a-worker).
+`buildChunkArrays` of `geometry/land/terrain-chunk-arrays.js`: [its smallest example](geometry-land-s-z.md#a-chunk-of-ground-worked-out-on-a-worker).
 
 ## A cliff of bedded rock, with dust, lichen and snow on it
 
@@ -38,13 +46,25 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `paint` of `geometry/builder/stuff.js`: [its smallest example](geometry-builder.md#a-color-for-a-part-or-a-stuff-with-its-wear).
 
+## A creature of my own in scales, plates or wet skin, built part by part
+
+`HideBuilder` of `geometry/animals/hide-builder.js`: [its smallest example](geometry-animals.md#a-creature-of-my-own-in-scales-plates-or-wet-skin-built-part-by-part).
+
 ## A cut stone whose every face catches the light on its own
 
 `flatNormals` of `geometry/meshes/part-ops.js`: [its smallest example](geometry-meshes.md#a-cut-stone-whose-every-face-catches-the-light-on-its-own).
 
+## A face of rock, ice or stiff cloth, sharp where it folds and smooth between
+
+`sampleRockSheet` of `geometry/shapes/creased-sheet.js`: [its smallest example](geometry-shapes.md#a-face-of-rock-ice-or-stiff-cloth-sharp-where-it-folds-and-smooth-between).
+
 ## A footpath that is level across and climbs evenly
 
-`gradeTrailCells` of `geometry/land/trail-grade.js`: [its smallest example](geometry-land.md#a-footpath-that-is-level-across-and-climbs-evenly).
+`gradeTrailCells` of `geometry/land/trail-grade.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-is-level-across-and-climbs-evenly).
+
+## A footpath that wanders and narrows as feet have worn it
+
+`wornTrailWidth` of `geometry/land/worn-trail.js`: [its smallest example](geometry-land-s-z.md#a-footpath-that-wanders-and-narrows-as-feet-have-worn-it).
 
 ## A ground's material built up in layers of your own GLSL
 
@@ -60,11 +80,15 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A lake, a snowfield or a patch of ice whose edge is not drawn with compasses
 
-`lakeReach` of `geometry/land/ragged-outline.js`: [its smallest example](geometry-land.md#a-lake-a-snowfield-or-a-patch-of-ice-whose-edge-is-not-drawn-with-compasses).
+`lakeReach` of `geometry/land/ragged-outline.js`: [its smallest example](geometry-land-m-r.md#a-lake-a-snowfield-or-a-patch-of-ice-whose-edge-is-not-drawn-with-compasses).
 
 ## A lamp's shadow of what never moves, drawn once
 
 `stillCastersFor` of `rendering/materials/still-casters.js`: [its smallest example](rendering-materials.md#a-lamps-shadow-of-what-never-moves-drawn-once).
+
+## A large stretch of ground worked out in a worker, with land about it to the horizon
+
+`groundSquareArrays` of `geometry/land/ground-square-arrays.js`: [its smallest example](geometry-land-g-l.md#a-large-stretch-of-ground-worked-out-in-a-worker-with-land-about-it-to-the-horizon).
 
 ## A line or an outline with fewer points
 
@@ -74,9 +98,13 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `glowMesh` of `rendering/light/glow-mesh.js`: [its smallest example](rendering-light.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing).
 
+## A loose stone, rounded by the weather, for a field or a stream
+
+`wornStone` of `geometry/land/worn-stone.js`: [its smallest example](geometry-land-s-z.md#a-loose-stone-rounded-by-the-weather-for-a-field-or-a-stream).
+
 ## A low outcrop of bedded rock
 
-`beddedOutcrop` of `geometry/land/bedded-outcrop.js`: [its smallest example](geometry-land.md#a-low-outcrop-of-bedded-rock).
+`beddedOutcrop` of `geometry/land/bedded-outcrop.js`: [its smallest example](geometry-land-a-f.md#a-low-outcrop-of-bedded-rock).
 
 ## A map baked over a stretch of ground, for its shader to read
 
@@ -89,6 +117,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A meadow, a steppe, a lawn or waste ground with paths trodden over it, near by and from the air
 
 `createNaturalGround` of `rendering/land/natural-ground.js`: [its smallest example](rendering-land.md#a-meadow-a-steppe-a-lawn-or-waste-ground-with-paths-trodden-over-it-near-by-and-from-the-air).
+
+## A mesh made smaller by keeping each point that is used twice only once
+
+`indexParts` of `geometry/meshes/index-parts.js`: [its smallest example](geometry-meshes.md#a-mesh-made-smaller-by-keeping-each-point-that-is-used-twice-only-once).
+
+## A mesh of something that stands still, with its shadow, in one line
+
+`stillMesh` of `geometry/meshes/still-mesh.js`: [its smallest example](geometry-meshes.md#a-mesh-of-something-that-stands-still-with-its-shadow-in-one-line).
 
 ## A mirror over a washbasin, on a wardrobe, behind a bar
 
@@ -116,7 +152,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A plain that rolls, and is level under its towns
 
-`createLandSwells` of `geometry/land/land-swells.js`: [its smallest example](geometry-land.md#a-plain-that-rolls-and-is-level-under-its-towns).
+`createLandSwells` of `geometry/land/land-swells.js`: [its smallest example](geometry-land-g-l.md#a-plain-that-rolls-and-is-level-under-its-towns).
 
 ## A pool or a bowl that mirrors stars that are not there
 
@@ -142,6 +178,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSimpleWater` of `rendering/water/water-simple.js`: [its smallest example](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep).
 
+## A small plant of my own, made of blades, stalks and leaves
+
+`createPlantShape` of `geometry/plants/plant-parts.js`: [its smallest example](geometry-plants.md#a-small-plant-of-my-own-made-of-blades-stalks-and-leaves).
+
+## A small plant or shape of my own put together once and copied many times
+
+`addShape` of `geometry/plants/foliage.js`: [its smallest example](geometry-plants.md#a-small-plant-or-shape-of-my-own-put-together-once-and-copied-many-times).
+
 ## A small raised picture on a pendant, a brooch, a seal or a plaque
 
 `drawRelief` of `geometry/shapes/drawn-relief.js`: [its smallest example](geometry-shapes.md#a-small-raised-picture-on-a-pendant-a-brooch-a-seal-or-a-plaque).
@@ -153,6 +197,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A thing drawn finely near by, with no flicker at the edge
 
 `detailLens` of `runtime/frames/detail-range.js`: [its smallest example](runtime-frames.md#a-thing-drawn-finely-near-by-with-no-flicker-at-the-edge).
+
+## A thousand copies of one model in a single draw
+
+`placeInstances` of `geometry/builder/instances.js`: [its smallest example](geometry-builder.md#a-thousand-copies-of-one-model-in-a-single-draw).
 
 ## A tower, a city wall or a monument lit by floodlights from below at night
 
@@ -174,6 +222,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createQualityStore` of `runtime/device/quality-store.js`: [its smallest example](runtime-device.md#a-visitors-choice-of-quality-kept-for-the-next-visit).
 
+## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
+
+`CityFaces` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
+
 ## A wall, a road or a row of boats that follows a shore
 
 `shoreLine` of `geometry/ground/shore-line.js`: [its smallest example](geometry-ground.md#a-wall-a-road-or-a-row-of-boats-that-follows-a-shore).
@@ -185,6 +237,14 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js`: [its smallest example](geometry-builder.md#a-wheel-a-pipe-a-can-a-hoop-or-a-loaf-among-the-faces-of-a-town).
+
+## A wide place cut into squares, so that what lies behind the visitor is not drawn
+
+`cutBuilderCells` of `geometry/builder/builder-cells.js`: [its smallest example](geometry-builder.md#a-wide-place-cut-into-squares-so-that-what-lies-behind-the-visitor-is-not-drawn).
+
+## A wood or a meadow whose edge is ragged and thins out, instead of an oval
+
+`createRaggedCover` of `geometry/land/ragged-zones.js`: [its smallest example](geometry-land-m-r.md#a-wood-or-a-meadow-whose-edge-is-ragged-and-thins-out-instead-of-an-oval).
 
 ## A worker that does named jobs for the page
 
@@ -216,7 +276,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Broken stone at the foot of a cliff
 
-`screeApron` of `geometry/land/scree-apron.js`: [its smallest example](geometry-land.md#broken-stone-at-the-foot-of-a-cliff).
+`screeApron` of `geometry/land/scree-apron.js`: [its smallest example](geometry-land-s-z.md#broken-stone-at-the-foot-of-a-cliff).
 
 ## Bronze, marble or granite of a statue that has stood in the rain for years
 
@@ -225,6 +285,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Brown water where a river runs into the sea
 
 `setSeaPlume` of `rendering/water/sea-plume.js`: [its smallest example](rendering-water.md#brown-water-where-a-river-runs-into-the-sea).
+
+## Cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
+
+`wearCoat` of `geometry/animals/coat-breeds.js`: [its smallest example](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced).
 
 ## Chance that falls the same way on every visit
 
@@ -236,7 +300,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Fallen or stacked drums of columnar basalt
 
-`columnBlock` of `geometry/land/column-drums.js`: [its smallest example](geometry-land.md#fallen-or-stacked-drums-of-columnar-basalt).
+`columnBlock` of `geometry/land/column-drums.js`: [its smallest example](geometry-land-a-f.md#fallen-or-stacked-drums-of-columnar-basalt).
 
 ## Furrows, young rows and ripe corn on the ground without a blade of geometry
 
@@ -250,9 +314,13 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `workedHeights` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
 
+## Ground that is damp in one place, stony in another and worn where people walk
+
+`createNaturalCover` of `geometry/land/natural-cover.js`: [its smallest example](geometry-land-m-r.md#ground-that-is-damp-in-one-place-stony-in-another-and-worn-where-people-walk).
+
 ## Hills that throw their shadow over a wide land when the sun is low
 
-`bakeHorizonAngles` of `geometry/land/horizon-angles.js`: [its smallest example](geometry-land.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low).
+`bakeHorizonAngles` of `geometry/land/horizon-angles.js`: [its smallest example](geometry-land-g-l.md#hills-that-throw-their-shadow-over-a-wide-land-when-the-sun-is-low).
 
 ## Hills, stains and patterns that are the same on every visit
 
@@ -261,6 +329,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## How a vehicle lies on its way, on slopes and round bends
 
 `layOnWay` of `motion/vehicles/vehicle-rolling.js`: [its smallest example](motion-vehicles.md#how-a-vehicle-lies-on-its-way-on-slopes-and-round-bends).
+
+## How deep a foundation goes and how high a floor lies for a building on a slope
+
+`rectFooting` of `geometry/ground/footing.js`: [its smallest example](geometry-ground.md#how-deep-a-foundation-goes-and-how-high-a-floor-lies-for-a-building-on-a-slope).
 
 ## How far a place lies from a road, or a road laid into a grid of the ground
 
@@ -280,11 +352,15 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## How high the ground stands between the points it was baked at
 
-`gridTriangleHeight` of `geometry/land/grid-sample.js`: [its smallest example](geometry-land.md#how-high-the-ground-stands-between-the-points-it-was-baked-at).
+`gridTriangleHeight` of `geometry/land/grid-sample.js`: [its smallest example](geometry-land-g-l.md#how-high-the-ground-stands-between-the-points-it-was-baked-at).
 
 ## How long the graphics card works on a frame
 
 `createGpuTiming` of `runtime/frames/gpu-timing.js`: [its smallest example](runtime-frames.md#how-long-the-graphics-card-works-on-a-frame).
+
+## How wide a river's valley is and how steep its banks, to change them for my land
+
+`LAND_WATERS_SHAPE` of `geometry/land/land-waters-shape.js`: [its smallest example](geometry-land-g-l.md#how-wide-a-rivers-valley-is-and-how-steep-its-banks-to-change-them-for-my-land).
 
 ## Labels for goods, tins, jars and boxes, without a picture file
 
@@ -296,7 +372,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Lawns and gravel walks on a town's ground, as the shares of a map
 
-`lawnAt` of `geometry/land/lawn-map.js`: [its smallest example](geometry-land.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map).
+`lawnAt` of `geometry/land/lawn-map.js`: [its smallest example](geometry-land-g-l.md#lawns-and-gravel-walks-on-a-towns-ground-as-the-shares-of-a-map).
 
 ## Leaves and bark for every plant of a page
 
@@ -306,9 +382,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `plantPixels` of `geometry/plants/plant-pixels.js`: [its smallest example](geometry-plants.md#leaves-and-bark-painted-on-a-worker).
 
+## Leaves or fine twigs on the ends of a bare tree's boughs
+
+`addTipSprays` of `geometry/plants/leaf-cards.js`: [its smallest example](geometry-plants.md#leaves-or-fine-twigs-on-the-ends-of-a-bare-trees-boughs).
+
 ## Lines worked out beforehand kept in a data file
 
 `packLines` of `math/plane/packed-lines.js`: [its smallest example](math-plane.md#lines-worked-out-beforehand-kept-in-a-data-file).
+
+## Litter, bones or stones strewn everywhere but on the way people walk
+
+`keptSink` of `geometry/builder/kept-sink.js`: [its smallest example](geometry-builder.md#litter-bones-or-stones-strewn-everywhere-but-on-the-way-people-walk).
 
 ## Long work that lets the page draw between its steps
 
@@ -350,6 +434,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `floorsOver` of `geometry/ground/floors-over.js`: [its smallest example](geometry-ground.md#people-and-a-visitor-who-walk-out-on-a-jetty-or-a-deck).
 
+## Pieces of a shattered floor, a tombstone or a great slab
+
+`buildBrokenSlab` of `geometry/land/broken-slab.js`: [its smallest example](geometry-land-a-f.md#pieces-of-a-shattered-floor-a-tombstone-or-a-great-slab).
+
 ## Put a printed map's coast, roads and mountains into a land's metres
 
 `createMapWindow` of `math/plane/map-window.js`: [its smallest example](math-plane.md#put-a-printed-maps-coast-roads-and-mountains-into-a-lands-metres).
@@ -374,13 +462,21 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `cutRows` of `runtime/workers/grid-rows.js`: [its smallest example](runtime-workers.md#rows-of-a-grid-baked-on-a-worker-and-put-back-in-their-place).
 
+## Scales, stripes or spots on somebody's skin, on the parts I choose
+
+`applySkinPattern` of `geometry/people/skin-pattern-tags.js`: [its smallest example](geometry-people.md#scales-stripes-or-spots-on-somebodys-skin-on-the-parts-i-choose).
+
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 
 `installShadowDepth` of `rendering/materials/shadow-depth.js`: [its smallest example](rendering-materials.md#shadows-of-leaves-cloth-and-crowds-that-have-the-shape-they-are-drawn-in).
 
+## Shadows that are drawn once for what never moves
+
+`markStill` of `geometry/meshes/still-mark.js`: [its smallest example](geometry-meshes.md#shadows-that-are-drawn-once-for-what-never-moves).
+
 ## Sheep tracks, tussocks and half-sunk stones on wild ground underfoot
 
-`createNearRelief` of `geometry/land/land-near-relief.js`: [its smallest example](geometry-land.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot).
+`createNearRelief` of `geometry/land/land-near-relief.js`: [its smallest example](geometry-land-g-l.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot).
 
 ## Shelves full of goods in a supermarket or a shop at sixty frames a second
 
@@ -402,6 +498,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `lakeShore` of `rendering/water/shore-shaders.js`: [its smallest example](rendering-water.md#stones-and-wet-earth-at-the-edge-of-a-lake).
 
+## Streaks of soot, damp or droppings running down a tower or a wall
+
+`stainTowerFaces` of `geometry/stones/stone-skin.js`: [its smallest example](geometry-stones.md#streaks-of-soot-damp-or-droppings-running-down-a-tower-or-a-wall).
+
 ## Swell, surf and wet sand on a coast
 
 `seaBody` of `rendering/water/sea-shaders.js`: [its smallest example](rendering-water.md#swell-surf-and-wet-sand-on-a-coast).
@@ -414,9 +514,17 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `rushOfAir` of `runtime/sound/sound-falls.js`: [its smallest example](runtime-sound.md#the-air-rushing-past-somebody-who-falls).
 
+## The bark of an oak, a birch, a pine or a palm on a trunk of my own
+
+`BARKS` of `geometry/plants/bark-atlas.js`: [its smallest example](geometry-plants.md#the-bark-of-an-oak-a-birch-a-pine-or-a-palm-on-a-trunk-of-my-own).
+
 ## The box, cylinder, cone and stone that everything is put together from
 
 `createUnitShapes` of `geometry/builder/primitives.js`: [its smallest example](geometry-builder.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from).
+
+## The colours of bark and leaves, mottled as in life, for a tree of my own
+
+`createPlantTints` of `geometry/plants/plant-tints.js`: [its smallest example](geometry-plants.md#the-colours-of-bark-and-leaves-mottled-as-in-life-for-a-tree-of-my-own).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -440,7 +548,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The hole a great blow has left in the ground
 
-`craterDip` of `geometry/land/crater-profile.js`: [its smallest example](geometry-land.md#the-hole-a-great-blow-has-left-in-the-ground).
+`craterDip` of `geometry/land/crater-profile.js`: [its smallest example](geometry-land-a-f.md#the-hole-a-great-blow-has-left-in-the-ground).
 
 ## The houses of a street from where its fronts begin and end
 
@@ -460,7 +568,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The layers of a rock, thick and thin, hard and soft
 
-`createBedProfile` of `geometry/land/strata-beds.js`: [its smallest example](geometry-land.md#the-layers-of-a-rock-thick-and-thin-hard-and-soft).
+`createBedProfile` of `geometry/land/strata-beds.js`: [its smallest example](geometry-land-s-z.md#the-layers-of-a-rock-thick-and-thin-hard-and-soft).
 
 ## The light of a low sun and the weather on a ground of my own
 
@@ -484,7 +592,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## The shape of a patch of rock, rubble or ash that lies on the ground, whatever the ground is
 
-`groundBed` of `geometry/land/ground-bed.js`: [its smallest example](geometry-land.md#the-shape-of-a-patch-of-rock-rubble-or-ash-that-lies-on-the-ground-whatever-the-ground-is).
+`groundBed` of `geometry/land/ground-bed.js`: [its smallest example](geometry-land-g-l.md#the-shape-of-a-patch-of-rock-rubble-or-ash-that-lies-on-the-ground-whatever-the-ground-is).
 
 ## The shape of a tin, a jar, a bottle, a bag or a fruit as goods on a shelf have it, or one of my own
 
@@ -521,6 +629,18 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## To lay a thing along a line, one side of it turned as you want
 
 `aimedFrame` of `geometry/builder/aimed-frame.js`: [its smallest example](geometry-builder.md#to-lay-a-thing-along-a-line-one-side-of-it-turned-as-you-want).
+
+## To mark the squares of a grid, one bit for each, as where grass may grow
+
+`packCellMask` of `geometry/ground/cell-mask.js`: [its smallest example](geometry-ground.md#to-mark-the-squares-of-a-grid-one-bit-for-each-as-where-grass-may-grow).
+
+## To move thousands of copies every frame without a matrix object for each
+
+`placeBankedAt` of `geometry/builder/placement.js`: [its smallest example](geometry-builder.md#to-move-thousands-of-copies-every-frame-without-a-matrix-object-for-each).
+
+## To say which part of a creature is scales, horn, wet skin or an eye
+
+`folded` of `geometry/animals/hide-tags.js`: [its smallest example](geometry-animals.md#to-say-which-part-of-a-creature-is-scales-horn-wet-skin-or-an-eye).
 
 ## Trees blown down, with the boughs of those that stand
 

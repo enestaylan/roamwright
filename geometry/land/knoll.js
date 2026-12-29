@@ -6,7 +6,14 @@
  * of its sand inwards to its middle, and {@link layKnoll} turns them into smoothly lit, coloured triangles. Pure arithmetic,
  * worker-safe.
  *
+ * ```js
+ * const { vnoise: noise } = createNoise(3);
+ * const rings = knollRings({ x: 0, z: 0, radius: angle => 20 + Math.sin(angle * 3) * 4, level: 9, ground: groundAt, noise });
+ * layKnoll(into, rings, (x, y, z, part) => (part === 'sand' ? [0.5, 0.4, 0.26] : [0.3, 0.27, 0.23]));
+ * ```
+ *
  * @level part
+ * @need a hill of bare rock that stands alone out of a plain or a dry sea
  * @module
  */
 

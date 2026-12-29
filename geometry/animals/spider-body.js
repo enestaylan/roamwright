@@ -3,7 +3,13 @@
  * waist with a hunter's marks, stout jaws, short feelers, eight eyes as a wolf spider's stand (four small, two great above them, two
  * behind), and hairy ringed legs, the last pair the longest. Leg lengths, 1.5 to 1.9 bodies, are estimated from photographs.
  *
+ * ```js
+ * const near = geometryOf(spiderBody()),
+ *   far = geometryOf(spiderBody({ far: true }));
+ * ```
+ *
  * @level part
+ * @need a hunting spider that walks on its eight legs
  * @module
  */
 

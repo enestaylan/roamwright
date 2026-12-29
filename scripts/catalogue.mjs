@@ -208,7 +208,7 @@ function takenBy(path, source) {
  * @param {string} source
  * @returns {{ path: string, level: string | null, need: string | null, exported: string[], wrong: string[], [more: string]: any }} `level` null where it says
  *   none; `takes` the modules it imports and `lists` those whose kinds an option of it takes by name; `about` its comment's first part; `wrong` what is missing or not allowed, a line each. One with a `need` has `shown` (the function its
- *   example calls, or the list of kinds it uses), `example`, `gives`, `ends`, `cost` and `kinds`, the lists of the module that its example names.
+ *   example calls, else the list of kinds or, of a module of measures alone, the measure it uses), `example`, `gives`, `ends`, `cost` and `kinds`, the lists of the module that its example names.
  */
 export function readComponent(path, source) {
   const opening = source.match(/^\s*(\/\*\*[\s\S]*?\*\/)/)?.[1] ?? '',
@@ -247,10 +247,14 @@ export function readComponent(path, source) {
     return found;
   }
   const code = example.replace(/^import .*$/gm, ''),
-    kinds = exported
-      .filter(name => new RegExp(`\\b${name}\\b`).test(code))
-      .flatMap(name => [[name, kindsOf(source, name)]].filter(([, words]) => words)),
-    shown = exported.find(name => new RegExp(`\\b${name}\\(`).test(code)) ?? kinds[0]?.[0];
+    makes = (name, start) => new RegExp(`^(?:export )?${start.replace('NAME', name)}`, 'm').test(source),
+    named = exported.filter(name => new RegExp(`\\b${name}\\b`).test(code)),
+    kinds = named.map(name => [name, kindsOf(source, name)]).filter(([, words]) => words),
+    doesWork = exported.some(name => makes(name, '(?:(?:async )?function\\*?|class) NAME\\b') || makes(name, 'const NAME = .*=>')),
+    shown =
+      named.find(name => new RegExp(`\\b${name}\\(`).test(code)) ??
+      named.find(name => makes(name, 'const NAME = Object\\.freeze\\(')) ??
+      (doesWork ? undefined : named[0]); // a module of measures alone: one of them in use
   if (!shown) {
     wrong.push(`${path}: its example calls none of what it exports (${exported.join(', ')})`);
     return found;

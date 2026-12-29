@@ -5,7 +5,24 @@
  * (rendering/rooms/room-space.js), which meshes it with its light baked in. The kit holds no world: a world makes one with its unit
  * shapes, its seeded hash and a hook for the light sites its flames and hearths make.
  *
+ * ```js
+ * const { startRoom, shell } = createRoomKit(),
+ *   cellar = startRoom('cellar', { x: 0, z: 0 });
+ * shell(cellar, {
+ *   high: 2.4,
+ *   walls: [
+ *     { from: [-3, -2], to: [3, -2] },
+ *     { from: [3, -2], to: [3, 2] },
+ *     { from: [3, 2], to: [-3, 2], gaps: [{ at: 1.5, wide: 1, high: 2, door: { open: 0.4 } }] },
+ *     { from: [-3, 2], to: [-3, -2] },
+ *   ],
+ *   floors: [{ x: [-3, 3], z: [-2, 2] }],
+ *   ceilings: [{ x: [-3, 3], z: [-2, 2] }],
+ * });
+ * ```
+ *
  * @level place
+ * @need a room indoors with walls, a floor, a ceiling, lamps and furniture
  * @module
  */
 

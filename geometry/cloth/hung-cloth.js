@@ -4,7 +4,15 @@
  * cloth material moves it in the wind. Every sheet is drawn on both faces. Worker-safe; only a line of banners
  * draws random numbers, from the stream it is given.
  *
+ * ```js
+ * const cloth = clothBuilder(), // it remembers how the wind moves each point
+ *   random = mulberry32(5);
+ * stringBanners(cloth, [0, 6, 0], [14, 6.4, 0], random);
+ * hangLampBanner({ iron: into, cloth }, { x: 4, y: 0, z: 3, h: 4.2 }, random);
+ * ```
+ *
  * @level part
+ * @need a line of banners over a street, or a banner on a lamp post
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

@@ -2,7 +2,14 @@
  * The works at a wall under siege, each where it stands on the ground: ladders, and barricades across a street's mouth. The engines that
  * throw, roll and ram are machines (geometry/machines/siege-kinds.js). Worker-safe.
  *
+ * ```js
+ * const shapes = createUnitShapes();
+ * barricade(into, shapes, mulberry32(4), groundAt, { ax: -5, az: 0, bx: 5, bz: 0 }); // from one house to the other
+ * siegeLadder(into, shapes, { x: 0, y: 0, z: 3.6, topY: 8, top: 0, tone: [0.4, 0.3, 0.2] });
+ * ```
+ *
  * @level place
+ * @need a street barricaded with carts and barrels, or ladders against a wall
  * @module
  */
 
