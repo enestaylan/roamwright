@@ -3,9 +3,9 @@
     python3 scripts/serve.py [port]       serve the current folder (port 0: any free port, printed on the first line)
 
 It serves the current folder's files, gzipped when the client accepts it, each checked afresh on every load. An address of
-the page that is no file (`location/harbour`, with no dot in its last part) is sent back to the page as `?r=<address>`, its own query after it, the
-same as the published site's 404 page (`scripts/site.mjs`): to the nearest folder above it that holds an `index.html`, so a
-second build served from a subfolder (a worktree, a published base such as `/world/`) keeps its own page.
+the page that is no file (`location/harbour`, with no dot in its last part) is sent back to the page as `?r=<address>`, its
+own query after it, the same as the published site's 404 page (`scripts/site.mjs`): to the nearest folder above it that holds
+an `index.html`, so a second build served from a subfolder (a worktree, a published base such as `/world/`) keeps its own page.
 
 A site made to be published is served as its host serves it: a file with a Brotli copy beside it (`scripts/precompress.mjs`) is
 sent as that copy, byte for byte, and kept by the browser for good, since its name tells its contents. A browser that asks for no
