@@ -29,6 +29,7 @@ import { luminanceOf, SRGB2LIN } from '../../math/numbers/color.js';
 export const ROAD_MARK = Object.freeze({ surface: 'marking', colour: 0xe4e2da, wear: 0.35, width: 0.12 });
 
 const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 'tactile', wear: 0.5, seed: 0 },
+  APRON = { surface: 'concrete', colour: 0xbcb8b1, group: 'paving' },
   LEAST = 0.3; // metres of a dash that is still painted
 
 /**
@@ -312,7 +313,7 @@ export function crossingApron({ from, to, run = 1.5, width = 2.4, flare = 1, ris
     half = width / 2,
     full = half + flare,
     foot = length - run,
-    finish = { surface: 'concrete', colour: 0xbcb8b1, group: 'paving', ...paving, edge: false, rise },
+    finish = { ...APRON, ...paving, edge: false, rise },
     areas = [{ ...finish, points: [at(0, -half), at(0, half), at(foot, half), at(foot, -half)] }];
   // Across a wing the rise depends only on distance from the clear strip. On its diagonal it equals the rise up the ramp.
   for (const side of [-1, 1]) {

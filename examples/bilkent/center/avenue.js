@@ -16,6 +16,7 @@ const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 5 },
   WALL = { ...LIP, width: 0.24, rise: 0.22, colour: 0xf4f3ed, nose: 0.035 },
   STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },
   ASPHALT = { colour: 0xc3c1bc, wear: 0.47 },
+  LIBRARY_PATH = { ...WALK, colour: 0x69635c },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
@@ -272,7 +273,7 @@ function avenueWalks(roads, rise) {
     { from: [-10, -236], to: [-6.5, -236], run: 0, paving: median },
     { from: [-18, -133.4], to: [-20.48, -133.93], paving: HILL },
     { from: [-2.3, -133.24], to: [0.49, -132.5], paving: WALK },
-    { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: { ...WALK, colour: 0x69635c } },
+    { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: LIBRARY_PATH },
   ].flatMap(row => crossingApron({ ...row, rise }));
   return [median, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths, ...landings];
 }
