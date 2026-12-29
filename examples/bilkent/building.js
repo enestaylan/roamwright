@@ -1,5 +1,5 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
-// `&hour=` is the hour of its day.
+// `&hour=` is the hour of its day, `&coarse=` from how many metres on the furniture of its wide rooms is drawn coarser (0 for never).
 import { createWorld } from 'roamwright';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
@@ -48,7 +48,7 @@ window.world = await createWorld({
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),
   build(world) {
-    premises = standWorldPremises(world, { plans: [plan] });
+    premises = standWorldPremises(world, { plans: [plan], reach: asked.has('coarse') ? { coarse: Number(asked.get('coarse')) } : {} });
   },
   onFrame(seconds, { canvas, renderer, people }) {
     premises?.update(

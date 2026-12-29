@@ -58,3 +58,27 @@ test('a row that names no room, or nothing anybody does, is told of', () => {
   assert.throws(() => peopleIndoors(building, [{ room: 'cellar', does: 'work' }]), /no room "cellar"/);
   assert.throws(() => peopleIndoors(building, [{ room: 'class', does: 'juggle' }]), /juggle/);
 });
+
+test('the topmost storey is come to by the stair that ends on it, above a hall through two storeys too', () => {
+  const passage = { name: 'passage', doors: [] },
+    house = readBuilding({
+      name: 'School of two storeys',
+      outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: { cut: 'z', at: [9], parts: [{ name: 'hall', doors: ['passage'] }, { ...passage, doors: [{ at: [0, 10.5], wide: 1.4 }] }] },
+          stairs: [{ area: [8, 9.4, 14, 11.6], up: '+x', wide: 1.2 }],
+        },
+        {
+          height: 3.4,
+          rooms: { cut: 'z', at: [9], parts: [{ cut: 'x', at: [9], parts: [{ name: 'void', over: 'hall' }, { name: 'class', use: 'classroom', doors: ['passage'] }] }, passage] },
+        },
+      ],
+    }), // prettier-ignore
+    [upper] = peopleIndoors(house, [{ storey: 1, room: 'class', does: 'lecture' }]);
+  assert.ok(upper.count > 4 && upper.heightAt(0, 0) === 3.4);
+  assert.equal(upper.doors.length, 1);
+  const [{ x, z }] = upper.doors;
+  assert.ok(x > 7 && x < 15 && z > 9 && z < 12, `at ${x}, ${z}`);
+});

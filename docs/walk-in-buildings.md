@@ -115,6 +115,7 @@ Between the two lies a house of which only the entrance hall is walked into: `ha
 | a walker and no picture            | `createPrismField(buildingSolids(readBuilding(plan)))` (`building-solids.js`, `motion/solids/prism-field.js`)                                                          |
 | a building seen from afar only     | `buildOutside(readBuilding(plan))` (`building-outside.js`)                                                                                                             |
 | the ground before its doors        | `groundAround(plan, around)` (`around-house.js`): areas and flights for `layGround`, levels for `workedHeights`                                                        |
+| its light on the ground by night   | `glowsOutside(plan)` (`geometry/premises/glows-outside.js`): its door lamps and glazed fronts, `more` for `lightStreets`                                               |
 | a question what is seen from where | `createRoomSight(readBuilding(plan))` (`room-sight.js`)                                                                                                                |
 
 All of it but the pictures runs in a worker and in Node. A plan is plain data, with no functions in it. Metres everywhere, heights upwards; a plan has its own frame, `[x, z]`, x to the right (east when it is not turned), z towards the reader (south). Colours are `0xrrggbb`.

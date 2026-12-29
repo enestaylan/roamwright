@@ -139,7 +139,7 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
     random = mulberry32(seed + 5077),
     floors = new Map();
   const floorOf = room => {
-    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells[room.cell] ?? building.cells.find(({ rooms }) => rooms?.includes(room.id))).floors) floors.set(id, floor); // prettier-ignore
+    if (!floors.has(room.id)) for (const [id, floor] of buildCell(building, building.cells.find(({ id }) => id === room.cell)).floors) floors.set(id, floor); // prettier-ignore
     return floors.get(room.id);
   };
   const storeys = [...new Set(rows.map(({ storey = 0 }) => storey))];
@@ -210,9 +210,11 @@ export function peopleIndoors(building, rows, { seed = 0, doings = INDOORS, kind
         [px, pz] = put(x, z);
       if (side) doors.push({ x: px, z: pz, yaw: yaw + building.turn, behind: -DOORWAY, busy: 2 });
     }
-    for (const { room, mouth, storey: on } of building.stairs) {
-      if (on !== storey) continue;
-      const own = rooms.find(({ id }) => id === room),
+    // by the stairs that go up from here, and on the topmost storey by those that end on it
+    const goesUp = building.stairs.some(({ storey: on }) => on === storey);
+    for (const { room, above, mouth, storey: on } of building.stairs) {
+      if (on !== (goesUp ? storey : storey - 1)) continue;
+      const own = rooms.find(({ id }) => id === (goesUp ? room : above)),
         [mx, mz] = Array.isArray(mouth) && typeof mouth[0] === 'number' ? mouth : middleOf((Array.isArray(mouth?.[0]) ? mouth : floorOf(own)[0]) ?? [[0, 0]]),
         [x, z] = put(mx, mz);
       doors.push({ x, z, busy: 1 });

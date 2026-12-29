@@ -23,7 +23,7 @@ import { lampsOnLevel } from '../../math/light/interior-bake.js';
 import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
 import { lineCrossing, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
-import { SLAB } from './plan-rooms.js';
+import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { stripedFloor } from './floor-stripes.js';
 import { buildRail } from './level-faces.js';
@@ -273,10 +273,9 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   for (const room of cell.rooms) {
     const lines = innerWalls(building, room),
       above = rooms.filter(each => each.under === room),
-      hung = room.ceiling?.high ?? room.height - SLAB,
-      lid = room.y + Math.min(hung, room.height - SLAB),
-      top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins, a slab's thickness under its floor
-      foot = room.over ? room.y - SLAB : room.y,
+      lid = room.y + ceilingOf(room),
+      top = room.isOpenAbove ? room.y + room.height : lid, // over it the wall of the storey above begins
+      foot = room.over ? room.under.y + ceilingOf(room.under) : room.y,
       loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
       outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
       within = loops.filter(loop => loop !== outer).flatMap(loop => convexParts(loop)).reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)); // prettier-ignore
@@ -376,7 +375,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           if (tiers[0].v0 < 0.02) faces.slab([length - u1, length - u0], [room.y - 0.02, room.y], [0, offset], SIDE.top);
       }
       const other = rooms[isB ? wall.a : wall.b],
-        under = other.y + Math.min(other.ceiling?.high ?? Infinity, other.height - SLAB);
+        under = other.y + ceilingOf(other);
       if (wall.kind === 'open' && !other.isSky && !other.isOpenAbove && top - under > 0.02) {
         // or at the edge of its ceiling, which hangs lower
         use(faces, room.wall);
@@ -389,6 +388,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const holes = wall.holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) })),
       stuff = stuffAt(room, [(inner[0][0] + inner[1][0]) / 2, (inner[0][1] + inner[1][1]) / 2]);
     if (wall.kind === 'glass') {
+      if (room.over) {
+        use(faces, room.wall);
+        faces.panel(across[0], foot, across[1], room.y, 0);
+      }
       panes.place(frame, OPEN_SKY);
       buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });
       windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
@@ -436,6 +439,18 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       if (wall.kind === 'outer' && (!isDoor || hole.kind === 'way' || hole.door.glazed || hole.door.look.panes))
         windows.push(lightFrom(frame, hole, offset, 1));
     }
+    if (wall.kind === 'outer' && !room.isOpenAbove) closeOverCeiling(room, line, length, holes, offset, top);
+  }
+
+  // A window or an open side that goes up past the ceiling has a board behind its top, as houses have: else one looks from out of doors over the ceiling, through
+  // the hollow under the next floor and that floor itself.
+  function closeOverCeiling(room, line, length, holes, offset, top) {
+    const isHigh = rooms.some(({ under }) => under === room),
+      behind = isHigh ? [] : holes.filter(({ v0, v1 }) => v1 > top + 0.02 && v0 < top);
+    if (!behind.length) return;
+    faces.place(wallFrame(line.from, line.to, 0).frame, OPEN_SKY);
+    use(faces, room.ceiling ?? room.wall);
+    for (const { u0, u1, v1 } of behind) faces.panel(length - u1, top, length - u0, Math.min(v1, room.y + room.height), -offset);
   }
   function hangLamps(room, covered, lid) {
     const { colour, power } = room.lamps,

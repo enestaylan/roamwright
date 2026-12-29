@@ -2658,6 +2658,22 @@ streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60
 
 **Gives back:** `crossings`: where people cross, by the numbers the lanes give; twice the street's number, one more at its far end.
 
+## The light of a house's door lamps and glazed entrance on the ground by night
+
+`glowsOutside` of `geometry/premises/glows-outside.js`. What of a house lights the ground before it by night: the lamps that stand and hang around it, and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
+import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
+
+const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
+  around = { things: [{ thing: 'wallGlobe', y: 2.2, places: [[4.6, 8, 0], [7.4, 8, 0]] }] };
+lightStreets(cityUniforms(), { items: [], more: glowsOutside({ ...plan, around }) }); // two pools of light before the door
+```
+
+**Gives back:** In the world, `more` for `lightStreets`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## The lights of a far town, a shore or a road at night
 
 `farLights` of `geometry/towns/far-lights.js`. The lights of a town across a valley or a water, as points: lamps along its streets and lit windows between them, thick by its shore or its middle and thinner up its hills, for `createLightPoints` to draw in one go. Worker-safe.

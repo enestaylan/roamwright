@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING } from '../notices.js';
@@ -15,6 +15,7 @@ const TRAVERTINE = 0xe6dbc2,
   BLUE = 0x34506b,
   AMBER = 0xffc766,
   WOOD = 0xb07a45,
+  WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }, // round the court
   LIFT = [32.27, -14.6, -Math.PI / 2];
 
 const STAIRS = [
@@ -43,11 +44,12 @@ const north = storey => [
   ...(storey % 2 ? [{ thing: 'instrumentCabinet', wide: 0.9, above: { color: 0x3f4a55 }, below: { color: 0x9a9484 }, places: [[26, -19.92, 0]] }] : [seats([25.6, -19.86, 0])]), // prettier-ignore
 ];
 const south = [
-  board(ENGINEERING, [27.6, -5.51, Math.PI]),
-  hose([19.3, -5.51, Math.PI]),
-  seats([24.6, -5.74, Math.PI], [30.6, -5.74, Math.PI]),
+  board(ENGINEERING, [24.2, -5.51, Math.PI]),
+  hose([18.6, -5.51, Math.PI]),
+  seats([21.6, -5.74, Math.PI], [26.7, -5.74, Math.PI]),
+  { thing: 'drinksCabinet', wide: 0.7, places: [[31.3, -5.8, Math.PI]] },
 ];
-const west = [board(ENGINEERING, [13.81, -10.2, Math.PI / 2]), picture([13.73, -16.4, Math.PI / 2])];
+const west = [board(ENGINEERING, [13.81, -9.35, Math.PI / 2]), picture([13.73, -16.4, Math.PI / 2])];
 const east = storey => [{ thing: 'liftDoor', floor: { text: `${storey}` }, places: [LIFT] }, picture([32.37, -16.9, -Math.PI / 2])];
 
 // A storey round the court: a corridor on its four sides, and four sides of rooms. `side` is what lies east of them, from the stair southwards.
@@ -303,6 +305,15 @@ export default {
             { thing: 'workBench', against: 'left', along: 0.4, bears: [['solderStation', -0.4, 0], ['smallDrawers', 0.5, -0.4]] }, // prettier-ignore
             { thing: 'viceBench', against: 'left', along: 0.75 },
             { thing: 'steelShelves', against: 'right', along: 0.6 },
+            { thing: 'stockedShelves', next: 0.05 },
+            { thing: 'lockers', against: 'right', along: 0.2 },
+            { thing: 'lockers', next: 0.01 },
+            { thing: 'filingCabinet', against: 'back', along: 0.68 },
+            // a floor of their own for them to find their way over, with things in the way
+            { thing: 'rug', along: [0.5, 0.88], told: { wide: 4.6, deep: 2.2, fringe: 0, border: 0x1f2326, cloth: 0x3c5f56 } },
+            { thing: 'crate', along: [0.36, 0.86], yaw: 0.5 },
+            { thing: 'wheeledRobot', along: [0.47, 0.9], yaw: 1.2 },
+            { thing: 'wheeledRobot', along: [0.62, 0.85], yaw: -0.7, told: { mast: 0.5, wide: 0.34, deep: 0.42 } },
           ],
           'corridorSouth',
           'EE-103',
@@ -332,10 +343,10 @@ export default {
             },
             {
               name: 'conference',
-              ...{ serves: 'lectureRoom', hall: { foot: [35, 0.75], yaw: -Math.PI / 2, seats: 140 } },
+              ...{ serves: 'lectureRoom', hall: { foot: [35.4, 0.75], yaw: -Math.PI / 2, rows: 8, wide: 13.6 } },
               wall: { surface: 'wood', colour: 0x8f6540, wear: 0.06 },
               floor: { surface: 'cloth', colour: 0x3c4650, wear: 0.15 },
-              doors: [{ to: 'eastHall', along: 0.13, wide: 1.6, high: 2.3, leaves: 2, sign: 'EE-01' }],
+              doors: [{ to: 'eastHall', at: [33.8, -6.8], wide: 1.6, high: 2.3, leaves: 2, sign: 'EE-01' }],
             },
           ],
         },
@@ -411,7 +422,7 @@ export default {
               at: [36.3, 40.2, 44.1],
               parts: ['23', '24', '25', '26'].map(number => ({ name: `office${number}`, use: 'office', doors: [{ to: 'way', sign: `EE-2${number}` }] })), // prettier-ignore
             },
-            { name: 'conferenceAbove', over: 'conference' },
+            { name: 'conferenceAbove', over: 'conference', wall: { surface: 'wood', colour: 0x8f6540, wear: 0.06 }, windows: null },
           ],
         },
         court: {
@@ -466,7 +477,13 @@ export default {
                 ...PROJECTS,
                 ...lounge(BLUE, [3.4, 5.6]),
                 ...lounge(0x8a4a38, [3.4, -5.6]),
-                { thing: 'displayScreen', wide: 1.6, places: [[6.4, 7.6, Math.PI]] },
+                ...studyTables(0x3b5a78, [6.4, 2.3], [8.7, 0.6]),
+                { thing: 'hungScreen', wide: 1.1, places: [[6.6, 7.5, Math.PI]] }, // the posters of last year's projects
+                // slats of wood up the wall across from the glass, through all three storeys, and the students' pictures on them
+                { thing: 'slatPanel', wide: 11.6, high: 8.2, wood: 0xa8743f, y: 3.1, places: [[13.68, 0, -Math.PI / 2]] },
+                { thing: 'wallClock', wide: 0.6, y: 2.5, places: [[13.66, 3.9, -Math.PI / 2]] },
+                { thing: 'drinksCabinet', wide: 0.8, places: [[13.3, -2.3, -Math.PI / 2]] },
+                { thing: 'wetFloorSign', places: [[1.9, 2.4, 1.1]] },
                 standing(ENGINEERING, [6.6, -6.9, 0]),
                 seats([10.2, -8.06, 0]),
                 { thing: 'sortingBins', places: [[13.45, -4, -Math.PI / 2]] },
@@ -491,8 +508,21 @@ export default {
     { near: [0, -16.4], storeys: [0, 1], windows: null }, // under the ground there
     { near: [23.2, 8.3], storeys: [0], windows: null },
     { near: [23.2, -32.9], storeys: [0], windows: null },
-    // the court's east side: a wall of blue glass that leans over it
-    { near: [29.6, -12.8], storeys: [1, 2, 3, 4], lean: 0.04, glazed: { across: 6, up: [1, 2, 1], frame: FRAME, bar: 0.06 } },
+    // the court's east side: a wall of blue glass that leans over it; its others are white, with open galleries to the north and south
+    {
+      near: [29.6, -12.8],
+      storeys: [1, 2, 3, 4],
+      lean: 0.04,
+      wall: { surface: 'paint', colour: FRAME },
+      glazed: { across: 6, up: [1, 2, 1], frame: FRAME, bar: 0.06 },
+    },
+    {
+      near: [16.5, -12.8],
+      storeys: [1, 2, 3, 4],
+      wall: WHITE,
+      windows: { band: true, every: 1.45, sill: 1, head: 2.7, frame: 0x3e4a52, sunk: 0.15 },
+    },
+    ...[-17.4, -8.2].map(z => ({ near: [23, z], storeys: [1, 2, 3, 4], wall: WHITE })),
   ],
 };
 
@@ -541,6 +571,19 @@ export const around = {
       surface: 'granite',
       colour: 0x9a958c,
     },
+    // where the bicycles stand, beside the bridge
+    {
+      outline: [
+        [-9.9, 6.8],
+        [-3.4, 6.8],
+        [-3.4, 11.8],
+        [-9.9, 11.8],
+      ],
+      y: -0.02,
+      surface: 'setts',
+      colour: 0x8b8781,
+      wear: 0.5,
+    },
   ],
   services: { pipes: 20, boxes: 0.1, units: 4, hoods: 6, bare: [[0, 0]], seed: 9 },
   things: [
@@ -566,7 +609,7 @@ export const views = [
   { name: 'workshop', eye: [17.3, -6.7, -9], look: [27, -7.9, -16], fov: 68 },
   { name: 'robots', eye: [31.6, -6.7, -4.6], look: [21, -7.8, 6], fov: 68 },
   { name: 'lecture', eye: [47, -3.6, 7.2], look: [33, -7.4, -2], fov: 68 },
-  { name: 'laboratory', eye: [3, 5.9, -31], look: [11, 5, -22] },
+  { name: 'laboratory', eye: [12.8, 5.9, -21.2], look: [3, 4.9, -31], fov: 68 },
   { name: 'office', eye: [42, 5.9, -9.6], look: [47.4, 4.9, -7], fov: 68 },
   { name: 'spine', eye: [40.2, 5.9, -11.4], look: [40.2, 5.4, 8] },
 ];

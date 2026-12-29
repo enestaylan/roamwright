@@ -16,6 +16,7 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedBody } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
@@ -78,7 +79,7 @@ function build(world) {
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  lightStreets(kit.uniforms, { items: lamps, houses: [] });
+  lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
   let stands = false;
   Promise.all([trees.ready, statue.ready]).then(() => (stands = true));
   frame = (seconds, people) => {

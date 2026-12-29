@@ -260,11 +260,13 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       nearest = ids => ids.filter(id => !built.has(id)).sort((a, b) => farTo(a) - farTo(b))[0] ?? null,
       first = nearest([...seen]);
     if (first !== null) return first;
+    // a court is looked into from every side of the house: what stands there comes before the rooms next door
+    const court = nearest(courts);
+    if (court !== null) return court;
     if (built.size > seen.size + far.most) return null;
     const beside = nearest([...seen].flatMap(id => [...sight.next.get(id)]));
     if (beside !== null) return beside;
-    const court = nearest(courts);
-    if (court !== null || home !== null) return court;
+    if (home !== null) return null;
     return nearest(doors.filter(door => door.isOuter && door.b === null).map(door => building.rooms[door.a].cell));
   }
   function keepFew(seen) {
