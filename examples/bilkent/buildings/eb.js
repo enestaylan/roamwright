@@ -368,7 +368,7 @@ export const around = {
       },
     },
   ],
-  flights: [{ from: [-76, -20.3], to: [-74.8, -20.3], y0: -0.6, y1: 0, width: 5, steps: 4, surface: 'stone', colour: 0xd5c6a8 }],
+  flights: [{ from: [-76.5, -20.3], to: [-74.2, -20.3], y0: -1.4, y1: 0, width: 5, steps: 9, surface: 'stone', colour: 0xd5c6a8 }],
   services: { pipes: 26, boxes: 0.12, units: 3, hoods: 5, bare: [[-33, -6], [-72.8, -20], [-65.3, -38], [-70.6, -56]], seed: 4 }, // prettier-ignore
   things: [
     // Virginia creeper over the blind west side of the hall, thickest by the lawn

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { carPark } from '../geometry/ground/car-park.js';
+import { kerbIron } from '../geometry/ground/drains.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 
@@ -59,4 +60,12 @@ test('cars stand in their bays along them, and bar the way', () => {
     carsInBays(bays, { heightAt: () => 0, taken: ({ x }) => (x > 50 ? 1 : 0) }).every(({ x }) => x > 49),
     true,
   );
+});
+
+test('gullies lie at both kerbs of a road, never outside it', () => {
+  const road = { line: [[0, 0], [200, 0]], width: 6 }, // prettier-ignore
+    iron = kerbIron(road, { every: 20, rise: -0.1 });
+  assert.ok(iron.every(({ points, rise }) => rise > -0.11 && rise < -0.08 && points.every(([, z]) => Math.abs(z) < 3)));
+  const sides = new Set(iron.filter(({ points }) => points.length === 4).map(({ points }) => Math.sign(points[0][1])));
+  assert.equal(sides.size, 2);
 });

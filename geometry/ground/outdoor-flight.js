@@ -270,3 +270,45 @@ export function flightsRound({ round: [x, z], from, to, spread, bend = 0.14, rai
     };
   });
 }
+
+const MOVED = 0.25, // metres from one try to the next
+  LOOKS = 0.4; // and between two places looked at on a flight
+
+/**
+ * Flights moved, each whole and as little as it takes, off what no steps may lie on: a carriageway, a pool.
+ *
+ * @param {OutdoorFlight[]} flights
+ * @param {(x: number, z: number) => boolean} isTaken Whether a place is such a one (`coveredBy`, road-surface.js).
+ * @param {object} [o]
+ * @param {number} [o.most=5] How far one may be moved along its run, metres; to a side it is half as far.
+ * @returns {OutdoorFlight[]} The same rows for those that lie free already; one that finds no place is left out.
+ */
+export function flightsBeside(flights, isTaken, { most = 5 } = {}) {
+  const tries = [];
+  for (let along = -most; along <= most; along += MOVED)
+    for (let aside = -most / 2; aside <= most / 2; aside += MOVED) tries.push([along, aside]);
+  const costOf = ([along, aside]) => Math.abs(along) + 1.5 * Math.abs(aside);
+  tries.sort((a, b) => costOf(a) - costOf(b));
+  return flights.flatMap(flight => {
+    const { from, to, width, widthTo = width, cheeks } = flight,
+      long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
+      [dx, dz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
+      half = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0),
+      rows = Math.max(1, Math.ceil(long / LOOKS)),
+      wide = Math.max(1, Math.ceil((2 * half) / LOOKS)),
+      isFree = ([along, aside]) => {
+        for (let i = 0; i <= rows; i++)
+          for (let k = 0; k <= wide; k++) {
+            const [u, v] = [along + (long * i) / rows, aside + half * ((2 * k) / wide - 1)];
+            if (isTaken(from[0] + dx * u - dz * v, from[1] + dz * u + dx * v)) return false;
+          }
+        return true;
+      };
+    if (isFree([0, 0])) return [flight];
+    const found = tries.find(isFree);
+    if (!found) return [];
+    const [along, aside] = found,
+      moved = ([x, z]) => [x + dx * along - dz * aside, z + dz * along + dx * aside];
+    return [{ ...flight, from: moved(from), to: moved(to) }];
+  });
+}

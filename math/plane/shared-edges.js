@@ -34,15 +34,17 @@ export function overlapsOf([from, to], outline, sameWay = false) {
   if (long < LEAST) return found;
   const ux = (to[0] - from[0]) / long,
     uz = (to[1] - from[1]) / long,
-    placeOf = ([x, z]) => [(x - from[0]) * ux + (z - from[1]) * uz, (z - from[1]) * ux - (x - from[0]) * uz];
-  outline.forEach((point, side) => {
-    const [a, offA] = placeOf(point),
-      [b, offB] = placeOf(outline[(side + 1) % outline.length]);
-    if (Math.abs(offA) > ON || Math.abs(offB) > ON || b > a !== sameWay) return;
+    offOf = ([x, z]) => Math.abs((z - from[1]) * ux - (x - from[0]) * uz),
+    alongOf = ([x, z]) => (x - from[0]) * ux + (z - from[1]) * uz;
+  for (let side = 0; side < outline.length; side++) {
+    const [point, next] = [outline[side], outline[(side + 1) % outline.length]];
+    if (offOf(point) > ON || offOf(next) > ON) continue;
+    const [a, b] = [alongOf(point), alongOf(next)];
+    if (b > a !== sameWay) continue;
     const low = Math.max(0, Math.min(a, b)),
       high = Math.min(long, Math.max(a, b));
     if (high - low > LEAST) found.push({ from: low, to: high, side });
-  });
+  }
   return found.sort((p, q) => p.from - q.from);
 }
 
@@ -66,6 +68,13 @@ export function leftOf(from, to, taken) {
 
 const between = ([ax, az], [bx, bz], share) => [ax + (bx - ax) * share, az + (bz - az) * share];
 
+function boxOf(points) {
+  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, z] of points) [x0, z0, x1, z1] = [Math.min(x0, x), Math.min(z0, z), Math.max(x1, x), Math.max(z1, z)];
+  return { x0, z0, x1, z1 };
+}
+const isBy = (a, b) => a.x0 <= b.x1 + ON * 2 && b.x0 <= a.x1 + ON * 2 && a.z0 <= b.z1 + ON * 2 && b.z0 <= a.z1 + ON * 2;
+
 /**
  * The lines round pieces that lie side by side without covering one another: one for each part that stands alone, and one, the other way round, for each hole.
  *
@@ -73,12 +82,14 @@ const between = ([ax, az], [bx, bz], share) => [ax + (bx - ax) * share, az + (bz
  * @returns {number[][][]}
  */
 export function outlineRound(pieces) {
-  const loose = [];
+  const loose = [],
+    boxes = pieces.map(boxOf);
   pieces.forEach((piece, i) =>
     piece.forEach((from, k) => {
       const to = piece[(k + 1) % piece.length],
         long = farFrom(from, to),
-        taken = pieces.flatMap((other, j) => (j === i ? [] : overlapsOf([from, to], other)));
+        own = boxOf([from, to]),
+        taken = pieces.flatMap((other, j) => (j === i || !isBy(own, boxes[j]) ? [] : overlapsOf([from, to], other)));
       for (const { from: a, to: b } of leftOf(0, long, taken)) loose.push([between(from, to, a / long), between(from, to, b / long)]);
     }),
   );
