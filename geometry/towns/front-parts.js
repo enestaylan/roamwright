@@ -164,6 +164,7 @@ export const leafDoor = placedPart(
     step: [0, 0, 10, 'm'], // how far a flat stone lies out before its sill, 0 for none
     lintelDeep: [null, 0.02, 20, 'm'],
     stone: [null],
+    wood: [null], // the colour of its planks; null, dark oak
     stuff: ['wall'],
     solid: [false], // whether it stops a walker: a leaf that stands open in a yard does
     behind: [null], // the color of a ground close behind it, where there is no wall; null for none
@@ -177,7 +178,8 @@ export const leafDoor = placedPart(
       middle = wide / 2 + jamb / 2;
     inFrame(into, own, () => {
       if (own.behind !== null) into.stone.add(into.shapes.quad, paint(into, own.behind), TRS(0, 0, out - 0.04, wide, high, 1));
-      for (let i = 0; i < leaves; i++) strappedDoor(into.wood, chance, i * leaf - wide / 2 + 0.005, out, leaf - 0.01, high);
+      for (let i = 0; i < leaves; i++)
+        strappedDoor(into.wood, chance, i * leaf - wide / 2 + 0.005, out, leaf - 0.01, high, own.wood ?? undefined);
       if (jamb && !own.blocks)
         for (const side of [-1, 1]) into[stuff].add(into.shapes.boxF, stone, TRS(side * middle, 0, out, jamb, high + 0.06, jambDeep));
       const each = (high + 0.04) / own.blocks;

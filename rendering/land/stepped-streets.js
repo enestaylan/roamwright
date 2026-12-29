@@ -14,7 +14,8 @@ import { steppedStreet } from '../../geometry/towns/stepped-street.js';
 import { createDeckSurface } from '../../motion/solids/deck-surface.js';
 import { createPavedGroundMaterial } from './paved-ground.js';
 
-const CELL = 4; // metres, about as deep as a tread
+const CELL = 4, // metres, about as deep as a tread
+  OVER_PAVING = { transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -12 }; // nearer than what `createStreetSurfaces` lays
 
 /**
  * @param {object} options
@@ -29,7 +30,7 @@ const CELL = 4; // metres, about as deep as a tread
  */
 export function laySteppedStreets({ streets, parent, ground, size, stone, seed = 0 }) {
   const decks = [],
-    dressed = createPavedGroundMaterial({ cobble: 0 });
+    dressed = Object.assign(createPavedGroundMaterial({ cobble: 0 }), OVER_PAVING);
   streets.forEach(({ surface: { material, tone }, ...way }, i) => {
     const made = steppedStreet({ ...way, seed: seed + i }, ground);
     decks.push(...made.decks);

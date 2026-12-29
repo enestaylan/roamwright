@@ -19,6 +19,7 @@
  * @module
  */
 import { shoreLine } from '../../geometry/ground/shore-line.js';
+import { lieOnGround } from '../../geometry/land/ground-lie.js';
 import { createShipKit } from '../../geometry/ships/ship-kit.js';
 import { SHIP_PRESETS } from '../../geometry/ships/ship-presets.js';
 import { createHash, mulberry32 } from '../../math/numbers/random.js';
@@ -30,6 +31,8 @@ import { createMooredFleet } from '../ships/moored-fleet.js';
 
 const LOOSE = 0.4, // the share of its room by which a boat lies out of its row
   AWRY = 0.5, // radians, both ways together
+  LEANS = [0.12, 0.2], // radians a boat on the beach leans over: the least, and how much more
+  BEDDED = 0.06, // metres its keel is in the sand
   LONG = [0.92, 0.16]; // of a kind's own length: the least, and how much more
 
 /**
@@ -37,7 +40,8 @@ const LOOSE = 0.4, // the share of its room by which a boat lies out of its row
  * @property {string} ship A name of `SHIP_PRESETS`.
  * @property {[number, number]} span From where to where, metres to the east.
  * @property {number} every Metres from one to the next.
- * @property {number} off Metres from the water's edge.
+ * @property {number} off Metres from the water's edge; less than 0 on the land.
+ * @property {boolean} [ashore=false] They are drawn up on the beach there and lie on the ground, leaning on one side or the other.
  * @property {boolean} [isNorth=false] The land lies to the north of the water.
  * @property {number} [away=0.24] The share of them that is out.
  */
@@ -83,16 +87,23 @@ export async function raiseShips({
     }),
     moor = (kind, x, z, turn, ship = kind) =>
       moorings.moor(ship, x, 0, z, turn, SHIP_PRESETS[kind].len * (LONG[0] + chance() * LONG[1]), chance);
+  // Onto the beach: her keel along the slope, and she leans on her bilge.
+  function drawUp(boat) {
+    const { y, tip, roll } = lieOnGround(world.ground, boat.x, boat.z, boat.ry, { wide: boat.beam, deep: boat.len * 0.6 }),
+      leans = (chance() < 0.5 ? -1 : 1) * (LEANS[0] + chance() * LEANS[1]);
+    Object.assign(boat, { ashore: true, y: y + boat.draught * Math.cos(leans) - BEDDED, tip, roll: roll + leans });
+  }
   for (const [kind, x, z, turn] of moored) moor(kind, x, z, turn);
   for (const row of rows) {
-    const { ship, span, every, off, isNorth = false, away = 0.24 } = row,
+    const { ship, span, every, off, isNorth = false, away = 0.24, ashore = false } = row,
       line = shoreLine({ shoreAt, span, away: -off, out, isNorth, every });
     line.forEach(([x, z], i) => {
       if (chance() < away || !clearAt(x, z, row)) return;
       const [ax, az] = line[Math.max(0, i - 1)],
         [bx, bz] = line[Math.min(line.length - 1, i + 1)],
         landward = Math.atan2(bz - az, -(bx - ax)) + (isNorth ? 0 : Math.PI);
-      moor(ship, x + (chance() - 0.5) * every * LOOSE, z + (isNorth ? 1 : -1) * chance() * off * LOOSE, landward + (chance() - 0.5) * AWRY); // prettier-ignore
+      const boat = moor(ship, x + (chance() - 0.5) * every * LOOSE, z + (isNorth ? 1 : -1) * chance() * off * LOOSE, landward + (chance() - 0.5) * AWRY); // prettier-ignore
+      if (ashore) drawUp(boat);
     });
   }
   for (const { ship, line, speed, count = 1 } of courses) {

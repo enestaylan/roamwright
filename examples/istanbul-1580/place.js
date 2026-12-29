@@ -89,6 +89,18 @@ export const ABOUT = Object.freeze([
   ['clothesline', 26, 8, 0.4], ['well', -4, 21, 0], ['trough', -15, -52, 0.4], ['handledCrate', 13.2, 16.6, 0.5], ['rubble', 32, 3, 0], ['brokenWall', 30, 8, 0.9],
 ]); // prettier-ignore
 
+/** The lanterns that hang at the doors: at how many of a hundred houses, and how high. A street had no other light. */
+export const LANTERN = Object.freeze({ share: 0.4, up: 2.0, out: 0.4 });
+/** Their light: how strong, how far it goes, and its colour, of oil behind oiled paper. */
+export const LANTERN_LIGHT = Object.freeze({ light: 3.4, reach: 8.5, color: 0xffa84f, halo: 2.2 });
+/** The sky at the sea's edge as the sun sinks: rose and gold toward it, blue overhead, so that a lane still has light after sunset. Linear RGB. */
+export const EVENING = Object.freeze({
+  duskZen: [0.2, 0.27, 0.52],
+  duskHor: [0.86, 0.5, 0.3],
+  blueZen: [0.09, 0.16, 0.4],
+  blueHor: [0.27, 0.28, 0.42],
+});
+
 /** What people keep before their houses, a bench oftener than the rest. */
 export const BEFORE_DOORS = Object.freeze(['bench', 'bench', 'jars', 'jars', 'barrel', 'basket', 'basket', 'openSack', 'crate', 'bucket', 'stool', 'amphora', 'logBasket', 'handledCrate']); // prettier-ignore
 
@@ -144,6 +156,7 @@ export const TRODDEN = Object.freeze({
 /** The trodden shore between the harbour wall and the water: stones of the beach, and weeds at the wall's foot. */
 export const SHORE = Object.freeze({
   stones: { count: 1500, size: [0.1, 0.5], to: 15 }, // within so many metres of the way along it
+  edge: { count: 1300, size: [0.25, 1.05], to: 2.2 }, // and the large ones thrown down at the water's edge, which hold it
   // prettier-ignore
   brush: [
     { at: [-62, 407], wide: 40, deep: 3, grows: ['nettle', 'bunchGrass', 'plantain'], count: 90, size: 0.4 },
@@ -152,6 +165,24 @@ export const SHORE = Object.freeze({
     { at: [-128, 408], wide: 30, deep: 3, grows: ['bunchGrass', 'plantain'], count: 70, size: 0.36 },
   ],
 });
+
+/** What lies along the shore, waiting for a ship or a porter: every so many metres, between how many from the water, how many places are taken, and of what. */
+export const LANDED = Object.freeze([
+  { every: 6.5, back: [5, 9], taken: 0.62, of: ['casks', 'sacks', 'bales', 'crates', 'jars', 'casks', 'wood', 'kegs'] },
+  { every: 11, back: [16, 16.8], taken: 0.6, of: ['wood', 'baskets', 'casks', 'crates', 'sacks'] },
+]);
+/** What the fishermen and the boatmen have there: a thing, every so many metres, between how many from the water. */
+export const ON_THE_STRAND = Object.freeze([
+  { thing: 'netRack', every: 27, back: [6, 8], taken: 0.7, turns: 0.3 },
+  { thing: 'ropeCoil', every: 9, back: [3.4, 6], taken: 0.6 },
+  { thing: 'netHeap', every: 17, back: [3.6, 7], taken: 0.6 },
+  { thing: 'handledCrate', every: 13, back: [4, 8], taken: 0.6 },
+  { thing: 'basket', every: 10, back: [4, 8.6], taken: 0.6 },
+  { thing: 'driftwood', every: 21, back: [2.4, 4], taken: 0.5 },
+  { thing: 'brazier', every: 44, back: [8, 9], taken: 0.8 },
+  { thing: 'trough', every: 73, back: [15.8, 16.2], taken: 1, turns: 0.05 },
+  { thing: 'bench', every: 38, back: [16, 16.4], taken: 0.8, turns: 0.05 },
+]);
 
 /** The herds that graze there: goats among the graves, and sheep that a boy drives. */
 export const HERDS = Object.freeze([
@@ -494,6 +525,8 @@ export const HARBOUR = Object.freeze({
     { ship: 'rowingBoat', span: [-340, 320], every: 19, off: 9, isNorth: true },
     { ship: 'lateenCoaster', span: [-200, 300], every: 31, off: 18, isNorth: true },
     { ship: 'threeMaster', span: [-120, 300], every: 84, off: 52, isNorth: true },
+    { ship: 'rowingBoat', span: [-300, 240], every: 12, off: -4.6, isNorth: true, ashore: true, away: 0.2 }, // drawn up on the strand
+    { ship: 'waterSkiff', span: [-290, 236], every: 27, off: -5, isNorth: true, ashore: true, away: 0.3 },
     { ship: 'warGalley', span: [-900, -420], every: 15, off: 24, isNorth: true }, // the arsenal's, laid up
   ],
   // prettier-ignore

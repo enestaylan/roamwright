@@ -99,3 +99,33 @@ test('the ships of a harbour lie where they are told, keep off what stands there
   const counts = new Set(worldGroup.children.map(mesh => mesh.instanceMatrix.count));
   assert.deepEqual([...counts].sort(), [1, 2, 8]);
 });
+
+test('boats drawn up on a beach lie on its slope, lean to a side and stay where they are', async () => {
+  const worldGroup = new THREE.Group(),
+    slope = (x, z) => (100 - z) * 0.1,
+    sail = await raiseShips({
+      world: {
+        worldGroup,
+        ground: slope,
+        stuffs: { materials: { glass: new THREE.MeshBasicMaterial() } },
+        camera: new THREE.PerspectiveCamera(),
+      },
+      ...{ shoreAt: (x, z) => 100 - z, out: () => 400 },
+      rows: [{ ship: 'rowingBoat', span: [-60, 60], every: 12, off: -5, isNorth: true, away: 0, ashore: true }],
+    }),
+    lies = () => {
+      const { instanceMatrix, count } = worldGroup.children.find(mesh => mesh.count > 0);
+      return Array.from({ length: count }, (_, i) => new THREE.Matrix4().fromArray(instanceMatrix.array, i * 16));
+    };
+  sail(1);
+  const first = lies();
+  assert.ok(first.length > 3);
+  for (const { elements: e } of first) {
+    const over = e[13] - slope(e[12], e[14]);
+    assert.ok(over > 0.2 && over < 0.36, `her keel's place is ${over} m over the sand`);
+    const upright = e[5] / Math.hypot(e[4], e[5], e[6]);
+    assert.ok(e[14] < 97 && upright < 0.995 && upright > 0.9, `on the beach at ${e[14]}, upright by ${upright}`);
+  }
+  sail(9);
+  assert.deepEqual(lies(), first);
+});

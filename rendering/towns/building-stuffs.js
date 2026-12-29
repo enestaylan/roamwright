@@ -51,7 +51,8 @@ export const STUFF_LOOKS = Object.freeze({
  * @param {object} [options]
  * @param {number} [options.seed=0] Another seed, other stones in the walls.
  * @param {number} [options.age=0.5] 0, a town just built, to 1, one long weathered in a damp air: the moss on its stone.
- * @param {Record<string, object>} [options.looks] Over {@link STUFF_LOOKS}, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones.
+ * @param {Record<string, object>} [options.looks] Over {@link STUFF_LOOKS}, by the stuff's name: `{ rubble: { scale: 0.22 } }` for larger stones,
+ *   `{ rubble: { tex: 'limed rubble' } }` for walls whose joints are full of pale lime (the tiles: `buildingTextureFills`).
  * @param {string} [options.dust='vec3(0.5, 0.47, 0.42)'] The dust of its streets on the feet of its walls, linear, as GLSL.
  * @param {object | null} [options.wind=null] The world's wind (`createWind`): its cloth then moves.
  * @param {object} [options.surface] More for `createSurfaceMaterialFactory`: a world's own cloud shadows, lamps ...

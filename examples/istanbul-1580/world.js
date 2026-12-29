@@ -16,9 +16,9 @@ import { farCityParts } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
-import { LANES, name, OLD_CITY, PLACES, seed, SQUARES, TRACKS, VIEWS } from './place.js';
-import { openForTrees } from './plots.js';
-import { BEACH, CAUSEWAYS, ON_THE_QUAY, QUAY } from './quay.js';
+import { EVENING, LANES, LANTERN_LIGHT, name, OLD_CITY, PLACES, seed, SQUARES, TRACKS, VIEWS } from './place.js';
+import { LANTERNS, openForTrees } from './plots.js';
+import { BEACH, CAUSEWAYS, ON_THE_QUAY, QUAY, QUAY_ROAD } from './quay.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -53,6 +53,7 @@ const world = await createWorld({
     })),
     ...SQUARES.map(({ line, width }) => ({ line, width: width * 0.6, surface: 'fieldstones' })),
     ...CAUSEWAYS,
+    QUAY_ROAD,
   ],
   land: {
     size: SIZE,
@@ -71,11 +72,13 @@ const world = await createWorld({
       BEACH,
     ],
   },
-  stuffs: { looks: { rubble: { scale: 0.72 } } }, // stones that a man can lift
+  stuffs: { age: 0.3, looks: { rubble: { tex: 'limed rubble', scale: 0.72 } } }, // stones that a man can lift, in the pale lime of the Genoese
   map: drawMap,
   context: { far: 7000 },
   trees: { count: 1300, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },
-  ...{ houses: false, lamps: false },
+  houses: false,
+  lamps: { ...LANTERN_LIGHT, list: LANTERNS, posts: false },
+  picture: { post: { adaptationStrength: 0.45, maxExposureStops: 1.1 } }, // the eye opens as the light goes
   async workers(options) {
     const pool = await createWorldWorkers({ ...options, script: new URL('./worker.js', import.meta.url) });
     farCity = pool.runOrHere('far city', () => ({}), farCityParts);
@@ -89,7 +92,7 @@ const world = await createWorld({
     clothes: DYES,
     createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }),
   },
-  sky: { hour: 16.7, dayMinutes: 48, sees: 4200 },
+  sky: { hour: 16.7, dayMinutes: 48, sees: 4200, palette: EVENING },
   async build(made) {
     layFarLands(made.worldGroup);
     const { flues, garden, trees } = raiseTown(made),

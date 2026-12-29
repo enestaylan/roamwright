@@ -35,6 +35,13 @@ test('lamps stand where a list says, and a slip in it is told in one line', () =
   assert.throws(() => stand({}), /lamps stand along roads, and there are none/);
 });
 
+test('the light of lanterns that hang elsewhere comes alone, as high as each is, and stops nobody', () => {
+  const { lamps, outlines, parent } = stand({ list: [{ x: 10, z: 4, up: 2, yaw: 1, out: 0.4 }, { x: -20, z: 1 }], posts: false }); // prettier-ignore
+  assert.deepEqual(lamps, [{ x: 10, y: 3, z: 4 }, { x: -20, y: 1.5, z: 1 }]); // prettier-ignore
+  assert.deepEqual(outlines, []);
+  assert.deepEqual(parent.children.map(child => child.type), ['Points']); // prettier-ignore
+});
+
 test('a map with heights tells for each point how high the light over it hangs', () => {
   const { data, width, rect, rise } = lampTexels([0, 0, 40, 0], { texel: 1, reach: 8, heights: [3, 13] }),
     at = (x, z) => ((Math.floor(z - rect[1]) * width + Math.floor(x - rect[0])) * 4) | 0;

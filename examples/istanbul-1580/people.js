@@ -5,7 +5,7 @@
 import { CROWD_DYE as DYE } from 'roamwright/geometry/people/crowd-weld.js';
 
 const WHITE = 0xddd6c6,
-  INK = 0x1c1a1b,
+  INK = 0x2a272b,
   MADDER = 0x713229,
   OCHRE = 0xa9843c,
   INDIGO = 0x30394d,

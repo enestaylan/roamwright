@@ -87,8 +87,10 @@ export const rubbleStorey = placedPart(
     door: [1.15, 0, 10, 'm'], // how wide; 0 for none
     doorHigh: [2.05, 0.5, 10, 'm'],
     doorAside: [0, -50, 50, 'm'],
+    leaf: [null], // the colour of its door; null, dark oak
     wall: [null],
     trim: [null],
+    wood: [null], // of its windows' frames; null, the kit's
     iron: [0x26231f],
     stuff: ['rubble'],
     solid: [true],
@@ -137,7 +139,7 @@ export const rubbleStorey = placedPart(
         ),
         sills = Array.from({ length: storeys }, (_, row) => row * high + own.sills);
       if (!count) continue;
-      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, sill: trim, lintel: trim ?? LINTEL }); // prettier-ignore
+      windowRows(into, { at: face.at, bone, seed, columns, sills, but, wide: windowWide, high: windowHigh, arched: own.arched, lit: own.lit, bare: own.bare, frame: own.wood, sill: trim, lintel: trim ?? LINTEL }); // prettier-ignore
       if (own.bars)
         inFrame(into, { at: face.at, bone }, () => {
           const iron = paint(into, own.iron);
@@ -150,7 +152,7 @@ export const rubbleStorey = placedPart(
         });
     }
     if (own.door)
-      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.15, blocks: 6, lintel: 0.24, past: 0.1, step: 0.34, stuff: 'stone', stone: trim ?? JAMB }); // prettier-ignore
+      leafDoor(into, { at: faces.front.at, bone, seed, aside: own.doorAside, leaves: own.door > 1.6 ? 2 : 1, wide: own.door, high: own.doorHigh, out: 0.04, jamb: 0.2, jambDeep: 0.15, blocks: 6, lintel: 0.24, past: 0.1, step: 0.34, stuff: 'stone', stone: trim ?? JAMB, wood: own.leaf }); // prettier-ignore
     return { ...faces, eaves, solids };
   },
 );

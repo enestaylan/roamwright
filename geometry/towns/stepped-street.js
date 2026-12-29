@@ -25,6 +25,7 @@ export const STEPPED_STREET = Object.freeze({
   tread: 3.4, // how deep at the most, where the hill is nearly level
   least: 0.3, // and at the least, where it is steep
   over: 0.025, // how far a tread's back lies over the ground
+  shade: Object.freeze({ deep: 0.26, dark: 0.5 }), // at the foot of the next step up, where little sky is seen: how far out, and what is left of the light
   stone: Object.freeze({ long: [0.42, 0.95], deep: [0.26, 0.38], worn: 0.035, joint: 0.012, out: 0.02, proud: 0.012 }), // the stones at its edge
 });
 
@@ -48,7 +49,7 @@ function createFaces() {
       for (const i of [0, 1, 2, 0, 2, 3]) {
         position.push(...points[i]);
         normal.push(n[0] / long, n[1] / long, n[2] / long);
-        tone.push(share);
+        tone.push(share[i] ?? share);
       }
     },
     arrays: () => ({ position: new Float32Array(position), normal: new Float32Array(normal), tone: new Float32Array(tone) }),
@@ -75,7 +76,7 @@ function stationsOf(line, ground, { riser, tread, least }) {
  * @param {number[][]} way.line Its points in order, `[[x, z], ...]`, metres.
  * @param {number} way.width From side to side, metres.
  * @param {number} [way.riser] How high a step is, about. @param {number} [way.tread] How deep at the most. @param {number} [way.least] And at the least.
- * @param {number} [way.over] How far the back of a tread lies over the ground. @param {object} [way.stone] The stones at the edges, over {@link STEPPED_STREET}'s.
+ * @param {number} [way.over] How far the back of a tread lies over the ground. @param {{ deep: number, dark: number }} [way.shade] The shade at a step's foot. @param {object} [way.stone] The stones at the edges, over {@link STEPPED_STREET}'s.
  * @param {number} [way.seed=1]
  * @param {(x: number, z: number) => number} ground The land's height, metres.
  * @returns {{ treads: { position: Float32Array, normal: Float32Array, tone: Float32Array }, stones: { position: Float32Array, normal: Float32Array, tone: Float32Array },
@@ -83,7 +84,7 @@ function stationsOf(line, ground, { riser, tread, least }) {
  *   its sides, and the stones at the edges, `tone` how light each is; `decks` as `createDeckSurface` takes them.
  */
 export function steppedStreet({ line: points, width, seed = 1, stone, ...own }, ground) {
-  const told = { ...STEPPED_STREET, ...own },
+  const told = { ...STEPPED_STREET, ...own, shade: { ...STEPPED_STREET.shade, ...own.shade } },
     { long, deep, worn, joint, out, proud } = { ...STEPPED_STREET.stone, ...stone },
     chance = mulberry32(seed),
     between = ([least, most]) => least + (most - least) * chance(),
@@ -133,7 +134,18 @@ export function steppedStreet({ line: points, width, seed = 1, stone, ...own }, 
         const [x, , z] = spot(way, off, 0, 0);
         return [x, Math.min(ground(x, z), heightOf(deck, off)) - SUNK, z];
       };
-    treads.quad([top(a, -half), top(a, half), top(b, half), top(b, -half)]);
+    // where the next step rises from it, the paving darkens towards its foot
+    const rises = [decks[i - 1], decks[i + 1]].map(next => !!next && next.y > deck.y),
+      run = deck.hx * 2,
+      reach = Math.min(told.shade.deep, run / 3) / run,
+      cuts = [0, ...(rises[0] ? [reach] : []), ...(rises[1] ? [1 - reach] : []), 1],
+      lightAt = share => ((rises[0] && share === 0) || (rises[1] && share === 1) ? told.shade.dark : 1),
+      across = (share, off) => top(a, off).map((value, k) => value + (top(b, off)[k] - value) * share);
+    for (let k = 0; k + 1 < cuts.length; k++) {
+      const [from, to] = [cuts[k], cuts[k + 1]],
+        [near, far] = [lightAt(from), lightAt(to)];
+      treads.quad([across(from, -half), across(from, half), across(to, half), across(to, -half)], [near, near, far, far]);
+    }
     treads.quad([under(a, half), under(b, half), top(b, half), top(a, half)]);
     treads.quad([under(b, -half), under(a, -half), top(a, -half), top(b, -half)]);
   });

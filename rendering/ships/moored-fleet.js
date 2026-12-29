@@ -277,7 +277,8 @@ function hullOf({ k = 1, len = 12 * k, beam = len * 0.3, draught = len * 0.08, w
  * Write a moored or fleet hull's transform at absolute seconds using the unified naval-architecture motion rule
  * ({@link motion/ships/vessel-motion! | motion/ships/vessel-motion}). Every berth, gangway, hawser, deck fitting and passenger sharing the same
  * `water` (defaulting to the shared fleet water ride) receives the exact same matrix at any time `t`.
- * A tide changes the berth's `y` independently of waves; `ride <= 0` or `berth.ashore` holds the hull still.
+ * A tide changes the berth's `y` independently of waves; `ride <= 0` or `berth.ashore` holds the hull still. One ashore lies as its `tip` and `roll`
+ * say, radians (`lieOnGround`).
  *
  * @param {THREE.Matrix4} out - Output matrix to populate.
  * @param {{ x: number, y: number, z: number, ry: number, ph: number, k: number, len?: number, beam?: number, draught?: number, weight?: number, freeboard?: number, underway?: boolean, ashore?: boolean }} berth
@@ -291,7 +292,7 @@ function hullOf({ k = 1, len = 12 * k, beam = len * 0.3, draught = len * 0.08, w
 export function mooredMatrix(out, berth, t, ride = 1, at = berth, water = DEFAULT_WATER) {
   const k = berth.k ?? 1;
   if (ride <= 0 || berth.ashore) {
-    _e.set(0, at.ry, 0, 'YXZ');
+    _e.set(berth.tip ?? 0, at.ry, berth.roll ?? 0, 'YXZ');
     return out.compose(_p.set(at.x, berth.y, at.z), _q.setFromEuler(_e), _s.setScalar(k));
   }
   const moored = !berth.underway && at === berth;
