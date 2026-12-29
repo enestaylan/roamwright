@@ -36,3 +36,5 @@ export { createPanelGroup } from './panel-group.js';
 export { INFO_CARD_PARTS, createInfoCard } from './info-card.js';
 export { createPanelHistory, pathUnderPanel } from './panel-history.js';
 export { createEvents, listensUntil } from './events.js';
+export { createPageLog } from './page-log.js';
+export { openSiteLinks } from './site-links.js';

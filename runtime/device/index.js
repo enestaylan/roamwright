@@ -8,5 +8,6 @@ export { createQualityFit } from './quality-fit.js';
 export { offerFor } from './quality-offer.js';
 export { levelFaults } from './level-faults.js';
 export { createLevelFigures, createQualityLadder } from './quality-ladder.js';
+export { createQualityLevels } from './quality-levels.js';
 export { createWholeLadder } from './whole-ladder.js';
 export { lowerQualityLevel, watchContextLost } from './context-lost.js';

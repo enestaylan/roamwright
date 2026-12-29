@@ -546,16 +546,17 @@ const page = worldDocument({
 **One bar for one arrival.** Leaving a land, loading the next page, raising its ground and the last journey are jobs that each count from one. The visitor is told of one row of steps, which only rises. Whoever begins an arrival says how many steps it takes in all, the bar has the page's own key, and the job that ends the arrival says so. `boot.steps` holds how many an address takes that the page is opened at:
 
 ```js
-import { createArrivalCount } from 'roamwright/runtime/loading/arrival-count.js';
-import { createLoadingBar } from 'roamwright/runtime/loading/loading-page.js';
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
 
 // in the page's text: boot: { keep: 'valley', ready: 'valley', steps: { place: 9 } }
-const bar = createLoadingBar({ element: document.getElementById('load'), count: createArrivalCount({ key: 'valley:arrival' }) });
-bar.show(1, 9, 'Crossing the pass'); // "1 of 9", before the page is left; the next page goes on from there
-bar.show(1, 2, 'Going to the mill', { isLast: true }); // "8 of 9"
+const progress = createPageProgress({ element: () => document.getElementById('load'), key: 'valley:arrival', stepsTo: () => 9 });
+progress.begin('Crossing the pass', 'the far valley'); // "1 of 9", before the page is left; the next page goes on from there
+progress.showLast(1, 2, 'Going to the mill'); // "8 of 9"
 ```
 
 A page that is lost on the way and loaded again goes on where the bar stood.
+
+**A title with several lands,** of which a page raises one, is `createTitleLands` (`runtime/loading/title-lands.js`). Nothing is built until a land is chosen, by its button, by the address the page was opened at, by a link in a page that lies over the title, or by a journey from another land; then it is raised behind the bar, the first view settles under the title, and the visitor stands there. `openSiteLinks` (`runtime/pages/site-links.js`) opens the title's links to your site's own pages in place, and `createPageLog` (`runtime/pages/page-log.js`) keeps what went wrong for the visitor to send in.
 
 `page` holds the text of both files, `html` and `css`. Make it the default export of a module, name that module under `page:` in `src/manifest.yaml`, and `scripts/build.py` writes `index.html` and `app/app.css` from it. `createTitleWays` then gives the title in the page its ways, and `createHudFrame`, `createCompassStrip`, `createWorldControls` and their fellows are handed the parts by their ids, which the head of `runtime/visitor/hud-markup.js` lists.
 

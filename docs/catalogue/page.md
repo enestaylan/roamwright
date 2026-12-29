@@ -669,6 +669,20 @@ page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 
 **Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
+## A page's own errors and warnings, kept without asking anyone
+
+`createPageLog` of `runtime/pages/page-log.js`. Hears everything that goes wrong on a page and keeps it for the visitor to send in: the console's errors and warnings, what nobody caught, and what the world notes itself.
+
+```js
+import { createPageLog } from 'roamwright/runtime/pages/page-log.js';
+
+const log = createPageLog({ storageKey: 'haven:log' });
+console.warn('the mill has no wheel'); // still told on the console, and written down
+console.log(log.readLog('warn').at(-1).text); // the mill has no wheel
+```
+
+**Gives back:** What `createDiagnosticLog` gives, and `dispose()`, which gives the console back. **Ends:** `dispose()`.
+
 ## A panel over the world that opens with a key and shuts with Esc
 
 `createPanelFrame` of `runtime/pages/panel-frame.js`. The frame a page's panels stand in: a sheet over the dimmed world with a heading and a close button, a key that opens and shuts it, Esc to put it away, one open at a time, and a layout for a phone on its side. What stands in the sheet is the caller's (`createWorldMap` puts a map there).
@@ -872,6 +886,35 @@ import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
 
 const markup = titleHtml({ name: 'Haven', sub: 'A small town by the water', ways: [{ id: 'enter', name: 'Enter' }] });
 ```
+
+## A title that offers several lands and brings the visitor into the one they choose
+
+`createTitleLands` of `runtime/loading/title-lands.js`. A title that offers several lands, of which a page raises one: nothing is built until the visitor chooses, or an address or a journey from another land has chosen for them; then the land is raised behind the bar, the first view settles under the title, and the visitor is in it.
+
+```js
+import { loadingBarHtml } from 'roamwright/runtime/loading/loading-page.js';
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
+import { createTitleLands } from 'roamwright/runtime/loading/title-lands.js';
+import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
+
+const page = { mode: 'title' },
+  ways = [{ name: 'The North', value: 'north', land: 'north' }];
+document.body.innerHTML = titleHtml({ name: 'Haven', ways }) + loadingBarHtml() + '<div id="hud" hidden></div>'; // or in the page's own markup
+const lands = createTitleLands({
+  element: document.querySelector('.tt-page'),
+  hud: document.getElementById('hud'),
+  page,
+  ways,
+  progress: createPageProgress({ element: () => document.getElementById('load') }),
+  pick: ({ land }) => ({ land, arrival: { kind: 'opening' } }),
+  raise: async spot => true, // the steps of the land, behind the bar
+  enter: () => (page.mode = 'play'),
+  arrive: ({ land }) => console.log('stands in', land),
+});
+lands.offer(Promise.resolve());
+```
+
+**Gives back:** `offer` offers the ways, or goes `straight` to the address; `prepared` is what every land needs. `cross` ends a journey from another land, with no title. `failed` says that a land could not be raised: the ways are offered again, or, where it was half built, the page is loaded afresh. `travel` goes to an address of a land from a page that lies over the title.
 
 ## A title that tells how the world is made and goes over into it
 
@@ -1179,6 +1222,18 @@ const crossing = createCrossing({
 
 **Gives back:** `hold(land, arrival)`: leaves the note for this same page, which raises the land itself, should it be loaded again. `take()`: the note left for this page, with `tried`, how many pages began with it before. `arrived()`: the visitor stands in the world, and the note goes. `recall(note)`: remembers where the visitor stood on the lands they left. `stoodOn(land)`: that spot, if they have been there on this visit.
 
+## Links that open over the page that shows, with an address of their own
+
+`openSiteLinks` of `runtime/pages/site-links.js`. Opens the links of a page to other pages of its site in place, without loading anything anew: a click on "Events" over a title opens the events there, and "back" returns to it.
+
+```js
+import { openSiteLinks } from 'roamwright/runtime/pages/site-links.js';
+
+document.body.onclick = openSiteLinks({ base: '/haven/', isPage: path => path === 'events', open: path => console.log('opens', path) });
+```
+
+**Gives back:** For a click on whatever holds the links. One that asks for a new tab or a new window is the browser's.
+
 ## Loading: the visitor sees what is being made and how far it has come
 
 `createLoadingBar` of `runtime/loading/loading-page.js`. The bar that shows how far a long job has come: "2 of 5 · Raising the cities" over a line two fifths full. It stands wherever the page is waiting: in the title's column while that shows, in the middle of the page once it has gone, over a panel. A job that ends hands the bar on, so that a chain of loads leaves no blank screen between them and is told as one, with one count (`arrival-count.js`); a job that fails gives its place to one line that says so.
@@ -1326,6 +1381,21 @@ count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job
 ```
 
 **Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. A job that knows how full the bar is, from 0 to 1, tells it as `full`; its words may then change within a step. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
+
+## One loading bar for all the jobs of an arrival
+
+`createPageProgress` of `runtime/loading/page-progress.js`. The one loading bar of a page whose jobs follow each other, from the choice of a land to the moment the visitor stands there: whoever does a part of the way tells its own steps, and the bar counts them as one.
+
+```js
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
+
+const progress = createPageProgress({ element: () => document.getElementById('load'), key: 'haven:arrival', stepsTo: () => 6 });
+progress.begin('Preparing the north', 'north'); // 1 of 6 · Preparing the north
+progress.show(1, 2, 'Raising the towns'); // 2 of 6: another job, the same count
+progress.handOn(); // the next job takes the bar over, with no blank between
+```
+
+**Gives back:** `show(step, steps, text, { over, isLast })` shows the bar or moves it on: the step under way, from 1, and how many the job has; `over` lays it over a panel that is about to open; `isLast` says that the visitor stands there once this job is done, and `showLast(step, steps, text)` says it for a journey or a scene made ready. `begin(text, land, { before, last })` shows the first step of a way, with all that are to come; without the two this is the last step on the page that is left, and a journey ends the way. `lift()` moves the bar out of a title that fades; `fail(text)` gives its place to a word that the job could not be done; `hide()` takes it away at once, `handOn()` ends a job that another may follow, `hideHanded()` takes it away where none did, and `hideOver()` where it stands over a panel that shuts. `waitOver(text)` gives a function that shows a wait over a panel, or hides it.
 
 ## One way for tools and tests to find a world's scenes and places
 

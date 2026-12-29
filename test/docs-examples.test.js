@@ -205,6 +205,10 @@ const AROUND = {
   }),
   self: () => ({ addEventListener() {}, postMessage() {} }),
   state: () => ({ quality: 'high' }),
+  // a level of quality, as `createQualityLevels` and `createLevelFit` have given it
+  levels: () => ({ device: { aim: 'performance' }, presets: { high: {} } }),
+  fit: () => ({ cardTime: () => 8 }),
+  figures: () => ({ worldScale: 1, worldLeast: 0.7 }),
   store: () => ({ keptChoice: () => null, keptFit: () => null, keptOnce: () => null, keptScale: () => null }),
   sceneDepth: () => ({ uSoft: { value: 0 } }),
   // the guides'
@@ -308,6 +312,7 @@ beforeEach(() => {
     innerWidth: 1280,
     innerHeight: 800,
     devicePixelRatio: 1,
+    screen: { width: 1280, height: 800 },
   });
 });
 afterEach(() => {
