@@ -35,7 +35,7 @@ import { createUnseenMoment } from '../picture/unseen-moment.js';
  * `detail`: how far out people keep their detail, 1 as on High; `crowd`: the share of the people shown; `rain`: the share of its streaks;
  * `occlusion`: whether what stands close is shaded at all; `every` and `nightEvery`: the frames between two drawings of the sun's shadows,
  * `glowEvery` and `eyeEvery`: of the glow and of the eye's getting used to the light, 1 for each frame; `reach`: how far out a town's houses and vehicles
- * keep their finer forms, times what they say; `mirror`: whether a wet street shows the town again.
+ * keep their finer forms, times what they say, Infinity for all of them in full; `mirror`: whether a wet street shows the town again.
  */
 export const DESK_STEPS = Object.freeze([
   {
@@ -144,7 +144,7 @@ export const QUALITY_LEVELS = Object.freeze({
     taa: true,
     crowd: 1,
     detail: 16,
-    reach: 4,
+    reach: Infinity,
     mirror: true,
     glowEvery: 1,
     eyeEvery: 1,

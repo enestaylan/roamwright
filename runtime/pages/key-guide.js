@@ -75,6 +75,10 @@ export const KEY_GUIDE_CSS = `
   text-align: right;
   white-space: nowrap;
 }
+.kg-keys span {
+  max-width: 22ch; /* a longer line goes on in the next, and the card stays as narrow as the lines of the walking */
+  text-wrap: balance;
+}
 @media (hover: none) and (pointer: coarse) {
   .kg-keys {
     display: none;
@@ -82,7 +86,7 @@ export const KEY_GUIDE_CSS = `
 }
 `;
 
-const MOST_LETTERS = 22; // of what the keys of one line do, so that no line is wider than those of the walking
+const MOST_LETTERS = Math.max(...WALK_AND_FLY_KEYS.map(([, does]) => does.length)); // of what the keys of one line do, so that none is wider than those of the walking
 
 /**
  * Puts the lines that tell of one letter or sign each together, as many to a line as stay short, where the first of them stood: the guide then
@@ -93,7 +97,7 @@ const MOST_LETTERS = 22; // of what the keys of one line do, so that no line is 
  * ```
  *
  * @param {ReadonlyArray<readonly [string, string]>} lines The keys and what they do.
- * @param {number} [most=22] The most letters of what the keys of one line do.
+ * @param {number} [most] The most letters of what the keys of one line do; as many as the longest line of {@link WALK_AND_FLY_KEYS} unless said.
  * @returns {Array<[string, string]>} The other lines as they were.
  */
 export function joinSingleKeys(lines, most = MOST_LETTERS) {

@@ -34,10 +34,11 @@ import { OWN_AT, readOwn } from '../../geometry/people/crowd-own.js';
 import { NO_SKIN, hangHeadSkins, nearGeometry } from './figure-near-skins.js';
 
 const COUNT = 6,
-  WHOLE = 24, // on the level that holds nothing back
   WITHIN = 7, // metres
-  AHEAD = 1.7, // times as far, at which a head is ordered,
-  KEPT = 1.2, //   and at which one that is up is taken down again
+  WHOLE = 28, // metres, on the level that holds nothing back: past it a head is under twenty pixels tall in the largest picture that is drawn
+  KEPT = 1.2, // times as far, at which one that is up is taken down again,
+  AHEAD = 3.5, //   and metres past that at which a head is ordered
+  ORDERED = 12, // heads in the making at once, the nearest first
   COMES = 0.4, // seconds it takes to come in, and to go
   SPARE = 3, // heads kept beside those that are up, for who comes back
   TINTS = CROWD_BONES * 3, // the texels of a row that hold its colours: cloth, skin, hair
@@ -75,11 +76,10 @@ function posedBones() {
  *   the target the scene is drawn into): asked once, when the first head is made, and no head is up before it is done. Left out, the first
  *   one's shaders are built in the frame that shows it, which waits for them.
  * @param {number} [options.count=6] How many are up at once.
- * @param {number} [options.whole=24] How many instead while `isWhole()`, `count` at least.
- * @param {() => boolean} [options.isWhole] Whether the level of quality that is on now holds nothing back.
- * @param {() => number} [options.getCount] How many may be up now, for a preset with a number of its own: asked each frame instead of the three above. Room is made as
- *   more are asked for.
- * @param {number} [options.within] Metres from the eye within which somebody gets one.
+ * @param {() => number} [options.getCount] How many may be up now, `count` unless said: asked each frame, for a preset to say. Infinity on a level that holds
+ *   nothing back: everybody within `whole` metres then has one, however many they are.
+ * @param {number} [options.within=7] Metres from the eye within which somebody gets one.
+ * @param {number} [options.whole=28] The same while there is no limit to how many.
  * @returns {CrowdHeads}
  */
 export function createCrowdHeads({
@@ -88,16 +88,26 @@ export function createCrowdHeads({
   order,
   prepare = null,
   count = COUNT,
-  whole = WHOLE,
-  isWhole = () => false,
   within = WITHIN,
-  getCount = () => (isWhole() ? Math.max(count, whole) : count),
+  whole = WHOLE,
+  getCount = () => count,
 }) {
   const group = new THREE.Group(),
     made = new Map(), // by who wears it: { head, geometry, used, seed }
     near = [],
     slots = [],
-    createSeen = () => ({ g: null, variant: null, row: 0, d2: 0, yaw: 0, rest: 0, focus: undefined, place: new Float32Array(16) }),
+    createSeen = () => ({
+      g: null,
+      slot: null,
+      rank: 0,
+      variant: null,
+      row: 0,
+      d2: 0,
+      yaw: 0,
+      rest: 0,
+      focus: undefined,
+      place: new Float32Array(16),
+    }),
     createSlot = () => {
       const skeleton = posedBones(),
         materials = createMaterials(),
@@ -116,6 +126,8 @@ export function createCrowdHeads({
   group.name = 'Crowd near heads';
   scene.add(group);
   let n = 0,
+    making = 0,
+    most = getCount() ?? count,
     clock = 0,
     frame = 0,
     ready = !prepare,
@@ -123,24 +135,25 @@ export function createCrowdHeads({
     standIn = null, // the head that is drawn once with no size before anybody's (warm)
     seated = false; // whether anybody was near before this frame: at the first, and after a cut, heads are there at once
 
-  // Room for so many at once, and to choose them from three times as many.
-  function makeRoom(most) {
-    while (slots.length < most) slots.push(createSlot());
-    while (near.length < most * 3) near.push(createSeen());
-  }
-  makeRoom(Math.max(1, getCount()));
+  const addTo = (list, one) => (list.push(one), one),
+    freeSlot = () => slots.find(slot => !slot.g) ?? (slots.length < most ? addTo(slots, createSlot()) : null),
+    reachNow = () => (most === Infinity ? Math.max(whole, within) : within);
+  // Room for as many as are usual; for more it is made as they come.
+  while (slots.length < Math.max(1, Math.min(most, count, COUNT * 2))) slots.push(createSlot());
 
   // --- who is near -------------------------------------------------------------------------------------------------------------------
 
   /** Tells of one of the crowd drawn near the eye this frame, already posed. */
   function consider(figure, variant, row, away, focus, matrices, at) {
-    const reach = within * AHEAD;
+    const reach = reachNow() * KEPT + AHEAD;
     if (away > reach * reach) return;
-    let k = n < near.length ? n++ : -1;
-    if (k < 0) {
+    let k = n;
+    if (n < Math.max(1, most) * 3) {
+      if (++n > near.length) near.push(createSeen());
+    } else {
       // full: the farthest gives way
       k = 0;
-      for (let i = 1; i < near.length; i++) if (near[i].d2 > near[k].d2) k = i;
+      for (let i = 1; i < n; i++) if (near[i].d2 > near[k].d2) k = i;
       if (near[k].d2 <= away) return;
     }
     const seen = near[k],
@@ -176,15 +189,21 @@ export function createCrowdHeads({
       key = [variant.i, skin, hair, ...(one ? [data[own + OWN_AT], data[own + OWN_AT + 1], one.breadth, ...one.choices] : [])].join();
     let kept = made.get(key);
     if (!kept) {
+      if (making >= ORDERED) return null;
+      making++;
       kept = { head: null, geometry: null, used: frame, failed: false };
       made.set(key, kept);
       const mine = kept;
       order({ ...(one ? { ...lookWith(look, one.choices), own: one } : look), skin, hair }, variant.seed).then(
         head => {
+          making--;
           mine.head = head;
           mine.failed = !head;
         },
-        () => (mine.failed = true),
+        () => {
+          making--;
+          mine.failed = true;
+        },
       );
       forget();
     }
@@ -363,27 +382,29 @@ export function createCrowdHeads({
     flagged.length = 0;
     if (standIn) drawStandIn();
     const cut = !seated,
-      most = getCount();
-    makeRoom(most);
+      reach = reachNow();
     seated = n > 0;
     // the nearest first, those who have theirs a little before the others
-    const rank = seen => seen.d2 / (slotOf(seen.g) ? KEPT * KEPT : 1);
+    for (let i = 0; i < n; i++) {
+      near[i].slot = slotOf(near[i].g);
+      near[i].rank = near[i].d2 / (near[i].slot ? KEPT * KEPT : 1);
+    }
     for (let i = 1; i < n; i++)
-      for (let k = i; k > 0 && rank(near[k]) < rank(near[k - 1]); k--) [near[k], near[k - 1]] = [near[k - 1], near[k]];
+      for (let k = i; k > 0 && near[k].rank < near[k - 1].rank; k--) [near[k], near[k - 1]] = [near[k - 1], near[k]];
     let up = 0,
       sending = false;
     for (let i = 0; i < n; i++) {
       const seen = near[i],
-        held = slotOf(seen.g),
-        wanted = up < most && rank(seen) < within * within;
+        held = seen.slot,
+        wanted = up < most && seen.rank < reach * reach;
       if (most && up < most + 2) headFor(seen, data); // ordered while they come nearer
       if (wanted) up++;
       if (held) held.wanted = wanted;
       else if (wanted) {
-        const free = slots.find(slot => !slot.g),
-          kept = headFor(seen, data);
-        if (free && kept.head && !asked && !ready) askReady(free, kept);
-        if (free && kept.head && ready) {
+        const kept = headFor(seen, data),
+          free = kept?.head ? freeSlot() : null;
+        if (free && !asked && !ready) askReady(free, kept);
+        if (free && ready) {
           free.g = seen.g;
           free.kept = kept;
           free.hands = kept.head.hands ? crowdHandsState(kept.head.hands, seen.variant, seen.g.ph) : null;
@@ -419,6 +440,7 @@ export function createCrowdHeads({
       flagged.push(seen.row);
     }
     n = 0;
+    most = getCount() ?? count; // for whom the next frame tells of
   }
 
   /** Takes everything down and gives its memory back. */

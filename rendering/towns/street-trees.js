@@ -27,7 +27,8 @@ import { reachOf } from '../materials/material-lod.js';
 import { barkTexture } from '../materials/plant-textures.js';
 import { createShadeTrees } from '../plants/plant-shade-trees.js';
 
-const PASSING = Object.freeze({ from: 52, to: 70 }); // of `passing`
+const PASSING = Object.freeze({ from: 52, to: 70 }), // of `passing`
+  LEAVES = 780; // metres past which no level draws a tree in full: in the largest picture a leaf is under a pixel there
 const LEAVES_DEEP = 45; // metres from the eye to which the depth of a tree in full is drawn before its colour: its crown fills the picture there
 const NEAR_CELL = 30; // metres a side of the squares in which the trees in full are drawn
 const BARE_POLE = 7; // `BARKS.bare`: a last shoot, too thin to show its bark
@@ -171,17 +172,19 @@ ${lampSpillRead}${PLATES}`,
  * @param {number} [o.seed=0] The same seed grows the same trees.
  * @param {{ from: number, to: number }} [o.passing={ from: 52, to: 70 }] Metres from the eye over which a tree in full passes into its plain
  *   form, leaf by leaf.
- * @returns {{ update: (eye: THREE.Vector3) => void }} `update`, once a frame: draws those near the eye in full and the rest lightly.
+ * @returns {{ update: (eye: THREE.Vector3) => void, setReach: (times: number) => void }} `update`, once a frame: draws those near the eye in full and the rest
+ *   lightly. `setReach`: they pass so many times as far off, never nearer, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`).
  */
 export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: over = PASSING }) {
   const models = growStreetTrees(seed),
     planted = trees.map(({ x, y, z, pick }) => [x, z, 0.74 + pick * 0.36, y]),
     material = createStreetTreeMaterial(uniforms),
-    halfway = { value: (over.from + over.to) / 2 };
+    half = (over.to - over.from) / 2,
+    halfway = { value: over.from + half };
   // Plants all trees in one of their forms, in squares of its own size: `keep` says which of a square's two meshes that is.
   const plant = (beyond, cellSize, keep) => {
     const cells = [],
-      passing = reachOf(material, halfway, beyond, over.to - over.from, true),
+      passing = reachOf(material, halfway, beyond, 2 * half, true),
       { buildShadeTrees } = createShadeTrees({
         ground: () => 0,
         group,
@@ -221,15 +224,19 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, passing: o
     group.add(cell.mirrored);
   }
   return {
+    setReach(times) {
+      const usual = over.from + half;
+      halfway.value = Math.max(usual, Math.min(LEAVES, usual * times));
+    },
     update(eye) {
       for (const { kept, first, other, x, z, radius } of full) {
         const away = Math.hypot(x - eye.x, z - eye.z, eye.y) - radius;
-        kept.visible = away < PASSING.to;
+        kept.visible = away < halfway.value + half;
         first.visible = away < LEAVES_DEEP;
         other.layers.set(kept.visible ? RENDER_LAYERS.mirrorOnly : RENDER_LAYERS.shadowOnly);
       }
       for (const { kept, mirrored, x, z, radius } of plain)
-        kept.visible = mirrored.visible = Math.hypot(Math.hypot(x - eye.x, z - eye.z) + radius, eye.y) > PASSING.from;
+        kept.visible = mirrored.visible = Math.hypot(Math.hypot(x - eye.x, z - eye.z) + radius, eye.y) > halfway.value - half;
     },
   };
 }

@@ -31,6 +31,9 @@ const WHOLE = 42, // a patch's density where nothing is spared
   EYE = 2.2, // metres over the ground under which the visitor walks, and lays the grass
   FOOT = 0.4; // metres to a side of the visitor's feet
 
+/** How many times as far as usual each ring of it stands on a level that holds nothing back. */
+export const GRASS_WHOLE = Object.freeze([2, 3, 5]);
+
 /** What flowers in it by its sward (`OPEN_GRASS`), where the ground is `damp`, `dry` or neither. */
 export const GRASS_FLOWERS = Object.freeze({
   meadow: Object.freeze({

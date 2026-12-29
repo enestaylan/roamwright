@@ -25,6 +25,8 @@ export const PLACE_TREE_REACH = {
   seen: 9000,
   /** How far round the viewer trees behind them still cast their shade into view. */
   shade: 260,
+  /** Past this none is whole on any level: in the largest picture that is drawn a leaf is under a pixel there. */
+  leaves: 780,
 };
 
 const SINK = 0.15; // metres a tree's foot stands in the ground
@@ -54,12 +56,14 @@ const onPage = far =>
  * @param {Partial<typeof PLACE_TREE_REACH>} [options.reach] - Changes to {@link PLACE_TREE_REACH}.
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
- * @returns {{ update: () => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `grown`, when the kinds are grown and
+ * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
+ *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and
  *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many.
  */
 export function standPlaceTrees(place, { parent, camera, kinds, material, seed = 0, reach = {}, bakeRow = onPage }) {
-  const { whole, light, seen, shade } = { ...PLACE_TREE_REACH, ...reach };
+  const { whole, light, seen, shade, leaves } = { ...PLACE_TREE_REACH, ...reach };
   let lod = null,
+    near = whole,
     cells = [];
 
   // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
@@ -120,9 +124,14 @@ export function standPlaceTrees(place, { parent, camera, kinds, material, seed =
   return {
     grown: growing.then(() => {}),
     ready: standAll(),
+    setReach(times) {
+      const farther = Math.max(1, times);
+      near = Math.max(whole, Math.min(leaves, whole * farther));
+      looks.farDistance = Math.max(light, Math.min(seen, light * farther));
+    },
     update() {
       const { x, y, z } = camera.position;
-      lod?.update(cells, x, z, seen, whole, 1, y, 1, looks);
+      lod?.update(cells, x, z, seen, near, 1, y, 1, looks);
     },
   };
 }

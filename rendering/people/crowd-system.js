@@ -85,7 +85,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {object} [config.updaterOptions] Additional options forwarded to `createCrowdUpdater`.
  * @param {Function} [config.createFarMaterial] Makes the material of those too far off for bones of their own, forwarded to `createCrowdBatches`.
  * @param {object | null} [config.nearHeads=null] Gives the few nearest the eye the head a known person has: `createMaterials` and `order`, and `count`,
- *   `whole` and `within` if others than usual are wanted (`createCrowdHeads`); `whole` of them while `getDetailScale` is over 1. Left out, everybody keeps their body's plain one.
+ *   `whole` and `within` if others than usual are wanted (`createCrowdHeads`); everybody within `whole` metres while `getDetailScale` is over 1. Left out, everybody keeps their body's plain one.
  * @returns {object} Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `orderLooksAround`, and `dispose`.
  */
 export function createCrowdSystem({
@@ -167,7 +167,8 @@ export function createCrowdSystem({
 
   let getDetailScale = updaterOptions.getDetailScale ?? (() => 1);
   // a level that shows people whole from farther off than usual holds nothing back
-  const heads = nearHeads && createCrowdHeads({ scene, isWhole: () => getDetailScale() > 1, ...nearHeads });
+  const getCount = () => (getDetailScale() > 1 ? Infinity : nearHeads.count),
+    heads = nearHeads && createCrowdHeads({ scene, getCount, ...nearHeads });
   batchConfig.nearHeads = !!heads;
   const batches = createCrowdBatches(batchConfig);
   const resolvedHerdRenderer =

@@ -97,7 +97,7 @@ export function addPeoples(addCrowd, figures, kindOf, told) {
  * @param {number} [o.umbrellas] The share of them that has one with them, 0 to 1.
  * @param {{ kind: string, spots: number[][] }[]} [o.beasts=[]] Cats, dogs and hens of the street itself: a kind of `STREET_BEAST_KINDS` (motion/herds/crowd-beasts.js) or
  *   of the world's own, and `[x, z, how many, metres they stray]` for each place where some are at home.
- * @param {number} [o.heads=8] How many of the nearest have a head of their own, more on the level that holds nothing back (`createCrowdHeads`); 0 for none.
+ * @param {number} [o.heads=8] How many of the nearest have a head of their own, and everybody near by on the level that holds nothing back (`createCrowdHeads`); 0 for none.
  * @param {number} [o.range=1200] Metres from the middle of the town within which its people are moved and drawn.
  * @param {number} [o.casts=70] Metres within which they throw shadows, times the `detail` of the level.
  * @param {number} [o.away=0.45] The share of them that is at home by night.

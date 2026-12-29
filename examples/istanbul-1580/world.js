@@ -91,6 +91,7 @@ const world = await createWorld({
       clearAt: (x, z) => shoreAt(x, z) > 26,
       seed: seed + 9,
     });
+    made.followLevel({}, groves.follow);
     [sail] = await Promise.all([raiseHarbour(made), farCity.then(parts => standFarCity(parts, made))]);
   },
   onFrame(passed) {

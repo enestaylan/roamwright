@@ -90,6 +90,7 @@ export function standCityQuarter({
     mayMirror = true;
   world.followLevel?.({ houses: true, mirror: () => isShining }, ({ reach = 1, mirror: may = true }) => {
     view.setReach(reach);
+    trees?.setReach(reach);
     mayMirror = may;
   });
   drizzle.mesh.layers.set(RENDER_LAYERS.unmirrored);

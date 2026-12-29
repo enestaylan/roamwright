@@ -98,14 +98,14 @@ test('one skin at most goes to the card in a frame', async () => {
   assert.equal(before, 6);
 });
 
-test('a level that holds nothing back gives more of them a head, and takes them down again', async () => {
+test('a level that holds nothing back gives everybody near by a head, however many, and takes them down again', async () => {
   let isWhole = false;
-  const near = figures.map(({ row }) => [row, 1 + row / 2]),
+  const near = figures.map(({ row }) => [row, 1 + row * 2]),
     options = {
       scene,
       count: 2,
-      whole: 6,
-      isWhole: () => isWhole,
+      whole: 14,
+      getCount: () => (isWhole ? Infinity : 2),
       createMaterials: () => ({ flesh: new THREE.MeshBasicMaterial(), hair: new THREE.MeshBasicMaterial() }),
       order: async () => head,
     };
@@ -114,7 +114,10 @@ test('a level that holds nothing back gives more of them a head, and takes them 
   assert.equal(heads.shown, 2);
   isWhole = true;
   await pass(60, ...near);
-  assert.equal(heads.shown, 6);
+  assert.deepEqual(
+    near.map(([row]) => come(row) > 0.99),
+    near.map(([, away]) => away < 14),
+  );
   isWhole = false;
   await pass(30, ...near);
   assert.equal(heads.shown, 2);

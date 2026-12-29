@@ -25,7 +25,10 @@ A visitor chooses between Automatic, which is the default, and four levels. They
 | soft edges                   | none                      | over time                                     | over time             | over time                                |
 | people about                 | half                      | all                                           | all                   | all                                      |
 | people far off               | detail to 0.72 (0.52)     | whole (a phone: 0.52)                         | whole                 | 16 times as far                          |
-| houses and cars far off      | finer forms to 0.6 (0.45) | whole (a phone: 0.7)                          | whole                 | 4 times as far                           |
+| a street's own heads, hands  | the nearest few, 7 m      | the nearest few, 7 m                          | the nearest few, 7 m  | everybody within 28 m                    |
+| houses and cars far off      | finer forms to 0.6 (0.45) | whole (a phone: 0.7)                          | whole                 | all in full, however far                 |
+| trees                        | in full to 130 m or 60 m  | the same                                      | the same              | in full to 780 m                         |
+| grass                        | in three rings to 64 m    | the same                                      | the same              | rings 2, 3 and 5 times as far            |
 | reflections on a wet street  | none                      | none                                          | yes                   | yes                                      |
 | clouds, rain                 | plain, half               | middling, 0.8 (a phone: plain, half)          | full                  | the finest                               |
 | who takes it                 | Automatic, or a hand      | Automatic, or a hand                          | Automatic, or a hand  | a hand alone                             |
@@ -223,7 +226,7 @@ The same picture taken twice differs by 1.57 at the quay and by 5.91 on the squa
 
 ## Ultra: the level that holds nothing back
 
-Low, Medium and High weigh the picture against the frame. Ultra does not: whatever the eye could still tell stands, whatever a frame then costs. Near forms reach six times as far or more, shadows are sharp and wide, every pass works at the picture's own size, all that moves is posed in every frame, and the picture is never drawn smaller. What nobody can see is still left out on every level: what lies behind the eye, or is smaller than a pixel.
+Low, Medium and High weigh the picture against the frame. Ultra does not: whatever the eye could still tell stands, whatever a frame then costs. Houses and cars stand in full however far they are, trees to where a leaf is under a pixel, everybody near by has a head and hands of their own, however many they are, shadows are sharp and wide, every pass works at the picture's own size, all that moves is posed in every frame, and the picture is never drawn smaller. What nobody can see is still left out on every level: what lies behind the eye, or is smaller than a pixel.
 
 **Only the visitor's hand takes it.** `BY_HAND` of `quality-store.js` lists such levels, `LEVELS` those that a page may take by itself, and `CHOICES` both.
 

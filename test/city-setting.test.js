@@ -88,6 +88,19 @@ test('street trees are drawn in full only near the eye', () => {
   assert.notDeepEqual(shown(), near);
 });
 
+test('a level that holds nothing back draws street trees in full from farther off, and no lower level from nearer', () => {
+  const group = new THREE.Group(),
+    trees = createStreetTrees({ trees: [{ x: 300, y: 0, z: 0, pick: 0.5 }], group, uniforms, seed: 3 }),
+    shownWith = times => {
+      trees.setReach(times);
+      trees.update(new THREE.Vector3(0, 2, 0));
+      return group.children.map(mesh => mesh.visible);
+    },
+    usual = shownWith(1);
+  assert.deepEqual(shownWith(0.45), usual);
+  assert.notDeepEqual(shownWith(Infinity), usual);
+});
+
 test('a ferry floats on the river, inside its walls, wherever she is', () => {
   const followed = [],
     river = { level: -3, wide: 160, edge: 10, wakes: { followWake: (...who) => followed.push(who), updateWakes() {} } },

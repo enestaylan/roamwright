@@ -41,7 +41,7 @@ import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world
 import { createRenderContext } from '../gpu/context.js';
 import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
-import { growGrass } from '../plants/grass-about.js';
+import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { offRoads, openGround } from './open-ground.js';
@@ -208,7 +208,8 @@ export async function createWorld(options = {}) {
   const progress = createWorldProgress({ steps, words: say, id, storage: host }),
     { begin, clock, tell } = progress;
   world.took = progress.took;
-  const levels = createWorldLevels();
+  const levels = createWorldLevels(),
+    isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
   world.followLevel = levels.follow;
   world.crowdsAbout = levels.crowds;
   function enter() {
@@ -331,6 +332,7 @@ export async function createWorld(options = {}) {
       world.grass = makes.grass({
         ...{ parent: worldGroup, camera, seed, waterLevel: land.seaLevel, wind: world.sky?.wind },
         ...{ cover: land.cover, groundAt: land.groundAt, openAt: offRoads(roads, ROAD_WIDTH) },
+        ...(isWhole && { reach: GRASS_WHOLE }),
       });
     if (makes.people) {
       await begin('people');
@@ -398,9 +400,10 @@ export async function createWorld(options = {}) {
       camera,
       fxScene,
       sky,
-      whole: !!openedByHand(id, { storage: host }),
+      whole: isWhole,
     }));
     if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
+    if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
     const quality = (world.quality = makes.quality({
       renderer,
