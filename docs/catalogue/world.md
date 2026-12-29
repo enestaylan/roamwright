@@ -23,10 +23,10 @@ const loop = createFrameLoop({
   render: () => renderer.render(scene, camera),
   requestFrame: () => {},
 });
-loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.frame(0); // one frame by hand; `loop.start()` lets them follow the screen
 ```
 
-**Gives back:** `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every refresh, for a tool that times frames, until `uncap(false)`.
+**Gives back:** `start` has the first frame drawn at the screen's next refresh, and the others after it. `readings`: `fps`, `ms` (a frame), `scriptMs` (the script's part of a frame), and the `seconds` and `frames` they were read over. `rest()` forgets when the last frame was, so the next only marks the time; `readOutSoon()` reads out at the next frame; `uncap()` draws at every refresh, for a tool that times frames, until `uncap(false)`.
 
 ## A cloud drawn over the sky for one scene
 
@@ -834,7 +834,7 @@ const loop = createWorldLoop({
   render: seconds => told.push('the picture'),
   requestFrame: () => {},
 });
-loop.frame(0); // or requestAnimationFrame(loop.frame)
+loop.frame(0); // one frame by hand; `loop.start()` lets them follow the screen
 loop.update(1 / 60); // one step by hand, for a check
 ```
 
