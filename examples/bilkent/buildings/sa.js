@@ -13,7 +13,7 @@ import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
 
-const WHITE = 0xe3e1da,
+const WHITE = 0xcbc8bf,
   RENDER = 0xe6e7e6,
   FLOORS = 0x8f8880, // the brown-grey storeys of its rear
   GRANITE = 0x4a4c4f,
@@ -149,7 +149,7 @@ const GREEN = [
 // Small globes on its piers, one between two arches on every storey.
 const LAMPS = [0, 1, 2, 3].flatMap(
   storey =>
-  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', light: 1.5, y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
+  [1, 2, 3, 4].flatMap(bay => [-1, 1].map(side => ({ thing: 'wallGlobe', light: 0.9, y: STOREYS.slice(0, storey).reduce((sum, high) => sum + high, 0) + 2, places: [[...inHall(HALL.begins + bay * BAY, side * (HALL.half - 0.17)), side < 0 ? TURN : TURN - Math.PI]] }))), // prettier-ignore
 );
 
 const over = { name: 'hall', over: 'hall' };
