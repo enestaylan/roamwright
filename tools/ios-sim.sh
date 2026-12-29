@@ -142,7 +142,7 @@ fi
 address=${1:-${SIM_DEFAULT_ADDRESS:-}}
 seconds=${2:-40}
 name=${3:-phone}
-entry="r=$address&mute${4:+&q=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
+entry="r=$address&mute${4:+&quality=$4}${5:+&$5}${CENSUS_CONTRACT:+&census}"
 [ -f "$REPO/index.html" ] || {
   echo "sim: no built page in $REPO: run make build there first" >&2
   exit 2
