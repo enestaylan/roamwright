@@ -12,7 +12,7 @@ import { beatAt } from '../people/crowd-idle.js';
 import { sampleSpeechCadence } from '../people/speech-cadence.js';
 import { drawOf } from '../bodies/wander.js';
 
-const BLINK = { every: 4.3, at: 3.8, half: 0.12 }, // seconds: the same as the plain head's lids (crowd-pose.js)
+const BLINK = { every: 4.3, at: 3.8, half: 0.12, kept: 0.05 }, // seconds; `kept`: how long before and after its middle the eyes stay shut in one that was asked for
   EYES = { aside: 0.42, up: 0.3, hold: [0.7, 1.5], jump: 0.05, wander: 0.14, dip: 0.05 }, // radians, seconds
   DOWN = { phone: 0.3, cycle: 0.04 }, // how far down the eyes go to what the hands are at
   LIDS_FOLLOW = 0.45, // of how far the eyes go down
@@ -25,6 +25,26 @@ const BLINK = { every: 4.3, at: 3.8, half: 0.12 }, // seconds: the same as the p
 
 /** @returns {CrowdFace} A record for `crowdFaceAt` to fill. */
 export const crowdFace = () => ({ lids: 0, eyeYaw: 0, eyePitch: 0, jaw: 0, wide: 0, purse: 0, brows: 0, corners: 0, uneven: 0 });
+
+/**
+ * How far somebody's lids are shut in a blink: now and then by their own clock, and in one that was asked for (`blinkNow`).
+ * @param {{ ph: number, blinks?: number }} figure Of a crowd. `ph` is the figure’s own phase in seconds.
+ * @param {number} t Clock seconds.
+ * @returns {number} 0 to 1.
+ */
+export function blinkOf({ ph, blinks = -1 }, t) {
+  const own = 1 - Math.abs(((t + ph) % BLINK.every) - BLINK.at) / BLINK.half,
+    asked = 1 - (Math.abs(t - blinks) - BLINK.kept) / BLINK.half;
+  return Math.min(1, Math.max(0, own, blinks < 0 ? 0 : asked));
+}
+
+/**
+ * Has somebody blink now.
+ * @param {{ blinks?: number }} figure Of a crowd: gets `blinks`, the clock's time at the middle of it.
+ * @param {number} t Clock seconds.
+ * @returns {number} That time, from which on the eyes are shut for a moment.
+ */
+export const blinkNow = (figure, t) => (figure.blinks = t + BLINK.half + BLINK.kept / 2);
 
 const _cadence = { jawOpen: 0, lipWidth: 0, lipRound: 0, browStress: 0, headNod: 0, speaking: 0 };
 
@@ -53,7 +73,7 @@ function resting(t, ph, salt) {
 
 /**
  * The face of a figure at clock t.
- * @param {{ ph: number, talk?: object, heed?: number, heedYaw?: number, gaze?: object }} figure
+ * @param {{ ph: number, blinks?: number, talk?: object, heed?: number, heedYaw?: number, gaze?: object }} figure
  * @param {number} t Clock seconds.
  * @param {object} seen How they are seen.
  * @param {string} [seen.focus] What they are at: `calls` for one who speaks into a telephone.
@@ -64,7 +84,6 @@ function resting(t, ph, salt) {
  */
 export function crowdFaceAt(figure, t, { focus, yaw = 0, rest = 0 }, out) {
   const own = figure.ph,
-    blink = Math.max(0, 1 - Math.abs(((t + own) % BLINK.every) - BLINK.at) / BLINK.half),
     // what somebody looks at for a reason of their own comes before who goes by (street-gaze.js)
     looks = figure.gaze?.heed > (figure.heed ?? 0) ? figure.gaze : null,
     heed = looks ? looks.heed : figure.heed > 0 ? figure.heed : 0,
@@ -76,7 +95,7 @@ export function crowdFaceAt(figure, t, { focus, yaw = 0, rest = 0 }, out) {
     EYES.aside,
   );
   out.eyePitch = clamp(down + EYES.dip * (1 + resting(t, own, 7.7)) * (1 - heed), -EYES.up, EYES.up);
-  out.lids = Math.max(blink, clamp(rest + LIDS_FOLLOW * out.eyePitch, 0, 1));
+  out.lids = Math.max(blinkOf(figure, t), clamp(rest + LIDS_FOLLOW * out.eyePitch, 0, 1));
   out.jaw = out.wide = out.purse = 0;
   out.uneven = REST.uneven * 2 * (drawOf(own, 11.3) - 0.5);
   out.corners = lerp(...REST.corners, drawOf(own, 9.1)) + (focus === 'talk' ? REST.friendly : 0);

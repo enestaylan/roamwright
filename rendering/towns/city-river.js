@@ -42,6 +42,8 @@ const CELL = 48; // metres a side of the squares the mirror asks whether the riv
  * @param {number[]} [options.stairs=[]] The x at which stairs lead down to the water from the quay, each on towards greater x, metres.
  * @param {number[][]} [options.fended=[]] Stretches of the quay, `[from, to]` in x, before which boats lie.
  * @param {number[][]} [options.gaps=[]] Stretches of both banks, `[from, to]` in x, without a railing, where a bridge lands.
+ * @param {THREE.WebGLRenderTarget | (() => THREE.WebGLRenderTarget | null)} [options.matchTarget] What the scene itself is drawn into (`world.picture.post.sceneRT`): the mirror
+ *   is then of its kind, and the card builds the town's large programs once and not once for each, which a first visit waits seconds for.
  * @returns {{ level: number, wide: number, edge: number, wakes: object, light: (hour: { sun: THREE.Vector3, colour: THREE.Color, horizon: number[], zenith: number[], rain: number }) => void,
  *   draw: (seconds: number) => void }} `wakes`: what follows a hull's wake (`createCityFerry` takes the whole river); `light` gives the water the hour's sky, `draw` its mirror, each frame.
  */
@@ -57,6 +59,7 @@ export function createCityRiver({
   stairs = [],
   fended = [],
   gaps = [],
+  matchTarget = null,
 }) {
   const faces = new CityFaces(),
     far = 1500,
@@ -96,6 +99,7 @@ export function createCityRiver({
     rect: { x0: -far, z0: edge - 1, x1: far, z1: bank + 1 },
     cell: CELL,
     reach: { near: 25, over: 28 - level },
+    matchTarget,
   });
   return { level, wide, edge, wakes: water.wakes, light: water.light, draw: water.draw };
 }
