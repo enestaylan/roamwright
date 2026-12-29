@@ -1682,7 +1682,7 @@ const { areas, things } = wornStreets({ pavements: [square], roads: [{ line: [[-
 const quiet = wornStreets({ pavements: [square], every: { grating: 0, roadPlate: 0, sprayed: 0 }, litter: 30, gutter: { width: 0.7 } }); // a village: no railway under it
 ```
 
-**Gives back:** `areas` go before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs. **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
+**Gives back:** `areas` go before the pavements, under whose edges one half of them lies, and before what is painted on the road; `kerbs` are the sides of the pavements along which a road runs. **Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
 
 ## The head of a killed beast, or its skin with the head on
 

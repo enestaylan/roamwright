@@ -52,7 +52,7 @@ export function motorRecipe({ form, cabin, drawn, tread, rim, body, box, boxWhee
       wheels: { ...wheel, on: 'body.wheels' },
       boxWheels: boxWheels && { ...wheel, on: 'box.wheels', ...boxWheels },
       mirrors: mirror && { part: mirrors, on: 'body.skin', ...mirror },
-      plates: drawn.plate && { part: plates, on: 'body.skin', ...drawn.plate },
+      plates: drawn.plate && { part: plates, on: 'body.skin', hired: !!drawn.roofSign, ...drawn.plate },
       trim: { part: trimmings, on: 'body.skin', ...trim },
       sign: drawn.line && { part: lineSign, on: 'body.skin', high, wide, tall },
       lamps: drawn.beams && { part: lampInsides, on: 'body.skin' },

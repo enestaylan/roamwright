@@ -223,3 +223,68 @@ test('a part that nothing here has is idle, and one that a world raises is told 
   levels.tell({ reach: 1 });
   assert.deepEqual(told, [1, 0.6]);
 });
+
+test('a level of other programs waits until they have linked, and one chosen meanwhile takes its place', async t => {
+  const asked = [],
+    { quality, seen } = world(t, {
+      device: DESK,
+      link: (level, signal) => new Promise(done => asked.push({ level, signal, done })),
+    });
+  quality.chooseQuality('medium');
+  assert.equal(seen.name, 'medium');
+  assert.equal(asked.length, 0); // drawn by the same programs as before
+  quality.chooseQuality('low');
+  assert.equal(seen.name, 'medium');
+  assert.equal(asked[0].level.post, false);
+  quality.chooseQuality('high'); // by the programs still in use
+  assert.equal(seen.name, 'high');
+  assert.ok(asked[0].signal.aborted);
+  asked[0].done();
+  await null;
+  assert.equal(seen.name, 'high');
+  quality.chooseQuality('low');
+  asked[1].done();
+  await null;
+  assert.equal(seen.name, 'low');
+});
+
+test('a change from Low to Medium that hangs is given up after some seconds: the picture goes on at Low, the console says so, and it may be asked for again', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const told = t.mock.method(console, 'warn', () => {});
+  let hangs = false,
+    signal = null;
+  const { quality, seen } = world(t, {
+    device: DESK,
+    link: (_, stop) => ((signal = stop), hangs ? new Promise(() => {}) : null),
+  });
+  quality.chooseQuality('low');
+  hangs = true;
+  quality.chooseQuality('medium');
+  t.mock.timers.tick(9000);
+  assert.equal(seen.name, 'low');
+  assert.equal(told.mock.callCount(), 0);
+  t.mock.timers.tick(1500);
+  assert.equal(seen.name, 'low');
+  assert.equal(quality.getName(), 'low');
+  assert.equal(quality.levelNow(), 'low');
+  assert.equal(quality.chosenQuality(), 'low');
+  assert.equal(quality.getLevel().post, false);
+  assert.ok(signal.aborted);
+  assert.match(told.mock.calls[0].arguments[0], /medium is given up.*stays at low/);
+  hangs = false;
+  quality.chooseQuality('medium');
+  assert.equal(seen.name, 'medium');
+  t.mock.timers.tick(20000);
+  assert.equal(told.mock.callCount(), 1);
+});
+
+test('a change whose programs fail is given up at once', async t => {
+  const told = t.mock.method(console, 'warn', () => {}),
+    { quality, seen } = world(t, { device: DESK, link: () => Promise.reject(new Error('the card is gone')) });
+  quality.chooseQuality('medium');
+  quality.chooseQuality('low');
+  await new Promise(setImmediate);
+  assert.equal(seen.name, 'medium');
+  assert.equal(quality.getName(), 'medium');
+  assert.match(told.mock.calls[0].arguments[0], /the card is gone/);
+});
