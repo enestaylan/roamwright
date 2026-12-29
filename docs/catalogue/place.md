@@ -848,7 +848,7 @@ scene.add(propDig(mulberry32(5)));
 
 ## A street lamp, a globe lamp, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
 
-`buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets and stands for bicycles. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
+`buildFitting` of `geometry/towns/street-fittings.js`. What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -2525,7 +2525,7 @@ const stops = stopsOn(net, round, ROUND_KINDS.bus.length);
 // `createStreetTraffic({ rounds: [{ kind: ROUND_KINDS.bus, count: 3, round, stops }] })` sends three of them round
 ```
 
-**Gives back:** The junctions' numbers.
+**Gives back:** The junctions' numbers. **Shown by:** [modern-town/world.js](../../examples/modern-town/world.js).
 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 

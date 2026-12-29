@@ -8,6 +8,9 @@ import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
 import { skylineHouses } from 'roamwright/geometry/towns/city-skyline.js';
 import { quarterLand } from 'roamwright/geometry/towns/quarter-land.js';
 import { createCityFerry } from 'roamwright/rendering/towns/city-ferry.js';
+import { GLOW_OVER_TOWN } from 'roamwright/rendering/towns/city-air.js';
+import { roundStops } from 'roamwright/motion/towns/street-rounds.js';
+import { awakeAt } from 'roamwright/rendering/towns/city-glass.js';
 import { standCityQuarter } from 'roamwright/rendering/towns/city-in-world.js';
 import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { createCityRiver } from 'roamwright/rendering/towns/city-river.js';
@@ -18,7 +21,7 @@ import { metWith } from './peoples.js';
 import { FERRY, RIVER, SEED, STAIRS, landmarks, places, views } from './place.js';
 import './kinds.js';
 
-const quarter = planQuarter({ seed: SEED, landmarks }),
+const quarter = planQuarter({ seed: SEED, landmarks, stands: roundStops }),
   { plan, heightAt, fittings } = quarter,
   beyond = skylineHouses({ seed: SEED, bounds: quarterLand({ quarter }).bounds, wide: RIVER.wide }),
   land = quarterLand({ quarter, river: RIVER, beyond }),
@@ -26,6 +29,10 @@ const quarter = planQuarter({ seed: SEED, landmarks }),
   asked = new URL(location.href).searchParams; // `?meet=weavers`: some of the town's own people among the others
 
 let frame = () => {};
+
+// of an evening many are at home and still up, and few at work
+const AWAKE = [1.25, 0.65],
+  wideAwake = (hour, out) => awakeAt(hour, out).forEach((share, i) => (out[i] = share * AWAKE[i]));
 
 // The river before the quay, and the ferry that crosses it.
 function letRiverRun({ renderer, scene, camera, worldGroup: group }, uniforms) {
@@ -57,7 +64,16 @@ function fillStreets(world, { uniforms, glassUniforms }) {
     life = createStreetLife({
       ...{ ...drawn, plan, heightAt, items: fittings.items, sun: sky.sun },
       ...{ signals: traffic.signals, traffic: traffic.traffic, poseOf: traffic.poseOf },
-      ...{ count: 420, city: 'american', season: 'cool', people: metWith(asked.get('meet')), getWind: () => sky.wind.wind },
+      ...{
+        count: 640,
+        city: 'american',
+        season: 'cool',
+        people: metWith(asked.get('meet')),
+        away: 0.12,
+        umbrellas: 0.9,
+        getWind: () => sky.wind.wind,
+        getRain: () => sky.env.rain,
+      },
     });
     traffic.walkers.on = life.walkers.on;
   });
@@ -68,7 +84,12 @@ function fillStreets(world, { uniforms, glassUniforms }) {
 }
 
 function build(world) {
-  const city = standCityQuarter({ world, quarter, beyond }),
+  const city = standCityQuarter({
+      world,
+      quarter,
+      beyond,
+      air: { awake: wideAwake, light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } },
+    }),
     runRiver = letRiverRun(world, city.uniforms);
   let streets = null,
     seconds = 0;
@@ -94,7 +115,7 @@ const world = (window.world = await createWorld({
   onFrame: dt => frame(dt),
   keys: [['R', 'rain', turnRain]],
   land: () => land,
-  sky: { hour: views[0].hour, dayMinutes: 48 },
+  sky: { hour: views[0].hour, palette: GLOW_OVER_TOWN, dayMinutes: 48 },
   map: { colours: { low: [203, 198, 186], high: [203, 198, 186], shore: [203, 198, 186], house: [150, 132, 116], street: '#fbfaf5' } },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 2600 },

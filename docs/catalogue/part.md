@@ -4742,6 +4742,21 @@ update(1 / 60);
 
 **Gives back:** Its group, and what moves it: called each frame with the seconds since the last.
 
+## A shelter where people wait for a tram or a bus
+
+`buildStop` of `geometry/towns/street-stop.js`. A stop of a tram or a bus on a pavement: a shelter open to the road, with a roof, a bench, a frame of panes or boards behind it, a poster lit from inside by night and a strip of light under the roof; or a post with a plate alone, where there is no room for more. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+buildStop(faces); // of glass and steel, with a poster at its end
+buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
+buildStop(faces, { long: 0 }); // a post with a plate
+```
+
 ## A shield, to lean, lie or hang by itself
 
 `shield` of `geometry/props/shield-parts.js`. A shield by itself, to lean on a wall, lie on a table or hang in a hall: a board, round, oblong or drawn out to a point, bent a little about the arm behind it, in one colour or in the fields of a device, with its rim, its boss and the grip and strap at its back.
@@ -6966,6 +6981,21 @@ coachDoor(yard, { at: sides[0].at, fits: sides[0], ahead: 0.2 });
 boxSeat(yard, { at: front.at, fits: front });
 roofRail(yard, { at: top.at, fits: top });
 ```
+
+## Drops of rain that glitter in the light under street lamps
+
+`createLampDrizzle` of `rendering/towns/lamp-drizzle.js`. The rain that is seen under the lamps of a town by night: in the light that falls from each a cone of fine drops, brightest right under the lamp and lost before it comes to the ground. One draw for all lamps, and none by day or when it is dry.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createLampDrizzle } from 'roamwright/rendering/towns/lamp-drizzle.js';
+
+const drizzle = createLampDrizzle({ lamps: [{ x: 4, y: 7.5, z: -2, high: 7.5 }], uniforms: cityUniforms() });
+scene.add(drizzle.mesh);
+drizzle.update(12.5, 0.8); // each frame: the clock, and how hard it rains
+```
+
+**Gives back:** `update`, once a frame: the clock, and how hard it rains, 0 to 1. **Ends:** `dispose()`.
 
 ## Dry stream beds and the trails of herds over a plain
 
