@@ -85,7 +85,7 @@ function dressPerson(fig, build) {
   const { L: look, body, lod, seed } = fig,
     { kinds } = fig.kit,
     far = !dressedNear(lod),
-    clothes = clothesOf(look, look.faceSeed ?? seed, kinds).map(worn =>
+    clothes = clothesOf(look, look.dressSeed ?? look.faceSeed ?? seed, kinds).map(worn =>
       look.dyed
         ? { ...worn, worn: 0 } // the road's dust would hide the marker a crowd dyes by, and is laid on with the dye (rendering/people/crowd-own-shader.js)
         : COVERS_SKIN.has(worn.cut) && look.skin !== undefined

@@ -162,7 +162,7 @@ function buildBody(kit, look, seed, lod) {
     mail = !lod && look.mail ? C(0x737478) : null;
   const cloth = KIND[look.cloth] ?? KIND.wool,
     robe = face
-      ? clothesOf(look, look.faceSeed ?? seed, kit.kinds).some(worn => worn.cut === 'robe')
+      ? clothesOf(look, look.dressSeed ?? look.faceSeed ?? seed, kit.kinds).some(worn => worn.cut === 'robe')
       : look.garb === 'robe' || look.garb === 'gown',
     jerkin = look.garb === 'leather' && !look.bare,
     upperTo = jerkin ? JERKIN_HEM : BELT_Y, // how far down the trunk what is worn above the belt reaches
@@ -334,7 +334,9 @@ function buildBody(kit, look, seed, lod) {
  * Optional anatomy on a look: `limbFolds` gives the signed forward bend, in figure metres,
  * halfway down each forearm and shin (left, right). Endpoints keep their solved hand and foot placements.
  * `legEnd` ends both legs at the knee or ankle; `onearm: 'shoulder'` ends the left arm at the shoulder.
- * A numeric `faceSeed` keeps bone structure, eye colour and default cut across outfits with different body seeds.
+ * A numeric `faceSeed` keeps bone structure, eye colour and default cut across outfits with different body seeds, and a `dressSeed` one set of clothes
+ * across faces: what is left to chance in how they are cut and sewn goes by the face where nothing is said. `handAge` is how old their hands are, 0 to 1,
+ * where those do not go by the face.
  * `barefoot` builds bare feet and `legs: 'bare'` also exposes the legs. A long cut with `helmHair`
  * hangs below a helmet; with `laid` the fall of long hair is laid out on the ground past the crown, for a figure that lies on its
  * back (figure-hair-far.js LAID). A head preset can omit its lower jaw with `jawless`. A look's `child` gives the face a child's

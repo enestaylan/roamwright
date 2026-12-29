@@ -31,6 +31,12 @@ const DEGREE = 180 / Math.PI,
     under: [0, -50, 101.5, 0, 0, 1], // where the nose meets the lip
     chin: [0, -119, 82, 0, -1, 0], // its underside
     top: [0, 120.8, -9, 0, 1, 0],
+    // down the middle of the profile
+    high: [0, 72, 78, 0, 0, 1], // the forehead under the hair
+    over: [0, -65, 104, 0, 0, 1], // the red of the upper lip at its fullest, and of the lower one
+    beneath: [0, -75.5, 103, 0, 0, 1],
+    pit: [0, -87, 98, 0, 0, 1], // the hollow between lip and chin
+    pogonion: [0, -105, 96, 0, 0, 1], // the chin where it stands out furthest
   },
   // and those that lie where others are drawn: the eyes, and where the lips meet
   MARK = {
@@ -198,41 +204,46 @@ const NAMES = Object.keys(MEASURES),
  * @param {object} traits - As head-traits.js.
  * @returns {Record<string, number>} By MEASURES' names.
  */
-function measuresOf(traits) {
+const measuresOf = traits => takenOf(traits, MEASURES);
+
+/**
+ * The measures of a table that the head some traits make has.
+ * @param {object} traits - As head-traits.js.
+ * @param {Record<string, { by: string, of: function(function(string): number[]): number }>} table - As MEASURES: each with the trait that works it, and how it is taken.
+ * @returns {Record<string, number>} By the table's names.
+ */
+function takenOf(traits, table) {
   const at = marksOf(traits);
-  return Object.fromEntries(NAMES.map(name => [name, MEASURES[name].of(at)]));
+  return Object.fromEntries(Object.keys(table).map(name => [name, table[name].of(at)]));
 }
 const marksOf = traits => {
   const warp = headWarp(traits);
   return name => warp(MARK[name], [0, 0, 0]);
 };
 
-let gains = null;
+const gains = new WeakMap();
 // How far one more of its trait moves each measure of the sculpted head.
-const gainOf = name => {
-  gains ??= Object.fromEntries(
-    NAMES.map(name => {
-      const { by, of } = MEASURES[name],
-        [low, high] = [-STEP, STEP].map(step => of(marksOf({ [by]: NEUTRAL[by] + step })));
-      return [name, (high - low) / (2 * STEP)];
-    }),
-  );
-  return gains[name];
+const gainOf = measure => {
+  if (!gains.has(measure)) {
+    const { by, of } = measure,
+      [low, high] = [-STEP, STEP].map(step => of(marksOf({ [by]: NEUTRAL[by] + step })));
+    gains.set(measure, (high - low) / (2 * STEP));
+  }
+  return gains.get(measure);
 };
 
 /**
  * Sets the traits that work the measures so that a head has those asked for, whatever its other traits do to them.
  * @param {object} traits - Changed in place.
- * @param {Record<string, number>} wanted - By MEASURES' names.
+ * @param {Record<string, number>} wanted - By the table's names, all of them.
+ * @param {typeof MEASURES} [table=MEASURES] - The measures, each with the trait that works it.
  * @returns {object} The same traits.
  */
-function toMeasure(traits, wanted) {
+function toMeasure(traits, wanted, table = MEASURES) {
   for (let round = 0; round < ROUNDS; round++) {
-    const has = measuresOf(traits);
-    for (const name of NAMES) {
-      const { by } = MEASURES[name];
-      traits[by] = (traits[by] ?? NEUTRAL[by]) + (wanted[name] - has[name]) / gainOf(name);
-    }
+    const has = takenOf(traits, table);
+    for (const [name, measure] of Object.entries(table))
+      traits[measure.by] = (traits[measure.by] ?? NEUTRAL[measure.by]) + (wanted[name] - has[name]) / gainOf(measure);
   }
   return traits;
 }
@@ -274,4 +285,4 @@ function measuresFor(kind, own, size, broad) {
   return face;
 }
 
-export { MARK, MEASURES, measuredAs, measuresFor, measuresOf, toMeasure };
+export { MARK, MEASURES, measuredAs, measuresFor, measuresOf, takenOf, toMeasure };

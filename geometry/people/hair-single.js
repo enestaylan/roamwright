@@ -106,7 +106,7 @@ function growEdge(grown, head, look, cut) {
         aside: (chance() - 0.5) * (brushed ? 0.25 : 0.7),
         wave: cut.wave,
         phase: chance() * 6.3,
-        level: cut.level,
+        level: cut.blunt ? cut.level - cut.blunt : cut.level,
       }),
       {
         wide: lerp(...EDGE.wide, chance()),

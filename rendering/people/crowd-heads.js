@@ -52,6 +52,16 @@ const _colour = new THREE.Color(),
   _euler = new THREE.Euler(),
   _moved = [0, 0, 0];
 
+// Where a bone of the face turns in a head that says so, whose face is not the one the rig was hung on.
+const _socket = [0, 0, 0];
+function socketOf({ eye, brow }, bone) {
+  const at = bone === BROW_L || bone === BROW_R ? brow : bone === LIDS || bone === EYE_L || bone === EYE_R ? eye : null;
+  if (!at) return null;
+  _socket[0] = bone === LIDS ? 0 : bone === BROW_L || bone === EYE_L ? -at[0] : at[0];
+  _socket[1] = at[1];
+  _socket[2] = at[2];
+  return _socket;
+}
 const hexOf = (data, at) => _colour.setRGB(data[at], data[at + 1], data[at + 2]).getHex();
 
 // The bones a head hangs from: the skeleton of a figure whose matrices are written here, from the crowd's poses.
@@ -294,10 +304,10 @@ export function createCrowdHeads({
   function poseFace(slot, face, variant) {
     const { skeleton } = slot,
       { sockets } = variant.rig,
-      { open } = slot.kept.head;
+      { open, sockets: own } = slot.kept.head;
     for (const bone of FACE) {
       const side = bone === BROW_L || bone === MOUTH_L ? -1 : 1,
-        socket = sockets[bone];
+        socket = socketOf(own, bone) ?? sockets[bone];
       let up = 0,
         aside = 0,
         out = 0;

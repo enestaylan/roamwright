@@ -7,7 +7,7 @@
 import { sstep } from '../../math/numbers/scalar.js';
 import { CUTS } from './hair-cuts.js';
 
-const { short, parted, curly, bob, tail, wavy, bun, swept, long } = CUTS;
+const { short, parted, curly, bob, tail, wavy, bun, swept, long, plait, halfTied, fringe } = CUTS;
 
 // Close at the sides and behind, `top` millimetres long on the crown.
 const clipped =
@@ -17,6 +17,13 @@ const clipped =
 
 const DRY = { lift: 0.36, wide: 3 }; // how long hair springs from the head when it is clean and dry
 
+// The hair over the brow, that is cut across it, and the rest.
+const brow = (_x, y, z) => sstep(44, 56, z) * sstep(40, 50, y),
+  notBrow = (x, y, z) => 1 - brow(x, y, z),
+  // what is drawn back over it, with all of the temples, and the rest
+  bound = (_x, y, z) => Math.max(sstep(24, 34, y - 0.22 * z), sstep(-6, 8, z)),
+  notBound = (x, y, z) => 1 - bound(x, y, z);
+
 /** The cuts by name. */
 export const HAIR_TODAY = Object.freeze({
   // clipped close at the sides, a hand's breadth of hair on top pushed off the brow
@@ -24,8 +31,22 @@ export const HAIR_TODAY = Object.freeze({
   crew: { ...short, like: 'cropped', long: clipped(5, 15, 48, 78), lift: 0.8, bend: 0.1, full: 5, roots: 9, wide: 1.2, segments: 3 },
   // parted at the side and combed over, short behind
   combed: { ...parted, like: 'parted', long: clipped(14, 66, 30, 74), lift: 0.32, bend: 0.5, full: 9, roots: 6.5, wide: 1.8 },
+  // the same clipped sides, the top long enough to be pushed back off the brow, where it stands
+  'pushed back': {
+    ...short,
+    like: 'short',
+    flow: swept.flow,
+    long: clipped(8, 62, 44, 80),
+    lift: 0.5,
+    bend: 0.42,
+    full: 9,
+    roots: 6.5,
+    wide: 1.8,
+  },
+  // cut round the head and combed forward, straight over the brow
+  'crop with a fringe': { ...fringe, like: 'fringe', long: clipped(9, 40, 44, 78), full: 7, roots: 7, wide: 1.7 },
   // a round head of close curls
-  curls: { ...curly, like: 'curly', long: (_x, y) => 46 + 30 * sstep(-10, 70, y), full: 20, roots: 5, coil: 4.2, pitch: 17 },
+  curls: { ...curly, like: 'curly', long: (_x, y) => 20 + 44 * sstep(0, 70, y), full: 17, roots: 5, coil: 4.2, pitch: 17 },
   'close curls': {
     ...curly,
     like: 'cropped',
@@ -38,7 +59,7 @@ export const HAIR_TODAY = Object.freeze({
     segments: 9,
   },
   // to the collarbone, cut to one line; washed and dry, it stands off the skull, where wet hair lies on it
-  lob: { ...bob, ...DRY, like: 'bob', long: (_x, y) => 178 + 0.95 * y, level: -128, full: 17 },
+  lob: { ...bob, ...DRY, like: 'bob', long: (_x, y) => 188 + 0.95 * y, level: -128, blunt: 9, taper: 0.25, full: 17 },
   // cut short like a boy's, longer over the brow
   pixie: {
     ...wavy,
@@ -60,9 +81,54 @@ export const HAIR_TODAY = Object.freeze({
     uneven: 0.12,
     taper: 0.4,
     wave: 0.06,
+    fore: 0.62,
+    spread: 2.2,
   },
+  // to the shoulder blades in loose curls
+  'long curls': {
+    ...long,
+    ...DRY,
+    like: 'long',
+    long: x => 300 - 0.5 * Math.abs(x),
+    full: 24,
+    roots: 5.4,
+    wide: 2.8,
+    uneven: 0.2,
+    taper: 0.5,
+    coil: 7,
+    pitch: 58,
+    segments: 20,
+  },
+  // to the shoulders, with a fringe cut across the brow
+  fringe: {
+    ...bob,
+    ...DRY,
+    like: 'bob',
+    long: (_x, y) => 180 + 0.95 * y,
+    level: -112,
+    blunt: 8,
+    taper: 0.25,
+    full: 15,
+    within: notBrow,
+    also: [
+      { ...fringe, long: () => 60, level: 33, blunt: 6, within: brow, full: 7, lift: 0.3, bend: 0.75, wide: 2.2, roots: 7, uneven: 0.1 },
+    ],
+  },
+  // the upper hair bound behind the head, the rest loose down the back
+  'half up': {
+    ...halfTied,
+    like: 'long',
+    long: () => 310,
+    full: 12,
+    uneven: 0.2,
+    taper: 0.45,
+    within: notBound,
+    also: halfTied.also.map(part => ({ ...part, within: bound, tail: 260, stout: 0.9 })),
+  },
+  plait: { ...plait, like: 'plait', tie: [0, 4, -104], stout: 1.55 },
   // combed back from the brow to the collar and no farther
-  'combed back': { ...swept, like: 'swept', long: (_x, y) => 96 + 0.5 * y, level: -84 },
-  ponytail: { ...tail, like: 'tail', tie: [0, 58, -112], tail: 300 },
-  'high bun': { ...bun, like: 'bun', tie: [0, 82, -92] },
+  'combed back': { ...swept, like: 'swept', long: (_x, y) => 96 + 0.5 * y, level: -84, blunt: 14 },
+  ponytail: { ...tail, like: 'tail', tie: [0, 58, -101], tail: 300, stout: 1.25 },
+  bun: { ...bun, like: 'bun', tie: [0, 34, -104], stout: 1.35 },
+  'high bun': { ...bun, like: 'bun', tie: [0, 82, -90], stout: 1.35 },
 });

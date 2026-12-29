@@ -13,7 +13,7 @@ import { FleshMesh, STRANDS } from './flesh-mesh.js';
 import { growBrows, growLashes } from './face-hair.js';
 import { beard, scalp } from './hair-cuts.js';
 import { hangHair } from './hair-hangs.js';
-import { LIE, RISEN, SEEDS, STRAND, drawLock, hiddenIn, layLock, manyOf } from './hair-ribbon.js';
+import { LIE, RISEN, SEEDS, STRAND, cutAcross, drawLock, hiddenIn, layLock, manyOf } from './hair-ribbon.js';
 import { underEar } from './ear-form.js';
 import { headMesh } from './head-mesh.js';
 import { headNear } from './head-near.js';
@@ -117,6 +117,9 @@ const bendsOf = layer => (layer > 0.72 ? 3 : layer < 0.5 ? -1 : 0);
 const misplaced = ({ points }, cut) =>
   (cut.together && points.some(beforeFace)) || (cut.held ? points.some(underEar) : underEar(points[0]));
 
+// The height the locks of a cut are laid along at their ends; a blunt one's are cut across instead, each a little lower than the next (`cutAcross`).
+const levelOf = ({ level, blunt }) => (blunt ? undefined : level);
+
 function growScalp(grown, head, look, cut) {
   const { chance, solid, share = 1 } = grown,
     zone = (x, y, z) => scalp(x, y, z, cut) * (cut.within?.(x, y, z) ?? 1),
@@ -199,13 +202,14 @@ function growScalp(grown, head, look, cut) {
       wave: cut.wave * lerp(0.6, 1.4, chance()),
       turns: cut.turns,
       phase: cut.together ? own * 5.2 + (1 - cut.together) * chance() * 6.3 : chance() * Math.PI * 2,
-      level: cut.level,
+      level: levelOf(cut),
       falls: cut.held ? null : fallsOf(cut, root, own),
       coil: cut.coil && cut.coil * size,
       over: look.over,
       pitch: cut.pitch * lerp(0.7, 1.35, size - 0.45),
     });
     if (brushed) trimmed(path, cut);
+    if (cut.blunt && !cutAcross(path, cut.level - cut.blunt * chance())) continue;
     if (cut.together && strays(path, cut)) continue;
     if (solid && misplaced(path, cut)) continue;
     if (path.points.some(beforeFace)) grown.before.add(grown.mesh.corners.length);
@@ -260,11 +264,12 @@ function growScalp(grown, head, look, cut) {
         wave: cut.wave + 0.1 * chance() * free,
         turns: 1 + chance(),
         phase: chance() * 6.3,
-        level: cut.level,
+        level: levelOf(cut),
         coil: cut.coil && cut.coil * lerp(0.8, 1.7, chance()),
         over: look.over,
         pitch: cut.pitch * 1.3,
       });
+      if (cut.blunt && !cutAcross(path, cut.level - cut.blunt * chance())) continue;
       if (cut.together && strays(path, cut)) continue;
       if (path.points.some(p => p[1] > ASTRAY.over && headNear.distance(...p) > cut.full * volume + ASTRAY.off)) continue;
       // nor one that hangs alone before the throat or over a shoulder, which would be a wire there

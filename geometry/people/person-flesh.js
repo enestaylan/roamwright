@@ -335,7 +335,13 @@ function addFlesh(fig, dressed, build, { flesh, person, own, paint, dyed }) {
   const ground = [0, 0, 0]; // the arm's own colour, which the hand goes on in
   skinColour(ARM_AT[0], ARM_AT[1], ARM_AT[2], person, ground);
   ground.splice(0, 3, ...handGround(fig, ground));
-  const nature = { fem: !!build.fem, age: person.age ?? 0, weather: person.weather ?? 0, stout: build.arm, child: !!fig.L.child },
+  const nature = {
+      fem: !!build.fem,
+      age: fig.L.handAge ?? person.age ?? 0,
+      weather: person.weather ?? 0,
+      stout: build.arm,
+      child: !!fig.L.child,
+    },
     kind = handKind(nature),
     fineness = flesh ? 'close' : far ? (lod === 2 ? 'light' : 'far') : 'near',
     lined = handLines(nature);

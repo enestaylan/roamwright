@@ -8,7 +8,9 @@
 
 import { HANDLES, carriedToday } from './carried-today.js';
 import { farCrowdFigure } from './crowd-far.js';
+import { lookWith, looksOf, mergeChoices } from './crowd-either.js';
 import { crowdHead } from './crowd-head.js';
+import { lookSeed } from './crowd-dresser.js';
 import { CROWD_DYE, crowdArrays, crowdJoint, hairSwings } from './crowd-weld.js';
 import { createFigureBuilder } from './figure-body.js';
 import { putParts } from './person-parts.js';
@@ -16,6 +18,7 @@ import { HAIR_TODAY } from './hair-today.js';
 import { overCloth } from './hair-over-cloth.js';
 import { pressedBy, underCloth } from './headwear-today.js';
 import { GREY_HAIR, peoplesOf, wardrobeOf } from './peoples-today.js';
+import { wornBy } from './persons-today.js';
 import { HEAD } from '../bodies/figure-bones.js';
 import { THING_GRIPS } from '../../motion/crowds/held-things.js';
 import { todaysGarments } from './wardrobe-today.js';
@@ -65,7 +68,8 @@ const bearingOf = ({ wears, has = [] }) => ({
  * @param {import('../../runtime/kinds/kinds.js').KindList} [list] The world's own list of kinds, where a page has more than one world.
  * @returns {(look: object, seed: number, lod: number) => object}
  */
-export const todaysBodies = list => createFigureBuilder({ kinds: todaysGarments(list), hairCuts: HAIR_TODAY, putParts }).buildBody;
+export const todaysBodies = list =>
+  createFigureBuilder({ kinds: todaysGarments(list), hairCuts: HAIR_TODAY, profile: true, putParts }).buildBody;
 
 /**
  * Builds one look of theirs for the crowd: the body near by, farther off and far off, each with what it carries.
@@ -76,31 +80,38 @@ export const todaysBodies = list => createFigureBuilder({ kinds: todaysGarments(
  * @returns {{ far: object, figures: object[] }} As `buildCrowdLook` (crowd-look.js) gives them.
  */
 export function buildTodaysLook(buildBody, told, seed) {
-  const look = {
-    ...told,
-    wears: told.wears.map(piece => (piece.colour === CROWD_DYE ? { ...piece, worn: 0 } : piece)), // (the road's dust would hide the marker)
-    ofCrowd: true, // the hands of another skin are dyed as they are welded
+  const all = looksOf({
+      ...told,
+      wears: told.wears.map(piece => (piece.colour === CROWD_DYE ? { ...piece, worn: 0 } : piece)), // (the road's dust would hide the marker)
+      ofCrowd: true, // the hands of another skin are dyed as they are welded
+    }),
+    swings = hairSwings(told),
+    // the rig is hung on the far body, whose head it takes for one of the kit's own unless told otherwise
+    far = { ...buildBody(all[0].look, seed, 1), known: false };
+  const weld = (look, level, body) => {
+    const { parts, short, handSkin, made } = body,
+      press = pressedBy(look);
+    if (press) {
+      const { position, skinIndex } = parts;
+      for (let i = 0; i < position.length / 3; i++) if (crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
+    }
+    return crowdArrays(parts, carriedToday(look.has ?? [], far.sx, level, body.eyeP), {
+      supple: level < 2,
+      short,
+      hands: handSkin,
+      made,
+      swings,
+    });
   };
-  // the rig is hung on the far body, whose head it takes for one of the kit's own unless told otherwise
-  const far = { ...buildBody(look, seed, 1), known: false },
-    bodies = [buildBody(look, seed, NEAR), far, buildBody(look, seed, 2)];
-  const has = look.has ?? [],
-    press = pressedBy(look);
   return {
     far,
-    figures: bodies.map(({ parts, short, handSkin, made }, level) => {
-      if (press) {
-        const { position, skinIndex } = parts;
-        for (let i = 0; i < position.length / 3; i++) if (crowdJoint(skinIndex[i * 4]) === HEAD) press(position, i * 3);
-      }
-      return crowdArrays(parts, carriedToday(has, far.sx, level, far.eyeP), {
-        supple: level < 2,
-        short,
-        hands: handSkin,
-        made,
-        swings: hairSwings(look),
-      });
-    }),
+    figures: [NEAR, 1, 2].map((detail, level) =>
+      mergeChoices(
+        all.map(({ look }, i) => weld(look, level, level === 1 && !i ? far : buildBody(look, seed, detail))),
+        all,
+        told.either,
+      ),
+    ),
   };
 }
 
@@ -108,15 +119,24 @@ export function buildTodaysLook(buildBody, told, seed) {
  * Makes the near head of somebody who wears one of these looks: their hair pressed by what is on their head, and lying over their clothes.
  *
  * @param {ReturnType<typeof todaysBodies>} buildBody
- * @param {object} look The look, with its wearer's own `skin` and `hair`.
+ * @param {object} worn The look as they wear it (`lookWith`, crowd-either.js), with its wearer's own `skin` and `hair`, and their `own` shape (crowd-own.js,
+ *   `readOwn`) where they have one.
  * @param {number} seed The look's.
  * @returns {?import('./crowd-head.js').CrowdHead}
  */
-export const todaysHead = (buildBody, look, seed) =>
-  crowdHead(buildBody, underCloth(look), seed, {
+export function todaysHead(buildBody, { own, ...worn }, seed) {
+  const look = worn.either ? lookWith(worn, []) : worn;
+  return crowdHead(buildBody, underCloth(look), seed, {
     press: pressedBy(look),
     lay: overCloth(buildBody({ ...look, hairStyle: 'bald', beard: undefined }, seed, NEAR).parts),
+    own,
   });
+}
+
+// How they differ beyond their faces (crowd-own.js): none so stout that a coat of today would not close, and none dusty from the road.
+const PEOPLE_TODAY = { girth: [-0.7, 0.7], wear: [0, 0.06] },
+  GREYS = [0.3, 0.75, 0.55]; // from which age on hair greys, by when it has on most, and the share of those it has by then
+const greyedAt = (age = 0.3) => GREYS[2] * Math.min(1, Math.max(0, (age - GREYS[0]) / (GREYS[1] - GREYS[0])));
 
 // How finely a look's weight is told: it is named so many times among those a part is drawn from.
 const PARTS = 4;
@@ -137,11 +157,12 @@ const rolesOf = ({ does, has = [] }) => [
  * @param {readonly import('./looks-today.js').TodayLook[]} [options.characters=[]] Looks besides, of those who are only met where somebody plays that part: a costume, a uniform.
  *   Each is worn by whoever has a role among its `does` that no other look has.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`).
+ * @param {number} [options.persons=4] How many people, each with a face, an age and a cut of hair of their own, wear one look (`personsOf`, persons-today.js), 1 to 4.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.kinds] The world's own list of kinds, where a page has more than one world.
  * @returns {{ looks: Array<[string, object]>, byRole: Object<string, string[]>, pickSkinHair: Function,
  *   buildCrowdLook: Function, fars: () => object[] }} Options for `createCrowdSystem`; `fars` makes the figures for its `build`.
  */
-export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city, kinds } = {}) {
+export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city, persons, kinds } = {}) {
   const looks = [...worn, ...characters],
     byRole = {},
     peoples = peoplesOf(city),
@@ -153,16 +174,18 @@ export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city,
   // whoever plays a part nobody here has is dressed as those who walk
   byRole.other = byRole.walk ?? looks.map(({ name }) => name);
   return {
-    looks: looks.map(({ name, does, met: _met, weight: _weight, ...look }) => [
+    looks: looks.map(({ name, does, met: _met, weight: _weight, ...look }, i) => [
       name,
       {
+        ...PEOPLE_TODAY,
+        greyed: greyedAt(look.age),
         person: {},
         garb: 'tunic',
         carryBend: bendOf(look),
         hands: handsOf(look, does.includes('cycle')),
         headSize: headSizeOf(look),
         ...bearingOf(look),
-        ...look,
+        ...wornBy(look, lookSeed(i), { count: persons }),
       },
     ]),
     byRole,

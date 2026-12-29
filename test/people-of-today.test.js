@@ -117,11 +117,17 @@ test('shoes stand on the ground', () => {
     }
 });
 
+// How many of a figure's triangles the first of its look's people is drawn with: what only others wear is hidden (crowd-either.js).
+const seenOf = ({ index, aPalette }) => index.filter((v, i) => i % 3 === 0 && !((aPalette[v] >> 3) & 1)).length;
+
 test('people are drawn in fewer triangles the farther off they are', () => {
   for (const name of ['tee', 'overcoat', 'aunt']) {
-    const [near, middling, far] = figuresOf(name).map(({ index }) => index.length / 3);
+    const [near, middling, far] = figuresOf(name).map(seenOf);
     // (a coat with its folded collar and a wound scarf over a shirt with another is the most there is)
     assert.ok(near < 42000 && middling < 6500 && far < 3300, `${name}: ${near}, ${middling}, ${far}`);
+    // and what the four who wear it choose among is their heads: the clothes are there once
+    const [all, , afar] = figuresOf(name).map(({ index }) => index.length / 3);
+    assert.ok(all < near + 3 * 9500 && afar < far + 3 * 1100, `${name}: ${all} for ${near}, ${afar} for ${far}`);
   }
 });
 

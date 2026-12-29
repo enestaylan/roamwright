@@ -1,0 +1,136 @@
+/**
+ * The persons one look of today is worn by: the same clothes on up to four people, each with a face, an age, a cut of hair and a beard of
+ * their own, so that nobody stands beside their double. They are the look's choices (`either`, crowd-either.js): one body for the graphics card,
+ * of which each person's row says whose head it wears, near and far.
+ *
+ * ```js
+ * import { personsOf, wornBy } from 'roamwright/geometry/people/persons-today.js';
+ *
+ * const student = { name: 'student', hairStyle: 'curls', age: 0.1, wears: [], does: ['walk'] };
+ * personsOf(student, 7); // four of them: { faceSeed, hairStyle, age, beard, stubble }, the first as the look has it
+ * personsOf(student, 7, { count: 2, cuts: { ...TODAY_CUTS, man: { young: ['crew', 'fade'] } } }); // two, shorn as a barber near by does it
+ * wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: under a headscarf no hair is told, only four faces and ages
+ * ```
+ *
+ * @level part
+ * @need people in the same clothes who are not each other's doubles
+ * @module
+ */
+
+import { mulberry32 } from '../../math/numbers/random.js';
+import { clamp } from '../../math/numbers/scalar.js';
+import { EITHER_CHOICES } from './crowd-own.js';
+import { neckOf } from './head-traits.js';
+import { personOf } from './person-of.js';
+
+/**
+ * The cuts of hair met today, by who wears them (`man`, `woman`, `child` with a boy's, `girl`) and at what age: names of hair-today.js.
+ * @type {Readonly<Record<string, Record<string, readonly string[]>>>}
+ */
+export const TODAY_CUTS = Object.freeze({
+  man: {
+    young: ['fade', 'curls', 'crew', 'combed', 'close curls', 'pushed back', 'crop with a fringe'],
+    grown: ['crew', 'combed', 'short', 'fade', 'receding', 'combed back', 'close curls'],
+    old: ['balding', 'receding', 'short', 'combed', 'crew'],
+  },
+  woman: {
+    young: ['long straight', 'ponytail', 'long curls', 'fringe', 'half up', 'bun', 'lob', 'plait'],
+    grown: ['lob', 'wavy', 'ponytail', 'bun', 'fringe', 'pixie', 'long curls'],
+    old: ['pixie', 'bun', 'lob', 'curls', 'wavy'],
+  },
+  boy: { young: ['short', 'crop with a fringe', 'curls', 'crew'] },
+  girl: { young: ['ponytail', 'plait', 'fringe', 'long curls'] },
+});
+
+/** What a man may have on his chin, by age: `days` is a beard of some days (stubble), null a shaven one. */
+const BEARDS = {
+  young: [null, 'days', null, 'short', null, 'days'],
+  grown: ['days', null, 'short', null, 'full', 'days'],
+  old: [null, 'moustache', 'days', null, 'full'],
+};
+const SHAVEN = 0.12, // the shade of a chin shaven this morning, and of one some days ago (person-of.js, `stubble`)
+  DAYS = 1,
+  AGES = [0, 0.16, -0.1, 0.3], // how much older or younger than the look says the others are, of the span from young to old (18 to 80 years),
+  WITHIN = { young: [0, 0.45], grown: [0.2, 0.72], old: [0.68, 1] }, //   and what they stay within, for the clothes to suit them
+  GLASSES = 0.2, // the share of the others that wears glasses,
+  RIMS = [0x1d1a18, 0x5a4632, 0x8a8880, 0x3a2028],
+  COVERS_EYES = ['glasses', 'helmet', 'headphones']; //   where nothing is in their way
+
+const phaseOf = (age = 0.3) => (age < 0.25 ? 'young' : age < 0.7 ? 'grown' : 'old');
+const kindOf = ({ child, fem }) => (child ? (fem ? 'girl' : 'boy') : fem ? 'woman' : 'man');
+
+// The first of a list from a place on that nobody has yet, or the one there.
+function unlike(list, from, taken) {
+  for (let i = 0; i < list.length; i++) {
+    const one = list[(from + i) % list.length];
+    if (!taken.includes(one)) return one;
+  }
+  return list[from % list.length];
+}
+
+// What a face says of its years, on a neck of this breadth. (Their hands have the look's age: `handAge`.)
+function asOld(look, neck) {
+  const { age, traits } = personOf(look, look.faceSeed);
+  return { age, traits: { neckW: (traits.neckW ?? 1) + (neck - neckOf(traits)) / (neckOf({ neckW: 1 }) - neckOf({ neckW: 0 })) } };
+}
+
+/**
+ * Who wears a look.
+ *
+ * @param {import('./looks-today.js').TodayLook} look The look, whose own hair, age and beard the first of them has.
+ * @param {number} seed Which people: the same seed, the same persons.
+ * @param {object} [options]
+ * @param {number} [options.count=4] How many, 1 to 4.
+ * @param {typeof TODAY_CUTS} [options.cuts=TODAY_CUTS] The cuts they choose from.
+ * @returns {object[]} What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how
+ *   broad its neck, which is one for all of them: the same collar goes round it.
+ */
+export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUTS } = {}) {
+  const chance = mulberry32(seed ^ 0x3f29b1),
+    { hairStyle, age = look.child ? 0 : 0.3, beard, has = [] } = look,
+    kind = kindOf(look),
+    phase = look.child ? 'young' : phaseOf(age),
+    list = cuts[kind][phase] ?? cuts[kind].young,
+    bare = hairStyle === 'bald', // (hidden under a cloth, or none)
+    first = { faceSeed: seed, hairStyle, beard, stubble: look.stubble ?? (beard ? DAYS : SHAVEN), has, person: look.person ?? {} },
+    persons = [first],
+    neck = neckOf(personOf(look, seed).traits);
+  const from = Math.floor(chance() * list.length),
+    chin = Math.floor(chance() * 6);
+  while (persons.length < Math.min(count, EITHER_CHOICES)) {
+    const i = persons.length,
+      grows = kind === 'man' ? BEARDS[phase][(chin + i) % BEARDS[phase].length] : null,
+      sees = chance() < GLASSES && !has.some(([thing]) => COVERS_EYES.includes(thing));
+    const faceSeed = (seed + i * 7919) >>> 0,
+      years = look.child ? 0 : clamp(age + AGES[i], ...WITHIN[phase]);
+    persons.push({
+      faceSeed,
+      hairStyle: bare
+        ? hairStyle
+        : unlike(
+            list,
+            from + i,
+            persons.map(one => one.hairStyle),
+          ),
+      person: { ...look.person, ...asOld({ ...look, faceSeed, age: years }, neck) },
+      beard: grows && grows !== 'days' ? grows : undefined,
+      stubble: grows ? DAYS : SHAVEN,
+      has: sees ? [...has, ['glasses', RIMS[Math.floor(chance() * RIMS.length)]]] : has,
+    });
+  }
+  return persons;
+}
+
+/**
+ * A look with the persons it is worn by as its choices.
+ *
+ * @param {import('./looks-today.js').TodayLook} look
+ * @param {number} seed Which people.
+ * @param {{ count?: number, cuts?: typeof TODAY_CUTS }} [options] As `personsOf` takes them.
+ * @returns {object} The look; as it was, where it has choices already.
+ */
+export function wornBy(look, seed, options) {
+  if (look.either) return look;
+  const either = personsOf(look, seed, options);
+  return { dressSeed: seed, handAge: personOf(look, seed).age, ...look, ...(either.length > 1 ? { either: [either] } : either[0]) };
+}
