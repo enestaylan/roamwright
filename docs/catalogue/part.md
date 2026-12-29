@@ -3558,6 +3558,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `splitCrag` of `geometry/rooms/split-crag-part.js`: [its smallest example](geometry-rooms.md#the-walls-of-a-cleft-a-cliff-with-deep-cracks).
 
+## The walls of a pit dug in the ground, or a hem round the border of a piece of land
+
+`groundSides` of `geometry/ground/ground-sides.js`: [its smallest example](geometry-ground.md#the-walls-of-a-pit-dug-in-the-ground-or-a-hem-round-the-border-of-a-piece-of-land).
+
 ## The walls of a town that was burned or sacked
 
 `sootWalls` of `geometry/towns/burned-walls.js`: [its smallest example](geometry-towns-a-f.md#the-walls-of-a-town-that-was-burned-or-sacked).
@@ -3769,6 +3773,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
 `scatteredPlaces` of `geometry/ground/scattered-places.js`: [its smallest example](geometry-ground.md#where-to-stand-many-things-by-chance-or-in-rows-with-the-way-between-them-kept-free).
+
+## Where whoever gets up goes next: another seat, a line or a door, as the hour, the rain and their company have it
+
+`createPlaceChoice` of `motion/towns/place-choice.js`: [its smallest example](motion-towns.md#where-whoever-gets-up-goes-next-another-seat-a-line-or-a-door-as-the-hour-the-rain-and-their-company-have-it).
 
 ## Whether a loose stone can lie at a place on a slope, and how deep and how far tilted
 

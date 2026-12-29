@@ -3,6 +3,8 @@
  * by its sides (`stands`, beside its `recipe`), and it is worked out for each thing from how large that one is.
  *
  * ```js
+ * import { Matrix4 } from 'three';
+ *
  * const bulk = { low: { x: -3, z: -0.45 }, high: { x: 3, z: 0.45 } }; // of shelves of six metres
  * const spots = standsOf([{ side: 'front', does: { choose: 1 } }], { thing: 'longShelves', bulk, at: new Matrix4() });
  * spots.length; // 7, each `{ thing, x, y, z, yaw, does, side }`, looking at the shelves

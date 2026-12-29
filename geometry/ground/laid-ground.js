@@ -22,22 +22,20 @@
  * @need a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
  * @module
  */
-import { insidePolygon } from '../../math/plane/polygon.js';
 import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
-import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
-import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { segmentDistance } from './path-field.js';
 import { CROOKED, groundPieces } from './ground-pieces.js';
+import { groundSides } from './ground-sides.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   FILED = 8, // metres, of the squares the areas are filed in
-  ROUNDING = 1e-8, // square metres, so the two halves of a long road cannot both reject a point on their shared line
-  STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
-  BESIDE = 0.01; // metres off a pit at which the ground beside it is asked for
+  ROUNDING = 1e-8; // square metres, so the two halves of a long road cannot both reject a point on their shared line
 
 /** What an area may say of itself. */
 export const GROUND_FIELDS = Object.freeze({
@@ -526,7 +524,7 @@ export function layGround({
     }
     for (const each of left) laid.push({ part: each, area: held.get(group) ?? null });
   }
-  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
+  // What is dug has sides, and the border a hem. A flight cut into a slope is a pit too,
   // but for the sides where a wall of its own stands.
   const pits = [
     ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
@@ -534,64 +532,7 @@ export function layGround({
       ...{ points: outline, floorAt: stepAt, walls, surface, colour, wear },
     })),
   ];
-  function digSides(faces, box) {
-    for (const { points, floorAt, walls = [], surface = 'gravel', colour = 0x75614a, wear = 0.6 } of pits) {
-      cleanOutline(points).forEach((to, i, outline) => {
-        const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
-          { frame, length } = wallFrame(from, to, 0),
-          beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
-          topAt = u => beside(heightAt, u, -BESIDE),
-          footAt = u => beside(floorAt, u, BESIDE),
-          stops = [0, ...crossings(from, to).filter(u => u > 0.01 && u < length - 0.01), length];
-        const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
-        if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
-        faces.place(frame, OPEN_SKY);
-        faces.use(SURFACE[surface], paint(faces, colour), wear);
-        const dig = (u0, u1) => {
-          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
-            [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
-          if (Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS && u1 - u0 > 0.02) {
-            // it may step between them: found by halves
-            dig(u0, (u0 + u1) / 2);
-            dig((u0 + u1) / 2, u1);
-          } else if (a > c || b > d) faces.face([[u0, c, 0], [u1, d, 0], [u0, Math.max(c, a), 0], [u1, Math.max(d, b), 0]]); // prettier-ignore
-        };
-        for (let k = 0; k + 1 < stops.length; k++) {
-          const u = (stops[k] + stops[k + 1]) / 2,
-            [x, z] = [from[0] + frame.ax * u, from[1] + frame.az * u];
-          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1) dig(stops[k], stops[k + 1]);
-        }
-      });
-    }
-  }
-  // a hem down from the border, seen from outside
-  function hang(faces, box) {
-    const row = (from, to, isBorder) => {
-      if (!isBorder) return;
-      const [a, b] = [heightAt(...from), heightAt(...to)],
-        { frame, length } = wallFrame(from, to, 0);
-      faces.place(frame, OPEN_SKY);
-      faces.use(SURFACE[base.surface], paint(faces, base.colour), base.wear ?? 0.4);
-      faces.face([[0, a - skirt, 0], [length, b - skirt, 0], [0, a, 0], [length, b, 0]]); // prettier-ignore
-    };
-    if (within)
-      for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
-        for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
-          if (isElsewhere(x, z)) continue;
-          row([x, z + cell], [x + cell, z + cell], isElsewhere(x, z + cell));
-          row([x + cell, z], [x, z], isElsewhere(x, z - cell));
-          row([x + cell, z + cell], [x + cell, z], isElsewhere(x + cell, z));
-          row([x, z], [x, z + cell], isElsewhere(x - cell, z));
-        }
-    for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
-      row([x, rect.z1], [x + cell, rect.z1], box.z1 === rect.z1);
-      row([x + cell, rect.z0], [x, rect.z0], box.z0 === rect.z0);
-    }
-    for (let z = box.z0; z < box.z1 - 1e-6; z += cell) {
-      row([rect.x1, z + cell], [rect.x1, z], box.x1 === rect.x1);
-      row([rect.x0, z], [rect.x0, z + cell], box.x0 === rect.x0);
-    }
-  }
+  const { digSides, hang } = groundSides({ rect, cell, base, skirt, isElsewhere: within ? isElsewhere : null, heightAt, crossings, pits });
 
   // ── A tile at a time ──
   function boxes() {

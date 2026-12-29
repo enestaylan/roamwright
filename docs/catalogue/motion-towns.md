@@ -533,6 +533,29 @@ people.update(1 / 60, 9); // each frame, at nine in the morning
 
 **Gives back:** One `createPlacePeople`, as `movers` gives them. **Shown by:** [istanbul-1580/day.js](../../examples/istanbul-1580/day.js).
 
+## Where whoever gets up goes next: another seat, a line or a door, as the hour, the rain and their company have it
+
+`createPlaceChoice` of `motion/towns/place-choice.js` ([Parts](part.md)). Where the people of a place go next: by what the hour has in use and how much, by what stands free, by who they are and how many go together. `createPlacePeople` asks it for each party that gets up, comes out or has been served; it moves nobody itself.
+
+```js
+import { createPlaceChoice } from 'roamwright/motion/towns/place-choice.js';
+
+const doors = [{ busy: 1, told: { x: 0, z: 0, yaw: 0 } }, { busy: 1, told: { x: 30, z: 0, yaw: 0 } }],
+  party = { at: doors[0], size: 1, members: [{ n: 0 }] };
+const { nextFor } = createPlaceChoice({
+  places: { doorways: doors, stayPlaces: [], queuePlaces: [], houses: doors },
+  parties: [party],
+  figures: [{ ax: 0, az: 0 }],
+  about: { hour: 12, isWet: false, out: 1, isPlacing: false },
+  day: { stay: 0 },
+  manners: { minutes: [2, 9] },
+  random: Math.random,
+});
+nextFor(party); // the other door
+```
+
+**Gives back:** `allowed`, how many parties the hour has out; `doorFor`, `nearDoorOf` and `nextFor` the place a party goes to: any door, the nearest one, or whatever comes next; `isDry` and `isInKept` whether a place may be used in this weather, and whether it lies in what is kept free.
+
 ## Public, without an example yet
 
 - `motion/towns/crowd-cartway.js`: People and carts on one street: the carriageway a road's convoys follow through a town is kept free of the town's walkers and standers, and people of the town walk along its two footways, out through a gate and back.

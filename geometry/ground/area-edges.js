@@ -8,6 +8,9 @@
  */
 import { wallFrame } from '../builder/city-surface.js';
 
+/** Metres under which a rim is walked over, and a step between two areas left open. */
+export const STANDS = 0.02;
+
 const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
   NEAR_CORNER = 0.4, // metres from a corner within which a hair's breadth past it is asked instead: so far inside a sharp one may be outside again
   SAG = 0.03, // metres a beam may lie off the ground it follows, and how short it is cut for that
