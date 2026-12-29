@@ -78,7 +78,8 @@ export const rubbleStorey = placedPart(
     high: [3, 0.5, 100, 'm'],
     storeys: [1, 1, 20],
     sunk: [3, 0, 60, 'm'], // how far it goes down on falling ground
-    courses: [{ from: 1.1, every: 1.5, high: 0.28 }], // of brick (`rampart`); null for none
+    courses: [{ from: 1.1, every: 1.5, high: 0.28 }], // of brick (`rampart`); `{ whole: 0 }` for none
+    coat: [null], // of plaster over its stone from a foot up: `{ from, color }` (`rampart`); null for bare stone
     apart: [2.3, 0.6, 30, 'm'], // from one window to the next, about
     windowWide: [0.7, 0.2, 6, 'm'],
     windowHigh: [1, 0.3, 8, 'm'],
@@ -104,14 +105,26 @@ export const rubbleStorey = placedPart(
       total = high * storeys,
       faces = facesOf(own, wide, deep),
       eaves = uprightJoint(own, [0, total, 0], { wide, deep }),
-      solids = own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep })] : [];
+      solids = own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep, high: total })] : [];
     if (own.detail === FAR && into.far) {
-      inFrame(into, own, () => into.far.add('box', { y: -own.sunk, wide, high: total + own.sunk, deep, color: stoneOf(into, wall) }));
+      inFrame(into, own, () =>
+        into.far.add('box', {
+          y: -own.sunk,
+          wide,
+          high: total + own.sunk,
+          deep,
+          color: own.coat ? paint(into, own.coat.color) : stoneOf(into, wall),
+        }),
+      );
       return { ...faces, eaves, solids };
     }
     const chance = mulberry32(seed + 11);
     if (own.detail === PLAIN) {
-      inFrame(into, own, () => into[stuff].box(0, -own.sunk, 0, wide, total + own.sunk, deep, stoneOf(into, wall)));
+      const foot = own.coat ? own.coat.from : total;
+      inFrame(into, own, () => {
+        into[stuff].box(0, -own.sunk, 0, wide, foot + own.sunk, deep, stoneOf(into, wall));
+        if (own.coat) into.wall.box(0, foot, 0, wide, total - foot, deep, paint(into, own.coat.color));
+      });
       for (const [name, face] of Object.entries(faces)) {
         const count = countFor(face.wide, own.apart),
           columns = Array.from({ length: count }, (_, i) => ((i + 0.5) / count - 0.5) * face.wide),
@@ -128,7 +141,7 @@ export const rubbleStorey = placedPart(
         [x, z],
         [x, -z],
       ];
-    rampart(into, { at, bone, seed, line, closed: true, high: total, level: total, thick, sunk: own.sunk, batter: 0.004, uneven: 0.02, evens: 0, courses: own.courses, parapet: 'none', wall, stuff, solid: false }); // prettier-ignore
+    rampart(into, { at, bone, seed, line, closed: true, high: total, level: total, thick, sunk: own.sunk, batter: 0.004, uneven: 0.02, evens: 0, courses: own.courses, coat: own.coat, parapet: 'none', wall, stuff, solid: false }); // prettier-ignore
     for (const [name, face] of Object.entries(faces)) {
       const count = countFor(face.wide, own.apart),
         apart = face.wide / Math.max(1, count),

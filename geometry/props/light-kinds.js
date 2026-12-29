@@ -9,7 +9,7 @@
  */
 import { cordShade, lightCase, litSign, spotCan } from './electric-parts.js';
 import { trunk } from './hearth-parts.js';
-import { bracket, branches, fireBasket, glowGlobe, glowStone, jetRing, lanternBody, wick } from './light-parts.js';
+import { armedPost, bracket, branches, fireBasket, glowGlobe, glowStone, jetRing, lanternBody, wick } from './light-parts.js';
 import { candle } from './small-parts.js';
 import { bail, vessel } from './vessel-parts.js';
 import { loopHandle } from './ware-parts.js';
@@ -137,6 +137,16 @@ export const LIGHTS = {
     recipe: {
       bracket: { part: bracket, high: 0.5, wide: 0.06, reach: 0.55, arm: 0.9, thick: 0.022, braced: true, hangs: 0.38 },
       body: { part: lanternBody, on: 'bracket.hung', wide: 0.16, high: 0.31 },
+      bail: { part: bail, on: 'body.ring', wide: null, rise: 0.07, thick: 0.007 },
+    },
+  },
+  poleLantern: {
+    title: 'Lantern on a pole',
+    usual: { high: 2.9, color: IRON },
+    flame: { size: 0.05, light: 0.6, tint: [1, 0.72, 0.42] },
+    recipe: {
+      post: { part: armedPost },
+      body: { part: lanternBody, on: 'post.hung', wide: 0.18, high: 0.33 },
       bail: { part: bail, on: 'body.ring', wide: null, rise: 0.07, thick: 0.007 },
     },
   },

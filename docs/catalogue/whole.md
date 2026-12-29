@@ -377,9 +377,10 @@ const into = houses.site(houses.kitNew(), { seed: 4 });
 cargoLot(into, { of: 'casks', wide: 3, deep: 2 }); // for a ship that waits
 cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn, three deep
 cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
+cargoLot(into, { aside: 13, of: 'casks', wide: 3, deep: 2, covered: true }); // under a sail, against the rain
 ```
 
-**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## A horn, an ear or a hoof by itself
 
@@ -889,7 +890,7 @@ looseTool(into, { tool: 'sword', leans: 1.2, down: 'head' }); // on its point
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js`. The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, stall-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -1339,7 +1340,7 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 
 ## Landing stages along a town's shore, and porters between them and the gates
 
-`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`). Worker-safe.
+`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, which vessel lies alongside to be unloaded, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`), and the planks to the vessels. Worker-safe.
 
 ```js
 import { aboutLandings, planLandings } from 'roamwright/geometry/towns/landing-plan.js';
@@ -1823,7 +1824,7 @@ const steps = doorSteps(houses.site(houses.kitNew()), { count: 5 });
 for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) console.log(x, y, z, halfWide, halfDeep); // to the world's floors
 ```
 
-**Gives back:** In the order they were built. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+**Gives back:** In the order they were built.
 
 ## Water that takes the light of the hour, the rain and the wind
 

@@ -31,10 +31,18 @@ test('a load lies on the back, a pedlar\u2019s small, a hay carrier\u2019s over 
   assert.ok(hay.most[1] > 1.95 && hay.most[0] > 0.45);
 });
 
+test('a load may be a sack, a cask or a skin of water as well, and a mallet is in the right hand', () => {
+  const [bale, ...others] = ['bale', 'sack', 'cask', 'skin'].map(of => boxOf('back load', { of }));
+  for (const { most, least } of others) assert.ok(Math.abs(most[1] - bale.most[1]) < 0.02 && most[0] < 0.36 && least[2] > -0.75);
+  assert.throws(() => boxOf('back load', { of: 'piano' }), /back load: there is no "piano", only: bale, sack, cask, skin/);
+  const { least, most } = boxOf('mallet');
+  assert.ok(least[0] > 0.05 && most[1] < 0.95, `${least} to ${most}`);
+});
+
 test('a number nobody knows is refused', () => {
   assert.throws(() => boxOf('jug', { tall: 1 }), /jug: there is no "tall", only: wide, high, neck/);
 });
 
 test('farther off each is plainer', () => {
-  for (const name of ['hand basket', 'jug', 'back load']) assert.ok(boxOf(name, {}, 1).points < boxOf(name).points / 2, name);
+  for (const name of ['hand basket', 'jug', 'back load', 'mallet']) assert.ok(boxOf(name, {}, 1).points < boxOf(name).points / 2, name);
 });
