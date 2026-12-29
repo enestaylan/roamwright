@@ -12,7 +12,7 @@ import { checkOptions } from '../../runtime/kinds/check-options.js';
 import { MACHINE_FIELDS } from '../machines/machine-fields.js';
 import { LAMP_FIELDS } from './world-lamps.js';
 import { ROAD_FIELDS } from './world-land.js';
-import { PLACE_FIELDS } from '../maps/place-kinds.js';
+import { checkPlaces } from '../maps/place-kinds.js';
 import { WORLD_PARTS } from './world-parts.js';
 
 const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],
@@ -77,7 +77,7 @@ export function worldData(options) {
     bird: typeof options.bird === 'string' ? { kind: options.bird } : options.bird,
   };
   checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);
-  checkWholeRows('createWorld', 'places', places, PLACE_FIELDS);
+  checkPlaces('createWorld', places);
   checkWholeRows('createWorld', 'machines', rowsOf(given.machines, 'list'), MACHINE_FIELDS);
   checkWholeRows('createWorld', 'lamps', rowsOf(given.lamps, 'list'), LAMP_FIELDS);
   if (kinds !== undefined && !(kinds instanceof Map))

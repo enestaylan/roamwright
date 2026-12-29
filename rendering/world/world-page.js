@@ -17,7 +17,6 @@
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';
-import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { checkOptions, partOf } from '../../runtime/kinds/check-options.js';
 import { PAGE_KEYS, TOUCH_CONTROLS, WALK_AND_FLY_KEYS, createControlsPanel, createKeyGuide } from '../../runtime/pages/key-guide.js';
 import { hasOnlyFingers } from '../../runtime/device/device.js';
@@ -33,7 +32,7 @@ import { createWorldSearch } from '../../runtime/search/world-search-page.js';
 import { kindEntries } from '../../runtime/search/world-search.js';
 import { createWorldWiki } from '../../runtime/wiki/world-wiki.js';
 import { ROAD_WIDTH } from './world-land.js';
-import { PLACE_FIELDS, PLACE_KINDS } from '../maps/place-kinds.js';
+import { checkPlaces, PLACE_KINDS } from '../maps/place-kinds.js';
 import { createWorldMap } from '../maps/world-map.js';
 import { joinWorldEdges, layWorldEdges } from './world-edges.js';
 import { PAGE_PARTS, WORLD_PARTS } from './world-parts.js';
@@ -152,7 +151,7 @@ export function createWorldPage({
   ...parts
 }) {
   checkOptions('createWorldPage', parts, PAGE_PARTS);
-  checkWholeRows('createWorldPage', 'places', places, PLACE_FIELDS);
+  checkPlaces('createWorldPage', places);
   const doc = host.document,
     say = { ...PAGE_WORDS, ...words },
     element = doc.createElement('div'),

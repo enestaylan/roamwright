@@ -156,7 +156,9 @@ test('a title that the page opened on is taken as it stands', async () => {
 });
 
 test('the search on the title opens over it, holds it, and leads there once the visitor is in', async () => {
-  const world = await createWorld({ ...street, places: [{ name: 'The well', x: 12, z: 6 }], title: { waits: true } });
+  const approach = { eye: [10, 1.7, 14], look: [12, 1, 6] },
+    well = { name: 'The well', x: 12, z: 6, aliases: ['Spring'], approach },
+    world = await createWorld({ ...street, places: [well], title: { waits: true } });
   run(9);
   const element = world.title.element,
     button = element.querySelector('.tt-search');
@@ -169,12 +171,12 @@ test('the search on the title opens over it, holds it, and leads there once the 
   assert.equal(button.hidden, false, 'it stays while the way is gone');
   assert.equal(world.title.isOpen(), true, 'nobody is taken from their search');
   const went = [];
-  world.visitor.arrive = to => void went.push(to.name);
-  void world.search.go(world.search.entries.find(({ name }) => name === 'The well'));
+  world.visitor.arrive = to => void went.push([to.name, to.approach]);
+  void world.search.go(world.search.entries.find(entry => entry.aliases?.includes('Spring')));
   assert.deepEqual(went, [], 'not before the visitor is in');
   assert.equal(await isIn, true);
   await settled();
-  assert.deepEqual(went, ['The well']);
+  assert.deepEqual(went, [['The well', approach]]);
   world.dispose();
   const bare = await createWorld({ ...street, search: false, title: { waits: true } });
   assert.equal(bare.title.element.querySelector('.tt-search'), null);
