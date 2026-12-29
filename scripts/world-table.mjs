@@ -2,8 +2,10 @@
  * Measures what each step of the quality of an example world gains and what the eye loses by it (`tools/quality-table.cjs`), from the places the
  * world itself offers, and writes the files `quality-<view>.<what>.json` and the stills beside them.
  *
- *   node scripts/world-table.mjs <world> [--out=table] [--phone] [--places=3] [--what=cost|loss] [--steps=a,b] [--rounds=2]
+ *   node scripts/world-table.mjs <world> [--out=table] [--phone] [--size=3840x2160] [--places=3] [--what=cost|loss] [--steps=a,b] [--rounds=2]
  *   node tools/quality-table.cjs table > table.md    # all of them as one table
+ *
+ * `--size` is a desk's screen: a smaller one tells the losses as well, with a quarter of the memory; what is gained is told at the full size.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -21,9 +23,10 @@ const { runQualityTable } = createRequire(import.meta.url)('../tools/quality-tab
   LOAD = 120000, // milliseconds a world may take to stand
   SETTLE = 4000,
   isPhone = 'phone' in flags,
+  [width, height] = (flags.size ?? '3840x2160').split('x').map(Number),
   SCREEN = isPhone
     ? { viewport: { width: 932, height: 430 }, screen: { width: 932, height: 430 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
-    : { viewport: { width: 3840, height: 2160 }, deviceScaleFactor: 1 };
+    : { viewport: { width, height }, deviceScaleFactor: 1 };
 if (!name) throw new Error('world-table: name a world of examples/, as times-square');
 mkdirSync(OUT, { recursive: true });
 const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {

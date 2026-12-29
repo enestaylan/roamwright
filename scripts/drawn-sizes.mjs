@@ -2,9 +2,9 @@
  * Tells the pixels a page is drawn with on every screen and level of quality, and the frames it shows, and fails where one passes the
  * engine's limits (`runtime/device/picture-limits.js`, `runtime/frames/frame-cap.js`).
  *
- *   node scripts/drawn-sizes.mjs examples/times-square/index.html [more pages ...] [--choose=GOTM.chooseQuality]
+ *   node scripts/drawn-sizes.mjs examples/times-square/index.html [more pages ...] [--levels=high,ultra] [--short] [--choose=GOTM.chooseQuality]
  *
- * `--choose` names the page's own function that takes a level, for a world that has no `ROAMWRIGHT.world`. A page may stand on another server: give its
+ * `--short` takes a small screen and the largest alone, for a world that is heavy to open. `--choose` names the page's own function that takes a level, for a world that has no `ROAMWRIGHT.world`. A page may stand on another server: give its
  * whole address. The browser is freed of its screen's pace, so the frames told are those the page itself holds back to.
  */
 import { spawn } from 'node:child_process';
@@ -18,15 +18,16 @@ import { MOST_FRAMES } from '../runtime/frames/frame-cap.js';
 const words = process.argv.slice(2),
   pages = words.filter(word => !word.startsWith('--')),
   choose = words.find(word => word.startsWith('--choose='))?.slice(9) ?? 'ROAMWRIGHT.world.quality.chooseQuality',
-  LEVELS = ['low', 'medium', 'high', 'ultra'], // the last loads the page again
+  LEVELS = (words.find(word => word.startsWith('--levels='))?.slice(9) ?? 'low,medium,high,ultra').split(','),
   LOAD = 180000; // milliseconds a page may take to stand
-const DESKS = [[1280, 720, 1], [1280, 720, 2], [1366, 768, 1], [1920, 1080, 1], [2560, 1440, 1], [3840, 2160, 1], [3008, 1692, 2]], // prettier-ignore
+const isShort = words.includes('--short'),
+  DESKS = [[1280, 720, 1], [1280, 720, 2], [1366, 768, 1], [1920, 1080, 1], [2560, 1440, 1], [3840, 2160, 1], [3008, 1692, 2]].filter(([wide], i, all) => !isShort || wide === 1366 || i === all.length - 1), // prettier-ignore
   PHONES = [
     [430, 932, 3],
     [932, 430, 3],
     [360, 800, 2],
     [800, 360, 2],
-  ];
+  ].filter((_, i) => !isShort || i % 2 === 0);
 
 const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   cwd: fileURLToPath(new URL('../', import.meta.url)),
@@ -39,13 +40,11 @@ let browser;
 const stands = page =>
   page.waitForFunction(() => !window.isLeft && window.ROAMWRIGHT?.state.mode === 'play', null, { timeout: LOAD, polling: 200 });
 
-/** The largest canvas's pixels and the frames in three seconds: drawn by the page, and offered by the browser. */
+/** The picture's pixels and the frames in three seconds: drawn by the page, and offered by the browser. */
 const readPicture = page =>
   page.evaluate(async () => {
-    const [canvas] = [...document.querySelectorAll('canvas')].sort(
-        (a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight,
-      ),
-      { info } = window.ROAMWRIGHT.renderer;
+    const { info, domElement: canvas } = window.ROAMWRIGHT.renderer;
+    dispatchEvent(new Event('resize')); // a tool that changes the density alone tells the page nothing
     await new Promise(done => setTimeout(done, 1500)); // a level that has just been taken
     const from = performance.now();
     let [offered, frames, last] = [0, 0, info.render.frame];
@@ -76,7 +75,7 @@ async function readDevice(address, screens, isPhone) {
       .evaluate(({ take, to, isLeft }) => {
         window.isLeft = isLeft; // the page that comes after this one has no such mark
         take.split('.').reduce((held, name) => held[name], window)(to);
-      }, { take: choose, to: level, isLeft: level === LEVELS.at(-1) }); // prettier-ignore
+      }, { take: choose, to: level, isLeft: level === 'ultra' }); // prettier-ignore
     await stands(page);
     for (const [width, height, deviceScaleFactor] of screens) {
       await session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor, mobile: isPhone });
@@ -86,7 +85,8 @@ async function readDevice(address, screens, isPhone) {
       console.log(`| ${name} | ${level} | ${size.join(' x ')} | ${frames.toFixed(0)} of ${offered.toFixed(0)} |`);
       if (long > Math.max(limit.width, limit.height) || short > Math.min(limit.width, limit.height))
         faults.push(`${address}: ${name}, ${level}: ${size}`);
-      if (size[0] > width * deviceScaleFactor + 1 || size[1] > height * deviceScaleFactor + 1)
+      // a phone that is held upright has its page turned on its side
+      if (long > Math.max(width, height) * deviceScaleFactor + 1 || short > Math.min(width, height) * deviceScaleFactor + 1)
         faults.push(`${address}: ${name}, ${level}: more than the screen, ${size}`);
       if (frames > MOST_FRAMES + 1) faults.push(`${address}: ${name}, ${level}: ${frames.toFixed(1)} frames a second`);
     }
