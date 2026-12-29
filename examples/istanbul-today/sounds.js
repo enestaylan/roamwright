@@ -4,7 +4,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { FAR } from './far.js';
 import { SHRINES } from './outlines.js';
-import { LANDING, quayThings } from './quay.js';
+import { quayThings } from './quay.js';
 import { players, things } from './square.js';
 
 const ROAD = 260; // metres within which a horn in the traffic is heard
@@ -40,6 +40,11 @@ export function soundsOfTown({ heightAt, life }) {
       ...SHRINES.filter(({ kind }) => kind === 'mosque').map(({ outline }) => middle(outline)),
       ...FAR.filter(({ kind }) => kind === 'domes').map(({ x, z }) => [x, z]),
     ].filter(([x, z]) => Math.hypot(x, z) < 1500),
+    horned = isSuch => {
+      const under = life()?.ferries.filter(({ at }) => isSuch(at)) ?? [],
+        at = under.length && pick(under, Math.random).at;
+      return at ? { x: at.x, y: 8, z: at.z } : null;
+    },
     some = kinds => () => {
       const traffic = life()?.traffic,
         vehicles = traffic?.vehicles.filter(({ kind }) => kinds(kind.name)) ?? [],
@@ -47,9 +52,9 @@ export function soundsOfTown({ heightAt, life }) {
       return at ? { x: at.x, y: heightAt(at.x, at.z) + 2, z: at.z } : null;
     };
   return createSoundPlaces([
-    // the ferries, off the landing and on their way
-    { voice: 'shipHorn', at: [LANDING.at.x, 9, LANDING.at.z], every: [55, 120], heard: 1100, strength: 1.2, with: random => ({ pitch: 112 + 12 * random(), blasts: pick([[1.9], [0.7, 0.7], [1.2, 0.4]], random) }) }, // prettier-ignore
-    { voice: 'shipHorn', at: () => { const at = pick(life()?.ferries ?? [null], Math.random)?.at; return at && { x: at.x, y: 8, z: at.z }; }, every: [40, 90], heard: 1300, with: random => ({ pitch: 105 + 70 * random(), blasts: [1.1 + random()] }) }, // prettier-ignore
+    // a ferry as she casts off or comes in, and one far out on her way
+    { voice: 'shipHorn', at: () => horned(({ pace }) => pace > 0.15 && pace < 1), every: [9, 13], heard: 1300, strength: 1.2, with: random => ({ pitch: 112 + 12 * random(), blasts: pick([[1.9], [0.7, 0.7], [1.2, 0.4]], random) }) }, // prettier-ignore
+    { voice: 'shipHorn', at: () => horned(({ pace }) => pace > 3), every: [40, 90], heard: 1300, with: random => ({ pitch: 105 + 70 * random(), blasts: [1.1 + random()] }) }, // prettier-ignore
     // gulls over the quay and round the tower, pigeons are silent
     { voice: 'gull', at: [[-60, 9, 425], [-20, 8, 420], [40, 10, 440], [90, 9, 452], [-140, 8, 430]], every: [1.6, 5], heard: 190, hours: [5.5, 20.5], strength: 1.5 }, // prettier-ignore
     { voice: 'gull', at: [[20, 62, 14], [-22, 58, -16], [8, 70, -30], [-30, 50, 30]], every: [5, 15], heard: 160, hours: [5.5, 21] }, // prettier-ignore

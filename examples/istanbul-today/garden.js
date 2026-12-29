@@ -41,7 +41,7 @@ export function buildGarden(heightAt) {
       clear: [{ ...FOUNTAIN, radius: 3.6 }],
       seed: 5,
     }),
-    { solid } = buildFountain(faces, { ...FOUNTAIN, y: heightAt(FOUNTAIN.x, FOUNTAIN.z) + 0.1 }),
+    { solid } = buildFountain(faces, { ...FOUNTAIN, y: heightAt(FOUNTAIN.x, FOUNTAIN.z) + 0.24 }),
     fence = buildIronFence(faces, { line: edge, heightAt: (x, z) => heightAt(x, z) + KERB - 0.1 });
   return { walls: faces.parts(), solids: [...wall.solids, solid, ...fence.solids] };
 }

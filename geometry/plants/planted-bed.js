@@ -42,7 +42,7 @@ export const PLANTINGS = Object.freeze({
     { names: ['clipped'], every: 0.85, size: [0.5, 0.62], from: 0.55, row: true, leaf: BOX },
     { names: ['bush'], every: 1.5, size: [0.6, 1.25], from: 1.3, share: 0.35, clump: 3.2, leaf: LAUREL },
     { names: ['shieldFern', 'shieldFern', 'foxglove'], every: 0.6, size: [0.7, 1.1], from: 1.1, share: 0.3, clump: 2.1 },
-    { names: ['bunchGrass', 'clover', 'daisy', 'dandelion', 'plantain'], every: 0.42, from: 0.2, share: 0.6, clump: 1.2 },
+    { names: ['clover', 'clover', 'daisy', 'dandelion', 'plantain', 'buttercup'], every: 0.34, from: 0.2, share: 0.65, clump: 1.2 },
   ],
   border: [
     { names: ['clipped'], every: 0.7, size: [0.32, 0.4], from: 0.35, row: true, leaf: BOX },

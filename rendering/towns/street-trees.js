@@ -105,7 +105,7 @@ ${lampSpillRead}${PLATES}`,
         reflectedLight.directDiffuse += diffuseColor.rgb * uLampColour * uNight * 0.09 * texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r * exp(-pow((vStands.y - 6.0) * 0.2, 2.0));
         if (uNight > 0.0) reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * uNight * lampSpillAt(vStands, 0.0, vec3(0.0));
         // under a crown the light has come through leaves and off the road, not from a blue sky
-        if (vCard.z > 0.5) { reflectedLight.indirectDiffuse *= vec3(1.55, 1.42, 0.86); reflectedLight.indirectSpecular *= 0.35; }
+        if (vCard.z > 0.5) { reflectedLight.indirectDiffuse *= vec3(2.3, 2.15, 1.15); reflectedLight.indirectSpecular *= 0.35; }
         #if NUM_DIR_LIGHTS > 0
           // the sun comes through a leaf, yellower than it left: on the side turned from it, and most where one looks up at it. \`directLight\` is the last
           // light met, the sun, already in the shadow of the leaves before it.
@@ -168,7 +168,7 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, models: gi
           const { kept, other } = keep(cell);
           kept.visible = true;
           group.remove(other);
-          cells.push({ kept, other, x: cell.cx, z: cell.cz, radius: cell.r });
+          cells.push({ kept, other, x: cell.cx, y: cell.cy, z: cell.cz, radius: cell.r });
         },
       });
     for (const { models, planted } of stands) buildShadeTrees(planted, [{ upTo: 9, scale: 1, models }]);
@@ -202,14 +202,14 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, models: gi
   }
   return {
     update(eye) {
-      for (const { kept, first, other, x, z, radius } of full) {
-        const away = Math.hypot(x - eye.x, z - eye.z, eye.y) - radius;
-        kept.visible = away < PASSING.to;
+      for (const { kept, first, other, x, y, z, radius } of full) {
+        const away = Math.hypot(x - eye.x, y - eye.y, z - eye.z) - radius;
+        kept.visible = away < over.to;
         first.visible = away < LEAVES_DEEP;
         other.layers.set(kept.visible ? RENDER_LAYERS.mirrorOnly : RENDER_LAYERS.shadowOnly);
       }
-      for (const { kept, mirrored, x, z, radius } of plain)
-        kept.visible = mirrored.visible = Math.hypot(Math.hypot(x - eye.x, z - eye.z) + radius, eye.y) > PASSING.from;
+      for (const { kept, mirrored, x, y, z, radius } of plain)
+        kept.visible = mirrored.visible = Math.hypot(x - eye.x, y - eye.y, z - eye.z) + radius > over.from;
     },
   };
 }

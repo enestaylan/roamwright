@@ -10,6 +10,7 @@ import { createCityFerry } from '../rendering/towns/city-ferry.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
 import { lightStreets } from '../rendering/towns/street-light-map.js';
+import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createStreetTrees } from '../rendering/towns/street-trees.js';
 
 const quarter = planQuarter({ seed: 7 }),
@@ -75,6 +76,16 @@ test('the map of the lamps is bright at a lamp and dark beyond its reach', () =>
     at = (px, pz) => data[(Math.floor((pz - y) * w * height) * width + Math.floor((px - x) * z * width)) * texel];
   assert.ok(at(0, 0) > 150 && at(80, 0) > 150, `${at(0, 0)}`);
   assert.equal(at(40, 0), 0);
+});
+
+test('a tree on a hill is as near as it is, not as high as the sea lies under it', () => {
+  const group = new THREE.Group(),
+    trees = createStreetTrees({ trees: [{ x: 0, y: 80, z: 0, pick: 0.5 }], group, uniforms: cityUniforms(), seed: 3 }),
+    shown = eye => {
+      trees.update(eye);
+      return group.children.filter(({ visible, layers, count }) => count && visible && layers.isEnabled(RENDER_LAYERS.unmirrored)).length;
+    };
+  assert.ok(shown(new THREE.Vector3(6, 82, 0)) >= 1 && shown(new THREE.Vector3(40, 110, 0)) >= 1);
 });
 
 test('a town plants unlike trees, each of a green of its own, and says which it does not know', () => {
