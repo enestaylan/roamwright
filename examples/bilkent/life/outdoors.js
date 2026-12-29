@@ -13,6 +13,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
+import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { plans } from '../buildings.js';
 import { HOUSES } from '../data/houses.js';
@@ -64,7 +65,7 @@ export const HEADSCARVES = ['headscarf', 'headscarf and trousers'];
 const PARTS = [
   {
     ...{ name: 'square', within: [-118, -134, 116, 200], count: 460 },
-    crowded: '-43.6,15 -41,18.4 -38.4,14.6 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -40.4,9.8 -46.6,17.6 -20.4,10.2',
+    crowded: '-41.6,24 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -17.2,16.2 -12,12.6 -48.4,17.6 -20.4,10.2',
     lawns: [
       { count: 6, area: '-66,13 -57,13 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
@@ -72,7 +73,7 @@ const PARTS = [
       { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
       { count: 9, area: '4,128 19,130 19,196 4,196' },
     ],
-    rings: '-43.2,17.4 -20.6,23.6 -13.6,16.6 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
+    rings: '-12.4,23.8 -17,24 -8.4,19 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
   },
   {
     ...{ name: 'library green', within: [-2, -234, 118, -100], count: 150 }, // between the library, the rectorate and the refectory
@@ -81,7 +82,7 @@ const PARTS = [
       { count: 9, area: '103,-155 105,-184 90,-198 85,-194 73,-169' },
       { count: 6, area: '30,-172 60,-185 78,-190 66,-170 45,-172' },
     ],
-    rings: '96,-119 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
+    rings: '92.6,-116.6 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
   },
   {
     ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
@@ -194,6 +195,10 @@ const ringStays = rings =>
 // Over the lawns, clear of the trees, the paths, the walls and the steep: in rings, on their backs with a book, asleep.
 const STEEP = 0.16, // metres in a metre
   FLAT = 0.9; // metres about whoever lies there that it is measured over
+// Nobody stays before a view one is led to, however long one looks: whoever goes by may cross it, a seat or a group would stand in it for good.
+const beforeViews = views.map(view => keptBefore(view, { ...view.free, seconds: Infinity })).filter(Boolean),
+  isInView = (x, z) => beforeViews.some(view => view.holds(x, z)),
+  outOfViews = stays => stays.filter(({ spots: taken }) => !taken.some(({ x, z }) => isInView(x, z)));
 const toLine = (line, x, z) =>
   line.slice(1).reduce((least, [bx, bz], i) => {
     const [ax, az] = line[i],
@@ -284,7 +289,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
-      stays: [
+      stays: outOfViews([
         ...benchStays(within, groundAt),
         ...flightStays(within, flights),
         ...ringStays(rings),
@@ -298,7 +303,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
               ...waitForBus(0, doors.length, groundAt),
             ]
           : []),
-      ],
+      ]),
       blocks: [
         ...ROUNDED,
         ...kept,
@@ -338,7 +343,7 @@ export function campusOutdoors(landAt, shuttle, flights) {
       seed: 713,
       blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...trees, ...posts],
       isFree: (x, z) => inside(x, z) < 0,
-      canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0,
+      canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     });
   return [...parts, ...atDoors];
 }
