@@ -83,7 +83,7 @@ function build(world) {
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
-  const graduate = standPerson(world, graduateStands);
+  const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } });
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: plans.flatMap(plan => glowsOutside(plan)) });
   const buses = life.show(world, kit.glass);
   let stands = false;

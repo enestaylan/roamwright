@@ -208,9 +208,14 @@ function top({
  * @param {number} [o.wide=1.02] How many times as wide as plain trousers they are at the thigh, `knee` at the knee and `ankle` at the hem.
  * @param {number} [o.rise=1.035] How high they are worn.
  * @param {number} [o.heel] How far behind the leg's middle their back is led over the heel of a shoe, metres (0.09 for those of today); without it they fall as they are cut.
+ * @param {number} [o.breaks=0] How much of a break they have over the shoe, 0 to 1: the fold cloth lies in that is a little longer than the leg, and its hem drawn in under that.
  * @param {number} [o.taut=0] How far they keep the form they are cut in all the way down, 0 to 1: pressed cloth, which does not gather at the knee.
  */
-function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.035, long = 1.004, taut = 0, ...how }) {
+function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.035, long = 1.004, taut = 0, breaks = 0, ...how }) {
+  const bump = (y, at, wide) => Math.exp(-(((y - at) / wide) ** 2)),
+    broken = y =>
+      1 +
+      breaks * (-0.07 * bump(y, 0.015, 0.05) + 0.06 * bump(y, 0.125, 0.026) - 0.075 * bump(y, 0.178, 0.022) + 0.025 * bump(y, 0.23, 0.028));
   return {
     form: 'legs',
     keep: (x, y, z) => Math.min(y - hem - 0.034 * sstep(-0.03, 0.045, z), rise - y, armShare(x, y, fem) > 0.02 ? -1 : EVER),
@@ -219,7 +224,7 @@ function trousers({ fem, hem = 0.03, wide = 1.02, knee = 1, ankle = 1, rise = 1.
         ? lerp(1.015, wide, sstep(0.98, 0.8, y))
         : y > 0.5
           ? lerp(wide, knee, sstep(0.76, 0.52, y))
-          : lerp(knee, ankle, sstep(0.48, 0.12, y)),
+          : lerp(knee, ankle, sstep(0.48, 0.12, y)) * broken(y),
       y < 0.52 ? long : 1.002,
       0,
     ],
@@ -425,7 +430,8 @@ export const GARMENTS_TODAY = Object.freeze({
     sewn: ({ hem, pocket, ironed, lap }) => cutBytes(SEWN.buttoned | (pocket ? SEWN.pockets : 0), 9, hem + (lap ? LAPS / 100 : 0), ironed),
     trims: on => {
       const { open = UNDONE, hem = 0.875, button = 0xe4e0d6, cuffs, collar, crisp, lap } = on.clothing,
-        ends = open && crisp ? { open: neckOpens(on.made, on.piece.cut, on.build.fem) } : {}; // (its strip stands where it was cut, and the collar runs out to it)
+        // (its strip stands where it was cut: the collar runs out to it, and keeps clear of the cloth that rises toward it)
+        ends = open && crisp ? { open: neckOpens(on.made, on.piece.cut, on.build.fem), clear: 0.0028 } : {};
       addFoldedCollar(on, {
         ...(open ? { gap: gapOf(open), close: 0.009, spread: 0.7 } : { open: 0.02, close: 0.003 }),
         ...ends,

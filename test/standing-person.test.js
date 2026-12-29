@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
-import { createPerson } from '../rendering/people/person.js';
+import { createPerson, headMaterials } from '../rendering/people/person.js';
 import { standPerson } from '../rendering/people/standing-person.js';
 
 globalThis.requestAnimationFrame ??= done => setTimeout(done, 0);
+globalThis.cancelAnimationFrame ??= clearTimeout;
 
 // What sends a shape to the card: here it only counts what it was given.
 function stubRenderer() {
@@ -35,7 +36,7 @@ function worldOf(scene) {
     added = [];
   return {
     ...{ scene, worldGroup, added, renderer: stubRenderer(), camera: new THREE.PerspectiveCamera() },
-    workers: { asked: [], run: async function (job, words) { this.asked.push([job, words.name]); return { made: true }; } }, // prettier-ignore
+    workers: { asked: [], run: async function (job, words) { this.asked.push([job, words.name ?? words]); return { made: true }; } }, // prettier-ignore
     spaces: { solids: { add: solid => (added.push(solid), () => {}) }, addOverhead: () => () => {} },
     land: { groundAt: (x, z) => x + z },
   };
@@ -53,7 +54,8 @@ test('somebody stands in their place once a worker has built them, faces where t
   assert.equal(world.worldGroup.children.length, 0, 'not before they are built');
   keeper.update(0.1); // and nothing is asked of who is not there yet
   const { group } = await keeper.ready;
-  assert.deepEqual(world.workers.asked, [['person bodies', 'keeper']]);
+  // the workers paint what everybody's skin is drawn with, too
+  assert.deepEqual(world.workers.asked, [['person bodies', 'keeper'], ['person skin', 'grain'], ['person skin', 'chart']]); // prettier-ignore
   assert.deepEqual(given, [{ made: true }]);
   assert.deepEqual([group.parent, ...group.position.toArray(), group.rotation.y], [world.worldGroup, 4, 1, -3, 1]);
   assert.ok(world.renderer.drawn > 0, 'their shapes went to the card before they were seen');
@@ -83,4 +85,19 @@ test('they turn to a visitor who comes near, and rest while nobody is within sig
   assert.equal(after(40, 40), still, 'too far off to be posed');
   const [east, west] = [after(2, 2), after(-2, 2)];
   assert.ok(east > 0.3 && west < -0.3, `${east} and ${west}`);
+});
+
+test('by night they are lit by the lamps they stand beside', async () => {
+  const world = worldOf(new THREE.Scene()),
+    uNight = { value: 0 },
+    head = headMaterials(),
+    keeper = standPerson(world, {
+      name: 'keeper',
+      make: () => createPerson({ seed: 3 }, { head: () => head, material: new THREE.MeshStandardMaterial() }),
+      at: { x: 0, z: 0 },
+      lamps: { uniforms: { uNight }, beside: [{ x: 1, y: 3, z: 1 }] },
+    }),
+    lit = new Set();
+  (await keeper.ready).group.traverse(({ material }) => material && lit.add(material.customProgramCacheKey().includes('beside-1-lamps')));
+  assert.deepEqual([...lit], [true]);
 });

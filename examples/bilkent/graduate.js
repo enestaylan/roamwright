@@ -27,8 +27,8 @@ const GLASSES = {
   drop: 0.0062,
   frame: 0x0b0a0a,
   inlay: 0xd6d9dc,
-  tint: 0xc0661f,
-  tintAbove: 0x2a1a11,
+  tint: 0xccb9a3,
+  tintAbove: 0xb5a390,
   mirror: 0.04,
 };
 
@@ -80,7 +80,19 @@ export const person = {
   },
   wears: [
     { cut: 'shoes', colour: 0x1c1d20, kind: 'runner' },
-    { cut: 'trousers', colour: 0x232326, wide: 1.1, knee: 1.1, ankle: 1.06, heel: 0.084, worn: 0, folds: 0, stiff: 0.6, taut: 0.3 },
+    {
+      cut: 'trousers',
+      colour: 0x232326,
+      wide: 1.08,
+      knee: 0.94,
+      ankle: 0.94,
+      breaks: 1,
+      heel: 0.084,
+      worn: 0,
+      folds: 0,
+      stiff: 0.6,
+      taut: 0.3,
+    },
     {
       cut: 'buttoned shirt',
       colour: 0xe9ebee,
@@ -241,8 +253,8 @@ export const people = { kinds: todaysGarments() };
 
 // What he does with his hands while he stands: both hang close and loose, now the one and now the other a little forward, and at times
 // the thumb of the right one is hooked where the pocket is.
-const LEFT = [0.09, 0.05, 0.07, -0.14, 0, 0, 0],
-  RIGHT = [-0.07, 0.04, 0.06, -0.2, 0.04, 0, -0.03],
+const LEFT = [0.13, 0.05, 0.21, -0.3, 0.03, 0, 0],
+  RIGHT = [0, 0.04, 0.2, -0.38, 0.05, 0, -0.03],
   AT_EASE = [
     [LEFT, RIGHT],
     [RIGHT, LEFT],
@@ -257,7 +269,7 @@ const LEFT = [0.09, 0.05, 0.07, -0.14, 0, 0, 0],
  */
 export function createGraduate({ bare = false, ...words } = {}, options = {}) {
   const him = createPerson({ ...person, ...words }, { ...people, material: sewnClothes(), ...options });
-  him.move('stand', { habits: AT_EASE, feet: { ahead: 0.07, apart: 0.008, out: 0.2 } });
+  him.move('stand', { habits: AT_EASE, rests: 1.45, feet: { ahead: 0.07, apart: 0.008, out: 0.2 } });
   if (!bare) wearGlasses(him, GLASSES);
   return him;
 }
