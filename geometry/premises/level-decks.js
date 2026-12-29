@@ -19,7 +19,7 @@ import { SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
-import { buildBlock, buildRail, nearestSide } from './level-faces.js';
+import { buildBlock, buildRail, joinRails, nearestSide } from './level-faces.js';
 
 const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }),
   RAIL = Object.freeze({ high: 1.05, colour: 0x55585c, hand: 0x7a5534 }),
@@ -102,8 +102,8 @@ export function layDeck(deck) {
       if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, ...parapet });
       if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift]);
       if (rail)
-        for (const { from, to } of edges)
-          buildRail(faces, { from, to, length: Math.hypot(to[0] - from[0], to[1] - from[1]), y: y + lift }, { ...hand, high: tall - lift });
+        for (const each of joinRails(edges.map(({ from, to }) => ({ from, to, y: y + lift }))))
+          buildRail(faces, each, { ...hand, high: tall - lift });
     },
   };
 }

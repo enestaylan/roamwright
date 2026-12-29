@@ -388,6 +388,18 @@ const hoop = bentPath([[0, 0, 0], [0, 0.9, 0], [0.6, 0.9, 0], [0.6, 0, 0]], { ra
 
 **Gives back:** The points of the bent line, in the same order.
 
+## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
+
+`roundLine` of `geometry/builder/city-tube.js`. Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; boards with rounded edges, straight or along a bend; and the line one follows, its corners rounded. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layTube, roundLine } from 'roamwright/geometry/builder/city-tube.js';
+
+const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
+layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
+```
+
 ## A rutted cart track or a foot trail over the ground
 
 `createCartTrackMaterial` of `rendering/land/cart-track.js`. A rutted cart track: packed earth with a wandering edge, two wheel ruts that drift across the way as a pair, grass on the crown between them, and puddles lying in the ruts after rain. And a foot trail worn by feet and hooves: no ruts, a packed line where the feet fall, edges broken by tufts of grass.
@@ -564,21 +576,6 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 ```
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
-
-## An eye behind something that flies kept out of the trees
-
-`createCrowns` of `motion/solids/crowns.js`. The crowns of trees, for an eye that is to keep out of the leaves: a walker passes beneath them and a bird may fly through, so nothing here stops anybody. Each is an egg of leaves on a bare trunk; whoever plants trees tells of them (`createSpaces(...).crowns`).
-
-```js
-import { createCrowns } from 'roamwright/motion/solids/crowns.js';
-
-const crowns = createCrowns();
-crowns.add([{ x: 0, y: 0, z: 0, tall: 10, wide: 8 }]);
-crowns.distance(0, 14, 0, 30); // 4: metres from a point over it to the nearest leaves
-crowns.distance(0, 1.7, 0, 30); // and beneath it, some two
-```
-
-**Gives back:** `add` takes trees by the foot of their trunk, their height and their breadth, metres. `distance` is how far a point is from the leaves of the nearest, under 0 among them, and `far` where none is nearer; it is reckoned within a cell of 16 metres and those about it.
 
 ## An outline cut into convex pieces, or by another outline
 
@@ -983,6 +980,26 @@ import { installLocalLightCulling } from 'roamwright/rendering/light/local-light
 
 installLocalLightCulling(); // once, before the first material is compiled
 ```
+
+## Many long jobs at once that together may not hold a frame
+
+`createSharedTurns` of `runtime/frames/shared-turns.js`. One budget of a frame's time for many long jobs at once: rooms that are furnished, houses that go up. Each job by itself holds a frame for a few milliseconds and waits for the next; thirty of them side by side would hold it for thirty times as long. Here they take turns, and the one that began first goes on first, so that things come whole one after another rather than all of them at the very end.
+
+```js
+import { createSharedTurns } from 'roamwright/runtime/frames/shared-turns.js';
+
+const turns = createSharedTurns();
+async function furnish(room) {
+  const nextTurn = turns.join(); // this job's own place in the row
+  for (const thing of room.things) {
+    await nextTurn();
+    thing.stands = true;
+  }
+}
+await Promise.all([{ things: [{}, {}] }, { things: [{}] }].map(furnish));
+```
+
+**Gives back:** `join` gives a job its place: a function that waits for its next turn, to be called between two of its pieces.
 
 ## No more than sixty frames a second on a screen that shows more
 

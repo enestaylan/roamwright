@@ -95,3 +95,20 @@ test('it is left at a key: the visitor stands before the door they came in by, t
   premises.dispose();
   assert.equal(world.premises, null);
 });
+
+test('the light that tells its doors is not seen from within, by who walks in or in a view of its room', () => {
+  const world = worldBy(12, 1),
+    premises = standWorldPremises(world, { plans: [HUT] }),
+    doors = world.worldGroup.getObjectByName('doors one can enter'),
+    { walker } = world.visitor;
+  const isLitFrom = (z, going) => {
+    world.visitor.going = () => going;
+    walker.place(4, z, 0);
+    walker.applyCamera(world.camera);
+    if (!going) walker.place(4, 9, 0); // whoever walked last is elsewhere
+    premises.update(1 / 60);
+    return doors.visible;
+  };
+  for (const going of ['walk', null]) assert.deepEqual([isLitFrom(9, going), isLitFrom(3, going)], [true, false], `${going}`);
+  premises.dispose();
+});

@@ -219,7 +219,7 @@ All lengths are metres, all angles radians, Y is up. A colour a builder takes is
 
 Building takes long: a town is seconds of arithmetic. A page that did it at once would stand still, so the work is done elsewhere and only its result comes to the page.
 
-- **Work is written once, as plain arithmetic over arrays**, with no page and no graphics card in it. Long work is a generator that pauses every fraction of a millisecond (`runtime/frames/in-steps.js`).
+- **Work is written once, as plain arithmetic over arrays**, with no page and no graphics card in it. Long work is a generator that pauses every fraction of a millisecond (`runtime/frames/in-steps.js`); many long jobs at once share one budget of each frame (`runtime/frames/shared-turns.js`).
 - **A worker runs it to its end.** `runtime/workers/pool.js` hands jobs to whichever worker is free, and the finished arrays are moved to the page, not copied.
 - **A worker does not keep what it built from.** What finished jobs leave behind is collected late, and on a phone three workers held more than the page did. So a pool lets a worker go once it has worked for `wornMs` and has nothing left to do, and the next job starts a fresh one: `createWorldWorkers` does so on a phone by itself. End a stage whose grids the next has no use for with `pool.renew()`.
 - **An array never stands twice.** Let one that grows do so by `roomier`, and hand back one you are done with by `letGo` (`math/numbers/array-room.js`): both free it at once, where the browser's collector may take seconds. `tools/memory-peak.cjs` says what a page's worst moment is made of.

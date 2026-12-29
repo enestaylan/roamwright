@@ -1,44 +1,72 @@
+/** The rounded edge where two walls stand out into a room. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
-import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
-import { softCorners } from '../math/plane/soft-corners.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { BEAD, layBead, layHoleBead, standsOut } from '../geometry/premises/soft-corners.js';
 
-const LAWN = [[0, 0], [30, 0], [30, 20], [0, 20]]; // prettier-ignore
+const cornersOf = faces =>
+  Array.from({ length: faces.faces * 4 }, (_, i) => ({
+    at: Array.from(faces.position.slice(i * 3, i * 3 + 3)),
+    looks: Array.from(faces.normal.slice(i * 4, i * 4 + 3), share => share / 127),
+  }));
+const quadsOf = faces =>
+  cornersOf(faces).reduce((quads, corner, i) => (i % 4 ? quads.at(-1).push(corner) : quads.push([corner]), quads), []);
+const outOf = ([{ at: a }, { at: b }, { at: c }]) => {
+  const [p, q] = [b, c].map(point => point.map((value, axis) => value - a[axis]));
+  return [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+};
 
-test('a corner goes round on a curve, and an edge that hardly turns stays as it is', () => {
-  const soft = softCorners(LAWN, 3);
-  assert.ok(soft.length > 28);
-  for (const [i, [x, z]] of soft.entries()) {
-    assert.ok(x >= 0 && x <= 30 && z >= 0 && z <= 20);
-    // no corner is left, and no two points are one
-    assert.ok(LAWN.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 1));
-    const [nx, nz] = soft[(i + 1) % soft.length];
-    assert.ok(Math.hypot(nx - x, nz - z) > 0.05);
-  }
-  const nearly = [[0, 0], [10, 0], [20, 0.5], [20, 20], [0, 20]]; // prettier-ignore
-  assert.ok(softCorners(nearly, 2).some(([x, z]) => x === 10 && z === 0));
+test('an edge is rounded where the walls stand out, and only there', () => {
+  assert(standsOut([[0, 1], [1, 0]])); // prettier-ignore
+  assert(!standsOut([[1, 0], [0, 1]])); // prettier-ignore
+  assert(!standsOut([[0, 1], [0.05, 1]])); // prettier-ignore
 });
 
-test('a curve ends before the next one begins, however short the way between', () => {
-  const small = softCorners([[0, 0], [1, 0], [1, 1], [0, 1]], 9); // prettier-ignore
-  assert.equal(new Set(small.map(point => point.join())).size, small.length);
+test('a bead goes from one wall to the other, looks as each of them at its ends, and out of the wall between', () => {
+  for (const turn of [0, 0.7, 2, 4]) {
+    const look = angle => [Math.sin(angle + turn), Math.cos(angle + turn)],
+      looks = [look(0), look(1.2)],
+      faces = new CityFaces();
+    faces.use(SURFACE.paint, [0.8, 0.8, 0.8], 0.2, 0);
+    layBead(faces, { at: [3, -2], looks, up: [0, 2.6], out: 0.014, step: 1.3 });
+    const quads = quadsOf(faces);
+    assert.equal(quads.length, 6); // two halves of two heights, and what closes each above
+    for (const quad of quads) {
+      const out = outOf(quad);
+      for (const { looks: own } of quad) assert(out.reduce((sum, value, axis) => sum + value * own[axis], 0) > 0, `turned ${turn}`);
+    }
+    for (const { at } of quads.flat()) assert(Math.hypot(at[0] - 3, at[2] + 2) < BEAD + 0.03);
+  }
 });
 
-test('the outer edge of a kerb is rounded off by its nose, and stands no higher or farther out for it', () => {
-  const kerb = beamsAlong({ line: [...LAWN].reverse(), closed: true, width: 0.2, beyond: () => 'road', levels: () => [0, 0.15] }),
-    built = nose => {
-      const faces = new CityFaces().use(SURFACE.granite, [0.5, 0.5, 0.5]);
-      for (const beam of kerb) buildBeam(faces, beam, nose);
-      return { faces: faces.faces, ...faces.parts() };
-    },
-    [sharp, worn] = [built(0), built(0.03)];
-  assert.equal(worn.faces, sharp.faces + 2 * kerb.length);
-  let isOnCorner = false;
-  for (let i = 0; i < worn.position.length; i += 3) {
-    const [x, y, z] = worn.position.slice(i, i + 3);
-    assert.ok(x > -1e-4 && x < 30 + 1e-4 && z > -1e-4 && z < 20 + 1e-4 && y < 0.15 + 1e-4);
-    isOnCorner ||= Math.abs(z) < 1e-4 && y > 0.149;
+test('in a room the corner of a wall that comes in is round, and its floor and ceiling go up to it', () => {
+  const building = readBuilding({
+      name: 'Shop',
+      front: { windows: null },
+      outline: [[0, 0], [0, 8], [6, 8], [6, 4], [12, 4], [12, 0]], // prettier-ignore
+      storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [2, 8], wide: 1 }] } }],
+    }),
+    { faces } = buildCell(building, building.cells[0]),
+    slanting = cornersOf(faces).filter(({ looks: [x, y, z] }) => Math.abs(y) < 0.1 && Math.abs(x) > 0.2 && Math.abs(z) > 0.2),
+    places = new Set(slanting.map(({ at: [x, , z] }) => `${x.toFixed(1)} ${z.toFixed(1)}`));
+  assert.equal(places.size, 1, [...places].join('; ')); // the other five corners go in
+});
+
+test('the edge round an opening closes from the wall to its reveal, looking out and in to its middle', () => {
+  const faces = new CityFaces(),
+    hole = { u0: 1, u1: 3, v0: 0.9, v1: 2.4 },
+    laid = [];
+  faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+  layHoleBead(faces, hole, 0.3, { stuff: () => laid.push('wall'), sill: () => laid.push('sill') });
+  assert.deepEqual(laid, ['sill', 'wall', 'wall', 'wall']);
+  for (const quad of quadsOf(faces)) {
+    const out = outOf(quad);
+    for (const { at, looks } of quad) {
+      assert(out.reduce((sum, value, axis) => sum + value * looks[axis], 0) > 0);
+      assert(looks[2] > -0.01 && looks[0] * (2 - at[0]) + looks[1] * (1.65 - at[1]) > -0.01);
+      assert(at[2] <= 0.3 + 1e-6 && at[2] >= 0.3 - BEAD - 1e-6);
+    }
   }
-  assert.equal(isOnCorner, false);
 });

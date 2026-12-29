@@ -317,7 +317,7 @@ export const cushion = definePart(
     const { fits, thick, upright, firm, cloth, detail } = own,
       wide = own.wide ?? (fits?.wide ?? 0.5) - (firm ? 0.012 : 0.06),
       deep = own.deep ?? (upright ? (fits?.high ?? 0.5) - (firm ? 0.03 : 0.1) : (fits?.deep ?? 0.45) - (firm ? 0.03 : 0.07)),
-      lying = upright ? { ...own, at: standAt(own, [0, deep / 2 + 0.03, 0]).at.multiply(TIPPED) } : own;
+      lying = upright ? { ...own, at: standAt(own, [0, deep / 2 + (fits ? 0.03 : 0), 0]).at.multiply(TIPPED) } : own;
     within(into, 'cloth', lying, builder =>
       linenCase(builder, {
         x: 0,

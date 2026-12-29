@@ -4,11 +4,13 @@
  *
  * ```js
  * import * as THREE from 'three';
- * import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+ * import { footShadeMaterial, footShades, wornWays } from 'roamwright/rendering/shadows/foot-shades.js';
  *
  * const room = new THREE.Group();
  * const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
  * if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
+ * const worn = wornWays([{ points: [[0, 3], [0.5, 3], [1, 3], [1.5, 3]], share: 1, width: 1.2 }], { floor: 0 }); // a path many feet have dulled (`walkedLines`)
+ * if (worn) room.add(new THREE.Mesh(worn, footShadeMaterial()));
  * ```
  *
  * @level part
@@ -22,7 +24,15 @@ const DARK = 0.5, // how much of the floor's light a thing takes that stands on 
   SOFT = [0.1, 0.42], // metres round a thing over which its shade goes out: one on the floor, and so much more for each metre of clear height
   MOST = 1.3, // metres: what hangs higher casts none
   LEAST = 0.03, // half breadths under this are left out: legs and rods
-  LIFT = 0.021; // metres over the floor, over a mat too
+  LIFT = 0.021, // metres over the floor, over a mat too
+  WORN = 0.14, // how much of a floor's light its busiest path takes
+  ACROSS = [
+    [-0.75, 0],
+    [-0.38, 0.7],
+    [0, 1],
+    [0.38, 0.7],
+    [0.75, 0],
+  ]; // prettier-ignore over a path's breadth: how strongly it is worn there
 
 /**
  * Lays the shades.
@@ -58,6 +68,49 @@ export function footShades(boxes, { dark = DARK } = {}) {
           else index.push(at, at + 4, at + 1, at + 1, at + 4, at + 5);
         }
       }
+  }
+  if (!index.length) return null;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colour, 4));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+/**
+ * Lays the paths that many feet have dulled on a floor: a soft darker band along each line, unevenly worn, that runs out at its sides and at its ends.
+ *
+ * @param {{ points: number[][], share: number, width: number }[]} lines As `walkedLines` gives them.
+ * @param {object} [told]
+ * @param {number} [told.floor=0] How high the floor lies, metres.
+ * @param {number} [told.dark=0.14] How much of the floor's light the busiest of them takes in its middle, 0 to 1.
+ * @returns {THREE.BufferGeometry | null} As `footShades` gives it; null where nobody goes.
+ */
+export function wornWays(lines, { floor = 0, dark = WORN } = {}) {
+  const position = [],
+    colour = [],
+    index = [];
+  for (const { points, share, width } of lines) {
+    const first = position.length / 3;
+    points.forEach(([x, z], i) => {
+      const [ax, az] = points[Math.max(0, i - 1)],
+        [bx, bz] = points[Math.min(points.length - 1, i + 1)],
+        long = Math.hypot(bx - ax, bz - az) || 1,
+        [nx, nz] = [(bz - az) / long, -(bx - ax) / long],
+        ends = Math.min(1, 0.35 + i / 2, 0.35 + (points.length - 1 - i) / 2),
+        uneven = 0.78 + 0.22 * Math.sin(x * 1.7 + z * 2.3) * Math.sin(x * 0.6 - z * 1.1);
+      for (const [off, strength] of ACROSS) {
+        const sway = off * width * (0.92 + 0.16 * Math.sin(x * 1.3 + z * 0.9 + off * 5));
+        position.push(x + nx * sway, floor + LIFT / 3, z + nz * sway);
+        colour.push(0, 0, 0, dark * Math.sqrt(share) * strength * ends * uneven);
+      }
+      if (!i) return;
+      for (let k = 0; k + 1 < ACROSS.length; k++) {
+        const at = first + i * ACROSS.length + k,
+          before = at - ACROSS.length;
+        index.push(before, at, before + 1, at, at + 1, before + 1);
+      }
+    });
   }
   if (!index.length) return null;
   const geometry = new THREE.BufferGeometry();

@@ -39,6 +39,17 @@ function freeRuns([u0, u1], holes, [low, high], beside) {
 }
 
 /**
+ * What runs along a wall, each with how high over the floor its lower edge is: the words of {@link trimWall}, with what they leave unsaid.
+ *
+ * @param {{ wall?: object, skirting?: object | true, line?: object }} told
+ * @returns {{ at: number, high: number, out: number, surface: string, colour: number, wear: number }[]}
+ */
+export const trimsAlong = ({ wall, skirting, line }) => [
+  ...(skirting ? [{ ...WALL_TRIM.skirting, ...wall, ...(skirting === true ? null : skirting), at: 0 }] : []),
+  ...(line ? [{ ...WALL_TRIM.line, ...line }] : []),
+];
+
+/**
  * Builds them, the wall's frame being set.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
@@ -69,8 +80,7 @@ export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infi
           );
       }
     };
-  if (skirting) along({ ...WALL_TRIM.skirting, ...wall, ...(skirting === true ? null : skirting) }, foot);
-  if (line) along({ ...WALL_TRIM.line, ...line }, foot + line.at);
+  for (const { at, ...told } of trimsAlong({ wall, skirting, line })) along(told, foot + at);
   if (!frame) return;
   stuff(frame);
   const deep = [out, out + frame.out];
