@@ -115,9 +115,10 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   let ready = Promise.resolve();
   if (begun)
     ready = Promise.all(
-      begun.shares.map(async (work, share) =>
-        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: begun.shares.length })),
-      ),
+      begun.shares.map(async (work, share, all) => {
+        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: all.length }));
+        all[share] = null; // its arrays are the meshes' now
+      }),
     ).then(() => {});
   else stand(closedSquares(plans, { cell }));
   return {

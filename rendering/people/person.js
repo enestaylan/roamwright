@@ -133,6 +133,7 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
     look = personLook(said, kinds),
     { figure, far, near } = createPeopleMaker({ material, head, kit, kinds, plain: FAR_LEVEL })(look, seed, !detail, bodies),
     parts = jointsBack(near ?? far),
+    isNear = !!near, // (what is given back holds on to neither body: they are megabytes of arrays that the card has)
     tall = figure.group.scale.y;
   // a world's people stand on the layer that its still water leaves out; one made alone is seen by a camera that knows of no layers
   figure.group.traverse(one => one.layers.enable(RENDER_LAYERS.main));
@@ -163,7 +164,7 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
     move,
     update(seconds, eye) {
       movement.pose(seconds);
-      if (eye && near) seenFrom(eye);
+      if (eye && isNear) seenFrom(eye);
     },
     hang(thing, on) {
       const [name, joint] = on.split('.'),
