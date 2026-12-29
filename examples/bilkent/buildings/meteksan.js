@@ -229,12 +229,12 @@ export const around = {
   ],
   things: [
     ...seats.things,
-    { thing: 'wallName', text: 'METEKSAN', high: 0.36, out: 0.05, color: 0xe3e5e6, y: 3.08, places: [[4.17, 4.9, EAST]] },
-    { thing: 'wallName', text: 'MARKET', high: 0.24, out: 0.05, color: 0xe3e5e6, y: 3.12, places: [[4.17, 1.9, EAST]] },
+    { thing: 'wallName', text: 'METEKSAN', high: 0.36, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.08, places: [[4.17, 4.9, EAST]] },
+    { thing: 'wallName', text: 'MARKET', high: 0.24, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.12, places: [[4.17, 1.9, EAST]] },
     { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, EAST], [0.02, 7, EAST]] }, // prettier-ignore
     { thing: 'wallName', text: 'GİRİŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, -0.9, EAST]] },
     { thing: 'wallName', text: 'ÇIKIŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, 7, EAST]] },
-    { thing: 'wallName', text: 'KAFE', high: 0.4, color: 0xe3e5e6, y: 3.5, places: [[0.22, 21.6, EAST]] },
+    { thing: 'wallName', text: 'KAFE', high: 0.4, of: 'glow', color: 0xf1f2ee, y: 3.5, places: [[0.22, 21.6, EAST]] },
     { thing: 'doormat', wide: 1.8, deep: 1.5, cloth: 0x9a1f22, places: [[1, -0.9, EAST], [1, 7, EAST], [0.7, 21.6, EAST]] }, // prettier-ignore
     { thing: 'trolleyRow', count: 9, grip: 0x3c6a4a, places: [[0.62, 2.7, 0]] },
     { thing: 'displayShelves', wide: 1.1, high: 1.2, deep: 0.3, places: [[0.3, 4.9, EAST]], shelves: { shelves: 3, goods: [G.news] } },

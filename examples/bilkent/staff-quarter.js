@@ -10,6 +10,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROADS } from './data/map.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
@@ -71,7 +72,7 @@ const FENCES = [
     clothesLines:
       '146.6,-453.6,1 131.5,-480.5,0 129.6,-530.8,2 146,-506.8,0 188.6,-470.6,0 217,-502,1 163,-532,0 104,-588,2 163.6,-588.4,0',
     carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
-    container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-455.4,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
+    container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-463.8,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
     bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
     bench: '107.6,-526.6,0 115.6,-532,2 158,-488.6,0 124.8,-430.6,1',
@@ -91,16 +92,14 @@ const BOARDS = [
 // Humps in the road, `x,z` on it and a point further along.
 const HUMPS = ['204.7,-375.5 205.3,-370', '140,-434.7 145.7,-430.7', '109.2,-474.4 115.7,-463.1', '87,-404 87.7,-393.4'];
 
-// How far a point is from a line, metres.
-const awayFrom = (line, x, z) =>
-    Math.min(
-      ...line.slice(1).map(([bx, bz], i) => {
-        const [ax, az] = line[i],
-          [dx, dz] = [bx - ax, bz - az],
-          share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-        return Math.hypot(x - ax - dx * share, z - az - dz * share);
-      }),
-    ),
+// The point of a piece of a line next to another, and how far off it is, metres.
+const nearestOn = ([ax, az], [bx, bz], x, z) => {
+    const [dx, dz] = [bx - ax, bz - az],
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
+      at = [ax + dx * share, az + dz * share];
+    return { at, off: Math.hypot(x - at[0], z - at[1]) };
+  },
+  awayFrom = (line, x, z) => Math.min(...line.slice(1).map((to, i) => nearestOn(line[i], to, x, z).off)),
   isInQuarter = (x, z) => x > QUARTER[0] && z > QUARTER[1] && x < QUARTER[2] && z < QUARTER[3];
 
 // The roads of the quarter with a pavement of grey blocks to both sides, laid under them from edge to edge.
@@ -297,10 +296,35 @@ const pavementOf = ({ line, width }, side, out = BESIDE / 2) =>
     return [x - ((bz - az) / long) * off, z + ((bx - ax) / long) * off];
   });
 
+// From each door of the market, by where it is along its front, over its pavement to the road's.
+const MARKET_DOORS = [
+  { along: -0.9, busy: 5 },
+  { along: 7, busy: 5 },
+  { along: 21.6, busy: 3 },
+].map(({ along, busy }) => {
+  const [cos, sin] = [Math.cos(market.turn), Math.sin(market.turn)],
+    put = x => [market.at[0] + x * cos + along * sin, market.at[1] - x * sin + along * cos];
+  return { busy, line: [put(0.9), put(7)] };
+});
+// Where people walk along the roads: both pavements, and the lanes, which have none.
+const ALONG = [
+    ...PAVEMENTS.flatMap(road => [-1, 1].map(side => ({ width: BESIDE, line: pavementOf(road, side) }))),
+    ...ROADS.filter(({ isLane }) => isLane)
+      .map(({ line }) => ({ width: 3, line: readMapLine(line) }))
+      .filter(({ line }) => line.some(at => isInQuarter(...at))),
+  ],
+  // a path to a door, on to where people walk next to its end
+  joined = way => {
+    const near = ALONG.flatMap(({ line }) => line.slice(1).map((to, i) => nearestOn(line[i], to, ...way.at(-1)))).sort(
+      (one, other) => one.off - other.off,
+    )[0];
+    return near.off < 0.1 || near.off > 16 ? way : [...way, near.at];
+  };
 /** The pavements and paths of the quarter as ways for `createPlacePeople`. */
 export const staffWays = [
-  ...WAYS.map(line => ({ line, width: 1.5 })),
-  ...PAVEMENTS.flatMap(road => [-1, 1].map(side => ({ width: BESIDE, line: pavementOf(road, side) }))),
+  ...ALONG,
+  ...WAYS.map(line => ({ line: joined(line), width: 1.5 })),
+  ...MARKET_DOORS.map(({ line }) => ({ line, width: 2 })),
 ];
 /** Its street lamps, `[x, z, ax, az]` with the way of the road there: one in every so many metres, at the back of the left pavement. */
 export const STAFF_LAMPS = PAVEMENTS.flatMap(road => {
@@ -322,8 +346,21 @@ export const STAFF_LAMPS = PAVEMENTS.flatMap(road => {
       !PAVEMENTS.some(({ line: other, width: wide }) => awayFrom(other, x, z) < wide / 2 - BESIDE),
   );
 });
-/** Its doors for the same, where each path meets its house. */
-export const staffDoors = WAYS.map(([[x, z], [outX, outZ]]) => ({ x: (x + outX) / 2, z: (z + outZ) / 2, busy: 1 }));
+/** Its doors for the same, where each path meets its house, and those of the market. */
+export const staffDoors = [
+  ...WAYS.map(([[x, z], [outX, outZ]]) => ({ x: (x + outX) / 2, z: (z + outZ) / 2, busy: 1 })),
+  ...MARKET_DOORS.map(({ line: [[x, z]], busy }) => ({
+    x,
+    z,
+    busy,
+    hours: [
+      [8, 0],
+      [9, 1],
+      [21, 0.8],
+      [22, 0],
+    ],
+  })),
+];
 /** Where children play and their elders stand by, `x,z` each. */
 export const yardStays = {
   benches: YARD.bench,
