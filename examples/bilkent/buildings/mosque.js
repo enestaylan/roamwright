@@ -101,7 +101,7 @@ export default {
       rooms: [
         {
           name: 'hall',
-          raised: RISE,
+          floorRise: RISE,
           outline: NAVE,
           things: inside.HALL,
           ceiling: 'open',
@@ -114,7 +114,7 @@ export default {
         },
         {
           name: 'back',
-          raised: RISE,
+          floorRise: RISE,
           outline: BACK,
           things: inside.BACK,
           columns: { at: [-4.2, 4.2, 9.2].map(x => [x, -10.5]), wide: 0.4, round: true },
@@ -130,7 +130,7 @@ export default {
         },
         {
           name: 'entry',
-          raised: RISE,
+          floorRise: RISE,
           outline: ENTRY,
           things: inside.ENTRY,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.6 },

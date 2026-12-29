@@ -4,6 +4,7 @@ import { createWorld } from 'roamwright';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
@@ -36,7 +37,7 @@ const asked = new URLSearchParams(location.search),
     [...places].map(([x, z]) => ({ kind, size, x: put([x, 0, z])[0], z: put([x, 0, z])[2] })),
   ),
   [{ eye, look }] = views;
-let premises;
+let premises, ball;
 
 window.world = await createWorld({
   tells: true,
@@ -44,7 +45,7 @@ window.world = await createWorld({
   views,
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
   sky: { hour, dayMinutes: 0 },
-  people: peopleOf(name, plan, hour),
+  people: peopleOf(name, plan, hour, Number(asked.get('which') ?? 0)),
   workers: { script: new URL('./worker.js', import.meta.url) },
   // what grows there, where its file says so
   trees: file.trees ? { count: 0, kinds: [...new Set(grown.map(({ kind }) => kind))], at: grown } : false,
@@ -61,6 +62,7 @@ window.world = await createWorld({
     premises = standWorldPremises(world, { plans: [plan] });
     const glows = glowsOutside(plan);
     if (glows.length) lightStreets(premises.kit.uniforms, { items: [], more: glows });
+    ball = createGameBall(world.worldGroup, premises.kit.inside.cloth);
   },
   onFrame(seconds, { canvas, renderer, people }) {
     premises?.update(
@@ -68,6 +70,7 @@ window.world = await createWorld({
       people?.movers.flatMap(({ bodies }) => bodies),
     );
     if (!premises) return;
+    ball.follow(people?.movers, seconds);
     const [{ told }] = premises.buildings;
     Object.assign(canvas.dataset, { ...told, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures });
   },

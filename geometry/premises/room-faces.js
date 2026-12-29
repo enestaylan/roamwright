@@ -290,7 +290,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       const edges = line.map((piece, i) => edgeBetween(piece, line[(i + 1) % line.length]));
       line.forEach((piece, i) => {
         const next = line[(i + 1) % line.length],
-          beside = [line.at(i - 1), next].map(each => piece.wall.kind === 'wall' && each.wall.kind === 'glass');
+          beside = [line.at(i - 1), next].map(each => ['wall', 'outer'].includes(piece.wall.kind) && each.wall.kind === 'glass');
         buildInnerWall(piece, { room, foot, top, beside, soft: [edges[i], edges.at(i - 1)] });
         if (edges[i]) softenEdge(room, edges[i], [next, piece], [foot, top]);
         const turns = stepBetween(building, piece, next);

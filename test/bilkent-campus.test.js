@@ -5,13 +5,14 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, standing as plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { spots, views } from '../examples/bilkent/place.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
@@ -22,8 +23,7 @@ const campus = layCountry(campusGround(plans));
 test('every file of a building is on the campus, in place of a closed body', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
   assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  const hasLand = name => [BUILDINGS[name].default].flat().every(({ at }) => plans.some(plan => plan.at === at)); // one beyond the land took no body's place
-  assert.deepEqual(files.filter(name => hasLand(name) && !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+  assert.deepEqual(files.filter(name => !BUILDINGS[name].standalone && !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
@@ -38,6 +38,47 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
   }
+});
+
+test('every road is level across, and its kerb stands in the ground on either side of it', () => {
+  const { areas, rect, cell, kerbs, roads, flights } = campusGround(plans),
+    ground = layGround({ heightAt: campus.worked, rect, areas, cell, kerbs, flights }),
+    isLaid = ([x, z]) => x > rect.x0 + 2 && x < rect.x1 - 2 && z > rect.z0 + 2 && z < rect.z1 - 2,
+    off = [];
+  let seen = 0;
+  for (const kerb of kerbs)
+    for (const { from, to, low, top, width } of ground.edgesOf(kerb)) {
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+        [nx, nz] = [(to[1] - from[1]) / long, (from[0] - to[0]) / long];
+      if (long < 0.3 || !isLaid(from)) continue;
+      for (const share of [0.1, 0.5, 0.9]) {
+        const at = out => [from[0] + (to[0] - from[0]) * share + nx * out, from[1] + (to[1] - from[1]) * share + nz * out],
+          [foot, head] = [low, top].map(([a, b]) => a + (b - a) * share),
+          sides = [-0.02, width + 0.02]
+            .map(at)
+            .filter(place => !ground.areaAt(...place)?.stepAt && !(ground.areaAt(...place)?.edge?.rise > 0)),
+          beside = sides.map(place => ground.heightAt(...place));
+        if (!sides.length) continue;
+        seen++;
+        const where = `${at(0).map(n => n.toFixed(1))}`;
+        if (foot > Math.min(...beside) + 0.03)
+          off.push(`${where}: the foot is ${(foot - Math.min(...beside)).toFixed(2)} m over the ground`);
+        if (Math.max(...beside) > head + 0.06) off.push(`${where}: the ground is ${(Math.max(...beside) - head).toFixed(2)} m over it`);
+        if (head > Math.max(...beside) + 0.2) off.push(`${where}: it stands ${(head - Math.max(...beside)).toFixed(2)} m over the ground`);
+      }
+    }
+  for (const { line, width, isPath } of roads)
+    for (let i = 1; i < line.length && !isPath; i++) {
+      const [[ax, az], [bx, bz]] = [line[i - 1], line[i]],
+        long = Math.hypot(bx - ax, bz - az),
+        half = width / 2 - 0.4,
+        sides = [-half, half].map(out => [(ax + bx) / 2 - ((bz - az) / long) * out, (az + bz) / 2 + ((bx - ax) / long) * out]);
+      if (!sides.every(place => isLaid(place) && ground.areaAt(...place)?.group === 'road')) continue;
+      const across = Math.abs(ground.heightAt(...sides[0]) - ground.heightAt(...sides[1])) / width;
+      if (across > 0.1) off.push(`${sides[0].map(n => n.toFixed(1))}: it falls ${across.toFixed(2)} across`);
+    }
+  assert.deepEqual(off, []);
+  assert.ok(seen > 5000, `${seen} looked at`);
 });
 
 test('the ground comes up to the doors of the buildings one walks into', () => {
@@ -55,14 +96,16 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
   assert.deepEqual(off, []);
 });
 
-test('tables and chairs before the houses stand on the land', () => {
+test('tables and chairs before the houses stand on the land, or on the deck that bears them', () => {
   const off = [];
   let seen = 0;
   for (const { at, y, turn = 0, name, around } of plans)
     for (const { thing, y: over = 0, places = [] } of (around?.things ?? []).flat(3))
       for (const [u, w] of ['roundTable', 'shellChair'].includes(thing) ? places : []) {
         const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-          gap = y + over - campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
+          deck = around.decks?.find(({ outline }) => insidePolygon(outline, u, w)),
+          floor = deck ? y + (deck.y ?? 0) : campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos),
+          gap = y + over - floor;
         seen++;
         if (Math.abs(gap) > 0.07) off.push(`${name}: ${thing} ${u.toFixed(1)}, ${w.toFixed(1)}: ${gap.toFixed(2)}`);
       }
@@ -86,7 +129,9 @@ test('no steps of the map run through those a house brings with it', () => {
     middleOf = ({ from, to }) => [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
   flights.forEach((flight, i) => {
     const [x, z] = middleOf(flight),
-      twin = flights.slice(i + 1).find(other => Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
+      // (the narrow pieces of one round flight lie side by side, all of one height)
+      isPiece = other => other.y0 === flight.y0 && other.y1 === flight.y1 && other.widthTo !== undefined,
+      twin = flights.slice(i + 1).find(other => !isPiece(other) && Math.hypot(middleOf(other)[0] - x, middleOf(other)[1] - z) < 1);
     assert.equal(twin, undefined, `two flights at ${x.toFixed(1)}, ${z.toFixed(1)}`);
   });
 });

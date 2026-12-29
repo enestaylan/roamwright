@@ -4,18 +4,22 @@
  * `file` in `data/houses.js` then goes.
  * @module
  */
-import { REACH } from './levels.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
 import * as eb from './buildings/eb.js';
 import * as ee from './buildings/ee.js';
+import * as fa from './buildings/fa.js';
+import * as fb from './buildings/fb.js';
+import * as fc from './buildings/fc.js';
+import * as fd from './buildings/fd.js';
 import * as ff from './buildings/ff.js';
 import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
 import * as mosque from './buildings/mosque.js';
+import * as mescit from './buildings/mescit.js';
 import * as nanotam from './buildings/nanotam.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
@@ -34,12 +38,17 @@ export const BUILDINGS = {
   b,
   eb,
   ee,
+  fa,
+  fb,
+  fc,
+  fd,
   ff,
   'food-court': foodCourt,
   g,
   l,
   marmara,
-  mosque,
+  mosque: { ...mosque, standalone: true },
+  mescit,
   nanotam,
   'rectorate-ea': rectorate,
   sa,
@@ -52,10 +61,7 @@ export const BUILDINGS = {
   v,
 };
 
-/** The plan of every one of them, each with what stands round it. */
-export const plans = Object.values(BUILDINGS).flatMap(file =>
-  [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })),
-);
-
-/** Those with land under them: for the ground (`campusGround`) and for `standWorldPremises`. One beyond the land has only its own page (`building.html`) till the land goes there. */
-export const standing = plans.filter(({ at }) => Math.max(...at.map(Math.abs)) < REACH);
+/** The plans placed on campus, each with what stands round it. Standalone buildings open on building.html while their ground is being laid. */
+export const plans = Object.values(BUILDINGS)
+  .filter(file => !file.standalone)
+  .flatMap(file => [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })));

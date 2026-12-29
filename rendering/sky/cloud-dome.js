@@ -66,12 +66,15 @@ export function createCloudDome({ renderer, field, warmProgram }) {
     ${CLOUD_FIELD_PARS}
     varying vec2 vUv;
     #define DEPTH (${formatFloat(FLARE)} * uThick)      // the layer's depth in the field's units
-    const float SIGMA = 32.0;        // how much light a unit of the field's length of full cloud takes, as an optical depth
-    const float SOFT = 0.022;        // how far into a cloud's body (in the field's value) its edge thickens to full cloud
-    const float BASE_SOFT = 0.05;    // and how far up from its flat base, as a share of the layer
+    const float SIGMA = 26.0;        // how much light a unit of the field's length of full cloud takes, as an optical depth
+    const float SOFT = 0.05;        // how far into a cloud's body (in the field's value) its edge thickens to full cloud
+    const float BASE_SOFT = 0.1;    // and how far up from its flat base, as a share of the layer
     const float BASE_HOLLOW = 0.022, BASE_HOLLOW_CLOSED = 0.24;      // how far up the hollows of a cloud's base reach, as a share of the layer: under a fair sky, and that much more under a closed one
-    const float ERODE = 0.12;        // how far the creases between billows eat into the body, and
-    const float FINER = 0.42;        // the finer ones, as a share of that
+    const float ERODE = 0.13;        // how far the creases between billows eat into the body, and
+    const float FINER = 0.8;        // the finer ones, as a share of that
+    const float CRUMB = 0.035;       // what a cloud too slight to stand loses besides: torn, it hung in the sky as a swarm of crumbs
+    const float SHADE_SOFT = 0.1;   // the same edge as the light meets it: softer, or every step towards the light stood in the shading as a terrace
+    const float SHADE_SIGMA = 24.0;  // and how much of the light a unit of the way through full cloud takes there
     // Where a point lies in the block of billows: p from the viewer in the field's units, h its height in the layer. High up the
     // billows are drawn out upwards, as rising air draws them: round ones broke a slender column into puffs, one over the other.
     float drawnOut(float h) { return h - 0.7 * max(h - 0.3, 0.0); }
@@ -85,7 +88,7 @@ export function createCloudDome({ renderer, field, warmProgram }) {
       // as a string of loose puffs
       vec4 texel = textureLod(uCloudField, uAt + p * ${formatFloat(1 / CLOUD_SHEET, 6)}, max(lod, 3.2 * smoothstep(0.2, 0.6, h)));
       over = cloudField(texel) - uCloud;
-      float h2 = h * h, body = over - uSpan * h2 * h2;
+      float h2 = h * h, body = over - uSpan * h2 * h2 - CRUMB * smoothstep(0.1, 0.0, over);
       rough = ERODE * (0.32 + 0.68 * smoothstep(0.02, 0.17, h));      // a cloud's base is flat, where its air begins to condense; its sides and top billow
       // the base is level but for shallow hollows between hanging bulges (the sheet's finer lumps), deeper under a closed sky
       base = smoothstep(0.0, BASE_SOFT, h - (BASE_HOLLOW + BASE_HOLLOW_CLOSED * smoothstep(0.25, 0.6, over)) * (1.0 - texel.g));
@@ -118,6 +121,7 @@ export function createCloudDome({ renderer, field, warmProgram }) {
       // each ray's steps stand a little higher or lower than its neighbours', so what is left of the layer's levels in a cloud's
       // shading does not run on as lines
       float shift = 0.33 + 0.34 * fract(52.9829189 * fract(dot(gl_FragCoord.yx, vec2(0.06711056, 0.00583715))));
+      float stray = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 17.0, vec2(0.06711056, 0.00583715))));      // and so do its steps towards the light
       float seen = 1.0, was = -1.0, wasFine = -1.0, over, base, rough, none;
       vec3 sum = vec3(0.0);
       for (int i = 0; i < MAX_STEPS; i++) {
@@ -133,7 +137,9 @@ export function createCloudDome({ renderer, field, warmProgram }) {
               float t = float(k) / 3.0, hk = h - (1.0 - t) * dh, part = mix(was, body, t);
               if (part > 0.0) {
                 vec3 small = textureLod(uBillows, inBlock(q * (${formatFloat(FLARE)} * (1.0 + hk * uThick)), hk) * 4.0 + uChurn.zxy * 3.0, lod).rgb;
-                part -= rough * finer * (1.0 - dot(small, vec3(0.5, 0.3, 0.2)));
+                float billow = dot(small, vec3(0.45, 0.33, 0.22));
+                // the edge alone is torn: wisps hang from a cloud's foot, small billows stand on its sides and top
+                part -= ERODE * finer * mix(billow, 1.0 - billow, smoothstep(0.04, 0.2, hk)) * smoothstep(0.2, 0.0, part);
               }
               cloud += filled(wasFine, part);
               wasFine = part;
@@ -155,17 +161,21 @@ export function createCloudDome({ renderer, field, warmProgram }) {
         float between = 0.0, gone = 0.0, span = float(L_FIRST);
         vec2 from = q * (${formatFloat(FLARE)} * (1.0 + lit * uThick));
         for (int j = 0; j < LIGHT_STEPS; j++) {
-          float l = gone + 0.5 * span, hl = lit + uLight.y * l / DEPTH;
+          float l = gone + (0.5 + (stray - 0.5) * min(0.0096 / float(L_FIRST), 0.24)) * span, hl = lit + uLight.y * l / DEPTH;
           if (hl <= 0.0 || hl >= 1.0) break;
-          between += clamp(bodyAt(from + uLight.xz * l, hl, max(lod, 0.5) + 0.5 * float(j), none, base, rough) / SOFT, 0.0, 1.0) * base * span;
+          between += smoothstep(-0.02, SHADE_SOFT, bodyAt(from + uLight.xz * l, hl, max(lod, 0.5) + 0.5 * float(j), none, base, rough)) * base * span;
           gone += span; span *= float(L_GROW);
         }
-        between *= SIGMA;
+        between *= SHADE_SIGMA;
+        // the hollows between the billows lie darker than their backs, however deep in the cloud's face
+        float back = dot(textureLod(uBillows, inBlock(from, lit) * 2.0 + uChurn, lod).rgb, vec3(0.45, 0.35, 0.2));
+        between *= 1.35 - 0.7 * back;
         float once = exp(-between);                                                 // light that comes straight through
         float many = 0.7 * exp(-between * 0.3) + 0.3 * exp(-between * 0.1);         // and light passed on from drop to drop, which reaches deeper
         float top = sqrt(sqrt(clamp(over / uSpan, 0.0, 1.0)));
         // the sky's light: from above, less the deeper under the cloud's top, and a little from below on its base
-        float sky = 0.84 * exp(-3.0 * max(top - lit, 0.0)) * (0.5 + 0.5 * lit) + 0.16 * exp(-5.0 * lit);
+        float sky = 0.76 * exp(-2.4 * max(top - lit, 0.0)) * (0.55 + 0.45 * lit) + 0.2 * exp(-3.0 * lit);
+        sky *= 0.8 + 0.4 * back;
         float a = 1.0 - exp(-cloud * (SIGMA * DEPTH) * dh * slope);
         sum += seen * a * vec3(many, once, sky);
         seen *= 1.0 - a;

@@ -51,10 +51,11 @@ export const PASTIMES = Object.freeze([
   'rake',
   'serve',
   'listen',
+  'doze',
   'chat',
 ]);
 
-const SEATS = new Set(['sit', 'ground', 'cross', 'heels']),
+const SEATS = new Set(['sit', 'ground', 'cross', 'heels', 'stretch']),
   isSeat = name => SEATS.has(name),
   wayFor = (at, rest, atTable) => {
     const ways = HANDS[at];
@@ -270,7 +271,7 @@ function legsOf(body, rest, n, { perch = 0 }) {
 }
 
 /**
- * Rests a body: `sit`, `ground`, `cross`, `heels`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
+ * Rests a body: `sit`, `ground`, `cross`, `heels`, `stretch`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.
@@ -443,7 +444,7 @@ export function poseHands(body, rest, at, now) {
     { chest, head, left, right } = body,
     sway = 0.012 * breath,
     looksUp = within(t, own, GLANCES.every),
-    up = sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
+    up = at === 'doze' ? 0 : sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
   chest.rotation.x += way.lean * share;
   if (way.rows[0]) setArm(left, way.rows[0], share, sway);
   setArm(right, way.rows[1], share, sway);

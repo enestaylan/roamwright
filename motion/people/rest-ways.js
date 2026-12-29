@@ -91,6 +91,12 @@ export const REST_WAYS = {
     { ...prone, legs: [leg([0.02, 0.1, -0.83], LOW, 1.2), leg([-0.02, 0.46, -0.52], LOW, 0.6)] },
     { ...prone, legs: [leg([-0.05, 0.44, -0.5], LOW, 0.6), leg([-0.05, 0.47, -0.58], LOW, 0.6)] },
   ],
+  // on a mat, of those who stretch: the arms up over the head, and down over the straight legs
+  stretch: [
+    { ...ground, lean: -0.02, chest: 0.04, head: -0.12, arms: 'raised', legs: [leg([-0.13, 0.07, 0.24], [1, 0.25, 0.55], 0.5), leg([-0.1, 0.08, 0.36], [1, 0.3, 0.6], 0.5)] },
+    { ...ground, lean: 0.5, chest: 0.5, head: -0.2, arms: 'shins', legs: [leg([0, 0.07, 0.83], [0.05, 1, 0], 0), leg([0, 0.07, 0.83], [0.05, 1, 0], 0)] },
+    { ...ground, lean: -0.02, chest: 0.04, head: -0.12, arms: 'raised', legs: [leg([-0.13, 0.07, 0.24], [1, 0.25, 0.55], 0.5), leg([-0.1, 0.08, 0.36], [1, 0.3, 0.6], 0.5)] },
+  ],
   // on hands and knees, on the way down to the front: nobody stays so
   fours: [{ hips: [0.5, -0.12], lean: 1.2, chest: 0.05, head: -0.5, arms: null, skirt: true, legs: [leg([0.02, 0.09, -0.4], FORWARD, 1.1), leg([0.02, 0.09, -0.4], FORWARD, 1.1)] }],
   // what a gathering does on its way from one to the next (rites.js): on their feet, the hands on the knees, the forehead to the ground

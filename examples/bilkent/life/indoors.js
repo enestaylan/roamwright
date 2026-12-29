@@ -4,6 +4,7 @@
  */
 import { heldAt, OUT } from './hours.js';
 import { IN_MOSQUE } from './mosque.js';
+import { SOUTH_INDOORS } from './indoors-south.js';
 
 const LECTURES = [0, 1, 2, 3, 5, 6, 7, 8],
   SEMINARS = [1, 2, 6, 7],
@@ -46,6 +47,7 @@ const teaching = (storey, many) => [
  */
 export const INDOORS_HERE = {
   mosque: IN_MOSQUE,
+  ...SOUTH_INDOORS,
   sa: [
     ...lectures(['Z18', 'Z19', 'Z20', 'Z01', 'Z02', 'Z04']),
     { room: 'Z03', does: 'meet', share: 0.8, hours: heldAt(SEMINARS) },
@@ -168,6 +170,13 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
   COFFEE_TILL_LATE = [[8.4, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
   OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
 
+// Of a house on the south those on the storeys one comes in on: with all its storeys the campus would have as many people indoors as out of doors.
+const comeInto = (name, { on = 0, ...house }) => ({
+  ...{ name, ...house },
+  rows: SOUTH_INDOORS[name].filter(({ storey = 0, game }) => !game && [on].flat().includes(storey)),
+  games: SOUTH_INDOORS[name].flatMap(({ game }) => game ?? []),
+});
+
 /**
  * The houses that have people in them on the campus itself, for `createLatePeople`: what `peopleIndoors` reads (`rows`), how many there are at most and how far from the house's own place they are,
  * and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
@@ -204,4 +213,11 @@ export const HOUSES_WITH_PEOPLE = [
     rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE }],
     staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
   }, // prettier-ignore
+  comeInto('ff', { on: [0, 1], most: 230, middle: [13, 26], reach: 45 }),
+  comeInto('fc', { most: 90, middle: [32, -35], reach: 30 }),
+  comeInto('fb', { most: 100, middle: [54, -7], reach: 29 }),
+  comeInto('fa', { most: 80, middle: [77, 20], reach: 33 }),
+  comeInto('fd', { most: 55, middle: [25, 32], reach: 35 }),
+  comeInto('v', { most: 170, middle: [20, 10], reach: 23 }),
+  comeInto('sports-hall', { on: [0, 1], most: 75, dressed: { sport: 18 }, middle: [22, 21], reach: 30 }),
 ];

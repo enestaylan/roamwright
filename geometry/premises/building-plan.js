@@ -46,16 +46,16 @@ const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt
 /**
  * Reads a plan.
  *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`.
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`.
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
- *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
+ *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
  *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
  *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
  *   (`stopsOf`).
  * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
  */
 export function readBuilding(plan) {
-  const { name, at = [0, 0], y = 0, turn = 0, cellars = 0, front = {}, fronts = [], roof = {} } = plan,
+  const { name, at = [0, 0], y = 0, turn = 0, cellars = 0, grounded = false, front = {}, fronts = [], roof = {} } = plan,
     who = `The building "${name}"`;
   if (!name) throw new TypeError('A building needs a `name`');
   if (!plan.outline || !plan.storeys?.length) throw new TypeError(`${who} needs an \`outline\` and \`storeys\``);
@@ -88,8 +88,8 @@ export function readBuilding(plan) {
       level += told.height;
       storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
         const { told: words } = room,
-          raised = words.raised ?? 0;
-        if (!(raised >= 0 && raised < told.height - 1.5) || (raised && (words.sky || words.over)))
+          raised = words.floorRise ?? 0;
+        if (!Number.isFinite(raised) || !(raised >= 0 && raised < told.height - 1.5) || (raised && (words.sky || words.over)))
           throw new RangeError(`${where}: a raised floor needs a room with headroom`);
         return Object.assign(room, {
           ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
@@ -171,7 +171,8 @@ export function readBuilding(plan) {
         above = storeys[storey.index + 1]?.rooms.find(each => isIn(each, middle));
       if (!room) throw new RangeError(`${where}: a stair stands outside every room, at ${middle}`);
       if (!above) throw new RangeError(`${where}: a stair at ${middle} has no storey over it to lead to`);
-      if (room.told.raised || above.told.raised) throw new RangeError(`${where}: a stair between storeys needs two full-height rooms`);
+      if (room.told.floorRise || above.told.floorRise)
+        throw new RangeError(`${where}: a stair between storeys needs two full-height rooms`);
       const more = frame && toWalls(frame, { building: { walls }, below: room, above, doors, turns: Boolean(told.turns) }),
         stair = Object.assign(readStair(told, { storey, where, style, more: more ?? undefined }), { room: room.id, above: above.id });
       // nothing else stands on it, nor where one sets foot on it or leaves it
@@ -195,7 +196,7 @@ export function readBuilding(plan) {
     };
   });
   return {
-    ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level },
+    ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level, grounded },
     lifts: stopsOf(shafts, { storeys, doors }),
     // over the storey that is on top
     roof: { ...ROOF, ...roof, ...(roof.parts === 'wings' && { parts: wingsOf(storeys.at(-1).outline) }) },

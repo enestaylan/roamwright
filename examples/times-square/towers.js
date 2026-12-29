@@ -81,7 +81,7 @@ export const houses = HOUSES.map((row, index) => {
 });
 dealShops(houses, mulberry32(5), {
   trades: SQUARE_TRADES,
-  places: ['TIMES SQ', 'BROADWAY', 'MIDTOWN', 'EMPIRE', 'CITY', 'LUCKY', 'GRAND'],
+  places: 'BROADWAY MIDTOWN EMPIRE CITY LUCKY GRAND GOTHAM HUDSON STARLIGHT CORNER ROYAL UPTOWN GOLDEN HAPPY BIG LITTLE'.split(' '),
   apart: 26,
 });
 

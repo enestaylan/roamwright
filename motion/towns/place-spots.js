@@ -39,6 +39,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number[]} [minutes] How long they stay, from and to.
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
+ * @property {string} [dressedFor] Only for who is dressed for it: `sport`.
  * @property {boolean} [roofed=false] Whether it is dry there in the rain.
  * @property {{ name: string, hours?: number | [number, number][] }} [rite] What all who rest here do together (people/rites.js), and when, where that is less than the `hours`: half of it or more.
  * @property {number} [busy=1] How often it is chosen beside the others, whatever the hour.

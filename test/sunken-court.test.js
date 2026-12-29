@@ -80,7 +80,7 @@ test('a raised room has a local landing, side returns and a level way past them'
           at: [6, 12],
           parts: [
             { name: 'yard', sky: true },
-            { name: 'stage', raised: 0.36, doors: [{ to: 'yard', wide: 2, steps }] },
+            { name: 'stage', floorRise: 0.36, doors: [{ to: 'yard', wide: 2, steps }] },
             { name: 'foyer', doors: [{ to: 'stage', wide: 1.5, steps }, { at: [6, 18] }] },
           ],
         },
@@ -129,6 +129,11 @@ test('a raised room has a local landing, side returns and a level way past them'
       assert.equal(people.isFree(x, z), false);
     }
   }
+  // A platform rises from the room floor, even where the whole room is above its storey.
+  raised.storeys[0].rooms.parts[1].raised = { area: [8, 6, 12, 12], high: 0.5, steps: [{ at: [8, 9] }] };
+  const [onStage] = readIndoors(readBuilding(raised), [{ does: 'pass', many: 8 }]).map(indoorsOf);
+  close(onStage.heightAt(22, 12), 5.86);
+  close(onStage.heightAt(22, 16), 5.36);
   steps.width = 14;
   assert.throws(() => readBuilding(raised), /level space/);
 });

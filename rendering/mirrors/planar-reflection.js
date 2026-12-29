@@ -403,9 +403,10 @@ export function createPlanarReflection(options) {
 
   /**
    * Draws the reflection in one flat sheet of water that is not registered here: its own uniforms, how high it lies (metres),
-   * how strongly it reflects (0–1), whether it is out of sight, and the frame's number.
+   * how strongly it reflects (0–1), whether it is out of sight, and the frame's number. `sheet` gives the squares it lies in,
+   * `cells` as a `Float32Array` of their middles and `cell` the side of one, in place of `waterCells` and `cellSize`.
    */
-  function renderPlane(uniforms, waterLevel, strength, unseen = false, frame = 0) {
+  function renderPlane(uniforms, waterLevel, strength, unseen = false, frame = 0, sheet = null) {
     drawReflectionTarget({
       uniforms,
       waterLevel,
@@ -413,8 +414,8 @@ export function createPlanarReflection(options) {
       strength,
       unseen,
       frame,
-      cells: waterCells ? (mirror.cells ??= normalizePairArray(waterCells())) : null,
-      sizeOfCell: cellSize,
+      cells: sheet?.cells ?? (waterCells ? (mirror.cells ??= normalizePairArray(waterCells())) : null),
+      sizeOfCell: sheet?.cell ?? cellSize,
       maxCellDistance: 0,
       reflectExtraLayer: false,
       reflectFx: false,

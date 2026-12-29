@@ -81,3 +81,18 @@ test('the doors have their glow and the main one its pillar, and none is shown t
   lights.dispose();
   assert.equal(parent.children.length, 0);
 });
+
+test('the pillar of a door under a porch stands out before the porch, and one of a house not yet standing waits', () => {
+  const parent = new THREE.Group(),
+    camera = new THREE.PerspectiveCamera(),
+    door = { x: 0, y: 1, z: 0, nx: 0, nz: 1, wide: 2, high: 2.3, isMain: true };
+  let porch = 0; // metres its roof comes out before the wall
+  const lights = createDoorLights({ parent, camera, doors: [door], topAt: (x, z) => (porch && z < porch ? 5 : 0), groundAt: () => 0 }),
+    pillar = parent.children[0].children[1];
+  lights.update(1, {});
+  assert.equal(pillar.position.z, 0.9, 'nothing stands there yet');
+  porch = 4;
+  lights.update(1, {});
+  assert.ok(pillar.position.z >= 4 && pillar.position.z < 4.7 && pillar.position.y === 0, String(pillar.position.z));
+  lights.dispose();
+});

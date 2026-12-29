@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createLatePeople } from '../motion/towns/late-people.js';
+import { PLACE_PEOPLE } from '../motion/towns/place-people.js';
 
 const PLACE = { ways: [{ line: [[0, 0], [20, 0]] }], doors: [{ x: 0, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }], heightAt: () => 3, count: 8 }; // prettier-ignore
 
@@ -26,4 +27,34 @@ test('they are dressed as told from the first, for a crowd dresses its figures b
   await people.ready;
   people.update(0.1, 12);
   assert.deepEqual(people.figures.map(({ look }) => look), worn); // prettier-ignore
+});
+
+test('of figures that a crowd has dressed already only those in kit run on a belt, and they are where the belts are', async () => {
+  const belts = Array.from({ length: 6 }, (_, i) => ({
+      spots: [{ x: 3 + i * 2, z: 2, y: 3, yaw: 0 }],
+      rest: 'run',
+      dressedFor: 'sport',
+      minutes: [8, 9],
+    })),
+    manners = { ...PLACE_PEOPLE, together: [1, 0, 0], settlers: 1, dressed: { for: 'sport', share: 0.8 } },
+    people = createLatePeople({
+      ...{ most: 16, middle: { x: 10, z: 0 }, reach: 12, dressed: { sport: 6 } },
+      told: Promise.resolve([PLACE, { ...PLACE, stays: belts, manners }]),
+    }),
+    kits = people.figures.map(({ dressedFor }) => dressedFor);
+  assert.equal(kits.filter(kit => kit === 'sport').length, 6);
+  await people.ready;
+  let ran = 0;
+  for (let i = 0; i < 1200; i++) {
+    people.update(0.1, 12);
+    const running = people.figures.filter(({ out, az, speed }) => out === 1 && Math.abs(az - 2) < 0.2 && speed > 1.9);
+    ran = Math.max(ran, running.length);
+    assert.ok(running.every(({ dressedFor }) => dressedFor === 'sport'));
+  }
+  assert.ok(ran > 2, `${ran} ran at once`);
+  assert.deepEqual(
+    people.figures.map(({ dressedFor }) => dressedFor),
+    kits,
+    'and nobody is dressed anew',
+  );
 });

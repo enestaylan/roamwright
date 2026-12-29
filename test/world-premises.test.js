@@ -155,7 +155,32 @@ test('a court has its own way in and out, lit from its landing, with the pillar 
   premises.update(1 / 60);
   assert.ok(!lights.visible);
   assert.ok(premises.leave());
-  assert.ok(Math.abs(walker.player.z - 8.4) < 0.01);
+  const sill = doorsOut(plan, { courts: true }).find(door => door.court !== null);
+  assert.ok(Math.abs(walker.player.z - sill.z - 2.4) < 0.01 && Math.abs(walker.player.x - sill.x) < 0.01);
   assert.ok(Math.abs(walker.player.y - (1.7 - 0.36)) < 0.01);
+  premises.dispose();
+});
+
+test('whoever comes out of a house, by its door or by the key, flies on close over the ground', () => {
+  const world = worldBy(12, 1),
+    { visitor } = world,
+    { walker } = visitor;
+  let going = 'walk';
+  Object.assign(visitor, {
+    going: () => going,
+    begin: fly => (going = fly ? 'fly' : 'walk'),
+    stand: ({ x, y, z }) => ((going = 'walk'), Object.assign(walker.player, { x, y, z })),
+  });
+  const premises = standWorldPremises(world, { plans: [HUT] }),
+    at = (x, z) => (Object.assign(walker.player, { x, y: 1.7, z }), premises.update(1 / 60), going);
+  assert.equal(at(4, 9), 'walk', 'nobody takes wing who was in no house');
+  assert.equal(at(4, 3), 'walk');
+  assert.equal(at(4, 6.4), 'walk', 'nor on the sill');
+  assert.equal(at(4, 8), 'fly');
+  assert.ok(Math.abs(walker.player.y - 1.8) < 1e-6, `${walker.player.y} m`);
+  going = 'walk';
+  at(4, 3);
+  assert.ok(premises.leave());
+  assert.equal(going, 'fly');
   premises.dispose();
 });

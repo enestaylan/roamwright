@@ -49,6 +49,7 @@ export class CrowdFigure {
     this.yaw = src.yaw ?? 0;
     this.role = src.role;
     this.sheltered = !!src.sheltered; // under a roof, with no need of an umbrella
+    this.inRoom = !!src.inRoom; // in a building one walks into, whose lamps light them (crowd-room-light.js)
     this.home = src.home; // undefined, or the share of night after which the member goes indoors
     this.twilight = src.twilight ?? false; // active only during twilight windows (e.g. lamp crews)
     this.out = src.out ?? -1; // settled outdoors state: 1 out, 0 indoors, -1 unsettled

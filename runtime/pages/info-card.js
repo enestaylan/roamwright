@@ -47,10 +47,10 @@ export const INFO_CARD_CSS = `
   transform: translateX(-50%);
   display: flow-root;
   width: max-content;
-  max-width: min(92cqw, var(--ic-widest, 410px));
-  padding: 14px 16px;
+  max-width: min(92cqw, var(--ic-widest, 460px));
+  padding: 7px 12px 8px;
   border: 1px solid ${themed('line')};
-  border-radius: 14px;
+  border-radius: 10px;
   background: ${themed('paper')};
   color: ${themed('text')};
   font: 14px/normal ${themed('font')};
@@ -62,39 +62,44 @@ export const INFO_CARD_CSS = `
 .ic-card [hidden] {
   display: none;
 }
+/* The name, what it is and its tag run on one line, and wrap only where they must. */
 .ic-card h3 {
-  margin: 0;
-  font: 400 23px/1.15 ${themed('display')};
+  display: inline;
+  margin: 0 8px 0 0;
+  font: 400 16px/1.3 ${themed('display')};
   letter-spacing: 0.01em;
 }
 .ic-sub {
-  margin-top: 3px;
+  display: inline;
+  margin-right: 8px;
   color: ${themed('dim')};
-  font-size: 12.5px;
+  font-size: 11.5px;
   letter-spacing: 0.02em;
 }
 .ic-tag {
   display: inline-block;
-  margin-top: 8px;
-  padding: 2px 8px;
+  padding: 1px 7px;
   border: 1px solid;
   border-radius: 999px;
   color: ${themed('accent')};
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .ic-card p {
-  margin: 9px 0 0;
-  font-size: 13.5px;
-  line-height: 1.5;
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
   text-wrap: pretty;
+}
+.ic-card :is(p, .ic-sub):empty {
+  display: none;
 }
 .ic-face {
   float: left;
-  width: 62px;
-  height: 62px;
-  margin: 0 12px 4px 0;
+  width: 44px;
+  height: 44px;
+  margin: 0 10px 2px 0;
   border: 1.5px solid ${themed('line')};
   border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #35424a, #0e1519 75%);
@@ -102,14 +107,14 @@ export const INFO_CARD_CSS = `
 }
 .ic-close {
   float: right;
-  width: 32px;
-  height: 32px;
-  margin: -10px -12px 4px 8px;
+  width: 26px;
+  height: 26px;
+  margin: -3px -7px 0 6px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: ${themed('dim')};
-  font: 20px/1 ${themed('font')};
+  font: 18px/1 ${themed('font')};
   cursor: pointer;
 }
 .ic-close:hover {
@@ -117,13 +122,13 @@ export const INFO_CARD_CSS = `
   background: rgba(255, 255, 255, 0.06);
 }
 .ic-act {
-  margin: 10px 8px 0 0;
-  padding: 6px 12px;
+  margin: 6px 8px 0 0;
+  padding: 4px 11px;
   border: 1px solid ${themed('accent')};
   border-radius: 999px;
   background: ${themed('button')};
   color: ${themed('text')};
-  font: 600 12px ${themed('font')};
+  font: 600 11.5px ${themed('font')};
   letter-spacing: 0.05em;
   white-space: nowrap;
   cursor: pointer;
@@ -155,7 +160,8 @@ export const INFO_CARD_CSS = `
   .ic-close {
     width: 44px;
     height: 44px;
-    font-size: 28px;
+    margin: -5px -8px 0 6px;
+    font-size: 26px;
     color: ${themed('text')};
     background: rgba(255, 255, 255, 0.1);
   }

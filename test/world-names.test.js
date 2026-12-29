@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { addHouses } from '../motion/solids/house-solids.js';
 import { createSpaces } from '../motion/solids/spaces.js';
+import { nameLines } from '../rendering/marks/place-names.js';
 import { createWorldNames } from '../rendering/world/world-names.js';
 
 // A square with a tower of 40 m behind a long wall, as `createWorld` hands them over.
-function square({ wall = false, roof = false, places, ...more } = {}) {
+function square({ wall = false, roof = false, high = 60, places, ...more } = {}) {
   const context = new Proxy(
       { measureText: text => ({ width: text.length * 18 }) },
       { get: (own, key) => own[key] ?? (() => {}), set: () => true },
@@ -21,7 +22,7 @@ function square({ wall = false, roof = false, places, ...more } = {}) {
   });
   addHouses(spaces, [
     block(-200, 5, 5, 40),
-    ...(wall ? [block(-40, 60, 1, 60)] : []),
+    ...(wall ? [block(-40, 60, 1, high)] : []),
     ...(roof
       ? [
           { ...block(0, 6, 6, 5), y0: 4 },
@@ -64,6 +65,13 @@ test('a wall between hides the name, and what stands higher than the wall does n
   );
 });
 
+test('a name that stands higher than all roofs is not read over the wall that hides its place', () => {
+  const places = [{ name: 'The square', x: 60, z: -200, h: 90 }];
+  assert.deepEqual(square({ places }).after(2), ['The square']);
+  assert.deepEqual(square({ places, wall: true, high: 20 }).after(2), []);
+  assert.deepEqual(square({ wall: true, high: 5 }).after(2), ['The tower'], 'its head stands over the wall');
+});
+
 test('within a house a name does not show through the wall, however far the place it names reaches', () => {
   const places = [{ name: 'The great house', x: 0, z: -200, reach: 190 }];
   assert.deepEqual(square({ places, wall: true }).after(2), ['The great house'], 'out of doors the wall is taken for its own');
@@ -78,4 +86,19 @@ test('names keep off the corners of the page, and go under a map', () => {
   assert.deepEqual(after(2), ['The tower']);
   open = true;
   assert.deepEqual(after(3), []);
+});
+
+test('a long name stands in two lines of about one length, parted between words, and a short one or a single word in one', () => {
+  const widthOf = part => part.length;
+  assert.deepEqual(nameLines('Bell Tower', widthOf, 20), ['Bell Tower']);
+  assert.deepEqual(nameLines('Unpronounceableness', widthOf, 8), ['Unpronounceableness']);
+  for (const name of ['Faculty of Economics and Social Sciences', 'A Hall Whoseverylongname', 'Extraordinarily old mill']) {
+    const lines = nameLines(name, widthOf, 20),
+      longest = Math.max(...lines.map(widthOf)),
+      words = name.split(' ');
+    assert.equal(lines.length, 2);
+    assert.equal(lines.join(' '), name);
+    for (let i = 1; i < words.length; i++)
+      assert.ok(longest <= Math.max(widthOf(words.slice(0, i).join(' ')), widthOf(words.slice(i).join(' '))), `${name} parts better`);
+  }
 });

@@ -18,6 +18,7 @@ import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { walkerAsked } from '../people/crowd-batches.js';
+import { crowdRoomLight } from '../people/crowd-room-light.js';
 import { createHerdSkins } from '../animals/crowd-herd.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
 
@@ -79,6 +80,8 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function }) => { figures: object[], middle: { x: number, z: number }, reach: number, seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).
+ * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
+ *   are raised: who comes later is not drawn.
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
  *   cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's
  *   own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does.
@@ -110,6 +113,7 @@ export function standWorldPeople({
   crowds: more = {},
   flyer = () => null,
   createCrowds = createCrowdSystem,
+  bring,
 }) {
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,
@@ -118,6 +122,8 @@ export function standWorldPeople({
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
     own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
+    moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [],
+    roomLight = moved.some(({ inRooms }) => inRooms) ? crowdRoomLight() : null, // nobody else's shaders know of it
     crowds = createCrowds({
       scene: parent,
       camera,
@@ -126,14 +132,16 @@ export function standWorldPeople({
       spaceKit: spaces,
       workers,
       ...(workers?.pooled() && { orderCrowdLook: createBodyOrders(workers).orderCrowdLook }),
+      ...(roomLight && { roomLight }),
       // (some tenths of a second's work for each kind of beast)
       ...(beasts && workers?.pooled() && { herdSkins: createHerdSkins({ run: (job, input) => workers.run(job, input) }) }),
       ...more,
       kinds: own.kinds,
     });
-  const moved = movers?.({ groundAt, spaces, seed, clearAt }) ?? [];
-  for (const { figures, middle, reach, seen = SEEN_WITHIN } of moved)
+  for (const { figures, middle, reach, inRooms, seen = SEEN_WITHIN } of moved) {
+    if (inRooms) for (const figure of figures) figure.inRoom = true;
     crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind });
+  }
   const beastsHere = beasts?.({ groundAt, seed }) ?? [];
   if (beastsHere.length) {
     const spots = beastsHere.flatMap(({ places }) => places),
@@ -205,12 +213,17 @@ export function standWorldPeople({
     }
     stand = true;
   }
+  bring?.({ people: everybody(), crowds });
   return {
     people: everybody(),
     movers: moved,
     crowds,
     ready: raise(),
     whole,
+    /** Tells how bright the lamps of the rooms burn, for those of the movers who are `inRooms`. */
+    lightRooms(colour) {
+      roomLight?.value.copy(colour);
+    },
     follow(level) {
       ({ crowd: share, detail } = level);
     },

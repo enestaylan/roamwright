@@ -3,7 +3,7 @@
  * at a wall; a shade over a bulb on its cord; a low post beside a path; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light
  * is, as with every lamp.
  *
- * What hangs or is let into a ceiling has the ceiling at its joint and is below it.
+ * And the round loudspeaker of a hall, on its bracket. What hangs or is let into a ceiling has the ceiling at its joint and is below it.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -294,5 +294,30 @@ export const litSign = definePart(
       ...below({ ...own, at: standAt(own, [0, y, z + thick]).at }, 0),
       face: standAt(own, [0, y, z + thick / 2 + 0.001], wide, undefined, { high }),
     };
+  },
+);
+
+/** A round loudspeaker on a bracket at a wall, turned down to who sits there. Its lower edge is at the joint. Joint: `cone`. */
+export const roundSpeaker = definePart(
+  'roundSpeaker',
+  {
+    radius: [0.17, 0.05, 1, 'm'],
+    tilt: [0.35, -1, 1.2, 'radians'],
+    color: [0x1f2022],
+    mesh: [0x35373a],
+  },
+  (into, own) => {
+    const { radius, tilt, color, mesh, detail } = own,
+      out = radius * 0.95,
+      frame = new Matrix4().makeRotationX(Math.PI / 2 + tilt).setPosition(0, radius, out);
+    within(into, 'iron', own, builder => {
+      const { plate } = metalBench(builder, own, color),
+        sides = detail ? 14 : 32;
+      plate([0, radius * 0.7, 0.006], [0, radius * 1.3, 0.006], radius * 0.7, 0.012);
+      plate([0, radius, 0.01], [0, radius, out * 0.7], 0.03, 0.022);
+      turnedAt(builder, frame, [[radius * 0.45, -radius * 0.6, 0.7], [radius * 0.8, -radius * 0.45], [radius, -0.03], [radius, 0.012], [radius * 0.94, 0.02]], { sides }, C(color)); // prettier-ignore
+      turnedAt(builder, frame, [[radius * 0.94, 0.02], [radius * 0.9, 0.008], [radius * 0.4, 0.02], [0, 0.026]], { sides }, C(mesh)); // prettier-ignore
+    });
+    return { cone: standAt(own, [0, radius, out]) };
   },
 );

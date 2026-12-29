@@ -91,6 +91,7 @@ export const HALL_SHAPES = {
     takesRoom: ({ wide = 3, high = 2.4 }) => ({ wide, deep: 0.4, high, back: 0 }),
     title: 'Wall of living plants',
     bars: false,
+    thins: true,
     recipe: { wall: { part: plantWall } },
   },
   hangingIvy: { title: 'Ivy over an edge', hangs: true, bars: false, recipe: { ivy: { part: hangingStems } } },
