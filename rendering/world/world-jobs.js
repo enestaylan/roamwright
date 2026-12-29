@@ -39,6 +39,8 @@ export const worldJobs = () => ({
   'building texture': ({ name, seed }) => fillPixels(buildingTextureFills({ seed })[name]),
   'natural cover': paintNaturalCover,
   'room light': bakeInteriorLightBuffers,
+  // loaded by the first who asks: most worlds have no house to walk into
+  'room furniture': async input => (await import('../../geometry/premises/room-furniture.js')).furnishedRoom(input),
   'tree picture': tree => bakeTreeImpostorRow(tree),
   'grown tree': grownTree,
   'plant texture': plantPixels,
