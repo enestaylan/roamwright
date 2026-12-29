@@ -8,7 +8,7 @@ import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { acrossRoad, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { MIDDLES } from '../data/avenue.js';
-import { LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
+import { LIBRARY_BAYS, LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
 import { signalCrossings } from './junctions.js';
 
 const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
@@ -45,8 +45,10 @@ function stretches(roads) {
 // Resurfaced aprons reach under the kerb round the turning circle and the mouths of the two car park drives.
 const APRONS = [
   [[-32,-435],[-8,-443],[9,-433],[2,-420],[16,-406],[10,-397],[-4,-388],[-27,-395]],
-  [[-18,-266],[4,-266],[4,-252],[-18,-252]],
-  [[-19,-206],[3,-206],[3,-193],[-19,-193]],
+  [[-18,-268],[5,-268],[5,-250],[-18,-250]],
+  [[-10,-269],[3,-269],[-1,-379],[-11,-379]],
+  [[-19,-208],[5,-208],[5,-191],[-19,-191]],
+  [[-8,-197],[2,-197],[5,-132],[-8,-132]],
 ]; // prettier-ignore
 // The overhead views show the uphill crossing above the island, then the pair by the bus shelters and the crossing beside the library.
 const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]], BARS_DOWNHILL = [[-13,-236],[-16,-133]]; // prettier-ignore
@@ -136,8 +138,35 @@ function avenueSurface(roads, asphalt) {
   return [
     ...corners,
     ...APRONS.map(points => ({ ...asphalt, ...ASPHALT, points })),
-    ...roads.map(({ line, width, hill }) => ({ ...asphalt, ...(hill && ASPHALT), line, width })),
+    // The sheet trims the extra bitumen to the rounded kerbs, including where they leave the straight at an island nose.
+    ...roads.map(({ line, width, hill }) => ({ ...asphalt, ...(hill && ASPHALT), line, width: hill ? width + 0.8 : width })),
   ];
+}
+
+// Parallel parking takes the place of the east walk. Follow the outer kerb to the drive behind each row.
+const [library, offices] = LIBRARY_BAYS;
+const besideBays = z => LIBRARY_BAYS.some(({ kerb }) => z < kerb[0][1] && z > kerb.at(-1)[1]);
+const bayWalks = [
+  [[-1.6,-127],[0,-129],[3.6,-131],[4,-132], ...library.kerb,[2.6,-199.5]],
+  [[0,-259.3],[0.5,-265],[1.1,-268], ...offices.kerb,[-2,-380],[-4.5,-383],[-5.1,-386]],
+]; // prettier-ignore
+
+function parkingWalks() {
+  const guide = { at: [0.32], ...PAINT, width: 0.14 };
+  // The strip is painted on the walk, just behind the kerb, including the approach to the ring stop.
+  return roadMarks([
+    ...bayWalks.flatMap(line => [
+      { line, at: [0.9], width: 2.35, ...WALK },
+      { line, ...guide },
+    ]),
+    {
+      line: [
+        [-0.4, -199.6],
+        [0.09, -257.6],
+      ],
+      ...guide,
+    },
+  ]).map(row => ({ ...row, ...STONE, edge: false, group: 'paving', follows: true }));
 }
 
 // The white wall above the wooded slope stops short of the zebra and starts again beyond the bus stop.
@@ -146,7 +175,11 @@ function hillWalk(line, kerb, west, inMiddle) {
     strip = { line, at: [offset], width: 2 + 2 * LIP.width, ...HILL },
     edgeAt = z => (z < -340 || z > -155 ? LIP : z < -239 || z > -216 ? WALL : null);
   return (west ? [LIP, WALL, null] : [LIP]).flatMap(edge => {
-    const gaps = roadGaps(line, offset, (x, z) => (west && edgeAt(z) !== edge) || inMiddle(x, z));
+    const gaps = roadGaps(
+      line,
+      offset,
+      (x, z) => inMiddle(x, z) || (west ? edgeAt(z) !== edge : bayWalks.some(walk => z < walk[0][1] && z > walk.at(-1)[1])),
+    );
     return roadMarks([{ ...strip, gaps }]).map(row => ({ ...row, ...STONE, edge, group: 'paving', follows: true }));
   });
 }
@@ -245,7 +278,7 @@ function avenueWalks(roads) {
     points: roundOutline(...ENGINEERING, 3.5),
   };
   const splitter = { ...median, points: roundOutline(...SPLITTER, 3.2) };
-  return [median, ...walks, circle, splitter, ...refuges, ...islands, ...paths];
+  return [median, ...walks, ...parkingWalks(), circle, splitter, ...refuges, ...islands, ...paths];
 }
 
 /**
@@ -264,6 +297,8 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     const inset = width / 2 - (GATE[leg] ? 0.34 : 0.24),
       crossings = [...avenueCrossings(road), ...(road.hill ? [] : signalCrossings(road))],
       sides = [1, -1].map(side => ({ side, breaks: roadGaps(line, side * (width / 2 + 0.15), isOnRoad) })),
+      // The dashed line continues past parked cars but stops at the two drives into the grounds.
+      outside = road.hill && leg === 'out' ? roadGaps(line, width / 2 + 0.15, (x, z) => !besideBays(z) && isOnRoad(x, z)) : sides[0].breaks,
       // At the booth the two lanes separate around the barrier cabinets.
       gaps = crossings.map(({ along, hump, stop }) => (hump ? [along - 7, along + 7] : [along + Math.min(stop, -1.75) - 0.25, along + 2])),
       stretch = { line, rise, roadColour: road.hill ? ASPHALT.colour : roadColour },
@@ -273,7 +308,7 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
               {
                 ...stretch,
                 at: Array.from({ length: lanes - 1 }, (_, i) => width * ((i + 1) / lanes - 0.5)),
-                gaps: [...sides[0].breaks, ...sides[1].breaks, ...gaps],
+                gaps: [...outside, ...sides[1].breaks, ...gaps],
                 dash: [3, 5],
                 ...WHITE,
               },

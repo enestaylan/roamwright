@@ -42,7 +42,7 @@ import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { BAYS, avenue, strewnByRoads, takenAt } from './roads.js';
+import { BAYS, PARKED_SHARE, avenue, strewnByRoads } from './roads.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -134,7 +134,7 @@ function build(world) {
   lightStreets(kit.uniforms, { items: lamps, houses: [], more: [...fronts, ...hung], strength: 2.6 });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
-  const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+  const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
     { renderer, scene, camera, workers } = world,
     parked = createLineRoad({ lines: avenue(), standing: cars, heightAt: land.groundAt, group, uniforms: kit.uniforms, glassUniforms: kit.glass, pool: workers, renderer, scene, camera }); // prettier-ignore
   addHouses(spaces, solidsOfCars(cars), { room: 0.2 });

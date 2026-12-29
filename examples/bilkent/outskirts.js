@@ -70,6 +70,12 @@ export const LIBRARY_DRIVE = {
   back: campusRoute(road => byLibrary(road) && -road.drive),
 };
 
+/** Outer kerbs of the narrow parking strips on the east side of the library road, in driving order. */
+export const LIBRARY_BAYS = [
+  { lot: 32, kerb: readMapLine(PARKING[32]).slice(1, 4) },
+  { lot: 33, kerb: readMapLine(PARKING[33]).slice(1, 3) },
+];
+
 const SHEET = {
   roads: ROUND_ROADS,
   lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],

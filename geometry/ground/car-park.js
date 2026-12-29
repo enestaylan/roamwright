@@ -86,16 +86,17 @@ function ownAisles(points, [, deep], aisle) {
  * Lays one out.
  *
  * @param {object} o
+ * @param {string | number} [o.lot] A key carried on each bay, for per-lot parking shares in `carsInBays`.
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given.
  * @param {number[][]} [o.kerb] Instead of aisles, the outside edge of a strip of parallel parking, in driving order. Each straight takes whole
  *   bays along it. Here `bay` measures along the kerb and then across it (default 5.6 by 2.4 metres). Cars face along the kerb even when backed in.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
  * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] @param {number} [o.colour] @param {number} [o.wear] As {@link CAR_PARK}. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
- * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], directed?: boolean }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
+ * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], directed?: boolean, lot?: string | number }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
  *   of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
  */
-export function carPark({ points, aisles, kerb, isFree = () => true, rise, fits: told = null, ...more }) {
+export function carPark({ points, aisles, kerb, lot, isFree = () => true, rise, fits: told = null, ...more }) {
   const { bay: asked, aisle, paint, colour, wear } = { ...CAR_PARK, ...more },
     strip = kerb ? (more.bay ?? [ALONG, 2.4]) : aisles?.length ? null : stripOf(points, asked[1]),
     bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
@@ -134,7 +135,7 @@ export function carPark({ points, aisles, kerb, isFree = () => true, rise, fits:
           noted += +fits;
           if (fits) {
             const yaw = kerb ? Math.atan2(ux, uz) : Math.atan2(way[0], way[1]) + (strip ? Math.PI / 2 : 0);
-            bays.push({ ...spot, yaw, ...(kerb && { directed: true }) });
+            bays.push({ ...spot, yaw, ...(lot !== undefined && { lot }), ...(kerb && { directed: true }) });
           }
           if (fits || isOpen) divide(u - wide / 2);
           isOpen = fits;

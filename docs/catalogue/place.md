@@ -1282,7 +1282,7 @@ spots; // [[2, 1, 0], [5, 1, 0]]
 
 ## A town's traffic and its parked cars, drawn
 
-`standingCars` of `rendering/vehicles/street-traffic-view.js`. Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
+`carsInBays` of `rendering/vehicles/street-traffic-view.js`. Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
@@ -1291,17 +1291,18 @@ import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 import { createStreetTraffic } from 'roamwright/motion/towns/street-traffic.js';
 import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createStreetTrafficView, standingCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
+import { carsInBays, createStreetTrafficView, standingCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
 import { createVehicleFleet } from 'roamwright/rendering/vehicles/vehicle-fleet.js';
 
 const { plan, heightAt } = planQuarter({ seed: 7 }),
   traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 4, seed: 7 }),
   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
+const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5] });
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars: of the kinds that park. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The cars, `standing` for `createLineRoad` or `createStreetTrafficView`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A tram's rails in the road and its wire over them
 

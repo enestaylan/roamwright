@@ -1200,7 +1200,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a thing stood on open ground, its shade under it](place.md#a-thing-stood-on-open-ground-its-shade-under-it): `standOnGround`
 - [a town seen across a strait or a plain, by day and by night](place.md#a-town-seen-across-a-strait-or-a-plain-by-day-and-by-night): `createFarTown`
 - [a town that keeps room for the films played in it](place.md#a-town-that-keeps-room-for-the-films-played-in-it): `sceneClearing`
-- [a town's traffic and its parked cars, drawn](place.md#a-towns-traffic-and-its-parked-cars-drawn): `standingCars`
+- [a town's traffic and its parked cars, drawn](place.md#a-towns-traffic-and-its-parked-cars-drawn): `carsInBays`
 - [a tram's rails in the road and its wire over them](place.md#a-trams-rails-in-the-road-and-its-wire-over-them): `layTramLine`
 - [a valley, an island or a land of your own height function, with its roads](place.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads): `createWorldLand`
 - [a very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall](place.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall): `openHall`
