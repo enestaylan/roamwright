@@ -43,6 +43,11 @@ const TAA_DEFAULTS = Object.freeze({
   clipMoving: 1.0,
   keepOwn: 0.7, //       the share of this frame in what moves by itself, as a beast before a still lens, which is so never smeared,
   softOwn: 0.4, //       and there how much of this frame's pixel is the eight round it: one frame alone has a hard, crawling grain
+  // what is thinner than a pixel, as a wire, a stroke of writing or a joint between tiles, is seen in some of the lens's steps and missed in others:
+  thin: 0.04, //         how much lighter or darker than what lies on both its sides a pixel is there, of the squashed light,
+  thinFrames: 8, //      for how many frames after it was seen the running picture is not clipped for lack of it: all steps of the lens; 0 for never,
+  thinStray: 0.18, //    how far it may then lie from the pixels round it, squashed: beyond it something else has come there,
+  keepThin: 0.04, //     and the share of this frame there while the picture stands still
   keepWalker: 0.2, //    the share of this frame in somebody who walks near the lens, whose points are followed (carried-walkers.js)
   jumpDistance: 40, //   metres the lens moves in one frame that start the picture afresh (a jump to a place; a cut says so itself)
   staleMs: 1000, //      milliseconds between two frames that start it afresh (a page that was hidden, a long pause)
@@ -229,6 +234,10 @@ const EDGE = 8,
  * @param {number} [options.keepOwn] The share of this frame in what moves by itself.
  * @param {number} [options.softOwn] How much of a pixel is there its neighbourhood.
  * @param {number} [options.keepWalker] The share of this frame in somebody who walks near the lens.
+ * @param {number} [options.thin] How much a pixel differs from both its sides that something thinner than it is there.
+ * @param {number} [options.thinFrames] For how many frames it is then kept; 0 for none. The fast one keeps nothing.
+ * @param {number} [options.thinStray] How far it may stray from what is round it.
+ * @param {number} [options.keepThin] The share of this frame there.
  * @param {boolean} [options.fast=false] Reads the last picture once and not five times: softer, for a weak device.
  */
 function taaFragment({
@@ -240,6 +249,10 @@ function taaFragment({
   keepOwn = TAA_DEFAULTS.keepOwn,
   softOwn = TAA_DEFAULTS.softOwn,
   keepWalker = TAA_DEFAULTS.keepWalker,
+  thin = TAA_DEFAULTS.thin,
+  thinFrames = TAA_DEFAULTS.thinFrames,
+  thinStray = TAA_DEFAULTS.thinStray,
+  keepThin = TAA_DEFAULTS.keepThin,
   fast = false,
 } = {}) {
   // How far a surface has moved by itself, 0 to 1. The picture keeps the depth it saw as the fraction of a doubling's thirty-second, which a half float tells to a
@@ -248,10 +261,10 @@ function taaFragment({
   const own = fast
       ? ''
       : `
-  uniform vec2 uJitLast; float movedFor = 0.0;
+  uniform vec2 uJitLast; float movedFor = 0.0, thinFor = 0.0;
   float depthOf(float w){ return 32.0 * log2(max(w, 1e-3)); }
   float viewDepth(float d){ return -uNF.x * uNF.y / ((uNF.y - uNF.x) * d - uNF.y); }
-  float depthKept(float depth){ return fract(depthOf(viewDepth(depth))) * 0.998 + movedFor; }
+  float depthKept(float depth){ return fract(depthOf(viewDepth(depth))) * 0.998 + (thinFor > 0.0 ? ${glsl(OWN.frames)} + thinFor : movedFor); }
   float slid(float depth){
     float far = viewDepth(depth);
     if (far > ${glsl(OWN.far)}) return 0.0;
@@ -275,9 +288,13 @@ function taaFragment({
       float off = fract(texelFetch(tHistory, seen, 0).a) / 0.998 - now - dot(slope, vec2(seen) + 0.5 - 0.5 * uJitLast / uPx - stood);
       pixels = min(pixels, abs(off - round(off)) / steep);
     }
+    // where something thin is kept the depth is kept less finely
+    thinFor = max(floor(kept) - ${glsl(OWN.frames)}, 0.0);
+    if (thinFor > 0.0) { pixels = max(pixels - 0.008 / steep, 0.0); kept = 0.0; }
     float own = smoothstep(${glsl(OWN.slides[0])}, ${glsl(OWN.slides[1])}, pixels) * (1.0 - smoothstep(${glsl(OWN.leaps[0])}, ${glsl(OWN.leaps[1])}, pixels))
       * (1.0 - smoothstep(${glsl(OWN.bend[0])}, ${glsl(OWN.bend[1])}, bend)) * (1.0 - smoothstep(${glsl(OWN.sheer[0])}, ${glsl(OWN.sheer[1])}, steep)) * (1.0 - smoothstep(${glsl(OWN.far * 0.7)}, ${glsl(OWN.far)}, far));
     movedFor = own > 0.5 ? ${glsl(OWN.frames)} : max(floor(kept) - 1.0, 0.0);
+    thinFor = movedFor > 0.0 ? 0.0 : max(thinFor - 1.0, 0.0);
     return max(own, movedFor / ${glsl(OWN.frames)}); }`,
     loose = fast ? 'slide' : 'slide + own',
     share = `mix(${keep.toFixed(3)}, ${keepMoving.toFixed(3)}, clamp(slide / ${keepSlide.toFixed(1)}, 0.0, 1.0))`;
@@ -313,7 +330,7 @@ function taaFragment({
   ${reproj}
   // the last picture at uv, by a Catmull-Rom spline from five filtered lookups: one filtered lookup would soften it a little more each frame
   ${historySample}${own}
-  vec3 steady(vec3 cur, vec3 mean, vec3 spread, float depth, vec2 edge, float gain){
+  vec3 steady(vec3 cur, vec3 mean, vec3 spread, float depth, vec2 edge, float gain, float ridge){
     vec3 now = squash(cur);
     if (uFresh > 0.5) return now;${fast ? '' : `\n    float own = slid(depth); now = squash(mix(cur, max(fromYCoCg(mean), 0.0), ${softOwn.toFixed(3)} * own));`}
     ${fast ? '' : 'walked = 0.0; '}vec2 uv = uStill > 0.5 ? vUv : lastUv(vUv, depth);${
@@ -322,7 +339,13 @@ function taaFragment({
         : `
     if (walked > 0.5) now = squash(max(cur + alongEdge(edge) * gain, 0.0));`
     }
-    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return now;
+    if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return now;${
+      fast
+        ? ''
+        : `
+    if (viewDepth(depth) > ${glsl(OWN.far)}) thinFor = max(floor(texelFetch(tHistory, ivec2(uv / uPx), 0).a) - ${glsl(OWN.frames + 1)}, 0.0);
+    if (ridge > ${glsl(thin)} && movedFor < 0.5) thinFor = ${glsl(thinFrames)};`
+    }
     float slide = length((uv - vUv) / uPx);           // pixels the picture slid under the lens since the last frame
     // History and its target have the same dimensions. At a pixel centre the spline has a single nonzero weight.
     vec3 history = uStill > 0.5 ? max(texelFetch(tHistory, ivec2(gl_FragCoord.xy), 0).rgb, 0.0) : lastAt(uv);
@@ -331,7 +354,18 @@ function taaFragment({
     float m = max(a.x, max(a.y, a.z));
     if (m > 1.0) last = mean + off / m;                // clipped to the neighbourhood's box, along the line to its middle
     float keep = ${fast ? share : `mix(max(${share}, ${keepWalker.toFixed(3)} * walked), ${keepOwn.toFixed(3)}, own)`};
-    return mix(squash(max(fromYCoCg(last), 0.0)), now, keep); }
+    vec3 before = squash(max(fromYCoCg(last), 0.0));${
+      fast
+        ? ''
+        : `
+    // something thin that this step of the lens missed: the running picture stays as it is, unless it has strayed too far from what is here now
+    vec3 stray = abs(history - squash(max(fromYCoCg(mean), 0.0)));
+    float held = thinFor > 0.0 ? 1.0 - smoothstep(${glsl(thinStray * 0.6)}, ${glsl(thinStray)}, max(stray.r, max(stray.g, stray.b))) : 0.0;
+    if (held <= 0.0) thinFor = 0.0;
+    keep = mix(keep, min(keep, ${glsl(keepThin)}), held * (1.0 - clamp(slide, 0.0, 1.0)));
+    before = mix(before, history, held);`
+    }
+    return mix(before, now, keep); }
 `;
 }
 /** The final pass's fragment shader part of temporal smoothing with {@link TAA_DEFAULTS}: {@link taaFragment} with nothing changed. */

@@ -291,6 +291,15 @@ test('what moves by itself is found by the depth the running picture keeps, and 
   assert.ok(taa.taaUniforms.uJitLast.value.equals(first), "the last frame's offset is kept");
 });
 
+test('what is thinner than a pixel is kept for as many frames as the lens has steps, and by the full picture alone', () => {
+  const full = taaFragment(),
+    fast = taaFragment({ fast: true });
+  assert.match(full, /thinFor = 8\.0/, 'as many frames as the eight steps of the lens');
+  assert.match(full, /mix\(before, history, held\)/, 'the running picture is not clipped there');
+  assert.doesNotMatch(fast, /thinFor|held/);
+  assert.match(taaFragment({ thinFrames: 0 }), /thinFor = 0\.0/, 'none where a world wants none');
+});
+
 test('the smaller levels of the bloom are blurred both ways at once, and the first across and then down', () => {
   const passesOf = bloom => {
     const pass = createBloomPass(postShaders({ bloom }), new THREE.WebGLRenderTarget(16, 16)),
