@@ -25,6 +25,7 @@ import { BOOKED, CRADLED, EARED, heldAt, sidesOf } from '../../motion/people/han
 const HAND_L = 13,
   HAND_R = 14,
   BLACK = C(0x17181a),
+  PAGES = C(0xe6dfcd),
   STEEL = C(0x9a9da0);
 const SHOPPING = { top: 0.6, wide: 0.13, deep: 0.05 }; // a shop's bag: how high its mouth hangs, half its breadth and its depth, metres
 /** Half the thickness of what a hand closes on to carry a shop's bag and a case, metres. */
@@ -114,7 +115,7 @@ const THINGS = {
       over = 0.004; // how far the covers stand out beyond the pages, metres
     for (const out of [-1, 1]) part(colour, [board, wide, long], (out * (thick - board)) / 2);
     part(dim(colour, 0.85), [thick, 0.003, long], 0, (wide - 0.003) / 2);
-    part(C(0xe6dfcd), [thick - 2 * board, wide - over, long - 2 * over], 0, over / 2);
+    part(PAGES, [thick - 2 * board, wide - over, long - 2 * over], 0, over / 2);
     kit.made.bone = 0;
   },
   /** Nothing of its own: a hand at the strap of the pack they wear (bags-today.js). */

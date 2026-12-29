@@ -238,7 +238,7 @@ function onRim(s, a, [ex, ey, ez]) {
  * Where glasses take the eyes to be for their rims to stand clear of a face's own brow and cheeks: as far forward as those come through them.
  *
  * @param {ArrayLike<number>} position The points of the body or of its head, metres.
- * @param {number[]} eyes Where the eye on the side x > 0 is.
+ * @param {number[]} eyes Where the eye on the side x > 0 is: `ex`, `ey` and `ez`.
  * @returns {number[]} The same place, or one further forward, and how far from the middle the side of the skull is before the ear, where their arms lie.
  */
 export function clearOfFace(position, [ex, ey, ez]) {

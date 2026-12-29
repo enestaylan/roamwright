@@ -215,7 +215,7 @@ function skinAt(net, i) {
 /**
  * How much of the skin the brow covers at a point of the net.
  *
- * @param {object} net farNet's.
+ * @param {object} net farNet's; with `softBrows` they are paler and run out more softly.
  * @param {number} i Which point.
  * @returns {number} 0 to 1.
  */

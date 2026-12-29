@@ -54,6 +54,7 @@ const SHAVEN = 0.12, // the shade of a chin shaven this morning, and of one some
   WHITES = 0.8, //   and how bright the whites of their eyes are: under a street's own light any more would glow
   AGES = [0, 0.16, -0.1, 0.3], // how much older or younger than the look says the others are, of the span from young to old (18 to 80 years),
   WITHIN = { young: [0, 0.45], grown: [0.2, 0.72], old: [0.68, 1] }, //   and what they stay within, for the clothes to suit them
+  DRAWN = 0x3f29b1, // what sets the draw of a person's own things apart from their look's
   GLASSES = 0.2, // the share of the others that wears glasses,
   RIMS = [0x1d1a18, 0x5a4632, 0x8a8880, 0x3a2028],
   COVERS_EYES = ['glasses', 'helmet', 'headphones']; //   where nothing is in their way
@@ -94,7 +95,7 @@ function asOld(look, neckW) {
  *   broad its neck, which is one for all of them: the same collar goes round it.
  */
 export function personsOf(look, seed, { count = EITHER_CHOICES, cuts = TODAY_CUTS } = {}) {
-  const chance = mulberry32(seed ^ 0x3f29b1),
+  const chance = mulberry32(seed ^ DRAWN),
     { hairStyle, age = look.child ? 0 : 0.3, beard, has = [] } = look,
     kind = kindOf(look),
     phase = look.child ? 'young' : phaseOf(age),

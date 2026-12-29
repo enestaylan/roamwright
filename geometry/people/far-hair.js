@@ -211,7 +211,7 @@ function overBrow(cut, x, y, z) {
 
 /**
  * What hangs from a head: long hair as one sheet round the back of the head from ear to ear, a tail or a plait as a narrow fall.
- * @param {object} cut - A row of hair-cuts.js.
+ * @param {object} cut - A row of hair-cuts.js; its `curtain` is how far round from behind the sheet hangs (degrees).
  * @param {object} hair - Whose hair it is (person-hair.js, HairLook).
  * @param {object} o
  * @param {function(number[], number[], number[], number, number, number, number): number} o.add Adds a point of the head: its place, the way out there, its colour, tag, two bones and the first one's share.
