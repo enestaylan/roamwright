@@ -4,11 +4,21 @@
  * the place at a time, so that workers can share the work and a square asked for alone is the same as in its row.
  * Worker-safe.
  *
+ * ```js
+ * import { treeRows } from 'roamwright/geometry/maps/map-woods.js';
+ *
+ * const line = [[0, 0], [0, -50], [20, -80]];
+ * treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
+ * ```
+ *
  * @level place
+ * @need plant rows of trees and shrubs along a road through existing woods
  * @module
  */
 
 import { mulberry32 } from '../../math/numbers/random.js';
+import { placesAlong } from '../../math/plane/along-line.js';
+import { PointBuckets } from '../ground/point-buckets.js';
 import { sstep } from '../../math/numbers/scalar.js';
 
 /** How trees stand. Metres unless said. */
@@ -78,4 +88,43 @@ export function mapTrees({ square, noise, isOpen, heightAt, seed = 0, shape = {}
       found.push(x, y, z, size[0] + (size[1] - size[0]) * large, Math.min(0.999, Math.max(0, stand + (kind - 0.5) * 0.35)));
     }
   return Float32Array.from(found);
+}
+
+/**
+ * Trees in rows beside ways. Spacing carries across the short pieces of a bend. Each place draws its own kind and size before the ground is checked, so an entrance
+ * cut through the trees does not change the others.
+ *
+ * @param {{line: number[][], kinds: string[], aside: number, apart: number, loose?: number, size?: number[], clear?: number, kept?: number}[]} rows
+ *   In planting order. Right of the line by `aside` metres (negative to the left), `apart` metres between stems on average. `loose` is the distance to stray to either side
+ *   (0 by default), `size` the range of scales (0.8 to 1.1), `clear` the least distance to any stem already there (half the spacing) and `kept` the share planted (all).
+ * @param {object} [options]
+ * @param {ArrayLike<number>} [options.trees] Existing trees as the five numbers of `mapTrees`.
+ * @param {(x: number, z: number, kind: string, size: number) => boolean} [options.isOpen] Whether the tree may stand here.
+ * @param {number} [options.seed=1]
+ * @returns {{x: number, z: number, kind: string, size: number}[]} The new trees alone.
+ * @throws {RangeError} For a nonpositive or nonfinite spacing or an empty list of kinds.
+ */
+export function treeRows(rows, { trees = [], isOpen = () => true, seed = 1 } = {}) {
+  const stems = [],
+    near = new PointBuckets(stems, 6),
+    planted = [];
+  for (let i = 0; i < trees.length; i += TREE_NUMBERS) stems.push({ x: trees[i], z: trees[i + 2] });
+  const random = mulberry32(seed);
+  for (const { line, kinds, aside, apart, loose = 0, size: [small, large] = [0.8, 1.1], clear = apart / 2, kept = 1 } of rows) {
+    if (!(apart > 0 && Number.isFinite(apart) && kinds.length))
+      throw new RangeError('treeRows needs a positive spacing and at least one kind');
+    for (const place of placesAlong(line, () => apart * (0.75 + 0.5 * random()), random() * apart)) {
+      const off = aside + (2 * random() - 1) * loose,
+        x = place.x + Math.cos(place.yaw) * off,
+        z = place.z - Math.sin(place.yaw) * off,
+        kind = kinds[Math.floor(random() * kinds.length)],
+        size = small + random() * (large - small);
+      if (random() >= kept || near.some(x, z, clear, p => (x - p.x) ** 2 + (z - p.z) ** 2 < clear * clear) || !isOpen(x, z, kind, size))
+        continue;
+      const tree = { x, z, kind, size };
+      stems.push(tree);
+      planted.push(tree);
+    }
+  }
+  return planted;
 }

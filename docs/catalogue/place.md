@@ -2618,6 +2618,19 @@ flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it i
 
 **Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1.
 
+## Plant rows of trees and shrubs along a road through existing woods
+
+`treeRows` of `geometry/maps/map-woods.js`. Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
+
+```js
+import { treeRows } from 'roamwright/geometry/maps/map-woods.js';
+
+const line = [[0, 0], [0, -50], [20, -80]];
+treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
+```
+
+**Gives back:** The new trees alone.
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
