@@ -27,8 +27,10 @@ function squaresUnder(ways, kerbs, cell) {
     kerbs.filter(({ closed = true }) => closed).map(({ line }) => line),
     cell,
   );
-  for (const points of [...ways.map(way => way.points), ...kept])
-    if (points) {
+  // of a long island only what it covers, not the whole oblong round it
+  const covered = ways.filter(way => way.points).flatMap(way => partsWithin([way.points], cell));
+  for (const points of [...covered, ...kept])
+    if (points.length) {
       const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
       for (let x = Math.min(...xs) - VERGE; x < Math.max(...xs) + VERGE + cell; x += cell)
         for (let z = Math.min(...zs) - VERGE; z < Math.max(...zs) + VERGE + cell; z += cell) squares.add(keyOf(x, z));

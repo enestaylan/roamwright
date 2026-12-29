@@ -11,17 +11,12 @@ import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createCityQuarterView } from 'roamwright/rendering/towns/city-quarter-view.js';
+import { LOW } from '../data/planting.js';
 import { orderGreen, orderHouses, orderWalls } from './work.js';
 
 const WALL_NEAR = 70; // metres within which the bars of a garden's fence are drawn
 
-// the leaves of privet and firethorn, linear
-const GREENS = [
-  [0.07, 0.12, 0.035],
-  [0.09, 0.14, 0.045],
-  [0.062, 0.1, 0.04],
-  [0.115, 0.145, 0.05],
-];
+const GREENS = LOW.privet.tones; // of the campus's own hedges
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group all stands in (`worldGroup`), who draws it (`renderer`) and looks (`camera`), who builds it (`workers`), the ground (`land`),

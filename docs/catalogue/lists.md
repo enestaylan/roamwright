@@ -26,19 +26,18 @@ In `roads`.
 
 In `land.areas`.
 
-| Field    | Holds           | What it is                                                                                              |
-| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `name`   | words           | for whoever reads the data                                                                              |
-| `points` | `[[x, z], ...]` | its outline, metres                                                                                     |
-| `x`      | number          | or its middle, to the east                                                                              |
-| `z`      | number          | and to the south                                                                                        |
-| `radius` | number          | and how far it reaches from there, metres                                                               |
-| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                     |
-| `dry`    | number          | 0 to 1: green, or cured to straw                                                                        |
-| `damp`   | number          | 0 to 1: rank and dark                                                                                   |
-| `stony`  | number          | 0 to 1: its soil is stones                                                                              |
-| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                               |
-| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth` |
+| Field    | Holds           | What it is                                                          |
+| -------- | --------------- | ------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                          |
+| `points` | `[[x, z], ...]` | its outline, metres                                                 |
+| `x`      | number          | or its middle, to the east                                          |
+| `z`      | number          | and to the south                                                    |
+| `radius` | number          | and how far it reaches from there, metres                           |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                    |
+| `damp`   | number          | 0 to 1: rank and dark                                               |
+| `stony`  | number          | 0 to 1: its soil is stones                                          |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                           |
 
 ### A trodden way
 
@@ -320,12 +319,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `growGrass` of `rendering/plants/grass-about.js`.
 
-| Option    | What it is                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `flowers` | What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none; what the country has unless given. |
-| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                       |
-| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                           |
-| `seed`    | Other grass; the world's own unless given.                                                                                    |
+| Option    | What it is                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flowers` | What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none; what the country has unless given. |
+| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                                      |
+| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                                          |
+| `seed`    | Other grass; the world's own unless given.                                                                                                   |
 
 ### people
 

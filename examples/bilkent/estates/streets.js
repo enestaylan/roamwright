@@ -62,16 +62,11 @@ export const BROAD = 1.7;
 /** The map's numbers of the ways that are laid here, for `MADE` of `outskirts.js`. */
 export const STREET_WAYS = [...Object.keys(BIRDS), ...Object.keys(PARK)].map(Number);
 
-/** The seed by which the ground knows the paving stones of Bilkent Park, the fourth of its `fans` ({@link PAVED}). */
-const PAVING = 7;
-/** How they lie, as `fans` of `cityUniforms` takes it. */
-export const PAVED = { pattern: 'rows', sett: 0.17, joint: 0.006, dark: 0.34, relief: 0.003, spread: 0.2, hues: 0.25, moss: 0.25 };
-
 const LAY = {
     // worn grey asphalt between broad yellow lines, slabs of pale stone beside it
     birds: { road: { surface: 'asphalt', colour: 0x93918c, wear: 0.62, seed: 0 }, edge: 0xd9a63c },
-    // pale paving stones of cement that hold each other, laid across the way
-    park: { road: { surface: 'setts', colour: 0xa39b8f, wear: 0.55, seed: PAVING }, edge: 0xcaa552 },
+    // pale paving stones of cement that hold each other: the pavers of the campus (`HEXAGONS`), greyer
+    park: { road: { surface: 'setts', colour: 0xa6a49f, wear: 0.55, seed: 7 }, edge: 0xcaa552 },
   },
   WALK = { surface: 'flags', colour: 0xada096, wear: 0.55, seed: 9, rise: 0.12, group: 'pavement' },
   KERBSTONE = { surface: 'concrete', colour: 0xb0aca2, wear: 0.5, seed: 3, rise: 0.12, group: 'pavement' },

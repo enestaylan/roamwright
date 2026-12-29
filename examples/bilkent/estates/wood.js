@@ -12,21 +12,33 @@ import { PATHS, WELLS } from './paths.js';
 import { STREETS, onLots } from './streets.js';
 
 const read = readMapLine,
-  WOOD = { blackPine: 7.5, blueSpruce: 1.3, cedar: 1.6, ash: 2, maple: 1.2, birch: 0.5, poplar: 0.4, crimson: 0.15 },
-  GARDEN = {
-    ash: 2.4,
-    maple: 2.2,
-    linden: 1.2,
-    blueSpruce: 1.6,
-    blackPine: 4,
+  WOOD = {
+    blackPine: 7.5,
+    blueSpruce: 1.3,
     cedar: 1.6,
+    ash: 1.4,
+    maple: 1,
+    chestnut: 0.5,
+    locust: 0.4,
+    birch: 0.5,
+    silverPoplar: 0.4,
+    crimson: 0.15,
+  },
+  GARDEN = {
+    blackPine: 4,
+    maple: 2,
+    ash: 1.8,
+    blueSpruce: 1.6,
+    cedar: 1.6,
+    lime: 1,
     birch: 0.8,
-    plum: 0.5,
+    locust: 0.6,
+    redPlum: 0.5,
     crimson: 0.3,
-    poplar: 0.3,
+    spruce: 0.4,
   },
   PINES = { blackPine: 12, cedar: 1 },
-  BROAD = { ash: 3.4, maple: 2.4, linden: 0.6, poplar: 1.1, plane: 0.6, blackPine: 2.4, cedar: 0.8 };
+  BROAD = { ash: 2.8, blackPine: 2.4, maple: 2, locust: 0.9, silverPoplar: 0.7, cedar: 0.8, lime: 0.5, plane: 0.5, poplar: 0.4 };
 
 /** All that is told of here: the two estates, the hills beside them and the woods as far as the campus's own. */
 export const ESTATES = read(
@@ -175,7 +187,7 @@ const inWells = () =>
   WELLS.flatMap(([a, b, c, d], number) =>
     [0.15, 0.4, 0.62, 0.85].map((along, i) => {
       const [x, z] = [0, 1].map(axis => (a[axis] + d[axis]) / 2 + ((b[axis] + c[axis] - a[axis] - d[axis]) / 2) * along);
-      return { kind: i === 1 + (number % 2) ? 'plum' : 'juniper', x, z, size: i === 1 + (number % 2) ? 0.8 : 0.9 + 0.1 * i, stand: 0 };
+      return { kind: i === 1 + (number % 2) ? 'redPlum' : 'juniper', x, z, size: i === 1 + (number % 2) ? 0.8 : 0.9 + 0.1 * i, stand: 0 };
     }),
   );
 
