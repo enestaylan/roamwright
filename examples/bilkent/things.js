@@ -91,7 +91,7 @@ export function buildThings(faces, groundAt) {
     for (const [x, z] of readMapLine(at)) {
       const y = groundAt(x, z);
       buildFitting(faces, { ...words, kind, x, y, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
-      if (kind === 'globe') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
+      if (kind === 'globe' || kind === 'bowl') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
       if (!solid) continue;
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore

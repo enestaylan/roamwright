@@ -25,7 +25,10 @@
 import { TAU } from '../../math/numbers/scalar.js';
 import { createAttention } from '../../motion/people/person-attention.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
+import { lampsBeside } from '../light/lamps-beside.js';
 import { createPreShow } from '../loading/pre-show.js';
+import { paintPersonTexturesBy, personTexturesPainted } from '../materials/person-textures.js';
+import { nextFrame } from '../../runtime/frames/frame-yield.js';
 
 const CORNERS = 8; // of the post nobody walks through
 
@@ -36,7 +39,7 @@ const CORNERS = 8; // of the post nobody walks through
  * @param {import('three').Object3D} world.worldGroup What they are put into.
  * @param {import('three').WebGLRenderer} world.renderer What draws them.
  * @param {import('three').Scene} world.scene The scene they join.
- * @param {{ run: (job: string, words: object) => Promise<object> }} world.workers The world's workers, whose job `'person bodies'` (person-jobs.js) builds them.
+ * @param {{ run: (job: string, words: object | string) => Promise<object> }} world.workers The world's workers, whose jobs (person-jobs.js) build them and paint their skin.
  * @param {object} world.spaces What nobody walks through.
  * @param {import('three').Camera} world.camera The visitor's eyes.
  * @param {{ groundAt: (x: number, z: number) => number }} world.land The land they stand on.
@@ -45,6 +48,8 @@ const CORNERS = 8; // of the post nobody walks through
  * @param {(bodies: { near: object, far: object }) => import('./person.js').Person} options.make Makes them of those bodies, in the movement they stand in.
  * @param {{ x: number, z: number, yaw?: number }} options.at Where they stand, and which way they face, radians from south towards east.
  * @param {object} [options.heeds] What they heed: the options of `createAttention`.
+ * @param {{ uniforms: object, beside?: object[] }} [options.lamps] What lights them by night: the `uniforms` of the town (`cityUniforms`: its hour and the map of its
+ *   lamps), and the lamps close `beside` them, as `lampsBeside` (lamps-beside.js) takes them. Their materials are then their own.
  * @param {number} [options.room=0.32] How far round them nobody walks, metres; 0 lets everybody through.
  * @param {number} [options.high=1.9] How high that reaches, metres.
  * @param {number} [options.seen=90] Metres from the eye within which they move.
@@ -53,7 +58,7 @@ const CORNERS = 8; // of the post nobody walks through
  */
 export function standPerson(
   { worldGroup, renderer, scene, workers, spaces, camera, land },
-  { name, make, at: { x, z, yaw = 0 }, heeds = {}, room = 0.32, high = 1.9, seen = 90 },
+  { name, make, at: { x, z, yaw = 0 }, heeds = {}, lamps, room = 0.32, high = 1.9, seen = 90 },
 ) {
   const about = { visitor: camera.position, others: [] };
   let person = null,
@@ -61,12 +66,18 @@ export function standPerson(
     clock = 0;
 
   async function stand() {
-    const made = make(await workers.run('person bodies', { name })),
+    // what everybody's skin is drawn with takes the page a third of a second, if a crowd has not had it painted yet
+    paintPersonTexturesBy(what => workers.run('person skin', what));
+    const bodies = await workers.run('person bodies', { name });
+    await nextFrame(); // what came with it from the workers has had this one
+    const made = make(bodies),
       y = land.groundAt(x, z);
     made.group.position.set(x, y, z);
     made.group.rotation.y = yaw;
     made.group.updateMatrixWorld(true);
     attention = createAttention(made.figure, heeds);
+    if (lamps) lampsBeside(lamps.beside ?? [], lamps.uniforms).shineOn(made.group);
+    await personTexturesPainted();
     // some tens of megabytes of shapes: sent all together they would hold the first picture they are in
     const ahead = createPreShow({ renderer, scene, camera });
     await ahead.prepare(made.group, { warmPipelines: false });

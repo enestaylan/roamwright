@@ -763,6 +763,22 @@ flicker(hearth, 3.2); // how bright it is just then
 
 **Gives back:** `sourceOf`, `flicker`, `hourShare`.
 
+## A car park: bays painted in rows, and where the cars stand in them
+
+`carPark` of `geometry/ground/car-park.js`. A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
+
+```js
+import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+
+const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
+  { bays, marks } = carPark({ points: lot });
+console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
+```
+
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/car-parks.js](../../examples/bilkent/car-parks.js).
+
 ## A card of a fortune teller's or a gambler's pack, with a sign of my own on it
 
 `paintedCard` of `geometry/props/painted-card.js`. Painted cards as things: one with its sign on it, lying or standing, and a pack with its backs up. The painting itself is `buildCardEmblem` of `geometry/props/card-emblem.js`; here it is told in the words and the 0xrrggbb colours of a row of data.
@@ -3148,6 +3164,20 @@ const sedimentAt = createShoreSediment({ noise: createNoise(7) }),
 ```
 
 **Gives back:** Writes [shingle, mud, bare bank], 0 to 1 each, into `out` for a place where the ground rises `slope` metres in a metre, and returns it.
+
+## A lamp beside somebody lights their face by night from its own side, and costs the rest of the scene nothing
+
+`lampsBeside` of `rendering/light/lamps-beside.js`. The light of the one or two lamps somebody stands beside, on them alone: it comes from where the lamp is, so that a face has a bright and a dark side by night. What else a town's lamps throw is read from their map (`putUnderLamps`, lamp-light.js), which knows no direction. No real light is made, which every surface of the scene would pay for: only what is told stands in it.
+
+```js
+import * as THREE from 'three';
+
+const keeper = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.8, 0.4), new THREE.MeshStandardMaterial()),
+  beside = lampsBeside([{ x: 2, y: 3.5, z: 1 }], { uNight: { value: 1 } }); // the uniforms of a town (`cityUniforms`), or a night of your own
+beside.shineOn(keeper); // once, before they are first drawn
+```
+
+**Gives back:** `under` lets a material that is lit take it, over whatever it does to its shader itself, and `shineOn` all that are drawn below an object, each before it is first drawn.
 
 ## A lamp's shadow drawn again only when something near it has moved
 
@@ -8730,7 +8760,7 @@ dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 
 
 ## One person who looks at whoever comes near, greets them, and looks about while nobody does
 
-`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
+`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. The eyes keep to what is looked at while the head nods or the movement bows it, and to somebody lower they go down more than the head does, so that a brow or the frame of a pair of glasses does not hide them. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
 
 ```js
 import { createAttention } from 'roamwright/motion/people/person-attention.js';
