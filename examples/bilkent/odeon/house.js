@@ -315,7 +315,10 @@ function buildStair(mason, mirror) {
     inner = 38.5, // the cheek on the forecourt's side
     high = (LEVELS.loggia - LEVELS.plaza) / STEPS;
   // the landing, whose floor goes on from the loggia's
-  box(loggia.x1, TOP.x, 30.5 * mirror, TOP.z * mirror, BASE, LEVELS.loggia, { worn: 0 });
+  box(loggia.x1, TOP.x, inner * mirror, TOP.z * mirror, BASE, LEVELS.loggia, { worn: 0 });
+  // toward the towers it lies on piers, dark under it
+  box(loggia.x1, TOP.x, 30.5 * mirror, inner * mirror, LEVELS.loggia - 0.85, LEVELS.loggia, { worn: 0 });
+  for (const z of [30.55, 34.1, inner - 0.8]) box(TOP.x - 1.1, TOP.x - 0.3, z * mirror, (z + 0.8) * mirror, LEVELS.plaza - 0.4, LEVELS.loggia - 0.85); // prettier-ignore
   box(loggia.x0, loggia.x1 + 1.7, loggia.z1 * mirror, TOP.z * mirror, BASE, LEVELS.loggia, { worn: 0 });
   for (let i = 1; i < STEPS; i++) {
     const out = i * TREAD,

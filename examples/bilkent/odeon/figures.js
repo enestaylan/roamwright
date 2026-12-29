@@ -79,15 +79,15 @@ export function bankAt(radius) {
 }
 
 /** The great arch: how far east its feet and its crown stand, half its span, the height of its feet and what it rises over them, how deep and wide it is. */
-export const ARCH = Object.freeze({ foot: 11.5, crown: 7, half: 59, y: -1.5, rise: 34, deep: 3.6, wide: 3.4 });
+export const ARCH = Object.freeze({ foot: 11.5, crown: 7, half: 59.5, middle: -1.5, y: -1.5, rise: 34, deep: 3.6, wide: 3.4 });
 /**
  * @param {number} z Along its span.
  * @returns {number[]} `[x, y, z]`, the middle between its upper chords there.
  */
 export function archAt(z) {
-  const { half, rise, y, foot, crown } = ARCH,
+  const { half, middle, rise, y, foot, crown } = ARCH,
     radius = (half * half + rise * rise) / (2 * rise),
-    up = Math.sqrt(radius * radius - z * z) - (radius - rise);
+    up = Math.sqrt(radius * radius - (z - middle) ** 2) - (radius - rise);
   return [foot + ((crown - foot) * up) / rise, y + up, z];
 }
 
@@ -107,12 +107,13 @@ export const COURT = Object.freeze({
   north: -66,
   south: 58,
   setts: [
-    ...[[33.5, -66, 47, -26.5], [33.5, -26.5, 44.6, -8.8], [33.5, -8.8, 41.5, 8.8], [33.5, 8.8, 44.6, 26.5], [33.5, 26.5, 47, 32]], // prettier-ignore
-    ...[[9, -28, 33.5, 22], [9, -66, 33.5, -54], [41, 32, 47, 58]], // prettier-ignore
+    ...[[28.7, -66, 47, -34.3], [28.7, -34.3, 44.6, -17.5], [28.7, -17.5, 41.5, 10], [28.7, 10, 44.6, 26.6], [28.7, 26.6, 47, 32]], // prettier-ignore
+    ...[[9, -28, 28.7, 22], [9, -66, 28.7, -54], [37.2, 32, 47, 58]], // prettier-ignore
   ],
-  slabs: [[9, -54, 33.5, -28], [9, 22, 33.5, 58], [33.5, 32, 41, 58]], // prettier-ignore
-  fountain: { x: 51.4, z: 0, radius: 7.3 },
-  planters: [[44.6, -26.5, 50.4, -8.8], [44.6, 8.8, 50.4, 26.5]], // prettier-ignore
+  slabs: [[9, -54, 28.7, -28], [9, 22, 28.7, 58], [28.7, 32, 37.2, 58]], // prettier-ignore
+  poles: { from: [62.1, -50], to: [61.6, -36.5], count: 14, high: 9 }, // for flags, in a row
+  fountain: { x: 51.4, z: -2.8, radius: 7.3 },
+  planters: [[44.6, -34.3, 50.4, -17.5], [44.6, 10, 50.4, 26.6]], // prettier-ignore
 });
 
 const round = Array.from({ length: 25 }, (_, i) => {

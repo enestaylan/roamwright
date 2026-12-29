@@ -9,6 +9,7 @@ import { rect } from './mason.js';
 
 const SETTS = { ...PANELS, colour: 0x969592, wear: 0.5 },
   SLABS = { ...STONE, surface: 'flags', colour: 0xc9bfac, wear: 0.55, seed: 3 },
+  POLE = { surface: 'metal', colour: 0x8b9094, wear: 0.35, seed: 6 },
   STEPS = 8,
   TREAD = 0.37,
   LONG = 8; // metres of one face, or its light and its haze would be told at its far corners alone
@@ -26,16 +27,16 @@ function field({ floor }, [x0, z0, x1, z1], y, stuff) {
  */
 export function buildForecourt(mason) {
   const { box, faces, solids } = mason,
-    { setts, slabs, fountain, planters, east, north, south } = COURT;
+    { setts, slabs, fountain, planters, poles, east, north, south } = COURT;
   for (const part of setts) field(mason, part, LEVELS.plaza, SETTS);
   for (const part of slabs) field(mason, part, LEVELS.plaza + 0.004, SLABS);
   // it steps down in three stretches: beside the planters farther out than between them, where the fountain lies
-  const [[px, pz0, , pz1]] = planters,
+  const [[px, outNorth, , inNorth], [, inSouth, , outSouth]] = planters,
     run = STEPS * TREAD,
     stretches = [
-      [north, pz0, 47],
-      [pz1, -pz1, px - 3.1],
-      [-pz0, south, 47],
+      [north, outNorth, 47],
+      [inNorth, inSouth, px - 3.1],
+      [outSouth, south, 47],
     ];
   for (const [za, zb, x] of stretches) {
     for (let i = 0; i < STEPS; i++)
@@ -43,8 +44,8 @@ export function buildForecourt(mason) {
     if (x < 47) continue;
     field(mason, [x + run, za, east, zb], LEVELS.court, SETTS);
   }
-  for (const z of [pz1 - 0.4, -pz1]) box(px - 3.4, px + 0.1, z, z + 0.4, LEVELS.court - 0.4, LEVELS.plaza + 0.012);
-  field(mason, [px - 3.1 + run, pz1, east, -pz1], LEVELS.court, SETTS);
+  for (const z of [inNorth - 0.4, inSouth]) box(px - 3.4, px + 0.1, z, z + 0.4, LEVELS.court - 0.4, LEVELS.plaza + 0.012);
+  field(mason, [px - 3.1 + run, inNorth, east, inSouth], LEVELS.court, SETTS);
   for (const [x0, z0, x1, z1] of planters) {
     field(mason, [x1, z0, east, z1], LEVELS.court, SETTS);
     // a wall of slabs round earth
@@ -58,6 +59,11 @@ export function buildForecourt(mason) {
   // a low kerb where it ends over the bank
   box(east, east + 0.4, north, south, LEVELS.court - 1.6, LEVELS.court + 0.42, { stuff: { ...STONE, wear: 0.6 } });
   box(9, 47, north - 0.4, north, LEVELS.plaza - 1.6, LEVELS.plaza + 0.3, { stuff: { ...STONE, wear: 0.6 } });
+  for (let i = 0; i < poles.count; i++) {
+    const [x, z] = poles.from.map((value, k) => value + ((poles.to[k] - value) * i) / (poles.count - 1));
+    mason.use(POLE);
+    faces.turned([x, LEVELS.court, z], [[0.1, 0], [0.1, 0.12], [0.06, 0.13], [0.035, poles.high], [0.06, poles.high + 0.03], [0, poles.high + 0.1]], { sides: 8 }); // prettier-ignore
+  }
   const made = bowlFountain(faces, { at: [fountain.x, LEVELS.court, fountain.z], radius: fountain.radius });
   solids.push(...made.solids);
   return made.basins.map(({ water, jets, ...rest }) => ({

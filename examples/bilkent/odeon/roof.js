@@ -37,10 +37,10 @@ function ribLine({ foot: [fx, fz], meets }, parts = 20) {
  */
 export function buildSteel(mason) {
   const { faces, use, box } = mason,
-    { half, deep, wide } = ARCH,
-    line = Array.from({ length: 73 }, (_, i) => archAt(-half + (2 * half * i) / 72));
+    { half, middle, deep, wide } = ARCH,
+    line = Array.from({ length: 73 }, (_, i) => archAt(middle - half + (2 * half * i) / 72));
   layTruss(faces, { ...{ line, deep, wide, bay: 3.3, chord: 0.17, lace: 0.075, sides: 8, steel: STEEL }, taper: share => 0.35 + 0.65 * Math.min(1, 9 * Math.min(share, 1 - share)) }); // prettier-ignore
-  for (const z of [-half, half])
+  for (const z of [middle - half, middle + half])
     box(ARCH.foot - 1.7, ARCH.foot + 1.7, z - 1.6, z + 1.6, -9, ARCH.y + 0.1, {
       stuff: { ...STONE, surface: 'concrete', colour: 0xaaa59a },
     });
