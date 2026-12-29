@@ -85,6 +85,17 @@ test('a field of another colour stands on the ground and ends in a gable over th
   }
 });
 
+test('a stair stands behind glass or behind a lattice that has fewer bars from afar', () => {
+  const [glass, lattice] = ['glass', 'lattice'].map(stair =>
+    [0, 1, 2].map(level => buildHouse(spec({ extras: { glazedStair: 1 }, roof: 'flat', stair }, { height: 22 }), { level })),
+  );
+  for (const level of [0, 1, 2]) {
+    assert.ok(lattice[level].walls.faces > glass[level].walls.faces + 20, `no lattice at ${level}`);
+    assert.ok(lattice[level].glass.faces < glass[level].glass.faces, `glass behind the lattice at ${level}`);
+  }
+  assert.ok(lattice[2].walls.faces * 2 < lattice[0].walls.faces);
+});
+
 test('shutters stand open on the wall beside the windows, their slats only near by', () => {
   const faces = (shutters, level) => buildHouse(spec({ extras: {}, roof: 'flat', ...(shutters && { shutters }) }), { level }).walls.faces;
   const [near, middle, far] = [0, 1, 2].map(level => faces([0x5a3a2a], level) - faces(null, level));

@@ -6,7 +6,8 @@
  * @module
  */
 
-import { ROOM, SIDE } from '../builder/city-surface.js';
+import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
 import { buildFireStair } from './city-attachments.js';
 import { buildAirUnit, buildBalcony, placeBalconies } from './city-balconies.js';
 import { buildBay, placeBays } from './city-bays.js';
@@ -106,6 +107,33 @@ function windowHole(work, wall, plan, storey, bay) {
     wide = plan.bay * share,
     head = floors[storey] + plan.storey - 0.38;
   return { u0: middle - wide / 2, u1: middle + wide / 2, v0: Math.max(floors[storey] + 0.12, head - high), v1: head };
+}
+
+const LATTICE = { cell: 0.36, bar: 0.055, out: 0.2, colour: C(0xdcdad2), dark: C(0x2b2a28) }; // of cast blocks, metres
+
+// The stair in the open air behind a lattice of pale cast blocks, from the first floor to the top.
+function buildLatticeStair({ walls, dress, level }, { floors, bays }, bay) {
+  const { cell, bar, out, colour, dark } = LATTICE,
+    [u0, u1] = [bays[bay] + 0.3, bays[bay + 1] - 0.3],
+    [foot, top] = [floors[0] + 0.1, floors.at(-1) - 0.25],
+    many = size => Math.max(1, Math.round(size / (level === LEVEL.far ? cell * 3 : cell))),
+    [across, up] = [many(u1 - u0), many(top - foot)],
+    broad = level === LEVEL.far ? bar * 2.4 : bar,
+    line = (from, to, i, count) => from + broad + ((to - from - broad * 2) * i) / count;
+  walls.use(SURFACE.paint, dark, 0.3, dress.seed);
+  walls.panel(u0, foot, u1, top, 0.02);
+  walls.use(SURFACE.concrete, colour, dress.wear, dress.seed);
+  for (const [left, right] of [[u0 - 0.12, u0], [u1, u1 + 0.12]]) walls.slab([left, right], [foot, top], [0, out + 0.04], SIDE.noBack); // prettier-ignore
+  walls.slab([u0 - 0.12, u1 + 0.12], [top, top + 0.12], [0, out + 0.04], SIDE.noBack);
+  const near = level === LEVEL.near;
+  for (let i = 0; i <= across; i++) {
+    const u = line(u0, u1, i, across);
+    walls.slab([u - broad, u + broad], [foot, top], [near ? 0.03 : out, out], SIDE.front + (near ? SIDE.left + SIDE.right : 0));
+  }
+  for (let i = 0; i <= up; i++) {
+    const v = line(foot, top, i, up);
+    walls.slab([u0, u1], [v - broad, v + broad], [near ? 0.03 : out, out], SIDE.front + (near ? SIDE.top + SIDE.bottom : 0));
+  }
 }
 
 // The stair behind one sheet of blue glass from the first floor to the top, in a frame of dark metal with a light band at each floor.
@@ -233,7 +261,9 @@ export function windowsInWall(work, wall, plan) {
       buildBalcony(work, [u0 - 0.45, u1 + 0.45], floors[k] + 0.1, { kind, depth });
     }
   columns.forEach((column, bay) => {
-    if (column === 'glazed') buildGlazedStair(work, wall, plan, bay);
+    if (column !== 'glazed') return;
+    if (style.stair === 'lattice') buildLatticeStair(work, plan, bay);
+    else buildGlazedStair(work, wall, plan, bay);
   });
   for (const bay of standing) buildBay(work, wall, plan, bay);
   if (street) dressWall(work, wall, plan, standing);

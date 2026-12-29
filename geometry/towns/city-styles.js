@@ -40,6 +40,7 @@ import { SURFACE } from '../builder/city-surface.js';
  * @property {import('./tower-masses.js').TowerMasses} [masses] How a tower's parts stand on each other, in place of `setbacks`.
  * @property {Object<string, number>} extras How often it has each of: `balconies`, `loggias`, `glazedStair` (a stair behind glass over all storeys), `fireStair`, `awnings`, `oriels`, `tank`,
  *   `coolers`, `pilasters`, 0 to 1.
+ * @property {'glass' | 'lattice'} [stair='glass'] What a `glazedStair` is behind: a sheet of glass, or a lattice of pale cast blocks, open to the air.
  * @property {WallDress} [walling] What is laid on its fronts of stone or plaster; as plain as its make of window has it if not given.
  * @property {BayPlan} [bays] The bays that stand out of its fronts, where it has `oriels`; narrow ones from the first floor up if not given.
  * @property {import('./city-balconies.js').BalconyPlan} [balconies] Its balconies, where it has them: how they are set out, of what make, with what on
