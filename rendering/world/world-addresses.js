@@ -19,7 +19,7 @@
  * ```
  *
  * @level world
- * @need the address of every place of a `createWorld` world, and the way to a place from wherever it was asked for
+ * @need the address of every place of a world, and the way to a place from wherever it was asked for
  * @module
  */
 import { createPlaceStands } from '../../motion/visitor/place-stands.js';
