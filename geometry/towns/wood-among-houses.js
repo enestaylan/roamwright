@@ -27,6 +27,25 @@ export const KEPT_CLEAR = Object.freeze({
   shrubs: Object.freeze({ verge: 0.5, apart: 0.8 }),
 });
 
+const DRIVEN = 3.2, // metres of the narrowest way cars go on: over a path a bough may hang
+  OVER = 0.9; // metres a low bough may reach in over one
+
+// Moves a tree whose low boughs would hang into a roadway straight away from it, or gives null where there is no room for it.
+function clearOfTraffic(tree, reach, legs, isFree) {
+  let { x, z } = tree;
+  for (const { width, line } of legs) {
+    const [[ax, az], [bx, bz]] = line,
+      [dx, dz] = [bx - ax, bz - az],
+      t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
+      [fromX, fromZ] = [x - ax - dx * t, z - az - dz * t],
+      away = Math.hypot(fromX, fromZ) || 1,
+      short = reach - OVER - (away - width / 2);
+    if (short > 0) [x, z] = [x + (fromX / away) * short, z + (fromZ / away) * short];
+  }
+  if (x === tree.x && z === tree.z) return tree;
+  return isFree(x, z) ? { ...tree, x, z } : null;
+}
+
 /**
  * Sets out what grows among the houses and ways of a place: a quarter that stands in its wood, a park between streets.
  * @param {object} options
@@ -35,6 +54,7 @@ export const KEPT_CLEAR = Object.freeze({
  * @param {{ width: number, line: number[][] }[]} [options.roads=[]] The ways of the place, paths too. @param {number[][][]} [options.houses=[]] The outlines of its houses.
  * @param {(x: number, z: number) => boolean} [options.isSoft] Whether the ground there bears a plant: no paving, no water.
  * @param {{ x: number, z: number, r: number }[]} [options.things=[]] Lamps, signs, benches, doors: nothing grows nearer than `r` metres.
+ * @param {Record<string, number>} [options.boughs={}] For kinds with low boughs how far these reach at size 1, metres: such a tree is moved off a roadway they would hang into.
  * @param {typeof KEPT_CLEAR} [options.clear=KEPT_CLEAR] @param {number} [options.seed=1]
  * @returns {{ trees: object[], shrubs: object[] }} As `standWoods` gives them.
  */
@@ -45,6 +65,7 @@ export function standWoodsAmong({
   houses = [],
   isSoft = () => true,
   things = [],
+  boughs = {},
   clear = KEPT_CLEAR,
   seed = 1,
 }) {
@@ -69,5 +90,20 @@ export function standWoodsAmong({
       seed,
       isOpen: (x, z, room) => (room ? isForTrees : isForShrubs)(x, z) && isSoft(x, z) && !isByThing(x, z),
     });
-  return { trees: plants.filter(({ stand }) => stand < trees.length), shrubs: plants.filter(({ stand }) => stand >= trees.length) };
+  const driven = place.roads.filter(({ width }) => width >= DRIVEN),
+    isFree = (x, z) => isForTrees(x, z) && isSoft(x, z) && !isByThing(x, z),
+    legsBy = (tree, reach) =>
+      driven.filter(({ width, line: [[ax, az], [bx, bz]] }) => {
+        const far = reach + width / 2;
+        return tree.x > Math.min(ax, bx) - far && tree.x < Math.max(ax, bx) + far && tree.z > Math.min(az, bz) - far && tree.z < Math.max(az, bz) + far; // prettier-ignore
+      });
+  return {
+    trees: plants
+      .filter(({ stand }) => stand < trees.length)
+      .flatMap(tree => {
+        const reach = (boughs[tree.kind] ?? 0) * tree.size;
+        return (reach > OVER ? clearOfTraffic(tree, reach, legsBy(tree, reach), isFree) : tree) ?? [];
+      }),
+    shrubs: plants.filter(({ stand }) => stand >= trees.length),
+  };
 }

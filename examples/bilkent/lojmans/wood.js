@@ -18,7 +18,8 @@ const read = readMapLine,
   BANK = { blackPine: 5, ash: 4, maple: 1.5, cedar: 1.5 },
   BROAD = { ash: 5, maple: 3, blackPine: 2, cedar: 0.6 };
 
-const GLADES = ['158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771'].map(read); // prettier-ignore
+// the last before the hall's entrance
+const GLADES = ['158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735'].map(read); // prettier-ignore
 
 /** The whole quarter, in which the ground is dry grass and bare earth. */
 export const QUARTER = read('-26,-676 -10,-740 45,-838 108,-912 128,-950 292,-950 296,-860 292,-780 236,-762 219,-735 216,-700 226,-672 280,-668 276,-600 271,-535 277,-505 268,-450 262,-452 215,-470 206,-440 186,-424 120,-446 88,-490 60,-498 8,-440 -9,-440 -20,-520 -30,-600'); // prettier-ignore
@@ -105,6 +106,9 @@ export const PARTS = [
 /** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here. */
 export const isOfQuarter = (x, z) => PARTS.some(({ points }) => insidePolygon(points, x, z));
 
+// How far the lowest boughs of each kind reach at size 1, metres.
+const BOUGHS = { cedar: 6.4, greenCedar: 6.2, blackPine: 4.1, blueSpruce: 4, ash: 3.6, maple: 4, lime: 4.1, plane: 5, redPlum: 3.5 };
+
 const SHRUBS = { kinds: { bush: 1 }, size: [0.5, 1.25] };
 const UNDER = [
   ...PARTS.filter(({ cover }) => cover === 'litter' || cover === 'green').map(({ points }) => ({ ...SHRUBS, points, apart: 2.7, kept: 0.5 })), // prettier-ignore
@@ -118,7 +122,13 @@ const UNDER = [
  * @returns {{ trees: object[], low: object[] }} `{ kind, x, z, size }` each; what is low, the plants under the glass of the slope too, also with its `turn`.
  */
 export function quarterPlants(place) {
-  const { trees, shrubs } = standWoodsAmong({ ...place, trees: PARTS.map(({ cover: _, ...row }) => row), shrubs: UNDER, seed: 29 });
+  const { trees, shrubs } = standWoodsAmong({
+    ...place,
+    trees: PARTS.map(({ cover: _, ...row }) => row),
+    shrubs: UNDER,
+    boughs: BOUGHS,
+    seed: 29,
+  });
   // on the sand of the children's park no shrub grows, though the ground is as soft
   const isSand = ({ x, z }) => PLAYGROUND.floors.some(({ points }) => insidePolygon(points, x, z));
   const random = mulberry32(911),

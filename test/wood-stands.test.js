@@ -63,6 +63,17 @@ test('among houses and ways trees keep farther off than shrubs, and none stands 
   assert.ok([...trees, ...shrubs].every(({ x, z }) => x < 150 && !insidePolygon(house, x, z)));
 });
 
+test('low boughs do not hang into a roadway: the tree stands back, over a path it may stay', () => {
+  const rows = { trees: [pines], roads: [{ width: 6, line: [[-50, 30], [250, 30]] }, { width: 2, line: [[-50, 90], [250, 90]] }] }, // prettier-ignore
+    { trees } = standWoodsAmong({ ...rows, boughs: { pine: 5 } }),
+    usual = standWoodsAmong(rows).trees,
+    least = (plants, z0, name) => Math.min(...plants.filter(({ kind }) => kind === name).map(({ z, size }) => Math.abs(z - z0) - (name === 'pine' ? 5 * size : 0))); // prettier-ignore
+  assert.ok(least(trees, 30, 'pine') >= 3 - 0.9 - 1e-9 && least(usual, 30, 'pine') < 1, 'the pines stand back');
+  assert.equal(least(trees, 30, 'ash'), least(usual, 30, 'ash'));
+  assert.equal(least(trees, 90, 'pine'), least(usual, 90, 'pine'));
+  assert.ok(trees.length > usual.length * 0.95);
+});
+
 test('a stand that is wrong is told in one line', () => {
   assert.throws(() => standWoods([{ ...pines, kinds: undefined }]), /stands\[0\].*kinds/);
   assert.throws(() => standWoods([{ ...pines, appart: 3 }]), /appart/);
