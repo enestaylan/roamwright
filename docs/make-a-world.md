@@ -283,7 +283,7 @@ await createWorld({
 
 On such ground stands **a true square of a town of today**: `roadMarks` (`geometry/ground/road-marks.js`) paints its lines and crossings, `stepStand` (`geometry/towns/step-stand.js`) builds a flight of steps to sit on, `buildHouse` (`geometry/towns/city-building.js`) raises each house from its own plan, in one mass or in `tiers`, and `planSkyline` (`geometry/towns/skyline.js`) lays the city beyond. `createLitScreens` (`rendering/light/lit-screens.js`) hangs moving pictures on any front, and the place has its light from them by night. `footWays` (`geometry/towns/foot-ways.js`) makes the ways people walk of the map's own blocks and crossings, and `mapCrossings` tells the traffic lights of them: `createOpenWalkers` (`motion/towns/open-walkers.js`) then waits at the kerb for its light, and cars wait for who is on the road. The steps' own `seats` are where people sit, `plushCostume` (`geometry/people/costume-heads.js`) dresses who plays to the public, and `createSteam` (`rendering/effects/steam.js`) rises from manholes and food carts. [`examples/times-square/`](https://github.com/enestaylan/roamwright/tree/main/examples/times-square) is one, small enough to read. Where the numbers are open data, `map: { credits: [{ text, url }] }` names whose they are at the foot of the open map.
 
-All of that is **one call as well**: `standCitySquare` (`rendering/world/city-square.js`) takes the streets, the houses and rows of whatever else there is, and leaves out what it is not told of. At eye level a square lives by what its rows say: a `wedgeBench` (`stone-bench.js`), a `newsstand`, `paperBoxes`, a `callPillar`, a `subwayStair` over its `stairHole`, a `pavementShed`, a `steamStack`, `crowdFence` (`geometry/towns/avenue-things.js`), and `tallSigns` in glass tubes down the fronts. `frontFlags` hangs flags there that `flags` keeps moving in the wind, `kerbBags(pavements, { count: [2, 6], isFree })` lays bags around the kerbs and keeps crossings clear, and `atCart(cart, { queue: 6 })` gives a cart six metres of people who wait. `softCorners` takes the points of a map round a corner on a curve, and `edge: { nose: 0.03 }` wears the edge of a kerb round. `traffic: { habits: { plates: 'threeFour', dirt: 0.8 } }` letters the plates as New York does and leaves the cars unwashed. `wornStreets` lays plates, covers and grates and the silt along the kerbs (its `areas` go before the pavements); `quarter: { damp, polish, dazzles }` wets the ground here and there, lets it mirror the lamps, and has the shops shout, with lit pictures over their shelves and one large thing on each plinth. `dealShops` with `SQUARE_TRADES` gives them what visitors buy. `flocks` are pigeons that fly up before whoever walks through them, and `sound` lets the traffic be heard, from the cars that hoot:
+All of that is **one call as well**: `standCitySquare` (`rendering/world/city-square.js`) takes the streets, the houses and rows of whatever else there is, and leaves out what it is not told of. At eye level a square lives by what its rows say: a `wedgeBench` (`stone-bench.js`), a `newsstand`, `paperBoxes`, a `callPillar`, a `subwayStair` over its `stairHole`, a `pavementShed`, a `steamStack`, `crowdFence` (`geometry/towns/avenue-things.js`), and `tallSigns` in glass tubes down the fronts. `frontFlags` hangs flags there that `flags` keeps moving in the wind, `kerbBags(pavements, { count: [2, 6], isFree })` lays bags around the kerbs and keeps crossings clear, and `atCart(cart, { queue: 6 })` gives a cart six metres of people who wait. `softCorners` takes the points of a map round a corner on a curve, and `edge: { nose: 0.03 }` wears the edge of a kerb round. `traffic: { habits: { plates: ['??? ####'], dirt: 0.8 } }` letters the plates as New York does and leaves the cars unwashed. `wornStreets` lays plates, covers and grates and the silt along the kerbs (its `areas` go before the pavements); `quarter: { damp, polish, dazzles }` wets the ground here and there, lets it mirror the lamps, and has the shops shout, with lit pictures over their shelves and one large thing on each plinth. `dealShops` with `SQUARE_TRADES` gives them what visitors buy. `flocks` are pigeons that fly up before whoever walks through them, and `sound` lets the traffic be heard, from the cars that hoot:
 
 ```js
 import { createWorld } from 'roamwright';
@@ -341,6 +341,49 @@ const people = {
   ],
 };
 ```
+
+**On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
+
+**Groups outside a door.** Give `doorGroups` the outer doors of neighbouring buildings together so that the people at one keep the next approach clear too. It returns one set of `createPlacePeople` options for each entrance with room. Use `canStay` to leave roads clear, `blocks` for pillars and trees, and `seats` for spare places on steps or low walls. The groups leave and return through their own door. For a layout of your own, use `roundTrips: true` with a single door and one to three spots per stay. As the share out rises, the stays fill in order. `layPlaces` gives the connected ways and destinations separately.
+
+```js
+import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const entrances = doorGroups({
+  doors: [{ x: 0, z: 0, nx: 0, nz: 1, groups: 3 }],
+  heightAt: () => 0,
+  canStay: (x, z) => z < 7,
+  hours: [[7, 0], [9, 1], [17, 1], [20, 0]],
+});
+const visitors = entrances.map(group => createPlacePeople({ ...group, hour: 10 }));
+```
+
+**What is worn where.** Looks are drawn by chance, by how often each is met. A mover may name those that are not worn there (`without: ['headscarf']`), and `createPlacePeople` those that a few of its people have (`wears: ['gown', 'gown']`, one each, in other company each), so that what is rare in a town is met a known number of times and in known places.
+
+**Nobody before the eye as it opens.** The ground before a world's opening view is kept free of people for the first half minute: six metres about the eye, and between it and what it looks at. Whoever walks goes round it, on the side that is open, or waits before it; nobody stays, comes out or keeps a post in it. It is so in every world without a word, unless its eye stands high over people's heads. A view says what is unlike the usual by its `free`: `{ name: 'square', eye, look, free: { near: 4, wide: 6, seconds: 20 } }`, `wide` being metres across where it looks, and `{ seconds: 0 }` that nothing is kept. Movers of your own are given it as `free` (`keptBefore`, motion/towns/kept-free.js), and `createPlacePeople`, `createPosts` and the walkers of streets take it.
+
+**Cars on the roads of a map.** `planRoads` (`geometry/maps/road-plan.js`) makes of the roads a map gives, or of your own lines, a plan that is driven on: pieces of one road are one again, two carriageways joined by a few metres of road are one junction, blind ends are left out, and where the ground ends a road leads on. `createRoadLife` (`motion/towns/road-life.js`) drives cars on it, with the buses of a line among them if you give the words of `createBusLine`: they keep to their side and lane, slow down for bends, for each other and at the places you name (`slows`: a zebra, a hump), and stop for whoever is on foot. Who is on a roundabout goes first. Where the asphalt is an outline of its own, give `isRoad`, `([x, z]) => boolean`, and every turn goes round the islands (`openWay`, `math/plane/open-way.js`). `createLineRoad` draws what drives (`traffic`) and what stands parked, with the plates of the country:
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { createRoadLife } from 'roamwright/motion/towns/road-life.js';
+
+const roads = planRoads({
+    roads: [
+      { line: [[-4, -300], [-4, 300]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // a carriageway each way
+      { line: [[4, 300], [4, -300]], width: 7, isOneWay: true, pace: 11, rank: 3 },
+      { line: [[4, 0], [200, 0]], width: 6 }, // and a street off it
+    ],
+    within: [-250, -250, 250, 250], // the ground there is
+    slows: [{ x: 60, z: 0, pace: 4 }],
+  }),
+  startLine = (groundAt, onFoot) => createRoadLife({ roads, count: 20, heightAt: groundAt, onFoot }); // for `createPlaceLife`
+// in `build`: const { line } = life.show(world, glass);
+// createLineRoad({ traffic: line.traffic, habits: { plates: ['?? ### ??'] }, heightAt, group, ... }): `?` is a letter, `#` a figure, drawn for each
+```
+
+`createRoadWatch` (`motion/towns/road-watch.js`) is how they mind each other. Whatever else drives there, a tractor of your own, gives its `vehicles` and asks it for its `room`; its `isDriven` keeps people at the kerb (`waitsFor` of `createPlacePeople`).
 
 **Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
 
