@@ -221,3 +221,17 @@ test('sprays stand at the ends of boughs, the boughsâ€™ own before their forksâ€
   assert.ok(own.some(x => x > 0) && own.some(x => x < 0));
   assert.ok(laid(3).some(x => x > 11.6));
 });
+
+test('the wood of a plant takes the bark told, and its leaves are read sharper where that is asked', () => {
+  const sourceOf = more => {
+    const material = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true }), undefined, more),
+      { vertexShader, fragmentShader } = THREE.ShaderLib.standard,
+      shader = { uniforms: {}, vertexShader, fragmentShader };
+    material.onBeforeCompile(shader);
+    return { ...shader, key: material.customProgramCacheKey() };
+  };
+  const [plain, barked] = [sourceOf(), sourceOf({ bark: true, bias: -0.5 })];
+  assert.ok(!plain.vertexShader.includes('aBark') && barked.vertexShader.includes('aBark'));
+  assert.ok('uBark' in barked.uniforms && !('uBark' in plain.uniforms));
+  assert.notEqual(plain.key, barked.key, 'each is a program of its own');
+});

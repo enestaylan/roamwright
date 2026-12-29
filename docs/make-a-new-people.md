@@ -177,7 +177,7 @@ The wind of a world's sky blows their hair. A crowd by itself is told of it by t
 
 ## In clothes of another time
 
-`dressedPeople` makes the crowds of a small world from rows that say what each wears, piece by piece, and what is on their heads and in their hands. The rows are those of a street of today (`TodayLook`), so a town of any age is written the same way. Hats of old are a turban, a small turban, a felt cap, a sleeve cap, a skullcap, a bonnet, a round hat and a fur cap (`HEADWEAR_NAMES`), and each takes other numbers: a judge's turban has more turns, and a reaper's hat of straw is the round hat with a broad brim. In their hands or on their backs they have a `hand basket`, a `jug` or a `back load` (`carried-of-old.js`), whose numbers make a creel, a pedlar's pack or a bale of hay.
+`dressedPeople` makes the crowds of a small world from rows that say what each wears, piece by piece, and what is on their heads and in their hands. The rows are those of a street of today (`TodayLook`), so a town of any age is written the same way. Hats of old are a turban, a small turban, a felt cap, a sleeve cap, a skullcap, a bonnet, a round hat and a fur cap (`HEADWEAR_NAMES`), and each takes other numbers: a judge's turban has more turns, and a reaper's hat of straw is the round hat with a broad brim. In their hands or on their backs they have a `hand basket`, a `jug` or a `back load` (`carried-of-old.js`), whose numbers make a creel, a pedlar's pack or a bale of hay. With `lamps`, the uniforms of the ground they walk on, its lamps and lit doors shine on them by night too; `putPlantsUnderLamps` (`rendering/light/lamp-light.js`) does the same for trees.
 
 ```js
 import { createWorld } from 'roamwright';

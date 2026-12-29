@@ -100,9 +100,9 @@ function dressPerson(fig, build) {
     { covered, beneath } = outfit,
     wearer = createWearer(build),
     { pieces, trunk, lowest, gloves } = dress(body, { build, wearer, clothes, drawn, outfit, trails, far, seed, kinds });
-  // skirts to the ground hide what is bare under them
+  // skirts to the ground hide what is bare under them, and shorts do not
   const booted = rows.some(({ booted: up, shod }) => up || shod),
-    bareLegs = lowest > TO_GROUND && !(booted && rows.some(({ legged }) => legged));
+    bareLegs = lowest > TO_GROUND && !(booted && rows.some(({ legged }, i) => legged && !(clothes[i].hem > TO_GROUND)));
   return {
     wearer,
     outfit,

@@ -365,8 +365,11 @@ function knotSeat({ laid = [] }) {
 }
 
 // The knot itself, which closes the collar: broad above and narrow below, and round.
-function knotted({ body, build, colour }, { top, face }, tag) {
+function knotted({ body, build, colour, clothing }, seat, tag) {
   const { high, thick, broad, under, off, steps, across } = KNOT,
+    { up, within = 0 } = clothing,
+    top = up === undefined ? seat.top : KNOT.bare.top + up,
+    face = y => seat.face(y - (top - seat.top)) - within,
     half = t => lerp(...broad, sstep(0, 1, t)),
     shares = [0, 0, ...Array.from({ length: steps }, (_, i) => (i + 1) / steps), 1];
   const rows = shares.map((t, i) =>
@@ -399,7 +402,7 @@ export const SCARVES_TODAY = Object.freeze({
     veil(on);
     underBand(on);
   },
-  /** A tie, whose knot closes the collar it is tied under. */
+  /** A tie fitted to the collar. `up` sets the rise above the bare neck and `within` the inset into the fold, metres. */
   tie: on => {
     const tag = garmentTag(0, KIND.silk),
       knot = knotted(on, knotSeat(on.wearer), tag),

@@ -50,11 +50,15 @@ float monSeen(vec3 p, float fine) { float wide = length(fwidth(p)) * fine; retur
  * @param {number} [o.colour] Its own colour in place of the stuff's, sRGB. @param {number} [o.film] What the weather lays on it.
  * @param {number} [o.age=0.5] 0 fresh from the workshop, 1 a century of rain.
  * @param {{ x: number, y: number, z: number, r: number }[]} [o.touched=[]] Where hands rub it bright, in the world, metres; the first four.
+ * @param {{ uniforms: object, declarations: string, light: Function }} [o.floods] What washes it by night, as `floodShader` (rendering/light/flood-light.js) makes it of a list of floodlights. @param {{ value: number }} [o.night] How much of the night there is, 0 to 1: a town's `uNight`; full night unless given.
  * @param {boolean} [o.painted=false] Whether the colours of its corners count too, for parts of several tones.
  * @param {number} [o.seed=1] Another run of the same rain.
  * @returns {THREE.MeshStandardMaterial}
  */
-export function createMonumentMaterial(stuff = 'bronze', { age = 0.5, touched = [], painted = false, seed = 1, ...own } = {}) {
+export function createMonumentMaterial(
+  stuff = 'bronze',
+  { age = 0.5, touched = [], painted = false, floods, night = { value: 1 }, seed = 1, ...own } = {},
+) {
   const known = typeof stuff === 'string' ? MONUMENT_STUFFS[stuff] : { ...MONUMENT_STUFFS.bronze, ...stuff };
   if (!known) throw new Error(`No monument is made of "${stuff}". There are ${Object.keys(MONUMENT_STUFFS).join(', ')}.`);
   const { colour, film, dirt, bright, metal, rough, filmRough, grain, grains, veins, wave } = { ...known, ...own },
@@ -73,6 +77,7 @@ export function createMonumentMaterial(stuff = 'bronze', { age = 0.5, touched = 
         ),
       },
     };
+  if (floods) Object.assign(uniforms, floods.uniforms, { uMonNight: night });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -125,8 +130,20 @@ vec3 monP = vMonAt + uMonSeed, monN = normalize((vec4(normal, 0.0) * viewMatrix)
   metalnessFactor *= 1.0 - 0.8 * monFilm * (1.0 - monRubbed);
 }`,
       );
+    if (!floods) return;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('float monFilm, monRubbed;', `float monFilm, monRubbed; uniform float uMonNight;\n${floods.declarations}`)
+      .replace(
+        '#include <lights_fragment_end>',
+        /* glsl */ `#include <lights_fragment_end>
+if (uMonNight > 0.0) {
+  // a cast throws it back by its film and its polish both, so that its own metal does not swallow it
+  vec3 monLit = ${floods.light('vMonAt', 'monN')} * uMonNight;
+  reflectedLight.directDiffuse += monLit * (diffuseColor.rgb * 1.25 + 0.012) * RECIPROCAL_PI;
+}`,
+      );
   };
-  material.customProgramCacheKey = () => 'roamwright-monument-1';
+  material.customProgramCacheKey = () => `roamwright-monument-2${floods ? `-${floods.uniforms.uFloodAt.value.length}` : ''}`;
   material.userData.uniforms = uniforms;
   return material;
 }
