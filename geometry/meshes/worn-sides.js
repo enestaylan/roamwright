@@ -24,7 +24,8 @@ const FROM = [0, 2, 0, 1],
   AS_ONE = 0.985, // two faces whose ways differ by less (10 degrees) are one face, cut in two
   COVERED = 0.6, // the share of a side that another face must meet it along
   SMOOTH = 0.94, // two faces whose lights differ by less (20 degrees) are lit as one round thing
-  APART = 0.02, // metres between two lines that are told apart
+  APART = 0.02, // metres between two lines that are looked for apart
+  GAP = 0.004, // metres between two sides that do not meet: the joint between two boards of a door
   TURNS = 128, // steps of a line's direction that are told apart
   SHORTEST = 0.01; // metres: a shorter side has no edge anyone sees
 
@@ -126,6 +127,19 @@ export function wornSides(position, faces = position.length / 12, { sharp = 55, 
       }
       return both > SMOOTH * Math.sqrt(first * second);
     },
+    // whether two sides lie on one line, not a joint apart: how far one's end is from the other's line
+    isOneLine = (a, b) => {
+      const start = (a & ~3) + FROM[a & 3],
+        point = (b & ~3) + FROM[b & 3];
+      let along = 0,
+        away = 0;
+      for (let k = 0; k < 3; k++) {
+        const step = position[point * 3 + k] - position[start * 3 + k];
+        along += (step * (position[((a & ~3) + TO[a & 3]) * 3 + k] - position[start * 3 + k])) / longs[a];
+        away += step * step;
+      }
+      return away - along * along < GAP * GAP;
+    },
     line = [];
   for (let slot = 0; slot < slots; slot++) {
     if (!lines[slot] || !next[lines[slot] - 1]) continue; // nobody lies on it, or one alone
@@ -142,7 +156,7 @@ export function wornSides(position, faces = position.length / 12, { sharp = 55, 
           shared = Math.min(ends, begins[b] + longs[b]) - begins[b],
           facing = way[A] * way[B] + way[A + 1] * way[B + 1] + way[A + 2] * way[B + 2],
           sum = facing > AS_ONE ? runs : facing < blunt && before(A, B) < -1e-4 && before(B, A) < -1e-4 ? met : null;
-        if (!sum || A === B || (sum === met && lights && asOne(a, b))) continue;
+        if (!sum || A === B || !isOneLine(a, b) || (sum === met && lights && asOne(a, b))) continue;
         sum[a] += shared;
         sum[b] += shared;
       }

@@ -18,6 +18,7 @@ import { rootFlare, rootLimbs, skinLimb, thinned } from './tree-wood.js';
 const NEAR_SIDES = [
     [0.2, 20],
     [0.1, 13],
+    [0.07, 11],
     [0.045, 8],
     [0.018, 5],
     [0, 3],

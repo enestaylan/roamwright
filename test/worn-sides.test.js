@@ -41,3 +41,9 @@ test('it finds the same far from the origin', () => {
   faces.slab([0, 2], [0, 0.4], [0, 0.5], SIDE.all);
   assert.deepEqual([...marksOf(faces)], new Array(24).fill(BOTH));
 });
+
+test('two boards a finger apart are each worn along the joint', () => {
+  const boards = new CityFaces();
+  for (const left of [0, 0.212]) boards.slab([left, left + 0.2], [0, 2], [0, 0.1], SIDE.all);
+  assert.deepEqual([...marksOf(boards)], new Array(48).fill(BOTH));
+});

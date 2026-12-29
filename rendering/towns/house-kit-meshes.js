@@ -98,7 +98,7 @@ export function createHouseKitMeshes({
     if (!part?.position.length) return [];
     const mesh = meshWithStones(part, materialOf(k) ?? ownMaterial(k), (arrays, material) => {
       const { sphere } = arrays,
-        held = weld ? indexParts(arrays) : material.userData.wornMarks ? wornParts(arrays) : arrays,
+        held = weld ? indexParts(arrays) : material?.userData?.wornMarks ? wornParts(arrays) : arrays,
         one = new THREE.Mesh(geometryOf(pad ? padParts(held) : held, sphere), material);
       one.castShadow = k !== 'glass' && k !== 'trim' && k !== 'stain';
       if (one.castShadow) markStill(one); // put in place once (still-mark.js)
