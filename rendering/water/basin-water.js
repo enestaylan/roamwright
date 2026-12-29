@@ -28,6 +28,7 @@ const MOST_RINGS = 24, // places whose rings the water knows
 export const BASIN_WATER = Object.freeze({
   color: 0x24474a, // what its depth hides the floor behind, sRGB
   clear: 1.1, // metres of depth at which half the floor is hidden
+  skyShare: 1, // share of open sky reflected between the trees and walls around the pool, 0 to 1
   wind: 0.5, // how stirred it is, 0 to 1
 });
 
@@ -77,7 +78,7 @@ function sheetGeometry(sheets) {
  * The stuff of such water, for sheets that carry how deep they are (`aDeep`, metres).
  *
  * @param {object} [o]
- * @param {number} [o.color] sRGB. @param {number} [o.clear] @param {number} [o.wind] As {@link BASIN_WATER}.
+ * @param {number} [o.color] sRGB. @param {number} [o.clear] @param {number} [o.wind] @param {number} [o.skyShare] As {@link BASIN_WATER}.
  * @param {{ value: number }} [o.time] The clock, seconds.
  * @param {{ x: number, z: number, thick?: number }[]} [o.strikes=[]] Where something falls into it, for the rings; the first {@link BASIN_WATER} many.
  * @returns {THREE.MeshStandardMaterial}
@@ -86,6 +87,7 @@ export function createBasinWaterMaterial({
   color = BASIN_WATER.color,
   clear = BASIN_WATER.clear,
   wind = BASIN_WATER.wind,
+  skyShare = BASIN_WATER.skyShare,
   time = { value: 0 },
   strikes = [],
 } = {}) {
@@ -96,6 +98,7 @@ export function createBasinWaterMaterial({
     material = new THREE.MeshStandardMaterial({ color, roughness: 0.06, metalness: 0, transparent: true, depthWrite: false }),
     uniforms = {
       uBasinTime: time,
+      ...(skyShare !== 1 && { uBasinSky: { value: skyShare } }),
       uBasinWind: { value: wind },
       uBasinClear: { value: clear },
       uRings: { value: rings },
@@ -106,6 +109,14 @@ export function createBasinWaterMaterial({
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aDeep; varying float vDeep; varying vec3 vBasin;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeep = aDeep; vBasin = (modelMatrix * vec4(position, 1.0)).xyz;');
+    // A sky probe sees the whole sky even when the basin stands in a courtyard. Only attenuate its reflection, keeping the sun glints.
+    if (skyShare !== 1)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uBasinSky;')
+        .replace(
+          '#include <opaque_fragment>',
+          'outgoingLight -= (1.0 - uBasinSky) * reflectedLight.indirectSpecular;\n#include <opaque_fragment>',
+        );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -152,7 +163,7 @@ diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgo
 #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => 'roamwright-basin-water-2';
+  material.customProgramCacheKey = () => (skyShare === 1 ? 'roamwright-basin-water-2' : 'roamwright-basin-water-sheltered');
   material.userData.uniforms = uniforms;
   return material;
 }
@@ -161,18 +172,18 @@ diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgo
  * @param {object} o
  * @param {THREE.Object3D | null} [o.parent] What the meshes join.
  * @param {{ water: object | null, jets: object[] }[]} o.basins From `basinArea`.
- * @param {number} [o.color] @param {number} [o.clear] @param {number} [o.wind] As {@link BASIN_WATER}.
+ * @param {number} [o.color] @param {number} [o.clear] @param {number} [o.wind] @param {number} [o.skyShare] As {@link BASIN_WATER}.
  * @param {THREE.Material} [o.material] The world's own water in place of this one's.
  * @param {{ value: number }} [o.time] A clock of the world's own, seconds.
  * @returns {{ mesh: THREE.Mesh | null, jets: THREE.Mesh[], strikes: object[], setJets: (on: boolean) => void, update: (seconds: number) => void, dispose: () => void }} `strikes`: where the jets
  *   fall in, for a sound there; `setJets` turns the fountain off and on.
  */
-export function createBasinWater({ parent = null, basins, color, clear, wind, material = null, time = { value: 0 } }) {
+export function createBasinWater({ parent = null, basins, color, clear, wind, skyShare, material = null, time = { value: 0 } }) {
   const sheets = basins.map(({ water }) => water).filter(Boolean),
     thrown = basins.flatMap(({ jets }) => jets ?? []).map(jetThrown),
     fountain = thrown.length ? createWaterJets({ parent, jets: thrown, time }) : null,
     strikes = fountain?.strikes ?? [],
-    stuff = material ?? createBasinWaterMaterial({ color, clear, wind, time, strikes }),
+    stuff = material ?? createBasinWaterMaterial({ color, clear, wind, skyShare, time, strikes }),
     mesh = sheets.length ? new THREE.Mesh(sheetGeometry(sheets), stuff) : null;
   if (mesh) {
     mesh.receiveShadow = true;

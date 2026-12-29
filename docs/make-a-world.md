@@ -220,6 +220,8 @@ await createWorld({
 });
 ```
 
+Pools reflect the open sky. For a pool enclosed by buildings or trees, give `createLaidLand` a smaller share of sky, such as `water: { skyShare: 0.3 }`. This keeps the highlights from direct sun.
+
 Grass grows by itself on every area whose surface is lawn, and keeps off kerbs, paving and pools. `turf` says how worn it is, with bald earth and straw where many walk; `turf: false` leaves the ground bare of blades. Paving laid as `setts` with `seed: 4` has its cubes in fans, each square of them framed by bands of granite.
 
 `gradeWays` works out the heights of a net of paths between counted steps, and `workedHeights` brings the land to them.

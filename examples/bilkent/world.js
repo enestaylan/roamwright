@@ -123,7 +123,7 @@ window.world = await createWorld({
     createLaidLand({
       ...given,
       ...ground,
-      water: { color: 0x39432c, clear: 0.55 },
+      water: { color: 0x494827, clear: 0.23, skyShare: 0.16 },
       uniforms: cityUniforms({ skylight: OPEN_SKY }),
       builders: given.workers,
     }),
