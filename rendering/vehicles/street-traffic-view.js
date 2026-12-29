@@ -305,6 +305,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
       fleet.begin(camera);
       for (const { name, x, y, z, yaw, pitch = 0, bank = 0, look } of standing) fleet.put(name, x, y, z, yaw, pitch, look, bank);
       for (const vehicle of traffic.vehicles) {
+        if (vehicle.isOut) continue;
         const { kind, turning, travelled, braking, id } = vehicle,
           look = looks[id],
           pose = poses[id];

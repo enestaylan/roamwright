@@ -47,6 +47,9 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {number} pace What is driven on it, metres a second.
  * @property {number} rank Whose street gives way: the lower.
  * @property {number[]} links The numbers of the links it may be left by.
+ * @property {?number[]} [light] The street and end by which `createSignals` knows its light, where these are not `leg` and its own end; null where it has none.
+ * @property {{ every: number, most: number[] }} [paces] The most it is driven at from place to place, metres a second, one figure every so many metres: for bends and humps.
+ * @property {{ at: number, stay: number[] }} [halt] Where everyone stops, metres along it, and between which two times, seconds: a barrier.
  */
 
 /**
@@ -59,6 +62,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {object} way The line it is driven along; `length` its length, metres.
  * @property {number} pace The most it is driven at, metres a second.
  * @property {number[]} crosses The numbers of the links that cannot be driven while it is.
+ * @property {number} [often=1] How often it is taken, beside the others of its lane.
  * @property {boolean} [isAway] It leads out of the map and in again at another end: nobody sees it driven.
  */
 
@@ -115,30 +119,44 @@ function lanesOf(leg, number, drive) {
   return lanes;
 }
 
-// A smooth way from the end of one lane to the beginning of another.
-function linkWay(from, to) {
-  const [ax, az] = from.way.pts.at(-1),
-    [bx, bz] = to.way.pts[0],
-    leaves = headingAt(from.way, true),
-    enters = headingAt(to.way, false),
-    chord = Math.hypot(bx - ax, bz - az),
-    // a quarter circle wants its handles longer than a line that only sways
-    bend = Math.acos(Math.max(-1, Math.min(1, leaves[0] * enters[0] + leaves[1] * enters[1]))),
-    handle = chord * (0.33 + 0.06 * Math.min(1, bend / 1.57) + 0.28 * Math.max(0, bend / 1.57 - 1)),
-    points = Array.from({ length: PIECES + 1 }, (_, i) => {
+// A smooth way from the end of one lane to the beginning of another, through the places told between them.
+function linkWay(from, to, via = []) {
+  const spots = [from.way.pts.at(-1), ...via, to.way.pts[0]],
+    unit = ([ax, az], [bx, bz]) => {
+      const long = Math.hypot(bx - ax, bz - az) || 1;
+      return [(bx - ax) / long, (bz - az) / long];
+    },
+    heads = spots.map((_, i) =>
+      i === 0 ? headingAt(from.way, true) : i === spots.length - 1 ? headingAt(to.way, false) : unit(spots[i - 1], spots[i + 1]),
+    ),
+    points = [spots[0]];
+  let sharpest = { bend: 0, chord: 1, round: Infinity };
+  for (let k = 0; k + 1 < spots.length; k++) {
+    const [[ax, az], [bx, bz], leaves, enters] = [spots[k], spots[k + 1], heads[k], heads[k + 1]],
+      chord = Math.hypot(bx - ax, bz - az),
+      // a quarter circle wants its handles longer than a line that only sways
+      bend = Math.acos(Math.max(-1, Math.min(1, leaves[0] * enters[0] + leaves[1] * enters[1]))),
+      handle = chord * (0.33 + 0.06 * Math.min(1, bend / 1.57) + 0.28 * Math.max(0, bend / 1.57 - 1)),
+      round = chord / (2 * Math.sin(Math.min(bend, 3) / 2) || 1e-6);
+    if (round < sharpest.round) sharpest = { bend, chord, round };
+    for (let i = 1; i <= PIECES; i++) {
       const t = i / PIECES,
         u = 1 - t,
         [k0, k1, k2, k3] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-      return [
+      points.push([
         k0 * ax + k1 * (ax + leaves[0] * handle) + k2 * (bx - enters[0] * handle) + k3 * bx,
         k0 * az + k1 * (az + leaves[1] * handle) + k2 * (bz - enters[1] * handle) + k3 * bz,
-      ];
-    });
-  return { way: wayThrough(points), bend, chord };
+      ]);
+    }
+  }
+  return { way: wayThrough(points), ...sharpest };
 }
 
-// Left is positive: how far one turns from the end of one lane into another.
-function turnBetween(from, to) {
+/**
+ * @param {Lane} from A lane that is left at its end. @param {Lane} to The one entered.
+ * @returns {number} How far one turns between them, radians, left positive.
+ */
+export function turnBetween(from, to) {
   const a = headingAt(from.way, true),
     b = headingAt(to.way, false);
   return Math.atan2(a[1] * b[0] - a[0] * b[1], a[0] * b[0] + a[1] * b[1]);
@@ -174,6 +192,66 @@ const near = (one, other) => {
 };
 
 /**
+ * Leads a lane out of the map and in again at its entrances, for a net that is made by hand or by `mappedLanes`.
+ *
+ * @param {Link[]} links The net's links; those made are added.
+ * @param {Lane} from The lane that ends at the edge of the map.
+ * @param {Lane[]} entrances The lanes that begin at such an edge. Its own street is left out where there is another.
+ */
+export function leadAway(links, from, entrances) {
+  for (const to of entrances.filter(({ leg }) => leg !== from.leg || entrances.every(other => other.leg === leg))) {
+    const [x, z] = to.way.pts[0],
+      [dx, dz] = headingAt(to.way, false),
+      way = wayThrough([[x - dx * AWAY, z - dz * AWAY], [x, z]]); // prettier-ignore
+    from.links.push(links.length);
+    links.push({
+      ...{ id: links.length, node: from.to, from: from.id, to: to.id, turn: 'on', way, length: way.length },
+      ...{ pace: Math.min(from.pace, to.pace), crosses: [], isAway: true },
+    });
+  }
+}
+
+/**
+ * Joins the lanes that meet at one junction, and finds which of the links cannot be driven at once.
+ *
+ * @param {Link[]} links The net's links; those made are added.
+ * @param {Lane[]} coming The lanes that lead to the junction.
+ * @param {(from: Lane) => { to: Lane, turn: number, via?: number[][] }[]} leadsTo Where each may go on, and how far one turns for it, radians, left positive; a half turn is one
+ *   back. `via`: places `[x, z]` it leads through on the way, as round an island.
+ */
+export function linkLanes(links, coming, leadsTo) {
+  const here = [];
+  for (const from of coming)
+    for (const { to, turn, via } of leadsTo(from)) {
+      const { way, bend, chord } = linkWay(from, to, via),
+        link = {
+          id: links.length,
+          node: from.to,
+          from: from.id,
+          to: to.id,
+          turn: Math.abs(turn) === Math.PI ? 'back' : Math.abs(turn) < STRAIGHT_ON ? 'on' : turn > 0 ? 'left' : 'right',
+          way,
+          length: way.length,
+          pace:
+            bend < 0.25
+              ? Math.min(from.pace, to.pace)
+              : Math.min(from.pace, Math.sqrt((2 * chord) / (2 * Math.sin(Math.min(bend, 3) / 2)))),
+          crosses: [],
+        };
+      links.push(link);
+      from.links.push(link.id);
+      here.push(link);
+    }
+  here.forEach((one, i) => {
+    for (const other of here.slice(i + 1))
+      if (one.from !== other.from && (one.to === other.to || near(one.way, other.way) || near(other.way, one.way))) {
+        one.crosses.push(other.id);
+        other.crosses.push(one.id);
+      }
+  });
+}
+
+/**
  * Works out the lanes and links of a plan.
  *
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan. A street may carry a `pace` (metres a
@@ -199,56 +277,17 @@ export function streetLanes(plan, { drive = 'right', through = false } = {}) {
   // Out of the map from the end of a lane, and in again wherever a street begins: the busier it is the sooner.
   const isEnd = node => plan.nodes[node].legs.length < 2,
     entrances = lanes.filter(({ from }) => isEnd(from) && (through || !lanes.some(({ to }) => to === from)));
-  function leadAway(from, node) {
-    for (const to of entrances.filter(({ leg }) => leg !== from.leg || entrances.every(other => other.leg === leg))) {
-      const [x, z] = to.way.pts[0],
-        [dx, dz] = headingAt(to.way, false),
-        way = wayThrough([[x - dx * AWAY, z - dz * AWAY], [x, z]]); // prettier-ignore
-      from.links.push(links.length);
-      links.push({
-        ...{ id: links.length, node, from: from.id, to: to.id, turn: 'on', way, length: way.length },
-        ...{ pace: Math.min(from.pace, to.pace), crosses: [], isAway: true },
-      });
-    }
-  }
   plan.nodes.forEach((_, node) => {
     const coming = lanes.filter(lane => lane.to === node),
       going = lanes.filter(lane => lane.from === node),
-      here = [];
-    for (const from of coming) {
-      if (entrances.length && isEnd(node) && (through || !going.length)) {
-        leadAway(from, node);
-        continue;
-      }
-      const others = going.filter(to => to.leg !== from.leg),
-        out = others.length ? choices(from, others, drive) : going.map(to => ({ to, turn: Math.PI }));
-      for (const { to, turn } of out) {
-        const { way, bend, chord } = linkWay(from, to),
-          link = {
-            id: links.length,
-            node,
-            from: from.id,
-            to: to.id,
-            turn: !others.length ? 'back' : Math.abs(turn) < STRAIGHT_ON ? 'on' : turn > 0 ? 'left' : 'right',
-            way,
-            length: way.length,
-            pace:
-              bend < 0.25
-                ? Math.min(from.pace, to.pace)
-                : Math.min(from.pace, Math.sqrt((2 * chord) / (2 * Math.sin(Math.min(bend, 3) / 2)))),
-            crosses: [],
-          };
-        links.push(link);
-        from.links.push(link.id);
-        here.push(link);
-      }
-    }
-    for (const one of here)
-      for (const other of here)
-        if (one !== other && one.from !== other.from && (one.to === other.to || near(one.way, other.way) || near(other.way, one.way)))
-          one.crosses.push(other.id);
+      isAway = entrances.length && isEnd(node) && (through || !going.length);
+    if (isAway) for (const from of coming) leadAway(links, from, entrances);
+    else
+      linkLanes(links, coming, from => {
+        const others = going.filter(to => to.leg !== from.leg);
+        return others.length ? choices(from, others, drive) : going.map(to => ({ to, turn: Math.PI }));
+      });
   });
-  for (const link of links) for (const id of link.crosses) if (!links[id].crosses.includes(link.id)) links[id].crosses.push(link.id);
   return { lanes, links, crossings };
 }
 
