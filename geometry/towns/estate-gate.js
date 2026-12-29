@@ -24,30 +24,34 @@ function layFir(faces, { u, v, high, out }) {
 export const ESTATE_GATE = Object.freeze({
   /** The hut a porter sits in: `wide` and `deep` metres, `high` to its eaves; panels of `colour` under the sill, glass over it in a frame of `frame`, a flat roof of `roof` that stands out all round. */
   porterHut(faces, { wide = 2.4, deep = 2.2, high = 2.45, colour = 0xe9e7e1, frame = 0x6b4a34, roof = 0x8b8780 }) {
-    const [w, d] = [wide / 2, deep / 2],
+    const [half, front] = [wide / 2, deep / 2],
       [sill, head] = [0.95, high - 0.3];
     faces.use(SURFACE.concrete, C(0xa9a59b), 0.5);
-    faces.slab([-w - 0.12, w + 0.12], [-0.4, 0.1], [-d - 0.12, d + 0.12], SIDE.all);
+    faces.slab([-half - 0.12, half + 0.12], [-0.4, 0.1], [-front - 0.12, front + 0.12], SIDE.all);
     faces.use(SURFACE.paint, C(colour), 0.35, GLOSS);
-    faces.slab([-w, w], [0.1, sill], [-d, d], SIDE.all);
-    faces.slab([-w, w], [head, high], [-d, d], SIDE.all);
+    faces.slab([-half, half], [0.1, sill], [-front, front], SIDE.all);
+    faces.slab([-half, half], [head, high], [-front, front], SIDE.all);
     faces.use(SURFACE.paint, C(0x2c3a42), 0.1, GLOSS);
-    faces.slab([-w + 0.05, w - 0.05], [sill, head], [-d + 0.05, d - 0.05], SIDE.all); // its glass, dark by day
+    faces.slab([-half + 0.05, half - 0.05], [sill, head], [-front + 0.05, front - 0.05], SIDE.all); // its glass, dark by day
     faces.use(SURFACE.paint, C(frame), 0.3, GLOSS);
     const posts = (from, to, place) => {
       const count = Math.max(2, Math.round((to - from) / 0.75) + 1);
       for (let i = 0; i < count; i++) place(from + ((to - from) * i) / (count - 1));
     };
-    for (const side of [-1, 1]) {
-      posts(-w + 0.03, w - 0.03, u => faces.slab([u - 0.03, u + 0.03], [sill, head], [side * d - 0.035, side * d + 0.015], SIDE.all));
-      posts(-d + 0.03, d - 0.03, out => faces.slab([side * w - 0.035, side * w + 0.015], [sill, head], [out - 0.03, out + 0.03], SIDE.all));
+    for (const end of [-1, 1]) {
+      posts(-half + 0.03, half - 0.03, u =>
+        faces.slab([u - 0.03, u + 0.03], [sill, head], [end * front - 0.035, end * front + 0.015], SIDE.all),
+      );
+      posts(-front + 0.03, front - 0.03, out =>
+        faces.slab([end * half - 0.035, end * half + 0.015], [sill, head], [out - 0.03, out + 0.03], SIDE.all),
+      );
     }
-    faces.slab([-w - 0.03, w + 0.03], [sill - 0.03, sill + 0.03], [-d - 0.03, d + 0.03], SIDE.all);
-    faces.slab([w, w + 0.02], [0.14, head - 0.05], [-0.42, 0.42], SIDE.all); // the door, at its end
+    faces.slab([-half - 0.03, half + 0.03], [sill - 0.03, sill + 0.03], [-front - 0.03, front + 0.03], SIDE.all);
+    faces.slab([half, half + 0.02], [0.14, head - 0.05], [-0.42, 0.42], SIDE.all); // the door, at its end
     faces.use(SURFACE.metal, C(0xb9bcbc), 0.3, GLOSS);
-    faces.bar([w + 0.05, 1.05, 0.3], [w + 0.05, 1.05, 0.16], 0.014);
+    faces.bar([half + 0.05, 1.05, 0.3], [half + 0.05, 1.05, 0.16], 0.014);
     faces.use(SURFACE.metal, C(roof), 0.5);
-    faces.slab([-w - 0.32, w + 0.32], [high, high + 0.16], [-d - 0.32, d + 0.32], SIDE.all);
+    faces.slab([-half - 0.32, half + 0.32], [high, high + 0.16], [-front - 0.32, front + 0.32], SIDE.all);
   },
   /**
    * The wall with the name: `long` metres, `high` and `thick`, of `stuff` (a name of `SURFACE`) in `colour`, under a coping; on it a pale board with `text` in letters of steel, capitals
