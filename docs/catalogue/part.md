@@ -2164,15 +2164,17 @@ earth.at(3); // the water stands three metres high
 
 **Gives back:** `take`, `mesh`, `ridges`, `at`.
 
-## A floor in stripes of two colours
+## A floor in stripes of two colours, a band of black stone or pebbles let into a floor
 
-`stripedFloor` of `geometry/premises/floor-stripes.js`. A floor laid in bands of two stuffs by turns, stone or boards: which of its parts are of the one, and which of the other. The bands are counted from the plan's own middle, so that they run on from room to room. Worker-safe.
+`stripedFloor` of `geometry/premises/floor-stripes.js`. A floor laid in more stuffs than one: in bands of two by turns, stone or boards, counted from the plan's own middle, so that they run on from room to room; and with strips and shapes of others let into it at any slant: black granite across a court, pebbles along a wall, brass in a hall. Worker-safe.
 
 ```js
-import { stripedFloor } from 'roamwright/geometry/premises/floor-stripes.js';
+import { laidFloor, stripedFloor } from 'roamwright/geometry/premises/floor-stripes.js';
 
 const { own, other } = stripedFloor([[[0, 0], [0, 3], [4, 3], [4, 0]]], { wide: [0.9, 0.3], along: 'x' });
 other.length; // 2: bands 0.3 m broad that run along x, each after 0.9 m of the floor's own
+const court = laidFloor([[[0, 0], [0, 9], [9, 9], [9, 0]]], { surface: 'flags', inlays: [{ line: [[0, 0], [9, 9]], wide: 0.5, surface: 'granite', colour: 0x2b2d2f }] });
+court.map(({ stuff }) => stuff.surface); // ['flags', 'granite']
 ```
 
 **Gives back:** Convex parts again.

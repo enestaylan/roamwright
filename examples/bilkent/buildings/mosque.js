@@ -12,7 +12,17 @@ const STONE = { surface: 'travertine', colour: 0xd8ccb4, wear: 0.3 },
   TIMBER = 0xa87442,
   PALE = 0xc6c7bf, // weathered metal of the roofs round the court
   BLACK = 0x2b2d2f,
+  GRANITE = { surface: 'granite', colour: BLACK, wear: 0.15 },
   PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.3, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
+  // the court's: pebbles along both walks, black granite on both sides of the way to the door and slantwise across
+  COURT_FLOOR = {
+    ...PAVING,
+    inlays: [
+      ...[-1, 1].map(side => ({ line: [[-9.65 * side, -48.25], [9.65 * side, -28.95]], wide: 0.42, ...GRANITE })), // prettier-ignore
+      ...[-3.1, 3.1].map(x => ({ line: [[x, -48.25], [x, -28.95]], wide: 0.42, ...GRANITE })), // prettier-ignore
+      ...[-9.95, 9.95].map(x => ({ line: [[x, -47.9], [x, -29.3]], wide: 0.7, surface: 'gravel', colour: 0xcfc9ba, wear: 0.1 })), // prettier-ignore
+    ],
+  },
   // places on both sides of the axis
   both = places => places.flatMap(([x, z, turn = 0]) => [[x, z, turn], [-x, z, -turn]]); // prettier-ignore
 
@@ -123,7 +133,7 @@ export default {
           doors: [{ to: 'west walk', wide: 1.2 }],
         },
         { name: 'east stairs', outline: TOWER, things: inside.TOWER, doors: [{ to: 'east walk', wide: 1.2 }] },
-        { name: 'court', outline: OPEN_COURT, sky: true, floor: PAVING },
+        { name: 'court', outline: OPEN_COURT, sky: true, floor: COURT_FLOOR },
         {
           name: 'west walk',
           outline: mirrored(WALK),
@@ -158,7 +168,12 @@ export default {
           things: inside.ablutions(wing),
           outline: [wing(0, WING), wing(0, 0), wing(13, 0), wing(13, WING)], // prettier-ignore
           floor: { surface: 'flags', colour: 0x8f8f8b, wear: 0.2 },
-          rooflights: { at: [[22.6, -25.4, 1.1, 1.1], [25.3, -28.3, 1.1, 1.1], [28, -31.1, 1.1, 1.1]], high: 0.4, frame: 0.12 }, // prettier-ignore
+          rooflights: {
+            at: Array.from({ length: 7 }, (_, i) => [...wing(1.4 + 1.7 * i, 3.95), 1.05]),
+            round: true,
+            high: 0.4,
+            frame: 0.12,
+          },
           doors: [
             { to: 'garden', wide: 2, high: 2.6, leaves: 2 },
             { to: 'bier court', at: [23.6, -32.5], wide: 1.6, high: 2.6, leaves: 2 },
@@ -357,6 +372,7 @@ export const around = {
     { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92 }, // prettier-ignore
   ],
   things: [
+    { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'metal', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'box', wide: 1.9, deep: 1.9, high: 0.3, stem: 0, shaggy: 0.2, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
     { thing: 'leafTree', high: 5.6, thick: 0.24, y: 0.4, leaves: { long: 0.11, wide: 1.9 }, crown: { long: 0.11, wide: 2 }, places: both([[5.4, -33.4, 0.4], [5.4, -43.8, 2.1]]) }, // prettier-ignore
     { thing: 'brimBasin', wide: 1.5, deep: 6.6, high: 0.36, color: BLACK, places: both([[5.4, -38.6]]) },

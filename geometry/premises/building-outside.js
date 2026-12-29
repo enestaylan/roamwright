@@ -23,6 +23,7 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
+import { laidFloor } from './floor-stripes.js';
 import { buildFront } from './front-faces.js';
 import { buildLanternOutside } from './lantern-roof.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
@@ -166,8 +167,10 @@ export function buildOutside(building) {
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const room of rooms) {
     if (!room.isSky || room.over) continue;
-    use(faces, { surface: 'flags', ...room.floor });
-    for (const piece of room.parts) lay(faces, piece, () => room.y + 0.01);
+    for (const { stuff, parts } of laidFloor(room.parts, { surface: 'flags', ...room.floor })) {
+      use(faces, stuff);
+      for (const piece of parts) lay(faces, piece, () => room.y + 0.01);
+    }
   }
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
   for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);
