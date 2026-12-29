@@ -619,6 +619,7 @@ for (const fits of front.leaves) hungLeaf(into, { at: fits.at, fits, of: 'iron',
 letterRow(into, { at: front.top.at, text: 'WINTER GARDEN', high: 0.35, out: 0.04, of: 'iron' });
 ```
 
+- A panelled leaf takes a lattice on both faces. Try `hungLeaf(into, { panes: [1, 1], fill: 'panel', fret: { pattern: 'star', each: 0.28, broad: 0.014, wood: 0xbc8e56 }, straps: 0.8 })`. The `frettedScreen` pattern fits each panel. The two metal hinge straps reach this share of the way across the leaf.
 - A leaf is flush, with a small pane (`peep`) or slats (`grille`) in it, or framed: `panes: [2, 3]` with `fill: 'glass'` or `'panel'`. Its `handle` is a `'lever'`, a `'pull'`, a `'push'` bar or a `'knob'`, on both faces.
 - `planGlazedFront` says where the panes and doors of a front are, in metres along it and up, with nothing built: for the hole in the wall, for what stops a walker, or for panes drawn in another way (`glass: null` leaves them out).
 - A door of another make goes into a front with `leaves: 0`: the joint `ways` says how wide and high the way is.
