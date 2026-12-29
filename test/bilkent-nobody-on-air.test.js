@@ -3,6 +3,7 @@ import test, { before, describe } from 'node:test';
 import { closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { doorsHere } from '../examples/bilkent/dorms/life.js';
 import { buildSportsGround } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
@@ -18,7 +19,7 @@ import { PointBuckets } from '../geometry/ground/point-buckets.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
-import { readBuilding } from '../geometry/premises/building-plan.js';
+import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
@@ -209,6 +210,8 @@ describe('out of doors', () => {
   // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
   test('whoever is about walks on what is drawn, and through nothing', () => {
     const homes = HOUSES.map(({ line }) => readMapLine(line)),
+      // A trip ends just behind the door, inside the cut in the outdoor mesh.
+      sills = doorsHere.map(({ x, z, house }) => ({ x, z, points: groundUnder(house).points })),
       found = { air: [], through: [], within: [], falls: [] },
       SQUARE = 8; // metres to a side, in which no more than so many are
     let looks = 0,
@@ -228,6 +231,7 @@ describe('out of doors', () => {
           }
           for (const [n, { ax, az, role, settled, speed, ground }] of about.entries()) {
             if ((RESTING.has(role) && settled > 0) || homes.some(home => insidePolygon(home, ax, az))) continue;
+            if (sills.some(door => Math.hypot(ax - door.x, az - door.z) < 1 && insidePolygon(door.points, ax, az))) continue;
             looks++;
             const y = part.heightAt(ax, az),
               where = `${ax.toFixed(1)}, ${az.toFixed(1)}`;
@@ -248,10 +252,14 @@ describe('out of doors', () => {
       }
     assert.ok(looks > 10000, `${looks} looks`);
     assert.ok(fullest.many <= 22, `a crowd of ${fullest.many} at ${fullest.at} at ${fullest.hour}`);
-    for (const [what, most] of [['air', 0.0002], ['through', 0.0006], ['within', 0.0005], ['falls', 0.0001]]) // prettier-ignore
-      assert.ok(
-        found[what].length <= looks * most,
-        `${what}: ${found[what].length} of ${looks}: ${[...new Set(found[what])].slice(0, 12).join('; ')}`,
-      );
+    const limits = { air: 0.0002, through: 0.0006, within: 0.0005, falls: 0.0001 };
+    const faults = Object.entries(found).filter(([what, hits]) => hits.length > looks * limits[what]);
+    assert.equal(
+      faults.length,
+      0,
+      Object.entries(found)
+        .map(([what, hits]) => `${what}: ${hits.length} of ${looks}: ${[...new Set(hits)].slice(0, 24).join('; ')}`)
+        .join('\n'),
+    );
   });
 });

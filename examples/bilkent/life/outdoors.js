@@ -7,6 +7,7 @@ import { layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -17,11 +18,11 @@ import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { laidPlans } from '../buildings.js';
 import { HOUSES } from '../data/houses.js';
+import { DORMITORIES } from '../dorms/index.js';
 import { DORM_PART, WAYS_HERE, tableStays } from '../dorms/life.js';
 import { SPORTS_PART, standStays } from '../dorms/sports-ground.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
-import { PLAIN } from '../outskirts.js';
 import { spots, views } from '../place.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
@@ -108,7 +109,11 @@ const PARTS = [
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
-  walls = [...HOUSES.map(({ line }) => areaOf(line)), ...PLAIN.filter(({ isMade }) => isMade).map(({ points }) => points)],
+  // The recessed entrances and the arcade follow the cut in the ground, beyond the map's outline.
+  walls = [
+    ...HOUSES.filter(house => !DORMITORIES.some(plan => plan.name === house.name)).map(({ line }) => areaOf(line)),
+    ...DORMITORIES.map(plan => groundUnder(plan).points),
+  ],
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,

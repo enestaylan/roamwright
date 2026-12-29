@@ -2,12 +2,10 @@
  * Who is about by the dormitories: the doors they come out of, the ways over what is paved, those who sit on the lawns, at the canteen's tables and on the steps, whoever sweeps and rakes, and the cats.
  * @module
  */
-import { seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 import { WAYS_THERE } from './sports-ground.js';
-import { TABLES } from './tables.js';
 
 // Out in the morning, back at noon and from five on; the last ones after midnight.
 const HOME = [[0, 0.25], [1.5, 0.06], [6.5, 0.05], [7.6, 0.8], [8.6, 1], [10, 0.55], [12, 0.8], [13.6, 0.8], [15, 0.55], [17.4, 1], [20, 0.9], [23, 0.6], [24, 0.25]], // prettier-ignore
@@ -73,17 +71,15 @@ export const DORM_PART = {
 
 /** Whoever sits at the tables out of doors. @type {import('roamwright/motion/towns/place-spots.js').Stay[]} */
 export const tableStays = () =>
-  Object.entries(TABLES).flatMap(([house, middles]) => {
-    const plan = DORMITORIES.find(({ name }) => name === house);
-    return middles.map((middle, i) => ({
-      // the chairs as `terrace` sets them
-      spots: seatedRound('', middle, i % 3 === 2 ? 3 : 4, 0.84).places.map(place => {
+  DORMITORIES.flatMap(plan =>
+    (plan.around?.things ?? []).filter(({ thing }) => thing === 'shellChair').map(({ places, y = 0 }) => ({
+      spots: places.map(place => {
         const [x, z, yaw] = worldOf(plan, place);
-        return { x, z, yaw, table: 0.74 };
+        return { x, z, yaw, y: plan.y + y, table: 0.74 };
       }),
       ...{ rest: 'sit', at: { chat: 5, drink: 4, eat: 3, phone: 2, type: 1, read: 1 }, minutes: [6, 22], hours: EATING, busy: 6 },
-    }));
-  }); // prettier-ignore
+    })),
+  ); // prettier-ignore
 
 const WORKING = [[7.4, 0], [7.5, 1], [16.9, 1], [17, 0]]; // prettier-ignore
 /** A gardener on the lawn by 75, a sweeper before the canteen and one along the row. */

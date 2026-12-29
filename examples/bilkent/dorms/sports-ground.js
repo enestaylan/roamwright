@@ -96,9 +96,9 @@ export const WAYS_THERE = (() => {
 
 /** Who sits on the stand, a few by two and three. @type {import('roamwright/motion/towns/place-spots.js').Stay[]} */
 export const standStays = () =>
-  STAND.seats({ taken: 0.05, seed: 5 }).map(({ x, y, z, yaw, perch }) => ({
+  STAND.seats({ taken: 0.05, seed: 5 }).map(({ x, y, z, yaw, perch, role }) => ({
     spots: [{ x, y, z, yaw, perch }],
-    ...{ rest: 'sit', at: { phone: 3, listen: 3, drink: 2, chat: 2, read: 1 }, minutes: [6, 25], busy: 3 },
+    ...{ rest: role, at: { phone: 3, listen: 3, drink: 2, chat: 2, read: 1 }, minutes: [6, 25], busy: 3 },
   }));
 
 /** Who is about there: rows as `PARTS` of `life/outdoors.js`. */
