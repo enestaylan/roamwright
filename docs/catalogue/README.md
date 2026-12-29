@@ -1610,6 +1610,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the light of screens and large signs on a street, in their own colours](rendering-light.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](geometry-props-a-f.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
 - [the look of one of my people, with what their row says of all of them](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
+- [the main door of the house that a place is, known before the house is built](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
@@ -2742,7 +2743,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 49 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 50 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 85 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
