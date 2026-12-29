@@ -1,7 +1,7 @@
 /**
  * Art, design and architecture, FA (OpenStreetMap way 1317148000; map data © OpenStreetMap contributors, ODbL), in the frame the four houses round the column court
  * share. Known: outline (a horseshoe open to the east), the row of glass doors 7 m wide on the west at the head of 5 pale steps, two doors for escape to the yard,
- * numbers from 118 to 320. Guessed: the walls within.
+ * nine teaching room numbers from the room directory. Guessed: where each room lies.
  *
  * @module
  */
@@ -15,7 +15,7 @@ const CREAM = 0xf4f2ec,
   DARK = 0x2a2a2c,
   GREEN = 0x3f6b4a;
 
-const SLABS = { surface: 'stone', colour: 0xb8b2a6, wear: 0.15 },
+const SLABS = { surface: 'stone', colour: 0x999899, wear: 0.15 },
   LINO = { surface: 'paint', colour: 0x86796a, wear: 0.4 };
 
 const STAIRS = [
@@ -23,8 +23,8 @@ const STAIRS = [
   { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
 ];
 
-// The walls of a storey, alike in all four; `sign` is a door's number.
-const door = (to, sign, more = {}) => [{ to, along: 0.25, wide: 1.1, sign, ...more }];
+// All four storeys share the walls. The directory is different on every floor.
+const door = (to, more = {}) => [{ to, along: 0.25, wide: 1.1, ...more }];
 const WALLS = {
   cut: 'x',
   at: [66, 69],
@@ -33,9 +33,9 @@ const WALLS = {
       cut: 'z',
       at: [18.4, 33.2],
       parts: [
-        { name: 'northWest', doors: door('spine', 1, { along: 0.55, wide: 1.6, leaves: 2 }) },
+        { name: 'northWest', doors: door('spine', { along: 0.55, wide: 1.6, leaves: 2 }) },
         { name: 'hall', sides: { spine: 'open' }, floor: SLABS },
-        { name: 'southWest', doors: door('spine', 2, { wide: 1.6, leaves: 2 }) },
+        { name: 'southWest', doors: door('spine', { wide: 1.6, leaves: 2 }) },
       ],
     },
     { name: 'spine', use: 'studyCorridor', floor: SLABS },
@@ -47,8 +47,8 @@ const WALLS = {
           cut: 'x',
           at: [80.6],
           parts: [
-            { name: 'north1', doors: door('corridorNorth', 11) },
-            { name: 'north2', doors: door('corridorNorth', 12) },
+            { name: 'north1', doors: door('corridorNorth') },
+            { name: 'north2', doors: door('corridorNorth') },
           ],
         },
         { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
@@ -56,24 +56,24 @@ const WALLS = {
           cut: 'x',
           at: [77, 85, 91],
           parts: [
-            ...[13, 14, 15].map((sign, i) => ({ name: `inner${i + 1}`, doors: door('corridorNorth', sign) })),
+            ...[1, 2, 3].map(i => ({ name: `inner${i}`, doors: door('corridorNorth') })),
             { name: 'eastStairs', sides: { corridorNorth: 'open' }, floor: SLABS },
           ],
         },
         {
           cut: 'z',
           at: [20.2],
-          parts: [18, 20].map((sign, i) => ({ name: `middle${i + 1}`, doors: door('spine', sign, { wide: 1.8, leaves: 2 }) })),
+          parts: [1, 2].map(i => ({ name: `middle${i}`, doors: door('spine', { wide: 1.8, leaves: 2 }) })),
         },
-        { cut: 'x', at: [77, 85], parts: [23, 24, 25].map((sign, i) => ({ name: `inner${i + 4}`, doors: door('corridorSouth', sign) })) },
+        { cut: 'x', at: [77, 85], parts: [4, 5, 6].map(i => ({ name: `inner${i}`, doors: door('corridorSouth') })) },
         { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
         {
           cut: 'x',
           at: [77, 86],
           parts: [
-            { name: 'south1', doors: door('corridorSouth', 26) },
-            { name: 'south2', doors: door('corridorSouth', 27) },
-            { name: 'south3', doors: [{ to: 'corridorSouth', at: [91.4, 38.2], wide: 1.1, sign: 28 }] },
+            { name: 'south1', doors: door('corridorSouth') },
+            { name: 'south2', doors: door('corridorSouth') },
+            { name: 'south3', doors: [{ to: 'corridorSouth', at: [91.4, 38.2], wide: 1.1 }] },
           ],
         },
       ],
@@ -152,6 +152,8 @@ export default {
   ],
   style: {
     ...STUDIOS,
+    called: {}, // only the numbers are known
+    doors: { ...STUDIOS.doors, drawingStudio: { color: 0x575958, panes: [1, 1], foot: 0.22, closer: true } },
     floor: LINO,
     wall: {
       surface: 'paint',
@@ -162,8 +164,8 @@ export default {
       casing: { colour: 0x3f6b4a },
     },
     ceiling: { surface: 'paint', colour: 0xebe9e3 },
-    door: { color: GREEN },
-    rail: { high: 1, colour: GREEN, hand: GREEN },
+    door: { color: 0x392527 },
+    rail: { high: 1, colour: 0xdeddd4, hand: 0x976b42 },
   },
   front: {
     wall: { surface: 'render', colour: CREAM, wear: 0.08 },
@@ -238,7 +240,7 @@ export default {
             ],
           },
         },
-        { signs: 'FA-0' },
+        { signs: {} },
       ),
     },
     {
@@ -258,7 +260,7 @@ export default {
           south3: { use: 'printShop' },
           hall: { things: [{ thing: 'hungScreen', places: [[60, 24, Math.PI / 2]] }] },
         },
-        { signs: 'FA-1' },
+        { signs: { middle1: 'FA-118', middle2: 'FA-122' } },
       ),
     },
     {
@@ -278,7 +280,7 @@ export default {
           south3: { use: 'photoStudio' },
           hall: { things: [{ thing: 'paddedBench', places: [[60, 19.2, 0]] }] },
         },
-        { signs: 'FA-2' },
+        { signs: { middle2: 'FA-213', northWest: 'FA-214', southWest: 'FA-217', middle1: 'FA-220' } },
       ),
     },
     {
@@ -294,7 +296,7 @@ export default {
           middle1: painting,
           middle2: drawing,
           south1: office,
-          south2: seminar,
+          south2: { use: 'classroom' },
           south3: drawing,
           hall: {
             things: [
@@ -308,7 +310,7 @@ export default {
             ],
           },
         },
-        { signs: 'FA-3' },
+        { signs: { south2: 'FA-313', northWest: 'FA-314', southWest: 'FA-317' } },
       ),
     },
   ],
@@ -435,12 +437,13 @@ export const place = {
 /** What the map and the pictures tell of it. */
 export const known = [
   'outline (map)',
+  'nine room numbers and the uses of seven (2020 room directory)',
   'five broad pale steps with a green rail in the middle, a landing, a row of dark-framed glass doors 7 m wide under a flat canopy of grey metal; paired window strips, a yard of white slabs with brown bands, two benches under a dark red tree',
   'two doors on the east for need only (map)',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
-  'the walls within and what most rooms are',
+  'the walls, locations and fittings within, including the uses of FA-118 and FA-122',
   'the windows of the other sides',
   'the species of the tree and the sizes of the benches',
 ];

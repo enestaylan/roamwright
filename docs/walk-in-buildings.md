@@ -459,7 +459,7 @@ const { areas, flights, grades } = groundAround(plan, around),
 
 ## Many storeys with the same walls
 
-`roomsTold` (`geometry/premises/rooms-told.js`) takes one plan of walls and says for each storey what its rooms are, by their names; a `sign` that is a number gets the storey's letters before it.
+`roomsTold` (`geometry/premises/rooms-told.js`) takes one plan of walls and says for each storey what its rooms are, by their names; a numeric door sign gets the storey's letters before it. With a directory instead, `{ signs: { south: 'B-107', west: 'B-109A' } }`, the room plates and the internal doors carry exactly those numbers. Other rooms have no plate.
 
 ```js
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
