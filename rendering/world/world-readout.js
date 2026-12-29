@@ -4,7 +4,7 @@
  *
  * ```js
  * const readout = createWorldReadout(world);
- * const loop = createWorldLoop({ page, steps, render, ...readout.loop });
+ * const loop = createWorldLoop({ page, steps: [seconds => console.log(seconds)], render, ...readout.loop });
  * ```
  *
  * @level world

@@ -3,7 +3,7 @@
  * engine's limits (`runtime/device/picture-limits.js`, `runtime/frames/frame-cap.js`).
  *
  *   node scripts/drawn-sizes.mjs examples/times-square/index.html [more pages ...] [--levels=high,ultra] [--short]
- *     [--root=.] [--contract=GOTM] [--choose=chooseQuality] [--enter=#start]
+ *     [--root=.] [--contract=NAME] [--choose=chooseQuality] [--enter=#start]
  *
  * `--short` takes a small screen and the largest alone, for a world that is heavy to open. The last four are for a page that is
  * not the engine's own: the folder it is served from, the name its handles have in the window, the one among them that takes a level, and what is

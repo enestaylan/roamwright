@@ -4,7 +4,8 @@
  *
  * ```js
  * const stage = createStageView(),
- *   frame = createStageFrame({ view: stage.view, isPhone: true, isTouch: true });
+ *   { kind, touch } = readDevice(),
+ *   frame = createStageFrame({ view: stage.view, isPhone: kind === 'phone', isTouch: touch });
  * canvas.addEventListener('pointerdown', event => console.log(stage.pointOf(event), 'of', stage.width(), stage.height()));
  * ```
  *

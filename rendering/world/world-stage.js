@@ -3,8 +3,8 @@
  * asked, and marked for the style with what it is worked by. The sizes and the pointers of a turned page are told by its view.
  *
  * ```js
- * const stage = standOnStage({ device: readDevice(), onResize: () => console.log(stage.view.width(), stage.view.height()) });
- * stage.frame.toggleFullScreen();
+ * const stage = standOnStage({ device: readDevice(), onResize: () => console.log('draw it in another size') });
+ * console.log(stage.view.width(), stage.view.height()); // as the visitor sees it, however the phone is held
  * ```
  *
  * @level page

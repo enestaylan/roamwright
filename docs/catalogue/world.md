@@ -858,7 +858,7 @@ import { createWorldReadout } from 'roamwright/rendering/world/world-readout.js'
 import { createWorldLoop } from 'roamwright/runtime/frames/world-loop.js';
 
 const readout = createWorldReadout(world);
-const loop = createWorldLoop({ page, steps, render, ...readout.loop });
+const loop = createWorldLoop({ page, steps: [seconds => console.log(seconds)], render, ...readout.loop });
 ```
 
 **Gives back:** `page`: for the `numbers` of `createWorldPage`; `loop`: for `createWorldLoop`.

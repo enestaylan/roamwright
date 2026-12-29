@@ -3,7 +3,9 @@
  * hand.
  *
  * ```js
- * const write = createQualityLines({ at: id => document.getElementById(id), quality });
+ * const { at } = layWorldEdges({ doc: document, mount: document.body, buttons: [] }), // or the ids of your own page
+ *   quality = { chosenQuality: () => null, recommendedQuality: () => 'high', suggestedQuality: () => 'medium' }; // `createQualityFit` has them
+ * const write = createQualityLines({ at, quality });
  * write('medium'); // Quality: Medium / Automatic
  * ```
  *

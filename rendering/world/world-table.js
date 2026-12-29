@@ -16,7 +16,7 @@
 import { peopleNear } from '../people/crowd-minding.js';
 
 /**
- * @param {object} world What `createWorld` gave, with its `quality`.
+ * @param {object} world What `createWorld` gave: its `camera`, `canvas`, `picture`, `quality` and `spaces`, and the people about.
  * @returns {{ qualitySteps: () => object, memory: () => { meshes: number, textures: number, targets: number } }} `qualitySteps`: `steps`, `start`, `full`,
  *   `use(place, share)`, `people()` and `busy()`, as the head of `tools/quality-table.cjs` says of them; `memory`: bytes, as `estimateMemory` reckons them.
  */

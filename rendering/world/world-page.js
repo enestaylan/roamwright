@@ -4,7 +4,7 @@
  * until the visitor is in.
  *
  * ```js
- * const page = createWorldPage({ name: 'The valley', places, roads, homes, spaces, visitor, land, sky, quality });
+ * const page = createWorldPage({ name: 'The valley', camera, places, roads, homes, spaces, visitor, land, sky, quality });
  * page.show(); // the visitor is in
  * page.update(1 / 60, sky.env.day); // each frame, and how light the day is
  * ```

@@ -91,6 +91,7 @@ window.world = world; // to try things from the browser's console: world.sky.set
 /** The words, and the picture behind them. Sizes are shares of the screen. */
 export const TITLE = {
   name: 'The valley',
+  icon: 'houses',
   sub: 'A street of ten houses between the hills',
   backdrop: {
     layers: [
@@ -720,5 +721,5 @@ For this small place (ten houses, a street, twenty people, day and night, and a 
 
 |                                                      | Lines you write |   Files |
 | ---------------------------------------------------- | --------------: | ------: |
-| This guide: the files as they are laid, data and all |             109 |       5 |
+| This guide: the files as they are laid, data and all |             110 |       5 |
 | The goal                                             |       up to 150 | up to 5 |

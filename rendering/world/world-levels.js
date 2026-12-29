@@ -4,7 +4,7 @@
  *
  * ```js
  * const levels = createWorldLevels();
- * levels.follow({ houses: true, mirror: () => isRaining }, ({ reach, mirror }) => town.setReach(reach));
+ * levels.follow({ houses: true, mirror: () => env.wet > 0 }, ({ reach }) => view.setReach(reach));
  * levels.tell({ reach: 0.7, mirror: false }); // the level that was taken
  * levels.idle(); // ['people', 'crowd', 'mirror']: nobody walks here, and no street shines now
  * ```

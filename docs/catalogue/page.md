@@ -662,7 +662,7 @@ const { first, last } = bootScripts({ keep: 'haven', ready: 'haven', panels: ['m
 ```js
 import { createWorldPage } from 'roamwright/rendering/world/world-page.js';
 
-const page = createWorldPage({ name: 'The valley', places, roads, homes, spaces, visitor, land, sky, quality });
+const page = createWorldPage({ name: 'The valley', camera, places, roads, homes, spaces, visitor, land, sky, quality });
 page.show(); // the visitor is in
 page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 ```
@@ -1011,8 +1011,8 @@ watch(); // each frame, after the lights are set
 import { standOnStage } from 'roamwright/rendering/world/world-stage.js';
 import { readDevice } from 'roamwright/runtime/device/device.js';
 
-const stage = standOnStage({ device: readDevice(), onResize: () => console.log(stage.view.width(), stage.view.height()) });
-stage.frame.toggleFullScreen();
+const stage = standOnStage({ device: readDevice(), onResize: () => console.log('draw it in another size') });
+console.log(stage.view.width(), stage.view.height()); // as the visitor sees it, however the phone is held
 ```
 
 **Gives back:** `view`, `frame`, `dispose`. **Ends:** `dispose()`.
@@ -1460,11 +1460,13 @@ console.log(plainArticleParagraph(paras[0])); // 'It stands on the downs.'
 `createStageView` of `runtime/pages/stage-view.js`. The page a world is drawn in, as its visitor sees it: how wide and high it is and where a finger is on it, also when it is turned on its side on a phone that is held upright (`createStageFrame`). Whatever asks for a size, a pointer or an element's box asks here, and never the browser.
 
 ```js
+import { readDevice } from 'roamwright/runtime/device/device.js';
 import { createStageFrame } from 'roamwright/runtime/pages/stage-frame.js';
 import { createStageView } from 'roamwright/runtime/pages/stage-view.js';
 
 const stage = createStageView(),
-  frame = createStageFrame({ view: stage.view, isPhone: true, isTouch: true });
+  { kind, touch } = readDevice(),
+  frame = createStageFrame({ view: stage.view, isPhone: kind === 'phone', isTouch: touch });
 canvas.addEventListener('pointerdown', event => console.log(stage.pointOf(event), 'of', stage.width(), stage.height()));
 ```
 
@@ -1772,9 +1774,12 @@ zoomGraphAt(camera, 2, { px: 320, py: 180, width: 640, height: 360 }); // twice 
 `createQualityLines` of `runtime/visitor/quality-lines.js`. The two lines at the edge of the view that tell the quality: the level that is drawn, and which of the two is on, Automatic or a level chosen by hand.
 
 ```js
+import { layWorldEdges } from 'roamwright/rendering/world/world-edges.js';
 import { createQualityLines } from 'roamwright/runtime/visitor/quality-lines.js';
 
-const write = createQualityLines({ at: id => document.getElementById(id), quality });
+const { at } = layWorldEdges({ doc: document, mount: document.body, buttons: [] }), // or the ids of your own page
+  quality = { chosenQuality: () => null, recommendedQuality: () => 'high', suggestedQuality: () => 'medium' }; // `createQualityFit` has them
+const write = createQualityLines({ at, quality });
 write('medium'); // Quality: Medium / Automatic
 ```
 
