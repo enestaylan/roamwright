@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { HOUSES } from './data/houses.js';
+import { DORMITORIES } from './dorms/index.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -184,6 +185,7 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
  * @returns {object[]}
  */
 export const closedPlans = open => [
-  ...HOUSES.filter(({ file }) => !open.includes(file)).map(house => closedBody(house, bareLand)),
+  ...HOUSES.filter(({ file, name }) => !open.includes(file) && !DORMITORIES.some(dormitory => dormitory.name === name)).map(house => closedBody(house, bareLand)), // prettier-ignore
+  ...DORMITORIES,
   ...plainPlans(bareLand),
 ];

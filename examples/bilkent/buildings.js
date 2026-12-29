@@ -4,6 +4,7 @@
  * `file` in `data/houses.js` then goes.
  * @module
  */
+import { DORMITORIES } from './dorms/index.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as b from './buildings/b.js';
@@ -63,3 +64,6 @@ export const BUILDINGS = {
 export const plans = Object.values(BUILDINGS).flatMap(file =>
   [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })),
 );
+
+/** With them the houses that are shut but told in full: every plan that the ground lies round. */
+export const laidPlans = [...plans, ...DORMITORIES];

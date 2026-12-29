@@ -4,7 +4,7 @@
  * @module
  */
 import { packLines } from 'roamwright/math/plane/packed-lines.js';
-import { plans } from './buildings.js';
+import { laidPlans } from './buildings.js';
 import { askedOfWays } from './ground.js';
 import { gradeCampus } from './levels.js';
 import { workKerbs } from './outskirts.js';
@@ -17,5 +17,5 @@ export const WORKED = {
   /** Which bays of each car park have room, a figure for each. */
   BAYS_FIT: () => workBays(),
   /** The roads as they are levelled, `[x, y, z]`. */
-  STREETS: () => packLines(gradeCampus({ ...askedOfWays(plans).asked, isAnew: true }).levelled),
+  STREETS: () => packLines(gradeCampus({ ...askedOfWays(laidPlans).asked, isAnew: true }).levelled),
 };

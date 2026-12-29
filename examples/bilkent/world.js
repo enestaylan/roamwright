@@ -31,7 +31,7 @@ import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedPlans } from './bodies.js';
-import { BUILDINGS, plans } from './buildings.js';
+import { BUILDINGS, laidPlans, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
@@ -46,7 +46,7 @@ import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
-const ground = campusGround(plans),
+const ground = campusGround(laidPlans),
   light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, light),
   outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
@@ -152,6 +152,7 @@ function build(world) {
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
+    shut.update(world.camera);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));

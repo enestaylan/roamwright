@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
+import { doorsHere } from '../dorms/life.js';
 
 const NEAR = 1; // metres a door may be from the wall it is told for
 
@@ -29,12 +30,15 @@ const houses = HOUSES.map(house => ({ ...house, outline: readMapLine(house.line)
  * Each with the wall it stands in.
  * @type {{ x: number, z: number, yaw: number, busy: number, hours: [number, number][], house: object }[]} `yaw` is the way one looks who comes out, radians, 0 to the south.
  */
-export const entrances = ENTRANCES.flatMap(({ busy, hours, at }) =>
-  readMapLine(at).map(([x, z]) => {
-    const [{ house, off, ...door }] = houses
-      .map(each => ({ house: each, ...doorInWall(each.outline, [x, z]) }))
-      .sort((a, b) => a.off - b.off);
-    if (off > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
-    return { ...door, busy, hours, house };
-  }),
-);
+export const entrances = [
+  ...ENTRANCES.flatMap(({ busy, hours, at }) =>
+    readMapLine(at).map(([x, z]) => {
+      const [{ house, off, ...door }] = houses
+        .map(each => ({ house: each, ...doorInWall(each.outline, [x, z]) }))
+        .sort((a, b) => a.off - b.off);
+      if (off > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
+      return { ...door, busy, hours, house };
+    }),
+  ),
+  ...doorsHere,
+];

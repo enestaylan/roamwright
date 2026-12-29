@@ -8,8 +8,10 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
+import { DORM_PART, WAYS_HERE, tableStays } from '../dorms/life.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
+import { PLAIN } from '../outskirts.js';
 import { spots, views } from '../place.js';
 import { treePlaces } from '../planting.js';
 import { BOWL } from '../square.js';
@@ -81,18 +83,19 @@ const PARTS = [
     lawns: [{ count: 120, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
     rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
   },
+  DORM_PART,
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
-  walls = HOUSES.map(({ line }) => areaOf(line)),
+  walls = [...HOUSES.map(({ line }) => areaOf(line)), ...PLAIN.filter(({ isMade }) => isMade).map(({ points }) => points)],
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
   lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
-  ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
+  ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING, ...WAYS_HERE].map(({ line, width }) => ({ line: readMapLine(line), width })));
 
 // The pieces of the ways that lie within a part.
 const waysWithin = within =>
@@ -240,6 +243,7 @@ export function campusOutdoors(groundAt, shuttle) {
         ...(isSquare
           ? [...rimStays(), ...bowlStays(), ...ringStays(crowded).map(stay => ({ ...stay, busy: 4 })), ...waitForBus(0, doors.length)]
           : []),
+        ...(name === DORM_PART.name ? tableStays() : []),
       ],
       blocks: [
         ...ROUNDED,

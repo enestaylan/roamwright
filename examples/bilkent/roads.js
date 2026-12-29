@@ -15,14 +15,19 @@ import { BEDS, PARKING, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
-const HEART = [-30, 60],
-  REACH = 330, // metres from the heart within which the roads are drawn in full
+const REACH = 330, // metres from the campus's heart within which the roads are drawn in full
+  HEARTS = [
+    { at: [-30, 60], reach: REACH },
+    { at: [-140, 530], reach: 175 },
+  ], // prettier-ignore // the campus's, and that of the dormitories
   YELLOW = 0xc9a03a;
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
 
-const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1]) < reach,
+// metres from the heart; about the lesser one all is so much nearer together
+const farFrom = ({ at: [hx, hz], reach }, [x, z]) => (Math.hypot(x - hx, z - hz) / reach) * REACH,
+  isNear = (place, reach = REACH) => HEARTS.some(heart => farFrom(heart, place) < reach),
   roads = ROUND_ROADS.filter(({ line }) => line.some(point => isNear(point))),
   streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
   blocks = [...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine);
@@ -155,11 +160,11 @@ export function avenue() {
 }
 
 /**
- * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
+ * How likely a bay is taken: nearly all by the faculties, few at the campus's edge, and a third by the dormitories.
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South.
  * @returns {number} 0 to 1.
  */
-export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+export const takenAt = ({ x, z }) => 0.86 - 0.5 * Math.min(1, farFrom(HEARTS[0], [x, z]) / REACH);
 
 /** @returns {object[]} Areas over those of the roads: a line between two lanes, yellow along the kerbs where nobody may stop, bays, gullies and covers. */
 export function onRoads() {

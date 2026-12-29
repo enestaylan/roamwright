@@ -15,9 +15,10 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { PARKING, ROADS } from './data/map.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
+import { STANDS_FOR } from './dorms/numbers.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([]);
+export const MADE = new Set([...STANDS_FOR]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -32,7 +33,8 @@ const fine = FINE.map(readMapLine),
     ...[1181199103, 1181199104, 814086198, 975620597, 208807789, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
   ]),
   isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
-  read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
+  readAll = rows => rows.map(row => ({ ...row, line: readMapLine(row.line) })),
+  read = rows => readAll(rows.filter(({ way }) => !MADE.has(way))),
   cityRoads = read(CITY_ROADS);
 
 /** The roads that are graded and have kerbs: the campus's own, and those of a place in {@link FINE}. Rows as `ROADS` has them. */
@@ -62,10 +64,10 @@ export const workKerbs = () =>
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
 
-/** The outlines of all plain houses, `[x, z]` points. */
-export const PLAIN = [...read(CAMPUS_HOUSES), ...read(CITY_HOUSES).map(row => ({ ...row, isFar: true }))].map(({ line, ...row }) => ({
+/** The outlines and the names of all houses that the map alone tells of, `[x, z]` points; `isMade` where something else builds the house. */
+export const PLAIN = [...readAll(CAMPUS_HOUSES), ...readAll(CITY_HOUSES).map(row => ({ ...row, isFar: true }))].map(({ line, ...row }) => ({
   ...row,
-  points: line,
+  ...{ points: line, isMade: MADE.has(row.way) },
 }));
 
 const RED = { form: 'hipped', colour: 0xa65b41 },
@@ -89,7 +91,7 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
 export const plainPlans = groundAt =>
-  PLAIN.map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
+  PLAIN.filter(({ isMade }) => !isMade).map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
     const { colours, ...look } = LOOKS[kind],
       [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
     return {

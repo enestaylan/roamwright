@@ -217,7 +217,7 @@ function flightsOf({ line, count, width, rail }) {
   const look = {
     ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
     ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
-    ...(rail && { rail: { at: [0.5], bars: 1 } }),
+    ...(rail && { rail: rail === 'sides' ? { at: [0.03, 0.97], bars: 1, thick: 0.05, colour: 0x1f5a4a } : { at: [0.5], bars: 1 } }), // green, on both sides, as by the dormitories
   };
   if (!count || line.length > 2 || lengthOf(line.map(([x, , z]) => [x, z])) > LONG) return flightsAlong(line, { riser: RISER, ...look });
   const [[x0, y0, z0], [x1, y1, z1]] = line;

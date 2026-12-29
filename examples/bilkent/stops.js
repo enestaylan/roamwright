@@ -66,6 +66,33 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
 export const STOPS = stops;
 const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).join(' ');
 
+/** Those by the dormitories, their shelters alone: the one below 69. Yurt, on the avenue behind the campus, and the pane of glass on dark steel over the steps of 77. */
+const UP_THE_HILL = {
+  shelters: [
+    {
+      x: -186.1,
+      z: 545.0,
+      ax: -0.059,
+      az: -0.998,
+      nx: 0.998,
+      nz: -0.059,
+      form: {
+        long: 6.4,
+        deep: 2.1,
+        high: 2.8,
+        roof: 'glass',
+        back: null,
+        bench: false,
+        poster: false,
+        lit: false,
+        post: false,
+        paint: [0.022, 0.026, 0.028],
+      },
+    },
+    { x: -91.2, z: 424, ax: -0.844, az: -0.536, nx: 0.536, nz: -0.844, form: { ...FORM, long: 4.6 } },
+  ],
+};
+
 /** The paving of the stops, as rows of paths. */
 export const PADS = STOPS.map(({ pad }) => ({ width: PAD.width, line: written(pad) }));
 
@@ -86,10 +113,11 @@ export function waitingAt({ shelters }) {
  * Builds the shelters.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
+ * @param {{ shelters: object[] }[]} [stops] Which; all of them unless given.
  * @returns {object[]} What is solid of them, for `addHouses`.
  */
-export function buildStops(faces, groundAt) {
-  return STOPS.flatMap(({ shelters }) =>
+export function buildStops(faces, groundAt, stops = [...STOPS, UP_THE_HILL]) {
+  return stops.flatMap(({ shelters }) =>
     shelters.map(({ form, ...frame }, i) => {
       const { x, z, ax, az, nx, nz } = frame,
         y = groundAt(x, z),

@@ -16,7 +16,7 @@ import { bakeTreeImpostorRow } from 'roamwright/rendering/batches/tree-impostor-
 import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
 import { attachWorker } from 'roamwright/runtime/workers/worker.js';
 import { closedPlans } from './bodies.js';
-import { BUILDINGS, plans } from './buildings.js';
+import { BUILDINGS, laidPlans } from './buildings.js';
 import * as graduate from './graduate.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
@@ -31,7 +31,7 @@ attachWorker({
       ...vehicleJobs(),
       ...streetTreeJobs({ bake: bakeTreeImpostorRow }),
       ...closedJobs(() => closedPlans(Object.keys(BUILDINGS))),
-      ...landJobs(() => campusGround(plans)),
+      ...landJobs(() => campusGround(laidPlans)),
       ...statueJobs({ founder }),
       ...personJobs({ graduate }),
     },

@@ -14,6 +14,7 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { treesAround } from './country.js';
+import { plantsHere } from './dorms/planting.js';
 import { LOT_TREES } from './roads.js';
 import { BEDS, WOODS } from './data/map.js';
 
@@ -95,6 +96,7 @@ export function treePlaces(isOpen, seed) {
     for (const [x, z] of readMapLine(line)) set(name, x, z, size * (0.9 + 0.2 * pick()));
   for (const { x, z } of LOT_TREES) set(pick() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * pick());
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : pick() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of plantsHere()) if (isOpen(x, z)) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 

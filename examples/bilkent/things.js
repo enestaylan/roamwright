@@ -7,6 +7,8 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { POINTS, WATERS } from './data/map.js';
+import { flowersHere } from './dorms/planting.js';
+import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { LEVELS } from './levels.js';
 import { BOOMS, LOT_LAMPS } from './roads.js';
 import { STATUE } from './square.js';
@@ -71,11 +73,13 @@ const facing = (x, z, to) => {
 const POOL = [-30.5, 38];
 const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, z, POOL) : { ax: 1, az: 0 });
 
-/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
+const SQUARE_BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
   const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
   return { x, z, looks: isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2 };
 });
+
+/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
+export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
@@ -83,6 +87,7 @@ const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, pos
 export const ROUNDED = [
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
+  ...ROUNDED_HERE,
 ];
 
 /**
@@ -111,7 +116,10 @@ export function buildThings(faces, groundAt) {
     buildFitting(faces, { kind: 'globe', globes: 2, colour: 0x8d9091, up: 5.2, x, y, z, pick: pickOf(), ax: 1, az: 0 });
     lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
   }
-  for (const { x, z, looks } of BENCHES)
+  const dorms = buildDormThings(faces, groundAt);
+  lamps.push(...dorms.lamps);
+  solids.push(...dorms.solids);
+  for (const { x, z, looks } of SQUARE_BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   return { lamps, solids };
 }
@@ -149,12 +157,12 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet.
+ * The beds of flowers at the maples' feet and before the dormitories.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
 export const flowersAt = groundAt =>
-  readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 }));
+  [...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })), ...flowersHere(groundAt)]; // prettier-ignore
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */
 export function strewnThere() {

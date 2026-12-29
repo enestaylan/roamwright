@@ -5,6 +5,7 @@
 import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
+import { CATS_HERE, POSTS_HERE } from '../dorms/life.js';
 import { entrances } from './entrances.js';
 import { HOUSES_WITH_PEOPLE } from './indoors.js';
 
@@ -34,7 +35,7 @@ function guards() {
 } // prettier-ignore
 
 /** Those out of doors, for `createPosts`. */
-export const OUTDOOR_POSTS = [...OUTDOORS, guards()];
+export const OUTDOOR_POSTS = [...OUTDOORS, ...POSTS_HERE, guards()];
 
 /** The houses of the campus with people in them and behind their counters, each with its plan: a file has one house, or this is its first. */
 export const HOUSES_READ = HOUSES_WITH_PEOPLE.map(house => ({ ...house, plan: [BUILDINGS[house.name].default].flat()[0] }));
@@ -71,4 +72,5 @@ export const BEASTS = [
   { kind: STREET_DOG, places: [{ x: -53.9, z: 21.4, yaw: 1.35, rest: 'lie' }] },
   { kind: STREET_DOG, places: [{ x: -55.3, z: 24.3, yaw: 2.5, rest: 'side' }] },
   { kind: STREET_DOG, places: [{ x: -38.5, z: 4.1, yaw: 3.3, rest: 'curl' }] },
+  ...CATS_HERE,
 ]; // prettier-ignore

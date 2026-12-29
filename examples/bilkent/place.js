@@ -62,7 +62,7 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
   round = value => Math.round(value * 10) / 10;
 
 /** Houses that only stand around the campus, by their names: read from near by alone, metres. */
-const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Meteksan$)/, far: 130 };
+const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Yurt |Meteksan$)/, far: 130 };
 
 // a house by its letters and its name: as its row says, once; what the file of one that is walked into tells of itself goes before it
 const buildings = [...HOUSES, ...PLAIN]
