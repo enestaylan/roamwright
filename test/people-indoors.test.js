@@ -74,3 +74,30 @@ test('a row that names no room, or nothing anybody does, is told of', () => {
   assert.throws(() => peopleIndoors(building, [{ room: 'cellar', does: 'work' }]), /no room "cellar"/);
   assert.throws(() => peopleIndoors(building, [{ room: 'class', does: 'juggle' }]), /juggle/);
 });
+
+test('two houses on one storey have their own people, and one goes out of a house of one door by that door', () => {
+  const parted = readBuilding({
+      name: 'Row',
+      outline: [[0, 0], [0, 10], [20, 10], [20, 0]], // prettier-ignore
+      storeys: [
+        {
+          height: 3.4,
+          rooms: {
+            cut: 'x',
+            at: [10],
+            parts: [
+              { name: 'clinic', use: 'classroom', doors: [{ at: [5, 10] }] },
+              { name: 'cafe', use: 'classroom', doors: [{ at: [15, 10] }] },
+            ],
+          },
+        },
+      ],
+    }),
+    parts = peopleIndoors(parted, [{ room: 'clinic', does: 'wait' }, { room: 'cafe', does: 'eat', share: 0.3 }], { seed: 1 }); // prettier-ignore
+  assert.equal(parts.length, 2);
+  for (const part of parts) {
+    assert.equal(part.doors.length, 2);
+    assert.ok(createPlacePeople({ ...part, hour: 12 }).told().staying > 0);
+    assert.ok(part.stays.every(({ spots: [{ x }] }) => x < 10 === part.doors[0].x < 10));
+  }
+});
