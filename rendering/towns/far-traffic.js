@@ -29,11 +29,14 @@ vec3 driven(out vec3 ahead, out float shown) {
   return mix(a, b, at - float(i)) + vec3(-ahead.z, 0.0, ahead.x) * iCar.w;
 }
 `,
-  body = /* glsl */ `
+  // its sides look where it drives, or the sun would light the wrong ones
+  facing = /* glsl */ `
   vec3 ahead; float shown;
-  vec3 place = driven(ahead, shown);
+  vec3 place = driven(ahead, shown), aside = normalize(vec3(-ahead.z, 0.0, ahead.x));
+  vec3 objectNormal = normalize(ahead * position.x + vec3(0.0, 0.3 + 0.6 * step(0.9, position.y), 0.0) + aside * position.z);
+`,
+  body = /* glsl */ `
   vec3 size = mix(vec3(4.4, 1.5, 1.8), vec3(10.5, 3.1, 2.5), iPaint.w) * shown;
-  vec3 aside = normalize(vec3(-ahead.z, 0.0, ahead.x));
   // the cabin is shorter than what it stands on
   vec3 own = position * size;
   if (position.y > 0.75) own.x *= mix(0.55, 0.98, iPaint.w);
@@ -131,7 +134,7 @@ export function createFarTraffic({ parent, ways, count, cars, looks, uniforms: {
     Object.assign(shader.uniforms, shared, { uShown });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vPaint;${driving}`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(vec3(position.x, 0.6, position.z));')
+      .replace('#include <beginnormal_vertex>', facing)
       .replace('#include <begin_vertex>', body);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPaint; uniform float uShown;')

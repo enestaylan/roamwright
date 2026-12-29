@@ -11,3 +11,4 @@ export { createTreading } from './treading.js';
 export { createRegrowth } from './regrowth.js';
 export { createFallingTrees } from './falling-trees.js';
 export { createFarCrowns } from './far-crowns.js';
+export { createFarTrees } from './far-trees.js';

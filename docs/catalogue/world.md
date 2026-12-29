@@ -277,7 +277,7 @@ await createWorld({
 
 ## A real country round a world, out to the horizon
 
-`createFarCountry` of `rendering/towns/far-country.js`. The country round a place, seen and never walked: its hills, fields, woods, quarters, traffic and lamps out to the horizon and the mountains behind it, as the workers build them from what is told of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`, `createFarCrowns` and `createLightPoints`, any of which a world may use alone.
+`createFarCountry` of `rendering/towns/far-country.js`. The country round a place, seen and never walked: its hills, fields, woods, quarters, traffic and lamps out to the horizon and the mountains behind it, as the workers build them from what is told of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`, `createFarCrowns`, `createFarTrees` and `createLightPoints`, any of which a world may use alone.
 
 ```js
 import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
