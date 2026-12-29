@@ -1,7 +1,12 @@
 /**
  * Where one who travels to a marker stands: near enough, with the marker in the picture and nothing before it.
  *
+ * ```js
+ * const { depth, ndcX, ndcY } = projectCameraNdc({ x: 0, y: 1.7, z: 0 }, 0, 0, { x: 0, y: 2, z: -20 });
+ * ```
+ *
  * @level matter
+ * @need a visitor who arrives in sight of the thing he came for
  * @module
  */
 

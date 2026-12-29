@@ -3,7 +3,12 @@
  * their side, laid into a builder as still geometry, their coats dimmed to the ice's colour as deep as they lie. Touches no page, so a
  * worker can do it.
  *
+ * ```js
+ * buildFrozenBeast(into, mulberry32(11), { x: 0, y: 2, z: 0, colour: [0.1, 0.14, 0.18], look: { kind: 'deer', detail: 0 } });
+ * ```
+ *
  * @level place
+ * @need animals frozen into the ice of a glacier or a crevasse
  * @module
  */
 

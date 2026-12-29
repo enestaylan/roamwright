@@ -2,7 +2,13 @@
  * A saurian as something to put in a scene: its far and near skins on one skeleton, and the state it is moved from.
  * The skins are geometry/animals/saurian-body.js's, the movement motion/animals/saurian-pose.js's.
  *
+ * ```js
+ * const beast = createSaurianFigure({ build: THEROPOD, manner: Object.values(SAURIAN_MANNERS)[0], prepared: atOnce(saurianSkins(THEROPOD, {})), material });
+ * scene.add(beast.group);
+ * ```
+ *
  * @level whole
+ * @need a dinosaur or a dragon on bones that walks and bites
  * @module
  */
 import * as THREE from 'three';

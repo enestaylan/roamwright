@@ -2,7 +2,12 @@
  * Worker-safe instance placement planner: samples `(x, z)` points over a ground sampler and fills compact column-major
  * 4×4 transform buffers per variant bucket with zero Three.js dependency or per-instance object allocation.
  *
+ * ```js
+ * const { squares, total } = planTreeGrove({ ground: groundAt, random: mulberry32(7), rx: 40, rz: 30, count: 60 });
+ * ```
+ *
  * @level matter
+ * @need a wood, or stones and bushes strewn over the ground, planned on a worker
  * @module
  */
 

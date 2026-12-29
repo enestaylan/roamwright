@@ -1,6 +1,13 @@
 /**
  * Runs the named steps of a long job in turn, the loading bar saying which one runs.
+ *
+ * ```js
+ * const steps = [['Raising the hills', () => {}], ['Building the town', () => {}]];
+ * await runLoadingSteps(steps, { progress: (step, words) => {}, drawn: async () => {} });
+ * ```
+ *
  * @level page
+ * @need a loading bar that says what is being made now
  * @module
  */
 

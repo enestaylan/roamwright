@@ -1,7 +1,14 @@
 /**
  * Ground that has dried and cracked into plates, as a part of a shader.
  *
+ * ```js
+ * material.onBeforeCompile = shader => {
+ *   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + crustGLSL); // `crustCracks`
+ * };
+ * ```
+ *
  * @level matter
+ * @need a dried lake or mud that has cracked into plates
  * @module
  */
 

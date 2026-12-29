@@ -1,7 +1,14 @@
 /**
  * Shows and hides single copies of an instanced mesh, so that the hidden ones cost nothing.
  *
+ * ```js
+ * const crates = new THREE.InstancedMesh(geometry, material, 40);
+ * const show = createInstanceVisibility(crates);
+ * show(12, false);
+ * ```
+ *
  * @level matter
+ * @need to hide one tree, crate or person of a thousand that are drawn together
  * @module
  */
 

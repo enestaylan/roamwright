@@ -3,7 +3,17 @@
  * bones, the next nearest from the middle skin's baked poses, and the rest of the herd from the far skin's, gathered light on a
  * grid (rendering/animals/animal-run-cast.js casts them). Each moving beast goes between the poses of its level's table in every frame (motion/herds/pace-step.js).
  *
+ * ```js
+ * const run = planHerdRun({ seed: 7, centre: [0, 0], count: 30, ring: { inner: 40, depth: 20 }, from: [{ bearing: 0, pull: 1 }], start: 200, haltAt: 30, pace: [10, 13] });
+ * const cast = atOnce(runWork({ coat: 'shared', paces: [[11, 2]], levels: [{ skin: 1, from: 0 }] }));
+ * const horse = { look: bindRunLook(cast), size: 1, spread: 0.1, figure: null };
+ * const herd = createHerdRunRenderer({ run, looks: [horse, horse, horse], material, ground: groundAt }); // mares, stallions, foals
+ * scene.add(herd.group);
+ * herd.update(12, dt, eye); // the run's second
+ * ```
+ *
  * @level place
+ * @need a stampede: thousands of horses that gallop past the visitor
  * @module
  */
 

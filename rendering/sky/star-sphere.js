@@ -3,7 +3,14 @@
  * swirls of nebula, and optional suns and worlds drawn as discs in the same pass (no mesh per body): the night of an alien world,
  * a void between worlds, the sky seen through a hole in a warren.
  *
+ * ```js
+ * const sky = createStarSphere();
+ * scene.add(sky.mesh);
+ * sky.update(seconds);
+ * ```
+ *
  * @level part
+ * @need a strange sky of stars, suns and clouds of light
  * @module
  */
 

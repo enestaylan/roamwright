@@ -3,7 +3,13 @@
  * one anchor record and offers its members each frame so the nearest visible standing
  * member carries the group's single nameplate.
  *
+ * ```js
+ * const plates = createNameplateGroups({ labelRange: createLabelRange(5, 60), getCamera: () => camera, getFrame: () => frame });
+ * const watch = plates.attachGroup({}, { name: 'Harbour Watch', sub: 'Third Company', color: '#88d0ff' });
+ * ```
+ *
  * @level world
+ * @need one name over a troop, a crowd or a flock, held by its nearest member
  * @module
  */
 

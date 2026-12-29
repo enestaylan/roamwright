@@ -5,7 +5,13 @@
  * >>> wrap as GLSL's uint does) and compare whole numbers, so a far house shows exactly the windows its detailed version builds, at
  * every distance and quality. Worker-safe: no Three.js and no page.
  *
+ * ```js
+ * const key = dressKey(41);
+ * const roll = dressRoll(key, 0, 1, 2, DRESS_SALT.skip); // the front's first floor, its third window: 0 to 255
+ * ```
+ *
  * @level part
+ * @need windows of a house that are not all alike: some shuttered, some lit, some boarded up
  * @module
  */
 

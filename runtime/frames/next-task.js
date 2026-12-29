@@ -1,7 +1,13 @@
 /**
  * Runs small pieces of work one after another as soon as the page has a turn, without the four milliseconds a nested timer waits.
  *
+ * ```js
+ * const next = createNextTask();
+ * next(() => {}); // runs as the next task
+ * ```
+ *
  * @level matter
+ * @need long work cut into small pieces that run at once and still let the page breathe
  * @module
  */
 

@@ -1,7 +1,13 @@
 /**
  * Outlines to cut panels by, as distances: metres from a place to the outline, below 0 inside. Worker-safe.
  *
+ * ```js
+ * const pane = roundedOutline([[-0.4, 0], [0.4, 0], [0.3, 0.5], [-0.3, 0.5]], 0.06);
+ * const inside = pane(0, 0.2) < 0; // metres to its edge, below 0 within
+ * ```
+ *
  * @level matter
+ * @need the outline of a window, a hatch or a badge to cut into a panel
  * @module
  */
 

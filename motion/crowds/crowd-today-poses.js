@@ -2,7 +2,12 @@
  * What people of today do that others did not, as poses of the crowd's rig (`crowd-pose.js`): look at a telephone, take a picture with it, wave to who goes by, and ride a
  * bicycle.
  *
+ * ```js
+ * const { length } = SNAP_MANNERS; // so many ways of taking a picture
+ * ```
+ *
  * @level part
+ * @need people with a phone in the hand, taking pictures, waving or on a bicycle
  * @module
  */
 

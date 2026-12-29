@@ -2,7 +2,13 @@
  * Insects that go on foot, one body long: a dung beetle under its grooved wing cases and an ant with its elbowed feelers. Three legs
  * step while the other three stand. Proportions are estimated from photographs.
  *
+ * ```js
+ * const beetle = geometryOf(beetleBody()); // one long, its head to +z
+ * const ant = geometryOf(antBody({ far: true }));
+ * ```
+ *
  * @level part
+ * @need a beetle or an ant on the ground, seen close to
  * @module
  */
 

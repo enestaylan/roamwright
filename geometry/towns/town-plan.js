@@ -4,7 +4,19 @@
  * wandering district lanes and cross-alleys that never run parallel inside a main street's frontage; a port's cleft
  * harbour (cleft-plan.js) is kept clear along its rims. Worker-safe.
  *
+ * ```js
+ * const plan = layTown({
+ *   ...{ half: 70, depth: 120, inland: true },
+ *   town: {
+ *     ...{ margin: 6, kept: [], squares: [{ id: 'market', u: -20, v: 60, w: 20, d: 18 }], streets: [{ id: 'high', w: 8, pts: [[0, 6], [0, 114]] }] },
+ *     districts: [{ id: 'home', u0: -64, u1: 64, v0: 6, v1: 114, lanes: 8, alleys: 6, lane: 4 }],
+ *   },
+ * }, mulberry32(4));
+ * const isStreet = plan.at(0, 40) === STREET;
+ * ```
+ *
  * @level part
+ * @need a town's streets, lanes and squares laid out inside its walls
  * @module
  */
 

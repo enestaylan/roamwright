@@ -2,7 +2,14 @@
  * Evens the triangles of a mesh lying on a smooth surface, so that light runs over it without a facet or a streak: the edge two triangles
  * share is turned where the other way across them makes better shaped ones, and each point is drawn along the surface to the middle of those round it.
  *
+ * ```js
+ * const points = new Float64Array([0, 0, 0, 4, 0, 0, 4, 0, 1, 0, 0, 1]),
+ *   triangles = new Uint32Array([0, 1, 2, 0, 2, 3]);
+ * turnEdges(points, triangles);
+ * ```
+ *
  * @level matter
+ * @need the streaks out of the light on a smooth body whose triangles are long and thin
  * @module
  */
 import { dot } from '../../math/numbers/vectors.js';

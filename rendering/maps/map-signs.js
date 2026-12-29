@@ -2,7 +2,14 @@
  * High-contrast map overlay signs drawn last over every map sheet: the picked-place pulsing pin
  * and the visitor's breathing position beacon with directional sight cone.
  *
+ * ```js
+ * const pen = canvas.getContext('2d');
+ * paintMapPick(pen, 200, 120, 1, 'The mill');
+ * paintMapVisitor(pen, 160, 140, 1, 0.6);
+ * ```
+ *
  * @level page
+ * @need a pin on the map where I tapped, and an arrow where I stand
  * @module
  */
 import { TAU } from '../../math/numbers/scalar.js';

@@ -29,6 +29,14 @@ works.update(seconds, { hour: 9 }); // each frame
 
 **Costs:** a draw for each part that moves and one for what stands still, however many machines of one make; more where a kit has several materials **Shown by:** [small-world-town.js](../../examples/small-world-town.js).
 
-## Public, without an example yet
+## What I may tell of a mill, a crane or a pump in its row
 
-- `rendering/machines/machine-fields.js`: What the row of a machine holds, wherever one is told: to `createMachines` (machines.js) and to `createWorld`.
+`MACHINE_FIELDS` of `rendering/machines/machine-fields.js` ([Groups and places](place.md)). What the row of a machine holds, wherever one is told: to `createMachines` (machines.js) and to `createWorld`.
+
+```js
+import { MACHINE_FIELDS } from 'roamwright/rendering/machines/machine-fields.js';
+
+const fields = Object.keys(MACHINE_FIELDS);
+```
+
+**In `MACHINE_FIELDS`:** `kind`, `x`, `z`, `y?`, `yaw?`, `seed?`, `name?`, `options?`, `works?`, `state?`.

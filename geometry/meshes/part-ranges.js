@@ -1,7 +1,14 @@
 /**
  * Joins the arrays of several shapes into one, or puts one between two others.
  *
+ * ```js
+ * const wall = { position: new Float32Array(27), normal: new Float32Array(27) }, // three triangles
+ *   roof = { position: new Float32Array(18), normal: new Float32Array(18) };
+ * const { position } = joinParts([[wall, 0, 9], [roof, 0, 6]]); // from which corner to which
+ * ```
+ *
  * @level matter
+ * @need several built shapes drawn as one
  * @module
  */
 

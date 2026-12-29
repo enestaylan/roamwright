@@ -1,7 +1,15 @@
 /**
  * Drops thrown up by a breaking wave, an oar or a leap, each on its own arc.
  *
+ * ```js
+ * const drops = createThrownWater({ count: 40 });
+ * scene.add(drops.mesh);
+ * drops.throwUp({ x: 1, y: 0, z: 3, count: 12, up: 2, out: 0.5, time: seconds });
+ * drops.update(seconds + 0.1); // each frame
+ * ```
+ *
  * @level part
+ * @need splashes: drops that an oar, a wave or a leap throws up
  * @module
  */
 

@@ -11,7 +11,13 @@
  * hangs from; five along the crest that hang its mane, one its forelock, and a fourth to its tail. A canine's skeleton, that of the clawed beasts
  * on it, and those of the horses and the cattle have four more on their heads: the eyeballs and the upper lids.
  *
+ * ```js
+ * const dog = buildCanineAtOnce({ breed: 'wolf', h: 0.7 }, material);
+ * stepRig(dog.rig, { x: 0, y: 0, z: 0.05, yaw: 0, s: 1, ground: groundAt }, dt); // each frame, where it is now
+ * ```
+ *
  * @level part
+ * @need a four-legged beast that walks, trots and gallops as its speed asks
  * @module
  */
 

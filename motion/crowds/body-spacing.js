@@ -7,7 +7,13 @@
  * feet is still eased away from it.
  * Lengths are metres; a person's radius scales with the figure.
  *
+ * ```js
+ * const spacing = createBodySpacing();
+ * spacing.space([{ x: 0, z: 0, active: true }, { x: 0.2, z: 0, active: true }], dt); // each frame
+ * ```
+ *
  * @level place
+ * @need people in a scene who do not walk through one another
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

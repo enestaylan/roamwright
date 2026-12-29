@@ -2,7 +2,13 @@
  * Sums with points, ways and colours held as plain `[x, y, z]` arrays, for building shapes. Each gives a new array, but for
  * those named `…Into` and `…InPlace`, which write into one they are given: work done in every frame takes only these.
  *
+ * ```js
+ * const up = unit(cross([0, 0, 2], [1, 0, 0]));
+ * const top = moved([0, 1, 0], up, 2.5);
+ * ```
+ *
  * @level matter
+ * @need to add, turn and cross points held as [x, y, z] without Three.js
  * @module
  */
 

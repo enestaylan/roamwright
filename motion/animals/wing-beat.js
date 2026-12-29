@@ -2,7 +2,15 @@
  * A wing of skin moved as one thing: how far it is shut, and how far it has swung about the line of the body. Whoever flies says those two; here they
  * become the turns of its bones.
  *
+ * ```js
+ * const names = ['armL', 'foreL', 'handL', 'gripL'];
+ * const bones = Object.fromEntries(names.map(name => [name, new THREE.Bone()]));
+ * const folds = Object.fromEntries(names.map(name => [name, { open: [0, 0, 0, 1], closed: [0, 0.7, 0, 0.7] }]));
+ * setWing(bindWing(bones, folds, 'L'), -1, { shut: 0.3, lift: 0.5 });
+ * ```
+ *
  * @level part
+ * @need a bat's or a dragon's wing that folds and beats
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';
