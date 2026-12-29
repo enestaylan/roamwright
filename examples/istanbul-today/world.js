@@ -4,7 +4,8 @@
  * @module
  */
 import { Vector2, Vector3 } from 'three';
-import { BARE_PAGE, createWorld } from 'roamwright';
+import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
+import { createWorld } from 'roamwright/rendering/world/world.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { orderCityHouses, orderPlainHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
 import { buildGarland, garlandGlows } from 'roamwright/geometry/towns/street-garlands.js';
