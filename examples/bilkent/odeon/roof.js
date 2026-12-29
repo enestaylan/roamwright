@@ -7,7 +7,7 @@ import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
 import { ribbedRoof } from 'roamwright/geometry/cloth/ribbed-roof.js';
 import { layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
-import { ARCH, RIBS, STONE, Y, archAt } from './figures.js';
+import { ARCH, RIBS, STONE, LEVELS, archAt } from './figures.js';
 
 const STEEL = { surface: 'metal', colour: 0xa9b0b4, wear: 0.35 },
   RIB_FOOT = 18.6, // metres: where a rib leaves the cone of tubes that bears it
@@ -30,7 +30,11 @@ function ribLine({ foot: [fx, fz], meets }, parts = 20) {
   });
 }
 
-/** The steel. */
+/**
+ * The arch, its ribs with the cones of tubes they stand on, and the square of girders.
+ *
+ * @param {ReturnType<import('./mason.js').createMason>} mason What they are built into.
+ */
 export function buildSteel(mason) {
   const { faces, use, box } = mason,
     { half, deep, wide } = ARCH,
@@ -166,8 +170,13 @@ export function glassNet() {
   return { position: new Float32Array(position), uv: new Float32Array(uv), index: new Uint32Array(index), edge };
 }
 
-/** The cables along the net's edge and the stays that tie its nodes to the front's walls. */
-export function buildStays({ faces, use }) {
+/**
+ * The cables along the net's edge and the stays that tie its nodes to the front's walls.
+ *
+ * @param {ReturnType<import('./mason.js').createMason>} mason What they are built into.
+ */
+export function buildStays(mason) {
+  const { faces, use } = mason;
   const { edge } = glassNet();
   use({ surface: 'metal', colour: 0x4a4e50, wear: 0.4 });
   layTube(faces, edge, 0.045, { sides: 6 });
@@ -175,6 +184,6 @@ export function buildStays({ faces, use }) {
     const [x, y] = edge.reduce((best, point) => (Math.abs(point[2] - z) < Math.abs(best[2] - z) ? point : best)),
       node = [x, y - 0.35, z];
     faces.turned([x, y - 0.5, z], [[0.02, 0], [0.16, 0.12], [0.16, 0.3], [0.02, 0.42]], { sides: 10 }); // prettier-ignore
-    for (const to of [[10, Y.stage + 12, z * 1.02], [12.5, 12.5, z + 1.6], [12.5, 12.5, z - 1.6]]) layTube(faces, [node, to], 0.03, { sides: 5 }); // prettier-ignore
+    for (const to of [[10, LEVELS.stage + 12, z * 1.02], [12.5, 12.5, z + 1.6], [12.5, 12.5, z - 1.6]]) layTube(faces, [node, to], 0.03, { sides: 5 }); // prettier-ignore
   }
 }

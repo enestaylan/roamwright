@@ -58,23 +58,23 @@ const BOARD = 0.13, // metres the wood of a town's faces has to a board
  * @returns {{ rings: { x: number, y: number, z: number, radius: number }[], lamps: number[][] }} The edge of each ring from the rim's foot in, and `[x, y, z]` of each lamp.
  */
 export function acousticCanopy(faces, options = {}) {
-  const o = { ...ACOUSTIC_CANOPY, ...options },
-    [cx, top, cz] = o.at,
-    foot = top - o.band,
-    first = o.radius - o.lean,
-    edges = Array.from({ length: o.rings + 1 }, (_, i) => {
-      const share = i / o.rings;
-      return { x: cx + o.back * share, z: cz, y: foot - o.drop * share ** 0.9, radius: first * (1 - (1 - o.inner) * share) };
+  const told = { ...ACOUSTIC_CANOPY, ...options },
+    [cx, top, cz] = told.at,
+    foot = top - told.band,
+    first = told.radius - told.lean,
+    edges = Array.from({ length: told.rings + 1 }, (_, i) => {
+      const share = i / told.rings;
+      return { x: cx + told.back * share, z: cz, y: foot - told.drop * share ** 0.9, radius: first * (1 - (1 - told.inner) * share) };
     }),
-    leant = ([x, y, z]) => [x, y - (x - cx) * o.tilt, z],
+    leant = ([x, y, z]) => [x, y - (x - cx) * told.tilt, z],
     on = ({ x, y, z, radius }, turn, up = 0) => leant([x + Math.cos(turn) * radius, y + up, z + Math.sin(turn) * radius]),
     lamps = [];
   faces.place(wallFrame([0, 0], [1, 0], 0).frame);
   // a ring's sheet between two edges, seen from under it or from without; `u` counts boards
   function sheet(low, high, looks, { upLow = 0, upHigh = 0, run = [0, 1] } = {}) {
-    for (let i = 0; i < o.sides; i++) {
-      const [a, b] = [i, i + 1].map(k => (k / o.sides) * Math.PI * 2),
-        u = angle => ((angle * o.radius) / o.board) * BOARD;
+    for (let i = 0; i < told.sides; i++) {
+      const [a, b] = [i, i + 1].map(k => (k / told.sides) * Math.PI * 2),
+        u = angle => ((angle * told.radius) / told.board) * BOARD;
       faces.face(
         [on(low, b, upLow), on(low, a, upLow), on(high, b, upHigh), on(high, a, upHigh)],
         [[u(b), run[0]], [u(a), run[0]], [u(b), run[1]], [u(a), run[1]]], // prettier-ignore
@@ -83,34 +83,34 @@ export function acousticCanopy(faces, options = {}) {
     }
   }
   const outward = tilt => angle => [Math.cos(angle), tilt, Math.sin(angle)];
-  faces.use(SURFACE.wood, C(o.rim), 0.3, 21);
-  sheet(edges[0], { x: cx, y: top, z: cz, radius: o.radius }, outward(-o.lean / o.band), { run: [0, o.band] });
-  faces.use(SURFACE.metal, C(o.top), 0.5, 3);
-  sheet({ x: cx, y: top, z: cz, radius: o.radius }, { x: cx, y: top + 0.12, z: cz, radius: 0.01 }, () => [0, 1, 0]);
-  for (let i = 0; i < o.rings; i++) {
+  faces.use(SURFACE.wood, C(told.rim), 0.3, 21);
+  sheet(edges[0], { x: cx, y: top, z: cz, radius: told.radius }, outward(-told.lean / told.band), { run: [0, told.band] });
+  faces.use(SURFACE.metal, C(told.top), 0.5, 3);
+  sheet({ x: cx, y: top, z: cz, radius: told.radius }, { x: cx, y: top + 0.12, z: cz, radius: 0.01 }, () => [0, 1, 0]);
+  for (let i = 0; i < told.rings; i++) {
     const [outer, inner] = [edges[i], edges[i + 1]],
       slope = (outer.y - inner.y) / Math.max(0.1, outer.radius - inner.radius);
     // the boards; the way they look goes down, and in towards the middle where they rise outward
-    faces.use(SURFACE.wood, C(o.wood), 0.22, 30 + i * 9);
-    const raised = { ...inner, y: inner.y + o.step };
+    faces.use(SURFACE.wood, C(told.wood), 0.22, 30 + i * 9);
+    const raised = { ...inner, y: inner.y + told.step };
     sheet(raised, outer, angle => [Math.cos(angle) * slope * 0.5, -1, Math.sin(angle) * slope * 0.5], {
       run: [0, outer.radius - inner.radius],
     });
-    faces.use(SURFACE.wood, C(o.seams).map((value, k) => (value + C(o.wood)[k]) / 2), 0.3, 40); // prettier-ignore
-    sheet(inner, raised, outward(0), { run: [0, o.step] });
+    faces.use(SURFACE.wood, C(told.seams).map((value, k) => (value + C(told.wood)[k]) / 2), 0.3, 40); // prettier-ignore
+    sheet(inner, raised, outward(0), { run: [0, told.step] });
     // what is let into the ring and what stands on it
     const middle = { x: (outer.x + inner.x) / 2, z: cz, radius: (outer.radius + inner.radius) / 2 },
-      count = Math.max(6, Math.round(middle.radius * Math.PI * 2 * o.lamps)),
+      count = Math.max(6, Math.round(middle.radius * Math.PI * 2 * told.lamps)),
       heightAt = share => outer.y + (raised.y - outer.y) * share;
     for (let k = 0; k < count; k++) {
       const angle = ((k + (i % 2) / 2) / count) * Math.PI * 2;
       lamp(on({ ...middle, y: heightAt(0.5) }, angle));
-      if (k % 2 && i < o.rings) batten(outer, raised, ((k + 0.5 + (i % 2) / 2) / count) * Math.PI * 2);
+      if (k % 2 && i < told.rings) batten(outer, raised, ((k + 0.5 + (i % 2) / 2) / count) * Math.PI * 2);
     }
   }
   // the ceiling within the last ring
   const last = edges.at(-1);
-  faces.use(SURFACE.wood, C(o.wood), 0.2, 77);
+  faces.use(SURFACE.wood, C(told.wood), 0.2, 77);
   disc(last, last.y, last.radius);
   for (let row = -2; row <= 2; row++)
     for (let k = -2; k <= 2; k++) {
@@ -126,17 +126,17 @@ export function acousticCanopy(faces, options = {}) {
       const [a, b] = [i, i + 1].map(k => (k / parts) * Math.PI * 2),
         [p, q] = [a, b].map(angle => leant([x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius])),
         middle = leant([x, y, z]),
-        scale = BOARD / o.board;
+        scale = BOARD / told.board;
       faces.face([middle, p, middle, q], [middle, p, middle, q].map(([, , pz], n) => [pz * scale, [x, p[0], x, q[0]][n]]), Array(4).fill([0, -1, 0])); // prettier-ignore
     }
   }
   // a lamp's place is on the boards already: what is told of it is not leant again
   function lamp([x, given, z]) {
-    const y = given + (x - cx) * o.tilt;
+    const y = given + (x - cx) * told.tilt;
     lamps.push([x, given, z]);
     faces.use(SURFACE.metal, C(0x1b1a19), 0.2, 5);
     ringDown(x, y - 0.035, z, 0.23, 0.14);
-    faces.use(SURFACE.lamp, C(o.glow), 0.1, 5);
+    faces.use(SURFACE.lamp, C(told.glow), 0.1, 5);
     disc({ x, z }, y - 0.03, 0.15, 12);
   }
   // a dark collar that stands a little out of the boards
@@ -152,7 +152,7 @@ export function acousticCanopy(faces, options = {}) {
   function batten(outer, inner, angle) {
     const [a, b] = [on(outer, angle), on(inner, angle)],
       at = share => a.map((value, axis) => value + (b[axis] - value) * share - (axis === 1 ? 0.07 : 0));
-    faces.use(SURFACE.wood, C(o.seams), 0.25, 12);
-    faces.bar(at(0.5 - o.battens), at(0.5 + o.battens), 0.045);
+    faces.use(SURFACE.wood, C(told.seams), 0.25, 12);
+    faces.bar(at(0.5 - told.battens), at(0.5 + told.battens), 0.045);
   }
 }

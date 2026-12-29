@@ -9,7 +9,12 @@ import { buildBooths, buildFoyer, buildStage, buildTowers, buildWings } from './
 import { createMason } from './mason.js';
 import { buildCloth, buildStays, buildSteel, glassNet } from './roof.js';
 
-/** All of it that is stone, steel and wood, its panes, what bears and bars a walker, its water and where each chair stands. */
+/**
+ * All of it that is stone, steel and wood.
+ *
+ * @returns {{ faces: object, panes: object, basins: object[], solids: object[], seats: Float32Array }} Its faces and panes in its own frame; its water, and what bears and bars a walker, in
+ *   the campus's; `x, y, z, yaw` of each chair.
+ */
 export function odeonBody() {
   const mason = createMason(),
     theatre = rows();
@@ -32,14 +37,14 @@ export function odeonBody() {
   };
 }
 
-/** What stirs and what shines: the skin, the cloths under it and the net of glass. */
+/** What stirs and what shines. @returns {{ skin: object, sheets: object, net: object }} The stretched skin, the cloths under it and the net of glass, as arrays. */
 export function odeonRoof() {
   const { skin, sheets } = buildCloth();
   return { skin: skin.parts(), sheets: sheets.parts(), net: glassNet() };
 }
 
-/** The chair, whole and for the rows across the round. */
+/** @returns {{ near: object, far: object }} The chair, whole and for the rows across the round. */
 export const odeonChair = () => ({ near: netChair({ wide: 0.55 }), far: netChair({ wide: 0.55, detail: 0 }) });
 
-/** The jobs of the campus's workers for it. */
+/** @returns {Record<string, () => object>} The jobs of the campus's workers for it, by name. */
 export const odeonJobs = () => ({ 'odeon body': () => odeonBody(), 'odeon roof': () => odeonRoof(), 'odeon chair': () => odeonChair() });

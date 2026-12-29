@@ -197,13 +197,13 @@ export function roundTheatre(options = {}) {
     outer = gallery ? radius + gallery.deep : radius,
     piers = [],
     blocks = [];
-  function ringBlocks(r0, r1, y0, y1, { parts = stretches(-1, false), isFloor = false, worn = WORN } = {}) {
+  function ringBlocks(inner, rim, y0, y1, { parts = stretches(-1, false), isFloor = false, worn = WORN } = {}) {
     for (const [a, b] of parts) {
-      const many = Math.max(1, Math.ceil(((b(r1) - a(r1)) * r1) / LONGEST));
+      const many = Math.max(1, Math.ceil(((b(rim) - a(rim)) * rim) / LONGEST));
       for (let i = 0; i < many; i++) {
         const at = (r, k) => placeAt(a(r) + ((b(r) - a(r)) * k) / many, r);
         blocks.push({
-          points: turnedRight([at(r0, i), at(r0, i + 1), at(r1, i + 1), at(r1, i)]),
+          points: turnedRight([at(inner, i), at(inner, i + 1), at(rim, i + 1), at(rim, i)]),
           y0,
           y1,
           worn,
@@ -212,7 +212,7 @@ export function roundTheatre(options = {}) {
         });
       }
     }
-    ringSolids(r0, r1, y0, y1, parts, isFloor);
+    ringSolids(inner, rim, y0, y1, parts, isFloor);
   }
   if (gallery) {
     const { high, every, pair, pier, thick, out, sill, back, foot, deep } = gallery,

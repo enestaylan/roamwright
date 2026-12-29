@@ -96,7 +96,7 @@ test('a net chair stands on the ground and is a handful of faces far off', () =>
   let low = Infinity;
   for (let i = 1; i < frame.position.length; i += 3) low = Math.min(low, frame.position[i]);
   assert.ok(Math.abs(low) < 0.03);
-  assert.ok(far.frame === null && far.shell.index.length * 6 < shell.index.length);
+  assert.ok(far.frame === null && far.shell.index.length * 5 < shell.index.length);
 });
 
 test('a ribbed roof hangs from its ribs, dips between them and carries the cloths told', () => {

@@ -43,20 +43,20 @@ const FLOOR = 0.25; // metres of water in the bowl
  *   `createBasinWater` takes them, and what bars the way.
  */
 export function bowlFountain(faces, options = {}) {
-  const o = { ...BOWL_FOUNTAIN, ...options },
+  const told = { ...BOWL_FOUNTAIN, ...options },
     rim = { ...BOWL_FOUNTAIN.rim, ...options.rim },
     drum = { ...BOWL_FOUNTAIN.drum, ...options.drum },
     jet = { ...BOWL_FOUNTAIN.jet, ...options.jet },
-    [x, y, z] = o.at,
-    within = o.radius - rim.wide,
-    [foot, top] = [o.radius * drum.foot, o.radius * drum.top],
-    more = { sides: o.sides },
+    [x, y, z] = told.at,
+    within = told.radius - rim.wide,
+    [foot, top] = [told.radius * drum.foot, told.radius * drum.top],
+    more = { sides: told.sides },
     use = (colour, wear) => faces.use(SURFACE.granite, C(colour), wear, 17);
   faces.place(wallFrame([0, 0], [1, 0], 0).frame);
   use(rim.colour, 0.35);
-  faces.turned([x, y, z], [[o.radius + 0.02, -0.5], [o.radius + 0.02, rim.high - 0.05]], more); // prettier-ignore
+  faces.turned([x, y, z], [[told.radius + 0.02, -0.5], [told.radius + 0.02, rim.high - 0.05]], more); // prettier-ignore
   use(rim.cap, 0.45);
-  faces.turned([x, y, z], [[o.radius + 0.02, rim.high - 0.05], [o.radius, rim.high - 0.012], [o.radius - 0.03, rim.high], [within + 0.03, rim.high], [within, rim.high - 0.02], [within, 0]], more); // prettier-ignore
+  faces.turned([x, y, z], [[told.radius + 0.02, rim.high - 0.05], [told.radius, rim.high - 0.012], [told.radius - 0.03, rim.high], [within + 0.03, rim.high], [within, rim.high - 0.02], [within, 0]], more); // prettier-ignore
   // the floor of the ring, seen through the water
   faces.use(SURFACE.tile, C(0x6f8d92), 0.4, 12);
   faces.turned([x, y, z], [[within + 0.02, 0.02], [foot - 0.1, 0.02]], more); // prettier-ignore
@@ -68,19 +68,19 @@ export function bowlFountain(faces, options = {}) {
   faces.use(SURFACE.tile, C(0x7d9a94), 0.45, 9);
   faces.turned([x, y, z], [[top - drum.lip, drum.high - FLOOR], [0.01, drum.high - FLOOR]], more); // prettier-ignore
   faces.use(SURFACE.metal, C(0x25272a), 0.4, 6);
-  for (let i = 0; i < o.spouts; i++) {
-    const turn = (i / o.spouts) * Math.PI * 2,
+  for (let i = 0; i < told.spouts; i++) {
+    const turn = (i / told.spouts) * Math.PI * 2,
       out = top + 0.05 + (foot - top) * 0.16;
     faces.turned([x + Math.sin(turn) * out, y + drum.high * 0.78, z + Math.cos(turn) * out], [[0.055, 0], [0.075, 0.05], [0.055, 0.1], [0.01, 0.115]], { sides: 7 }); // prettier-ignore
   }
   const pool = (points, level, depth, jets) => ({ area: null, water: { points, y: level, depth, centre: [x, z] }, jets });
   return {
     basins: [
-      pool(roundOutline(x, z, within + 0.02), y + o.water, o.water, []),
+      pool(roundOutline(x, z, within + 0.02), y + told.water, told.water, []),
       pool(roundOutline(x, z, top - drum.lip + 0.02), y + drum.high - 0.012, FLOOR, [{ x, y: y + drum.high, z, ...jet }]),
     ],
     solids: [
-      ...ring(x, z, within, o.radius, 24).map(points => ({ points, y0: y - 0.5, y1: y + rim.high, floor: true })),
+      ...ring(x, z, within, told.radius, 24).map(points => ({ points, y0: y - 0.5, y1: y + rim.high, floor: true })),
       { points: disc(x, z, foot), y0: y - 0.5, y1: y + drum.high, floor: true },
       { points: disc(x, z, within), y0: y - 0.5, y1: y + 0.02, floor: true },
     ],

@@ -13,8 +13,10 @@ const FLUTES = 18,
   DRUM = 1.2, // metres of a column's drums, a dark joint between two
   RING = 0.035;
 
-export const turned = points => (polygonArea(points) < 0 ? [...points].reverse() : points),
-  rect = (x0, z0, x1, z1) => turned([[x0, z0], [x0, z1], [x1, z1], [x1, z0]]); // prettier-ignore
+/** An outline counter-clockwise from above, whichever way it was told. @param {number[][]} points `[x, z]`. @returns {number[][]} */
+export const turned = points => (polygonArea(points) < 0 ? [...points].reverse() : points);
+/** An oblong between two corners. @param {number} x0 @param {number} z0 One. @param {number} x1 @param {number} z1 The other. @returns {number[][]} */
+export const rect = (x0, z0, x1, z1) => turned([[x0, z0], [x0, z1], [x1, z1], [x1, z0]]); // prettier-ignore
 
 /** @returns {object} Faces and panes to build into, and `solids` that fill as one builds. */
 export function createMason() {

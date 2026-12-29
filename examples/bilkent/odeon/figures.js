@@ -9,10 +9,11 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 /** Where that origin lies in the campus: `y` over the main square. */
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
+/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. */
 export const STONE = Object.freeze({ surface: 'stone', colour: 0xd8cbb3, wear: 0.42 });
 
-/** Levels. */
-export const Y = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
+/** How high one stands: on the stage, on the upper and the lower forecourt, in the foyer and the loggias; `under`, how deep its walls go. */
+export const LEVELS = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
 
 /** The front's houses; what is told for the south stands mirrored in the north. */
 export const HOUSE = Object.freeze({
@@ -63,7 +64,12 @@ const [LOW, MIDDLE, HIGH] = THEATRE.banks,
   AISLE = THEATRE.radius + LOW.rows * LOW.deep + MIDDLE.rows * MIDDLE.deep,
   /** The cross aisle's height. */
   AISLE_Y = LOW.rows * LOW.high + MIDDLE.rows * MIDDLE.high + MIDDLE.step;
-/** The height of the rows, taken as a slope, at so many metres from the middle. */
+/**
+ * The height of the rows, taken as a slope.
+ *
+ * @param {number} radius Metres from the middle.
+ * @returns {number} Metres over the floor.
+ */
 export function bankAt(radius) {
   if (radius < THEATRE.radius) return 0;
   if (radius < AISLE) return (AISLE_Y * (radius - THEATRE.radius)) / (AISLE - THEATRE.radius);
@@ -71,8 +77,12 @@ export function bankAt(radius) {
   return AISLE_Y + Math.max(0, Math.min(HIGH.rows * HIGH.high, (over / HIGH.deep) * HIGH.high));
 }
 
-/** The great arch: its feet, its crown, and how high its upper chords stand over any place of its span. */
+/** The great arch: how far east its feet and its crown stand, half its span, the height of its feet and what it rises over them, how deep and wide it is. */
 export const ARCH = Object.freeze({ foot: 11.5, crown: 7, half: 59, y: -1.5, rise: 34, deep: 3.6, wide: 3.4 });
+/**
+ * @param {number} z Along its span.
+ * @returns {number[]} `[x, y, z]`, the middle between its upper chords there.
+ */
 export function archAt(z) {
   const { half, rise, y, foot, crown } = ARCH,
     radius = (half * half + rise * rise) / (2 * rise),
@@ -121,13 +131,14 @@ export const isOdeon = (x, z) => insidePolygon(FOOTPRINT, x, z);
  * How high the land lies under it, metres over the square: beneath all that is built, so that nothing of it is seen.
  *
  * @param {number} x @param {number} z Of the campus.
+ * @returns {number}
  */
 export function landUnder(x, z) {
   const [px, pz] = [x - AT.x, z - AT.z];
-  if (px > 40) return AT.y + Y.court - 0.5;
-  if (px > 6) return AT.y + Y.plaza - 0.5;
+  if (px > 40) return AT.y + LEVELS.court - 0.5;
+  if (px > 6) return AT.y + LEVELS.plaza - 0.5;
   // from the rows it falls before their ends, so that no bank comes through the walls there
-  const under = Y.plaza - 0.5 + Math.max(0, -3 - px) * 2.2,
+  const under = LEVELS.plaza - 0.5 + Math.max(0, -3 - px) * 2.2,
     radius = Math.hypot(px, pz);
   return AT.y + Math.min(bankAt(radius) - 3.9, under);
 }

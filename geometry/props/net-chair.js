@@ -67,9 +67,9 @@ function sectionOf({ high, deep, back, recline }) {
  *   from both sides; `frame` its tubes as faces of four corners, none far off.
  */
 export function netChair(options = {}) {
-  const o = { ...NET_CHAIR, ...options },
-    { long, at } = sectionOf(o),
-    [across, down] = o.detail > 0 ? [6, 11] : [3, 4],
+  const told = { ...NET_CHAIR, ...options },
+    { long, at } = sectionOf(told),
+    [across, down] = told.detail > 0 ? [6, 11] : [3, 4],
     position = [],
     uv = [],
     index = [];
@@ -80,12 +80,12 @@ export function netChair(options = {}) {
       bent = side * side,
       isBack = Math.max(0, (v - 0.45) / 0.55),
       corner = Math.max(0, Math.abs(side) - 0.72) / 0.28;
-    return [(side * o.wide) / 2, y + bent * 0.02 - corner * corner * 0.05 * isBack ** 6, z + bent * o.hug * (0.25 + isBack)];
+    return [(side * told.wide) / 2, y + bent * 0.02 - corner * corner * 0.05 * isBack ** 6, z + bent * told.hug * (0.25 + isBack)];
   };
   for (let k = 0; k <= down; k++)
     for (let i = 0; i <= across; i++) {
       position.push(...place(i / across, k / down));
-      uv.push((i / across) * o.wide, (k / down) * long);
+      uv.push((i / across) * told.wide, (k / down) * long);
     }
   for (let k = 0; k < down; k++)
     for (let i = 0; i < across; i++) {
@@ -94,7 +94,7 @@ export function netChair(options = {}) {
     }
   return {
     shell: { position: new Float32Array(position), normal: smoothNormals(position, across, down), uv: new Float32Array(uv), index: new Uint16Array(index) }, // prettier-ignore
-    frame: o.detail > 0 ? frameOf(o, place) : null,
+    frame: told.detail > 0 ? frameOf(told, place) : null,
   };
 }
 
