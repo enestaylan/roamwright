@@ -550,7 +550,7 @@ const shoreAt = (x, z) => z - 40 * Math.sin(x / 200); // land to the south
 const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 });
 ```
 
-**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js).
+**Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -838,7 +838,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
 
 ## How far a point is from a crag, a tower or a wall, for whatever must not fly into it
 
@@ -1271,6 +1271,19 @@ import { paintPersonTexturesBy, personTexturesPainted } from 'roamwright/renderi
 
 paintPersonTexturesBy(what => pool.run('skin texture', what)); // or leave it out, and the page paints them
 await personTexturesPainted();
+```
+
+## The height one stands at on bridges, quays and stairs over the ground
+
+`createDeckSurface` of `motion/solids/deck-surface.js`. How high one stands where there may be floors over the ground: bridges, quays, stairs, platforms.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { createDeckSurface } from 'roamwright/motion/solids/deck-surface.js';
+
+const decks = [{ x: 0, z: 0, hx: 3, hz: 7, y: 3, k: 0, c: 1, s: 0 }]; // a bridge three metres up
+const heightAt = createDeckSurface(decks, groundAt, { x0: -20, z0: -20, size: 40, cellSize: 4 });
+heightAt(1, -2); // 3
 ```
 
 ## The heights of paths between counted flights of steps

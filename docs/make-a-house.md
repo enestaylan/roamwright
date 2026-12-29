@@ -151,7 +151,7 @@ Each of these is one call, and each is made of parts that stand by themselves to
 
 - `greatTower` (`great-tower.js`): a round tower of any age. Rows of windows, slits and gun holes, bands of brick, a gallery with merlons or an iron rail, a set-back drum, a roof of seamed sheets with dormers, a door high in the wall and a stair to it. A lighthouse and a squat keep are the same call with other numbers. Its parts: `piercedDrum` (`pierced-drum.js`), whose openings are truly let into the wall, `galleryRing`, `seamedCone` and `stairAround` (`tower-head-parts.js`).
 - `townWall` (`town-wall.js`): a wall along any line over any ground, with its towers (`square`, `half` or `round`, open or under a cone) and its gates, their leaves ajar or shut. `rampart` (`rampart.js`) is a stretch of it, sound, robbed or fallen: a yard's low wall as well.
-- `oldTownHouse` (`overhung-houses.js`): a house of a steep old quarter, of one of the kinds in `OVERHUNG_HOUSES`, which `defineKind('house', ...)` takes too. `rubbleStorey`, `overhungStorey` and `ridgedRoof` (`overhung-parts.js`) make a stone ground floor with barred windows, timber floors thrust out over the street on struts, with a bay, lattices and shutters, and a low roof with broad eaves that sags a little.
+- `oldTownHouse` (`overhung-houses.js`): a house of a steep old quarter, of one of the kinds in `OVERHUNG_HOUSES`, which `defineKind('house', ...)` takes too. `rubbleStorey`, `overhungStorey` and `ridgedRoof` (`overhung-parts.js`) make a stone ground floor with barred windows, timber floors thrust out over the street on struts, with a bay, lattices and shutters, and a low roof with broad eaves that sags a little. For a whole quarter `mixedTownHouse` (`old-town-mix.js`) gives the words of one house after another by chance: tell it which share is of stone, plastered or under a hipped roof, and the colours of walls, tiles, doors and posts.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
@@ -184,11 +184,15 @@ Around them stand, each as one call that fits any place by its numbers:
 - `wallFountain` (`wall-fountain.js`): a niche with its spouts over a trough, at a street's corner or where a herd drinks.
 - `openGraves` (`open-graves.js`): graves in the open, as they were dug, their stones told by weight: slabs, turbans of stone, crosses, or cairns.
 - `planCloseRows` (`close-rows.js`): the plots of houses that stand close along crooked lanes, and which of them are empty.
+- `planBackYards` and `standYards` (`back-yards.js`): the ground behind those houses parted into yards, and `houseYard` (`house-yard.js`) in each: a wall or a fence, a well, a vine, washing, beds of greens, firewood, hens. What grows there stands once `createWorldGarden` (`rendering/world/world-garden.js`) has drawn it.
+- `landingStage` (`landing-stage.js`): a jetty in use, with goods in lots (`cargoLot`) on it and on the shore. `planLandings` and `standLandings` (`landing-plan.js`) set a row of them along a shore, and `aboutLandings` sends porters between them and the gates.
+- `strewGround` (`strewn-ground.js`): loose stones and brush on open ground, off its ways.
 
 A house across the valley is the same house with `detail: 1`: a thousand of them are a million triangles.
 
 ```js
 import { createHouseKit, createUnitShapes } from 'roamwright';
+import { planBackYards, standYards } from 'roamwright/geometry/towns/back-yards.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
 import { domedHall } from 'roamwright/geometry/towns/domed-hall.js';
 import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
@@ -197,8 +201,10 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const site = houses.site(houses.kitNew(), { seed: 5 });
 domedHall(site, { aside: -30, wide: 10, porch: 3, tower: 19 });
 const lanes = [{ line: [[0, 0], [30, 8], [55, 40]], width: 3 }]; // prettier-ignore
-for (const { x, z, wide, deep, turn } of planCloseRows({ lanes, seed: 5 }))
-  oldTownHouse(site, { aside: x, ahead: z, turn, wide, deep, detail: 1 });
+const plots = planCloseRows({ lanes, empty: 0.15, keepEmpty: true, seed: 5 });
+for (const { x, z, wide, deep, turn, isEmpty } of plots)
+  if (!isEmpty) oldTownHouse(site, { aside: x, ahead: z, turn, wide, deep, detail: 1 });
+standYards(planBackYards({ plots, lanes }), () => site, { groundAt: () => 0, words: () => ({ detail: 1 }), seed: 5 });
 ```
 
 The kit's kind `brick` holds the courses in such a wall and any wall of nothing but brick.

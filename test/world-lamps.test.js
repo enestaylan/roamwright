@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { lampTexels } from '../math/light/lamp-texels.js';
+import { createTreeImpostorMaterial } from '../rendering/batches/tree-impostor.js';
 import { standWorldLamps } from '../rendering/world/world-lamps.js';
 import { createWorld } from '../rendering/world/world.js';
 import { fakePage } from '../tools/fake-page.mjs';
@@ -33,6 +34,13 @@ test('lamps stand where a list says, and a slip in it is told in one line', () =
   assert.deepEqual(stand({ list: [{ x: 10, z: 4 }] }).lamps, [{ x: 10, y: 4.5, z: 4 }]);
   assert.throws(() => stand({ list: [{ x: 10, y: 4 }] }), /lamps\[0\]: there is no field "y" \(did you mean "x"\?\), only: x, z/);
   assert.throws(() => stand({}), /lamps stand along roads, and there are none/);
+});
+
+test('the light of lanterns that hang elsewhere comes alone, as high as each is, and stops nobody', () => {
+  const { lamps, outlines, parent } = stand({ list: [{ x: 10, z: 4, up: 2, yaw: 1, out: 0.4 }, { x: -20, z: 1 }], posts: false }); // prettier-ignore
+  assert.deepEqual(lamps, [{ x: 10, y: 3, z: 4 }, { x: -20, y: 1.5, z: 1 }]); // prettier-ignore
+  assert.deepEqual(outlines, []);
+  assert.deepEqual(parent.children.map(child => child.type), ['Points']); // prettier-ignore
 });
 
 test('a map with heights tells for each point how high the light over it hangs', () => {
@@ -70,6 +78,19 @@ test('every lit surface takes the light, each keeping what it does to its shader
   assert.match(compiled(own).fragmentShader, /\/\/ A$/);
   assert.equal(new Set([plain, own, other].map(material => material.customProgramCacheKey())).size, 3, 'a program for each');
   assert.equal(basic.customProgramCacheKey(), before);
+});
+
+test('what puts its points in the world itself says where, so that the lamps know it: a tree far off is not black by day', () => {
+  const { shineOn, parent } = stand({ list: [{ x: 0, z: 0 }] }),
+    material = createTreeImpostorMaterial({ headings: 8, tileSize: 64, species: [{}], texture: null, speciesTexture: {} });
+  parent.add(new THREE.Mesh(new THREE.PlaneGeometry(), material));
+  shineOn(parent);
+  const shader = { uniforms: {}, ...THREE.ShaderLib.standard };
+  material.onBeforeCompile(shader, null);
+  const said = shader.vertexShader.indexOf('#define STANDS_IN_WORLD impWorldPos'),
+    read = shader.vertexShader.indexOf('vStands = STANDS_IN_WORLD;');
+  assert.ok(said > shader.vertexShader.indexOf('vec3 impWorldPos ='), 'said where it is known');
+  assert.ok(read > said, 'and read after that');
 });
 
 test('a world has lamps where it asks for them, dark by day and lit by night, and nobody walks through a post', async () => {

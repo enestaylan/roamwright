@@ -6,16 +6,19 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { createHouseKitMeshes } from 'roamwright/rendering/towns/house-kit-meshes.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
+import { standWorldTrees } from 'roamwright/rendering/world/world-trees.js';
 import { standGroves } from 'roamwright/rendering/world/world-groves.js';
 import { createWorldWorkers } from 'roamwright/rendering/world/world-workers.js';
 import { heightAt, landAt, layFarLands, shoreAt, SIZE, TOWN } from './ground.js';
 import { raiseHarbour } from './harbour.js';
+import { peopleOfTheDay } from './day.js';
 import { farCityParts } from './far-city.js';
 import { BEASTS, bringLife } from './life.js';
 import { DYES, HAIR, LOOKS, SKINS, STANDING } from './people.js';
 import { drawMap } from './map.js';
-import { LANES, name, OLD_CITY, PLACES, seed, TRACKS, VIEWS } from './place.js';
-import { openForTrees } from './plots.js';
+import { EVENING, LANES, LANTERN_LIGHT, name, OLD_CITY, PLACES, seed, SQUARES, TRACKS, VIEWS } from './place.js';
+import { LANTERNS, openForTrees } from './plots.js';
+import { BEACH, CAUSEWAYS, ON_THE_QUAY, QUAY, QUAY_ROAD } from './quay.js';
 import { raiseTown } from './town.js';
 
 const WALKED = 150, // metres from the tower as far as one can go
@@ -23,6 +26,8 @@ const WALKED = 150, // metres from the tower as far as one can go
 
 let farCity = null, // the old city over the water, under way on a worker while the page lays the ground
   smokes = null, // of the chimneys
+  grown = null, // what grows in the yards
+  orchard = null, // and their trees
   groves = null, // the trees over the water
   sail = () => {},
   fly = () => {};
@@ -39,7 +44,17 @@ function standFarCity({ halls, shore }, { stuffs, worldGroup }) {
 const world = await createWorld({
   ...{ name, seed, places: PLACES, views: VIEWS },
   tells: true,
-  roads: near.map(({ line, width }) => ({ line, width: Math.max(1.6, width - 0.8), surface: 'cobbles' })),
+  roads: [
+    ...near.map(({ line, width, riser }) => ({
+      line,
+      width: Math.max(1.6, width - (riser ? 0.3 : 0.8)),
+      surface: 'fieldstones',
+      ...(riser && { riser }),
+    })),
+    ...SQUARES.map(({ line, width }) => ({ line, width: width * 0.6, surface: 'fieldstones' })),
+    ...CAUSEWAYS,
+    QUAY_ROAD,
+  ],
   land: {
     size: SIZE,
     heightAt,
@@ -48,42 +63,51 @@ const world = await createWorld({
     tones: { straw: 0xa39a66, earth: 0x86745a },
     bound: WALKED,
     rim: 0,
-    ways: [...TRACKS, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
+    ways: [...TRACKS, QUAY, ...near.map(({ line, width }) => ({ line, width, soft: 0.6 }))],
     areas: [
       { name: 'the slope before the wall', x: -10, z: -140, radius: 120, soft: 60, dry: 0.62, stony: 0.3 },
       { name: 'the graves', x: -10, z: -96, radius: 30, soft: 14, dry: 0.4, worn: 0.3 },
-      { name: 'the town, trodden by all', points: TOWN, soft: 8, dry: 0.55, stony: 0.2, worn: 0.62 },
-      { name: 'the yard of the tower', x: 2, z: 2, radius: 20, worn: 0.85 },
+      { name: 'the town, trodden by all', points: TOWN, soft: 8, dry: 0.55, stony: 0.4, worn: 0.62 },
+      { name: 'the yard of the tower', x: 2, z: 2, radius: 20, stony: 0.45, worn: 0.8 },
+      BEACH,
     ],
   },
-  stuffs: { looks: { rubble: { scale: 0.72 } } }, // stones that a man can lift
+  stuffs: { age: 0.3, lamplight: 0xffcb8a, looks: { rubble: { tex: 'limed rubble', scale: 0.72 } } }, // stones that a man can lift, in the pale lime of the Genoese
   map: drawMap,
   context: { far: 7000 },
   trees: { count: 1300, kinds: ['cypress', 'olive', 'fruitTree'], clearAt: openForTrees },
-  ...{ houses: false, lamps: false },
+  houses: false,
+  lamps: { ...LANTERN_LIGHT, list: LANTERNS, posts: false },
+  picture: { post: { adaptationStrength: 0.45, maxExposureStops: 1.1 } }, // the eye opens as the light goes
   async workers(options) {
     const pool = await createWorldWorkers({ ...options, script: new URL('./worker.js', import.meta.url) });
     farCity = pool.runOrHere('far city', () => ({}), farCityParts);
     return pool;
   },
   people: {
-    list: STANDING,
+    list: [...STANDING, ...ON_THE_QUAY],
     crowds: BEASTS,
-    count: 46,
+    count: 14,
+    movers: peopleOfTheDay,
     clothes: DYES,
     createCrowds: dressedPeople({ looks: LOOKS, skins: SKINS, hair: HAIR }),
   },
-  sky: { hour: 16.7, dayMinutes: 48, sees: 4200 },
+  sky: { hour: 16.7, dayMinutes: 48, sees: 4200, palette: EVENING },
   async build(made) {
     layFarLands(made.worldGroup);
-    const { flues } = raiseTown(made),
+    const { flues, garden, trees } = raiseTown(made),
       { camera, fxScene, sky, picture, ground } = made;
     smokes = createSiteEffects({
       ...{ fxScene, camera, groundAt: ground, air: sky.env, sun: sky.sun, hemi: sky.hemi, wind: sky.wind.wind, range: 340, pool: 9000 },
       ...(picture && { sceneDepth: picture.pipeline.sceneDepth }),
-      lit: () => hearthsLit(sky.getHour()) * 0.24, // not every house cooks at once
+      lit: () => hearthsLit(sky.getHour()) * 0.3, // not every house cooks at once
     });
-    for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.5, rate: 3.6, thin: 1, hearth: true });
+    for (const [x, y, z] of flues) smokes.sites.push({ type: 'smoke', x, y: y + 0.4, z, size: 1.4, rate: 6, thread: true, hearth: true });
+    grown = garden;
+    orchard = standWorldTrees({
+      ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: ground, count: 0, at: trees },
+      ...{ kinds: ['fruitTree', 'olive', 'broadleaf'], seed: seed + 21 },
+    });
     fly = bringLife(made);
     groves = standGroves({
       ...{ parent: made.worldGroup, camera, workers: made.workers, groundAt: landAt },
@@ -91,7 +115,7 @@ const world = await createWorld({
       clearAt: (x, z) => shoreAt(x, z) > 26,
       seed: seed + 9,
     });
-    made.followLevel({}, groves.follow);
+    made.followLevel({}, level => [groves, orchard].forEach(trees => trees.follow(level)));
     [sail] = await Promise.all([raiseHarbour(made), farCity.then(parts => standFarCity(parts, made))]);
   },
   onFrame(passed) {
@@ -99,6 +123,8 @@ const world = await createWorld({
     groves?.update();
     shoreLook.uNight.value = 1 - Math.min(1, Math.max(0, world.sky.env.day));
     const seconds = performance.now() / 1000;
+    grown?.update(seconds);
+    orchard?.update();
     sail(seconds);
     fly(seconds);
   },

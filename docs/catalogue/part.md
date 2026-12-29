@@ -5604,6 +5604,19 @@ const into = new GeometryBuilder(),
 burners(into, { at: top.at, fits: top, across: 4 }); // where pots stand: its `rings`
 ```
 
+## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
+
+`steppedStreet` of `geometry/towns/stepped-street.js`. A street that climbs its hill in long low steps: paved treads, each held at its front by a row of dressed stones that feet have rounded. A tread is level along the street and leans across it as the hill does, so the doors on both sides stay at its height. Worker-safe.
+
+```js
+import { steppedStreet } from 'roamwright/geometry/towns/stepped-street.js';
+
+const { treads, stones, decks } = steppedStreet({ line: [[0, 0], [2, 30], [0, 60]], width: 4, riser: 0.15 }, (x, z) => z * 0.12);
+decks.length; // the treads, as `createDeckSurface` takes them: how high one stands on the street
+```
+
+**Gives back:** Triangles, three corners each: the paving with its sides, and the stones at the edges, `tone` how light each is; `decks` as `createDeckSurface` takes them. **Costs:** some 80 triangles a step of a street four metres wide
+
 ## A stretcher, or somebody asleep or sick under a blanket
 
 `carryingPoles` of `geometry/props/stretcher-parts.js`. What the sick and the hurt are carried on: two poles with the bars that hold them apart, and somebody who lies under a blanket, seen by the shape of it: for a stretcher, a hospital's cots, a camp asleep. Risen at one end and drawn together there, the poles are a travois.
@@ -10297,6 +10310,21 @@ deck(1.2, -10); // metres, or -Infinity beside her
 
 **Gives back:** The height of the floor over a place of the world, metres; -Infinity where there is none.
 
+## The houses of an old quarter, no two alike, without telling each
+
+`mixedTownHouse` of `geometry/towns/old-town-mix.js`. Which house stands on a plot of an old hill town, by chance: how many in a hundred are of stone and how many lean out over the street, how high they are, and out of which colours each has its walls, tiles, doors and posts. It gives the words `oldTownHouse` takes. Worker-safe.
+
+```js
+import { mixedTownHouse } from 'roamwright/geometry/towns/old-town-mix.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const chance = mulberry32(7);
+const words = mixedTownHouse(chance, { share: { stone: 0.9 }, colours: { tiles: [0x6a5f58] } }); // a town of stone under dark tiles
+// oldTownHouse(into, { wide: 7, deep: 8, ...words });
+```
+
+**Gives back:** What `oldTownHouse` takes besides its place and size. **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## The houses, streets and people of a world follow its level of quality
 
 `createWorldLevels` of `rendering/world/world-levels.js`. What of a world follows its level of quality: whoever raises a part of it says which steps of the ladder the part has something to give up for, and is told each level from then on. A step that nothing in the view would feel is no answer to a slow frame, and Automatic passes it over.
@@ -11064,7 +11092,7 @@ strewBeside([[0, 0], [60, 0]], { kind: 'nets', every: 10, back: [1.4, 4.5], seed
 strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken: 0.4, seed: 8 });
 ```
 
-**Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
+**Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
 ## Things strewn at random that must not lie on each other
 
@@ -11675,7 +11703,7 @@ const ships = createShipMeshes({ kit: createShipKit(), materials: { wood: create
 scene.add(ships.buildShip(SHIP_PRESETS.cog).group);
 ```
 
-**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [istanbul-1580/harbour.js](../../examples/istanbul-1580/harbour.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material; its `uTex` texture is its own. **Shown by:** [small-world-life.js](../../examples/small-world-life.js).
 
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 

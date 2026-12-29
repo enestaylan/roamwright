@@ -6,6 +6,8 @@
  * const lamps = standWorldLamps({ parent: worldGroup, camera, renderer, roads, groundAt, homes });
  * lamps.shineOn(worldGroup); // once all stands there, before it is first drawn
  * lamps.update(1 / 60, 1 - sky.env.day); // each frame
+ * // the light alone, for lanterns that hang on the houses (`planDoorLanterns`)
+ * standWorldLamps({ parent: worldGroup, camera, renderer, groundAt, list: [{ x: 4, z: 2, up: 2 }], posts: false, reach: 8, light: 2.5 });
  * ```
  *
  * @level place
@@ -21,6 +23,7 @@ import { lampTexels } from '../../math/light/lamp-texels.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
 import { ANY_WORLD, lampsAt, putUnderLamps } from '../light/lamp-light.js';
 import { lampMapTexture } from '../light/lamp-maps.js';
+import { createLightPoints } from '../light/light-points.js';
 import { createStreetLamps } from '../towns/street-lamps.js';
 import { ROAD_WIDTH } from './world-land.js';
 
@@ -28,6 +31,9 @@ import { ROAD_WIDTH } from './world-land.js';
 export const LAMP_FIELDS = Object.freeze({
   x: 'number', // where its post stands, metres
   z: 'number', // north is -z
+  'up?': 'number', // how high over the ground its flame is, metres; as high as the posts are unless told
+  'yaw?': 'number', // for one that hangs on a wall (`planDoorLanterns`): the way that looks, radians from +z towards +x,
+  'out?': 'number', // and how far before it the flame is, metres
 });
 
 const HANGS = 3.5, // metres over the foot of its post: the flame of `createStreetLamps`
@@ -72,6 +78,8 @@ function alongRoads({ roads, homes, every }) {
  * @param {number} [options.color=0xffb469] Of their light, sRGB hex.
  * @param {number} [options.light=5] How brightly the ground is lit under one.
  * @param {number} [options.reach=15] Metres its light goes.
+ * @param {boolean} [options.posts=true] Whether a lamp on a post stands there; else its light alone, for a lantern or a torch of its own that hangs there.
+ * @param {number} [options.halo=2.4] How broad the glow about such a light is, metres.
  * @param {{ post: number, burner: number }} [options.iron] The colors of the posts and the burners.
  * @returns {{ lamps: { x: number, y: number, z: number }[], outlines: { points: number[][], y0: number, y1: number }[], under: (material:
  *   THREE.Material) => THREE.Material, shineOn: (root: THREE.Object3D) => void, update: (seconds: number, darkness: number) => void, dispose: () => void }}
@@ -91,12 +99,14 @@ export function standWorldLamps({
   color = 0xffb469,
   light = 5,
   reach = 15,
+  posts = true,
+  halo = 2.4,
   iron,
 }) {
   if (!list && !roads.length)
     throw new TypeError('standWorldLamps: lamps stand along roads, and there are none: give roads, or a list of x and z');
   const places = list ? checkWholeRows('standWorldLamps', 'lamps', list, LAMP_FIELDS) : alongRoads({ roads, homes, every }),
-    lamps = places.map(({ x, z }) => ({ x, y: groundAt(x, z) + HANGS, z })),
+    lamps = places.map(({ x, z, up = HANGS }) => ({ x, y: groundAt(x, z) + up, z })),
     flame = new THREE.Color(color),
     night = { value: 0 },
     time = { value: 0 },
@@ -115,16 +125,28 @@ export function standWorldLamps({
       uLampColour: { value: new THREE.Vector3(flame.r, flame.g, flame.b).multiplyScalar(light) },
       uLampRise: { value: new THREE.Vector2(...rise) },
     },
-    drawn = createStreetLamps({
-      lamps,
-      color: flame,
-      uniforms: { night, time, sky: { value: new THREE.Color(EVENING) } },
-      pointScale,
-      shapes: createUnitShapes(),
-      postMaterial: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
-      ...(iron && { iron }),
+    drawn = !posts
+      ? flamesAlone()
+      : createStreetLamps({
+          lamps,
+          color: flame,
+          uniforms: { night, time, sky: { value: new THREE.Color(EVENING) } },
+          pointScale,
+          shapes: createUnitShapes(),
+          postMaterial: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }),
+          ...(iron && { iron }),
+        });
+  parent.add(...Object.values(drawn));
+
+  function flamesAlone() {
+    const points = createLightPoints({
+      positions: new Float32Array(lamps.flatMap(({ x, y, z }) => [x, y, z])),
+      seeds: Float32Array.from(lamps, (_, i) => (i * 0.618034) % 1),
+      ...{ color: flame, intensity: night, time, pointScale, emitterDiameter: 0.1, haloDiameter: halo, variation: 0.12, distantGain: 3 },
     });
-  parent.add(drawn.posts, drawn.mantles, drawn.panes, drawn.points);
+    points.renderOrder = 8;
+    return { points };
+  }
 
   function under(material) {
     if (material.isMeshStandardMaterial && !done.has(material)) {
@@ -135,7 +157,7 @@ export function standWorldLamps({
   }
   return {
     lamps,
-    outlines: lamps.map(({ x, y, z }) => ({
+    outlines: (posts ? lamps : []).map(({ x, y, z }) => ({
       points: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([across, out]) => [x + across * POST, z + out * POST]), // prettier-ignore
       y0: y - HANGS,
       y1: y,
