@@ -41,8 +41,8 @@ function patternOf({ turn = 0, about }, lies, near) {
  */
 export function groundPieces({ base, cell, cover, drawnLand, heightOf }) {
   function lieOf(x, z, area) {
-    if (area?.crown) {
-      const d = area.crown[5] / 100,
+    if (area?.crown || area?.meet) {
+      const d = area.crown ? area.crown[5] / 100 : 0.01,
         dx = heightOf(area, x + d, z) - heightOf(area, x - d, z),
         dz = heightOf(area, x, z + d) - heightOf(area, x, z - d),
         long = Math.hypot(dx, 2 * d, dz);

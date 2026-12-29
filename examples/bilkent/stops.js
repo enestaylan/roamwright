@@ -3,7 +3,8 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { buildStop, stopLanding, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
+import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
+import { AVENUE_WALK } from './data/avenue.js';
 import { campusRoute } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
@@ -61,7 +62,7 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
       const { x, z, ux, uz } = at(station + along, SHELTER + parking);
       return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: index === 0 } };
     });
-  return { x: front.x, z: front.z, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
+  return { x: front.x, z: front.z, besideBays: parking > 0, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
 }); // prettier-ignore
 
 /** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters. */
@@ -73,8 +74,15 @@ const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).
  * @returns {object[]} The concrete slabs under the green shelters, with a narrow joint between consecutive roofs.
  */
 export const shelterPads = heightAt =>
-  STOPS.flatMap(({ shelters }) =>
-    shelters.map((frame, i) => stopLanding(frame, frame.form, heightAt, shelters.length > 1 ? { ends: [0.14, i ? 0.14 : 0.55] } : {})),
+  STOPS.flatMap(({ shelters, besideBays }) =>
+    shelters.flatMap((frame, i) =>
+      stopPaving(frame, frame.form, heightAt, {
+        apron: 0.18,
+        approach: 1.8,
+        paving: besideBays ? AVENUE_WALK : undefined,
+        ...(shelters.length > 1 ? { ends: [0.14, i ? 0.14 : 0.55] } : { sides: 1.5 }),
+      }),
+    ),
   );
 
 /** The paving of the stops, as rows of paths. */

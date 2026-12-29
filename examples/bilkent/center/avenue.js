@@ -7,12 +7,11 @@ import { ironCover } from 'roamwright/geometry/ground/drains.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { acrossRoad, roadGaps, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
-import { MIDDLES } from '../data/avenue.js';
+import { AVENUE_WALK as WALK, MIDDLES } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, roadSheet } from '../outskirts.js';
 import { signalCrossings } from './junctions.js';
 
-const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
-  HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 5 },
+const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 5 },
   LIP = { side: 'right', width: 0.12, rise: 0.09, colour: 0xbebcb5, nose: 0.018, wear: 0.48 },
   WALL = { ...LIP, width: 0.24, rise: 0.22, colour: 0xf4f3ed, nose: 0.035 },
   STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },

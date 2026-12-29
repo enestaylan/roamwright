@@ -11,6 +11,9 @@
 import { curvedLine } from 'roamwright/math/plane/curve.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 
+/** The fine asphalt on the walks and the approaches to the boarding pads. */
+export const AVENUE_WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 };
+
 const WEST = 'Prof. Dr. İlber Ortaylı Caddesi',
   EAST = 'İhsan Doğramacı Bulvarı',
   GATE = '1600. Cadde',

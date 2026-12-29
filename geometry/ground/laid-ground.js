@@ -55,6 +55,7 @@ export const GROUND_FIELDS = Object.freeze({
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
+  'meet?': 'number[]', // [x0, z0, x1, z1] from its own y to the land, graded across the strip between the two perpendiculars
   'rise?': 'number', // or how much higher than the land it lies
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
@@ -105,6 +106,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier. On a line, `edge.side` ('left' or 'right' going
  *   from the first point to the last) puts stones on that side alone. The other side has a bare step wherever the levels differ.
+ *   With `y: 3, meet: [0, 0, 0, 2]` the area grades from 3 metres at z = 0 to the local land at z = 2, even on a cross slope.
  * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
  *   `growGrass` the same, and the blades stand where the ground is green.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
@@ -206,7 +208,14 @@ export function layGround({
   }
   const heightOf = (area, x, z) => {
       if (!area) return drawnLand(x, z);
-      const floor = area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0);
+      let floor = area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0);
+      const span = area.meet;
+      if (span) {
+        const dx = span[2] - span[0],
+          dz = span[3] - span[1],
+          share = ((x - span[0]) * dx + (z - span[1]) * dz) / (dx * dx + dz * dz || 1);
+        floor += (drawnLand(x, z) - floor) * Math.max(0, Math.min(1, share));
+      }
       return area.crown ? floor + crownHeight(area.crown, x, z) : floor;
     },
     heightAt = (x, z) => {
