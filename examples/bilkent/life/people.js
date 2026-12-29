@@ -5,10 +5,14 @@
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
-import { standHousePeople } from 'roamwright/motion/towns/house-people.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { housePosts, standHousePeople } from 'roamwright/motion/towns/house-people.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
-import { INDOORS_HERE } from './indoors.js';
+import { guestsOutside } from '../coffee-house/people.js';
+import { groundOf } from '../coffee-house/place.js';
+import { INDOORS_HERE, STAFF_HERE } from './indoors.js';
 import { campusOutdoors } from './outdoors.js';
 import { showShuttle, startShuttle } from './shuttle.js';
 import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
@@ -46,5 +50,8 @@ export const campusLife = (hour, lamps) =>
 export const peopleOf = (name, plan, hour) =>
   !!INDOORS_HERE[name] && {
     ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
-    movers: () => standHousePeople(plan, INDOORS_HERE[name], { hour }),
+    movers: () => [
+      ...standHousePeople(plan, INDOORS_HERE[name], { hour }),
+      ...(STAFF_HERE[name] ? [createPosts({ posts: housePosts([{ plan, staff: STAFF_HERE[name] }]), heightAt: () => 0, hour })] : []),
+    ],
   };

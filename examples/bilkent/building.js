@@ -21,6 +21,7 @@ const asked = new URLSearchParams(location.search),
   { areas, flights, grades } = groundAround(plan, around),
   [cos, sin] = [Math.cos(plan.turn ?? 0), Math.sin(plan.turn ?? 0)],
   cellar = groundUnder(plan),
+  land = one(file.grounds)?.({ onMap: (x, z) => [x, z], FLOOR: 0 }) ?? { areas: [], grades: [] }, // what a house brings with it of the land round it
   put = ([x, y, z]) => [x * cos + z * sin, y, z * cos - x * sin],
   street = one(file.street) ?? 0,
   // the campus falls round some houses and this page's land does not: who looks from a lower street stands on the lawn here
@@ -49,7 +50,7 @@ window.world = await createWorld({
   land: given =>
     createLaidLand({
       ...given,
-      ...{ size: 256, areas, flights, grades, holes: [cellar] },
+      ...{ size: 256, areas: [...land.areas, ...areas], flights, grades: [...land.grades, ...grades], holes: [cellar] },
       heightAt: () => street,
       base: { surface: 'grass', colour: 0x66803a, wear: 0.4 },
     }),

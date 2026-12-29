@@ -4,6 +4,7 @@
  * @module
  */
 import { around, LEVEL } from './coffee-house/outside.js';
+import { groundOf } from './coffee-house/place.js';
 import { rooms } from './coffee-house/inside.js';
 import { WING_SOUTH, WING_EAST, WING_NORTH, NORTH, NORTH_WEST, OUTLINE, roof, TONES, wallOf } from './coffee-house/shape.js';
 
@@ -13,7 +14,7 @@ const TALL = { width: 0.95, sill: 0.35, head: 2.85, panes: [1, 1], frame: TONES.
 /** Its plan, for `readBuilding`: where it stands in the world, its outline, rooms, fronts and roof. */
 export default {
   name: 'Starbucks',
-  ...{ at: [1042, -1571.7], y: 0, turn: 0, outline: OUTLINE },
+  ...{ at: groundOf.at, y: groundOf.FLOOR, turn: 0, outline: OUTLINE },
   storeys: [{ height: 5.4, rooms }],
   front: {
     wall: { surface: 'render', colour: TONES.render, wear: 0.35 },
@@ -30,6 +31,11 @@ export default {
   roof,
 };
 export { around };
+
+export { place } from './coffee-house/place.js';
+
+/** The land it stands in, for a page that shows it by itself: as `groundsAt` gives it. */
+export { groundsAt as grounds } from './coffee-house/grounds.js';
 
 /** The land round it, seen from its floor. */
 export const street = LEVEL;

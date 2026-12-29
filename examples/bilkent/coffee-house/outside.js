@@ -3,11 +3,12 @@
  * drive, the garden before it and the garden behind.
  * @module
  */
+import { groundOf } from './place.js';
 import { WING_NORTH, FRONT, NORTH, NORTH_EAST, TONES, wallOf } from './shape.js';
 
 const { black, green, letters, white, dark } = TONES,
   /** How far the drive and the gardens lie under the floor. */
-  LOW = -0.5,
+  LOW = groundOf.LEVEL,
   front = wallOf(FRONT[1], FRONT[0]), // from the garden's end to the west, looking in
   outward = front.yaw + Math.PI,
   place = (u, out, turn = 0) => [...front.at(u, -out), outward + turn],
@@ -20,6 +21,7 @@ const BY_DOOR = [0.75, -8.2],
   BY_WING = [10.05, -1.95],
   POSTS = [BY_DOOR, BY_RAMP, BY_GARDEN, BY_WING, [9.75, -5.9], front.at(WIDE - 2.75, 0.45)]; // prettier-ignore
 const RAMP = 1.5,
+  /** The timber ramp: from the drive up to the veranda. */
   ramp = { from: front.at(WIDE - 1.62, -6.9), to: front.at(WIDE - 1.62, 0.3) };
 
 const CHAIR = { thing: 'wovenChair', cane: 0x25262a, metal: 0x1b1c1e, wide: 0.56, deep: 0.54, skirt: 0.24, back: 0.4 };
@@ -49,11 +51,24 @@ const PARASOLS = [[13.2, -8.4, 0.3], [13.4, -4.4, 0.25], [15.6, -11.6, 0.4]], //
     }),
   );
 
+// The tables, each under the roof of the veranda or on the gravel.
+const TABLES = [
+  ...[[6.9, -9.3, { turn: 0.35 }], [8.4, -7.2, { turn: 0.1 }], [8.3, -4.7, { turn: 0.3 }], [4.2, -9.4, { turn: 0.4, chairs: 3 }]].map(row => [...row, 0]), // prettier-ignore
+  ...PARASOLS.flatMap(([x, z, turn]) => [[x + 1, z + 0.2, { turn, wide: 1.2 }, LOW], [x - 1, z - 0.3, { turn: turn + 0.1 }, LOW]]), // prettier-ignore
+  ...[[-2.4, 11.4, { wide: 1.2, turn: 0.2 }], [1.2, 12.2, { wide: 1.2, turn: -0.1 }], [4.6, 10.4, { wide: 1.2, turn: 0.4 }]].map(row => [...row, LOW]), // prettier-ignore
+].map(([x, z, words, y]) => ({ x, z, y, things: set([x, z], words).map(row => ({ ...row, y })) }));
+
+/** The tables outside: the middle of each, the height of the floor under it, and its chairs, `[x, z, the way one looks who sits there]`. */
+export const outsideTables = TABLES.map(({ x, z, y, things }) => ({ x, z, y, chairs: things[1].places }));
+
+/** The ramp, for whoever walks up it, and the outline of the veranda's floor. */
+export const walked = { ramp, veranda: [NORTH, NORTH_EAST, WING_NORTH, BY_WING, BY_GARDEN, BY_RAMP, BY_DOOR] };
+
 /** All of it, for the plan's `around`. */
 export const around = {
   decks: [
     {
-      outline: [NORTH, NORTH_EAST, WING_NORTH, BY_WING, BY_GARDEN, BY_RAMP, BY_DOOR].toReversed(),
+      outline: walked.veranda.toReversed(),
       ...{ y: 0, thick: 0.6, surface: 'tile', colour: 0xb9b7b0, wear: 0.3 },
       rail: { high: 1, colour: black, hand: 0x7a5634 },
       open: [front.at(WIDE - 1.62, 0.45), [2.7, -6.5], [7.6, -3.4]],
@@ -74,16 +89,8 @@ export const around = {
       y: 2.62,
       places: [place(WIDE / 2, -0.24)],
     },
-    ...set([6.9, -9.3], { turn: 0.35 }),
-    ...set([8.4, -7.2], { turn: 0.1 }),
-    ...set([8.3, -4.7], { turn: 0.3 }),
-    ...set([4.2, -9.4], { turn: 0.4, chairs: 3 }),
+    ...TABLES.flatMap(({ things }) => things),
     { thing: 'glowBar', y: 2.75, places: [[6.2, -7.6, 0.4], [8.6, -6, 1.2]] }, // prettier-ignore
-    // the gardens' tables
-    ...PARASOLS.flatMap(([x, z, turn]) => [...set([x + 1, z + 0.2], { turn, wide: 1.2 }), ...set([x - 1, z - 0.3], { turn: turn + 0.1 })]),
-    ...set([-2.4, 11.4], { wide: 1.2, turn: 0.2 }),
-    ...set([1.2, 12.2], { wide: 1.2, turn: -0.1 }),
-    ...set([4.6, 10.4], { wide: 1.2, turn: 0.4 }),
     {
       thing: 'wallName',
       text: 'STARBUCKS COFFEE',
@@ -95,9 +102,7 @@ export const around = {
       y: LOW + 2.27,
       places: hems,
     },
-  ].map(row =>
-    row.y === undefined && row.places.every(([x, z]) => Math.hypot(x, z) > 9.7 && (x > 10.4 || z > 8)) ? { ...row, y: LOW } : row,
-  ),
+  ],
   parasols: [{ places: PARASOLS, y: LOW, reach: REACH, sides: 4, height: 2.42, rise: 0.6, hem: 0.24, colours: [green], pole: 'wood' }],
   colonnades: [{ line: POSTS.slice(0, 4), foot: 0, high: 2.52, every: 30, column: { kind: 'square', broad: 0.42 }, beam: { high: 0.5, deep: 0.3 }, surface: 'render', colour: white }], // prettier-ignore
 };

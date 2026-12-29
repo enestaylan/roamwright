@@ -14,6 +14,7 @@ import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
+import { groundsAt } from './coffee-house/grounds.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
@@ -111,6 +112,7 @@ const isBy = (line, [x, z], reach) =>
   });
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
+const coffeeHouse = groundsAt();
 const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
@@ -176,6 +178,7 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
+      ...coffeeHouse.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -240,7 +243,7 @@ export function campusGround(plans) {
           { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...courts(), ...ways, ...asphalt].filter(isOver),
+      ways: [...[...courts(), ...ways, ...asphalt].filter(isOver), ...coffeeHouse.areas],
       hem: 5,
     },
     roads: [

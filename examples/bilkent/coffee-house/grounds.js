@@ -1,0 +1,124 @@
+/**
+ * The land round the coffee house and where it joins the rest of the map, all in this one file: the plot worked level, its paving, gravel and grass, the
+ * estate's drive with its bays, the lane behind, the trees. What the map has of these ways is left out by `WAYS_HERE` (`MADE`, `../outskirts.js`); the
+ * avenue is another's, and the drive ends at its kerb. Read off the satellite's picture and the photographs.
+ * @module
+ */
+import { groundOf } from './place.js';
+
+const { LEVEL } = groundOf,
+  KERB = 0.13,
+  KERBSTONE = { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 },
+  // grey blocks laid in zigzag, driven over for thirty years
+  COBBLES = { surface: 'setts', colour: 0x8d8b86, seed: 3, wear: 0.6, group: 'estate', rise: -KERB, edge: KERBSTONE },
+  // each `[x, height over the floor of the house, z]`
+  drive = [[22.5, -0.1, -29], [12, -0.35, -25.3], [6, -0.55, -23.2], [-0.5, -1, -20.7], [-14, -2.1, -14], [-24, -3, -6.3], [-34, -4, 3]], // prettier-ignore
+  driveOn = [[-34, -4, 3], [-60, -5.6, 30], [-111, -8.4, 85], [-135, -9.2, 114]], // prettier-ignore
+  link = [[-33, -3.95, 3.5], [-26, -3.2, 11.5], [-17, -2, 17.5], [-9, -1.1, 21]], // prettier-ignore
+  behind = [[-111, -8.4, 85], [-84, -6.1, 66], [-40, -3.4, 41], [-12, -1.2, 25], [0, -0.35, 22.4], [11.7, 0.35, 26], [21, 1, 28.5]], // prettier-ignore
+  ways = [
+    { line: drive, width: 8.4 },
+    { line: driveOn, width: 6.4 },
+    { line: link, width: 6 },
+    { line: behind, width: 6.4 },
+  ];
+
+/** The numbers of the map's ways that are laid here. */
+export const WAYS_HERE = [28229252, 308891198];
+
+const PAVING = { surface: 'flags', colour: 0xa9a59c, seed: 3, wear: 0.5, edge: { width: 0.1, colour: 0x8d8981 } },
+  GRAVEL = { surface: 'gravel', colour: 0xd6d2c8, wear: 0.3 },
+  TURF = { surface: 'grass', colour: 0x5f7a3c, wear: 0.3, seed: 6 },
+  NEEDLES = { surface: 'grass', colour: 0x6d6a45, wear: 0.62, seed: 5 };
+
+/** Where the house, its two gardens and its yard lie level. */
+const PLOT = [[-9.6, -6.5], [-9.6, 5], [-7, 9], [-6.4, 16.2], [8.6, 16.8], [13.5, 8.5], [18.5, 4], [18.8, -12.5], [12.6, -17.2], [2.6, -18.4], [-1.5, -11]]; // prettier-ignore
+
+// Bays along a line: every `each` metres between two shares of it, `out` metres to its right, a car's nose `turned` from the way it runs.
+function baysAlong(line, { from, to, each, out, turned }) {
+  const found = [];
+  let run = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [[ax, , az], [bx, , bz]] = [line[i - 1], line[i]],
+      long = Math.hypot(bx - ax, bz - az),
+      [dx, dz] = [(bx - ax) / long, (bz - az) / long];
+    for (; run < long; run += each) {
+      const [x, z] = [ax + dx * run, az + dz * run];
+      if (x <= from && x >= to) {
+        found.push({ x: x + dz * out, z: z - dx * out, yaw: Math.atan2(dx, dz) + turned });
+      }
+    }
+    run -= long;
+  }
+  return found;
+}
+
+const ON_DRIVE = baysAlong(drive, { from: -9, to: -33, each: 2.6, out: 6.6, turned: Math.PI / 2 }), // nose in on its far side
+  ON_LANE = baysAlong(behind, { from: 9, to: -9, each: 5.7, out: 2.2, turned: 0 }); // one behind another before the back garden
+
+// The blocks a car stands on.
+function bay({ x, z, yaw }) {
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+    corner = (u, v) => [x + sin * v + cos * u, z + cos * v - sin * u];
+  return [corner(-1.28, -2.6), corner(-1.28, 2.5), corner(1.28, 2.5), corner(1.28, -2.6)];
+}
+
+/** The trees, as rows of a kind of `../planting.js`, `x,z` in the house's own frame, and how large. */
+const TREES = [
+  ['cedar', 1.05, [[-0.6, -14.6]]], // prettier-ignore
+  ['blueSpruce', 0.62, [[2.4, -15.4], [20.4, -9]]], // prettier-ignore
+  ['ash', 0.8, [[11, -18.2], [19.6, -14.6], [14.4, -6.4], [20.6, -2.2]]], // prettier-ignore
+  ['blackPine', 0.92, [[-11.6, -8.6], [-12.4, 1.6], [-10.6, 8.4], [-3.4, 18.2], [4.4, 17.6], [11.2, 13.4], [13.6, 6.6], [24.6, 6], [26, 12.4], [22.4, 0.4], [-15, 7.6]]], // prettier-ignore
+  ['maple', 0.6, [[-19.6, -3.6], [-23.4, 1.6], [-16.4, -7.4], [-27.6, 6], [18.6, 8.8]]], // prettier-ignore
+  ['cedar', 0.75, [[-18.4, 3], [21.4, 19]]], // prettier-ignore
+];
+/**
+ * The land of it, where it stands.
+ *
+ * @param {{ onMap: (x: number, z: number) => number[], FLOOR: number }} [where] A place of the house's own frame on the map, and the height of its floor, metres; as `./place.js` has them.
+ * @returns {{ areas: object[], grades: object[], bays: { x: number, z: number, yaw: number }[], trees: { kind: string, x: number, z: number, size: number }[] }} The `areas` for `round.ways` of a
+ *   laid land, the later over the earlier; the `grades` it is worked to; where cars stand, and every tree, by a kind of `../planting.js`.
+ */
+export function groundsAt({ onMap, FLOOR } = groundOf) {
+  const flat = line => line.map(([x, , z]) => onMap(x, z)),
+    put = points => points.map(([x, z]) => onMap(x, z)),
+    area = (points, look) => ({ ...look, points: put(points) });
+  const areas = [
+    area([[-30, -12], [-34, 6], [-20, 14], [-8, 17.5], [2, 18], [13, 21], [22, 24], [29, 4], [20, -23], [4, -17.6], [-10, -11.4]], NEEDLES), // prettier-ignore
+    // before the ramp and beside it, up to the drive
+    area([[3.2, -18.7], [3.4, -15.6], [4.4, -12.4], [10.6, -10], [12.2, -15.4], [13.2, -20.6]], PAVING), // prettier-ignore
+    // the garden in front, under the parasols
+    area([[10.3, -13.4], [10.3, -2.4], [12.4, 0.8], [17.6, 0.6], [18.2, -11.6], [15, -15.4]], GRAVEL), // prettier-ignore
+    area([[10.6, -15.8], [10.4, -11.4], [12.4, -11.2], [13, -14.6]], TURF), // prettier-ignore
+    // the garden behind: white pebbles with turf grown into them
+    area([[-4.8, 8.2], [-5.2, 15.6], [8, 16], [10.8, 9.4], [6.2, 5.4], [0.4, 8.6]], GRAVEL), // prettier-ignore
+    area([[-4.6, 9], [-4.8, 11.2], [-2.9, 10.4], [-3, 8.6]], TURF), // prettier-ignore
+    area([[2.2, 14.2], [3.4, 15.6], [6.6, 15.4], [6.2, 13.4]], TURF), // prettier-ignore
+    // the yard by the staff's door
+    area([[-9.3, -6], [-9.2, -1], [-7.9, -1], [-6, -5.9], [-6.6, -7.4]], { ...PAVING, surface: 'concrete', colour: 0x8f8c86, seed: 1 }), // prettier-ignore
+    ...ways.toReversed().map(({ line, width }) => ({ ...COBBLES, line: flat(line), width })),
+    // the raised way over the drive, yellow
+    area([[-3.4, -25.2], [-1.7, -16.7], [0.9, -17.8], [-0.8, -26]], { ...COBBLES, colour: 0xc9a23c, rise: -KERB + 0.07, edge: false }), // prettier-ignore
+    ...ON_DRIVE.map(own => area(bay(own), { ...COBBLES, colour: 0x86847f, edge: false })),
+  ];
+  const grades = [
+    ...ways.map(({ line, width }) => ({
+      ...{ width: width + 1.2, blend: 6, bank: 2, first: true },
+      line: line.map(([x, y, z]) => {
+        const [px, pz] = onMap(x, z);
+        return [px, FLOOR + y, pz];
+      }),
+    })),
+    { points: put(PLOT), y: FLOOR + LEVEL, blend: 6 },
+  ];
+  const standing = ({ x, z, ...own }) => {
+    const [px, pz] = onMap(x, z);
+    return { ...own, x: px, z: pz };
+  };
+  return {
+    ...{ areas, grades, bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
+    trees: TREES.flatMap(([kind, size, spots]) =>
+      spots.map(([x, z], i) => standing({ kind, x, z, size: size * (0.88 + 0.24 * ((i * 0.618) % 1)) })),
+    ),
+  };
+}

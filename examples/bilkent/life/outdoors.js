@@ -7,6 +7,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
@@ -224,7 +225,7 @@ export function campusOutdoors(groundAt, shuttle) {
     ],
     trees = treesHere(),
     [boarding, alighting] = shuttle.doors;
-  return PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
+  const onCampus = PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
       doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
@@ -253,4 +254,5 @@ export function campusOutdoors(groundAt, shuttle) {
       ...{ count, seed: 40 + i },
     };
   });
+  return [...onCampus, guestsOutside(groundAt)];
 }
