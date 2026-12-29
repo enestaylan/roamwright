@@ -53,7 +53,7 @@ A word goes to every part that takes it, unless the kind's recipe has fixed it f
 | Where guests are received and people meet                   | `meetingTable`, `paddedChair`, `paddedBench`, `receptionDesk`, `till`, and over them `hoopLamp`, `candleHoop`, `bulbString`, `bulbHoop` and `boardedCeiling` (they hang at the height they are set at)                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | In a laboratory and a studio                                | `oscilloscope`, `powerSupply`, `equipmentRack`, `mixingDesk`, `microphone`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Where things are built                                      | `circuitBoard`, `tryingBoard`, `solderStation`, `smallDrawers`, `magnifierLamp`, `wheeledRobot`, `multicopter`, `turningLathe`, `uprightMill`, `postGrinder`, `instrumentCabinet` (a glass case of them)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Where people sit about and wait                             | `wovenChair` (`wide` makes a bench of it, `arms: 1` a tub), `slatPanel` (strips before a wall), `slatScreen` (strips one sees through), `pebbleBed` (`heap`, `kerb`, `stone`, `colors`)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Where people sit about and wait                             | `wovenChair` (`wide` makes a bench of it, `arms: 1` a tub), `slatPanel` (strips before a wall), `paddedPanel` (cloth that swallows the echo of a hall), `slatScreen` (strips one sees through), `pebbleBed` (`heap`, `kerb`, `stone`, `colors`)                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Lifts                                                       | `liftDoor` (`front: { leaves, aside, open }`), `goodsLift`, `cageLift` (its leaves a lattice)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | In a washroom                                               | `washbasins`, `washbasin`, `closet`, `squatCloset`, `cubicles` (a closet in each), `towelBox`, `soapBox`, `handDryer`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Planted before a door or on a sill                          | `planter` (a stone trough with a clipped spiral), `plantTub` (wood, a cone), `plantBowl` (stone, round), `windowBox` (it hangs); `box: { ... }` tells the trough and `plant: { shape }` what grows in it: `'ball'`, `'cone'`, `'column'`, `'box'` or `'spiral'`                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -96,6 +96,7 @@ const room = startRoom('study', { x: 0, z: 0 });
 const table = furnish(room, 'table', { x: 1, z: -0.5, yaw: Math.PI / 2 });
 furnish(room, 'candlestick', { on: table.board.top, x: 0.4 }); // on its board, 0.4 m along it
 furnish(room, 'chair', { x: 0.3, z: -0.5, yaw: Math.PI / 2 });
+furnish(room, 'showcase', { x: 3, wide: 1.3, holds: ['globe', 'microscope', ['wonCup', { high: 0.24 }]] }); // its shelves filled with these, by chance
 ```
 
 Many things are rows of data: `furnishRows(room, [{ thing: 'stool', places: [[0.2, 1.1], [1.8, 1.1, Math.PI]] }])` sets one down at each `[x, z, yaw]`, and with a room kit's `lamp` as its last argument it hangs lamps.
@@ -662,11 +663,11 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 - `radius` bends the rows round their front, 0 leaves them straight. `aisles` are `[share of half the breadth, metres broad]`: `[[-1, 2.2], [1, 2.2]]` is a way of 1.1 m up each side.
 - The rows by themselves are `raisedRows`; whatever takes `wide` and `radius` stands on its joint `rows`: `tipSeats`, `rowDesk`, pews of your own. `open: true` makes them boards on frames, for a stand out of doors.
 - A canopy is `flat`, `sloped`, `folded`, `arched` or an `awning`; `glazed` makes it of panes on ribs; `posts`, `held: 'rods'` or `'brackets'` say what carries it, and `soffit` is `plain`, of `slats` or of `coffers`. Its joint `face` is for the letters of a name.
-- What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed. Its `text`, rows parted by `\n`, makes it a notice to be read; a `noticeBoard` takes a list of them as `texts`.
+- What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed. Its `text`, rows parted by `\n`, makes it a notice to be read; a `noticeBoard` takes a list of them as `texts`, and one that `stands` in a hall hangs full on `both` its sides.
 
 ## Rooms for sport, craft, trade and prayer
 
-Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
 
 What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
 
@@ -688,7 +689,7 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 
 - `playingHall` (`geometry/rooms/playing-hall.js`) lays all of a sports hall at once: the lines of several `games`, `hoops`, a `net`, a `stand` one sits on, `bars` up a wall; and gives the `rings` and the `seats`.
 - A court is one of `COURTS` (`basketball`, `volleyball`, `badminton`, `tennis`, `handball`), or `{ long, wide, lines }` of your own: a ring to fight in, a yard for a game nobody else plays. `courtPlan` gives the same lines as points.
-- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `folded` cloth, or a row of your own in the shape of `GOODS`.
+- `shelfGoods` stands on any shelf's joint: `books`, `boxes`, `tins`, `bottles`, `cakes`, `shoes`, `folded` cloth, clothes that are `hung`, or a row of your own in the shape of `GOODS`, or a list of these. `layGoods` (`geometry/props/laid-goods.js`) heaps them in a crate, on ice, in a chest. Told `each`, one bed has several kinds beside each other. A shop with thousands of them wants [a painter for its goods](#a-shop-full-of-goods).
 - A kiln, a showcase or a locker stands `open` or `ajar` as told; what is within has a joint.
 - `rowedCarpet` lays a row for each line of people, with a `places` woven for each if told; `wallNiche` is `pointed`, `round` or `flat`, down to the floor or `up` a wall for a lamp or a statue.
 
@@ -698,6 +699,8 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 | To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup` |
 | To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                                                |
 | In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `footTable`, `highTable`, `tubChair`, `sortingBins`                                                                                                                |
+| In a supermarket          | `longShelves`, `coolShelves`, `coolDoors`, `coolChest`, `fruitStand`, `breadStand`, `fishCounter`, `freshCounter`, `meatCounter`, `checkout`, `shoppingTrolley`, `trolleyRow`, `handBaskets`, `watchedWay`, `palletPile`, `aisleBoard`                                       |
+| In a hall of shops        | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `clothesRail`, `dressForm`                                                                                                                                                                                             |
 | In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                                                                                                                                                                                                  |
 | By a door of today        | `doormat`, `coolingBox`, `extinguisher`                                                                                                                                                                                                                                      |
 | In every room of today    | `windowBlind`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`                                                                                                                   |
@@ -717,11 +720,51 @@ Their parts, for things of your own:
 | `geometry/props/restroom-parts.js` | `basinRow`, `closet`, `cubicles`, `wallDispenser`                                          |
 | `geometry/props/planter-parts.js`  | `planter`, `clippedPlant`                                                                  |
 | `geometry/props/goods-shelves.js`  | `shelfGoods`, `displayShelves`                                                             |
+| `geometry/props/laid-goods.js`     | `layGoods`, `leaningBeds`, `iceBed`, `pallet`                                              |
+| `geometry/props/cold-parts.js`     | `coolWall`, `coolChest`                                                                    |
+| `geometry/props/checkout-parts.js` | `beltCounter`, `laneSign`, `trolleys`, `handBaskets`, `watchedWay`                         |
+| `geometry/props/arcade-parts.js`   | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `hungBoard`                          |
+| `geometry/props/clothes-parts.js`  | `clothesRail`, `dressForm`                                                                 |
 | `geometry/props/shop-parts.js`     | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine`          |
 | `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                |
 | `geometry/props/doorside-parts.js` | `doormat`, `coolingBox`, `extinguisher`                                                    |
 | `geometry/props/window-blind.js`   | `windowBlind`                                                                              |
 | `geometry/props/service-parts.js`  | `ceilingHead`, `airGrille`, `wireDuct`, `airUnit`, `wasteBin`                              |
+
+## A shop full of goods
+
+A shelf draws its goods as it draws itself, which is right for one shelf in a room. A supermarket has thirty thousand. There a painter draws them: each shelf only tells its rows, a room's rows are one draw with their fronts painted, and within some metres of the eye the first goods of each row stand there as shapes.
+
+```js
+import { createWalkInKit } from 'roamwright/rendering/premises/walk-in-kit.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
+
+const labels = {
+  honey: { title: 'Dere', words: 'pine honey', ground: 0xf2c14e, ink: 0x3b2412, band: 0x7a4a18, picture: 'drop', style: 'oval' },
+  apple: { skin: [0xb3261e, 0xd8492c, 0xe0a83a] }, // what has no label
+  price: { price: '24,90' },
+};
+const HONEY = { form: 'jar', wide: 0.08, high: 0.125, deep: 0.08, labels: ['honey'], color: 0xa8601c, lid: 0xd8b23a, layers: 2 },
+  APPLES = { form: 'ball', wide: 0.075, high: 0.075, deep: 0.068, labels: ['apple'] };
+const plan = {
+  name: 'Shop',
+  outline: [[0, 0], [0, 9], [14, 9], [14, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { name: 'shop', doors: [{ at: [7, 9] }], things: [
+    { thing: 'longShelves', wide: 8, places: [[7, 3]], shelves: { goods: [HONEY, 'tins'] }, tickets: ['price'] },
+    { thing: 'fruitStand', places: [[2, 6, Math.PI / 2]], goods: { goods: [APPLES] } },
+  ] } }], // prettier-ignore
+};
+const stock = createGoodsStock({ labels }),
+  kit = createWalkInKit({ mirrored: skyTexture, stock }); // the painter of every building of this kit
+// each frame, after the buildings: stock.update(camera). `standWorldPremises(world, { plans: [plan], kit: { stock } })` does it by itself
+```
+
+- A `form` is one of `STOCK_FORMS` (`geometry/props/stock-forms.js`): `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`. The far front and the near shape come from its one outline.
+- A label is words and colours, in a `style` of `band`, `oval`, `halves` or `stripes`, with one of `LABEL_PICTURES`; a `skin` is what fruit and bread have, `fish: [back, belly, fins]` a fish on its side; a `price` is the ticket on a shelf's edge.
+- `createGoodsStock({ reach: { near: 3, most: 1400, sides: 8 } })` is for a phone: how near goods are shapes, how many, how round.
+- Your own part tells a row with `tellRow` (`geometry/props/stock-rows.js`) where `into.stock` is there, and draws it otherwise.
+
+`test/market-hall.html` has a supermarket, a greengrocer's and a hall of shops.
 
 ## A hall of many storeys
 
@@ -793,7 +836,7 @@ furnishRoom(room, teaRoom, { wide: 5, deep: 4, style: { wood: 0x2c1c16, cloth: 0
 buildThing(room.B, 'divan', { at: new Matrix4().makeTranslation(8, 0, 0) }); // and one alone, outside
 ```
 
-Its rows take `against` a wall or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them; `way: 0.9` keeps so many metres free along their right, for whoever goes to the rows behind; `strewn: 0.7` moves each out of its line and turns it, `joined: 0.3` pushes three of ten pairs together, `fewer: 0.1` has a tenth of the chairs carried off; for a wall, `{ against: 'long', every: 1.9, of: [row, row, ...] }` sets the rows of `of` in turn along it, `'long'` being the two longer walls, and none before a door; `laid: 0.3` lets the things of `bears` stand on three of ten of them, as meals on the tables of a canteen), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) `bears` (what stands on its top, as shares of its half breadth and depth), `down` (likewise what lies on the floor by its seats, `many` for each seat: `{ many: 0.3, of: [['dayPack'], ['clothBag']] }`), `left` (what people have left on it, by chance: `{ many: 0.7, of: [['teaGlass'], ['usedTray'], ['waterBottle', { full: 0.3 }]] }`, `many` in the mean on one table) and `askew` (0 to 1, how its chairs were pushed back). Rows of tables stand as far apart as their chairs need, whatever `aisle` says. What hangs on a wall (`against` with `up`) keeps clear of the room's `openings`, its windows and what is glass or open, which a plan tells by itself (alone: `openings: [{ x: 0, z: -2, hx: 1, hz: 0.1, y0: 0.9, y1: 2.2 }]`): it moves along the wall or is left out, but for a row with `anyway: true`, as the board of a class, which then hangs before the windows. `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
+Its rows take `against` a wall (or a list of walls: the first with a free place, as for a cabinet too tall for a window) or a place in the room, `along` it from 0 to 1, `seats` (what people sit on round it; with words of its own, `['chair', { wood: 0x222222 }]`) with `sides` and `many`, and `tuck`, how many metres they are pushed in under it (`0.1` for deep armchairs at a dining table), `rows` (`[across, down]`: so many of it in ranks, as many as go in, with `aisle` and `beside` between them; `way: 0.9` keeps so many metres free along their right, for whoever goes to the rows behind; `strewn: 0.7` moves each out of its line and turns it, `joined: 0.3` pushes three of ten pairs together, `fewer: 0.1` has a tenth of the chairs carried off; for a wall, `{ against: 'long', every: 1.9, of: [row, row, ...] }` sets the rows of `of` in turn along it, `'long'` being the two longer walls, and none before a door; `laid: 0.3` lets the things of `bears` stand on three of ten of them, as meals on the tables of a canteen), `next` (metres from the thing told before it, in one line with it: counters, stoves, cupboards), `told` (words for this one alone: `{ wide: 3 }`) `bears` (what stands on its top, as shares of its half breadth and depth), `down` (likewise what lies on the floor by its seats, `many` for each seat: `{ many: 0.3, of: [['dayPack'], ['clothBag']] }`), `left` (what people have left on it, by chance: `{ many: 0.7, of: [['teaGlass'], ['usedTray'], ['waterBottle', { full: 0.3 }]] }`, `many` in the mean on one table) and `askew` (0 to 1, how its chairs were pushed back). Rows of tables stand as far apart as their chairs need, whatever `aisle` says. What hangs on a wall (`against` with `up`) keeps clear of the room's `openings`, its windows and what is glass or open, which a plan tells by itself (alone: `openings: [{ x: 0, z: -2, hx: 1, hz: 0.1, y0: 0.9, y1: 2.2 }]`): it moves along the wall or is left out, but for a row with `anyway: true`, as the board of a class, which then hangs before the windows. `ROOM_USES` in `geometry/rooms/room-uses.js` has the engine's own to begin from.
 
 A kind of yours whose first part has no `wide` and `deep` that are its whole floor says the room it takes: `takesRoom: ({ count = 4, each = 0.5 }) => ({ wide: count * each, deep: 0.4, high: 1.8, back: 0 })`. `back` is how far it reaches behind its joint: 0 for what hangs on a wall or has its back at it; half its depth, if not said.
 
@@ -948,7 +991,7 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 
 `buildThing` brings every recipe with it. A module of a page's first load takes `buildFrom(recipes, into, name, options)` (`geometry/props/barrel-kind.js`) with only the recipes it needs: the house kit its `BARREL`, the builders of towns and camps the short list `STREET` (`geometry/props/street-kinds.js`: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier). `standFrom(recipes, kit, name, options)` (`geometry/props/stand-from.js`) is `standOnGround` with such a list. The rest is fetched with the first place that has any.
 
-A kind may say two things more of itself: `flame`, how large its flame is, how brightly it shines and in what `tint` (`{ size, light, siteLight, lift, tint, lit }`), and `bars: false` for one that nobody walks round, whatever its size.
+A kind may say two things more of itself: `flame`, how large its flame is, how brightly it shines and in what `tint` (`{ size, light, siteLight, lift, tint, lit }`), and `bars: false` for one that nobody walks round, whatever its size. `shades: false` is for one so close to a wall that its shade would only stain it.
 
 Each part's own table of parameters says what it takes, with its default, its least and its most: `plankTop.takes`.
 

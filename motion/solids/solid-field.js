@@ -334,6 +334,8 @@ export function solidPrism({ points, y0, y1 }) {
         level = Math.abs(y - mid) - half;
       return Math.hypot(Math.max(walls, 0), Math.max(level, 0)) + Math.min(0, Math.max(walls, level));
     },
+    highest: y1,
+    topAt: (x, z) => (insidePolygon(points, x, z) ? y1 : -Infinity),
     shutIn: (x, y, z) => (y > y0 && y < y1 && insidePolygon(points, x, z) ? y1 : -Infinity),
     bounds: { x: (x0 + x1) / 2, y: mid, z: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0, y1 - y0) / 2 },
     grain: 0.05,

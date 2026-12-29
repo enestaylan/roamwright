@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createApart } from '../geometry/people/crowd-own.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { REST_WAYS, wayOf } from '../motion/people/rest-ways.js';
+import { PLACE_PEOPLE } from '../motion/towns/place-people.js';
+import { partiesOf } from '../motion/towns/place-parties.js';
+
+const { figures, parties } = partiesOf({ count: 240, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: mulberry32(5) }),
+  wayFor = ({ ph }, rest) => wayOf(rest, (Math.abs(ph) * 0.618034) % 1);
+
+test('no two friends sit in the same way or have books of one colour', () => {
+  let alike = 0;
+  for (const { members } of parties) {
+    const friends = members.map(({ n }) => figures[n]);
+    for (const rest of ['sit', 'ground', 'cross', 'lie']) {
+      const ways = friends.map(figure => wayFor(figure, rest));
+      if (friends.length <= REST_WAYS[rest].filter(way => way.skirt !== 'only').length - 1)
+        assert.equal(new Set(ways).size, ways.length, `${rest}: ${ways}`);
+    }
+    const covers = friends.map(({ ph }) => Math.floor(ph * 7.13) % 4);
+    if (new Set(covers).size < covers.length) alike++;
+  }
+  assert.ok(alike < parties.length * 0.12, `${alike} of ${parties.length}`);
+});
+
+test('friends are kin, and some have a cup or a telephone in the hand as they go', () => {
+  for (const { members } of parties) assert.equal(new Set(members.map(({ n }) => figures[n].kin)).size, 1);
+  const carried = parties.flatMap(({ members }) => members.map(({ carries }) => carries)),
+    share = what => carried.filter(one => one === what).length / carried.length;
+  assert.ok(share('drink') > 0.06 && share('phone') > 0.05 && share('') > 0.6);
+});
+
+test('kin draw apart as long as there is something else to draw', () => {
+  const draw = createApart(),
+    three = [0, 1, 2].map(i => draw(1, again => (i + again) % 3));
+  assert.equal(new Set(three).size, 3);
+  assert.equal(
+    draw(1, () => 0),
+    0,
+  ); // nothing is left
+  assert.equal(
+    draw(0, () => 2),
+    2,
+  );
+});

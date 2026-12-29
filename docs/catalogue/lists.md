@@ -330,18 +330,19 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldPeople` of `rendering/world/world-people.js`.
 
-| Option         | What it is                                                                                                                                                             |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                       |
-| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                       |
-| `clothes`      | Colours of their clothes.                                                                                                                                              |
-| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                               |
-| `clearAt`      | Whether one may stand there.                                                                                                                                           |
-| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                          |
-| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                        |
-| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.     |
-| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). |
-| `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                      |
+| Option         | What it is                                                                                                                                                                                                                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `count`        | How many more, planned along the roads: 20, or none beside a list, unless given.                                                                                                                                                                                                                                       |
+| `list`         | People told one by one: rows of `PERSON_FIELDS`.                                                                                                                                                                                                                                                                       |
+| `clothes`      | Colours of their clothes.                                                                                                                                                                                                                                                                                              |
+| `kind`         | What people they are, where a row does not say: one of `PEOPLES`, or of the world's own.                                                                                                                                                                                                                               |
+| `clearAt`      | Whether one may stand there.                                                                                                                                                                                                                                                                                           |
+| `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                          |
+| `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                        |
+| `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                     |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).                                                                                                                                                 |
+| `beasts`       | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does. |
+| `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                                                                                                                                                                      |
 
 ### sky
 
@@ -401,16 +402,14 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createVisitorBird` of `rendering/animals/visitor-bird.js`.
 
-| Option     | What it is                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's. |
-| `look`     | Its own colours over its kind's.                                                                                         |
-| `size`     | How many times as large as its kind it is: small, for it stands near the eye and shows only what one is.                 |
-| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                          |
-| `eye`      | Changes to `FOLLOWING_EYE`: how far behind, how high.                                                                    |
-| `flight`   | Changes to `STEERED_FLIGHT`.                                                                                             |
-| `onStroke` | Told of each stroke of its wings, 0 to 1: how hard.                                                                      |
-| `onCall`   | Told when it calls, which is seldom.                                                                                     |
+| Option     | What it is                                                                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's.                                    |
+| `look`     | Its own colours over its kind's.                                                                                                                            |
+| `size`     | How many times as large as its kind it is made, at as many times its distance: the picture of it is the same, and small it is in no wall one stands before. |
+| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                                                             |
+| `worn`     | Changes to `WORN_BIRD`: how much of it is seen.                                                                                                             |
+| `onCall`   | Told when it calls, which is seldom.                                                                                                                        |
 
 ### views
 

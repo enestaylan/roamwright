@@ -7,7 +7,7 @@ import { planMarket } from 'roamwright/geometry/towns/market-rows.js';
 import { planOpenFires } from 'roamwright/geometry/towns/open-fires.js';
 import { planPoleLanterns } from 'roamwright/geometry/towns/pole-lanterns.js';
 import { planCloseRows } from 'roamwright/geometry/towns/close-rows.js';
-import { nearestOnLine } from 'roamwright/geometry/ground/path-field.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { nearestOnRoads } from 'roamwright/geometry/towns/home-rows.js';
 import { TOWER } from '../galata-ground/tower.js';
 import { isInTown, outsideWall, shoreAt } from './ground.js';

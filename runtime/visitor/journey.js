@@ -20,6 +20,7 @@
  * @need a journey that goes on after the page of another land has loaded
  * @module
  */
+import { createTabNote } from '../pages/tab-note.js';
 
 /**
  * Creates a journey store backed by session storage (or an injected Storage-compatible object).
@@ -31,44 +32,23 @@
  * @returns {{ onArrival: (kind: string, act: (id: any) => any) => void,
  *   arrive: (aim: { kind: string, id?: any }) => any,
  *   note: (journey: { land: string, x: number, z: number, up?: number, fly?: boolean, aim?: { kind: string, id?: any } | null, from?: any }) => void,
- *   take: (land: string, x: number, z: number) => object | null }}
- *   `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept.
+ *   isFor: (kind: string) => boolean, take: (land: string, x: number, z: number) => object | null }}
+ *   `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept. `isFor` says whether a journey of
+ *   that aim is still on its way, so that a page fetches ahead what its end will need.
  */
-export function createJourneyStore({
-  storageKey = 'roamwright:journey',
-  getStorage = () => (typeof sessionStorage !== 'undefined' ? sessionStorage : null),
-} = {}) {
-  const arrivals = {};
-
-  function onArrival(kind, act) {
-    arrivals[kind] = act;
-  }
-
-  function arrive(aim) {
-    return arrivals[aim.kind]?.(aim.id);
-  }
-
-  function note(journey) {
-    try {
-      const storage = getStorage();
-      if (storage) storage.setItem(storageKey, JSON.stringify(journey));
-    } catch {
-      // Storage unavailable (for example a restricted private window): travel proceeds without the arrival note.
-    }
-  }
-
-  function take(land, x, z) {
-    let journey = null;
-    try {
-      const storage = getStorage();
-      if (!storage) return null;
-      journey = JSON.parse(storage.getItem(storageKey));
-      storage.removeItem(storageKey);
-    } catch {
-      return null;
-    }
-    return journey && journey.land === land && journey.x === x && journey.z === z ? journey : null;
-  }
-
-  return { onArrival, arrive, note, take };
+export function createJourneyStore({ storageKey = 'roamwright:journey', getStorage = () => globalThis.sessionStorage } = {}) {
+  const arrivals = {},
+    kept = createTabNote({ key: storageKey, getStorage });
+  return {
+    onArrival(kind, act) {
+      arrivals[kind] = act;
+    },
+    arrive: aim => arrivals[aim.kind]?.(aim.id),
+    note: kept.keep,
+    isFor: kind => kept.read()?.aim?.kind === kind,
+    take(land, x, z) {
+      const journey = kept.take();
+      return journey && journey.land === land && journey.x === x && journey.z === z ? journey : null;
+    },
+  };
 }

@@ -13,16 +13,11 @@
  * @need quality for phone and desk that fits itself to the device
  * @module
  */
-import { sizeShadowMap } from '../picture/picture-quality.js';
-import { createDeviceQuality, resolveDevicePresets } from '../../runtime/device/device-quality.js';
+import { createPictureQuality } from '../picture/picture-quality.js';
+import { createLevelFit } from '../picture/level-fit.js';
 import { readDevice } from '../../runtime/device/device.js';
-import { createGpuTiming } from '../../runtime/frames/gpu-timing.js';
-import { createQualityFit } from '../../runtime/device/quality-fit.js';
-import { offerFor } from '../../runtime/device/quality-offer.js';
-import { createLevelFigures } from '../../runtime/device/quality-ladder.js';
-import { BY_HAND, LEVELS, createQualityStore, presetOf } from '../../runtime/device/quality-store.js';
+import { createQualityLevels } from '../../runtime/device/quality-levels.js';
 import { createWholeLadder } from '../../runtime/device/whole-ladder.js';
-import { createUnseenMoment } from '../picture/unseen-moment.js';
 
 /**
  * The parts of a desk's picture that Automatic gives up and back one at a time, as `createWholeLadder` takes them: each with its
@@ -33,8 +28,8 @@ import { createUnseenMoment } from '../picture/unseen-moment.js';
  * `post`, `taa` and `samples`: the passes over the picture and how its edges are smoothed; `contact`: the shadows in corners; `shadow`: the side
  * of the sun's shadow map in texels, 0 for none, and `range`: how far round the visitor it reaches; `clouds`: a level of `CLOUD_LEVELS`;
  * `detail`: how far out people keep their detail, 1 as on High; `crowd`: the share of the people shown; `rain`: the share of its streaks;
- * `occlusion`: whether what stands close is shaded at all; `every` and `nightEvery`: the frames between two drawings of the sun's shadows,
- * `glowEvery` and `eyeEvery`: of the glow and of the eye's getting used to the light, 1 for each frame; `reach`: how far out a town's houses and vehicles
+ * `aoEnabled`: whether what stands close is shaded at all; `shadowEvery` and `shadowNightEvery`: the frames between two drawings of the sun's shadows,
+ * `bloomEvery` and `eyeEvery`: of the glow and of the eye's getting used to the light, 1 for each frame; `reach`: how far out a town's houses and vehicles
  * keep their finer forms, times what they say, Infinity for all of them in full; `mirror`: whether a wet street shows the town again.
  */
 export const DESK_STEPS = Object.freeze([
@@ -42,8 +37,8 @@ export const DESK_STEPS = Object.freeze([
     name: 'glow',
     words: 'glow',
     settings: [
-      { glowEvery: 1, eyeEvery: 1 },
-      { glowEvery: 2, eyeEvery: 4 },
+      { bloomEvery: 1, eyeEvery: 1 },
+      { bloomEvery: 2, eyeEvery: 4 },
     ],
     down: [{ card: 3.46, script: 0.67, memory: 0, loss: 0.46 }],
   },
@@ -51,11 +46,11 @@ export const DESK_STEPS = Object.freeze([
     name: 'shadow',
     words: 'shadows',
     settings: [
-      { shadow: 2048, range: 85, every: 1, nightEvery: 1 },
-      { shadow: 2048, range: 85, every: 2, nightEvery: 4 },
-      { shadow: 1024, range: 68, every: 2, nightEvery: 4 },
-      { shadow: 768, range: 40, every: 4, nightEvery: 12 },
-      { shadow: 0, range: 85, every: 1, nightEvery: 1 },
+      { shadow: 2048, range: 85, shadowEvery: 1, shadowNightEvery: 1 },
+      { shadow: 2048, range: 85, shadowEvery: 2, shadowNightEvery: 4 },
+      { shadow: 1024, range: 68, shadowEvery: 2, shadowNightEvery: 4 },
+      { shadow: 768, range: 40, shadowEvery: 4, shadowNightEvery: 12 },
+      { shadow: 0, range: 85, shadowEvery: 1, shadowNightEvery: 1 },
     ],
     down: [
       { card: 1.03, script: 0, memory: 0, loss: 0.12 },
@@ -68,9 +63,9 @@ export const DESK_STEPS = Object.freeze([
     name: 'corners',
     words: 'shade in corners',
     settings: [
-      { contact: 1.4, occlusion: true },
-      { contact: 0, occlusion: true },
-      { contact: 0, occlusion: false },
+      { contact: 1.4, aoEnabled: true },
+      { contact: 0, aoEnabled: true },
+      { contact: 0, aoEnabled: false },
     ],
     down: [
       { card: 0.82, script: 0, memory: 0, loss: 0.23 },
@@ -146,19 +141,19 @@ export const QUALITY_LEVELS = Object.freeze({
     detail: 16,
     reach: Infinity,
     mirror: true,
-    glowEvery: 1,
+    bloomEvery: 1,
     eyeEvery: 1,
     shadow: 8192,
     range: 240,
-    every: 1,
-    nightEvery: 1,
+    shadowEvery: 1,
+    shadowNightEvery: 1,
     contact: 1.4,
-    occlusion: true,
+    aoEnabled: true,
     clouds: 'ultra',
     rain: 1,
-    screen: 1,
-    world: 1,
-    fog: null,
+    drawScale: 1,
+    worldScale: 1,
+    fogFar: null,
   },
 });
 const CLOUDS = ['low', 'medium', 'high', 'ultra'];
@@ -170,24 +165,24 @@ export const QUALITY_FULLER = Object.freeze({
   detail: 'more',
   reach: 'more',
   mirror: 'on',
-  glowEvery: 'less',
+  bloomEvery: 'less',
   eyeEvery: 'less',
   shadow: 'more',
   range: 'more',
-  every: 'less',
-  nightEvery: 'less',
+  shadowEvery: 'less',
+  shadowNightEvery: 'less',
   contact: 'more',
-  occlusion: 'on',
+  aoEnabled: 'on',
   clouds: (one, other) => CLOUDS.indexOf(one) >= CLOUDS.indexOf(other),
   rain: 'more',
-  screen: 'more',
-  world: 'more',
-  fog: 'off', // a haze that closes the view
+  drawScale: 'more',
+  worldScale: 'more',
+  fogFar: 'off', // a haze that closes the view
 });
 /**
  * The parts of a phone's picture that Automatic gives up and back one at a time, as {@link DESK_STEPS} of a desk's: each with its settings from
- * High's by Medium's ({@link PHONE_MEDIUM}) to Low's, and what a step down gains and loses by the table of docs/quality.md. `screen`: the share of each side
- * of the device's limit the page is drawn at (`PICTURE_LIMITS`); `world`: the share of that the scene is drawn at before it is made larger; `fog`: how near the haze closes the view, as `setFogFar` of
+ * High's by Medium's ({@link PHONE_MEDIUM}) to Low's, and what a step down gains and loses by the table of docs/quality.md. `drawScale`: the share of each side
+ * of the device's limit the page is drawn at (`PICTURE_LIMITS`); `worldScale`: the share of that the scene is drawn at before it is made larger; `fogFar`: how near the haze closes the view, as `setFogFar` of
  * `createDayCycle` takes it.
  */
 export const PHONE_STEPS = Object.freeze([
@@ -195,11 +190,11 @@ export const PHONE_STEPS = Object.freeze([
     name: 'size',
     words: 'size of the picture',
     settings: [
-      { screen: 1, world: 1 },
-      { screen: 1, world: 0.8 },
-      { screen: 0.75, world: 1 },
-      { screen: 0.75, world: 0.8 },
-      { screen: 0.75, world: 0.65 },
+      { drawScale: 1, worldScale: 1 },
+      { drawScale: 1, worldScale: 0.8 },
+      { drawScale: 0.75, worldScale: 1 },
+      { drawScale: 0.75, worldScale: 0.8 },
+      { drawScale: 0.75, worldScale: 0.65 },
     ],
     down: [
       { card: 0.48, script: 0.09, memory: 18.7, loss: 5.16 },
@@ -212,11 +207,11 @@ export const PHONE_STEPS = Object.freeze([
     name: 'shadow',
     words: 'shadows',
     settings: [
-      { shadow: 2048, range: 85, every: 1, nightEvery: 1 },
-      { shadow: 1024, range: 40, every: 2, nightEvery: 6 },
-      { shadow: 768, range: 28, every: 4, nightEvery: 12 },
-      { shadow: 512, range: 18, every: 6, nightEvery: 18 },
-      { shadow: 0, range: 85, every: 1, nightEvery: 1 },
+      { shadow: 2048, range: 85, shadowEvery: 1, shadowNightEvery: 1 },
+      { shadow: 1024, range: 40, shadowEvery: 2, shadowNightEvery: 6 },
+      { shadow: 768, range: 28, shadowEvery: 4, shadowNightEvery: 12 },
+      { shadow: 512, range: 18, shadowEvery: 6, shadowNightEvery: 18 },
+      { shadow: 0, range: 85, shadowEvery: 1, shadowNightEvery: 1 },
     ],
     down: [
       { card: 0.13, script: 0.28, memory: 24, loss: 1.46 },
@@ -240,15 +235,15 @@ export const PHONE_STEPS = Object.freeze([
   {
     name: 'distance',
     words: 'the far distance',
-    settings: [{ fog: null }, { fog: { extinction: 2.5, min: 1800, groundMin: 1100, nightMax: 450, max: 5000 } }],
+    settings: [{ fogFar: null }, { fogFar: { extinction: 2.5, min: 1800, groundMin: 1100, nightMax: 450, max: 5000 } }],
     down: [{ card: 0.34, script: 0.16, memory: 0, loss: 4.05 }],
   },
   {
     name: 'air',
     words: 'glow, clouds and rain',
     settings: [
-      { clouds: 'high', rain: 1, glowEvery: 1, eyeEvery: 1 },
-      { clouds: 'low', rain: 0.5, glowEvery: 4, eyeEvery: 4 },
+      { clouds: 'high', rain: 1, bloomEvery: 1, eyeEvery: 1 },
+      { clouds: 'low', rain: 0.5, bloomEvery: 4, eyeEvery: 4 },
     ],
     down: [{ card: 0.47, script: 0, memory: 24.9, loss: 0.96 }],
   },
@@ -322,8 +317,7 @@ const PARTS = {
  * @returns {object} `start()`, `settle()`, `rest()` after a resize; `timing` for `createFrameLoop`; `getName()`, `getLevel()` with its figures, and `levelNow()`, which
  *   names a ladder's too;
  *   `suggestedQuality()`, `recommendedQuality()`, `chosenQuality()`, `chooseQuality(name | null)` and `reducedNow()`, for `qualitySetting`; `cardTime()`; `hold(who, held)`;
- *   `store`; `byHand`: the steps of the ladder, where this device `start`s on them and what is `full`, and `use(place, share)`, which draws with any place on them, for a tool
- *   that measures what each gains and loses (`createWorldTable`).
+ *   `store`; `byHand`, as `createLevelFit` gives it, for a tool that measures what each part gains and loses (`createWorldTable`).
  * @throws {TypeError} In one line, for a level that is not there.
  */
 export function createWorldQuality({
@@ -334,9 +328,9 @@ export function createWorldQuality({
   name = 'world',
   level,
   opens,
-  levels = {},
+  levels: own = {},
   phone = {},
-  ladder: own = {},
+  ladder = {},
   camera,
   idle,
   device = readDevice(),
@@ -346,110 +340,76 @@ export function createWorldQuality({
   onChange = () => {},
 }) {
   const names = Object.keys(QUALITY_LEVELS);
-  for (const given of [level, opens, ...Object.keys(levels), ...Object.keys(phone)].filter(Boolean))
+  for (const given of [level, opens, ...Object.keys(own), ...Object.keys(phone)].filter(Boolean))
     if (!names.includes(given)) throw new TypeError(`createWorldQuality: there is no level "${given}", only: ${names.join(', ')}`);
-  const over = (under, more) => Object.fromEntries(names.map(each => [each, { ...under[each], ...more[each] }])),
-    { steps: more = [], ...rest } = own || {},
+  const { steps: more = [], ...rest } = ladder || {},
     aimed = PARTS[device.aim],
-    steps = [
-      ...aimed.steps.map(step => more.find(({ name: same }) => same === step.name) ?? step),
-      ...more.filter(({ name: added }) => !aimed.steps.some(step => step.name === added)),
-    ],
-    parts = createWholeLadder({ ...aimed, steps, ...rest, medium: { ...aimed.medium, ...rest.medium } }),
-    onLadder = Object.fromEntries(LEVELS.map(each => [each, parts.figuresOf(each)])),
-    // a part of the world's own that has no word on the levels taken by hand is there at its fullest
-    whole = Object.assign({}, ...more.map(({ settings }) => settings[0])),
-    base = Object.fromEntries(
-      names.map(each => [each, BY_HAND.includes(each) ? { ...whole, ...QUALITY_LEVELS[each] } : QUALITY_LEVELS[each]]),
-    ),
-    presets = resolveDevicePresets(over(over(base, onLadder), levels), device, over(onLadder, phone)),
-    ladder = own ? parts : null,
-    state = { quality: level ?? 'medium' },
+    parts = {
+      ...aimed,
+      ...rest,
+      steps: [
+        ...aimed.steps.map(step => more.find(({ name: same }) => same === step.name) ?? step),
+        ...more.filter(({ name: added }) => !aimed.steps.some(step => step.name === added)),
+      ],
+      medium: { ...aimed.medium, ...rest.medium },
+    },
+    // a part of the world's own that has no word on the level taken by hand is there at its fullest
+    whole = { ultra: Object.assign({}, ...more.map(({ settings }) => settings[0]), QUALITY_LEVELS.ultra) };
+  const levels = createQualityLevels({
+    ...{ name, device, opens, whole, levels: own, onPhone: phone, inSteps: !!ladder },
+    ...(device.aim === 'performance' ? { desk: PARTS.quality, phone: parts } : { desk: parts }),
+  });
+
+  const state = { quality: level ?? 'medium' },
     { sun, shadowCfg, fitShadowCamera, setFogFar } = sky.cycle,
-    { post } = picture,
-    { cardBlocks, cardDone } = createGpuTiming(renderer),
-    { deviceQuality } = createDeviceQuality({ renderer, device }),
-    store = createQualityStore(name, { device, levels: ladder?.names, first: opens });
-  const figuresOf = createLevelFigures(presets, ladder);
-  let drawn = null; // the figures in use
-
-  function apply(to) {
-    const preset = (state.quality = presetOf(to));
-    draw(figuresOf(to), preset);
-    onChange(preset);
-  }
-  // Draws with these figures, those of a level or of any place on the ladder.
-  function draw(now, preset) {
-    drawn = now;
-    sizeShadowMap(sun, now.shadow);
-    shadowCfg.range = now.range;
-    shadowCfg.every = now.every ?? 1;
-    shadowCfg.nightEvery = now.nightEvery ?? shadowCfg.every;
-    sun.shadow.autoUpdate = shadowCfg.every === 1;
-    sun.shadow.needsUpdate = true;
-    fitShadowCamera();
-    setFogFar(now.fog ?? null);
-    sky.setClouds(now.clouds);
-    sky.setRain(now.rain);
-    post.scale = now.world ?? 1;
-    post.bloomEvery = now.glowEvery ?? 1;
-    post.eyeEvery = now.eyeEvery ?? 1;
-    post.aoEnabled = now.occlusion !== false;
-    picture.use(now, globalThis.devicePixelRatio || 1);
-    resize(now.screen ?? 1);
-    onLevel(now, preset);
-  }
-
-  const fit = createQualityFit({
-    state,
-    post,
-    cardBlocks,
-    cardDone,
-    store,
-    ladder,
+    { post } = picture;
+  let drawn = null, // the figures in use
+    share = 1;
+  const look = createPictureQuality({
+    ...{ figures: {}, taken: [], camera, sun, shadows: shadowCfg, post, sized: true },
+    apply: {
+      fogFar: setFogFar,
+      clouds: sky.setClouds,
+      drawScale: to => (share = to),
+      resize: () => resize(share),
+      passes: figures => picture.use(figures, globalThis.devicePixelRatio || 1),
+      fitShadow() {
+        sun.shadow.needsUpdate = true;
+        fitShadowCamera();
+      },
+    },
+  });
+  const fit = createLevelFit({
+    ...{ levels, renderer, post, state, camera, warm, renew, held: level },
     idle: () => [...(sun.castShadow ? [] : ['shadow']), ...(idle?.() ?? [])],
-    isUnseen: camera && createUnseenMoment({ camera }),
-    deviceQuality: () => level ?? deviceQuality(),
-    applyQuality: apply,
-    setDrawScale: () => {},
-    warmShaders: warm,
+    draw(figures, { name: preset }) {
+      drawn = figures;
+      look.draw(figures);
+      sky.setRain(figures.rain);
+      onLevel(figures, preset);
+      onChange(preset);
+    },
     emit: (_, to) => onChange(to),
-    noteLog: () => {},
-    adaptiveResolution: false,
-    byHand: BY_HAND,
-    renew,
-    offers: offerFor(device),
   });
 
   return {
-    start() {
-      if (level) apply(level);
-      else fit.startQuality();
-    },
+    start: fit.start,
     settle() {
       if (!level) fit.settleQuality();
     },
     rest: fit.rest,
-    timing: level ? undefined : { due: fit.probeDue, done: fit.probed },
+    timing: fit.timing,
     getName: () => state.quality,
     levelNow: fit.levelNow,
-    getLevel: () => drawn ?? presets[state.quality],
+    getLevel: () => drawn ?? levels.presets[state.quality],
     suggestedQuality: fit.suggestedQuality,
     recommendedQuality: fit.recommendedQuality,
     chosenQuality: fit.chosenQuality,
     chooseQuality: fit.chooseQuality,
-    reducedNow: () => parts.reduced(fit.levelNow()),
+    reducedNow: fit.reducedNow,
     cardTime: fit.cardTime,
     hold: fit.holdQualityFor,
-    store,
-    byHand: {
-      steps,
-      start: parts.placeOf(device.aim === 'performance' ? 'medium' : 'high'),
-      full: parts.placeOf('high'),
-      use(place, share = 1) {
-        const now = Object.assign({}, presets.high, ...steps.map(({ name: part, settings }) => settings[place[part]]));
-        draw({ ...now, screen: (now.screen ?? 1) * share }, state.quality);
-      },
-    },
+    store: levels.store,
+    byHand: fit.byHand,
   };
 }

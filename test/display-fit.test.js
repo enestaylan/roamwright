@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createViewportSizer, watchPixelDensity } from 'roamwright/rendering/gpu/viewport.js';
+import { createViewLens, createViewportSizer, watchPixelDensity } from 'roamwright/rendering/gpu/viewport.js';
 import { createQualityFit } from 'roamwright/runtime/device/quality-fit.js';
 
 test('native output fits presets without applying or overwriting a saved scale', () => {
@@ -153,4 +153,19 @@ test("the target, the slow mark, the scales and which presets are drawn smaller 
   }
   assert.deepEqual(scales, [1, 0.5]);
   assert.equal(state.quality, 'high');
+});
+
+test('the lens is taller on a tall screen, its points follow it, and what holds a lens of its own keeps it', () => {
+  let projected = 0;
+  const camera = { fov: 50, aspect: 1, updateProjectionMatrix: () => projected++ },
+    lens = createViewLens({ renderer: { domElement: { height: 900 } }, camera, wide: 60, tall: 75 }),
+    { value: far } = lens.pointScale;
+  assert.equal(lens.fit(1600, 900), 60);
+  assert.deepEqual([camera.fov, camera.aspect], [60, 1600 / 900]);
+  lens.setFov(60.01);
+  assert.equal(projected, 1, 'a turn that nobody sees costs nothing');
+  lens.setFov(30);
+  assert.ok(lens.pointScale.value > far * 2, 'a narrow lens draws the points larger');
+  assert.equal(lens.fit(450, 900, true), 75);
+  assert.deepEqual([camera.fov, camera.aspect], [30, 0.5]);
 });

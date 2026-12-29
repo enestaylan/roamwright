@@ -13,6 +13,18 @@ export const views = [
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
+  // without a key of their own, for the pages that tell of these places (pages.js)
+  { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5 },
+  { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5 },
+  { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9 },
+  { name: 'economics', eye: [126, 1.7, 214], look: [96, 7, 190], hour: 9.5 },
+  { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5 },
+  { name: 'engineering', eye: [109, 1.7, -331], look: [126, 7, -316], hour: 16 },
+  { name: 'rectorate', eye: [112, 1.7, -212], look: [80, 13, -252], hour: 9 },
+  { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5 },
+  { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
+  { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
+  { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
 ];
 
 /**

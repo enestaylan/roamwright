@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHouseKit, createUnitShapes } from '../index.js';
-import { MARKET_GOODS } from '../geometry/props/market-kinds.js';
+import { MARKET_GOODS } from '../geometry/props/stall-kinds.js';
 import { standOnGround } from '../geometry/props/on-ground.js';
 import { planMarket } from '../geometry/towns/market-rows.js';
 

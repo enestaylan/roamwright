@@ -51,6 +51,8 @@ await createWorld({
 });
 ```
 
+Give a world with rooms `context: { near: 0.18 }`. A visitor's eye comes to 0.35 m of a wall, and in the corner of a wide picture that wall is only 0.2 m deep: a plane at the usual 0.25 m would cut a hole there, and one would see out of the house.
+
 `examples/bilkent/building.html?name=sa` is such a world with one large building in it: a house of a university with four storeys round a hall, 89 rooms.
 
 ### Whoever is in it
@@ -75,7 +77,7 @@ const plan = {
 };
 const rows = [
   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [10.3, 1], [10.4, 0]] }, // prettier-ignore
-  { does: 'pass', many: 12 }, // along the corridor
+  { does: 'pass', many: 12 }, // along the corridor; with `hours`, more of them when a lesson ends
 ];
 const people = {
   createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'cool', looks: STUDENT_LOOKS }) }),
@@ -94,6 +96,48 @@ const people = {
 | `seats`   | only on these things, by their names (`['swivelChair']`)                                                                                  | on any                |
 
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
+
+Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).
+
+A large house takes some tenths of a second to read. Let a worker do it: `houseJobs` of the houses is a job among those of your worker, and `createHousePeople` (`motion/towns/house-people.js`) holds the figures until it comes, so that the page opens no later for them. `housePosts` of the same houses has those behind their counters. People whose places come later from anywhere else are `createLatePeople` (`motion/towns/late-people.js`).
+
+```js
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+import { createHousePeople, houseJobs, housePosts } from 'roamwright/motion/towns/house-people.js';
+
+const plan = {
+  ...{ name: 'Canteen', at: [40, 12], turn: 0.4 },
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [{ height: 3.4, rooms: { name: 'hall', use: 'refectory', doors: [{ at: [0, 6], wide: 1.4 }] } }],
+};
+const houses = [
+  {
+    ...{ name: 'canteen', plan, most: 60, middle: [9, 6], reach: 12 },
+    rows: [{ room: 'hall', does: 'eat', share: 0.8 }],
+    staff: [{ look: 'cook', yaw: 1.6, spots: [[1, 3], [1, 4.5]] }], // prettier-ignore
+  },
+];
+const jobs = houseJobs(houses); // in the worker, beside `worldJobs()`
+const movers = [...createHousePeople(houses, { hour: 12 }), createPosts({ posts: housePosts(houses), heightAt: () => 0 })]; // of the world's people; with `workers`, the pool, they are read there
+```
+
+## A hall of shops
+
+`shopArcade` (`geometry/premises/shop-arcade.js`) lays a walk with a row of shops to one side or to both out of a list of names. Each shop stands open to the walk behind its own front; the fronts, the panels over them, the open ceiling, its boxes of light and the benches follow from the length.
+
+```js
+import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
+
+const { rooms, shops } = shopArcade({
+  area: [0, 0, 48, 24],
+  walk: { doors: [{ at: [48, 12], kind: 'sliding', leaves: 2 }], floor: { surface: 'granite', colour: 0xd8cfc0 } },
+  back: { deep: 8, shops: [{ sign: 'PAPATYA', use: 'clothesShop', wide: 14 }, { sign: 'NAR', use: 'bookshop' }, { sign: 'ADA', use: 'cafe', wide: 10 }] },
+  front: { deep: 8, shops: [{ sign: 'KOZA', use: 'shoeShop' }, { sign: 'LODOS', use: 'chemistShop', shut: 1 }] },
+});
+const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
+```
+
+A shop that says no `wide` shares what the others leave. `walk.dress` changes the rule (`ARCADE`), or leaves it out with `null`; `shops` tells where each front is, for people and for signs. `rooms` may be one part of a larger cut.
 
 ## Closed houses
 
@@ -191,11 +235,12 @@ const storeys = [
 | `floor`      | `{ surface, colour, wear, stripes: { colour, wide: [0.9, 0.45], along: 'x' } }`: `stripes` lays every other band of another stuff, `wide` of the floor's own and of that                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `wall`       | `{ surface, colour, wear, dado: { high, surface, colour, wear, line: { colour, high } }, skirting: { high, out, surface, colour }, casing: { wide, out, colour } }`: `dado` a band of other paint or boards up to `high` with a `line` along its top, `skirting` the board along its foot (`true` for one of the wall's own stuff), `casing` the frame round each doorway; told in `style` every room has them, `dado: null` leaves one out. `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                         |
 | `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey: the walls of a hall through two storeys go on past it, and a window that reaches over it gets a board behind its top; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                                                                  |
+| `blind`      | `true`: no window, whatever its front has in a row there                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `rooflights` | `[[x, z, wide, deep], ...]`, glass let into the flat roof over a room of any storey that has none above it there: ceiling and roof are cut, the shaft is lined and the day falls in. Or `{ at: [...], high: 0.25, frame: 0.1, colour, lining, glass }`: how far it stands out of the roof, its frame, and the colours of the frame, the shaft and the glass as it looks from afar                                                                                                                                                                                                                                                               |
 | `lamps`      | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none. They shine down, and together they make the tables of any room equally bright, however many there are and however high they hang (some 400 lux); `power: 0.5` is half of that                                                                                                                                                                                                                                                                                                                                                                                       |
 | `columns`    | `{ every: [6, 6], at?: [[x, z], ...], wide: 0.45, round: false, surface, colour }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `use`        | one of the engine's `ROOM_USES` by name (`'classroom'`, `'office'`, `'refectory'`, ...), or a list of the same form. Its front wall is the one with the room's first door; `towards: '-x'` says which way those in it look instead, so that a board does not hang in the windows                                                                                                                                                                                                                                                                                                                                                                |
-| `things`     | rows as `furnishRows` takes them, `{ thing, places: [[x, z, yaw], ...] }`, **in the plan's own metres**, `y` over the floor                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `things`     | rows as `furnishRows` takes them, `{ thing, places: [[x, z, yaw], ...] }`, **in the plan's own metres**, `y` over the floor; what is told into the wall behind it is set before that wall                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `style`      | what its things are told, those of its `use` and its own, if a row does not say otherwise: to all (`wood: 0x5a4030`) and to one kind by its name (`table: { wide: 2.6 }`), in that thing's own words. Nothing of a `use` is set on a stair, before it, on a column or in a doorway                                                                                                                                                                                                                                                                                                                                                              |
 | `serves`     | what a room is for in one word, where its `use` is a list of its own: `serves: 'classroom'`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |                      |
 | `sign`       | what is on the plate beside its doors, if its name is not a number already; `null` for no plate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | the next free number |
@@ -226,10 +271,31 @@ const style = {
 };
 ```
 
-`at` is `'door'`, `'window'`, `'wall'`, `'corner'` or `'ceiling'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
+What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot. In a hall that rises in rows (`hall`) what hangs `at: 'wall'` climbs with them.
+
+A department shows what it does: `{ thing: 'showcase', at: 'wall', in: 'ways', every: 14, most: 2, lies: true, told: { wide: 1.3, deep: 0.42, holds: ['globe', 'microscope', 'wonCup'] } }` fills the shelves of a case (or of a rack) with things by chance, none higher than its shelf.
+
+A school or a university has all this ready: `schoolDressing` (`geometry/premises/school-dressing.js`) is `today` with notice boards, benches, timetables, posters, plants, showcases, a lecture hall's padded walls and what somebody has left behind, and takes the house's own words and things; `SCHOOL_DOORS` are its doors by what is behind them:
+
+```js
+import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
+
+const style = { dressing: schoolDressing({ notices: ['Choir\nnew voices\nTuesday 18.00'], shows: ['globe', 'microscope'] }), doors: SCHOOL_DOORS };
+```
+
+What hangs in a stair house is told `at: 'stair'`, with `up` over the treads, so that a row of pictures climbs with the flights; `part: 'landing'` hangs it only where one turns. `storey: 'letters'` tells that part of a thing the storey's name:
+
+```js
+const stairs = [
+  { thing: 'wallName', at: 'wall', in: 'stairs', up: 1.75, most: 1, storey: 'letters', told: { letters: { high: 0.55 } } },
+  { thing: 'framedPicture', at: 'stair', part: 'flight', every: 1.4, up: 1.7, joint: 'middle' },
+];
+```
+
+`at` is `'door'`, `'window'`, `'wall'`, `'corner'`, `'ceiling'`, `'stair'` or `'seat'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none), `'stairs'` (from which one goes up or down) or a list of uses. The rest of the words are told beside `Dressing` in the module.
 
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
-that waits for its painter). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
+that waits for its painter). A floor's `wear` shows where most feet go: from door to door, to the stairs, along the middle of a corridor (`walkedLines`). No rain runs down them and no street splashes them, as outside. They are darker where two meet.
 
 How chairs were left and what lies on the tables is told in a `use`, by `askew`, `left` and `down` (`Placed` in `geometry/rooms/room-uses.js`).
 
@@ -284,12 +350,25 @@ const doors = [
 
 - `area` is all the ground they take, and the hole in the floor above. `up` is the way one goes on the first step: `'+x'`, `'-x'`, `'+z'`, `'-z'`.
 - `turns: 0` is one straight flight through the length of the area; one arrives at its far end. `turns: 1` goes up to a landing at the far end and comes back beside itself (`hand: 1` turns to the left, `-1` to the right), arriving where one began.
-- The hole has a rail on every side but the one where one arrives. Also `rise: 0.165` (about how high a step is), `surface`, `colour`, `rail`.
+- It reaches its walls by itself: where one stands less than a metre beside it, or less than 1.7 m behind its landing, its flights, its landing and the hole over it go on to the wall. A side with a door in its wall stays as told.
+- Its rails (`stairRails`, `geometry/premises/stair-rails.js`) are laid by themselves too, in one piece up a flight, round the turn and on into the storey above: a balustrade on every side over a drop, that of the floor round the hole as well, and a hand on brackets where a wall is. `rail: { high, colour, hand, bars: 5 }`, `high` between 0.9 and 1.1 m; `filled: true` is a closed parapet, `glass: true` panes. `test/falls-in.js` finds every place where one could fall.
+- Also `rise: 0.165` (about how high a step is), `surface`, `colour`.
 - A stair stands within one room; the room above it says nothing of it.
 
 A round one: `{ round: [x, z], well: 0.6, wide: 1.2, turn: 4.7, from: 0, steps }`, and the words of `roundStair`: `well` is the radius left free in its middle, `turn` the radians it goes round (more than 5.8 would come up under itself), `from` where it begins, 0 to the south and on towards the east. The floor above has a round hole for it but for the slice the stair leaves out, on which one arrives.
 
 Where a stair arrives at the open edge of a gallery, the rail leaves its breadth free by itself.
+
+## Lifts
+
+`lifts: [{ area: [x0, z0, x1, z1], door: '+x' }]` on the plan itself. A shaft is cut out of whatever rooms stand there, through all storeys or `from: 'Z', to: '3'` by their names, and each room keeps what is left of it; `door` is the side one goes in by.
+
+- **It works by itself.** Whoever comes up to its doors calls it, or waits before them; the doors draw apart where the cabin stands and nowhere else. Within, one looks at a button and is taken there, or looks at none and rides on to the next storey. Its place shows over the buttons, inside and beside each landing's doors.
+- `area` counts the walls to their middle; one of the house's own outer walls lies whole within it. Two metres and a fifth each way hold a cabin for six; 1.2 is the least. `wide` and `high` are its doors'.
+- `look: { case: { of: 'wood', color: 0xa9753f } }` gives its landings another surround than their steel leaves (`case` does so for any door).
+- `cabin` takes the words of `liftCabin`: `walls: 'wood'` or `'glass'`, `mirror`, `rail`, `plated: true` for goods, `glow`, `lamps`.
+
+The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/props/lift-cabin.js`), how one runs (`createLiftRun`), who calls it (`createLiftCallers`), a floor that rises with whoever stands on it (`liftedField`).
 
 ## The front
 
@@ -425,7 +504,7 @@ Lamps of a room are its own: `lamps: { every: 5, power: 0.7 }` leaves shade betw
 ## What is drawn, and when
 
 - The outside is one mesh of walls and roof, and one of panes. Far off each pane shows a painted room. Within 38 metres (`reach.seesIn`) the pane is clear wherever the room behind it is built and in sight.
-- Rooms are built one at a time as somebody comes within 55 metres (`reach.builds`): first those that are seen, then those beside them. The walls stand in one frame, the furniture comes a thing at a time in the next ones, and then the light of windows and lamps. Beyond 95 metres (`reach.forgets`) they are let go.
+- Rooms are built one at a time as somebody comes within 55 metres (`reach.builds`): first those that are seen, then those beside them. The walls stand in one frame, the furniture comes a thing at a time in the next ones, and then the light of windows and lamps, which the world's workers work out (`'room light'` of `worldJobs`). However many rooms are being built, together they take 6 milliseconds of a frame (`createSharedTurns`), and the first one begun is done first. Beyond 95 metres (`reach.forgets`) they are let go.
 - What stands round a building is drawn from the first; its canopies, letters and lamps are built within 160 metres (`reach.around`) and stay.
 - Each frame draws only the rooms that can be seen: from the room the eye is in, on through every doorway, window, stairwell and open or glazed side, each time by what is left of the picture. A shut door of wood hides what is behind it.
 - `building.told` says how many rooms are drawn (`seen`), how many are kept (`built`), and how many had to be built in the very frame that showed them (`shells`), which happens only to one who is set down indoors.

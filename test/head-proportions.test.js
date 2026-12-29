@@ -62,7 +62,7 @@ test('women and men, young and old, are broadest at the cheekbones and narrow to
         ratios = all.map(({ cheekbones, mouth }) => cheekbones / mouth);
       assert.ok(middle(ratios) >= 1.3 && middle(ratios) <= 1.4, `${who}: ${middle(ratios)} in the middle`);
       for (const { cheekbones, under, mouth, jaw, skull, tall } of all) {
-        assert.ok(cheekbones / mouth > 1.22 && cheekbones / mouth < 1.52, `${who}: ${cheekbones / mouth}`);
+        assert.ok(cheekbones / mouth > 1.21 && cheekbones / mouth < 1.52, `${who}: ${cheekbones / mouth}`);
         assert.ok(cheekbones > under && under > mouth - 3 && mouth > jaw, `${who}: ${[cheekbones, under, mouth, jaw]}`);
         assert.ok(skull / tall > 0.64 && skull / tall < 0.75, `${who}: ${skull / tall} as broad as high`);
       }

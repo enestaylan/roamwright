@@ -326,6 +326,23 @@ const page = createGraphPage({
 page.choose('lantern');
 ```
 
+## A house, a camp or a bridge that stands only at some chapters of a story, with its fires, floors, walls and people
+
+`keepToStory` of `runtime/films/story-stand.js`. What of a place comes and goes with its story. The moment a place shows is that of the film being played there, and none in the free world, which holds the whole story at once (`story-time.js`); what has an era is shown, lit, walked on and in the way only while it stands.
+
+```js
+import { keepToStory } from 'roamwright/runtime/films/story-stand.js';
+
+const heard = { begin: [], end: [] },
+  films = { onBegin: act => heard.begin.push(act), onEnd: act => heard.end.push(act) },
+  bridge = { visible: true };
+keepToStory({ era: { until: { book: 1, chapter: 9 } }, films, group: bridge }); // it burns in the ninth chapter
+heard.begin.forEach(act => act({ id: 'the-ford', book: 1, chapter: 12 }));
+console.log(bridge.visible); // false
+heard.end.forEach(act => act({ id: 'the-ford' }));
+console.log(bridge.visible); // true
+```
+
 ## A journey that ends face to face with someone, wherever they stand
 
 `beforeSomeone` of `runtime/visitor/before-someone.js`. A visitor taken to someone: the spot a few paces before them, and, once there, the look at them, from the air where they stand on a roof or a ledge that nobody can walk to.
@@ -358,11 +375,11 @@ const journey = journeys.take('haven', 40, -20); // on the page that comes after
 if (journey?.aim) journeys.arrive(journey.aim);
 ```
 
-**Gives back:** `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept.
+**Gives back:** `arrive` gives back what its kind's act returned: a promise, where the place is not ready until it is kept. `isFor` says whether a journey of that aim is still on its way, so that a page fetches ahead what its end will need.
 
-## A key and a button for flying or walking, and for day or night
+## A key and a button for flying or walking, for day or night, for the numbers, the sound and the whole screen
 
-`createDaySwitch` of `runtime/visitor/visitor-switches.js`. What a visitor turns by a key or a button: flying or walking, day or night. Each knows when it may not be turned and says why in a few words, and shows on its button how it stands.
+`createDaySwitch` of `runtime/visitor/visitor-switches.js`. What a visitor turns by a key or a button: flying or walking, day or night, the numbers, the sound, the whole screen. Each knows when it may not be turned and says why in a few words, and shows on its button how it stands.
 
 ```js
 import { createDaySwitch } from 'roamwright/runtime/visitor/visitor-switches.js';
@@ -571,6 +588,19 @@ console.log(formatLongFrameMessage(2, 340, 'paintMap 280 ms'));
 watch.stop?.();
 ```
 
+## A page for each place of a world, for readers and for search engines
+
+`placePageHtml` of `runtime/pages/place-page.js`. The pages that tell of a world's places, one for each and one for all of them: plain pages that are there at once, with a picture taken from the world, a few true words, a small map, and a way into the world at that very spot. They are what a search engine finds of a world that is otherwise one drawn page.
+
+```js
+import { placePageHtml } from 'roamwright/runtime/pages/place-page.js';
+
+const mill = { slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill', title: 'The mill of Millbrook in 3D', description: 'A mill.', text: ['It grinds.'] };
+placePageHtml({ name: 'Millbrook in 3D', places: [mill], index: { name: 'Places' } }, mill, { address: 'https://example.com/town/', box: [0, -50, 90, 40] });
+```
+
+**Gives back:** The page.
+
 ## A page of its own for every place, scene and person of a world
 
 `createSitePages` of `runtime/wiki/site-pages.js`. Site page catalog, slugification, inter-page link graph, fast tab-title lookup, and path-to-land resolution for explorable worlds and their static-site generator.
@@ -668,6 +698,20 @@ page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 ```
 
 **Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `mouseFreed()` for a mouse the browser gave back, which counts as Esc; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
+
+## A page's own errors and warnings, kept without asking anyone
+
+`createPageLog` of `runtime/pages/page-log.js`. Hears everything that goes wrong on a page and keeps it for the visitor to send in: the console's errors and warnings, what nobody caught, and what the world notes itself.
+
+```js
+import { createPageLog } from 'roamwright/runtime/pages/page-log.js';
+
+const log = createPageLog({ storageKey: 'haven:log' });
+console.warn('the mill has no wheel'); // still told on the console, and written down
+console.log(log.readLog('warn').at(-1).text); // the mill has no wheel
+```
+
+**Gives back:** What `createDiagnosticLog` gives, and `dispose()`, which gives the console back. **Ends:** `dispose()`.
 
 ## A panel over the world that opens with a key and shuts with Esc
 
@@ -873,6 +917,35 @@ import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
 const markup = titleHtml({ name: 'Haven', sub: 'A small town by the water', ways: [{ id: 'enter', name: 'Enter' }] });
 ```
 
+## A title that offers several lands and brings the visitor into the one they choose
+
+`createTitleLands` of `runtime/loading/title-lands.js`. A title that offers several lands, of which a page raises one: nothing is built until the visitor chooses, or an address or a journey from another land has chosen for them; then the land is raised behind the bar, the first view settles under the title, and the visitor is in it.
+
+```js
+import { loadingBarHtml } from 'roamwright/runtime/loading/loading-page.js';
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
+import { createTitleLands } from 'roamwright/runtime/loading/title-lands.js';
+import { titleHtml } from 'roamwright/runtime/loading/title-markup.js';
+
+const page = { mode: 'title' },
+  ways = [{ name: 'The North', value: 'north', land: 'north' }];
+document.body.innerHTML = titleHtml({ name: 'Haven', ways }) + loadingBarHtml() + '<div id="hud" hidden></div>'; // or in the page's own markup
+const lands = createTitleLands({
+  element: document.querySelector('.tt-page'),
+  hud: document.getElementById('hud'),
+  page,
+  ways,
+  progress: createPageProgress({ element: () => document.getElementById('load') }),
+  pick: ({ land }) => ({ land, arrival: { kind: 'opening' } }),
+  raise: async spot => true, // the steps of the land, behind the bar
+  enter: () => (page.mode = 'play'),
+  arrive: ({ land }) => console.log('stands in', land),
+});
+lands.offer(Promise.resolve());
+```
+
+**Gives back:** `offer` offers the ways, or goes `straight` to the address; `prepared` is what every land needs. `cross` ends a journey from another land, with no title. `failed` says that a land could not be raised: the ways are offered again, or, where it was half built, the page is loaded afresh. `travel` goes to an address of a land from a page that lies over the title.
+
 ## A title that tells how the world is made and goes over into it
 
 `createWorldTitle` of `rendering/world/world-title.js`. The title of a world that `createWorld` makes: the one its page opened on (`openTitle`), or one laid now. It tells step by step on its bar how the world is made, over its drawn background, and fades over the first finished picture by itself, or waits for the visitor to come in.
@@ -1050,6 +1123,20 @@ await stageArrival({
 
 **Gives back:** Number of settle frames yielded after `place()`.
 
+## An even rate of frames at any level of quality
+
+`createLevelPace` of `rendering/picture/level-pace.js`. Holds an even rate on a phone that is a little short of sixty frames at its level: the world is drawn smaller inside the picture, down to the least its level allows, and where even that is uneven every other refresh is drawn.
+
+```js
+import { createLevelPace } from 'roamwright/rendering/picture/level-pace.js';
+
+const pace = createLevelPace({ levels, fit, post, state, figures, resize, noteLog: console.log });
+if (pace.frame(performance.now())) console.log('this refresh is drawn'); // asked at each refresh
+pace.presetChanged(); // after each change of the level
+```
+
+**Gives back:** What `createSteadyFrames` gives. A desk and a tablet draw every refresh at their own size.
+
 ## An even rate of frames on a device that cannot always keep up
 
 `createSteadyFrames` of `runtime/frames/steady-frames.js`. Holds an even rate of frames on a device that cannot always keep up: an even 30 looks smoother than an uneven 45.
@@ -1178,6 +1265,18 @@ const crossing = createCrossing({
 ```
 
 **Gives back:** `hold(land, arrival)`: leaves the note for this same page, which raises the land itself, should it be loaded again. `take()`: the note left for this page, with `tried`, how many pages began with it before. `arrived()`: the visitor stands in the world, and the note goes. `recall(note)`: remembers where the visitor stood on the lands they left. `stoodOn(land)`: that spot, if they have been there on this visit.
+
+## Links that open over the page that shows, with an address of their own
+
+`openSiteLinks` of `runtime/pages/site-links.js`. Opens the links of a page to other pages of its site in place, without loading anything anew: a click on "Events" over a title opens the events there, and "back" returns to it.
+
+```js
+import { openSiteLinks } from 'roamwright/runtime/pages/site-links.js';
+
+document.body.onclick = openSiteLinks({ base: '/haven/', isPage: path => path === 'events', open: path => console.log('opens', path) });
+```
+
+**Gives back:** For a click on whatever holds the links. One that asks for a new tab or a new window is the browser's.
 
 ## Loading: the visitor sees what is being made and how far it has come
 
@@ -1326,6 +1425,21 @@ count.step(1, 2, 'Going to the quay', { isLast: true }); // step 5: the last job
 ```
 
 **Gives back:** - `step` takes a job's own count and gives the arrival's: the step, how many there are, and how full the bar is, from 0 to 1. The same words again are the same step. Where a job needs more steps than are left, their number grows and the bar goes on from where it stands; with `isLast` the job is the arrival's last, and the count goes on to where only its steps are left. A job that knows how full the bar is, from 0 to 1, tells it as `full`; its words may then change within a step. - `told` keeps the line the visitor reads, for the next page to begin with; `end` closes the count: the next step is the first of another.
+
+## One loading bar for all the jobs of an arrival
+
+`createPageProgress` of `runtime/loading/page-progress.js`. The one loading bar of a page whose jobs follow each other, from the choice of a land to the moment the visitor stands there: whoever does a part of the way tells its own steps, and the bar counts them as one.
+
+```js
+import { createPageProgress } from 'roamwright/runtime/loading/page-progress.js';
+
+const progress = createPageProgress({ element: () => document.getElementById('load'), key: 'haven:arrival', stepsTo: () => 6 });
+progress.begin('Preparing the north', 'north'); // 1 of 6 · Preparing the north
+progress.show(1, 2, 'Raising the towns'); // 2 of 6: another job, the same count
+progress.handOn(); // the next job takes the bar over, with no blank between
+```
+
+**Gives back:** `show(step, steps, text, { over, isLast })` shows the bar or moves it on: the step under way, from 1, and how many the job has; `over` lays it over a panel that is about to open; `isLast` says that the visitor stands there once this job is done, and `showLast(step, steps, text)` says it for a journey or a scene made ready. `begin(text, land, { before, last })` shows the first step of a way, with all that are to come; without the two this is the last step on the page that is left, and a journey ends the way. `lift()` moves the bar out of a title that fades; `fail(text)` gives its place to a word that the job could not be done; `hide()` takes it away at once, `handOn()` ends a job that another may follow, `hideHanded()` takes it away where none did, and `hideOver()` where it stands over a panel that shuts. `waitOver(text)` gives a function that shows a wait over a panel, or hides it.
 
 ## One way for tools and tests to find a world's scenes and places
 
@@ -1487,17 +1601,34 @@ console.log(grids.hasKept('heights')); // false on a first visit: work them out,
 
 ## Small birds and people that see the visitor as a bird of prey
 
-`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its wings and its call are heard in the world's own sound, whoever is near sees it, and the page tells its keys.
+`birdIn` of `rendering/world/world-flyer.js`. The bird a world's visitor is while they fly: its call is heard in the world's own sound, and whoever is near sees it.
 
 ```js
 import { birdIn, flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 
 const world = { sound: null, bird: null, visitor: null };
-birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
+birdIn(world, about => about, { parent: 'group' })({ input: { fly: true } }).parent; // 'group': what `createVisitorBird` would be given
 flyerIn(world); // null: nobody flies
 ```
 
 **Gives back:** The `bird` of `createWalkAndFly`. **Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
+## Something that the next page of the tab, or this one loaded again, still knows
+
+`createTabNote` of `runtime/pages/tab-note.js`. One thing a page keeps for its tab: for the page that comes after it, or for itself when it is loaded again. It is gone with the tab, and a browser that refuses storage only means that nothing was kept.
+
+```js
+import { createTabNote } from 'roamwright/runtime/pages/tab-note.js';
+
+const kept = new Map(),
+  store = { getItem: key => kept.get(key) ?? null, setItem: (key, text) => kept.set(key, text), removeItem: key => kept.delete(key) },
+  sought = createTabNote({ key: 'haven:sought', getStorage: () => store });
+sought.keep({ name: 'the mill', room: 'loft' }); // before the page is left
+console.log(sought.take(({ room }) => room === 'cellar')); // null: it is for another room, and stays
+console.log(sought.take(({ room }) => room === 'loft').name, sought.read()); // the mill null
+```
+
+**Gives back:** `keep` keeps what JSON can write, in the stead of what was there; `read` gives it and leaves it; `take` gives it and forgets it, but leaves what is not meant for the asker; `drop` forgets it.
 
 ## The browser's Back closing a panel instead of leaving the world
 

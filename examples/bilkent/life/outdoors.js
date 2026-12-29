@@ -6,15 +6,18 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
-import { onBench, onFlight, ringOf, rowAlong } from 'roamwright/motion/towns/place-spots.js';
+import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
-import { PATHS, STEPS, WATERS } from '../data/map.js';
+import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { spots } from '../place.js';
+import { treePlaces } from '../planting.js';
 import { BOWL } from '../square.js';
+import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { entrances } from './entrances.js';
-import { OUT, STAY } from './hours.js';
+import { OUT, SQUARE_OUT, STAY } from './hours.js';
+import { waitForBus } from './shuttle.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
 const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
@@ -25,21 +28,49 @@ const OVER_PAVING = [
   { width: 5, line: '-49.6,20.6 -38,20.4 -22,21.2 -10,20.6' },
   { width: 3, line: '-49.6,14.6 -38,20.4 -28.6,17.7' },
   { width: 3, line: '-10,20.6 -22,21.2 -28.6,17.7' },
-  { width: 3, line: '-26.6,-52 -34,-58.6 -50,-50.6 -63,-46.6 -100.6,-37.2' },
+  {
+    width: 3,
+    line: `-26.6,-52 -34,-58.6 -45,-54 ${[...STOPS[0].walk]
+      .reverse()
+      .map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`)
+      .join(' ')} -100.6,-37.2`,
+  },
+  // in ones and twos over the middle of the square, each their own way
+  { width: 3, line: '-49.6,14.6 -45,13 -38,12.4 -30,12 -22,13.4 -10,20.6' },
+  { width: 3, line: '-49.6,20.6 -44,17 -38,12.4 -34,6' },
+  { width: 2.5, line: '-38,20.4 -30,12 -26,5' },
   { width: 3, line: '46.3,16.4 58.5,16.5 82.3,16.7 104,18' }, // the car park by L
   { width: 3, line: '-4.5,68.7 0.1,69 28,71.7 38.3,79.5 52.8,98.5 90.7,102.1' }, // the lane by G
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
+  // over the lawn of the Mayfest, from the road to its far side
+  { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
+  { width: 3, line: '252,112 256,126 258,139.6' },
+  { width: 3, line: '230,122 214,108 196,98 184,92' },
 ];
 
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
-    ...{ name: 'square', within: [-118, -134, 116, 200], count: 300 },
+    ...{ name: 'square', within: [-118, -134, 116, 200], count: 460 },
+    crowded: '-43.6,15 -41,18.4 -34.4,14.6 -31.6,17.4 -26,15.4 -24.4,18.6 -18.4,17.6 -15.6,13 -33,9.4 -40.4,9.8 -46.6,17.6 -20.4,10.2',
+    lawns: [
+      { count: 6, area: '-66,13 -57,13 -57,44 -61.5,44 -62,30' },
+      { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
+      { count: 11, area: '44,-92 70,-84 97,-85 97,-77 62,-77 43,-81' },
+      { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
+      { count: 9, area: '4,128 19,130 19,196 4,196' },
+    ],
     rings: '-43.2,17.4 -20.6,23.6 -13.6,16.6 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
   },
   {
     ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
+    lawns: [{ count: 4, area: '4,190 19,190 19,232 4,232' }],
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
+  },
+  {
+    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 60 },
+    lawns: [{ count: 34, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
+    rings: '208,130 244,121 270,99 222,104',
   },
 ]; // prettier-ignore
 
@@ -50,6 +81,8 @@ const areaOf = line => readMapLine(line),
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
+  lanes = [...PATHS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
+  roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([...PATHS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })));
 
 // The pieces of the ways that lie within a part.
@@ -62,12 +95,17 @@ const waysWithin = within =>
     return pieces.filter(({ length }) => length > 1).map(piece => ({ line: piece, width }));
   });
 
-// Where a way ends at no house, one comes from beyond and goes on out of sight.
+// Where a way ends at no house, one comes from beyond and goes on out of sight; on a road nobody stands and waits to be gone.
 function openEnds(lines) {
   const met = ([x, z]) => lines.reduce((sum, { line }) => sum + line.filter(([px, pz]) => Math.hypot(px - x, pz - z) < 1).length, 0);
   return lines
     .flatMap(({ line }) => [line[0], line.at(-1)])
-    .filter(point => met(point) === 1 && !walls.some(points => nearOutline(points, point)))
+    .filter(
+      point =>
+        met(point) === 1 &&
+        !walls.some(points => nearOutline(points, point)) &&
+        !roads.some(road => toLine(road.line, ...point) < road.half + 1),
+    )
     .map(([x, z]) => ({ x, z, busy: 0.6 }));
 }
 const nearOutline = (points, [x, z]) =>
@@ -78,15 +116,17 @@ const nearOutline = (points, [x, z]) =>
     return Math.hypot(x - ax - dx * share, z - az - dz * share) < 4;
   });
 
+const SEED = 11, // the world's own: the trees stand by it
+  SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
   benchStays = within =>
     BENCHES.filter(({ x, z }) => isIn(within, x, z)).map(({ x, z, looks }) => ({
-      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [3, 14] }),
+      ...onBench({ x, z, yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
       busy: isIn(HEART, x, z) ? 6 : 2,
     }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
-const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [2, 9], busy: 5 }; // as high as its stone, less what the seat of whoever sits is over the ground
+const RIM = { y: 0.42 - 0.45, rest: 'sit', back: 0.2, at: ON_A_BENCH, minutes: [4, 18], busy: 7 }; // as high as its stone, less what the seat of whoever sits is over the ground
 const rimStays = () =>
   ['-36.4,28.1 -44.2,27.8', '-15,29.1 -26.6,28.6', '-44.5,29 -45.2,47', '-15.8,48.6 -15,30'].flatMap((line, i) =>
     rowAlong({ ...RIM, line: readMapLine(line), between: 1.5, seed: i }),
@@ -100,7 +140,7 @@ function bowlStays() {
         const turn = (0.2 + (0.9 * i) / 12) * Math.PI;
         return [x + Math.cos(turn) * r, z + Math.sin(turn) * r];
       });
-    return rowAlong({ line, y: y + row * high, perch: high, rest: 'ground', at: ON_STEPS, minutes: [3, 15], between: 4.5, seed: row });
+    return rowAlong({ line, y: y + row * high, perch: high, rest: 'ground', at: ON_STEPS, minutes: [4, 20], between: 4.5, seed: row });
   });
 }
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
@@ -111,46 +151,82 @@ const flightStays = (within, groundAt) =>
     const long = Math.hypot(to[0] - from[0], to[1] - from[1]),
       [ux, uz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
       [y0, y1] = [groundAt(from[0] - ux * 0.5, from[1] - uz * 0.5), groundAt(to[0] + ux * 0.5, to[1] + uz * 0.5)];
-    return onFlight({ from, to, y0, y1, steps: count, width, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [2, 10], busy: 2 });
+    return onFlight({ from, to, y0, y1, steps: count, width, count: width > 6 ? 6 : 3, seed: i, at: ON_STEPS, minutes: [3, 14], busy: 2 });
   });
 const ringStays = rings =>
-  readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [1.5, 6] }));
+  readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
 
-// The bus stop: they look down the road for it.
-const STOP = '-60,-45.4 -61.4,-45.1 -63.2,-44.6 -65.6,-44 -67,-43.7';
-const stopStays = () =>
-  readMapLine(STOP).map(([x, z], i) => ({
-    ...(i % 3 === 1
-      ? ringOf({ x, z, count: 2, wide: 0.45, turn: 0.4, rest: 'talk' })
-      : { spots: [{ x, z, yaw: Math.PI + 0.7 - i * 0.2 }], rest: i % 2 ? 'wait' : 'phone' }),
-    ...{ minutes: [3, 9], busy: 3 },
-  }));
+// Over the lawns, clear of the trees, the paths, the walls and the steep: in rings, on their backs with a book, asleep.
+const STEEP = 0.16, // metres in a metre
+  FLAT = 0.9; // metres about whoever lies there that it is measured over
+const toLine = (line, x, z) =>
+  line.slice(1).reduce((least, [bx, bz], i) => {
+    const [ax, az] = line[i],
+      [dx, dz] = [bx - ax, bz - az],
+      share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.min(least, Math.hypot(x - ax - dx * share, z - az - dz * share));
+  }, Infinity);
+const isAbout = ([x0, x1, z0, z1], x, z) => x > x0 - 3 && x < x1 + 3 && z > z0 - 3 && z < z1 + 3;
+function treesHere() {
+  const numbers = treePlaces(() => true, SEED),
+    trees = [];
+  for (let i = 0; i < numbers.length; i += 5) trees.push({ x: numbers[i], z: numbers[i + 2], r: 0.5 });
+  return trees;
+}
+function lawnStays(lawns, trees, groundAt) {
+  return lawns.flatMap(({ area, count }, i) => {
+    const points = readMapLine(area),
+      [x0, x1, z0, z1] = boxOf(points),
+      near = trees.filter(({ x, z }) => isAbout([x0, x1, z0, z1], x, z)),
+      by = lanes.filter(({ line }) => line.some(([x, z], n) => n && x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60));
+    const isFree = (x, z) => {
+      if (near.some(tree => Math.hypot(tree.x - x, tree.z - z) < 1.9)) return false;
+      if (barred.some(area_ => isInside(area_, x, z) || (x > area_.box[0] - 2 && x < area_.box[1] + 2 && z > area_.box[2] - 2 && z < area_.box[3] + 2 && toLine([...area_.points, area_.points[0]], x, z) < 1.8))) return false;
+      if (by.some(({ line, half }) => toLine(line, x, z) < half + 1.7)) return false;
+      const heights = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => groundAt(x + dx * FLAT, z + dz * FLAT));
+      return Math.max(...heights) - Math.min(...heights) < STEEP * 2 * FLAT;
+    };
+    return strewn({ area: points, count, apart: 4.2, isFree, minutes: [6, 25], busy: 3, hours: SITS_OUT, seed: 60 + i });
+  });
+} // prettier-ignore
 
 /**
  * The people out of doors of each part of the campus.
  *
  * @param {(x: number, z: number) => number} groundAt The ground's height, metres: on stairs, the step's.
+ * @param {ReturnType<typeof import('./shuttle.js').startShuttle>} shuttle The buses.
  * @returns {object[]} Options of `createPlacePeople`.
  */
-export function campusOutdoors(groundAt) {
+export function campusOutdoors(groundAt, shuttle) {
   const { x: ownX, z: ownZ, free } = spots['statue-man'],
-    kept = { x: ownX, z: ownZ, r: free + 0.3 };
-  return PARTS.map(({ name, within, count, rings }, i) => {
+    kept = { x: ownX, z: ownZ, r: free + 0.3 },
+    trees = treesHere(),
+    [boarding, alighting] = shuttle.doors;
+  return PARTS.map(({ name, within, count, rings, crowded, lawns }, i) => {
     const own = waysWithin(within),
-      isSquare = name === 'square';
+      isSquare = name === 'square',
+      doors = [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)];
     return {
       ways: own,
-      doors: [...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own)],
+      doors: isSquare ? [...doors, boarding, alighting] : doors,
       stays: [
         ...benchStays(within),
         ...flightStays(within, groundAt),
         ...ringStays(rings),
-        ...(isSquare ? [...rimStays(), ...bowlStays(), ...stopStays()] : []),
+        ...lawnStays(lawns, trees, groundAt),
+        ...(isSquare
+          ? [...rimStays(), ...bowlStays(), ...ringStays(crowded).map(stay => ({ ...stay, busy: 4 })), ...waitForBus(0, doors.length)]
+          : []),
       ],
-      blocks: [...ROUNDED, kept, ...BENCHES.map(({ x, z }) => ({ x, z, r: 1.1 }))],
-      heightAt: groundAt,
+      blocks: [
+        ...ROUNDED,
+        kept,
+        ...BENCHES.map(({ x, z }) => ({ x, z, r: 1.1 })),
+        ...trees.filter(({ x, z }) => lawns.some(({ area }) => isAbout(boxOf(readMapLine(area)), x, z))),
+      ],
+      heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
-      day: { out: OUT, stay: STAY },
+      day: { out: isSquare ? SQUARE_OUT : OUT, stay: STAY },
       ...{ count, seed: 40 + i },
     };
   });

@@ -28,6 +28,8 @@ import { packPoseTable } from '../../motion/bodies/pose-table.js';
 // A herd uses the middle skin even from the air: the visitor can walk among these same instances. A herd may be drawn in lighter
 // levels further off, its far skin as it is or gathered on a grid (geometry/land/grid-gather.js).
 const DETAIL = 1,
+  ASLEEP = 'asleep', // what `cast` is told of a pose with its eyes shut for good
+  TWINS = ['shut', 'hears'], // what the finest poses have twins of: eyes shut, and head and ears turned to a sound
   FINEST = 2, // the skin a beast has near the eye, for the few of a herd beside the visitor
   LYING_POSES = 6; // from standing to lying down
 
@@ -132,18 +134,21 @@ function* herdWork(input, options = NO_ANIMAL_OPTIONS, creatures) {
       for (const geo of skins) if (geo && !whole.has(geo)) letGo(geo.attributes.position.array, geo.attributes.normal.array);
       return poses;
     },
-    cast = () => {
-      if (source.rig) setLids(source.rig, 0); // whatever the moment, no herd is cast in the middle of a blink
+    cast = eyes => {
+      if (source.rig) setLids(source.rig, eyes === ASLEEP ? 1 : 0); // whatever the moment, no herd is cast in the middle of a blink
       return castOf(() => true);
     };
-  // and with its eyes shut, for the finest alone: no one sees a beast blink from further off
-  if (source.rig?.lids && levels.some(l => l.skin === FINEST))
-    cast.shut = () => {
-      setLids(source.rig, 1);
-      const pose = castOf(l => l.skin === FINEST);
-      setLids(source.rig, 0);
-      return pose;
-    };
+  // and with its eyes shut or its ears turned, for the finest alone: no one sees a beast blink from further off
+  if (levels.some(l => l.skin === FINEST)) {
+    cast.finest = () => castOf(l => l.skin === FINEST);
+    if (source.rig?.lids)
+      cast.shut = () => {
+        setLids(source.rig, 1);
+        const pose = cast.finest();
+        setLids(source.rig, 0);
+        return pose;
+      };
+  }
   const { rests, stands = [], walk } = yield* source.frames(cast);
   // a skin not on bones (a hen's) is built anew for each pose: its weld stands only if it holds in every one
   levels.forEach((l, k) => {
@@ -168,12 +173,14 @@ function* herdWork(input, options = NO_ANIMAL_OPTIONS, creatures) {
       rows = { rests: [], walk: null };
     for (const rest of rests) rows.rests.push(yield* rowOf(rest));
     rows.walk = yield* rowOf(walk.frames);
-    if (cast.shut && level.skin === FINEST) {
-      const pairs = rests.flatMap((rest, r) => [...(rest.shut ?? [])].map(([at, pose]) => [rows.rests[r][0] + at, pose])),
-        [first] = yield* rowOf(pairs.map(([, pose]) => pose));
-      rows.shut = new Int16Array(first).fill(-1);
-      pairs.forEach(([open], i) => (rows.shut[open] = first + i));
-    }
+    if (level.skin === FINEST)
+      for (const twin of TWINS) {
+        const pairs = rests.flatMap((rest, r) => [...(rest[twin] ?? [])].map(([at, pose]) => [rows.rests[r][0] + at, pose]));
+        if (!pairs.length) continue;
+        const [first] = yield* rowOf(pairs.map(([, pose]) => pose));
+        rows[twin] = new Int16Array(first).fill(-1);
+        pairs.forEach(([open], i) => (rows[twin][open] = first + i));
+      }
     yield;
     const legs = rests[0][0][k].attributes.aLeg ?? null;
     packed.push({

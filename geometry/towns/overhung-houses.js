@@ -15,11 +15,14 @@
  * @need an old town's houses of timber and stone, whose upper floors lean over the street
  * @module
  */
+import { standingBlock } from '../ground/standing-ground.js';
 import { assemble } from '../builder/assemble.js';
 import { placedPart } from '../builder/placed-part.js';
 import { chimney } from './house-parts.js';
 import { overhungStorey, ridgedRoof, rubbleStorey } from './overhung-parts.js';
 
+const FLUE = 2, // metres under its mouth a chimney goes down into the roof
+  SUNK = 3; // and its walls into falling ground
 const stack = { part: chimney, on: 'roof.slope' };
 
 /** Each kind by its name, with its `title` and the `recipe` of its parts, as `defineKind('house', name, row)` takes them. */
@@ -50,7 +53,17 @@ export const OVERHUNG_HOUSES = Object.freeze({
   },
 });
 
-/** One of them where you say. Its joints: `front`, before its door; `ridge`; `flue`, its chimney's mouth, or null; and `solids`. */
+// Its ground floor to the eaves, with the floors that stand out over it, its roof and its chimney on top.
+function standsOf({ ground, upper, roof, stack }) {
+  const high = joint => joint.at.elements[13],
+    over = [...(roof?.covers ?? [])];
+  if (upper) over.push(standingBlock(upper.eaves, [high(ground.eaves) - high(upper.eaves), 0]));
+  if (stack) over.push(standingBlock(stack.top, [-FLUE, 0.13]));
+  return { ...standingBlock(ground.eaves, [-high(ground.eaves) + high(ground.front) - SUNK, 0]), over };
+}
+
+/** One of them where you say. Its joints: `front`, before its door; `ridge`; `flue`, its chimney's mouth, or null; `solids`; and
+ * `stands`, what of it stops a flyer, its walls, its roof and its chimney, for `addHouses`. */
 export const oldTownHouse = placedPart(
   'oldTownHouse',
   {
@@ -73,6 +86,7 @@ export const oldTownHouse = placedPart(
       ridge,
       flue: made.stack?.top ?? null,
       solids: made.ground.solids.map(joint => ({ ...joint, high: high - joint.at.elements[13] })),
+      stands: standsOf(made),
     };
   },
 );

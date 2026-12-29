@@ -55,14 +55,15 @@ scene.add(createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' })
 scene.add(createHair({ cut: 'short', moustacheCut: 'walrus', fade: { from: 60, to: 5 } }).mesh);
 ```
 
-| Word, in the `hair` of a person          | What it does                                                                                                                                                                                             |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `beard: { long, shape }`                 | how long it hangs (millimetres) and its outline: `cheek`, `jaw`, `narrow`, `round`, `forward`; `close` draws its end together, `trimmed` cuts its hairs to one length (`BeardShape`, `beard-outline.js`) |
-| `moustache: { long, sweep, over, … }`    | how long, how far its ends turn up, how far it hangs over the lip, and with `covers` how far it is spread over the red of it (`Moustache`, `moustache.js`)                                               |
-| `fade: { from, to, least, sides, over }` | sides and nape clipped shorter from one height to another; `over` how much lower the top lies on the side it is combed to                                                                                |
-| `combed`, `quiff`, `through`             | which side a parted cut goes to, how far it is brushed up off the brow, how long its locks run                                                                                                           |
-| `hairline: { square, peak, edge }`       | how straight the front runs, where it lies, and over how many millimetres it reaches its full thickness                                                                                                  |
-| `ribbon`                                 | how many locks are drawn as one: 3 or 4 for smooth thick hair or a long beard, at a fraction of the points; curls keep 1                                                                                 |
+| Word, in the `hair` of a person           | What it does                                                                                                                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `beard: { long, shape }`                  | how long it hangs (millimetres) and its outline: `cheek`, `jaw`, `narrow`, `round`, `forward`; `close` draws its end together, `trimmed` cuts its hairs to one length (`BeardShape`, `beard-outline.js`) |
+| `moustache: { long, sweep, over, … }`     | how long, how far its ends turn up, how far it hangs over the lip, and with `covers` how far it is spread over the red of it (`Moustache`, `moustache.js`)                                               |
+| `fade: { from, to, least, sides, over }`  | sides and nape clipped shorter from one height to another; `over` how much lower the top lies on the side it is combed to                                                                                |
+| `combed`, `quiff`, `through`              | which side a parted cut goes to, how far it is brushed up off the brow, how long its locks run                                                                                                           |
+| `hairline: { square, peak, edge }`        | how straight the front runs, where it lies, and over how many millimetres it reaches its full thickness                                                                                                  |
+| `cut: { ...CUTS.short, feathered: true }` | its line runs out hair by hair into the skin, whose shade under it is told finer; every cut of `HAIR_TODAY` has it                                                                                       |
+| `ribbon`                                  | how many locks are drawn as one: 3 or 4 for smooth thick hair or a long beard, at a fraction of the points; curls keep 1                                                                                 |
 
 A groomed full beard with a tall moustache over it, in the look of a person:
 

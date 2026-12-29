@@ -44,6 +44,7 @@ export {
 export { createLooseHorses, followLeader, slowsFrom } from './loose-horse.js';
 export { ACCELERATION, GALLOP, WHEEL_RATE, exitPlace, exitRise, saddleExit, slideOn } from './saddle-exit.js';
 export { blinkAt, setLids } from './creature-eyes.js';
+export { earHears } from './creature-face.js';
 export { herdFeet, plantFeet, stepFeet } from './herd-feet.js';
 export { createBeastFright } from './beast-fright.js';
 export { markLegs } from './leg-weights.js';
@@ -52,7 +53,6 @@ export { createSway } from './creature-sway.js';
 export { LEG, POSE, poseBird, standPose } from './bird-pose.js';
 export { flapPose, glidePose, landPose, mixPoses, peckPose, settlePose, strideOf, walkPose } from './bird-gaits.js';
 export { birdActsState, poseBirdDoing } from './bird-acts.js';
-export { STEERED_FLIGHT, createSteeredBird } from './steered-bird.js';
 export { createBirdFlight } from './bird-flight.js';
 export { ROW, ROW_LENGTH, birdRows } from './bird-rows.js';
 export { crawlPhase } from './legless-pose.js';

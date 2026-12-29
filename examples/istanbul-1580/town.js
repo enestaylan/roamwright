@@ -1,7 +1,6 @@
 /** What stands on the hill: the tower, the wall with its towers and gates, and the houses along the lanes. */
 import { Matrix4 } from 'three';
 import { createHouseKit, createUnitShapes } from 'roamwright';
-import { nearestOnLine } from 'roamwright/geometry/ground/path-field.js';
 import { plankBridge } from 'roamwright/geometry/towns/bridge-parts.js';
 import { standOnGround } from 'roamwright/geometry/props/on-ground.js';
 import { standDoorLanterns } from 'roamwright/geometry/towns/before-doors.js';
@@ -21,6 +20,7 @@ import { oldTownHouse } from 'roamwright/geometry/towns/overhung-houses.js';
 import { townWall } from 'roamwright/geometry/towns/town-wall.js';
 import { wallFountain } from 'roamwright/geometry/towns/wall-fountain.js';
 import { mulberry32, pickR } from 'roamwright/math/numbers/random.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createTownSite } from 'roamwright/rendering/world/town-site.js';
 import { TOWER } from '../galata-ground/tower.js';

@@ -4,6 +4,7 @@ import test from 'node:test';
 import * as THREE from 'three';
 import { atOnce } from '../runtime/frames/in-steps.js';
 import { cargoLot } from '../geometry/towns/cargo-lot.js';
+import { oldTownHouse } from '../geometry/towns/overhung-houses.js';
 import { createTownSite } from '../rendering/world/town-site.js';
 
 const placed = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
@@ -12,11 +13,17 @@ test('a town is handed to its world by the square, once, and what comes later a 
   const worldSpace = {},
     walls = [],
     fields = [],
+    roofs = [],
     world = {
       worldGroup: new THREE.Group(),
       stuffs: { materials: new Proxy({}, { get: (all, name) => (all[name] ??= new THREE.MeshBasicMaterial()) }) },
       ground: x => (x < 200 ? x / 10 : undefined),
-      spaces: { worldSpace, addSolids: (space, rows) => walls.push([space, rows]), solids: { add: field => fields.push(field) } },
+      spaces: {
+        worldSpace,
+        addOverhead: roof => roofs.push(roof),
+        addSolids: (space, rows) => walls.push([space, rows]),
+        solids: { add: field => fields.push(field) },
+      },
     },
     site = createTownSite(world, { cell: 50, seed: 3 }),
     lot = ({ x, z }) => cargoLot(site.siteAt(x, z), { at: placed(x, site.ground(x, z), z), of: 'crates', detail: 1 }),
@@ -44,4 +51,12 @@ test('a town is handed to its world by the square, once, and what comes later a 
   assert.ok(drawn() >= first * 3, 'two squares more');
   assert.equal(walls[1][1].length, 2);
   assert.equal(fields.length, 1, 'one looks over low things');
+
+  site.stand(oldTownHouse(site.siteAt(0, 0), { wide: 6, deep: 7 }));
+  site.done();
+  site.done();
+  assert.equal(fields.length, 2, 'the roof replaces the coarse block');
+  assert.equal(roofs.length, 1);
+  assert.ok(roofs[0].ground(0, 0, Infinity) > 5, 'one can land on the roof');
+  assert.ok(walls[2][1].length, 'walkers still meet the walls');
 });

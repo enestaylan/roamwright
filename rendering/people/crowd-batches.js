@@ -82,6 +82,7 @@ const ownWays = (look, near, breadth) => ({
  * @param {Function} config.crowdPose Crowd poser function used for baking distant walk clips.
  * @param {Array<[string, object]>} [config.looks=DEFAULT_CROWD_LOOKS] Look table `[name, figureLookSpec]`.
  * @param {number[]} [config.skins=DEFAULT_CROWD_SKINS] Default skin hex palette.
+ * @param {number[]} [config.seconds] Second colours of their clothes, where their people have none of their own (`DEFAULT_CROWD_SECOND`).
  * @param {number[]} [config.hair=DEFAULT_CROWD_HAIR] Default hair hex palette.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash for look and palette picking.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [config.kinds] The world's own list of kinds, where a page has more than one world: a crowd's
@@ -90,6 +91,7 @@ const ownWays = (look, near, breadth) => ({
  * @param {string} [config.bearer=DEFAULT_CROWD_BEARER] The bearer's look where a people has none of its own.
  * @param {((group: object, member: object, index: number, pick: Function) => number)|null} [config.pickLook=null] Picks a look, in place of
  *   the peoples' rows.
+ * @param {boolean} [config.softHairline=false] Whether hair and brows run out into the skin's own colour, for bodies made so (figure-body.js, `softHairline`).
  * @param {((group: object, member: object, index: number, pick: Function, look: number) => [number, number])|null} [config.pickSkinHair=null]
  *   Optional custom `[skinHex, hairHex]` picker for a people without its own, told the number of the member's look.
  * @param {{ task: (step: Function) => Function } | null} [config.budget=null] Optional shared frame budget pacing look installs.
@@ -115,12 +117,14 @@ export function createCrowdBatches({
   looks: table = DEFAULT_CROWD_LOOKS,
   skins = DEFAULT_CROWD_SKINS,
   hair = DEFAULT_CROWD_HAIR,
+  seconds,
   hash = defaultHash,
   kinds,
   byRole,
   bearer,
   pickLook = null,
   pickSkinHair = null,
+  softHairline = false,
   budget = null,
   farPress = false,
   farMass = false,
@@ -134,7 +138,7 @@ export function createCrowdBatches({
   const dresser = createCrowdDresser({ looks: table, kinds, byRole, bearer, pickLook }),
     { looks } = dresser, // the table with what the peoples bring to it; it grows as crowds of new ones are planned
     seedOf = i => seedIn(looks, i),
-    rowOptions = { dresser, hash, pickSkinHair, skins, hair, nearHeads },
+    rowOptions = { dresser, hash, pickSkinHair, skins, hair, seconds, nearHeads },
     resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
     crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
   let poseTexture = null,
@@ -179,11 +183,12 @@ export function createCrowdBatches({
       ownKey.call(material) +
       (distant ? ':crowd-walk' : ':crowd-rig') +
       (depthOnly ? ':depth-first' : '') +
-      (nearHeads && !walk ? ':near-heads' : '');
+      (nearHeads && !walk ? ':near-heads' : '') +
+      (softHairline ? ':soft-hairline' : '');
     material.onBeforeCompile = (shader, r) => {
       compile.call(material, shader, r);
       const depth = pass !== 'colour' || depthOnly;
-      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth, paletteOffset: CROWD_BONES * 3 });
+      applyCrowdSkinning(shader, { poseUniform: poseU, walk, depth, paletteOffset: CROWD_BONES * 3, softHairline });
       if (nearHeads && !walk) drawHeadsIn(shader, { paletteOffset: CROWD_BONES * 3 });
     };
     return material;

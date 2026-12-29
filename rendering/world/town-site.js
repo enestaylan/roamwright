@@ -19,6 +19,7 @@ import { createUnitShapes } from '../../geometry/builder/primitives.js';
 import { standingGround } from '../../geometry/ground/standing-ground.js';
 import { createHouseKit } from '../../geometry/towns/house-kit.js';
 import { blockField } from '../../motion/solids/block-field.js';
+import { addHouses } from '../../motion/solids/house-solids.js';
 import { createHouseKitMeshes } from '../towns/house-kit-meshes.js';
 
 const CELL = 70; // metres
@@ -32,16 +33,25 @@ const CELL = 70; // metres
  * @param {(name: string, color: number[], matrix: object) => void} [options.plant] What the buildings' plants go into (`createWorldGarden`).
  * @returns {{ siteAt: (x: number, z: number) => object, ground: (x: number, z: number) => number, stand: (made: object) => void, stop: (rows: object[]) => void,
  *   done: () => void, later: (rows: object[], build: (row: object) => object) => Generator<void, void> }} `siteAt`, the kit's site for a part there; `stand`, keeps what
- *   a part tells it stands on; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time;
+ *   a part tells it stands on, including its exact roof and chimney where it gives `stands` for `addHouses`; `stop`, more of the kind, `{ x, z, halfWide, halfDeep, turn, round, y, high }`; `done` hands over all there is since the last time;
  *   `later`, the steps of building more, for `overFrames`.
  */
 export function createTownSite(world, { cell = CELL, seed = 1, houses = createHouseKit({ shapes: createUnitShapes() }), plant } = {}) {
   const kits = new Map(),
     solids = [],
+    roofed = [],
     drawn = createHouseKitMeshes({ materials: world.stuffs.materials }),
     ground = (x, z) => world.ground(x, z) ?? 0,
     stop = rows => void solids.push(...rows),
-    stand = made => stop(standingGround(made).solids);
+    stand = made => {
+      const feet = standingGround(made).solids;
+      if (made.stands?.points) {
+        // Keep the footprint for walkers. A coarse block would stop a flyer above the sloping roof.
+        roofed.push(made.stands);
+        for (const foot of feet) foot.high = 0;
+      }
+      stop(feet);
+    };
 
   function siteAt(x, z) {
     const square = `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
@@ -52,6 +62,7 @@ export function createTownSite(world, { cell = CELL, seed = 1, houses = createHo
   function* handOver() {
     const [filled, stood] = [[...kits.values()], solids.splice(0)];
     kits.clear();
+    if (roofed.length) addHouses(world.spaces, roofed.splice(0));
     if (stood.length) {
       world.spaces.addSolids(
         world.spaces.worldSpace,

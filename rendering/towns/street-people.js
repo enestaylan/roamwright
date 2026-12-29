@@ -16,7 +16,7 @@
  * @module
  */
 
-import { TODAY_JOBS } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, looksBesideHeads, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { createCrowdSystem } from '../people/crowd-system.js';
@@ -51,6 +51,7 @@ export async function paintStreetPeople(pool) {
  * @param {readonly object[]} [o.looks] Who they are: `wardrobeOf` (geometry/people/peoples-today.js) chooses them, and does when they are left out.
  * @param {readonly object[]} [o.characters] Looks besides, for roles only some play (`todaysCrowd`).
  * @param {string} [o.city] Whose skins and hair they have (`peoplesOf`, peoples-today.js).
+ * @param {number} [o.persons=4] How many people, each with a face, an age and a cut of hair of their own, wear one look (persons-today.js), 1 to 4.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.kinds] The world's own list of kinds, where a page has more than one world: whom `addCrowd` names is
  *   read there. They wear these looks and are of their own people in all that its row says.
  * @param {{ count?: number, within?: number } | null} [o.nearHeads] How many of the nearest get a head of their own, and within how many
@@ -59,21 +60,22 @@ export async function paintStreetPeople(pool) {
  *   `batches.orderWalker()` and once `batches.walkerOrdered()` is kept: the first of its bodies is else made there and then.
  *   `paintStreetPeople` comes before it.
  */
-export function createStreetPeople({ uniforms, pool, looks, characters, city, kinds, nearHeads = {}, ...rest }) {
-  const { fars, ...options } = todaysCrowd({ looks, characters, city, kinds }),
-    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look }),
+export function createStreetPeople({ uniforms, pool, looks, characters, city, persons, kinds, nearHeads = {}, ...rest }) {
+  const { fars, ...options } = todaysCrowd({ looks, characters, city, persons, kinds }),
+    needs = pool.pooled() ? readyForPeople(pool) : null,
+    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs }),
     crowd = createCrowdSystem({
       ...options,
       kinds,
       orderCrowdLook,
-      looksAtOnce: () => pool.poolSize() + 1, // one more than there are workers, for the next to begin at once: a head is not left behind them all
+      looksAtOnce: () => looksBesideHeads(pool),
       createColourMaterial: () => createStreetPeopleMaterial(uniforms),
       herdMaterial: () => createStreetBeastMaterial(uniforms),
       herdSkins: createHerdSkins({ run: (job, input) => pool.run(job, input) }),
       createFarMaterial: () => createStreetPeopleMaterial(uniforms, { far: true }),
       nearHeads: nearHeads && {
         createMaterials: streetHeadMaterials(uniforms),
-        order: (look, seed) => pool.run(TODAY_JOBS.head, { look, seed }),
+        order: (look, seed) => pool.run(TODAY_JOBS.head, { look, seed }, [], needs),
         ...nearHeads,
         prepare: async root => {
           await personTexturesPainted();

@@ -174,17 +174,20 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
     pictureOf = card => ({ url: address + card.picture, ...pictureSize(at(card.picture)), alt: card.alt }),
     homeName = { name: NAME, url: address },
     listed = [];
-  const write = (file, html, { title, description, image, data, canonical = file, findable = true, mark }) => {
+  const write = (file, html, { title, description, image, data, canonical: named, findable = true, mark }) => {
+    // a page that names an address at another site is found there, and only shown here
+    const elsewhere = first(html, /<link rel="canonical" href="(https:[^"]+)"/),
+      canonical = named ?? (elsewhere || file);
     const head = pageHead({
       title,
       description,
-      url: urlOf(canonical),
+      url: canonical === elsewhere ? elsewhere : urlOf(canonical),
       siteName: NAME,
       image,
       data,
       listed: findable,
     });
-    const bare = html.replace(/<title>[^<]*<\/title>/, '').replace(/\s*<meta\s+name="description"[^>]*>/, '');
+    const bare = html.replace(/<title>[^<]*<\/title>/, '').replace(/\s*<(?:meta\s+name="description"|link rel="canonical")[^>]*>/g, '');
     writeFileSync(
       at(file),
       bare.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head + (HAS_TAB_ICON.test(html) ? '' : tabIconLink())),

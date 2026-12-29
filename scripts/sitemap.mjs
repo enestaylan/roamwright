@@ -88,6 +88,7 @@ export function pageFaults(folder, isPage = () => true, { address = '' } = {}) {
     own = new Map();
   const listed = new Set([...readFileSync(join(folder, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]));
   const found = new Set(),
+    shown = new Set(),
     aliases = [],
     titles = new Map(),
     descriptions = new Map();
@@ -106,6 +107,10 @@ export function pageFaults(folder, isPage = () => true, { address = '' } = {}) {
       };
     if (address) for (const link of pageLinks(html, address, file)) if (link !== nameOf(file)) ledTo.add(link);
     const url = only('canonical address', /<link rel="canonical" href="([^"]*)"/g);
+    if (address && url && URL.canParse(url) && new URL(url).origin !== new URL(address).origin) {
+      shown.add(address + nameOf(file)); // it is found at another site, and only shown here
+      continue;
+    }
     if (/<meta http-equiv="refresh"/.test(html)) {
       aliases.push([file, url]);
       continue;
@@ -127,7 +132,8 @@ export function pageFaults(folder, isPage = () => true, { address = '' } = {}) {
         faults.push(`${file}: a description of ${lettersOf(description)} letters`);
     }
   }
-  for (const [file, url] of aliases) if (!found.has(url)) faults.push(`${file}: names ${url}, which is no page of the site`);
+  for (const [file, url] of aliases)
+    if (!found.has(url) && !shown.has(url)) faults.push(`${file}: names ${url}, which is no page of the site`);
   if (address) {
     for (const link of ledTo) if (!existsSync(join(folder, link))) faults.push(`a link leads to ${address}${link}, which is not there`);
     for (const [name, file] of own) if (!ledTo.has(name)) faults.push(`${file}: no other page leads to it`);
