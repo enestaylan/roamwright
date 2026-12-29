@@ -132,7 +132,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
   CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
   STEP = 0.4, // metres before a wall where one stands who looks at it
-  LAMP = 0.75; // metres round a lamp's middle where nothing else hangs
+  LAMP = 0.75; // metres kept clear round the middle of even a small lamp
 
 const spanOf = values => [Math.min(...values), Math.max(...values)];
 
@@ -311,7 +311,21 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       ...taken,
       ...room.taken.map(points => ({ ...boxRound(points, room.y, room.y + room.height), isPassed: true })), // by what climbs with the stair
       ...columnsOf(room).map(({ points }) => boxRound(points, room.y, room.y + room.height)),
-      ...lamps.map(({ x, z }) => ({ ...boxRound([[x - LAMP, z - LAMP], [x + LAMP, z + LAMP]], room.y + lid - 0.4, room.y + lid + 1), isPassed: true })), // prettier-ignore
+      ...lamps.map(({ x, z, long, wide }) => {
+        const dx = Math.max(LAMP, long / 2),
+          dz = Math.max(LAMP, wide / 2);
+        return {
+          ...boxRound(
+            [
+              [x - dx, z - dz],
+              [x + dx, z + dz],
+            ],
+            room.y + lid - 0.4,
+            room.y + lid + 1,
+          ),
+          isPassed: true,
+        };
+      }),
     ],
     ways = stretches.flatMap(
       ({ holes, frame, offset }) =>

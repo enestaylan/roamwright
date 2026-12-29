@@ -6,6 +6,10 @@ import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { turnedAbout } from '../math/plane/turned.js';
 import plans, { around } from '../examples/bilkent/buildings/food-court.js';
+import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
+import { SURFACE } from '../geometry/builder/city-surface.js';
+import { columnsOf } from '../geometry/premises/building-solids.js';
+import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
@@ -91,4 +95,58 @@ test('terrace seats and tables clear the poles, the canopy and the approach to t
     assert.ok(Math.hypot(x - tx, z - tz) > tables.wide / 2 + 0.27);
     for (const [cx, cz] of chairs) assert.ok(Math.hypot(x - cx, z - cz) > 0.65);
   }
+});
+
+test('the bookshop strips, book displays and browsing spots clear the round columns', () => {
+  const room = shop.rooms.find(r => r.name === 'books'),
+    { floors, lamps } = buildCell(
+      shop,
+      shop.cells.find(c => c.id === room.cell),
+    ),
+    { solids, fits } = fitRoom(shop, room, floors.get(room.id), { isStocked: true }),
+    columns = columnsOf(room),
+    stops = SOUTH_INDOORS['food-court'][1].flatMap(row => row.spots ?? row.line ?? []);
+  assert.ok(columns.length && lamps.length && fits.some(f => f.stock.length));
+  for (const post of columns) {
+    assert.ok(post.round);
+    const clear = (x, z, dx, dz) => Math.abs(x - post.x) > dx + post.wide / 2 || Math.abs(z - post.z) > dz + post.wide / 2;
+    assert.ok(stops.every(([x, z]) => clear(x, z, 0.3, 0.3)));
+    assert.ok(lamps.every(({ x, z }) => clear(x, z, room.lamps.size[0] / 2, room.lamps.size[1] / 2)));
+    for (const { points } of solids)
+      assert.ok(
+        [0, 1].some(axis => {
+          const centre = axis ? post.z : post.x;
+          return points.every(p => p[axis] < centre - post.wide / 2) || points.every(p => p[axis] > centre + post.wide / 2);
+        }),
+      );
+  }
+});
+
+test('the restaurant has a clear tiled aisle from the glazed opening between both banks of tables', () => {
+  const room = court.rooms.find(r => r.name === 'redHall'),
+    door = court.doors.find(d => d.kind === 'open' && d.glazed && d.x === 28 && d.z === 43.8),
+    { still, moving } = hangDoor(door, court),
+    { floors, faces } = buildCell(
+      court,
+      court.cells.find(c => c.id === room.cell),
+    ),
+    { solids, seats } = fitRoom(court, room, floors.get(room.id));
+  assert.ok(still.clear.drawn && !moving.length);
+  assert.deepEqual(new Set(seats.map(s => s.thing)), new Set(['tubChair', 'shellChair']));
+  assert.ok(seats.every(s => s.desk > 0));
+  const west = door.x - door.wide / 2,
+    east = door.x + door.wide / 2;
+  for (const { points } of solids) assert.ok(points.every(([x]) => x < west) || points.every(([x]) => x > east));
+  const { position, along, kind, normal } = faces.parts();
+  let tiles = 0;
+  for (let i = 0; i < position.length / 3; i++) {
+    if (kind[i * 4] !== SURFACE.tile || normal[i * 4 + 1] !== 127 || position[i * 3 + 1] !== room.y) continue;
+    const x = position[i * 3],
+      z = position[i * 3 + 2];
+    assert.ok(x >= west - 1e-5 && x <= east + 1e-5);
+    assert.ok(Math.abs(along[i * 2] - (x - z) * Math.SQRT1_2) < 1e-5);
+    assert.ok(Math.abs(along[i * 2 + 1] - (x + z) * Math.SQRT1_2) < 1e-5);
+    tiles++;
+  }
+  assert.ok(tiles);
 });

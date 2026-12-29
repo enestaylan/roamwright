@@ -1,7 +1,7 @@
 /**
  * The food court with the bookshop at its north end (OpenStreetMap way 194726816; map data © OpenStreetMap contributors, ODbL). [0, 0] is its north-west corner, x
  * along its north wall. Known: outline, the two main doors in the east front, where the map has the students' centre, the bookshop, the stationer's and the
- * restaurant at the south end; the wall of plants, the ceiling of slats, the hall with a red ceiling, brown tiles, chandeliers. Guessed: the walls between them. The map's steps put the bookshop
+ * restaurant at the south end; the wall of plants, the ceiling of slats, the hall with a red ceiling, brown tiles and olive seats. Guessed: the walls between them. The map's steps put the bookshop
  * lower than the food court: six up to its doors, fourteen from the terrace down to the bookshop's street; so these are two houses, wall to wall.
  *
  * @module
@@ -82,6 +82,11 @@ const FRONT = {
   STYLE = { floor: BROWN, wall: WALL, ceiling: { surface: 'panel', colour: 0xebe8e1 }, door: { color: WHITE, panes: true } },
   ROOF = { kind: 'flat', surface: 'metal', colour: 0x7e8c96 };
 
+// The tiled way from the glass doors runs between two banks of tables.
+const diningRow = (rows, seats, across, wide) => ({
+  ...table(rows, seats, across, 0.52, 1.1),
+  ...{ thing: 'tubeTable', told: { wide }, beside: 1.35, aisle: 1.67, strewn: 0.32, joined: 0.12, askew: 0.63 },
+});
 const foodCourt = {
   name: 'Yemek alanı',
   ...LIES,
@@ -111,7 +116,25 @@ const foodCourt = {
     { near: [0, 52], wall: { surface: 'panel', colour: BEIGE }, windows: { every: 2.2, width: 1, sill: 3.4, head: 4.2 } },
     { near: [22, 9], wall: { surface: 'panel', colour: BEIGE } },
     { near: [41.6, 50], windows: { every: 2.6, width: 2.2, sill: 0.4, head: 3.2, frame: WHITE } },
-    { near: [20, 60.3], windows: { every: 3.4, width: 2, sill: 2, head: 3.3, frame: WHITE } },
+    {
+      near: [20, 60.3],
+      windows: {
+        at: [2.1, 5.5, 8.9],
+        width: 2,
+        sill: 2,
+        head: 3.3,
+        frame: WHITE,
+        rows: [
+          {
+            at: [14.25, 16.2, 18.15, 20.1, 22.05, 24, 25.95, 30.8, 32.75, 34.7, 36.65, 38.6],
+            width: 1.16,
+            sill: 1.02,
+            head: 2.65,
+            panes: [1, 1],
+          },
+        ],
+      },
+    },
   ],
   roof: ROOF,
   storeys: [
@@ -524,8 +547,8 @@ const foodCourt = {
                         ...{ of: 'wood', soffit: 'slats', slatPitch: 0.16, color: 0x211f1b, under: 0x574534 },
                         places: [[28, 43.68, Math.PI]],
                       },
-                      { thing: 'plantWall', wide: 2.36, high: 2.55, y: 0.93, grown: 0.76, seed: 19, places: [[25.05, 43.68, Math.PI]] },
-                      { thing: 'radiator', wide: 1.7, high: 0.65, color: 0xb74042, places: [[25.05, 43.68, Math.PI]] },
+                      { thing: 'plantWall', wide: 2.36, high: 2.55, y: 0.93, grown: 0.76, seed: 19, places: [[24.36, 43.68, Math.PI]] },
+                      { thing: 'radiator', wide: 1.7, high: 0.65, color: 0xb74042, places: [[24.36, 43.68, Math.PI]] },
                       {
                         thing: 'shopSign',
                         ...{ wide: 3.1, high: 0.8, deep: 0.14, color: 0x111013, lit: true, glass: 0xffd091 },
@@ -582,21 +605,27 @@ const foodCourt = {
               },
               {
                 name: 'redHall',
-                ceiling: { surface: 'paint', colour: 0x9c2f28, high: 4.2 },
-                doors: [{ to: 'corner', at: [28, 43.8], wide: 3, high: 2.8, kind: 'open' }],
-                things: [
+                towards: '-z',
+                floor: {
+                  surface: 'wood',
+                  colour: 0xb78549,
+                  wear: 0.3,
+                  stripes: { along: 'z', wide: [26.8, 2.4], turn: Math.PI / 4, surface: 'tile', seed: 26, colour: 0xad915d, wear: 0.27 },
+                },
+                wall: { surface: 'paint', colour: 0x9b9587, dado: null, skirting: { colour: 0x664831 }, casing: { colour: 0xede5d6 } },
+                ceiling: { surface: 'paint', colour: 0x802821, high: 3.62 },
+                lamps: { size: 0.16, every: 2.95, power: 0.85, colour: 0xffefce },
+                doors: [
                   {
-                    thing: 'bulbHoop',
-                    y: 4.2,
-                    places: [
-                      [20, 48.5, 0],
-                      [27, 48.5, 0],
-                      [34, 48.5, 0],
-                      [20, 55, 0],
-                      [27, 55, 0],
-                      [34, 55, 0],
-                    ],
+                    to: 'corner',
+                    at: [28, 43.8],
+                    wide: 2.4,
+                    high: 2.42,
+                    kind: 'open',
+                    glazed: { wide: 4.8, high: 2.8, across: 4, frame: 0x898881, bar: 0.035 },
                   },
+                ],
+                things: [
                   {
                     thing: 'framedPicture',
                     wide: 1.1,
@@ -610,6 +639,14 @@ const foodCourt = {
                     ],
                   },
                   {
+                    thing: 'framedPicture',
+                    shows: 'poster',
+                    wide: 1.02,
+                    high: 1.45,
+                    y: 1.05,
+                    places: [27.1, 28.36, 29.62].map(x => [x, 59.94, Math.PI]),
+                  },
+                  {
                     thing: 'cupboard',
                     wide: 1.6,
                     places: [
@@ -618,7 +655,7 @@ const foodCourt = {
                     ],
                   },
                   { thing: 'wallClock', wide: 0.4, y: 2.8, places: [[23.6, 43.96, 0]] },
-                  { thing: 'extinguisher', y: 0.45, places: [[25.6, 43.96, 0]] },
+                  { thing: 'extinguisher', y: 0.45, places: [[25.2, 43.96, 0]] },
                   {
                     thing: 'pottedPlant',
                     wide: 0.6,
@@ -629,11 +666,18 @@ const foodCourt = {
                   },
                 ],
                 use: [
-                  table([9, 6], 'tubChair', 0.6, 0.55),
+                  diningRow([3, 5], 'shellChair', 0.24, 1.45),
+                  diningRow([1, 4], 'shellChair', 0.445, 0.94),
+                  diningRow([3, 5], 'shellChair', 0.755, 0.94),
+                  diningRow([1, 5], 'tubChair', 0.94, 0.92),
                   { thing: 'shopCounter', against: 'left', along: 0.5, off: 0.9 },
                   { thing: 'warmCounter', against: 'left', along: 0.85, off: 0.9 },
                 ],
-                style: { ...SEATS, tubChair: { cloth: 0xcdb892 } },
+                style: {
+                  tubeTable: { deep: 0.8, top: { color: 0xcd9959, edge: 0xb27d46 } },
+                  shellChair: { shell: 0xa49a61, color: 0xbabbb7 },
+                  tubChair: { cloth: 0x34456a },
+                },
               },
             ],
           },
@@ -643,9 +687,15 @@ const foodCourt = {
   ],
 };
 
+const SHELVING = { metal: 0xe6dfc8, edge: 0xf1eee6 },
+  STATIONERY = [
+    { form: 'carton', wide: [0.09, 0.16], high: [0.13, 0.22], deep: 0.14, run: 3, gap: 0.008 },
+    { form: 'pack', wide: [0.16, 0.21], high: [0.03, 0.05], deep: 0.24, layers: 4, gap: 0.015 },
+  ];
+
 const NEW_BOOKS = [2.9, 5.3, 11.7, 14.1]; // where its tables stand, metres down the room
 
-// The bookshop at its north end lies as low as its own street, 1.8 metres under the food court's floor.
+// The bookshop at its north end lies as low as its own street, 2.7 metres under the food court's floor.
 const bookshop = {
   name: 'Kitabevi',
   ...LIES,
@@ -689,7 +739,16 @@ const bookshop = {
       height: 4.4,
       rooms: {
         name: 'books',
-        floor: { surface: 'tile', colour: 0xd9d6ce },
+        floor: { surface: 'granite', colour: 0xa29d8d, wear: 0.23 },
+        ceiling: { surface: 'paint', colour: 0xd8d2c6, high: 3.68 },
+        lamps: { size: [1.62, 0.16], every: 2.85, colour: 0xf5f8ff, power: 0.83 },
+        columns: {
+          at: [26.2, 33.8].flatMap(x => [6.48, 10.52].map(z => [x, z])),
+          wide: 0.52,
+          round: true,
+          surface: 'paint',
+          colour: WHITE,
+        },
         wall: { surface: 'paint', colour: 0xe9e6de, wear: 0.08, dado: null },
         style: { metal: 0xebebe8, wood: 0xe9e6de },
         things: [
@@ -708,15 +767,26 @@ const bookshop = {
           // islands of white shelves on both sides of the way from the street to the hall
           {
             thing: 'bookDisplay',
+            bays: 0.9,
             sides: 2,
-            metal: 0xe6e4de,
-            edge: WHITE,
+            ...SHELVING,
             places: [3, 5.4, 11.6, 14].flatMap((z, k) => [25.1, 27.3, 32.7, 34.9].map(x => [x, z, 0]).slice(0, k > 1 ? 3 : 4)),
+          },
+          // Short returns across the ends of the runs carry notebooks and stationery.
+          {
+            thing: 'displayShelves',
+            ...SHELVING,
+            ...{ wide: 0.84, deep: 0.34, high: 1.44, shelves: 4, goods: STATIONERY, colors: PAPERS },
+            places: [
+              [35.88, 3, LEFT],
+              [35.88, 5.4, LEFT],
+              [33.68, 11.6, LEFT],
+              [33.68, 14, LEFT],
+            ],
           },
           {
             thing: 'displayShelves',
-            metal: 0xe6e4de,
-            edge: WHITE,
+            ...SHELVING,
             goods: 'books',
             high: 2.1,
             shelves: 6,
@@ -725,8 +795,7 @@ const bookshop = {
           // the paper, sheet on sheet in every colour, across the back wall
           {
             thing: 'displayShelves',
-            metal: 0xe6e4de,
-            edge: WHITE,
+            ...SHELVING,
             goods: PAPER,
             colors: PAPERS,
             wide: 2.4,
@@ -736,8 +805,7 @@ const bookshop = {
           },
           {
             thing: 'displayShelves',
-            metal: 0xe6e4de,
-            edge: WHITE,
+            ...SHELVING,
             goods: 'boxes',
             high: 1.9,
             shelves: 5,
@@ -746,7 +814,7 @@ const bookshop = {
               [26.45, 17.44, Math.PI],
               [28.3, 17.44, Math.PI],
               [34.95, 17.44, Math.PI],
-              [36.74, 17.44, Math.PI],
+              [36.8, 17.44, Math.PI],
             ],
           },
           { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
@@ -1032,6 +1100,8 @@ export const guessed = [
   'the walls between the rooms',
   'the kitchen and the grill',
   'the second row of tables in green',
+  'the length of the tiled walk and how many tables and windows flank it',
+  'the number and positions of the shop columns, light strips, shelves and stationery',
   'how many posts and parasols; the landings and the terrace lawn, 1.9 m from the shop to the terrace by the steps and the land',
 ];
 

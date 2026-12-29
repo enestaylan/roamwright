@@ -10988,17 +10988,21 @@ heardAt(coast, 0, 0, {}).shore; // 1
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { buildCell, lampPlaces } from 'roamwright/geometry/premises/room-faces.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 
 const building = readBuilding({
     name: 'Reading room',
     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
-    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { size: [1.5, 0.18] }, floor: { surface: 'tile', turn: Math.PI / 4 }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
   }),
   { faces, windows, lamps } = buildCell(building, building.cells[0]);
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+// A square panel, a row of battens, or a little recessed light.
+for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) {
+  lampPlaces({ lamps: { size, every: 2 } }, [[[0, 0], [0, 8], [12, 8], [12, 0]]]);
+}
 ```
 
 **Gives back:** In the plan's frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of its rooms within the walls, by the room's number.

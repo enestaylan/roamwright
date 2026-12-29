@@ -6,10 +6,14 @@
  * const building = readBuilding({
  *     name: 'Reading room',
  *     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
- *     storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ *     storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { size: [1.5, 0.18] }, floor: { surface: 'tile', turn: Math.PI / 4 }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
  *   }),
  *   { faces, windows, lamps } = buildCell(building, building.cells[0]);
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
+ * // A square panel, a row of battens, or a little recessed light.
+ * for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) {
+ *   lampPlaces({ lamps: { size, every: 2 } }, [[[0, 0], [0, 8], [12, 8], [12, 0]]]);
+ * }
  * ```
  *
  * @level part
@@ -42,7 +46,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   PANE_WIDE = 1.5,
   PANES_IN = 0.0405, // metres from the face of a glass wall's bars to its panes, and a hair: more, and the walls of the two rooms would lie over each other behind them
   BEHIND = 0.06, // metres behind the pane of a window that goes up past the ceiling the board stands that closes it
-  LAMP = [1.2, 0.3], // metres of a flat lamp
+  LAMP = [1.26, 0.36], // metres across the casing of a flat lamp
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
   LAMP_REACH = 9,
   DOWN = 0.85, // of the light of a lamp in a ceiling, what goes down only
@@ -91,12 +95,15 @@ function gridded(parts) {
 }
 
 // A level face over a convex piece, looking up or down.
-function level(faces, piece, y, looks) {
-  const corners = looks > 0 ? piece : [...piece].reverse();
+function level(faces, piece, y, looks, turn = 0) {
+  // Keep one pattern origin across cuts and the small faces at rounded corners.
+  const cos = Math.cos(turn),
+    sin = Math.sin(turn),
+    corners = looks > 0 ? piece : [...piece].reverse();
   for (let i = 1; i + 1 < corners.length; i += 2) {
     const start = faces.claim();
     [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([x, z], k) =>
-      faces.corner(start + k, [x, y, z], [0, looks, 0], [x, z], [0, 1]),
+      faces.corner(start + k, [x, y, z], [0, looks, 0], turn ? [x * cos - z * sin, x * sin + z * cos] : [x, z], [0, 1]),
     );
   }
 }
@@ -269,7 +276,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       ]) {
         // prettier-ignore
         use(faces, stuff);
-        for (const piece of gridded(parts)) level(faces, piece, room.y, 1);
+        for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
     const covered = room.isOpenAbove
@@ -442,7 +449,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const [[ax, az], [bx, bz]] = looks,
       corner = [[at[0] - az * BEAD, at[1] + ax * BEAD], [at[0] + bz * BEAD, at[1] - bx * BEAD], at]; // prettier-ignore
     use(faces, room.floor);
-    if (!room.over) level(faces, corner, room.y, 1);
+    if (!room.over) level(faces, corner, room.y, 1, room.floor.turn);
     use(faces, room.ceiling ?? room.wall);
     if (!room.isOpenAbove) level(faces, corner, top, -1);
   }
@@ -468,9 +475,28 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const { x, z, long, wide } of places) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       faces.use(SURFACE.metal, C(LAMP_CASE), 0.05, 0);
-      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      if (typeof room.lamps.size === 'number') {
+        const radius = long / 2;
+        faces.turned(
+          [0, lid, 0],
+          [
+            [radius, -0.012],
+            [radius, 0],
+          ],
+        );
+        faces.use(SURFACE.signal, shine, 0, 0);
+        faces.turned(
+          [0, lid, 0],
+          [
+            [0, -0.012],
+            [radius, -0.012],
+          ],
+        );
+        continue;
+      }
+      faces.slab([-long / 2, long / 2], [lid - 0.05, lid], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
       faces.use(SURFACE.signal, shine, 0, 0);
-      faces.slab([-long / 2 - 0.03, long / 2 + 0.03], [lid - 0.05, lid], [-wide / 2 - 0.03, wide / 2 + 0.03], SIDE.bottom);
+      faces.slab([-long / 2, long / 2], [lid - 0.05, lid], [-wide / 2, wide / 2], SIDE.bottom);
     }
     for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
   }
@@ -500,30 +526,49 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
 /**
  * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
  *
- * @param {{ lamps: { every: number } }} room Of `readBuilding`, one that has lamps.
+ * @param {{ lamps: { every: number, size?: number | number[] }, told?: object }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
+ *   Otherwise the longer side follows the longer side of each piece of ceiling.
  * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
  * @returns {{ x: number, z: number, long: number, wide: number }[]} The middle of each, and its size along x and z, metres.
  */
-export function lampPlaces({ lamps: { every } }, covered) {
-  const hung = [];
+export function lampPlaces(room, covered) {
+  const { every, size: asked } = room.lamps,
+    size = typeof asked === 'number' ? [asked, asked] : asked,
+    columns = size && room.told?.columns ? columnsOf(room) : [],
+    hung = [];
+  if (size !== undefined && (!Array.isArray(size) || size.length !== 2 || size.some(side => !Number.isFinite(side) || side <= 0)))
+    throw new RangeError('A ceiling lamp needs a positive diameter or two positive dimensions in metres');
   for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
     const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
       [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
       [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
-      [long, wide] = x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]];
+      [long, wide] = size ?? (x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]]);
     if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
     for (let i = 0; i < across; i++)
       for (let k = 0; k < down; k++) {
         const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
           z = z0 + ((z1 - z0) * (k + 0.5)) / down;
-        if (convexHas(part, x, z) && !hung.some(lamp => farFrom([lamp.x, lamp.z], [x, z]) < every * 0.6)) hung.push({ x, z, long, wide });
+        if (!convexHas(part, x, z, size)) continue;
+        if (size && columns.some(post => Math.abs(post.x - x) * 2 < long + post.wide && Math.abs(post.z - z) * 2 < wide + post.wide))
+          continue;
+        if (
+          hung.some(
+            lamp =>
+              Math.hypot(lamp.x - x, lamp.z - z) < every * 0.6 ||
+              (size && Math.abs(lamp.x - x) * 2 < long + lamp.long && Math.abs(lamp.z - z) * 2 < wide + lamp.wide),
+          )
+        )
+          continue;
+        hung.push({ x, z, long, wide });
       }
   }
   return hung;
 }
 
-const convexHas = (part, x, z) =>
+// The corner nearest each edge must still be under the ceiling, even beside an angled skylight.
+const convexHas = (part, x, z, size) =>
   part.every(([ax, az], i) => {
     const [bx, bz] = part[(i + 1) % part.length];
-    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= 0;
+    const inset = size ? (Math.abs(bz - az) * size[0] + Math.abs(bx - ax) * size[1]) / 2 : 0;
+    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= inset;
   });
