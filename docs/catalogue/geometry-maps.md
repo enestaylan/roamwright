@@ -1,0 +1,94 @@
+---
+title: geometry/maps
+---
+
+# geometry/maps
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+Every module of `geometry/maps/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
+
+## A real place from its map: heights, shores, streets, house plans
+
+`openMapPlace` of `geometry/maps/map-place.js` ([Groups and places](place.md)). A place made from map data, on the page: its ground, the country past it, and what stands in it, a tile at a time. Workers lay the place out and work the ground, the houses and the woods out of it (`mapPlaceJobs`), so that a district of several kilometres a side comes to stand while the page goes on drawing; the page keeps the ground's sheet and asks for the rest as it is wanted.
+
+```js
+import { openMapPlace } from 'roamwright/geometry/maps/map-place.js';
+
+// a slope down to the sea, a height every 40 m, and one street
+const heights = { values: Array.from({ length: 256 }, (_, k) => 30 - 2.2 * Math.floor(k / 16)), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 };
+const streets = [{ kind: 'main', line: [[-300, -40], [0, 20], [300, 0]] }];
+const place = await openMapPlace({ data: { heights, streets }, seed: 7 }); // with `pool`, the work is done by workers
+place.faults; // what in the map cannot be so, each in words
+```
+
+**Gives back:** The place, its ground baked. **Shown by:** [from-map.js](../../examples/from-map.js).
+
+**Made of:**
+
+- `geometry/maps/map-infill.js`: Houses where a map has streets and no plans: open map data often knows every lane of a place and half its houses.
+- `geometry/maps/map-land.js`: The ground of a real place as a land that can be baked, drawn, walked on and mapped: `createMapGround` read once into a sheet of heights and colours (`createLand`).
+- `geometry/maps/map-place-jobs.js`: The long work of a place made from map data, as jobs for a worker.
+
+## Cars on the roads of a real map, one-way carriageways and scraps of road among them
+
+`planRoads` of `geometry/maps/road-plan.js` ([Groups and places](place.md)). The roads of a real map as a plan that is driven on: where they meet, which carriageway goes which way, how many lanes each has, and the places at which one slows: bends, humps and crossings. `streetLanes` (motion/towns/street-lanes.js) makes the lanes of it, as of the plan of an invented town. A map breaks a road wherever anything changes and joins two carriageways by scraps of a few metres: here the pieces of a road are one again, and what lies within a few metres is one junction. Worker-safe.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
+
+const roads = [
+  { line: [[0, -200], [0, 0]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // the carriageway south,
+  { line: [[0, 0], [0, 200]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // which the map has in two
+  { line: [[-150, 0], [0, 0]], width: 6 }, // a side road, both ways
+];
+const plan = planRoads({ roads, slows: [{ x: 0, z: 90, pace: 5 }], leadsOn: ([x, z]) => Math.abs(z) > 190 || x < -140 }),
+  net = streetLanes(plan, { through: true }); // for `createStreetTraffic`
+plan.nodes.length; // 4: one junction and three ends
+```
+
+**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
+## The hills and valleys round a real place, out to the horizon, from few numbers
+
+`nestedHeights` of `geometry/maps/nested-heights.js` ([Groups and places](place.md)). The height of a wide land from several grids of measured heights, fine in the middle and coarser round it: at the edge of each it goes over, unseen, into the next.
+
+```js
+import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
+
+const square = (side, step) => ({ columns: side, rows: side, x0: (-step * (side - 1)) / 2, z0: (-step * (side - 1)) / 2, spacing: step, values: new Float32Array(side * side) });
+const { heightAt } = nestedHeights([square(21, 50), square(41, 400)]);
+heightAt(5200, -300);
+```
+
+**Gives back:** Metres; past the last grid the land goes on as at its edge. `reach` is how far that lies from the origin. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
+
+## The stone quays of a place from its map, and the water of its rivers
+
+`buildMapQuays` of `geometry/maps/map-works.js` ([Groups and places](place.md)). What stands and lies along the lines of a map besides its houses: the water of its rivers, and its stone quays. A lake's water is `waterShape` (rendering/water/water-shape.js) of its outline.
+
+```js
+import { buildMapQuays } from 'roamwright/geometry/maps/map-works.js';
+
+const quays = [{ line: [[-40, 0], [40, 0]], height: 1.8 }]; // the land lies on the left along the line
+const bollards = buildMapQuays(into, quays, { sea: 0 }); // into a geometry builder
+bollards[0]; // where the first stands, and the turn that looks out over the water
+```
+
+**Gives back:** Where each bollard stands, and the turn that looks out over the water: for lamps, boats and cranes. **Shown by:** [from-map-town.js](../../examples/from-map-town.js).
+
+## Public, without an example yet
+
+- `geometry/maps/map-buildings.js`: The buildings of a map, made ready for whatever builds them.
+- `geometry/maps/map-check.js`: Map data looked over before anything is built of it.
+  - `geometry/maps/map-outlines.js`: The lines and outlines of map data, made fit to build on.
+- `geometry/maps/map-features.js`: Open map data as the plain lists the makers take.
+- `geometry/maps/map-ground.js`: The ground of a real place: its measured heights with its coast, rivers, lakes, streets and quays laid into them, each by the maker the engine has for it (`createCoast` for the sea's shore and the lakes', `createLandWaters` for the rivers).
+- `geometry/maps/map-heights.js`: The ground of a real place from a grid of measured heights: what a survey, a satellite or somebody with a pencil gives, a height every ten to a hundred metres.
+- `geometry/maps/map-old-houses.js`: The building maker for an old town: a building of a map (`planMapBuildings`) as specs of the house kit, a spec to each block of its plan, and those specs stood in a settlement, plain from afar and built in detail near by.
+- `geometry/maps/map-woods.js`: Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house.
+
+## Inner parts that several share
+
+- `geometry/maps/map-streets.js`: The street lines of a map as streets the ground, the houses and the road makers can use: each with its width, a fine line of points, and a level of its own that runs smoothly over the ground's small bumps, as a way that carts use does.

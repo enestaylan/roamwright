@@ -182,7 +182,7 @@ export const flamesOf = joints => burningIn(joints).map(({ place, clear }) => [.
 export const FITTED = { wide: null, deep: null },
   LAID = { wide: null, long: null };
 
-/** What a board of a joiner's lies against, for `more.against`: the board over it, the one under it, those at its two sides, and all of these. */
+/** What a board of a joiner's lies against, for `more.against`: the board `OVER` it, the one `UNDER` it, those `BESIDE` it, the one `BEHIND` it. */
 export const OVER = [[0, 1, 0]],
   UNDER = [[0, -1, 0]],
   BESIDE = [

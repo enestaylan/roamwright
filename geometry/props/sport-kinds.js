@@ -11,7 +11,10 @@ import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weigh
 import { pointsBoard } from './telling-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a sports hall and its changing rooms, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const SPORT = {
   courtLines: { title: 'Lines of a playing court', bars: false, recipe: { lines: { part: courtLines } } },
   wallHoop: {
