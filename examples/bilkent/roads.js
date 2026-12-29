@@ -12,7 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { BEDS, PARKING, PATHS, ROADS } from './data/map.js';
+import { BEDS, COMMITTEE_PARK, PARKING, PATHS, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -57,7 +57,8 @@ const layLots = isAnew => {
       near = isAnew ? blocksBy(points) : [],
       isFree = (x, z) =>
         !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + 0.2);
-    return carPark({ points, aisles, isFree, rise: -KERB, fits: isAnew ? null : fitting[i] });
+    const markings = PARKING[i] === COMMITTEE_PARK ? { parallel: true, colour: YELLOW } : {};
+    return carPark({ points, aisles, isFree, ...markings, rise: -KERB, fits: isAnew ? null : fitting[i] });
   });
 };
 const lots = layLots(false);

@@ -16,7 +16,7 @@ export const views = [
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
   { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11 },
   { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
-  { name: 'unicef', eye: [108, 1.7, -441], look: [127, 1.4, -423], hour: 10 },
+  { name: 'unicef', eye: [110.7, 1.65, -438.7], look: [121.65, 3.3, -428.3], hour: 16.8 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-24.2, 1.5, 28.2], look: [-30.2, 2.3, 26.8], hour: 9.5 },
@@ -45,7 +45,7 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
 
 // what the map says of a house nobody walks into yet
 const TOLD = {
-  UNICEF: 'The low house under red tiles where UNICEF has its office on the campus.',
+  UNICEF: 'The committee house with four pairs of white-framed windows above the entrance.',
   'Öğrenci Dekanlığı': 'U: the Dean of Students, clubs and advice, in the long house with the glazed hall at its end.',
   '2. Lojman': 'One of the houses for the staff: brown windows, deep balconies, red hipped roofs among pines.',
 };

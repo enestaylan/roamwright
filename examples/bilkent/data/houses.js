@@ -318,8 +318,10 @@ export const HOUSES = [
   {
     name: 'UNICEF',
     isInCorner: true,
-    storeys: [3.4],
-    colour: 0xe6dfcd,
+    y: -25.69,
+    door: '121.65,-428.3',
+    storeys: [3.45, 3.15],
+    colour: 0xc5ad82,
     roof: 'hipped',
     look: 'cottage',
     line: '123.4,-417.1 132.5,-425.2 126.2,-432.3 117.1,-424.3',

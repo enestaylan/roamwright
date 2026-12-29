@@ -24,6 +24,7 @@ const KINDS = {
     ash: { forms: 3 },
     maple: { forms: 3 },
     copper: { tree: 'maple', forms: 3, greens: [0x7d3034, 0x853536, 0x752c31, 0x883a37, 0x702a30] },
+    cypress: { forms: 1 },
   },
   // each form of each kind is grown once and stands many times
   GROWN = Object.entries(KINDS).flatMap(([name, { tree = name, forms, greens }]) =>
@@ -96,6 +97,8 @@ export function treePlaces(isOpen, seed) {
   for (const { x, z } of LOT_TREES) set(random() < 0.6 ? 'maple' : 'ash', x, z, 0.42 + 0.16 * random());
   for (const { kind, x, z, size } of gardenTrees()) if (isOpen(x, z)) set(kind, x, z, size);
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  set('cypress', 123.56, -432.39, 0.4);
+  set('cypress', 117.33, -426.91, 0.51);
   return Float32Array.from(numbers);
 }
 

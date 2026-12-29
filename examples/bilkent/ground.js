@@ -18,7 +18,7 @@ import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { KERB, onRoads } from './roads.js';
-import { besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
+import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
 
@@ -224,7 +224,7 @@ export function campusGround(plans) {
       ...ofHouses.filter(({ line }) => !line),
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 0 } })),
-    flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
+    flights: [...flights, HOUSE_STEPS, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
     fans: [{}, { panel: 2.2 }],

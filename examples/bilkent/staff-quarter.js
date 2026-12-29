@@ -75,13 +75,36 @@ const FENCES = [
     container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-463.8,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
     bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
-    bench: '107.6,-526.6,0 115.6,-532,2 158,-488.6,0 124.8,-430.6,1',
+    bench: '107.6,-526.6,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
   MORE = { carpetBeam: [{ carpet: 0x7a2a2c }, {}, { carpet: 0x8a6a4a }, {}], swings: [{ seats: 3 }] };
 
+// The committee house faces across the parking aisle. Its three stone steps run up to the glazed door.
+const committee = corner.find(({ name }) => name === 'UNICEF'),
+  [threshold] = readMapLine(committee.door);
+/** The flight on the car park side, in campus metres. */
+export const HOUSE_STEPS = {
+  from: [120.23, -429.91],
+  to: threshold,
+  steps: 3,
+  width: 4.55,
+  y0: -26.14,
+  y1: committee.y,
+  landings: [{ after: 3, long: 1.01 }],
+  cheeks: { width: 0.11, rise: 0.04 },
+  rail: { high: 0.9, every: 1.1, colour: 0x686762 },
+  surface: 'granite',
+  colour: 0xc8bba6,
+  wear: 0.54,
+};
+const FASCIA = [
+  { off: -1.4, lines: ['MİLLİ KOMİTE', 'EVİ'] },
+  { off: 0, lines: ['UNICEF'], colour: 0x1683b5, ink: 0xf6fafc, size: 0.212 },
+  { off: 1.4, lines: ['NATIONAL', 'COMMITTEE HOUSE'] },
+];
+
 // The names on boards by the gates.
 const BOARDS = [
-  { at: '122.4,-433.6', to: [116, -441], lines: ['UNICEF', 'TÜRKİYE'], colour: 0xf4f5f4, ink: 0x1f8fc9, wide: 1.7, size: 0.19 },
   { at: '100.6,-398', to: [88, -398], lines: ['ÖĞRENCİ DEKANLIĞI', 'U BİNASI'], colour: 0xe9e6da, ink: 0x2b3f63, wide: 2.6, size: 0.17 },
   { at: '124.6,-461.8', to: [118, -457], lines: ['1 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
   { at: '197.4,-450.4', to: [204, -447], lines: ['2 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
@@ -115,6 +138,7 @@ export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z])
 export const staffAreas = () => [
   ...PAVEMENTS.map(row => ({ ...PAVED, surface: 'setts', seed: 3, follows: true, colour: 0x96938c, edge: null, ...row })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
+  { ...PAVED, colour: 0xc4bcab, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
     points: roundOutline(...PLAY, 1).map(([x, z]) => [
       PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
@@ -133,6 +157,7 @@ const dugTo = (y, x, z) => {
 
 /** @returns {object[]} The land as it was made for the houses: the slope dug away above each, and level before its door; as `grades` of `createLaidLand`. */
 export const staffGrades = () => [
+  { points: readMapLine('125,-434.5 113.1,-424 115.6,-421.1 127.5,-431.6'), y: HOUSE_STEPS.y0, blend: 3, firm: true },
   ...STAFF_HOUSES.map(({ line, y }) => {
     const points = readMapLine(line),
       walls = [...points, points[0]].flatMap(([bx, bz], i, all) => {
@@ -208,6 +233,23 @@ export function buildYards(faces, groundAt) {
     const [[x, z]] = readMapLine(at);
     set('nameBoard', x, z, Math.atan2(-(to[0] - x), to[1] - z), board);
   }
+  const { x, z, yaw } = doorInWall(readMapLine(committee.line), threshold),
+    ax = Math.cos(yaw),
+    az = -Math.sin(yaw);
+  for (const { off, ...board } of FASCIA)
+    buildFitting(faces, {
+      kind: 'nameBoard',
+      x: x + ax * off,
+      y: committee.y + 2.55,
+      z: z + az * off,
+      ax,
+      az,
+      pick: 0.4,
+      wide: 1.4,
+      depth: 0.82,
+      size: 0.106,
+      ...board,
+    });
   for (const hump of HUMPS) {
     const [[x, z], [toX, toZ]] = readMapLine(hump),
       angle = Math.atan2(-(toX - x), toZ - z),

@@ -112,21 +112,26 @@ LOOKS.staff = {
   },
   base: { high: 0.55, out: 0.05, ...STONE },
 };
-// a small house of one storey among trees
+// The committee house has white paired casements over the dark ground-floor glazing.
 LOOKS.cottage = {
+  margin: 0.5,
   windows: {
-    every: 2.7,
-    width: 1.3,
-    sill: 0.9,
-    head: 2.3,
+    every: 3,
+    width: 1.88,
+    sill: 0.81,
+    head: 2.42,
     panes: [2, 1],
-    bar: 0.07,
-    frame: 0xf0eee8,
+    bar: 0.12,
+    sunk: 0.06,
+    frame: 0xf6f6ef,
     room: 'office',
-    ledge: { out: 0.09 },
-    stain: 0.3,
+    ledge: { out: 0.07, colour: 0xecebe6 },
+    stain: 0.27,
   },
-  base: { high: 0.5, out: 0.05, ...STONE },
+  ground: { windows: { every: 3.42, width: 2.38, sill: 0.77, head: 2.55, bar: 0.075, frame: 0x493b34, ledge: null } },
+  entrance: { wide: 3.2, high: 2.55, panes: [4, 1], frame: 0x503e34, bar: 0.11 },
+  bands: { low: -0.07, high: 0, out: 0.035, surface: 'render', colour: 0xc4b190 },
+  base: { high: 0.16, out: 0.05, ...STONE },
 };
 
 /** The fronts of single stretches of a house's wall. */
