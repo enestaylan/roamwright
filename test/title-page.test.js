@@ -85,7 +85,7 @@ test('a finished job hands the bar to the next, and hides it where none comes', 
   const { document: doc } = fakePage(),
     bar = createLoadingBar({ doc, handOnMs: 15 });
   bar.show(1, 2, 'The land');
-  assert.equal(bar.element.querySelector('i').style.width, '50%');
+  assert.equal(bar.element.querySelector('i').style.transform, 'scaleX(0.5)');
   bar.handOn();
   bar.show(1, 3, 'The scene'); // taken over
   await after(30);

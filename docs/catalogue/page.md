@@ -1193,7 +1193,7 @@ await loading.run([
 ]);
 ```
 
-**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `full`, how full the bar is, for a job that knows; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
+**Gives back:** `show` moves the bar to a job's step, counted from 1, with `over` over a panel that is about to open; `isLast` is the count's (`createArrivalCount`): the job that ends an arrival; `full`, how full the bar is, for a job that knows, and `until`, how full it is at the step's end, which it nears by itself while the step runs, by the `within` milliseconds the step is thought to take; `lift` puts one that is shown over the page before its column fades; `handOn` ends a job that another may follow, and `hideHanded` takes the bar away where none did; `hideOver` hides one that stands over a panel, for when that panel shuts; `run` does the steps in turn, each after its words can be seen, and hands the bar on, or says which step failed and throws its error. **Ends:** `dispose()`.
 
 ## Long texts that are fetched after the page has shown
 

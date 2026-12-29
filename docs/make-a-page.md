@@ -132,7 +132,7 @@ createTitleBackdrop(canvas, { layers: [{ kind: 'sky' }, { kind: 'skyline', forms
 
 ## How the loading is told
 
-One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. It is as full as the time the steps take: how long each took is kept in the browser, and the next visit's bar goes by that (`world.took` tells it). When the first picture is drawn, the title fades over it.
+One bar on the title tells every step: `4 of 9 · Laying the land`. It only rises, and nothing else tells of the loading. It is as full as the time the steps take: how long each took is kept in the browser, and the next visit's bar goes by that (`world.took` tells it). Inside a long step it goes on by itself towards the step's end, slower on a device that has been slow so far, also while the page is too busy to draw anything else; it is full when the title goes. When the first picture is drawn, the title fades over it.
 
 A world that makes much of its own in `build` tells of it there. `tell` puts a line on the bar and waits until it is seen:
 

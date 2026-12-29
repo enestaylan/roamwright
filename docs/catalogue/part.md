@@ -3242,17 +3242,17 @@ shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 
 ## A loading bar that moves with the time a world really takes
 
-`createWorldProgress` of `rendering/world/world-progress.js`. How far a world is while it is made: its steps in their words on the loading bar, the bar as full as the time they really take, and how long each took. The times are kept in the browser, so that the next visit's bar goes by those of this device.
+`createWorldProgress` of `rendering/world/world-progress.js`. How far a world is while it is made: its steps in their words on the loading bar, the bar as full as the time they really take and never at a stand while one of them runs, and how long each took. A device that is slower than thought is seen to be so by its first steps. The times are kept in the browser, so that the next visit's bar goes by those of this device.
 
 ```js
 import { createWorldProgress } from 'roamwright/rendering/world/world-progress.js';
 
 const progress = createWorldProgress({ steps: ['land', 'build', 'settling'], words: { land: 'Laying the land', build: 'Building the place' } });
-progress.show({ show: (step, steps, text, { full }) => console.log(`${step} of ${steps}, ${text}: ${full}`) });
+progress.show({ show: (step, steps, text, { full, until }) => console.log(`${step} of ${steps}, ${text}: ${full} to ${until}`) });
 progress.tell();
 ```
 
-**Gives back:** `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands; `took`: the times.
+**Gives back:** `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands, and the bar is full; `took`: the times.
 
 ## A long beard with an outline, or a moustache
 

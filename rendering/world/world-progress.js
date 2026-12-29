@@ -1,10 +1,10 @@
 /**
- * How far a world is while it is made: its steps in their words on the loading bar, the bar as full as the time they really take, and how long
- * each took. The times are kept in the browser, so that the next visit's bar goes by those of this device.
+ * How far a world is while it is made: its steps in their words on the loading bar, the bar as full as the time they really take and never at a
+ * stand while one of them runs, and how long each took. A device that is slower than thought is seen to be so by its first steps. The times are kept in the browser, so that the next visit's bar goes by those of this device.
  *
  * ```js
  * const progress = createWorldProgress({ steps: ['land', 'build', 'settling'], words: { land: 'Laying the land', build: 'Building the place' } });
- * progress.show({ show: (step, steps, text, { full }) => console.log(`${step} of ${steps}, ${text}: ${full}`) });
+ * progress.show({ show: (step, steps, text, { full, until }) => console.log(`${step} of ${steps}, ${text}: ${full} to ${until}`) });
  * progress.tell();
  * ```
  *
@@ -18,7 +18,9 @@ const USUAL = Object.freeze({
   ...{ land: 1200, houses: 200, machines: 200, trees: 100, sky: 100, people: 100, page: 200, build: 1200, waiting: 2500 },
   ...{ picture: 400, first: 200, settling: 4000 },
 });
-const LONGEST_WAIT = 10000; // milliseconds a title waits for what a world raises after its first frame
+const LONGEST_WAIT = 10000, // milliseconds a title waits for what a world raises after its first frame
+  SLOWEST = 20, // how many times slower than thought a device is taken to be
+  NEARLY = 0.96; // how much of what is left of a step the bar goes on through before the next is told
 
 const breath = () => new Promise(done => setTimeout(done)); // the page draws and hears between two steps
 
@@ -31,7 +33,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {() => number} [options.now] Milliseconds.
  * @returns {object} `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step
  *   it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the
- *   world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands; `took`: the times.
+ *   world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands, and the bar is full; `took`: the times.
  */
 export function createWorldProgress({ steps, words, id = 'world', storage = globalThis, now = () => performance.now() }) {
   const took = {},
@@ -40,6 +42,8 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
     at = 0,
     since = now(),
     timed = 'start',
+    began = since, // when the first step was
+    said = '',
     raising = null, // what the world still raises by its frames: its words, and how much of it all stands
     raisedFrom = null; // when that began to be waited for
 
@@ -53,7 +57,17 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
     all = steps.reduce((sum, step) => sum + timeOf(step), 0);
   /** How full the bar is at a step of which this part is done. */
   const fullAt = part => (steps.slice(0, at).reduce((sum, step) => sum + timeOf(step), 0) + timeOf(steps[at]) * part) / all;
-  const tell = (text = words[steps[at]], part = 0) => bar?.show(at + 1, steps.length, text, { full: fullAt(part) });
+  /** How many times slower than thought the steps so far were. */
+  function slowness() {
+    const thought = steps.slice(0, at).reduce((sum, step) => sum + timeOf(step), 0);
+    return thought ? Math.min(SLOWEST, Math.max(1, (since - began) / thought)) : 1;
+  }
+  function tell(text = words[steps[at]], part = 0) {
+    said = text;
+    const left = timeOf(steps[at]) * (1 - part) * slowness(),
+      within = raisedFrom === null ? left : Math.min(left, LONGEST_WAIT);
+    bar?.show(at + 1, steps.length, text, { full: fullAt(part), until: fullAt(part + (1 - part) * NEARLY), within });
+  }
 
   function clock(step) {
     const time = now();
@@ -71,6 +85,7 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
     async begin(step) {
       clock(step);
       at = Math.max(0, steps.indexOf(step));
+      if (!at) began = since;
       tell();
       await breath();
     },
@@ -102,6 +117,7 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
     },
     end() {
       took.settling = raisedFrom === null ? 0 : Math.round(now() - raisedFrom);
+      bar?.show(steps.length, steps.length, said, { full: 1 });
       try {
         storage.localStorage.setItem(key, JSON.stringify(Object.fromEntries(steps.map(step => [step, took[step] ?? 0]))));
       } catch {

@@ -127,7 +127,7 @@ test('a world that goes on raising houses by its frames keeps its title until th
       tellRaised({ 'Raising the houses': Math.min(1, drawn / 6), 'Calling the people': Math.min(1, drawn / 12) }),
   });
   const bar = body.querySelector('.ld-bar'),
-    full = () => parseFloat(bar.querySelector('i').style.width);
+    full = () => 100 * parseFloat(bar.querySelector('i').style.transform.match(/scaleX\((.+)\)/)[1]);
   run(5);
   await settled();
   assert.match(bar.querySelector('span').textContent, /· Raising the houses$/);
@@ -140,6 +140,7 @@ test('a world that goes on raising houses by its frames keeps its title until th
   run(9);
   await settled();
   assert.equal(world.title.isOpen(), false);
+  assert.equal(full(), 100, 'the title goes with a full bar');
   assert.ok(world.took.settling >= 0);
 });
 
