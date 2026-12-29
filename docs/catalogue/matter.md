@@ -1799,6 +1799,22 @@ over(20, 5); // -1: none
 
 **Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
+## Whether anything built flickers because two faces lie in one plane
+
+`createPlaneFinder` of `geometry/meshes/one-plane.js`. Faces that lie over each other in one plane, or nearer to each other than the card's depth can tell from where they are seen: there each pixel is now of the one and now of the other, and the place flickers as one moves. Bodies go in as triangles, pairs of faces come out with their place and size. Worker-safe.
+
+```js
+import { createPlaneFinder } from 'roamwright/geometry/meshes/one-plane.js';
+
+const finder = createPlaneFinder({ reach: 60 }),
+  squareAt = (y, side) => [0, y, 0, 0, y, side, side, y, side, 0, y, 0, side, y, side, side, y, 0]; // two triangles, seen from above
+finder.add({ name: 'table', position: squareAt(0.75, 1), look: 0x8a5a33 });
+finder.add({ name: 'cloth', position: squareAt(0.75, 0.6), look: 0xffffff });
+for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join(' and '), at, area, gap);
+```
+
+**Gives back:** `add` takes a body: its `name`; its `position`, three numbers a corner, and its `index`, if it has one; `matrix`, sixteen numbers that lay it, if any; `look`, the colour of its faces as one number, or `lookAt(corner)` that gives the colour at one; `stuff`, what it is of, and `light`, by what it is lit: two faces of one stuff, colour and light may lie over each other unseen; `isDouble`, seen from both sides; `lift`, how many steps of the depth buffer it is drawn nearer than it lies (a material's `polygonOffset`); `group`, bodies of one group are not held against each other. `find` gives the pairs, the largest first: `{ bodies, stuffs, lights, colours, at, from, to, wide, area, gap, normal, places }`, `at` a point of the largest shared piece, `from` and `to` the corners of the box round all of them, `gap` the least distance in metres, `area` all they share in square metres, `places` how many pieces it is in.
+
 ## Whether the page is on a phone, asked once
 
 `readDevice` of `runtime/device/device.js`. Tells a page what kind of device it is on, once and in one shape. Everything that behaves differently on a phone takes this description as an option in place of testing the screen for itself.

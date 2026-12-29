@@ -55,7 +55,7 @@ export const terrace = {
   things: [
     {
       thing: 'glazedEntrance',
-      front: { wide: 13.6, high: 3.18, across: 10, up: [0.8, 1.6, 0.78], blind: [0], radius: 15.9, doors: [] },
+      front: { wide: 13.6, high: 3.15, across: 10, up: [0.8, 1.6, 0.75], blind: [0], radius: 15.9, doors: [] },
       ...{ color: TEAL, y: FLOOR },
       places: [[...roundPoint(ROUND, 15.9, 0.7), Math.PI / 2 - 0.7 * ROUND.sweep]],
     },

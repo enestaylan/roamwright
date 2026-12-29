@@ -140,6 +140,9 @@ const barred = (room, x, z) =>
     return Math.abs(dx * c - dz * s) < it.hx && Math.abs(dx * s + dz * c) < it.hz;
   });
 
+// How many corners each builder of a room holds.
+const countsOf = ({ B }) => Object.fromEntries(Object.entries(B).map(([surface, builder]) => [surface, builder.count / 3]));
+
 /**
  * Sets a thing down in a room.
  *
@@ -161,7 +164,7 @@ const barred = (room, x, z) =>
  */
 export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, holds, ...options } = {}, list) {
   const at = on ? on.at.clone().multiply(standing(x, y, z, yaw)) : standing(room.O.x + x, y, room.O.z + z, yaw),
-    before = Object.fromEntries(Object.entries(room.B).map(([surface, builder]) => [surface, builder.count / 3])),
+    before = countsOf(room),
     joints = buildThing(
       room.B,
       name,
@@ -225,6 +228,7 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ho
       );
     }
   if (!kindOf('thing', name, { builtIn: THINGS, list }).hangs) room.seats?.push(...seatsOf(joints, name)); // (a hoop of candles calls their places seats too)
+  room.marks?.push({ name, told: options, from: before, to: countsOf(room) });
   if (holds) fillShelves(room, joints, holds, options.seed ?? Math.round(x * 131 + z * 71), list);
   return joints;
 }
