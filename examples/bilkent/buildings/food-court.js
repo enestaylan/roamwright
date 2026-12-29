@@ -606,6 +606,8 @@ const foodCourt = {
   ],
 };
 
+const NEW_BOOKS = [2.9, 5.3, 11.7, 14.1]; // where its tables stand, metres down the room
+
 // The bookshop at its north end lies as low as its own street, 1.8 metres under the food court's floor.
 const bookshop = {
   name: 'Kitabevi',
@@ -632,8 +634,21 @@ const bookshop = {
       rooms: {
         name: 'books',
         floor: { surface: 'tile', colour: 0xd9d6ce },
+        wall: { surface: 'paint', colour: 0xe9e6de, wear: 0.08, dado: null },
         style: { metal: 0xebebe8, wood: 0xe9e6de },
         things: [
+          // new books on low tables down the middle, some open, a card with each
+          { thing: 'table', wide: 1.6, deep: 0.9, places: NEW_BOOKS.map(z => [30, z, 0]) },
+          { thing: 'books', y: 0.76, places: NEW_BOOKS.flatMap(z => [-0.42, 0.42].map(x => [30 + x, z - 0.12, 0])) },
+          { thing: 'openBook', y: 0.76, places: NEW_BOOKS.map((z, i) => [29.7 + i * 0.2, z + 0.2, 0.2 - i * 0.15]) },
+          { thing: 'standingCard', y: 0.76, text: 'YENİ', places: NEW_BOOKS.map(z => [30.6, z + 0.2, -0.1]) },
+          // what stands where, in letters over the shelves
+          ...[
+            ['KİTAP', 30.6, 0.13, 0],
+            ['KÂĞIT', 22.13, 8.3, LEFT],
+            ['KIRTASİYE', 26.4, 17.67, Math.PI],
+            ['DERS KİTAPLARI', 36.5, 17.67, Math.PI],
+          ].map(([text, x, z, yaw]) => ({ thing: 'wallName', text, high: 0.26, y: 2.75, color: 0x2f5fa8, places: [[x, z, yaw]] })),
           // islands of white shelves on both sides of the way from the street to the hall
           {
             thing: 'bookDisplay',
@@ -679,7 +694,7 @@ const bookshop = {
             ],
           },
           { thing: 'shopCounter', places: [[37.7, 13.6, RIGHT]] },
-          { thing: 'globe', y: 0.95, places: [[38, 15.4, 0]] },
+          { thing: 'globe', y: 0.9, places: [[38, 15.4, 0]] },
           { thing: 'plainCounter', wide: 1.4, places: [[38, 15.4, RIGHT]] },
           { thing: 'standingBoard', places: [[38.2, 4.6, LEFT]] },
           { thing: 'doormat', wide: 1.8, places: [[39.6, 8.5, RIGHT]] },
