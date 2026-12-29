@@ -491,7 +491,9 @@ speakingSteps(into, { steps: 7 });
 ```js
 import { drawStudy } from 'roamwright/geometry/props/drawn-study.js';
 
-// `pen` draws on the sheet as `drawnSheet` hands it out
+const drawn = [], // here a pen that only keeps what it is told; `drawnSheet` hands out one that draws
+  keep = (...told) => drawn.push(told),
+  pen = { line: keep, patch: keep, write: keep };
 const inks = [[0.05, 0.06, 0.08], [0.1, 0.3, 0.6]];
 drawStudy(pen, inks, Math.random, { ratio: 0.75, high: 1.2, title: 'Light in thin glass' });
 ```

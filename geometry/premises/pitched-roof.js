@@ -2,10 +2,14 @@
  * The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
  *
  * ```js
- * const roof = { kind: 'pitched', slope: 0.5, eave: 0.6, surface: 'pantiles', colour: 0xa9573c, chimneys: 2 },
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildChimneys, pitchRoof } from 'roamwright/geometry/premises/pitched-roof.js';
+ *
+ * const faces = new CityFaces(),
+ *   roof = { kind: 'pitched', slope: 0.5, eave: 0.6, surface: 'pantiles', colour: 0xa9573c, chimneys: 2 },
  *   outline = [[0, 0], [0, 9], [16, 9], [16, 0]];
  * pitchRoof(faces, outline, { top: 6, roof, within: outline });
- * buildChimneys(faces, outline, { top: 6, roof, pieces: [outline] });
+ * buildChimneys(faces, { top: 6, roof, pieces: [outline] });
  * ```
  *
  * @level part

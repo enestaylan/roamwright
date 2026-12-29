@@ -38,7 +38,7 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @typedef {object} RoadMark
  * @property {number[][]} line `[x, z]` points, metres: the middle of the lane or the road, or, for bars, from kerb to kerb.
  * @property {number[]} [at=[0]] How far to the right of it each line is painted, as one goes along it.
- * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given.
+ * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given. @property {number} [least] Metres of a stroke or of a dash's rest that is still painted.
  * @property {number[]} [ends=[0, 0]] Metres left out at its two ends.
  * @property {{ long: number, wide: number, gap: number }} [bars] A crossing in place of lines: bars `long` metres across the way of those who cross, each `wide`, with `gap` between.
  * @property {Partial<typeof PLATE> & { rise?: number, group?: string }} [plates] The studded plates beyond both its ends, which are felt underfoot, `inset` metres from the kerb; `rise` and `group` are the pavement's, on which they lie.
@@ -122,27 +122,29 @@ function crossing({ line, bars, plates }, look) {
  * @returns {object[]} Areas for `layGround`; they come after the road's and the pavement's own, which they lie on.
  */
 export function roadMarks(rows) {
-  return rows.flatMap(({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], bars, plates, rise, under, ...more }) => {
-    const { surface, colour, wear, y } = { ...ROAD_MARK, ...more },
-      look = {
-        surface,
-        colour,
-        wear,
-        group: 'marks',
-        edge: false, // paint has no step: nothing is looked for along it
-        ...(under && { seed: markSeed(under) }),
-        ...(y !== undefined && { y }),
-        ...(rise !== undefined && { rise }),
-      };
-    if (bars) return crossing({ line, bars, plates }, look);
-    return at.flatMap(by => {
-      const own = aside(line, by),
-        until = lengthOf(own) - ends[1],
-        [paint, gap] = dash ?? [Infinity, 0],
-        areas = [];
-      for (let from = ends[0]; from < until - LEAST; from += paint + gap)
-        areas.push({ ...look, line: stretch(own, from, Math.min(until, from + paint)), width });
-      return areas;
-    });
-  });
+  return rows.flatMap(
+    ({ line, at = [0], width = ROAD_MARK.width, dash = null, least = LEAST, ends = [0, 0], bars, plates, rise, under, ...more }) => {
+      const { surface, colour, wear, y } = { ...ROAD_MARK, ...more },
+        look = {
+          surface,
+          colour,
+          wear,
+          group: 'marks',
+          edge: false, // paint has no step: nothing is looked for along it
+          ...(under && { seed: markSeed(under) }),
+          ...(y !== undefined && { y }),
+          ...(rise !== undefined && { rise }),
+        };
+      if (bars) return crossing({ line, bars, plates }, look);
+      return at.flatMap(by => {
+        const own = aside(line, by),
+          until = lengthOf(own) - ends[1],
+          [paint, gap] = dash ?? [Infinity, 0],
+          areas = [];
+        for (let from = ends[0]; from < until - least; from += paint + gap)
+          areas.push({ ...look, line: stretch(own, from, Math.min(until, from + paint)), width });
+        return areas;
+      });
+    },
+  );
 }
