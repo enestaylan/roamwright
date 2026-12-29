@@ -138,7 +138,12 @@ function build(world) {
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
-  lightStreets(kit.uniforms, { items: lamps, houses: [], more: [...fronts, ...hung, ...quarter.glows], strength: 2.6 });
+  lightStreets(kit.uniforms, {
+    items: [...lamps, ...quarter.lamps],
+    houses: [],
+    more: [...fronts, ...hung, ...quarter.glows],
+    strength: 2.6,
+  });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const cars = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
