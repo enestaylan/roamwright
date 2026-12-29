@@ -142,7 +142,7 @@ export function createCrowdHeads({
    * theirs is ordered: it is there when they come near.
    */
   function consider(figure, variant, row, away, focus, matrices, at, wears = true) {
-    const reach = within * AHEAD;
+    const reach = within * (wears ? AHEAD : 1); // (those farther off pass by oftener than they come)
     if (away > reach * reach) return;
     let k = n < near.length ? n++ : -1;
     if (k < 0) {

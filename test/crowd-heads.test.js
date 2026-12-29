@@ -76,6 +76,9 @@ test('who comes near has their head made on the way, and wears it once they are 
   const before = ordered;
   await comes(20, false);
   assert.equal(ordered, before + 1, 'no head was sent for');
+  heads.consider(figures[6], variant, 6, 9 * 9, undefined, PLACE, 0, false);
+  heads.settle((clock += 0.05), data);
+  assert.equal(ordered, before + 1, 'one sent for who only passes by');
   assert.equal(heads.shown, 0, 'a head on a body that is not made for one');
   await comes(20, true);
   assert.equal(ordered, before + 1);
