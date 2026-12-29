@@ -144,6 +144,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [trees blown down, with the boughs of those that stand](matter.md#trees-blown-down-with-the-boughs-of-those-that-stand): `laidCrown`
 - [what stands near a place, among thousands of things](matter.md#what-stands-near-a-place-among-thousands-of-things): `PointBuckets`
 - [whether a place lies in any of a town's houses, blocks or squares, asked thousands of times](matter.md#whether-a-place-lies-in-any-of-a-towns-houses-blocks-or-squares-asked-thousands-of-times): `createOutlineField`
+- [whether anything built flickers because two faces lie in one plane](matter.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane): `createPlaneFinder`
 - [whether the page is on a phone, asked once](matter.md#whether-the-page-is-on-a-phone-asked-once): `readDevice`
 - [white water on a reef or a bar seen from the shore](matter.md#white-water-on-a-reef-or-a-bar-seen-from-the-shore): `surfSpray`
 - [windows with rooms behind them at night](matter.md#windows-with-rooms-behind-them-at-night): `createFacadeGlassMaterial`
@@ -393,6 +394,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a large mesh sent to the graphics card over several frames](part.md#a-large-mesh-sent-to-the-graphics-card-over-several-frames): `createHandOver`
 - [a lathe, a milling machine or a grinder for a machine shop](part.md#a-lathe-a-milling-machine-or-a-grinder-for-a-machine-shop): `turningLathe`
 - [a lean-to or a porch roofed with thatch, reeds or palm leaves](part.md#a-lean-to-or-a-porch-roofed-with-thatch-reeds-or-palm-leaves): `thatchSlope`
+- [a ledge, an eave or a base that goes round a corner](part.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner): `neighbourOf`
 - [a leg or an arm that ends where I say, with its knee or elbow pointing where I say](part.md#a-leg-or-an-arm-that-ends-where-i-say-with-its-knee-or-elbow-pointing-where-i-say): `limbTo`
 - [a leg, with a foot on it](part.md#a-leg-with-a-foot-on-it): `leg`
 - [a lens that is sharp on one face and soft behind it](part.md#a-lens-that-is-sharp-on-one-face-and-soft-behind-it): `createDepthOfField`
