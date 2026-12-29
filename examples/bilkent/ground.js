@@ -69,7 +69,7 @@ const UP = 3; // metres over the land from which on a door is one to a roof or a
 export function campusGround(plans) {
   const rounds = plans.map(plan => groundAround(plan, plan.around ?? {})),
     doors = plans.map((plan, i) =>
-      doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
+      doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     ),
     { roads, paths, flights } = gradeCampus({
       own: rounds.flatMap(round => round.flights),

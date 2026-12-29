@@ -7,7 +7,7 @@
  * @module
  */
 
-import { intersectPackedBox, prepareInteriorBake as packInteriorBake } from './room-bake-boxes.js';
+import { LAMP_STRIDE, intersectPackedBox, prepareInteriorBake as packInteriorBake } from './room-bake-boxes.js';
 import {
   BAKE_CACHE_MASK,
   attachBakeAccel,
@@ -32,6 +32,36 @@ const AO_RAY_COUNT = 14;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const NORMAL_BIAS_METERS = 0.035;
 const LAMP_STOP_MARGIN_METERS = 0.12;
+// How a lamp's light falls off with the square of the way.
+const LAMP_NEAR = 0.38,
+  LAMP_FALL = 0.55,
+  LAMP_BROAD = 0.9, // added for one that shines down: a flat lamp as long as an arm has no bright point right beside it
+  BESIDE = 0.07; // of its light, what one that shines down gives level with itself and to the ceiling
+
+// The share of the light of a lamp that shines down only, on a way that rises by `rise` (the sine of its angle) to the lamp.
+const downShare = rise => (rise <= 0 ? BESIDE : BESIDE + (1 - BESIDE) * rise);
+
+/**
+ * How bright lamps make a level place under them, nothing standing between: what the bake gives a floor or a table top there, without what the walls throw back.
+ *
+ * @param {{ x: number, y: number, z: number, power: number, range: number, down?: number }[]} lamps
+ * @param {number} x @param {number} y @param {number} z
+ * @returns {number} 1 is a place as bright as `power` 1 makes it at about 80 centimetres.
+ */
+export function lampsOnLevel(lamps, x, y, z) {
+  let sum = 0;
+  for (const lamp of lamps) {
+    const square = (lamp.x - x) ** 2 + (lamp.y - y) ** 2 + (lamp.z - z) ** 2,
+      rise = (lamp.y - y) / Math.sqrt(square || 1),
+      left = Math.max(0, 1 - square / lamp.range ** 2);
+    if (rise > 0)
+      sum +=
+        ((rise + 0.14) / 1.14) *
+        ((lamp.power * left * left * (1 - (lamp.down ?? 0) * (1 - downShare(rise)))) /
+          (LAMP_NEAR + (lamp.down ?? 0) * LAMP_BROAD + square * LAMP_FALL));
+  }
+  return sum;
+}
 const WINDOW_STOP_MARGIN_METERS = 0.08;
 
 /** Default maximum vertices sent in one worker chunk so large rooms bake in parallel across cores. */
@@ -337,7 +367,7 @@ function bakeInteriorLightRange(
     let lampGreen = 0;
     let lampBlue = 0;
     for (let l = 0; l < lampCount; l++) {
-      const lBase = l * 8;
+      const lBase = l * LAMP_STRIDE;
       const lx = lampData[lBase] - ox;
       const ly = lampData[lBase + 1] - oy;
       const lz = lampData[lBase + 2] - oz;
@@ -353,7 +383,9 @@ function bakeInteriorLightRange(
 
       const q = dist / range;
       const rangeFall = (1 - q * q) * (1 - q * q);
-      const atten = (lampData[lBase + 6] * rangeFall) / (0.38 + dSq * 0.55);
+      const atten =
+        (lampData[lBase + 6] * rangeFall * (1 - lampData[lBase + 8] * (1 - downShare(dy)))) /
+        (LAMP_NEAR + lampData[lBase + 8] * LAMP_BROAD + dSq * LAMP_FALL);
       if (atten <= 1e-4) continue;
 
       const cosL = dx * nx + dy * ny + dz * nz;

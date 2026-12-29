@@ -1566,7 +1566,7 @@ line({ race: 'Human', role: 'Miller' }); // 'Miller'
 
 ## The names of a small world's places over their roofs
 
-`createWorldNames` of `rendering/world/world-names.js`. The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the thing is tall, and goes when a wall hides what it names or one stands on the place itself. They keep clear of one another and of the page's small map and keys. `createWorld` makes them of its `places`; `names: false` leaves them out.
+`createWorldNames` of `rendering/world/world-names.js`. The names of a world's places, written over them as the visitor goes about: each stands above its own roof, is read from as far off as the thing is tall, and goes when a wall hides what it names or one stands on the place itself; under a roof any wall between hides it. They keep clear of one another and of the page's small map and keys. `createWorld` makes them of its `places`; `names: false` leaves them out.
 
 ```js
 import { createSpaces } from 'roamwright/motion/solids/spaces.js';

@@ -21,7 +21,7 @@ import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
-import { SLAB } from './building-plan.js';
+import { FOOTING, SLAB } from './plan-rooms.js';
 import { openTop } from './building-solids.js';
 import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
@@ -29,7 +29,6 @@ import { lay } from './level-faces.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
-  FOOTING = 2.5, // metres its walls go down under its lowest floor: the land beside may lie lower
   FAR_ROOM = 3.2, // metres a painted room is broad at the least
   CURTAIN = 0x8f8a80,
   EDGE = 0.16, // metres the edge of a pitched roof is high
@@ -88,7 +87,9 @@ function pitch(faces, outline, { top, roof, within }) {
     faces.place(frame, OPEN_SKY);
     faces.panel(0, low - EDGE, length, low);
   });
-  for (const piece of cutBy(out, outline).outside) lay(faces, piece, () => low - EDGE, -1);
+  // also where the house steps back under it
+  const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
+  for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
 }
 
 /**

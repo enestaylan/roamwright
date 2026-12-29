@@ -151,6 +151,15 @@ test('each kind of sheet draws something, none past its paper', () => {
       assert.ok(low[0] > -0.31 && high[0] < 0.31 && low[1] > -0.01 && high[1] < 0.81, `${shows}: ${low} to ${high}`);
     }
   assert.throws(() => drawnSheet(new GB(), { shows: 'music' }), /A sheet shows plan/);
+  // a notice is written within its sheet, however long its rows, and lies flat on it
+  const written = new GB();
+  drawnSheet(written, { text: 'Is the reading room open?\nyes', wide: 0.3, high: 0.42, curls: 0 });
+  const { array } = written.build().attributes.position;
+  for (let i = 0; i < array.length; i += 3)
+    assert.ok(
+      Math.abs(array[i]) <= 0.151 && array[i + 1] > -0.001 && array[i + 1] < 0.421 && array[i + 2] < 0.012,
+      `${array.slice(i, i + 3)}`,
+    );
 });
 
 test('a painted line is as broad as told, and a rectangle has whole corners', () => {

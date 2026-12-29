@@ -376,6 +376,7 @@ export function updateRoomLight(runtime, dt, sky, stir) {
   // the lamps' glow breathes a little, as flames do, and is nearly all the light there is at night
   const breath = 1 + 0.032 * Math.sin(sky.time * 3.1) * Math.cos(sky.time * 1.85);
   uniforms.uLampGlow.value = (dayLamp + (nightLamp - dayLamp) * nightShare) * breath;
+  if (uniforms.uLampAlone) uniforms.uLampAlone.value = nightLamp * breath;
   uniforms.uShadowLift.value.copy(LIFT_DAY).lerp(LIFT_NIGHT, nightShare).multiplyScalar(shadowLiftScale);
   uniforms.uSunDir.value.copy(sky.sunDir);
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { createIndoorKit, darkVeil } from '../rendering/rooms/indoor-kit.js';
-import { bakeRoomMeshesAsync } from '../rendering/rooms/room-light.js';
+import { bakeRoomMeshesAsync, createRoomLightRuntime, updateRoomLight } from '../rendering/rooms/room-light.js';
 
 const materials = () => Object.fromEntries(['stone', 'glass', 'stain', 'trim'].map(name => [name, new MeshStandardMaterial({ name })]));
 
@@ -41,4 +41,27 @@ test('a veil of darkness hides what is behind it from its front alone, and its h
   assert.equal(first([1.5, 1, 3], [0, 0, -1]), dark.children[0]);
   assert.equal(first([1.5, 1, -3], [0, 0, 1]), undefined, 'open from behind');
   assert.equal(first([3, 1, -2], [-1, 0, 0]), dark.children[1]);
+});
+
+test('where no window reaches, the lamps of a room in the open burn by day as by night', () => {
+  const { uniforms } = createIndoorKit(materials(), { outdoors: { value: 0.2 } }),
+    bounds = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 },
+    light = Object.assign(createRoomLightRuntime({ id: 'cellar', bounds, uniforms }), { dayLamp: 0.3, nightLamp: 0.9 }),
+    sky = {
+      dusk: 0,
+      wet: 0,
+      dust: 0,
+      nightSky: 1,
+      time: 0,
+      horizon: new Color(),
+      zenith: new Color(),
+      sunColor: new Color(),
+      sunDir: new Vector3(0, 1, 0),
+    },
+    glowAt = day => {
+      updateRoomLight(light, 0.016, { ...sky, day });
+      return [uniforms.uLampGlow, uniforms.uLampAlone].map(({ value }) => Number(value.toFixed(6)));
+    };
+  assert.deepEqual(glowAt(1), [0.3, 0.9]);
+  assert.deepEqual(glowAt(0), [0.9, 0.9]);
 });

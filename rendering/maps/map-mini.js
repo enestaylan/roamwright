@@ -23,6 +23,7 @@ const NORTH_INK = '#ffb25a',
  * @param {object} options
  * @param {{ x: number, z: number, yaw: number }} options.centre The visitor: where they are, in metres, and their heading.
  * @param {object} [options.land] The land they are in; its `reach`, if it has one, is how far is shown, metres.
+ * @param {number} [options.reach] How far is shown just now, metres, before the land's own: less in a house.
  * @param {string|null} [options.note=null] Where there is no land to show, the name written instead.
  * @param {(g: CanvasRenderingContext2D, view: object) => void} options.paintSheet Paints the land's sheet into the view
  *   (`paintLandSheet` with the view's `mini` set).
@@ -42,6 +43,7 @@ export function paintMiniMap(
   {
     centre,
     land,
+    reach,
     note = null,
     paintSheet,
     waypoint = null,
@@ -59,7 +61,7 @@ export function paintMiniMap(
   const context = canvas.getContext('2d'),
     side = canvas.width,
     baseR = shown * metresPerPixel,
-    radius = note !== null || !land?.size ? baseR : (land.reach ?? Math.min(baseR, Math.max(40, land.size * 0.45)));
+    radius = note !== null || !land?.size ? baseR : (reach ?? land.reach ?? Math.min(baseR, Math.max(40, land.size * 0.45)));
   if (note !== null) {
     context.fillStyle = GROUND;
     context.fillRect(0, 0, side, side);

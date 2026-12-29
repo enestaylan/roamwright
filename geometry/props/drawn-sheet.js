@@ -1,12 +1,13 @@
 /**
  * A sheet of paper, card or canvas with something on it: a plan of a building, a page of words, a sketch of a head or a pot, blocks of colour, a hill
- * against a sky, a poster. What is on it comes from its seed, so a wall of them has no two alike.
+ * against a sky, a poster, a notice that can be read. What is on it comes from its seed, so a wall of them has no two alike.
  *
  * ```js
  * import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
  *
  * drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
  * drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+ * drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
  * ```
  *
  * @level part
@@ -19,7 +20,9 @@ import { C } from '../builder/primitives.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
+import { strokesOf } from './stroke-letters.js';
 
+const NOTICE = { top: 0.93, title: 0.12, body: 0.05, broad: 0.82, stroke: 0.15, run: { gap: 0.3 } }; // shares of a notice's height, and of its breadth
 const CURLED = 0.012; // metres a sheet's free corner stands off what it is pinned to
 
 // A pen that writes on a sheet: places as shares of its breadth and height, so that a sketch fits a page of any size.
@@ -29,6 +32,11 @@ function penOver(builder, { wide, high, lies, over }) {
   return {
     line: (points, color, broad = 0.003, closed = false) =>
       paintedLine(builder, points.map(at), { wide: broad, closed, lies, over: over + 0.0004 * ++layer }, color),
+    // letters: they never cross, so all lie at one height
+    write(strokes, color, broad) {
+      const lift = over + 0.0004 * ++layer;
+      for (const points of strokes) paintedLine(builder, points.map(at), { wide: broad, closed: points.closed, lies, over: lift }, color);
+    },
     patch(points, color) {
       const lift = over + 0.0004 * ++layer,
         corners = points.map(at).map(([x, y]) => (lies ? [x, lift, y, 0, 1, 0, 1] : [x, y, lift, 0, 0, 1, 1])),
@@ -280,6 +288,26 @@ const SHOWS = {
   blank() {},
 };
 
+// A notice: its first row large, each other as long as it is at one height, and small print under them.
+function writeNotice(pen, inks, chance, { text, ratio, high: sheetHigh }) {
+  const rows = text.split('\n').map(row => strokesOf(row, NOTICE.run)),
+    main = inks[1 + Math.floor(chance() * (inks.length - 1))] ?? inks[0],
+    fit = (row, most) => Math.min(most, (NOTICE.broad * ratio) / Math.max(0.1, row.wide)), // as shares of the sheet's height
+    [title, ...others] = rows,
+    body = others.reduce((least, row) => fit(row, least), NOTICE.body);
+  let foot = NOTICE.top;
+  rows.forEach((row, i) => {
+    const high = i ? body : fit(title, NOTICE.title);
+    foot -= high * (i ? 1.75 : 1);
+    pen.write(
+      row.strokes.map(points => Object.assign(points.map(([x, y]) => [0.5 + ((x - row.wide / 2) * high) / ratio, foot + y * high]), { closed: points.closed })), // prettier-ignore
+      i ? inks[0] : main,
+      high * sheetHigh * NOTICE.stroke,
+    );
+  });
+  for (let v = foot - 0.07; v > 0.1; v -= 0.04) pen.line([[0.12, v], [0.66 + 0.2 * chance(), v]], inks[0], 0.0016); // prettier-ignore
+}
+
 /** The names `shows` takes. */
 export const SHEET_SHOWS = Object.freeze(Object.keys(SHOWS));
 
@@ -290,6 +318,7 @@ export const drawnSheet = definePart(
     wide: [0.42, 0.03, 20, 'm'],
     high: [0.594, 0.03, 20, 'm'],
     shows: ['plan'], // or 'words', 'sketch', 'fields', 'land', 'poster', 'blank'; a list, and its seed picks
+    text: [null], // what is written on it, rows parted by \n, in place of what it shows
     paper: [0xf3f0e6],
     inks: [[0x23262b, 0x9c3b2c, 0x2d5570, 0xc9952f]],
     lies: [false],
@@ -297,7 +326,7 @@ export const drawnSheet = definePart(
     curls: [0.4, 0, 1], // how far its lower corners have come away
   },
   (into, own) => {
-    const { wide, high, shows, paper, inks, lies, over, curls, seed, detail } = own,
+    const { wide, high, shows, text, paper, inks, lies, over, curls, seed, detail } = own,
       chance = mulberry32(seed),
       picked = [shows].flat()[Math.floor(chance() * [shows].flat().length)],
       sheet = C(paper);
@@ -320,13 +349,13 @@ export const drawnSheet = definePart(
         [0, 1, 2, 0, 2, 3, 3, 2, 4, 3, 4, 5],
         sheet,
       );
-      if (detail < 2)
-        SHOWS[picked](
-          penOver(builder, { wide, high, lies, over }),
-          inks.map(ink => C(ink)),
-          chance,
-          { ratio: wide / high },
-        );
+      if (detail < 2) {
+        const pen = penOver(builder, { wide, high, lies, over }),
+          colours = inks.map(ink => C(ink)),
+          ratio = wide / high;
+        if (text && !detail) writeNotice(pen, colours, chance, { text, ratio, high });
+        else SHOWS[text ? 'words' : picked](pen, colours, chance, { ratio });
+      }
     });
     return { face: standAt(own, lies ? [0, over, 0] : [0, high / 2, over], wide, lies ? high : undefined, { high }) };
   },

@@ -332,11 +332,19 @@ function receiver(builder, place, long, color, detail) {
 /** A projector, standing or hung under a ceiling on its pole. `drop` is the pole's length, 0 for one that stands. */
 export const projectorBody = definePart(
   'projectorBody',
-  { wide: [0.34, 0.1, 1.4, 'm'], drop: [0, 0, 6, 'm'], lit: [false], of: ['polished'], color: [0xdedfdc] },
-  (into, own) => {
-    const { wide, drop, lit, of, color, detail } = own,
+  {
+    wide: [0.34, 0.1, 1.4, 'm'],
+    drop: [0, 0, 6, 'm'], // the pole on it that it hangs by
+    hung: [false], // its joint is on the ceiling, at the pole's end, and not under it
+    lit: [false],
+    of: ['polished'],
+    color: [0xdedfdc],
+  },
+  (into, told) => {
+    const { wide, drop, hung, lit, of, color, detail } = told,
       deep = wide * 0.78,
       high = wide * 0.32,
+      own = hung ? { ...told, at: standAt(told, [0, -high - drop, 0]).at } : told,
       lens = [wide * 0.22, high * 0.5, deep / 2];
     within(into, of, own, builder => metalBench(builder, own, color).casing([-wide / 2, 0, -deep / 2], [wide / 2, high, deep / 2]));
     within(into, 'iron', own, builder => {

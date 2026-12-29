@@ -38,13 +38,18 @@ function engineByName() {
  */
 export async function createWorldWorkers({ host = globalThis, script: own, ...poolOptions } = {}) {
   if (typeof host.Worker !== 'function') return createPool(poolOptions); // unpooled
-  let script = null;
+  let three = null,
+    script = null;
   try {
-    const three = import.meta.resolve?.('three');
-    if (three) script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), { three, ...engineByName() });
+    three = import.meta.resolve?.('three');
   } catch {
     // no import map names it: a bundler wrote the worker with all it needs
   }
+  if (three)
+    script = await workerImports(own ?? new URL('./world-worker.js', import.meta.url), { three, ...engineByName() }).catch(error => {
+      console.warn(error.message);
+      return null;
+    });
   return createPool({
     wornMs: readDevice(host).aim === 'performance' ? PHONE_WORN_MS : Infinity,
     createWorker: () =>
