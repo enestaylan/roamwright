@@ -12,6 +12,7 @@ import { closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { BAYS, avenue } from '../examples/bilkent/roads.js';
 import { createSight } from './seen-ground.js';
 
 const ground = campusGround(plans),
@@ -87,6 +88,24 @@ test('no steps, no path, no bed and no house lies on a road', () => {
     [...found].map(([key, places]) => `${key}: ${places.length} at ${places.slice(0, 3).join(' ')}`),
     [],
   );
+});
+
+test('whoever drives keeps on the asphalt, and no car stands on the grass', () => {
+  const off = [];
+  for (const { line, out } of avenue())
+    line.forEach(([bx, bz], i) => {
+      if (!i) return;
+      const [ax, az] = line[i - 1],
+        long = Math.hypot(bx - ax, bz - az) || 1,
+        [ux, uz] = [(bx - ax) / long, (bz - az) / long];
+      for (let along = 0; along < long; along += 1)
+        for (const side of [out - 0.9, out + 0.9]) {
+          const place = [ax + ux * along - uz * side, az + uz * along + ux * side];
+          if (!isOnRoad(...place)) off.push(told(place));
+        }
+    });
+  for (const { x, z } of BAYS) if (!isOnRoad(x, z)) off.push(told([x, z]));
+  assert.deepEqual(off, []);
 });
 
 test('wherever one stands and looks down on the campus, something is there', () => {

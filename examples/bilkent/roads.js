@@ -44,15 +44,20 @@ const lots = PARKING.map(readMapLine)
     return carPark({ points, aisles, isFree, rise: -KERB });
   });
 
-/** Where a car may stand: the bays of all car parks. */
-export const BAYS = lots.flatMap(({ bays }) => bays);
+const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
+  CAR = [2.2, 0.9]; // half as long and as wide as one, metres
+/** Where a car may stand: the bays of all car parks, but for those the round corner of one cuts off. */
+export const BAYS = lots
+  .flatMap(({ bays }) => bays)
+  .filter(({ x, z, way: [wx, wz] }) =>
+    [-CAR[0], CAR[0]].every(u => [-CAR[1], CAR[1]].every(v => isAsphalt(x + wx * u - wz * v, z + wz * u + wx * v))),
+  );
 
 // Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
 const NOSE = 2.62, // metres from the middle of a bay to where its line ends
   EVERY = 11; // metres from one to the next
 // A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
-const BED = 0.6, // metres from its middle to its side
-  isAsphalt = (x, z) => roadSheet().isOnRoad(x, z);
+const BED = 0.6; // metres from its middle to its side
 const between = [];
 for (const { x, z, way } of BAYS) {
   if (!isNear([x, z], 420)) continue;
@@ -102,7 +107,18 @@ export const BOOMS = PARKING.map(readMapLine)
  */
 export function avenue() {
   const ways = [
-    ['-54.4,434.6', '-158.4,368.3', '-166.9,337.9', '-5.2,-119.5', '-3.4,-259.3', '-8.8,-391.4', '-10.3,-419.3', '430.9,-1266.2'],
+    [
+      '-40.2,419.9',
+      '-50.6,421.7',
+      '-151.8,359.1',
+      '-163.8,343.5',
+      '-166.9,337.9',
+      '-5.2,-119.5',
+      '-3.4,-259.3',
+      '-8.8,-391.4',
+      '-10.3,-419.3',
+      '430.9,-1266.2',
+    ],
     ['340.8,-1233.6', '-24.6,-417.6', '-23.3,-412.6', '-12.7,-259.1', '-21.5,-110.9', '-179.5,344.4'],
   ];
   const drives = ROADS.filter(({ width }) => width === 7).map(({ line }) => readMapLine(line)),

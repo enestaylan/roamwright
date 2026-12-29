@@ -176,7 +176,7 @@ export function campusGround(plans) {
       ...LANDING,
     })),
     asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x5e5f61, seed: 0, points, edge: false }],
+      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
     ),
     ways = paths.map(({ line, width, surface }) => ({
       ...PAVERS,
