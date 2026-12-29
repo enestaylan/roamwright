@@ -31,7 +31,7 @@ export function bodiesOfFaces(faces, name, more = {}) {
   const parts = faces.parts(),
     kinds = new Map();
   for (let i = 0; i < parts.faces; i++) {
-    const kind = parts.kind[i * 16];
+    const kind = parts.kind[i * 16] + 256 * parts.kind[i * 16 + 1] + 65536 * parts.paint[i * 16 + 3];
     if (!kinds.has(kind)) kinds.set(kind, []);
     kinds.get(kind).push(i);
   }
@@ -40,7 +40,14 @@ export function bodiesOfFaces(faces, name, more = {}) {
       whole = [0, 1, 2, 1, 3, 2];
     own.forEach((face, i) => whole.forEach((corner, k) => (index[i * 6 + k] = face * 4 + corner)));
     const { paint, position } = parts;
-    return { name, stuff: NAMES[kind], position, index, lookAt: i => bytes(paint[i * 4], paint[i * 4 + 1], paint[i * 4 + 2]), ...more };
+    return {
+      name,
+      stuff: `${NAMES[kind & 255]}${process.env.SEEDS ? ` ${kind >> 8}` : ''}`,
+      position,
+      index,
+      lookAt: i => bytes(paint[i * 4], paint[i * 4 + 1], paint[i * 4 + 2]),
+      ...more,
+    };
   });
 }
 
@@ -57,93 +64,115 @@ function bodyOfBuilder(builder, name, stuff, more) {
   };
 }
 
+// What of its things and rooms stands in a building's frame.
+const bodiesOfFits = (fits, name, more) =>
+  fits.flatMap(({ builders, matrix }) =>
+    Object.entries(builders)
+      .filter(([, builder]) => builder.count)
+      .map(([stuff, builder]) => bodyOfBuilder(builder, name, stuff, { matrix: matrix.elements, ...more })),
+  );
+const asGlass = body => ({ ...body, stuff: 'clear' });
+
+function bodiesOfDoor(door, building) {
+  const { still, moving } = hangDoor(door, building),
+    nameOf = id => (id === null ? 'open' : building.rooms[id].name),
+    name = `door ${nameOf(door.a)}/${nameOf(door.b)}`,
+    own = (parts, called, more) =>
+      Object.entries(parts)
+        .filter(([, builder]) => builder.count)
+        .map(([stuff, builder]) => bodyOfBuilder(builder, called, stuff, { light: name, ...more }));
+  return [
+    ...own(still, name),
+    ...moving.flatMap(({ x, y, z, yaw, parts }) => {
+      const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+      return own(parts, `leaf of ${name}`, { matrix: [cos, 0, -sin, 0, 0, 1, 0, 0, sin, 0, cos, 0, x, y, z, 1] });
+    }),
+  ];
+}
+
 /**
- * All of a building, as `createPlaneFinder` takes it, in the plan's frame.
+ * All of a building in lots, each as `createPlaneFinder` takes it, in the plan's frame: its walls, floors and doors in one; its outside with what stands round it; and
+ * each of its rooms with its doors and its furniture.
  *
  * @param {object} plan
  * @param {{ isBare?: boolean, list?: object }} [o] Without its furniture; the world's own kinds of things.
- * @returns {{ building: object, bodies: object[] }}
+ * @yields {{ reach: number, bodies: object[] }} `reach`: from how far off one sees it at the most, metres.
  */
-export function bodiesOfBuilding(plan, { isBare = false, list } = {}) {
+export function* lotsOfBuilding(plan, { isBare = false, list } = {}) {
   const building = readBuilding(plan),
-    bodies = [],
-    { faces, painted, lids } = buildOutside(building);
-  bodies.push(...bodiesOfFaces(faces, 'outside', { light: 'open' }));
-  bodies.push(...bodiesOfFaces(painted, 'windows', { light: 'open' }).map(body => ({ ...body, stuff: 'pane', isDouble: false })));
-  void lids; // they stand in place of a room that is not there
-  const nameOf = id => (id === null ? 'open' : building.rooms[id].name);
-  for (const cell of building.cells) {
-    let floors = new Map(cell.rooms.map(room => [room.id, room.parts]));
-    if (!cell.isSky) {
-      const cellName = cell.rooms.map(({ name }) => name).join('+'),
-        built = buildCell(building, cell);
-      ({ floors } = built);
-      bodies.push(...bodiesOfFaces(built.faces, `room ${cellName}`, { light: cell.id }));
-      if (built.panes.faces) bodies.push(...bodiesOfFaces(built.panes, `glass of ${cellName}`, { light: cell.id }).map(body => ({ ...body, stuff: 'clear' }))); // prettier-ignore
-    }
-    if (isBare) continue;
-    for (const room of cell.rooms)
-      for (const { builders, matrix } of fitRoom(building, room, floors.get(room.id), { list, isStocked: true }).fits)
-        for (const [stuff, builder] of Object.entries(builders))
-          if (builder.count) bodies.push(bodyOfBuilder(builder, `in ${room.name}`, stuff, { matrix: matrix.elements, light: cell.id }));
-  }
-  for (const door of building.doors) {
-    const { still, moving } = hangDoor(door, building),
-      name = `door ${nameOf(door.a)}/${nameOf(door.b)}`;
-    for (const [stuff, builder] of Object.entries(still))
-      if (builder.count) bodies.push(bodyOfBuilder(builder, name, stuff, { light: name }));
-    for (const { x, y, z, yaw, parts } of moving) {
-      const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
-        matrix = [cos, 0, -sin, 0, 0, 1, 0, 0, sin, 0, cos, 0, x, y, z, 1];
-      for (const [stuff, builder] of Object.entries(parts))
-        if (builder.count) bodies.push(bodyOfBuilder(builder, `leaf of ${name}`, stuff, { matrix, light: name }));
-    }
-  }
+    { faces, painted } = buildOutside(building),
+    outside = [
+      ...bodiesOfFaces(faces, 'outside', { light: 'open' }),
+      ...bodiesOfFaces(painted, 'windows', { light: 'open' }).map(body => ({ ...body, stuff: 'pane' })),
+    ],
+    doors = building.doors.map(door => ({ door, bodies: bodiesOfDoor(door, building) })),
+    cells = building.cells.map(cell => {
+      if (cell.isSky) return { cell, floors: new Map(cell.rooms.map(room => [room.id, room.parts])), bodies: [] };
+      const name = cell.rooms.map(room => room.name).join('+'),
+        { floors, faces, panes } = buildCell(building, cell);
+      return {
+        ...{ cell, floors },
+        bodies: [
+          ...bodiesOfFaces(faces, `room ${name}`, { light: cell.id }),
+          ...bodiesOfFaces(panes, `glass of ${name}`, { light: cell.id }).map(asGlass),
+        ],
+      };
+    });
   if (plan.around) {
     const [solid, panes] = [new CityFaces(), new CityFaces()],
-      { things, build } = layAround(building, plan.around);
+      { things, build } = layAround(building, plan.around),
+      room = { id: null, name: building.name, y: 0, told: { things, dressing: null } };
     build(solid, panes);
-    if (solid.faces) bodies.push(...bodiesOfFaces(solid, 'around', { light: 'open' }));
-    if (panes.faces) bodies.push(...bodiesOfFaces(panes, 'glass around', { light: 'open' }).map(body => ({ ...body, stuff: 'clear' })));
-    if (things.length && !isBare) {
-      const room = { id: null, name: building.name, y: 0, told: { things, dressing: null } };
-      for (const { builders, matrix } of fitRoom({ ...building, stairs: [], walls: [] }, room, [], { list }).fits)
-        for (const [stuff, builder] of Object.entries(builders))
-          if (builder.count) bodies.push(bodyOfBuilder(builder, 'things around', stuff, { matrix: matrix.elements, light: 'open' }));
-    }
+    outside.push(...bodiesOfFaces(solid, 'around', { light: 'open' }), ...bodiesOfFaces(panes, 'glass around', { light: 'open' }).map(asGlass)); // prettier-ignore
+    if (things.length && !isBare)
+      outside.push(...bodiesOfFits(fitRoom({ ...building, stairs: [], walls: [] }, room, [], { list }).fits, 'around', { light: 'open' }));
   }
-  return { building, bodies };
+  yield { reach: WITHOUT, bodies: outside };
+  yield { reach: WITHIN, bodies: [...outside, ...doors.flatMap(({ bodies }) => bodies), ...cells.flatMap(({ bodies }) => bodies)] };
+  if (isBare) return;
+  for (const { cell, floors, bodies } of cells) {
+    const things = cell.rooms.flatMap(room =>
+      bodiesOfFits(fitRoom(building, room, floors.get(room.id), { list, isStocked: true }).fits, `in ${room.name}`, { light: cell.id }),
+    );
+    if (!things.length) continue;
+    const own = doors.filter(({ door }) => cell.rooms.some(({ id }) => id === door.a || id === door.b)).flatMap(door => door.bodies);
+    yield { reach: WITHIN, bodies: [...bodies, ...own, ...things] };
+  }
 }
 
 /**
  * The faces of a building that flicker.
  *
  * @param {object} plan
- * @param {object} [o] As `bodiesOfBuilding` and `createPlaneFinder` take them.
- * @returns {{ name: string, triangles: number, pairs: object[] }}
+ * @param {object} [o] As `lotsOfBuilding` and `createPlaneFinder` take them.
+ * @param {boolean} [o.isBare=false]
+ * @param {object} [o.list]
+ * @returns {{ triangles: number, pairs: object[] }} `pairs` as `createPlaneFinder` gives them, each once.
  */
 export function flickersOf(plan, { isBare, list, ...more } = {}) {
-  const { building, bodies } = bodiesOfBuilding(plan, { isBare, list }),
-    pairs = [],
-    isOpen = ({ light }) => light === 'open';
+  const pairs = [],
+    isTold = ({ at, normal }) =>
+      pairs.some(pair => pair.normal[1] * normal[1] > -0.1 && Math.hypot(...at.map((value, axis) => value - pair.at[axis])) < 0.01);
   let triangles = 0;
-  // within, one is never far off; from without, the outside is seen from afar
-  for (const [own, reach] of [
-    [bodies, WITHIN],
-    [bodies.filter(isOpen), WITHOUT],
-  ]) {
+  for (const { reach, bodies } of lotsOfBuilding(plan, { isBare, list })) {
     const finder = createPlaneFinder({ reach, ...more });
-    for (const body of own) finder.add(body);
+    for (const body of bodies) finder.add(body);
     triangles += finder.triangles;
-    for (const pair of finder.find())
-      if (own === bodies || !pairs.some(({ at }) => Math.hypot(...at.map((value, c) => value - pair.at[c])) < 0.01)) pairs.push(pair);
+    pairs.push(...finder.find().filter(pair => !isTold(pair)));
   }
-  return { name: building.name, triangles, pairs };
+  return { triangles, pairs: pairs.sort((a, b) => b.area - a.area) };
 }
 
 const hex = colour => colour.toString(16).padStart(6, '0');
-export const lineOf = ({ bodies, stuffs, colours, at, area, gap, normal, wide, places }) =>
-  `${area.toFixed(4).padStart(9)} m2 ${(gap * 1000).toFixed(2).padStart(6)} mm  ${at.map(value => value.toFixed(2)).join(' ')}  looks ${normal.map(value => value.toFixed(1)).join(' ')}  ${bodies.map((name, i) => `${name}: ${stuffs[i]} ${hex(colours[i])}`).join('  |  ')}  (${places}, ${(wide * 100).toFixed(1)} cm)`;
+// A pair as one line.
+const lineOf = ({ bodies, stuffs, colours, at, area, gap, normal, places, from, to }) =>
+  [
+    `${area.toFixed(4).padStart(9)} m2 ${(gap * 1000).toFixed(2).padStart(6)} mm `,
+    at.map(value => value.toFixed(2)).join(' '),
+    ` looks ${normal.map(value => value.toFixed(1)).join(' ')}  size ${from.map((value, axis) => (to[axis] - value).toFixed(2)).join(' ')} `,
+    bodies.map((name, i) => `${name}: ${stuffs[i]} ${hex(colours[i])}`).join('  |  '),
+    ` (${places})`,
+  ].join(' ');
 
 const plansOf = async module => {
   const told = await import(module);
@@ -184,8 +213,8 @@ if (!isMainThread && workerData?.module) {
   parentPort.on('message', i => {
     const began = performance.now();
     try {
-      const { name, triangles, pairs } = flickersOf(plans[i], workerData.options);
-      parentPort.postMessage({ name, triangles, pairs, seconds: (performance.now() - began) / 1000 });
+      const { triangles, pairs } = flickersOf(plans[i], workerData.options);
+      parentPort.postMessage({ name: plans[i].name, triangles, pairs, seconds: (performance.now() - began) / 1000 });
     } catch (error) {
       parentPort.postMessage({ name: plans[i].name, wrong: error.stack, pairs: [], triangles: 0, seconds: 0 });
     }

@@ -130,6 +130,7 @@ export function buildOutside(building) {
       own = walls.filter(wall => wall.front === front),
       isUnder = isPitched && front.storeys.includes(last);
     buildFront(faces, front, {
+      fronts,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
       pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,

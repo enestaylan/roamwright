@@ -23,7 +23,7 @@ export const ONE_PLANE = Object.freeze({
   reach: 60, // metres from which a face is seen at the most
   steps: 2, // of the depth buffer that two faces need between them, for the card rounds each
   least: 0.0004, // square metres two faces share at the least
-  thin: 0.004, // metres that what they share is wide at the least
+  thin: 0.002, // metres that what they share is wide at the least
   hair: 0.0002, // metres under which a gap is none, from however near it is seen
 });
 
@@ -73,7 +73,7 @@ const isNearColour = (one, other) => {
  * @returns {{ add: (body: object) => void, find: () => object[], triangles: number }} `add` takes a body: its `name`; its `position`, three numbers a corner, and its `index`, if it has
  *   one; `matrix`, sixteen numbers that lay it, if any; `look`, the colour of its faces as one number, or `lookAt(corner)` that gives the colour at one; `stuff`, what it is of, and `light`, by what it is lit: two faces of one stuff, colour and light
  *   may lie over each other unseen; `isDouble`, seen from both sides; `lift`, how many steps of the depth buffer it is drawn nearer than it lies (a material's `polygonOffset`).
- *   `find` gives the pairs, the largest first: `{ bodies, stuffs, colours, at, wide, area, gap, normal, places }`, `at` a point of the largest shared piece, `gap` the least distance in metres, `area` all they share in square metres, `places` how many pieces it is in.
+ *   `find` gives the pairs, the largest first: `{ bodies, stuffs, lights, colours, at, from, to, wide, area, gap, normal, places }`, `at` a point of the largest shared piece, `from` and `to` the corners of the box round all of them, `gap` the least distance in metres, `area` all they share in square metres, `places` how many pieces it is in.
  */
 export function createPlaneFinder(options = {}) {
   const { near, bits, dot, reach, steps, least, thin, hair } = { ...ONE_PLANE, ...options },
@@ -235,10 +235,10 @@ export function createPlaneFinder(options = {}) {
           area += poly[a] * poly[b + 1] - poly[b] * poly[a + 1];
           round += Math.hypot(poly[b] - poly[a], poly[b + 1] - poly[a + 1]);
         }
-        return { area: Math.abs(area) / 2 / flat, wide: round ? (2 * Math.abs(area)) / round : 0 };
+        return { area: Math.abs(area) / 2 / flat, wide: round ? Math.abs(area) / round : 0 };
       };
       let { area, wide } = sizeOf();
-      if (wide < thin / 2 || area < 1e-6) return;
+      if (wide < thin || area < 1e-6) return;
       const needed = neededAt(wide);
       for (const way of [1, -1]) {
         many = clip(poly, many, (_x, _y, off) => needed - way * off, other);
@@ -246,13 +246,12 @@ export function createPlaneFinder(options = {}) {
         if (many < 3) return;
       }
       ({ area, wide } = sizeOf());
-      if (wide < thin / 2 || area < 1e-6) return;
-      let [x, y, gap, side] = [0, 0, Infinity, 0];
+      if (wide < thin || area < 1e-6) return;
+      let [x, y, gap] = [0, 0, Infinity];
       for (let c = 0; c < many; c++) {
         x += poly[c * 3] / many;
         y += poly[c * 3 + 1] / many;
         gap = Math.min(gap, Math.abs(poly[c * 3 + 2]));
-        side += poly[c * 3 + 2];
       }
       const at = [0, 0, 0],
         w = 3 - u - v;
@@ -260,14 +259,24 @@ export function createPlaneFinder(options = {}) {
       at[v] = y;
       at[w] = (d - [nx, ny, nz][u] * x - [nx, ny, nz][v] * y) / [nx, ny, nz][w];
       const key = `${Math.min(owners[i], owners[k])}|${Math.max(owners[i], owners[k])}|${Math.round(nx * 20)}|${Math.round(ny * 20)}|${Math.round(nz * 20)}|${Math.round(d * 50)}`,
-        pair = found.get(key) ?? { i, k, area: 0, largest: 0, gap: Infinity, places: 0, spots: [] };
+        pair = found.get(key) ?? { i, k, area: 0, largest: 0, gap: Infinity, places: 0, spots: [], low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity] }; // prettier-ignore
+      for (let c = 0; c < many; c++) {
+        const point = [0, 0, 0];
+        point[u] = poly[c * 3];
+        point[v] = poly[c * 3 + 1];
+        point[w] = (d - [nx, ny, nz][u] * point[u] - [nx, ny, nz][v] * point[v]) / [nx, ny, nz][w];
+        for (let axis = 0; axis < 3; axis++) {
+          pair.low[axis] = Math.min(pair.low[axis], point[axis]);
+          pair.high[axis] = Math.max(pair.high[axis], point[axis]);
+        }
+      }
       pair.area += area;
       pair.places++;
       pair.gap = Math.min(pair.gap, gap);
       if (area > pair.largest) {
         pair.largest = area;
         pair.wide = wide;
-        Object.assign(pair, { i, k, at, over: side < 0 ? i : k });
+        Object.assign(pair, { i, k, at });
         pair.spots.unshift(at);
         pair.spots.length = Math.min(pair.spots.length, 4);
       }
@@ -356,20 +365,20 @@ export function createPlaneFinder(options = {}) {
     }
 
     return [...found.values()]
-      .filter(({ area, wide }) => area >= least && wide >= thin / 2)
+      .filter(({ area, wide }) => area >= least && wide >= thin)
       .filter(({ i, k, spots }) => {
         const normal = [planes[i * 4], planes[i * 4 + 1], planes[i * 4 + 2]],
           ways = [bodies[owners[i]], bodies[owners[k]]].every(({ isDouble }) => isDouble) ? [1, -1] : bodies[owners[i]].isDouble ? [Math.sign(normal.reduce((sum, value, c) => sum + value * planes[k * 4 + c], 0))] : [1]; // prettier-ignore
         return spots.some(at => ways.some(way => looksOut(at, normal.map(value => value * way), [i, k]))); // prettier-ignore
       })
       .sort((a, b) => b.area - a.area)
-      .map(({ i, k, at, area, gap, wide, places }) => ({
+      .map(({ i, k, at, area, gap, wide, places, low: from, high: to }) => ({
         bodies: [i, k].map(each => bodies[owners[each]].name),
         stuffs: [i, k].map(each => bodies[owners[each]].stuff),
         lights: [i, k].map(each => bodies[owners[each]].light),
         colours: [i, k].map(each => looks[each]),
         normal: [planes[i * 4], planes[i * 4 + 1], planes[i * 4 + 2]],
-        ...{ at, area, gap, wide, places },
+        ...{ at, area, gap, wide, places, from, to },
       }));
   }
 
