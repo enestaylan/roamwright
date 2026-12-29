@@ -23,8 +23,9 @@ import { updateInstanceMirrorBox } from '../mirrors/planar-water-fit.js';
  * @param {THREE.Texture | null} [options.walk=null] A baked walk, for the far bodies that have no pose of their own.
  * @param {boolean} [options.depth=false] For a pass that draws depth alone: no normals and no colours.
  * @param {number} [options.paletteOffset=0] Where a person's colours start in its row.
+ * @param {boolean} [options.softHairline=false] Whether hair runs out into the skin's own colour (crowd-own-shader.js).
  */
-export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = false, paletteOffset = 0 }) {
+export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = false, paletteOffset = 0, softHairline = false }) {
   const distant = !!walk;
   shader.uniforms.uCrowdPose = poseUniform;
   if (distant) shader.uniforms.uCrowdWalk = { value: walk };
@@ -39,7 +40,7 @@ export function applyCrowdSkinning(shader, { poseUniform, walk = null, depth = f
       int fold = textureSize(uCrowdPose, 0).x / ${CROWD_POSE_WIDTH};
       return ivec2(column + (row % fold) * ${CROWD_POSE_WIDTH}, row / fold);
     }
-    ${ownColours(paletteOffset)}`;
+    ${ownColours(paletteOffset, softHairline)}`;
   const animated = `/* glsl */
     attribute float aWeight;
     attribute vec2 aJoints;

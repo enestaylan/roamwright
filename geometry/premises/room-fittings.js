@@ -23,17 +23,21 @@ import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
 import { roundStair } from '../props/round-stair.js';
 import { roomOf } from '../props/spread.js';
+import { gatherStock } from '../props/stock-rows.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish, furnishRows } from '../rooms/furnish.js';
 import { createRoomFlames } from '../rooms/room-flames.js';
 import { startRoom } from '../rooms/room-frame.js';
 import { furnishingSteps } from '../rooms/room-uses.js';
-import { tieredHall } from '../rooms/tiered-hall.js';
+import { hangBoards, tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
-import { boxRound, dressRoom, DRESSINGS, stretchesOf } from './room-dressing.js';
+import { offWalls } from './off-walls.js';
+import { boxRound, dressRoom, DRESSINGS, leftAtSeats, stretchesOf } from './room-dressing.js';
 import { boxesOfRoom } from './room-boxes.js';
 
+const BEFORE_PANE = 0.55, // metres before a window that stay clear of what is high,
+  OVER_SILL = 0.12; // and how far over its lower edge a thing may come
 const FRESH = 0.02, // metres a prism may rise over what is found and still be one with it
   SPOT = [0.3, 0.6], // metres of a hall's floor between two places its height is asked at, along it and across
   ROW = 0.95, // metres from one row of a hall to the next
@@ -145,6 +149,20 @@ function takenIn({ doors }, room, { x, z, yaw }, list) {
   });
 }
 
+// What stands before a window of a room and is higher than its sill would shut it: the floor before each, as boxes of the frame the room is furnished in.
+function beforeWindows(building, room, { x, z, yaw }) {
+  const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+  return stretchesOf(building, room).flatMap(({ frame, offset, holes }) =>
+    holes
+      .filter(({ kind }) => kind === 'window')
+      .map(({ u0, u1, v0 }) => {
+        const ends = [u0, u1].flatMap(u => [offset, offset + BEFORE_PANE].map(out => [frame.x + frame.ax * u + frame.nx * out - x, frame.z + frame.az * u + frame.nz * out - z])), // prettier-ignore
+          { x0, x1, z0, z1 } = boxRound(ends.map(([dx, dz]) => [dx * cos - dz * sin, dx * sin + dz * cos]), 0, 0); // prettier-ignore
+        return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, under: v0 - room.y + OVER_SILL };
+      }),
+  );
+}
+
 // Where what hangs with its back in one of the room's walls hangs in truth: on its face. An outer wall is thicker than an inner one, and who tells the place reckons with
 // the line of the wall; inside it nobody would see it.
 function onFace([x, z, yaw = 0, ...more], stretches) {
@@ -236,8 +254,8 @@ export const isFitted = (building, room) => {
  * @param {object} room One of its `rooms`: its `use` (a name of `ROOM_USES` or a list), its `things` (rows as `furnishRows` takes them, in the plan's own metres;
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
- * @param {{ list?: object, detail?: number }} [o] The world's own kinds of things, and how coarse they are built.
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
+ * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] The world's own kinds of things, how coarse they are built, and whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`).
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4 }[], solids: object[], occluders: object[], lamps: object[], seats: object[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
  *   `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
  */
@@ -254,11 +272,11 @@ export function fitRoom(building, room, within, o) {
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room
  * @param {number[][][]} within
- * @param {{ list?: object, detail?: number }} [o] As `fitRoom` takes them.
+ * @param {{ list?: object, detail?: number, isStocked?: boolean }} [o] As `fitRoom` takes them: `isStocked` where somebody paints the goods.
  * @yields {void} After each thing.
  * @returns {Generator<void, ReturnType<typeof fitRoom>>} At its end what `fitRoom` returns.
  */
-export function* fittingSteps(building, room, within, { list, detail = 0 } = {}) {
+export function* fittingSteps(building, room, within, { list, detail = 0, isStocked = false } = {}) {
   const { use, things, hall } = room.told,
     style = { ...building.style.things, ...room.told.style },
     rules = rulesOf(building, room),
@@ -267,7 +285,11 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     add = (made, frame) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
-      found.fits.push({ builders: made.B, matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z) });
+      found.fits.push({
+        builders: made.B,
+        stock: made.B.stock ?? [],
+        matrix: new Matrix4().makeRotationY(frame.yaw).setPosition(frame.x, frame.y, frame.z),
+      });
       found.solids.push(...prismsOf(made.solid, frame));
       for (const each of made.occluders)
         found.occluders.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y, ry: (each.ry ?? 0) + frame.yaw });
@@ -281,9 +303,14 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
         });
       for (const each of made.lamps) found.lamps.push({ ...each, ...put(each.x, each.z), y: each.y + frame.y });
     },
-    start = () => startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail }),
+    start = () => {
+      const made = startRoom(room.name, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS, detail });
+      if (isStocked) gatherStock(made.B);
+      return made;
+    },
     boxes = use || hall || rules ? boxesOfRoom(building, room, within).map(box => ({ ...box, y: room.y })) : [],
     [frame] = boxes;
+  let floorAt; // of a hall that rises in rows
   // what is built of it by parts: its round stairs, and its walls of arches
   for (const { round, room: foot, rail } of building.stairs) {
     if (!round || foot !== room.id) continue;
@@ -304,10 +331,18 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
   if (hall) {
     const made = start(),
       { at, begins, box } = placeHall(hall, frame, within),
-      { heightAt } = tieredHall(made, { z: begins, ...wordsOfHall(hall, box, begins) }),
+      { boards = {}, ...words } = wordsOfHall(hall, box, begins),
+      measure = measuring(made, at),
+      { heightAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
       [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
+    floorAt = (x, z) => heightAt((x - at.x) * cos - (z - at.z) * sin, (x - at.x) * sin + (z - at.z) * cos);
     // its seats stand on the rows, which rise
     for (const each of made.solid) each.top ??= heightAt(each.x, each.z) + SEATED;
+    measure();
+    if (boards) {
+      hangBoards(made, wall, { seed: 2, ...boards });
+      if (rules) taken.push(...measure()); // nothing else hangs there
+    }
     add(made, at);
     for (const { x0, x1, z0, z1, high } of risingFloor(heightAt, box))
       found.solids.push({
@@ -324,6 +359,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
           deep,
           doors,
           taken: takenIn(building, room, box, list),
+          low: beforeWindows(building, room, box),
           openings: openingsOf(building, room, box),
           style,
           list,
@@ -343,7 +379,8 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       stretches = room.round && things?.some(({ y }) => y > HANGS) ? stretchesOf(building, room) : [], // around a house there are none
       set = (into, thing, told) =>
         burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
-    for (const row of things ?? []) {
+    for (const told of things ?? []) {
+      const row = offWalls(building, room, told, list);
       const before = made.solid.length;
       for (const place of row.places ?? [undefined]) {
         furnishRows(made, [place ? { ...row, places: [row.y > HANGS ? onFace(place, stretches) : place] } : row], set);
@@ -353,13 +390,30 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
       yield;
     }
     if (rules)
-      for (const { thing, told, ...place } of dressRoom(building, room, within, { rules, taken, frame, seed: room.id + 1, list })) {
+      for (const { thing, told, ...place } of dressRoom(building, room, within, {
+        rules,
+        taken,
+        frame,
+        floorAt,
+        seed: room.id + 1,
+        list,
+      })) {
         const before = made.solid.length;
         set(made, thing, { ...told, ...place });
         for (const each of made.solid.slice(before)) each.foot = place.y;
         yield;
       }
-    add(made, home);
+    if (rules) {
+      const seats = [...found.seats, ...made.seats.map(each => ({ ...each, y: each.y + room.y }))],
+        gone = new Set();
+      for (const { thing, told, seat, takes, ...place } of leftAtSeats(room, seats, { rules, seed: room.id + 1 })) {
+        set(made, thing, { ...told, ...place });
+        if (takes) gone.add(seat);
+        yield;
+      }
+      add(made, home);
+      found.seats = found.seats.filter((_, i) => !gone.has(i));
+    } else add(made, home);
   }
   return found;
 }

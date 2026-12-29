@@ -105,7 +105,8 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
     test(`${plan.name}: one goes in and out by every door, walking and flying`, () => {
       const { building, land, actor } = visit(plan, around),
         faults = [];
-      for (const door of building.doors.filter(({ barred }) => !barred)) {
+      for (const door of building.doors.filter(({ barred, lift }) => !barred && !lift)) {
+        // (one rides a lift in lifts.test.js)
         const { x, z, y, nx, nz, name, kind, a, b } = door,
           [outer, inner] = [1, -1].map(side => [x + nx * BEFORE * side, z + nz * BEFORE * side]);
         land.y = door.isOuter ? y : DEEP;

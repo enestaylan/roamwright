@@ -7,8 +7,8 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { atDoor } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, pots } from '../dress.js';
+import { atDoor, lounge, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { board, dressedAs, picture, pots } from '../dress.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
 
@@ -30,9 +30,21 @@ const roomsIn = (block, use, far = 0.7) => ({
   [`${block}southEast`]: [4, 5, 6].map(number => [`${block}{floor}south${number}`, use, 0.3]),
 });
 
+const QUARTER = Math.PI / 2,
+  BLUE = 0x3f6076,
+  OCHRE = 0xb9853a;
+
+// The hall over the entrance, where one waits for an oral exam or practises for it: easy chairs, tables, novels to borrow, a clock.
+const WAITING = [
+  ...lounge(BLUE, [-1.9, -1.9]),
+  ...studyTables(OCHRE, [2.6, -1.9]),
+  board(TONGUES, [-4.17, -1.8, QUARTER]),
+  { thing: 'bookDisplay', places: [[5.05, -1.9, -QUARTER]] },
+  pots([-3.7, -0.85], [4.75, -0.95]),
+];
 // Where the corridor widens between two blocks: two machines with drinks and a high table to stand at.
 const NICHE = [
-    { thing: 'glassRefrigerator', places: [[20.4, -2.2, Math.PI / 2], [20.4, -2.95, Math.PI / 2]] }, // prettier-ignore
+    { thing: 'drinksCabinet', places: [[20.4, -2.2, QUARTER], [20.4, -2.95, QUARTER]] }, // prettier-ignore
     { thing: 'highTable', wide: 0.7, places: [[24, -2.9]] },
     { thing: 'sortingBins', places: [[27, -2.2, Math.PI]] },
   ],
@@ -79,7 +91,7 @@ export default {
     ...[[-18.5, 18.6], [-11.4, 18.5]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
+    ...dressedAs(TONGUES, ['globe', 'book', 'openBook', 'books', 'teaGlass']),
     wall: {
       surface: 'paint',
       colour: 0xe9e5da,
@@ -117,9 +129,12 @@ export default {
               },
             ],
             things: [
-              board(TONGUES, [-4, -1.8, Math.PI / 2]),
+              board(TONGUES, [-4.17, -1.8, QUARTER]),
               pots([4.6, -0.8]),
               { thing: 'doormat', wide: 1.8, deep: 1.1, places: [[0.4, -1, 0]] },
+              { thing: 'umbrellaStand', places: [[-1.9, -0.7]] },
+              { thing: 'tubChair', cloth: BLUE, places: [[4.7, -2.2, -1.75], [4.6, -3, -1.3]] }, // prettier-ignore
+              { thing: 'wallClock', y: 2.35, places: [[-4.17, -3.1, QUARTER]] },
             ],
           },
           ...{ ...roomsIn('LA', 'classroom'), ...roomsIn('LB', 'office'), ...roomsIn('LC', 'classroom') },
@@ -131,7 +146,11 @@ export default {
       height: 3.75,
       rooms: storeyRooms(
         FLOOR,
-        { ...roomsIn('LA', 'office'), ...roomsIn('LB', 'classroom'), ...roomsIn('LC', 'office') },
+        {
+          lobby: { things: WAITING },
+          stairEast: { things: [picture([28.31, -8.2, -QUARTER])] },
+          ...{ ...roomsIn('LA', 'office'), ...roomsIn('LB', 'classroom'), ...roomsIn('LC', 'office') },
+        },
         { words: { floor: '1' } },
       ),
     },

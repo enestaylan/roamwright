@@ -75,7 +75,7 @@ export function layBridge({
       faces.use(SURFACE[look.surface], C(look.colour), look.wear, 23);
       buildBlock(faces, strip(-half, half), [low, y]);
       if (open) {
-        for (const [a, b] of sides) buildRail(faces, { from: a, to: b, length, y }, { ...RAIL, colour: frame, high: Math.max(1, high) });
+        for (const line of sides) buildRail(faces, { line, y }, { ...RAIL, colour: frame, high: Math.max(1, high) });
         return;
       }
       buildBlock(faces, strip(-half - 0.08, half + 0.08), [lid, lid + ROOF]);

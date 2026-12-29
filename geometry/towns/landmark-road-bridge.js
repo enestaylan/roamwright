@@ -34,6 +34,7 @@ const STEEL = C(0x9aa3a6),
   KERBS = C(0x8c8a85),
   PLASTER = C(0xcfc6b4), // the back walls of the rooms
   LAMPLIT = [0.9, 0.86, 0.7], // a keeper's windows
+  LINE = C(0xc8ccc8),
   RODS = [0x24282c, 0x5a2a20, 0x2c3f52].map(colour => C(colour)),
   // the lit boards over the rooms
   BOARDS = [
@@ -173,8 +174,13 @@ export function buildRoadBridge(spec, options = {}) {
     for (const { u, side, lean } of rodPlaces({ length, opening, rods, random })) {
       walls.use(SURFACE.paint, RODS[Math.floor(lean * 3)], 0.2);
       const foot = deckAt(u) + KERB,
-        reach = 2.6 + lean * 1.4;
-      walls.bar([u, foot + 0.55, side * (half - 0.45)], [u + (lean - 0.5) * 0.5, foot + 1.35 + reach * 0.5, side * (half + reach)], 0.012);
+        reach = 2.6 + lean * 1.4,
+        tip = [u + (lean - 0.5) * 0.5, foot + 1.35 + reach * 0.5, side * (half + reach)];
+      walls.bar([u, foot + 0.55, side * (half - 0.45)], tip, 0.012);
+      // its line, down to the water and a little aside with the stream
+      if (level !== LEVEL.near) continue;
+      walls.use(SURFACE.paint, LINE, 0.1);
+      walls.bar(tip, [tip[0] + 0.5 + lean, deckAt(u) - UNDER, tip[2] + side * lean * 1.6], 0.0035);
     }
 
   // the piers, down into the water

@@ -9,13 +9,15 @@ import { letterRow } from './stroke-letters.js';
 
 const LAMP = 0xffa63d;
 
+const PLATE = 0.42; // metres: the plate with its buttons hangs beside the frame, and as much is kept free at the other side
+
 /** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
 export const LIFTS = {
   liftDoor: {
     title: 'Lift door with its button',
     bars: false,
     takesRoom: ({ front: { wide = 0.9, high = 2.1, frame = 0.09 } = {} }) => ({
-      wide: wide + frame * 2,
+      wide: wide + frame * 2 + PLATE,
       deep: 0.03,
       high: high + frame,
       back: 0,
@@ -30,7 +32,7 @@ export const LIFTS = {
     title: 'Goods lift with four leaves',
     bars: false,
     takesRoom: ({ front: { wide = 2.2, high = 2.4, frame = 0.14 } = {} }) => ({
-      wide: wide + frame * 2,
+      wide: wide + frame * 2 + PLATE,
       deep: 0.05,
       high: high + frame,
       back: 0,
@@ -44,7 +46,7 @@ export const LIFTS = {
     title: 'Old lift behind a lattice',
     bars: false,
     takesRoom: ({ front: { wide = 0.85, high = 2.05, frame = 0.14 } = {} }) => ({
-      wide: wide + frame * 2,
+      wide: wide + frame * 2 + PLATE,
       deep: 0.08,
       high: high + frame,
       back: 0,

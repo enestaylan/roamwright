@@ -1,6 +1,7 @@
 /** The birds of Galata today: gulls round the tower, over the quay, on its posts and behind the ferries, and pigeons that people walk through. @module */
 import { placesBeside } from 'roamwright/geometry/towns/beside-line.js';
 import { postHeads } from 'roamwright/geometry/towns/city-embankment.js';
+import { perchesOnRoofs } from 'roamwright/geometry/towns/roof-perches.js';
 import { createHash } from 'roamwright/math/numbers/random.js';
 import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { TOWER } from '../galata-ground/tower.js';
@@ -8,7 +9,17 @@ import { LEVELS, QUAY_LINE } from './karakoy.js';
 import { QUAY_WALK } from './quay.js';
 
 const hash = createHash(73),
-  GULL_PACE = 8.5; // metres a second
+  GULL_PACE = 8.5, // metres a second
+  ON_ROOFS = 46; // gulls
+
+// The places on the roofs nearest to a point.
+const roofPlaces = (houses, [x, z]) =>
+  perchesOnRoofs(
+    houses.filter(house => Math.hypot(house.x - x, house.z - z) < 130),
+    { often: 0.4, together: 4 },
+  )
+    .sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
+    .slice(0, ON_ROOFS);
 
 // Places on the ground round a middle, thickest within, each looking its own way.
 const about = ([x, z], reach, count, heightAt, seed) =>
@@ -22,10 +33,11 @@ const about = ([x, z], reach, count, heightAt, seed) =>
  * @param {object} o
  * @param {import('three').Object3D} o.group @param {import('three').Camera} o.camera @param {() => number} o.random @param {(x: number, z: number) => number} o.heightAt
  * @param {{ at: { x: number, z: number, pace: number } }[]} o.ferries
+ * @param {object[]} o.houses The town's, on whose roofs gulls stand.
  * @param {() => ?object} o.feared Where a bird of prey is, or null.
  * @returns {(seconds: number, day: number) => void} Once a frame: the time, and how much of a day it is, 0 to 1.
  */
-export function letBirdsFly({ group, camera, random, heightAt, ferries, feared }) {
+export function letBirdsFly({ group, camera, random, heightAt, ferries, houses, feared }) {
   const flock = (kind, count, more) =>
       createBirdFlock({ kind, count, lens: camera, random, showNear: 420, feared, shadows: !!more?.perches, ...more }),
     // flocks that wheel: whose, where, how wide, how deep
@@ -60,7 +72,12 @@ export function letBirdsFly({ group, camera, random, heightAt, ferries, feared }
       wide: 30,
       deep: 5,
     },
-    all = [...wheeling, ...standing, posted];
+    // and on the roofs one sees from the square, the gallery and the quay
+    roofs = [TOWER, { x: 20, z: 400 }].map(({ x, z }, i) => ({
+      birds: flock('gull', ON_ROOFS, { perches: roofPlaces(houses, [x, z]), startle: 5, showNear: 260 }),
+      ...{ at: () => [x, 44 - 20 * i, z], wide: 40, deep: 9 },
+    })),
+    all = [...wheeling, ...standing, posted, ...roofs];
   for (const { birds } of all) group.add(birds.mesh);
   return (seconds, day) => {
     for (const { birds, at, wide, deep } of all) {

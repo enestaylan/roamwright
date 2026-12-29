@@ -77,6 +77,7 @@ export const TODAY_LOOKS = Object.freeze([
     age: 0.08,
     w: 0.95,
     wears: [shoes('sneaker', 0x6b2f2a), wear('jeans', FADED), wear('jersey', DYE), wear('backpack', 0x2b3a35)],
+    has: [['strap', 0x2b3a35]],
   },
   {
     name: 'office',

@@ -135,7 +135,7 @@ test('the crowd dresses every part of the street in a look that plays it', () =>
 });
 
 test('every look of today has work to do, wears what there is and builds in three forms', () => {
-  const crowd = todaysCrowd({ looks: TODAY_LOOKS.filter(({ name }) => name === 'shopper') });
+  const crowd = todaysCrowd({ looks: TODAY_LOOKS.filter(({ name }) => name === 'shopper'), persons: 1 });
   for (const { name, does, has = [] } of TODAY_LOOKS) {
     assert.ok(does.length > 0, `${name} does nothing`);
     for (const [thing] of has) assert.ok(CARRIED_TODAY.includes(thing), `${name} carries an unknown ${thing}`);
