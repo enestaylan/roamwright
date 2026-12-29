@@ -69,6 +69,20 @@ function leftCar(parked, { which, shade, own, turned }, list) {
   return { name, look };
 }
 
+const WHEELS = { along: 1.4, aside: 0.78 }, // metres from the middle of a car to its wheels
+  STEEPEST = 0.3; // radians
+const slopeOf = rise => Math.asin(Math.max(-STEEPEST, Math.min(STEEPEST, rise)));
+// How far a car whose nose goes along `ax, az` lies over on its side.
+const bankAt = (x, z, ax, az, heightAt, out = WHEELS.aside) =>
+  slopeOf((heightAt(x + az * out, z - ax * out) - heightAt(x - az * out, z + ax * out)) / (2 * out));
+// How a car stands that nobody moves: on its four wheels.
+function lieOf(x, z, yaw, heightAt) {
+  const [ax, az] = [Math.sin(yaw), Math.cos(yaw)],
+    { along } = WHEELS,
+    [nose, tail] = [along, -along].map(on => heightAt(x + ax * on, z + az * on));
+  return { x, y: (nose + tail) / 2, z, pitch: slopeOf((nose - tail) / (2 * along)), bank: bankAt(x, z, ax, az, heightAt) };
+}
+
 /**
  * Decides which cars stand in a car park, or in any row of bays.
  *
@@ -90,8 +104,9 @@ export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.1
     // none stands quite in the middle, nor quite straight
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
-      [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
-    return [{ ...leftCar(parked, { which, shade, own, turned }, list), x, y: heightAt(x, z), z, yaw: bay.yaw + (way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05 }]; // prettier-ignore
+      [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside],
+      yaw = bay.yaw + (way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05;
+    return [{ ...leftCar(parked, { which, shade, own, turned }, list), ...lieOf(x, z, yaw, heightAt), yaw }];
   });
 }
 
@@ -206,7 +221,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
       return look;
     }),
     paces = traffic.vehicles.map(({ v }) => v),
-    poses = traffic.vehicles.map(() => ({ x: 0, y: 0, z: 0, yaw: 0, steer: 0 })),
+    poses = traffic.vehicles.map(() => ({ x: 0, y: 0, z: 0, yaw: 0, steer: 0, bank: 0 })),
     front = {},
     rear = {};
   let clock = 0;
@@ -226,6 +241,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
     pose.z = rear.z + az * ahead + ax * out;
     pose.y = heightAt(pose.x, pose.z);
     pose.yaw = Math.atan2(ax, az);
+    pose.bank = bankAt(pose.x, pose.z, ax, az, heightAt);
     pose.pitch = Math.asin(Math.max(-0.3, Math.min(0.3, (heightAt(front.x, front.z) - heightAt(rear.x, rear.z)) / long)));
     const turned = Math.hypot(front.dx, front.dz) || 1;
     pose.steer = Math.asin(Math.max(-0.6, Math.min(0.6, (ax * front.dz - az * front.dx) / -turned)));
@@ -255,7 +271,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
         share = 1 - Math.exp(-SETTLES * dt);
       clock = seconds;
       fleet.begin(camera);
-      for (const { name, x, y, z, yaw, look } of standing) fleet.put(name, x, y, z, yaw, 0, look);
+      for (const { name, x, y, z, yaw, look, pitch = 0, bank = 0 } of standing) fleet.put(name, x, y, z, yaw, pitch, look, bank);
       for (const vehicle of traffic.vehicles) {
         const { kind, turning, travelled, braking, id } = vehicle,
           look = looks[id],
@@ -274,7 +290,16 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
             lay(vehicle, at + 0.8, at + long - 0.8, at + long / 2, pose);
             look.lights = turned ? 0 : lights;
             look.led = !turned;
-            fleet.put(name, pose.x, pose.y, pose.z, turned ? pose.yaw + Math.PI : pose.yaw, turned ? -pose.pitch : pose.pitch, look);
+            fleet.put(
+              name,
+              pose.x,
+              pose.y,
+              pose.z,
+              turned ? pose.yaw + Math.PI : pose.yaw,
+              turned ? -pose.pitch : pose.pitch,
+              look,
+              turned ? -pose.bank : pose.bank,
+            );
             if (throws) {
               thrown.head = at === 0 ? 1 : 0;
               thrown.tail = turned ? (braking ? 0.9 : 0.24) : 0;
@@ -291,7 +316,7 @@ export function createStreetTrafficView({ fleet, traffic, standing = [], heightA
         // and leans out of a bend
         look.lean += ((SPRINGS * vehicle.v * vehicle.v * Math.sin(pose.steer)) / (last - first) - look.lean) * share;
         look.roll = (travelled / radius) % ROLLS;
-        fleet.put(kind.name, pose.x, pose.y, pose.z, pose.yaw, pose.pitch, look);
+        fleet.put(kind.name, pose.x, pose.y, pose.z, pose.yaw, pose.pitch, look, pose.bank);
         if (throws && !vehicle.isLeft) shine(vehicle, pose);
       }
       fleet.end();

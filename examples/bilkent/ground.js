@@ -6,6 +6,7 @@ import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
+import { bayGrades } from 'roamwright/geometry/ground/bay-grades.js';
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
@@ -27,7 +28,7 @@ import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
-import { onRoads } from './roads.js';
+import { BAYS, onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { thingsInPaving } from './things.js';
@@ -198,7 +199,12 @@ export function campusGround(plans) {
       ...play.grades,
       ...coffeeGrounds.grades,
     ],
-    laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
+    // beside a road the land falls away, and would do so under the cars
+    bays = bayGrades(BAYS, {
+      heightAt: heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
+      lanes: roads.map(({ line }) => line.map(([x, , z]) => [x, z])),
+    }),
+    laid = heldHeights(workedHeights({ heightAt: bareLand, grades: [...grades, ...bays], cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
       ...slab,
       ...LANDING,
@@ -219,7 +225,7 @@ export function campusGround(plans) {
   return {
     ...{ rect: LAND, cell: CELL, tile: TILE, bound: 2050, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
-    grades,
+    grades: [...grades, ...bays],
     areas: [
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),

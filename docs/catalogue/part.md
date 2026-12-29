@@ -302,6 +302,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `catenaryCanvas` of `geometry/cloth/catenary-canvas.js`: [its smallest example](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners).
 
+## A car park on a slope, whose cars stand on their four wheels
+
+`bayGrades` of `geometry/ground/bay-grades.js`: [its smallest example](geometry-ground.md#a-car-park-on-a-slope-whose-cars-stand-on-their-four-wheels).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js`: [its smallest example](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them).

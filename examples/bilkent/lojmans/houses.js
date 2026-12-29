@@ -81,16 +81,16 @@ const DOOR = { wide: 1.55, high: 2.2, leaves: 2, look: { frame: 0x3d3a36 } },
     },
     villa: {
       ...{
-        colour: 0xcdbb9b,
+        colour: 0xdbcfbc,
         wall: { surface: 'render', wear: 0.16 },
         storeys: 2,
-        porch: 'tiledPorch',
-        door: { ...DOOR, look: { frame: 0x94502b, surface: 'wood', stile: 0.2, foot: 1.9, middle: null } },
-        bars: { panes: [4, 3], bar: 0.045, frame: 0x7a4527 },
+        porch: { kind: 'tiledPorch', wide: 6, deep: 2.6, rise: 0.85, plaster: 0xdcd0bd },
+        door: { ...DOOR, look: { frame: 0x96602f, surface: 'wood', stile: 0.2, foot: 1.9, middle: null } },
+        bars: { panes: [4, 3], bar: 0.045, frame: 0x7d5130 },
       },
       roof: {
         ...{ kind: 'pitched', parts: 'wings', least: 1.4, slope: 0.3, eave: 1.15, surface: 'pantiles', colour: 0xb0604a, wear: 0.35 },
-        ...{ soffit: { surface: 'render', colour: 0xd9cdb6, wear: 0.2 }, gutter: { surface: 'metal', colour: 0xb9bdbf, wear: 0.3 } },
+        ...{ soffit: { surface: 'render', colour: 0xe0d6c5, wear: 0.2 }, gutter: { surface: 'metal', colour: 0xb9bdbf, wear: 0.3 } },
         stack: { wide: 0.8, deep: 0.8, high: 0.8, colour: 0xd5c5a8, cap: 0x6a4a3c, pots: null },
       },
     },
@@ -237,8 +237,8 @@ export function lojmanPlan({ way, name = 'Lojman', points }, place, heights) {
     made = MADE[kind.made],
     looks = kind.walls.split(' ').map((look, i) => (isShut(walls[i]) ? 'blank' : look)),
     lowest = Math.min(...heights.slice(0, -FAR)),
-    deep = made.porch ? 2.6 : 1.5,
-    wide = made.porch ? 4.6 : 2.9,
+    deep = made.porch?.deep ?? 1.5,
+    wide = made.porch?.wide ?? 2.9,
     beside = [-0.5, -0.25, 0.25, 0.5].map(share => groundAt(...on(door.wall, door.u + share * wide, BEFORE))),
     // no ground comes through its landing
     y = Math.max(...beside, ...[0, 0.35, 0.7, 1].map(share => before(share * deep))) + kind.rise,
@@ -254,7 +254,7 @@ export function lojmanPlan({ way, name = 'Lojman', points }, place, heights) {
     },
     fittings = [
       made.porch
-        ? row(door.wall, door.u, { kind: made.porch, y })
+        ? row(door.wall, door.u, { ...made.porch, y })
         : row(door.wall, door.u, { kind: 'stairDoor', y, flats: 6, wide: DOOR.wide, up: DOOR.high + 0.18, lit: BELLS }),
       row(door.wall, door.u, { kind: 'doorSteps', y, drop, wide, deep, side: door.side ?? 0, isHigh: y - Math.min(...beside) > 0.6 }),
     ];

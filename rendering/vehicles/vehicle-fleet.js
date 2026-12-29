@@ -102,7 +102,7 @@ function drawPlainer(mesh, own, plainer) {
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
  * @param {number} [o.dirt=0] How dirty they are, 0 to 1.
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
- *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal,
+ *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank)` for each (`bank` 0 unless given: how far it lies over on its side, the left one up), then `end`. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
  *   the driver's seat empty.
  */
@@ -193,19 +193,21 @@ export function createVehicleFleet({
   }
 
   // Writes the matrix of the vehicle in hand, `lift` metres over where it stands.
-  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0 };
   function turn(into, to, lift = 0) {
     const sine = Math.sin(at.yaw),
       cosine = Math.cos(at.yaw),
       dip = Math.sin(at.pitch),
-      level = Math.cos(at.pitch);
-    into[to] = cosine;
-    into[to + 1] = 0;
-    into[to + 2] = -sine;
+      level = Math.cos(at.pitch),
+      up = Math.sin(at.bank),
+      even = Math.cos(at.bank);
+    into[to] = cosine * even - sine * dip * up;
+    into[to + 1] = level * up;
+    into[to + 2] = -sine * even - cosine * dip * up;
     into[to + 3] = 0;
-    into[to + 4] = -sine * dip;
-    into[to + 5] = level;
-    into[to + 6] = -cosine * dip;
+    into[to + 4] = -sine * dip * even - cosine * up;
+    into[to + 5] = level * even;
+    into[to + 6] = -cosine * dip * even + sine * up;
     into[to + 7] = 0;
     into[to + 8] = sine * level;
     into[to + 9] = dip;
@@ -233,7 +235,7 @@ export function createVehicleFleet({
       riders.make();
       riders.begin();
     },
-    put(name, x, y, z, yaw, pitch, look) {
+    put(name, x, y, z, yaw, pitch, look, bank = 0) {
       const { long, wide, tyres, seats, levels } = fleet.get(name),
         away = Math.hypot(x - eye.x, y - eye.y, z - eye.z) - long / 2;
       if (away > reach.far * Math.max(1, scale)) return;
@@ -252,6 +254,7 @@ export function createVehicleFleet({
       at.z = z;
       at.yaw = yaw;
       at.pitch = pitch;
+      at.bank = bank;
       turn(mesh.instanceMatrix.array, i * 16);
       if (away < GROUND) ground.put(turn, wide / 2, long / 2, tyres);
       iPaint.setXYZW(i, look.r, look.g, look.b, look.metal);

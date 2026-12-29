@@ -21,6 +21,24 @@ console.log(offBrink(terrace, { x: 5, z: 5.5, yaw: 0 }, { before: 1.1, half: 0.9
 
 **Gives back:** `x`, `z`. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
+## A car park on a slope, whose cars stand on their four wheels
+
+`bayGrades` of `geometry/ground/bay-grades.js` ([Parts](part.md)). The ground under the rows of a car park on a slope: each row lies as one even plane that goes up and down with its lane and falls away from it no more than a car park does, so that no car hangs over an edge of the land. Rows whose ground is even already are left as they are. Worker-safe.
+
+```js
+import { bayGrades } from 'roamwright/geometry/ground/bay-grades.js';
+import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
+
+const bareLand = (x, z) => -0.02 * Math.max(0, z - 8) ** 2, // it falls away behind the lane
+  lane = [[0, 6], [40, 6]], // prettier-ignore
+  { bays } = carPark({ points: [[0, 3], [40, 3], [40, 14], [0, 14]], aisles: [{ line: lane, width: 6 }] }), // prettier-ignore
+  heightAt = workedHeights({ heightAt: bareLand, grades: bayGrades(bays, { heightAt: bareLand, lanes: [lane] }) });
+console.log(heightAt(20, 13.5)); // hardly under the lane
+```
+
+**Gives back:** Grades for `workedHeights`, one for each row that needs it. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js` ([Parts](part.md)). A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.

@@ -385,7 +385,7 @@ const roads = planRoads({
 // createLineRoad({ traffic: line.traffic, habits: { plates: ['?? ### ??'] }, heightAt, group, ... }): `?` is a letter, `#` a figure, drawn for each
 ```
 
-**A car that comes home** is one of `homes` of `createRoadLife` (`motion/towns/cars-home.js`): two bays, the streets between them and the way from each to a door. Its driver walks to it, gets in, backs out, drives to the other bay, goes in and later comes home again; `createPlaceLife` has the drivers among its people. Leave the two bays free of parked cars (`taken` of `carsInBays`).
+**A car that comes home** is one of `homes` of `createRoadLife` (`motion/towns/cars-home.js`): two bays, the streets between them and the way from each to a door. Its driver walks to it, gets in, backs out, drives to the other bay, goes in and later comes home again; `createPlaceLife` has the drivers among its people. Leave the two bays free of parked cars (`taken` of `carsInBays`). On a slope `bayGrades` (`geometry/ground/bay-grades.js`) makes the ground under each row of bays one plane, among the `grades` of the land, so that every car stands on its four wheels.
 
 `createRoadWatch` (`motion/towns/road-watch.js`) is how they mind each other. Whatever else drives there, a tractor of your own, gives its `vehicles` and asks it for its `room`; its `isDriven` keeps people at the kerb (`waitsFor` of `createPlacePeople`).
 

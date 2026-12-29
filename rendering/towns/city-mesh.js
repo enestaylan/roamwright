@@ -15,6 +15,8 @@
 import * as THREE from 'three';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 
+const SHORT = 16383; // faces whose corners two bytes can number: 65535 itself ends a strip on the card
+
 /**
  * Makes a geometry of whole faces, four corners to each and without an index, as `createPieceBatch` takes it.
  *
@@ -43,7 +45,7 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
  */
 export function cityMesh(faces, material) {
   const parts = typeof faces.parts === 'function' ? faces.parts() : faces,
-    index = new Uint32Array(parts.faces * 6),
+    index = new (parts.faces > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6),
     geometry = cityGeometry(parts);
   fillQuadIndices(index, 0, parts.faces);
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
