@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { makePages } from './make-pages.mjs';
 import { landingCards } from './public-pages.mjs';
+import { deadLinks } from './sitemap.mjs';
 import { stagePages } from './stage-pages.mjs';
 
 const MAP = '<script type="importmap">{"imports":{"kit":"../node_modules/kit/main.js","kit/more/":"../node_modules/kit/extra/"}}</script>';
@@ -206,4 +207,13 @@ test('a world that the landing page opens lays no words or buttons of its own ov
       `${page}: the keys and the small map come from the kit, and nothing else stands there`,
     );
   }
+});
+
+test('a reference is asked for links that lead to no file of it, each told once', t => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'dead-links-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  mkdirSync(path.join(folder, 'pages'));
+  writeFileSync(path.join(folder, 'index.html'), '<a class="x" href="pages/a.html#top">a</a><a href="https://example.org/gone">out</a>');
+  writeFileSync(path.join(folder, 'pages/a.html'), '<a href="../index.html">home</a><a href="b.md#one">b</a><a href="b.md#two">b</a>');
+  assert.deepEqual(deadLinks(folder), ['pages/a.html: a link leads to pages/b.md, which is not there']);
 });

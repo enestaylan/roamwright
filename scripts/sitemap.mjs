@@ -2,7 +2,7 @@
 // and the check that every page of the site can be found and says what it is.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { escapeHtml } from '../runtime/pages/html-text.js';
 import { DESCRIPTION_LETTERS } from '../runtime/pages/page-head.js';
 import { walkFiles } from './module-graph.mjs';
@@ -59,17 +59,43 @@ const lettersOf = text => text.replace(/&#?\w+;/g, '.').length;
 // A page by what its links call it: a folder's own page goes by the folder.
 const nameOf = file => file.replace(/(^|\/)index\.html$/, '$1');
 
-// The files of the site a page's links lead to, by their paths in its folder.
-function pageLinks(html, address, file) {
+const LINKS = /<a\s[^>]*?href="([^"#?]+)[^"]*"/g;
+// The file of the site a link of a page leads to, by its path in the site's folder; nothing when it leads out of the site.
+function linkedFile(href, address, file) {
+  if (!URL.canParse(href, address + file)) return undefined;
   const site = new URL(address),
-    links = new Set();
-  for (const [, href] of html.matchAll(/<a\s[^>]*?href="([^"#?]+)[^"]*"/g)) {
-    if (!URL.canParse(href, address + file)) continue;
-    const { origin, pathname } = new URL(href, address + file);
-    if (origin === site.origin && pathname.startsWith(site.pathname))
-      links.add(nameOf(decodeURIComponent(pathname.slice(site.pathname.length))));
+    { origin, pathname } = new URL(href, address + file);
+  return origin === site.origin && pathname.startsWith(site.pathname)
+    ? nameOf(decodeURIComponent(pathname.slice(site.pathname.length)))
+    : undefined;
+}
+const pageLinks = (html, address, file) =>
+  new Set([...html.matchAll(LINKS)].map(([, href]) => linkedFile(href, address, file)).filter(link => link !== undefined));
+
+/**
+ * The links of a folder of pages that lead to a file which is not in it, before it is a site: a reference TypeDoc has just written.
+ *
+ * @param {string} folder
+ * @returns {string[]} "<page>: a link leads to <file>, which is not there", a line for each such file, by the first page that leads there.
+ */
+export function deadLinks(folder) {
+  const seen = new Set(), // the links as they are written, by the folder of their page: most stand on thousands of pages
+    led = new Set(),
+    dead = [];
+  for (const full of walkFiles(folder)) {
+    const file = relative(folder, full).split('\\').join('/');
+    if (!file.endsWith('.html')) continue;
+    for (const [, href] of readFileSync(full, 'utf8').matchAll(LINKS)) {
+      const written = `${dirname(file)} ${href}`;
+      if (seen.has(written)) continue;
+      seen.add(written);
+      const link = linkedFile(href, 'https://site.invalid/', file);
+      if (link === undefined || led.has(link)) continue;
+      led.add(link);
+      if (!existsSync(join(folder, link))) dead.push(`${file}: a link leads to ${link}, which is not there`);
+    }
   }
-  return links;
+  return dead;
 }
 
 /**
