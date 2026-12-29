@@ -80,7 +80,7 @@ export default {
     ceiling: { surface: 'paint', colour: 0xe8e2d4 },
     lamps: { every: 4.2, colour: 0xffe0b0, power: 0.55 },
     door: { color: 0x6b4526 },
-    rail: { high: 1, colour: 0xa9a8a2, hand: 0x8f8d86, filled: true },
+    rail: { high: 1, colour: 0xb4ab98, hand: 0x7d5733, filled: true },
     dressing: null,
   },
   storeys: [
@@ -142,6 +142,7 @@ export default {
           sides: { court: 'open' },
           floor: { ...PAVING, stripes: null },
           ceiling: CONCRETE,
+          lamps: { every: 3.2, power: 0.22 }, // half out of doors
           doors: [{ at: [-14.05, -38.6], wide: 3.6, high: 3.3, kind: 'open', name: 'west' }],
         },
         {
@@ -151,6 +152,7 @@ export default {
           sides: { court: 'open', 'bier court': 'open' },
           floor: { ...PAVING, stripes: null },
           ceiling: CONCRETE,
+          lamps: { every: 3.2, power: 0.22 }, // half out of doors
         },
         {
           name: 'garden',
@@ -192,6 +194,7 @@ export default {
           sides: { 'bier court': 'open' },
           floor: { surface: 'flags', colour: 0x9b9a95, wear: 0.1 },
           ceiling: CONCRETE,
+          lamps: { every: 3.2, power: 0.22 }, // half out of doors
           doors: [
             { at: [28.2, -43.4], wide: 3.2, high: 3.2, kind: 'open', name: 'outlook 1' },
             { at: [24.9, -46.5], wide: 3.2, high: 3.2, kind: 'open', name: 'outlook 2' },
@@ -255,11 +258,11 @@ export default {
           ceiling: { surface: 'wood', colour: TIMBER },
           lamps: null,
           lantern: {
-            ...{ foot: 11.2, eye: 5.25, rise: 5.6, tiers: 2, star: 3 },
+            ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 3 },
             lining: { colour: 0xb07d48 },
             beams: { colour: 0x7d5230, broad: 0.22 },
             roof: { colour: BRONZE, bands: 9 },
-            dome: { high: 5.3, ribs: 32, rings: 8, colour: 0xb7a27c, glass: 0x5c97cc, glow: 0.4 },
+            dome: { high: 5.3, ribs: 32, rings: 8, colour: 0xb7a27c, glass: 0x3f7fbf, glow: 0.4 },
           },
         },
         {
@@ -388,7 +391,20 @@ export const around = {
   things: [
     { thing: 'starRoundel', wide: 1.35, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 2.35, places: both([[2.75, COURT.south - 0.02, Math.PI]]) }, // prettier-ignore
     { thing: 'starRoundel', wide: 1.2, points: 12, skip: 5, of: 'iron', color: 0xb8923e, figure: 0x5c431c, y: 3.1, places: both([[4.55, -72.72, Math.PI]]) }, // prettier-ignore
-    { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 2.05, high: 0.42, stem: 0, long: 0.08, shaggy: 0.45, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
+    { thing: 'planter', wide: 2.3, high: 0.5, wall: 0.16, of: 'polished', color: BLACK, plant: { shape: 'ball', wide: 2.05, high: 0.42, stem: 0, long: 0.08, shaggy: 0.3, leaf: 0x46593a }, places: both([[5.4, -33.4], [5.4, -43.8]]) }, // prettier-ignore
+    // low lamps along the ways and before the walls
+    { thing: 'pathLamp', places: [...both([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
+    { thing: 'pathLamp', high: 0.55, places: both([[3.9, -31.4], [3.9, -36.2], [3.9, -41], [3.9, -45.8]]).map(([x, z]) => [x, z]) }, // prettier-ignore
+    {
+      thing: 'pathLamp',
+      high: 0.55,
+      places: [
+        [24.6, -17.6],
+        [21.4, -14.3],
+        [16, -34],
+        [16, -44.6],
+      ],
+    },
     { thing: 'brimBasin', wide: 1.5, deep: 6.6, high: 0.36, color: BLACK, places: both([[5.4, -38.6]]) },
     { thing: 'drumSeat', wide: 0.46, high: 0.45, of: 'polished', color: BLACK, places: both([-31.5, -33.3, -35.1, -36.9, -40.3, -42.1, -43.9, -45.7].map(z => [8.7, z])) }, // prettier-ignore
     { thing: 'plinth', wide: 2.3, deep: 0.85, high: 0.95, of: 'polished', color: BLACK, places: [[17.4, -36.2, 0], [17.4, -39.2, 0], [17.4, -42.2, 0]] }, // prettier-ignore
@@ -412,12 +428,13 @@ function* scattered([x0, z0, x1, z1], apart, seed) {
 
 /** What grows there: four round crowns in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
 export const trees = [
-  { kind: 'broadleaf', size: 0.5, places: both([[5.4, -33.4], [5.4, -43.8]]).map(([x, z]) => [x, z]) }, // prettier-ignore
+  { kind: 'broadleaf', size: 0.62, places: both([[5.4, -33.4], [5.4, -43.8]]).map(([x, z]) => [x, z]) }, // prettier-ignore
   { kind: 'pine', size: 0.95, places: [...scattered([-24, 46, 72, 84], 8, 3), ...scattered([60, -58, 88, 46], 8.5, 5)] },
   { kind: 'conifer', size: 0.7, places: [...scattered([-88, -20, -58, 44], 15, 7), ...scattered([-70, -112, 60, -98], 14, 9)] },
   { kind: 'broadleaf', size: 0.45, places: scattered([-86, -96, -52, 40], 12, 11) },
 ];
 
+const put = (x, z, y) => [x, y, z];
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
   { name: 'way', eye: [-46, 1.7, -46], look: [0, 7, -14] },
@@ -433,6 +450,12 @@ export const views = [
   { name: 'hall', eye: [0, 1.7, -9], look: [0, 4.6, 14] },
   { name: 'dome', eye: [0, 1.6, -5], look: [0, 14, 2.2] },
   { name: 'gallery', eye: [0, 5.9, -12], look: [0, 6, 14] },
+  { name: 'entrance', eye: [-5, 1.7, -20], look: [4, 1.7, -27] },
+  { name: 'washing wing', eye: put(...wing(1.2, 1.6), 1.7), look: put(...wing(11, 5), 1.3) },
+  { name: "women's room", eye: [-5, 5.9, -20.5], look: [4, 5.5, -26] },
+  { name: 'passage', eye: [0, 1.7, -62.5], look: [0, 1.9, -46] },
+  { name: 'west room', eye: [-5.2, 1.7, -55], look: [-16, 1.6, -61.5] },
+  { name: 'east room', eye: [5.2, 1.7, -55], look: [16, 1.6, -61.5] },
 ];
 
 /** Drawn after the map and pictures of the place. */

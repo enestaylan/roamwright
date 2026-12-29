@@ -32,7 +32,7 @@ test('every light burns where its own flame joints are, and gives the room and t
       near(sites[i].y + sites[i].lift, y + (LIGHTS[name].flame.lift ?? 0.04)); // a fire's site lies on its coals, its light where any flame's is
       near(room.lamps[i].power, 0.7 * 1.35);
       assert.equal(sites[i].light, 0.7);
-      const low = UNDER.includes(name) ? -0.7 : 0.5;
+      const low = name === 'ringChandelier' ? -LIGHTS[name].takesRoom({}).high : UNDER.includes(name) ? -0.7 : 0.5; // its rings hang far down a hall
       assert.ok(y > low && Math.hypot(x - 41, z + 8) < 0.6, name);
     });
   }
@@ -66,7 +66,17 @@ test("a lantern's own frame and foot stand clear of its light, which throws no s
 });
 
 test('one that is out lights nothing, and its coals and glass do not glow', () => {
-  for (const name of ['brazier', 'lantern', 'wallCresset', 'candlestick', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp']) {
+  for (const name of [
+    'brazier',
+    'lantern',
+    'wallCresset',
+    'candlestick',
+    'ceilingBox',
+    'tubeLight',
+    'downlight',
+    'shadeLamp',
+    'pathLamp',
+  ]) {
     const { room, sites } = lit(name, { lit: false });
     assert.deepEqual([room.lamps.length, sites.length, room.B.flame.count], [0, 0, 0], name);
   }

@@ -1,6 +1,6 @@
 /**
  * Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned
- * at a wall; a shade over a bulb on its cord; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light
+ * at a wall; a shade over a bulb on its cord; a low post beside a path; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light
  * is, as with every lamp.
  *
  * What hangs or is let into a ceiling has the ceiling at its joint and is below it.
@@ -185,6 +185,34 @@ export const cordShade = definePart(
       });
     within(into, lit ? 'glow' : 'polished', own, builder => turned(builder, ball, { sides: detail ? 6 : 12 }, C(lit ? glass : dull)));
     return below(own, middle, { clear: bulb / 2 });
+  },
+);
+
+/** A low post beside a path with a band of light under its cap, which shines on the ground and not into the eye. It stands at its joint. Joint: `flame`. */
+export const lowPost = definePart(
+  'lowPost',
+  {
+    wide: [0.14, 0.05, 1, 'm'],
+    high: [0.75, 0.2, 2.5, 'm'],
+    band: [0.09, 0.02, 0.6, 'm'], // how high the light is
+    ...shines,
+    glass: [WARM],
+    of: ['iron'],
+    color: [0x3a3b3c],
+  },
+  (into, own) => {
+    const { wide, high, band, lit, glass, dull, of, color, detail } = own,
+      radius = wide / 2,
+      sides = detail > 1 ? 8 : detail ? 12 : 20,
+      [low, top] = [high - radius * 0.5 - band, high - radius * 0.5];
+    within(into, of, own, builder => {
+      turned(builder, [[radius * 1.35, 0], [radius * 1.35, 0.012], [radius, 0.022], [radius, low - 0.008], [radius * 0.94, low], [0, low]], { sides }, C(color)); // prettier-ignore
+      turned(builder, [[0, top], [radius * 0.96, top], [radius, top + 0.008], [radius * 0.94, top + radius * 0.3], [radius * 0.6, high - 0.004], [0, high]], { sides }, C(color)); // prettier-ignore
+    });
+    within(into, lit ? 'glow' : 'polished', own, builder =>
+      turned(builder, [[radius * 0.8, low - 0.002], [radius * 0.8, top + 0.002]], { sides }, C(lit ? glass : dull)),
+    ); // prettier-ignore
+    return below(own, (low + top) / 2, { clear: radius });
   },
 );
 
