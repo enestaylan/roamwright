@@ -58,3 +58,52 @@ test('a row that names no room, or nothing anybody does, is told of', () => {
   assert.throws(() => peopleIndoors(building, [{ room: 'cellar', does: 'work' }]), /no room "cellar"/);
   assert.throws(() => peopleIndoors(building, [{ room: 'class', does: 'juggle' }]), /juggle/);
 });
+
+const STUDIO = readBuilding({
+  name: 'Studio',
+  outline: [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
+  storeys: [
+    { height: 3.4, rooms: { cut: 'z', at: [9], parts: [
+      { cut: 'x', at: [9], parts: [
+        { name: 'show', use: 'gallery', doors: ['corridor'] },
+        { name: 'gym', use: 'gym', doors: ['corridor'] },
+      ] },
+      { name: 'corridor', use: 'studyCorridor', doors: [{ at: [0, 10.5] }] },
+    ] } },
+  ],
+}); // prettier-ignore
+
+test('they stand before what is shown, run on belts, serve at a place of their own and queue before it', () => {
+  const [told] = peopleIndoors(STUDIO, [
+      { room: 'show', does: 'look', share: 1 },
+      { room: 'gym', does: 'run', share: 1 },
+      { room: 'corridor', does: 'make', spots: [[8, 11, Math.PI]], many: 1, busy: 20 },
+      { room: 'corridor', line: [[8, 10], [11, 10]], serves: 10, many: 3 }, // prettier-ignore
+      { does: 'pass', many: 4 },
+    ]),
+    rests = new Set(told.stays.map(({ rest }) => rest));
+  assert.deepEqual([...rests].sort(), ['look', 'make', 'run']);
+  assert.ok(told.doors.length >= 2, 'the only door is gone in at and out by');
+  const people = createPlacePeople(told);
+  people.update(1 / 20, 12);
+  assert.ok(people.figures.some(({ play }) => play?.as === 'make'));
+  for (let i = 0; i < 2400; i++) people.update(1 / 20, 12);
+  const running = people.figures.filter(({ speed, ground, out }) => out === 1 && speed > 1.9 && ground > 0.1);
+  assert.ok(running.length > 0, 'somebody runs on a belt');
+  const [one] = running,
+    [x, z] = [one.ax, one.az];
+  people.update(1 / 20, 12);
+  assert.ok(Math.hypot(one.ax - x, one.az - z) < 1e-6, 'and stays where the belt is');
+});
+
+test('who dozes keeps a seat apart, and nobody else is given it', () => {
+  const [told] = peopleIndoors(building, [
+      { room: 'class', does: 'lecture', share: 1 },
+      { room: 'class', does: 'doze', many: 2 },
+      { does: 'pass', many: 2 },
+    ]),
+    asleep = told.stays.filter(({ at }) => at.doze);
+  assert.equal(asleep.length, 2);
+  for (const { spots: [own] } of asleep)
+    assert.equal(told.stays.flatMap(({ spots }) => spots).filter(({ x, z }) => x === own.x && z === own.z).length, 1);
+}); // prettier-ignore

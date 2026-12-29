@@ -39,18 +39,22 @@ export function lay(faces, piece, heightAt, looks = 1) {
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces Its stuff set.
  * @param {number[][]} outline Counter-clockwise from above.
- * @param {number[]} high `[low, top]`, metres.
+ * @param {(number | ((x: number, z: number) => number))[]} high `[low, top]`, metres; `top` a function of the place where it slopes.
  */
 export function buildBlock(faces, outline, [low, top]) {
+  const topAt = typeof top === 'function' ? top : () => top;
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const piece of convexParts(outline)) {
-    lay(faces, piece, () => top);
+    lay(faces, piece, topAt);
     lay(faces, piece, () => low, -1);
   }
   outline.forEach((from, i) => {
-    const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
+    const to = outline[(i + 1) % outline.length],
+      { frame, length } = wallFrame(from, to, 0);
     faces.place(frame, OPEN_SKY);
-    faces.panel(0, low, length, top);
+    if (topAt === top)
+      faces.face([[0, low, 0], [length, low, 0], [0, topAt(...from), 0], [length, topAt(...to), 0]]); // prettier-ignore
+    else faces.panel(0, low, length, top);
   });
 }
 

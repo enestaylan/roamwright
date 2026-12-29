@@ -16,7 +16,9 @@ import { settlesIn, standsBefore } from '../people/settling-down.js';
 import { leadGaze, lookBeside } from './street-gaze.js';
 
 /** The ways to stay somewhere on one's feet. */
-export const STANDING = new Set(['talk', 'wait', 'phone']);
+export const STANDING = new Set(['talk', 'wait', 'phone', 'look', 'paint', 'make', 'run']);
+
+const RUNS = [2, 3.1]; // metres a second of one who runs on a belt
 
 /**
  * Where one stands to come to rest on a spot.
@@ -28,6 +30,15 @@ export function standsAt({ yaw, table, aside = 0.5 }, rest) {
   if (STANDING.has(rest)) return null;
   if (table) return [Math.cos(yaw) * aside, -Math.sin(yaw) * aside];
   return [Math.sin(yaw) * standsBefore(rest), Math.cos(yaw) * standsBefore(rest)];
+}
+
+// The hands of one who paints or makes something: strokes, and a pause now and then to look at it.
+function workOn(figure, as, now, own, dt) {
+  const share = Math.sin(now * 0.31 + own) > 0.62 ? 0.25 : 1,
+    play = (figure.play ??= { as, share: 0, beat: 0 });
+  play.as = as;
+  play.share += clamp(share - play.share, -dt, dt);
+  play.beat = 0.5 + 0.5 * Math.sin(now * (as === 'paint' ? 2.1 : 3.4) + own);
 }
 
 const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
@@ -55,10 +66,10 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
   function restAt(member, rest) {
     const { spot } = member,
       figure = figures[member.n];
-    figure.role = rest;
+    figure.role = rest === 'run' ? 'walk' : rest === 'look' ? 'wait' : rest === 'paint' || rest === 'make' ? 'talk' : rest;
     figure.perch = spot.perch ?? 0;
     figure.table = spot.table ?? 0;
-    if (STANDING.has(rest)) return;
+    if (STANDING.has(rest) && rest !== 'run') return;
     figure.ax = spot.x;
     figure.az = spot.z;
     figure.ground = spot.y ?? heightAt(spot.x, spot.z);
@@ -99,9 +110,17 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     const figure = figures[member.n],
       { at = {} } = party.at.told,
       table = figure.table > 0;
-    figure.speed = 0;
+    // on a belt that runs back under them one stays where one is
+    figure.speed = rest === 'run' ? lerp(...RUNS, (member.n * 0.618034) % 1) : 0;
+    if (rest === 'run') {
+      figure.travel += figure.speed * dt;
+      leadGaze(figure.gaze, 0, 0, 0, dt);
+      return;
+    }
+    const works = party.at.told.works ?? (rest === 'paint' || rest === 'make' ? rest : null);
+    if (works) workOn(figure, works, now, member.n * 2.399, dt);
     if (STANDING.has(rest)) {
-      figure.role = rest;
+      figure.role = works ? 'talk' : rest === 'look' ? 'wait' : rest;
       leadGaze(figure.gaze, 0, 0, 0, dt);
       return;
     }

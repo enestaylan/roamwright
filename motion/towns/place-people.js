@@ -404,6 +404,7 @@ export function createPlacePeople({
   function rise(party, rest, dt) {
     let all = true;
     for (const member of party.members) {
+      if (figures[member.n].play) figures[member.n].play = null;
       if (member.settled <= 0 || STANDING.has(rest)) continue;
       all = now >= member.until && getUp(member, rest, dt) && all;
     }

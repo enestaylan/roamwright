@@ -35,20 +35,29 @@ function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false })
   return cleanOutline(corners.map(([u, v]) => [x + u, z + v]));
 }
 
+// The height of a top that climbs from one place to another, and goes on so beside them.
+function climbing({ from: [ax, az], to: [bx, bz], high }, foot) {
+  const [dx, dz] = [bx - ax, bz - az],
+    long = dx * dx + dz * dz || 1;
+  return (x, z) => foot + (high * ((x - ax) * dx + (z - az) * dz)) / long;
+}
+
 /**
- * A level roof on piers.
+ * A roof on piers, level unless it is told to climb.
  *
  * @param {object} porch
  * @param {number[][]} porch.outline `[[x, z], ...]`, metres.
  * @param {number} [porch.y=0] The level its piers stand on. @param {number} [porch.under=3] How high its underside is over that. @param {number} [porch.thick=0.4]
  * @param {{ places: number[][], size?: number[], round?: boolean, surface?: string, colour?: number, wear?: number }} [porch.piers] Where they stand and how broad, `[wide, deep]` in metres.
+ * @param {{ from: number[], to: number[], high: number }} [porch.climb] Its top climbs `high` metres from the place `from` to the place `to`, over its `thick`; its underside stays level.
  * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
  */
 export function layPorch(porch) {
-  const { y = 0, under = 3, thick = 0.4, piers = null } = porch,
+  const { y = 0, under = 3, thick = 0.4, piers = null, climb = null } = porch,
     outline = cleanOutline(porch.outline),
     low = y + under,
+    top = climb ? climbing(climb, low + thick) : low + thick,
     stands = piers ? piers.places.map(place => pierOutline(place, piers)) : [];
   return {
     solids: [
@@ -57,7 +66,7 @@ export function layPorch(porch) {
     ],
     build(faces) {
       use(faces, porch);
-      buildBlock(faces, outline, [low, low + thick]);
+      buildBlock(faces, outline, [low, top]);
       if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, ...piers });
       for (const points of stands) buildBlock(faces, points, [y, low]);
     },

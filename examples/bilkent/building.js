@@ -1,11 +1,14 @@
 // One building of `buildings/` by itself on level ground, for whoever makes it: `building.html?name=sa#view=hall`. A file that holds two takes `&which=1`.
 // `&hour=` is the hour of its day.
 import { createWorld } from 'roamwright';
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { BARE_PAGE } from 'roamwright/rendering/world/world-parts.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { Mesh } from 'three';
 import { peopleOf } from './life/people.js';
 
 const asked = new URLSearchParams(location.search),
@@ -28,7 +31,7 @@ const asked = new URLSearchParams(location.search),
     fly: false,
   })),
   [{ eye, look }] = views;
-let premises;
+let premises, ball;
 
 window.world = await createWorld({
   ...BARE_PAGE,
@@ -36,7 +39,7 @@ window.world = await createWorld({
   views,
   start: { x: eye[0], z: eye[2], look: [look[0], look[2]] },
   sky: { hour, dayMinutes: 0 },
-  people: peopleOf(name, plan, hour),
+  people: peopleOf(name, plan, hour, Number(asked.get('which') ?? 0)),
   workers: { script: new URL('./worker.js', import.meta.url) },
   trees: false,
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
@@ -49,6 +52,13 @@ window.world = await createWorld({
     }),
   build(world) {
     premises = standWorldPremises(world, { plans: [plan] });
+    // the ball of whoever plays, its middle in the mesh's own
+    const leather = new GeometryBuilder();
+    buildThing(leather, 'playBall');
+    ball = new Mesh(leather.build().translate(0, -0.12, 0), premises.kit.inside.cloth);
+    ball.castShadow = true;
+    ball.visible = false;
+    world.worldGroup.add(ball);
   },
   onFrame(seconds, { canvas, renderer, people }) {
     premises?.update(
@@ -56,6 +66,12 @@ window.world = await createWorld({
       people?.movers.flatMap(({ bodies }) => bodies),
     );
     if (!premises) return;
+    const game = people?.movers.find(mover => mover.ball)?.ball;
+    ball.visible = Boolean(game?.on);
+    if (game) {
+      ball.position.set(game.x, game.y, game.z);
+      ball.rotation.x += seconds * 5;
+    }
     const [{ told }] = premises.buildings;
     Object.assign(canvas.dataset, { ...told, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures });
   },

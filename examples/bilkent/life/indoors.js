@@ -3,6 +3,7 @@
  * @module
  */
 import { heldAt } from './hours.js';
+import { SOUTH_INDOORS } from './indoors-south.js';
 
 const LECTURES = [0, 1, 2, 3, 5, 6, 7, 8],
   SEMINARS = [1, 2, 6, 7],
@@ -13,6 +14,7 @@ const LECTURES = [0, 1, 2, 3, 5, 6, 7, 8],
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  ...SOUTH_INDOORS,
   sa: [
     { room: 'Z18', does: 'lecture', share: 0.75, hours: heldAt(LECTURES) },
     { room: 'Z19', does: 'lecture', share: 0.5, hours: heldAt(LECTURES.filter(n => n % 3)) },

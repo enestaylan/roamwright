@@ -36,9 +36,9 @@ const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
 export const AT_REST = new Set(Object.keys(REST_WAYS).filter(name => name !== 'fours'));
 
 /** What the hands of one who rests may be at, by name; `chat` besides, with whoever shares their talk. */
-export const PASTIMES = Object.freeze(['read', 'write', 'type', 'phone', 'eat', 'drink', 'dine', 'listen', 'chat']);
+export const PASTIMES = Object.freeze(['read', 'write', 'type', 'phone', 'eat', 'drink', 'dine', 'listen', 'doze', 'chat']);
 
-const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross',
+const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross' || name === 'stretch',
   wayFor = (at, rest, atTable) => {
     const ways = HANDS[at];
     if (!ways) return null;
@@ -206,7 +206,7 @@ function legsOf(body, rest, n, { perch = 0 }) {
 }
 
 /**
- * Rests a body: `sit`, `ground`, `cross`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
+ * Rests a body: `sit`, `ground`, `cross`, `stretch`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.
@@ -231,7 +231,7 @@ function restIn(body, name, n, now) {
     way = REST_WAYS[name][n],
     { root, chest, head, legs } = body,
     { y, z } = rootOf(body, way),
-    seated = name === 'sit' || name === 'ground' || name === 'cross';
+    seated = isSeat(name);
   root.position.set(0, y, z);
   root.rotation.set(way.lean, 0, 0);
   // (whoever sits turns a little at the waist, to where they look)
@@ -350,7 +350,7 @@ export function poseHands(body, rest, at, now) {
     { chest, head, left, right } = body,
     sway = 0.012 * breath,
     looksUp = within(t, own, GLANCES.every),
-    up = sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
+    up = at === 'doze' ? 0 : sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
   chest.rotation.x += way.lean * share;
   setArm(left, way.rows[0], share, sway);
   setArm(right, way.rows[1], share, sway);

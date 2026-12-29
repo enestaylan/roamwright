@@ -86,6 +86,8 @@ export const draftingTable = definePart(
       });
     return {
       board: { at: face, wide, deep, bone: own.bone },
+      // level, where the hands of one who sits at it are
+      top: standAt(own, [0, high - Math.sin(tilt) * deep * 0.22, deep * 0.22], wide, deep * 0.55),
       place: standAt(own, [0, 0, deep / 2 + 0.3], undefined, undefined, { turn: Math.PI }),
     };
   },
@@ -124,6 +126,7 @@ export const frameEasel = definePart(
     });
     const [, y, z] = on(0, up - 0.045, 0.085);
     return {
+      station: standAt(own, [0.05, 0, deep / 2 + 0.42], undefined, undefined, { turn: Math.PI }), // of one who paints
       ledge: { ...standAt(own, [0, y, z], wide * 1.2, 0.08), at: standAt(own, [0, y, z]).at.multiply(new Matrix4().makeRotationX(-lean)) },
     };
   },
