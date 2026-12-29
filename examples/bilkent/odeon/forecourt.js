@@ -22,7 +22,7 @@ function field({ floor }, [x0, z0, x1, z1], y, stuff) {
 }
 
 // Where a bin stands, `[x, z]`: a box of dark green sheet, open at the top, between two posts.
-const BINS = [[24.2, 8.6], [33.5, -61.5], [38.6, 27.4], [38.6, -35.4]]; // prettier-ignore
+const BINS = [[23.4, 9.2], [33.5, -61.5], [43.4, 28.4], [43.4, -36.2]]; // prettier-ignore
 function buildBin({ box, solids }, x, z) {
   const y = LEVELS.plaza,
     stuff = { surface: 'metal', colour: 0x24473a, wear: 0.45, seed: 9 },

@@ -134,11 +134,43 @@ export function odeonPeople(landAt) {
     {
       ...{ heightAt: heightOnCourt(landAt), day, count: 34, seed: 61, stays: courtStays() },
       ways: joinWays([
-        way([[HOUSE.glass.x + 1.2, 0], [23.5, 0], [38, 0], [46, 7.5], [60, 9]], 4), // prettier-ignore
-        way([[31, COURT.north + 1], [26, -40], [24.5, -12], [23.5, 0], [24.5, 12], [26, 34], [31, COURT.south - 1]], 4), // prettier-ignore
-        way([[31, COURT.north + 1], [38, -40], [38, 0], [38, 20], [31, COURT.south - 1]], 4), // prettier-ignore
+        // the pyramids of steps at both ends reach out to 33.8
+        way(
+          [
+            [HOUSE.glass.x + 1.2, 0],
+            [25, 0],
+            [40, 0],
+            [46, 7.5],
+            [60, 9],
+          ],
+          4,
+        ),
+        way(
+          [
+            [36.5, COURT.north + 1],
+            [36.5, -36],
+            [27.5, -24],
+            [26.5, -12],
+            [25, 0],
+            [26.5, 12],
+            [27.5, 24],
+            [36.5, 36],
+            [36.5, COURT.south - 1],
+          ],
+          4,
+        ),
+        way(
+          [
+            [36.5, -36],
+            [40, -26],
+            [40, 0],
+            [40, 20],
+            [36.5, 36],
+          ],
+          4,
+        ),
       ]),
-      doors: [{ x: doorX, z: doorZ, ...main }, end(31, COURT.north + 1), end(31, COURT.south - 1), end(60, 9)],
+      doors: [{ x: doorX, z: doorZ, ...main }, end(36.5, COURT.north + 1), end(36.5, COURT.south - 1), end(60, 9)],
     },
     {
       ...{
