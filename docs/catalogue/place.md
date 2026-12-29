@@ -106,6 +106,27 @@ herd.list.length + file.list.length; // the members of two crowds
 
 **Gives back:** The two crowds' members and where each is told to be, and the dogs' spots, `[x, z, count, reach]` (`beastsAbout`, motion/herds/crowd-beasts.js).
 
+## A city to the horizon, seen from the air: streets, cars, rivers, a park and thousands of houses
+
+`createCityHorizon` of `rendering/towns/city-horizon.js`. A city that goes on to the horizon round the quarter one walks in: its streets on their grid, with cars, crossings and trees that read from the air, its rivers and its park where they lie, and its houses in their thousands. All of it is one ground and a few meshes, for whoever looks from a roof or flies.
+
+```js
+import { createCityHorizon } from 'roamwright/rendering/towns/city-horizon.js';
+import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
+
+const grid = { x: 0, z: 0, turn: 0.5, block: [240, 60], streets: [28, 20] },
+  river = [[-1500, -6000], [-1500, 6000], [-2800, 6000], [-2800, -6000]],
+  horizon = createCityHorizon({
+    parent: worldGroup, glassUniforms: cityGlassUniforms(cityUniforms(), null), grid, own: [-268, 268, -300, 320], water: [river],
+    houses: planSkyline({ ...grid, seed: 3, inner: 900, reach: 3600, isFree: (x, z) => x > -1450 }),
+  });
+horizon.update(seconds, camera.position.y); // once a frame
+```
+
+**Gives back:** `ready` once all its houses stand; `update` moves its cars, and told the height of the eye, metres, leaves out by the street what is seen from the roofs alone. **Ends:** `dispose()`. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
 `plantCopse` of `geometry/plants/plant-clumps.js`. Knots of plants set out together, as they grow: a copse of trees in open grass with scrub round its eaves, and the groves about a lake or a spring in a dry land. They say only what stands where; what draws it is the caller's (`rendering/plants/plant-cover.js`).
@@ -1862,6 +1883,22 @@ lanes(12, -40); // null in a lane; else the bearing a house there faces, to the 
 
 **Gives back:** The turn of a door there, onto the first family's nearest; null in any of the lanes.
 
+## Long shadows of towers over a city seen from the air
+
+`createCitySunShade` of `rendering/towns/city-sun-shade.js`. The shadows of a whole town of houses, for whoever looks at it from a roof or from the air: every house as a bare body in one picture from the sun, drawn anew only when the sun has moved on. The world's own shadow stays as it is and is the sharper one near the visitor.
+
+```js
+import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { createCitySunShade } from 'roamwright/rendering/towns/city-sun-shade.js';
+
+const uniforms = cityUniforms(), // what the materials of that town share
+  houses = [{ footprint: [[0, 0], [20, 0], [20, -20], [0, -20]], x: 10, z: -10, height: 90, use: 'office', age: 90, seed: 4 }],
+  shade = createCitySunShade({ renderer, uniforms, houses });
+shade.update(sky.env.lightDir); // once a frame, before the picture
+```
+
+**Gives back:** `update` tells whether it drew. **Ends:** `dispose()`.
+
 ## Many bodies that writhe, struggle or turn in their sleep, each in its own time
 
 `stirringFigures` of `rendering/people/stirring-figures.js`. Many figures that stir where they are bound: the dead writhing in a gate, sleepers who turn, a host in chains. One body in two attitudes (posed-figure.js), and each of its copies goes from the one to the other and back in its own time. The graphics card mixes the two, so a hundred of them cost the script nothing in a frame.
@@ -2179,6 +2216,19 @@ const orb = crowdedOrb(scene, {
 
 **Gives back:** `dispose` leaves the materials given to their owner. **Ends:** `dispose()`.
 
+## Piers along a city's river
+
+`fingerPiers` of `geometry/towns/finger-piers.js`. The piers of a port that has grown into a city: one beside another out from a shore, some with a long shed, some bare, some laid out as gardens. Descriptions of houses for `buildPlainHouse` and `createCityHorizon`. Worker-safe.
+
+```js
+import { fingerPiers } from 'roamwright/geometry/towns/finger-piers.js';
+
+const piers = fingerPiers({ shore: [[-1560, 0], [-1350, -390], [-760, -1500]], seed: 3, long: [150, 280] });
+piers[0].footprint; // four corners, the first side along the shore
+```
+
+**Gives back:** The decks, and the sheds on them. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js).
+
 ## Rock faces on the steep walls of a land's mesas, with its roads and rivers left as they run
 
 `createLandCliffs` of `geometry/land/land-cliffs.js`. The cliffs of a land's benches, and of the mesas in its dry basin, as rock: which walls are too steep for the points of its sheet, and where each of them is given a face (`cliff-faces.js`). What people cut or built keeps its ground: no rim is worked where a road climbs the wall or a river falls over it, a wall's foot is left where a road runs along it, and so is every wall the land names.
@@ -2368,7 +2418,7 @@ planSkyline({ seed: 4, block: [70, 45], streets: [12, 10], reach: 500, inner: 15
 planSkyline({ reach: 0, towers: [{ x: -900, z: 200, height: 250, wide: 45, age: 8 }] });
 ```
 
-**Gives back:** The houses, the known towers first. **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
+**Gives back:** The houses, the known towers first. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 ## The coast of a land from a few points set down by hand
 
