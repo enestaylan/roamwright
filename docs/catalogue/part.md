@@ -7448,10 +7448,13 @@ wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { instrumentCase, sliderDesk } from 'roamwright/geometry/props/instrument-parts.js';
+import { instrumentCase, sliderDesk, rackUnit } from 'roamwright/geometry/props/instrument-parts.js';
 
 const into = new GeometryBuilder();
 instrumentCase(into, { shows: 'trace', knobs: [2, 4], sockets: 4 }); // an oscilloscope
+rackUnit(into, { high: 0.43, units: [{ kind: 'monitor', glass: 0x303638 }] }); // tube monitor
+rackUnit(into, { wide: 0.48, high: 0.12, units: [{ kind: 'deck', color: 0x8d8271 }] }); // tape transport
+rackUnit(into, { units: [{ kind: 'patch', cords: [[1, 12, 0.2, 0xc7aa89]] }] }); // telephone exchange
 sliderDesk(into, { wide: 1.4, strips: 24 });
 ```
 

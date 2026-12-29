@@ -102,6 +102,7 @@ export const SOUTH_INDOORS = {
     studio(1, 'studio1', 0.8, open(13.5, 18)),
     studio(1, 'north3', 0.6, open(8.5, 12.5)),
     { storey: 1, does: 'pass', many: 14 },
+    { room: 'north2', does: 'work', hours: open(10, 17), seats: ['swivelChair'], many: 2 },
     { room: 'north1', does: { listen: 1 }, works: 'make', seats: ['throwingWheel', 'stool'], share: 0.4, hours: open(8.5, 12.5) },
     { room: 'north1', does: 'make', seats: ['workBench'], share: 0.7, hours: open(8.5, 12.5) },
     { room: 'studio1', does: 'make', share: 0.7, hours: open(13.5, 18) },

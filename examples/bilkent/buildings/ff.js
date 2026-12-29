@@ -7,6 +7,7 @@
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
+import { MEDIA_LAB } from '../data/ff-media.js';
 import { terrace } from '../around/ff-terrace.js';
 import { GLAZED_STUDIOS, PAIRED_DESKS, STUDIO_PASSAGE } from '../dress.js';
 import {
@@ -299,7 +300,7 @@ export default {
         WALLS,
         {
           north1: { use: 'pottery' },
-          north2: { use: 'supplyRoom' },
+          north2: MEDIA_LAB,
           north3: NORTH_AUDITORIUM,
           north4: { use: 'modelShop' },
           film: WEST_AUDITORIUM,
@@ -316,7 +317,7 @@ export default {
           east3: { use: 'supplyRoom' },
           hall: { ...HALL, things: [...HUNG, PLANS, { thing: 'lockers', places: [[1.7, 11.5, Math.PI / 2]], across: 12, tiers: 2 }] },
         },
-        { signs: { north1: 'FFB-008', north3: 'FF-B05', film: 'FF-B06', studio1: 'FF-B11', south2: 'FF-B22' } },
+        { signs: { north1: 'FFB-008', north2: 'FFB-007', north3: 'FF-B05', film: 'FF-B06', studio1: 'FF-B11', south2: 'FF-B22' } },
       ),
     },
     {
@@ -642,7 +643,7 @@ export const place = {
 export const known = [
   'outline, the two roofs, the doors in the inner corner and the door on the east (map)',
   'the round loggia of tall thin columns with a ring of a balcony; five bent steps of dark andesite, a landing of setts, four more, then six or seven to the door; green rails; black doors of glass in a row 6 m wide',
-  'the hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; 26 teaching room numbers and their floors',
+  'the hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; 26 teaching room numbers and their floors, and the Media Archaeology Lab in FFB-007',
   'beige walls, upright pairs of windows, a dark eave under red tiles, blind panels and a tall strip of glass on the south',
 ];
 /** What no source shows and is made up here. */

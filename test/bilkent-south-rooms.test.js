@@ -246,10 +246,10 @@ const FF_CLASSES = ['FF-110', 'FF-111', 'FF-114', 'FF-115', 'FF-213', 'FF-217'];
 const FF_LABS = ['FF-207', 'FF-208', 'FF-211', 'FF-212', 'FF-216'];
 const FF_STUDIOS = ['FFB-008', 'FF-B11', 'FF-Z01', 'FF-Z05', 'FF-Z07', 'FF-101', 'FF-105', 'FF-106', 'FF-107', 'FF-205'];
 
-test('FF has all 26 room numbers on the right floors, including the unusual pottery number', () => {
+test('FF has all 26 teaching numbers and the media lab on the right floors', () => {
   const building = readBuilding(ff),
     directory = signsOf(building),
-    numbers = [...FF_HALLS, ...FF_CLASSES, ...FF_LABS, ...FF_STUDIOS, 'FF-201', 'FF-202'];
+    numbers = [...FF_HALLS, ...FF_CLASSES, ...FF_LABS, ...FF_STUDIOS, 'FFB-007', 'FF-201', 'FF-202'];
   assert.deepEqual([...directory.values()].sort(), numbers.sort());
   for (const [id, sign] of directory) {
     const { told, storey } = building.rooms[id];
@@ -490,4 +490,32 @@ test('south houses have figures for the upper floors, the teachers of each perio
       assert.deepEqual([9, 10, 11, 12, 13, 14, 15, 16, 17].map(present), [2, 2, 2, 2, 0, 2, 2, 2, 2]);
     }
   }
+});
+
+test('FFB-007 has two playback racks and working desks off the entrance line during lab hours', () => {
+  const building = readBuilding(ff),
+    [id] = [...signsOf(building)].find(([, sign]) => sign === 'FFB-007'),
+    room = building.rooms[id],
+    door = building.doors.find(d => d.a === id || d.b === id),
+    { fits, solids, seats } = fitRoom(building, room, floorOf(building, room), { isMarked: true }),
+    marks = fits.flatMap(f => f.marks),
+    racks = marks.filter(m => m.name === 'equipmentRack'),
+    rows = SOUTH_INDOORS.ff.filter(r => !r.storey && r.room === room.name),
+    people = readIndoors(building, rows, { seed: 7 }),
+    at = hour => people.reduce((n, p) => n + p.count * shareAt(p.day.out, hour), 0);
+  assert.equal(racks.length, 2);
+  for (const { told } of racks) {
+    assert.equal(told.units.length, told.bays.length);
+    assert.equal(told.units.at(-1).kind, 'monitor');
+    assert.ok(told.units.some(u => u.kind === 'deck'));
+  }
+  assert.equal(marks.filter(m => m.name === 'monitor').length, 2);
+  assert.equal(seats.filter(s => s.thing === 'swivelChair').length, 3);
+  // A door-width path turns gently to the right of the chairs and reaches the playback bench.
+  for (let z = door.z; z > -1.4; z -= 0.05) {
+    const centre = door.x + 0.38 * Math.min(1, Math.max(0, (4.7 - z) / 1.35));
+    for (const offset of [-0.5, -0.25, 0, 0.25, 0.5])
+      assert.ok(!solids.some(({ points }) => insidePolygon(points, centre + offset * door.wide, z)), `aisle at ${z}`);
+  }
+  assert.deepEqual([9, 12, 18].map(at), [0, 2, 0]);
 });
