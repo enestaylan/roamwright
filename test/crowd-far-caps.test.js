@@ -66,3 +66,25 @@ test('at every far level the hair stands off the whole crown, and no skull comes
         }
     }
 });
+
+test('a face is of the skin its wearer is given at every far level: no other hue, and hardly darker', () => {
+  const LEAST = 0.9, // of the skin given, over the whole of the face
+    HUE = 0.05; // how far apart its red, green and blue may be
+  for (const level of ['distant', 'remote', 'press', 'mass'])
+    for (const [name, head] of Object.entries({ man: HEAD_PRESETS.man, woman: HEAD_PRESETS.woman })) {
+      const { position, color, aPalette } = farCrowdArrays(level, { head }),
+        steps = color.length / (position.length / 3),
+        sum = [0, 0, 0];
+      let count = 0;
+      for (let i = 0; i < position.length / 3; i++) {
+        if (Math.round(aPalette[i]) !== SKIN || position[i * 3 + 1] < THROAT || position[i * 3 + 2] < 0.03) continue;
+        for (let k = 0; k < 3; k++) sum[k] += color[i * steps + k] / 255;
+        count++;
+      }
+      const seen = sum.map(v => v / count),
+        told = `${level}, ${name}: ${seen.map(v => v.toFixed(2))} of the skin given`;
+      assert.ok(count, `${level}: a face`);
+      assert.ok(Math.min(...seen) > LEAST, told);
+      assert.ok(Math.max(...seen) - Math.min(...seen) < HUE, told);
+    }
+});

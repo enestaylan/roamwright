@@ -13,7 +13,10 @@ import { awning } from './stall-parts.js';
 const canvas = { part: awning, ...FITTED, rise: null, over: 0.06, stripes: 9, through: true },
   embers = { title: 'Embers', recipe: { heap: { part: coals, wide: 0.44, heap: 0.09, count: 18 } } };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What a cook in the open has. */
+/**
+ * What a cook in the open has.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const COOKSHOP = {
   marketShade: {
     title: 'Canvas over a market place',

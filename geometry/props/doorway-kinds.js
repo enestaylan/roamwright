@@ -10,7 +10,10 @@ import { doorDrum, revolvingWings } from './revolving-parts.js';
 
 const wings = { part: revolvingWings, on: 'drum.axle' };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of the doors that stand by themselves in a front, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const DOORWAYS = {
   revolvingDoor: {
     takesRoom: ({ radius = 1.1, high = 2.2 }) => ({ wide: radius * 2 + 0.16, deep: radius * 2 + 0.16, high }),

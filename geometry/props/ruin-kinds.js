@@ -13,7 +13,10 @@ import { holeThrough } from './wall-hole.js';
 // Broken charred stuff, a pale stone among it.
 const CINDERS = { least: 0.14, most: 0.7, tall: 0.24, made: 'broken', stone: [0x453d38, 0x3a332f, 0x817870], mottled: 0.28, sunk: 0.2 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} What is left of buildings, by name. */
+/**
+ * What is left of buildings, by name.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const RUINS = {
   holeThrough: { title: 'Hole broken through a wall', recipe: { hole: { part: holeThrough } } },
   brokenWall: { title: 'Broken wall', recipe: { wall: { part: brokenWall } } },

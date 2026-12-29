@@ -17,7 +17,10 @@ import { RESTROOM } from './restroom-kinds.js';
 import { SERVING } from './serving-kinds.js';
 import { WORKROOM } from './workroom-kinds.js';
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of houses where many people come, all lists of them in one, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ */
 export const PREMISES = {
   ...SERVING,
   ...KITCHEN,
