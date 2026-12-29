@@ -169,3 +169,35 @@ test('an exception taking a worker tile reaches the loading page', async () => {
     /bad tile/,
   );
 });
+
+test('grass tufts clear both flush and raised stonework, even across the edge of a cell', async () => {
+  const cover = createNaturalCover({ country: 'lawn' });
+  for (const rise of [0, 0.17]) {
+    const land = await createLaidLand({
+      parent: new THREE.Group(),
+      breathe: async () => {},
+      cover,
+      size: 64,
+      base: { surface: 'grass', colour: 0x446633 },
+      areas: [
+        {
+          points: [
+            [-6, -4],
+            [-6, 4],
+            [7.8, 4],
+            [7.8, -4],
+          ],
+          surface: 'asphalt',
+          colour: 0x555555,
+          edge: { width: 0.18, rise },
+        },
+      ],
+    });
+    assert.equal(land.surfaceAt(8.1, 1), 'grass');
+    assert.equal(land.growsAt(8.1, 1), false);
+    assert.equal(land.growsAt(8.7, 1), true);
+    assert.equal(land.growsAt(8.06, 4.2), false);
+    assert.equal(land.growsAt(8.6, 4.8), true);
+    land.dispose();
+  }
+});

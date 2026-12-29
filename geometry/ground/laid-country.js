@@ -116,8 +116,9 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
- *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `growsAt(x, z, spread)` checks grass clearance as in `layGround`;
+ *   `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
  *   them are all but those `round.later` puts off.
  */
@@ -157,7 +158,9 @@ export function layCountry({
       skirt: round ? (round.hem ?? 2) : 0,
     }),
     from = name =>
-      coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],
+      coarse
+        ? (x, z, spread) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z, spread)
+        : ground[name],
     away = ({ x0, z0, x1, z1 }) => Math.hypot(x0 + x1, z0 + z1),
     tilesOf = (laid, isOne = () => true) =>
       (laid
@@ -179,6 +182,7 @@ export function layCountry({
       heightAt: from('heightAt'),
       bareAt: from('bareAt'),
       surfaceAt: from('surfaceAt'),
+      growsAt: from('growsAt'),
       areaAt: from('areaAt'),
       worked,
       solids: ground.solids,
