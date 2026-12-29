@@ -179,10 +179,23 @@ export default {
   front: {
     wall: { surface: 'render', colour: CREAM, wear: 0.25 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: BLACK },
-    base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
+    bands: { low: -0.03, high: 0, out: 0.012, surface: 'render', colour: 0xaaa285, storeys: [1, 2, 3] },
     crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
   },
   roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
+  fronts: [
+    // The glass in the west recess looks into the gallery. The entrance is round the corner on the court.
+    { near: [2.2, 9], windows: null },
+    {
+      near: [2.2, 9],
+      storeys: [1],
+      margin: 0.28,
+      windows: { band: true, every: 1.2, sill: 0.94, head: 2.75, panes: [1, 1], frame: BLACK },
+    },
+    { near: [2.5, 20.5], windows: null },
+    { near: [4.7, 15], storeys: [0], glazed: { across: 4, up: 2, frame: BLACK } },
+    { near: [3.45, 12.7], storeys: [0], glazed: { across: 2, up: 2, frame: BLACK } },
+  ],
   storeys: [
     {
       ...STOREY,
@@ -314,12 +327,24 @@ export default {
   ],
 };
 
-/** What stands outside it: a roof on three white columns before the high glass door, steps down into the sunk yards of the south, steps up to the doors of the upper storey. */
 const STEPS = { surface: 'concrete', colour: 0xb7b2a6 };
-/** What stands outside it. */
+const WEST_RECESS = [
+  [2.2, 12.7],
+  [4.7, 12.7],
+  [4.7, 16.9],
+  [2.2, 16.9],
+];
+
+/** The north entrance on three white columns, the covered west recess and the steps to the sunken yards and upper doors. */
 export const around = {
   services: { pipes: 14, boxes: 0.04, seed: 14 },
   aprons: [
+    {
+      outline: WEST_RECESS,
+      y: 0,
+      surface: 'flags',
+      colour: 0xcac7be,
+    },
     {
       outline: [
         [7.4, 1.8],
@@ -370,7 +395,17 @@ export const around = {
     },
   ],
   flights: [
-    { from: [11.9, 1.1], to: [11.9, 1.8], y0: -0.3, y1: 0, width: 9, steps: 2, surface: 'stone', colour: 0xcbbfa6 },
+    {
+      from: [11.9, 1.1],
+      to: [11.9, 1.8],
+      y0: -0.3,
+      y1: 0,
+      width: 9,
+      steps: 2,
+      surface: 'stone',
+      colour: 0xcbbfa6,
+      rail: { colour: BLACK },
+    },
     { from: [35.2, 31], to: [35.2, 33.4], y0: 1.1, y1: 0, width: 5.8, steps: 7, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
     { from: [25.8, 48], to: [25.8, 45.8], y0: 1.1, y1: 0, width: 2.6, steps: 7, ...STEPS, rail: { at: [0, 1], colour: BLACK } },
     { from: [33.6, 29.65], to: [27.6, 29.65], y0: 0.9, y1: 3.7, width: 2, steps: 17, ...STEPS, rail: { at: [0], colour: BLACK } },
@@ -411,6 +446,23 @@ export const around = {
     },
   ],
   porches: [
+    {
+      outline: WEST_RECESS,
+      under: 3.33,
+      thick: 0.37,
+      surface: 'render',
+      colour: CREAM,
+      piers: {
+        places: [
+          [2.55, 13.12],
+          [2.55, 16.48],
+        ],
+        size: [0.23, 0.23],
+        round: true,
+        surface: 'paint',
+        colour: 0xe9e7e1,
+      },
+    },
     {
       outline: [
         [7.2, 1.9],
@@ -472,7 +524,7 @@ export const known = [
 export const guessed = [
   'the walls within and what most rooms are',
   'the yards before the sunk doors, the steps up to the upper doors',
-  'the windows on the yards',
+  'the windows on the yards and the extent of the glazing under the west overhang',
 ];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
 export const life = [

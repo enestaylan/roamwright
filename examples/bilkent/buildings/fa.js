@@ -16,6 +16,11 @@ const CREAM = 0xe5e6e8,
   DARK = 0x2a2a2c,
   GREEN = 0x3f6b4a;
 
+// On the car park side a single frame holds three lights. Only the narrow slot runs through the floor lines.
+const CASEMENT = { group: 1, width: 2.05, every: 4.4, sill: 1.02, head: 2.72, panes: [3, 2], stain: 0.12 };
+const EXIT = { wide: 1, leaves: 1, barred: true, look: { color: DARK, closer: true } };
+const SLOT = { group: 1, width: 1.16, sill: 0.45, head: 3.1, panes: [2, 2], under: SPANDREL, over: SPANDREL };
+
 const SLABS = { surface: 'stone', colour: 0x999899, wear: 0.15 },
   LINO = { surface: 'paint', colour: 0x86796a, wear: 0.4 };
 
@@ -26,6 +31,7 @@ const STAIRS = [
 
 // All four storeys share the walls. The directory is different on every floor.
 const door = (to, more = {}) => [{ to, along: 0.25, wide: 1.1, ...more }];
+const TO_SPINE = door('spine', { wide: 1.8, leaves: 2 });
 const WALLS = {
   cut: 'x',
   at: [66, 69],
@@ -64,7 +70,7 @@ const WALLS = {
         {
           cut: 'z',
           at: [20.2],
-          parts: [1, 2].map(i => ({ name: `middle${i}`, doors: door('spine', { wide: 1.8, leaves: 2 }) })),
+          parts: [1, 2].map(i => ({ name: `middle${i}`, doors: TO_SPINE })),
         },
         { cut: 'x', at: [77, 85], parts: [4, 5, 6].map(i => ({ name: `inner${i}`, doors: door('corridorSouth') })) },
         { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
@@ -174,13 +180,35 @@ export default {
   front: {
     wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: DARK },
-    base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
-    crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
+    bands: { low: -0.025, high: 0, out: 0.012, surface: 'render', colour: 0xb7b4ac, storeys: [1, 2, 3] },
+    crown: { kind: 'parapet', high: 0.68, out: 0.07 },
   },
-  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
+  roof: { kind: 'flat', surface: 'felt', colour: 0x948f85 },
   fronts: [
-    { near: [58.5, 6.5], windows: null }, // against FB
-    { near: [56.9, 12.5], windows: null },
+    ...[
+      [58.5, 6.5],
+      [56.9, 12.5], // against FB
+      [95.9, 0],
+      [98.7, 6.2],
+      [98, 34.6],
+      [95.2, 41], // the blind ends seen from 8. Cadde
+      [59.8, 45.5], // the west wing projects into the car park
+    ].map(near => ({ near, windows: null })),
+    ...[
+      [63.2, 43.6],
+      [67.4, 41.7],
+      [83, 43.5],
+      [88.8, 45.7],
+      [83.6, 14.7],
+      [83.6, 25.7],
+    ].map(near => ({
+      near,
+      margin: 0.7,
+      windows: CASEMENT,
+    })),
+    { near: [77.3, 45.7], windows: SLOT },
+    { near: [90, 9.7], windows: { ...SLOT, every: 6.1, width: 0.85, panes: [1, 2] } },
+    { near: [89, 30.5], windows: CASEMENT },
     {
       near: [55.2, 24.4],
       windows: { every: 4.65, width: 0.67, gap: 0.43, sill: 0.48, head: 3.07, under: SPANDREL, over: SPANDREL },
@@ -200,8 +228,8 @@ export default {
           north2: { use: 'pottery' },
           eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
-          middle1: painting,
-          middle2: painting,
+          middle1: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }] },
+          middle2: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 28.3], name: 'south escape' }] },
           south1: seminar,
           south2: { use: 'computerRoom' },
           south3: { use: 'computerRoom' },
@@ -452,11 +480,12 @@ export const known = [
   'nine room numbers and the uses of seven (2020 room directory)',
   'five broad pale steps with a green rail in the middle, a landing, a row of dark-framed glass doors 7 m wide under a flat canopy of grey metal; paired window strips, a yard of white slabs with brown bands, two benches under a dark red tree',
   'two doors on the east for need only (map)',
+  'blank east ends with floor joints and a narrow coping, three lights to a frame on the car park side',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
   'the walls, locations and fittings within, including the uses of FA-118 and FA-122',
-  'the windows of the other sides',
+  'the windows of the north wall, exact positions in the recesses and the roof behind the parapet',
   'the species of the tree and the sizes of the benches',
 ];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */

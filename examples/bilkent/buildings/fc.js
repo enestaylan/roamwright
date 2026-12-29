@@ -305,7 +305,17 @@ export const around = {
       colour: 0xc9c2b4,
       rail: { at: [1], colour: DARK },
     },
-    { from: [12.2, -12.95], to: [13.6, -12.95], y0: -0.5, y1: 0, width: 3.5, steps: 4, surface: 'stone', colour: 0xc9c2b4 },
+    {
+      from: [12.2, -12.95],
+      to: [13.6, -12.95],
+      y0: -0.5,
+      y1: 0,
+      width: 3.5,
+      steps: 4,
+      surface: 'stone',
+      colour: 0xc9c2b4,
+      rail: { at: [1], colour: DARK },
+    },
   ],
   ramps: [{ from: [21.2, -5.2], to: [21.2, -11.2], y0: COURT, y1: 0, width: 1.6, rail: { colour: DARK }, surface: 'concrete' }],
   things: [
