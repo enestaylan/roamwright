@@ -1493,7 +1493,7 @@ console.log(grids.hasKept('heights')); // false on a first visit: work them out,
 import { birdIn, flyerIn } from 'roamwright/rendering/world/world-flyer.js';
 
 const world = { sound: null, bird: null, visitor: null };
-birdIn(world, about => about, { name: 'valley' })({ fastest: 70 }).name; // 'valley': what `createVisitorBird` would be given
+birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 }).parent; // 'group': what `createVisitorBird` would be given
 flyerIn(world); // null: nobody flies
 ```
 
