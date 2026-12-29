@@ -24,6 +24,19 @@ import { joinersBench, standAt, within } from './craft.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { sidesFor, turned, turnedAt } from './turned.js';
 
+// The colours of what is small on them and nobody tells.
+const OWN = Object.freeze({
+  label: 0xf0ede2,
+  pencilTip: 0xc9a274,
+  bristle: 0x3a2a1e,
+  hogHair: 0xb98d5c,
+  sable: 0x8a3b2a,
+  tube: 0xc9ccd0,
+  cap: 0x26272a,
+  lining: 0xe9e6dc,
+  bulb: 0xe8e6de,
+});
+
 const TAU = Math.PI * 2,
   // a thing that lies: its upright laid along x, turned `yaw` on the table
   lying = (x, y, z, yaw) => new Matrix4().makeRotationY(yaw).setPosition(x, y, z).multiply(new Matrix4().makeRotationZ(-Math.PI / 2)); // prettier-ignore
@@ -133,7 +146,7 @@ export const planChest = definePart(
             [side * wide * 0.27 + 0.05, y + tall * 0.52, front + out + 0.018],
           );
         }
-        builder.box(0, y + tall * 0.25, front + out + 0.001, 0.09, tall * 0.4, 0.002, C(0xf0ede2)); // the card that says what is in it
+        builder.box(0, y + tall * 0.25, front + out + 0.001, 0.09, tall * 0.4, 0.002, C(OWN.label)); // the card that says what is in it
       }
     });
     return { top: standAt(own, [0, high, 0], wide, deep) };
@@ -213,10 +226,10 @@ export const pencilPot = definePart(
         frame.setPosition(Math.sin(angle) * radius * 0.1, 0.012, Math.cos(angle) * radius * 0.1);
         const shaft = C(shafts[Math.floor(random() * shafts.length)]);
         turnedAt(builder, frame, [[thick, 0], [thick, long]], { sides: 6 }, shaft); // prettier-ignore
-        if (holds === 'pencils') turnedAt(builder, frame, [[thick, long], [0.0008, long + 0.014, 1.5]], { sides: 6 }, C(0xc9a274));
+        if (holds === 'pencils') turnedAt(builder, frame, [[thick, long], [0.0008, long + 0.014, 1.5]], { sides: 6 }, C(OWN.pencilTip));
         else if (holds === 'brushes') {
           turnedAt(builder, frame, [[thick * 1.3, long], [thick * 1.6, long + 0.022]], { sides: 6 }, C(STEEL)); // prettier-ignore
-          turnedAt(builder, frame, [[thick * 1.6, long + 0.022], [thick * 2.3, long + 0.036], [0.0006, long + 0.062]], { sides: 6 }, C([0x3a2a1e, 0xb98d5c, 0x8a3b2a][i % 3])); // prettier-ignore
+          turnedAt(builder, frame, [[thick * 1.6, long + 0.022], [thick * 2.3, long + 0.036], [0.0006, long + 0.062]], { sides: 6 }, C([OWN.bristle, OWN.hogHair, OWN.sable][i % 3])); // prettier-ignore
         } else turnedAt(builder, frame, [[0.001, long], [0.012, long + 0.02], [0.011, long + 0.036], [0.001, long + 0.045]], { sides: 8, flat: 0.25 }, C(STEEL)); // prettier-ignore
       }
     });
@@ -263,9 +276,9 @@ export const paintKit = definePart(
           pressed = 0.25 + 0.6 * random(),
           at = lying((random() - 0.3) * wide * 1.1, 0.006 * (0.6 + pressed), deep * 0.56 + 0.05 * random() + (i % 2) * 0.03, random() * 6),
           label = C(paints[Math.floor(random() * paints.length)]);
-        turnedAt(builder, at, [[0.002, 0], [0.011, long * 0.12], [0.012, long]], { sides: 8, flat: pressed }, C(0xc9ccd0)); // prettier-ignore
+        turnedAt(builder, at, [[0.002, 0], [0.011, long * 0.12], [0.012, long]], { sides: 8, flat: pressed }, C(OWN.tube)); // prettier-ignore
         turnedAt(builder, at, [[0.0125, long * 0.5], [0.0128, long * 0.88]], { sides: 8, flat: pressed }, label); // prettier-ignore
-        turnedAt(builder, at, [[0.006, long], [0.006, long + 0.012], [0, long + 0.012]], { sides: 8 }, C(0x26272a)); // prettier-ignore
+        turnedAt(builder, at, [[0.006, long], [0.006, long + 0.012], [0, long + 0.012]], { sides: 8 }, C(OWN.cap)); // prettier-ignore
       }
     });
     within(into, 'cloth', own, builder =>
@@ -333,9 +346,9 @@ export const armLamp = definePart(
         tube([[elbow[0], elbow[1], z], [head[0] - 0.02, head[1] + 0.03, z]], { thick: 0.007 }); // prettier-ignore
       }
       turned(builder, [[0.075, -0.055], [0.066, -0.03], [0.034, 0.03], [0.026, 0.06], [0, 0.064]], { sides: sidesFor(0.075, detail), at: head }, C(shade)); // prettier-ignore
-      turned(builder, [[0, 0.02, 0.6], [0.032, 0.02, 0.6], [0.073, -0.054, 0.7]], { sides: sidesFor(0.075, detail), at: head }, C(0xe9e6dc)); // prettier-ignore
+      turned(builder, [[0, 0.02, 0.6], [0.032, 0.02, 0.6], [0.073, -0.054, 0.7]], { sides: sidesFor(0.075, detail), at: head }, C(OWN.lining)); // prettier-ignore
     });
-    within(into, lit ? 'glow' : 'clay', own, builder => turned(builder, [[0, -0.042], [0.022, -0.026], [0.02, 0], [0, 0.02]], { sides: 10, at: head }, C(lit ? glow : 0xe8e6de))); // prettier-ignore
+    within(into, lit ? 'glow' : 'clay', own, builder => turned(builder, [[0, -0.042], [0.022, -0.026], [0.02, 0], [0, 0.02]], { sides: 10, at: head }, C(lit ? glow : OWN.bulb))); // prettier-ignore
     return { lamp: standAt(own, [head[0], head[1] - 0.055, head[2]]) };
   },
 );

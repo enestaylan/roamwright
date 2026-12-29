@@ -3,9 +3,13 @@
  * whoever has it. Figures for a crowd as `createPlacePeople` gives them, and where the ball is.
  *
  * ```js
+ * import { Object3D } from 'three';
+ * import { createCourtGame } from 'roamwright/motion/towns/court-game.js';
+ *
+ * const ball = new Object3D(); // a mesh of 0.24 m
  * const game = createCourtGame({ court: { x: 0, z: 0, yaw: 0, long: 28, wide: 15 }, many: 5 });
  * game.update(1 / 60, 18); // each frame, at six in the evening
- * ball.position.copy(game.ball); // the middle of a ball of 0.24 m, that somebody draws
+ * ball.position.copy(game.ball); // where its middle is; `createGameBall` draws one
  * ```
  *
  * @level place

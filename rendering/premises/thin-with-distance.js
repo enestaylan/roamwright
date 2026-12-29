@@ -3,9 +3,11 @@
  * geometry so that every first part of them is spread over the whole, as `plantWall` lays its leaves.
  *
  * ```js
+ * import { BoxGeometry, Mesh } from 'three';
  * import { shareAt, thinWithDistance } from 'roamwright/rendering/premises/thin-with-distance.js';
  *
- * thinWithDistance(new THREE.Mesh(leaves, material)); // all of it up to 6 m, a third of it from 30 m
+ * const leaves = new BoxGeometry(4, 3, 0.2, 40, 30); // in its place what `plantWall` lays
+ * thinWithDistance(new Mesh(leaves)); // all of it up to 6 m, a third of it from 30 m
  * ```
  *
  * @level part

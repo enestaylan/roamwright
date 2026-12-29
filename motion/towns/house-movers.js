@@ -4,11 +4,15 @@
  * ```js
  * import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
  *
+ * const plan = {
+ *   ...{ name: 'Gym', at: [0, 0], outline: [[0, 0], [0, 20], [40, 20], [40, 0]] },
+ *   storeys: [{ height: 7, rooms: { name: 'hall', use: 'gym', doors: [{ at: [0, 6], wide: 1.8 }] } }],
+ * };
  * const rows = [
- *   { storey: 0, room: 'reading', does: 'read', many: 6 },
- *   { game: { court: { x: 13, z: 20, yaw: 0 }, many: 5, hours: [[18, 0], [18.1, 1], [21, 1], [21.1, 0]] } }, // the court in the plan's metres
+ *   { room: 'hall', does: 'run', many: 4 },
+ *   { game: { court: { x: 20, z: 10 }, many: 5, hours: [[18, 0], [18.1, 1], [21, 1], [21.1, 0]] } }, // the court in the plan's metres
  * ];
- * people.add(...houseMovers({ plan, rows, hour: 18.5 }));
+ * const people = { movers: () => houseMovers({ plan, rows, hour: 18.5 }) }; // `people` of createWorld
  * ```
  *
  * @level place

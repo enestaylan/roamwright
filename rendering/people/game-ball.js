@@ -2,10 +2,13 @@
  * The ball of a game (`createCourtGame`), drawn: it is where the players have it, turns as it flies, and is put away while nobody plays.
  *
  * ```js
+ * import { MeshStandardMaterial } from 'three';
+ * import { createCourtGame } from 'roamwright/motion/towns/court-game.js';
  * import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
  *
- * const ball = createGameBall(worldGroup, premises.kit.inside.cloth);
- * onFrame(seconds => ball.follow(people.movers, seconds));
+ * const game = createCourtGame({ court: { x: 0, z: 0 } }), // one of the `movers` of a world's people
+ *   ball = createGameBall(scene, new MeshStandardMaterial({ vertexColors: true })); // in a house its kit's `inside.cloth`
+ * onFrame(seconds => ball.follow([game], seconds));
  * ```
  *
  * @level place

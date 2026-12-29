@@ -666,7 +666,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## A bust or a cast hand as true as a living one
 
@@ -1177,6 +1177,19 @@ import { coachBody, coachRoof } from 'roamwright/geometry/vehicles/coach-body.js
 const yard = new GeometryBuilder();
 const { top } = coachBody(yard, { long: 2.2, wide: 1.4, high: 1.4, bays: 2, tuck: 0.12 });
 coachRoof(yard, { at: top.at, fits: top, rise: 0.2, round: true });
+```
+
+## A coat on a peg, a jacket over the back of a chair
+
+`hungCoat` of `geometry/props/coat-parts.js`. Coats and jackets nobody has on: one that hangs from a peg by its collar, its sleeves down its sides, and one thrown over the back of a chair.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { coatOver, hungCoat } from 'roamwright/geometry/props/coat-parts.js';
+
+hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg at the joint
+hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
+coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
 ## A coffin or a tomb of stone, open or shut
@@ -2252,6 +2265,21 @@ raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: t
 
 **Gives back:** The stretches between the aisles and the ways themselves, `from` and `to` as shares of half the breadth; `place` the point at a depth and a share.
 
+## A floor with walls that carries whoever stands on it up and down
+
+`liftedField` of `motion/solids/lifted-field.js`. A field of solids that goes up and down as one: the cabin of a lift, the platform of a stage. What stands on it is borne at its height now.
+
+```js
+import { liftedField } from 'roamwright/motion/solids/lifted-field.js';
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+
+const floor = createPrismField([{ points: [[0, 0], [0, 2], [2, 2], [2, 0]], y0: -0.1, y1: 0, floor: true }]),
+  cabin = liftedField(floor, { up: () => 3.2, low: 0, high: 7.2 });
+console.log(cabin.ground(1, 1, 5)); // 3.2
+```
+
+**Gives back:** For `spaces.addOverhead` and `spaces.solids.add`.
+
 ## A folding stool or chair, or cloth slung between two rails
 
 `crossedLegs` of `geometry/props/folding-parts.js`. What folding seats are joined from: two pairs of legs that cross on a pin, and the cloth slung between their rails. A stool takes the legs and a seat, a chair has them run on into a back.
@@ -2856,9 +2884,11 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 `thinWithDistance` of `rendering/premises/thin-with-distance.js`. Draws less of a thing made of many alike pieces the farther one stands from it: a wall of plants with half its leaves from across a hall. Its pieces must lie in the geometry so that every first part of them is spread over the whole, as `plantWall` lays its leaves.
 
 ```js
+import { BoxGeometry, Mesh } from 'three';
 import { shareAt, thinWithDistance } from 'roamwright/rendering/premises/thin-with-distance.js';
 
-thinWithDistance(new THREE.Mesh(leaves, material)); // all of it up to 6 m, a third of it from 30 m
+const leaves = new BoxGeometry(4, 3, 0.2, 40, 30); // in its place what `plantWall` lays
+thinWithDistance(new Mesh(leaves)); // all of it up to 6 m, a third of it from 30 m
 ```
 
 **Gives back:** The same. A mirror or a second eye draws it by its own distance; its shadow is that of the least share.
@@ -3351,6 +3381,23 @@ import { plankTop } from 'roamwright/geometry/props/plank-top.js';
 plankTop(new GeometryBuilder(), { wide: 1.2, deep: 0.8, thick: 0.03, planks: 5, ends: true }); // the lid of a crate
 ```
 
+## A lift called by whoever comes to it, on a phone as with keys, and told its storey by a look at the button
+
+`createLiftCallers` of `motion/rooms/lift-callers.js`. Who calls a lift, and where to, with no key to press: whoever comes to its doors or waits before them calls it, and one within chooses a storey by looking at its button. Pure: no meshes, no world.
+
+```js
+import { createLiftCallers } from 'roamwright/motion/rooms/lift-callers.js';
+import { createLiftRun } from 'roamwright/motion/rooms/lift-run.js';
+
+const stops = [0, 3.6],
+  run = createLiftRun({ stops }),
+  callers = createLiftCallers({ run, stops, wide: 1.4, deep: 1.4, front: 0.95, door: 0.9 });
+callers.step(1 / 60, [{ off: 0, out: 2, up: 3.6, comes: 1.2 }]); // somebody walks towards its door on the upper floor
+console.log(run.calls.has(1)); // true
+```
+
+**Gives back:** `step` takes each of the people about as `off` and `out`, metres across from the cabin's middle and out from it through its door, `up`, the height of their feet, and `comes`, metres a second towards it; and the `gaze` of one within as a ray in the same frame, from the cabin's floor. `gazed` is the button looked at now, `share` how much of the time it takes has gone.
+
 ## A lift door, an elevator, its call button, the number of the floor over it
 
 `liftFront` of `geometry/props/lift-parts.js`. What of a lift is seen from the floor: its opening with the leaves that slide, the plate with its buttons, the lamp that tells where it is. All have the wall behind them at z = 0 and the floor at y = 0. The leaves stand as far open as they are told; behind them is the car.
@@ -3363,6 +3410,21 @@ const into = new GeometryBuilder(),
   { plate, head } = liftFront(into, { wide: 1.1, open: 0.4 });
 liftButtons(into, { at: plate.at, ways: 2, lit: [0] });
 ```
+
+## A lift that comes when it is called and carries whoever stands in it
+
+`createLiftRun` of `motion/rooms/lift-run.js`. How a lift runs: it comes where it is called, draws its doors apart, waits, shuts them behind whoever went in and carries them on, to the storey they choose, or from one to the next if they choose none. Pure: no meshes, no world.
+
+```js
+import { createLiftRun } from 'roamwright/motion/rooms/lift-run.js';
+
+const lift = createLiftRun({ stops: [0, 3.6, 7.2] }); // metres
+lift.call(2);
+for (let i = 0; i < 1200; i++) lift.step(1 / 60);
+console.log(lift.y); // 7.2
+```
+
+**Gives back:** `y` is the height of its floor now, `open` the share its doors stand apart, 0 to 1, and `at` the stop it stands at or left last; `goal` is the one it goes to. `call` has it come to a stop, or go to it for one who `isAboard`. `step` is told whether somebody is `aboard` and whether somebody stands in the doors, and says whether anything moved.
 
 ## A light in the sky over the horizon, to one side of the world
 
@@ -3839,6 +3901,7 @@ const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors 
 import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
 
 noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
+noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
 noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
 ```
 
@@ -3852,6 +3915,17 @@ import { marchPack } from 'roamwright/geometry/props/pack-parts.js';
 
 const leather = new GeometryBuilder();
 const { top } = marchPack(leather, { wide: 0.4, high: 0.42, pouches: 'right' });
+```
+
+## A padded wall, an acoustic panel, an upholstered headboard or door
+
+`paddedPanel` of `geometry/props/padded-panel.js`. A panel stuffed and covered with cloth, its edges and corners round: on the walls of a hall so that no word echoes, at the head of a bed, on a door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { paddedPanel } from 'roamwright/geometry/props/padded-panel.js';
+
+paddedPanel(new GeometryBuilder(), { wide: 1.2, high: 0.6, thick: 0.05, cloth: 0x6b4238 }); // the wall behind it
 ```
 
 ## A painted picture of food on a board, a sign or a menu
@@ -4245,6 +4319,7 @@ import { archingLeaves, hangingStems } from 'roamwright/geometry/props/house-pla
 const green = new GeometryBuilder();
 archingLeaves(green, { high: 1.6, leaves: 26 }); // a tall one with broad leaves on stalks
 archingLeaves(green, { high: 0.5, leaves: 30, stalk: 0, broad: 0.08 }); // blades from the ground, as a spider plant has
+archingLeaves(green, { high: 1.4, leaves: 26, stalk: 0.14, broad: 0.23, trunk: 0.8 }); // one over another up a stem, as a rubber plant's
 hangingStems(green, { wide: 2, long: 1.4 }); // ivy over a rail
 ```
 
@@ -6297,6 +6372,19 @@ boardwalk(into, { round: [22, 17], pieces: 36, tall: [5, 17, 27] }); // round a 
 boardwalk(into, { points: [[0, 30], [8, 34], [20, 34]], wide: 2 });
 ```
 
+## A wall corner without a sharp edge, a worn edge of plaster
+
+`layBead` of `geometry/premises/soft-corners.js`. Where two walls meet and stand out into a room their edge is rounded, as plaster is by hand and by the years: a narrow bead shaded as one curve, and the same round the edge of a window's opening. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layBead } from 'roamwright/geometry/premises/soft-corners.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.paint, [0.8, 0.8, 0.76], 0.2, 0);
+layBead(faces, { at: [4, 2], looks: [[0, 1], [1, 0]], up: [0, 3] }); // of two walls that look along z and along x
+```
+
 ## A wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers
 
 `courseWall` of `geometry/towns/masonry-parts.js`. Dressed masonry as parts: a wall laid in courses, whole or ruined and with an opening, a wall with an arched way through it, a stepped buttress, a round tower, a long flight of steps, a floor of flags, a parapet with its merlons, spikes along a wall's head. They stand among a house's own parts in one recipe, each on its joint, its front to +z, and are built into a house's site (`houseKit.site`). Where a wall is seen only from afar, `yardWall` (stonework-parts.js) is one block and far lighter. Worker-safe.
@@ -6555,7 +6643,7 @@ import { clothRolls, tailorsForm, floorLoom, sewingMachine, yarnCones } from 'ro
 
 floorLoom(into, { wide: 1.5, warp: 0xe5dcc8, wefts: [0x8a3b2a, 0x2f4f6a] });
 tailorsForm(into, { draped: 0xf0ece0 }); // a first fitting in plain cotton
-sewingMachine(into, { at: top.at });
+sewingMachine(into, { body: 0x2f3034 });
 ```
 
 ## A well whose bucket goes up and down
@@ -7460,11 +7548,13 @@ chainHeap(new GeometryBuilder(), { wide: 0.7, deep: 0.6, high: 0.2, strands: 6, 
 
 ```js
 import * as THREE from 'three';
-import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+import { footShadeMaterial, footShades, wornWays } from 'roamwright/rendering/shadows/foot-shades.js';
 
 const room = new THREE.Group();
 const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
 if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
+const worn = wornWays([{ points: [[0, 3], [0.5, 3], [1, 3], [1.5, 3]], share: 1, width: 1.2 }], { floor: 0 }); // a path many feet have dulled (`walkedLines`)
+if (worn) room.add(new THREE.Mesh(worn, footShadeMaterial()));
 ```
 
 **Gives back:** With four numbers to a colour, the last its strength; null where nothing casts any.
@@ -8566,7 +8656,7 @@ plates(into, { at: skin.at, fits: skin, front: 0.45, rear: 0.6 });
 ```js
 import { cardModel } from 'roamwright/geometry/props/card-models.js';
 
-cardModel(into, { at: top.at, shows: 'house', seed: 4 }); // storeys on posts, its roof lifted off beside it
+cardModel(into, { shows: 'house', seed: 4 }); // storeys on posts, its roof lifted off beside it
 cardModel(into, { wide: 0.9, deep: 0.7, shows: 'quarter', seed: 9 }); // blocks between streets, trees of wire
 ```
 
@@ -8963,6 +9053,25 @@ onFrame(seconds => cast.update(renderer, seconds)); // and `screens.setCast(cast
 ```
 
 **Gives back:** The sheet, how many faces, figures and things are on it one after the other, what readies the card for them without a halt, and what films them, once a frame. The objects stay their maker's. **Ends:** `dispose()`. **Shown by:** [times-square/actors.js](../../examples/times-square/actors.js).
+
+## Pictures that climb with a stair, something on the wall of a landing
+
+`climbsAlong` of `geometry/premises/stair-walls.js`. The walls beside a building's stairs, and how high its treads and landings are along them: for what hangs there, which climbs with them. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { stretchesOf } from 'roamwright/geometry/premises/room-dressing.js';
+import { climbsAlong } from 'roamwright/geometry/premises/stair-walls.js';
+
+const storey = { height: 3.2, rooms: { name: 'hall', doors: [{ at: [1.6, 0] }] } },
+  outline = [[0, 0], [0, 7], [3.2, 7], [3.2, 0]],
+  house = readBuilding({ name: 'House', outline, storeys: [{ ...storey, stairs: [{ area: [0.4, 1, 1.4, 6], up: '+z' }] }, storey] }),
+  [hall] = house.rooms,
+  climbs = stretchesOf(house, hall).flatMap(stretch => climbsAlong(house, hall, stretch));
+console.log(climbs[0].part, climbs[0].footAt(climbs[0].u0)); // flight, and how high one stands at that end
+```
+
+**Gives back:** Round stairs have none.
 
 ## Places a land keeps as they are, off which its fields and its rain stay
 
@@ -10000,6 +10109,20 @@ const ice = new GB();
 const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 } })].flat(); // a ridge at a time: a frame may be drawn between
 ```
 
+## The cabin of a lift and its plate of buttons
+
+`buttonPlate` of `geometry/props/lift-cabin.js`. What a lift is made from: the cabin with its lamp, its rail, its looking-glass and its floor, and the plate of buttons that stands in it and beside its doors. Its doors are `hungLeaf` (`hung-doors.js`), its own and those of each landing.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buttonPlate, liftCabin } from 'roamwright/geometry/props/lift-cabin.js';
+
+const into = new GeometryBuilder(),
+  { plate } = liftCabin(into, { wide: 1.4, deep: 1.5, walls: 'wood' });
+const { buttons } = buttonPlate(into, { at: plate.at, names: ['-1', '0', '1', '2'] }); // the middle of each, for whoever presses it
+console.log(buttons.length); // 4
+```
+
 ## The campfires of an army or a crowd, seen from far off
 
 `distantFires` of `geometry/props/distant-fires.js`. The fires of a great camp seen from far off: a small flame each, hundreds of them in one mesh, laid on the ground where people sit. They are only what is seen of a fire from hundreds of metres away: one that is come near to is a `cookfire` with its effects and light (docs/make-a-thing.md). Worker-safe.
@@ -10112,7 +10235,7 @@ const building = readBuilding({
   { still, moving } = hangDoor(building.doors[0], building);
 ```
 
-**Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world.
+**Gives back:** `still` in the building's frame; each of `moving` built about its own hinge, which stands at `x`, `y`, `z` in that frame turned by `yaw`; `motion` is what `createDoorSwing`, `createDoorSliding` or `createDoorRevolving` takes, in the world; `plate`, of a lift's door, the joints of the plate it is called by.
 
 ## The dried dead in a net, on a gallows or along a desert road, seen from some way off
 
@@ -10829,6 +10952,27 @@ console.log(radius(0), radius(Math.PI / 2));
 
 **Gives back:** Its radius at an angle, radians from +x towards +z.
 
+## The rails of a stair and of the floor's edge over it, in one piece round its turns
+
+`stairRails` of `geometry/premises/stair-rails.js`. The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. No side over a drop is left without one. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { stairRails } from 'roamwright/geometry/premises/stair-rails.js';
+
+const building = readBuilding({
+  name: 'Two storeys',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [
+    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+    { height: 3.4, rooms: { name: 'gallery' } },
+  ],
+});
+stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a line of its hand, for `buildStairRail` to give it bars and posts
+```
+
+**Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
 ## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
 
 `createLandSite` of `geometry/land/land-site.js`. The record of the place a land is working out: what lies there and how much of it. A land's height function fills it as it goes (its waters, `land-waters.js`, its towns, `towns/land-town-ground.js`, its earthworks, and the land itself), and what comes after reads it: the colours and covers (`land-painter.js`), the rain's rule (`land-clearings.js`) and the worked fields (`land-farms.js`). There is one record, written over at every point, because a land asks a million of them.
@@ -11210,6 +11354,26 @@ const holes = planFront({ windows: { every: 3.3, width: 0.9, group: 2, gap: 0.3,
 
 **Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
 
+## The worn paths on a floor from its doors to its stairs
+
+`walkedLines` of `geometry/premises/walked-lines.js`. Where most feet go on a floor: from door to door, to the foot of the stairs, down the middle of a corridor and up to what stands or hangs along its walls. For what is worn there (`wornWays`), a carpet, or a crowd's own ways. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { walkedLines } from 'roamwright/geometry/premises/walked-lines.js';
+
+const building = readBuilding({
+    name: 'Hall',
+    outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }, { at: [0, 3] }, { at: [12, 5] }] } }],
+  }),
+  [hall] = building.rooms;
+walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(hall.id)); // [{ points: [[6, 7.9], ...], share: 1, width: 1.8 }, ...]
+```
+
+**Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
+
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 
 `shipBones` of `geometry/towns/ship-bones.js`. What time leaves of a ship on a shore or on the bed of a sea that has gone: her keel and posts, her ribs, bare or broken off, and the strakes that still hold to them. The ribs follow the same lines a whole hull is planked on, so a wreck and a ship of one size are one ship.
@@ -11566,6 +11730,20 @@ wornAbout(0.4, 210, -80); // 0.4 or more: how far the ground is worn there
 ```
 
 **Gives back:** Takes how far a place is a town's ground by its walls alone (`townMask`, 1 at them to 0) and returns it with its tongues.
+
+## Umbrellas in a stand by a door on a day of rain
+
+`rolledUmbrella` of `geometry/props/umbrella-parts.js`. Umbrellas rolled up, and what they stand in by a door.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { rolledUmbrella, umbrellaTub } from 'roamwright/geometry/props/umbrella-parts.js';
+
+const into = new GeometryBuilder();
+const { places } = umbrellaTub(into, { wide: 0.3 });
+rolledUmbrella(into, { at: places[0].at, lean: 0.12, cloth: 0x7a2430 });
+rolledUmbrella(into, { long: 0.62, handle: 'knob' }); // a lady's
+```
 
 ## Walls that stop a visitor only while the camp or the barricade stands
 

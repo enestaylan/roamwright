@@ -418,10 +418,10 @@ export const PREMISES_USES = {
   washroom: [
     { thing: 'cubicles', against: 'back', along: 0.5, off: 0, told: { across: 2 } },
     { thing: 'cubicles', next: 0.05, least: 18, told: { across: 1, ajar: 0 } },
-    { thing: 'washbasins', against: 'left', along: 0.05, off: 0, told: { basins: 2 } },
+    { thing: 'washbasins', against: ['left', 'right'], along: 0.05, off: 0, told: { basins: 2 } },
     { thing: 'handDryer', against: 'front', along: 0.98, off: 0, flat: true },
     { thing: 'towelBox', against: 'right', along: 0.5, off: 0, flat: true },
-    { thing: 'washbasins', against: 'right', along: 0.95, off: 0, least: 20, told: { basins: 2 } },
+    { thing: 'washbasins', against: ['right', 'left'], along: 0.95, off: 0, least: 20, told: { basins: 2 } },
     { thing: 'basket', against: 'right', along: 0.3 },
     // a large one has what is needed to keep it clean, and somewhere to put a coat and a bag down
     { thing: 'changingBench', along: [0.5, 0.72], least: 34, down: { many: 0.6, of: [['dayPack'], ['clothBag']] } },

@@ -32,24 +32,28 @@ import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf } from './building-solids.js';
-import { innerWalls, lampPlaces } from './room-faces.js';
+import { innerWalls } from './inner-walls.js';
+import { lampPlaces } from './room-faces.js';
+import { climbsAlong } from './stair-walls.js';
 
 /**
  * One rule: a thing, and where every room it is meant for has it.
  *
  * @typedef {object} Dressing
  * @property {string} thing One of `THINGS`, or of a world's own.
- * @property {'door' | 'window' | 'wall' | 'corner' | 'ceiling'} at What it is set beside: at each of them.
- * @property {'rooms' | 'ways' | string[]} [in] Only in rooms that have a `use`, only in those without one (corridors, halls, stairs), or only in those of these uses.
- * @property {number} [up=0] Metres of its joint over the floor. Beside a window, over its lower edge if `under` is not said; over a door, over its opening.
- * @property {'foot' | 'middle'} [joint='foot'] Where the joint of what hangs on a wall is: a picture is hung by its middle.
+ * @property {'door' | 'window' | 'wall' | 'corner' | 'ceiling' | 'stair' | 'seat'} at What it is set beside: at each of them. At a 'stair' it hangs on the wall beside the flights and climbs with them. What is left `at` a 'seat' is put there last (`leftAtSeats`).
+ * @property {'rooms' | 'ways' | 'stairs' | string[]} [in] Only in rooms that have a `use`, only in those without one (corridors, halls, stairs), only where one goes up or down, or only in rooms of these uses.
+ * @property {'flight' | 'landing'} [part] Of 'stair': only along its flights, or only on its landings.
+ * @property {number} [up=0] Metres of its joint over the floor, or over the treads. Beside a window, over its lower edge if `under` is not said; over a door, over its opening.
+ * @property {'foot' | 'middle' | 'top'} [joint='foot'] Where the joint of what hangs on a wall is: a picture is hung by its middle, a rail with coats by its top.
  * @property {number} [below] In place of `up`: metres under the ceiling.
  * @property {number} [beside=0.15] Of 'door' and 'corner': metres from the opening's edge, or from the corner, to the thing. By a door it is on the side of the handle.
- * @property {boolean} [over] Of 'door': over its middle.
+ * @property {boolean} [over] Of 'door': over its middle. Of 'seat': over its back, and somebody may sit there still; without it, it lies on the seat, which is taken.
+ * @property {string[]} [of] Of 'seat': only on seats of these things.
  * @property {boolean} [under] Of 'window': before the wall under it, on the floor, where that is high enough.
  * @property {boolean} [lies] Of 'door', 'wall' and 'corner': it stands on the floor, a little off the wall, and keeps out of everybody's way.
  * @property {'out' | 'way' | 'room'} [leads] Of 'door': only at one that leads out of doors, into a room without a use, or into one with a use.
- * @property {number} [every] Of 'wall' and 'ceiling': metres from one to the next. One in the middle, if not said.
+ * @property {number} [every] Of 'wall', 'stair' and 'ceiling': metres from one to the next. One in the middle, if not said.
  * @property {number} [bare] Of 'wall': only where the wall has nothing on it or before it for so many metres, and one for each so many: with a few such rules after
  *   all others, each but the last by `chance`, no long wall is left empty.
  * @property {number} [most] No more than so many in a room.
@@ -60,7 +64,9 @@ import { innerWalls, lampPlaces } from './room-faces.js';
  * @property {number} [least=0] Of what `fits`: nothing where there is less room, metres.
  * @property {'back' | 'front'} [before] Of 'ceiling': before that wall of a room with a use, and looking at it, `beside` metres off.
  * @property {boolean} [says] It is told what is on the plate of the room behind the door (`signsOf`), and what the house calls its use (`style.called`): `{ name: { text }, under: { text } }`.
+ * @property {string} [storey] The part of it that is told the name of the storey as its `text`: `'letters'` of a `wallName`, for a number on the wall of a stair.
  * @property {object} [told] What it is told besides.
+ * @property {Object<string, Array>} [oneOf] Words of which each takes one of a list by chance: `{ text: ['Chess club\nThursday', 'Lost\none glove'] }`.
  * @property {Object<string, [number, number]>} [varies] Words it is told by chance, between two numbers: `{ drawn: [0, 0.7] }`.
  */
 
@@ -112,13 +118,12 @@ export const DRESSINGS = Object.freeze({
   ],
 });
 
-const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling'],
+const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   HAIR = 0.02, // metres kept between two things
   OFF_WALL = 0.05, // metres from the wall to the back of what stands on the floor
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
   WAY = 1.45, // metres before a door that stay free on the floor,
   SHOULDERS = 0.6, // and past its ends
-  OVER_ROWS = 3, // metres up a wall over which nobody of the last row of a hall reaches
   PASSAGES = ['studyCorridor'], // uses one walks through all the same: they are ways, and have no number
   SMALL = 0.25, // metres: what is lower than this, a switch or a socket, leaves a wall bare
   BEFORE_WALL = 0.5, // metres off a wall within which a thing stands before it
@@ -126,6 +131,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling'],
   BESIDE = 0.2, // and beside it, for the shoulders of who comes through
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
   CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
+  STEP = 0.4, // metres before a wall where one stands who looks at it
   LAMP = 0.75; // metres round a lamp's middle where nothing else hangs
 
 const spanOf = values => [Math.min(...values), Math.max(...values)];
@@ -203,6 +209,47 @@ function bareIn({ frame, offset }, [from, to], least, full, [low, high]) {
 
 const signs = new WeakMap(); // by building
 
+// Whether a rule speaks of a room of this use.
+const isMeantFor = ({ in: where }, use, hasStair) =>
+  Array.isArray(where) ? where.includes(use) : where === 'stairs' ? hasStair : !where || (where === 'rooms') === Boolean(use);
+
+// The words a rule leaves to chance.
+const drawnFrom = ({ varies = {}, oneOf = {} }, chance) => ({
+  ...Object.fromEntries(Object.entries(varies).map(([word, [from, to]]) => [word, from + (to - from) * chance()])),
+  ...Object.fromEntries(Object.entries(oneOf).map(([word, list]) => [word, list[Math.floor(chance() * list.length)]])),
+});
+
+/**
+ * Says what lies on the seats of a room, or hangs over their backs: a bag, a cup, a jacket whose owner is gone for a minute.
+ *
+ * @param {object} room One of a building's `rooms`.
+ * @param {{ thing: string, x: number, y: number, z: number, yaw: number }[]} seats As `fitRoom` gives them, `y` the height one sits at.
+ * @param {object} o
+ * @param {Dressing[]} o.rules Of these only those that are `at` a 'seat'.
+ * @param {number} [o.seed=1]
+ * @returns {{ thing: string, x: number, y: number, z: number, yaw: number, told: object, seat: number, takes: boolean }[]} `y` over the room's floor; `seat` is the number of the
+ *   seat, and `takes` tells that nobody can sit there.
+ */
+export function leftAtSeats(room, seats, { rules, seed = 1 }) {
+  const chance = mulberry32(seed * 6151 + 29),
+    use = servedBy(room),
+    here = rules.filter(rule => rule.at === 'seat' && isMeantFor(rule, use)),
+    counts = here.map(() => 0),
+    placed = [];
+  for (const [seat, { thing: on, x, y, z, yaw }] of seats.entries())
+    for (const [i, rule] of here.entries()) {
+      const { thing, of, over = false, most = Infinity, told = {} } = rule;
+      if ((of && !of.includes(on)) || counts[i] >= most || chance() > (rule.chance ?? 1)) continue;
+      counts[i]++;
+      placed.push({
+        ...{ thing, x, z, seat, takes: !over, y: y - room.y, yaw: over ? yaw : yaw + (chance() - 0.5) * 0.9 },
+        told: { seed: seed * 53 + seat * 7 + i, ...told, ...drawnFrom(rule, chance) },
+      });
+      break; // one thing to a seat
+    }
+  return placed;
+}
+
 /**
  * What stands on the plate beside the door of each room that has a use: its `sign`; or its name, where that is a number already ('Z04', 'MA-102'); or the
  * storey's name with the first number that no room there has yet, as '107'. A room whose `sign` is null has no plate.
@@ -241,11 +288,12 @@ export function signsOf(building) {
  * @param {Dressing[]} o.rules
  * @param {{ x0: number, x1: number, z0: number, z1: number, y0: number, y1: number }[]} [o.taken=[]] What is in the room already, in the plan's frame.
  * @param {{ x: number, z: number, yaw: number, wide: number, deep: number }} [o.frame] The room as a box (`boxesOfRoom`), for what hangs `before` a wall.
+ * @param {(x: number, z: number) => number} [o.floorAt] Of a hall whose floor climbs, how high it is at a place of the plan: what hangs on its walls climbs with it, and nothing stands along them.
  * @param {number} [o.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [o.list] The world's own kinds of things.
  * @returns {{ thing: string, x: number, y: number, z: number, yaw: number, told: object }[]} In the plan's frame, `y` over the room's floor, as `furnish` takes them.
  */
-export function dressRoom(building, room, within, { rules, taken = [], frame: box, seed = 1, list }) {
+export function dressRoom(building, room, within, { rules, taken = [], frame: box, floorAt = () => 0, seed = 1, list }) {
   if (room.isSky || room.over) return [];
   const use = servedBy(room),
     style = { ...building.style.things, ...room.told.style },
@@ -255,13 +303,15 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       ? []
       : floorOf(room, within, [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)]),
     stretches = stretchesOf(building, room),
+    hasStair = building.stairs.some(({ room: below, above }) => below === room.id || above === room.id),
+    { name: floorName } = building.storeys[room.storey],
     chance = mulberry32(seed * 7919 + 17),
     lamps = room.lamps ? lampPlaces(room, covered) : [],
     full = [
       ...taken,
-      ...room.taken.map(points => boxRound(points, room.y, room.y + room.height)),
+      ...room.taken.map(points => ({ ...boxRound(points, room.y, room.y + room.height), isPassed: true })), // by what climbs with the stair
       ...columnsOf(room).map(({ points }) => boxRound(points, room.y, room.y + room.height)),
-      ...lamps.map(({ x, z }) => boxRound([[x - LAMP, z - LAMP], [x + LAMP, z + LAMP]], room.y + lid - 0.4, room.y + lid + 1)), // prettier-ignore
+      ...lamps.map(({ x, z }) => ({ ...boxRound([[x - LAMP, z - LAMP], [x + LAMP, z + LAMP]], room.y + lid - 0.4, room.y + lid + 1), isPassed: true })), // prettier-ignore
     ],
     ways = stretches.flatMap(
       ({ holes, frame, offset }) =>
@@ -281,16 +331,18 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       over,
       lies,
       beside = 0.15,
-      told = {},
       varies = {},
+      oneOf = {},
       fits,
       least = 0,
       joint,
       height: tall = 'high',
     } = rule;
+    const told = rule.storey ? { ...rule.told, [rule.storey]: { ...rule.told?.[rule.storey], text: floorName } } : (rule.told ?? {});
     if (!PLACES.includes(at)) throw new Error(`A rule for "${thing}" is \`at\` "${at}". It is one of ${PLACES.join(', ')}.`);
-    if (at === 'wall' && room.told.hall && (rule.up ?? 0) < OVER_ROWS) continue; // its floor climbs along its walls
-    if (Array.isArray(rule.in) ? !rule.in.includes(use) : rule.in && (rule.in === 'rooms') !== Boolean(use)) continue;
+    if (at === 'seat') continue; // when all that has seats stands: `leftAtSeats`
+    if (at === 'wall' && lies && room.told.hall) continue; // its floor climbs along its walls
+    if (!isMeantFor(rule, use, hasStair) || (at === 'stair' && !hasStair)) continue;
     const kind = kindOf('thing', thing, { builtIn: THINGS, list }),
       usual = styled(thing, style, list),
       sizeOf = words => roomOf(kind, { ...usual, ...told, ...words });
@@ -302,15 +354,21 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       const { wide, deep, high, back = deep / 2 } = sizeOf(words),
         [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
         corners = [[-wide / 2, -back], [wide / 2, -back], [wide / 2, deep - back], [-wide / 2, deep - back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), // prettier-ignore
-        [low, top] = tests.hangs ? [y - high, y] : joint === 'middle' ? [y - high / 2, y + high / 2] : [y, y + Math.max(high, 0.02)],
-        area = boxRound(corners, room.y + low + 0.001, room.y + top - 0.001);
-      if (top > lid + 0.01 || low < -0.01) return false;
+        [low, top] =
+          tests.hangs || joint === 'top'
+            ? [y - high, y]
+            : joint === 'middle'
+              ? [y - high / 2, y + high / 2]
+              : [y, y + Math.max(high, 0.02)],
+        // (what stands along a wall takes the wall behind it too: nothing hangs there that one could not see)
+        area = boxRound(lies && at === 'wall' ? [...corners, ...[-wide / 2, wide / 2].map(u => [x + u * cos - (back + OFF_WALL) * sin, z - u * sin - (back + OFF_WALL) * cos])] : corners, room.y + low + 0.001, room.y + top - 0.001); // prettier-ignore
+      if ((top > lid + 0.01 && !tests.climbs) || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
       const before =
           lies && at !== 'door' && boxRound(CORNERS.map(([side, ahead]) => [side * (wide / 2 + SHOULDERS), ahead * (deep - back + PAST)]).map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), room.y + 0.1, room.y + 1.8), // prettier-ignore
         near = { ...area, x0: area.x0 - HAIR, x1: area.x1 + HAIR, z0: area.z0 - HAIR, z1: area.z1 + HAIR };
       if (
-        full.some(other => meets(near, other) || (before && meets(before, other))) ||
+        full.some(other => (!(tests.climbs && other.isPassed) && meets(near, other)) || (before && meets(before, other))) ||
         (low < 1.9 && deep - back > 0.13 && [...ways, ...aisles].some(way => meets(near, way)))
       )
         return false;
@@ -318,21 +376,24 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       if (lies && at === 'wall' && ![-wide / 2, wide / 2].every(u => within.some(part => insidePolygon(part, x + u * cos + (deep - back + PAST - HAIR) * sin, z - u * sin + (deep - back + PAST - HAIR) * cos)))) return false; // prettier-ignore
       full.push(area);
       if (before) aisles.push(before);
-      const own = Object.fromEntries(Object.entries(varies).map(([word, [from, to]]) => [word, from + (to - from) * chance()]));
+      const own = drawnFrom({ varies, oneOf }, chance);
       placed.push({ thing, x, y, z, yaw, told: { seed: seed * 31 + index * 101 + count, ...usual, ...told, ...words, ...own } });
       count++;
       return true;
     };
     // Its joint in the face of a wall, `u` metres along it.
-    const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) =>
-      put(frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out), Math.atan2(frame.nx, frame.nz), y, words, tests); // prettier-ignore
+    const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) => {
+      const [x, z] = [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)],
+        climbs = at === 'wall' && rule.below === undefined ? floorAt(x + frame.nx * STEP, z + frame.nz * STEP) : 0;
+      return put(x, z, Math.atan2(frame.nx, frame.nz), y + climbs, words, tests);
+    };
     const height = rule.below === undefined ? (rule.up ?? 0) : lid - rule.below;
 
     if (at === 'door')
       for (const stretch of stretches) {
         if (!stretch.isSolid) continue;
         for (const { kind: hole, door, u0, u1, v1 } of stretch.holes) {
-          if (hole === 'window' || !door || door.barred) continue;
+          if (hole === 'window' || !door || door.barred || door.lift) continue; // (a lift is no way out)
           const other = door.isOuter ? null : building.rooms[door.a === room.id ? door.b : door.a],
             isRoom = Boolean(other && servedBy(other)),
             leads = other ? (isRoom ? 'room' : 'way') : 'out';
@@ -399,6 +460,21 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
           }
         }
       }
+    else if (at === 'stair')
+      for (const stretch of stretches) {
+        if (!stretch.isSolid) continue;
+        const { wide, high } = sizeOf();
+        for (const { part, above: next, u0, u1, footAt } of climbsAlong(building, room, stretch)) {
+          const long = u1 - u0,
+            many = every ? Math.max(1, Math.round(long / every)) : 1;
+          if ((rule.part && rule.part !== part) || long < wide + 0.1) continue;
+          for (let i = 0; i < many; i++) {
+            const u = u0 + ((i + 0.5) * long) / many;
+            if (hasWall([stretch, ...(footAt(u) - room.y + height + high > lid ? [wallOver(building, next, stretch)] : [])], u, wide / 2))
+              onWall(stretch, u, footAt(u) - room.y + height, {}, { climbs: true });
+          }
+        }
+      }
     else if (at === 'corner')
       for (const stretch of stretches) {
         if (!stretch.isSolid) continue;
@@ -430,5 +506,18 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   }
   return placed;
 }
+
+// The same wall in the room over it, with what of it is wall told along the lower one's frame; none where it does not go on.
+function wallOver(building, id, { frame, offset }) {
+  const over = stretchesOf(building, building.rooms[id]).find(
+    each => each.isSolid && Math.abs(each.frame.nx - frame.nx) + Math.abs(each.frame.nz - frame.nz) < 0.02 && Math.abs((each.frame.x - frame.x) * frame.nx + (each.frame.z - frame.z) * frame.nz + each.offset - offset) < 0.04, // prettier-ignore
+  );
+  if (!over) return null;
+  const by = (over.frame.x - frame.x) * frame.ax + (over.frame.z - frame.z) * frame.az;
+  return { u0: over.u0 + by, u1: over.u1 + by, holes: over.holes.map(hole => ({ ...hole, u0: hole.u0 + by, u1: hole.u1 + by })) };
+}
+
+const hasWall = (stretches, u, half) =>
+  stretches.every(stretch => stretch && solidOf(stretch).some(([from, to]) => u - half > from && u + half < to));
 
 const CEILING_SHIFTS = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6], [1, 1], [-1, -1]]; // prettier-ignore

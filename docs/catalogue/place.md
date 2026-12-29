@@ -44,7 +44,7 @@ kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
-**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
 
 ## A bus that comes to its stop, and people who get on and off
 
@@ -320,11 +320,13 @@ standHouses({ houses, quarter, town }, { x: 120, y: 4, z: -30 }, [
 `createCourtGame` of `motion/towns/court-game.js`. A game with a ball between two teams on a court: they run to either end, one bounces the ball, throws it on or at the hoop, the others stand free of it or before whoever has it. Figures for a crowd as `createPlacePeople` gives them, and where the ball is.
 
 ```js
+import { Object3D } from 'three';
 import { createCourtGame } from 'roamwright/motion/towns/court-game.js';
 
+const ball = new Object3D(); // a mesh of 0.24 m
 const game = createCourtGame({ court: { x: 0, z: 0, yaw: 0, long: 28, wide: 15 }, many: 5 });
 game.update(1 / 60, 18); // each frame, at six in the evening
-ball.position.copy(game.ball); // the middle of a ball of 0.24 m, that somebody draws
+ball.position.copy(game.ball); // where its middle is; `createGameBall` draws one
 ```
 
 **Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team.
@@ -565,7 +567,7 @@ const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 });
 tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
 ```
 
-**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the stage's and `back`, how far behind the first row's front the last one ends.
+**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
 
 ## A net of streets, with its crossings and building plots
 
@@ -2338,11 +2340,15 @@ people.update(1 / 60, sky.env.lightDir); // each frame
 ```js
 import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
 
+const plan = {
+  ...{ name: 'Gym', at: [0, 0], outline: [[0, 0], [0, 20], [40, 20], [40, 0]] },
+  storeys: [{ height: 7, rooms: { name: 'hall', use: 'gym', doors: [{ at: [0, 6], wide: 1.8 }] } }],
+};
 const rows = [
-  { storey: 0, room: 'reading', does: 'read', many: 6 },
-  { game: { court: { x: 13, z: 20, yaw: 0 }, many: 5, hours: [[18, 0], [18.1, 1], [21, 1], [21.1, 0]] } }, // the court in the plan's metres
+  { room: 'hall', does: 'run', many: 4 },
+  { game: { court: { x: 20, z: 10 }, many: 5, hours: [[18, 0], [18.1, 1], [21, 1], [21.1, 0]] } }, // the court in the plan's metres
 ];
-people.add(...houseMovers({ plan, rows, hour: 18.5 }));
+const people = { movers: () => houseMovers({ plan, rows, hour: 18.5 }) }; // `people` of createWorld
 ```
 
 **Gives back:** Movers, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
@@ -2709,10 +2715,13 @@ const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => create
 `createGameBall` of `rendering/people/game-ball.js`. The ball of a game (`createCourtGame`), drawn: it is where the players have it, turns as it flies, and is put away while nobody plays.
 
 ```js
+import { MeshStandardMaterial } from 'three';
+import { createCourtGame } from 'roamwright/motion/towns/court-game.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 
-const ball = createGameBall(worldGroup, premises.kit.inside.cloth);
-onFrame(seconds => ball.follow(people.movers, seconds));
+const game = createCourtGame({ court: { x: 0, z: 0 } }), // one of the `movers` of a world's people
+  ball = createGameBall(scene, new MeshStandardMaterial({ vertexColors: true })); // in a house its kit's `inside.cloth`
+onFrame(seconds => ball.follow([game], seconds));
 ```
 
 **Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
@@ -2810,6 +2819,24 @@ const stairs = { things: underStairs([4.2, 6.5]) }; // of the ground floor's wor
 ```
 
 **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fd.js](../../examples/bilkent/buildings/fd.js).
+
+## The corridors, stair houses and lecture halls of a school or a university, hung and furnished as those of a house in use
+
+`schoolDressing` of `geometry/premises/school-dressing.js`. The small things of a house where people learn: what `DRESSINGS.today` gives every room, and with it what a school or a university has in its corridors, its stair houses and its lecture halls: notice boards, benches of three seats, pictures, timetables beside the doors, posters, plants, showcases with what is taught there, padded walls round a hall's rows, and here and there a bag, a cup or a coat that somebody has left. A house tells its own words and things; how thickly all this hangs is the same everywhere.
+
+```js
+import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
+
+const dressing = schoolDressing({
+    notices: ['Choir\nnew voices\nTuesday 18.00', 'Lost\none grey glove'],
+    posters: ['Spring concert\nFriday 20.00'],
+    shows: ['globe', 'microscope', 'wonCup'],
+  }),
+  style = { dressing, doors: SCHOOL_DOORS }; // for a plan of `readBuilding`
+console.log(style.dressing.length);
+```
+
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
 
 ## The country round a land running on to the horizon as the land's own ground does
 
@@ -3096,7 +3123,7 @@ const kit = createWalkInKit({ mirrored: skyTexture });
 kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
 ```
 
-**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now. **Ends:** `dispose()`.
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now. `turns` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
 
 ## The noise of a city's streets: horns, a siren far off, cups at the tables
 
@@ -3279,7 +3306,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
 
 ## The traffic lights of a town, lit
 

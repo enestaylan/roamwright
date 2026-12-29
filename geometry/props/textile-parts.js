@@ -7,7 +7,7 @@
  *
  * floorLoom(into, { wide: 1.5, warp: 0xe5dcc8, wefts: [0x8a3b2a, 0x2f4f6a] });
  * tailorsForm(into, { draped: 0xf0ece0 }); // a first fitting in plain cotton
- * sewingMachine(into, { at: top.at });
+ * sewingMachine(into, { body: 0x2f3034 });
  * ```
  *
  * @level part
@@ -21,6 +21,9 @@ import { joinersBench, standAt, within } from './craft.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { sidesFor, turned, turnedAt } from './turned.js';
 import { Matrix4 } from 'three';
+
+// The colours of what is small on them and nobody tells.
+const OWN = Object.freeze({ heddle: 0xd9d9d4, tape: 0xe0bd3e, tube: 0xb79a72, spool: 0xd8cdb8 });
 
 const YARNS = [0x9c3b2c, 0x2d5570, 0xd2a23a, 0xe9e2d0, 0x3f6b4d, 0x6b4a6a, 0x2a2b30],
   // the upright turned to lie along x
@@ -89,7 +92,7 @@ export const floorLoom = definePart(
           strip([breast + 0.04, -z + 0.05], [breast + 0.03 + up, middle - 0.06]);
           strip([breast + 0.03 + up, middle - 0.06], [breast + 0.04, fell]);
           for (let k = 0; k < 2; k++)
-            builder.box(u, breast - 0.17, middle - 0.02 - (k * 2 + (i % 2)) * 0.034, 0.0012, 0.36, 0.0012, C(0xd9d9d4));
+            builder.box(u, breast - 0.17, middle - 0.02 - (k * 2 + (i % 2)) * 0.034, 0.0012, 0.36, 0.0012, C(OWN.heddle));
         }
         // what is woven, in stripes, over the breast beam and down to its roller
         let along = fell;
@@ -151,7 +154,7 @@ export const tailorsForm = definePart(
         turned(builder, [[0.134 * size, waist - 0.016, 0.8], [0.136 * size, waist], [0.134 * size, waist + 0.016, 0.8]], { sides, flat }, C(draped).map(v => v * 0.7)); // prettier-ignore
       }
       // a tape round its neck, its ends hanging before it
-      const yellow = C(0xe0bd3e);
+      const yellow = C(OWN.tape);
       for (const side of [-1, 1]) builder.box(side * 0.06 * size, foot + 0.62 * size, 0.137 * size, 0.012, 0.28 * size + 0.05 * side, 0.002, yellow, 0, -0.14); // prettier-ignore
       turned(builder, [[0.064 * size, foot + 0.795 * size], [0.068 * size, foot + 0.803 * size], [0.063 * size, foot + 0.81 * size]], { sides, flat: 0.95 }, yellow); // prettier-ignore
     });
@@ -248,7 +251,7 @@ export const clothRolls = definePart(
           tone = C(cloths[Math.floor(random() * cloths.length)]);
         frame.setPosition(x + radius, 0.02, (random() - 0.5) * (deep - 0.2));
         turnedAt(builder, frame, [[radius * 0.96, 0, 0.8], [radius, 0.02], [radius, tall - 0.012], [radius * 0.94, tall, 0.9], [0.021, tall - 0.004, 0.75]], { sides: detail ? 10 : 20, drawn: angle => 1 + 0.05 * Math.exp(-(((angle + i) % 6.28) ** 2) * 20) }, tone); // prettier-ignore
-        turnedAt(builder, frame, [[0.021, tall - 0.01], [0.021, tall + 0.03], [0.017, tall + 0.03, 0.6], [0.017, tall - 0.01, 0.3]], { sides: 10 }, C(0xb79a72)); // prettier-ignore
+        turnedAt(builder, frame, [[0.021, tall - 0.01], [0.021, tall + 0.03], [0.017, tall + 0.03, 0.6], [0.017, tall - 0.01, 0.3]], { sides: 10 }, C(OWN.tube)); // prettier-ignore
         x += radius * 2 + 0.006;
       }
     });
@@ -290,7 +293,7 @@ export const yarnCones = definePart(
             at = [x + 0.012 * (random() - 0.5), 0, (k + 0.5) * each - (Math.floor(deep / each) * each) / 2 + 0.012 * (random() - 0.5)],
             [low, top] = [0.02 + 0.03 * fat, 0.017 + 0.012 * fat],
             tone = C(yarns[Math.floor(random() * yarns.length)]);
-          turned(builder, [[0.03, 0, 0.6], [0.028, 0.012, 0.6], [0.018, 0.17, 0.7], [0, 0.17, 0.4]], { sides: 10, at }, C(0xd8cdb8)); // prettier-ignore
+          turned(builder, [[0.03, 0, 0.6], [0.028, 0.012, 0.6], [0.018, 0.17, 0.7], [0, 0.17, 0.4]], { sides: 10, at }, C(OWN.spool)); // prettier-ignore
           const rings = detail ? 1 : 6,
             profile = [[low * 0.93, 0.016, 0.8]];
           for (let i = 0; i <= rings; i++)

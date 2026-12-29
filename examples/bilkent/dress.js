@@ -6,41 +6,19 @@
  */
 import { castsFromLife } from 'roamwright/geometry/people/life-casts.js';
 import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
-import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
+import { SCHOOL_DOORS, schoolDressing } from 'roamwright/geometry/premises/school-dressing.js';
 import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
-import { COMMON } from './notices.js';
+import { COMMON, POSTERS } from './notices.js';
 
 // what the studios draw after is cast from life
 for (const [name, row] of Object.entries(castsFromLife(THINGS))) defineKind('thing', name, row, { replace: true });
 
-const TODAY = DRESSINGS.today,
-  ALONG = TODAY.findIndex(({ at }) => at === 'wall');
-// What stands and hangs in the corridors of a university besides what every house has: notices, benches of three seats, pictures of the students' own.
-const CORRIDORS = [
-  { thing: 'noticeBoard', at: 'wall', in: 'ways', every: 11, up: 0.95, told: { wide: 2, texts: COMMON } },
-  { thing: 'beamSeats', at: 'wall', in: 'ways', every: 8, lies: true, told: { count: 3 } },
-  { thing: 'framedPicture', at: 'wall', in: 'ways', every: 8, joint: 'middle', up: 1.6, chance: 0.7, told: { wide: 0.7, high: 0.95 } },
-  { thing: 'framedPicture', at: 'wall', in: ['office', 'meetingRoom'], every: 5, most: 2, joint: 'middle', up: 1.6, chance: 0.6, told: { wide: 0.6, high: 0.45 } }, // prettier-ignore
-  { thing: 'pegRail', at: 'corner', in: ['office'], beside: 0.25, up: 1.65, most: 1, told: { wide: 0.6 } },
-  { thing: 'pottedPlant', at: 'corner', in: 'ways', lies: true, beside: 0.02, most: 2, chance: 0.5, told: { wide: 0.5 } },
-  { thing: 'pottedPlant', at: 'corner', in: ['office', 'meetingRoom', 'seminarRoom'], lies: true, beside: 0.02, most: 1, chance: 0.5, told: { wide: 0.4 } }, // prettier-ignore
-];
-
-const STRIP = { peep: [0.14, 0.95, 1.4], kick: 0.26, closer: true };
-
 /** What a house's `style` says so that its rooms have what every room of a university has: switches, sockets, blinds, radiators, plates, detectors, signs. The
  *  plates say in the house's own language what a room is for. */
 export const DRESSED = {
-  // what is large before what is small, and after what belongs to the doors and windows
-  dressing: [...TODAY.slice(0, ALONG), ...CORRIDORS, ...TODAY.slice(ALONG)],
-  // by what is behind it: a strip of glass to see whether a class goes on, a plate where shoes push it open, slats where air has to come in
-  doors: {
-    ...Object.fromEntries(['classroom', 'seminarRoom', 'computerRoom', 'lectureRoom', 'laboratory', 'library'].map(use => [use, STRIP])),
-    washroom: { grille: 0.3, closer: true },
-    ...Object.fromEntries(['store', 'plant'].map(use => [use, { grille: 0.45, kick: 0.12, closer: true, handle: 'knob' }])),
-    ways: { panes: [1, 2], foot: 0.26, kick: 0.24, closer: true, handle: 'pull' },
-  },
+  dressing: schoolDressing({ notices: COMMON, posters: POSTERS }),
+  doors: SCHOOL_DOORS,
   called: {
     classroom: 'Derslik',
     seminarRoom: 'Seminer Odası',
@@ -78,6 +56,18 @@ export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON
 
 /** And for a house where one only hears lectures: the same without that work. */
 export const LECTURES = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON, work: false }) };
+
+/**
+ * The same for a house of one department, with its own notices and what it shows in its cases.
+ *
+ * @param {string[]} own Notices, their lines parted by `\n`.
+ * @param {(string | [string, object])[]} [holds] Things by name.
+ * @returns {object} Words for a house's `style`.
+ */
+export const dressedAs = (own, holds) => ({
+  ...DRESSED,
+  dressing: schoolDressing({ notices: [...own, ...COMMON], posters: POSTERS, shows: holds }),
+});
 
 /**
  * Hangs up notice boards with a house's own notices and those of any house. A board's middle is 0.11 m off the middle of its wall.

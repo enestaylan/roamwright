@@ -24,6 +24,24 @@ import { drawnSheet } from './drawn-sheet.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { sidesFor, turnedAt } from './turned.js';
 
+// The colours of what is small on them and nobody tells.
+const OWN = Object.freeze({
+  bench: 0xb68f5e,
+  lid: 0xe9e8e2,
+  squeegee: 0xc39a63,
+  foot: 0x2a2b2d,
+  roll: 0xf1efe8,
+  stand: 0x5c6064,
+  display: 0x7fb6d6,
+  frame: 0x2b2d30,
+  stop: 0xc4271f,
+  comb: 0x3a3c3f,
+  burnt: 0x3a2416,
+  pane: 0x6b4a2a,
+  knob: 0x9a9da0,
+  photo: 0xf6f4ee,
+});
+
 const TAU = Math.PI * 2,
   // the upright turned to lie along x
   across = (x, y, z) => new Matrix4().makeRotationZ(-Math.PI / 2).setPosition(x, y, z);
@@ -135,7 +153,7 @@ export const screenTable = definePart(
     frameAt.at.multiply(new Matrix4().makeRotationX(-open));
     const inFrame = { ...own, at: frameAt.at };
     within(into, 'wood', inFrame, builder => {
-      const { plate } = metalBench(builder, own, 0xb68f5e);
+      const { plate } = metalBench(builder, own, OWN.bench);
       for (const s of [-1, 1]) plate([(s * broad) / 2, 0.02, 0], [(s * broad) / 2, 0.02, long], 0.035, 0.035);
       for (const z of [0, long]) plate([-broad / 2, 0.02, z], [broad / 2, 0.02, z], 0.035, 0.035);
     });
@@ -150,11 +168,13 @@ export const screenTable = definePart(
       tubs.forEach((tub, i) => {
         const [x, z] = [wide * 0.41, -deep * 0.34 + i * 0.15],
           radius = 0.052 + (i % 2) * 0.008;
-        turnedAt(builder, [x, high, z], [[radius * 0.9, 0, 0.8], [radius, 0.1], [radius * 1.05, 0.1], [radius * 1.05, 0.108], [radius * 0.94, 0.108], [radius * 0.9, 0.09]], { sides: sidesFor(radius, detail) }, C(0xe9e8e2)); // prettier-ignore
+        turnedAt(builder, [x, high, z], [[radius * 0.9, 0, 0.8], [radius, 0.1], [radius * 1.05, 0.1], [radius * 1.05, 0.108], [radius * 0.94, 0.108], [radius * 0.9, 0.09]], { sides: sidesFor(radius, detail) }, C(OWN.lid)); // prettier-ignore
         turnedAt(builder, [x, high + 0.088, z], [[radius * 0.91, 0], [radius * 0.4, 0.004], [0, 0.002]], { sides: sidesFor(radius, detail) }, C(tub)); // prettier-ignore
       });
     });
-    within(into, 'wood', own, builder => builder.box(left + broad * 0.05, high, deep * 0.44, broad * 0.7, 0.05, 0.022, C(0xc39a63), 0.06));
+    within(into, 'wood', own, builder =>
+      builder.box(left + broad * 0.05, high, deep * 0.44, broad * 0.7, 0.05, 0.022, C(OWN.squeegee), 0.06),
+    );
     return {
       top: standAt(own, [0, high, 0], wide, deep),
       station: standAt(own, [0, 0, deep / 2 + 0.28], undefined, undefined, { turn: Math.PI }),
@@ -182,7 +202,7 @@ export const dryingRack = definePart(
       for (const a of [-1, 1]) {
         for (const b of [-1, 1]) {
           plate([(a * wide) / 2, 0.07, (b * deep) / 2], [(a * wide) / 2, high, (b * deep) / 2], 0.028, 0.028);
-          turnedAt(builder, across((a * wide) / 2 - 0.012, 0.035, (b * deep) / 2), [[0, 0], [0.034, 0], [0.034, 0.024], [0, 0.024]], { sides: 12 }, C(0x2a2b2d)); // prettier-ignore
+          turnedAt(builder, across((a * wide) / 2 - 0.012, 0.035, (b * deep) / 2), [[0, 0], [0.034, 0], [0.034, 0.024], [0, 0.024]], { sides: 12 }, C(OWN.foot)); // prettier-ignore
         }
         for (const y of [0.09, high]) plate([(a * wide) / 2, y, -deep / 2], [(a * wide) / 2, y, deep / 2], 0.028, 0.028);
       }
@@ -227,10 +247,10 @@ export const widePrinter = definePart(
       light.casing([-wide / 2 + 0.02, high - 0.06, -0.22], [wide / 2 - 0.02, high, 0.12], ease);
       light.casing([wide / 2 - 0.27, low + 0.06, 0.19], [wide / 2 - 0.02, high - 0.05, 0.235], { ease: 0.006 });
       casing([-wide / 2 + 0.05, low + 0.08, 0.19], [wide / 2 - 0.3, low + 0.1, 0.24], { ease: 0.004 });
-      turnedAt(builder, across(-wide / 2 + 0.06, high - 0.02, -0.23), [[0, 0], [0.055, 0], [0.055, wide - 0.12], [0, wide - 0.12]], { sides: sidesFor(0.055, detail) }, C(0xf1efe8)); // prettier-ignore
+      turnedAt(builder, across(-wide / 2 + 0.06, high - 0.02, -0.23), [[0, 0], [0.055, 0], [0.055, wide - 0.12], [0, wide - 0.12]], { sides: sidesFor(0.055, detail) }, C(OWN.roll)); // prettier-ignore
     });
     within(into, 'iron', own, builder => {
-      const { plate, tube } = metalBench(builder, own, 0x5c6064);
+      const { plate, tube } = metalBench(builder, own, OWN.stand);
       for (const s of [-1, 1]) {
         plate([s * (wide / 2 - 0.14), 0.05, 0], [s * (wide / 2 - 0.14), low, 0], 0.05, 0.09);
         plate([s * (wide / 2 - 0.14), 0.04, -0.28], [s * (wide / 2 - 0.14), 0.04, 0.28], 0.05, 0.035);
@@ -239,7 +259,7 @@ export const widePrinter = definePart(
       plate([-wide / 2 + 0.14, 0.2, 0], [wide / 2 - 0.14, 0.2, 0], 0.03, 0.05);
       tube([[-wide / 2 + 0.14, 0.42, 0.5], [wide / 2 - 0.14, 0.42, 0.5]], { thick: 0.014 }); // prettier-ignore
     });
-    within(into, 'glow', own, builder => builder.box(wide / 2 - 0.145, low + 0.13, 0.236, 0.13, 0.055, 0.002, C(0x7fb6d6)));
+    within(into, 'glow', own, builder => builder.box(wide / 2 - 0.145, low + 0.13, 0.236, 0.13, 0.055, 0.002, C(OWN.display)));
     if (sheet) drawnSheet(into, { wide: wide * 0.62, high: sheet, shows: 'plan', seed, detail, curls: 0.3, bone: own.bone, at: standAt(own, [-0.12, low + 0.09 - sheet, 0.245]).at }); // prettier-ignore
     return { tray: standAt(own, [0, 0.3, 0.3], wide - 0.3, 0.3) };
   },
@@ -266,7 +286,7 @@ export const laserCutter = definePart(
     within(into, 'polished', own, builder => {
       const { casing } = metalBench(builder, own, body),
         accent = metalBench(builder, own, trim),
-        dark = metalBench(builder, own, 0x2b2d30);
+        dark = metalBench(builder, own, OWN.frame);
       casing([-wide / 2, 0.08, -deep / 2], [wide / 2, bed - 0.02, deep / 2], ease);
       dark.casing([-wide / 2 + 0.05, 0, -deep / 2 + 0.05], [wide / 2 - 0.05, 0.08, deep / 2 - 0.05]);
       casing([wide / 2 - 0.26, bed - 0.02, -deep / 2], [wide / 2, high, deep / 2], ease);
@@ -277,12 +297,12 @@ export const laserCutter = definePart(
           [wide / 2 - 0.26, high, z > 0 ? deep / 2 : -deep / 2 + 0.05],
         );
       accent.casing([-wide / 2 + 0.02, bed - 0.09, deep / 2 - 0.004], [wide / 2 - 0.02, bed - 0.06, deep / 2 + 0.004], { ease: 0.002 });
-      turnedAt(builder, [wide / 2 - 0.07, high, deep / 2 - 0.1], [[0.022, 0], [0.022, 0.012], [0.017, 0.026], [0, 0.028]], { sides: 14 }, C(0xc4271f)); // prettier-ignore
+      turnedAt(builder, [wide / 2 - 0.07, high, deep / 2 - 0.1], [[0.022, 0], [0.022, 0.012], [0.017, 0.026], [0, 0.028]], { sides: 14 }, C(OWN.stop)); // prettier-ignore
       dark.casing([wide / 2 - 0.22, high - 0.002, deep / 2 - 0.3], [wide / 2 - 0.05, high + 0.004, deep / 2 - 0.16]);
     });
     within(into, 'iron', own, builder => {
       const { plate } = metalBench(builder, own, STEEL),
-        dark = metalBench(builder, own, 0x3a3c3f);
+        dark = metalBench(builder, own, OWN.comb);
       dark.casing([-wide / 2 + 0.04, bed - 0.03, -deep / 2 + 0.05], [wide / 2 - 0.26, bed - 0.012, deep / 2 - 0.04]);
       if (detail < 2) for (let x = -wide / 2 + 0.07; x < wide / 2 - 0.28; x += 0.045) plate([x, bed - 0.006, -deep / 2 + 0.05], [x, bed - 0.006, deep / 2 - 0.04], 0.002, 0.012); // prettier-ignore
       plate([-wide / 2 + 0.05, bed + 0.055, -deep * 0.12], [wide / 2 - 0.27, bed + 0.055, -deep * 0.12], 0.04, 0.025);
@@ -300,7 +320,7 @@ export const laserCutter = definePart(
             0.03 + 0.08 * random(),
             0.03 + 0.06 * random(),
           ];
-          builder.box(x, bed + 0.004, z, cutWide + 0.004, 0.0004, cutLong + 0.004, C(0x3a2416));
+          builder.box(x, bed + 0.004, z, cutWide + 0.004, 0.0004, cutLong + 0.004, C(OWN.burnt));
           builder.box(
             x,
             bed + 0.0044,
@@ -320,7 +340,7 @@ export const laserCutter = definePart(
       for (const s of [-1, 1]) plate([(s * w) / 2, 0.012, 0], [(s * w) / 2, 0.012, d], 0.05, 0.022);
       for (const z of [0.02, d - 0.02]) plate([-w / 2, 0.012, z], [w / 2, 0.012, z], 0.05, 0.022);
     });
-    within(into, 'clear', inLid, builder => builder.box(0, 0.01, d / 2, w - 0.05, 0.005, d - 0.05, C(0x6b4a2a)));
+    within(into, 'clear', inLid, builder => builder.box(0, 0.01, d / 2, w - 0.05, 0.005, d - 0.05, C(OWN.pane)));
     return {
       bed: standAt(own, [-0.12, bed, 0], wide * 0.6, deep * 0.6),
       station: standAt(own, [0, 0, deep / 2 + 0.28], undefined, undefined, { turn: Math.PI }),
@@ -352,11 +372,11 @@ export const enlarger = definePart(
       plate([0, y + 0.02, -deep * 0.37], [0, y + 0.02, 0], 0.06, 0.05);
       casing([-0.055, y - 0.02, -deep * 0.44], [0.055, y + 0.07, -deep * 0.29], { ease: 0.006 });
       turnedAt(builder, head, [[0.022, -0.12], [0.026, -0.085], [0.05, -0.07], [0.075, -0.02], [0.085, 0.02], [0.085, 0.06], [0.07, 0.08], [0.066, 0.2], [0.05, 0.25], [0, 0.262]], { sides }, C(body)); // prettier-ignore
-      turnedAt(builder, new Matrix4().makeRotationZ(-Math.PI / 2).setPosition(0.055, y + 0.02, -deep * 0.36), [[0.024, 0], [0.024, 0.02], [0, 0.022]], { sides: 14 }, C(0x9a9da0)); // prettier-ignore
+      turnedAt(builder, new Matrix4().makeRotationZ(-Math.PI / 2).setPosition(0.055, y + 0.02, -deep * 0.36), [[0.024, 0], [0.024, 0.02], [0, 0.022]], { sides: 14 }, C(OWN.knob)); // prettier-ignore
       plate([-wide * 0.3, 0.032, -deep * 0.02], [-wide * 0.3, 0.032, deep * 0.4], 0.018, 0.004);
       plate([-wide * 0.3, 0.032, -deep * 0.02], [wide * 0.3, 0.032, -deep * 0.02], 0.018, 0.004);
     });
-    within(into, 'cloth', own, builder => builder.box(0.01, 0.028, deep * 0.19, wide * 0.55, 0.0015, deep * 0.38, C(0xf6f4ee)));
+    within(into, 'cloth', own, builder => builder.box(0.01, 0.028, deep * 0.19, wide * 0.55, 0.0015, deep * 0.38, C(OWN.photo)));
     return { board: standAt(own, [0, 0.03, 0], wide, deep), lens: standAt(own, [0, y - 0.12, 0.02]) };
   },
 );

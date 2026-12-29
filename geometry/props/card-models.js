@@ -4,7 +4,7 @@
  * ```js
  * import { cardModel } from 'roamwright/geometry/props/card-models.js';
  *
- * cardModel(into, { at: top.at, shows: 'house', seed: 4 }); // storeys on posts, its roof lifted off beside it
+ * cardModel(into, { shows: 'house', seed: 4 }); // storeys on posts, its roof lifted off beside it
  * cardModel(into, { wide: 0.9, deep: 0.7, shows: 'quarter', seed: 9 }); // blocks between streets, trees of wire
  * ```
  *

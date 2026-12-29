@@ -35,6 +35,7 @@ const PINNED = [{ thing: 'pinUpWall', off: 0, up: 0.85 }, hung('plan', 0.84, 1.1
   ],
   // what somebody at work has beside them, and leaves when they go
   MADE = [['modelInMaking'], ['cuttingMat'], ['pencilPot'], ['paperCup'], ['cardModel'], ['papers'], ['clayTools']],
+  OLD_MACHINE = { body: 0x2f3034 },
   BAGS = [['dayPack'], ['clothBag'], ['dayPack', { color: 0x2f4a6a }], ['waterBottle']];
 
 // Coats and aprons by the door, and what every shop must have.
@@ -207,7 +208,7 @@ export const ATELIER_USES = {
     },
     ...[0.25, 0.5, 0.75].map((along, i) => ({
       ...{ thing: 'table', against: 'right', along, told: { wide: 1.15, deep: 0.6 }, seats: 'stool', sides: 1, many: 1, askew: 0.8 },
-      bears: [['sewingMachine', -0.2, 0, i === 1 ? { body: 0x2f3034 } : {}], ['foldedCloth', 0.72, 0]], // prettier-ignore
+      bears: [['sewingMachine', -0.2, 0, i === 1 ? OLD_MACHINE : {}], ['foldedCloth', 0.72, 0]], // prettier-ignore
     })),
     { thing: 'drapedForm', along: [0.12, 0.62], yaw: 1 },
     { thing: 'tailorsForm', along: [0.17, 0.82], yaw: 1.6 },
