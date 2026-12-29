@@ -90,3 +90,51 @@ test('the same houses stand whether the page builds them, its workers do, or som
     here,
   );
 });
+
+test('a closed house brings its barred door and fittings into reach and takes them away again', async () => {
+  const material = new THREE.MeshBasicMaterial(),
+    kit = { outside: material, painted: material, inside: new Proxy({}, { get: () => material }), turns: { join: () => async () => {} } },
+    camera = new THREE.PerspectiveCamera(),
+    parent = new THREE.Group(),
+    spaces = createSpaces({ ground: () => 0 }),
+    plan = {
+      ...shed('Shop', 30, 20),
+      y: 2,
+      turn: Math.PI / 2,
+      around: { things: [{ thing: 'doorCanopy', wide: 3, high: 3, deep: 2, places: [[6, 8, 0]] }] },
+    },
+    row = standClosedHouses({ plans: [plan], kit, parent, spaces, reach: 40 }),
+    walls = row.group.children.slice(),
+    visit = x => {
+      camera.position.set(x, 4, 14);
+      camera.updateMatrixWorld();
+      row.update(camera);
+    };
+  visit(200);
+  await row.settled();
+  assert.deepEqual(row.group.children, walls);
+  visit(41);
+  visit(200);
+  await row.settled();
+  assert.deepEqual(row.group.children, walls);
+  visit(41);
+  await row.settled();
+  const canopy = row.group.getObjectByName('around Shop'),
+    door = row.group.children.find(child => child.name.startsWith('door '));
+  assert.ok(door);
+  const bounds = new THREE.Box3().setFromObject(canopy);
+  assert.ok(bounds.max.x > 39 && bounds.max.y > 4.9 && Math.abs(bounds.getCenter(new THREE.Vector3()).z - 14) < 0.1);
+  let freed = false;
+  canopy.children[0].geometry.addEventListener('dispose', () => {
+    freed = true;
+  });
+  visit(200);
+  assert.ok(freed);
+  assert.deepEqual(row.group.children, walls);
+  visit(41);
+  await row.settled();
+  assert.ok(row.group.getObjectByName('around Shop')?.children.length);
+  row.dispose();
+  assert.equal(parent.children.length, 0);
+  material.dispose();
+});
