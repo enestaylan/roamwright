@@ -11,6 +11,7 @@ import { buildCell } from '../../geometry/premises/room-faces.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
+import { footShades } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { cornersOf, turnLight } from './late-light.js';
 
@@ -93,6 +94,8 @@ export function drawCell({ building, cell, materials, list, onSolids, yieldFrame
       onSolids?.(fitted.solids);
       light.occluders.push(...fitted.occluders);
       light.lamps.push(...fitted.lamps);
+      const shades = !cell.isSky && footShades(fitted.occluders.map(box => ({ ...box, floor: room.y })));
+      if (shades) add(new THREE.Mesh(shades, materials.footShade), false);
       for (const { builders, matrix } of fitted.fits)
         for (const [stuff, builder] of Object.entries(builders)) {
           if (!builder.count) continue;

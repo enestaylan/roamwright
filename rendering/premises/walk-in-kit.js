@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { createRoomMirror } from '../materials/room-mirror.js';
 import { createIndoorKit } from '../rooms/indoor-kit.js';
 import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
+import { footShadeMaterial } from '../shadows/foot-shades.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 
@@ -71,6 +72,7 @@ export function createWalkInKit({
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
+    footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
     light = Object.assign(createRoomLightRuntime({ id: 'premises', bounds: NOWHERE, uniforms: indoors.uniforms }), {
@@ -82,10 +84,10 @@ export function createWalkInKit({
   dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, clear, glass, uniforms },
-    inside: { ...indoors.materials, clear, flame },
+    inside: { ...indoors.materials, clear, flame, footShade },
     update: (dt, sky) => updateRoomLight(light, dt, sky),
     dispose() {
-      for (const material of [outside, painted, clear, flame, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
     },
   };
 }

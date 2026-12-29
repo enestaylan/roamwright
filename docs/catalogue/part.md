@@ -5830,6 +5830,19 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
+## A wall under ivy or creeper
+
+`wallCreeper` of `geometry/props/wall-creeper.js`. A creeper that covers a wall: its stems fork up from a foot, and over them its leaves lie like slates, thick in the middle and thin at the rim.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { wallCreeper } from 'roamwright/geometry/props/wall-creeper.js';
+
+const green = new GeometryBuilder();
+wallCreeper(green, { wide: 5, high: 9, top: 0.3 }); // a green cone up the end wall of a house
+wallCreeper(green, { wide: 8, high: 3, top: 1, leaf: [0x8a2f22, 0xa4452a] }); // a whole low wall, red in October
+```
+
 ## A wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair
 
 `piercedWall` of `geometry/props/hall-parts.js`. What gives a hall of several storeys its shape: a wall with openings in tiers, their heads round, pointed, flat or a shallow bow; a skylight over it, round like a barrel or pitched; and the edge of a gallery or a stair, a solid parapet, rails, bars or glass, along any line. Stations, arcades, stores, cloisters, palm houses and schools are made of these.
@@ -6222,7 +6235,7 @@ const { skein } = mangonelFrame(camp, { long: 3.2, wide: 1.2 });
 throwingArm(camp, { at: skein.at, fits: skein, cup: true });
 ```
 
-## An entrance hall, a foyer or a café furnished with groups of things and not with single ones
+## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 
 `studyTables` of `geometry/rooms/furniture-groups.js`. Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
 
@@ -6768,6 +6781,20 @@ import { chainHeap } from 'roamwright/geometry/props/chain-heap.js';
 chainHeap(new GeometryBuilder(), { wide: 2.2, deep: 1, high: 0.5 }); // as long as somebody who lies under it
 chainHeap(new GeometryBuilder(), { wide: 0.7, deep: 0.6, high: 0.2, strands: 6, link: 0.07 }); // what an ox was tied with
 ```
+
+## Chairs and tables that stand on their floor and do not float over it
+
+`footShades` of `rendering/shadows/foot-shades.js`. The soft dark on a floor under furniture that no sun and no baked light is fine enough to show: a field under each thing, as broad as the thing, that fades out round it, fainter the higher its underside is. One mesh for a whole room.
+
+```js
+import * as THREE from 'three';
+import { footShadeMaterial, footShades } from 'roamwright/rendering/shadows/foot-shades.js';
+
+const shades = footShades([{ x: 2, y: 0.71, z: 3, hx: 0.6, hy: 0.03, hz: 0.4, floor: 0 }]); // the top of a table
+if (shades) room.add(new THREE.Mesh(shades, footShadeMaterial()));
+```
+
+**Gives back:** With four numbers to a colour, the last its strength; null where nothing casts any.
 
 ## Clothes with nobody in them, or on a body of my own
 
