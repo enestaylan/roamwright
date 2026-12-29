@@ -94,6 +94,8 @@ function drawPlainer(mesh, own, plainer) {
  *   (`orderVehicles`, geometry/vehicles/vehicle-jobs.js). What is left out is made here and now, which no page that is drawn has the time for; with
  *   `seated: null` nobody sits in any of them.
  * @param {number} [o.capacity=260] The most of one kind.
+ * @param {string | null} [o.says=null] What the signs of its buses and trams say (`createVehicleMaterial`); else each a line and a place of its own.
+ * @param {string[] | null} [o.plates=null] What their number plates say, one for each by its `seed`; else drawn for each.
  * @param {typeof FLEET_REACH} [o.reach] How far each level reaches.
  * @param {(mesh: THREE.InstancedMesh, tinted: boolean) => Promise<unknown>} [o.warm] Readies the card for panes one sees through and for who sits
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
@@ -109,10 +111,12 @@ export function createVehicleFleet({
   forms: ahead = {},
   seated = [],
   capacity = 260,
+  says = null,
+  plates = null,
   reach = FLEET_REACH,
   warm = null,
 }) {
-  const material = createVehicleMaterial(uniforms),
+  const material = createVehicleMaterial(uniforms, { says, plates }),
     glazing = createVehicleGlass(uniforms),
     meshOf = (geometry, look, name) => {
       const mesh = new THREE.InstancedMesh(geometry, look, capacity);

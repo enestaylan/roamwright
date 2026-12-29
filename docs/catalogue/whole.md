@@ -363,6 +363,23 @@ greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { sta
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A heap of casks, crates, sacks, jars or bales on a quay, in a market or beside a cart
+
+`cargoLot` of `geometry/towns/cargo-lot.js`. Goods put down in a heap by one merchant: casks, crates, sacks, jars, bales, firewood or nets, as they lie on a quay, in a market's corner, in the yard of an inn or beside a cart. Say what is in it and how much ground it has; how many there are and how they lie comes from that. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { cargoLot } from 'roamwright/geometry/towns/cargo-lot.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 4 });
+cargoLot(into, { of: 'casks', wide: 3, deep: 2 }); // for a ship that waits
+cargoLot(into, { aside: 5, of: 'sacks', wide: 1.4, deep: 1, high: 3 }); // corn, three deep
+cargoLot(into, { aside: 9, of: 'jars', wide: 2, deep: 2, high: 1, full: 0.5 }); // half of them sold
+```
+
+**Costs:** some 800 to 1,700 triangles a square metre, by what lies there; casks with `detail: 1` a fifth **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
 ## A horn, an ear or a hoof by itself
 
 `beastPart` of `geometry/animals/breed-parts.js`. Parts of a four-legged beast to be had alone, cut from the beast itself: an ear, a horn, a hoof. Any breed's, or one's told by a world: a ram's horn to blow, a bull's horns over a door, a horse's hoof for a farrier. Each comes about the place where it was cut, in metres, the beast's nose to +z.
@@ -958,7 +975,7 @@ const pool = { run: async (job, input) => jobs[job](input) };
 const made = await orderVehicles(pool, { names: ['taxi', 'bus'] });
 ```
 
-**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [istanbul-today/worker.js](../../examples/istanbul-today/worker.js), [times-square/actors.js](../../examples/times-square/actors.js).
+**Gives back:** The jobs by name, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 
@@ -1018,6 +1035,41 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const mill = { form: 'waterMill', x: 0, y: 0, z: 0, w: 7, d: 9, h: 5, rise: 3, rot: 0, seed: 2, parts: { bearing: { high: 5 } } };
 const { kits } = houses.housesFromSpecs([mill]); // its wheel to its right, over the stream
 ```
+
+## A wooden landing stage with goods on it, a fishermen's jetty, a small harbour's pier in use
+
+`landingStage` of `geometry/towns/landing-stage.js`. A landing stage at the edge of a town, whole: a jetty of planks on piles out over the water, what has been unloaded on it and on the shore behind, nets hung up to dry and rope in coils, with a way kept free for whoever carries. Tell it the goods, or let chance take them. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { landingStage } from 'roamwright/geometry/towns/landing-stage.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+const { hands } = landingStage(into, { long: 16, wide: 4, goods: ['casks', 'sacks', 'jars'], ashore: 3 }); // joints: a porter for each
+landingStage(into, { aside: 14, long: 7, wide: 1.6, goods: ['nets'], racks: 2, ashore: 0 }); // a fisherman's
+landingStage(into, { aside: 30, long: 22, wide: 6, goods: ['crates', 'crates', 'kegs'], ashore: 0, water: 2 }); // a lake steamer's pier
+```
+
+**Costs:** some 47,000 triangles with its goods, racks and ropes; with `detail: 1` a third
+
+## A yard behind a house with a well, a vine, washing, a vegetable bed, firewood and hens
+
+`houseYard` of `geometry/towns/house-yard.js`. The yard of a house in an old town, whole: its wall of stones or fence of boards, a path trodden to the door, and what the people of the house have in it: a well, a vine on a trellis, a bed of greens, washing on a line, firewood with its block, a lean-to, jars and baskets, hens, and the places of its trees. Tell it what it holds, or let chance take it by how `likely` each is. Worker-safe.
+
+```js
+import { createHouseKit, createUnitShapes } from 'roamwright';
+import { houseYard } from 'roamwright/geometry/towns/house-yard.js';
+
+const houses = createHouseKit({ shapes: createUnitShapes() });
+const into = houses.site(houses.kitNew(), { seed: 3 });
+const { trees } = houseYard(into, { wide: 9, deep: 8, seed: 5 }); // joints: plant what you like there
+houseYard(into, { aside: 14, wide: 12, deep: 7, bound: 'boards', holds: ['bed', 'bed', 'bed', 'tree', 'hens'] }); // a kitchen garden
+// its greens and its vine stand only on a site with a list of plants: `createWorldGarden`
+houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'washing', 'store'] }); // a common yard
+```
+
+**Costs:** some 1,500 triangles near by without its plants; with `detail: 1` a fifth
 
 ## An animal, a monster or a breed of my own that walks, grazes and fights
 
@@ -1269,6 +1321,24 @@ statureOf({ kind: 'heron', h: 1.2 }, createCastKinds()).height; // 1.14
 ```
 
 **Gives back:** Metres to its crown, and what its body is scaled by.
+
+## Landing stages along a town's shore, and porters between them and the gates
+
+`planLandings` of `geometry/towns/landing-plan.js`. Where the landing stages of a town stand along its shore, and where people are at work about them, as numbers alone: each runs straight out from the water's edge wherever that lies, its planks above the water and the ground. `standLandings` builds them (`landingStage`). Worker-safe.
+
+```js
+import { aboutLandings, planLandings } from 'roamwright/geometry/towns/landing-plan.js';
+
+const stages = planLandings({
+  stages: [{ x: -40, long: 12, wide: 2.4 }, { x: 10, long: 20, wide: 4, goods: ['casks'] }],
+  shoreAt: (x, z) => 50 + x / 10 - z, // land to the north
+  heightAt: (x, z) => (50 + x / 10 - z) / 8,
+  out: () => 200, isNorth: true,
+});
+aboutLandings(stages, { gates: [[0, 20]], about: [{ aside: -4, ahead: -5, faces: 1.2, look: 'merchant', does: 'talk' }] }); // rows of people
+```
+
+**Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Many tables outside a cafe or in a square, with people at them
 

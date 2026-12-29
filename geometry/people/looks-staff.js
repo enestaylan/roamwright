@@ -1,0 +1,56 @@
+/**
+ * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
+ * café. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ *
+ * ```js
+ * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
+ * looks.at(-1)[0]; // 'barista'
+ * ```
+ *
+ * @level part
+ * @module
+ */
+import { shoes, wear } from './looks-today.js';
+
+const [INK, WHITE, DENIM, SLATE, MOSS, ORANGE, NAVY] = [0x1d1f24, 0xd9d8d2, 0x2f3d55, 0x3c434c, 0x4b5a3a, 0xc4561a, 0x1f2a3d],
+  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 };
+
+const member = (name, more) => ({ name, does: [name], waist: 0.018, hairStyle: 'short', age: 0.5, ...more });
+
+/** Rows as of looks-today.js (`TodayLook`), each met only where a world names it. */
+export const STAFF_LOOKS = Object.freeze([
+  member('gardener', {
+    ...{ age: 0.62, beard: 'short', w: 1.05 },
+    wears: [shoes('boot', 0x3a2c20), wear('trousers', MOSS), wear('buttoned shirt', 0x8a8f76)],
+    has: [['cap', 0x39452e]],
+  }),
+  member('sweeper', {
+    ...{ age: 0.55, w: 1.03 },
+    wears: [shoes('boot', INK), wear('trousers', SLATE), wear('crew tee', 0x4a5360), wear('crew tee', ORANGE, VEST)],
+    has: [['cap', ORANGE]],
+  }),
+  member('cleaner', {
+    ...{ fem: true, waist: 0.013, h: 0.93, age: 0.5, hairStyle: 'ponytail' },
+    wears: [shoes('sneaker', WHITE), wear('trousers', NAVY), wear('crew tee', 0x4f7d86)],
+  }),
+  member('guard', {
+    ...{ age: 0.4, hairStyle: 'crew', w: 1.06 },
+    wears: [shoes('oxford', INK), wear('trousers', NAVY), wear('buttoned shirt', 0x9db0c4)],
+    has: [['cap', NAVY]],
+  }),
+  member('cook', {
+    ...{ age: 0.5, w: 1.08 },
+    wears: [shoes('sneaker', INK), wear('trousers', SLATE), wear('buttoned shirt', WHITE)],
+    has: [['skullcap', WHITE]],
+  }),
+  member('server', {
+    ...{ fem: true, waist: 0.014, h: 0.93, age: 0.4, hairStyle: 'ponytail' },
+    wears: [shoes('sneaker', INK), wear('trousers', INK), wear('buttoned shirt', WHITE)],
+    has: [['skullcap', 0x7d2320]],
+  }),
+  member('barista', {
+    ...{ age: 0.14, beard: 'stubble' },
+    wears: [shoes('sneaker', WHITE), wear('jeans', DENIM), wear('crew tee', INK)],
+    has: [['cap', INK]],
+  }),
+]);

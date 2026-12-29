@@ -44,6 +44,7 @@ export {
 export { createLooseHorses, followLeader, slowsFrom } from './loose-horse.js';
 export { ACCELERATION, GALLOP, WHEEL_RATE, exitPlace, exitRise, saddleExit, slideOn } from './saddle-exit.js';
 export { blinkAt, setLids } from './creature-eyes.js';
+export { earHears } from './creature-face.js';
 export { herdFeet, plantFeet, stepFeet } from './herd-feet.js';
 export { createBeastFright } from './beast-fright.js';
 export { markLegs } from './leg-weights.js';

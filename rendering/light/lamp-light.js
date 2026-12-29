@@ -87,7 +87,7 @@ export const ANY_WORLD = `modelMatrix
 `;
 
 /**
- * Lets a lit material's shader take the lamps' light by night.
+ * Lets a lit material's shader take the lamps' light by night. One that takes such light already is left as it is.
  *
  * @param {object} shader The shader being built, as `onBeforeCompile` is given it.
  * @param {{ uNight: object, uLampMap: object, uLampRect: object, uLampColour: object, uLampRise?: object, uGlowColours?: object, uSpill?: object, uScreenLight?: object, uScreenLightRect?: object, uScreenLightGrid?: object }} uniforms The town's own (`cityUniforms`,
@@ -112,6 +112,7 @@ export function standUnderLamps(
   },
   world = 'modelMatrix',
 ) {
+  if (/\buLampMap\b/.test(shader.fragmentShader)) return; // it reads the lamps of a town already (city-material.js), or is told twice
   const amongShops = !!uGlowColours && !uLampRise,
     more = [uLampRise && ' uniform vec2 uLampRise;', amongShops && ` uniform mat3 uGlowColours;\n${lampSpillRead}${LAMPS_OVER}`]
       .filter(Boolean)
@@ -125,11 +126,18 @@ export function standUnderLamps(
     ...(amongShops && { uGlowColours, uSpill }),
     ...(uScreenLight && { uScreenLight, uScreenLightRect, uScreenLightGrid }),
   });
+  // A shader that puts its points in the world itself says where, as STANDS_IN_WORLD and TURNED_IN_WORLD, and keeps the place of the line
+  // below (tree-impostor.js): with neither, no light is known, not even that there is none.
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStands, vTurned;').replace(
-    '#include <project_vertex>',
-    `/* glsl */\n#include <project_vertex>
+    /#include <project_vertex>|\/\/ stands in the world/,
+    /* glsl */ `$&
+#ifdef STANDS_IN_WORLD
+        vStands = STANDS_IN_WORLD;
+        vTurned = TURNED_IN_WORLD;
+#else
         vStands = (${world} * vec4(transformed, 1.0)).xyz;
-        vTurned = mat3(${world}) * objectNormal;`,
+        vTurned = mat3(${world}) * objectNormal;
+#endif`,
   );
   const night = /uniform[^;]*\buNight\b/.test(shader.fragmentShader) ? '' : ' uniform float uNight;';
   shader.fragmentShader = shader.fragmentShader

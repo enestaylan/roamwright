@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { createBeastMaterial } from '../materials/beast-coat.js';
 import { drawClothes } from '../materials/clothes-surface.js';
 import { creaseTile } from '../materials/sewn-clothes.js';
 import { putUnderLamps, standUnderLamps } from '../light/lamp-light.js';
@@ -30,15 +31,6 @@ export function createStreetPeopleMaterial(uniforms, { far = false } = {}) {
   return material;
 }
 
-const EVEN = 168; // the grey of a texture without a pattern,
-let even = null;
-function evenTexture() {
-  if (even) return even;
-  even = new THREE.DataTexture(new Uint8Array([EVEN, EVEN, EVEN, 255]), 1, 1);
-  even.needsUpdate = true;
-  return even;
-}
-
 // A surface of the world's own under a town's lamps, in all its passes one program for each of its kinds.
 function underLamps(options, uniforms, world) {
   const { surfaceMaterial } = createSurfaceMaterialFactory();
@@ -53,8 +45,7 @@ function underLamps(options, uniforms, world) {
  * @returns {THREE.MeshStandardMaterial}
  */
 export function createStreetBeastMaterial(uniforms) {
-  const plain = evenTexture();
-  return underLamps({ tex: plain, folds: [plain, plain], gain: 255 / EVEN, rough: 0.9 }, uniforms, 'modelMatrix * instanceMatrix');
+  return putUnderLamps(createBeastMaterial(), uniforms, 'modelMatrix * instanceMatrix');
 }
 
 const FRECKLED = 0.2, // how many have freckles, where their skin is pale enough to show them (person-skin.js)

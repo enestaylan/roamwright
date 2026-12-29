@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lowerQualityLevel } from '../runtime/device/context-lost.js';
 import { levelFaults } from '../runtime/device/level-faults.js';
 import { createQualityFit } from '../runtime/device/quality-fit.js';
 import { offerFor } from '../runtime/device/quality-offer.js';
-import { createQualityStore, openedByHand } from '../runtime/device/quality-store.js';
+import { createQualityStore, lowerQualityLevel, openedByHand } from '../runtime/device/quality-store.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function storage(entries = {}) {

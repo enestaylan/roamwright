@@ -18,11 +18,13 @@
  * @need people who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
  * @module
  */
-import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { limbTo } from '../bodies/limb-to-place.js';
 import { keepPose, mixFrom } from '../bodies/kept-pose.js';
+import { unit } from '../../math/numbers/vectors.js';
 import { drawOf } from '../bodies/wander.js';
 import { reachTo, turn } from './arm-to-place.js';
+import { GRASPS, handAt, handAtPen, hungOn } from './pastime-grasps.js';
 import { HANDS, HELD } from './pastime-places.js';
 import { REST_WAYS, wayOf } from './rest-ways.js';
 
@@ -36,7 +38,21 @@ const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
 export const AT_REST = new Set(Object.keys(REST_WAYS).filter(name => name !== 'fours'));
 
 /** What the hands of one who rests may be at, by name; `chat` besides, with whoever shares their talk. */
-export const PASTIMES = Object.freeze(['read', 'write', 'type', 'phone', 'eat', 'drink', 'dine', 'listen', 'chat']);
+export const PASTIMES = Object.freeze([
+  'read',
+  'write',
+  'type',
+  'phone',
+  'eat',
+  'drink',
+  'dine',
+  'play',
+  'sweep',
+  'rake',
+  'serve',
+  'listen',
+  'chat',
+]);
 
 const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross',
   wayFor = (at, rest, atTable) => {
@@ -71,6 +87,7 @@ function trunkOf(body, resting, lean) {
       return [x, y * c + z * s, z * c - y * s];
     };
   return {
+    bows,
     way: way => back(way, bows),
     point([x, y, z]) {
       const [, up, ahead] = back([x, y - ry, z - rz], tips),
@@ -91,11 +108,12 @@ const BEGIN = {
   trunk: [-0.5, 0, 0.12, -1.3, 0, 0, 0],
   behind: [-2.2, 0.2, 0.9, -2.2, 0, 0, 0],
   back: [0.75, 0, 0.25, -0.1, -1.1, 0, 0],
+  supine: [-0.3, 0, 0.1, -1.6, 0.6, 1.3, -0.4], // the palm up, the elbow at the side
   prone: [-0.9, -0.1, 0.12, -1.4, 0, 0, 0],
 };
 
 // The tops of the thighs of one who sits so: how high they are at a distance before the hips, and how steep. What lies in a lap lies there.
-function lapOf(body, resting, legs, wanted) {
+function lapOf(body, resting, legs, wanted, isHeldUp) {
   const { hips, lean } = resting,
     { thigh } = body.rig,
     { size } = body,
@@ -116,7 +134,9 @@ function lapOf(body, resting, legs, wanted) {
       );
   // (on knees that are drawn up it lies nearer, before it would slide over them)
   const drawnUp = knees.every(({ up }) => up > 0.2 * size),
-    at = drawnUp ? Math.min(wanted, 0.72 * Math.min(...knees.map(({ ahead }) => ahead))) : wanted;
+    least = Math.min(...knees.map(({ ahead }) => ahead)),
+    at = !drawnUp ? wanted : isHeldUp ? least : Math.min(wanted, 0.72 * least);
+  if (drawnUp && isHeldUp) return { high: top(at) - 0.05, steep: 0.2, ahead: hips[1] * size + at }; // (what is held up leans on the knees)
   return { high: top(at), steep: Math.atan2(top(at + 0.08) - top(at - 0.08), 0.16), ahead: hips[1] * size + at };
 }
 function jointAt([x, y, z], [turnX, turnY, turnZ], long) {
@@ -136,43 +156,86 @@ function rowsOf(body, rest, n, at, now) {
     const trunk = trunkOf(body, resting, way.lean ?? 0),
       breadth = Math.abs(body.right.upper.position.x) || 0.2,
       right = body.right.side,
-      lap = way.onLap && lapOf(body, resting, legsOf(body, rest, n, now), way.onLap),
+      isHeldUp = !!GRASPS[way.right.grasp]?.lies,
+      lap = way.onLap && lapOf(body, resting, legsOf(body, rest, n, now), way.onLap, isHeldUp),
       steep = lap ? clamp(lap.steep, -0.12, 0.9) : 0,
       [cos, sin] = [Math.cos(steep), Math.sin(steep)],
       // `[out, above, along]` from the middle of what lies on the thighs, as they slope
       laid = ([x, y, z]) => [x, lap.high + y * cos + z * sin, lap.ahead + z * cos - y * sin],
-      arm = ({ trunk: within, place, lap: onLap, held }, isRight, from) => {
+      thing = way.thing
+        ? thingIn(trunk, way.thing, lap && way.thing.lap ? { place: laid(way.thing.lap), steep, held: isHeldUp } : null)
+        : null,
+      arm = ({ trunk: within, place, lap: onLap, held, grasp }, isRight, from, by = null) => {
         const side = isRight ? right : -right,
           mirrored = ([x, y, z]) => [x * side, y, z],
-          spot = within ? mirrored(within) : trunk.point(mirrored(onLap ? laid(onLap) : place)),
+          how = GRASPS[grasp],
+          wrist = at === 'back' ? 1.35 : undefined;
+        if (how?.lies || how?.pen) {
+          // about the thing itself, wherever that is
+          const goal = how.lies ? handAt(how, by ? { ...thing.in, at: by } : thing.in) : handAtPen(how, penOn(by ? { ...thing.in, at: by } : thing.in, way.pen)); // prettier-ignore
+          return reachTo({ side, breadth, at: mirrored(goal.at), along: mirrored(goal.along), out: mirrored(goal.out), wrist }, from);
+        }
+        const spot = within ? mirrored(within) : trunk.point(mirrored(onLap ? laid(onLap) : place)),
           slopes = ([x, y, z]) => (onLap ? [x, y * cos + z * sin, z * cos - y * sin] : [x, y, z]),
           [along, out] = HELD[held].map(each => (within ? mirrored(each) : trunk.way(slopes(mirrored(each)))));
-        return reachTo({ side, breadth, at: spot, along, out, wrist: at === 'back' ? 1.35 : undefined }, from);
+        return reachTo({ side, breadth, at: spot, along, out, thick: how?.round, wrist }, from);
       },
-      from = at === 'behind' ? BEGIN.behind : at === 'back' ? BEGIN.back : rest === 'prone' ? BEGIN.prone : BEGIN.trunk,
-      looks = way.looks ?? (way.looksAt ? trunk.point(way.looksAt) : lap && way.thing ? trunk.point(laid([0, 0.03, 0.03])) : null),
-      { thing = null } = way,
-      grips = typeof way.bites === 'string' ? null : { trunk: [0.045, 1.49, 0.16], held: 'facing' }; // (bread is held in both hands, a fork or a cup in one)
+      from =
+        at === 'behind'
+          ? BEGIN.behind
+          : at === 'back'
+            ? BEGIN.back
+            : rest === 'prone'
+              ? BEGIN.prone
+              : GRASPS[way.left?.grasp]?.lies
+                ? BEGIN.supine
+                : BEGIN.trunk,
+      looks = way.looks ?? (way.looksAt ? trunk.point(way.looksAt) : thing ? thing.in.at : null);
     rows = {
-      rows: [arm(way.left, false, from), arm(way.right, true, from)],
-      turns: at === 'read' ? arm({ ...way.right, ...raised(way.right) }, true, from) : null, // the hand that turns a page
-      mouth: way.bites
-        ? [grips && arm(grips, false, BEGIN.trunk), arm({ trunk: [0.05, 1.5, 0.16], held: 'facing' }, true, BEGIN.trunk)]
-        : null,
+      rows: [way.left && arm(way.left, false, from), arm(way.right, true, from)],
+      turns: at === 'read' ? arm(...raised(way.right, thing, from)) : way.next ? arm({ ...way.left, trunk: way.next }, false, from) : null, // the hand that turns a page, or goes to another chord
+      mouth: way.bites ? [way.left?.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
       lean: way.lean ?? 0,
       head: looks ? lookingAt(looks) : null,
-      thing: thing?.lap ? { ...thing, place: laid(thing.lap), tilt: (thing.tilt ?? 0) + steep } : thing,
+      thing: thing?.drawn ?? null,
+      also: way.also ? { kind: way.also, hung: hungOn(GRASPS.pen) } : null,
     };
   }
   known.set(key, rows);
   return rows;
 }
-// a hand on its way over the book with a page
-const raised = way => {
+// a hand on its way over the book with a page, or over what it lies on
+const TURNS = [-0.05, 0.05, 0.02];
+function raised(way, thing, from) {
+  if (way.grasp && GRASPS[way.grasp].lies) return [way, true, from, thing.in.at.map((v, k) => v + TURNS[k])];
   const frame = ['trunk', 'place', 'lap'].find(name => way[name]),
     [, y, z] = way[frame];
-  return { [frame]: [0, y + 0.07, z + 0.01] };
-};
+  return [{ ...way, [frame]: [0, y + 0.07, z + 0.01] }, true, from];
+}
+
+// Where what is bitten or drunk from comes to: its middle, in the upright trunk; bread is held in both hands, a fork or a cup in one.
+const MOUTH = { bread: [0, 1.5, 0.19], pen: [-0.05, 1.535, 0.13] },
+  toMouth = way => (way.right.grasp === 'cup' ? { trunk: [0.03, 1.51, 0.15], held: 'facing', grasp: 'cup' } : way.right);
+
+// Where a pen stands on a thing: on the side of the hand that has it, leaning over that shoulder; `pen`: its end, in the thing's own frame.
+const PEN = { lean: [0.42, 0.78, -0.47], fingers: [-0.45, -0.3, 0.84] };
+function penOn({ at, x, y, z }, end) {
+  const out = way => x.map((v, k) => v * way[0] + y[k] * way[1] + z[k] * way[2]),
+    from = out(end);
+  return { at: at.map((v, k) => v + from[k]), way: unit(out(PEN.lean)), fingers: unit(out(PEN.fingers)) };
+}
+
+// A thing of a row of pastime-places.js: `in`, how it lies in the frame of the upright trunk, and `drawn`, where whoever draws it has it from: the spot, the chest or the hand.
+function thingIn(trunk, { kind, trunk: within, place, tilt = 0, hand }, onLap) {
+  const over = onLap?.place ?? place,
+    raised = tilt + (onLap?.steep ?? 0) + (within ? 0 : trunk.bows),
+    [c, s] = [Math.cos(raised), Math.sin(raised)],
+    lies = { at: within ?? (over ? trunk.point(over) : null), x: [1, 0, 0], y: [0, c, -s], z: [0, s, c] };
+  if (hand) return { in: lies, drawn: { kind, hung: hungOn(GRASPS[hand]) } };
+  // (what is held up off the lap goes with the chest, as the hands do)
+  if (within || onLap?.held) return { in: lies, drawn: { kind, trunk: lies.at, tilt: raised } };
+  return { in: lies, drawn: { kind, place: over, tilt: tilt + (onLap?.steep ?? 0) } };
+}
 
 function setArm({ side, upper, fore, hand }, row, share, sway = 0) {
   const { rotation: a } = upper,
@@ -273,6 +336,8 @@ const PAGE = { every: 34, takes: 1.6 },
   BITE = { every: 7.5, up: 0.7, stay: 0.9 },
   SIP = { every: 16, up: 0.9, stay: 1.1, back: -0.16 }, // and how far the head goes back, radians
   GLANCES = { every: 13, stays: 3.2 }, // up from the page, to whoever speaks, out over the lawn
+  TUNE = { strums: 1.7, rests: 23, chord: 2.6 }, // strums a second, and how often one stops, and goes to another chord, seconds
+  SWEEP = { turns: 0.42, wide: 0.34 }, // strokes there and back a second, and how far to a side, radians
   JOTS = { every: 17, writes: 0.72 }; // the share of it one writes; then one thinks
 
 const within = (t, own, every) => {
@@ -310,6 +375,32 @@ const DOING = {
     left.hand.rotation.x += goes * 0.07 * Math.sin(t * 17 + own * 13);
     right.hand.rotation.x += goes * 0.07 * Math.sin(t * 19 + own * 29);
   },
+  play({ head, left, right }, { turns }, { t, own }, up) {
+    const now = t + own * 97,
+      goes = sstep(0, 0.6, within(t, own, TUNE.rests) - 2.4),
+      chord = drawOf(Math.floor(now / TUNE.chord), own),
+      since = now % TUNE.chord,
+      was = drawOf(Math.floor(now / TUNE.chord) - 1, own),
+      along = lerp(was > 0.5 ? 1 : 0, chord > 0.5 ? 1 : 0, sstep(0, 0.3, since));
+    setArm(left, turns, along);
+    right.fore.rotation.x += goes * 0.1 * Math.sin(now * TUNE.strums * TAU);
+    right.hand.rotation.x += goes * 0.12 * Math.sin(now * TUNE.strums * TAU - 0.7);
+    head.rotation.x += 0.03 * goes * (1 - up) * Math.sin((now * TUNE.strums * TAU) / 2);
+  },
+  sweep({ chest, hips }, _way, { t, own }) {
+    // from one side to the other, quicker on the way there than back
+    const turned = t * SWEEP.turns * TAU + own * 40,
+      swings = Math.sin(turned + 0.5 * Math.sin(turned));
+    chest.rotation.y += SWEEP.wide * swings;
+    if (hips) hips.rotation.y += 0.25 * SWEEP.wide * swings;
+  },
+  serve({ chest, right }, _way, { t, own }) {
+    const turned = t * 1.9 + own * 60,
+      stirs = sstep(-0.3, 0.2, Math.sin(turned * 0.21));
+    right.upper.rotation.x += 0.09 * stirs * Math.sin(turned);
+    right.upper.rotation.z += 0.07 * stirs * Math.cos(turned);
+    chest.rotation.y += 0.16 * (1 - stirs);
+  },
   drink({ head, right }, { mouth }, { t, own }) {
     const sip = atMouth(SIP, t, own);
     if (sip <= 0) return;
@@ -330,6 +421,7 @@ const DOING = {
 };
 
 DOING.dine = DOING.eat;
+DOING.rake = DOING.sweep;
 
 const handsOf = (body, rest, at, now) => rowsOf(body, rest, REST_WAYS[rest] ? wayOf(rest, now.own, now, true) : 0, at, now);
 
@@ -352,7 +444,7 @@ export function poseHands(body, rest, at, now) {
     looksUp = within(t, own, GLANCES.every),
     up = sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
   chest.rotation.x += way.lean * share;
-  setArm(left, way.rows[0], share, sway);
+  if (way.rows[0]) setArm(left, way.rows[0], share, sway);
   setArm(right, way.rows[1], share, sway);
   if (way.head !== null) {
     const down = way.head + 0.03 * breath,
@@ -368,6 +460,19 @@ export function poseHands(body, rest, at, now) {
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body The same one.
  * @param {string} rest How it rests. @param {string} at What is done. @param {Parameters<typeof poseHands>[3]} now As for `poseHands`.
- * @returns {?{ kind: string, trunk?: number[], place?: number[], hand?: string, tilt?: number }} Its middle in the frame of the upright trunk, over the spot, or in a hand; null for empty hands.
+ * @returns {?{ thing: ?{ kind: string, trunk?: number[], place?: number[], hung?: number[], tilt?: number }, also: ?{ kind: string, hung: number[] } }} `thing`: its middle in the frame of
+ *   the upright trunk, over the spot, or how it hangs on the right hand (`hungOn`); `also`: a pen or a fork in that hand; null where nothing is done.
  */
-export const thingOf = (body, rest, at, now) => handsOf(body, rest, at, now)?.thing ?? null;
+export const thingOf = (body, rest, at, now) => handsOf(body, rest, at, now);
+
+/**
+ * How the fingers of one who does this lie.
+ *
+ * @param {string} at What is done. @param {string} rest How they rest. @param {boolean} table Whether at a table. @param {boolean} isRight Which hand.
+ * @returns {?string} One of `GRASPS` (pastime-grasps.js); null for a hand at its ease.
+ */
+export function graspOf(at, rest, table, isRight) {
+  const way = wayFor(at, rest, table)?.[isRight ? 'right' : 'left'];
+  return way ? (way.grasp ?? LIES_SO[way.held] ?? null) : null;
+}
+const LIES_SO = { flat: 'laid', rests: 'laid', across: 'laid', props: 'flat' };

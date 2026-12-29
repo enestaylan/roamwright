@@ -39,16 +39,48 @@ export function shareAt(table, hour) {
  * @param {number} [o.before=0.05] And before the day begins, `evening` two hours after it ends, and `night` from eleven.
  * @param {number} [o.evening=0.3]
  * @param {number} [o.night=0.05]
+ * @param {number} [o.noon] Which of them is none but the hour everybody eats, 0 the first; `atNoon` how much there is then.
+ * @param {number} [o.atNoon=0.85]
  * @returns {[number, number][]} For `shareAt`.
  */
-export function lessonHours({ first, long, gap, count, during = 0.4, between = 1, before = 0.05, evening = 0.3, night = 0.05 }) {
+export function lessonHours({
+  first,
+  long,
+  gap,
+  count,
+  during = 0.4,
+  between = 1,
+  before = 0.05,
+  evening = 0.3,
+  night = 0.05,
+  noon,
+  atNoon = 0.85,
+}) {
+  const held = nth => (nth === noon ? atNoon : during);
   const rows = [[Math.max(0.1, first - 1.2), before], [first - gap, between], [first + gap * 0.4, during]], // prettier-ignore
     end = first + count * long + (count - 1) * gap;
   for (let i = 0; i < count - 1; i++) {
     const over = first + (i + 1) * long + i * gap;
-    rows.push([over - gap * 0.3, during], [over + gap * 0.2, between], [over + gap * 0.8, between], [over + gap * 1.4, during]);
+    rows.push([over - gap * 0.3, held(i)], [over + gap * 0.2, between], [over + gap * 0.8, between], [over + gap * 1.4, held(i + 1)]);
   }
   rows.push([end - gap * 0.3, during], [end + gap * 0.3, between], [end + gap * 3, (during + between) / 2]);
   if (end + 2 < 23) rows.push([end + 2, evening], [23, night]);
   return rows.filter(([hour]) => hour < 24);
+}
+
+/**
+ * One of a list of places, by how busy each is at an hour.
+ *
+ * @template {{ busy: number, told: { hours?: number | [number, number][] } }} Place
+ * @param {Place[]} places
+ * @param {number} hour
+ * @param {() => number} random
+ * @returns {?Place} Null where none of them is used then.
+ */
+export function drawByHour(places, hour, random) {
+  const weights = places.map(({ busy, told }) => busy * shareAt(told.hours ?? 1, hour)),
+    whole = weights.reduce((sum, weight) => sum + weight, 0);
+  if (!(whole > 0)) return null;
+  let left = random() * whole;
+  return places.find((_, i) => weights[i] > 0 && (left -= weights[i]) <= 0) ?? null;
 }
