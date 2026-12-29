@@ -113,6 +113,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the air rushing past somebody who falls](matter.md#the-air-rushing-past-somebody-who-falls): `rushOfAir`
 - [the box, cylinder, cone and stone that everything is put together from](matter.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from): `createUnitShapes`
 - [the faces of a town of today as a mesh of their own](matter.md#the-faces-of-a-town-of-today-as-a-mesh-of-their-own): `cityMesh`
+- [the faces of one building out of a kit that holds a whole street](matter.md#the-faces-of-one-building-out-of-a-kit-that-holds-a-whole-street): `facesSince`
 - [the grain and the marks of skin, one image for everybody](matter.md#the-grain-and-the-marks-of-skin-one-image-for-everybody): `paintPersonTexturesBy`
 - [the height one stands at on bridges, quays and stairs over the ground](matter.md#the-height-one-stands-at-on-bridges-quays-and-stairs-over-the-ground): `createDeckSurface`
 - [the heights of paths between counted flights of steps](matter.md#the-heights-of-paths-between-counted-flights-of-steps): `gradeWays`
@@ -775,6 +776,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [my beast to understand the poses my films ask of people](part.md#my-beast-to-understand-the-poses-my-films-ask-of-people): `createPoseWords`
 - [my own skeleton to nod, bow, wave, throw or do an act of my own](part.md#my-own-skeleton-to-nod-bow-wave-throw-or-do-an-act-of-my-own): `gestureAt`
 - [nests and perches for ravens, eagles or gulls on a crag](part.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag): `rockRoosts`
+- [no shader is made in the middle of a world's first picture](part.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture): `createWorldWarmup`
 - [one ghost, wraith or spirit that floats before somebody](part.md#one-ghost-wraith-or-spirit-that-floats-before-somebody): `cowledShade`
 - [one level of quality put to use over a whole picture, and a close view that asks for less](part.md#one-level-of-quality-put-to-use-over-a-whole-picture-and-a-close-view-that-asks-for-less): `createPictureQuality`
 - [one part many times: a pair, a row, or wherever a list says](part.md#one-part-many-times-a-pair-a-row-or-wherever-a-list-says): `placedPart`
@@ -891,6 +893,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the feathers of an arrow or a bolt, or its head](part.md#the-feathers-of-an-arrow-or-a-bolt-or-its-head): `fletching`
 - [the fire and the light of a brazier that stands in the open](part.md#the-fire-and-the-light-of-a-brazier-that-stands-in-the-open): `brazierFire`
 - [the fires, smokes and mists of a town, only those near by at work](part.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work): `fireOnCoals`
+- [the first picture comes sooner, for the card makes its largest shaders while the page is still building](part.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building): `drawAhead`
 - [the floor plan of the storey one stands on, for a map](part.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](part.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
 - [the floor, walls, ceiling and stairs of a room told in a plan](part.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan): `buildCell`
@@ -1389,6 +1392,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [far shadows and the open sky's shade drawn by turns, never two in a frame](world.md#far-shadows-and-the-open-skys-shade-drawn-by-turns-never-two-in-a-frame): `createShadeTurns`
 - [goats on a slope, a pack mule by a market, street dogs and cats, all in a world told by its data](world.md#goats-on-a-slope-a-pack-mule-by-a-market-street-dogs-and-cats-all-in-a-world-told-by-its-data): `bringHerds`
 - [ground to stand on, decks, walls and the edge of the world](world.md#ground-to-stand-on-decks-walls-and-the-edge-of-the-world): `createSpaces`
+- [halls, towers and walls that nobody flies through and that one can land on](world.md#halls-towers-and-walls-that-nobody-flies-through-and-that-one-can-land-on): `addDrawn`
 - [haze in the low ground and over the rim of the land](world.md#haze-in-the-low-ground-and-over-the-rim-of-the-land): `installHeightHaze`
 - [houses that nobody walks or flies through](world.md#houses-that-nobody-walks-or-flies-through): `addHouses`
 - [many houses that stay shut, built away from the page](world.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
@@ -1405,7 +1409,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [the light of a town of today under a world's own sky, at any hour and in any weather](world.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
 - [the light of the sky on everything, without a stall as the hours pass](world.md#the-light-of-the-sky-on-everything-without-a-stall-as-the-hours-pass): `createSkyPMREM`
 - [the order of all that a world does in a frame, and what of it rests unseen](world.md#the-order-of-all-that-a-world-does-in-a-frame-and-what-of-it-rests-unseen): `createWorldLoop`
-- [the people of a town of today: they walk, shop, wait, cross, sit and talk](world.md#the-people-of-a-town-of-today-they-walk-shop-wait-cross-sit-and-talk): `createStreetLife`
+- [the people of a town of today: they walk, shop, wait, cross, sit and talk](world.md#the-people-of-a-town-of-today-they-walk-shop-wait-cross-sit-and-talk): `dressStreetLife`
 - [the people of one place in the cast, what they share told once, and a list of them for the page of who is who](world.md#the-people-of-one-place-in-the-cast-what-they-share-told-once-and-a-list-of-them-for-the-page-of-who-is-who): `personOf`
 - [the performance numbers of a whole world](world.md#the-performance-numbers-of-a-whole-world): `createWorldReadout`
 - [the picture's passes, fetched beside the page and not before it](world.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it): `loadPostAddons`

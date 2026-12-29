@@ -33,7 +33,6 @@ import { createWholeLadder } from './whole-ladder.js';
  * @param {(figures: object, level: string) => object} [options.between] What a level between two presets has besides its parts.
  * @param {boolean} [options.inSteps=true] Whether Automatic goes between the presets one part at a time; the three presets alone without it.
  * @param {import('./device.js').Device} [options.device] What it is shown on; read from the browser unless given.
- * @param {{ get: (name: string) => string | null } | null} [options.query] The page's address, by which one visit may name its level (`?q=low`).
  * @param {() => number} [options.lostPages] How many pages in a row were lost while the world was raised. The next opens a level lower for each,
  *   on a phone and wherever a level of `whole` was picked.
  * @param {(lost: number) => void} [options.onLost] Told of them, where there were any.
@@ -54,7 +53,6 @@ export function createQualityLevels({
   between,
   inSteps = true,
   device = readDevice(),
-  query = null,
   lostPages = () => 0,
   onLost = () => {},
 }) {
@@ -71,7 +69,7 @@ export function createQualityLevels({
     ),
     presets = resolveDevicePresets(table, device, overs),
     ladder = inSteps ? parts : null,
-    store = createQualityStore(name, { device, query, levels: ladder?.names, byHand: Object.keys(whole), first: opens });
+    store = createQualityStore(name, { device, levels: ladder?.names, byHand: Object.keys(whole), first: opens });
 
   // A phone that ran short while the world was raised lost its page, and so may any device that holds nothing back.
   const lost = isPhone || store.keptChoice() in whole ? lostPages() : 0;

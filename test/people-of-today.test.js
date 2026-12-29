@@ -332,7 +332,7 @@ test('so many of a town have an umbrella with them as it is told, and nobody who
   assert.ok(share(1) > share(0.3));
   for (const { has, child } of wardrobeOf({ city: 'american', season: 'cool', umbrellas: 1 }).filter(holds)) {
     assert.ok(!child);
-    assert.ok(!has.some(([thing]) => ['cup', 'phone', 'stick', 'pram'].includes(thing)), `${has}`);
+    assert.ok(!has.some(([thing]) => ['cup', 'phone', 'stick', 'pram', 'strap', 'furled umbrella'].includes(thing)), `${has}`);
   }
 });
 

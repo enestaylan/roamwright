@@ -10,6 +10,7 @@
  * @need links that open over the page that shows, with an address of their own
  * @module
  */
+import { withAskedQuality } from '../device/quality-store.js';
 
 /**
  * @param {object} options
@@ -31,7 +32,7 @@ export function openSiteLinks({ base, isPage, open, isOpenTo = () => true, title
     const path = url.pathname.slice(base.length).replace(/\/$/, '');
     if (!path || !isPage(path)) return;
     event.preventDefault();
-    page.history.pushState(null, '', url.pathname);
+    page.history.pushState(null, '', withAskedQuality(url.pathname, page.location));
     if (titleOf) page.document.title = titleOf(path);
     open(path);
   };
