@@ -132,12 +132,15 @@ function asPlace([x, z]) {
   return { x, z };
 }
 const beside = offLanding(0, GAP + LANDING.form.width + 0.35 + FERRY_FORMS.harbour.beam / 2);
-/** From where to where the ferries go: those of Karaköy lie at its hall. */
+// The steamers go at ten knots and more, the launches at nine, and leave white water behind them.
+const STEAMING = { pace: 6.2 },
+  CROSSING = { pace: 5, sweep: 40 };
+/** From where to where the ferries go: those of Karaköy lie at its hall, the launches along the mole and the quay. */
 export const FERRY_LINES = [
-  { from: asPlace(beside), to: { x: 1500, z: 1300 }, stream: [ax, az], form: 'harbour', late: 5 },
-  { from: { x: -60, z: 905 }, to: { x: 1700, z: 700 }, stream: [0.86, 0.5], form: 'harbour', late: 160 },
-  { from: { x: -330, z: 640 }, to: { x: -900, z: 280 }, stream: [0.86, 0.5], form: 'launch', late: 20 },
-  { from: { x: 330, z: 470 }, to: { x: 120, z: 860 }, stream: [0.86, 0.5], form: 'launch', late: 60 },
+  { from: asPlace(beside), to: { x: 1600, z: 1200 }, stream: [ax, az], run: STEAMING, form: 'harbour', late: 5 },
+  { from: { x: 250, z: 877 }, to: { x: 1750, z: 640 }, stream: [0.99, -0.08], run: STEAMING, form: 'harbour', late: 160 },
+  { from: { x: -228, z: 410.4 }, to: { x: -377, z: 650 }, stream: [1, 0], run: CROSSING, form: 'launch', late: 20 },
+  { from: { x: 236.4, z: 485 }, to: { x: 150, z: 880 }, stream: [0.234, 0.972], run: { ...CROSSING, sweep: 90 }, form: 'launch', late: 60 },
 ];
 
 // ── The boats ──
@@ -151,7 +154,9 @@ const COOK_BOATS = [
     sellingBoat('fryer', { on: onShore(-15), at: 6.6, name: 'BALIK EKMEK' }),
     sellingBoat('fryer', { on: onShore(-45), at: 11.5, name: 'MİDYE TAVA', paint: 0x1d5a6a, second: 0xf0ece0, hull: 0xa3161a }),
   ],
-  isClear = ({ x, z }) => COOK_BOATS.every(cook => Math.hypot(cook.x - x, cook.z - z) > 9);
+  isClear = ({ x, z }) =>
+    COOK_BOATS.every(cook => Math.hypot(cook.x - x, cook.z - z) > 9) &&
+    FERRY_LINES.every(({ from }) => Math.hypot(from.x - x, from.z - z) > 15);
 /** What fries on the quay itself, for the smoke over it. */
 export const quayGrills = () =>
   SELLERS.flatMap(({ x, z, yaw, form }) => buildStreetCart(new CityFaces(), form, { x, y: LEVELS.quay, z, turn: yaw }).smoke);
