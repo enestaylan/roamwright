@@ -118,7 +118,7 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
     areas: [
-      ...DRY.map(line => ({ points: readMapLine(line), soft: 34, dry: 0.95, damp: 0, worn: 0.6 })),
+      ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.6 })),
       ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
     ],
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),

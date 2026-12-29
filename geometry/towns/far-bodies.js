@@ -21,7 +21,13 @@ import { polygonArea } from '../../math/plane/polygon.js';
 /** What the shader reads in the place of a kind of windows: on a roof, on the walls of a stair head, and on stone that floodlights shine on at night. */
 export const PLAIN = Object.freeze({ roof: 255, stair: 254, lit: 253 });
 
-/** A dome's profile from its foot at height `foot`: `radius` broad there and `rise` high, for a part's `turned`. */
+/**
+ * A dome's profile, for a part's `turned`.
+ *
+ * @param {number} radius At its foot. @param {number} foot The height of that, @param {number} rise and how much higher its top is, metres.
+ * @param {number} [steps=5] In how many straight pieces it is bent.
+ * @returns {number[][]} Radius and height, from the foot to the top.
+ */
 export const domeOf = (radius, foot, rise, steps = 5) =>
   Array.from({ length: steps + 1 }, (_, i) => {
     const a = (i / steps) * (Math.PI / 2);

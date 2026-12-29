@@ -100,6 +100,19 @@ test('a worker builds each part of a country from one telling', () => {
   assert.equal(told, 1);
 });
 
+test('trees of the distance stand in the hole only where they are asked for', () => {
+  const slope = (x, z) => x * 0.1 + z * 0.02,
+    told = { hole: HOLE, reach: 3000, heightAt: slope },
+    inHole = woods => {
+      const { files } = farCountryJobs(() => ({ ...told, woods }))['far country']({ part: 'woods' });
+      return files.flatMap(({ places }) => [...places.filter((_, i) => i % 4 === 0)].map((x, i) => [x, places[i * 4 + 2]])).filter(([x, z]) => Math.abs(x) < 300 && Math.abs(z) < 200); // prettier-ignore
+    },
+    planted = { share: 1, from: 0, to: 1500, every: 9, row: 12, on: [] };
+  assert.equal(inHole({ planted }).length, 0);
+  const east = inHole({ planted, inside: x => x > 100 });
+  assert.ok(east.length > 100 && east.every(([x]) => x > 100), `${east.length} trees`);
+});
+
 test('the files of a country are eighths of the round, near and far', () => {
   const fileOf = farFiles({ hole: HOLE, tiers: [1000, 3000] });
   assert.deepEqual([fileOf(500, 10), fileOf(-10, 2000), fileOf(10, -4000)], ['0/0', '1/2', '2/6']);

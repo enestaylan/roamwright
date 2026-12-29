@@ -26,9 +26,10 @@ const INNER = 416, // where the country begins
     { surface: 'grass', colour: 0x5f6a42, wear: 0.6 },
   ];
 
-// What nobody waters of the campus's own land: the hills east and south of it and its northern and western edge, which are the steppe they run out into, as the photographs from the car park show.
+// What nobody waters of the campus's own land: the hills south of it and east of the road round the Mayfest lawn, and its northern and western edge. They are the steppe they run out into, as
+// the photographs from the car park and from the air show.
 export const DRY = [
-  '235,70 330,-60 280,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 255,200',
+  '385,40 412,-20 330,-150 300,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 256,200 250,166 300,142 338,112 360,82',
   '-460,690 130,690 130,790 -460,790',
   '-460,-460 -375,-460 -380,790 -460,790',
 ];
