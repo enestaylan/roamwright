@@ -17,8 +17,9 @@ import { ROUNDED } from './things.js';
 /** The seed of all that grows and stands there. */
 export const SEED = 11;
 
-const HARD = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']),
-  GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
+/** Paving and roads that keep grass out and ring underfoot. */
+export const HARD = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
+const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
   TREE_NUMBERS = 5, // of each in the list of trees

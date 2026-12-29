@@ -5,9 +5,10 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { plans } from '../examples/bilkent/buildings.js';
+import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import { MAIN_WALK, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { isOutside, standingOn } from '../examples/bilkent/standing.js';
+import { HARD, isOutside, standingOn } from '../examples/bilkent/standing.js';
 
 const land = layCountry(campusGround(plans)),
   standing = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }),
@@ -36,8 +37,7 @@ test('along the main walk a tree stands on either side of whoever goes there, an
 });
 
 test('a tree stands on open ground or in a square of earth, a shrub on open ground or in such a square', () => {
-  const paved = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']),
-    isOpen = (x, z) => isOutside(x, z) && !paved.has(land.surfaceAt(x, z)),
+  const isOpen = (x, z) => isOutside(x, z) && !HARD.has(land.surfaceAt(x, z)),
     isInPit = ({ x, z }) => pits.some(pit => Math.hypot(pit.x - x, pit.z - z) < 0.01);
   assert.ok(pits.length > 8);
   for (const [line] of Object.values(SINGLES_IN_PITS))
@@ -52,5 +52,10 @@ test('a tree stands on open ground or in a square of earth, a shrub on open grou
 test('all that stands there can come from a worker, and whoever walks goes round every trunk', () => {
   assert.deepEqual(structuredClone(standing), standing);
   const barred = new Set(blocks.map(({ x, z }) => `${x},${z}`));
+  for (const { x, z } of coffeeGrounds.trees)
+    assert.ok(
+      stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01),
+      `none by the coffee house at ${x},${z}`,
+    );
   assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
 });

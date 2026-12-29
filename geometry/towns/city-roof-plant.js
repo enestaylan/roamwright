@@ -307,7 +307,7 @@ export function fillLargeRoof(work, { outline, y, floor, top }) {
     i++;
   }
   // slabs to walk on, from the door along the machines to the ladders
-  walls.use(SURFACE.flags, PADS, 0.5, dress.seed);
+  walls.use(SURFACE.flags, PADS, 0.5, 4);
   if (hasHouse)
     for (const [way, out] of [
       [1, centre - halfDeep - 1],

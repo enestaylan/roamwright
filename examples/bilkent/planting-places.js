@@ -11,6 +11,7 @@ import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
+import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
@@ -200,6 +201,7 @@ function treePlaces(isOpen, seed, clear = [], first = []) {
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of coffeeGrounds.trees) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 
