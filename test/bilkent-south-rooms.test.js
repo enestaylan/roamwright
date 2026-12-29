@@ -2,10 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fa from '../examples/bilkent/buildings/fa.js';
+import fb from '../examples/bilkent/buildings/fb.js';
 import { SOUTH_INDOORS } from '../examples/bilkent/life/indoors-south.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { dressRoom, signsOf } from '../geometry/premises/room-dressing.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 import { readIndoors } from '../motion/towns/people-indoors.js';
 import { shareAt } from '../motion/towns/place-hours.js';
 
@@ -41,18 +44,32 @@ test('the nine FA plates lead to teaching rooms with their own schedules', () =>
   assert.equal(building.rooms.filter(room => room.told.use === 'washroom').length, 4);
 });
 
-test('the FA numbers fit on the corridor walls beside the doors', () => {
-  const building = readBuilding(fa),
-    mounted = [];
-  for (const room of building.rooms) {
-    if (!['spine', 'corridorSouth'].includes(room.name) || !room.storey) continue;
-    const within = buildCell(building, building.cells[room.cell]).floors.get(room.id);
-    for (const { thing, told } of dressRoom(building, room, within, { rules: building.style.dressing, seed: room.id + 1 })) {
-      if (thing === 'roomSign') mounted.push(told.name.text);
+function floorOf(building, room) {
+  return buildCell(
+    building,
+    building.cells.find(cell => cell.id === room.cell),
+  ).floors.get(room.id);
+}
+
+for (const [name, plan] of [
+  ['FA', fa],
+  ['FB', fb],
+]) {
+  test(`the ${name} numbers fit on the corridor walls beside the doors`, () => {
+    const building = readBuilding(plan),
+      mounted = [];
+    for (const room of building.rooms) {
+      if (!['spine', 'corridorSouth', 'corridorNorth', 'hall'].includes(room.name)) continue;
+      for (const { thing, told } of dressRoom(building, room, floorOf(building, room), {
+        rules: building.style.dressing,
+        seed: room.id + 1,
+      })) {
+        if (thing === 'roomSign') mounted.push(told.name.text);
+      }
     }
-  }
-  assert.deepEqual(mounted.sort(), [...signsOf(building).values()].sort());
-});
+    assert.deepEqual(mounted.sort(), [...signsOf(building).values()].sort());
+  });
+}
 
 test('at ten the FA classroom and half the numbered labs and studios have seats for a class', () => {
   const building = readBuilding(fa),
@@ -71,4 +88,89 @@ test('at ten the FA classroom and half the numbered labs and studios have seats 
     } else if (people > 2) classes.push(sign);
   }
   assert.equal(classes.length, 3, classes.join(', '));
+});
+
+test('FB keeps the cinema void, the two photography rooms and all sixteen directory entries', () => {
+  const building = readBuilding(fb),
+    byNumber = new Map();
+  for (const [id, sign] of signsOf(building)) {
+    const room = building.rooms[id];
+    assert.equal(room.told.doors[0].sign, sign);
+    assert.equal(room.storey, sign.length === 5 || sign[3] === 'Z' ? 0 : Number(sign[3]), sign);
+    byNumber.set(sign, room);
+  }
+  const room = n => byNumber.get(`FB-${n}`);
+  assert.equal(byNumber.size, 20);
+  assert.ok(room('Z06'));
+  assert.equal(room(22).told.hall.kind, 'auditorium');
+  assert.ok(building.rooms.some(r => r.storey === 1 && r.under === room(22)));
+  assert.equal(room(212).told.use, 'photoStudio');
+  assert.equal(room(216).told.use, 'darkroom');
+  assert.equal(room(209).told.hall.boards.thing, 'slidingBoards');
+  assert.equal(room(309).told.hall.kind, 'auditorium');
+  assert.equal(room(310).told.use, 'classroom');
+  assert.equal(room(314).told.use, 'computerRoom');
+  for (const number of [110, 114, 115, 119, 120, 121, 220, 319, 320, 321]) assert.match(room(number).told.use, /Studio$/);
+  for (const number of [219, 221]) assert.ok(room(number));
+});
+
+test('the FB hall seats fit inside the splayed walls and leave headroom even in the rear row', () => {
+  const building = readBuilding(fb);
+  for (const room of building.rooms.filter(r => r.told.hall && r.storey > 0)) {
+    const floor = floorOf(building, room),
+      { seats } = fitRoom(building, room, floor, { detail: 2 });
+    assert.ok(seats.length > 20);
+    for (const { x, z, y } of seats) {
+      for (const dx of [-0.25, 0.25])
+        for (const dz of [-0.25, 0.25]) {
+          assert.ok(
+            floor.some(part => insidePolygon(part, x + dx, z + dz)),
+            `${room.told.sign} at ${x}, ${z}`,
+          );
+        }
+      assert.ok(y > room.y && y - room.y + 1.6 < room.height);
+    }
+  }
+});
+
+test('the barred FB escape opens off the north passage and leaves the court as the only entrance', () => {
+  const building = readBuilding(fb),
+    doors = building.doors.filter(d => d.isOuter);
+  assert.equal(doors.filter(d => !d.barred).length, 1);
+  const closed = doors.filter(d => d.barred);
+  assert.equal(closed.length, 1);
+  const [{ x, z, nx, nz, wall, a, storey }] = closed;
+  assert.equal(storey, 0);
+  // The map locates the opening on the outer face. The door hangs halfway through the wall.
+  const dx = x + (nx * wall.thick) / 2,
+    dz = z + (nz * wall.thick) / 2;
+  assert.ok(Math.hypot(dx - 62.5, dz + 16.1) < 0.01, `${dx}, ${dz}`);
+  const east = building.at[0] + Math.cos(building.turn) * dx + Math.sin(building.turn) * dz,
+    south = building.at[1] - Math.sin(building.turn) * dx + Math.cos(building.turn) * dz;
+  assert.ok(Math.hypot(east - 63, south - 266) < 0.2, `${east}, ${south}`);
+  assert.ok(
+    building.walls.some(
+      w => w.kind === 'open' && [w.a, w.b].includes(a) && [w.a, w.b].some(id => building.rooms[id]?.name === 'corridorNorth'),
+    ),
+  );
+  assert.equal(building.rooms.filter(r => r.told.use === 'washroom').length, 4);
+});
+
+test('FB has two morning lectures including the class in 310 and five of ten numbered studios at work', () => {
+  const building = readBuilding(fb),
+    teaching = [];
+  for (const [id, sign] of signsOf(building)) {
+    const { name, storey } = building.rooms[id],
+      rows = SOUTH_INDOORS.fb.filter(r => (r.storey ?? 0) === storey && r.room === name),
+      parts = readIndoors(building, rows, { seed: 7 }),
+      at = hour => parts.reduce((sum, part) => sum + part.count * shareAt(part.day.out, hour), 0);
+    assert.ok(
+      parts.some(part => part.stays.length && part.doors.length),
+      sign,
+    );
+    assert.ok(at(10) > 0 || at(15) > 0, sign);
+    if (at(10) > 2 && storey > 0) teaching.push(sign);
+    if (['FB-22', 'FB-209', 'FB-309', 'FB-310'].includes(sign)) assert.equal(rows[0].does, 'lecture');
+  }
+  assert.deepEqual(teaching.sort(), ['FB-115', 'FB-119', 'FB-120', 'FB-209', 'FB-220', 'FB-310', 'FB-314', 'FB-319']);
 });
