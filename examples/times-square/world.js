@@ -27,7 +27,13 @@ const uniforms = cityUniforms(),
   SKY = { gndLow: [0.34, 0.31, 0.34], nightZen: [0.03, 0.027, 0.039], nightHor: [0.12, 0.105, 0.122], ovNight: [0.225, 0.187, 0.192] }, // prettier-ignore
   // by night the worn plates and the asphalt mirror the screens; by day gum, spills and what was hosed show on them
   GROUND = { polish: 0.5, damp: 0.6, dazzles: true, mirrors: { x0: -150, x1: 130, back: -240, edge: 250 } },
-  TRAFFIC = { count: 190, trams: 0, buses: 0, parks: ({ kind }) => kind === 'street', habits: { plates: 'threeFour', dirt: 0.8 } },
+  TRAFFIC = {
+    count: 190,
+    trams: 0,
+    buses: 0,
+    parks: ({ kind }) => kind === 'street',
+    habits: { plates: ['??? ####'], cabNumbers: true, dirt: 0.8 },
+  },
   PEOPLE = { characters, city: 'american', season: 'cold', quarter: 'shops', headDistance: 10, range: 420, away: 0.08 },
   MAP_COLOURS = { low: [196, 194, 188], house: [142, 136, 130], street: '#fbfaf5', road: '#fbfaf5' };
 
@@ -54,6 +60,7 @@ window.world = await createWorld({
   roads: STREETS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line) })),
   land: given => createLaidLand({ ...given, ...ground, uniforms, material }),
   houses: () => ({ homes }),
+  names: { streets: STREETS.map(({ name, line }) => ({ name, line: readMapLine(line) })) },
   map: { colours: MAP_COLOURS, credits: [...CREDITS] },
   sky: { hour: views[0].hour, dayMinutes: 48, sees: 7500, palette: SKY },
   sound: { surfaceAt: () => 'stone', also: sound => square?.sound(sound) },

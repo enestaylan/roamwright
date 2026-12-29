@@ -1,7 +1,13 @@
 /**
  * A shaped tunnel roof and stone lining for the cuts in a quarry pit. Worker-safe.
  *
+ * ```js
+ * const roof = createQuarryDriftRoof({ half: 2, height: 3, round: 2.4, ragged: 0.4, seed: 7 });
+ * buildQuarryDrift(into, { x: 0, z: 0, dx: 1, dz: 0, floor: 0, roof }, { ground: x => (x > 2 ? 9 : 0), spacing: 1, lip: 0.4, depth: 14, tone: 0x9e897a });
+ * ```
+ *
  * @level part
+ * @need a tunnel driven into the wall of a quarry
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

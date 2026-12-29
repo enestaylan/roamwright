@@ -3,7 +3,14 @@
  * descriptors: projecting piers, deep pointed arch with stepped shaded vault tiers, moulded frame, glazed tile frieze,
  * crenellated crown, and open or shut timber doors. Worker-safe.
  *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   { archRing, kitNew } = createHouseKit({ shapes });
+ * buildPortalGateway(kitNew(), 0, { ...{ color: [0.45, 0.17, 0.08], plaster: [0.68, 0.58, 0.4], tile: [0.04, 0.16, 0.22], timber: [0.07, 0.04, 0.02] }, archRing, box: shapes.box });
+ * ```
+ *
  * @level part
+ * @need a tall pointed gateway with tiles, for an inn, a palace or a mosque's court
  * @module
  */
 

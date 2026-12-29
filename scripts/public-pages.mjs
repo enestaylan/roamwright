@@ -235,10 +235,16 @@ export function describeSite(site, { address, isWhole = true, previous = {}, tod
       writeFileSync(at(file), html.replace('</title>', `</title><link rel="canonical" href="${leadsTo(html, file)}">`));
       continue;
     }
+    // the page of a place says all of itself already (place-pages.mjs)
+    if (/<meta property="og:url"/.test(html) && /<link rel="canonical"/.test(html)) {
+      const [title, description] = [titleOf(html), descriptionOf(html)];
+      if (html.includes(`<link rel="canonical" href="${urlOf(file)}"`)) listed.push({ path: file, mark: pageMark([title, description]) });
+      continue;
+    }
     const card = cards.get(file) ?? { ...cover, name: titleOf(html).replace(` · ${NAME}`, ''), text: descriptionOf(html) }; // (a page the landing page only links to)
     if (!card.text) throw new Error(`${file} has no card on the landing page and no description of its own`);
-    const title = `${card.name} · Three.js example · ${NAME}`,
-      description = describePage(card.text, `A live example of ${NAME}, the procedural worldbuilding engine for Three.js.`);
+    const title = `${card.name} · ${NAME}`,
+      description = describePage(card.text, `A live world made with ${NAME}, the procedural worldbuilding engine.`);
     write(file, html, {
       title,
       description,
@@ -319,6 +325,11 @@ const notFoundPage = address => `<!doctype html>
     <meta name="robots" content="noindex" />
     <title>No such page · ${NAME}</title>
     ${tabIconLink()}
+    <script>
+      // a place that a world does not have: the world says so itself
+      const [, world, name] = location.pathname.match(/^(.*\\/)location\\/([^/]+)\\/?$/) ?? [];
+      if (name) location.replace(\`\${world}?r=location/\${name}\${location.search.replace('?', '&')}\`);
+    </script>
     <style>
       :root {
         color-scheme: light dark;

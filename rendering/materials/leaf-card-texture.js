@@ -2,7 +2,12 @@
  * Leaf cards under a material: cut out of the shared leaf atlas (`leafCardTexture`, plant-textures.js), and their shadow cut the
  * same way.
  *
+ * ```js
+ * const leaves = leafCardCutout(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+ * ```
+ *
  * @level matter
+ * @need leaves on flat cards, cut out by a texture, their shadows too
  * @module
  */
 import * as THREE from 'three';

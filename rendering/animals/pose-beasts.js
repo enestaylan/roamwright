@@ -2,7 +2,16 @@
  * Many beasts of a kind (a host's horses, its oxen, a brood) drawn from tables of poses, one draw a level of detail: the few nearest in the
  * finest skin, the rest in ever lighter ones, each beast going between its poses in every frame (motion/herds/pace-step.js).
  *
+ * ```js
+ * const level = { from: 0, material: () => material, cast: () => null }; // null while its body is being made
+ * const horses = createPoseBeasts({
+ *   ...{ group: worldGroup, room: 200, name: 'horses', levels: [level], camera, warmShaders: async () => {} },
+ *   ...{ upTo: [2, 5, Infinity], still: 0.1, bound: [2, 2.5] }, // it walks to 2 m a second, trots to 5
+ * });
+ * ```
+ *
  * @level place
+ * @need hundreds of horses that walk and gallop, fine near by and plain far off
  * @module
  */
 

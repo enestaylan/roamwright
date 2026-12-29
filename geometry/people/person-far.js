@@ -20,7 +20,6 @@ import { outward } from './head-mesh-ease.js';
 const SKIN = 1, // the body's tag of skin
   BROW_SEEN = 0.04, // the least of a brow that is more than skin,
   FROM = 0.1, // how thick hair must stand for a point to be raised with it
-  LIT = 0.86, // the body's surface is laid on brighter than a near head's
   HIDDEN = 12, // how far above a helmet's rim the head goes on under it (millimetres)
   WHITE = [0.36, 0.33, 0.31];
 const _n = [0, 0, 0],
@@ -84,7 +83,7 @@ function buildFarHead(body, look, hair, set, lod) {
       n = _b.map((v, k) => lerp(n[k], v, share));
       if (other === NECK) [bone, other, held] = set.heldOnBody(bone === CHEST ? -held : held, share);
     }
-    body.raw(_s[0], _s[1], _s[2], n[0], n[1], n[2], colour[0] * LIT, colour[1] * LIT, colour[2] * LIT, bone, other, held);
+    body.raw(_s[0], _s[1], _s[2], n[0], n[1], n[2], colour[0], colour[1], colour[2], bone, other, held);
     return points++ - first;
   };
   for (let i = 0; i < count; i++) {
@@ -106,6 +105,7 @@ function buildFarHead(body, look, hair, set, lod) {
       // where no hair is left it is the face itself; a crowd's hair and skin are mixed as they are drawn (rendering/people/crowd-own-shader.js)
       colourAt: (i, lock, cover) => (look.dyed && cover ? lock : tint[i].map((v, k) => lerp(v, lock[k], cover))),
       bonesAt: twoBones,
+      skinWay: i => facingAt(net, out, i, _n),
     });
   }
   for (const side of [1, -1]) {

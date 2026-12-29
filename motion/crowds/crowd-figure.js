@@ -3,7 +3,12 @@
  * initializes its members through `CrowdFigure` so hot per-frame loops read and write fields
  * in place with a single V8 hidden class and zero allocation.
  *
+ * ```js
+ * const porter = new CrowdFigure({ ax: 0, az: 0, bx: 20, bz: 4, sp: 1.1, role: 'carry' });
+ * ```
+ *
  * @level place
+ * @need the record of one person of a crowd, with all it can say
  * @module
  */
 
@@ -61,7 +66,9 @@ export class CrowdFigure {
     // Whoever rests somewhere (people/pastimes.js): how many metres lower than their seat their feet stand, how far down they are (0 standing before it, 1 at rest),
     // what their hands are `at`, how far they are into it, how high the table before them is (0: none), and what then lies in their hands (crowd-pastimes.js).
     this.perch = src.perch ?? 0;
+    this.footAhead = src.footAhead ?? 0;
     this.settled = src.settled ?? 1;
+    this.tilt = src.tilt ?? null; // `{ pitch, roll }`, how far the ground they rest on is out of level, radians, as an instance is turned (placement.js)
     this.at = src.at ?? '';
     this.doing = src.doing ?? 1;
     this.table = src.table ?? 0;
@@ -69,6 +76,7 @@ export class CrowdFigure {
     this.bag = src.bag ?? false; // whether they set a bag down beside them
     this.ground = src.ground; // cached standing ground height (m), or undefined for dynamic movers
     this.onGround = src.onGround ?? false;
+    this.footing = src.footing ?? null; // where a mover puts them on uneven ground: its height at any place, by which each foot comes down on it (biped-cycle.js)
     this.steady = src.steady ?? false;
     this.surge = src.surge ?? false; // a steady watcher who pushes in with a surge (crowd-alarms.js)
     this.graze = src.graze ?? false;

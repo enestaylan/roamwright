@@ -2,7 +2,12 @@
  * What a creature told as a breed comes to: numbers over a body that was measured in life, so that a new one says only how it differs from one that is there. Which bodies
  * there are, and what each may be told, is in the modules of the families (creature-families.js).
  *
+ * ```js
+ * const { family, high, coat } = breedKind('cow', { high: 1.2 }, undefined, HOOFED);
+ * ```
+ *
  * @level whole
+ * @need a breed of horse, dog or bird told as what differs from one that is there
  * @module
  */
 import { nearestWord } from '../../runtime/kinds/nearest-word.js';

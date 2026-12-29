@@ -5,7 +5,13 @@
  * colliders, and supports standalone placed houses. A district is a dry land's flat-roofed courtyard quarter, or, where
  * its style names `pitched`, a wet land's quarter of gabled and hipped houses under tile or slate. Worker-safe.
  *
+ * ```js
+ * const houses = createTownHouses({ houseKit: createHouseKit({ shapes: createUnitShapes() }) });
+ * const spec = houses.shapeHouse({ w: 10, d: 12, faces: 'street', district: 'default' }, mulberry32(9)); // for the house kit's `genHouse`
+ * ```
+ *
  * @level place
+ * @need whole houses for the plots of a town: storeys, colours, domes and roof rooms
  * @module
  */
 

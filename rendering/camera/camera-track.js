@@ -2,7 +2,13 @@
  * A film's camera: where it is and what it looks at at each moment of a scene, from keys written by hand, and the shake a blow or a
  * gallop gives it.
  *
+ * ```js
+ * const shake = createCameraImpulse();
+ * shake.trigger(0.8, 6); // a blow six metres off
+ * ```
+ *
  * @level world
+ * @need a camera that flies along points I wrote down, and shakes at a blow
  * @module
  */
 

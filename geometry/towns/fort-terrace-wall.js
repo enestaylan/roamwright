@@ -3,7 +3,17 @@
  * and string courses, runoff stains, wall weeds, buttresses, drainage spouts, open parapets, street lamps, and square
  * pyramid-roofed end towers. Pairs with `fort-terrace-plan.js` and `fort-terrace-gates.js`. Worker-safe.
  *
+ * ```js
+ * const line = (tier, z) => Math.sin(z * 0.01) * 4,
+ *   ground = x => (x > 2 ? 7 : 1); // the terrace over it, and the street under it
+ * const frame = createTerraceFrame({ tierBand: (tier, z) => [line(tier, z), line(tier, z) + 4] });
+ * const tier = planTerrace({ index: 0, frame, tierLine: line, centerZ: 0, inside: (x, z) => Math.abs(z) < 70, ground, gatePlaces: [0], keep: [] });
+ * const { tierLook, buildFace } = createTerraceWall({ frame, shapes: createUnitShapes() });
+ * buildFace(tier, { Y: ground, SB: createKitFrame().kitNew() }, tierLook(tier, { stoneHex: 0xa69a82, roofHex: 0xc67051 }));
+ * ```
+ *
  * @level place
+ * @need a high retaining wall along a terrace, old, patched and with plants in its joints
  * @module
  */
 
@@ -14,6 +24,7 @@ import { C as defaultColor, TRS as defaultTransform } from '../builder/primitive
 import { kitDecal as defaultDecal } from './house-kit-marks.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
 import { TERRACE_DEFAULTS } from './fort-terrace-plan.js';
+import { SUNK } from './fort-parts.js';
 
 const defaultHash2 = createHash(0);
 
@@ -306,7 +317,7 @@ export function createTerraceWall({
       const g = Y(F.x - 2, ze);
       const yt = topY(Y, i, ze);
       builders.stone.tv = g;
-      wallBox(builders.stone, F, dB / 2, g - 1.5, 0, dB + 1.2, yt - g + 6.5, 6.4, dim(stone, 0.98));
+      wallBox(builders.stone, F, dB / 2, g - 1.5, 0, dB + 1.2, yt - g + 6.5 - SUNK, 6.4, dim(stone, 0.98));
       wallBox(builders.stone, F, dB / 2, yt + 4.6, 0, dB + 1.6, 0.4, 6.8, cope);
       wallAdd(builder, shapes.pyr, F, dB / 2, yt + 5, 0, dB + 2.0, 3.2, 7.2, roof);
       wallCollider(space, F, dB / 2, 0, dB / 2 + 0.6, 3.2);

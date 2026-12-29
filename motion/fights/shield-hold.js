@@ -1,7 +1,13 @@
 /**
  * How a strapped-on shield sits in the hand, at the side and in the fight (rendering/people/figure-shield.js makes it).
  *
+ * ```js
+ * const bearer = { shield: new THREE.Object3D() };
+ * shieldHeld(bearer, 0.5); // halfway up
+ * ```
+ *
  * @level part
+ * @need a shield carried at the side that comes up in a fight
  * @module
  */
 

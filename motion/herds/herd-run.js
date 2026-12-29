@@ -11,7 +11,13 @@
  * The plan is made once (`planHerdRun`); where every beast is at a moment is worked out from the moment alone (`herdRunAt`), so a
  * scene may be scrubbed or replayed and the herd is where it would be.
  *
+ * ```js
+ * const run = planHerdRun({ seed: 7, centre: [0, 0], count: 60, ring: { inner: 40, depth: 20 }, from: [{ bearing: 0, pull: 1 }], start: 200, haltAt: 30, pace: [10, 13] });
+ * const { x, z, yaw } = herdRunAt(run, 12, herdRunState(run)); // a number a beast in each
+ * ```
+ *
  * @level place
+ * @need where each beast of a stampede is at any second
  * @module
  */
 

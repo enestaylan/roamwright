@@ -4,7 +4,13 @@
  * with wet and dry patches; tusks, lidded eyes (`socketEye`) and full-length curved whiskers are set in after. A walrus is 3.15 m
  * (bulls) or 2.77 m (cows) long at Foxe Basin (COSEWIC's report); the rest of the proportions are estimated from photographs.
  *
+ * ```js
+ * const [far, near] = sealAtOnce({ kind: 'walrus', lift: 0.1, tusks: 0.12 });
+ * const shape = geometryOf(near);
+ * ```
+ *
  * @level whole
+ * @need seals or walruses lying on a beach
  * @module
  */
 

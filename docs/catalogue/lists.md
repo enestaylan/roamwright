@@ -26,18 +26,19 @@ In `roads`.
 
 In `land.areas`.
 
-| Field    | Holds           | What it is                                                          |
-| -------- | --------------- | ------------------------------------------------------------------- |
-| `name`   | words           | for whoever reads the data                                          |
-| `points` | `[[x, z], ...]` | its outline, metres                                                 |
-| `x`      | number          | or its middle, to the east                                          |
-| `z`      | number          | and to the south                                                    |
-| `radius` | number          | and how far it reaches from there, metres                           |
-| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given |
-| `dry`    | number          | 0 to 1: green, or cured to straw                                    |
-| `damp`   | number          | 0 to 1: rank and dark                                               |
-| `stony`  | number          | 0 to 1: its soil is stones                                          |
-| `worn`   | number          | 0 to 1: trodden until the earth lies bare                           |
+| Field    | Holds           | What it is                                                                                              |
+| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                                                              |
+| `points` | `[[x, z], ...]` | its outline, metres                                                                                     |
+| `x`      | number          | or its middle, to the east                                                                              |
+| `z`      | number          | and to the south                                                                                        |
+| `radius` | number          | and how far it reaches from there, metres                                                               |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                     |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                                                        |
+| `damp`   | number          | 0 to 1: rank and dark                                                                                   |
+| `stony`  | number          | 0 to 1: its soil is stones                                                                              |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                               |
+| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth` |
 
 ### A trodden way
 
@@ -89,16 +90,17 @@ In `lamps`, or `lamps.list`.
 
 In `places`.
 
-| Field           | Holds                                    | What it is                                                                                              |
-| --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `name` (needed) | words                                    | on the map and in the search                                                                            |
-| `x` (needed)    | number                                   | where it is, metres                                                                                     |
-| `z` (needed)    | number                                   | north is -z                                                                                             |
-| `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground |
-| `desc`          | words                                    | a line about it, on its card                                                                            |
-| `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                          |
-| `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)      |
-| `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                        |
+| Field           | Holds                                    | What it is                                                                                                             |
+| --------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `name` (needed) | words                                    | on the map and in the search                                                                                           |
+| `x` (needed)    | number                                   | where it is, metres                                                                                                    |
+| `z` (needed)    | number                                   | north is -z                                                                                                            |
+| `called`        | words                                    | what the page calls it, in its own language, where the name is in another: its address, the tab and the search have it |
+| `kind`          | `city`, `landmark`, `district`, `region` | its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground                |
+| `desc`          | words                                    | a line about it, on its card                                                                                           |
+| `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                                         |
+| `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)                     |
+| `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                                       |
 
 ### A person
 
@@ -223,7 +225,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 | Option         | What it is                                                                                                                                                                                                |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maxWorkers`   | As `createPool` takes it.                                                                                                                                                                                 |
+| `maxWorkers`   | As `createPool` takes it: one for every core but one unless given, and at most 8, for all of them share the page's memory.                                                                                |
 | `script`       | The world's own worker in place of the engine's, with `worldJobs` and what else it has to do. Where a bundler writes the page, give `createWorker` instead, for it finds a worker only where one is made. |
 | `createWorker` | Starts one.                                                                                                                                                                                               |
 
@@ -319,12 +321,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `growGrass` of `rendering/plants/grass-about.js`.
 
-| Option    | What it is                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `flowers` | What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none; what the country has unless given. |
-| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                       |
-| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                           |
-| `seed`    | Other grass; the world's own unless given.                                                                                    |
+| Option    | What it is                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flowers` | What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none; what the country has unless given. |
+| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                                      |
+| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                                          |
+| `seed`    | Other grass; the world's own unless given.                                                                                                   |
 
 ### people
 
@@ -340,7 +342,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                          |
 | `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                        |
 | `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                     |
-| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).                                                                                                                                                 |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). Looks named in `without` nobody among them has by chance.                                                                                       |
 | `beasts`       | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does. |
 | `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                                                                                                                                                                      |
 
@@ -416,12 +418,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createNamedViews` of `runtime/visitor/named-views.js`.
 
-| Option    | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `views`   | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), `fly` whether one sets off on the wing; by the height of the eye if it does not say; and `begins` that one sets off at once, with no camera that drifts before. |
-| `address` | Whether the page's address leads to them, and follows them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `drift`   | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `onView`  | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Option   | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `views`  | The views, rows of `VIEW_FIELDS`: the first nine have the keys 1 to 9. `level` is the height that `up` counts from, for a view in a house, whose cellar lies in a pit of the land; from the ground there if it does not say. `hour` turns the day there, `rain` (0 to 1) lets it rain at once, or keeps it dry with 0, `fov` is the camera's angle, `drift` how much of the usual it drifts (0 holds it still), `fly` whether one sets off on the wing; by the height of the eye if it does not say; and `begins` that one sets off at once, with no camera that drifts before. |
+| `drift`  | Changes to `VIEW_DRIFT`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `onView` | Told of each view that is gone to.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ### tells
 
@@ -438,10 +439,11 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `createWorldNames` of `rendering/world/world-names.js`.
 
-| Option | What it is                      |
-| ------ | ------------------------------- |
-| `most` | How many are read at once.      |
-| `font` | As `createPlaceNames` takes it. |
+| Option    | What it is                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `most`    | How many are read at once.                                                                                                     |
+| `font`    | As `createPlaceNames` takes it.                                                                                                |
+| `streets` | Streets that are named as well, each along its line (`streetNameRows`); a place of the same name then stands on the map alone. |
 
 ### sound
 

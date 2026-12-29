@@ -6,6 +6,7 @@ import { TRS } from '../geometry/builder/primitives.js';
 import { SHRUBS } from '../geometry/plants/shrub-kinds.js';
 import { createCellLod } from '../rendering/batches/cell-lod.js';
 import { createSmallPlants } from '../rendering/plants/plant-material.js';
+import { createPlantBeds } from '../rendering/plants/plant-beds.js';
 import { PLANT_STAND, standPlants } from '../rendering/plants/plant-stand.js';
 
 const COUNT = 60,
@@ -181,4 +182,32 @@ test('its list is made and sent before the picture is begun, and not again in it
   group.visible = true;
   scene.onBeforeRender(renderer, scene, camera, null);
   assert.equal(sent.length, 0);
+});
+
+test('a few squares that changed are sent each for itself, thousands as one', () => {
+  const { group, camera, batch } = makeStand(),
+    scene = new THREE.Scene().add(group),
+    left = [], // the ranges each picture sends the plants in
+    renderer = { initTexture: ({ updateRanges }) => left.push(updateRanges.length) };
+  batch.mesh.onBeforeRender(renderer, scene, camera);
+  const sentWith = many => {
+    let texture = null;
+    scene.onBeforeRender({ initTexture: one => (texture ??= one) }, scene, camera, null);
+    texture.clearUpdateRanges();
+    for (let i = 0; i < many; i++) texture.addUpdateRange(i * 8, 8);
+    left.length = 0;
+    scene.onBeforeRender(renderer, scene, camera, null);
+    return left[0];
+  };
+  assert.equal(sentWith(3), 3);
+  assert.equal(sentWith(4000), 0, 'no range: the whole of it');
+  batch.dispose();
+});
+
+test('a bed told in one array, as a worker sends it, is the same as in rows', () => {
+  const beds = createPlantBeds({ material: () => new THREE.MeshBasicMaterial() }),
+    rows = [[1, 0.5, 2, 1.1, 0.4, [0.1, 0.2, 0.05]], [9, 0.7, 3, 0.9, 2, [0.2, 0.1, 0.1]]], // prettier-ignore
+    flat = Float32Array.from(rows.flat(2)),
+    [told, sent] = [rows, flat].map(given => beds.standRows(new THREE.Group(), [{ names: ['bush'], rows: given }]));
+  for (const plant of [0, 1]) sent.plantAt(plant).forEach((value, i) => assert.ok(Math.abs(value - told.plantAt(plant)[i]) < 1e-6));
 });

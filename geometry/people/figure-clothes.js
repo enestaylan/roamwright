@@ -40,8 +40,10 @@ const BELT = { low: 0.982, high: 1.036, off: 1.035, buckle: [0.05, 0.045, 0.012]
     knot: [0.034, 0.03, 0.02],
     tails: { wide: 0.34, low: [0.77, 0.7], off: 0.006 },
   };
-// A cuirass: its girth over the trunk's, where it begins, how far up the slope from the shoulders to the neck it goes, and
-// the height under which it is plain plate, with no need of the trunk's finer rings.
+/**
+ * A cuirass: its girth over the trunk's, where it begins, how far up the slope from the shoulders to the neck it goes, and
+ * the height under which it is plain plate, with no need of the trunk's finer rings.
+ */
 const CUIRASS = { girth: 1.07, from: 0.97, neck: 0.55, plain: 1.2 };
 // A cuirass over the chest and back, shaped to them, which the shoulders come out of, and a gorget at the neck.
 function cuirass(fig) {

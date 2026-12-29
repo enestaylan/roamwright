@@ -5,7 +5,14 @@
  * surface above by threads of light that drift across it, silt hanging in it, and a skin that runs slowly down its face.
  * With `curl` its top leans over, as a wave's does before it breaks; several, one behind another, are a wave of mist. One draw, no texture.
  *
+ * ```js
+ * const veil = createPortalVeil({ width: 2.4, height: 3.2 });
+ * scene.add(veil.mesh);
+ * veil.update(seconds);
+ * ```
+ *
  * @level part
+ * @need a magic gate that is filled with mist or standing water
  * @module
  */
 

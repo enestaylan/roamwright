@@ -1,7 +1,13 @@
 /**
  * Haystacks and the heaps of stone cleared from a field.
  *
+ * ```js
+ * buildHaystacks(into, mulberry32(4));
+ * buildBarnDoors(into, mulberry32(5), { z: -1 });
+ * ```
+ *
  * @level place
+ * @need a barn's doors, a haystack or a heap of stones by a field
  * @module
  */
 

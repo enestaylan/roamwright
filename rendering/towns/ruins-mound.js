@@ -3,7 +3,16 @@
  * alone) ruin meshes on approach via a worker pass or synchronous builder, warms their shaders and
  * hands them to the GPU before showing them, aborting cleanly if the parent space unloads mid-build.
  *
+ * ```js
+ * const walls = { position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), index: new Uint16Array([0, 1, 2]) };
+ * const mound = raiseMoundRuins({
+ *   ...{ parent: scene, mound: { x: 0, z: 0, r: 20, h: 4 }, seed: 5, far: true, build: async () => ({ walls }) }, // on a worker: `createMoundRuins`
+ *   buildWallMesh: arrays => new THREE.Mesh(geometryOf(arrays), material),
+ * });
+ * ```
+ *
  * @level place
+ * @need mounds with buried walls that are built only when the visitor comes near
  * @module
  */
 

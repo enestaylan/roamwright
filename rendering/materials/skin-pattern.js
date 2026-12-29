@@ -7,7 +7,12 @@
  * antialiasing to their band-independent mean tone as a stripe nears a pixel's width. Unpatterned
  * figures (`vPat <= 0.001`) bypass the block completely on the same shared WebGL program.
  *
+ * ```js
+ * const { declarations } = skinPatternShader({ colour: [0.1, 0.2, 0.4], spacing: 0.05 });
+ * ```
+ *
  * @level matter
+ * @need people or creatures with striped or painted skin
  * @module
  */
 

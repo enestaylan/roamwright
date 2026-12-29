@@ -4,7 +4,12 @@
  * a vine on its stake, an old bent trunk with this year's canes. A kind is a row of numbers (`geometry/plants/creeper-kinds.js`). Drawn by
  * `rendering/plants/plant-material.js`. Worker-safe.
  *
+ * ```js
+ * const ivy = creeperGeometry(CREEPERS.ivy);
+ * ```
+ *
  * @level whole
+ * @need ivy up a wall, or flowers that hang from a balcony
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

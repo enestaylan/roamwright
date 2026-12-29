@@ -3,7 +3,13 @@
  * stone. A figure is built as any other is, its bones are set once, and its skin is worked out where they leave it; what comes back is
  * drawn many times over as instances, with no bones to move.
  *
+ * ```js
+ * const seated = posedFigureGeometry(actor, FIGURE_ATTITUDES.seated);
+ * placePosedFigures(scene, seated, material, [[0, 0, 0, 0.4], [2, 0, 0, 1.8]]); // x, y, z and the way each faces
+ * ```
+ *
  * @level place
+ * @need people who never move: oarsmen, the fallen on a battlefield, statues
  * @module
  */
 

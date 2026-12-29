@@ -2,7 +2,13 @@
  * A palm, near and far: a trunk clad in the feet of its old fronds, a head of arching fronds in leaflets, the dead ones hanging under
  * it, and its fruit. Worker-safe: plain arithmetic.
  *
+ * ```js
+ * const { near, far } = growPalm(7, DATE_PALM_FORMS[2]); // an old one, tall and leaning
+ * const palm = partsGeometry(near);
+ * ```
+ *
  * @level whole
+ * @need a date palm with its fronds and fruit, near and far
  * @module
  */
 

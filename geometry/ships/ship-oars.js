@@ -8,7 +8,14 @@
  * Ship's frame: bow to -z, starboard +x. Blade geometry lies along +x with thin thickness in y and wide blade face in z, so
  * intrinsic `'YZX'` Euler `(feather, ry, -dip)` feathers flat at `feather = 0` and squares vertical at `feather = pi/2`.
  *
+ * ```js
+ * const spec = SHIP_PRESETS.galley,
+ *   [port] = oarPorts(spec, shipLines(spec));
+ * const place = oarMatrix(port, oarPose(port, 1.2)); // of that oar, at a moment of the stroke
+ * ```
+ *
  * @level part
+ * @need a galley's oars that pull together, trail or lie shipped
  * @module
  */
 import * as THREE from 'three';
@@ -296,7 +303,7 @@ export function createShipOars({ shapes = createUnitShapes() } = {}) {
     const at = (...trs) => _part.multiplyMatrices(m, TRS(...trs)),
       girth = Math.min(0.13, outboard * 0.022);
     gb.add(shapes.cyl6, colour, at(-inboard, 0, 0, girth, inboard, girth, 0, 0, -Math.PI / 2));
-    gb.add(shapes.cyl6, dim(colour, 0.75), at(-inboard, 0, 0, girth * 1.08, grip, girth * 1.08, 0, 0, -Math.PI / 2));
+    gb.add(shapes.cyl6, dim(colour, 0.75), at(-inboard - 0.01, 0, 0, girth * 1.08, grip, girth * 1.08, 0, 0, -Math.PI / 2));
   }
   // Its outboard part: the shaft out from its port, and the blade at its end.
   function shaftInto(gb, m, outboard, colour) {

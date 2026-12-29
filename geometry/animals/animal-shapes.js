@@ -1,7 +1,12 @@
 /**
  * The unit shapes an animal's small parts are laid with, made once for every beast on the page.
  *
+ * ```js
+ * into.add(SHAPES.sph, [0.02, 0.015, 0.01], TRS(0, 0.4, 0.2, 0.04)); // an eye
+ * ```
+ *
  * @level matter
+ * @need a ball, a cone or a rod for an eye, a hoof or a horn of a beast I build
  * @module
  */
 

@@ -2,7 +2,13 @@
  * Whole creatures by name: each a recipe of the parts in creature-parts.js and creature-wear.js and how it moves, or a breed (breeds.js). A world tells its own
  * with `defineKind('creature', name, row)`; whatever takes a creature's name takes those too.
  *
+ * ```js
+ * const build = creatureBuild('grazer'); // the numbers its parts come to
+ * const manner = creatureManner('grazer', build);
+ * ```
+ *
  * @level whole
+ * @need a creature of my own world made of parts: a trunk, a neck, legs, wings, horns
  * @module
  */
 import { lerp } from '../../math/numbers/scalar.js';
@@ -47,7 +53,10 @@ const GRAZER = {
   coat: { part: coat },
 };
 
-/** @type {Object<string, CreatureRow>} The kinds the engine has. */
+/**
+ * The kinds the engine has.
+ * @type {Object<string, CreatureRow>}
+ */
 export const CREATURES = Object.freeze({
   grazer: { title: 'horned grazer', recipe: { ...GRAZER, horns: { part: horns, on: 'head.brow', long: 0.42 } } },
   prowler: { title: 'prowler', build: PROWLER, moves: LIMBED_MANNERS.prowler },

@@ -5,14 +5,22 @@
  * closing or opening: a hand at rest costs a comparison a frame, and a figure whose fingers do not bend has none.
  * Lengths are figure units (a figure of full size stands 1.8 m), times seconds.
  *
+ * ```js
+ * const bones = Array.from({ length: 16 }, () => new THREE.Bone());
+ * const grip = newGrip(bones, 0, { side: 1, girth: 1, radius: 0 });
+ * gripOn(grip, 0.016); // round a hilt of 32 mm
+ * easeGrip(grip, dt); // each frame
+ * ```
+ *
  * @level part
+ * @need fingers that close round a sword, a rope or a telephone
  * @module
  */
 import * as THREE from 'three';
 import { FOREARM, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 import { HAND_LIES, handOf, jointsOf, laidPose, pointPose, slackPose } from './figure-fingers.js';
 import { chainCount, chainOf } from '../../geometry/people/hand-bones.js';
-import { gripMiddle, shutPose } from './hand-grasp.js';
+import { cradlePose, gripMiddle, shutPose } from './hand-grasp.js';
 
 const CLOSES = 0.2, // how long a hand takes to close on something, and to open
   OPENS = 0.3,
@@ -28,9 +36,11 @@ const CLOSES = 0.2, // how long a hand takes to close on something, and to open
   _middle = [0, 0, 0],
   _q = [0, 0, 0, 1];
 
-// Hangs a bone for each bone of the fingers and thumb of one hand from the hand's bone `wrist`, where the body's builder bound
-// them (geometry/people/figure-hands.js): `bone`: the skeleton's bones, which those from `first` on are; s: -1 the left hand, +1 the
-// right; `hand`: which hand it is (figure-fingers.js, handOf).
+/**
+ * Hangs a bone for each bone of the fingers and thumb of one hand from the hand's bone `wrist`, where the body's builder bound
+ * them (geometry/people/figure-hands.js): `bone`: the skeleton's bones, which those from `first` on are; s: -1 the left hand, +1 the
+ * right; `hand`: which hand it is (figure-fingers.js, handOf).
+ */
 function hangFingers(bone, wrist, first, s, hand) {
   for (let c = 0; c < chainCount(hand); c++) {
     const joints = jointsOf(hand, c),
@@ -152,6 +162,23 @@ function gripShape(grip, shape, draw = 0) {
   grip.eased = 0;
 }
 /**
+ * Has a hand close about a flat thing that lies in it, over a moment: a telephone.
+ *
+ * @param {object} grip The hand's grip.
+ * @param {object} lies How it lies there (hand-grasp.js: `CRADLED`, `EARED`, `BOOKED`).
+ */
+function gripFlat(grip, lies) {
+  if (grip.shape === lies) return;
+  const { bones, hand } = grip;
+  for (let k = 0; k < bones.length; k++) bones[k].quaternion.toArray(grip.from, k * 4);
+  turnsOf(grip, cradlePose(hand, lies, hand.shut), grip.to);
+  grip.shape = lies;
+  grip.r = -1; // (a thing of any radius is closed on anew)
+  grip.points = false;
+  grip.takes = CLOSES;
+  grip.eased = 0;
+}
+/**
  * Has an empty hand point (the first finger out, the rest a fist), or go back to lying open: over a moment.
  *
  * @param {object} grip The hand's grip.
@@ -189,4 +216,4 @@ function gripPlace(grip, wrist, r, out) {
   return out.set(-grip.s * at[0], at[1] - WRIST, at[2]).applyMatrix4(wrist.matrixWorld);
 }
 
-export { easeGrip, gripOn, gripPlace, gripPoint, gripShape, hangFingers, newGrip, turnsOf };
+export { easeGrip, gripFlat, gripOn, gripPlace, gripPoint, gripShape, hangFingers, newGrip, turnsOf };

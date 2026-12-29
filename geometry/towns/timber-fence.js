@@ -2,7 +2,12 @@
  * Timber post-and-rail paddock fence builder: constructs circular post-and-rail enclosures grounded on arbitrary
  * terrain heights into a `GeometryBuilder` (worker-safe) or directly as a static `THREE.Mesh`.
  *
+ * ```js
+ * addFenceRing(into, { groundAt, cx: 0, cz: 0, radius: 8, posts: 16 });
+ * ```
+ *
  * @level part
+ * @need a round fence of posts and rails for horses
  * @module
  */
 

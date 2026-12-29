@@ -1,13 +1,22 @@
 /**
  * Schedules, moves, culls and batches crowds and herds across detail levels.
  *
+ * ```js
+ * const batches = createCrowdBatches({ scene, buildFigure() {}, buildCrowdLook() {}, crowdPose });
+ * const { updateCrowds } = createCrowdUpdater({
+ *   ...{ camera, crowds: [], batches, crowdPose, visibility: createCrowdVisibility(), alarms: createCrowdAlarms() },
+ *   ...{ getTime: () => seconds, getLightDir: () => new THREE.Vector3(0.4, 0.8, 0.4), getSpace: () => ({ id: 'world', ground: groundAt }) },
+ * });
+ * ```
+ *
  * @level place
+ * @need a crowd that walks about, startles and is drawn by how near it is, each frame
  * @module
  */
 import * as THREE from 'three';
 import { FALLEN } from '../../motion/walking/body-poses.js';
 import { clamp, TAU } from '../../math/numbers/scalar.js';
-import { placeAt, placement } from '../../geometry/builder/placement.js';
+import { placeAt, placeBankedAt, placement } from '../../geometry/builder/placement.js';
 import { holdAt } from '../../motion/crowds/crowd-hold.js';
 import { headAtHalt, peckAt } from '../../motion/herds/crowd-herd.js';
 import { createHoursAway } from '../../motion/crowds/crowd-hours.js';
@@ -32,6 +41,7 @@ const BEAST_TURN = 2.5, // heading ease rate for herd beasts (1/s),
   UNSEEN_BEAST = 0.25; // and the seconds undrawn after which it simply faces as it should
 const SLOPES2 = 140 ** 2; // squared metres within which a beast is tipped to the slope it stands on
 const HERD_AHEAD = 90; // metres beyond draw range to prefetch herd casts while approaching, and to let a herd's buffers go while leaving
+const ROOMS = { seen: 45, storeys: 1.7 }; // metres off at which one `inRoom` is drawn; a storey up or down counts so much more, as its floor hides them
 const FITS_A_FRAME = 60;
 const NEAREST = 3; // the finest body's level (`g.lod`)
 const _cc = new THREE.Color();
@@ -89,6 +99,7 @@ const _cc = new THREE.Color();
  * @param {Function | null} [config.onFootShade=null] Called with each near foot, to lay a contact shadow under it.
  * @param {Function | null} [config.onMemberSeen=null] Called with each person in view who can be named.
  * @param {ReturnType<typeof import('./crowd-heads.js').createCrowdHeads> | null} [config.nearHeads=null] Gives the nearest heads of their own.
+ * @param {ReturnType<typeof import('./near-walkers.js').createNearWalkers> | null} [config.near=null] Is told who walks near the lens, for the picture's smoothing.
  * @param {ReturnType<typeof import('./things-at-hand.js').createThingsAtHand> | null} [config.things=null] Draws what those who are near have in their hands and laps.
  */
 export function createCrowdUpdater({
@@ -139,6 +150,7 @@ export function createCrowdUpdater({
   onMemberSeen = null,
   nearHeads = null,
   things = null,
+  near = null,
 }) {
   const view = crowdView(),
     batchOf = createTierChoice(batches, view, nearHeads);
@@ -307,6 +319,7 @@ export function createCrowdUpdater({
         castsNear(x, y + MIDDLE * scale, z) &&
         visibility.castsShadow(x, y + MIDDLE * scale, z, radius, currentLight, currentShadowRange, currentShadowFar);
     const distanceSquared = (x - eye.x) ** 2 + (y + MIDDLE * scale - eye.y) ** 2 + (z - eye.z) ** 2;
+    if (member.inRoom && distanceSquared + (ROOMS.storeys * (y + MIDDLE - eye.y)) ** 2 > ROOMS.seen ** 2) return;
     const pad = active.farMass && distanceSquared > view.massFromSq ? massPad : 0;
     if (!visibility.inView(x, y + MIDDLE * scale, z, radius + pad, view.reflect, casts, currentLight, currentWater)) return;
     const inCamera = visibility.inCamera !== false;
@@ -343,6 +356,8 @@ export function createCrowdUpdater({
         motion.stepping = member.stepping;
         motion.ground = 0;
         if (speed > 0 && (member.ground === undefined || member.onGround)) motion.ground = gradeAhead(member, here, currentSpace);
+        motion.footing = member.footing;
+        motion.y = y;
         motion.focus = focus;
         motion.x = x;
         motion.z = z;
@@ -365,8 +380,17 @@ export function createCrowdUpdater({
     place.s = scale;
     place.ry = member.dir;
     place.rx = -FALLEN.tilt * member.fall;
+    // (who rests on a slope lies as it does, more and more as they come to rest)
+    const { tilt } = member,
+      lay = tilt ? placeBankedAt : placeAt;
+    if (tilt) {
+      const lies = Math.min(1, member.settled);
+      place.rx += tilt.pitch * lies;
+      place.rz = tilt.roll * lies;
+    } else place.rz = 0;
+    if (near && inCamera && speed > 0) near.note(member, { x, y, z, scale, distanceSquared });
     if (drawColour) {
-      placeAt(batch.mesh.instanceMatrix.array, batch.count * 16, place);
+      lay(batch.mesh.instanceMatrix.array, batch.count * 16, place);
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);
       if (member.lod && (member.lays || member.bag)) things?.show(member, place);
       batch.rows.array[batch.count * 2] = poseRow;
@@ -388,7 +412,7 @@ export function createCrowdUpdater({
     }
     if (casts && batch.shadowRows) {
       const si = batch.shadowCount++;
-      placeAt(batch.shadow.instanceMatrix.array, si * 16, place);
+      lay(batch.shadow.instanceMatrix.array, si * 16, place);
       batch.shadowRows.array[si * 2] = poseRow;
       batch.shadowRows.array[si * 2 + 1] = member.row;
     }
@@ -408,6 +432,7 @@ export function createCrowdUpdater({
     if (watch) alarms.watch(watch.x, watch.z);
     viewFrame();
     things?.begin();
+    near?.begin();
     minding.begin(view, eye, currentSpace, getVisitorSeen());
     let fits = FITS_A_FRAME;
     hours.begin();

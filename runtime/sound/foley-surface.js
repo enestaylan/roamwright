@@ -3,7 +3,13 @@
  * Distinguishes wood decks, shallow water, stone, ash, mud, sand, and earth from caller-provided
  * world probes without allocating per call.
  *
+ * ```js
+ * const surfaceAt = createSurfaceClassifier({ isStone: x => x > 0, isSand: () => true });
+ * const { audioKind } = surfaceAt(4, 0, 2);
+ * ```
+ *
  * @level part
+ * @need footsteps that sound of wood, stone, sand or shallow water
  * @module
  */
 

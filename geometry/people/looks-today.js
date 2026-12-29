@@ -2,7 +2,17 @@
  * How everyday people of a big city of today are dressed, as rows for the crowd (crowd-today.js), and how often each is met: by the city,
  * the season and the quarter. A world adds rows of its own, changes the numbers, or takes a few by name.
  *
+ * ```js
+ * import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+ * import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+ * import { createPerson } from 'roamwright/rendering/people/person.js';
+ *
+ * const wears = [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x2f3d55), wear('crew tee', 0x7d2f34, { hem: 0.94 })]; // the innermost first
+ * scene.add(createPerson({ wears }, { kinds: todaysGarments() }).group);
+ * ```
+ *
  * @level part
+ * @need everyday clothes of today for a person or a crowd
  * @module
  */
 
@@ -50,6 +60,7 @@ const tucked = { hem: 0.97 },
  *   (`warm`, `cool`, `cold`) and the quarter (`office`, `shops`, `homes`), multiplied.
  * @property {boolean} [onlyOutside] Nobody who is in a room (`inRooms` of a world's movers) is dressed so.
  * @property {number} [skin] The colour of all of their skin, 0xrrggbb, in place of their people's: somebody painted from head to foot.
+ * @property {[number, number]} [ageRange] Youngest and oldest of the other wearers of this look, on the same scale as `age` (0 at 18, 1 at 80).
  * @property {boolean} [fem] A woman; `child`, `hairStyle`, `beard`, `age`, `w`, `h`, `belly` and `waist` as any figure's look has them.
  */
 

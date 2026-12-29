@@ -6,7 +6,12 @@
  * WORLD_PARTS.sky.call; // 'createWorldSky'
  * WORLD_PARTS.sky.options.includes('dayMinutes'); // true
  * ```
+ * ```js
+ * const parts = Object.keys(WORLD_PARTS);
+ * ```
+ *
  * @level world
+ * @need which parts a world is made of, to take one of them alone
  * @module
  */
 
@@ -72,9 +77,9 @@ export const WORLD_PARTS = Object.freeze({
   quality: row('createWorldQuality', 'name', 'level', 'opens', 'levels', 'phone', 'ladder', 'device', 'onChange'),
   visitor: row('createWalkAndFly', 'orbit', 'pace', 'onChange', 'onKey', 'root'),
   bird: row('createVisitorBird', 'kind', 'look', 'size', 'material', 'worn', 'onCall'),
-  views: row('createNamedViews', 'views', 'address', 'drift', 'onView'),
+  views: row('createNamedViews', 'views', 'drift', 'onView'),
   tells: row('createWorldTells', 'whatAt', 'looks', 'seconds', 'far'),
-  names: row('createWorldNames', 'most', 'font'),
+  names: row('createWorldNames', 'most', 'font', 'streets'),
   sound: row('createWorldSound', 'surfaceAt', 'also', 'soundscape'),
   films: row('createWorldFilms', 'films', 'stage', 'words', 'mount'),
   title: row(

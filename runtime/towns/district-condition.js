@@ -1,7 +1,12 @@
 /**
  * Occupancy, access and isolated fires on one district clock.
  *
+ * ```js
+ * const quarter = createDistrictCondition({ phases: [{ at: 0, occupancy: 1 }, { at: 60, occupancy: 0.2 }] });
+ * ```
+ *
  * @level place
+ * @need a quarter of a town that is closed, empties or burns at its hour
  * @module
  */
 import { planDistrictFire } from './district-fire.js';

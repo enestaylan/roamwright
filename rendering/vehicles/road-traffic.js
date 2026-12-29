@@ -3,13 +3,24 @@
  * into a world's crowd system, lazily raises instanced horses, oxen, carts and wagons when the viewer approaches,
  * warms vehicle shaders before first draw, and updates every convoy member per frame with zero allocations.
  *
+ * ```js
+ * const traffic = createRoadTrafficRenderer({
+ *   ...{ entries: [['lane', 'caravan']], specs: { caravan: { pace: 0.9, members: [['walker', 0, 0.8], ['walker', 2.6, 1.9]] } } },
+ *   ...{ roads: [{ id: 'lane', pts: [[-140, 0], [140, 0]] }], ground: groundAt, group: worldGroup, camera, random: mulberry32(7) },
+ *   addCrowd: list => ({ list }), // `createCrowdLifecycle`'s in a page
+ * });
+ * traffic.tick(dt); // each frame
+ * ```
+ *
  * @level place
+ * @need carts, riders and walkers who travel the roads between towns
  * @module
  */
 
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { ROAD_TRAFFIC, createRoadTraffic } from '../../motion/towns/road-traffic.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 /**
  * Default ox coat colours (sRGB hex) assigned randomly to draught teams pulling carts and wagons.
@@ -74,7 +85,6 @@ export function createRoadTrafficRenderer({
 
   const { road: roadOf, setOut, traveller: travellerOf, placeOn, goOn } = createRoadTraffic(trafficOptions),
     trim = trafficOptions.trim ?? ROAD_TRAFFIC.trim,
-    drawnSq = drawnRange * drawnRange,
     raiseSq = raiseRange * raiseRange,
     coats = oxCoats.map(c => (c && c.isColor ? c : new THREE.Color(c))),
     byId = new Map(),
@@ -264,7 +274,7 @@ export function createRoadTrafficRenderer({
         asked = true;
         raise();
       }
-      convoy.near = squared < drawnSq;
+      convoy.near = isInReach(convoy.near, Math.sqrt(squared), drawnRange);
       goOn(convoy, dt, convoys, isTravelling(convoy.rank));
       moveMembers(convoy, i);
     }

@@ -13,7 +13,7 @@
 import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
 import { SEA_CLIFF_FOOT, SEA_SHINGLE } from './shore-shaders.js';
 
-// The noise foam is torn by, shared by every water (the sea's surf, a wake) and the beach.
+/** The noise foam is torn by, shared by every water (the sea's surf, a wake) and the beach. */
 export const FOAM_GLSL = `/* glsl */
       float seaHash(vec2 cell) { cell = mod(cell, 289.0); return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453); }
       float seaNoise(vec2 samplePosition) {
@@ -40,9 +40,11 @@ export const FOAM_GLSL = `/* glsl */
         return max(coarse, 0.7 * fine) * gathered;
       }`;
 
-// Shared by the water and the beach, so a breaking wave and the swash it sends up the sand keep time: the swell's phase at
-// the water's edge, and its sets. Positions are measured from the land's corner (uSeaO), so the numbers stay small out here,
-// 14 km from the world's middle.
+/**
+ * Shared by the water and the beach, so a breaking wave and the swash it sends up the sand keep time: the swell's phase at
+ * the water's edge, and its sets. Positions are measured from the land's corner (uSeaO), so the numbers stay small out here,
+ * 14 km from the world's middle.
+ */
 export const SWELL_GLSL = `/* glsl */
       const float SWELL_W = 0.785;                 // radians a second: a wave comes in every eight seconds
       const float SHOAL_K = 8.0;                   // the swell's phase per root metre of depth: its crests close up as the water shoals
@@ -121,8 +123,10 @@ export const seaParameters = ({ moleCount, quayCount, moleReach, moleWidth, shel
       }`;
 };
 
-// In the water's main: bends its waves (g) by the swell and gives the white water (rapid) and how churned the water is (surf).
-// Reads the water's own: vW, bed, dep, dist, g, fp, OW, wv, uDepth, uDepthR, uTime.
+/**
+ * In the water's main: bends its waves (g) by the swell and gives the white water (rapid) and how churned the water is (surf).
+ * Reads the water's own: vW, bed, dep, dist, g, fp, OW, wv, uDepth, uDepthR, uTime.
+ */
 export const SEA_WAVES = `/* glsl */
         vec2 sq = vW.xz - uSeaO.xy;
         float seaPx = length(fwidth(sq)), seaAfar = smoothstep(0.05, 0.3, seaPx);   // metres to a pixel; and how far that is from near

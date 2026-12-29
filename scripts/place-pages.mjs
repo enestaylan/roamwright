@@ -1,39 +1,84 @@
 /**
- * Writes the pages of a world's places into its published folder, under `places/`: one for each place and one for all of them, with their
- * pictures and a small map drawn from the world's own data. The world tells its places in a `pages.js` beside its page, as `PAGES`; their
- * pictures lie in its folder `places/` and are taken by `scripts/world-pictures.mjs`.
+ * Writes a page for each place of a world into its published folder, at the address the world itself gives it: `location/<its name>/` is the
+ * world's own page, opened there, with that place's words on its title and in its head. The places are read from the world (`readWorldPlaces`), so a new one needs
+ * nothing but its name.
+ *
+ * A world that has more to tell keeps a `pages.js` beside its page, as `PAGES`: words of its own for some of the places, by their `slug`, with a picture of
+ * each in its folder `places/` (`scripts/world-pictures.mjs` takes them), and an `index`, a plain page of all the places on a map under `places/`.
  *
  * ```js
- * import { writePlacePages } from 'roamwright/scripts/place-pages.mjs';
+ * import { readWorldPlaces, writePlacePages } from 'roamwright/scripts/place-pages.mjs';
  *
- * const pages = writePlacePages({ world: PAGES, pictures: 'examples/town/places', folder: 'dist/town', address: 'https://example.com/town/' });
- * // [{ path: 'places/', words: [...] }, ...], for the sitemap
+ * const { name, places } = await readWorldPlaces('examples/town/world.js');
+ * const pages = writePlacePages({ world: { name, places }, folder: 'dist/town', address: 'https://example.com/town/' });
+ * // [{ path: 'location/the-old-mill/', words: [...] }, ...], for the sitemap
  * ```
  *
  * @module
  */
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { addressedPlaces } from '../rendering/world/world-places.js';
 import { checkRows } from '../runtime/kinds/check-rows.js';
-import { placePageHtml, placesPageHtml } from '../runtime/pages/place-page.js';
+import { PLACE_FOLDER, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 import { DESCRIPTION_LETTERS } from '../runtime/pages/page-head.js';
+import { placePage, placesPageHtml } from '../runtime/pages/place-page.js';
 
 const MARGIN = 120, // metres the map shows about its places
   TITLE_LETTERS = 65, // a search result shows about so many
-  FIELDS = {
-    ...{ slug: 'text', view: 'text', at: 'numbers', name: 'text', 'native?': 'text', title: 'text', description: 'text', text: 'any' },
-  };
+  RECORDER = fileURLToPath(new URL('./record-world.mjs', import.meta.url)),
+  FIELDS = { slug: 'text', name: 'text', 'native?': 'text', title: 'text', description: 'text', text: 'any' },
+  // what a page names by where it stands: two folders farther down it is two folders farther up
+  NAMED = /(\s(?:src|href|srcset)=")(?![a-z][\w+.-]*:|\/|#|")/g,
+  SCRIPT = /(<script\b[^>]*>)([\s\S]*?<\/script>)/g,
+  OWN_HEAD = /<title>[^<]*<\/title>\s*|<meta\s+name="description"[^>]*>\s*|<link\s+rel="canonical"[^>]*>\s*/g,
+  TITLE_PICTURE = /(<div class="tt-picture"[^>]*>)<picture>[\s\S]*?<\/picture>/,
+  WAYS = '<div id="t-enter"'; // on a title: the words of the place stand over the ways in
+
+/**
+ * The places of a world that have an address, read from its `world.js` as it runs.
+ *
+ * @param {string} file The world's `world.js`.
+ * @returns {Promise<{ name: string, places: object[] }>} The world's name, and its places as `addressedPlaces` gives them, each with its `slug`.
+ */
+export async function readWorldPlaces(file) {
+  const { stdout } = await promisify(execFile)(process.execPath, [RECORDER, path.resolve(file)], { maxBuffer: 2 ** 26 }),
+    told = JSON.parse(stdout.trim().split('\n').at(-1)),
+    list = createPlaceAddresses(addressedPlaces(told), { call: file });
+  return { name: told.name, places: list.rows.map(row => ({ ...row, slug: list.slugOf(row) })) };
+}
+
+/**
+ * Joins the words of a world's `pages.js` to its places.
+ *
+ * @param {{ places: object[] }} read What `readWorldPlaces` gave.
+ * @param {object} pages `PAGES` of the world.
+ * @returns {object} The world for `writePlacePages`: `PAGES` with all the places, those it tells of first and in its order, each with its words as `page`.
+ * @throws {Error} For words of a place that the world does not have.
+ */
+export function joinPages({ places }, pages) {
+  checkRows('joinPages', 'places', pages.places, FIELDS);
+  const told = pages.places.map(page => {
+    const place = places.find(({ slug }) => slug === page.slug);
+    if (!place) throw new Error(`pages.js tells of "${page.slug}", and no place of the world has that address`);
+    return { ...place, page };
+  });
+  return { ...pages, places: [...told, ...places.filter(({ slug }) => !told.some(place => place.slug === slug))] };
+}
 
 /**
  * What the map shows: all the places and some way about them.
  *
- * @param {Array<{ at: number[] }>} places
+ * @param {Array<{ x: number, z: number }>} places
  * @returns {number[]} `[west, north, east, south]`, metres.
  */
 export function boxOf(places) {
-  const along = axis => places.map(({ at }) => at[axis]);
-  return [0, 1].map(axis => Math.min(...along(axis)) - MARGIN).concat([0, 1].map(axis => Math.max(...along(axis)) + MARGIN));
+  const along = axis => places.map(place => place[axis]);
+  return ['x', 'z'].map(axis => Math.min(...along(axis)) - MARGIN).concat(['x', 'z'].map(axis => Math.max(...along(axis)) + MARGIN));
 }
 
 /**
@@ -72,37 +117,66 @@ export function mapSvg({ houses = [], roads = [], greens = [], waters = {} }, [w
 }
 
 /**
+ * The world's own page, as it stands at the address of a place.
+ *
+ * @param {string} html The page of the world, as `makePages` wrote it.
+ * @param {{ head: string, card: string, picture?: string | null }} words As `placePage` gives them; `picture`, the address of one of the place, for a title that shows one.
+ * @returns {string}
+ */
+export function openedAt(html, { head, card, picture = null }) {
+  const deeper = markup => markup.replace(NAMED, '$1../../'),
+    parts = html.replace(OWN_HEAD, '').split(SCRIPT), // every third part is what stands in a script, which is left as it is
+    page = parts.map((part, i) => (i % 3 === 2 ? part : deeper(part))).join(''),
+    worded = page.includes(WAYS)
+      ? page.replace(/<h1( class="tt-name">[\s\S]*?)<\/h1>/, '<p$1</p>').replace(WAYS, () => card + WAYS)
+      : page.replace(/<noscript>\s*<h1>[\s\S]*?<\/noscript>|(?=<\/body>)/, () => `<noscript>${card}</noscript>`);
+  const pictured = picture
+    ? worded.replace(TITLE_PICTURE, (_, before) => `${before}<img src="${picture}" alt="" fetchpriority="high" />`)
+    : worded;
+  return pictured.replace(/<meta charset="utf-8"\s*\/?>/i, tag => tag + head);
+}
+
+/**
  * @param {object} options
- * @param {object} options.world `PAGES` of the world (runtime/pages/place-page.js tells its fields), with the lines of its `map`.
- * @param {string} options.pictures The folder of its pictures: `<slug>.webp`, and `index.webp`.
- * @param {string} options.folder The published folder of the world.
+ * @param {object} options.world Its `name` and its `places` as `readWorldPlaces` gives them, or what `joinPages` made of them and its `pages.js`.
+ * @param {string} options.folder The published folder of the world, its page in it as `makePages` wrote it.
  * @param {string} options.address Its address, with a slash at its end.
+ * @param {string} [options.pictures] The folder of the pictures, for a world with an `index`: `<slug>.webp` of each place it tells of, and `index.webp`.
+ * @param {object | null} [options.image=null] The picture of a place that has none, as `pageHead` takes it.
+ * @param {string} [options.visits] The script that counts who comes (`countVisits`), for the head of each page.
  * @returns {Array<{ path: string, words: unknown[] }>} The pages by their paths under the address, and what each tells, for `pageMark`.
  */
-export function writePlacePages({ world, pictures, folder, address }) {
-  const { places, index } = world;
-  checkRows('writePlacePages', 'places', places, FIELDS);
-  for (const { title, description } of [index, ...places]) {
+export function writePlacePages({ world, folder, address, pictures, image = null, visits = '' }) {
+  const { places, index } = world,
+    counted = html => html.replace('</head>', () => `${visits}</head>`),
+    bare = readFileSync(path.join(folder, 'index.html'), 'utf8'),
+    written = [];
+  for (const { title, description } of [...(index ? [index] : []), ...places.flatMap(({ page = [] }) => page)]) {
     if (title.length > TITLE_LETTERS) throw new RangeError(`writePlacePages: a title of ${title.length} letters: "${title}"`);
     if (description.length > DESCRIPTION_LETTERS)
       throw new RangeError(`writePlacePages: "${title}" has a description of ${description.length} letters`);
   }
-  const box = boxOf(places),
+  for (const place of places) {
+    const at = `${PLACE_FOLDER}/${place.slug}/`,
+      { title, description, head, card } = placePage(world, place, { address, image });
+    mkdirSync(path.join(folder, at), { recursive: true });
+    writeFileSync(
+      path.join(folder, at, 'index.html'),
+      counted(openedAt(bare, { head, card, picture: index && place.page ? `../../places/${place.slug}.webp` : null })),
+    );
+    written.push({ path: at, words: [title, description, place.page?.text ?? place.desc ?? ''] });
+  }
+  if (!index) return written;
+  const told = places.filter(({ page }) => page),
+    box = boxOf(told),
     into = path.join(folder, 'places');
   mkdirSync(into, { recursive: true });
   writeFileSync(path.join(into, 'map.svg'), mapSvg(world.map ?? {}, box));
-  for (const name of ['index', ...places.map(({ slug }) => slug)]) {
+  for (const name of ['index', ...told.map(({ slug }) => slug)]) {
     const picture = path.join(pictures, `${name}.webp`);
     if (!existsSync(picture)) throw new Error(`${picture} is not there: node scripts/world-pictures.mjs <world> takes it`);
     copyFileSync(picture, path.join(into, `${name}.webp`));
   }
-  writeFileSync(path.join(into, 'index.html'), placesPageHtml(world, { address, box }));
-  for (const place of places) {
-    mkdirSync(path.join(into, place.slug), { recursive: true });
-    writeFileSync(path.join(into, place.slug, 'index.html'), placePageHtml(world, place, { address, box }));
-  }
-  return [
-    { path: 'places/', words: [index, places.map(({ name }) => name)] },
-    ...places.map(place => ({ path: `places/${place.slug}/`, words: [place.title, place.description, place.text] })),
-  ];
+  writeFileSync(path.join(into, 'index.html'), counted(placesPageHtml(world, { address, box })));
+  return [{ path: 'places/', words: [index, places.map(({ name }) => name)] }, ...written];
 }

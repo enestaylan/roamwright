@@ -3,7 +3,14 @@
  * on its skeleton and cast. At a picket line it stands as horses stand: a hind leg rested, an ear turned, its head up or down at its
  * fodder; on a battlefield it lies on its side.
  *
+ * ```js
+ * const horses = await stillHorses({ lod: 0 });
+ * horses.standing(into, 0, 0, 0, 0.4, [0.3, 0.2, 0.1], mulberry32(4)); // x, y, z, the way it faces, its coat
+ * horses.fallen(into, 4, 0, 0, 1.2, [0.2, 0.14, 0.1], mulberry32(5));
+ * ```
+ *
  * @level whole
+ * @need a horse that stands still in a camp or lies dead on a battlefield, laid into a builder
  * @module
  */
 

@@ -27,6 +27,7 @@ import { placedPart } from '../builder/placed-part.js';
 import { paint } from '../builder/stuff.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
+import { LAP, SUNK } from './fort-parts.js';
 
 /**
  * The height of a way whose crowns and hollows are given: level at each of them, and eased from one to the next.
@@ -92,13 +93,13 @@ export const slabWay = placedPart(
       bank = (z, top) => {
         const under = side => into.groundAt?.(side * (wide / 2 + 0.75), z) ?? -deep,
           foot = Math.min(under(-1), under(1), top - lies) - 1;
-        into[stuff].box(0, foot, z, half * 2, top - lies * 0.6 - foot, step + 0.02, shaded(stone, vary, chance));
+        into[stuff].box(0, foot, z, half * 2, top - lies * 0.6 - foot, step + LAP, shaded(stone, vary, chance));
         if (!facing) return;
         for (let up = foot, course = 0; up < top - lies * 1.2; up += facing, course++)
           for (const side of [-1, 1])
             into[stuff].box(
               ...[side * half, up, z + (course % 2 ? step * 0.12 : 0)],
-              ...[0.16, Math.min(facing - 0.06, top - lies * 0.7 - up), step - 0.05],
+              ...[0.16 + (course % 2) * 0.03, Math.min(facing - 0.06, top - lies * 0.7 - up), step - 0.05],
               shaded(edge, vary, chance),
             );
       };
@@ -113,7 +114,17 @@ export const slabWay = placedPart(
         if (own.walked) treads.push(uprightJoint(own, [0, top, z], { wide, deep: step, slope: (far - near) / step }));
         if (banked) bank(z, Math.min(near, far));
         const mass = banked ? Math.max(thick, Math.abs(far - near) + lies) : thick; // on a slope, down to the bank's level top
-        laid(0, z, wide * 0.985, mass, run + mass * Math.abs(pitch) + 0.02, top - lies * 0.6, pitch, shaded(stone, vary, chance));
+        // where it bends the lengths go into each other: every other one is a little narrower
+        laid(
+          0,
+          z,
+          wide * 0.985 - (i % 2) * 0.02,
+          mass,
+          run + mass * Math.abs(pitch) + LAP,
+          top - lies * 0.6,
+          pitch,
+          shaded(stone, vary, chance),
+        );
         let left = -paved / 2;
         const shares = Array.from({ length: across }, () => 0.75 + 0.5 * chance()),
           sum = shares.reduce((a, b) => a + b, 0);
@@ -129,7 +140,7 @@ export const slabWay = placedPart(
       if (piers && !banked)
         for (let z = from + piers / 2; z < from + long; z += piers) {
           const top = high(z) - lies - thick * 0.6;
-          into[stuff].box(0, top - deep, z, wide * 0.87, deep, pier, shaded(stone, vary, chance));
+          into[stuff].box(0, top - deep, z, wide * 0.87, deep - SUNK, pier, shaded(stone, vary, chance));
           // the course it carries the way on stands out over it, and its foot is broader
           into[stuff].box(0, top - 1.4, z, wide * 0.95, 1.4, pier * 1.35, shaded(stone, vary, chance));
           into[stuff].box(0, top - deep, z, wide * 1.02, deep * 0.4, pier * 1.25, shaded(stone, vary, chance));

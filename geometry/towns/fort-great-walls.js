@@ -4,13 +4,22 @@
  * lintels, soffit ribs, murder holes, raised portcullises, and iron-bound timber doors. Every walk, tower head and
  * stair flight registers a walkable deck so visitors can walk the whole rampart circuit. Worker-safe.
  *
+ * ```js
+ * const { greatWalls, greatGateMouth } = createGreatWalls(),
+ *   fort = createCityFortification({ shapes: createUnitShapes(), greatWalls, greatGateMouth }),
+ *   plan = { yaw: 0, half: 80, depth: 140, wall: 0xb0a088, inland: true, wallWalk: true, gates: [{ side: 'back', u: 0, great: true }] };
+ * const town = fort.cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * fort.cityWalls(town, mulberry32(42));
+ * ```
+ *
  * @level place
+ * @need city walls so thick that people walk along their tops, with great gatehouses
  * @module
  */
 
 import { dim } from '../../math/numbers/color.js';
 import { C as defaultColor } from '../builder/primitives.js';
-import { addBattlement, addPortcullis } from './fort-parts.js';
+import { addBattlement, addPortcullis, COURSE_LAP, LAP, SUNK } from './fort-parts.js';
 import { addRampDeck } from '../ground/ramp-deck.js';
 
 const WALL_H = 11.5; // curtain height from ground to wall-walk, in metres
@@ -78,7 +87,7 @@ export function createGreatWalls({
         u0 + (u1 - u0) * t,
         base,
         -(v0 + (v1 - v0) * t),
-        len / n + 0.02,
+        len / n + LAP,
         top - base,
         width,
         dim(col, 0.9 + 0.05 * ((i * 5) % 3)),
@@ -104,10 +113,10 @@ export function createGreatWalls({
       const low = Math.min(kit.G(ua, va), kit.G(ub, vb));
       const top = Math.max(kit.G(ua, va), kit.G(ub, vb)) + WALL_H;
       const tone = 0.93 + 0.028 * ((i * 7) % 5);
-      kit.stone.box(middleU, low - 2, -middleV, pieceLength + 0.3, top - low + 2, WALL_T, dim(col, tone), ang);
-      kit.stone.box(middleU, low - 2, -middleV, pieceLength + 0.34, 4.6, WALL_T + 0.5, footing(col, tone * 0.92), ang);
-      kit.stone.box(middleU, top - 2.4, -middleV, pieceLength + 0.34, 0.32, WALL_T + 0.36, dim(col, 1.07), ang); // string course under walk
-      kit.stone.box(middleU, top - 0.28, -middleV, pieceLength + 0.34, 0.28, WALL_T + 0.5, dim(col, 1.05), ang); // walk flagstones
+      kit.stone.box(middleU, low - 2, -middleV, pieceLength + LAP, top - low + 2 - SUNK, WALL_T, dim(col, tone), ang);
+      kit.stone.box(middleU, low - 2, -middleV, pieceLength + LAP, 4.6, WALL_T + 0.5, footing(col, tone * 0.92), ang);
+      kit.stone.box(middleU, top - 2.4, -middleV, pieceLength + COURSE_LAP, 0.32, WALL_T + 0.36, dim(col, 1.07), ang); // string course under walk
+      kit.stone.box(middleU, top - 0.28, -middleV, pieceLength + COURSE_LAP, 0.28, WALL_T + 0.5, dim(col, 1.05), ang); // walk flagstones
       if (i % 2 === 0) {
         const [pu, pv] = at(pieceStart + pieceLength / 2, WALL_T / 2 + 0.3);
         kit.stone.box(pu, low - 2, -pv, 1.7, (top - low) * 0.72 + 2, 0.9, dim(col, tone * 0.96), ang);
@@ -115,7 +124,7 @@ export function createGreatWalls({
       }
       battlement(kit, ...at(pieceStart, WALL_T / 2 - 0.06), ...at(pieceStart + pieceLength, WALL_T / 2 - 0.06), top, col);
       const [ku, kv] = at(pieceStart + pieceLength / 2, -WALL_T / 2 + 0.2);
-      kit.stone.box(ku, top, -kv, pieceLength + 0.3, 0.3, 0.4, dim(col, 0.98), ang);
+      kit.stone.box(ku, top, -kv, pieceLength + LAP, 0.3, 0.4, dim(col, 0.98), ang);
       floor(kit, middleU, middleV, pieceLength / 2 + 0.15, WALL_T / 2, ang, top);
     }
   }
@@ -158,7 +167,7 @@ export function createGreatWalls({
     const foot = s + sg * (size / 2 + rise / PITCH + 0.4);
     const walk = K.G(...at(foot)) + WALL_H;
     const head = K.G(...at(s)) + WALL_H + rise;
-    flight(K, ...at(foot, WALK_FLIGHT_OFF), ...at(s + sg * (size / 2 + 0.4), WALK_FLIGHT_OFF), walk, head, WALK_FLIGHT, walk - 0.3, col);
+    flight(K, ...at(foot, WALK_FLIGHT_OFF), ...at(s + sg * (size / 2 + 0.55), WALK_FLIGHT_OFF), walk, head, WALK_FLIGHT, walk - 0.3, col);
   }
 
   function wallTower(kit, side, along, col, size, rise, flights, corner) {
@@ -167,7 +176,7 @@ export function createGreatWalls({
     const y = kit.G(u, v);
     const head = y + WALL_H + rise;
     const slits = y + (WALL_H + rise) * 0.5 - 1;
-    kit.stone.box(u, y - 3, -v, size, head - y + 3, size, dim(col, 0.96), ang);
+    kit.stone.box(u, y - 3, -v, size, head - y + 3 - SUNK, size, dim(col, 0.96), ang);
     kit.stone.box(u, y - 3, -v, size + 0.7, 5.4, size + 0.7, footing(col, 0.9), ang);
     kit.stone.box(u, y + WALL_H - 2.4, -v, size + 0.3, 0.32, size + 0.3, dim(col, 1.07), ang);
     for (const sg of [-1, 1]) {
@@ -207,8 +216,8 @@ export function createGreatWalls({
     // Vault spanning the full depth of the flanking towers; intentionally not registered as a deck so walkers passing
     // through the gate underneath are not lifted onto the bridge above.
     const deep = measures.tower;
-    kit.stone.box(u, y + measures.height, -v, measures.width + 0.4, top - y - measures.height, deep, dim(col, 0.92), ang);
-    kit.stone.box(u, top - 0.28, -v, measures.width + 0.4, 0.28, deep + 0.2, dim(col, 1.05), ang);
+    kit.stone.box(u, y + measures.height, -v, measures.width + 0.4, top - y - measures.height - SUNK, deep - 2 * SUNK, dim(col, 0.92), ang);
+    kit.stone.box(u, top - 0.28, -v, measures.width + 0.2, 0.28, deep + 0.2, dim(col, 1.05), ang);
     for (const off of [-1, 1]) {
       const [lu, lv] = at(along, off * (deep / 2 - 0.3));
       kit.stone.box(lu, y + measures.height - 0.5, -lv, measures.width + 0.2, 0.5, 0.8, dim(col, 1.08), ang); // lintel
@@ -250,7 +259,8 @@ export function createGreatWalls({
     });
   }
 
-  function wallSide(kit, rng, a, b, out, col, gateway, landward) {
+  // `ends`: at which of its two ends the wall has a tower of its own; at the others stands that of the wall it meets.
+  function wallSide(kit, rng, a, b, out, col, gateway, ends) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const dir = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
     const side = {
@@ -268,8 +278,8 @@ export function createGreatWalls({
     stops.forEach((s, i) => {
       const last = i === stops.length - 1;
       const flights = [i > 0 ? -1 : 0, last ? 0 : 1].filter(Boolean);
-      if (last && !landward) towerFlight(kit, side, s, -1, LESSER.tower, LESSER.rise, col);
-      else wallTower(kit, side, s, col, LESSER.tower, LESSER.rise, flights, landward && (i === 0 || last));
+      if ((last && !ends[1]) || (!i && !ends[0])) for (const sg of flights) towerFlight(kit, side, s, sg, LESSER.tower, LESSER.rise, col);
+      else wallTower(kit, side, s, col, LESSER.tower, LESSER.rise, flights, ends[0] && ends[1] && (i === 0 || last));
     });
     if (gateway) gate(kit, rng, side, gateAt, col, measures, gateway.great);
     const blocks = stops.map(s => [s - LESSER.tower / 2, s + LESSER.tower / 2]);
@@ -284,10 +294,10 @@ export function createGreatWalls({
     const p = K.p;
     const gateOn = side => p.gates.find(q => q.side === side);
     const front = p.inland ? 0 : 6;
-    wallSide(K, rng, [-p.half, front], [-p.half, p.depth], [-1, 0], col, gateOn('left'));
-    wallSide(K, rng, [p.half, front], [p.half, p.depth], [1, 0], col, gateOn('right'));
-    wallSide(K, rng, [-p.half, p.depth], [p.half, p.depth], [0, 1], col, gateOn('back'), true);
-    if (p.inland) wallSide(K, rng, [-p.half, 0], [p.half, 0], [0, -1], col, gateOn('front'), true);
+    wallSide(K, rng, [-p.half, front], [-p.half, p.depth], [-1, 0], col, gateOn('left'), [!p.inland, false]);
+    wallSide(K, rng, [p.half, front], [p.half, p.depth], [1, 0], col, gateOn('right'), [!p.inland, false]);
+    wallSide(K, rng, [-p.half, p.depth], [p.half, p.depth], [0, 1], col, gateOn('back'), [true, true]);
+    if (p.inland) wallSide(K, rng, [-p.half, 0], [p.half, 0], [0, -1], col, gateOn('front'), [true, true]);
   }
 
   return { battlement, flight, floor, greatGateMouth, greatWalls };

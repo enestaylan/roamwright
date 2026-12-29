@@ -3,7 +3,12 @@
  * herds, wagons, carried standards, and ballistic volley shafts, stepping formations and effects
  * each frame with zero per-frame allocations.
  *
+ * ```js
+ * const director = createTroopDirector({ camera, getTime: () => seconds, addCrowd: () => ({}) }); // a page's own `addCrowd` is `createCrowdLifecycle`'s
+ * ```
+ *
  * @level place
+ * @need two armies of a film that march, form up and clash
  * @module
  */
 

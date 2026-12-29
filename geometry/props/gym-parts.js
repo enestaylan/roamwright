@@ -124,11 +124,11 @@ export const pullTower = definePart(
       const { plate } = metalBench(builder, own, metal);
       for (const side of [-1, 1]) {
         const x = side * (wide / 2 - 0.04);
-        plate([x, 0, back + 0.08], [x, high, back + 0.08], 0.08, 0.06);
+        plate([x, 0, back + 0.08], [x, high - 0.01, back + 0.08], 0.08, 0.06);
         plate([x, 0.03, back], [x, 0.03, deep / 2], 0.07, 0.06, { across: [1, 0, 0] });
       }
-      plate([-wide / 2, high - 0.04, back + 0.08], [wide / 2, high - 0.04, back + 0.08], 0.08, 0.08);
-      plate([0, high - 0.04, back + 0.08], [0, high - 0.02, out + 0.05], 0.06, 0.08);
+      plate([-wide / 2 - 0.004, high - 0.04, back + 0.08], [wide / 2 + 0.004, high - 0.04, back + 0.08], 0.08, 0.08);
+      plate([0, high - 0.05, back + 0.08], [0, high - 0.03, out + 0.05], 0.06, 0.08);
     });
     within(into, 'iron', own, builder => {
       const { plate, tube } = metalBench(builder, own, weights),
@@ -228,7 +228,7 @@ export const wallMirror = definePart(
     within(into, 'mirror', own, builder => {
       const { casing } = metalBench(builder, own, silver);
       for (let i = 0; i < panes; i++)
-        casing([-wide / 2 + i * each + gap / 2, 0, 0], [-wide / 2 + (i + 1) * each - gap / 2, high, 0.008], {
+        casing([-wide / 2 + i * each + gap / 2, 0, 0], [-wide / 2 + (i + 1) * each - gap / 2, high, 0.011], {
           against: [[0, 0, -1]],
         });
     });

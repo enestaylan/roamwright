@@ -1,7 +1,14 @@
 /**
  * A boarding bridge with a fixed hinge and a shoe that follows a rolling deck.
  *
+ * ```js
+ * const bridge = createMovingGangway({ shore: new THREE.Matrix4().setPosition(0, 1.5, 0), shoe: new THREE.Matrix4().setPosition(0, 1.8, 0), length: 4 });
+ * scene.add(bridge.mesh);
+ * bridge.update(new THREE.Matrix4().setPosition(0, 0, 4)); // each frame: where the hull is
+ * ```
+ *
  * @level whole
+ * @need a gangway from the quay to a ship that rolls
  * @module
  */
 import * as THREE from 'three';

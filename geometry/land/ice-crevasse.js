@@ -5,7 +5,12 @@
  * spanning narrow reaches with walkable deck records. Emits 3-channel skin tuples `[frost, band, crack]`
  * compatible with `rendering/land/ice-material.js` (or plain linear RGB when `plainColor` is set). Worker-safe.
  *
+ * ```js
+ * buildIceCrevasse({ solid: into }, { pts: [[-35, -4], [-10, 3], [15, -3], [35, 4]] });
+ * ```
+ *
  * @level part
+ * @need a deep crack through a glacier, with bridges of ice over it
  * @module
  */
 

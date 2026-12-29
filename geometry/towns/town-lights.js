@@ -5,7 +5,17 @@
  * `[u, v, y]` standing on a structure at height `y`), rooftop hearth smoke sites, and distant city light point
  * arrays. Worker-safe.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { lantern, facePut, kitAt } = createHouseKit({ shapes: createUnitShapes() }),
+ *   fires = [];
+ * const { brazier } = createTownLights({ lantern, facePut, kitAt, addSite: site => fires.push(site) }); // each flame and smoke, for the page to light
+ * brazier(town, mulberry32(4), 0, 60, []);
+ * ```
+ *
  * @level place
+ * @need a town by night: lanterns along its streets, braziers in its squares, smoke from its hearths
  * @module
  */
 

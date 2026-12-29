@@ -7,11 +7,13 @@ import { CROWD_CHEST } from '../geometry/people/crowd-weld.js';
 import { clearOfFace, pressedBy, underCloth } from '../geometry/people/headwear-today.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
+import { HAIR_THIN } from '../geometry/people/hair-tags.js';
 import { VEIL } from '../geometry/people/scarves-today.js';
 import { peoplesOf, wardrobeOf } from '../geometry/people/peoples-today.js';
 import { habitAt } from '../motion/people/crowd-idle.js';
 import { personToday } from './posed-people.js';
 import { crowdFaceAt, crowdFace } from '../motion/crowds/crowd-face.js';
+import { TAG_STEPS } from '../geometry/bodies/garment-tags.js';
 import { FORE_L, HEAD, LEG_L, LEG_R, ROOT, SHIN_L, SHIN_R, SHOULDERS } from '../geometry/bodies/figure-bones.js';
 
 const CAP_TOP = 1.812, // metres
@@ -239,6 +241,12 @@ test('a city, a season and a quarter have their own wardrobe', () => {
   for (const city of [undefined, 'american', 'turkish']) assert.ok(Math.abs(peoplesOf(city).at(-1).share - 1) < 1e-9);
 });
 
+test('a place says how many of each people it has', () => {
+  const [blond, fair, olive, , , last] = peoplesOf({ blond: 1, fair: 2, olive: 1 }).map(({ share }) => share);
+  assert.deepEqual([blond, fair, olive, last], [0.25, 0.75, 1, 1]);
+  assert.equal(peoplesOf('turkish')[0].share, 0); // a city's own people stay as they are
+});
+
 // A figure's phase at which they have a habit of the hands at clock t (crowd-idle.js), and are not on their way to another.
 function phaseOf(habit, t) {
   for (let ph = 0; ph < 200; ph += 0.37) {
@@ -385,4 +393,53 @@ test('hair cut round the ears leaves them free, and hair that hangs over them do
   };
   assert.ok(across('crew') < 0.01, `${across('crew')}`);
   assert.ok(across('lob') > 0.02, `${across('lob')}`);
+});
+
+test('whoever is given a skin has it on their brow and neck, on every body they are drawn as', () => {
+  const middle = list => list.sort((a, b) => a - b)[list.length >> 1],
+    LEAST = { brow: 0.93, neck: 0.75 }, // of the skin given: a neck stands in the shade of the head over it,
+    HUE = 0.06; // and either is of no other hue: how far apart red, green and blue may be
+  // as a crowd has its bodies built: a skin all but white, which is then dyed with each one's own (crowd-batches.js)
+  const { figures } = buildTodaysLook(buildBody, { ...looks.get('tee'), skin: 0xededed }, seedOf('tee'));
+  for (const [lod, { position, color, aPalette }] of figures.entries()) {
+    const seen = { brow: [[], [], []], neck: [[], [], []] },
+      steps = color.length / (position.length / 3);
+    for (let i = 0; i < position.length / 3; i++) {
+      const [x, y, z] = position.subarray(i * 3, i * 3 + 3);
+      if ((aPalette[i] & 7) !== SKIN || Math.abs(x) > 0.05) continue;
+      const place = y > 1.69 && y < 1.73 && z > 0.06 ? 'brow' : y < 1.56 && y > 1.5 && z > 0 ? 'neck' : null;
+      if (place) seen[place].forEach((shares, k) => shares.push(color[i * steps + k] / 255));
+    }
+    for (const [name, channels] of Object.entries(seen)) {
+      assert.ok(channels[0].length > 3, `body ${lod} has points of skin on its ${name}`);
+      const shares = channels.map(middle),
+        told = `body ${lod}, ${name}: ${shares.map(v => v.toFixed(2))} of the skin given`;
+      assert.ok(Math.min(...shares) > LEAST[name], told);
+      assert.ok(Math.max(...shares) - Math.min(...shares) < HUE, told);
+    }
+    // (the lightest is seen from so far off that the head's own shadow is enough)
+    if (lod < 2) assert.ok(middle(seen.neck[1]) < middle(seen.brow[1]) - 0.05, `body ${lod}: its neck is under its head`);
+  }
+});
+
+test('where the hair thins out over the brow it is lit as the skin is, and no line is drawn there', () => {
+  const { figures } = buildTodaysLook(buildBody, { ...looks.get('tee'), skin: 0xededed }, seedOf('tee')),
+    [{ position, normal, aPalette, aTag }] = figures,
+    [skin, thinned] = [[], []],
+    steps = normal.length / (position.length / 3),
+    at = i => [0, 1, 2].map(k => position[i * 3 + k]),
+    way = i => [0, 1, 2].map(k => normal[i * steps + k] / 127);
+  for (let i = 0; i < position.length / 3; i++) {
+    const [x, y, z] = at(i);
+    if (Math.abs(x) > 0.05 || y < 1.69 || y > 1.76 || z < 0.05) continue;
+    if ((aPalette[i] & 7) === SKIN) skin.push(i);
+    else if (aTag[i] === Math.round(HAIR_THIN * TAG_STEPS)) thinned.push(i);
+  }
+  assert.ok(thinned.length > 3, 'hair that has run out');
+  for (const i of thinned) {
+    const far = j => Math.hypot(...at(i).map((v, k) => v - at(j)[k])),
+      near = skin.reduce((a, b) => (far(b) < far(a) ? b : a)),
+      turned = way(i).reduce((sum, v, k) => sum + v * way(near)[k], 0);
+    assert.ok(turned > 0.98, `at ${at(i).map(v => v.toFixed(3))} it is turned as the skin beside it: ${turned.toFixed(3)}`);
+  }
 });

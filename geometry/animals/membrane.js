@@ -1,7 +1,13 @@
 /**
  * Thin sheets with two faces: a sail, a wing, a tent's cloth.
  *
+ * ```js
+ * const blocks = new GB();
+ * membrane(blocks, [[[0, 0, 0], [1, 0.1, 0]], [[0, 0, 1], [1, 0, 1]]], [0.4, 0.2, 0.15], [0.3, 0.15, 0.12]);
+ * ```
+ *
  * @level matter
+ * @need a thin sheet with two faces: a bat's wing, a fin, a sail
  * @module
  */
 import { crossInto, unitInPlace } from '../../math/numbers/vectors.js';

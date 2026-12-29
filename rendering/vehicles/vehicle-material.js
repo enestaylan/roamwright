@@ -28,13 +28,13 @@ const spell = word => [...word].map(sign => LETTERS.indexOf(sign)).join(', ');
 /**
  * @typedef {object} VehicleHabits What the vehicles of one place have of their own.
  * @property {string | null} [says=null] What the signs of its buses and trams say, at most ten letters, figures and spaces; else each a number and a place of its own.
- * @property {string[] | 'threeFour' | null} [plates=null] What the number plates say, one of them for each copy by its own number, at most nine letters, figures and
- *   spaces: a country's own order of them. `threeFour`: three letters and four figures drawn for each, and a cab's own number there and on its roof. Else two letters,
- *   two figures and three letters drawn for each.
+ * @property {string[]} [plates] What the number plates say, one of them for each copy by its own number, at most nine signs: a country's own order of them. `?` and `#` in it are a letter and a
+ *   figure drawn for each: `['06 ??? ##', '06 ?? ###']`; two letters, two figures and three letters unless given.
+ * @property {string} [letters] The letters that `?` is one of, where a country leaves some out.
+ * @property {boolean} [cabNumbers=false] Whether a cab bears a number of its own, on its roof and wide on its plate.
  * @property {number} [dirt=0] How dirty they are beyond a little dust low down, 0 to 1: 1 for a town where it rains and nobody washes them.
  */
 
-const THREE_FOUR = 'threeFour';
 const SIGN = 10; // letters a line's sign has room for
 // What the sign of a line says: a word of the place's own, in its middle, or the number of a line and one of three places it goes to.
 function signOf(says) {
@@ -53,53 +53,51 @@ function signOf(says) {
   float which = float(word[i - ${first}]);`;
 }
 
-// What a plate says: one of the world's own, by the copy's number, or two letters, two figures and three letters; `i` is the place on it from its left and
-// `from` where that begins, in signs, a space being half a sign.
+// What a plate says: one of those there are, by the copy's number, and whatever of it is drawn for each. `from` is where a sign begins, in signs, a space being half of one.
 const PLATE = 9; // signs and spaces a plate has room for
-function plateOf(plates) {
-  const signs = /* glsl */ `
-  float x = (at.x - 0.075) / 0.85`;
-  if (plates === THREE_FOUR)
-    return /* glsl */ `${signs} * 8.0, i = -1.0, from = 0.0;
-  // a cab's is the number on its roof, set wide
-  if (hired) { x = (x - 1.3) / 1.35; i = floor(x); return i < 0.0 || i > 3.0 ? 0.0 : letter(vec2((x - i) * 1.2 - 0.1, (at.y - 0.16) / 0.68), cabNumber(i)); }
-  x -= 0.2; from = x < 3.3 ? floor(x) : floor(x - 3.6) + 3.6; i = x < 3.3 ? from : from - 0.6;
-  if (i < 0.0 || i > 6.5 || (x >= 3.0 && x < 3.6)) return 0.0;
-  float pick = hash21(vec2(i + 1.0, vMore.x * 917.0)), which = i < 2.5 ? 10.0 + floor(pick * 26.0) : floor(pick * 10.0);`;
-  if (!plates?.length)
-    return /* glsl */ `${signs} * 8.0, i = -1.0, from = 0.0;
-  if (x >= 0.0 && x < 2.0) { i = floor(x); from = i; }
-  else if (x >= 2.5 && x < 4.5) { from = floor(x - 2.5); i = from + 2.0; from += 2.5; }
-  else if (x >= 5.0 && x < 8.0) { from = floor(x); i = from - 1.0; }
-  if (i < 0.0) return 0.0;
-  float pick = hash21(vec2(i + 1.0, vMore.x * 917.0));
-  float which = i > 1.5 && i < 3.5 ? floor(pick * 10.0) : 10.0 + floor(pick * 26.0);`;
-  if (!Array.isArray(plates)) throw new RangeError(`Plates are a list of what they say or "${THREE_FOUR}", not "${plates}"`);
+function plateOf(plates, letters) {
+  const own = [...letters.toUpperCase()].map(sign => LETTERS.indexOf(sign));
+  if (!own.length || own.includes(-1)) throw new RangeError(`The letters of plates are some of ${LETTERS}, not "${letters}"`);
   // each sign as its letter and where it begins, -1 past the last
   const cells = plates.flatMap(plate => {
     const word = plate.toUpperCase();
-    if (word.length > PLATE || [...word].some(sign => sign !== ' ' && !LETTERS.includes(sign)))
-      throw new RangeError(`A plate says at most ${PLATE} letters of ${LETTERS} and spaces, not "${plate}"`);
+    if (word.length > PLATE || [...word].some(sign => sign !== ' ' && !(sign in DRAWN) && !LETTERS.includes(sign)))
+      throw new RangeError(
+        `A plate says at most ${PLATE} letters of ${LETTERS}, spaces, and ? and # for a letter and a figure of its own, not "${plate}"`,
+      );
     let at = 0;
-    const own = [...word].flatMap(sign => {
-        const cell = sign === ' ' ? [] : [[LETTERS.indexOf(sign), at]];
+    const signs = [...word].flatMap(sign => {
+        const cell = sign === ' ' ? [] : [[DRAWN[sign] ?? LETTERS.indexOf(sign), at]];
         at += sign === ' ' ? 0.5 : 1;
         return cell;
       }),
       left = (PLATE_SIGNS - at) / 2; // in the middle of it
-    return Array.from({ length: PLATE }, (_, i) => (own[i] ? [own[i][0], own[i][1] + left] : [-1, 0]));
+    return Array.from({ length: PLATE }, (_, i) => (signs[i] ? [signs[i][0], signs[i][1] + left] : [-1, 0]));
   });
-  return /* glsl */ `${signs} * ${PLATE_SIGNS.toFixed(1)}, from = -1.0, which = 0.0;
-  const vec2 signs[${cells.length}] = vec2[${cells.length}](${cells.map(([sign, at]) => `vec2(${sign.toFixed(1)}, ${at.toFixed(1)})`).join(', ')});
+  return /* glsl */ `
+  float x = (at.x - 0.075) / 0.85 * ${PLATE_SIGNS.toFixed(1)}, from = -1.0, which = 0.0, nth = 0.0;
+  const vec2 signs[${cells.length}] = vec2[${cells.length}](${cells.map(([sign, at]) => `vec2(${sign.toFixed(1)}, ${at.toFixed(2)})`).join(', ')});
+  const float letters[${own.length}] = float[${own.length}](${own.map(letter => letter.toFixed(1)).join(', ')});
   int own = int(floor(fract(vMore.x) * ${plates.length.toFixed(1)})) * ${PLATE};
-  for (int i = 0; i < ${PLATE}; i++) { vec2 one = signs[own + i]; if (one.x >= 0.0 && x >= one.y && x < one.y + 1.0) { from = one.y; which = one.x; } }
-  if (from < 0.0) return 0.0;`;
+  for (int i = 0; i < ${PLATE}; i++) { vec2 one = signs[own + i]; if (one.x > -1.0 || one.x < -1.5) if (x >= one.y && x < one.y + 1.0) { from = one.y; which = one.x; nth = float(i); } }
+  if (from < 0.0) return 0.0;
+  // what is drawn for each
+  float pick = hash21(vec2(nth + 1.0, vMore.x * 917.0));
+  if (which < -2.5) which = floor(pick * 10.0);
+  else if (which < 0.0) which = letters[int(floor(pick * ${own.length.toFixed(1)}))];`;
 }
+const DRAWN = { '?': -2, '#': -3 }, // a letter and a figure that are drawn for each
+  PLAIN = ['?? ## ???'],
+  A_TO_Z = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const PLATE_SIGNS = 8; // the breadth of a plate, in signs
 
 const GAP = 0.0024; // metres: half the breadth of the gap between two panels
 
-const declarationsOf = (says, plates) => /* glsl */ `
+// a cab's is the number on its roof, set wide
+const CAB_PLATE = /* glsl */ `
+  if (hired) { float far = ((at.x - 0.075) / 0.85 * 8.0 - 1.3) / 1.35, i = floor(far); return i < 0.0 || i > 3.0 ? 0.0 : letter(vec2((far - i) * 1.2 - 0.1, (at.y - 0.16) / 0.68), cabNumber(i)); }`;
+
+const declarationsOf = ({ says, plates, letters, cabNumbers }) => /* glsl */ `
 ${vehicleFragment}
 ${vehicleRoom}
 uniform float uDirt;
@@ -112,13 +110,13 @@ float braking() { return mod(floor(vState.w + 0.01), 2.0); }
 // a cab's own number: a figure, a letter and two figures
 float cabNumber(float i) { float pick = hash21(vec2(i + 1.0, vMore.x * 613.0)); return i == 1.0 ? 10.0 + floor(pick * 26.0) : 1.0 + floor(pick * 9.0); }
 // a plate's letters
-float plateLetters(vec2 at, bool hired) {${plateOf(plates)}
+float plateLetters(vec2 at, bool hired) {${cabNumbers ? CAB_PLATE : ''}${plateOf(plates, letters)}
   return letter(vec2(x - from, (at.y - 0.16) / 0.68), which);
 }
 // what a sign says: a taxi's word, or the number of a line and one of three places it goes to
 float signInk(vec3 mark) {
   if (mark.x < 9.5) return 0.0;
-  if (mark.x < 10.5) { const int taxi[4] = int[4](${spell('TAXI')}); float x = mark.y * 4.0; int i = int(clamp(x, 0.0, 3.0)); return letter(vec2(x - float(i), mark.z), ${plates === THREE_FOUR ? 'cabNumber(float(i))' : 'float(taxi[i])'}); }
+  if (mark.x < 10.5) { const int taxi[4] = int[4](${spell('TAXI')}); float x = mark.y * 4.0; int i = int(clamp(x, 0.0, 3.0)); return letter(vec2(x - float(i), mark.z), ${cabNumbers ? 'cabNumber(float(i))' : 'float(taxi[i])'}); }
   float x = mark.y * 11.0 - 0.5, y = (mark.z - 0.12) / 0.76; int i = int(floor(x));
 ${signOf(says)}
   return letter(vec2(x - float(i), y), which);
@@ -322,8 +320,8 @@ function placed(shader, uniforms) {
  * @param {VehicleHabits} [habits]
  * @returns {THREE.MeshStandardMaterial} For `InstancedMesh`es.
  */
-export function createVehicleMaterial(uniforms, { says = null, plates = null, dirt = 0 } = {}) {
-  const declarations = declarationsOf(says, plates);
+export function createVehicleMaterial(uniforms, { says = null, plates = PLAIN, letters = A_TO_Z, cabNumbers = false, dirt = 0 } = {}) {
+  const declarations = declarationsOf({ says, plates, letters, cabNumbers });
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   material.onBeforeCompile = shader => {
     placed(shader, uniforms);
@@ -337,7 +335,7 @@ export function createVehicleMaterial(uniforms, { says = null, plates = null, di
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow;')
       .replace('#include <lights_fragment_end>', light);
   };
-  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates ?? ''}`;
+  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates} ${letters} ${cabNumbers}`;
   return material;
 }
 

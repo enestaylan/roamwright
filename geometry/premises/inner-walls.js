@@ -69,7 +69,16 @@ export function innerWalls({ walls }, room) {
             inner: [facesMeet(pieces.at(i - 1), piece, point).after, facesMeet(piece, pieces[(i + 1) % pieces.length], point).before],
           })),
         runsBack = ({ a, b, inner: [from, to] }) => (b[0] - a[0]) * (to[0] - from[0]) + (b[1] - a[1]) * (to[1] - from[1]) < 0,
-        long = facesTo(Infinity).map(face => (runsBack(face) ? farFrom(face.a, face.b) : Infinity)),
+        faces = facesTo(Infinity),
+        lengths = faces.map(({ a, b }) => farFrom(a, b)),
+        // two that come after each other and go opposite ways: what lay between them is gone, for their faces have passed each other
+        hasPassed = i => {
+          const [{ a, b }, next] = [faces[i], faces[(i + 1) % faces.length]];
+          return (
+            (b[0] - a[0]) * (next.b[0] - next.a[0]) + (b[1] - a[1]) * (next.b[1] - next.a[1]) < -0.99 * lengths[i] * farFrom(next.a, next.b)
+          );
+        },
+        long = faces.map((face, i) => (runsBack(face) || hasPassed(i) || hasPassed((i || faces.length) - 1) ? lengths[i] : Infinity)),
         least = Math.min(...long); // of the two sides of a narrow place the shorter
       if (least === Infinity || pieces.length < 4) return facesTo(FAR_POINT);
       pieces.splice(long.indexOf(least), 1);

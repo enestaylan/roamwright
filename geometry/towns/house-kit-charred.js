@@ -4,7 +4,12 @@
  * house open to the sky under them. A spec asks for that with `charred: true` (town-burned.js's `burnHouse` sets it), in the
  * forms `gable`, `hip` and `tower`. Near they are built with the house kit, far as instanced blocks. Worker-safe.
  *
+ * ```js
+ * const { kitRuin } = createCharredForms({ U: createUnitShapes(), kitPush() {}, kitPop() {}, black: [0.01, 0.01, 0.01] });
+ * ```
+ *
  * @level whole
+ * @need houses burnt out: broken walls, black beams, a roof half gone
  * @module
  */
 
@@ -156,7 +161,7 @@ export function createCharredForms({ U: shapes, kitPush, kitPop, black }) {
         const standing = height * (0.35 + 0.65 * rand()) * (rand() < 0.15 ? 0.25 : 1),
           u = (k + 0.5 - ns / 2) * sw,
           colour = dim(stone, 0.82 + rand() * 0.36),
-          pierWidth = sw + 0.02;
+          pierWidth = sw + 0.002; // a hair into the next, whose stone has another tone
         const blockFoot = standing * (0.5 + 0.2 * rand()),
           side = (k + face) % 2 ? 1 : -1,
           cut = 0.45 + 0.45 * rand(),

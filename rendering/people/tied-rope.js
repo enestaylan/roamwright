@@ -6,7 +6,15 @@
  * hand (`hold: 'hand'`) runs from each figure's right hand (`handR`) instead, where it has one. A fixed point (a
  * `THREE.Vector3` in the world) may be tied in among the people: a line made fast to a rail, or running down into the water.
  *
+ * ```js
+ * const rope = createTiedRope({ most: 3 });
+ * scene.add(rope);
+ * rope.userData.tie([0, 2, 4].map(x => new THREE.Vector3(x, 0, 0))); // where each of them is; they may go on
+ * rope.userData.tick(); // each frame
+ * ```
+ *
  * @level part
+ * @need a rope from waist to waist of climbers or prisoners who walk in a row
  * @module
  */
 import * as THREE from 'three';

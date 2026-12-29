@@ -2,7 +2,13 @@
  * A limbed beast as something to put in a scene: its far and near skins on one skeleton, and the state it is moved from. The skins are
  * geometry/animals/limbed-body.js's, the movement motion/animals/limbed-pose.js's.
  *
+ * ```js
+ * const beast = createLimbedFigure({ build: PROWLER, manner: LIMBED_MANNERS.prowler, prepared: atOnce(limbedSkins(PROWLER, {})), material });
+ * scene.add(beast.group);
+ * ```
+ *
  * @level whole
+ * @need a monster with arms and claws, on bones that a film can move
  * @module
  */
 import * as THREE from 'three';

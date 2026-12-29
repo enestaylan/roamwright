@@ -4,7 +4,13 @@
  * lit from sky and sun by day or night, and thinned near the eye so a flight into it fogs over rather than filling the screen
  * with one flat billow. One instanced draw, no texture.
  *
+ * ```js
+ * const bank = createCloudBank({ parent: scene, count: 60, radius: 120, depth: 40, base: 160 });
+ * bank.update(seconds, 1); // and how much of the day there is
+ * ```
+ *
  * @level part
+ * @need a heavy cloud that hangs over one mountain or one town
  * @module
  */
 

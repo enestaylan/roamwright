@@ -2,7 +2,12 @@
  * Simplified distant and remote crowd figure impostors shared across all crowd kinds
  * when baking faraway walk clips (`bakeCrowdWalks`).
  *
+ * ```js
+ * const figure = farCrowdFigure('distant');
+ * ```
+ *
  * @level whole
+ * @need people of very few triangles for a crowd far away
  * @module
  */
 
@@ -19,7 +24,9 @@ import { crowdFigure } from './crowd-geometry.js';
 
 const limbRing = (y, rx, rz, cz, col, joint = 0, blend = joint, w = 1) => [y, rx, rz, 0, cz, col, joint, blend, w];
 
-const BOOT = [0.2, 0.18, 0.16];
+const BOOT = [0.2, 0.18, 0.16],
+  SKIN = [0.88, 0.88, 0.88], // grey, for it is dyed with its owner's own: a tint in it would be another skin than the same person's near by
+  FLUSHED = [0.88, 0.78, 0.77]; // the same where blood is near the surface, and in a face's folds
 
 let cutsCache = null;
 
@@ -120,9 +127,9 @@ function buildPressCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS, 
   builder.tg = [];
   const cloth = C(dyeColor),
     lower = C(pantsColor),
-    hair = C(0x0000b2),
+    hair = C(0x0000d0),
     boot = bootColor === undefined ? BOOT : C(bootColor),
-    skin = [0.88, 0.85, 0.81];
+    skin = SKIN;
   // Compact standing/walking silhouette (~116 tris) preserving height, broad shoulders, tunic dye, rounded head, hair, and gait bones.
   loft(
     builder,
@@ -191,8 +198,8 @@ function buildMassCrowd(cut, { dyeColor = CROWD_DYE, pantsColor = CROWD_PANTS } 
   builder.tg = [];
   const cloth = C(dyeColor),
     lower = C(pantsColor),
-    hair = C(0x0000b2),
-    skin = [0.88, 0.85, 0.81];
+    hair = C(0x0000d0),
+    skin = SKIN;
   // Minimal 3D silhouette (~24 tris) for distant ranks where limbs are sub-pixel, keeping height, shoulder width,
   // tunic/lower/skin/hair palette channels, and root/leg/head bones so walks and kneeling poses bake identically.
   loft(
@@ -230,9 +237,9 @@ function buildFarCrowd(
   builder.tg = [];
   const cloth = C(dyeColor),
     lower = C(pantsColor),
-    hair = C(0x0000b2),
+    hair = C(0x0000d0),
     boot = bootColor === undefined ? BOOT : C(bootColor),
-    skin = [0.88, 0.85, 0.81];
+    skin = SKIN;
   const torso = [
     limbRing(0.84, 0.13, 0.1, 0, lower),
     limbRing(0.92, 0.172, 0.118, -0.004, lower),
@@ -292,7 +299,7 @@ function buildFarCrowd(
   builder.oy = 1.665;
   layHair(builder, level, cut.head, head, headFn(head), hair);
   builder.tv = 1;
-  builder.sculpt(sculptMesh(headName('head', level, head), cut.head, headFn(head), FACED), skin, [0.84, 0.59, 0.56]);
+  builder.sculpt(sculptMesh(headName('head', level, head), cut.head, headFn(head), FACED), skin, FLUSHED);
   builder.oy = 0;
   // a neck leans from the shoulders to the skull, as the sculpted one does (neck-form.js), and opens into them
   loft(builder, 0, 0, 0, [limbRing(1.5, 0.068, 0.062, -0.022, skin), limbRing(1.62, 0.05, 0.053, 0, skin, 1)], cut.neck);

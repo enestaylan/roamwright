@@ -3,7 +3,13 @@
  * ruined tops and open doorways, square flagstone paving, fluted standing or fallen column drums
  * built via `rockSheet`, brass oil-lamp stands, and iron bracketed wall lanterns. Worker-safe.
  *
+ * ```js
+ * buildAshlarWall(into, mulberry32(4), { x0: -6, z0: -4, x1: 6, z1: -4, height: 3.4, ragged: 0.25, gap: [4.8, 7.2, 2.3] }); // with a doorway
+ * buildColumnDrum(into, mulberry32(5), { x: 2, z: 0, radius: 0.4, length: 2.6, lying: true });
+ * ```
+ *
  * @level part
+ * @need a wall of cut stone, whole or ragged, a paved floor or a broken column
  * @module
  */
 

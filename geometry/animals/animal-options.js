@@ -2,7 +2,13 @@
  * What a world may change in the kit's animals: their noise, their coats and what stands for a breed that is not known. Its own breeds are kinds of
  * creature (`defineKind('creature', …)`).
  *
+ * ```js
+ * const { vnoise } = animalNoise({ seed: 7 });
+ * const share = vnoise(1.5, 2.5, 3); // 0 to 1
+ * ```
+ *
  * @level part
+ * @need the beasts of my world shaded by its own noise, or its own breeds given to a builder
  * @module
  */
 

@@ -16,7 +16,16 @@
  * `k` is how far the part melts into what came before it, and `bone` is what it moves with: one bone, or one for each point (for a
  * ball, one for its top and one for its foot).
  *
+ * ```js
+ * const field = createCreatureField([
+ *   { ball: [0, 0.6, 0], r: [0.2, 0.25, 0.4], bone: 0 },
+ *   { ball: [0, 0.8, 0.45], r: [0.12, 0.12, 0.15], bone: 1, k: 0.05 }, // melted into the first over 5 cm
+ * ]);
+ * const inside = field.at(0, 0.6, 0.1) < 0; // metres to the skin, below 0 under it
+ * ```
+ *
  * @level matter
+ * @need a body of balls and rods melted into one smooth shape
  * @module
  */
 

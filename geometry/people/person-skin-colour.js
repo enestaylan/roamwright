@@ -3,7 +3,14 @@
  * near the surface at the cheeks, the nose, the ears and the lids, a paler brow, a cooler jaw, the red of the lips, what is drawn
  * on it and its old scars.
  *
+ * ```js
+ * const look = complexion({ skin: [0.52, 0.3, 0.2], lips: [0.45, 0.14, 0.12] }),
+ *   colour = [0, 0, 0];
+ * skinColour(40, -20, 80, look, colour); // at a cheek, millimetres
+ * ```
+ *
  * @level part
+ * @need skin that is redder at the cheeks, the nose and the ears
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
@@ -13,6 +20,9 @@ import { scarAt } from './face-marks.js';
 
 const MOUTH = SEAM[SEAM.length - 1][0],
   bell2 = (dx, dy, wx, wy) => Math.exp(-((dx / wx) ** 2) - (dy / wy) ** 2);
+
+// What blood near the surface does to a skin's red, green and blue, where it is fullest: a flush, and not another skin.
+const FLUSH = [0.04, -0.1, -0.1];
 
 /** The colour of an open cut (linear). */
 const RAW = [0.16, 0.014, 0.012];
@@ -71,8 +81,8 @@ function skinColour(x, y, z, look, out) {
     red = sstep(top + 1.5, top - 1.9, y) * sstep(low - 2.4, low + 1.9, y) * sstep(MOUTH + 1.5, MOUTH - 5, ax);
   }
   for (let k = 0; k < 3; k++) {
-    let v = skin[k] * (1 + blood * [0.04, -0.17, -0.18][k] + under * (0.35 + tired) * [-0.16, -0.24, -0.12][k]);
-    v *= 1 + fore * [0.02, 0.02, -0.03][k] + jaw * [-0.07, -0.05, -0.02][k] - sun * [0.03, 0.08, 0.11][k];
+    let v = skin[k] * (1 + blood * FLUSH[k] + under * (0.35 + tired) * [-0.16, -0.24, -0.12][k]);
+    v *= 1 + fore * 0.02 + jaw * [-0.07, -0.05, -0.02][k] - sun * [0.03, 0.08, 0.11][k];
     out[k] = lerp(v, lips[k], red * lerp(0.95, 0.7, man));
   }
   if (z > 0) marksOn(look, x, y, z, out);

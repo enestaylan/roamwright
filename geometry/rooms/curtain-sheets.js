@@ -2,7 +2,12 @@
  * Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets.
  * Worker-safe (no Three.js or DOM imports).
  *
+ * ```js
+ * const { position, index } = dustCurtainArrays();
+ * ```
+ *
  * @level part
+ * @need a wall of dust or mist that stands round a place
  * @module
  */
 

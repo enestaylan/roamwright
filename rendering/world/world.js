@@ -44,7 +44,9 @@ import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
-import { offRoads, openGround } from './open-ground.js';
+import { viewInAddress } from '../../runtime/visitor/named-views.js';
+import { freeBefore, offRoads, openGround } from './open-ground.js';
+import { createWorldAddresses } from './world-addresses.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
@@ -74,7 +76,7 @@ import { createWorldWorkers } from './world-workers.js';
 
 const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
-  FLIGHT = 12, // over the ground, where one begins on the wing
+  HOVER = 0.1, // over a walker's eyes, where one begins on the wing
   FIRST_FRAMES = 3; // drawn behind the title, so that all is on the card when it opens
 
 const STILL_AIR = { day: 1, rain: 0 };
@@ -110,8 +112,12 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {number | object[] | object | false | Function} [options.people] How many, or rows of `PERSON_FIELDS`, or for `standWorldPeople`: a `list` of
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
+ *   Each has an address, `location/<its name>/` behind the page's, which the bar shows while the visitor is there, and at which the world opens.
+ * @param {false | { isFree?: (x: number, z: number, room: number) => boolean, plans?: object[], words?: object }} [options.addresses] `false` leaves the address bar alone; `isFree` tells
+ *   of trees that the world knows nothing of, so that nobody is set down in one,
+ *   and `plans`, those of `standWorldPremises`, of the doors before which somebody will be, so that nobody stands in their way.
  * @param {{ x: number, z: number, up?: number, look?: number[], fly?: boolean }} [options.start] Where the visitor begins, looking at
- *   `look` (`[x, z]`): on foot, or with `fly` on the wing, `up` metres over the ground. At the first road's end, looking along it, unless given.
+ *   `look` (`[x, z]`): on the wing just over the ground, or `up` metres over it, and with `fly: false` on foot. At the first road's end, looking along it, unless given.
  * @param {object | false | Function} [options.sky] For `createWorldSky`: `hour`, `dayMinutes`, `weather` ... Without a sky `build` brings the light, and
  *   there is neither `picture` nor `quality`.
  * @param {object | false | Function} [options.picture] For `createWorldPicture`; without it the scene is drawn as it is.
@@ -120,8 +126,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object | false | Function} [options.visitor] For `createWalkAndFly`; without one the camera is the world's own to move.
  * @param {string | object | false | Function} [options.bird] What bird the visitor is while they fly: its kind, or for `createVisitorBird`. A golden eagle unless given; with `false`
  *   they fly as an eye alone.
- * @param {object[] | object | Function} [options.views] Named views, rows of `VIEW_FIELDS`, or for `createNamedViews`: the world opens at the first, or at the
- *   one its address names (`#view=square`), and the camera drifts there until the visitor takes it. None unless given.
+ * @param {object[] | object | Function} [options.views] Named views, rows of `VIEW_FIELDS`, or for `createNamedViews`: the world opens at the first. At another
+ *   (by its number key, or `#view=` and its name behind the address) the camera drifts until the visitor takes it. None unless given.
  * @param {true | object | Function} [options.tells] For `createWorldTells`: a card says what a thing is when it is tapped or looked at. None unless given.
  * @param {false | object | Function} [options.names] For `createWorldNames`: the `places` are named over their roofs. `false` leaves them out.
  * @param {object | false | Function} [options.sound] For `createWorldSound`; it begins with the visitor's first touch or key.
@@ -151,7 +157,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `took`, how many milliseconds
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -201,6 +207,10 @@ export async function createWorld(options = {}) {
     device = readDevice(host),
     undo = [];
   for (const each of Object.keys(WORLD_PARTS)) world[each] ??= null;
+  world.addresses =
+    given.addresses === false
+      ? null
+      : createWorldAddresses(world, { ...given.addresses, given, name, start, isIn: () => hasEntered && !isOver, host });
 
   // ── What is told while it is made ──
   const steps = ['land', 'houses', 'machines', 'trees', 'sky', 'people', 'page', 'build', 'waiting', 'picture', 'first', 'settling'].filter(
@@ -217,14 +227,16 @@ export async function createWorld(options = {}) {
   world.took = progress.took;
   const levels = createWorldLevels(),
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
-  world.followLevel = levels.follow;
-  world.crowdsAbout = levels.crowds;
+  // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
+  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set() });
   function enter() {
     hasEntered = true;
     drawn = 0;
+    world.free?.begin();
     world.page?.show();
     fillPhone();
     if (!world.views?.now() && !world.visitor?.going?.()) world.visitor?.begin?.(!!start.fly);
+    world.addresses?.start();
   }
   // A phone's browser gives its bars' room to a page that asks as it is pressed.
   function fillPhone() {
@@ -249,6 +261,7 @@ export async function createWorld(options = {}) {
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
+  world.free = freeBefore(given.views, { start, named: viewInAddress(host) ?? world.addresses?.view() });
   const standing = make();
   world.title =
     makes.title?.({
@@ -332,7 +345,7 @@ export async function createWorld(options = {}) {
     if (makes.trees) {
       await begin('trees');
       const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
-      world.trees = makes.trees({ ...shared, ...lot, wind: () => world.sky?.wind }); // which blows once there is a sky
+      world.trees = makes.trees({ ...shared, ...lot, wind: () => world.sky?.wind, sun: () => world.sky?.sun }); // once there is a sky
     }
     if (makes.sky) {
       await begin('sky');
@@ -354,8 +367,10 @@ export async function createWorld(options = {}) {
       });
     if (makes.people) {
       await begin('people');
+      world.free = world.addresses?.free() ?? world.free; // the houses and the trees stand, and those who come go round it
       const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds };
-      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world) });
+      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world), free: world.free });
+      if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
     }
     await begin('page');
     stand(land.groundAt);
@@ -370,6 +385,7 @@ export async function createWorld(options = {}) {
       tell(text);
       await painted();
     });
+    world.addresses?.begin(); // by the houses and the trees that stand now
     const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
     if (programs) undo.push(programs.dispose);
     // the card makes its shaders while the page waits for its workers; not yet where lamps are still to shine, which changes them
@@ -459,7 +475,7 @@ export async function createWorld(options = {}) {
   }
   // ── Who is there, and the page ──
   function stand(groundAt) {
-    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? FLIGHT : EYES)), start.z);
+    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? EYES + HOVER : EYES)), start.z);
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
@@ -468,6 +484,12 @@ export async function createWorld(options = {}) {
     const does = event.repeat ? null : keys.find(([key, , act]) => act && event.code === `Key${key}`)?.[2];
     does?.();
     return !!does || !!world.page?.press(event);
+  }
+  // The keys of the views: one that leads to a view leads to its place too.
+  function turnTo(event) {
+    if (!world.views?.press?.(event)) return false;
+    if (world.views.now?.()) world.addresses?.seen(world.views.now());
+    return true;
   }
   function makeVisitor() {
     const { spaces, land, homes, sky } = world;
@@ -479,7 +501,7 @@ export async function createWorld(options = {}) {
         host,
         stage: stage.view,
         bird: makes.bird && birdIn(world, makes.bird, { parent: worldGroup }),
-        onKey: event => world.views?.press?.(event) || press(event),
+        onKey: event => turnTo(event) || press(event),
         onChange: () => world.page?.edges.fly?.show(),
         onMouse(isTaken, isByBrowser) {
           if (!world.page) return;
@@ -508,6 +530,7 @@ export async function createWorld(options = {}) {
         ...(sky?.holdRain && { setRain: sky.holdRain }),
       }) ?? null;
     world.views?.open?.();
+    world.addresses?.begin();
     world.tells =
       makes.tells?.({
         ...{ camera, canvas, places, host, groundAt: land.groundAt, solids: spaces.solids, stage: stage.view },
@@ -530,6 +553,7 @@ export async function createWorld(options = {}) {
       pageParts = Object.fromEntries(PAGE_PARTS.map(each => [each, options[each]]));
     world.page = createWorldPage({
       ...pageParts,
+      ...(visitor?.arrive && world.addresses && { arrive: world.addresses.goTo }),
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
       stage,
       title: world.title?.joinSearch ? world.title : null,
@@ -567,6 +591,7 @@ export async function createWorld(options = {}) {
   function drawPicture(seconds) {
     if (world.picture) {
       world.bird?.carriedIn?.(world.picture.pipeline.temporalAA.carryHistory);
+      world.picture.pipeline.temporalAA.carryWalkers(world.nearby);
       world.picture.draw(seconds);
     } else renderer.render(scene, camera);
   }
@@ -596,7 +621,7 @@ export async function createWorld(options = {}) {
     isOver = true;
     world.loop?.dispose();
     for (const each of undo) each();
-    for (const each of ['tells', 'names', 'page', 'title', 'films', 'views', 'visitor', 'picture', 'sky', 'lamps', 'machines'])
+    for (const each of ['addresses', 'tells', 'names', 'page', 'title', 'films', 'views', 'visitor', 'picture', 'sky', 'lamps', 'machines'])
       world[each]?.dispose?.();
     world.people?.crowds?.dispose?.();
     disposeUniqueMeshRoots([...worldGroup.children], scene);

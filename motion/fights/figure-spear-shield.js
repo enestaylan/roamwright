@@ -3,7 +3,14 @@
  * brought up before the chest. Each step reads and writes the frame's work record (figure-pose.js), as figure-arms.js, which
  * calls them, does. Angles are radians, lengths figure units.
  *
+ * ```js
+ * const { length } = SPEAR_GUARD;
+ * const bearer = { shield: new THREE.Object3D(), shieldUp: 0, foreL: actor.foreL, pose: 'idle' };
+ * shieldArm(bearer, { blow: null, easeK: 0.2, armL: 0, outL: 0, foreL: 0 }); // each frame
+ * ```
+ *
  * @level part
+ * @need a spearman who levels the spear in both hands and raises the shield
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

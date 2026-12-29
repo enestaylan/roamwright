@@ -3,7 +3,15 @@
  * galleys, all in profile facing right, and the borders that run over and under them. Each is laid on a sheet opened with
  * `createOutlinedPainting`, on the line it stands on. Worker-safe.
  *
+ * ```js
+ * const sheet = createOutlinedPainting({ width: 320, height: 256 });
+ * const { soldier, rider } = createFriezeFigures(sheet, {});
+ * soldier(60, 230); // where he stands, pixels
+ * rider(190, 230);
+ * ```
+ *
  * @level matter
+ * @need a frieze of soldiers, horsemen and a king on his throne for a palace wall
  * @module
  */
 

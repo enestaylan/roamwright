@@ -3,7 +3,12 @@
  * so a street's washing, awnings, flags and a ship's sails are one still mesh that the vertex shader moves, all under the gusts
  * the grass bows to. A tag of 0 is a thing that does not move, and a mesh with no tags at all stands still.
  *
+ * ```js
+ * const { length } = CLOTH_WIND_GLSL; // for a material's vertex shader
+ * ```
+ *
  * @level matter
+ * @need washing, awnings and flags that move in one wind
  * @module
  */
 import { CLOTH_BAND, CLOTH_STEPS, SAIL_CENTIMETRES, SAIL_WAYS } from '../../geometry/cloth/cloth-tags.js';

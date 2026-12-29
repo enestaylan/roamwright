@@ -5,7 +5,12 @@
  * stave, y back toward the archer. Plain arithmetic, for the pool's workers; the skeleton and the pose read its measures.
  * Lengths are figure units (a figure of full size stands 1.8 m).
  *
+ * ```js
+ * const grip = bowGrip(0.2, 0.018); // where it lies in the left hand, metres
+ * ```
+ *
  * @level part
+ * @need an archer's bow of my own size, its string drawn by the hand
  * @module
  */
 import * as THREE from 'three';
@@ -74,8 +79,10 @@ function stave(body, bone, frame, lod) {
   loft(body, 0, 0, 0, rings, 6);
   body.M = null;
 }
-// The bow in the left hand with its string's halves and an arrow on the string, and the same bow slung across the back at
-// `backZ`. `fig`: the figure being built (figure-body.js); R: the radius the bow hand closes round.
+/**
+ * The bow in the left hand with its string's halves and an arrow on the string, and the same bow slung across the back at
+ * `backZ`. `fig`: the figure being built (figure-body.js); R: the radius the bow hand closes round.
+ */
 function bowGear(fig, R, backZ) {
   const { body, lod, sx } = fig,
     string = C(STRING),

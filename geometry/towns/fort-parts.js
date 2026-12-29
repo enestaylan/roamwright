@@ -3,7 +3,12 @@
  * corbelled heads, town-frame battlements, iron portcullis lattices, sloped walkable ramp decks, and polyline gate framing.
  * Worker-safe: uses only geometry builders and unit transforms, with no DOM or WebGL globals.
  *
+ * ```js
+ * addRoundTower(into, { x: 0, z: 0, diameter: 8, height: 14, color: [0.22, 0.2, 0.17], cylinder: createUnitShapes().cyl16, loops: 4 });
+ * ```
+ *
  * @level part
+ * @need a round tower, a row of battlements or a portcullis for a castle of my own
  * @module
  */
 
@@ -28,6 +33,15 @@ export const CITY_WALL = Object.freeze({
   courtThickness: 1.6,
   parapetThickness: 0.55,
 });
+
+/** Metres that two lengths of a wall go into each other. They differ in tone, and where more of both lay in one plane they would flicker. */
+export const LAP = 0.002;
+
+/** Metres that a course longer than its length of wall reaches into the next, where all of it has one tone: its end is not in one plane with the wall's. */
+export const COURSE_LAP = 0.2;
+
+/** Metres below the top of the slab on it at which a wall ends, so that the two tops do not lie in one plane. */
+export const SUNK = 0.06;
 
 /**
  * Adds a ring of radial merlons around a circular tower top.

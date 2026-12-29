@@ -10,7 +10,10 @@ import { doorCase, hungLeaf } from './hung-doors.js';
 
 const leaf = { part: hungLeaf, on: 'case.leaves', wide: null, high: null };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of doors of today as things by themselves, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const DOORS = {
   roomDoor: {
     takesRoom: ({ wide = 1, high = 2.15, deep = 0.2, trim = 0.06 }) => ({ wide: wide + trim * 2, deep: deep + 0.06, high }),

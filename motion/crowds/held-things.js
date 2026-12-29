@@ -5,12 +5,18 @@
  * (`holdsOf`, arm-to-place.js); each frame they are set to that (`holdThings`), and what stands on a bone of its own, on the ground or between two
  * places, is put where the hand is by then (`placeThing`).
  *
+ * ```js
+ * const holds = holdsOf({ has: ['cup'] }, 0.2, [0.03, 1.66, 0.1]);
+ * ```
+ *
  * @level part
+ * @need people who walk with a cup, an umbrella, a stick or a phone at the ear
  * @module
  */
 import { lerp, sstep, TAU } from '../../math/numbers/scalar.js';
 import { CLOAK, FOREARM, HAND_L, HAND_R, SHOULDERS, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 import { gripOf, handFor, reachTo } from '../people/arm-to-place.js';
+import { CUPS, MOUTH } from '../people/hand-places.js';
 import { EARED } from '../people/hand-grasp.js';
 
 /** The bone of the crowd's rig that carries a thing with a place of its own: the cloak's, which nobody who holds such a thing wears. */
@@ -25,7 +31,7 @@ export const THING_SIZES = Object.freeze({
 
 /** Half the thickness of each where the hand closes on it, metres. */
 export const THING_GRIPS = Object.freeze({
-  cup: 0.0345,
+  cup: CUPS.thick,
   umbrella: 0.013,
   'furled umbrella': 0.0085,
   stick: 0.012,
@@ -52,7 +58,7 @@ const RIGHT = [1, 0, 0],
 
 // For each thing: which arms, where from the middle of the body the hand is (`x` from the shoulder's joint outward where it is `beside`, a `share` of the shoulders' half breadth where that is told), and the row of angles the arm begins from.
 const WAYS = {
-  cup: { hand: 1, at: [0.14, 1.14, 0.33], along: UP, out: RIGHT, from: [0, -0.1, 0.12, -1.6, 0, 0, 0], swings: 0.4 },
+  cup: { hand: 1, ...CUPS.held, swings: 0.4 },
   umbrella: { hand: 1, at: [0.13, 1.18, 0.27], along: [-0.14, 0.99, -0.03], out: RIGHT, from: [0, -0.2, 0.15, -1.8, 0, 0, 0], swings: 0.2 },
   stick: { hand: 1, beside: 0.055, at: [0, 0.875, 0.12], along: AHEAD, out: RIGHT, from: [0.1, 0, 0.15, -0.9, 0.4, 0, 0], swings: 1 },
   // the thumb behind the strap of a pack where it runs down before the shoulder (geometry/people/bags-today.js)
@@ -75,11 +81,9 @@ const LUTE = { at: [0.09, 1.02, 0.21], neck: [-0.917, 0.387, 0.1], stops: 0.47, 
   // a rod, held out over a rail: where its butt is, the way it points, how far up it the other hand closes, and how it is lifted now and then
   ROD = { at: [0.13, 0.99, 0.19], up: [-0.1, 0.47, 0.877], other: 0.4, lifts: 0.16, every: 7 },
   TRAY_OVER = 0.05; // metres a tray lies over the middle of the hand
-const DRINKS = { along: [0, 0.8, -0.6], out: [0.92, 0, 0.39], from: [-0.9, -0.4, 0.4, -2.3, 0.3, 0, 0] },
-  // a telephone at the ear: the way it looks and the way its upper end points, how far that end is over the ear, and the row the arm begins from
+const // a telephone at the ear: the way it looks and the way its upper end points, how far that end is over the ear, and the row the arm begins from
   LISTENS = { face: [-0.984, 0.163, 0.063], along: [0.082, 0.355, -0.931], over: 0.06, from: [-0.6, -0.3, 0.3, -2.4, 0, 0, 0] },
-  // from between the eyes: the cup's middle at the mouth, and what is furthest out of the ear
-  MOUTH = [0.012, -0.095, 0.075],
+  // from between the eyes, what is furthest out of the ear
   EAR = [0.103, -0.002, -0.084];
 
 const AT_EAR = 'phone at the ear',
@@ -159,7 +163,7 @@ export function holdsOf({ has = [], h: tall = 1 }, breadth, eye) {
       begins,
     );
     holds.swings = swings;
-    if (name === 'cup') holds.mouth = reachTo({ side: 1, breadth, at: near(MOUTH), ...DRINKS, thick }, DRINKS.from);
+    if (name === 'cup') holds.mouth = reachTo({ side: 1, breadth, at: near(MOUTH), ...CUPS.drunk, thick }, CUPS.drunk.from);
   }
   return holds.name || holds.ear ? holds : null;
 }

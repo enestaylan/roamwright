@@ -29,6 +29,9 @@ export {
 } from './page-theme.js';
 export { createPageDrawing } from './page-drawing.js';
 export { DRAWING_STYLE, legendHtml, moreHtml, reachPath } from './page-drawing-markup.js';
+export { createAddressKinds } from './address-kinds.js';
+export { ADDRESS_WORDS, createAddressBar, worldFolder } from './address-bar.js';
+export { PLACE_FOLDER, addressSlug, createPlaceAddresses, wholeName } from './place-addresses.js';
 export { createSiteAddresses, slugify } from './site-addresses.js';
 export { createUrlRouter, decodeRouteSegment, defaultSlug, normalizeSlash, parseRoutePath } from './url-router.js';
 export { createPanelFrame } from './panel-frame.js';
@@ -38,3 +41,4 @@ export { createPanelHistory, pathUnderPanel } from './panel-history.js';
 export { createEvents, listensUntil } from './events.js';
 export { createPageLog } from './page-log.js';
 export { openSiteLinks } from './site-links.js';
+export { countVisits } from './count-visits.js';

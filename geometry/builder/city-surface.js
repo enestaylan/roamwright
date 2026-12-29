@@ -4,7 +4,15 @@
  * (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one
  * draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
  *
+ * ```js
+ * const faces = new CityFaces(),
+ *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
+ * faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+ * faces.panel(0, 0, length, 3); // three metres high
+ * ```
+ *
  * @level matter
+ * @need a wall of brick, granite, slate, setts, pantiles or any other stuff of a town
  * @module
  */
 
@@ -23,10 +31,10 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7,
+  flags: 7, // slabs of stone in rows; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
   granite: 9,
-  marking: 10,
+  marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
   slate: 12,
   wood: 13,
@@ -46,6 +54,7 @@ export const SURFACE = Object.freeze({
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
+  veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 
@@ -77,6 +86,9 @@ export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 1
 const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
+
+/** The seed of `granite` that is laid as kerbs: single stones with open joints, some chipped, and no soot at their foot. */
+export const KERB_STONES = 250;
 
 /** The share of the sky an open place sees. */
 export const OPEN_SKY = Object.freeze({ gap: 1, rise: -1e3 });
@@ -327,8 +339,9 @@ export class CityFaces {
    * @param {number[]} across The hole's left and right.
    * @param {number[]} up Its foot and top.
    * @param {number[]} deep Its back and its front, metres out of the wall.
+   * @param {boolean} [hasSill=true] Whether its lower face is wanted: not where a slab of its own lies on it, in the same plane.
    */
-  recess([u0, u1], [v0, v1], [rear, front]) {
+  recess([u0, u1], [v0, v1], [rear, front], hasSill = true) {
     this.face([
       [u0, v0, front],
       [u0, v0, rear],
@@ -341,12 +354,13 @@ export class CityFaces {
       [u1, v1, rear],
       [u1, v1, front],
     ]);
-    this.face([
-      [u0, v0, front],
-      [u1, v0, front],
-      [u0, v0, rear],
-      [u1, v0, rear],
-    ]);
+    if (hasSill)
+      this.face([
+        [u0, v0, front],
+        [u1, v0, front],
+        [u0, v0, rear],
+        [u1, v0, rear],
+      ]);
     this.face([
       [u0, v1, rear],
       [u1, v1, rear],

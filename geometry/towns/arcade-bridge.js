@@ -3,7 +3,13 @@
  * shorter arched bridges of `bridge-masonry.js` and on the same planned frames. Ground-height tags (`builder.tg` / `builder.tv`)
  * are populated at the piers' footings so moss-aware stone shaders darken damp bases.
  *
+ * ```js
+ * const frame = { x: 0, z: 0, y: 6, len: 120, w: 4, rot: 0, dx: 1, dz: 0, px: 0, pz: 1 }; // its middle, its deck's height, and the way it runs
+ * buildArcadeBridge(into, frame, { ground: x => Math.min(5, -3 + Math.abs(x) * 0.12), spans: 7, random: mulberry32(5) });
+ * ```
+ *
  * @level part
+ * @need a long stone bridge of many arches over a broad river
  * @module
  */
 
@@ -12,6 +18,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { bridgeAxes } from './bridge-masonry.js';
 import { GB } from '../builder/builder.js';
 import { C as defaultColor, TRS as defaultTransform, box as defaultBox } from '../builder/primitives.js';
+import { LAP } from './fort-parts.js';
 
 /**
  * Default proportions (metres) and dressed-stone colour for a long many-arched river bridge ({@link buildArcadeBridge}).
@@ -141,7 +148,7 @@ export function buildArcadeBridge(builder = new GB(), frame, options = {}) {
       bed = ground(x, z),
       y0 = arch ? cy + Math.sqrt(radius * radius - (c - arch.u) ** 2) : Math.min(bed, springing) - footDepth;
     if (tagGround) builder.tv = bed;
-    builder.box(x, y0, z, step + 0.02, soffit - y0, halfWidth * 2, shade(0.88 + random() * 0.18), rot);
+    builder.box(x, y0, z, step + LAP, soffit - y0, halfWidth * 2, shade(0.88 + random() * 0.18), rot);
   }
   // each pier's cutwaters, pointed both ways, from below the bed to the springing
   if (cutwater > 0)
@@ -169,7 +176,7 @@ export function buildArcadeBridge(builder = new GB(), frame, options = {}) {
           u = arch.u + Math.sin(an) * (radius + 0.3),
           y = cy + Math.cos(an) * (radius + 0.3),
           [x, z] = at(u, side * (halfWidth + 0.04));
-        builder.add(boxShape, shade(k % 2 ? 1.1 : 0.97), transform(x, y - 0.36, z, 1, 0.72, 0.32, rot, 0, -an));
+        builder.add(boxShape, shade(k % 2 ? 1.1 : 0.97), transform(x, y - 0.36, z, 1, 0.72, k % 2 ? 0.36 : 0.32, rot, 0, -an));
       }
     const [x, z] = at(0, side * (halfWidth + 0.05));
     builder.box(x, soffit - 0.22, z, frame.len, 0.22, parapetThickness + 0.16, shade(1.08), rot); // the string course

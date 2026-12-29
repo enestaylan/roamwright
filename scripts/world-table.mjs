@@ -45,7 +45,7 @@ try {
   });
   const context = await browser.newContext(SCREEN);
   let page = null;
-  async function open({ look }) {
+  async function open({ at }) {
     await page?.close();
     page = await context.newPage();
     await page.addInitScript(() =>
@@ -53,7 +53,7 @@ try {
     );
     page.on('console', message => message.type() === 'error' && console.log('page:', message.text().slice(0, 300)));
     page.on('pageerror', error => console.log('page error:', error.message.slice(0, 300)));
-    await page.goto(address + look);
+    await page.goto(address);
     await page.waitForFunction(() => window.ROAMWRIGHT?.state.mode === 'play', null, { timeout: LOAD });
     await page.waitForFunction(() => document.querySelector('canvas').dataset.settled !== 'false', null, { timeout: LOAD }).catch(() => {});
     await page.evaluate(() => {
@@ -62,13 +62,14 @@ try {
       uncapFrames();
       if (env) env.flow = false;
     });
+    if (at) await page.evaluate(view => window.ROAMWRIGHT.world.views.go(view), at);
     await page.waitForTimeout(SETTLE);
     return page;
   }
-  const places = await (await open({ look: '' })).evaluate(() => (window.ROAMWRIGHT.world.views?.views ?? []).map(one => one.name)),
+  const places = await (await open({ at: null })).evaluate(() => (window.ROAMWRIGHT.world.views?.views ?? []).map(one => one.name)),
     wanted = flags.places ?? '3',
     taken = /^\d+$/.test(wanted) ? places.slice(0, Number(wanted)) : places.filter(one => wanted.split(',').includes(one)),
-    views = (taken.length ? taken : [null]).map(at => ({ name: `${name} ${at ?? 'start'}`, look: at ? `#view=${at}` : '' }));
+    views = (taken.length ? taken : [null]).map(at => ({ name: `${name} ${at ?? 'start'}`, at }));
   await runQualityTable({ OUT, contract: 'ROAMWRIGHT' }, { views, open, argv, ...(!isPhone && { blocks: 2, seen: 2560 }) });
 } finally {
   await browser?.close();

@@ -161,7 +161,10 @@ const LOTS = {
   },
 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object, flame?: object }>} What towns, markets and camps are furnished with. */
+/**
+ * What towns, markets and camps are furnished with.
+ * @type {Object<string, { title: string, usual?: object, recipe: object, flame?: object }>}
+ */
 export const STREET = {
   ...BARREL,
   crate: {

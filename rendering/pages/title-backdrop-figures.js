@@ -3,7 +3,13 @@
  * dunes with glittering water beside it, a ship under sail, a mountain adrift in the air, and a winged beast that beats and glides.
  * The first four are painted once, each on a canvas of its own; the beast is drawn anew each frame.
  *
+ * ```js
+ * const pen = canvas.getContext('2d');
+ * drawWingedBeast(pen, { x: 300, y: 120, span: 80, flap: 0.4, bend: 0.2 });
+ * ```
+ *
  * @level page
+ * @need a far ship, a dragon or a floating mountain on the title's sky
  * @module
  */
 

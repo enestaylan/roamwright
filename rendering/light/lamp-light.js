@@ -2,7 +2,14 @@
  * The light of a town's street lamps on what stands and moves under them (its people): read from the map of the lamps' light over the
  * ground that the town's own surfaces read (city-material.js).
  *
+ * ```js
+ * const coat = new THREE.MeshStandardMaterial();
+ * const lamps = { uNight: { value: 1 }, uLampMap: { value: texture }, uLampRect: { value: new THREE.Vector4(-20, -20, 1 / 40, 1 / 40) }, uLampColour: { value: new THREE.Color(1, 0.7, 0.4) } };
+ * coat.onBeforeCompile = shader => standUnderLamps(shader, lamps);
+ * ```
+ *
  * @level matter
+ * @need people who are lit as they walk under a street lamp at night
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';
@@ -57,6 +64,7 @@ vec3 lampsOver(vec2 spot) {
 const LIT_FLAT = 'float lamp = texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r;',
   // the lamps hang over the street: light falls on what is turned up, and the road throws some of it back
   FALLS = 'vec3 falls = uLampColour * lamp * (0.62 + 0.38 * over);';
+const SIDED = 0.15; // how much more: with twice that a fair face with the sun behind it was a brown one
 // Between two rows of houses the light of the sky comes from the strip over the street, and more of it from the side of the sun: whoever stands there
 // is dark under the chin and under an arm, and one cheek is brighter than the other.
 const FORMED_BY_STREET = /* glsl */ `
@@ -65,7 +73,7 @@ const FORMED_BY_STREET = /* glsl */ `
             vec3 sunward = inverseTransformDirection(directionalLights[0].direction, viewMatrix);
             sided = dot(turned.xz, sunward.xz) / max(length(sunward.xz), 0.05);
           #endif
-          reflectedLight.indirectDiffuse *= mix(0.66, 1.16, smoothstep(-0.95, 0.65, over)) * (1.0 + 0.3 * sided);`;
+          reflectedLight.indirectDiffuse *= mix(0.66, 1.16, smoothstep(-0.95, 0.65, over)) * (1.0 + ${SIDED.toFixed(2)} * sided);`;
 const DUSK = [0.15, 0.65]; // how dark it is as the first and the last flame is lit
 
 /**

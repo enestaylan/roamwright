@@ -4,7 +4,12 @@
  * end of a person's row of the pose texture, from which the crowd's vertex shader bends the one body all of a look share
  * (rendering/people/crowd-own-shader.js). Pure arithmetic; worker-safe.
  *
+ * ```js
+ * const [coat, hat, shoes] = choicesOf(createHash(3), 41, [['blue', 'brown'], ['cap', 'hood', 'none'], ['boots', 'clogs']]); // a number into each
+ * ```
+ *
  * @level part
+ * @need no two people of a crowd with the same face, build, hair and clothes
  * @module
  */
 
@@ -112,18 +117,50 @@ export function createChooser(hash) {
  * const looks = members.map((member, i) => draw(member.kin, again => pick(i + again, 38, wardrobe)));
  * ```
  *
+ * @param {(what: number) => *} [alike] What of a thing nobody else of them may have: the thing itself, unless told.
  * @returns {(kin: number, drawn: (again: number) => number) => number} Draws once for one of `kin` (0: of nobody's), and again with another number while a friend has the same.
  */
-export function createApart() {
+export function createApart(alike = what => what) {
   const taken = new Map();
   return (kin, drawn) => {
     let what = drawn(0);
     if (!kin) return what;
     if (!taken.has(kin)) taken.set(kin, new Set());
     const theirs = taken.get(kin);
-    for (let draw = 1; draw < DRAWS && theirs.has(what); draw++) what = drawn(draw * 7919);
-    theirs.add(what);
+    for (let draw = 1; draw < DRAWS && theirs.has(alike(what)); draw++) what = drawn(draw * 7919);
+    theirs.add(alike(what));
     return what;
+  };
+}
+
+/**
+ * Deals out what a crowd wears as cards of a shuffled pack, dealt to its end before it is shuffled anew: of so many people as there are things none has what another has, where drawing by chance gives
+ * three of ten the same shirt.
+ *
+ * ```js
+ * const deal = createDeal(hash, 38);
+ * const looks = members.map((member, i) => deal(i, wardrobe));
+ * ```
+ *
+ * @param {(x: number, y: number, salt?: number) => number} hash
+ * @param {number} salt Another for each thing that is dealt.
+ * @returns {<T>(i: number, list: readonly T[]) => T} What the person of number `i` is dealt; the same number has the same.
+ */
+export function createDeal(hash, salt) {
+  const packs = new Map(); // by the pack's size, and which time it is dealt
+  return (i, list) => {
+    const { length } = list,
+      round = Math.floor(i / length),
+      name = round * 4096 + length;
+    if (!packs.has(name)) {
+      const pack = Array.from({ length }, (_, n) => n);
+      for (let n = length - 1; n > 0; n--) {
+        const other = Math.floor(hash(round * 131 + n, salt, 83) * (n + 1));
+        [pack[n], pack[other]] = [pack[other], pack[n]];
+      }
+      packs.set(name, pack);
+    }
+    return list[packs.get(name)[i - round * length]];
   };
 }
 

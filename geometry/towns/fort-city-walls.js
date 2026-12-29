@@ -6,7 +6,15 @@
  * gates; a plan's `towerFires` sets a watch fire on every curtain tower's top (`K.doors`; not on `wallWalk` great walls).
  * Builds on `land-town-ground.js`'s `gateFrame`, `fort-parts.js` and a house kit's arch primitives. Worker-safe.
  *
+ * ```js
+ * const fort = createCityFortification({ shapes: createUnitShapes() }),
+ *   plan = { yaw: 0.2, half: 80, depth: 140, wall: 0xb0a088, inland: true, gates: [{ side: 'front', u: 0 }, { side: 'back', u: 0 }] };
+ * const town = fort.cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * fort.cityWalls(town, mulberry32(42));
+ * ```
+ *
  * @level place
+ * @need a walled town with towers and gates all round
  * @module
  */
 
@@ -16,7 +24,7 @@ import { GB } from '../builder/builder.js';
 import { createHouseKit } from './house-kit.js';
 import { gateFrame } from './town-frame.js';
 import { C as defaultColor, createUnitShapes, TRS as defaultTransform } from '../builder/primitives.js';
-import { addRoundTower, CITY_WALL } from './fort-parts.js';
+import { addRoundTower, CITY_WALL, LAP, SUNK } from './fort-parts.js';
 import { enclosureSide } from './fort-enclosure.js';
 import { wallFace } from './fort-wall-face.js';
 import { createGreatWalls } from './fort-great-walls.js';
@@ -134,13 +142,13 @@ export function createCityFortification(options = {}) {
         middleV = (va + vb) / 2,
         low = Math.min(kit.Y(ua, va), kit.Y(ub, vb)),
         top = Math.max(kit.Y(ua, va), kit.Y(ub, vb)) + WALL_H,
-        w = len / n + 0.3,
+        w = len / n + LAP,
         own = kit.curtainPart?.({ u0, v0, u1, v1, ua, va, ub, vb, um: middleU, vm: middleV, w, ang, i, n }),
         B = partKit(kit, own),
         face = own ? wallFace(B, col, color) : defaultFace;
       B.stone.box(middleU, low - 2, -middleV, w, top - low + 2, WALL_T, dim(col, 0.93 + 0.14 * ((i * 7) % 5) * 0.2), ang);
       face.footing(middleU, low, -middleV, w, WALL_T, ang);
-      face.trim.box(middleU, top, -middleV, w + 0.2, 0.35, WALL_T + 0.5, dim(face.col, 1.06), ang);
+      face.trim.box(middleU, top, -middleV, w, 0.35, WALL_T + 0.5, dim(face.col, 1.06), ang);
       for (let m = -w / 2 + 1; m < w / 2; m += 2.3)
         face.trim.box(middleU + Math.cos(ang) * m, top + 0.35, -middleV + Math.sin(ang) * m * -1, 1.3, 1.1, WALL_T + 0.5, face.col, ang);
       wallSolid(B, middleU, middleV, w / 2, WALL_T / 2, ang);
@@ -169,7 +177,7 @@ export function createCityFortification(options = {}) {
         face.trim.box(u + k * (size / 2 - 0.6), y + height + 0.5, -v + s * (size / 2 + 0.05), 1.5, 1.2, 0.6, face.col);
         face.trim.box(u + s * (size / 2 + 0.05), y + height + 0.5, -v + k * (size / 2 - 0.6), 0.6, 1.2, 1.5, face.col);
       }
-    for (const s of [-1, 1]) kit.stone.box(u + s * (size / 2 + 0.02), y + height * 0.62, -v, 0.12, 1.5, 0.5, [0.03, 0.028, 0.025]);
+    for (const s of [-1, 1]) kit.stone.box(u + s * (size / 2 + 0.02), y + height * 0.62 - SUNK, -v, 0.12, 1.5, 0.5, [0.03, 0.028, 0.025]);
     wallSolid(kit, u, v, size / 2, size / 2);
     return y + height + TOWER_FLOOR.square;
   }
@@ -356,7 +364,7 @@ export function createCityFortification(options = {}) {
       COURT_T,
       0,
       COURT_GATE + 0.02,
-      walk,
+      walk - SUNK,
     );
     put(kit.stone, shapes.box, dim(col, 1.05), 0, walk - 0.26, 0, 2 * COURT_GATE, 0.26, COURT_T + 0.24);
     put(kit.stone, shapes.box, col, 0, walk, edge, 2 * COURT_GATE, top - walk, PARAPET_T);

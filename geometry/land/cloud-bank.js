@@ -3,7 +3,12 @@
  * bank over a peak or a haunted shore), its underside near level and its body heaped highest over its middle. Worker-safe
  * and free of Three.js.
  *
+ * ```js
+ * const puffs = cloudBankPuffs({ x: 200, z: -900, radius: 300, count: 40 });
+ * ```
+ *
  * @level part
+ * @need one heavy cloud that stands on a peak or an island
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';

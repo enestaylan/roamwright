@@ -34,6 +34,7 @@ import { THINGS } from '../props/thing-kinds.js';
 import { pergola } from './arbour-parts.js';
 import { woodOf } from './front-parts.js';
 import { grownPlants } from './garden-parts.js';
+import { LAP } from './fort-parts.js';
 import { uprightJoint } from './house-parts.js';
 import { shaded, stoneOf } from './stonework-parts.js';
 import { laidGround, yardBird } from './yard-parts.js';
@@ -208,7 +209,7 @@ export const houseYard = placedPart(
           const foot = under(x, z),
             high = own.high * (0.94 + 0.1 * chance());
           inFrame(into, own, () => {
-            into.rubble.box(x, foot - 0.5, z, long + 0.02, high + 0.5, THICK, shaded(stone, 0.1, chance), turn);
+            into.rubble.box(x, foot - 0.5, z, long + LAP, high + 0.5, THICK, shaded(stone, 0.1, chance), turn);
             if (isPlain) return;
             const caps = Math.max(1, Math.round(long / 0.46));
             for (let k = 0; k < caps; k++) {

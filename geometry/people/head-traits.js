@@ -5,14 +5,20 @@
  *
  * The names are the ones a head's data is written in (head-presets.js). Millimetres, as head-form.js.
  *
+ * ```js
+ * const warp = headWarp({ jaw: 0.6, nose: -0.4 });
+ * const [x, y, z] = warp([0, -60, 80], [0, 0, 0]); // where a point of the sculpted head goes
+ * ```
+ *
  * @level part
+ * @need a face of its own: a strong jaw, a long nose, narrow eyes
  * @module
  */
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { proportionsOf } from './body-proportions.js';
 import { EYE } from './head-form.js';
 
-// What the sculpture itself is, in the traits' own numbers: a trait at this strength moves nothing.
+/** What the sculpture itself is, in the traits' own numbers: a trait at this strength moves nothing. */
 const NEUTRAL = {
   jaw: 0.4,
   chin: 0.85,

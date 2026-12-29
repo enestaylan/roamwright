@@ -4,7 +4,12 @@
  * plinth, joined by recessed masonry dividers, with low arched brick doorways, recessed timber doors,
  * and crown vent collars. Worker-safe.
  *
+ * ```js
+ * const { chambers } = buildBeehiveStoreRow(into, { x: 12, z: 8, yaw: 0.35, count: 6, groundAt });
+ * ```
+ *
  * @level whole
+ * @need a row of domed brick stores for grain or for the dead
  * @module
  */
 

@@ -6,7 +6,17 @@
  * on stone terraces stepped up from the walks, the pavilion on a podium at the top terrace with a stair down to the walks)
  * and a dry one (withered hedges and shrubs, no flowers, the rills and pool silted and empty, bare trees). Worker-safe.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { archRing, facePut, kitPush, kitPop, kitAt } = createHouseKit({ shapes: createUnitShapes() });
+ * const { townGardens } = createTownGarden({ archRing, facePut, kitPush, kitPop, kitAt });
+ * const palms = []; // where a palm is to stand
+ * townGardens(town, mulberry32(9), { town: { kept: [{ id: 'garden', u: 0, v: 20, w: 30, d: 22, garden: true }] } }, palms);
+ * ```
+ *
  * @level place
+ * @need a walled garden with water channels, a pool, beds and a pavilion
  * @module
  */
 
@@ -284,7 +294,7 @@ export function createTownGarden(options = {}) {
       kit.wall.box(0, -drop - 0.5, 0, width - 0.6, drop + 0.48, depth - 0.6, color(palette.earth, 0.04, rng));
       kit.stone.box(0, -0.1, 0, width - 1.2, 0.16, WALK, stone);
       kit.stone.box(0, -0.1, 0, WALK, 0.16, depth - 1.2, stone);
-      for (const x of [-quarter, quarter]) kit.stone.box(x, -0.1, 0, WALK * 0.8, 0.16, depth - 1.2, dim(stone, 0.96));
+      for (const x of [-quarter, quarter]) kit.stone.box(x, -0.1, 0, WALK * 0.8, 0.145, depth - 1.2, dim(stone, 0.96));
       kit.stone.box(0, -0.2, 0, RILL + 0.3, 0.32, depth - 2, dim(stone, 0.8));
       if (raised) kit.stone.box((rillEnd - width / 2 + 1) / 2, -0.2, 0, rillEnd + width / 2 - 1, 0.32, RILL + 0.3, dim(stone, 0.8));
       else kit.stone.box(-1, -0.2, 0, width - 4, 0.32, RILL + 0.3, dim(stone, 0.8));

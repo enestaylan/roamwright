@@ -1,8 +1,9 @@
 // Takes the pictures a world's pages show out of the world itself: the one behind its title, where the title's data says `picture: { src, from }`
 // (and with `tall: { src, from }` the one an upright phone shows in its place), and,
-// where it has a `pages.js`, one for each place that tells of (`places/<slug>.webp`) and one for all of them (`places/index.webp`), from their named
-// views. It stands the camera at a view (`eye` and `look`, metres over the ground there, `hour`, `fov`), waits until everybody and everything
-// there has come, and writes the picture small enough to be there with the page's first words.
+// where it has a `pages.js`, one for each place that tells of (`places/<slug>.webp`) and one for all of them (`places/index.webp`), from the named
+// views of those places. It stands the camera at a view (`eye` and `look`, metres over the ground there, `hour`, `fov`), waits until everybody and everything
+// there has come, and writes the picture small enough to be there with the page's first words. `without: ['keeper']` leaves out whoever stands
+// there by that name (`standPerson`), and their company with them.
 //   node scripts/world-pictures.mjs examples/<world> [title | title-tall | <slug>] [...]     # all of them, or those named
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -12,18 +13,19 @@ import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { PLACE_PICTURE } from '../runtime/pages/place-page.js';
+import { readWorldPlaces } from './place-pages.mjs';
 
 const TITLE_PICTURE = { width: 1920, height: 1080 },
   TALL_PICTURE = { width: 1080, height: 2340 }, // a phone's page that stands upright
   MOST = { title: 260, place: 110 }, // kilobytes
-  STANDS_WITHIN = 90000,
+  STANDS_WITHIN = 240000,
   root = path.resolve(import.meta.dirname, '..');
 
 /** Opens the world, whole and without its title. */
 async function openWorld(browser, address) {
   const page = await browser.newPage({ viewport: TITLE_PICTURE });
-  await page.goto(`${address}?quality=high`);
-  await page.waitForFunction(() => window.world?.people && !window.world.title.isOpen(), null, { timeout: STANDS_WITHIN });
+  await page.goto(`${address}?quality=high`, { waitUntil: 'commit', timeout: STANDS_WITHIN });
+  await page.waitForFunction(() => window.world?.title && !window.world.title.isOpen(), null, { timeout: STANDS_WITHIN });
   await page.evaluate(() => {
     const { visitor, views, names } = window.world;
     visitor?.end();
@@ -36,11 +38,11 @@ async function openWorld(browser, address) {
 }
 
 /** Draws the world from a view, and gives the picture as WebP of a size and under a limit of kilobytes. */
-async function pictureOf(page, { eye, look, hour, fov }, size, most) {
+async function pictureOf(page, { eye, look, hour, rain, fov, without = [] }, size, most) {
   await page.setViewportSize(size.height > size.width ? size : TITLE_PICTURE);
   await page.evaluate(
-    async ({ eye, look, hour, fov }) => {
-      const { camera, ground, sky, quality, people } = window.world,
+    async ({ eye, look, hour, rain, fov, without }) => {
+      const { camera, ground, sky, quality, people, scene } = window.world,
         at = ([x, up, z]) => [x, ground(x, z) + up, z];
       quality.chooseQuality('high');
       if (hour !== undefined) sky.setHour(hour);
@@ -48,9 +50,14 @@ async function pictureOf(page, { eye, look, hour, fov }, size, most) {
       camera.updateProjectionMatrix();
       camera.position.set(...at(eye));
       camera.lookAt(...at(look));
-      await people.whole;
+      sky.setRain?.(rain ?? 0);
+      await people?.whole;
+      for (const name of without) {
+        while (!scene.getObjectByName(name)) await new Promise(comes => setTimeout(comes, 100)); // they may still be on their way
+        scene.getObjectByName(name).visible = false;
+      }
     },
-    { eye, look, hour, fov },
+    { eye, look, hour, rain, fov, without },
   );
   await page.waitForTimeout(5400); // the light, the clouds and the far forms settle
   const taken = await page
@@ -84,10 +91,15 @@ async function picturesOf(world) {
   const tall = TITLE.picture?.tall;
   if (tall?.from) wanted.push({ name: 'title-tall', file: tall.src, from: tall.from, size: TALL_PICTURE, most: MOST.title });
   if (existsSync(path.join(root, world, 'pages.js'))) {
-    const [{ PAGES }, { views }] = await Promise.all([load('pages.js'), load('place.js')]);
-    for (const [name, view] of [['index', PAGES.index.picture], ...PAGES.places.map(place => [place.slug, place.view])]) {
-      const from = views.find(row => row.name === view);
-      if (!from) throw new Error(`${world}/place.js has no view "${view}", which ${world}/pages.js names`);
+    const [{ PAGES }, { views }, { places }] = await Promise.all([
+        load('pages.js'),
+        load('place.js'),
+        readWorldPlaces(path.join(root, world, 'world.js')),
+      ]),
+      viewOf = slug => views.find(({ place }) => place && places.some(each => each.slug === slug && each.name === place));
+    for (const name of ['index', ...PAGES.places.map(({ slug }) => slug)]) {
+      const from = name === 'index' ? views.find(view => view.name === PAGES.index.picture) : viewOf(name);
+      if (!from) throw new Error(`${world}/place.js has no view of ${name}, which ${world}/pages.js tells of`);
       wanted.push({ name, file: `places/${name}.webp`, from, size: PLACE_PICTURE, most: MOST.place });
     }
   }

@@ -15,7 +15,22 @@ import { ROAD_FIELDS } from './world-land.js';
 import { PLACE_FIELDS } from '../maps/place-kinds.js';
 import { WORLD_PARTS } from './world-parts.js';
 
-const DATA = ['name', 'seed', 'roads', 'places', 'start', 'styles', 'kinds', 'keys', 'words', 'canvas', 'host', 'build', 'onFrame'],
+const DATA = [
+    'name',
+    'seed',
+    'roads',
+    'places',
+    'addresses',
+    'start',
+    'styles',
+    'kinds',
+    'keys',
+    'words',
+    'canvas',
+    'host',
+    'build',
+    'onFrame',
+  ],
   START_FIELDS = ['x', 'z', 'up', 'look', 'fly'];
 
 const byNumber = (given, field) => (typeof given === 'number' || Array.isArray(given) ? { [field]: given } : given);
@@ -33,10 +48,10 @@ function startOf(given, roads) {
       [0, 0],
       [0, -20],
     ],
-    start = { x: from[0], z: from[1], look: to, ...(given && checkOptions('createWorld: start', given, START_FIELDS)) };
+    start = { x: from[0], z: from[1], look: to, fly: true, ...(given && checkOptions('createWorld: start', given, START_FIELDS)) };
   checkRows('createWorld', 'start', [start], { x: 'number', z: 'number', 'up?': 'number' });
   if (start.up !== undefined && !start.fly)
-    throw new TypeError('createWorld: start.up is how high one begins who flies: fly: true goes with it');
+    throw new TypeError('createWorld: start.up is how high one begins who flies, and fly: false begins on foot');
   if (!start.look.slice(0, 2).every(Number.isFinite) || start.look.length !== 2)
     throw new TypeError(`createWorld: start looks at a point of the ground, look: [x, z] (it is ${JSON.stringify(start.look)})`);
   return start;
@@ -74,6 +89,7 @@ export function worldData(options) {
     films: byNumber(options.films ?? false, 'films'),
     views: Array.isArray(options.views) ? { views: options.views } : (options.views ?? false),
     tells: options.tells ?? false,
+    addresses: options.addresses === true ? {} : (options.addresses ?? {}),
     bird: typeof options.bird === 'string' ? { kind: options.bird } : options.bird,
   };
   checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);

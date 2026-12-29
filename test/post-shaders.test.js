@@ -274,7 +274,11 @@ test('what moves by itself is found by the depth the running picture keeps, and 
   const full = taaFragment(),
     fast = taaFragment({ fast: true });
   assert.match(full, /float slid\(float depth\)/);
-  assert.match(full, /mix\(mix\(0\.060, 0\.200[^;]*0\.700, own\)/, 'more of this frame is taken where something moved');
+  assert.match(
+    full,
+    /mix\(max\(mix\(0\.060, 0\.200[^;]*0\.200 \* walked\), 0\.700, own\)/,
+    'more of this frame is taken where something moved',
+  );
   assert.doesNotMatch(fast, /float slid\(|depthKept|uJitLast/);
   assert.match(postShaders().FINAL_FS, /depthKept\(depth\)\);/);
   assert.doesNotMatch(postShaders({ taa: { fast: true } }).FINAL_FS, /depthKept/);
@@ -285,6 +289,30 @@ test('what moves by itself is found by the depth the running picture keeps, and 
   taa.steadyLens();
   taa.jitterLens(100, 100);
   assert.ok(taa.taaUniforms.uJitLast.value.equals(first), "the last frame's offset is kept");
+});
+
+test('what is thinner than a pixel is kept for as many frames as the lens has steps, and by the full picture alone', () => {
+  const full = taaFragment(),
+    fast = taaFragment({ fast: true });
+  assert.match(full, /thinFor = 8\.0/, 'as many frames as the eight steps of the lens');
+  assert.match(
+    full,
+    /mix\(before, history, 0\.6\d* \* held\)/,
+    'the running picture is clipped less there, yet never left as it is: what stood there before would shine through',
+  );
+  assert.doesNotMatch(fast, /thinFor|held/);
+  assert.match(taaFragment({ thinFrames: 0 }), /thinFor = 0\.0/, 'none where a world wants none');
+});
+
+test('nothing thin is remembered of whoever walks near the lens, nor for a while where they were', () => {
+  const full = taaFragment(),
+    theirs = full.indexOf('float theirs = walked'),
+    beside = full.indexOf('walked = 0.0; }'),
+    forgets = full.search(/if \(theirs > 0\.5\) \{ leftFor = 4\.0+; thinFor = 0\.0; \}/),
+    keeps = full.search(/movedFor < 0\.5 && leftFor < 0\.5\) thinFor = 8\.0/);
+  assert.ok(theirs > 0 && theirs < beside, 'theirs is what lies in their reach, also where it is taken for a thing beside them');
+  assert.ok(forgets > beside && keeps > forgets, 'it is forgotten before anything thin is looked for');
+  assert.doesNotMatch(taaFragment({ fast: true }), /leftFor|theirs/, 'a weak device is spared it');
 });
 
 test('the smaller levels of the bloom are blurred both ways at once, and the first across and then down', () => {

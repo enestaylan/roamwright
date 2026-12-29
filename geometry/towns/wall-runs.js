@@ -3,7 +3,13 @@
  * highest, and a walled rectangle with a gate between two piers. Each run is laid as a collider in a space and marked where it stands
  * (a map draws the marks), by the space's id.
  *
+ * ```js
+ * const { wallRun } = createWallRuns({ ground: (x, z) => Math.sin(x / 9) });
+ * wallRun(into, { id: 'yard' }, 0, 0, 24, 0, 2.2, 0.5, [0.4, 0.36, 0.3]); // from (0, 0) to (24, 0), 2.2 m high
+ * ```
+ *
  * @level part
+ * @need a wall or a walled yard on uneven ground, that nobody walks through
  * @module
  */
 

@@ -52,7 +52,7 @@ test('a street of ten houses and twenty people from its data alone', async () =>
     world.homes.every(({ x, z, y }) => Math.abs(y + 0.15 - world.ground(x, z)) < 1.5),
     'each stands on the ground',
   );
-  assert.equal(world.visitor.going(), 'walk');
+  assert.equal(world.visitor.going(), 'fly');
   assert.equal(globalThis.ROAMWRIGHT.state.mode, 'title', 'a ready tool waits for the first picture');
   run(4);
   assert.equal(drawn, 3, 'the first frame marks the time, the others are drawn');
@@ -104,7 +104,7 @@ test('the title tells each step on its one bar and goes by itself once the first
   await settled();
   assert.equal(world.title.isOpen(), false);
   assert.equal(world.page.element.hidden, false);
-  assert.equal(world.visitor.going(), 'walk');
+  assert.equal(world.visitor.going(), 'fly');
 });
 
 test('the title tells the keys of the page’s corner, the world’s own among them, unless it has lines of its own', async () => {
@@ -169,12 +169,12 @@ test('the search on the title opens over it, holds it, and leads there once the 
   assert.equal(button.hidden, false, 'it stays while the way is gone');
   assert.equal(world.title.isOpen(), true, 'nobody is taken from their search');
   const went = [];
-  world.visitor.arrive = to => void went.push(to.name);
+  world.visitor.hover = ({ look }) => void went.push(look[0]);
   void world.search.go(world.search.entries.find(({ name }) => name === 'The well'));
   assert.deepEqual(went, [], 'not before the visitor is in');
   assert.equal(await isIn, true);
   await settled();
-  assert.deepEqual(went, ['The well']);
+  assert.deepEqual(went, [12], 'before the well');
   world.dispose();
   const bare = await createWorld({ ...street, search: false, title: { waits: true } });
   assert.equal(bare.title.element.querySelector('.tt-search'), null);
@@ -206,7 +206,7 @@ test('behind a title that waits the world is made at once, draws a few frames an
   assert.equal(world.visitor.going(), null);
   assert.equal(await world.title.choose('Enter'), true);
   assert.equal(world.page.element.hidden, false);
-  assert.equal(world.visitor.going(), 'walk');
+  assert.equal(world.visitor.going(), 'fly');
   run(3);
   assert.ok(drawn > 3);
 });
@@ -239,6 +239,59 @@ test('each part of the page and the visitor can be another', async () => {
   }
 });
 
+test('every place of a world has its address: the page opens there, and the bar follows a search, a key and Back', async () => {
+  const places = [
+      { name: 'The well', x: 40, z: 0, reach: 4 },
+      { name: 'Çarşı', called: 'The market', x: -40, z: 30, reach: 4 },
+    ],
+    views = [
+      { name: 'street', eye: [0, 1.7, 14], look: [0, 0, 0], begins: true },
+      { name: 'well', eye: [40, 1.7, 14], look: [40, 0, 0], place: 'The well' },
+    ],
+    town = { ...small, places, views, title: { waits: true } },
+    { location, history } = globalThis,
+    at = () => globalThis.location.pathname + globalThis.location.search,
+    where = world => [world.visitor.where().x, world.visitor.where().z].map(Math.round);
+  history.replaceState(null, '', '/town/location/the-market/?quality=low');
+  const world = await createWorld(town),
+    [x, z] = where(world);
+  assert.ok(Math.hypot(x + 40, z - 30) < 25, `set down at the market (${x}, ${z})`);
+  assert.ok(world.free.holds(x, z) && !world.free.holds(0, 14), 'nobody is about them, and the street is not kept');
+  assert.equal(world.visitor.going(), 'fly');
+  assert.ok(world.visitor.where().y - world.ground(x, z) < 2.2, 'just over the ground');
+  run(9);
+  await settled();
+  const isIn = world.title.choose('Enter');
+  await settled();
+  await isIn;
+  globalThis.tick();
+  assert.equal(at(), '/town/location/the-market/?quality=low');
+  assert.equal(globalThis.document.title, 'The market (Çarşı) · The valley');
+  await world.search.go(world.search.entries.find(({ name }) => name === 'The well'));
+  assert.deepEqual(where(world), [40, 14], 'at the view of that place');
+  assert.equal(at(), '/town/location/the-well/?quality=low');
+  assert.equal(history.steps.length, 2);
+  history.back();
+  assert.deepEqual(where(world), [x, z]);
+  globalThis.tick();
+  assert.equal(at(), '/town/location/the-market/?quality=low');
+  assert.ok(world.search.entries.find(({ name }) => name === 'Çarşı').aliases.includes('The market'));
+  world.dispose();
+  history.replaceState(null, '', '/town/location/the-old-well/');
+  const lost = await createWorld({ ...town, title: false });
+  run(9);
+  assert.deepEqual(where(lost), [0, 14], 'the world as it always opens');
+  assert.equal(at(), '/town/');
+  assert.match(body.textContent, /no place called “the old well”/);
+  lost.dispose();
+  const alone = await createWorld({ ...town, title: false, addresses: false });
+  assert.equal(alone.addresses, null);
+  alone.dispose();
+  await assert.rejects(createWorld({ ...small, places: [places[0], { ...places[1], called: 'The Well' }] }), /location\/the-well/);
+  await assert.rejects(createWorld({ ...town, views: [{ ...views[1], place: 'The wel' }] }), /there is no such place/);
+  Object.assign(globalThis, { location, history });
+});
+
 test('a page with views: its keys, its keys, its map, and what a thing in it is', async () => {
   const world = await createWorld({
     ...small,
@@ -254,8 +307,9 @@ test('a page with views: its keys, its keys, its map, and what a thing in it is'
   for (const part of ['buttons', 'controls']) assert.equal(world[part], null, part);
   assert.ok(world.map.elements.mini, 'the small map');
   assert.match(world.guide.textContent ?? world.guide.element?.textContent ?? '', /1 – 2/, 'the keys tell of the views');
+  assert.equal(world.visitor.going(), 'fly', 'the visit begins in the air');
+  world.views.go('well');
   assert.equal(world.visitor.going(), null, 'the camera drifts');
-  assert.equal(world.views.now().name, 'well');
   run(4);
   const press = event => globalThis.tell('keydown', { repeat: false, timeStamp: 0, preventDefault() {}, stopPropagation() {}, ...event });
   press({ code: 'Digit2', key: '2' });
@@ -293,6 +347,8 @@ test('the edges of the view: the buttons of what a world has, the compass, the n
   at('b-map').tell('click');
   assert.equal(world.map.isOpen(), true);
   world.map.close();
+  at('b-fly').tell('click');
+  assert.equal(world.visitor.going(), 'walk', 'down from the air it begins in');
   at('b-fly').tell('click');
   assert.equal(world.visitor.going(), 'fly');
   assert.match(at('toast').textContent, /fly/i);
@@ -366,7 +422,7 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   });
   assert.equal(world.land.size, 400);
   assert.equal(world.spaces.worldSpace.rim, 0, 'the haze leaves open what lies beyond');
-  assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.7', 4]);
+  assert.deepEqual([world.camera.position.x, world.camera.position.y.toFixed(1), world.camera.position.z], [3, '1.8', 4]);
   run(2);
   assert.deepEqual(seen, [0, 'The valley']);
 });
@@ -554,7 +610,7 @@ test('a wrong option is told in one line, before anything is made', async () => 
   await wrong({ land: false }, /createWorld: a world has a land/);
   await wrong({ places: [{ name: 'Hill', x: 0 }] }, /createWorld: places\[0\] \("Hill"\) has no number z/);
   await wrong({ start: { x: 0, z: 0, look: [1] } }, /createWorld: start looks at a point/);
-  await wrong({ start: { x: 0, z: 0, up: 5 } }, /start.up is how high one begins who flies/);
+  await wrong({ start: { x: 0, z: 0, up: 5, fly: false } }, /start.up is how high one begins who flies/);
   // rows of data: a field that is not there, and one that holds what it may not
   const line = [[-50, 0], [50, 0]]; // prettier-ignore
   await wrong(

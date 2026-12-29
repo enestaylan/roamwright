@@ -5,7 +5,12 @@
  * the foot to the top and the wall never folds over itself. A narrower wall stands on two or three points: it is given a mesh of
  * its own (`geometry/land/cliff-faces.js`). Plain arithmetic over seeded noise, the same on a page and in a worker.
  *
+ * ```js
+ * const wall = createWallRelief({ vnoise: createNoise(3).vnoise });
+ * ```
+ *
  * @level part
+ * @need a great cliff with buttresses, gullies and ledges in a land's ground
  * @module
  */
 
