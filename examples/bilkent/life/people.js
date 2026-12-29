@@ -64,7 +64,7 @@ export function campusLife(hour) {
   let begin;
   const read = new Promise(resolve => (begin = resolve)); // until there are workers to read the houses' rooms
   return {
-    people: { ...DRESSED, movers, beasts: BEASTS },
+    people: { ...DRESSED, movers, beasts: () => BEASTS },
     show(world, uniforms) {
       const { workers } = world;
       begin(file => (workers?.pooled() ? workers.run('people indoors', file) : readHouse(file)));

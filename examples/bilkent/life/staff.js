@@ -54,13 +54,9 @@ export const COUNTER_POSTS = HOUSES_WITH_PEOPLE.flatMap(({ file, staff }) => {
   }));
 });
 
-/**
- * The cats and dogs of the campus: a cat on the planter by the terrace and one that goes about the library's steps, two dogs asleep in the sun.
- * @param {object} here Where they are: the ground's height, metres (`groundAt`).
- * @returns {object[]} The `beasts` of `standWorldPeople`.
- */
-export const BEASTS = ({ groundAt }) => [
-  { kind: 'cat', coat: 0xe0a060, places: [{ x: -46.3, z: 52.6, y: groundAt(-45.3, 54.5) + 1.1, yaw: 1.9, rest: 'lie' }] },
+/** The cats and dogs of the campus, for `beasts` of a world's people: a cat under the copper maples of the terrace, one by the pool and one that goes about the library's steps, two dogs asleep in the sun. */
+export const BEASTS = [
+  { kind: 'cat', coat: 0xe0a060, places: [{ x: -38.9, z: 52.8, yaw: 1.9, rest: 'lie', seconds: 240 }, { x: -37.6, z: 48.2, yaw: 0.4, rest: 'sit', seconds: 80 }] },
   { kind: 'cat', coat: 0x9a9a9a, places: [{ x: -49.4, z: 36.4, yaw: 1.3, rest: 'sit', seconds: 90 }, { x: -48.6, z: 40.8, yaw: 2.2, rest: 'lie', seconds: 200 }] },
   { kind: 'cat', coat: 0xf4eee4, places: [{ x: 40.4, z: -98.2, yaw: 2.6, rest: 'lie', seconds: 150 }, { x: 42.8, z: -95.4, yaw: 0.6, rest: 'sit', seconds: 60 }] },
   { kind: 'dog', places: [{ x: -53.2, z: 17.2, yaw: 0.9, rest: 'lie' }] },

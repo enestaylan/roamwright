@@ -64,7 +64,7 @@ const HOURS = { out: 1, stay: 0.5 },
   CALLED = 4, // seconds in the mean until who waits for a door goes to it as it opens
   ONE_BY_ONE = 1.3, // seconds between two who get off
   ABOARD = 14, // one party in so many is on a bus as it all begins
-  LINGERS = 40, // seconds after which who has stood at the end of a way in full view turns round
+  LINGERS = 12, // seconds after which who has stood at the end of a way in full view turns round
   THINK = 0.4; // seconds between two looks at how many are about
 
 /**

@@ -38,11 +38,11 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
 export const HOUSES_WITH_PEOPLE = [
   {
     file: 'food-court',
-    ...{ most: 100, middle: [26, 30], reach: 24 },
+    ...{ most: 125, middle: [26, 30], reach: 24 },
     rows: [
-      { room: 'hall', does: 'eat', share: 0.75, hours: MEALS },
-      { room: 'corner', does: 'eat', share: 0.6, hours: MEALS },
-      { does: 'pass', many: 12 },
+      { room: 'hall', does: 'eat', share: 0.92, minutes: [14, 40], hours: MEALS },
+      { room: 'corner', does: 'eat', share: 0.8, minutes: [14, 40], hours: MEALS },
+      { does: 'pass', many: 9 },
     ],
     staff: [
       { look: 'cook', spots: [[15.75, 20.6], [15.75, 23]] },
