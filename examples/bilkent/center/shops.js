@@ -50,7 +50,7 @@ export const STREET_SOUTH = [
     clothes('PAPATYA ÇOCUK', [0xe0a83a, 0x5aa0b8, 0xd86a5a, 0x8ab05a], { wall: paint(0xf4ead0), wide: 10 }),
     { sign: 'MAKAS', use: 'hairdresser', browColor: 0x2a2a2e, floor: tile(0x5a5c60) },
     { sign: 'KÖŞE KIRTASİYE', use: 'bookshop', browColor: 0x2a5a8a },
-    { sign: 'YOL TURİZM', use: 'office', shut: 1 },
+    { sign: 'YOL TURİZM', use: 'office' },
   ],
 ];
 /** North of it, past the market. */
@@ -73,7 +73,7 @@ export const NEW_WALK = {
   back: [
     [clothes('MEYDAN', [0x31405a, 0xa7b7c9, 0xe2dfd6, 0x7d2f34], { wide: 18, side: true }), clothes('KETEN', [0xd8ccb0, 0xb8a888, 0xe8e2d2, 0x9a8a6a], { floor: wood(0xc8b49a) })], // prettier-ignore
     [{ sign: 'YUVA', use: HOME, wide: 16, browColor: 0x8a5a3c }, { sign: 'BÜYÜTEÇ', use: 'spectacleShop', wide: 8, lit: 0xe8f4ff }, clothes('DÖNEMEÇ', [0x1f2023, 0x5b4a63, 0x8b8f96])], // prettier-ignore
-    [{ sign: 'ÇARK BİSİKLET', use: 'shoeShop', wide: 13, browColor: 0xc4561a }, { sign: 'KIRKYAMA', use: HOME, wide: 14 }, clothes('SONBAHAR', [0x8a4a2a, 0xb8862a, 0x6a5a34], { shut: 1 })], // prettier-ignore
+    [{ sign: 'ÇARK BİSİKLET', use: 'shoeShop', wide: 13, browColor: 0xc4561a }, { sign: 'KIRKYAMA', use: HOME, wide: 14 }, clothes('SONBAHAR', [0x8a4a2a, 0xb8862a, 0x6a5a34])], // prettier-ignore
   ],
   front: [
     [{ name: 'passWest', wide: 7, passage: ['linkWest'] }, { sign: 'GÜMÜŞ DERE', use: 'jewelShop', wide: 8 }, { sign: 'KREM', use: CHEMIST, browColor: 0xb0607a, wall: paint(0xf4e6ea) }], // prettier-ignore

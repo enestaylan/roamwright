@@ -10,7 +10,7 @@ import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
-import { hasPaintedRing } from './center/avenue.js';
+import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { byLibrary, ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -112,7 +112,13 @@ let dressed = null;
  */
 export const kerbSides = heightAt =>
   (dressed ??= dressKerbs({
-    ...{ kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line)), roads: through, lookOf, rise: -KERB, island: PAVERS },
+    ...{
+      kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
+      roads: through,
+      lookOf,
+      rise: -KERB,
+      island: PAVERS,
+    },
     isOpen(x, z) {
       if (houseAt(x, z) >= 0) return false;
       if (!heightAt) return true;

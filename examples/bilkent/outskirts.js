@@ -15,19 +15,63 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE } from './coffee-house/grounds.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([
+  ...WAYS_HERE,
   // The divided road from the gate to the eastern drive, and the links across it.
-  204495341, 1537412234, 89872645, 90064701, 89872629, 19790698, 1092054027, 1092054029, 225759966, 225759965, 848617129, 53904661,
-  848617144, 1017341630, 225525383, 227268474, 227268415, 67817920, 89872638, 53904988, 1092054028, 1147410982, 227268473, 227268466,
+  204495341,
+  1537412234,
+  89872645,
+  90064701,
+  89872629,
+  19790698,
+  1092054027,
+  1092054029,
+  225759966,
+  225759965,
+  848617129,
+  53904661,
+  848617144,
+  1017341630,
+  225525383,
+  227268474,
+  227268415,
+  67817920,
+  89872638,
+  53904988,
+  1092054028,
+  1147410982,
+  227268473,
+  227268466,
   // The drives either side of the guardhouse.
-  1499306836, 217931048, 848617140, 1537464251, 204495301, 204495336,
+  1499306836,
+  217931048,
+  848617140,
+  1537464251,
+  204495301,
+  204495336,
   // The arms of both junctions.
-  172496982, 53904754, 172496973, 208807787, 213088652, 970895204, 974771796, 974974109, 974974110, 974974111, 974974112, 974974113,
-  19790700, 227268506, 227268509, 974771794, 1537412233,
+  172496982,
+  53904754,
+  172496973,
+  208807787,
+  213088652,
+  970895204,
+  974771796,
+  974974109,
+  974974110,
+  974974111,
+  974974112,
+  974974113,
+  19790700,
+  227268506,
+  227268509,
+  974771794,
+  1537412233,
 ]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */

@@ -10,7 +10,7 @@
  * const tills = tillLine({ first: 8, every: 2.6, count: 5, at: 30, shut: [1, 3] });
  * const room = { name: 'market', things: [...aisles.things, ...tills.things], doors: [{ at: [12, 36], wide: 2.4, leaves: 2 }] };
  * const plan = { name: 'Market', outline: [[0, 0], [0, 36], [26, 36], [26, 0]], storeys: [{ height: 5, rooms: room }] };
- * const rows = [{ room: 'market', does: 'shop', share: 0.2, ways: [...aisles.ways, ...tills.ways] }]; // for `peopleIndoors`
+ * const rows = [{ room: 'market', does: 'shop', share: 0.2, along: [...aisles.ways, ...tills.ways] }]; // for `peopleIndoors`
  * ```
  *
  * @level place

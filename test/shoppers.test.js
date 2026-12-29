@@ -21,7 +21,7 @@ const { market } = FORMS,
     [[22.8, 2.2], [22.8, 12.2]], // prettier-ignore
     [[4, 18.4], [18, 18.4]], // prettier-ignore
   ],
-  rows = [{ room: 'hall', does: 'shop', share: 0.4, ways: AISLES }],
+  rows = [{ room: 'hall', does: 'shop', share: 0.4, along: AISLES }],
   building = readBuilding(market),
   [options] = peopleIndoors(building, rows, { seed: 4 });
 

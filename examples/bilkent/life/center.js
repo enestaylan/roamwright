@@ -10,22 +10,23 @@ const OPEN = [[9.8, 0], [10.2, 0.35], [12.4, 0.75], [14.5, 0.7], [17.5, 1], [20,
   AT_TABLE = { dine: 6, chat: 4, phone: 1 },
   OVER_COFFEE = { drink: 4, chat: 6, phone: 2, read: 1, type: 1 };
 
-const STAY_OUT = market.names.map(room => ({ room, does: 'pass', many: 0, ways: [] }));
+const STAY_OUT = market.names.map(room => ({ room, does: 'pass', many: 0, along: [] }));
 const shopping = (rooms, many = 3) => rooms.map(room => ({ room, does: 'shop', many, hours: OPEN }));
 
 /** Rows for `peopleIndoors`: one list for the market, one for all the rest. */
 export const CENTER = [
   [
-    ...market.names.map((room, i) => ({ room, does: 'shop', share: 0.09, hours: OPEN, ways: i ? [] : marketWays })),
+    ...market.names.map((room, i) => ({ room, does: 'shop', share: 0.09, hours: OPEN, along: i ? [] : marketWays })),
     { does: 'pass', many: 14 },
   ],
   [
     ...STAY_OUT,
-    ...shopping(['newWalk1Back1', 'newWalk1Back2', 'newWalk2Back1', 'newWalk2Back3', 'newWalk3Back1', 'newWalk3Back2'], 4),
+    ...shopping(['newWalk1Back1', 'newWalk1Back2', 'newWalk2Back1', 'newWalk2Back3', 'newWalk3Back1', 'newWalk3Back2', 'newWalk3Back3'], 4),
     ...shopping(['newWalk1Front2', 'newWalk1Front3', 'newWalk2Front3', 'newWalk3Front1', 'newWalk3Front2', 'newWalk3Front3']),
     ...shopping(['street5Back2', 'street5Back3', 'street6Back1', 'street6Back4', 'street2Front1', 'street3Front1', 'street3Front2']),
     ...shopping(['street4Front1', 'street4Front2', 'street4Front3', 'street5Front1', 'street5Front2', 'street5Front3', 'street6Front1', 'street6Front3']), // prettier-ignore
     ...shopping(['departmentStore'], 14),
+    { room: 'street6Front4', does: 'work', share: 0.5, hours: OPEN },
     { room: 'foodHall', does: AT_TABLE, share: 0.55, hours: MEALS },
     { room: 'grill', does: AT_TABLE, share: 0.45, hours: MEALS },
     ...['gardenCafe', 'newWalk2Front1', 'street6Back2'].map(room => ({

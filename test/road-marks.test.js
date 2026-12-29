@@ -42,12 +42,12 @@ test('a crossing apron lowers the actual kerb, folding into a sloping walk witho
       areas: [...structuredClone(ramp), street],
       kerbs: [kerb],
     });
-  const stones = ground.edgesOf(kerb).filter(beam => !beam.from[0] && !beam.to[0]);
+  const topOf = (x, z) => land(x, z) - 0.15 * Math.max(0, Math.min(1, 2 - Math.abs(z))), // of the kerb: lowered at the crossing, folding back up beside it
+    stones = ground.edgesOf(kerb).filter(beam => !beam.from[0] && !beam.to[0]);
   assert.ok(Math.abs(stones.reduce((sum, beam) => sum + beam.length, 0) - 12) < 1e-6);
   for (const beam of stones) {
     for (const [i, [x, z]] of [beam.from, beam.to].entries()) {
-      const wanted = land(x, z) - 0.15 * Math.max(0, Math.min(1, 2 - Math.abs(z)));
-      assert.ok(Math.abs(beam.top[i] - wanted) < 0.004);
+      assert.ok(Math.abs(beam.top[i] - topOf(x, z)) < 0.004);
     }
   }
   for (let i = -10; i <= 21; i++)
@@ -55,8 +55,9 @@ test('a crossing apron lowers the actual kerb, folding into a sloping walk witho
       const x = i / 10,
         z = j / 10,
         climb = Math.min(1, Math.max(0, (x - 0.2) / 1.8, Math.abs(z) - 1)),
-        wanted = land(x, z) - 0.15 * (x < 0 ? 1 : 1 - climb);
-      if (x !== 0) assert.ok(Math.abs(ground.heightAt(x, z) - wanted) < 1e-6, `at ${x},${z}`);
+        isOnStone = x < 0 && x > -kerb.width, // level across, as it is drawn
+        wanted = isOnStone ? topOf(0, z) : land(x, z) - 0.15 * (x < 0 ? 1 : 1 - climb);
+      if (x !== 0) assert.ok(Math.abs(ground.heightAt(x, z) - wanted) < (isOnStone ? 0.004 : 1e-6), `at ${x},${z}`);
     }
   assert.throws(() => crossingApron({ from: [0, 0], to: [0, 1], run: 1 }), RangeError);
 });
