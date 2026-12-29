@@ -5,7 +5,9 @@
  * @level part
  * @module
  */
+import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, polygonCentre } from '../../math/plane/polygon.js';
+import { planeThrough } from '../../math/plane/slopes.js';
 import { SIDE, SURFACE, wallFrame, wearPart } from '../builder/city-surface.js';
 import { LEVEL } from './city-window.js';
 
@@ -42,6 +44,23 @@ export function slopesBetween(walls, [low, foot], [high, top], y) {
       inFrame(frame, high[next], top),
     ]);
   });
+}
+
+/**
+ * Tells whoever gathers a house's shapes (`work.stands`) of slopes from an outline up to a smaller one: what lies under each of them, and under the smaller one.
+ *
+ * @param {import('./city-window.js').HouseWork} work The house.
+ * @param {[number[][], number]} from The outline below, `[x, z]` points, and its height in the world, metres.
+ * @param {[number[][], number]} to The one above, of as many points, and its height.
+ */
+export function standSlopes({ stands }, [low, foot], [high, top]) {
+  if (!stands) return;
+  low.forEach(([x, z], i) => {
+    const next = (i + 1) % low.length,
+      slope = planeThrough([x, foot, z], [low[next][0], foot, low[next][1]], [high[i][0], top, high[i][1]]);
+    if (slope) stands({ points: [low[i], low[next], high[next], high[i]], y0: foot - 0.1, y1: top, slopes: [slope] });
+  });
+  for (const points of convexParts(cleanOutline(high))) stands({ points, y0: foot - 0.1, y1: top });
 }
 
 const drawnIn = (outline, share) => {
@@ -82,6 +101,8 @@ export function pyramidRoof(work, { outline, y, top }) {
     tip = drawnIn(base, 0.09),
     middle = foot + high * (0.42 + 0.14 * chance(0, 2, 101));
   wearPart(work, 'slate');
+  standSlopes(work, [base, y + foot], [waist, y + middle]);
+  standSlopes(work, [waist, y + middle], [tip, y + foot + high]);
   slopesBetween(walls, [base, foot], [waist, middle], y);
   slopesBetween(walls, [waist, middle], [tip, foot + high], y);
   const { frame } = sidesOf(outline, y)[0],
@@ -119,6 +140,10 @@ export function wedgeRoof(work, { outline, y, top }) {
       inFrame(own, outline[next], heights[next]),
     ]);
   });
+  const slope = planeThrough(...[0, 1, 2].map(i => [outline[i][0], y + heights[i] + 0.02, outline[i][1]]));
+  if (slope)
+    for (const points of convexParts(cleanOutline(outline)))
+      work.stands?.({ points, y0: y + top - 0.1, y1: y + Math.max(...heights) + 0.02, slopes: [slope] });
   walls.place(frame, OPEN);
   walls.use(
     SURFACE.metal,
@@ -165,6 +190,7 @@ export function lanternRoof(work, { outline, y, top }) {
         walls.panel(u - half, foot + high * 0.16, u + half, foot + high * 0.82, 0.03);
       }
     }
+    if (work.stands) for (const points of convexParts(cleanOutline(part))) work.stands({ points, y0: y + foot - 0.1, y1: y + foot + high });
     wearPart(work, 'roof');
     slopesBetween(walls, [part, foot + high], [drawnIn(part, 0.02), foot + high + 0.05], y);
     foot += high;

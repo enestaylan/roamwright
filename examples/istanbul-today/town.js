@@ -19,7 +19,7 @@ const SEED = 7;
 const KINDS = [
   { weight: 9, use: 'home', style: { like: 'apartment', ...WORN }, ages: [90, 145], storeys: [4, 6] },
   { weight: 2, use: 'home', style: { like: 'apartment', ...WORN, roof: 'hip', walling: { over: ['none'] }, extras: { balconies: 0.3, awnings: 0.4 } }, ages: [70, 120], storeys: [3, 4] }, // prettier-ignore
-  { weight: 1, use: 'home', style: 'infill', ages: [5, 30], storeys: [4, 6] },
+  { weight: 1, use: 'home', style: { like: 'infill', ...WORN, neglect: 0.8 }, ages: [5, 30], storeys: [4, 6] },
   { weight: 1, use: 'home', style: { like: 'slab', ...WORN }, ages: [40, 60], storeys: [4, 6] },
 ];
 

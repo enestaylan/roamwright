@@ -4515,11 +4515,12 @@ import { atCart, waitingLine } from 'roamwright/geometry/towns/who-waits.js';
 
 const staying = [
   ...waitingLine([[0, 0], [0, 12], [2, 12], [2, 0]]), // before a ticket booth at 0, 0, once round
+  ...waitingLine([[20, 0], [20, 3], [24, 7]], { count: 9, pairs: 0.4, wander: 0.5, thins: 0.6 }), // at a kiosk nobody has put ropes before
   ...atCart({ x: 8, z: 3, yaw: 0.4 }),
 ];
 ```
 
-**Gives back:** `x`, `z`, `yaw`, `role`. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
 
 ## A quiver with arrows in it, leaning on a rock, on a peg or on a back
 
@@ -8973,7 +8974,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
 ## Quality for phone and desk that fits itself to the device
 
@@ -11541,6 +11542,27 @@ const into = new GeometryBuilder(),
   { places } = cubicles(into, { across: 4, ajar: 0.5 });
 for (const place of places) closet(into, { at: place.at });
 basinRow(into, { basins: 1, stand: 'column', mirror: 0 }); // one alone, on its foot
+```
+
+## Washing, a solar water heater, a table under a cloth and pots of plants on a flat roof
+
+`washingLine` of `geometry/towns/roof-life.js`. What people keep on a flat roof they live under: a line of washing between two posts, the sun's own boiler with its tank and panels, a table with chairs under a cloth, pots of plants, and the patches where its covering was mended. Each stands round the origin of a frame on the roof; `buildRoofThing` (city-roof-things.js) takes them by name, and a style's `onRoof` says how often a house has each. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildHouse } from 'roamwright/geometry/towns/city-building.js';
+import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
+import { washingLine } from 'roamwright/geometry/towns/roof-life.js';
+
+const footprint = [[0, 0], [14, 0], [14, -16], [0, -16]],
+  lived = { like: 'slab', onRoof: [['washing', 2], ['sunBoiler', 1], ['seats', 1], ['pots', 1]] },
+  bare = { like: 'slab' };
+const [full, empty] = [lived, bare].map(style => buildHouse({ footprint, height: 15, seed: 3, age: 50, style }));
+console.log(full.walls.position.length > empty.walls.position.length); // true
+
+// or one by itself, in a yard
+const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
+washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
 ```
 
 ## Water in turmoil over one spot of a pond or a mere: something sinks, drowns or rises there
