@@ -64,7 +64,7 @@ export function leadsOn(plan, before, houses) {
  * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
  * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @param {object[]} [o.houses=[]] The plans of the houses near: a door that leads onto a bridge of one of them, or straight into one, is left out.
- * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, ways: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, and how broad a way to them is; `ways` are the doorways one goes through, one of a common door, as many as a glazed front has.
+ * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
 export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [] } = {}) {
   const { doors, at, y, turn } = readBuilding(plan),
@@ -75,7 +75,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
   return doors
     .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
     .filter(({ x, z, nx, nz }) => !houses.length || !leadsOn({ ...plan, around: { ...plan.around, decks: [] } }, [x + nx, z + nz], houses))
-    .map(({ x: u, z: v, ax, az, nx, nz, y: over, wide = 1.8, high, opening, glazed, ways }) => {
+    .map(({ x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways, ax, az }) => {
       const [x, z] = toWorld([u, v]);
       return {
         x,
@@ -86,9 +86,9 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
         width: Math.max(least, wide + spare),
         wide: opening.wide,
         high: opening.high,
-        ways: ways.map(way => {
-          const [wayX, wayZ] = toWorld([u + ax * way.off, v + az * way.off]);
-          return { x: wayX, z: wayZ, ...(glazed ? { wide: way.wide, high } : opening) };
+        leaves: ways.map(({ off, wide: broad }) => {
+          const [lx, lz] = toWorld([u + ax * off, v + az * off]);
+          return { x: lx, z: lz, wide: Math.min(broad, opening.wide), high: Math.min(high, opening.high) };
         }),
       };
     })

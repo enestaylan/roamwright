@@ -117,3 +117,6 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     ),
   };
 }
+
+/** One survey for the campus terrain, trees, garden and parking. */
+export const coffeeGrounds = groundsAt();

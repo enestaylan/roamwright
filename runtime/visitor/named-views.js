@@ -1,7 +1,7 @@
 /**
  * The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where
- * the world opens. The camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on
- * from there on foot or on the wing.
+ * the world opens: there the visitor is on the wing at once, just over the ground. At any other the camera drifts slowly about what it looks at
+ * until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
  *
  * ```js
  * const views = createNamedViews({
@@ -42,7 +42,8 @@ export const VIEW_FIELDS = Object.freeze({
  */
 export const VIEW_DRIFT = Object.freeze({ share: 0.035, most: 9, onFoot: 1.2, near: 0.5, rise: 0.12, seconds: [46, 61, 37], comes: 5 });
 
-const WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
+const OPENS_OVER = 0.1, // metres over the first view's own height, on the wing
+  WALKS_UNDER = 3.4, // metres over the ground: from higher one sets off on the wing
   OFF_WALLS = 0.4, // metres the drifting eye keeps from what stands about it
   ACROSS = 42, // degrees a picture shows from side to side at the least, so that a phone held upright shows the subject whole,
   TALLEST = 78, //   and from top to bottom at the most for it
@@ -93,7 +94,7 @@ export function checkViews(call, views) {
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ views: object[], now: () => object | null, open: () => void, go: (name: string | number) => boolean, take: () => void,
  *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `open` goes to
- *   the view that the address names, or the first; `go` to one by its name or its number from 0, and says whether there is one; `now` is the
+ *   the view that the address names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the
  *   view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether
  *   it has moved the camera.
  */
@@ -160,7 +161,16 @@ export function createNamedViews({
     const found = address && host.location?.hash?.match(IN_ADDRESS);
     return found ? decodeURIComponent(found[1]) : null;
   }
-  const open = () => void (go(named()) || go(0));
+  // The visit begins in the air, a little over where a walker's eyes would be, unless its first view says `fly: false`.
+  function open() {
+    if (go(named())) return;
+    go(0);
+    if (!now || !visitor) return; // it began by itself, or nobody is here to set off
+    const isAloft = views[0].fly ?? true;
+    leave();
+    if (isAloft) camera.position.y += OPENS_OVER;
+    visitor.begin(isAloft);
+  }
   function leave() {
     if (!now) return;
     now = null;

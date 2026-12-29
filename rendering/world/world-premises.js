@@ -82,8 +82,10 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
           (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
           null,
         );
-      // of a glazed front the doorways alone, for the glass beside them is no way in
-      return own.flatMap(door => door.ways.map((way, i) => ({ ...door, ...way, isMain: door === main && i === 0 })));
+      // the leaves shine, not the glazed front they stand in
+      return own.flatMap(door =>
+        door.leaves.map((leaf, i) => ({ ...door, ...leaf, isMain: door === main && i === door.leaves.length >> 1 })),
+      );
     });
   return createDoorLights({ parent, camera, doors, topAt, groundAt: (x, z) => spaces.space.ground(x, z), look });
 }

@@ -14,7 +14,7 @@ import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { groundsAt } from './coffee-house/grounds.js';
+import { coffeeGrounds } from './coffee-house/grounds.js';
 import { BEDS, LAWNS, PATHS, POINTS, WALLS, WOODS } from './data/map.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
@@ -25,7 +25,7 @@ import { thingsInPaving } from './things.js';
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.55, group: 'road' },
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0x9b978f, wear: 0.4 },
-  LAWN = { surface: 'grass', colour: 0x7f8351, wear: 0.45, seed: 3 },
+  LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: 3 },
   BED = {
     surface: 'grass',
     colour: 0x59683a,
@@ -33,12 +33,13 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
     seed: 2,
     edge: { width: 0.16, rise: 0.09, surface: 'granite', colour: 0xaaa59b, wear: 0.4 },
   },
-  PAVERS = { surface: 'flags', colour: 0x9a948b, seed: 2, wear: 0.5, group: 'paving' },
+  NORTH = -60, // the footways over the northern lawns are slabs
+  SLABS = { surface: 'flags', colour: 0xc6c5c4, seed: 3, wear: 0.55, group: 'paving' },
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
-    sett: { surface: 'setts', colour: 0x8f8b86, seed: 4 },
+    sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
-    asphalt: { surface: 'asphalt', colour: 0x66676a },
+    asphalt: { surface: 'asphalt', colour: 0xa5a29a },
   };
 
 const flat = line => line.map(([x, , z]) => [x, z]),
@@ -112,11 +113,10 @@ const isBy = (line, [x, z], reach) =>
   });
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
-const coffeeHouse = groundsAt();
 const CELL = 2; // metres between the points at which the land's height is held
 const grassOfCampus = () =>
   createNaturalCover({
-    ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x6a7343, straw: 0x94895c } },
+    ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
     ways: PATHS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
@@ -178,7 +178,7 @@ export function campusGround(plans) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...fixed,
       ...open.grades,
-      ...coffeeHouse.grades,
+      ...coffeeGrounds.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -186,10 +186,10 @@ export function campusGround(plans) {
       ...LANDING,
     })),
     asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined ? [] : [{ ...ASPHALT, colour: 0x545557, seed: 0, points, edge: false }],
+      lot === undefined ? [] : [{ ...ASPHALT, colour: 0xa6a49b, seed: 0, points, edge: false }],
     ),
     ways = paths.map(({ line, width, surface }) => ({
-      ...PAVERS,
+      ...(line.every(([, , z]) => z < NORTH) ? SLABS : PANELS),
       ...STONES[surface],
       line: flat(line),
       width,
@@ -200,10 +200,10 @@ export function campusGround(plans) {
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ rect: LAND, cell: CELL, bound: 2050, heightAt: bareLand },
-    base: { surface: 'grass', colour: 0x7c8250, wear: 0.5, seed: 4 },
+    base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [
-      ...each(WOODS, { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
+      ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
       ...courts(),
       ...ways,
@@ -219,7 +219,7 @@ export function campusGround(plans) {
       ...thingsInPaving(),
       ...ofHouses.filter(({ line }) => !line),
     ],
-    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x515255, seed: 0 } })),
+    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: { ...ASPHALT, colour: 0x9f9c96, seed: 0 } })),
     flights: [...flights, ...loweredKerbs(kerbs, laid, isOnRoad), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
@@ -228,7 +228,7 @@ export function campusGround(plans) {
       { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
       { ...BASALT, pattern: 'rows' },
     ],
-    water: { around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
+    water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {
       size: 4800,
@@ -240,10 +240,10 @@ export function campusGround(plans) {
         ...countryAreas(),
         ...each(
           WOODS.filter(line => readMapLine(line).some(isBeyond)),
-          { surface: 'grass', colour: 0x757c49, wear: 0.55, seed: 4 },
+          { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
         ),
       ],
-      ways: [...[...courts(), ...ways, ...asphalt].filter(isOver), ...coffeeHouse.areas],
+      ways: [...[...courts(), ...ways, ...asphalt].filter(isOver), ...coffeeGrounds.areas],
       hem: 5,
     },
     roads: [
