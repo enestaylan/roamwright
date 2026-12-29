@@ -197,3 +197,19 @@ test('a wall indoors says how high over its floor it is, and is darker where two
   for (const [y, told] of up) assert.ok(Math.abs(Math.max(0.02, y) - told) < 0.03, `${y} m says ${told}`);
   assert.ok(light.size >= 3 && Math.max(...light) === 255 && Math.min(...light) < 170);
 });
+
+test("a house's style colours the things of its rows too, unless a row says otherwise", () => {
+  const plan = things => ({
+      ...{ name: 'hall', outline: [[0, 0], [0, 8], [10, 8], [10, 0]], style: { things: { beamSeats: { shell: 0xff0000 } } } }, // prettier-ignore
+      storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [5, 8] }] } }],
+    }),
+    redOf = things => {
+      const building = readBuilding(plan(things)),
+        [room] = building.rooms,
+        { fits } = fitRoom(building, room, buildCell(building, building.cells[0]).floors.get(room.id)),
+        colour = fits[0].builders.polished.build().getAttribute('color');
+      return Array.from({ length: colour.count }, (_, i) => colour.getX(i) > colour.getY(i) * 3 + 0.05).filter(Boolean).length;
+    };
+  assert.ok(redOf([{ thing: 'beamSeats', places: [[5, 3, 0]] }]) > 100);
+  assert.equal(redOf([{ thing: 'beamSeats', shell: 0x2030a0, places: [[5, 3, 0]] }]), 0);
+});

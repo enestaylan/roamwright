@@ -23,7 +23,7 @@ import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
 import { roundStair } from '../props/round-stair.js';
 import { roomOf } from '../props/spread.js';
-import { THINGS } from '../props/thing-kinds.js';
+import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish, furnishRows } from '../rooms/furnish.js';
 import { createRoomFlames } from '../rooms/room-flames.js';
 import { startRoom } from '../rooms/room-frame.js';
@@ -304,7 +304,8 @@ export function* fittingSteps(building, room, within, { list, detail = 0 } = {})
     const made = start(),
       home = { x: 0, y: room.y, z: 0, yaw: 0 },
       measure = measuring(made, home),
-      set = (into, thing, told) => (burns(thing, list) ? flames.lamp : furnish)(into, thing, told, list);
+      set = (into, thing, told) =>
+        burns(thing, list) ? flames.lamp(into, thing, told, list) : furnish(into, thing, { ...styled(thing, style, list), ...told }, list);
     for (const row of things ?? []) {
       const before = made.solid.length;
       for (const place of row.places ?? [undefined]) {

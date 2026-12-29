@@ -82,7 +82,7 @@ const terrazzo = { floor: { surface: 'granite', colour: 0xc4b698, wear: 0.15 } }
 // bench of three, one of books, and the café.
 const WOODEN = { top: { color: OAK } },
   LECTURE = [
-    { thing: 'tubeTable', told: { wide: 1.8, deep: 0.5, ...WOODEN }, along: [0.5, 0.7], rows: [4, 6], beside: 0.3, aisle: 0.85, seats: ['shellChair', { color: 0x34506b }], sides: 1, many: 3 }, // prettier-ignore
+    { thing: 'tubeTable', told: { wide: 1.8, deep: 0.5, ...WOODEN }, along: [0.5, 0.7], rows: [4, 6], beside: 0.3, aisle: 0.85, seats: ['shellChair', { shell: 0x34506b }], sides: 1, many: 3 }, // prettier-ignore
     { thing: 'whiteboard', against: 'back', along: 0.6, off: 0, up: 0.9 },
     { thing: 'officeDesk', against: 'back', along: 0.8, off: 0.9 },
     { thing: 'rollScreen', against: 'back', along: 0.14, off: 0 },
@@ -115,7 +115,7 @@ const WOODEN = { top: { color: OAK } },
     { thing: 'coffeeCounter', against: 'back', along: 0.55, off: 1.1 },
     { thing: 'menuBoard', against: 'back', along: 0.46, off: 0, up: 1.9 },
     { thing: 'glassRefrigerator', against: 'back', along: 0.12 },
-    { thing: 'tubeTable', told: { wide: 2.2, deep: 0.8, ...WOODEN }, along: [0.5, 0.75], rows: [3, 4], beside: 1.1, aisle: 1.3, seats: ['shellChair', { color: 0xf2f1ec }], sides: 2, many: 3, bears: [['cup', -0.5, 0.3], ['cup', 0.4, -0.4]] }, // prettier-ignore
+    { thing: 'tubeTable', told: { wide: 2.2, deep: 0.8, ...WOODEN }, along: [0.5, 0.75], rows: [3, 4], beside: 1.1, aisle: 1.3, seats: ['shellChair', { shell: 0xf2f1ec }], sides: 2, many: 3, bears: [['cup', -0.5, 0.3], ['cup', 0.4, -0.4]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];
 
@@ -176,6 +176,7 @@ export default {
     floor: { surface: 'tile', colour: 0xc6beab, wear: 0.2 },
     rail: { high: 1, colour: 0xe3e0d8, hand: OAK, filled: true },
     door: { color: CREAM },
+    things: { beamSeats: { shell: 0x7a4a2c }, shellChair: { shell: 0x5b3a2a } }, // brown, where nothing else is told
   },
   front: {
     wall: { surface: 'render', colour: RENDER, wear: 0.06 },

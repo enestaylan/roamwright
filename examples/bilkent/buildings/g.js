@@ -56,7 +56,7 @@ const TABLES = [[71.4, 3.6], [74.2, 1.4], [77, 1.2], [79.8, 1.2], [76, 3.7], [79
     { thing: 'sortingBins', places: [[83.2, 9.1, Math.PI]] },
     { thing: 'roundTable', wide: 0.75, wood: BOARDS, places: TABLES },
     { thing: 'cup', y: 0.76, places: TABLES.map(([x, z], i) => [x + 0.18, z - 0.1 + (i % 3) * 0.1]) },
-    ...TABLES.flatMap((table, i) => seatedRound('shellChair', table, 2 + (i % 2), 0.68, { color: CHAIRS[i % 4], shell: { of: 'wood' } })),
+    ...TABLES.flatMap((table, i) => seatedRound('shellChair', table, 2 + (i % 2), 0.68, { shell: { of: 'wood', shell: CHAIRS[i % 4] } })),
   ];
 
 // One floor: the long bar with its rooms on both sides of two corridors, and the one across its east end.

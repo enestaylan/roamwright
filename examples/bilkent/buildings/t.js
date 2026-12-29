@@ -56,7 +56,7 @@ const BAR = [
     { thing: 'highTable', against: 'left', along: 0.45, off: 0.75, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
     { thing: 'highTable', next: 1.1, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
     { thing: 'highTable', next: 1.1, told: { wide: 0.7, high: 1.02, top: { color: WOOD } }, seats: ['highStool', { color: 0xa8231f }], sides: 2, many: 1 }, // prettier-ignore
-    { thing: 'tubeTable', told: { wide: 0.8, deep: 0.8, top: { color: WOOD } }, along: [0.56, 0.68], rows: [4, 4], beside: 1.35, aisle: 1.5, seats: ['shellChair', { color: ORANGE }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3], ['cup', 0.35, -0.4]] }, // prettier-ignore
+    { thing: 'tubeTable', told: { wide: 0.8, deep: 0.8, top: { color: WOOD } }, along: [0.56, 0.68], rows: [4, 4], beside: 1.35, aisle: 1.5, seats: ['shellChair', { shell: ORANGE }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3], ['cup', 0.35, -0.4]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'front', along: 0.92 },
   ],
   GLASS_COUNTERS = [
@@ -65,14 +65,14 @@ const BAR = [
     { thing: 'shopCounter', next: 0.02, told: { color: MAROON } },
     { thing: 'menuBoard', against: 'back', along: 0.45, off: 0, up: 1.9, told: { panels: 4 } },
     { thing: 'glassRefrigerator', against: 'back', along: 0.08 },
-    { thing: 'tubeTable', told: { wide: 0.75, deep: 0.75, top: { color: 0xf0efeb } }, along: [0.5, 0.72], rows: [4, 3], beside: 1.2, aisle: 1.4, seats: ['shellChair', { color: SEAT_BLUE }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3]] }, // prettier-ignore
+    { thing: 'tubeTable', told: { wide: 0.75, deep: 0.75, top: { color: 0xf0efeb } }, along: [0.5, 0.72], rows: [4, 3], beside: 1.2, aisle: 1.4, seats: ['shellChair', { shell: SEAT_BLUE }], sides: 2, many: 1, bears: [['cup', -0.3, 0.3]] }, // prettier-ignore
     { thing: 'sortingBins', against: 'right', along: 0.92 },
   ],
   RECEPTION = [
     { thing: 'receptionDesk', against: 'back', along: 0.6, off: 1.2, told: { color: 0xe9ebe6 } },
     { thing: 'filingCabinet', against: 'back', along: 0.66 },
     { thing: 'filingCabinet', next: 0.02 },
-    { thing: 'beamSeats', along: [0.5, 0.78], rows: [2, 2], beside: 0.7, aisle: 1.5, told: { count: 4, color: GREEN } },
+    { thing: 'beamSeats', along: [0.5, 0.78], rows: [2, 2], beside: 0.7, aisle: 1.5, told: { count: 4, shell: 0x4d8a78 } },
     { thing: 'wallScreen', against: 'left', along: 0.8, off: 0, up: 1.7 },
     { thing: 'tubeTable', against: 'right', along: 0.1, told: { wide: 0.7, deep: 0.6 }, bears: [['papers', 0, 0]] },
   ],
@@ -365,6 +365,7 @@ export default {
     wall: { surface: 'paint', colour: 0xeceae3, wear: 0.08, skirting: { colour: 0x8f8d87, surface: 'granite' } },
     floor: { surface: 'granite', colour: MARBLE, wear: 0.2 },
     door: { color: 0x9a6b3c },
+    things: { beamSeats: { shell: 0x3d6b62 }, tabletChair: { shell: 0x7a2f2a } },
   },
   front: {
     wall: { surface: 'concrete', colour: CONCRETE, wear: 0.4 }, // exposed aggregate

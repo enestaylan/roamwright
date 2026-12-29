@@ -43,7 +43,7 @@ export const seatedRound = (thing, [x, z], many, far, more = {}) => ({
  */
 export const studyTables = (color, ...middles) => [
   { thing: 'roundTable', wide: 1.1, places: middles },
-  ...middles.map(middle => seatedRound('shellChair', middle, 4, 0.86, { color })),
+  ...middles.map(middle => seatedRound('shellChair', middle, 4, 0.86, { shell: color })),
 ];
 
 /**
@@ -79,7 +79,7 @@ export const terrace = (middles, { y = 0, color = 0x6a5a48, cloth = [0xd9692a], 
       y: y + DESK_TOP,
       places: middles.filter((_, i) => i % 3 !== 1).map(([x, z], i) => [x + (i % 2 ? 0.24 : -0.26), z + 0.16]),
     },
-    ...middles.map((middle, i) => seatedRound('shellChair', middle, i % 3 === 2 ? 3 : 4, 0.84, { color, y })),
+    ...middles.map((middle, i) => seatedRound('shellChair', middle, i % 3 === 2 ? 3 : 4, 0.84, { shell: color, y })),
   ],
   parasols: { places: middles, y, reach, sides: 8, height: 2.5, colours: cloth },
 });
@@ -149,7 +149,7 @@ export const coffeeHouse = ({ chairs, counter = OAK, top = OAK, rows: [across, d
   ...Array.from({ length: across * down }, (_, i) => ({
     ...{ thing: 'roundTable', told: { wide: 0.75, wood: top } },
     along: [((i % across) + 0.5) / across, 0.48 + (0.46 * (Math.floor(i / across) + 0.5)) / down],
-    seats: ['shellChair', { color: chairs[i % chairs.length] }],
+    seats: ['shellChair', { shell: chairs[i % chairs.length] }],
     many: 1,
     bears: i % 2 ? [['cup', -0.3, 0.3]] : [['cup', 0.4, 0.2], ['plate', -0.3, -0.3]], // prettier-ignore
   })),
