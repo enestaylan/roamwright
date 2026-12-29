@@ -206,6 +206,49 @@ test('in the bird’s own head the eye is where it was without one, and that is 
   assert.ok(second.away() > 2.5);
 });
 
+// Six seconds through a wood: how many frames the eye was among leaves, and whether it kept the bird in the picture and never jumped.
+function throughWood(seed, eye) {
+  const { spaces, player, input, camera, bird, go, away } = visitorIn({ eye }),
+    chance = mulberry32(seed),
+    ahead = new THREE.Vector3(),
+    was = new THREE.Vector3(),
+    seen = new THREE.Vector3();
+  spaces.crowns.add(
+    Array.from({ length: 90 }, () => ({
+      x: (chance() - 0.5) * 60,
+      y: 0,
+      z: -40 - chance() * 160,
+      tall: 9 + chance() * 6,
+      wide: 4 + chance() * 3,
+    })),
+  );
+  Object.assign(player, { x: 0, y: 7, z: -30, yaw: 0 });
+  input.fly = true;
+  bird.settle();
+  go(1);
+  input.forward = 1;
+  let among = 0;
+  camera.getWorldDirection(was);
+  go(6, () => {
+    camera.getWorldDirection(ahead);
+    assert.ok(was.angleTo(ahead) < 0.05, `${was.angleTo(ahead)} radians in a frame`);
+    was.copy(ahead);
+    assert.ok(bird.isShown() && away() > 2, 'never into its head');
+    camera.updateMatrixWorld();
+    seen.copy(bird.group.position).project(camera);
+    assert.ok(Math.abs(seen.x) < 0.6 && Math.abs(seen.y) < 0.9, `in the picture: ${seen.x}, ${seen.y}`);
+    if (spaces.crowns.distance(camera.position.x, camera.position.y, camera.position.z, 30) < 0) among++;
+  });
+  assert.ok(player.z < -120);
+  return among;
+}
+test('through a wood the eye goes round the crowns: the bird is seen all the way, and nothing jumps', () => {
+  const sum = eye => [1, 2, 3, 4, 5, 6].reduce((all, seed) => all + throughWood(seed, eye), 0),
+    slips = sum({}),
+    stays = sum({ slips: 1e-4 });
+  assert.ok(stays > 100 && slips < 0.6 * stays, `among leaves for ${slips} frames, and ${stays} where it stays behind`);
+});
+
 test('the reins of a bird that is not there yet turn the head, and then a key held looks about it', () => {
   const asked = [],
     told =

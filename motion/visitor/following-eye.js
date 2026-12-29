@@ -35,20 +35,30 @@ export const FOLLOWING_EYE = Object.freeze({
   least: 0.55, // of its distance, how near the visitor may bring it before it goes into the head,
   most: 2.6, // and how far away
   enters: 5, // how quickly it goes into the head and out
+  slips: 4, // and how quickly it goes round what it follows, out of the leaves of a tree
 });
+
+// The ways the eye may stand round what it follows, radians up and to the side, the least first: where leaves are in one, it takes the next that is free of them.
+const WAYS = [[0, 0], [0.35, 0], [0, 0.45], [0, -0.45], [0.6, 0], [0.4, 0.7], [0.4, -0.7], [0.85, 0]], // prettier-ignore
+  OPEN = 0.5, // metres it keeps from leaves
+  SOON = [0, 0.2, 0.4, 0.6], // seconds ahead at which it is asked,
+  FAST = 200, // metres a second at the most: one who goes further has been put somewhere else
+  KEEPS = 0.3; // seconds it stands in one before it looks for a better
 
 const NARROW = 1.8; // how many times as far off it stands at the most in a picture higher than it is wide, which the wings would fill
 
 /**
- * @param {Partial<typeof FOLLOWING_EYE> & { room?: (x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) => number }} [options] Changes to
+ * @param {Partial<typeof FOLLOWING_EYE> & { room?: (x: number, y: number, z: number, dx: number, dy: number, dz: number, far: number) => number, leaves?: ((x: number, y: number, z: number) => number) | null }} [options] Changes to
  *   {@link FOLLOWING_EYE}. `room` tells how many metres are free from a point along a direction of length 1, at the most `far`; all of them unless given.
+ *   `leaves` tells how many metres a point is from the leaves of a tree, 0 among them: the eye slips round what it follows to keep out of them, and where it cannot it goes through
+ *   them, never into the head. None unless given.
  * @returns {{ update: (seconds: number, about: { yaw: number, pitch: number, roll: number, haste: number, share: number, stoop?: number }) => void,
  *   applyTo: (camera: object) => number, look: (across: number, up: number) => void, letGo: () => void, zoom: (by: number) => void, inHead: (on: boolean, isAtOnce?: boolean) => void, isInHead: () => boolean,
  *   zoomed: () => number, settle: () => void }} `update` takes the way the visitor looks, the bank of what it follows (over 0: its left side up), how fast it is for its fastest, 0 to 1, how much it stoops, and
  *   `share`, 0 at the visitor's own eyes to 1 behind. `applyTo` moves a camera (its `position`, and its `rotation` in the order YXZ) from their eyes and gives the metres it is away. `look`
  *   turns it about, radians, till `letGo`. `zoom` brings it nearer, under 1, or further; `inHead` puts it into the head or out; `settle` puts it where it goes at once.
  */
-export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, ...changes } = {}) {
+export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, leaves = null, ...changes } = {}) {
   const how = { ...FOLLOWING_EYE, ...changes },
     hastens = createSpring(),
     swings = createSpring(),
@@ -57,19 +67,52 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
     outside = createSpring(1),
     zooming = createSpring(1),
     aside = createSpring(),
-    above = createSpring();
+    above = createSpring(),
+    lifts = createSpring(),
+    slides = createSpring(),
+    was = { x: NaN, y: 0, z: 0 }; // where what it follows was
   let size = 1,
     isHead = false,
     isFree = false,
     lastYaw = NaN,
     share = 0,
     lost = 0, // metres it is nearer than it wants to be, for a wall behind it
-    seconds = 0; // since `applyTo` was last called
+    seconds = 0, // since `applyTo` was last called
+    way = WAYS[0],
+    held = 0; // seconds it keeps to that way yet
 
   function look(across, up) {
     isFree = true;
     aside.set(aside.at + across);
     above.set(clamp(above.at + up, -1.3, 1.3));
+  }
+  // Goes on towards a way round (x, y, z) that is, and soon will be, free of leaves, `far` metres off, for one who looks along `pitch` and `yaw`.
+  function slip(x, y, z, pitch, yaw, far) {
+    const isOn = seconds > 0 && Math.hypot(x - was.x, y - was.y, z - was.z) < FAST * seconds,
+      vx = isOn ? (x - was.x) / seconds : 0,
+      vy = isOn ? (y - was.y) / seconds : 0,
+      vz = isOn ? (z - was.z) / seconds : 0;
+    Object.assign(was, { x, y, z });
+    held -= seconds;
+    if (held <= 0) {
+      let best = -1;
+      for (const one of WAYS) {
+        const down = clamp(pitch - one[0], -1.5, 1.5),
+          from = yaw + one[1],
+          back = (Math.cos(down) * how.back + Math.sin(down) * how.up) * far,
+          high = (Math.cos(down) * how.up - Math.sin(down) * how.back) * far;
+        let open = 0;
+        for (const t of SOON)
+          open += Math.min(OPEN, leaves(x + vx * t + Math.sin(from) * back, y + vy * t + high, z + vz * t + Math.cos(from) * back));
+        if (open <= best + 1e-3) continue;
+        best = open;
+        if (one !== way) held = KEEPS;
+        way = one;
+        if (open >= OPEN * SOON.length) break;
+      }
+    }
+    lifts.towards(way[0], how.slips, seconds);
+    slides.towards(way[1], how.slips, seconds);
   }
   function zoom(by) {
     if (isHead) {
@@ -105,14 +148,15 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
         seconds = 0;
         return 0;
       }
-      const pitch = clamp(rotation.x + above.at * out, -1.5, 1.5),
-        yaw = rotation.y + aside.at * out,
+      const far = Math.min(NARROW, 1 / Math.min(1, camera.aspect ?? 1)) * zooming.at * lerp(1, 1 + how.haste, hastens.at) * out;
+      if (leaves) slip(position.x, position.y, position.z, rotation.x + above.at * out, rotation.y + aside.at * out - swings.at, far);
+      const pitch = clamp(rotation.x + (above.at - lifts.at) * out, -1.5, 1.5),
+        yaw = rotation.y + (aside.at + slides.at) * out,
         from = yaw - swings.at,
         sinYaw = Math.sin(from),
         cosYaw = Math.cos(from),
         sinPitch = Math.sin(pitch),
         cosPitch = Math.cos(pitch),
-        far = Math.min(NARROW, 1 / Math.min(1, camera.aspect ?? 1)) * zooming.at * lerp(1, 1 + how.haste, hastens.at) * out,
         back = how.back * far,
         up = (how.up + how.over * dives.at) * far,
         side = how.side * far,
@@ -153,6 +197,10 @@ export function createFollowingEye({ room = (x, y, z, dx, dy, dz, far) => far, .
     zoomed: () => size,
     settle() {
       swings.set(0);
+      lifts.set(0);
+      slides.set(0);
+      way = WAYS[0];
+      held = 0;
       lastYaw = NaN;
       lost = 0;
       hastens.set(0);

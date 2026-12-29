@@ -116,8 +116,9 @@ export function createVisitorBird({
     { back, up, over, close } = FOLLOWING_EYE,
     eye = createFollowingEye({
       room: roomAlong,
+      leaves: leavesFrom,
       ...{ back: back * reach, up: up * reach, over: over * reach, close: close * reach },
-      ...(isStill && { lean: 0, swing: 0 }),
+      ...(isStill && { lean: 0, swing: 0, leaves: null }),
       ...eyeChanges,
     }),
     slipstream = createSlipstream(parent, { colour: kind.plumage.base }),
@@ -148,23 +149,22 @@ export function createVisitorBird({
   }
   // How far one may go from a point before something is nearer than the eye may come.
   function roomAlong(x, y, z, dx, dy, dz, far) {
-    const { solids, space, worldSpace } = spaces,
-      crowns = space === worldSpace && spaces.crowns?.distance(x, y, z, far) > CLEAR ? spaces.crowns : null; // among the leaves itself it brushes through them
+    const { solids } = spaces;
     let gone = 0;
     for (let i = 0; i < STEPS && gone < far; i++) {
       const atX = x + dx * gone,
         atY = y + dy * gone,
         atZ = z + dz * gone,
-        free =
-          Math.min(
-            solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity,
-            atY - floorAt(atX, atY, atZ),
-            crowns ? crowns.distance(atX, atY, atZ, far + CLEAR) : Infinity,
-          ) - CLEAR;
+        free = Math.min(solids ? solids.distance(atX, atY, atZ, far + CLEAR) : Infinity, atY - floorAt(atX, atY, atZ)) - CLEAR;
       if (free <= 0) return gone;
       gone += Math.max(0.06, free * 0.9);
     }
     return Math.min(gone, far);
+  }
+  // How far a point is from the leaves of a tree, where anything tells of them.
+  function leavesFrom(x, y, z) {
+    const { crowns, space, worldSpace } = spaces;
+    return crowns && space === worldSpace ? crowns.distance(x, y, z, ROOM) : Infinity;
   }
   // under a roof the eye has no room behind, and under a lid, as the top of the sea, no bird flies
   function mayShow() {
