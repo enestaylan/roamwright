@@ -1,6 +1,6 @@
 /**
  * Engineering, EB, with the Mithat Çoruh lecture hall (the western wing of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL), in the frame of
- * rectorate-ea.js, whose cellar its upper storey meets. Known: outline, the door on the west with its porch, the hall, EB-101 to EB-204. Guessed: inner walls, 300 seats.
+ * rectorate-ea.js, whose cellar its upper storey meets. Known: outline, the door on the west with its porch, the hall, EB-101 to EB-204. Guessed: inner walls, 240 seats.
  *
  * @module
  */
@@ -140,11 +140,11 @@ export default {
             parts: [
               {
                 cut: 'z',
-                at: [-46.2, -37.6],
+                at: [-49.7, -37.6],
                 parts: [
                   {
                     name: 'mithatCoruh',
-                    hall: { foot: [-61, -62], yaw: Math.PI, seats: 300 },
+                    hall: { foot: [-61, -63.9], yaw: Math.PI, wide: 14.4, deep: 0.88, stage: { wide: 10.4 }, seats: 240 },
                     wall: { surface: 'wood', colour: 0x8a5c36 },
                     floor: { surface: 'cloth', colour: 0x5b1f22, wear: 0.14 },
                     serves: 'lectureRoom',
@@ -220,7 +220,7 @@ export default {
             ],
             things: [
               { thing: 'doormat', wide: 2.6, deep: 1.7, places: [[-71.6, -20.3, Math.PI / 2]] },
-              board(ENGINEERING, [-57.4, -24.09, 0], [-56.6, -15.91, Math.PI]),
+              board(ENGINEERING, [-57.25, -23.73, 0], [-58.4, -16.27, Math.PI]),
               ...porterDesk([-62.6, -17.2, Math.PI], { color: OAK }),
               ...lounge(GREEN, [-66.6, -24.6], [-37.4, -14.2]),
               ...studyTables(RED, [-48.6, -26.4], [-45, -24.4]),
@@ -246,8 +246,8 @@ export default {
                 ],
               },
               seats([-55, -24.0 + 0.14, 0]),
-              { thing: 'wallClock', wide: 0.5, y: 2.6, places: [[-59.6, -24.17, 0]] },
-              { thing: 'sortingBins', places: [[-52.9, -15.98, Math.PI]] },
+              { thing: 'wallClock', wide: 0.5, y: 2.6, places: [[-60.6, -23.74, 0]] },
+              { thing: 'sortingBins', places: [[-52.9, -16.6, Math.PI]] },
               { thing: 'wetFloorSign', places: [[-68.8, -18.6, 0.7]] },
               pots([-71.9, -23.7], [-71.8, -16.9], [-34, -10.9], [-34, -24]),
             ],
@@ -269,7 +269,7 @@ export default {
             parts: [
               {
                 cut: 'z',
-                at: [-46.2, -37.6],
+                at: [-49.7, -37.6],
                 parts: [
                   { name: 'hallVoid', over: 'mithatCoruh' },
                   { name: 'archive', ...forUse('store'), doors: [{ to: 'balcony', at: [-52.2, -44] }] },
@@ -386,7 +386,7 @@ export const views = [
   { name: 'street', eye: [-98, 1.7, -28], look: [-72, 4, -18] },
   { name: 'door', eye: [-79, 1.7, -20.3], look: [-72, 1.6, -20.3] },
   { name: 'foyer', eye: [-68, 1.7, -22], look: [-54, 1.6, -18] },
-  { name: 'hall', eye: [-54.2, 5.2, -47.2], look: [-62, 1.2, -63], fov: 68 },
+  { name: 'hall', eye: [-54.4, 5.1, -50.3], look: [-62, 1.2, -63], fov: 68 },
   { name: 'lobby', eye: [-51, 1.7, -30], look: [-47.6, 1.2, -56], fov: 68 },
   { name: 'corridor', eye: [-34.4, 1.7, -9.6], look: [-60, 1.4, -8.6] },
   { name: 'class', eye: [-64.6, 1.7, 1.5], look: [-53, 1.2, 7], fov: 68 },
@@ -405,7 +405,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   "floor at -17.3 m; its upper storey level with the rectorate's cellar",
-  'the hall of 300 seats at the north end, blind, its stage to the north',
+  'the hall of 240 seats at the north end, blind, its stage to the north',
   'foyer, landing and classes',
   "everything seen from the hall's seats",
 ];

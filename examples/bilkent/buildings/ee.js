@@ -45,11 +45,12 @@ const north = storey => [
 ];
 const south = [
   board(ENGINEERING, [24.2, -5.51, Math.PI]),
-  hose([18.6, -5.51, Math.PI]),
+  hose([19.3, -5.51, Math.PI]),
   seats([21.6, -5.74, Math.PI], [26.7, -5.74, Math.PI]),
   { thing: 'drinksCabinet', wide: 0.7, places: [[31.3, -5.8, Math.PI]] },
 ];
-const west = [board(ENGINEERING, [13.81, -9.35, Math.PI / 2]), picture([13.73, -16.4, Math.PI / 2])];
+const WALLED_WEST = [board(ENGINEERING, [13.81, -14.7, Math.PI / 2]), picture([13.79, -9.5, Math.PI / 2])],
+  ENTRANCE = 3; // the storey whose western corridor has the high hall behind glass, where nothing hangs
 const east = storey => [{ thing: 'liftDoor', floor: { text: `${storey}` }, places: [LIFT] }, picture([32.37, -16.9, -Math.PI / 2])];
 
 // A storey round the court: a corridor on its four sides, and four sides of rooms. `side` is what lies east of them, from the stair southwards.
@@ -67,7 +68,11 @@ const round = (storey, { westSide, northSide, southSide, eastSide, court, glazed
         {
           cut: 'x',
           at: [16.5, 29.6],
-          parts: [{ name: 'corridorWest', ...way, things: west }, court, { name: 'corridorEast', ...way, things: east(storey) }],
+          parts: [
+            { name: 'corridorWest', ...way, things: storey === ENTRANCE ? [] : WALLED_WEST },
+            court,
+            { name: 'corridorEast', ...way, things: east(storey) },
+          ],
         },
         { name: 'corridorSouth', ...way, things: glazed ? [] : south, sides: { corridorWest: 'open', corridorEast: 'open' } },
         {
@@ -167,7 +172,7 @@ const hallAbove = below => ({
       sides: { voidWest: 'open', voidEast: 'open' },
       things: [
         ...lounge(below ? 0x8a4a38 : BLUE, [4, 7.25]),
-        picture([10.4, 8.05, Math.PI], [12, 8.05, Math.PI]),
+        picture([8, 7.84, Math.PI], [11.2, 7.84, Math.PI]),
         pots([0.8, 7.8], [13.2, 7.8]),
       ],
     },
