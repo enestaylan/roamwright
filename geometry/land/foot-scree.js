@@ -2,7 +2,13 @@
  * Where the stones lie that fell from a steep face: found from the ground alone, gathered at the foot of the face and sorted as a
  * slope sorts them. Pure arithmetic, for the page or a worker.
  *
+ * ```js
+ * const ground = x => Math.min(40, Math.max(0, (x - 60) * 3)); // a face that rises from x = 60
+ * footScree({ ground, square: [0, 150, 0, 150], random: mulberry32(4), heaps: () => 0.7, put: (x, z, size) => into.box(x, ground(x), z, size, size, size, [0.3, 0.3, 0.3]) });
+ * ```
+ *
  * @level part
+ * @need stones fallen to the foot of a cliff, the great ones furthest out
  * @module
  */
 

@@ -17,7 +17,7 @@
 import { cellKey } from '../../math/plane/cell-key.js';
 import { insidePolygon, polygonCentre } from '../../math/plane/polygon.js';
 
-// Index points of an append-only list. Filed x, z and radius are immutable.
+/** Index points of an append-only list. Filed x, z and radius are immutable. */
 export class PointBuckets {
   // `list`: the things, an array that only grows; `cell`: metres to a side of a cell; `radius(item)`: how far the thing reaches
   // beyond its point, if it has a size (the largest is kept, so a test can widen its reach by it).

@@ -57,7 +57,10 @@ const CHOOSES = { choose: 6, rest: 2, phone: 0.3 },
   WAITS = { rest: 5, phone: 0.5 },
   SERVES = { serve: 5, rest: 2 };
 
-/** @type {Object<string, { title: string, usual?: object, stands?: import('../rooms/stands.js').StandRow[], recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a supermarket and of a hall of shops, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, stands?: import('../rooms/stands.js').StandRow[], recipe: object }>}
+ */
 export const MARKET = {
   longShelves: {
     title: 'Long shelves of a supermarket',

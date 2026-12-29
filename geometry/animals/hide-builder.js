@@ -3,7 +3,14 @@
  * chart its scales or grains are drawn by (`aHide`, geometry/animals/hide-tags.js), its colour, the bones it follows and, for a crowd whose legs
  * a shader moves, the limb it belongs to (`aLimb`). Arithmetic only, so a worker may run it; `parts()` hands over plain arrays.
  *
+ * ```js
+ * const builder = new HideBuilder();
+ * builder.loft([[0, 0.1, -0.5, 0.02, 0.02], [0, 0.12, 0, 0.12, 0.1], [0, 0.1, 0.4, 0.05, 0.04]], { color: () => [0.1, 0.14, 0.05], hide: (t, a) => [t * 40, a * 9, HIDE.scales, 0.3] });
+ * const shape = geometryOf(builder.parts({ skinned: false }));
+ * ```
+ *
  * @level matter
+ * @need a creature of my own in scales, plates or wet skin, built part by part
  * @module
  */
 

@@ -4,7 +4,15 @@
  * row of iron spikes driven into a wall. Extras for a house kit (`createHouseKit`'s `extras`): each is added to its house once
  * built, in the house's own frame, and draws all its chances from the house's seed. Worker-safe.
  *
+ * ```js
+ * const shapes = createUnitShapes(),
+ *   { neglect } = createHouseNeglect({ shapes });
+ * const shunned = (kit, house, spec) => neglect(kit, house, spec, { mark: true, stains: true, damp: true });
+ * const { genHouse, kitNew } = createHouseKit({ shapes, extras: { shunned } }); // a house's spec asks for it by `extra: 'shunned'`
+ * ```
+ *
  * @level part
+ * @need a poor or a shunned house, stained and damp, with a mark on its door
  * @module
  */
 import { dim } from '../../math/numbers/color.js';

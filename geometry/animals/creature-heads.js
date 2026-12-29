@@ -11,7 +11,10 @@ import { GRAZER_HEAD } from './grazer-head.js';
 import { SAURIAN_HEAD } from './saurian-builds.js';
 import { reshapeHead } from './saurian-head.js';
 
-/** @type {Readonly<Object<string, import('./beast-skull.js').BeastHead>>} A grazer's soft muzzle, and the jaws of reptiles, from the heavy skull of a great hunter to a snake's. */
+/**
+ * A grazer's soft muzzle, and the jaws of reptiles, from the heavy skull of a great hunter to a snake's.
+ * @type {Readonly<Object<string, import('./beast-skull.js').BeastHead>>}
+ */
 export const HEADS = Object.freeze({
   grazer: GRAZER_HEAD,
   reptile: SAURIAN_HEAD,

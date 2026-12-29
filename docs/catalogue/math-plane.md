@@ -1,0 +1,283 @@
+---
+title: math/plane
+---
+
+# math/plane
+
+<!-- Made from the comments of the modules by scripts/catalogue.mjs (`make docs`): change it there. -->
+
+Every module of `math/plane/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
+
+## A line or an outline with fewer points
+
+`leanLine` of `math/plane/lean-line.js` ([Matter and motion](matter.md)). A line with the points it can do without: what is drawn along a finely cut curve seldom needs every point of it.
+
+```js
+import { leanLine } from 'roamwright/math/plane/lean-line.js';
+
+leanLine([[0, 0], [5, 0.01], [10, 0]], 0.02); // [[0, 0], [10, 0]]
+```
+
+**Gives back:** Points of the line, its two ends among them.
+
+## A point so far along a street and so far to its side, with the height of the ground there
+
+`sidedWay` of `math/plane/sided-way.js` ([Parts](part.md)). A street's middle line with the ground's height along it, asked for any point beside it: a lane's, a gutter's, a landing place to its right.
+
+```js
+import { sidedWay } from 'roamwright/math/plane/sided-way.js';
+
+const street = sidedWay([[0, 0], [60, 0], [80, 30]], [2, 3.5, 3]);
+street.at(20, 2.5); // [20, -2.5, 2.5]: 20 m along it, 2.5 m to its right, and the ground there
+```
+
+**Gives back:** `[u, v, height]` so many metres along it and `side` metres to the right of its way, u to the right of v as x is of y; past either end it runs on as its last leg does, at that end's height.
+
+## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
+
+`plotOnStreet` of `math/plane/plots.js` ([Parts](part.md)). The plots of a town's plan: a building set beside its street and turned to it, the ground each one keeps free of houses, and the ground a town gained when a stretch of its wall was moved. Plain arithmetic with no state, so that a world's data hold the few measures and take the rest from here. A plan's points are `[u, v]`, u east and v north; a building's `rot` turns it from facing south.
+
+```js
+import { groundGained, plotGround, plotOnStreet } from 'roamwright/math/plane/plots.js';
+
+const street = [[0, 0], [40, 60]];
+const shrine = { id: 'shrine', ...plotOnStreet(street, { along: 30, side: 'left', back: 14 }), w: 12, d: 16, garden: [-30, 20, 14, 10] };
+const kept = plotGround([shrine]); // its own ground, paved, and its garden's
+const outline = [[0, 0], [90, 0], [90, 80], [0, 80]];
+const strips = groundGained({ outline, earlier: [[90, 0], [70, 30], [90, 80]] }); // what the wall took in there
+```
+
+**Gives back:** `u`, `v`, `rot`.
+
+## A way round what lies between two places
+
+`openWay` of `math/plane/open-way.js` ([Matter and motion](matter.md)). The shortest way from place to place over ground that is open only here and there: round an island of a junction, about a pond, between beds. It keeps off the edge where there is room and bends softly.
+
+```js
+import { openWay } from 'roamwright/math/plane/open-way.js';
+
+const isOpen = ([x, z]) => Math.hypot(x, z) > 3 && Math.hypot(x, z) < 12; // a ring of road
+openWay({ from: [-8, 0], to: [8, 0.5], isOpen }); // points round it, from the one to the other; null where there is no way
+```
+
+**Gives back:** Its points about a metre apart, `from` and `to` with them.
+
+## An outline cut into convex pieces, or by another outline
+
+`convexParts` of `math/plane/polygon-cut.js` ([Matter and motion](matter.md)). Polygons cut by one another into convex pieces: a floor round a stair's hole, a square of ground along the edge of a path. Points are `[x, z]`, metres, and every outline given back runs counter-clockwise seen from above, as `polygon.js` has it. Pure arithmetic, worker-safe.
+
+```js
+import { convexParts, cutBy } from 'roamwright/math/plane/polygon-cut.js';
+
+const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow outline as convex ones
+const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
+```
+
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
+## Lines worked out beforehand kept in a data file
+
+`packLines` of `math/plane/packed-lines.js` ([Matter and motion](matter.md)). Lines written as short text, for what a place has worked out once and never changes: the way from each point to the next in whole steps, a figure or two for each number. A tenth of the same lines as numbers of a script, and read in no time. Pure arithmetic, worker-safe.
+
+```js
+import { packLines, readPackedLines } from 'roamwright/math/plane/packed-lines.js';
+
+const text = packLines([[[0, 0], [1.25, 0.5]]]); // two points, to the millimetre
+const [line] = readPackedLines(text); // [[0, 0], [1.25, 0.5]]
+```
+
+**Gives back:** The lines one after another, a space between them. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
+## Posts, people or trees at even or uneven steps along a line
+
+`placesAlong` of `math/plane/along-line.js` ([Parts](part.md)). Places along a drawn line, one after another: posts on a kerb, people in a queue. Free of three.
+
+```js
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
+
+placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
+placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
+```
+
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
+
+## Put a printed map's coast, roads and mountains into a land's metres
+
+`createMapWindow` of `math/plane/map-window.js` ([Matter and motion](matter.md)). A window of a map, laid out as a square of ground: what turns the map's own units into that land's metres, so that a coast, a road or a mountain is written down as it is read off the map. North is -z, and up on the map.
+
+```js
+import { createMapWindow } from 'roamwright/math/plane/map-window.js';
+
+const { at, anchor, path, metres } = createMapWindow({ x: 100, y: 40, span: 200 }, { size: 4000, centre: { x: 0, z: 0 } });
+at(200, 140); // [0, 0], the middle
+metres(5); // 100
+```
+
+## Seats, doors or guards at even distances round a hall or a fire
+
+`placesOnArc` of `math/plane/arc-places.js` ([Parts](part.md)). Places at even distances round an arc: the seats of a tier, the doors of a round hall, those who stand about a fire.
+
+```js
+import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
+
+const seats = placesOnArc({ count: 14, radius: 11, from: Math.PI, to: 2 * Math.PI }); // fourteen, on the north half
+```
+
+**Gives back:** Each `[x, z]`.
+
+## The corners of a block, a lawn or a plaza rounded off
+
+`softCorners` of `math/plane/soft-corners.js` ([Parts](part.md)). An outline with its corners rounded off, as kerbs are laid and worn: a map gives a corner by two or three points, a wheel or a foot goes round it on a curve.
+
+```js
+import { softCorners } from 'roamwright/math/plane/soft-corners.js';
+
+const lawn = softCorners([[0, 0], [30, 0], [30, 20], [0, 20]], 3); // its corners now go round over the last 3 m
+const island = softCorners([[0, 0], [8, 0], [3, 5]], 0.7); // a traffic island
+const pool = softCorners([[0, 0], [5, 0], [6, 0.2], [7, 0.8], [8, 2], [8, 4], [0, 4]], Infinity, { upTo: 0.7 });
+const top = softCorners([[0, 0], [2, 0], [2, 1], [0, 1]], 0.05, { bend: 0.05 }); // a table top
+```
+
+**Gives back:** The outline, going the same way round. Corners that hardly turn stay as they are. **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+
+## The houses of a street from where its fronts begin and end
+
+`frontageBays` of `math/plane/frontage.js` ([Matter and motion](matter.md)). Street fronts cut into bays: a plan says where each unbroken front begins and ends, and this shares it out among houses as near to a wished breadth as fills it. What each bay is, a house, a store or a yard, is the plan's own.
+
+```js
+import { frontageBays } from 'roamwright/math/plane/frontage.js';
+
+frontageBays([-40, -15, -11, 9], 8.5); // three houses, a lane of four metres, two houses
+```
+
+**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that.
+
+## The outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points
+
+`wanderedRing` of `math/plane/drawn-edges.js` ([Parts](part.md)). Lines and rings of a map given the wander of real ones, from a few points and a seed: a shore, a cliff's rim, the outline of a mesa with its buttresses and bays; what fell from them, fanned out below; and a line cut into even steps or an oval into slices. Plain arithmetic with no state, so that a world's data may hold the few points and take the rest from here, the same in a page, a worker and Node.
+
+```js
+import { fannedSpots, steppedLine, wanderedLine, wanderedRing } from 'roamwright/math/plane/drawn-edges.js';
+
+const rim = wanderedLine([[0, 0], [60, 10], [90, 60]], { step: 2, reach: 4, seed: 41 });
+const mesa = wanderedRing({ x: 40, y: 80, rx: 18, ry: 11, turn: 0.4, seed: 3 });
+const scree = fannedSpots({ x: 60, y: 10, turn: 1.2, long: 20, head: 4, foot: 12, seed: 7 });
+const posts = steppedLine(rim, 7);
+```
+
+**Gives back:** `[x, y]`, not closed.
+
+## The plan of a maze, whole or in ruins, for hedges or walls
+
+`mazeWalls` of `math/plane/maze.js` ([Matter and motion](matter.md)). The plan of a maze: the walls left standing between the cells of a grid, every cell reached by one way and as many blind ends as the carving leaves; or of its ruin, where time has breached some of them. What the walls are, hedges, courses of stone or ditches, is for whoever builds it.
+
+```js
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { mazeWalls } from 'roamwright/math/plane/maze.js';
+
+const hedges = mazeWalls({ cols: 14, rows: 9, cell: 3, random: mulberry32(8) }); // [[x0, z0, x1, z1], ...]
+const ruin = mazeWalls({ x0: -20, z0: 5, cols: 12, rows: 6, cell: 5, breach: 0.15, mouth: 0.3, random: mulberry32(8) });
+```
+
+**Gives back:** Each wall that stands, one cell long: `[x0, z0, x1, z1]`. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
+
+## The strips of a grid that lie in one outline and not in another
+
+`cellRuns` of `math/plane/cell-runs.js` ([Parts](part.md)). The ground between two outlines of one place, as rows of unit cells: what a town gained when its wall was moved, a field a river took. Each run is a strip one cell deep, so that a plan laid on a grid can keep those cells for something, or free of it.
+
+```js
+import { cellRuns } from 'roamwright/math/plane/cell-runs.js';
+
+const now = [[0, 0], [12, 0], [12, 8], [0, 8]];
+const before = [[0, 0], [9, 0], [9, 8], [0, 8]];
+const gained = cellRuns({ within: now, without: before, area: [0, 0, 12, 8] });
+// [{ x: 10.5, y: 0.5, wide: 3 }, ...], eight of them
+```
+
+**Gives back:** The runs, row by row: a run's middle and how many cells it is wide.
+
+## The wall between two rooms of a plan, or the outline of several pieces together
+
+`overlapsOf` of `math/plane/shared-edges.js` ([Matter and motion](matter.md)). Where outlines that lie side by side touch: the wall two rooms share, what is left of an edge once its neighbours are known, the outline round several pieces. Outlines run counter-clockwise seen from above, as `polygon.js` has it, so that two neighbours go along a shared edge opposite ways. Pure arithmetic, worker-safe.
+
+```js
+import { outlineRound, overlapsOf } from 'roamwright/math/plane/shared-edges.js';
+
+const left = [[0, 0], [0, 4], [5, 4], [5, 0]],
+  right = [[5, 1], [5, 6], [9, 6], [9, 1]];
+overlapsOf([left[2], left[3]], right); // [{ from: 0, to: 3, side: 0 }]: metres along the edge
+outlineRound([left, right]); // the one or more lines round both
+```
+
+**Gives back:** Metres along the edge, in order, and which of the outline's sides it is.
+
+## The walls round a house or a yard from its corners, with a gap for its door
+
+`outlineWalls` of `math/plane/outline-walls.js` ([Matter and motion](matter.md)). The plan of the walls round a house, a yard or a precinct: one stretch from each corner of its outline to the next, and two where a door stands in the middle of a side. What the walls are, courses of stone, planks or thorn, is for whoever builds them.
+
+```js
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { outlineWalls } from 'roamwright/math/plane/outline-walls.js';
+
+const shed = outlineWalls(rectangleCorners(0, 0, 6, 4, 0.2), { door: 1, gap: 1.4 }); // [{ from: [x, z], to: [x, z], side: 0 }, ...]
+const jambs = shed.filter(({ jamb }) => jamb !== undefined); // the two pieces beside its door
+```
+
+**Gives back:** Each stretch: the side it stands in and, beside the door, whether it comes before it (0) or after it (1).
+
+## The wings of an outline with many corners, for a roof over each
+
+`wingsOf` of `math/plane/wings.js` ([Matter and motion](matter.md)). The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of them meets the others in valleys. Worker-safe.
+
+```js
+import { wingsOf } from 'roamwright/math/plane/wings.js';
+
+export const wings = wingsOf([[0, 0], [0, 20], [8, 20], [8, 8], [24, 8], [24, 0]]); // two: 8 x 20 and 24 x 8, both over the corner
+```
+
+**Gives back:** An outline of four corners for each, those that cover most first, turned the way `outline` is after `cleanOutline`.
+
+## Things strewn at random that must not lie on each other
+
+`placesApart` of `math/plane/apart.js` ([Parts](part.md)). Places by chance over a rectangle, none nearer another than it is told: wrecks over a battlefield, tents about a well, trees of an orchard gone wild.
+
+```js
+import { mulberry32, placesApart } from 'roamwright';
+
+const places = placesApart({ count: 20, wide: 700, deep: 500, apart: 34, random: mulberry32(7), keeps: (x, z) => Math.hypot(x, z) > 50 });
+console.log(places.length); // 20: fewer where there is no room for so many
+```
+
+**Gives back:** `[x, z]` of each.
+
+## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
+
+`createOutlineField` of `math/plane/outline-field.js` ([Matter and motion](matter.md)). Which of many outlines a place lies in: the houses of a town, the blocks and squares of a map. Asked of each outline in turn, a town of two hundred houses takes a crowd's planning most of a second; here only those near by are asked.
+
+```js
+import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+
+const over = createOutlineField([[[0, 0], [10, 0], [10, 10], [0, 10]]]);
+over(5, 5); // 0: the first of them
+over(20, 5); // -1: none
+```
+
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+
+## Public, without an example yet
+
+- `math/plane/cell-key.js`: One key for a cell of a grid, for a Map of what stands in each cell (colliders, buckets of points).
+- `math/plane/circle-clearances.js`: How large the circles round a group of points may be before they meet, for spacing people, trees or tents once as they are laid out.
+- `math/plane/curve.js`: A smooth curve through a line of [x, z] points: a centripetal Catmull-Rom spline, walked at even steps of its length.
+- `math/plane/delaunay.js`: A Delaunay triangulation of points in the plane: the triangles whose circumscribed circles hold no other point, which are the best shaped the points allow.
+- `math/plane/polygon.js`: Outlines on the ground plan: how large one is, whether a point lies in it, where two lines cross, and the same outline drawn in or out by a distance to each side.
+- `math/plane/rectangles.js`: Turned rectangles on the ground plan: how far a point is from one, where its corners are, and whether two overlap.
+- `math/plane/slopes.js`: Slopes over a ground plan, as roofs have them: the plane through three points, and the long thin block that rides a ridge, each in the form that `solidUnder` (motion/solids/sloped-solid.js) takes.
+- `math/plane/taut-line.js`: A line drawn taut round points in a plane: what a belt, or cloth thrown over someone, first touches.
+- `math/plane/turned.js`: Places told from another place: a point of a frame turned about a spot of the ground, and the ground read from a spot of its own.
+- `math/plane/wandering-path.js`: Paths that wander: a winding line from a start and a heading, for cracks, roots, rivulets and trails.
+- `math/plane/ways.js`: Ways something moves along, sampled by distance (roads through their points, smooth closed courses, passages between two places), the point and heading at so many metres along one, places by turns on either side of a line, and a line read as a graph.
+
+## Inner parts that several share
+
+- `math/plane/map-projection.js`: Places on the globe to metres of a world and back.

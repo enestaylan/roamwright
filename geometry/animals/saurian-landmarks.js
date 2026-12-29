@@ -3,7 +3,13 @@
  * does. A build is a row of plain numbers (saurian-builds.js has one of each stance); its lengths are in hip heights, so that a beast one long to the hip
  * is sculpted, shaded and weighted as every other creature is, feet at y = 0 and nose to +z.
  *
+ * ```js
+ * const bone = SAURIAN.head; // the number that a point's skin index names
+ * const { head } = saurianJoints(THEROPOD); // and where that joint is, at rest
+ * ```
+ *
  * @level part
+ * @need to fasten something of my own to a great reptile's head, tail or foot
  * @module
  */
 import { clamp, lerp } from '../../math/numbers/scalar.js';

@@ -20,7 +20,7 @@ import { createPieceStaging } from './piece-staging.js';
 import { bufferOf, GL_UNSIGNED_INT, INDEX_BYTES, layoutOf } from './piece-batch-pack.js';
 import { boxShows, sphereShowsFor, waterClipY } from '../mirrors/planar-water-fit.js';
 
-// Buffer fit profiles: growth factor, compaction threshold (`use`), and post-pack headroom (`room`).
+/** Buffer fit profiles, loose and tight: growth factor, compaction threshold (`use`), and post-pack headroom (`room`). */
 const LOOSE = { growth: 1.5, use: 2 / 3, room: 1.2 },
   TIGHT = { growth: 1.2, use: 0.8, room: 1.1 };
 /**

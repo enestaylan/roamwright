@@ -1,7 +1,12 @@
 /**
  * Grows a whole tree of a species: its skeleton, wood and leaves, near and far from one form. Worker-safe.
  *
+ * ```js
+ * const { near, far } = growTree({ ...OAK, bole: { ...OAK.bole, height: 3.4 } }, 11);
+ * ```
+ *
  * @level whole
+ * @need a tree of a species of my own, grown from its numbers
  * @module
  */
 

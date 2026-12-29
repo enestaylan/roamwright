@@ -25,7 +25,10 @@ const roomOfLine = (line, high) => {
 // What one does before the shelves of a shop, on whichever side of them there is room to stand.
 const BROWSED = ['front', 'back'].map(side => ({ side, does: { browse: 5, choose: 2, rest: 2 } }));
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a shop's and a café's things, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const SHOP = {
   displayShelves: {
     takesRoom: ({ wide = 1.8, deep = 0.36, high = 1.5, sides = 1 }) => ({
@@ -118,7 +121,10 @@ export const SHOP = {
   },
 };
 
-/** @type {Object<string, { title: string, usual?: object, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of a hall of prayer, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ */
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {

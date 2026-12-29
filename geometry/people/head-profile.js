@@ -68,8 +68,10 @@ function sampled(fn, from, to) {
   };
 }
 
-// The slices, by height: half the width, how far the front and the back reach from the middle, where the middle is, and how
-// square the outline is (2 is an ellipse).
+/**
+ * The slices, by height: half the width, how far the front and the back reach from the middle, where the middle is, and how
+ * square the outline is (2 is an ellipse).
+ */
 const WIDTH = curve([
     // the jaw's angles stand 108 mm apart, the arches of the cheeks 140, and the skull is widest above the ears
     [-118, 44],
@@ -128,7 +130,7 @@ const WIDTH = curve([
     [22, 2.2],
     [45, 2.15],
   ]);
-// The nose along the middle of the face: how far its ridge stands out of the face at each height, and half its width there.
+/** The nose along the middle of the face: how far its ridge stands out of the face at each height, and half its width there. */
 const NOSE_OUT = curve([
     [-52, 0],
     [-50, 1.5],

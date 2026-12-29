@@ -1,12 +1,24 @@
 /**
  * The bones every person's figure is skinned to, numbered, and the lengths and heights its builders and poses share.
  *
+ * ```js
+ * const size = 0.96; // of this person, against one of full size
+ * const shoulder = SHOULDERS * size, // metres from the soles up
+ *   lintel = FIGURE_HEIGHT * size + 0.25; // a door to walk through upright
+ * ```
+ *
  * @level part
+ * @need how tall a grown person stands, and at what height the shoulders and hips are
  * @module
  */
-// The bones every person's figure is skinned to, numbered, and the heights of the shoulders and hips the limbs hang from: all a
-// body's builders need of the skeleton (geometry/people/figure-body.js), apart from the bones themselves (rendering/people/figure-skeleton.js), so that
-// the pool's workers can build a body without Three.js's scene objects or the page's materials.
+/**
+ * The bones every person's figure is skinned to, numbered, and the heights of the shoulders and hips the limbs hang from: all a
+ * body's builders need of the skeleton (geometry/people/figure-body.js), apart from the bones themselves (rendering/people/figure-skeleton.js), so that
+ * the pool's workers can build a body without Three.js's scene objects or the page's materials. `ARM` is the upper arm and `FORE` the forearm, `LEG` the
+ * thigh and `SHIN` the lower leg, `HAND` the hand from the wrist, `FOOT` turns at the ankle and `TOE` bends; `HEAD`, `JAW`, `BROW`, `MOUTH` and
+ * `EYE` move the face; `CLOAK` and `CAPE` hang from the shoulders; `ITEM` is what a hand holds, `OPEN` its fingers when it holds nothing, `STRING` half a bowstring. A
+ * name that ends in L or R is the left or the right one's.
+ */
 const ROOT = 0, // the hips, which shift and turn over the legs
   HEAD = 1,
   ARM_L = 2,
@@ -48,7 +60,9 @@ const ROOT = 0, // the hips, which shift and turn over the legs
   STRING_DOWN = 38,
   NECK = 39, // the middle of the neck, which goes half as far as the head does (neck-turn.js)
   BONES = 40;
-// The bones a head's builders weight to (figure-head.js, figure-head-features.js): of the brows, the mouth's corners and the eyes, left then right.
+/**
+ * The bones a head's builders weight to (figure-head.js, figure-head-features.js): of the brows, the mouth's corners and the eyes, left then right.
+ */
 const HEAD_BONES = { head: HEAD, lid: LIDS, jaw: JAW, brow: [BROW_L, BROW_R], corner: [MOUTH_L, MOUTH_R], eye: [EYE_L, EYE_R] };
 // In figure units (a figure of full size stands 1.8 m).
 /** Where hanging hair swings from, height and depth in metres. */

@@ -1,7 +1,12 @@
 /**
  * The shapes of the ears of dogs, wolves, foxes and their kin, breed by breed.
  *
+ * ```js
+ * const breed = { like: 'hound', ear: { ...CANINE_EARS.jackal } }; // a hound that hears like a jackal
+ * ```
+ *
  * @level part
+ * @need pricked, hanging or folded ears for a breed of dog of my own
  * @module
  */
 

@@ -77,10 +77,12 @@ export function mapSvg({ houses = [], roads = [], greens = [], waters = {} }, [w
  * @param {string} options.pictures The folder of its pictures: `<slug>.webp`, and `index.webp`.
  * @param {string} options.folder The published folder of the world.
  * @param {string} options.address Its address, with a slash at its end.
+ * @param {string} [options.visits] The script that counts who comes (`countVisits`), for the head of each page.
  * @returns {Array<{ path: string, words: unknown[] }>} The pages by their paths under the address, and what each tells, for `pageMark`.
  */
-export function writePlacePages({ world, pictures, folder, address }) {
-  const { places, index } = world;
+export function writePlacePages({ world, pictures, folder, address, visits = '' }) {
+  const { places, index } = world,
+    counted = html => html.replace('</head>', () => `${visits}</head>`);
   checkRows('writePlacePages', 'places', places, FIELDS);
   for (const { title, description } of [index, ...places]) {
     if (title.length > TITLE_LETTERS) throw new RangeError(`writePlacePages: a title of ${title.length} letters: "${title}"`);
@@ -96,10 +98,10 @@ export function writePlacePages({ world, pictures, folder, address }) {
     if (!existsSync(picture)) throw new Error(`${picture} is not there: node scripts/world-pictures.mjs <world> takes it`);
     copyFileSync(picture, path.join(into, `${name}.webp`));
   }
-  writeFileSync(path.join(into, 'index.html'), placesPageHtml(world, { address, box }));
+  writeFileSync(path.join(into, 'index.html'), counted(placesPageHtml(world, { address, box })));
   for (const place of places) {
     mkdirSync(path.join(into, place.slug), { recursive: true });
-    writeFileSync(path.join(into, place.slug, 'index.html'), placePageHtml(world, place, { address, box }));
+    writeFileSync(path.join(into, place.slug, 'index.html'), counted(placePageHtml(world, place, { address, box })));
   }
   return [
     { path: 'places/', words: [index, places.map(({ name }) => name)] },

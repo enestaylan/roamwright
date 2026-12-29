@@ -2,7 +2,13 @@
  * Where things stand along a harbour's front, as numbers alone: the edge of its quay, its cranes, its bollards, the rings in its wall and
  * the deck one walks on. Worker-safe.
  *
+ * ```js
+ * const bollards = bollardsAlong(90), // along a quay of 180 m
+ *   crane = craneX(22, 90); // the nearest place to 22 that no bollard is in the way of
+ * ```
+ *
  * @level part
+ * @need where cranes, bollards and moored boats go along a quay
  * @module
  */
 import * as THREE from 'three';
