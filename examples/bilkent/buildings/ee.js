@@ -4,7 +4,7 @@
  *
  * @module
  */
-const TRAVERTINE = 0xd2c2a0,
+const TRAVERTINE = 0xe6dbc2,
   FRAME = 0x6d8494,
   WHITE = { surface: 'paint', colour: 0xe8e7e3 };
 
@@ -206,7 +206,7 @@ export default {
               doors: [
                 {
                   at: [0, 0],
-                  glazed: { wide: 12, high: 11.6, across: [1, 1, 1, 1.35, 1, 1, 1], up: [2.4, 3, 3.2, 3], frame: FRAME },
+                  glazed: { wide: 12, high: 11.6, across: [1, 1, 1, 1.35, 1, 1, 1], up: [2.4, 3, 3.2, 3], frame: FRAME, coat: 0x3d5b70 },
                   wide: 1.8,
                   leaves: 2,
                   look: { color: 0xe8e8e6, panes: true },
@@ -240,7 +240,7 @@ export default {
     upperStorey(5),
   ],
   front: {
-    wall: { surface: 'stone', colour: TRAVERTINE },
+    wall: { surface: 'stone', colour: TRAVERTINE, wear: 0.14 },
     thick: 0.45,
     windows: { every: 3.2, width: 0.7, group: 2, gap: 0.35, sill: 0.6, head: 3.2, sunk: 0.3, frame: 0x3e4a52 },
     crown: { kind: 'parapet', high: 1, surface: 'stone', colour: TRAVERTINE },
@@ -273,6 +273,37 @@ export const around = {
         [-8.8, 0],
       ], // to the door, and to the land
     },
+  ],
+  aprons: [
+    // the land kept under the bridge, and the paved landing where one steps on to it from the road
+    {
+      outline: [
+        [-8.4, -6.2],
+        [0, -6.2],
+        [0, 6.4],
+        [-8.4, 6.4],
+      ],
+      y: -0.8,
+      surface: 'gravel',
+    },
+    {
+      outline: [
+        [-9.9, -6.4],
+        [-8.6, -6.4],
+        [-8.6, 6.6],
+        [-9.9, 6.6],
+      ],
+      y: -0.02,
+      surface: 'granite',
+      colour: 0x9a958c,
+    },
+  ],
+  services: { pipes: 20, boxes: 0.1, units: 4, hoods: 6, bare: [[0, 0]], seed: 9 },
+  things: [
+    ...[[-1.3, -5.5], [-1.3, 5.7], [-7.8, -5.6], [-7.8, 5.8]].map(([x, z]) => ({ thing: 'plantTub', box: { wide: 0.75, high: 0.55 }, plant: { high: 1.7, wide: 0.8 }, places: [[x, z, 0]] })), // prettier-ignore
+    { thing: 'wallName', text: 'EE', high: 0.8, color: FRAME, y: 2.4, places: [[-0.04, 7.2, -Math.PI / 2]] },
+    { thing: 'wallGlobe', y: 2.3, places: [[-0.04, -6.7, -Math.PI / 2], [48.04, -7.9, Math.PI / 2]] }, // prettier-ignore
+    { thing: 'doorCanopy', wide: 3, deep: 1.6, high: 2.7, y: -8.4, places: [[48.02, -9.4, Math.PI / 2]] },
   ],
   flights: [{ from: [51.6, -9.4], to: [48.6, -9.4], y0: -9.3, y1: -8.4, width: 3, steps: 6 }],
 };

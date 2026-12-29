@@ -4,8 +4,9 @@
  *
  * @module
  */
-const TRAVERTINE = 0xcabd9f,
-  BROWN = 0x3d2a20;
+const TRAVERTINE = 0xe0d6be,
+  BROWN = 0x3d2a20,
+  CREEPER = [0x46642f, 0x54753a, 0x3a5529, 0x4b6d33, 0x5f7f3c, 0x3f5c2b, 0x4f6f36, 0x66763a]; // of May
 
 // Six rooms on both sides of an aisle: 01 to 04 of 110 square metres for 75, as the university's lecture halls are, and two small ones at the end.
 const side = (floor, [first, second, third], more) => ({
@@ -124,7 +125,11 @@ export default {
             name: 'entrance',
             floor: { surface: 'granite', colour: 0x77706a },
             doors: [
-              { at: [-72.8, -20.3], wide: 2.6, high: 2.6, leaves: 2, look: { color: BROWN, panes: true }, name: 'main' },
+              {
+                at: [-72.8, -20.3],
+                glazed: { wide: 4.6, high: 3.1, across: [0.95, 2.7, 0.95], up: [2.6, 0.5], frame: BROWN },
+                ...{ wide: 2.6, high: 2.55, leaves: 2, look: { color: BROWN, panes: true }, name: 'main' },
+              },
               { to: 'foyer', wide: 3.6, high: 3, kind: 'open' },
               { to: 'corridor', at: [-46, -10.3], wide: 2.4, high: 2.6, kind: 'open' },
             ],
@@ -136,7 +141,7 @@ export default {
       stairs: [{ area: [-41, -28.4, -34, -24.8], up: '+x', turns: 1, wide: 1.6 }],
     },
     {
-      height: 3.5,
+      height: 4.4,
       rooms: {
         cut: 'z',
         at: [-29, -10.3],
@@ -170,7 +175,8 @@ export default {
     },
   ],
   front: {
-    wall: { surface: 'stone', colour: TRAVERTINE },
+    wall: { surface: 'stone', colour: TRAVERTINE, wear: 0.16 },
+    base: { high: 0.55, out: 0.04, surface: 'stone', colour: 0xb9ae96 },
     thick: 0.45,
     windows: { every: 3.4, width: 0.9, sill: 1, head: 2.6, sunk: 0.25, frame: BROWN },
     crown: { kind: 'parapet', high: 0.9, surface: 'stone', colour: TRAVERTINE },
@@ -212,7 +218,19 @@ export const around = {
     },
   ],
   flights: [{ from: [-76, -20.3], to: [-74.8, -20.3], y0: -0.6, y1: 0, width: 5, steps: 4, surface: 'stone', colour: 0xd5c6a8 }],
+  services: { pipes: 26, boxes: 0.12, units: 3, hoods: 5, bare: [[-33, -6], [-72.8, -20], [-65.3, -38], [-70.6, -56]], seed: 4 }, // prettier-ignore
   things: [
+    // Virginia creeper over the blind west side of the hall, thickest by the lawn
+    ...[
+      { wide: 17.6, high: 8.8, top: 0.92, y: -0.3, places: [[-65.28, -38.2, -1.544]] },
+      { wide: 9.6, high: 10.2, top: 0.8, y: -1.7, places: [[-70.63, -56.4, -Math.PI / 2]] },
+      { wide: 6, high: 8.6, top: 0.7, y: -1, places: [[-68.07, -49.38, -0.665]] },
+      { wide: 4.6, high: 5.4, top: 0.2, y: -1.4, places: [[-68.47, -63.77, -2.31]] },
+    ].map((row, seed) => ({ thing: 'climber', leaf: CREEPER, leafLong: 0.18, thick: 3, out: 0.2, seed, ...row })),
+    { thing: 'wallName', text: 'EB', high: 0.46, color: 0xe8dfca, y: 3.52, places: [[-77.4, -24.45, Math.PI]] },
+    { thing: 'plantBowl', y: -0.84, places: [[-75.5, -23.9, 0.4]] },
+    { thing: 'sortingBins', y: -0.44, places: [[-73.3, -17, -Math.PI / 2]] },
+    { thing: 'noticeBoard', y: 1, wide: 1.1, places: [[-72.84, -23.7, -Math.PI / 2]] },
     {
       thing: 'wallGlobe',
       y: 2.3,

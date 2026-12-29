@@ -27,7 +27,8 @@ export const FURNITURE_STUFFS = Object.freeze({
   polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),
 });
 
-const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+const TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.8, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
+  CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
 /**
@@ -69,6 +70,7 @@ export function createWalkInKit({
       { unlit: [], outdoors: share, through: { value: through } },
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
+    tinted = new THREE.MeshStandardMaterial(TINTED),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
@@ -79,10 +81,10 @@ export function createWalkInKit({
     });
   return {
     ...{ outside, painted, clear, glass, uniforms },
-    inside: { ...indoors.materials, clear, flame },
+    inside: { ...indoors.materials, clear, tinted, flame },
     update: (dt, sky) => updateRoomLight(light, dt, sky),
     dispose() {
-      for (const material of [outside, painted, clear, flame, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, tinted, flame, ...Object.values(indoors.materials)]) material.dispose();
     },
   };
 }
