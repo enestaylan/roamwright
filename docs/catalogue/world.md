@@ -1196,7 +1196,7 @@ addEventListener('keydown', keys.press);
 
 ## Views of a world by address and number key, with a camera that drifts until somebody takes it
 
-`createNamedViews` of `runtime/visitor/named-views.js`. The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where the world opens. The camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
+`createNamedViews` of `runtime/visitor/named-views.js`. The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. At any other the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
 
 ```js
 import * as THREE from 'three';
@@ -1212,7 +1212,7 @@ views.open(); // the one the address names, else the first
 views.update(1 / 60); // each frame, before the picture
 ```
 
-**Gives back:** `open` goes to the view that the address names, or the first; `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
+**Gives back:** `open` goes to the view that the address names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
 
 ## Walking and looking by keys, mouse or thumb
 

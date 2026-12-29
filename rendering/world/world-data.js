@@ -33,10 +33,10 @@ function startOf(given, roads) {
       [0, 0],
       [0, -20],
     ],
-    start = { x: from[0], z: from[1], look: to, ...(given && checkOptions('createWorld: start', given, START_FIELDS)) };
+    start = { x: from[0], z: from[1], look: to, fly: true, ...(given && checkOptions('createWorld: start', given, START_FIELDS)) };
   checkRows('createWorld', 'start', [start], { x: 'number', z: 'number', 'up?': 'number' });
   if (start.up !== undefined && !start.fly)
-    throw new TypeError('createWorld: start.up is how high one begins who flies: fly: true goes with it');
+    throw new TypeError('createWorld: start.up is how high one begins who flies, and fly: false begins on foot');
   if (!start.look.slice(0, 2).every(Number.isFinite) || start.look.length !== 2)
     throw new TypeError(`createWorld: start looks at a point of the ground, look: [x, z] (it is ${JSON.stringify(start.look)})`);
   return start;
