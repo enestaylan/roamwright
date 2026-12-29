@@ -754,7 +754,7 @@ personsOf(student, 7, { cuts: null }); // four faces and ages, all with the hair
 wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: under a headscarf no hair is told, only four faces and ages
 ```
 
-**Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it.
+**Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 **In `TODAY_CUTS`:** `man`, `woman`, `boy`, `girl`.
 
@@ -889,7 +889,7 @@ const place = dress({ kind: 'pilots' }).lookOf({}, 0, (index, salt, list) => lis
 looks[place][1].gear; // ['torch']
 ```
 
-**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`.
+**Gives back:** `looks` is the table, a seed after the look of each that joined it; `dress` gives what a crowd is dressed by, and is asked before a crowd's rows are planned. A crowd with a `uniform` wears the looks of the people so named, and stays its own people in the words of its row's `look`. Of the looks named in `without` nobody in it is given one by chance; whose row names one has it still.
 
 ## The net a face is sculpted on, near or far
 
@@ -996,7 +996,7 @@ const herald = buildBody({ garb: 'armor', helm: 1 }, 4, 0);
 - `geometry/people/head-presets.js`: The kinds of human head a figure's face is varied from (`HEAD_PRESETS`: man, woman, child, heavy, skull), and the skull that caps, helmets, hoods and hair lie over (`SKULL`).
 - `geometry/people/head-traits.js`: One person's own head: the sculpted one (head-form.js) moved by what sets that person apart.
 - `geometry/people/hull-collar.js`: The water about a hull: the line her side cuts through the surface, and a collar of water laid along it, fine at her planking and coarser outward, for the waves to be raised in where they meet her.
-- `geometry/people/looks-staff.js`: Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a café.
+- `geometry/people/looks-staff.js`: Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a café, one at the till of a shop, and four who teach.
 - `geometry/people/looks-students.js`: How the people of a university of today are dressed: students in jeans and jerseys, some with a backpack on who are on their way, some who have put theirs down and sit, a few who teach or work there, and those in shorts and tights, worn only by a figure `dressedFor` sport.
 - `geometry/people/peoples-today.js`: Who lives in a big city of today: the peoples of it, the colours of their skin and hair, and what somebody of an age wears (looks-today.js).
 - `geometry/people/person-eyes.js`: The eyes of a person's near head (person-head.js): the ball with its clear dome, the lids' edges and the wet line along them, the red flesh at the inner corner, and how the upper lid turns to shut.

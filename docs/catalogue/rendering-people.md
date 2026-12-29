@@ -50,7 +50,7 @@ crowds.build();
 crowds.updateCrowds(); // once a frame
 ```
 
-**Gives back:** Crowd system handle with `crowds`, `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** Crowd system handle with `crowds`, `near` (who walks near the lens, `createNearWalkers`), `addCrowd`, `batches`, `poseTexture`, `herdSkins`, `herdRenderer`, `streetBeasts`, `beastsAbout`, `beastsLed`, `beastsAtRest`, `alarms`, `visibility`, `crowdPose`, `build`, `heads`, `createUpdater`, `updater`, `updateCrowds`, `inSight` (the share of those near before the camera in the last frame who stood there as themselves, 0 to 1), `orderLooksAround`, and `dispose`. **Ends:** `dispose()`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [small-world-life.js](../../examples/small-world-life.js).
 
 **Made of:**
 
@@ -148,6 +148,21 @@ const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base
 ```
 
 **Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
+## Edges without stairs on whoever walks close by
+
+`createNearWalkers` of `rendering/people/near-walkers.js` ([Parts](part.md)). Who walks near the lens in a frame, and where they were drawn: temporal anti-aliasing carries their points back by their own steps (`carryWalkers`, rendering/picture/taa.js), or what is a dozen pixels further on in each frame would show the hard stairs of one frame alone at its hems and arms.
+
+```js
+import { createNearWalkers } from 'roamwright/rendering/people/near-walkers.js';
+
+const near = createNearWalkers();
+near.begin(); // each frame, before the crowd is laid
+near.note({ name: 'whoever comes by' }, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
+console.log(near.list.length); // 1
+```
+
+**Gives back:** `list`, `begin`, `note`.
 
 ## Figures of my world's people for a cast or a crowd, from my own builder of bodies
 

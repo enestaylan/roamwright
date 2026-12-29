@@ -178,6 +178,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `shoreLine` of `geometry/ground/shore-line.js`: [its smallest example](geometry-ground.md#a-wall-a-road-or-a-row-of-boats-that-follows-a-shore).
 
+## A way round what lies between two places
+
+`openWay` of `math/plane/open-way.js`: [its smallest example](math-plane.md#a-way-round-what-lies-between-two-places).
+
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js`: [its smallest example](geometry-builder.md#a-wheel-a-pipe-a-can-a-hoop-or-a-loaf-among-the-faces-of-a-town).
@@ -529,6 +533,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Whether a place lies in any of a town's houses, blocks or squares, asked thousands of times
 
 `createOutlineField` of `math/plane/outline-field.js`: [its smallest example](math-plane.md#whether-a-place-lies-in-any-of-a-towns-houses-blocks-or-squares-asked-thousands-of-times).
+
+## Whether anything built flickers because two faces lie in one plane
+
+`createPlaneFinder` of `geometry/meshes/one-plane.js`: [its smallest example](geometry-meshes.md#whether-anything-built-flickers-because-two-faces-lie-in-one-plane).
 
 ## Whether the page is on a phone, asked once
 

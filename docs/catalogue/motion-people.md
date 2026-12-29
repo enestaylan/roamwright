@@ -69,6 +69,16 @@ playing.set(seconds, { left: 1, high: 1.43 }); // his left is +x here, and his s
 
 **Gives back:** Where both are and where the palms go, all kept and filled anew by `set`, which is told the moment, on which side the left is (1 for +x, -1 for -x) and how high the shoulders are.
 
+## A page that turns, a cup that goes to the mouth, a book looked for on its shelf
+
+`setArm` of `motion/people/pastime-moves.js` ([Parts](part.md)). What goes on while people pass the time: a page turns, a hand goes to the mouth, to the back of a book on its shelf or along a broom, a head nods. Each by the figure's own clock, over the arms and the head as `poseHands` (pastimes.js) has set them. A world adds a row for what it adds to `HANDS` (pastime-places.js).
+
+```js
+import { DOING, setArm } from 'roamwright/motion/people/pastime-moves.js';
+
+DOING.wave = ({ right }, { turns }, { t }) => setArm(right, turns, 0.5 + 0.5 * Math.sin(t * 6));
+```
+
 ## A person does one of the known acts by its name
 
 `actOf` of `motion/people/figure-acts.js` ([Parts](part.md)). The acts any person can do, by name, and how one is begun and followed as it goes: what is under way passes into what comes after it. How an act is made is define-act.js.
@@ -89,7 +99,7 @@ const parts = actOf(actor, 1 / 60); // each frame, by the seconds gone: the part
 
 ## A skirt or a dress on somebody who sits
 
-`foldSkirt` of `motion/people/seated-skirt.js` ([Parts](part.md)). How the back of a skirt goes with whoever sits down. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind.
+`foldSkirt` of `motion/people/seated-skirt.js` ([Parts](part.md)). How the back of a skirt goes with whoever sits down or walks. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind. Of one who walks the leg that is behind pushes it back.
 
 ```js
 import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';

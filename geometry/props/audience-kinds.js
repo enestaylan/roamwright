@@ -44,7 +44,7 @@ export const AUDIENCE = {
     },
     recipe: {
       floor: { part: raisedRows },
-      desks: { part: rowDesk, on: 'floor.rows', deep: 0.34, high: 0.75, ...OF_ITS_ROW },
+      desks: { part: rowDesk, on: 'floor.rows', deep: 0.34, high: 0.75, out: 0.31, ...OF_ITS_ROW }, // its feet within the edge of a row
       seats: { part: tipSeats, on: 'floor.rows', deep: 0.4, high: 0.44, ...OF_ITS_ROW },
     },
   },

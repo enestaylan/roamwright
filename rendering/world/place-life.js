@@ -35,12 +35,13 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {import('../../motion/towns/house-people.js').HouseWithPeople[]} [o.houses=[]] The houses with people in them and behind their counters; the world's worker does `houseJobs` of them.
  * @param {{ posts: object[], seed?: number, seen?: number }[]} [o.posts=[]] Who works out of doors (`createPosts`), and metres past them to which they are drawn: 160, unless given.
  * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
- * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets the buses of a line going (`createBusLine`); `onFoot` is whoever is out of doors, for whom they brake.
+ * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets what drives there going: the buses of a line (`createBusLine`), or cars with them (`createRoadLife`), for which people wait at the kerb; `onFoot` is whoever is out of doors, for whom they brake.
  * @param {(world: object, uniforms: object, line: object) => object} [o.showLine] Draws them (`createLineBuses`).
- * @returns {{ people: object, show: (world: object, uniforms: object) => { ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
- *   `createWorld`; `show` once its world is there, with what its windows share; `update` once a frame, with whether lamps are lit.
+ * @param {string[]} [o.without=[]] Looks, by name, that nobody has by chance; who `wears` one (`createPlacePeople`) has it.
+ * @returns {{ people: object, show: (world: object, uniforms: object) => { line: object | null, ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
+ *   `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit.
  */
-export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], posts = [], beasts = [], startLine, showLine }) {
+export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], posts = [], beasts = [], without = [], startLine, showLine }) {
   const { clothes, ...dressed } = crowds;
   let [line, buses, everybody] = [null, null, []],
     giveWorkers;
@@ -48,26 +49,26 @@ export function createPlaceLife({ hour = 12, crowds, outdoors, houses = [], post
   function* onFoot() {
     for (const { figures } of everybody) yield* figures;
   }
-  function movers({ groundAt }) {
+  function movers({ groundAt, free = null }) {
     line = startLine?.(groundAt, onFoot) ?? null;
-    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ ...options, hour }));
+    everybody = (outdoors?.(groundAt, line) ?? []).map(options => createPlacePeople({ free, waitsFor: line?.isDriven, ...options, hour }));
     const behind = housePosts(houses),
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN }] : [])].map(
-        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, hour, ...told }), seen }),
+        ({ seen = POSTS_SEEN, ...told }) => ({ ...createPosts({ heightAt: groundAt, free, hour, ...told }), seen }),
       );
     return [
       ...everybody,
       ...createHousePeople(houses, { workers, hour }),
       ...houses.flatMap(({ plan, games = [] }) => houseGames(plan, games, hour)),
       ...working,
-    ];
+    ].map(mover => Object.assign(mover, { without }));
   }
   return {
     people: { ...(clothes && { clothes }), createCrowds: dressedPeople(dressed), movers, beasts: () => beasts },
     show(world, uniforms) {
       giveWorkers(world.workers ?? null);
       buses = line && showLine ? showLine(world, uniforms, line) : null;
-      return { ready: Promise.resolve(buses?.ready).then(() => {}) };
+      return { line, ready: Promise.resolve(buses?.ready).then(() => {}) };
     },
     update(camera, seconds, night = false) {
       line?.update(Math.min(seconds, LONGEST));

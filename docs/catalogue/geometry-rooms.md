@@ -236,7 +236,7 @@ const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board }` (`isStation` where one stands, runs or lies: a running belt, a mat), `y` the height of the seat and `board` that of the arm to write on it has, or 0.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0.
 
 ## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 

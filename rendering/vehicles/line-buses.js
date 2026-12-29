@@ -68,7 +68,7 @@ function leafGeometry() {
  * @param {object | null} [o.workers=null] A pool that does `vehicleJobs`; else the page makes them.
  * @param {number} [o.crew=11] How many sit in one.
  * @param {string | null} [o.says=null] What the sign over the windscreen says, at most ten letters; else a number and a place.
- * @param {string[] | null} [o.plates=null] What their number plates say, one after another, at most nine letters, figures and spaces each; else drawn for each.
+ * @param {string[]} [o.plates] What their number plates say, one after another, as `createVehicleMaterial` has them; else drawn for each.
  * @returns {{ ready: Promise<void>, update: (camera: THREE.Camera, seconds: number, light?: { night?: boolean }) => void, dispose: () => void }}
  */
 export function createLineBuses({
@@ -81,7 +81,7 @@ export function createLineBuses({
   workers = null,
   crew = 11,
   says = null,
-  plates = null,
+  plates,
 }) {
   const { r, g, b } = new THREE.Color(paint),
     looks = buses.map((_, i) => ({

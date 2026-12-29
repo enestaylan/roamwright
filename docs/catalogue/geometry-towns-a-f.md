@@ -782,7 +782,7 @@ const rows = furnishWays({
 const squares = buildInSquares(rows, { heightAt: () => 0 }); // each a `CityFaces`, for `cityMesh`
 ```
 
-**Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Rows for `buildFitting`, without `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## People to walk along the pavements of a real map and to cross where it says so
 

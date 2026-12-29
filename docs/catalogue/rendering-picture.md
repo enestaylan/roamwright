@@ -119,6 +119,7 @@ const taa = createTemporalAA(camera);
 **Made of:**
 
 - `rendering/picture/carried-history.js`: What the lens rides on (a deck, a cart's bed), for temporal anti-aliasing (`taa.js`): the running picture is looked up where a point stood on the screen a frame ago, and that is worked out from the lens's motion alone, as if everything stood still in the world.
+- `rendering/picture/carried-walkers.js`: Whoever walks near the lens, for temporal anti-aliasing (`taa.js`): each of their points is looked up in the last frame's picture where they were a step before, so that a hem, an arm or a shoulder is as smooth on somebody who walks past as on somebody who stands.
 
 ## One level of quality put to use over a whole picture, and a close view that asks for less
 

@@ -8,6 +8,19 @@ title: geometry/ground
 
 Every module of `geometry/ground/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bench at the edge of a terrace, with its feet and yours on the ground
+
+`offBrink` of `geometry/ground/off-brink.js` ([Parts](part.md)). A bench, a stall or a pair of binoculars at the edge of a terrace, moved back until it stands on it whole, with room for the feet of whoever uses it.
+
+```js
+import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
+
+const terrace = [[0, 0], [10, 0], [10, 6], [0, 6]];
+console.log(offBrink(terrace, { x: 5, z: 5.5, yaw: 0 }, { before: 1.1, half: 0.9 })); // { x: 5, z: 4.7 }: it looks out over the edge at z 6
+```
+
+**Gives back:** `x`, `z`. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js` ([Parts](part.md)). A car park as its outline has it: rows of bays at right angles to the aisles one drives in by, painted as lines on the ground, and where in them a car stands. The aisles are the map's where it has them; a lot without any gets its own, along its longer side, as many as it holds. Worker-safe.
@@ -112,6 +125,8 @@ import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 const faces = new CityFaces();
 layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { at: [1] } }).build(faces);
 ```
+
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## A square or a court paved in fields with bands between them
 
@@ -456,7 +471,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Steps, paths and trees' beds that end at the kerb of a road and never lie on it
 

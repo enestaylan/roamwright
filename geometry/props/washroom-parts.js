@@ -328,13 +328,13 @@ export const shoeRack = definePart(
         const outer = i === 0 || i === across;
         board(
           [-wide / 2 + i * each, outer ? 0 : foot, deep / 2],
-          [-wide / 2 + i * each, high, deep / 2],
+          [-wide / 2 + i * each, high - 0.002, deep / 2],
           outer ? thick * 1.4 : thick,
-          deep,
+          deep - 0.004, // a little behind the edges of the shelves
         );
       }
       for (let i = 0; i <= down; i++) board([-wide / 2, foot + i * tall, deep / 2], [wide / 2, foot + i * tall, deep / 2], deep, thick);
-      board([-wide / 2, foot + (down * tall) / 2, 0.005], [wide / 2, foot + (down * tall) / 2, 0.005], down * tall, 0.01, {
+      board([-wide / 2, foot + (down * tall) / 2, 0.008], [wide / 2, foot + (down * tall) / 2, 0.008], down * tall, 0.01, {
         across: [0, 1, 0],
         tone: 0.7,
       });

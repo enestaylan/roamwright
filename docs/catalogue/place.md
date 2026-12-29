@@ -382,6 +382,14 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `lightReaching` of `geometry/rooms/room-flames.js`: [its smallest example](geometry-rooms.md#candles-lamps-and-torches-in-a-room-and-light-from-nowhere-to-be-seen).
 
+## Cars and buses that drive about a real place among its people
+
+`createRoadLife` of `motion/towns/road-life.js`: [its smallest example](motion-towns.md#cars-and-buses-that-drive-about-a-real-place-among-its-people).
+
+## Cars on the roads of a real map, one-way carriageways and scraps of road among them
+
+`planRoads` of `geometry/maps/road-plan.js`: [its smallest example](geometry-maps.md#cars-on-the-roads-of-a-real-map-one-way-carriageways-and-scraps-of-road-among-them).
+
 ## Cars that drive about a town, keep their distance and stop at the lights
 
 `createStreetTraffic` of `motion/towns/street-traffic.js`: [its smallest example](motion-towns.md#cars-that-drive-about-a-town-keep-their-distance-and-stop-at-the-lights).
@@ -554,6 +562,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `restOfHouse` of `motion/towns/rest-of-house.js`: [its smallest example](motion-towns.md#people-in-every-room-of-a-house-without-a-row-for-each).
 
+## People meeting outside the doors of a school, theatre or office
+
+`doorGroups` of `motion/towns/door-groups.js`: [its smallest example](motion-towns.md#people-meeting-outside-the-doors-of-a-school-theatre-or-office).
+
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
 `createPlacePeople` of `motion/towns/place-people.js`: [its smallest example](motion-towns.md#people-of-a-campus-a-station-or-a-market-who-come-stay-a-while-and-go-by-the-hour).
@@ -669,6 +681,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The deep of the sea, a void or a dream with nothing in it to stand on
 
 `createEmptyDark` of `rendering/effects/empty-dark.js`: [its smallest example](rendering-effects.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on).
+
+## The doors, seats and queues reachable on a network of footpaths
+
+`layPlaces` of `motion/towns/place-layout.js`: [its smallest example](motion-towns.md#the-doors-seats-and-queues-reachable-on-a-network-of-footpaths).
 
 ## The edge of a river or a harbour of today: its wall, its railing or its bollards and tyres
 

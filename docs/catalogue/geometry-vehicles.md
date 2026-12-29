@@ -355,7 +355,7 @@ const saloon = vehicleKind('saloon');
 defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
 ```
 
-**Gives back:** Its row. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** Its row. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js), [times-square/streets.js](../../examples/times-square/streets.js).
 
 **Made of:**
 

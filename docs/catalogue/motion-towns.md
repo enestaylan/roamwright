@@ -21,7 +21,7 @@ shuttle.update(1 / 60);
 const [{ x, z, yaw, open }] = shuttle.buses; // for `createLineBuses` (rendering/vehicles/line-buses.js)
 ```
 
-**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it. **Shown by:** [bilkent/life/shuttle.js](../../examples/bilkent/life/shuttle.js).
+**Gives back:** `doors` for the `doors` of `createPlacePeople`, for each stop the front one, by which people get on, and the one they get off by; `doorAt` is which of these a stay at a stop is for (`door`); `floorAt` is the height of the floor of a bus that stands there, for `heightAt`; null beside it.
 
 ## A crowd that stands before a sight in small parties, not in rows that all face it
 
@@ -85,7 +85,54 @@ const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during:
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
 
-**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
+## A teacher before a class
+
+`beforeClass` of `motion/towns/before-class.js` ([Parts](part.md)). Where one stands who teaches: before the first row of a room's seats with the face to them, and up at the board on the wall they look at. Found from the seats themselves, whatever the room.
+
+```js
+import { beforeClass } from 'roamwright/motion/towns/before-class.js';
+
+const seats = [-1, 0, 1].flatMap(x => [3, 4, 5].map(z => ({ x, z, yaw: Math.PI }))), // three rows that look to -z
+  floor = [[[-3, 0], [3, 0], [3, 6], [-3, 6]]];
+beforeClass({ seats, solids: [], floor }); // [[0, 1.4, 0], [-0.4, 0.55, Math.PI, 'board'], ...]: `spots` for `createPosts`
+```
+
+**Gives back:** `[x, z, yaw]` where one speaks to the class, and where one writes, `[x, z, yaw, 'board']`; none where the seats look every way or there is no room before them.
+
+## Cars and buses that drive about a real place among its people
+
+`createRoadLife` of `motion/towns/road-life.js` ([Groups and places](place.md)). All that drives on the roads of a place, minding each other and whoever is on foot: cars at will on its planned roads and the buses of a line on their round. A car stops behind a bus at its stop or goes by in the other lane, both stop for whoever is on the road, and people wait at the kerb while something comes.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { createRoadLife } from 'roamwright/motion/towns/road-life.js';
+
+const roads = planRoads({ roads: [{ line: [[-200, 0], [200, 0]], width: 7 }], leadsOn: () => true }), // geometry/maps/road-plan.js
+  people = [],
+  life = createRoadLife({ roads, count: 6, heightAt: () => 0, onFoot: () => people, seed: 3 });
+life.update(1 / 60, 12.5); // each frame, the seconds that have passed
+life.traffic; // for `createLineRoad({ traffic, ... })`, which draws it
+life.isDriven(4, 1.7); // for `waitsFor` of `createPlacePeople`
+```
+
+**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
+## Cars and buses that stop for whoever is on the road, and people who wait until a car has gone
+
+`createRoadWatch` of `motion/towns/road-watch.js` ([Parts](part.md)). What is on the road before whoever drives there: people on foot, wherever they go over it, and vehicles that something else drives, a bus on its own round among cars. And for people on foot, whether a vehicle is where they are about to step.
+
+```js
+import { createRoadWatch } from 'roamwright/motion/towns/road-watch.js';
+
+const people = [{ ax: 9.4, ground: 0, az: 0.3, out: 1 }], // as `figures` of `createPlacePeople`
+  watch = createRoadWatch({ onFoot: () => people, vehicles: () => [{ x: 30, y: 0, z: 0, yaw: Math.PI / 2, length: 12, width: 2.5 }] });
+watch.look(); // once a frame
+const ahead = (metres, out) => Object.assign(out, { x: metres, z: 0 }); // the way it takes
+watch.room(ahead, { y: 0, half: 0.9, sight: 25 }); // 9 metres, to the one on foot
+watch.isDriven(29, 0.5); // true: nobody steps there now
+```
+
+**Gives back:** `look`, once a frame, sees where those on foot are. `room`: metres along a way, `placeAhead` telling where one is so far on, to the first person or vehicle on it, Infinity where it is free; `half` is half the breadth of what goes there and `self` itself among the vehicles; who `isSqueezed` has stood beside another long enough and goes past it. `isDriven`: whether a vehicle is at a place or will be within a second or so.
 
 ## Cars that drive about a town, keep their distance and stop at the lights
 
@@ -102,7 +149,7 @@ const traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSig
 traffic.update(1 / 60, seconds); // each frame
 ```
 
-**Gives back:** `update` drives everything on; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
+**Gives back:** `update` drives everything on; `bodies` is where each stands with its length and breadth, for the `watch` of whatever else is on the roads; `onCrossing` tells how many vehicles are on a crossing or let through to it; `behind` gives the place `{ x, z, dx, dz }` on its way so many metres behind a vehicle's front; `near` the seconds until the next vehicle that has not been stopped can reach a crossing.
 
 ## Cars, buses or trams that drive along a road, a bridge or a quay of a map, without a street plan
 
@@ -124,7 +171,25 @@ traffic.update(1 / 60, 12.5); // each frame, the seconds that have passed
 traffic.vehicles.length; // for `createStreetTrafficView({ fleet, traffic, heightAt })`
 ```
 
-**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`). **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** What `createStreetTrafficView` asks of a traffic: `vehicles` as `createStreetTraffic` has them, `behind` a place on the way of one, so many metres behind its front; and `names`, the kinds a fleet needs for them (`orderVehicles`).
+
+## Nobody who walks or stands before the eye as a world opens
+
+`keptBefore` of `motion/towns/kept-free.js` ([Parts](part.md)). A place kept free of people for a while: before the eyes of whoever opens a world, and between them and what they look at. Ways on foot are bent round it (`createFootLayer`), nobody stays, comes out or keeps a post in it, and after its time it is ground like any other. A whole world makes one of its opening view and gives it to its people as `free`.
+
+```js
+import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const free = keptBefore({ eye: [0, 1.7, 0], look: [0, 2, 9] }, { wide: 5 }), // about the eye, and to 5 m broad where it looks
+  people = createPlacePeople({ ways: [{ line: [[-20, 4], [20, 4]] }], doors: [{ x: -20, z: 4 }, { x: 20, z: 4 }], heightAt: () => 0, count: 12, free });
+free.begin(); // the visitor sees it: its time runs
+free.pass(1 / 60); // each frame
+people.update(1 / 60);
+console.log(free.isKept(), free.holds(0, 5)); // true true
+```
+
+**Gives back:** Null for an eye that looks over people's heads. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## One person as you want them, among many
 
@@ -166,7 +231,7 @@ const people = { movers: () => houseMovers({ plan, rows, hour: 18.5 }) }; // `pe
 
 ## People in every room of a house without a row for each
 
-`restOfHouse` of `motion/towns/rest-of-house.js` ([Groups and places](place.md)). Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time.
+`restOfHouse` of `motion/towns/rest-of-house.js` ([Groups and places](place.md)). Who is in the rooms of a house that no row of `peopleIndoors` tells of: by what each room is for, some in one and nobody in the next, the same each time. What rooms of one use may hold is dealt out among them: of a lesson, two who read, a lesson and nobody, half of the classrooms have a lesson.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -184,6 +249,24 @@ const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told,
 ```
 
 **Gives back:** More rows.
+
+## People meeting outside the doors of a school, theatre or office
+
+`doorGroups` of `motion/towns/door-groups.js` ([Groups and places](place.md)). Small groups beside entrances. They come through their own door, leave the approach clear while they wait, talk or sit and go back in. Each door has its own hours and its own crowd, so distant ones need no steps. Give the doors of neighbouring houses together to keep groups clear of one another.
+
+```js
+import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const groups = doorGroups({
+  doors: [{ x: 0, z: 0, nx: 0, nz: 1, groups: 4 }],
+  heightAt: () => 0,
+  hours: [[7, 0], [9, 1], [17, 1], [20, 0]],
+});
+const visitors = groups.map(group => createPlacePeople({ ...group, hour: 10 }));
+```
+
+**Gives back:** Options for `createPlacePeople`, one per door with room for a group. Doors with no ground at the sill are left out. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## People of a campus, a station or a market who come, stay a while and go, by the hour
 
@@ -207,10 +290,6 @@ people.update(1 / 60, 12.5); // each frame, at half past twelve
 
 **Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on.
 
-**Made of:**
-
-- `motion/towns/place-settling.js`: How somebody of a place (place-people.js) comes to rest on a spot, passes the time there and gets up: the last steps, the turn, down; one thing at a time in their hands, put away before the next is taken out.
-
 ## People on foot in lanes without cars, over a square, before a sight, over the crossings of a real map
 
 `createOpenWalkers` of `motion/towns/open-walkers.js` ([Groups and places](place.md)). People on foot by the lines of a map, where no cars drive and where some do: in lanes from house to house, up stairs, over squares. They go along the lines of a map from one meeting of ways to the next, each on a line of their own, alone or with a friend; they stop before shops, sit on benches and at tables, stand in knots and talk, and where there is something to see they come to a stand, look up at it and take a picture. Where a way crosses a road they wait at the kerb for their light and for who drives, as `streets` tells (`footWays`, geometry/towns/foot-ways.js, gives such ways). The same figures as `createStreetWalkers` moves, for the same crowd (`createStreetLife`'s `walkers`).
@@ -230,6 +309,41 @@ walkers.update(0.1, 0); // once a frame
 ```
 
 **Gives back:** As `createStreetWalkers` gives them; `middle` is that of all ways; `on` tells how many are on a crossing or about to step onto it. **Shown by:** [istanbul-today/life.js](../../examples/istanbul-today/life.js).
+
+## People who go round posts, walls, rails and benches
+
+`blocksOf` of `motion/towns/foot-blocks.js` ([Parts](part.md)). What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
+
+const blocks = blocksOf(
+  [
+    { points: [[0, 0], [0, 0.2], [6, 0.2], [6, 0]], y0: 0, y1: 1.1 }, // a wall of 6 m
+    ...layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 8, z1: 8 }, areas: [], flights: [{ from: [2, 5], to: [2, 2], y0: 0, y1: 0.9, width: 5, steps: 6, rail: { at: [0.5] } }] }).solids,
+  ],
+  { heightAt: () => 0 },
+); // `blocks` of `createPlacePeople`
+const heightAt = heightOnFloors(() => 0, [{ points: [[0, 5], [0, 8], [4, 8], [4, 5]], y0: -0.2, y1: 0.8, floor: true }]); // over a landing before a door: 0.8 at 2, 6
+```
+
+**Gives back:** One for a post, a row of them along what is longer, and along each side of what is broad. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
+
+## People who sit on uneven ground, on steps and at edges, and never on air
+
+`spotsOnGround` of `motion/towns/spots-on-ground.js` ([Parts](part.md)). Fits the places where people come to rest to the ground as it lies there: whoever sits on a lawn leans with its slope, whoever sits on a step, a wall or a bench has their feet on what is before it, and a place that would hold somebody up in the air, half over an edge or inside a wall is left out.
+
+```js
+import { rowAlong } from 'roamwright/motion/towns/place-spots.js';
+import { spotsOnGround } from 'roamwright/motion/towns/spots-on-ground.js';
+
+const heightAt = (x, z) => (z > 0 ? 0 : 0.45); // a wall to sit on, whose edge runs along x
+const stays = rowAlong({ line: [[0, 0], [9, 0]], y: 0.45, back: 0.3, rest: 'ground' });
+const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their feet are on the ground before it
+```
+
+**Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
 
 ## Places for people to sit in a ring, on a step, on a wall, about a lawn
 
@@ -273,9 +387,21 @@ const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => create
 
 **Gives back:** One for each storey with people.
 
-**Made of:**
+## The doors, seats and queues reachable on a network of footpaths
 
-- `motion/towns/seat-measures.js`: What seats people sit on measure, for whoever puts people on them.
+`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+
+```js
+import { layPlaces } from 'roamwright/motion/towns/place-layout.js';
+
+const layout = layPlaces({
+  ways: [{ line: [[0, 0], [10, 0]] }],
+  doors: [{ x: 0, z: 0 }, { x: 10, z: 0 }],
+  heightAt: () => 0,
+});
+```
+
+**Gives back:** The routes and their destinations, the middle of the place and how far it reaches.
 
 ## The lanes of a town's streets, and which leads into which
 
@@ -299,7 +425,7 @@ streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60
 
 ## The people in the houses of a place, by the plans of those houses
 
-`houseJobs` of `motion/towns/house-people.js` ([Groups and places](place.md)). Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open; without one the page does.
+`houseJobs` of `motion/towns/house-people.js` ([Groups and places](place.md)). Who is in the houses of a place, told house by house: the plan, how many there are at most, and the rows of `peopleIndoors` that say who does what in which room. A worker reads the rooms while the page is open, once somebody comes near the house; without one the page does.
 
 ```js
 import { createHousePeople, houseJobs } from 'roamwright/motion/towns/house-people.js';
@@ -328,7 +454,7 @@ const people = createLatePeople({
 }); // one of the `movers` of `standWorldPeople`
 ```
 
-**Gives back:** `ready` once they are there.
+**Gives back:** `ready` once they are there; whoever asks for it has them told.
 
 ## The round of a tram or a bus through a town, and its stops
 
@@ -423,4 +549,6 @@ people.update(1 / 60, 9); // each frame, at nine in the morning
 - `motion/towns/foot-steps.js`: The steps of people who go along a line of their own (foot-net.js): each frame a figure is brought on towards a point a little ahead of it, slower uphill, and round whoever is in its way.
 - `motion/towns/pavement-ways.js`: Where people go on foot in a street plan: along the pavements clear of what stands at the kerb, round the corners, and over the streets where these are crossed.
 - `motion/towns/place-parties.js`: Who the people of a place are, before they set out (place-people.js): who goes with whom, how fast, who ever sits down and who only passes, what each has in the hand on the way.
+- `motion/towns/place-settling.js`: How somebody of a place (place-people.js) comes to rest on a spot, passes the time there and gets up: the last steps, the turn, down; one thing at a time in their hands, put away before the next is taken out.
+- `motion/towns/seat-measures.js`: What seats people sit on measure, for whoever puts people on them.
 - `motion/towns/street-gaze.js`: Where people of a street turn their heads for a reason of their own: up and down the road before they step onto it, over the goods in a window, to whoever walks beside them.

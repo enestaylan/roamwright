@@ -30,6 +30,26 @@ place.faults; // what in the map cannot be so, each in words
 - `geometry/maps/map-land.js`: The ground of a real place as a land that can be baked, drawn, walked on and mapped: `createMapGround` read once into a sheet of heights and colours (`createLand`).
 - `geometry/maps/map-place-jobs.js`: The long work of a place made from map data, as jobs for a worker.
 
+## Cars on the roads of a real map, one-way carriageways and scraps of road among them
+
+`planRoads` of `geometry/maps/road-plan.js` ([Groups and places](place.md)). The roads of a real map as a plan that is driven on: where they meet, which carriageway goes which way, how many lanes each has, and the places at which one slows: bends, humps and crossings. `streetLanes` (motion/towns/street-lanes.js) makes the lanes of it, as of the plan of an invented town. A map breaks a road wherever anything changes and joins two carriageways by scraps of a few metres: here the pieces of a road are one again, and what lies within a few metres is one junction. Worker-safe.
+
+```js
+import { planRoads } from 'roamwright/geometry/maps/road-plan.js';
+import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
+
+const roads = [
+  { line: [[0, -200], [0, 0]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // the carriageway south,
+  { line: [[0, 0], [0, 200]], width: 7, isOneWay: true, pace: 11, rank: 3 }, // which the map has in two
+  { line: [[-150, 0], [0, 0]], width: 6 }, // a side road, both ways
+];
+const plan = planRoads({ roads, slows: [{ x: 0, z: 90, pace: 5 }], leadsOn: ([x, z]) => Math.abs(z) > 190 || x < -140 }),
+  net = streetLanes(plan, { through: true }); // for `createStreetTraffic`
+plan.nodes.length; // 4: one junction and three ends
+```
+
+**Gives back:** For `streetLanes`; each of `legs` with its `slows`, `{ from, to, pace }` in metres along it. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+
 ## The stone quays of a place from its map, and the water of its rivers
 
 `buildMapQuays` of `geometry/maps/map-works.js` ([Groups and places](place.md)). What stands and lies along the lines of a map besides its houses: the water of its rivers, and its stone quays. A lake's water is `waterShape` (rendering/water/water-shape.js) of its outline.

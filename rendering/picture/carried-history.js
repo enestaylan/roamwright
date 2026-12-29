@@ -114,8 +114,13 @@ export function createCarriedHistory() {
   return { carry, follow, uniforms };
 }
 
-/** The final pass's part: `lastClip(p)`, where a point of this frame's clip space stood in the last frame's (`taa.js` declares `uReproj`). */
-export const CARRIED_FS = `uniform mat4 uCarry, uCarryBox; uniform float uCarried;
+/**
+ * The final pass's part: `lastClip(p)`, where a point of this frame's clip space stood in the last frame's (`taa.js` declares `uReproj`).
+ *
+ * @param {string} [walkers=''] `WALKERS_FS` (carried-walkers.js), for a pass that follows those who walk near the lens too.
+ * @returns {string}
+ */
+export const carriedFs = (walkers = '') => `uniform mat4 uCarry, uCarryBox; uniform float uCarried; ${walkers}
   vec4 lastClip(vec4 p){
     if (uCarried > 0.5) { vec4 b = uCarryBox * p; if (all(lessThan(abs(b.xyz), vec3(abs(b.w))))) return uCarry * p; }
-    return uReproj * p; }`;
+    ${walkers ? 'vec4 stood; if (walkedClip(p, stood)) return stood;\n    ' : ''}return uReproj * p; }`;

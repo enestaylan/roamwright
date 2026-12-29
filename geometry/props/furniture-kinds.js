@@ -25,11 +25,14 @@ const BRASS = 0x9b7a3c;
 
 const top = { part: plankTop, on: 'legs.top' };
 const seat = { part: plankTop, on: 'legs.top', planks: 1, dished: 0.006, thick: 0.03 };
+// The room of a chair whose back leans out behind its seat, or two that stand back to back would lie in each other.
+const LEANS = 0.07, // metres
+  withBack = ({ wide, deep, high }) => ({ wide, deep: deep + LEANS, high, back: deep / 2 + LEANS });
 const chairLegs = { part: legs, leg: 0.042, inset: 0, apron: 0.055, rails: 'box', thick: 0.03 };
 
 /**
  * What people sit on, eat from and keep their goods in.
- * @type {Object<string, { title: string, usual?: object, recipe: object }>}
+ * @type {Object<string, { title: string, usual?: object, takesRoom?: Function, recipe: object }>}
  */
 export const FURNITURE = {
   table: {
@@ -91,11 +94,13 @@ export const FURNITURE = {
   chair: {
     title: 'Chair',
     usual: { wide: 0.46, deep: 0.44, high: 0.46 },
+    takesRoom: withBack,
     recipe: { legs: chairLegs, seat, back: { part: backrest, on: 'seat.back' } },
   },
   elbowChair: {
     title: 'Elbow chair',
     usual: { wide: 0.52, deep: 0.46, high: 0.46 },
+    takesRoom: withBack,
     recipe: { legs: chairLegs, seat, back: { part: backrest, on: 'seat.back' }, arms: { part: armrests, on: 'seat.top', post: 0.042 } },
   },
   armchair: {

@@ -98,6 +98,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `beltWith` of `geometry/people/belt-part.js`: [its smallest example](geometry-people.md#a-belt-and-things-to-hang-on-it).
 
+## A bench at the edge of a terrace, with its feet and yours on the ground
+
+`offBrink` of `geometry/ground/off-brink.js`: [its smallest example](geometry-ground.md#a-bench-at-the-edge-of-a-terrace-with-its-feet-and-yours-on-the-ground).
+
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`: [its smallest example](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle).
@@ -958,6 +962,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `thatchSlope` of `geometry/towns/thatch-slope.js`: [its smallest example](geometry-towns-s-z.md#a-lean-to-or-a-porch-roofed-with-thatch-reeds-or-palm-leaves).
 
+## A ledge, an eave or a base that goes round a corner
+
+`neighbourOf` of `geometry/premises/front-corners.js`: [its smallest example](geometry-premises.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner).
+
 ## A leg or an arm that ends where I say, with its knee or elbow pointing where I say
 
 `limbTo` of `motion/bodies/limb-to-place.js`: [its smallest example](motion-bodies.md#a-leg-or-an-arm-that-ends-where-i-say-with-its-knee-or-elbow-pointing-where-i-say).
@@ -1133,6 +1141,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A padded wall, an acoustic panel, an upholstered headboard or door
 
 `paddedPanel` of `geometry/props/padded-panel.js`: [its smallest example](geometry-props-m-r.md#a-padded-wall-an-acoustic-panel-an-upholstered-headboard-or-door).
+
+## A page that turns, a cup that goes to the mouth, a book looked for on its shelf
+
+`setArm` of `motion/people/pastime-moves.js`: [its smallest example](motion-people.md#a-page-that-turns-a-cup-that-goes-to-the-mouth-a-book-looked-for-on-its-shelf).
 
 ## A painted picture of food on a board, a sign or a menu
 
@@ -1698,6 +1710,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `soakingPit` of `geometry/towns/pit-parts.js`: [its smallest example](geometry-towns-m-r.md#a-tanners-a-dyers-or-a-lime-burners-pit-or-a-kerbed-pool).
 
+## A teacher before a class
+
+`beforeClass` of `motion/towns/before-class.js`: [its smallest example](motion-towns.md#a-teacher-before-a-class).
+
 ## A tear in the sky, a wound between worlds, a rent that opens in the air
 
 `createSkyRent` of `rendering/sky/sky-rent.js`: [its smallest example](rendering-sky.md#a-tear-in-the-sky-a-wound-between-worlds-a-rent-that-opens-in-the-air).
@@ -2142,6 +2158,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lashedCover` of `geometry/props/lashed-cover.js`: [its smallest example](geometry-props-g-l.md#cargo-on-a-deck-or-a-cart-covered-and-tied-down).
 
+## Cars and buses that stop for whoever is on the road, and people who wait until a car has gone
+
+`createRoadWatch` of `motion/towns/road-watch.js`: [its smallest example](motion-towns.md#cars-and-buses-that-stop-for-whoever-is-on-the-road-and-people-who-wait-until-a-car-has-gone).
+
 ## Carved pieces for armies on a map, or pawns of a game of war
 
 `carvedPawn` of `geometry/props/map-pawns.js`: [its smallest example](geometry-props-m-r.md#carved-pieces-for-armies-on-a-map-or-pawns-of-a-game-of-war).
@@ -2241,6 +2261,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Dust and mud thrown up in the colour of the ground they come from
 
 `createGroundAlbedo` of `geometry/land/ground-albedo.js`: [its smallest example](geometry-land.md#dust-and-mud-thrown-up-in-the-colour-of-the-ground-they-come-from).
+
+## Edges without stairs on whoever walks close by
+
+`createNearWalkers` of `rendering/people/near-walkers.js`: [its smallest example](rendering-people.md#edges-without-stairs-on-whoever-walks-close-by).
 
 ## Edges, hair and rigging that do not crawl
 
@@ -2514,6 +2538,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createWorldWarmup` of `rendering/world/world-warmup.js`: [its smallest example](rendering-world.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture).
 
+## Nobody who walks or stands before the eye as a world opens
+
+`keptBefore` of `motion/towns/kept-free.js`: [its smallest example](motion-towns.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens).
+
 ## One ghost, wraith or spirit that floats before somebody
 
 `cowledShade` of `geometry/props/cowled-shade.js`: [its smallest example](geometry-props-a-f.md#one-ghost-wraith-or-spirit-that-floats-before-somebody).
@@ -2578,6 +2606,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `settleToTalk` of `motion/people/fireside-talk.js`: [its smallest example](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film).
 
+## People who go round posts, walls, rails and benches
+
+`blocksOf` of `motion/towns/foot-blocks.js`: [its smallest example](motion-towns.md#people-who-go-round-posts-walls-rails-and-benches).
+
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`: [its smallest example](motion-crowds.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock).
@@ -2589,6 +2621,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People who sit down, lie down and get up again
 
 `standsBefore` of `motion/people/settling-down.js`: [its smallest example](motion-people.md#people-who-sit-down-lie-down-and-get-up-again).
+
+## People who sit on uneven ground, on steps and at edges, and never on air
+
+`spotsOnGround` of `motion/towns/spots-on-ground.js`: [its smallest example](motion-towns.md#people-who-sit-on-uneven-ground-on-steps-and-at-edges-and-never-on-air).
 
 ## People with four arms, or six
 
