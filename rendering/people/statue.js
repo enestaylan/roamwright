@@ -27,6 +27,7 @@
 import * as THREE from 'three';
 import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { buildThing } from '../../geometry/props/thing-kinds.js';
+import { floodShader } from '../light/flood-light.js';
 import { createMonumentMaterial } from '../materials/monument-material.js';
 import { statueShape } from './statue-shape.js';
 
@@ -42,6 +43,7 @@ const drawn = (geometry, material, parent) => {
  * @param {object} [o.person] Whom it shows, in the words of `createPerson`. @param {object} [o.people] The second argument of `createPerson`: the `kinds` of garments it may wear.
  * @param {THREE.Object3D} [o.figure] Or a figure of your own, a beast or a group, its feet at nought, looking along +z; it is given the statue's stuff.
  * @param {[string, object?]} [o.move=['stand']] How the person stands, as `person.move` takes it. @param {object} [o.glasses] Glasses they wear (`createGlasses`), cast too.
+ * @param {'left' | 'right'} [o.lays] The hand that lies flat on what it was brought to, its palm down (with the movement `reach`, and `hands: { hold: ['slack', 'flat'] }` in the person's words).
  * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS | object} [o.stuff='bronze'] What it is of.
  * @param {number} [o.tall=2.4] The figure from foot to crown, metres; what is `beside` grows with it.
  * @param {number} [o.age=0.5] 0 new, 1 a century of rain. @param {number} [o.colour] @param {number} [o.film] The stuff's colours, if others.
@@ -49,9 +51,10 @@ const drawn = (geometry, material, parent) => {
  * @param {object[]} [o.beside=[]] Rows of `buildGroup`: a pillar, books, an anchor; in the figure's own metres and of its stuff.
  * @param {number[]} [o.offset=[0, 0]] Metres it stands to its left and forward of the middle of its base, where what is beside it needs the room.
  * @param {object | null} [o.base] What the kind of thing `monumentBase` is told; null for none.
- * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS} [o.baseStuff='granite'] What that is of. @param {number} [o.baseColour] Its colour, sRGB.
+ * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS} [o.baseStuff='granite'] What that is of. @param {number} [o.baseColour] Its colour, sRGB. @param {number} [o.baseAge=age] How long the rain has run down that: polished granite shows a tenth of what bronze does.
  * @param {number} [o.x=0] Where it stands. @param {number} [o.y=0] @param {number} [o.z=0] @param {number} [o.yaw=0] The way it looks, radians from +z towards +x.
  * @param {object | Promise<object>} [o.shape] Its shape where a worker has made it, or makes it (`statueJobs`, statue-shape.js): it is not made here then, which for a dressed person takes seconds.
+ * @param {readonly import('../light/flood-light.js').Flood[]} [o.floods] The floodlights at its foot, in the world. @param {{ value: number }} [o.night] The night they burn in, as `createMonumentMaterial` takes it.
  * @param {number} [o.seed=1]
  * @returns {{ group: THREE.Group, stands: number, high: number, solids: { points: number[][], y0: number, y1: number }[], ready: Promise<void>, dispose: () => void }} `stands` is how high its feet are
  *   over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base.
@@ -63,6 +66,7 @@ export function createStatue({
   move = ['stand'],
   offset = [0, 0],
   glasses,
+  lays,
   stuff = 'bronze',
   tall = 2.4,
   age = 0.5,
@@ -73,17 +77,21 @@ export function createStatue({
   base = {},
   baseStuff = 'granite',
   baseColour,
+  baseAge = age,
   x = 0,
   y = 0,
   z = 0,
   yaw = 0,
   shape,
+  floods,
+  night,
   seed = 1,
 }) {
-  const group = new THREE.Group(),
+  const lit = floods?.length ? floodShader(floods) : null,
+    group = new THREE.Group(),
     held = [], // geometries and materials that are the statue's own
     own = (word, more = {}) => {
-      const material = createMonumentMaterial(word, { age, seed, ...more });
+      const material = createMonumentMaterial(word, { age, seed, ...(lit && { floods: lit, night }), ...more });
       held.push(material);
       return material;
     },
@@ -98,7 +106,7 @@ export function createStatue({
     const into = { stone: new GeometryBuilder(), metal: new GeometryBuilder(), cloth: new GeometryBuilder() },
       joints = buildThing(into, 'monumentBase', base),
       stuffs = {
-        stone: () => own(baseStuff, { ...(baseColour !== undefined && { colour: baseColour }) }),
+        stone: () => own(baseStuff, { age: baseAge, ...(baseColour !== undefined && { colour: baseColour }) }),
         metal: () => own(stuff, said),
         cloth: () => own('gilding'),
       };
@@ -134,7 +142,7 @@ export function createStatue({
     mesh.position.set(left, stands, ahead);
     mesh.scale.setScalar(scale);
   };
-  const made = shape ?? statueShape({ person, people, figure, move, glasses, beside }),
+  const made = shape ?? statueShape({ person, people, figure, move, glasses, lays, beside }),
     ready = typeof made.then === 'function' ? made.then(cast) : Promise.resolve(cast(made));
   const corner = (u, w) => [x + u * cos + w * sin, z + w * cos - u * sin];
   return {

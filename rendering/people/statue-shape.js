@@ -80,13 +80,28 @@ export function stillShape(figure) {
   return { position, normal, index, high };
 }
 
+// Turns a hand from the wrist until it lies flat, its palm down and its fingers ahead of the wearer. Worked out in the figure's own frame, which may be mirrored.
+function layHand({ figure }, side) {
+  const hand = figure[side === 'right' ? 'handR' : 'handL'];
+  figure.root.updateMatrixWorld(true);
+  const own = figure.root.matrixWorld.clone().invert(),
+    fore = new THREE.Matrix4().multiplyMatrices(own, hand.parent.matrixWorld),
+    at = _p.setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(own, hand.matrixWorld)),
+    back = new THREE.Vector3(0.14 * Math.sign(at.x), 0.06, -1).normalize(), // from the fingers to the wrist
+    inward = new THREE.Vector3(-Math.sign(at.x), 0, 0), // the thumb's side
+    out = new THREE.Vector3().crossVectors(back, inward).normalize();
+  inward.crossVectors(out, back);
+  const wanted = new THREE.Matrix4().makeBasis(out, back, inward);
+  hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().extractRotation(fore).invert().multiply(wanted));
+}
+
 /**
  * The shape of a statue.
  *
- * @param {object} o As `createStatue` takes it; of it `person`, `people`, `figure`, `move`, `glasses` and `beside` are read.
+ * @param {object} o As `createStatue` takes it; of it `person`, `people`, `figure`, `move`, `glasses`, `lays` and `beside` are read.
  * @returns {{ position: Float32Array, normal: Float32Array, index: Uint32Array, high: number }} `high` is the figure's alone, without what is beside it.
  */
-export function statueShape({ person, people, figure, move = ['stand'], glasses, beside = [] }) {
+export function statueShape({ person, people, figure, move = ['stand'], glasses, lays, beside = [] }) {
   const group = new THREE.Group(),
     plain = new THREE.MeshStandardMaterial();
   let somebody = null;
@@ -104,6 +119,7 @@ export function statueShape({ person, people, figure, move = ['stand'], glasses,
     });
     somebody.move(...move);
     somebody.update(SETTLED);
+    if (lays) layHand(somebody, lays);
     somebody.figure.lo.visible = false;
     if (glasses) wearGlasses(somebody, glasses);
     group.add(somebody.group);

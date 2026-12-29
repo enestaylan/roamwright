@@ -1,5 +1,5 @@
 // Ground laid out in areas, in forms that share nothing but the calls: a town's square with a fountain, a park on a slope, a villa's garden with a
-// pool. `?form=square|park|garden`; `looks` of each are in FORMS.
+// pool; and setts side by side, in arcs, in flat fans, and in broad ones of dark stone. `?form=square|park|garden|fans`; `looks` of each are in FORMS.
 import * as THREE from 'three';
 import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -121,6 +121,25 @@ export const FORMS = {
       aim: [1, 2.4, 0], // prettier-ignore
     };
   },
+  fans() {
+    const field = (i, more) => ({
+      ...{
+        points: box(-7.5 + i * 5, -14, -2.9 + i * 5, 14),
+        y: 0,
+        surface: 'setts',
+        colour: 0x9c948b,
+        wear: 0.4,
+        edge: { width: 0.35, colour: 0xb09d92 },
+      },
+      ...more,
+    });
+    return {
+      ...{ rect, basins: [], heightAt: () => 0, base: { surface: 'granite', colour: 0xb09d92, wear: 0.35 } },
+      areas: [field(0, { seed: 2 }), field(1, { seed: 4 }), field(2, { seed: 5, colour: 0x6c6a69 })],
+      fans: [{}, { wide: 1.4, sett: 0.09, joint: 0.01, dark: 0.45, relief: 0.006, spread: 0.4 }],
+      ...{ eye: [0, 1.75, 6.5], aim: [0, 0.35, 1.5] },
+    };
+  },
   garden() {
     const swim = basinArea({
       points: box(-6, -2, 6, 4),
@@ -205,7 +224,7 @@ if (typeof document !== 'undefined') {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(dome).texture;
   scene.environmentIntensity = 0.5;
   const ground = layGround(form),
-    material = createCityMaterial(cityUniforms());
+    material = createCityMaterial(cityUniforms({ fans: form.fans }));
   for (const { faces } of ground.tiles()) scene.add(cityMesh(faces, material));
   const water = createBasinWater({ parent: scene, basins: form.basins });
   water.update(3);
