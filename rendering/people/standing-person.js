@@ -113,6 +113,7 @@ export function standPerson(
     const bodies = await workers.run('person bodies', { name });
     await nextFrame(); // what came with it from the workers has had this one
     const made = (person = make(bodies));
+    made.group.name = name; // by which a picture of the world can leave them out
     goTo(nearest());
     if (lamps) lampsBeside(lamps.beside ?? [], lamps.uniforms).shineOn(made.group);
     await personTexturesPainted();

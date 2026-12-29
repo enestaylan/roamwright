@@ -36,7 +36,42 @@ const OVER = 2.5, // metres a name stands above its roof
   REACH = 10, // metres, where its row says none
   ROOF = 60, // metres over one's head up to which a ceiling is looked for
   ASKED = Object.freeze({ every: 0.3, apart: 0.037 }), // seconds between two looks at one name, and between two names
+  AHEAD = 0.5, // a street's name lies this much before the eyes, as the cosine of its turn from where they look
   LAID_OUT = 1; // seconds after which the page's own corners are measured again
+
+const STREET = Object.freeze({ over: 4.4, far: 95, near: 9 }); // metres a street's name stands over it, from how far it is read, and how near it goes away
+
+/**
+ * Where a street's name stands along it: rows of places, one for each stretch, so that whoever is in it anywhere has the name before them.
+ *
+ * ```js
+ * streetNameRows([{ name: 'Mill Lane', line: [[0, 0], [130, 0]] }]).map(({ x }) => x); // [32.5, 97.5]
+ * ```
+ *
+ * @param {{ name?: string, line: number[][] }[]} streets Lines of `[x, z]`; one street may have several, and one without a name has none.
+ * @param {{ apart?: number }} [options={}] `apart`: metres from one to the next at the most.
+ * @returns {{ name: string, kind: 'district', street: true, x: number, z: number, h: number, far: number }[]}
+ */
+export function streetNameRows(streets, { apart = 80 } = {}) {
+  const rows = [];
+  for (const { name, line } of streets) {
+    if (!name) continue;
+    const parts = line
+        .slice(1)
+        .map(([x, z], i) => ({ from: line[i], way: [x - line[i][0], z - line[i][1]], long: Math.hypot(x - line[i][0], z - line[i][1]) })),
+      whole = parts.reduce((sum, { long }) => sum + long, 0),
+      count = Math.max(1, Math.ceil(whole / apart));
+    for (let i = 0; i < count; i++) {
+      let left = (whole * (i + 0.5)) / count;
+      const part = parts.find(({ long }) => left <= long || ((left -= long), false)) ?? parts.at(-1),
+        share = part.long ? Math.min(1, left / part.long) : 0,
+        [x, z] = part.from.map((from, axis) => from + part.way[axis] * share);
+      if (rows.some(row => row.name === name && Math.hypot(row.x - x, row.z - z) < apart * 0.6)) continue;
+      rows.push({ name, kind: 'district', street: true, x, z, h: STREET.over, far: STREET.far });
+    }
+  }
+  return rows;
+}
 
 /**
  * Makes the names.
@@ -48,6 +83,8 @@ const OVER = 2.5, // metres a name stands above its roof
  * @param {object} options.spaces What `createSpaces` gave: the ground, and the walls that hide.
  * @param {object[]} [options.places=[]] Rows of `PLACE_FIELDS`. `h` is how high above the ground its name stands (else over the roof found there),
  *   `far` from how far it is read.
+ * @param {{ name?: string, line: number[][] }[]} [options.streets=[]] Streets that are named as well, each along its line (`streetNameRows`); a place of the same
+ *   name then stands on the map alone.
  * @param {number} [options.most=6] How many are read at once.
  * @param {string} [options.font] As `createPlaceNames` takes it.
  * @param {() => boolean} [options.mayShow] Whether any may be read just now (not in a film, nor under a map).
@@ -65,6 +102,7 @@ export function createWorldNames({
   canvas,
   spaces,
   places = [],
+  streets = [],
   most = 6,
   font,
   mayShow = () => true,
@@ -75,6 +113,7 @@ export function createWorldNames({
   stage = createStageView(host),
 }) {
   const { solids } = spaces,
+    along = streetNameRows(streets),
     groundAt = spaces.worldSpace.ground,
     firstOf = createSightRay({ groundAt, solids, far: FROM_AFAR.most }),
     roofRay = createSightRay({ groundAt, solids, far: ROOF }),
@@ -89,6 +128,7 @@ export function createWorldNames({
     return firstOf(from.set(x, ground + SKY, z), DOWN, met) === 'solid' ? met.y - ground : 0;
   }
   function styleOf(place) {
+    if (place.street) return [place.far, STREET.near, place.h, 0.8, 4];
     const { kind } = place,
       usual = DEFAULT_PLACE_TAG_STYLES[kind];
     if (!(kind in LEAST)) return place.h ? [usual[0], usual[1], place.h, usual[3], usual[4]] : usual;
@@ -122,6 +162,7 @@ export function createWorldNames({
     return !!on && met.distanceTo(from) < far && !(counts && Math.hypot(met.x - x, met.z - z) <= reach * OWN);
   }
   function isUnseen(place, x, y, z) {
+    if (place.street && named.get(place.name)?.row !== place) return true;
     if (isOn(place, x, y, z)) return true;
     let last = looked.get(place);
     if (!last) looked.set(place, (last = { is: false, next: 0 }));
@@ -135,6 +176,22 @@ export function createWorldNames({
       ? isHidden(place, x, y, z, false)
       : PARTS.every(share => isHidden(place, x, lerp(ground + EYES, roof, share), z, true));
     return last.is;
+  }
+
+  // ── A street's name: once, where it is nearest before the eyes ──
+  const named = new Map(); // the row of each street that is read now
+  let chosen = -Infinity;
+  function chooseStretches() {
+    if (now - chosen < ASKED.every) return;
+    chosen = now;
+    camera.getWorldDirection(way);
+    named.clear();
+    for (const row of along) {
+      const [dx, dz] = [row.x - camera.position.x, row.z - camera.position.z],
+        off = Math.hypot(dx, dz);
+      if (off < STREET.near || off > STREET.far || dx * way.x + dz * way.z < off * AHEAD) continue;
+      if (off < (named.get(row.name)?.off ?? Infinity)) named.set(row.name, { row, off });
+    }
   }
 
   // ── What of the page is kept clear ──
@@ -154,7 +211,8 @@ export function createWorldNames({
 
   const page = { width: 1, height: 1 },
     bounds = { top: 0, rightLeft: 1, rightBottom: 0 },
-    rows = places.map(place => ({ kind: 'landmark', ...place })),
+    isStreet = new Set(along.map(({ name }) => name)),
+    rows = [...places.filter(({ name }) => !isStreet.has(name)).map(place => ({ kind: 'landmark', ...place })), ...along],
     names = createPlaceNames({
       ...{ camera, renderer, getNight, isBlocked, isUnseen, styleOf, host, maxVisible: most, hudLeftPx: 0 },
       ...(font && { font }),
@@ -177,6 +235,7 @@ export function createWorldNames({
       page.width = bounds.rightLeft = canvas.clientWidth || 1;
       page.height = canvas.clientHeight || 1;
       measureCorners();
+      chooseStretches();
       names.update(seconds);
     },
     dispose: names.dispose,

@@ -46,7 +46,7 @@ export const GRASS_FLOWERS = Object.freeze({
     fair: Object.freeze(['yarrow', 'globeThistle']),
     dry: Object.freeze(['thistle', 'everlasting', 'globeThistle']),
   }),
-  lawn: Object.freeze({ damp: null, fair: null, dry: null }),
+  lawn: Object.freeze({ damp: null, fair: Object.freeze(['clover']), dry: null }), // what stays under the mower's blades
 });
 
 /**
