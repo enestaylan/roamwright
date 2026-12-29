@@ -10,6 +10,7 @@
 import { boundCloth, cover } from './bound-cloth.js';
 import { dressed } from './dressed-parts.js';
 import { curtainRod, flag, hanging, pegs, pole, polePair, postFrame } from './hanging-parts.js';
+import { featherFlag } from './feather-flag.js';
 import { hangingRope, net, netHeap, rope, ropeCoil } from './rope-parts.js';
 import { awning } from './stall-parts.js';
 import { tassel } from './tassel-parts.js';
@@ -48,6 +49,7 @@ export const CLOTH = {
       cloth: { part: hanging, on: 'pole.yard', long: 0.8, folds: 1, deep: 0.01, fringe: 0.07, border: 0.035, worn: 0.6 },
     },
   },
+  featherFlag: { title: 'Feather flag on a bowed rod', recipe: { flag: { part: featherFlag } } },
   flagpole: {
     title: 'Flag on its pole',
     recipe: {
