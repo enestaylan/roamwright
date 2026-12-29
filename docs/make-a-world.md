@@ -775,6 +775,7 @@ A world is thin: its data, a few recipes that call the engine's parts, and what 
 | `levels`   | an import from the inside of one of the engine's components: what the [catalogue](catalogue/README.md) names is there to be taken                                                 |
 | `code`     | code that any world could use: it names nothing of this world and takes none of its data, or it stands in several modules                                                         |
 | `shape`    | a shape, mesh, material, shader or movement made by hand: take a part or a kind of the engine, or [tell a new one](make-a-new-kind.md). `check shape --table` shows it by folders |
+| `page`     | a title, map, settings, keys, sound button or quality of its own: [every world has one page](make-a-page.md#one-page-for-every-world), and changes it by words, colors and data   |
 | `readable` | a module that does not say what it is for, an export without a comment, a name that is no word                                                                                    |
 
 `npx roamwright check src/mill.js` shows every place in a file. A world that was there before the check starts with `npx roamwright check --start`: what is still to mend is kept in lists, which only shrink (`--lower`).

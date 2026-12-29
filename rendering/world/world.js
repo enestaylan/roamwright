@@ -371,7 +371,7 @@ export async function createWorld(options = {}) {
     await warm();
     await begin('first');
     viewport.resize();
-    host.requestAnimationFrame(world.loop.frame);
+    world.loop.start();
     clock('shown');
     return world;
   }
@@ -395,7 +395,7 @@ export async function createWorld(options = {}) {
   const stage = standOnStage({
     ...{ device, host, onResize: viewport.resize },
     onTurn: () => world.visitor?.letGo?.(),
-    onFullScreen: isFull => world.page?.edges.at('b-full')?.classList.toggle('on', isFull),
+    onFullScreen: isFull => world.page?.edges.full?.show(isFull),
   });
   undo.push(stage.dispose);
   function makePicture() {

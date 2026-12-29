@@ -1396,9 +1396,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a graph of what is already written in a wiki](page.md#a-graph-of-what-is-already-written-in-a-wiki): `graphOfWiki`
 - [a graph on a canvas of one's own](page.md#a-graph-on-a-canvas-of-ones-own): `createGraphPainter`
 - [a graph that visitors search and walk](page.md#a-graph-that-visitors-search-and-walk): `createGraphPage`
+- [a house, a camp or a bridge that stands only at some chapters of a story, with its fires, floors, walls and people](page.md#a-house-a-camp-or-a-bridge-that-stands-only-at-some-chapters-of-a-story-with-its-fires-floors-walls-and-people): `keepToStory`
 - [a journey that ends face to face with someone, wherever they stand](page.md#a-journey-that-ends-face-to-face-with-someone-wherever-they-stand): `beforeSomeone`
 - [a journey that goes on after the page of another land has loaded](page.md#a-journey-that-goes-on-after-the-page-of-another-land-has-loaded): `createJourneyStore`
-- [a key and a button for flying or walking, and for day or night](page.md#a-key-and-a-button-for-flying-or-walking-and-for-day-or-night): `createDaySwitch`
+- [a key and a button for flying or walking, for day or night, for the numbers, the sound and the whole screen](page.md#a-key-and-a-button-for-flying-or-walking-for-day-or-night-for-the-numbers-the-sound-and-the-whole-screen): `createDaySwitch`
 - [a land raised behind the bar, with its times kept and a failure told](page.md#a-land-raised-behind-the-bar-with-its-times-kept-and-a-failure-told): `createWorldStart`
 - [a large graph that opens at once, laid out by the build](page.md#a-large-graph-that-opens-at-once-laid-out-by-the-build): `packGraph`
 - [a large search index, small on its way to the visitor](page.md#a-large-search-index-small-on-its-way-to-the-visitor): `packSearchIndex`
@@ -1477,6 +1478,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [sizes and pointers on a page that a phone turns on its side](page.md#sizes-and-pointers-on-a-page-that-a-phone-turns-on-its-side): `createStageView`
 - [slow sums kept in the browser between visits](page.md#slow-sums-kept-in-the-browser-between-visits): `createGridCache`
 - [small birds and people that see the visitor as a bird of prey](page.md#small-birds-and-people-that-see-the-visitor-as-a-bird-of-prey): `birdIn`
+- [something that the next page of the tab, or this one loaded again, still knows](page.md#something-that-the-next-page-of-the-tab-or-this-one-loaded-again-still-knows): `createTabNote`
 - [the browser's Back closing a panel instead of leaving the world](page.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the compass, the name of the place, the quality, the numbers and a message round the view of a world](page.md#the-compass-the-name-of-the-place-the-quality-the-numbers-and-a-message-round-the-view-of-a-world): `layWorldEdges`
 - [the dates of a world that counts its own years](page.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
