@@ -36,7 +36,7 @@ export const STOCK_FORMS = Object.freeze({
   bag: { round: 3.2, line: [[0, 0.9, label], [0.05, 0.98, label], [0.4, 1, label], [0.9, 0.95, label], [0.93, 0.97, body], [1, 0.98, body]] }, // prettier-ignore
   pack: { round: 6, line: [[0, 0.93, label], [0.06, 1, label], [0.94, 1, label], [1, 0.93, label]] }, // prettier-ignore
   book: { round: Infinity, line: [[0, 0.97, label], [1, 0.97, label]] }, // prettier-ignore
-  garment: { round: 5, line: [[0, 1, label], [0.82, 0.98, label], [0.93, 0.6, label], [1, 0.16, label]] }, // prettier-ignore
+  garment: { round: 5, line: [[0, 1, label], [0.5, 0.94, label], [0.88, 0.97, label], [0.93, 0.86, label], [0.965, 0.6, label], [1, 0.2, label]] }, // prettier-ignore
   shoe: { round: 3, line: [[0, 0.98, lid], [0.16, 1, label], [0.4, 0.94, label], [0.7, 0.66, label], [1, 0.52, label]] }, // prettier-ignore
   ball: { round: 2, isHeaped: true, line: [[0, 0.12, label], [0.08, 0.54, label], [0.22, 0.83, label], [0.5, 1, label], [0.78, 0.83, label], [0.92, 0.54, label], [1, 0.1, body]] }, // prettier-ignore
   loaf: { round: 2.6, isHeaped: true, line: [[0, 0.8, label], [0.12, 0.96, label], [0.5, 1, label], [0.82, 0.86, label], [1, 0.3, label]] }, // prettier-ignore

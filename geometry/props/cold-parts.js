@@ -59,7 +59,7 @@ export const coolWall = definePart(
         casing([Math.min(s * x, s * (x - side)), 0, -z + 0.06], [Math.max(s * x, s * (x - side)), high, z - (doors ? 0.03 : 0.12)], {
           tone: 0.97,
         });
-      casing([-x + side, high - 0.05, -z + 0.06], [x - side, high, z - 0.05], { tone: 0.95 });
+      casing([-x + side, high - 0.05, -z + 0.06], [x - side, high, z - 0.1], { tone: 0.95 });
       casing([-x + side, foot - 0.05, -z + 0.06], [x - side, foot, z - 0.03], { tone: 0.9 });
       for (let i = 1; i <= shelves; i++) {
         const y = foot + i * step,

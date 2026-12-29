@@ -81,8 +81,9 @@ test('goods told stand on their boards and under the next, whatever the shelf is
         levels = boards.map(({ at, high: room }) => [at.elements[13], room]);
       for (const row of into.stock) {
         const [[x0, x1], [y0, y1]] = boxOf(row);
+        const hangs = goods === 'hung'; // it reaches up to the rail, the others stand on their board
         assert.ok(
-          levels.some(([y, room]) => Math.abs(y - y0) < 1e-6 && y1 - y0 <= room),
+          levels.some(([y, room]) => (hangs ? Math.abs(y + room - y1) < 0.02 : Math.abs(y - y0) < 1e-6) && y1 - y0 <= room),
           `${goods}: ${y0} to ${y1}`,
         );
         assert.ok(x0 > -wide / 2 && x1 < wide / 2, `${goods} lie within ${wide} m`);
@@ -238,5 +239,19 @@ test('what a shop shows at its front stands by the walk, not at its far wall', (
           }
     }
     assert.ok(seen > 1, `${seen} forms were looked at`);
+  }
+});
+
+test('clothes hang from their rail and end over the floor', () => {
+  for (const told of [{}, { wide: 3, wall: true, high: 1.7 }, { high: 1.3, foot: 0.2 }]) {
+    const high = told.high ?? 1.5,
+      into = gatherStock(table());
+    buildThing(into, 'clothesRail', told);
+    assert.ok(into.stock.length > 0);
+    for (const row of into.stock) {
+      const [, [low, top]] = boxOf(row);
+      assert.ok(high - top > 0.01 && high - top < 0.06, `its shoulders are ${(high - top).toFixed(3)} m under the rail`);
+      assert.ok(low > (told.foot ?? 0.34) - 0.01, `its hem is at ${low.toFixed(2)} m`);
+    }
   }
 });
