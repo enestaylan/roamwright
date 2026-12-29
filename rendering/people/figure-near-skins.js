@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { HEAD } from '../../geometry/bodies/figure-bones.js';
 import { hairShown } from '../materials/person-strands.js';
 import { marksTexture } from '../materials/person-textures.js';
+import { standUnderHead } from '../materials/under-head.js';
 
 /** A near mesh's geometry until its body has come: no skin of its own, so that it draws nothing. */
 const NO_SKIN = new THREE.BufferGeometry();
@@ -102,6 +103,7 @@ function hangHeadSkins(near, materials) {
         else material.userData.uFacePaint.value.w = 0;
         if (this.userData.iris) material.userData.uIris.value.fromArray(this.userData.iris);
         else material.userData.uIris.value.w = 0;
+        standUnderHead(material.userData, bone.matrixWorld, camera);
       }
       if (!geometry.index) return;
       if (name === 'flesh') {
