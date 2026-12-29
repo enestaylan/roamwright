@@ -467,6 +467,9 @@ test('a town is heard by its horns, bells, strings and singing, each with its ow
     thrice = reeds(() => sound.bell(1, { pitch: 900, strokes: 3 }));
   assert.equal(thrice.length, once.length * 3);
   assert.ok(once.some(({ frequency }) => frequency.value === 900));
+  const before = host.made.length;
+  sound.steam(1, { long: 3 });
+  assert.equal(host.made.slice(before).filter(({ loop }) => loop).length, 1, 'steam is noise that runs on');
   const phrase = reeds(() => sound.lute(1, { root: 100, notes: [0, 12], pace: 0.2 }));
   assert.ok(
     phrase.some(({ frequency }) => Math.abs(frequency.value - 400) < 1e-6),

@@ -2838,7 +2838,7 @@ const { top } = haft(into, { ahead: 0.6, wood: 0x8a6a44 }); // where a head stan
 
 ## A harbour's horns, a tram's bell, a lute, and singing from far off
 
-`noteOver` of `runtime/sound/sound-town.js`. The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
+`noteOver` of `runtime/sound/sound-town.js`. The sounds of a town and its harbour: a ship's horn, a tram's or a church's bell, a car's horn and a siren, a glass set down, a coffee machine's steam, a plucked string with whole phrases for it, and a voice that sings without words, heard from far. Each is made of oscillators and noise as it is asked for; no recording is played.
 
 ```js
 import { noteOver } from 'roamwright/runtime/sound/sound-town.js';
@@ -2849,6 +2849,7 @@ sound.placed(120, 9, 400, () => sound.shipHorn(1, { pitch: 118, blasts: [1.6, 0.
 sound.bell(1, { pitch: 1050, strokes: 2, every: 0.16 }); // a tram that asks for the way
 sound.bell(1, { pitch: 262, strokes: 6, every: 1.9, rings: 5 }); // a church's
 sound.bell(0.7, { pitch: noteOver(262, 7), strokes: 5, every: 2.3, rings: 5 }); // and one a fifth higher
+sound.steam(1, { long: 4 }); // milk at a coffee machine
 sound.lute(1, { root: 147, notes: [0, 1.5, 3, 5, 3, 1.5, 0], pace: 0.21 });
 sound.farSong(1, { root: 196, line: [[0, 1.2], [5, 2.4], [7, 3], [5, 1]] });
 ```
@@ -3144,7 +3145,7 @@ const places = createSoundPlaces([
 places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
 ```
 
-**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
+**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
 
 ## A horse's tail, a tassel or a plume of hair that hangs from something
 
@@ -4401,7 +4402,7 @@ const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during:
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
 
-**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
+**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 

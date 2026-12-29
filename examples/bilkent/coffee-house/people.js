@@ -7,8 +7,9 @@ import { BEHIND, QUEUE } from './inside.js';
 import { outsideTables, walked } from './outside.js';
 import { groundOf } from './place.js';
 
-const GUESTS = [[7.3, 0], [8, 0.35], [9.5, 0.6], [12.5, 0.85], [15.5, 1], [18, 0.9], [21, 0.7], [23, 0.35], [23.9, 0]], // prettier-ignore
-  LINE = [[7.3, 0], [8.2, 1], [10, 0.5], [12.6, 1], [14, 0.5], [16, 0.9], [19, 0.6], [22.5, 0.2], [23.5, 0]], // prettier-ignore
+/** How many of its chairs are taken by the hour, `[hour, share]`. */
+export const GUESTS = [[7.3, 0], [8, 0.35], [9.5, 0.6], [12.5, 0.85], [15.5, 1], [18, 0.9], [21, 0.7], [23, 0.35], [23.9, 0]]; // prettier-ignore
+const LINE = [[7.3, 0], [8.2, 1], [10, 0.5], [12.6, 1], [14, 0.5], [16, 0.9], [19, 0.6], [22.5, 0.2], [23.5, 0]], // prettier-ignore
   STAFF = [[7, 0], [7.1, 1], [23.9, 1], [24, 0]], // prettier-ignore
   // round the ring of columns, past the corner of the store, and into the wing
   along = [

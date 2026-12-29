@@ -840,7 +840,7 @@ sound.mute(false); // in the visitor's own click
 sound.update(1 / 60); // each frame
 ```
 
-**Gives back:** The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** The soundscape, silent until `mute(false)`; `update(seconds)`, once a frame. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## Sound: wind, water, a crowd, footsteps, with no recordings
 

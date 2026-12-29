@@ -33,7 +33,10 @@ import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { groundsAt } from './coffee-house/grounds.js';
+import { groundOf } from './coffee-house/place.js';
+import { soundsOfHouse } from './coffee-house/sounds.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { buildQuarters } from './country.js';
@@ -166,13 +169,21 @@ function build(world) {
   };
 }
 
+let laid = null;
+
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
-  land(given) {
+  async land(given) {
     begun = beginClosedHouses(given.workers);
-    return createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
+    laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
+    return laid;
+  },
+  sound(given) {
+    const house = soundsOfHouse(groundOf, given.camera.position),
+      surfaceAt = (x, z) => (house.isInside(x, z) || isHard.has(laid?.surfaceAt(x, z)) ? 'stone' : 'earth');
+    return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
   },
   map: drawMap,
   // (a lecture is over three minutes long and the change after it forty seconds: time enough for those who walk between them)
