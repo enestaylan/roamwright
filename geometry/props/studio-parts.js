@@ -89,6 +89,8 @@ export const draftingTable = definePart(
       // level, where the hands of one who sits at it are
       top: standAt(own, [0, high - Math.sin(tilt) * deep * 0.22, deep * 0.22], wide, deep * 0.55),
       place: standAt(own, [0, 0, deep / 2 + 0.3], undefined, undefined, { turn: Math.PI }),
+      // the far corner of its board, upright: where a lamp is clamped
+      corner: standAt(own, [-wide * 0.44, high + Math.sin(tilt) * deep * 0.47, -Math.cos(tilt) * deep * 0.47]),
     };
   },
 );

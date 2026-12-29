@@ -31,6 +31,13 @@ test('the upper edge of a deck is worn round, and where another goes on it is fl
   );
 });
 
+test('a deck too narrow for the curb it is told still has one', () => {
+  const sliver = [[0, 0], [0.02, 0.09], [3, 0.12], [3, 0]]; // prettier-ignore
+  const { solids } = layDeck({ outline: sliver, y: 1, parapet: { high: 0.9, thick: 0.2 }, open: [[3, 0.06]] });
+  assert.ok(solids.length >= 3);
+  for (const { points } of solids) assert.ok(points.flat().every(Number.isFinite));
+});
+
 test('round piers and columns are lit as round, whatever they are made of', () => {
   const places = [[2, 2]],
     pier = cornersOf(layPorch({ outline: SQUARE, under: 3, piers: { places, size: [0.6, 0.6], round: true } })),

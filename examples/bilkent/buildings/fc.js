@@ -7,6 +7,7 @@
  */
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+import { STUDIOS } from '../dress.js';
 
 const CREAM = 0xe4dab9,
   DARK = 0x232323,
@@ -144,12 +145,13 @@ export default {
     [30.2, -57],
   ],
   style: {
+    ...STUDIOS,
     floor: LINO,
     wall: {
       surface: 'paint',
       colour: 0xe9e6dc,
       wear: 0.25,
-      dado: { high: 1.05, colour: 0xc6b9cf, wear: 0.7, line: { colour: 0x7d6f8c } },
+      dado: { high: 1.05, colour: 0xc6b9cf, wear: 0.25, line: { colour: 0x7d6f8c } },
       skirting: { colour: 0x3f3a3a },
       casing: { colour: 0x6b4a33 },
     },
@@ -176,7 +178,7 @@ export default {
         WALLS,
         {
           ...ROOMS,
-          north1: { use: 'workshop' },
+          north1: { use: 'modelShop' },
           north2: { use: 'computerRoom' },
           north3: { use: 'computerRoom' },
           south1: seminar,
@@ -218,7 +220,7 @@ export default {
           ...ROOMS,
           north1: drawing,
           north2: drawing,
-          north3: drawing,
+          north3: { use: 'modelShop' },
           south1: seminar,
           south2: seminar,
           large: drawing,

@@ -1,41 +1,18 @@
 /**
- * Rooms where people learn a craft, train, change, look at pictures, buy, eat in passing and pray: a drawing studio, a workshop, a pottery, a room for
- * photographs, a gallery, a gym, a changing room, a shop, a bookshop, a café, a porch for shoes. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front
+ * Rooms where people wait, train, change, look at pictures, meet, buy, eat in passing and pray: a corridor of a school, a gallery, a gym, a changing room, a shop, a bookshop, a café, a
+ * porch for shoes. Studios and workshops are in `atelier-uses.js`. Each a list as `ROOM_USES` has it, for `furnishRoom`; the front
  * wall, +z, has the door. Told less room they hold less.
  *
  * ```js
  * import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
  * import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
  *
- * furnishRoom(startRoom('studio', { x: 0, z: 0 }), 'drawingStudio', { wide: 14, deep: 8, doors: [[0, 4]] });
+ * furnishRoom(startRoom('gallery', { x: 0, z: 0 }), 'gallery', { wide: 14, deep: 8, doors: [[0, 4]] });
  * ```
  *
  * @level place
  * @module
  */
-
-const hung = (shows, wide, high, told = {}) => ({
-    thing: 'framedPicture',
-    off: 0,
-    up: 1.62 - high / 2,
-    told: { shows, wide, high, ...told },
-  }),
-  SHEET = { broad: 0, mount: 0 }; // pinned to the wall as it is, with no frame
-// Work that hangs to be spoken of, sheet beside sheet, no two alike.
-const PINNED = [
-    hung('plan', 0.84, 0.6, SHEET),
-    hung('sketch', 0.6, 0.84, SHEET),
-    hung('plan', 0.84, 1.18, SHEET),
-    hung('land', 0.42, 0.3, SHEET),
-    hung('plan', 0.6, 0.84, SHEET),
-    hung('poster', 0.7, 1, SHEET),
-  ],
-  PAINTED = [
-    hung('fields', 0.9, 1.1, { broad: 0.02, mount: 0 }),
-    hung('land', 0.8, 0.6, { broad: 0.02, mount: 0 }),
-    hung('fields', 0.5, 0.5, { broad: 0.02, mount: 0 }),
-    hung('sketch', 0.42, 0.6, SHEET),
-  ];
 
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
@@ -43,7 +20,6 @@ const PINNED = [
  * @type {Object<string, import('./room-uses.js').Placed[]>}
  */
 export const GATHERING_USES = {
-  // each at a board of their own, looking to the wall where work is hung and spoken of
   // a passage people wait in: things in turn along both its walls, none before a door
   studyCorridor: [
     { thing: 'sortingBins', against: 'back', along: 0.1 },
@@ -62,98 +38,26 @@ export const GATHERING_USES = {
     { thing: 'extinguisher', against: 'left', along: 0.4, off: 0, up: 0.45 },
     { thing: 'wallClock', against: 'right', along: 0.55, off: 0, up: 2.4, flat: true },
   ],
-  drawingStudio: [
-    {
-      ...{ thing: 'draftingTable', along: [0.5, 0.62], rows: [6, 5], beside: 0.5, aisle: 0.95, way: 0.9 },
-      ...{ seats: 'highStool', sides: 1, many: 1, askew: 0.9, strewn: 0.35, fewer: 0.12 },
-      down: { many: 0.3, of: [['dayPack'], ['clothBag'], ['dayPack', { color: 0x2f4a6a }], ['waterBottle']] },
-    },
-    { thing: 'noticeBoard', against: 'back', along: 0.5, off: 0, up: 0.9 },
-    {
-      thing: 'table',
-      against: 'back',
-      along: 0.24,
-      told: { wide: 1.4, deep: 0.7 },
-      bears: [
-        ['cardModel', -0.4, 0],
-        ['cardModel', 0.42, 0.05, { shows: 'quarter' }],
-      ],
-      least: 50,
-    },
-    { thing: 'stockedShelves', against: 'back', along: 0.02 },
-    { thing: 'scrollRack', against: 'back', along: 0.98 },
-    { thing: 'easelWithCanvas', against: 'right', along: 0.05, least: 45 },
-    ...['left', 'right'].map(against => ({ against, every: 1.05, of: PINNED })),
-  ],
-  paintingStudio: [
-    {
-      ...{ thing: 'easelWithCanvas', along: [0.5, 0.55], rows: [5, 4], beside: 1, aisle: 1.3, way: 0.9, strewn: 1 },
-      down: { many: 0.5, of: [['stool'], ['waterBottle'], ['clothBag'], ['stool'], ['dayPack']] },
-    },
-    { thing: 'plinth', along: [0.5, 0.08] },
-    { thing: 'stockedShelves', against: 'left', along: 0.05 },
-    { thing: 'tapRow', against: 'right', along: 0.05, least: 40 },
-    { thing: 'stockedShelves', against: 'left', along: 0.8 },
-    ...['back', 'left', 'right'].map(against => ({ against, every: 1.3, of: PAINTED })),
-  ],
-  workshop: [
-    {
-      thing: 'workBench',
-      along: [0.5, 0.55],
-      rows: [4, 3],
-      beside: 1.1,
-      aisle: 1.3,
-      bears: [
-        ['reagentBottle', -0.6, -0.4],
-        ['papers', 0.3, 0.1],
-        ['cup', 0.75, -0.3],
-      ],
-    },
-    { thing: 'bandSaw', against: 'back', along: 0.08 },
-    { thing: 'columnDrill', against: 'back', along: 0.3, off: 0.1 },
-    { thing: 'viceBench', against: 'back', along: 0.75 },
-    { thing: 'stockedShelves', against: 'left', along: 0.2 },
-    { thing: 'extinguisher', against: 'front', along: 0.04, off: 0, up: 0.45 },
-    { thing: 'stockedShelves', against: 'right', along: 0.2, least: 45 },
-    { thing: 'firstAidCase', against: 'front', along: 0.96, off: 0, up: 1.4 },
-  ],
-  pottery: [
-    { thing: 'kiln', against: 'back', along: 0.06, off: 0.25 },
-    { thing: 'topKiln', against: 'back', along: 0.3, off: 0.25, least: 45 },
-    { thing: 'throwingWheel', along: [0.5, 0.35], rows: [6, 1], beside: 0.9, seats: 'stool', sides: 1 },
-    {
-      thing: 'workBench',
-      along: [0.5, 0.8],
-      rows: [4, 1],
-      beside: 0.9,
-      bears: [
-        ['bowl', -0.7, 0.1],
-        ['jug', -0.35, -0.2],
-        ['basin', 0.15, 0.1],
-        ['jar', 0.7, 0],
-      ],
-    },
-    { thing: 'throwingWheel', along: [0.5, 0.58], rows: [6, 1], beside: 0.9, least: 60, seats: 'stool', sides: 1 },
-    { thing: 'pantry', against: 'left', along: 0.6 },
-    { thing: 'stockedShelves', against: 'right', along: 0.6 },
-    { thing: 'tapRow', against: 'back', along: 0.9 },
-  ],
-  photoStudio: [
-    { thing: 'backdrop', against: 'back', along: 0.5, off: 0.1, flat: true },
-    { thing: 'softLight', along: [0.2, 0.45], yaw: 2.5 },
-    { thing: 'softLight', along: [0.8, 0.45], yaw: -2.5 },
-    { thing: 'stool', along: [0.5, 0.42] },
-    { thing: 'officeDesk', against: 'left', along: 0.95, seats: 'swivelChair', sides: 1, many: 1, bears: [['monitor', 0, -0.3]] },
-    { thing: 'stockedShelves', against: 'right', along: 0.95 },
-  ],
   gallery: [
     { thing: 'hungScreen', along: [0.5, 0.45], rows: [2, 2], beside: 2.4, aisle: 2.6 },
     { thing: 'glassCase', along: [0.2, 0.75], least: 50 },
-    { thing: 'plinth', along: [0.8, 0.8] },
-    { thing: 'plinth', along: [0.15, 0.15] },
+    { thing: 'castOnPlinth', along: [0.8, 0.8] },
+    { thing: 'modelOnPlinth', along: [0.15, 0.15] },
+    { thing: 'modelOnPlinth', along: [0.86, 0.2], least: 60 },
+    { thing: 'castOnPlinth', along: [0.5, 0.2], least: 90 },
     ...[0.12, 0.38, 0.62, 0.88].map(along => ({ thing: 'framedPicture', against: 'back', along, off: 0, up: 1.55 })),
     ...[0.25, 0.75].flatMap(along => ['left', 'right'].map(against => ({ thing: 'framedPicture', against, along, off: 0, up: 1.55 }))),
     { thing: 'paddedBench', along: [0.5, 0.95], yaw: Math.PI, least: 60 },
+    { thing: 'noticeStand', against: 'front', along: 0.7, off: 0.4 },
+    ...['back', 'left', 'right', 'front'].map(against => ({
+      against,
+      every: 1.9,
+      of: [
+        { thing: 'framedPicture', off: 0, up: 1.1, told: { shows: 'land', wide: 1.1, high: 0.8 } },
+        { thing: 'framedPicture', off: 0, up: 1.2, told: { shows: 'sketch', wide: 0.5, high: 0.7 } },
+        { thing: 'framedPicture', off: 0, up: 1.05, told: { shows: 'fields', wide: 0.9, high: 1.1 } },
+      ],
+    })),
   ],
   gym: [
     ...[0.5, 0.34, 0.66, 0.18, 0.82, 0.02, 0.98].map(along => ({ thing: 'runningBelt', against: 'back', along, off: 0.3 })),

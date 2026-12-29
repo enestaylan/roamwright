@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
 import { COMMON } from './notices.js';
 
@@ -49,8 +50,28 @@ export const DRESSED = {
     plant: 'Teknik Servis',
     library: 'Kitaplık',
     kitchen: 'Mutfak',
+    drawingStudio: 'Tasarım Stüdyosu',
+    paintingStudio: 'Resim Atölyesi',
+    sculptureStudio: 'Heykel Atölyesi',
+    printShop: 'Baskı Atölyesi',
+    textileStudio: 'Tekstil Atölyesi',
+    modelShop: 'Maket Atölyesi',
+    pottery: 'Seramik Atölyesi',
+    photoStudio: 'Fotoğraf Stüdyosu',
+    darkroom: 'Karanlık Oda',
+    soundStudio: 'Ses Stüdyosu',
+    workshop: 'Atölye',
+    supplyRoom: 'Depo',
+    gallery: 'Sergi Salonu',
+    cafe: 'Kafe',
   },
 };
+
+/** The same for the houses of art, design and architecture: their corridors, halls and stairs hung with the students' work. */
+export const STUDIOS = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON }) };
+
+/** And for a house where one only hears lectures: the same without that work. */
+export const LECTURES = { ...DRESSED, dressing: artSchoolDressing({ texts: COMMON, work: false }) };
 
 /**
  * Hangs up notice boards with a house's own notices and those of any house. A board's middle is 0.11 m off the middle of its wall.

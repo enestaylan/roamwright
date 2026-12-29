@@ -107,6 +107,15 @@ export function layPorch(porch) {
   };
 }
 
+// The outline as far in as its curb or its rail is thick, but not at the sides where it goes on. A piece too narrow for that has a thinner one.
+function brimOf(outline, free, thick) {
+  for (let wide = thick; wide > thick / 50; wide /= 2) {
+    const inner = insetPolygon(outline, outline.map((_, i) => (free.has(i) ? 0 : wide))); // prettier-ignore
+    if (inner) return inner;
+  }
+  return outline;
+}
+
 /**
  * A level way free of the ground.
  *
@@ -125,7 +134,7 @@ export function layDeck(deck) {
     outline = cleanOutline(deck.outline),
     wall = parapet && { ...PARAPET, ...parapet },
     free = new Set(open.map(point => nearestSide(outline, point).side)),
-    inner = insetPolygon(outline, wall?.thick ?? 0.1),
+    inner = brimOf(outline, free, wall?.thick ?? 0.1),
     edges = outline.flatMap((from, i) => {
       const next = (i + 1) % outline.length;
       return free.has(i) || !(rail || wall)

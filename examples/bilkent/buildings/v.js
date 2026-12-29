@@ -5,6 +5,8 @@
  *
  * @module
  */
+import { LECTURES } from '../dress.js';
+
 const STONE = 0xb9a08d,
   CREAM = 0xe2d8c2,
   OAK = 0xc99c64,
@@ -16,8 +18,9 @@ const FLOOR = { surface: 'granite', colour: 0x9a8f82, wear: 0.15 },
 const PANELS = { surface: 'wood', colour: OAK, wear: 0.1 };
 
 // Eleven rows that rise from a stage of oak at the north wall, beside the door.
-const lecture = (name, middle, door, sign) => ({
+const lecture = (name, middle, door, sign, side = door > middle ? -1 : 1) => ({
   name,
+  serves: 'lectureRoom',
   hall: {
     foot: [middle, 7.4],
     yaw: Math.PI,
@@ -37,6 +40,17 @@ const lecture = (name, middle, door, sign) => ({
   things: [
     { thing: 'rollScreen', places: [[middle, 5.9, 0]], y: 3.3, wide: 3.2, high: 2 },
     { thing: 'tubeTable', places: [[middle + 3.4, 7.2, 0]], y: 0.2, wide: 1.6, deep: 0.7 },
+    // what whoever speaks has about them, and what the last lecture left
+    { thing: 'laptop', places: [[middle + 3.1, 7.2, Math.PI]], y: 0.94 },
+    { thing: 'papers', places: [[middle + 3.75, 7.25, 0.3]], y: 0.94 },
+    { thing: 'waterBottle', places: [[middle + 4.05, 7.05, 0]], y: 0.94 },
+    { thing: 'swivelChair', places: [[middle + 3.5, 6.45, 0.4]], y: 0.2 },
+    { thing: 'lectern', places: [[middle - 3.1, 7.3, 0]], y: 0.2 },
+    { thing: 'equipmentRack', places: [[middle + side * 5.3, 6.15, 0]] },
+    { thing: 'standingBoard', places: [[middle + side * 5.2, 8.3, -side * 1.1]], written: 0.6 },
+    { thing: 'extinguisher', places: [[middle + side * 5.6, 5.72, 0]], y: 0.45 },
+    { thing: 'wallClock', places: [[middle + side * 4.6, 5.72, 0]], y: 3 },
+    { thing: 'dayPack', places: [[middle + 2.2, 6.4, 1]], y: 0.2 },
   ],
   doors: [{ to: 'hall', at: [door, 5.6], wide: 1.6, high: 2.5, leaves: 2, look: { color: OAK }, sign }],
 });
@@ -118,6 +132,7 @@ export default {
     [33.2, 0],
   ],
   style: {
+    ...LECTURES,
     floor: FLOOR,
     wall: WHITE,
     ceiling: { surface: 'paint', colour: 0xebeae6 },
@@ -179,6 +194,49 @@ export default {
             },
             { thing: 'noticeBoard', places: [[21.4, 5.46, Math.PI]], y: 0.9 },
             { thing: 'doormat', places: [[29.4, 1.3, 0]] },
+            // where one waits for the lecture before: high tables under the windows, what is on this week, the machines
+            {
+              thing: 'highTable',
+              places: [
+                [13.4, 1.35, 0],
+                [16.6, 1.5, 0.4],
+                [19.8, 1.3, 0],
+              ],
+            },
+            {
+              thing: 'highStool',
+              places: [
+                [12.6, 1.5, 1],
+                [14.2, 1.2, -1.2],
+                [15.8, 1.7, 0.6],
+                [17.3, 1.8, -2],
+                [20.6, 1.4, -1],
+              ],
+            },
+            {
+              thing: 'paperCup',
+              places: [
+                [13.5, 1.25, 0],
+                [16.5, 1.65, 0],
+              ],
+              y: 1.05,
+            },
+            { thing: 'laptop', places: [[19.8, 1.3, 0]], y: 1.08 },
+            { thing: 'standingNotices', places: [[24, 1.6, 0.5]] },
+            {
+              thing: 'drinksCabinet',
+              places: [
+                [10.2, 4.9, Math.PI],
+                [11.2, 4.9, Math.PI],
+              ],
+            },
+            {
+              thing: 'pottedPlant',
+              places: [
+                [23.2, 0.95, 0],
+                [32.8, 5.1, 0],
+              ],
+            },
           ],
         },
         {

@@ -1,0 +1,92 @@
+/**
+ * The recipes of what schools of art, design and building have in their rooms besides tables and easels: the tools and pots of a drawing studio, a weaver's and
+ * a tailor's machines, those of a print shop, casts in plaster, and walls where work is pinned up.
+ *
+ * @level whole
+ * @module
+ */
+import { plasterCast } from '../people/plaster-cast.js';
+import { armLamp, cuttingMat, lightTable, paintKit, pencilPot, planChest, toolBoard } from './atelier-parts.js';
+import { cardModel } from './card-models.js';
+import { plinth } from './exhibit-parts.js';
+import { noticeBoard } from './notice-parts.js';
+import { dryingRack, enlarger, etchingPress, laserCutter, screenTable, widePrinter } from './print-parts.js';
+import { draftingTable } from './studio-parts.js';
+import { onWall } from './spread.js';
+import { clothRolls, dressForm, floorLoom, sewingMachine, yarnCones } from './textile-parts.js';
+
+const SHEETS = [[0.594, 0.42], [0.42, 0.594], [0.594, 0.841], [0.42, 0.297], [0.297, 0.42], [0.21, 0.148], [0.148, 0.148]]; // prettier-ignore
+
+/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>} By name, as `buildThing` takes them. */
+export const ATELIER = {
+  toolBoard: { title: 'Board of tools', hangs: true, bars: false, takesRoom: onWall(1.6, 0.08, 1), recipe: { board: { part: toolBoard } } },
+  pinUpWall: {
+    title: 'Wall with work pinned up',
+    hangs: true,
+    bars: false,
+    takesRoom: onWall(2.4, 0.04, 1.4),
+    usual: {
+      ...{ wide: 2.4, high: 1.4, rim: 0, surface: 0xd5d1c6, full: 0.9, sizes: SHEETS },
+      ...{ shows: ['plan', 'plan', 'sketch', 'fields', 'land', 'poster', 'words'], papers: [0xf5f3ec, 0xf5f3ec, 0xf1ead8, 0xe6e2d6] },
+    },
+    recipe: { board: { part: noticeBoard } },
+  },
+  planChest: { title: 'Chest of plan drawers', recipe: { chest: { part: planChest } } },
+  cuttingMat: { title: 'Cutting mat', bars: false, recipe: { mat: { part: cuttingMat } } },
+  pencilPot: { title: 'Pot of pencils', bars: false, recipe: { pot: { part: pencilPot } } },
+  brushPot: { title: 'Pot of brushes', bars: false, usual: { holds: 'brushes', count: 9, radius: 0.05, high: 0.12, pot: 0xc9ccd0 }, recipe: { pot: { part: pencilPot } } }, // prettier-ignore
+  clayTools: {
+    title: 'Pot of modelling tools',
+    bars: false,
+    usual: { holds: 'tools', pot: 0xa9643f },
+    recipe: { pot: { part: pencilPot } },
+  },
+  paintKit: { title: 'Palette and tubes', bars: false, recipe: { kit: { part: paintKit } } },
+  lightTable: { title: 'Light table', recipe: { table: { part: lightTable } } },
+  armLamp: { title: 'Lamp on sprung arms', bars: false, recipe: { lamp: { part: armLamp } } },
+  drawingPlace: {
+    title: 'Drafting table with its lamp',
+    takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide, deep, high: high + 0.55 }),
+    recipe: { table: { part: draftingTable }, lamp: { part: armLamp, on: 'table.corner', reach: 0.5, high: 0.42 } },
+  },
+  floorLoom: { title: 'Floor loom', recipe: { loom: { part: floorLoom } } },
+  dressForm: { title: 'Dress form', takesRoom: () => ({ wide: 0.5, deep: 0.5, high: 1.8 }), recipe: { form: { part: dressForm } } },
+  drapedForm: {
+    title: 'Dress form with a first fitting',
+    takesRoom: () => ({ wide: 0.75, deep: 0.65, high: 1.8 }),
+    usual: { draped: 0xe9e3d3, long: 0.55 },
+    recipe: { form: { part: dressForm } },
+  },
+  sewingMachine: { title: 'Sewing machine', recipe: { machine: { part: sewingMachine } } },
+  clothRolls: { title: 'Rolls of cloth', recipe: { rolls: { part: clothRolls } } },
+  yarnCones: { title: 'Cones of yarn', bars: false, recipe: { cones: { part: yarnCones } } },
+  etchingPress: {
+    title: 'Etching press',
+    takesRoom: ({ wide = 0.75, bed = 1.45, high = 1.3 }) => ({ wide: wide + 0.65, deep: bed * 1.28, high: high + 0.05 }),
+    recipe: { press: { part: etchingPress } },
+  },
+  screenTable: { title: 'Screen printing table', recipe: { table: { part: screenTable } } },
+  dryingRack: { title: 'Drying rack', recipe: { rack: { part: dryingRack } } },
+  widePrinter: {
+    title: 'Wide printer',
+    takesRoom: ({ wide = 1.35, high = 1.05 }) => ({ wide, deep: 0.95, high }),
+    recipe: { printer: { part: widePrinter } },
+  },
+  laserCutter: { title: 'Laser cutter', recipe: { cutter: { part: laserCutter } } },
+  enlarger: { title: 'Enlarger', recipe: { enlarger: { part: enlarger } } },
+  plasterHead: { title: 'Plaster head', recipe: { cast: { part: plasterCast } } },
+  plasterHand: { title: 'Plaster hand', recipe: { cast: { part: plasterCast, shows: 'hand' } } },
+  plasterSolids: { title: 'Plaster solids to draw', bars: false, recipe: { cast: { part: plasterCast, shows: 'solids' } } },
+  castOnPlinth: {
+    title: 'Plaster cast on a plinth',
+    recipe: {
+      block: { part: plinth, high: 1.05, wide: 0.36 },
+      cast: { part: plasterCast, on: 'block.top', shows: ['head', 'head', 'hand'] },
+    },
+  },
+  modelInMaking: {
+    title: 'Model being made',
+    bars: false,
+    recipe: { mat: { part: cuttingMat }, model: { part: cardModel, on: 'mat.top', wide: 0.42, deep: 0.3 } },
+  },
+};

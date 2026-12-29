@@ -8,6 +8,7 @@
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
 import { terrace } from '../around/ff-terrace.js';
+import { STUDIOS } from '../dress.js';
 
 const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
@@ -40,7 +41,7 @@ const WALLS = {
           cut: 'x',
           at: [-17.7],
           parts: [
-            { name: 'store', doors: ['crossing'], use: [0.2, 0.8].map(along => ({ thing: 'steelShelves', against: 'back', along })) },
+            { name: 'store', doors: ['crossing'], use: 'supplyRoom' },
             { name: 'south1', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1, sign: 31 }] },
           ],
         },
@@ -236,11 +237,12 @@ export default {
   outline: OUTLINE,
   cellars: 1,
   style: {
+    ...STUDIOS,
     floor: BARE,
     // white as everywhere in the house, and grey at the height of elbows, bags and rolled drawings
     wall: {
       ...{ surface: 'paint', colour: 0xe9e7df, wear: 0.25 },
-      dado: { high: 1.05, colour: 0xc9c8c1, wear: 0.8, line: { colour: 0x8d8f8e } },
+      dado: { high: 1.05, colour: 0xc9c8c1, wear: 0.25, line: { colour: 0x8d8f8e } },
       ...{ skirting: { colour: 0x3d3e40 }, casing: { colour: 0x33475c } },
     },
     ceiling: ROUGH,
@@ -268,21 +270,21 @@ export default {
         WALLS,
         {
           north1: { use: 'pottery' },
-          north2: { use: 'store' },
+          north2: { use: 'supplyRoom' },
           north3: { use: 'workshop' },
-          north4: { use: 'workshop' },
+          north4: { use: 'modelShop' },
           film: { use: 'photoStudio', wall: { surface: 'paint', colour: 0x3a3a3c } },
-          cafe: { use: 'store', floor: BARE },
-          studio1: { use: 'paintingStudio' },
-          studio2: { use: 'paintingStudio' },
+          cafe: { use: 'supplyRoom', floor: BARE },
+          studio1: { use: 'sculptureStudio' },
+          studio2: { use: 'printShop' },
           studio3: { use: 'pottery' },
           south1: { use: 'photoStudio' },
           south2: { use: 'workshop' },
-          south3: { use: 'store' },
-          west: { use: 'workshop' },
+          south3: { use: 'supplyRoom' },
+          west: { use: 'modelShop' },
           east1: { use: 'computerRoom' },
           east2: { use: 'computerRoom' },
-          east3: { use: 'store' },
+          east3: { use: 'supplyRoom' },
           hall: { ...HALL, things: [...HUNG, PLANS, { thing: 'lockers', places: [[1.7, 11.5, Math.PI / 2]], across: 12, tiers: 2 }] },
         },
         { signs: 'FF-B' },

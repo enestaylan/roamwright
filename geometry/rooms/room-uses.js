@@ -17,6 +17,7 @@ import { flamesOf } from '../props/craft.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
+import { ATELIER_USES } from './atelier-uses.js';
 import { GATHERING_USES } from './gathering-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
@@ -63,10 +64,11 @@ const SETTING = [
   ['dish', 0.62, -0.45],
 ];
 
-/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js and gathering-uses.js. What does not fit is left out, so what matters most comes first. */
+/** @type {Object<string, Placed[]>} The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js and atelier-uses.js. What does not fit is left out, so what matters most comes first. */
 export const ROOM_USES = {
   ...WORKPLACES,
   ...GATHERING_USES,
+  ...ATELIER_USES,
   ...PREMISES_USES,
   study: [
     {

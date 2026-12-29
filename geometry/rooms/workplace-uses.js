@@ -80,9 +80,22 @@ export const WORKPLACES = {
       sides: 1,
       many: 1,
       askew: 0.4,
+      down: { many: 0.3, of: [['dayPack'], ['clothBag'], ['waterBottle'], ['dayPack', { color: 0x2f4a6a }]] },
     },
-    { thing: 'officeDesk', against: 'back', along: 0.9, off: 0.2 },
+    {
+      ...{ thing: 'officeDesk', against: 'back', along: 0.9, off: 0.2 },
+      bears: [
+        ['laptop', -0.3, 0.2],
+        ['deskPhone', 0.72, -0.1],
+      ],
+      left: { many: 1.6, of: [['papers'], ['cup'], ['book'], ['waterBottle']] },
+    },
     { thing: 'rollScreen', against: 'back', along: 0.4, off: 0 },
+    { thing: 'widePrinter', against: 'right', along: 0.02, least: 60 },
+    { thing: 'steelShelves', against: 'left', along: 0.98, least: 45 },
+    { thing: 'equipmentRack', against: 'right', along: 0.98, least: 45 },
+    { thing: 'pottedPlant', against: 'back', along: 0.02, off: 0.2, told: { wide: 0.4 }, least: 34 },
+    { thing: 'wallClock', against: 'front', along: 0.5, off: 0, up: 2.35, flat: true },
   ],
   classroom: [
     { thing: 'tabletChair', along: [0.5, 0.7], rows: [8, 7], yaw: Math.PI, beside: 0.08, aisle: 0.34, askew: 0.45 },

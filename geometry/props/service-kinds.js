@@ -5,6 +5,7 @@
  * @module
  */
 import { drawnSheet } from './drawn-sheet.js';
+import { roundSpeaker } from './electric-parts.js';
 import { projectorBody } from './screen-parts.js';
 import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from './service-parts.js';
 import { onWall } from './spread.js';
@@ -27,6 +28,13 @@ export const SERVICES = {
     takesRoom: underCeiling,
     usual: { light: 0xd8362a },
     recipe: { head: { part: ceilingHead } },
+  },
+  roundSpeaker: {
+    title: 'Round loudspeaker at a wall',
+    bars: false,
+    hangs: true,
+    takesRoom: onWall(0.34, 0.36, 0.34),
+    recipe: { speaker: { part: roundSpeaker } },
   },
   domeCamera: {
     title: 'Camera under a ceiling',

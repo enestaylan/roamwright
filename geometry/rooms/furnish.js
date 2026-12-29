@@ -260,12 +260,12 @@ function seatsOf(joints, thing) {
  *
  * @param {object} room The room, as `startRoom` gives it.
  * @param {({ thing: string, places?: (number[] | object)[] } & object)[]} rows Each names a thing and tells what `furnish` takes of it. With `places` one
- *   stands at each: `[x, z, yaw]`, or what is its own.
+ *   stands at each: `[x, z, yaw]`, or what is its own. `lights` is said to `aroundGlows` alone.
  * @param {(room: object, name: string, options: object) => any} [put=furnish] What sets one down: a room kit's `lamp`, for things that burn.
  * @returns {any[]} What `put` gives back for each, in their order.
  */
 export function furnishRows(room, rows, put = furnish) {
-  return rows.flatMap(({ thing, places = [{}], ...told }) =>
+  return rows.flatMap(({ thing, places = [{}], lights: _, ...told }) =>
     places.map(place => {
       const own = Array.isArray(place) ? { x: place[0], z: place[1], yaw: place[2] ?? told.yaw ?? 0 } : place;
       return put(room, thing, { ...told, ...own });

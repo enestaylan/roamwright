@@ -6,6 +6,7 @@
  * @module
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+import { STUDIOS } from '../dress.js';
 
 const CREAM = 0xd8cdb2,
   DARK = 0x26262a,
@@ -65,6 +66,7 @@ const drawing = { use: 'drawingStudio' },
   office = { use: 'office' };
 const studio = { doors: door('spine', 22, { along: 0.3, wide: 1.6, leaves: 2 }) };
 const FILM = {
+  serves: 'lectureRoom',
   hall: {
     foot: [39.7, 4],
     yaw: Math.PI,
@@ -81,6 +83,23 @@ const FILM = {
   wall: { surface: 'cloth', colour: PLUM },
   ceiling: { surface: 'panel', colour: 0x2e2c30, high: 6.4 },
   doors: [{ to: 'hall', at: [35, 2.6], wide: 1.8, leaves: 2, look: { color: DARK }, sign: 'FB-22' }],
+  things: [
+    { thing: 'lectern', places: [[43, 4, 0]], y: 0.2 },
+    { thing: 'equipmentRack', places: [[45.2, 3.1, 0]] },
+    { thing: 'softLight', places: [[44.2, 3.3, 0.5]] },
+    { thing: 'footTable', places: [[37.4, 3.7, 0]], y: 0.2 },
+    {
+      thing: 'tubChair',
+      places: [
+        [36.6, 3.5, 0.6],
+        [38.2, 3.5, -0.6],
+      ],
+      y: 0.2,
+    }, // two sit here and speak of the film
+    { thing: 'microphone', places: [[37.3, 3.8, 0]], y: 0.94 },
+    { thing: 'waterBottle', places: [[37.55, 3.6, 0]], y: 0.94 },
+    { thing: 'extinguisher', places: [[36.4, 2.72, 0]], y: 0.45 },
+  ],
 };
 
 /** The house as a plan. */
@@ -131,12 +150,13 @@ export default {
     [38.8, -20.4],
   ],
   style: {
+    ...STUDIOS,
     floor: LINO,
     wall: {
       surface: 'paint',
       colour: 0xe9e6dd,
       wear: 0.25,
-      dado: { high: 1.05, colour: 0xb7bdb4, wear: 0.7, line: { colour: 0x5a2a3a } },
+      dado: { high: 1.05, colour: 0xb7bdb4, wear: 0.25, line: { colour: 0x5a2a3a } },
       skirting: { colour: 0x33302f },
       casing: { colour: 0x40352e },
     },
@@ -168,9 +188,9 @@ export default {
       rooms: roomsTold(
         WALLS,
         {
-          north1: { use: 'workshop' },
+          north1: { use: 'printShop' },
           north2: { use: 'workshop' },
-          north3: { use: 'pottery' },
+          north3: { use: 'soundStudio' },
           east1: { use: 'computerRoom' },
           east2: { use: 'computerRoom' },
           east3: seminar,
@@ -219,7 +239,7 @@ export default {
           north3: drawing,
           east1: drawing,
           east2: seminar,
-          east3: drawing,
+          east3: { use: 'computerRoom' },
           film: { over: 'film' },
           hall: {
             things: [
@@ -243,7 +263,7 @@ export default {
         {
           north1: { use: 'photoStudio' },
           north2: seminar,
-          north3: drawing,
+          north3: { use: 'darkroom' },
           east1: drawing,
           east2: office,
           east3: drawing,

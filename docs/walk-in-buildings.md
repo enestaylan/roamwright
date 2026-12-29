@@ -233,7 +233,9 @@ const style = {
 };
 ```
 
-`at` is `'door'`, `'window'`, `'wall'`, `'corner'` or `'ceiling'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none) or a list of uses. The rest of the words are told beside `Dressing` in the module.
+`at` is `'door'`, `'window'`, `'wall'`, `'corner'` or `'ceiling'`, and `in` says which rooms: `'rooms'` (that have a `use`), `'ways'` (that have none, and corridors furnished as a `studyCorridor`) or a list of uses. The rest of the words are told beside `Dressing` in the module.
+
+A school of art has a list of its own: `dressing: artSchoolDressing({ texts })` (`geometry/premises/art-school-dressing.js`) adds the students' work to the corridors, halls and stairs, pinned up, framed and on plinths, lockers and benches between, shelves and pictures in the offices, and leaves no wall bare for more than two or three metres. In a hall whose rows rise only what hangs over three metres is set: its `roundSpeaker`s.
 
 The walls themselves are used too: `wear` in a room's `wall` says how much chairs have rubbed them at the height of their backs and shoes have kicked their foot (0.12 is a school in term, 0.4 one
 that waits for its painter). No rain runs down them and no street splashes them, as outside. They are darker where two meet.

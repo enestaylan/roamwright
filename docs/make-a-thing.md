@@ -663,7 +663,18 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 
 ## Rooms for sport, craft, trade and prayer
 
-Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `paintingStudio`, `workshop`, `pottery`, `photoStudio`, `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
+Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`). The larger the room, the more of each.
+
+What lies about in the studios are things like any other: `cuttingMat`, `pencilPot`, `brushPot`, `clayTools`, `paintKit` and `modelInMaking` for a table, `toolBoard` and `pinUpWall` for a wall, `drawingPlace` (a drafting table with its `armLamp`), `planChest`, `lightTable`, `widePrinter`, `laserCutter`; `floorLoom`, `sewingMachine`, `dressForm`, `drapedForm`, `clothRolls` and `yarnCones`; `etchingPress`, `screenTable`, `dryingRack` and `enlarger`; and in plaster `plasterHead` (`of: 'woman'`), `plasterHand`, `plasterSolids` and `castOnPlinth`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+buildThing(into, 'toolBoard', { wide: 2.4, gone: 0.3, seed: 8 }); // a third of its tools are in use: their outlines are left
+buildThing(into, 'floorLoom', { warp: 0x8d8a80, wefts: [0x8a3b2a, 0xd2a23a] });
+```
 
 What such a room has is told by its size and its use; each thing gives the joints that people and goods go on.
 
@@ -906,6 +917,10 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 | `geometry/props/shield-parts.js`          | `shield`                                                                                                                                       |
 | `geometry/props/spread.js`                | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty                            |
 | `geometry/props/folding-parts.js`         | `crossedLegs`, `slungCloth`                                                                                                                    |
+| `geometry/props/atelier-parts.js`         | `toolBoard`, `planChest`, `cuttingMat`, `pencilPot`, `paintKit`, `lightTable`, `armLamp`                                                       |
+| `geometry/props/print-parts.js`           | `etchingPress`, `screenTable`, `dryingRack`, `widePrinter`, `laserCutter`, `enlarger`                                                          |
+| `geometry/props/textile-parts.js`         | `floorLoom`, `dressForm`, `sewingMachine`, `clothRolls`, `yarnCones`                                                                           |
+| `geometry/people/plaster-cast.js`         | `plasterCast`: a head, a hand or solids to draw after                                                                                          |
 | `geometry/props/writing-parts.js`         | `clayTablet`, `rodBundle`                                                                                                                      |
 | `geometry/props/meal-parts.js`            | `fish`, `roastFowl`, `slicedMeat`, `meatOnBone`, `drumstick`, `driedMeat`, `clayCrust`, `inside`, `meatFork`                                   |
 | `geometry/props/game-parts.js`            | `pitBoard`, `counters`, `card`, `cardSpill`, `knucklebone`                                                                                     |

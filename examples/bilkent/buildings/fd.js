@@ -6,6 +6,7 @@
  * @module
  */
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+import { STUDIOS } from '../dress.js';
 
 const CREAM = 0xdccfa6,
   BLACK = 0x1c1c1e,
@@ -160,12 +161,13 @@ export default {
     [2.2, 12.7],
   ],
   style: {
+    ...STUDIOS,
     floor: WOOD,
     wall: {
       surface: 'paint',
       colour: 0xe9e7de,
       wear: 0.25,
-      dado: { high: 1.05, colour: 0xc9b48f, wear: 0.7, line: { colour: 0x7a5534 } },
+      dado: { high: 1.05, colour: 0xc9b48f, wear: 0.25, line: { colour: 0x7a5534 } },
       skirting: { colour: 0x4a3a2c },
       casing: { colour: 0x9a6b3e },
     },
@@ -227,7 +229,7 @@ export default {
             ...{ use: 'workshop' },
             doors: [...door('way', 11, { along: 0.75 }), { at: [11.6, 35.4], wide: 1, leaves: 1, name: 'west' }],
           },
-          south2: { use: 'workshop' },
+          south2: { use: 'printShop' },
           south3: {
             ...{ use: 'workshop' },
             doors: [...door('way', 13, { wide: 1.6, leaves: 2 }), { at: [25.8, 43.9], wide: 1, leaves: 1, name: 'south' }],
@@ -235,7 +237,7 @@ export default {
           south4: WASHROOM,
           far1: { use: 'cafe', floor: GREY, sides: { corridor: 'glass' } },
           far2: drawing,
-          far3: { use: 'store' },
+          far3: { use: 'supplyRoom' },
           corridor: { doors: [{ at: [35.2, 42.9], wide: 1.8, leaves: 2, look: STEEL, name: 'south-east' }] },
         },
         { signs: 'FD-0' },
@@ -252,12 +254,12 @@ export default {
           west: seminar,
           east1: seminar,
           east2: drawing,
-          south1: drawing,
+          south1: { use: 'textileStudio' },
           south2: drawing,
           south3: drawing,
           south4: WASHROOM,
           far1: drawing,
-          far2: drawing,
+          far2: { use: 'textileStudio' },
           far3: office,
           cross: { doors: [{ at: [26, 30.7], wide: 1.6, leaves: 2, look: STEEL, name: 'upper north' }] },
           farStairs: { doors: [{ at: [48.7, 49.6], wide: 1.6, leaves: 2, look: STEEL, name: 'upper east' }] },
@@ -273,13 +275,13 @@ export default {
           north1: office,
           north2: office,
           west: seminar,
-          east1: drawing,
+          east1: { use: 'printShop' },
           east2: drawing,
           south1: { use: 'computerRoom' },
           south2: drawing,
           south3: drawing,
           south4: WASHROOM,
-          far1: drawing,
+          far1: { use: 'textileStudio' },
           far2: drawing,
           far3: office,
         },
