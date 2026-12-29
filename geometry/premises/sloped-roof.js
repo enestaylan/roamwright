@@ -1,0 +1,381 @@
+/**
+ * A roof told slope by slope: each a level-edged or tilted piece of a plane, told by its corners with their heights. For what no rule of hips gives: a roof of
+ * unequal slopes round one point, one that ends in a step, two sheds back to back. The house's walls go up to its underside, a room may let its ceiling follow
+ * it (`ceiling: { follows: 'roof' }`), its slopes stop whoever flies and bear whoever lands. Worker-safe.
+ *
+ * ```js
+ * import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
+ * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+ * import { roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
+ *
+ * const eaves = [[-5, -5], [-5, 5], [5, 5], [5, -5]], // counter-clockwise from above, as every outline
+ *   plan = {
+ *     name: 'Pavilion',
+ *     outline: [[-4, -4], [-4, 4], [4, 4], [4, -4]],
+ *     storeys: [{ height: 5, rooms: { name: 'hall', doors: [{ at: [0, 4] }], ceiling: { follows: 'roof' } } }],
+ *     roof: { kind: 'sloped', slopes: roundSlopes({ top: 5, low: 3, eaves }), surface: 'pantiles', colour: 0xb4694a },
+ *   };
+ * const { faces } = buildOutside(readBuilding(plan));
+ * ```
+ *
+ * @level part
+ * @need a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
+ * @module
+ */
+import { cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { polygonArea } from '../../math/plane/polygon.js';
+import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { layBoards } from './hung-ceiling.js';
+import { lay } from './level-faces.js';
+import { readLantern } from './roof-lantern.js';
+
+/** What a sloped roof has that says nothing of it, metres: how thick it is from its tiles down to its boards, the board along its edges, its gutter, the caps along its hips. */
+export const SLOPED = Object.freeze({
+  thick: 0.3,
+  edge: Object.freeze({ high: 0.24, surface: 'paint', colour: 0xeae7de, wear: 0.25 }),
+  under: Object.freeze({ surface: 'paint', colour: 0xe9e6de, wear: 0.2 }),
+  gutter: Object.freeze({ wide: 0.12, deep: 0.09, colour: 0xe6e4de }),
+  caps: Object.freeze({ wide: 0.24, high: 0.07, wear: 0.35 }),
+});
+
+const FLAT = 0.02, // metres a corner may lie off the plane of its slope
+  SAME = 0.05, // metres between two edges that are one
+  BAND = 0.35, // metres of height between two layers of what bears whoever stands on it
+  LEVEL = 0.03, // the steepness under which an edge is level, and has a gutter
+  LEVEL_FRAME = wallFrame([0, 0], [1, 0], 0).frame;
+
+const use = (faces, { surface = 'paint', colour, wear = 0.3, seed = 7 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
+  farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+/**
+ * The slopes of a roof that rises from its eaves to one point, or to an opening round it.
+ *
+ * @param {object} o
+ * @param {number[]} [o.middle=[0, 0]] `[x, z]` under its top.
+ * @param {number} o.top How high it is there, or all along the opening, metres over the ground floor.
+ * @param {number} [o.low] How high its eaves lie; a corner may say its own.
+ * @param {number[][]} o.eaves Its corners, `[x, z]` or `[x, z, height]`, counter-clockwise from above. Where one lies farther out than the next its slopes are flatter; two in one direction
+ *   from the middle make a step.
+ * @param {number} [o.open=0] How far from the middle its slopes end, metres: a skylight's place.
+ * @returns {number[][][]} For each two corners a slope, `[[x, y, z], ...]`.
+ */
+export function roundSlopes({ middle: [mx, mz] = [0, 0], top, low, eaves, open = 0 }) {
+  const corners = eaves.map(([x, z, y = low]) => {
+    const long = Math.hypot(x - mx, z - mz);
+    return { x, y, z, long, inner: [mx + ((x - mx) * open) / long, top, mz + ((z - mz) * open) / long] };
+  });
+  return corners.flatMap((from, i) => {
+    const to = corners[(i + 1) % corners.length],
+      turn = (from.z - mz) * (to.x - mx) - (from.x - mx) * (to.z - mz);
+    if (turn < 1e-6 * from.long * to.long) return []; // the two at a step
+    const outer = [[from.x, from.y, from.z], [to.x, to.y, to.z]]; // prettier-ignore
+    return [open ? [...outer, to.inner, from.inner] : [...outer, [mx, top, mz]]];
+  });
+}
+
+/**
+ * The opening {@link roundSlopes} leaves, for a lantern.
+ *
+ * @param {object} o Its `middle`, `eaves` and `open`.
+ * @returns {number[][]} `[x, z]` points.
+ */
+export const roundOpening = ({ middle: [mx, mz] = [0, 0], eaves, open }) =>
+  eaves
+    .map(([x, z]) => {
+      const long = Math.hypot(x - mx, z - mz);
+      return [mx + ((x - mx) * open) / long, mz + ((z - mz) * open) / long];
+    })
+    .filter((point, i, all) => farFrom(point, all.at(i - 1)) > SAME);
+
+// The plane through a slope's corners, as `y = a x + b z + c`.
+function planeOf(points, where) {
+  let [nx, ny, nz] = [0, 0, 0];
+  points.forEach(([ax, ay, az], i) => {
+    const [bx, by, bz] = points[(i + 1) % points.length];
+    nx += (ay - by) * (az + bz);
+    ny += (az - bz) * (ax + bx);
+    nz += (ax - bx) * (ay + by);
+  });
+  if (!(ny > 1e-6)) throw new RangeError(`${where} is upright or told clockwise: its corners go counter-clockwise as seen from above`);
+  const [mx, my, mz] = [0, 1, 2].map(axis => points.reduce((sum, point) => sum + point[axis] / points.length, 0)),
+    [a, b] = [-nx / ny, -nz / ny],
+    c = my - a * mx - b * mz;
+  for (const [x, y, z] of points)
+    if (Math.abs(a * x + b * z + c - y) > FLAT)
+      throw new RangeError(`${where} is no plane: the corner at ${x}, ${z} lies ${(y - a * x - b * z - c).toFixed(2)} m off it`);
+  return { a, b, c };
+}
+
+const heightOn = ({ a, b, c }, x, z) => a * x + b * z + c;
+
+/**
+ * Reads the slopes of a roof.
+ *
+ * @param {object} told `slopes`: each `[[x, y, z], ...]`, convex and flat, counter-clockwise from above, `y` metres over the ground floor. `thick`, metres, and `edge`, `under`, `gutter`,
+ *   `caps`: {@link SLOPED}; `gutter: null` and `caps: null` leave them out, `under` may have `boards` (`hung-ceiling.js`). `lantern`: `roof-lantern.js`.
+ * @param {string} where Whose it is, for what is refused.
+ * @returns {object} The same with what is not told filled in, and each slope with its `plan`, `[x, z]` points, and its `plane`, `{ a, b, c }`.
+ */
+export function readSlopes(told, where) {
+  if (!told.slopes?.length) throw new TypeError(`${where}: a sloped roof needs its \`slopes\``);
+  const part = name => (told[name] === null ? null : { ...SLOPED[name], ...told[name] });
+  return {
+    ...told,
+    lantern: told.lantern ? readLantern(told.lantern, where) : null,
+    thick: told.thick ?? SLOPED.thick,
+    ...{ edge: part('edge'), under: part('under'), gutter: part('gutter'), caps: part('caps') },
+    slopes: told.slopes.map((points, i) => ({
+      points,
+      plan: points.map(([x, , z]) => [x, z]),
+      plane: planeOf(points, `${where}: slope ${i} of the roof`),
+    })),
+  };
+}
+
+const holds = (plan, x, z) =>
+  plan.every(([ax, az], i) => {
+    const [bx, bz] = plan[(i + 1) % plan.length];
+    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= -1e-3 * Math.hypot(bx - ax, bz - az);
+  });
+
+/**
+ * How high a sloped roof is over a place.
+ *
+ * @param {object} roof Of {@link readSlopes}.
+ * @param {number} x @param {number} z
+ * @returns {number | null} Metres to its upper side, the highest where two slopes meet in a step; null where it does not reach.
+ */
+export function roofHeight(roof, x, z) {
+  let most = null;
+  for (const { plan, plane } of roof.slopes) {
+    if (!holds(plan, x, z)) continue;
+    const high = heightOn(plane, x, z);
+    if (most === null || high > most) most = high;
+  }
+  return most;
+}
+
+/**
+ * Convex pieces of a plan as they lie under a roof, each under one slope or under none.
+ *
+ * @param {object} roof Of {@link readSlopes}. @param {number[][][]} pieces
+ * @returns {{ piece: number[][], plane: { a: number, b: number, c: number } | null }[]}
+ */
+export function underSlopes(roof, pieces) {
+  const found = [];
+  let left = pieces;
+  for (const { plan, plane } of roof.slopes) {
+    const rest = [];
+    for (const each of left) {
+      const { inside, outside } = cutBy(each, plan);
+      if (inside && polygonArea(inside) > 1e-4) found.push({ piece: inside, plane });
+      rest.push(...outside);
+    }
+    left = rest;
+  }
+  return [...found, ...left.filter(piece => polygonArea(piece) > 1e-4).map(piece => ({ piece, plane: null }))];
+}
+
+/**
+ * The ceiling that follows a roof: its underside, or level where that would be higher than `high`.
+ *
+ * @param {object} roof Of {@link readSlopes}. @param {number} high Metres.
+ * @returns {{ at: (x: number, z: number) => number, pieces: (parts: number[][][]) => { piece: number[][], at: (x: number, z: number) => number, plane: object | null }[] }} How high it is over a place, and the pieces it falls into, `plane` null for a level one.
+ */
+export function ceilingUnder(roof, high) {
+  const level = () => high;
+  return {
+    at(x, z) {
+      const over = roofHeight(roof, x, z);
+      return over === null ? high : Math.min(high, over - roof.thick);
+    },
+    pieces: parts =>
+      underSlopes(roof, parts).flatMap(({ piece, plane }) => {
+        if (!plane) return [{ piece, plane, at: level }];
+        const under = { ...plane, c: plane.c - roof.thick },
+          at = (x, z) => heightOn(under, x, z),
+          steep = Math.hypot(plane.a, plane.b);
+        if (steep < 1e-6) return [{ piece, plane: under, at }];
+        // the line along which it is as high as the level part: lower to its left
+        const [dx, dz] = [plane.a / steep, plane.b / steep],
+          off = (high - under.c) / steep,
+          [px, pz] = [dx * off, dz * off],
+          { left, right } = splitByLine(piece, [px, pz], [px + dz, pz - dx]),
+          [one, other] = [left, right].map(half => half && at(...middleOf(half)) < high);
+        return [
+          ...(left ? [one ? { piece: left, plane: under, at } : { piece: left, plane: null, at: level }] : []),
+          ...(right ? [other ? { piece: right, plane: under, at } : { piece: right, plane: null, at: level }] : []),
+        ];
+      }),
+  };
+}
+
+const middleOf = points => [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis] / points.length, 0));
+
+/**
+ * Lets nothing of what was built stand higher than what is over it: walls, bars and panes end at a slope.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces Its `position` is written over in place.
+ * @param {number} first The number of the first face it may lower; it has all from there on.
+ * @param {(x: number, z: number) => number | null} at How high the place is that is over it; null for the open sky.
+ */
+export function endUnder(faces, first, at) {
+  const { position } = faces;
+  for (let i = first * 12; i < faces.faces * 12; i += 3) {
+    const high = at(position[i], position[i + 2]);
+    if (high !== null && position[i + 1] > high) position[i + 1] = high;
+  }
+}
+
+// A sloping piece with its tiles in rows along its eaves, courses up its fall.
+function layTiled(faces, piece, { a, b, c }) {
+  const steep = Math.hypot(a, b) || 1e-9,
+    [ux, uz] = steep < 1e-6 ? [0, 1] : [a / steep, b / steep], // the way it rises
+    long = Math.hypot(1, steep),
+    normal = [-a / long, 1 / long, -b / long];
+  for (let i = 1; i + 1 < piece.length; i += 2) {
+    const start = faces.claim();
+    [piece[0], piece[i], piece[Math.min(i + 2, piece.length - 1)], piece[i + 1]].forEach(([x, z], k) =>
+      faces.corner(start + k, [x, a * x + b * z + c, z], normal, [x * -uz + z * ux, (x * ux + z * uz) * long], [0, 1]),
+    );
+  }
+}
+
+// The edges of a roof: each with the slope on its other side, if it has one, and what of that lies as high as it.
+function edgesOf(roof) {
+  return roof.slopes.flatMap((slope, own) =>
+    slope.points.map((from, i) => {
+      const to = slope.points[(i + 1) % slope.points.length],
+        a = [from[0], from[2]],
+        b = [to[0], to[2]],
+        long = farFrom(a, b),
+        out = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long],
+        [mx, mz] = [(a[0] + b[0]) / 2 + out[0] * SAME, (a[1] + b[1]) / 2 + out[1] * SAME],
+        beside = roof.slopes.findIndex(({ plan }, k) => k !== own && holds(plan, mx, mz));
+      return { from, to, a, b, long, own, beside };
+    }),
+  );
+}
+
+/**
+ * Builds a roof as it is seen from out of doors: its tiles, the boards of its edges with their gutters, the caps of its hips, the steps between two slopes, and its underside
+ * past the house's walls.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces
+ * @param {object} roof Of {@link readSlopes}, with its `surface`, `colour`, `wear`.
+ * @param {number[][][]} within The house under it, as convex pieces: there it has its rooms' ceilings for an underside.
+ */
+export function buildSlopes(faces, roof, within) {
+  const { slopes, thick, edge, under, gutter, caps } = roof;
+  faces.place(LEVEL_FRAME, OPEN_SKY);
+  use(faces, roof);
+  for (const { plan, plane } of slopes) layTiled(faces, plan, plane);
+  use(faces, under);
+  for (const { plan, plane } of slopes) {
+    const out = within.reduce((list, part) => list.flatMap(piece => cutBy(piece, part).outside), [plan]);
+    if (under.boards)
+      layBoards(
+        faces,
+        out.map(piece => ({ piece, plane, at: (x, z) => heightOn(plane, x, z) - thick })),
+        under.boards,
+      );
+    else for (const piece of out) lay(faces, piece, (x, z) => heightOn(plane, x, z) - thick, -1);
+  }
+  for (const { from, to, a, b, long, own, beside } of edgesOf(roof)) {
+    const { frame } = wallFrame(a, b, 0),
+      other = beside < 0 ? null : slopes[beside].plane,
+      foot = ([x, y, z]) => (other ? Math.min(y, heightOn(other, x, z)) : y - thick),
+      [low, high] = [foot(from), foot(to)],
+      isStep = other && Math.max(from[1] - low, to[1] - high) > SAME;
+    faces.place(frame, OPEN_SKY);
+    if (!other || isStep) {
+      use(faces, isStep ? under : edge);
+      faces.face([[0, low, 0], [long, high, 0], [0, from[1], 0], [long, to[1], 0]]); // prettier-ignore
+      if (isStep) continue;
+      // the board stands out a little, and a gutter hangs along a level one
+      const board = [[0, from[1] - edge.high], [long, to[1] - edge.high], [0, from[1] + 0.015], [long, to[1] + 0.015]]; // prettier-ignore
+      faces.face(board.map(([u, v]) => [u, v, 0.022]));
+      faces.face([[0, board[2][1], 0.022], [long, board[3][1], 0.022], [0, board[2][1], -0.02], [long, board[3][1], -0.02]]); // prettier-ignore
+      faces.face([[0, board[0][1], 0], [long, board[1][1], 0], [0, board[0][1], 0.022], [long, board[1][1], 0.022]]); // prettier-ignore
+      if (gutter && Math.abs(to[1] - from[1]) < LEVEL * long && from[1] < Math.max(...slopes[own].points.map(([, y]) => y)) - 0.05)
+        buildGutter(faces, long, from[1] - 0.03, gutter);
+    } else if (caps && beside > own && [from, to].every(([x, y, z]) => Math.abs(heightOn(other, x, z) - y) < SAME))
+      buildCap(faces, [from, to], { ...caps, colour: caps.colour ?? roof.colour });
+  }
+}
+
+// Half a pipe open to the sky, hung before the edge's board.
+function buildGutter(faces, long, top, { wide, deep, colour }) {
+  use(faces, { surface: 'metal', colour, wear: 0.35 });
+  const back = 0.024,
+    profile = Array.from({ length: 7 }, (_, i) => {
+      const angle = Math.PI * (i / 6);
+      return [back + (wide / 2) * (1 - Math.cos(angle)), top - Math.sin(angle) * deep];
+    });
+  for (let i = 1; i < profile.length; i++) {
+    const [[o0, v0], [o1, v1]] = [profile[i - 1], profile[i]];
+    faces.face([[0, v0, o0], [long, v0, o0], [0, v1, o1], [long, v1, o1]]); // prettier-ignore
+    faces.face([[0, v1, o1], [long, v1, o1], [0, v0, o0], [long, v0, o0]]); // prettier-ignore
+  }
+}
+
+// Round tiles over a hip or a ridge, each lapping the one below it.
+function buildCap(faces, ends, { wide, high, colour, wear }) {
+  const [low, top] = ends[0][1] <= ends[1][1] ? ends : [ends[1], ends[0]],
+    { frame, length } = wallFrame([low[0], low[2]], [top[0], top[2]], 0),
+    TILE = 0.38,
+    count = Math.max(1, Math.round(length / TILE)),
+    y = u => low[1] + ((top[1] - low[1]) * u) / length,
+    arc = Array.from({ length: 6 }, (_, i) => (Math.PI * i) / 5);
+  faces.place(frame, OPEN_SKY);
+  for (let k = 0; k < count; k++) {
+    const [u0, u1] = [(length * k) / count, (length * (k + 1)) / count];
+    faces.use(
+      SURFACE.concrete,
+      C(colour).map(value => value * (0.92 + 0.16 * ((k * 0.618) % 1))),
+      wear,
+      k * 31,
+    );
+    for (let i = 1; i < arc.length; i++) {
+      const at = (u, angle, over) => [u, y(u) - 0.05 + Math.sin(angle) * (high + 0.05) * over, (Math.cos(angle) * wide * over) / 2],
+        looks = angle => [0, Math.sin(angle) + 0.2, Math.cos(angle)];
+      faces.face([at(u0, arc[i - 1], 1.12), at(u1, arc[i - 1], 1), at(u0, arc[i], 1.12), at(u1, arc[i], 1)], null, [
+        looks(arc[i - 1]),
+        looks(arc[i - 1]),
+        looks(arc[i]),
+        looks(arc[i]),
+      ]);
+    }
+  }
+}
+
+/**
+ * What of a roof stops whoever flies and bears whoever stands on it, as prisms.
+ *
+ * @param {object} roof Of {@link readSlopes}.
+ * @param {(solid: { points: number[][], y0: number, y1: number, floor: boolean }) => void} add
+ */
+export function slopeSolids(roof, add) {
+  if (roof.lantern)
+    add({ points: roof.lantern.outline, y0: roof.lantern.foot - 0.1, y1: roof.lantern.edge + roof.lantern.rise * 0.6, floor: true });
+  for (const { points, plan, plane } of roof.slopes) {
+    const heights = points.map(([, y]) => y),
+      [low, top] = [Math.min(...heights), Math.max(...heights)],
+      steep = Math.hypot(plane.a, plane.b),
+      bands = Math.max(1, Math.ceil((top - low) / BAND));
+    let left = plan;
+    for (let k = 1; k <= bands && left; k++) {
+      const y1 = low + ((top - low) * k) / bands;
+      let here = left;
+      if (k < bands && steep > 1e-6) {
+        const [dx, dz] = [plane.a / steep, plane.b / steep],
+          off = (y1 - plane.c) / steep,
+          halves = splitByLine(left, [dx * off, dz * off], [dx * off + dz, dz * off - dx]),
+          isUnder = half => half && heightOn(plane, ...middleOf(half)) < y1;
+        [here, left] = isUnder(halves.left) ? [halves.left, halves.right] : [halves.right, halves.left];
+      }
+      if (here) add({ points: here, y0: y1 - (top - low) / bands - roof.thick, y1: y1 - ((top - low) / bands) * 0.3, floor: true });
+    }
+  }
+}

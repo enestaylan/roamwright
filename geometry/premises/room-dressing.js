@@ -295,6 +295,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
   const use = servedBy(room),
     style = { ...building.style.things, ...room.told.style },
     lid = ceilingOf(room),
+    lidAt = (x, z) => (room.lid ? room.lid.at(x, z) - room.y : lid),
     above = building.rooms.filter(each => each.under === room),
     covered = room.isOpenAbove
       ? []
@@ -359,7 +360,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
               : [y, y + Math.max(high, 0.02)],
         // (what stands along a wall takes the wall behind it too: nothing hangs there that one could not see)
         area = boxRound(lies && at === 'wall' ? [...corners, ...[-wide / 2, wide / 2].map(u => [x + u * cos - (back + OFF_WALL) * sin, z - u * sin - (back + OFF_WALL) * cos])] : corners, room.y + low + 0.001, room.y + top - 0.001); // prettier-ignore
-      if ((top > lid + 0.01 && !tests.climbs) || low < -0.01) return false;
+      if ((top > lidAt(x, z) + 0.01 && !tests.climbs) || low < -0.01) return false;
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
       const before =
           lies && at !== 'door' && boxRound(CORNERS.map(([side, ahead]) => [side * (wide / 2 + SHOULDERS), ahead * (deep - back + PAST)]).map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), room.y + 0.1, room.y + 1.8), // prettier-ignore
@@ -487,7 +488,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       if (box.deep < beside * 1.4) continue;
       for (const shift of SHIFTS) {
         const [cos, sin] = [Math.cos(box.yaw), Math.sin(box.yaw)];
-        if (put(box.x + shift * cos + v * sin, box.z - shift * sin + v * cos, box.yaw + (side < 0 ? Math.PI : 0), lid, {}, { hangs: true })) break; // prettier-ignore
+        if (put(box.x + shift * cos + v * sin, box.z - shift * sin + v * cos, box.yaw + (side < 0 ? Math.PI : 0), lidAt(box.x, box.z), {}, { hangs: true })) break; // prettier-ignore
       }
     } else if (covered.length) {
       const { x0, x1, z0, z1 } = boxRound(covered.flat(), 0, 0),
@@ -497,7 +498,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       for (let i = 0; i < across; i++)
         for (let k = 0; k < down; k++) {
           const [x, z] = [x0 + ((x1 - x0) * (i + 0.5)) / across, z0 + ((z1 - z0) * (k + 0.5)) / down];
-          CEILING_SHIFTS.some(([dx, dz]) => isUnder(x + dx, z + dz) && put(x + dx, z + dz, 0, lid, {}, { hangs: true, isInside: true })); // prettier-ignore
+          CEILING_SHIFTS.some(([dx, dz]) => isUnder(x + dx, z + dz) && put(x + dx, z + dz, 0, lidAt(x + dx, z + dz), {}, { hangs: true, isInside: true })); // prettier-ignore
         }
     }
   }

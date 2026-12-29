@@ -186,8 +186,52 @@ const plan = {
 | `storeys`         | from the lowest up, below                                                                                                                                                                                                                                                                                                                                             | needed                           |
 | `front`           | its outside: wall, windows, piers, crown, below                                                                                                                                                                                                                                                                                                                       | rendered wall, windows every 3 m |
 | `fronts`          | where one wall is otherwise: `[{ near: [x, z], ...words of front }]`, the outer wall nearest to that point                                                                                                                                                                                                                                                            | `[]`                             |
-| `roof`            | `{ kind: 'flat' \| 'pitched', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones                                                                                                                                                                                       | flat, behind the front's parapet |
+| `roof`            | `{ kind: 'flat' \| 'pitched' \| 'sloped', slope: 0.5, eave: 0.5, surface, colour, parts: [outline, ...] }`; `parts` cuts a pitched roof over an outline that is not convex into convex ones; a `'sloped'` one is [told slope by slope](#a-roof-told-slope-by-slope)                                                                                                   | flat, behind the front's parapet |
 | `style`           | what every room has that does not say: `floor`, `wall`, `ceiling`, `door`, `lamps`, `rail`; `rail: { high, colour, hand, filled: true }` is a closed balcony, `glass: true` in place of `filled` puts panes between its posts; `doors` tells doors by what is behind them; `dressing`, `called` and `things`: see [the small things](#the-small-things-of-every-room) | below                            |
+
+## A roof told slope by slope
+
+A tent of unequal slopes, one that ends in a step, a hall whose ceiling is the underside of its roof:
+
+```js
+import { roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
+
+const eaves = [[-5, -5], [-5, 5], [5, 5], [5, -5]]; // prettier-ignore
+export const plan = {
+  name: 'Pavilion',
+  outline: [[-4, -4], [-4, 4], [4, 4], [4, -4]], // prettier-ignore
+  storeys: [
+    {
+      height: 5.2,
+      rooms: {
+        name: 'hall',
+        lamps: null,
+        doors: [{ at: [0, 4] }],
+        ceiling: {
+          ...{ follows: 'roof', high: 4.4, colour: 0xf2efe6 },
+          boards: { wide: 0.28, gap: 0.022, colour: 0x8a4e30, level: false },
+          beams: [
+            { line: [[-2, -2], [-2, 2], [2, 2], [2, -2]], closed: true, wide: 0.45, deep: 0.35 }, // prettier-ignore
+            { line: [[2, 2], [4, 4]], wide: 0.45, deep: 0.3 }, // prettier-ignore
+          ],
+        },
+      },
+    },
+  ],
+  roof: {
+    ...{ kind: 'sloped', surface: 'pantiles', colour: 0xb4694a, thick: 0.3 },
+    slopes: roundSlopes({ top: 5, low: 3, eaves, open: 1.4 }),
+    lantern: { outline: roundOpening({ eaves, open: 1.4 }), foot: 5 },
+  },
+};
+```
+
+- **`slopes`** are flat, convex pieces `[[x, y, z], ...]`, counter-clockwise from above, metres over the ground floor. `roundSlopes` makes them from the eaves round one point: a corner farther out has the flatter slopes, two corners in one direction from the middle are a step, whose wall is built. The storey is told as high as the walls would go without a roof: walls, piers, panes and columns end at its underside.
+- **`thick`**, **`edge`** `{ high, surface, colour }` (the board along every free edge), **`gutter`** `{ wide, deep, colour }` along level ones, **`caps`** `{ wide, high, colour }` over hips; `null` leaves the last two out. **`under`** `{ surface, colour }` is what one sees under the eaves, or `under: { boards }`: eaves that reach far out are a veranda, and its piers are things or `colonnades` of `around`.
+- **`lantern`** `{ outline, foot, curb, rise, colour, glass }` glazes the opening its slopes leave: the day falls through it, one sees in from above.
+- **`ceiling.follows: 'roof'`** makes the underside of the roof the room's ceiling, level at `high` where the roof is higher.
+- **`ceiling.boards`** `{ wide, gap, drop, surface, colour, behind, leave: [outline, ...], along, level }`: boards with open joints along the eaves, under any ceiling; `leave` keeps panels free for what is let into them, `level: false` all of its level part.
+- **`ceiling.beams`** `[{ line, closed, wide, deep, colour }]`: their undersides rise with the ceiling, their corners are mitred.
 
 ## A storey
 
@@ -234,7 +278,7 @@ const storeys = [
 | `sky: true`  | a court or a roof terrace: open above, its walls are outer walls with the front's windows; a neighbour's `sides` towards it may say `'glass'` or `'open'`. **A court through several storeys** is told in each: `{ name: 'court', sky: true, floor, things }` in the lowest, `{ name: 'court', sky: true, over: 'court' }` in every one above; there an `'open'` side has a parapet of one metre. Where a court touches the building's outline it is a yard, open to the land. By night it has the light of its own lamps (`things` as `bulbString` and `wallGlobe`): they light the furniture in it, and its floor and walls by `glowsOutside` |
 | `floor`      | `{ surface, colour, wear, stripes: { colour, wide: [0.9, 0.45], along: 'x' } }`: `stripes` lays every other band of another stuff, `wide` of the floor's own and of that                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `wall`       | `{ surface, colour, wear, dado: { high, surface, colour, wear, line: { colour, high } }, skirting: { high, out, surface, colour }, casing: { wide, out, colour } }`: `dado` a band of other paint or boards up to `high` with a `line` along its top, `skirting` the board along its foot (`true` for one of the wall's own stuff), `casing` the frame round each doorway; told in `style` every room has them, `dado: null` leaves one out. `walls: [{ near: [x, z], ... }]` for one that is otherwise                                                                                                                                         |
-| `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey: the walls of a hall through two storeys go on past it, and a window that reaches over it gets a board behind its top; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`                                                                                                                                                                                                                                                                                                                  |
+| `ceiling`    | `{ surface, colour, high }`: `high` where it hangs lower than the storey: the walls of a hall through two storeys go on past it, and a window that reaches over it gets a board behind its top; `null` for the bare slab; `'open'` for none at all and no roof over it either: a skylight stands there, as a thing of `around`. `follows: 'roof'`, `boards` and `beams`: [below](#a-roof-told-slope-by-slope)                                                                                                                                                                                                                                   |
 | `blind`      | `true`: no window, whatever its front has in a row there                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `rooflights` | `[[x, z, wide, deep], ...]`, glass let into the flat roof over a room of any storey that has none above it there: ceiling and roof are cut, the shaft is lined and the day falls in. Or `{ at: [...], high: 0.25, frame: 0.1, colour, lining, glass }`: how far it stands out of the roof, its frame, and the colours of the frame, the shaft and the glass as it looks from afar                                                                                                                                                                                                                                                               |
 | `lamps`      | `{ every: 3, colour, power, kind }`, a grid of flat lamps; `null` for none. They shine down, and together they make the tables of any room equally bright, however many there are and however high they hang (some 400 lux); `power: 0.5` is half of that                                                                                                                                                                                                                                                                                                                                                                                       |
