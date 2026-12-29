@@ -102,7 +102,7 @@ export function layPorch(porch) {
         use(faces, { ...ceiling });
         buildBlock(faces, outline, [low, low + LINING]);
       }
-      if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, ...piers });
+      if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, tile: porch.tile, ...piers });
       for (const points of stands) buildBlock(faces, points, [y, low]);
     },
   };
@@ -153,7 +153,7 @@ export function layDeck(deck) {
     build(faces) {
       use(faces, deck);
       buildBlock(faces, outline, [y - thick, y], { worn: WORN, cuts: free, about });
-      if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, ...parapet });
+      if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, tile: deck.tile, ...parapet });
       if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift], { about });
       if (rail)
         for (const each of joinRails(edges.map(({ from, to }) => ({ from, to, y: y + lift }))))

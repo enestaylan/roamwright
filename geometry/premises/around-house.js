@@ -22,6 +22,7 @@
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { paint } from '../builder/stuff.js';
+import { ironCover } from '../ground/drains.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
 import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
@@ -144,9 +145,14 @@ export function groundAround(plan, around) {
         return flight;
       },
     );
-  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4, edge } of aprons) {
+  for (const { outline: points, y: high = 0, surface = 'flags', colour = 0xa39c8f, wear = 0.4, edge, covers = [] } of aprons) {
     const paved = points.map(toWorld);
     areas.push({ points: paved, y: high + y, surface, colour, wear, ...(edge && { edge }) });
+    // The concrete rim must be above its own paving, including on a raised entrance.
+    for (const { at: centre, turn: angle = 0, ...cover } of covers) {
+      const [x, z] = toWorld(centre);
+      areas.push(...ironCover(x, z, { ...cover, y: high + y + 0.003, turn: turn + angle }));
+    }
     level(cleanOutline(paved), high + y);
   }
   // a way follows the land from a door to the street, and lies under what is laid level

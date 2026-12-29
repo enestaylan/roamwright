@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
 import { CityFaces, SURFACE, tileSeed } from '../geometry/builder/city-surface.js';
+import { groundAround } from '../geometry/premises/around-house.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { standing } from '../geometry/props/craft.js';
 import { roomOf } from '../geometry/props/spread.js';
@@ -101,4 +102,38 @@ test('tile joints keep their spacing round a corner and skipped uprights leave t
       ]),
     );
   }
+});
+
+test('a cover follows the turn of a house and lies just above its entrance paving', () => {
+  const plan = {
+      at: [3, 5],
+      y: 4,
+      turn: Math.PI / 2,
+      outline: [
+        [0, 0],
+        [0, 2],
+        [4, 2],
+        [4, 0],
+      ],
+    },
+    apron = {
+      outline: [
+        [0, 2],
+        [0, 6],
+        [4, 6],
+        [4, 2],
+      ],
+      y: -1,
+      covers: [{ at: [1, 3], square: true, turn: 0.3 }],
+    },
+    {
+      areas: [flags, rim, seam, iron],
+      grades,
+    } = groundAround(plan, { aprons: [apron] });
+  assert.equal(grades.length, 1);
+  assert.equal(flags.y, 3);
+  assert.ok(flags.y < rim.y && rim.y < seam.y && seam.y < iron.y && iron.y - flags.y < 0.01);
+  const angle = Math.PI * 0.75 + 0.3;
+  assert.ok(near(rim.points[0][0], 6 + Math.sin(angle) * 0.37 * Math.SQRT2));
+  assert.ok(near(rim.points[0][1], 4 + Math.cos(angle) * 0.37 * Math.SQRT2));
 });
