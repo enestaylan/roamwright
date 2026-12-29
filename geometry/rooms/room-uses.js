@@ -34,7 +34,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {string | [string, object]} [seats] What people sit on at it, and what that alone is told, `['chair', { wood: 0x222222 }]`: chairs along its free sides.
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [many] At most how many on one side.
- * @property {Array<[string, number, number, object?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, and what it alone is told.
+ * @property {Array<[string, number, number, object?, number?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, what it alone is told, and its own share in place of `laid`.
  * @property {number} [laid=1] In what share of them, where there are many, each thing of `bears` stands: 0.3, a meal at every third place.
  * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
  * @property {{ many: number, of: Array<[string, object?]> }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
@@ -311,8 +311,8 @@ export function* furnishingSteps(room, use, options) {
     }
     if (row.down && !seats.length) later.push(() => putDown(at, [0, 0, 0], size, row.down, own));
     if (top)
-      for (const [thing, u, v, told] of row.bears ?? []) {
-        if (row.laid !== undefined && chance() >= row.laid) continue;
+      for (const [thing, u, v, told, share = row.laid] of row.bears ?? []) {
+        if (share !== undefined && chance() >= share) continue;
         stand(thing, { on: top, x: (u * top.wide) / 2, z: (v * top.deep) / 2, yaw: u - v }, told);
       }
     if (top && row.left) for (const [thing, place, told] of leftOn(top, row.left, own)) stand(thing, place, told);

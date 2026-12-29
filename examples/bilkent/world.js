@@ -22,6 +22,7 @@ import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { raiseStatue } from './statue.js';
+import { peopleOfCampus } from './life/people.js';
 import { buildThings } from './things.js';
 
 const closed = HOUSES.filter(({ file }) => !BUILDINGS[file]), // those that nobody walks into yet
@@ -58,8 +59,11 @@ function build(world) {
   lightStreets(kit.uniforms, { items: lamps, houses: [] });
   let stands = false;
   trees.ready.then(() => (stands = true));
-  frame = seconds => {
-    premises.update(seconds);
+  frame = (seconds, people) => {
+    premises.update(
+      seconds,
+      people?.movers.flatMap(({ bodies }) => bodies),
+    );
     trees.update();
     world.canvas.dataset.settled = String(stands);
   };
@@ -67,12 +71,13 @@ function build(world) {
 
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: 11, places, views, build },
-  onFrame: seconds => frame(seconds),
+  onFrame: (seconds, { people }) => frame(seconds, people),
+  people: peopleOfCampus(views[0].hour),
   land: given => createLaidLand({ ...given, ...ground, builders: given.workers }),
   map: drawMap,
   sky: { hour: views[0].hour, dayMinutes: 48 },
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 4200 },
   ...BARE_PAGE,
-  ...{ houses: false, trees: false, people: false, lamps: false },
+  ...{ houses: false, trees: false, lamps: false },
 });
