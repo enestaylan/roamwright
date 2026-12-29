@@ -150,13 +150,13 @@ import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
-faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+faces.place(frame).use(SURFACE.travertine, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
 ```
 
 **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertine`, `veneer`, `gutter`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 

@@ -23,15 +23,22 @@ const partsOf = (from, to, step) => {
  * @param {{ u0: number, u1: number, v0: number, v1: number }[]} [o.holes=[]]
  * @param {number} [o.out=0] How far out of the frame it stands, metres.
  * @param {number} [o.drip=0] How dirty the wall is under each hole, 0 to 1, where rain runs off its sill (`drip` of `CityFaces`).
+ * @param {number} [o.eave=0] Projection over the top of this stretch in metres. Its lip hides the sky close under it.
  * @param {number} [o.step=Infinity] The longest side of one face, metres.
  */
-export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], out = 0, drip = 0, step = Infinity }) {
+export function wallRound(faces, { across: [u0, u1], up: [v0, v1], holes = [], out = 0, drip = 0, eave = 0, step = Infinity }) {
   const within = holes.filter(hole => hole.u1 > u0 && hole.u0 < u1 && hole.v1 > v0 && hole.v0 < v1),
     cuts = [...new Set([v0, v1, ...within.flatMap(hole => [Math.max(v0, hole.v0), Math.min(v1, hole.v1)])])].sort((a, b) => a - b),
     field = (left, low, right, high) => {
       if (right - left < HAIR) return;
       const [us, vs] = [partsOf(left, right, step), partsOf(low, high, step)];
-      for (let k = 0; k + 1 < vs.length; k++) for (let i = 0; i + 1 < us.length; i++) faces.panel(us[i], vs[k], us[i + 1], vs[k + 1], out);
+      // Limit the penumbra even on a blank wall a whole storey high.
+      const sheltered = high === v1 && eave > HAIR;
+      if (sheltered && high - vs.at(-2) > 2 * eave + HAIR) vs.splice(-1, 0, high - 2 * eave);
+      for (let k = 0; k + 1 < vs.length; k++) {
+        const sky = sheltered && k === vs.length - 2 ? 0.2 : 1;
+        for (let i = 0; i + 1 < us.length; i++) faces.panel(us[i], vs[k], us[i + 1], vs[k + 1], out, sky);
+      }
     },
     // a stretch whose top is the sill of holes over it, in pieces: under each of them it is streaked
     streaked = (left, low, right, high) => {

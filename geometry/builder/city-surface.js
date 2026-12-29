@@ -7,7 +7,7 @@
  * ```js
  * const faces = new CityFaces(),
  *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
- * faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+ * faces.place(frame).use(SURFACE.travertine, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * ```
  *
@@ -54,6 +54,7 @@ export const SURFACE = Object.freeze({
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
+  travertine: 32, // vein-cut panels a metre wide, shallow and deep courses with flush joints
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
@@ -267,14 +268,15 @@ export class CityFaces {
    * @param {number} u1 Its right edge.
    * @param {number} v1 Its top.
    * @param {number} [out=0] How far out of the wall it stands.
+   * @param {number} [skyAtTop=1] How much of the available sky the upper edge sees under a ledge, 0 to 1.
    */
-  panel(u0, v0, u1, v1, out = 0) {
+  panel(u0, v0, u1, v1, out = 0, skyAtTop = 1) {
     if (u1 - u0 < 1e-4 || v1 - v0 < 1e-4) return;
     const { seen } = this,
       { nx, nz } = this.frame,
       normal = [nx, 0, nz],
       low = skyShare(this.view, v0) * this.shade,
-      high = skyShare(this.view, v1) * this.shade,
+      high = skyShare(this.view, v1) * this.shade * skyAtTop,
       start = this.claim(),
       lowDrip = Math.max(0, this.drip - (v1 - v0) / DRIP_FADES);
     this.corner(start, this.point(u0, v0, out), normal, [u0, v0], seen?.(u0, v0) ?? [lowDrip, low]);
