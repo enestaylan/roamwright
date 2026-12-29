@@ -126,3 +126,19 @@ const AT_WALLS = [
 
 /** All of it but the clubs' stands. */
 export const ROWS = [...CARTS, ...BANNERS, ...CYCLES, ...SERVICES, ...AT_WALLS];
+
+// Read from near by alone, `h` metres over the ground, so that no name hangs over a view.
+const place = (row, name, desc, h = 2.6) => ({ name, x: row.x, z: row.z, reach: 3, far: 26, h, kind: 'landmark', desc }),
+  standing = kind => ROWS.find(row => row.kind === kind);
+
+/** What of it people look for by name. */
+export const EXTRA_PLACES = [
+  place(CARTS[1], 'Simit Cart', 'Rings of bread with sesame, warm, at the north-west corner of the square.', 2.9),
+  place(CARTS[0], 'Popcorn Cart', 'Red and white, above the stairs of the south walk.', 2.9),
+  place(CLUB_STANDS[0], 'Student Club Stand', 'IEEE Bilkent and its robots, before the houses of the arts.', 3.2),
+  place(CLUB_STANDS[1], 'Young TEMA Stand', 'A club of the university that plants trees, on the square.'),
+  place(standing('cashMachine'), 'Cash Machine', 'In the west wall of the Marmara canteen.'),
+  place(standing('returnBox'), 'Book Return', 'For the books of the library, by day and by night.', 1.9),
+  place(standing('parcelLockers'), 'Parcel Lockers', 'Beside the food court, with machines for drinks and snacks.', 3),
+  place(standing('chargingPost'), 'Car Charging Points', 'Two posts at the car park south of the L building.', 2.2),
+];
