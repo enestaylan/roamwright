@@ -39,7 +39,7 @@ test('a device slower than thought goes on more slowly, and a part of a step don
   assert.ok(told.at(-1).full > before.full && told.at(-1).until > before.until && told.at(-1).within < before.within);
 });
 
-test('what is still raised after the first frame is waited for no longer than the bar says', async () => {
+test('what is still raised after the first frame is waited for as long as more of it comes', async () => {
   const { progress, told, clock } = open({ land: 10, build: 10, waiting: 10, settling: 4000 });
   await progress.begin('land');
   clock.now = 60000;
@@ -47,9 +47,26 @@ test('what is still raised after the first frame is waited for no longer than th
   progress.raised({ 'Raising the houses': 0.5 });
   assert.equal(progress.isRaising(), true);
   assert.equal(told.at(-1).text, 'Raising the houses');
-  assert.equal(told.at(-1).within, 10000);
-  clock.now += 10001;
+  assert.equal(told.at(-1).within, 20000);
+  clock.now += 15000;
+  progress.raised({ 'Raising the houses': 0.7 });
+  assert.equal(progress.isRaising(), true);
+  clock.now += 15000;
+  progress.raised({ 'Raising the houses': 0.6 }); // somebody came into the view who is still to be made
+  assert.equal(progress.isRaising(), true, 'thirty seconds in all, but fifteen since more of it came');
+  assert.ok(told.at(-1).full >= told.at(-2).full, 'the bar never goes back');
+  clock.now += 5001;
   assert.equal(progress.isRaising(), false);
   progress.end();
   assert.deepEqual([told.at(-1).text, told.at(-1).full], ['Raising the houses', 1]);
+});
+
+test('the title waits for whoever is in sight, and a tool that draws stills for all of them', () => {
+  const { progress } = open(),
+    tell = people => progress.raised({ 'Raising the houses': 1, 'Calling the people': people });
+  assert.equal(tell({ all: 0.4, inSight: 0.5 }), false);
+  assert.equal(progress.isRaising(), true);
+  assert.equal(tell({ all: 0.6, inSight: 1 }), false, 'the far ones are still to come');
+  assert.equal(progress.isRaising(), false);
+  assert.equal(tell({ all: 1, inSight: 1 }), true);
 });

@@ -276,3 +276,20 @@ test('what moves by itself is found by the depth the running picture keeps, and 
   taa.jitterLens(100, 100);
   assert.ok(taa.taaUniforms.uJitLast.value.equals(first), "the last frame's offset is kept");
 });
+
+test('the smaller levels of the bloom are blurred both ways at once, and the first across and then down', () => {
+  const passesOf = bloom => {
+    const pass = createBloomPass(postShaders({ bloom }), new THREE.WebGLRenderTarget(16, 16)),
+      drawn = [];
+    pass.setSize(640, 320);
+    pass.render({ setRenderTarget: target => drawn.push(target.width), render() {} });
+    assert.equal(pass.wide.width, pass.levels[1].size[0]);
+    pass.dispose();
+    return drawn;
+  };
+  assert.deepEqual(passesOf({}), [320, 320, 160, 80, 40, 20, 160]);
+  assert.deepEqual(passesOf({ startDivisor: 4, kernels: [3, 5, 7], factors: [1, 0.7, 0.4] }), [160, 160, 80, 40, 80]);
+  // from the whole picture on, and with a kernel wider than pays, across and down as before
+  assert.deepEqual(passesOf({ startDivisor: 1, kernels: [6, 10], factors: [1, 0.7] }), [640, 640, 320, 320, 320]);
+  assert.deepEqual(passesOf({ kernels: [3, 13], factors: [1, 0.7] }), [320, 320, 160, 160, 160]);
+});
