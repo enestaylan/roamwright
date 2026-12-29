@@ -53,7 +53,12 @@ export const rug = definePart(
     within(into, 'cloth', own, builder => {
       insets.forEach((inset, i) => {
         const high = 0.008 + i * 0.0012; // each a hair over the last, for the eye alone
-        flatPiece(builder, outline(inset), { low: high - 0.007, high, ease: 0, tone: i > 1 ? 1.08 : 1 }, C(i % 2 ? cloth : border));
+        flatPiece(
+          builder,
+          outline(inset),
+          { low: high - 0.007, high, ease: 0, tone: i > 1 ? 1.08 : 1 },
+          C(i % 2 || insets.length === 1 ? cloth : border),
+        );
       });
       if (lozenges) {
         const inset = insets.at(-1),

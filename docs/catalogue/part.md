@@ -2485,6 +2485,17 @@ comber(water, { ribs: COMBER_RIBS, long: 224, taper: 43, seed: 6 }); // one metr
 console.log(water.count / 3); // corners
 ```
 
+## A green wall of living plants, in a hall or on a house
+
+`plantWall` of `geometry/props/plant-wall.js`. A wall grown over with plants in pockets: broad leaves, ferns, grasses and what trails down, each kind in drifts that run into the next, dark in its depth and light at its tips. It stands with its back at the joint, its front to +z, and goes up from there.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { plantWall } from 'roamwright/geometry/props/plant-wall.js';
+
+plantWall(new GeometryBuilder(), { wide: 6, high: 3, kinds: ['fern', 'broad'], full: 0.8 });
+```
+
 ## A grenade of clay, a bone whistle, an eel or a small child in somebody's arms
 
 `clayBomb` of `geometry/props/carried-parts.js`. Small things that change hands in a film: a clay bomb with its wax plug, two of them lashed over their spikes, a whistle cut from a bone, an eel that hangs from a fist, a child in the crook of an arm and one in its wrappings. Each has its middle or the place it is held by at its joint.
@@ -5130,6 +5141,20 @@ foldSkirt(back, body);
 
 **Gives back:** How far it lies, 0 hanging to 1 pressed on the seat.
 
+## A skirting, a line along a painted wall, a frame round a doorway
+
+`trimWall` of `geometry/premises/wall-trim.js`. What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, and the casings round their doorways. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { trimWall } from 'roamwright/geometry/premises/wall-trim.js';
+
+const faces = new CityFaces(),
+  door = { u0: 2, u1: 3, v0: 0, v1: 2.1, kind: 'door' };
+faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+trimWall(faces, { across: [0, 6], foot: 0, holes: [door], skirting: { high: 0.1, colour: 0x5d5a55 }, casing: { wide: 0.09, colour: 0x6b4a30 } });
+```
+
 ## A skull of my own, of a person or a beast
 
 `beastSkull` of `geometry/props/bone-parts.js`. Skulls, of a person and of a beast, on the ground with their faces to +x. The rest of the bones are in skeleton-parts.js; what is told of `skeleton` and `carcass` puts them together (remains-kinds.js).
@@ -5263,6 +5288,19 @@ onFrame(seconds => screens.update(seconds, 0.2)); // the day, from 1 at noon to 
 ```
 
 **Gives back:** The screens. `update` once a frame: at which second, and how much day there is, 1 to 0; it films the cast it was given by `setCast` too. **Shown by:** [times-square/world.js](../../examples/times-square/world.js).
+
+## A square or a court paved in fields with bands between them
+
+`bandedPaving` of `geometry/ground/banded-paving.js`. A court laid in squares of slabs between bands of another stone, as the `aprons` of a plan's `around` or of a laid ground, and where its squares and the crossings of its bands have their middles, for the columns, trees or lamps that stand in them. Worker-safe.
+
+```js
+import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
+
+const court = bandedPaving({ at: [2, -10], bays: [4, 2], bay: [6, 5], band: 0.5, y: -0.5, slab: { surface: 'flags', colour: 0xdad7ce }, strip: { surface: 'setts', colour: 0x6f5644 } });
+export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.5, places: court.middles }] };
+```
+
+**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's.
 
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 
@@ -5895,6 +5933,18 @@ import { crownOfOld } from 'roamwright/geometry/people/headwear-of-old.js';
 // a wide hat of straw for work in the field, from the numbers of a round one
 const look = { name: 'reaper', does: ['walk'], wears: [{ cut: 'tunic', colour: 0x8a7a5a }], has: [['round hat', 0xc8a860, { cloth: 'knit', brim: { out: 0.17, droop: 0.03 } }]] };
 const { half } = crownOfOld('round hat'); // half its breadth and half its depth, metres
+```
+
+## A turnstile with three arms, a card gate of a library, a station or a sports hall
+
+`armGate` of `geometry/props/gate-parts.js`. What stands across a way in and lets one through at a time: a case with three arms that turn, or with panes that slide aside, and a place to hold a card to.
+
+```js
+import { armGate } from 'roamwright/geometry/props/gate-parts.js';
+
+armGate(into, {}); // the way is at its right, as one goes towards -z
+armGate(into, { closed: 'pane', pane: 0.45 }); // a library's
+armGate(into, { closed: 'none', shown: 0xb8402c }); // the last of a row, or one that is out of use
 ```
 
 ## A value that follows keys in time, easing from one to the next
@@ -6537,6 +6587,20 @@ const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', th
 ```
 
 **Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
+
+## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
+
+`pedalBike` of `geometry/props/gym-parts.js`. What fills a room to train in, beside the weights and the belts of sport-parts.js: a bicycle that stays where it is, a tower with a cable to pull, a pile of mats, a mirror along a wall, and the cup that was won.
+
+```js
+import { pileOfMats, pedalBike, pullTower, wallMirror, wonCup } from 'roamwright/geometry/props/gym-parts.js';
+
+pedalBike(into, { shown: 0x7fb7c8 }); // its joint is the floor under its middle; who rides it faces -z
+pullTower(into, { seat: 0 }); // without its bench, to stand at
+pileOfMats(into, { many: 9, colors: [0x2f5f9a, 0x2b2d33] });
+wallMirror(into, { wide: 6, panes: 4 }); // its joint is the middle of its own foot, the wall behind it: hang it as high as it is to be
+wonCup(into, { high: 0.42 });
+```
 
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
 
@@ -8796,6 +8860,25 @@ const post = new BoxGeometry(0.2, 2, 0.2),
 ```
 
 **Gives back:** A new geometry sharing no source arrays.
+
+## Several storeys with the same walls and other rooms in them, their doors numbered
+
+`roomsTold` of `geometry/premises/rooms-told.js`. One plan of walls for many storeys: the cuts of a storey told once, and for each storey what its rooms are, by their names. Worker-safe.
+
+```js
+import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+
+const WALLS = {
+  ...{ cut: 'z', at: [5] },
+  parts: [{ name: 'corridor' }, { cut: 'x', into: 2, parts: [{ name: 'west', doors: [{ to: 'corridor', sign: 1 }] }, { name: 'east', doors: [{ to: 'corridor', sign: 2 }] }] }],
+};
+export const storeys = [
+  { height: 3.4, rooms: roomsTold(WALLS, { west: { use: 'office' }, east: { use: 'classroom' } }, { signs: 'A-1' }) }, // A-101 and A-102
+  { height: 3.4, rooms: roomsTold(WALLS, { west: { use: 'store' }, east: { use: 'computerRoom' } }, { signs: 'A-2' }) },
+];
+```
+
+**Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
 
 ## Shaders all built behind the loading bar, and a few at a time after it
 

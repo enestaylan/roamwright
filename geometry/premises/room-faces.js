@@ -30,6 +30,7 @@ import { buildRail } from './level-faces.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
 import { archesIn } from './plan-walls.js';
 import { wallRound } from './wall-round.js';
+import { trimWall } from './wall-trim.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
   REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
@@ -401,7 +402,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         (Math.min(u - u0, u1 - u) < CORNER.wide ? CORNER.light : 1) * (top - v < CORNER.wide ? CORNER.top : 1),
       ];
     faces.seen = seen;
-    const { dado } = stuff,
+    // what rises through a floor has its band below, and none half way up
+    const dado = room.over ? null : stuff.dado,
       band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
     if (dado) {
       use(faces, { ...stuff, ...dado });
@@ -410,25 +412,11 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     use(faces, stuff);
     wallRound(faces, { across, up: [band, top], holes, out: offset, step: FIELD });
     faces.seen = null;
-    if (stuff.skirting && !room.over) {
-      // the board along the foot of the wall, up to each doorway
-      const { high = 0.1, out: thick = 0.014, ...own } = stuff.skirting === true ? {} : stuff.skirting,
-        doorways = holes.filter(({ v0 }) => v0 < room.y + 0.05).sort((a, b) => a.u0 - b.u0);
-      use(faces, { ...stuff, ...own });
-      let left = across[0];
-      const board = to => {
-        for (let u = left, count = Math.ceil((to - left) / FIELD), i = 0; i < count && to - left > 0.01; i++) {
-          const next = left + ((to - left) * (i + 1)) / count;
-          faces.slab([u, next], [room.y, room.y + high], [offset, offset + thick], SIDE.front + SIDE.top + (i ? 0 : SIDE.left) + (i + 1 < count ? 0 : SIDE.right)); // prettier-ignore
-          u = next;
-        }
-      };
-      for (const { u0, u1 } of doorways) {
-        board(Math.min(u0 - 0.06, across[1]));
-        left = Math.max(left, u1 + 0.06);
-      }
-      board(across[1]);
-    }
+    if (!room.over)
+      trimWall(faces, {
+        ...{ across, foot: room.y, holes, out: offset, step: FIELD, wall: stuff },
+        ...{ skirting: stuff.skirting, casing: stuff.casing, line: dado?.line && { at: band - room.y, ...dado.line } },
+      });
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
         back = wall.kind !== 'outer' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);

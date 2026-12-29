@@ -5,6 +5,7 @@
  * @level whole
  * @module
  */
+import { armGate } from './gate-parts.js';
 import { doorDrum, revolvingWings } from './revolving-parts.js';
 
 const wings = { part: revolvingWings, on: 'drum.axle' };
@@ -27,5 +28,10 @@ export const DOORWAYS = {
     title: 'Turnstile as high as a man',
     usual: { radius: 0.75, high: 2.1, wings: 4, filled: 'bars', color: 0x7d8689, frame: 0.05 },
     recipe: { drum: { part: doorDrum, band: 0, mat: false }, wings },
+  },
+  armGate: {
+    takesRoom: ({ wide = 0.26, long = 1.1, high = 0.98 }) => ({ wide, deep: long, high }),
+    title: 'Card gate with three arms',
+    recipe: { gate: { part: armGate } },
   },
 };
