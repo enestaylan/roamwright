@@ -82,3 +82,15 @@ test('some of them are always out, from the first moment on, while the others ta
   assert.ok(least >= 2, `${least} groups at the least`);
   assert.equal(wentIn.size, kin.size, 'nobody waits there for ever');
 });
+
+test('where only a small landing has room, one or two stand on it, beside the way in', () => {
+  const onLanding = (x, z) => Math.abs(x) < 3.2 && z < 2.8,
+    [group] = doorGroups({
+      doors: [{ x: 0, z: 0, nx: 0, nz: 1, width: 1.6 }],
+      heightAt: (x, z) => (onLanding(x, z) ? 0 : -1.2),
+      seed: 5,
+    }),
+    spots = group.stays.flatMap(stay => stay.spots);
+  assert.ok(spots.length && group.stays.length <= 2);
+  for (const { x, z } of spots) assert.ok(onLanding(x, z) && Math.hypot(x, z) >= 1.5 && Math.abs(x) > 0.9);
+});

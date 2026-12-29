@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { planRoads } from '../geometry/maps/road-plan.js';
+import { openWay } from '../math/plane/open-way.js';
 import { drivenKinds } from '../geometry/vehicles/vehicle-kinds.js';
 import { createRoadLife } from '../motion/towns/road-life.js';
 import { createRoadWatch } from '../motion/towns/road-watch.js';
@@ -85,4 +86,38 @@ test('of two abreast who go the same way the one behind lets the other in, and g
   assert.ok(watch.room(into, looks) < 12);
   assert.equal(watch.room(into, { ...looks, isSqueezed: true }), Infinity);
   assert.equal(watch.room(into, { ...looks, y: 6 }), Infinity); // on a bridge over it
+});
+
+test('a turn goes round the island of a junction, on the road all the way', () => {
+  const isRoad = ([x, z]) => (Math.abs(x) < 4 || Math.abs(z) < 4 || Math.hypot(x, z) < 16) && Math.hypot(x, z) > 5,
+    way = openWay({ from: [-14, 1.8], to: [14, 1.8], isOpen: isRoad });
+  assert.ok(way.every(isRoad));
+  assert.deepEqual(
+    [way[0], way.at(-1)],
+    [
+      [-14, 1.8],
+      [14, 1.8],
+    ],
+  );
+  assert.equal(openWay({ from: [-14, 0], to: [14, 0], isOpen: ([x]) => Math.abs(x) > 3 }), null);
+  const roads = [[[-90, 0], [0, 0]], [[0, 0], [90, 0]], [[0, 0], [0, 90]]].map(line => ({ line, width: 6 })), // prettier-ignore
+    plan = planRoads({ roads, leadsOn: () => true }),
+    turns = net => net.links.filter(({ isAway }) => !isAway);
+  assert.ok(turns(streetLanes(plan, { through: true })).some(link => !link.way.pts.every(isRoad)));
+  assert.ok(turns(streetLanes(plan, { through: true, isRoad })).every(link => link.way.pts.every(isRoad)));
+});
+
+test('who is on a roundabout goes first, and a ring that no road comes to is left out', () => {
+  const at = turn => [Math.cos(turn) * 18, Math.sin(turn) * 18],
+    arc = (from, to) => Array.from({ length: 9 }, (_, i) => at(from + ((to - from) * i) / 8)),
+    ring = [0, 1, 2].map(i => ({ line: arc((i * 2 * Math.PI) / 3, ((i + 1) * 2 * Math.PI) / 3), width: 5, isOneWay: true, rank: 2 })),
+    ways = [0, 1, 2].map(i => ({ line: [at((i * 2 * Math.PI) / 3), at((i * 2 * Math.PI) / 3).map(v => v * 6)], width: 6, rank: 2 })),
+    afar = arc(0, 2 * Math.PI).map(([x, z]) => [x + 400, z]),
+    { legs } = planRoads({
+      roads: [...ring, ...ways, { line: afar, width: 5, isOneWay: true, rank: 2 }],
+      leadsOn: ([x, z]) => Math.hypot(x, z) > 90,
+    });
+  assert.ok(legs.every(({ line }) => line[0][0] < 200));
+  assert.deepEqual([...new Set(legs.filter(({ oneWay }) => oneWay).map(({ rank }) => rank))], [2.5]);
+  assert.deepEqual([...new Set(legs.filter(({ oneWay }) => !oneWay).map(({ rank }) => rank))], [2]);
 });
