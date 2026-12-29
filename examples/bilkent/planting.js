@@ -94,7 +94,7 @@ export function treePlaces(isOpen, seed) {
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   who takes their pictures (`workers`), the air they stand in (`sky`), and the `seed` of it all.
+ *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
