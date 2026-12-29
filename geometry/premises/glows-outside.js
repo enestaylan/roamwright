@@ -1,6 +1,6 @@
 /**
- * What of a house lights the ground before it by night: the lamps that stand and hang around it, and the glazed fronts its doors stand in, with the lit hall
- * behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
+ * What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, and the glazed fronts its doors stand in,
+ * with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
  *
  * ```js
  * import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
@@ -18,7 +18,9 @@
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { THINGS } from '../props/thing-kinds.js';
+import { GB } from '../builder/builder.js';
+import { burningIn } from '../props/craft.js';
+import { THINGS, buildThing } from '../props/thing-kinds.js';
 import { nearestSide } from './level-faces.js';
 
 const LAMP = { reach: 15, bright: 1.5, least: 1.8 }, // metres; how bright the ground under a lamp is for the light its flame gives; and the lowest a lamp counts as
@@ -41,16 +43,21 @@ export function glowsOutside({ outline, at = [0, 0], turn = 0, storeys, around: 
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     placed = ([x, z]) => ({ x, z }),
-    lamps = (around?.things ?? []).filter(Boolean).flatMap(({ thing, y = 0, places }) => {
-      const { flame } = kindOf('thing', thing, { builtIn: THINGS, list });
-      if (!flame) return [];
-      return places.map(([x, z]) => ({
-        ...placed(toWorld([x, z])),
-        ...{ height: Math.max(LAMP.least, y), reach: LAMP.reach, strength: Math.min(1, flame.light * LAMP.bright * strength) },
-      }));
-    }),
-    fronts = storeys
-      .flatMap(({ rooms }) => roomsIn(rooms))
+    rooms = storeys.flatMap(({ rooms }) => roomsIn(rooms)),
+    lamps = [...(around?.things ?? []), ...rooms.filter(({ sky }) => sky).flatMap(({ things = [] }) => things.flat())]
+      .filter(Boolean)
+      .flatMap(({ thing, y = 0, places, ...told }) => {
+        const { flame } = kindOf('thing', thing, { builtIn: THINGS, list });
+        if (!flame) return [];
+        const burning = burningIn(buildThing(new GB(), thing, { ...told, detail: 2 }, list)); // each bulb of a string where it hangs
+        return places.flatMap(([x, z, yaw = 0]) =>
+          burning.map(({ place: [u, v, w] }) => ({
+            ...placed(toWorld([x + u * Math.cos(yaw) + w * Math.sin(yaw), z - u * Math.sin(yaw) + w * Math.cos(yaw)])),
+            ...{ height: Math.max(LAMP.least, y + v), reach: LAMP.reach, strength: Math.min(1, flame.light * LAMP.bright * strength) },
+          })),
+        );
+      }),
+    fronts = rooms
       .flatMap(({ doors = [] }) => doors.filter(door => door.glazed && door.at && !door.to))
       .map(({ at: middle, glazed: { wide = FRONT.wide } }) => {
         const { side } = nearestSide(outline, middle),

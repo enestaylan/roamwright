@@ -5529,6 +5529,20 @@ sling(into, { at: slung.at, fits: slung });
 const { neck } = underBlanket(into, { at: slung.at, cloth: 0x6d6654 }); // where a head goes, its face up
 ```
 
+## A string of bulbs over tables, or a slack line to hang things on, set down as a thing of a room or a yard
+
+`strungLine` of `geometry/props/strung-line.js`. A line hung between two hooks, slack as a rope is, with places all along it for what hangs there: small bulbs over the tables of a yard, lanterns, a row of washing or of paper flags. It runs along x, its hooks at the height of its joint.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { glowGlobe } from 'roamwright/geometry/props/light-parts.js';
+import { strungLine } from 'roamwright/geometry/props/strung-line.js';
+
+const into = new GeometryBuilder(),
+  { hooks } = strungLine(into, { wide: 8, sag: 0.5, every: 0.7 });
+for (const { at } of hooks) glowGlobe(into, { at, wide: 0.07 });
+```
+
 ## A strip of pebbles, a bed of gravel or a heap of small stones
 
 `pebbleBed` of `geometry/props/pebble-bed.js`. A bed of loose stones on the ground, in a kerb or without: white pebbles along a wall, gravel round a post, a heap of coal.

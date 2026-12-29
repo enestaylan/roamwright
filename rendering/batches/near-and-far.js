@@ -25,56 +25,6 @@
  */
 import { reachOf } from '../materials/material-lod.js';
 
-const reaches = new Map(); // one shared distance to a number of metres, so that a material has one copy to each
-
-// How near to the eye a box begins and how far from it it ends, metres.
-const spanOf = ({ min, max }, { x, y, z }) => [
-  Math.hypot(Math.max(min.x - x, 0, x - max.x), Math.max(min.y - y, 0, y - max.y), Math.max(min.z - z, 0, z - max.z)),
-  Math.hypot(Math.max(x - min.x, max.x - x), Math.max(y - min.y, max.y - y), Math.max(z - min.z, max.z - z)),
-];
-
-/**
- * Hands meshes that stand still over from their fine forms to their coarse ones, where the two are cut into pieces each its own way (`tileGeometry`): the
- * furniture of a wide room. Only a piece that lies across the band is drawn by the copy of its material that leaves pixels out; the others keep their own.
- *
- * ```js
- * const handing = createFineAndCoarse({ reach: 14, band: 2 });
- * for (const mesh of fine) handing.add(mesh);
- * for (const mesh of coarse) handing.add(mesh, true);
- * handing.show(camera.position); // once a frame, the eye in the frame of the meshes
- * ```
- *
- * @param {object} o
- * @param {number} o.reach Metres from the eye at which the one gives way to the other, @param {number} [o.band=2] and across how many about that.
- * @returns {{ add: (mesh: import('three').Mesh, isFar?: boolean) => void, show: (eye: { x: number, y: number, z: number }) => void }} `add` takes a mesh with a bounding box and its own material.
- */
-export function createFineAndCoarse({ reach, band = 2 }) {
-  if (!reaches.has(reach)) reaches.set(reach, { value: reach });
-  const reached = reaches.get(reach),
-    held = [];
-  return {
-    add(mesh, isFar = false) {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      held.push({
-        mesh,
-        isFar,
-        box: mesh.geometry.boundingBox,
-        plain: mesh.material,
-        shared: reachOf(mesh.material, reached, isFar, band),
-      });
-    },
-    show(eye) {
-      for (const { mesh, isFar, box, plain, shared } of held) {
-        const [nearest, farthest] = spanOf(box, eye),
-          hasNear = nearest < reach + band / 2,
-          hasFar = farthest > reach - band / 2;
-        mesh.visible = isFar ? hasFar : hasNear;
-        mesh.material = hasNear && hasFar ? shared : plain;
-      }
-    },
-  };
-}
-
 /**
  * Raises such pieces.
  * @template T
@@ -104,7 +54,12 @@ export function raiseNearAndFar({ parent, pieces, material, mesh, camera, reach,
     const eye = camera.position;
     for (let i = 0; i < raised.length; i++) {
       const { fine, coarse, box } = raised[i],
-        [nearest, farthest] = spanOf(box, eye);
+        nearest = box.distanceToPoint(eye),
+        farthest = Math.hypot(
+          Math.max(eye.x - box.min.x, box.max.x - eye.x),
+          Math.max(eye.y - box.min.y, box.max.y - eye.y),
+          Math.max(eye.z - box.min.z, box.max.z - eye.z),
+        );
       fine.visible = nearest < reach + band / 2;
       coarse.visible = farthest > reach - band / 2;
     }

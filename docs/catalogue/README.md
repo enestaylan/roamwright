@@ -524,6 +524,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a storm's cloud that closes over the whole sky and opens again](part.md#a-storms-cloud-that-closes-over-the-whole-sky-and-opens-again): `createCloudLid`
 - [a stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory](part.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory): `stoveBody`
 - [a stretcher, or somebody asleep or sick under a blanket](part.md#a-stretcher-or-somebody-asleep-or-sick-under-a-blanket): `carryingPoles`
+- [a string of bulbs over tables, or a slack line to hang things on, set down as a thing of a room or a yard](part.md#a-string-of-bulbs-over-tables-or-a-slack-line-to-hang-things-on-set-down-as-a-thing-of-a-room-or-a-yard): `strungLine`
 - [a strip of pebbles, a bed of gravel or a heap of small stones](part.md#a-strip-of-pebbles-a-bed-of-gravel-or-a-heap-of-small-stones): `pebbleBed`
 - [a studio: a drafting table, a painter's easel, a photographer's backdrop and lights](part.md#a-studio-a-drafting-table-a-painters-easel-a-photographers-backdrop-and-lights): `draftingTable`
 - [a swarm that settles, rises and follows in a film](part.md#a-swarm-that-settles-rises-and-follows-in-a-film): `createSwarmActing`

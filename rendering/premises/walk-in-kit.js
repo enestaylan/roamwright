@@ -28,7 +28,8 @@ export const FURNITURE_STUFFS = Object.freeze({
   polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),
 });
 
-const TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.8, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
+const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass shows: by day it mirrors the sky, by night one sees a lit hall through it
+  TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: COATED.day, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
   CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
@@ -87,7 +88,10 @@ export function createWalkInKit({
   return {
     ...{ outside, painted, clear, glass, uniforms },
     inside: { ...indoors.materials, clear, tinted, flame, footShade },
-    update: (dt, sky) => updateRoomLight(light, dt, sky),
+    update(dt, sky) {
+      updateRoomLight(light, dt, sky);
+      tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
+    },
     dispose() {
       for (const material of [outside, painted, clear, tinted, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
     },

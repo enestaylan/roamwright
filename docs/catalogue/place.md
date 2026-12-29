@@ -2590,7 +2590,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's, `coarse` the second form of its things; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk }`, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none.
 
 ## The ground plan of a buried town laid bare: streets, houses, canals, bridges
 
@@ -2696,7 +2696,7 @@ streetLanes(planStreets({ lines: [avenue, { kind: 'lane', points: [[-60, 0], [60
 
 ## The light of a house's door lamps and glazed entrance on the ground by night
 
-`glowsOutside` of `geometry/premises/glows-outside.js`. What of a house lights the ground before it by night: the lamps that stand and hang around it, and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
+`glowsOutside` of `geometry/premises/glows-outside.js`. What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
 
 ```js
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
