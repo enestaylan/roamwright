@@ -105,10 +105,31 @@ test('what is told round a shut house stands once one comes near to it, and bars
       update(camera);
       return group.children.length;
     },
-    before = group.children.length;
+    before = group.children.length,
+    walls = spaces.overheads.length;
   assert.equal(look(300), before);
   assert.equal(look(40), before + 1);
   assert.equal(look(40), before + 1); // once
+  assert.ok(spaces.overheads.length > walls);
+  const porch = group.getObjectByName('around A');
+  assert.equal(look(68), before + 1); // past reach but still close
+  assert.equal(look(300), before);
+  assert.equal(spaces.overheads.length, walls);
+  assert.equal(look(40), before + 1);
+  assert.notEqual(group.getObjectByName('around A'), porch);
+  dispose();
+  assert.equal(spaces.overheads.length, 0);
+});
+
+test('the nearest porch in view comes before its neighbours and the one behind the eye', () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    plans = [50, 20, -15].map(z => ({ ...shed(String(z), -6, -z), around: {} })),
+    camera = new THREE.PerspectiveCamera(),
+    { group, update, dispose } = standClosedHouses({ plans, kit, parent: new THREE.Group() });
+  for (const z of [20, 50, -15]) {
+    update(camera);
+    assert.equal(group.children.at(-1).name, `around ${z}`);
+  }
   dispose();
 });
 
