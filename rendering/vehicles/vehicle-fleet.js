@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { releaseArray, releaseIndexArray, releasePositionArray } from '../../geometry/meshes/geometry-view.js';
 import { vehicleForms } from '../../geometry/vehicles/vehicle-jobs.js';
 import { vehicleKinds } from '../../geometry/vehicles/vehicle-kinds.js';
 import { createVehicleGround, tyresOf } from './vehicle-ground.js';
@@ -46,7 +47,8 @@ function joined(one, other) {
   return both;
 }
 
-// A vehicle's form, and behind it in the same buffers the plainer one that throws its shadow and is seen in a mirror of water.
+// A vehicle's form, and behind it in the same buffers the plainer one that throws its shadow and is seen in a mirror of water. The page lets go of
+// both once the card has them, but not of the copies' rows, which it writes in each frame.
 function vehicleGeometry(parts, copies, plainer = null) {
   const geometry = new THREE.BufferGeometry(),
     corners = parts.position.length / 3;
@@ -57,7 +59,13 @@ function vehicleGeometry(parts, copies, plainer = null) {
     ['aWheel', 'wheel', 3],
     ['aMark', 'mark', 3],
   ])
-    geometry.setAttribute(name, new THREE.BufferAttribute(plainer ? joined(parts[key], plainer[key]) : parts[key], size));
+    geometry.setAttribute(
+      name,
+      new THREE.BufferAttribute(plainer ? joined(parts[key], plainer[key]) : parts[key], size).onUpload(
+        name === 'position' ? releasePositionArray : releaseArray,
+      ),
+    );
+  geometry.computeBoundingSphere(); // while its corners are here
   for (const [name, attribute] of Object.entries(copies)) geometry.setAttribute(name, attribute);
   const index = plainer
     ? joined(
@@ -65,7 +73,7 @@ function vehicleGeometry(parts, copies, plainer = null) {
         Uint32Array.from(plainer.index, corner => corner + corners),
       )
     : parts.index;
-  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1).onUpload(releaseIndexArray));
   geometry.setDrawRange(0, parts.index.length);
   return geometry;
 }
@@ -176,6 +184,7 @@ export function createVehicleFleet({
     seen = new THREE.Frustum(),
     through = new THREE.Matrix4(),
     ball = new THREE.Sphere();
+  ahead = null; // their shapes are in the meshes: what is given back must not hold them a second time
   let open = !warm, // whether one may look in through the windows
     scale = 1,
     lens = 1; // how much larger the view shows things than one of 50 degrees

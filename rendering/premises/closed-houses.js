@@ -21,7 +21,6 @@
  * @module
  */
 import * as THREE from 'three';
-import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
@@ -50,13 +49,10 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
     takeAway = [];
   let isGone = false;
   parent.add(group);
-  // a body that never changes: the card alone holds it
   function meshOf(parts, material, name) {
-    const mesh = cityMesh(parts, material),
-      { attributes, index } = mesh.geometry;
-    for (const each of [...Object.values(attributes), index]) each.onUpload(releaseArray);
+    const mesh = Object.assign(cityMesh(parts, material), { name });
     held.push(mesh.geometry);
-    return Object.assign(mesh, { name });
+    return mesh;
   }
   function stand(squares) {
     if (isGone) return;
@@ -91,9 +87,10 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   let ready = Promise.resolve();
   if (begun)
     ready = Promise.all(
-      begun.shares.map(async (work, share) =>
-        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: begun.shares.length })),
-      ),
+      begun.shares.map(async (work, share, all) => {
+        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: all.length }));
+        all[share] = null; // its arrays are the meshes' now
+      }),
     ).then(() => {});
   else stand(closedSquares(plans, { cell }));
   return {
