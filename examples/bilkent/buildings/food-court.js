@@ -914,7 +914,9 @@ const aroundBookshop = {
     // before the machines at the long wall, down to the paved way
     {
       outline: [
-        [34, -3.2],
+        [34, -1.7],
+        [38.4, -1.7],
+        [39.4, -3.2],
         [43.9, -3.2],
         [43.9, -0.9],
         [40.6, -0.1],
