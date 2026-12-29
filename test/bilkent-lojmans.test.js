@@ -20,7 +20,7 @@ const ground = campusGround(plans),
   land = layCountry(ground),
   houses = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)],
   isSoft = (x, z) => ['grass', 'soil', 'gravel', 'unpaved'].includes(land.surfaceAt(x, z)),
-  { trees, shrubs } = quarterPlants({ isSoft, roads: ground.roads, houses });
+  { trees, low: shrubs } = quarterPlants({ isSoft, roads: ground.roads, houses });
 
 test('the houses stand in a dense wood, and none of it in a wall or a road', () => {
   // hectares; the parts lie over one another
@@ -34,7 +34,8 @@ test('the houses stand in a dense wood, and none of it in a wall or a road', () 
   assert.ok(perHectare('the gardens') > 130, `${perHectare('the gardens')}: between houses, streets and car parks`);
   assert.ok(trees.length > 4000 && trees.length < 5500 && shrubs.length > 3000, `${trees.length} trees, ${shrubs.length} shrubs`);
   const near = houses.filter(points => points.some(([x, z]) => x > -40 && x < 430 && z < -330 && z > -960));
-  for (const { x, z, kind } of [...trees, ...shrubs])
+  const underGlass = readMapLine(HOUSES.find(({ onSlope }) => onSlope === 'glasshouse').line);
+  for (const { x, z, kind } of [...trees, ...shrubs.filter(({ x, z }) => !insidePolygon(underGlass, x, z))])
     assert.ok(!near.some(points => insidePolygon(points, x, z)), `${kind} in the house at ${x.toFixed(1)}, ${z.toFixed(1)}`);
 });
 
@@ -66,10 +67,10 @@ test('one goes up three steps into the school from its paved yard, under the can
     }
 });
 
-test('the car parks of the quarter have their bays, and the great ones of the odeon stand nearly empty', () => {
+test('the car parks of the quarter have their bays, each of them a quarter to a half full', () => {
   const at = (x0, z0, x1, z1) => BAYS.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1).length;
   assert.ok(at(272, -620, 324, -450) > 150);
   assert.ok(at(284, -444, 318, -360) > 40);
   assert.ok(at(76, -577, 101, -544) > 14);
-  assert.ok(takenAt({ x: 300, z: -550 }) < 0.1 && takenAt({ x: 90, z: -560 }) > 0.4);
+  for (const bay of BAYS.filter(({ isKept }) => !isKept)) assert.ok(takenAt(bay) >= 0.25 && takenAt(bay) <= 0.5);
 });

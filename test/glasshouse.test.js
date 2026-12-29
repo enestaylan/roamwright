@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
-import { buildGlasshouse } from '../geometry/towns/glasshouse.js';
+import { buildGlasshouse, glasshouseBeds } from '../geometry/towns/glasshouse.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createSheetGlass } from '../rendering/towns/sheet-glass.js';
 
@@ -10,7 +10,8 @@ const FORM = { at: [40, -12], turn: 0.3, y: 3, spans: 2, span: 6, long: 24, eave
 
 test('its glass is closed over its whole plan, and what grows in it stands inside', () => {
   const faces = new CityFaces(),
-    { panes, solids, beds } = buildGlasshouse(faces, { ...FORM, vent: 0 }),
+    { panes, solids } = buildGlasshouse(faces, { ...FORM, vent: 0 }),
+    beds = glasshouseBeds(FORM),
     // the plan's area that the panes of the roof cover: those whose upper edge is a ridge along the house
     roof = panes.filter(({ foot: [a, b], top: [c] }) => Math.abs(a[1] - b[1]) < 1e-9 && Math.hypot(a[0] - c[0], a[2] - c[2]) > 1),
     covered = roof.reduce((sum, { foot: [a, b], top: [c] }) => {

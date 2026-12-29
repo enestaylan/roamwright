@@ -9,8 +9,10 @@ import { SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { SRGB2LIN } from '../../math/numbers/color.js';
 
+/** Metres the four corners of a square of the land may lie off one plane before it is laid in two halves and its pieces are fitted to each other. */
+export const CROOKED = 0.02;
+
 const SLOPE = 0.5, // metres either side at which the lie of the ground is read
-  CROOKED = 0.02, // metres the four corners of a square of the land may lie off one plane before its pieces are fitted to each other
   MET = 1e-3; // metres within which a corner lies on another piece's side
 
 // Where a point lies in its stuff's pattern, metres; `near` is a corner of the same piece, for a pattern that runs round a place to count its turns from.

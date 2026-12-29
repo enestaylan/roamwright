@@ -6,7 +6,9 @@
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { PLAYGROUND } from './playground.js';
+import { SLOPE_BEDS } from './slope.js';
 
 const read = readMapLine,
   PINES = { blackPine: 1 },
@@ -128,11 +130,17 @@ const SINGLE_TREES = SINGLES.flatMap(({ kind, at, size }) => read(at).map(([x, z
 /**
  * All that grows here.
  * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
- * @returns {{ trees: object[], shrubs: object[] }} `{ kind, x, z, size }` each.
+ * @returns {{ trees: object[], low: object[] }} `{ kind, x, z, size }` each; what is low, the plants under the glass of the slope too, also with its `turn`.
  */
 export function quarterPlants(place) {
   const { trees, shrubs } = standWoodsAmong({ ...place, trees: PARTS.map(({ cover: _, ...row }) => row), shrubs: UNDER, seed: 29 });
   // on the sand of the children's park no shrub grows, though the ground is as soft
   const isSand = ({ x, z }) => PLAYGROUND.floors.some(({ points }) => insidePolygon(points, x, z));
-  return { trees: [...trees, ...SINGLE_TREES], shrubs: shrubs.filter(shrub => !isSand(shrub)) };
+  const random = mulberry32(911),
+    underGlass = SLOPE_BEDS.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() })),
+    low = [...shrubs.filter(shrub => !isSand(shrub)), ...underGlass];
+  return {
+    trees: [...trees, ...SINGLE_TREES],
+    low: low.map(({ x, z, size }) => ({ x, z, size, kind: 'underwood', turn: random() * 6.28 })),
+  };
 }

@@ -1,15 +1,16 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, one at the till of a shop, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
- * looks.at(-1)[0]; // 'barista'
+ * looks.at(-1)[0]; // 'teacher in a jacket'
  * ```
  *
  * @level part
  * @module
  */
+import { CROWD_DYE as DYE } from './crowd-weld.js';
 import { shoes, wear } from './looks-today.js';
 
 const [INK, WHITE, DENIM, SLATE, MOSS, ORANGE, NAVY] = [0x1d1f24, 0xd9d8d2, 0x2f3d55, 0x3c434c, 0x4b5a3a, 0xc4561a, 0x1f2a3d],
@@ -53,4 +54,30 @@ export const STAFF_LOOKS = Object.freeze([
     wears: [shoes('sneaker', WHITE), wear('jeans', DENIM), wear('crew tee', INK)],
     has: [['cap', INK]],
   }),
+  member('shopkeeper', {
+    ...{ fem: true, waist: 0.014, h: 0.94, age: 0.44, hairStyle: 'lob' },
+    wears: [shoes('flat', INK), wear('trousers', INK), wear('buttoned shirt', 0x8fa6bf)],
+    has: [['glasses', 0x4a3222]],
+  }),
+  member('teacher in a blazer', {
+    ...{ age: 0.58, hairStyle: 'receding', grey: true, beard: 'short', belly: 0.012 },
+    wears: [shoes('oxford', 0x4a3222), wear('buttoned shirt', 0x9fb2c8, { hem: 0.97 }), wear('trousers', 0x8c7a5e), wear('blazer', NAVY)],
+    has: [['glasses', INK]],
+  }),
+  member('teacher in a shirt', {
+    ...{ age: 0.36, hairStyle: 'short', w: 1.03 },
+    wears: [shoes('oxford', INK), wear('trousers', SLATE), wear('buttoned shirt', DYE)],
+  }),
+  member('teacher in a jersey', {
+    ...{ fem: true, waist: 0.013, h: 0.93, age: 0.42, hairStyle: 'lob' },
+    wears: [shoes('flat', INK), wear('trousers', INK), wear('jersey', DYE)],
+    has: [['glasses', INK]],
+  }),
+  member('teacher in a jacket', {
+    ...{ fem: true, waist: 0.013, h: 0.94, age: 0.56, hairStyle: 'lob', grey: true },
+    wears: [shoes('flat', 0x4a3222), wear('trousers', SLATE), wear('jersey', WHITE), wear('blazer', SLATE)],
+  }),
 ]);
+
+/** Those of them who stand before a class. */
+export const TEACHERS = Object.freeze(STAFF_LOOKS.map(({ name }) => name).filter(name => name.startsWith('teacher ')));

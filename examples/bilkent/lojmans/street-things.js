@@ -24,7 +24,7 @@ export const STREET_THINGS = [
     { kind: 'postBin', x: 111, z: -650.6, to: [116, -652], colour: 0x3f6a4a },
     { kind: 'postBin', x: 208.6, z: -889.6, to: [213, -886], colour: 0x3f6a4a },
     { kind: 'bench', x: 207.4, z: -888, to: [212, -884] },
-    { kind: 'bench', x: 112.4, z: -707.6, to: [112, -700] },
+    { kind: 'bench', x: 110.4, z: -705.2, to: [112, -700] },
     { kind: 'bicycles', x: 198.2, z: -578.6, to: [214, -574] },
     { kind: 'kiosk', x: 124.4, z: -665.6, to: [119, -664] },
     { kind: 'kiosk', x: 128, z: -664.4, to: [124, -660] },

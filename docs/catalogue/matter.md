@@ -576,6 +576,19 @@ const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 }
 
 **Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
+## A way round what lies between two places
+
+`openWay` of `math/plane/open-way.js`. The shortest way from place to place over ground that is open only here and there: round an island of a junction, about a pond, between beds. It keeps off the edge where there is room and bends softly.
+
+```js
+import { openWay } from 'roamwright/math/plane/open-way.js';
+
+const isOpen = ([x, z]) => Math.hypot(x, z) > 3 && Math.hypot(x, z) < 12; // a ring of road
+openWay({ from: [-8, 0], to: [8, 0.5], isOpen }); // points round it, from the one to the other; null where there is no way
+```
+
+**Gives back:** Its points about a metre apart, `from` and `to` with them.
+
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
 `layRound` of `geometry/builder/city-round.js`. Round bodies among the faces of a town of today, lying, leaning or standing: a wheel, a can, a pipe on its side, a ring. (What stands upright and is large, a dome or a baluster, is `CityFaces.turned`.) Worker-safe.
@@ -626,6 +639,8 @@ import { convexParts, cutBy } from 'roamwright/math/plane/polygon-cut.js';
 const parts = convexParts([[0, 0], [8, 0], [8, 6], [4, 3], [0, 6]]); // a hollow outline as convex ones
 const { inside, outside } = cutBy([[0, 0], [2, 0], [2, 2], [0, 2]], parts[0]);
 ```
+
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Arrays that never stand twice in memory
 
@@ -1812,7 +1827,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Whether anything built flickers because two faces lie in one plane
 
@@ -1821,9 +1836,10 @@ over(20, 5); // -1: none
 ```js
 import { createPlaneFinder } from 'roamwright/geometry/meshes/one-plane.js';
 
-const finder = createPlaneFinder({ reach: 60 });
-finder.add({ name: 'table', position: tableCorners, look: 0x8a5a33 });
-finder.add({ name: 'cloth', position: clothCorners, look: 0xffffff });
+const finder = createPlaneFinder({ reach: 60 }),
+  squareAt = (y, side) => [0, y, 0, 0, y, side, side, y, side, 0, y, 0, side, y, side, side, y, 0]; // two triangles, seen from above
+finder.add({ name: 'table', position: squareAt(0.75, 1), look: 0x8a5a33 });
+finder.add({ name: 'cloth', position: squareAt(0.75, 0.6), look: 0xffffff });
 for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join(' and '), at, area, gap);
 ```
 

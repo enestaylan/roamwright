@@ -8,11 +8,10 @@ import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
-import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, PARKING, ROADS } from './data/map.js';
+import { BEDS, PARKING } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { KERB, PAINT, isOfStaff, kerbSides, paintedOnRoads } from './road-looks.js';
@@ -124,54 +123,12 @@ export const BOOMS = PARKING.map(readMapLine)
   .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
 
 /**
- * The avenue's two carriageways, each driven one way from end to end: a car every so often, a bus among them.
- * @returns {import('roamwright/motion/towns/line-traffic.js').TrafficLine[]} As `createLineRoad` takes them.
- */
-export function avenue() {
-  const ways = [
-    [
-      '-40.2,419.9',
-      '-50.6,421.7',
-      '-151.8,359.1',
-      '-163.8,343.5',
-      '-166.9,337.9',
-      '-5.2,-119.5',
-      '-3.4,-259.3',
-      '-8.8,-391.4',
-      '-10.3,-419.3',
-      '430.9,-1266.2',
-    ],
-    ['340.8,-1233.6', '-24.6,-417.6', '-23.3,-412.6', '-12.7,-259.1', '-21.5,-110.9', '-179.5,344.4'],
-  ];
-  const drives = ROADS.filter(({ width }) => width === 7).map(({ line }) => readMapLine(line)),
-    same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2;
-  return ways.map((stops, i) => {
-    const line = stops.slice(1).flatMap((stop, k) => {
-      const [from, to] = [readMapLine(stops[k])[0], readMapLine(stop)[0]],
-        own = drives.find(each => same(each[0], from) && same(each.at(-1), to));
-      return own ?? [from, to];
-    });
-    const [{ line: round }] = smoothRoads([{ line: line.filter((point, k) => !k || !same(point, line[k - 1])), width: 7 }]);
-    return {
-      line: round,
-      ...{ out: 1.6, kinds: ['saloon', 'hatch', 'saloon', 'van', 'hatch', 'bus'], every: 9 + 2 * i, pace: 11 },
-    };
-  });
-}
-
-/**
- * How likely a bay is taken: nearly all by the faculties and the staff's houses, few at the campus's edge, next to none in the great car parks of the odeon, which fill when it plays.
+ * How likely a bay is taken: half of them by the faculties and the staff's houses, a quarter at the campus's edge, as on a day like any other.
  * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South. @param {boolean} [bay.isKept] Whether it is kept for the disabled: such a one stands empty more often.
  * @returns {number} 0 to 1.
  */
 export const takenAt = ({ x, z, isKept: isHeld }) =>
-  isHeld
-    ? 0.3
-    : x > 262 && z < -350
-      ? 0.05
-      : isOfStaff([x, z])
-        ? 0.8
-        : 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+  isHeld ? 0.15 : isOfStaff([x, z]) ? 0.5 : 0.5 - 0.25 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.

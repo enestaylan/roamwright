@@ -1,0 +1,278 @@
+import assert from 'node:assert/strict';
+import test, { before, describe } from 'node:test';
+import { closedBody } from '../examples/bilkent/bodies.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { entrances } from '../examples/bilkent/life/entrances.js';
+import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
+import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js';
+import { buildSlope, slopePlans } from '../examples/bilkent/lojmans/slope.js';
+import { bareLand } from '../examples/bilkent/levels.js';
+import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
+import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
+import { startRoads } from '../examples/bilkent/life/roads.js';
+import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
+import { standingOn } from '../examples/bilkent/standing.js';
+import { buildThings } from '../examples/bilkent/things.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
+import { PointBuckets } from '../geometry/ground/point-buckets.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
+import { layAround } from '../geometry/premises/around-house.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { doorsOut } from '../geometry/premises/doors-out.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
+import { buildInSquares } from '../geometry/towns/furnished-ways.js';
+import { buildPlayYard } from '../geometry/towns/play-yard.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+import { housePosts } from '../motion/towns/house-people.js';
+import { peopleIndoors } from '../motion/towns/people-indoors.js';
+import { createPlacePeople } from '../motion/towns/place-people.js';
+import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
+import { drawnSurfaces } from './drawn-surfaces.js';
+
+const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
+  CAMPUS = { x0: -180, z0: -960, x1: 330, z1: 380 },
+  SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
+  RESTING = new Set([...Object.keys(SEATED), 'lean']);
+
+const placeOf =
+  ({ at: [ax, az], y: up, turn }) =>
+  ([x, y, z]) => [ax + x * Math.cos(turn) + z * Math.sin(turn), up + y, az - x * Math.sin(turn) + z * Math.cos(turn)];
+function addThings(drawn, fits, place) {
+  for (const { builders, matrix } of fits)
+    for (const builder of Object.values(builders))
+      if (builder.count) drawn.addGeometry(builder.build().applyMatrix4(matrix), 'thing', place);
+}
+
+// How far whoever has a place is off what is drawn: under both hips, and under both feet.
+function misses(drawn, { x, z, yaw, y, perch = 0, footAhead, tilt }, rest, heightAt) {
+  const { pitch = 0, roll = 0 } = tilt ?? {},
+    ahead = SEATED[rest],
+    from = y ?? heightAt(x, z),
+    [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+    off = (u, v, up) => drawn.off(x + cos * u + sin * v, z - sin * u + cos * v, from + up - Math.tan(pitch) * v + Math.tan(roll) * u),
+    least = found => found.reduce((best, each) => (Math.abs(each) < Math.abs(best) ? each : best)),
+    hips = ahead === undefined ? [] : [-0.12, 0.12].map(u => off(u, ahead - 0.03, rest === 'sit' ? 0.45 : 0)),
+    soles = [-0.1, 0.1].map(u =>
+      footAhead
+        ? off(u, footAhead, -perch)
+        : least((ahead === undefined ? [-0.06, 0.08, 0.18] : [0.38, 0.5, 0.62]).map(v => off(u, (ahead ?? 0) + v, -perch))),
+    );
+  return [...hips, ...soles].filter(each => Math.abs(each) > OFF);
+}
+function restOn(drawn, { stays, ...ground }) {
+  const wrong = [];
+  let count = 0;
+  for (const { spots, rest = 'sit' } of spotsOnGround(stays, ground))
+    for (const spot of spots) {
+      count++;
+      const off = misses(drawn, spot, rest, ground.heightAt);
+      if (off.length) wrong.push(`${rest} at ${spot.x.toFixed(1)}, ${spot.z.toFixed(1)}: ${off.map(each => each.toFixed(2))}`);
+    }
+  return { count, wrong };
+}
+
+test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
+  let count = 0;
+  for (const { name, rows, plan } of [
+    ...Object.entries(INDOORS_HERE)
+      .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
+      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
+    ...HOUSES_READ,
+  ]) {
+    const building = readBuilding(plan),
+      place = placeOf(building),
+      drawn = drawnSurfaces();
+    for (const cell of building.cells) {
+      const { faces, floors } = buildCell(building, cell);
+      drawn.add(faces, 'room', place);
+      // Keep every floor for staff posts, but draw furniture only where people sit.
+      for (const room of cell.rooms) {
+        if (!rows.some(row => row.room === room.name && (row.storey ?? 0) === room.storey)) continue;
+        if (isFitted(building, room)) addThings(drawn, fitRoom(building, room, floors.get(room.id)).fits, place);
+      }
+    }
+    for (const storey of peopleIndoors(building, rows, { seed: 7 })) {
+      const found = restOn(drawn, storey);
+      count += found.count;
+      assert.deepEqual(found.wrong, [], name);
+    }
+    for (const { spots, y } of housePosts(HOUSES_READ.filter(house => house.name === name)))
+      for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+  assert.ok(count > 600, `${count} seats`);
+});
+
+// The campus out of doors as it is drawn: its ground, the houses, what stands round them, and its own things.
+function drawOutside() {
+  const told = campusGround(plans),
+    campus = layCountry(told),
+    outside = drawnSurfaces();
+  campus.tiles.forEach((tile, i) => {
+    if (tile.x1 > CAMPUS.x0 && tile.x0 < CAMPUS.x1 && tile.z1 > CAMPUS.z0 && tile.z0 < CAMPUS.z1)
+      outside.add(campus.buildTile(i), 'ground');
+  });
+  for (const plan of [
+    ...plans,
+    ...HOUSES.filter(({ file, onSlope, ofSchool }) => !BUILDINGS[file] && !onSlope && !ofSchool).map(house =>
+      closedBody(house, campus.heightAt),
+    ),
+    ...slopePlans(bareLand),
+    ...schoolPlans(bareLand),
+  ]) {
+    const building = readBuilding(plan),
+      place = placeOf(building);
+    outside.add(buildOutside(building).faces, 'house', place);
+    if (!plan.around) continue;
+    const [faces, painted] = [new CityFaces(), new CityFaces()],
+      { build, things } = layAround(building, plan.around);
+    build(faces, painted);
+    outside.add(faces, 'round a house', place);
+    if (!things.length) continue;
+    const steps = fittingSteps({ ...building, stairs: [], walls: [] }, { id: null, name: building.name, y: 0, told: { things, dressing: null } }, [], {}); // prettier-ignore
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    addThings(outside, step.value.fits, place);
+  }
+  const things = new CityFaces();
+  buildThings(things, campus.heightAt);
+  buildSchool(things, campus.heightAt);
+  buildSlope(things, campus.heightAt);
+  buildPlayYard(things, PLAYGROUND, { groundAt: campus.heightAt, bareAt: campus.heightAt });
+  outside.add(things, 'thing');
+
+  const standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads);
+  for (const square of buildInSquares(standing.furnished, { heightAt: campus.heightAt })) outside.add(square, 'thing');
+  const parts = campusOutdoors(
+    campus.heightAt,
+    startRoads(campus.heightAt, () => []),
+    told.flights,
+    standing.blocks,
+  );
+
+  return { campus, outside, parts, standing: standing.blocks };
+}
+
+// Whether somebody is in what stands there: its round holds half a body's breadth besides.
+const isIn =
+  (ax, az) =>
+  ({ x, z, r }) =>
+    Math.hypot(x - ax, z - az) < r - 0.25;
+
+describe('out of doors', () => {
+  let campus, outside, parts, standing, stands;
+  before(() => {
+    ({ campus, outside, parts, standing } = drawOutside());
+    stands = new PointBuckets(standing, 4, ({ r }) => r);
+  });
+  test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
+    const groups = parts.filter(part => part.roundTrips),
+      library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
+      academic = plans.filter(plan => plan.name !== 'Merkez Spor Salonu').flatMap(plan => doorsOut(plan, { houses: plans })),
+      at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
+      friends = (part, hour) => {
+        const people = createPlacePeople({ ...part, hour });
+        people.update(0.1);
+        return people.figures.filter(f => f.out);
+      };
+    let lesson = 0,
+      change = 0;
+    const doing = new Set();
+    for (const door of [...academic, ...library]) {
+      // At the sports hall the approaches are too narrow. The upper door at FF leads onto its balcony.
+      if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
+      const part = groups.find(p => at(door, p.doors[0]));
+      assert.ok(part, `at ${door.x}, ${door.z}`);
+      const mid = friends(part, 11 + 50 / 60),
+        count = new Set(mid.map(f => f.kin)).size;
+      assert.ok(count >= 2 && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
+      for (const f of mid) {
+        doing.add(f.role);
+        doing.add(f.at);
+      }
+      lesson += mid.length;
+      change += friends(part, 11.4).length;
+      for (const hour of [3, 7, 22]) assert.ok(friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
+    }
+    assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
+    for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);
+  });
+
+  test('every seat, step, wall, lawn and place to talk on the campus bears whoever comes to it, under their hips and their feet', () => {
+    const found = parts.map(part => restOn(outside, part)),
+      count = found.reduce((sum, each) => sum + each.count, 0);
+    assert.ok(count > 550, `${count} places`);
+    const grown = parts
+      .flatMap(({ stays }) => stays.flatMap(({ spots }) => spots))
+      .filter(({ x, z }) => stands.some(x, z, 0, isIn(x, z), true));
+    assert.deepEqual(grown.map(({ x, z }) => `${x.toFixed(1)}, ${z.toFixed(1)}`), [], 'a tree, a hedge or a lamp where somebody stays'); // prettier-ignore
+    assert.deepEqual(
+      found.flatMap(({ wrong }) => wrong),
+      [],
+    );
+  });
+
+  test('whoever keeps a post out of doors stands on the ground', () => {
+    for (const { spots, y } of OUTDOOR_POSTS)
+      for (const [x, z] of spots) assert.ok(Math.abs(outside.off(x, z, y ?? campus.heightAt(x, z))) < OFF, `at ${x}, ${z}`);
+  });
+
+  // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
+  test('whoever is about walks on what is drawn, and through nothing', () => {
+    const homes = HOUSES.map(({ line }) => readMapLine(line)),
+      found = { air: [], through: [], within: [], falls: [] },
+      SQUARE = 8; // metres to a side, in which no more than so many are
+    let looks = 0,
+      fullest = { many: 0 };
+    for (const hour of [8.7, 10.42, 12.7, 18.6, 22])
+      for (const part of parts) {
+        const people = createPlacePeople({ ...part, hour });
+        for (let second = 0; second < 20; second++) {
+          for (let k = 0; k < 10; k++) people.update(0.1, hour);
+          const about = people.figures.filter(({ out }) => out === 1),
+            by = new Map();
+          for (const { ax, az } of about) {
+            const at = `${Math.round(ax / SQUARE) * SQUARE}, ${Math.round(az / SQUARE) * SQUARE}`,
+              many = (by.get(at) ?? 0) + 1;
+            by.set(at, many);
+            if (many > fullest.many) fullest = { many, at, hour };
+          }
+          for (const [n, { ax, az, role, settled, speed, ground }] of about.entries()) {
+            if ((RESTING.has(role) && settled > 0) || homes.some(home => insidePolygon(home, ax, az))) continue;
+            looks++;
+            const y = part.heightAt(ax, az),
+              where = `${ax.toFixed(1)}, ${az.toFixed(1)}`;
+            if (Math.abs(outside.off(ax, az, y)) > OFF) found.air.push(where);
+            if (Math.abs(ground - y) > 0.45) found.falls.push(`${where}: ${(ground - y).toFixed(2)}`);
+            const [over] = outside
+              .at(ax, az)
+              .filter(surface => surface.y > y + 0.22 && surface.y < y + 1.7)
+              .reverse();
+            if (over || stands.some(ax, az, 0, isIn(ax, az), true)) found.through.push(where);
+            if (
+              !(speed > 0.05) &&
+              about.some((other, m) => m > n && !(other.speed > 0.05) && Math.hypot(other.ax - ax, other.az - az) < 0.3)
+            )
+              found.within.push(where);
+          }
+        }
+      }
+    assert.ok(looks > 10000, `${looks} looks`);
+    assert.ok(fullest.many <= 22, `a crowd of ${fullest.many} at ${fullest.at} at ${fullest.hour}`);
+    for (const [what, most] of [
+      ['air', 0.0002],
+      ['through', 0.0006],
+      ['within', 0.0005],
+      ['falls', 0.0001],
+    ])
+      // prettier-ignore
+      assert.ok(
+        found[what].length <= looks * most,
+        `${what}: ${found[what].length} of ${looks}: ${[...new Set(found[what])].slice(0, 12).join('; ')}`,
+      );
+  });
+});

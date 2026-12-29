@@ -7,7 +7,7 @@ import { SIDE, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
-import { buildGlasshouse } from 'roamwright/geometry/towns/glasshouse.js';
+import { buildGlasshouse, glasshouseBeds } from 'roamwright/geometry/towns/glasshouse.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { HOUSES } from '../data/houses.js';
 
@@ -75,17 +75,20 @@ export const slopeGround = heightAt => ({
   areas: [{ points: YARD, surface: 'grass', colour: 0x5f7a45, wear: 0.35 }],
 });
 
+const GLASSHOUSE = { at: middleOf(GLASS), turn: Math.PI / 2, spans: 2, span: 6.3, long: 28.4 };
+/** Where plants grow under its glass, `[x, z]` each. */
+export const SLOPE_BEDS = glasshouseBeds(GLASSHOUSE);
+
 /** The outline of the strip shed, which the map does not have. */
 export const SLOPE_SHEDS = [readMapLine('253.6,-430.4 258.8,-430.4 258.8,-405.6 253.6,-405.6')];
 
 /**
  * Builds what is no house: the glasshouse, the yard's fence with its violet canopy and red shed, and the strip shed.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces What it is added to. @param {(x: number, z: number) => number} groundAt Metres.
- * @returns {{ panes: object[], panels: object[], solids: object[], beds: number[][] }} Its glass, its mesh, what bars the way, and where plants grow under the glass.
+ * @returns {{ panes: object[], panels: object[], solids: object[] }} Its glass, its mesh, and what bars the way.
  */
 export function buildSlope(faces, groundAt) {
-  const at = middleOf(GLASS),
-    glass = buildGlasshouse(faces, { at, turn: Math.PI / 2, y: groundAt(...at), spans: 2, span: 6.3, long: 28.4 }),
+  const glass = buildGlasshouse(faces, { ...GLASSHOUSE, y: groundAt(...GLASSHOUSE.at) }),
     { panels, solids } = buildMeshFence(faces, { line: YARD, closed: true, high: 1.3, post: 2.4, colour: 0x4f8a57, heightAt: groundAt, gates: [{ at: 21, width: 1.3, open: 1.3 }] }); // prettier-ignore
   const box = ([x, z], turn, [wide, high, deep], stuff, colour, wear, from = -0.3, sides = SIDE.all - SIDE.bottom) => {
     const [ax, az] = [Math.cos(turn), Math.sin(turn)],
@@ -112,5 +115,5 @@ export function buildSlope(faces, groundAt) {
   // the strip shed behind the glasshouse: low blocks under patched sheets
   solids.push(box([256.2, -418], Math.PI / 2, [23, 1.9, 3.8], 'concrete', 0xa99f90, 0.8));
   box([256.2, -418], Math.PI / 2, [23.6, 2.02, 4.4], 'metal', 0xa08070, 0.95, 1.9, SIDE.all);
-  return { panes: glass.panes, panels, solids: [...solids, ...glass.solids], beds: glass.beds };
+  return { panes: glass.panes, panels, solids: [...solids, ...glass.solids] };
 }

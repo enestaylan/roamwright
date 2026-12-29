@@ -5,7 +5,9 @@
  *
  * ```js
  * const faces = new CityFaces(),
- *   { panes, solids, beds } = buildGlasshouse(faces, { at: [40, -12], turn: 0.1, spans: 2, long: 28 });
+ *   form = { at: [40, -12], turn: 0.1, spans: 2, long: 28 },
+ *   { panes, solids } = buildGlasshouse(faces, form),
+ *   rows = glasshouseBeds(form); // where plants grow in it
  * scene.add(cityMesh(faces, kit.outside), createSheetGlass(panes, { uniforms }));
  * ```
  *
@@ -42,8 +44,7 @@ const SUNK = 0.5, // metres of its foot in the ground
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
  * @param {Partial<typeof GLASSHOUSE> & { at: number[], turn?: number, y?: number }} form Its form; `at` its middle, `[x, z]`, `turn` how far its long side is turned from the x axis, radians, `y`
  *   the ground it stands on.
- * @returns {{ panes: import('./mesh-fence.js').MeshPanel[], solids: { points: number[][], y0: number, y1: number }[], beds: number[][] }} Its glass, what one cannot walk through (`addHouses`), and
- *   places for what grows inside, `[x, z]`, in rows between the paths.
+ * @returns {{ panes: import('./mesh-fence.js').MeshPanel[], solids: { points: number[][], y0: number, y1: number }[] }} Its glass, and what one cannot walk through (`addHouses`).
  */
 export function buildGlasshouse(faces, form) {
   const known = [...Object.keys(GLASSHOUSE), 'at', 'turn', 'y'],
@@ -152,14 +153,25 @@ export function buildGlasshouse(faces, form) {
     }
   }
 
-  // what grows in it stands in rows to both sides of a path down each span
-  const beds = [];
+  const corners = [[left, back], [right, back], [right, front], [left, front]].map(([u, w]) => { const [x, , z] = out([u, 0, w]); return [x, z]; }); // prettier-ignore
+  return { panes, solids: [{ points: corners, y0: y - SUNK, y1: y + eave + rise }] };
+}
+
+/**
+ * Where plants grow in one: rows to both sides of a path down each span. Told apart from the house, so that all that grows in a place can be set out before anything is built.
+ *
+ * @param {Partial<typeof GLASSHOUSE> & { at: number[], turn?: number }} form As {@link buildGlasshouse} takes it.
+ * @returns {number[][]} `[x, z]` each.
+ */
+export function glasshouseBeds(form) {
+  const { at, turn = 0, spans, span, long } = { ...GLASSHOUSE, ...form },
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    beds = [];
   for (let k = 0; k < spans; k++)
     for (const off of [-0.3, 0.3])
-      for (let u = left + 0.9; u < right - 0.7; u += 1.15) {
-        const [x, , z] = out([u, 0, ridgeOf(k) + off * span]);
-        beds.push([x, z]);
+      for (let u = 0.9 - long / 2; u < long / 2 - 0.7; u += 1.15) {
+        const w = span * (k + 0.5 + off - spans / 2);
+        beds.push([at[0] + u * cos - w * sin, at[1] + u * sin + w * cos]);
       }
-  const corners = [[left, back], [right, back], [right, front], [left, front]].map(([u, w]) => { const [x, , z] = out([u, 0, w]); return [x, z]; }); // prettier-ignore
-  return { panes, solids: [{ points: corners, y0: y - SUNK, y1: y + eave + rise }], beds };
+  return beds;
 }

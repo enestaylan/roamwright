@@ -53,6 +53,7 @@ const SCHOOL = 'Müzik ve Bale Okulu',
   ANNEX = read('178,-735.4 186.2,-735.1 186.6,-747.7 178.4,-748'),
   [SOUTH_WEST, , , NORTH_WEST] = ANNEX,
   ENTRANCE = [178.24, -743.4],
+  HUT_DOOR = [249, -809], // on a slope, which is level round the hut
   HOUSES = [
     {
       ...{ name: SCHOOL, points: read('185,-717.3 198,-716.9 199,-751.2 186.1,-751.6'), y: FLOOR, storeys: [3.3, 3.1] },
@@ -77,7 +78,7 @@ const SCHOOL = 'Müzik ve Bale Okulu',
     },
     {
       ...{ name: 'Depo', points: read('249,-804 256,-804 256,-814 249,-814'), storeys: [2.9], colour: 0xe6e3da, look: 'strip' },
-      ...{ doors: [[249, -809]], door: { wide: 1, high: 2.1, look: { frame: 0x6d6f6c } } },
+      ...{ doors: [HUT_DOOR], door: { wide: 1, high: 2.1, look: { frame: 0x6d6f6c } } },
       roof: { kind: 'flat', surface: 'metal', colour: 0xe4e2da },
     },
   ];
@@ -87,7 +88,8 @@ const SCHOOL = 'Müzik ve Bale Okulu',
  * @param {(x: number, z: number) => number} groundAt The bare land.
  * @returns {object[]} For `readBuilding`.
  */
-export const schoolPlans = groundAt => HOUSES.map(house => houseBody(house, { looks: LOOKS, groundAt }));
+export const schoolPlans = groundAt =>
+  HOUSES.map(house => houseBody({ y: groundAt(...HUT_DOOR) + 0.12, ...house }, { looks: LOOKS, groundAt }));
 
 const PORCH = {
     ...{ outline: read('178.35,-744.6 175.9,-744.6 175.9,-740 178.2,-740'), y: FLOOR, under: 2.75, thick: 0.62 },
@@ -128,6 +130,7 @@ export const schoolGround = heightAt => ({
     { points: read('183.8,-716 200.4,-715.6 200.4,-748.5 183.8,-748.5'), y: FLOOR - 0.15, blend: 4 },
     { points: read('201.5,-749.4 214,-749 214,-764.2 190.4,-764.6 190.4,-753 201.5,-753'), y: HALL_FLOOR - 0.15, blend: 4 },
     { points: YARD, y: FLOOR - RISE, blend: 3 },
+    { points: read('247.4,-802.8 257.2,-802.8 257.2,-815.2 247.4,-815.2'), y: heightAt(...HUT_DOOR), blend: 3 },
     { points: COURT, y: heightAt(224.5, -790.5), blend: 3 },
   ],
   areas: [
