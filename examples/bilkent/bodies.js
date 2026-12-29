@@ -101,7 +101,7 @@ LOOKS.staff = {
     stain: 0.45,
   },
   balconies: {
-    ...{ every: 7.4, wide: 5.6, depth: 1.15, from: 0, least: 8.5, cheeks: 0.16, wear: 0.45 },
+    ...{ every: 7.4, wide: 5.6, depth: 1.15, from: 0, least: 8.5, cheeks: 0.16, wear: 0.18 },
     kinds: [
       ['solid', 0.86],
       ['closed', 0.14],

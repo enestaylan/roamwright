@@ -164,9 +164,46 @@ export const YARD_FITTINGS = Object.freeze({
       }
     }
   },
-  /** A board on two posts with `lines` of plain capitals on both faces, `wide` metres; `colour` of the board, `ink` of the letters. */
-  nameBoard(faces, { lines = [], wide = 1.6, colour = 0xf2f1ec, ink = 0x2a3f66 }) {
-    const row = 0.2,
+  /**
+   * What is about the door of a stair of flats, its wall behind it: a step, a slab over it with a lamp under that, the bells to the right and the letter boxes to the left, a box and a bell to
+   * each of the `flats`. `wide` metres is the door's own breadth, its floor the height it stands at.
+   */
+  stairDoor(faces, { flats = 8, wide = 1.8, up = 2.4, pick = 0.5 }) {
+    const random = mulberry32(Math.floor(pick * 1e6) + 83),
+      half = wide / 2 + 0.3;
+    faces.use(SURFACE.concrete, C(0xaaa59a), 0.6);
+    faces.slab([-half, half], [-0.4, -0.03], [-0.05, 1.05], SIDE.all);
+    faces.use(SURFACE.concrete, C(0xc4bfb2), 0.55);
+    faces.slab([-half - 0.1, half + 0.1], [up, up + 0.11], [-0.05, 1.1], SIDE.all);
+    faces.use(SURFACE.metal, C(0x7d8183), 0.5);
+    faces.slab([-half - 0.12, half + 0.12], [up + 0.07, up + 0.14], [1.08, 1.12], SIDE.all); // the sheet round its edge
+    faces.use(SURFACE.lamp, [0.95, 0.86, 0.68], 0.25);
+    faces.drum([0, up - 0.07, 0.45], 0.08, [0.09, 0.12], 12, true);
+    // the bells, a steel plate with a button to each
+    const rows = Math.ceil(flats / 2),
+      right = wide / 2 + 0.24;
+    faces.use(SURFACE.metal, C(0xa9adad), 0.35, GLOSS);
+    faces.slab([right - 0.08, right + 0.08], [1.25, 1.42 + rows * 0.045], [0, 0.02], SIDE.all);
+    faces.use(SURFACE.paint, C(0x2b2d2f), 0.2);
+    for (let i = 0; i < flats; i++) faces.slab([right - 0.055 + (i % 2) * 0.075, right - 0.02 + (i % 2) * 0.075], [1.28 + Math.floor(i / 2) * 0.045, 1.305 + Math.floor(i / 2) * 0.045], [0.02, 0.026], SIDE.noBack); // prettier-ignore
+    // the letter boxes, some with a paper in their slot
+    const columns = Math.ceil(flats / 3),
+      left = -wide / 2 - 0.22 - columns * 0.3;
+    for (let i = 0; i < flats; i++) {
+      const [u, v] = [left + (i % columns) * 0.3, 1.02 + Math.floor(i / columns) * 0.24];
+      painted(faces, 0x8a9094, 0.35 + 0.4 * random());
+      faces.slab([u, u + 0.285], [v, v + 0.225], [0, 0.13], SIDE.all);
+      faces.use(SURFACE.paint, C(0x24282a), 0.2);
+      faces.slab([u + 0.05, u + 0.235], [v + 0.16, v + 0.178], [0.13, 0.133], SIDE.noBack);
+      if (random() < 0.3) {
+        faces.use(SURFACE.paint, C([0xeae6da, 0xd9c14a, 0xc9574a][Math.floor(random() * 3)]), 0.2);
+        faces.slab([u + 0.07, u + 0.2], [v + 0.165, v + 0.173], [0.1, 0.19], SIDE.all);
+      }
+    }
+  },
+  /** A board on two posts with `lines` of plain capitals on both faces, `wide` metres, the letters `size` high at most; `colour` of the board, `ink` of the letters. */
+  nameBoard(faces, { lines = [], wide = 1.6, colour = 0xf2f1ec, ink = 0x2a3f66, size: most = 0.115 }) {
+    const row = most * 1.74,
       high = 0.18 + row * Math.max(1, lines.length),
       foot = 1.05;
     painted(faces, 0x6d7174, 0.5);
@@ -175,7 +212,7 @@ export const YARD_FITTINGS = Object.freeze({
     faces.slab([-wide / 2, wide / 2], [foot, foot + high], [0.03, 0.055], SIDE.all);
     faces.use(SURFACE.paint, C(ink), 0.25);
     lines.forEach((text, i) => {
-      const size = Math.min(0.115, (wide - 0.24) / textWidth(text));
+      const size = Math.min(most, (wide - 0.24) / textWidth(text));
       layWriting(faces, text, {
         u: (-textWidth(text) * size) / 2,
         v: foot + high - 0.09 - row * (i + 0.5) - size / 2,

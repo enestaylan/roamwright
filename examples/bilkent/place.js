@@ -14,7 +14,7 @@ export const views = [
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
-  { name: 'market', eye: [213, 1.7, -376], look: [195, 2.6, -385], hour: 11 },
+  { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11 },
   { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
   { name: 'unicef', eye: [108, 1.7, -441], look: [127, 1.4, -423], hour: 10 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },

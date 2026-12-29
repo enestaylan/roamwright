@@ -7,6 +7,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
@@ -34,6 +35,12 @@ export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, ...row }, i) => ({
   colour: CREAMS[i % CREAMS.length],
   look: 'staff',
   roof: { ...TILES, chimneys: storeys > 3 ? 4 : 2 },
+}));
+
+/** The doors of their stairs, each in its wall as `doorInWall` tells it, with two flats to a storey behind it. */
+export const STAIR_DOORS = STAFF_HOUSES.map(({ line, door, y, storeys, cellars }) => ({
+  ...doorInWall(readMapLine(line), readMapLine(door)[0]),
+  ...{ y, flats: (storeys.length - cellars) * 2 },
 }));
 
 const QUARTER = [22, -662, 262, -352], // x and z it lies between
@@ -73,12 +80,12 @@ const FENCES = [
 
 // The names on boards by the gates.
 const BOARDS = [
-  { at: '122.4,-433.6', to: [116, -441], lines: ['UNICEF', 'TÜRKİYE'], colour: 0xf4f5f4, ink: 0x1f8fc9, wide: 1.5 },
-  { at: '100.6,-398', to: [88, -398], lines: ['ÖĞRENCİ DEKANLIĞI', 'U BİNASI'], colour: 0xe9e6da, ink: 0x2b3f63, wide: 2.1 },
-  { at: '124.6,-461.8', to: [118, -457], lines: ['1 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
-  { at: '197.4,-450.4', to: [204, -447], lines: ['2 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
-  { at: '191.2,-495.8', to: [197, -495], lines: ['3 LOJMAN', '4 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
-  { at: '125.2,-497.6', to: [125, -489], lines: ['5 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '122.4,-433.6', to: [116, -441], lines: ['UNICEF', 'TÜRKİYE'], colour: 0xf4f5f4, ink: 0x1f8fc9, wide: 1.7, size: 0.19 },
+  { at: '100.6,-398', to: [88, -398], lines: ['ÖĞRENCİ DEKANLIĞI', 'U BİNASI'], colour: 0xe9e6da, ink: 0x2b3f63, wide: 2.6, size: 0.17 },
+  { at: '124.6,-461.8', to: [118, -457], lines: ['1 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
+  { at: '197.4,-450.4', to: [204, -447], lines: ['2 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
+  { at: '191.2,-495.8', to: [197, -495], lines: ['3 LOJMAN', '4 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
+  { at: '125.2,-497.6', to: [125, -489], lines: ['5 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 1.35, size: 0.17 },
 ];
 
 // How far a point is from a line, metres.
@@ -196,6 +203,8 @@ export function buildYards(faces, groundAt) {
     const [[x, z]] = readMapLine(at);
     set('nameBoard', x, z, Math.atan2(-(to[0] - x), to[1] - z), board);
   }
+  for (const { x, y, z, yaw, flats } of STAIR_DOORS)
+    buildFitting(faces, { kind: 'stairDoor', flats, x, y, z, ax: Math.cos(yaw), az: -Math.sin(yaw), pick: (++count * 0.618) % 1 });
   return { solids };
 }
 
