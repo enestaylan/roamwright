@@ -56,9 +56,9 @@ export function createRoadWatch({ onFoot = () => [], vehicles = () => [], forese
     for (const other of vehicles()) {
       if (other === self || Math.abs(other.y - y) > HIGH) continue;
       const { x, z, yaw, length, width } = other,
-        [s, c] = [Math.sin(yaw), Math.cos(yaw)],
+        [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
         on = (x - here.x) * dirX + (z - here.z) * dirZ,
-        isAlike = s * dirX + c * dirZ > ALIKE,
+        isAlike = sin * dirX + cos * dirZ > ALIKE,
         // of two abreast the one that is behind lets the other in
         isCrossing = foresees > 0 && (!isAlike || on > 0);
       if (isSqueezed && (!isAlike || on < length / 2)) continue;
@@ -66,7 +66,7 @@ export function createRoadWatch({ onFoot = () => [], vehicles = () => [], forese
         many = Math.ceil(long / 1.6);
       for (let i = 0; i <= many; i++) {
         const along = (i / many) * long - length / 2;
-        put(x + s * along, z + c * along, half + width / 2);
+        put(x + sin * along, z + cos * along, half + width / 2);
       }
     }
     return count;
@@ -109,7 +109,7 @@ export function createRoadWatch({ onFoot = () => [], vehicles = () => [], forese
       for (const { x: mx, z: mz, yaw, length, width, v = 0, open = 0 } of vehicles()) {
         if (open) continue; // one gets into it
         const [dx, dz] = [x - mx, z - mz],
-          [s, c] = [Math.sin(yaw), Math.cos(yaw)],
+          [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
           along = dx * s + dz * c;
         if (
           Math.abs(dx * c - dz * s) < width / 2 + BESIDE &&

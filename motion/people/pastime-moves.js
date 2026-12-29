@@ -22,8 +22,9 @@ import { drawOf } from '../bodies/wander.js';
  * @param {number} share How far, 0 to 1. @param {number} [sway=0] What the breath adds at the shoulder, radians.
  * @returns {void}
  */
-export function setArm({ side, upper, fore, hand }, row, share, sway = 0) {
-  const { rotation: a } = upper,
+export function setArm(arm, row, share, sway = 0) {
+  const { side, upper, fore, hand } = arm,
+    { rotation: a } = upper,
     { rotation: b } = fore,
     { rotation: c } = hand;
   a.set(lerp(a.x, row[0] + sway, share), lerp(a.y, side * row[1], share), lerp(a.z, side * row[2], share));
@@ -59,9 +60,15 @@ function goesTo({ every, up, stay }, t, own) {
   return sstep(0, up, since) * sstep(2 * up + stay, up + stay, since);
 }
 
-/** Turns a head some of the way: down, aside, and upright. */
-export const turnHead = ({ rotation }, down, aside, share) =>
+/**
+ * Turns a head some of the way, and holds it upright.
+ * @param {{ rotation: import('three').Euler }} head @param {number} down Radians. @param {number} aside Radians. @param {number} share How far, 0 to 1.
+ * @returns {void}
+ */
+export function turnHead(head, down, aside, share) {
+  const { rotation } = head;
   rotation.set(lerp(rotation.x, down, share), lerp(rotation.y, aside, share), lerp(rotation.z, 0, share));
+}
 
 /**
  * By what is done: `(body, way, now, up)`, `way` the rows of the arms (`turns`: the hand gone over the page, to the shelf, to the next chord; `mouth`), `now` as for `poseHands`, `up` how far they look up from it just now.
