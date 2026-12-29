@@ -1,0 +1,74 @@
+/**
+ * What stands along the roads and paths of the campus: the lamps each has, bins, benches, signs, boards with the campus's own words, shelters at the stops. Set out by the engine's rule from
+ * each road's class, then the places that street view shows.
+ * @module
+ */
+import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
+import { besideWay } from 'roamwright/geometry/towns/way-places.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { PATHS } from './data/map.js';
+import { PRECINCT } from './levels.js';
+import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
+import { ROUND_ROADS, roadSheet } from './outskirts.js';
+import { classOf } from './road-looks.js';
+import { LOT_LAMPS } from './roads.js';
+import { OTHER_STOPS, campusSigns } from './signs.js';
+
+const SEEN = 620; // metres from the square within which roads are furnished
+
+function walkClass([x, z]) {
+  if (x > 60 && x < 125 && z > -215 && z < -125) return 'plaza';
+  if (x > 140 && z > -330 && z < 20) return 'slope';
+  if (z > -330 && z < -40) return 'green';
+  return z < -400 || z > 400 ? 'homes' : 'middle';
+}
+
+const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN);
+
+/**
+ * All that stands along roads and paths.
+ *
+ * @param {object} o
+ * @param {{ x: number, z: number }[]} o.standing What stands there already (`things.js`).
+ * @param {object[]} o.crossings Where people cross the roads.
+ * @param {(x: number, z: number) => boolean} o.isFree Whether a thing may stand there: on grass or earth, outside every house.
+ * @returns {object[]} Rows for `buildInSquares`.
+ */
+export function furniture({ standing, crossings, isFree }) {
+  const { isOnRoad } = roadSheet(),
+    lots = LOT_LAMPS.map(({ x, z, way: [wx, wz] }) => ({ ...LOT_LAMP, x, z, ax: wz, az: -wx })),
+    stops = OTHER_STOPS.flatMap(at => {
+      const spot = besideWay(ROUND_ROADS, at, { back: 3, isOnRoad });
+      return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
+    }),
+    known = campusSigns({ isFree, isOnRoad, crossings }),
+    placed = [...lots, ...stops, ...known],
+    clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...stops.map(({ x, z }) => ({ x, z, r: 5 }))],
+    roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
+    byRoads = furnishWays({
+      ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),
+      ...{ isOnRoad, isFree, clear, standing: [...standing, ...placed], seed: 31 },
+    }),
+    // the broad roads have their masts in the island; where there is none they stand behind the pavement
+    byKerb = furnishWays({
+      ways: roads
+        .filter(road => BY_ROADS[classOf(road)].some(({ side }) => side === 'median'))
+        .map(road => ({ ...road, things: MASTS_AT_KERB })),
+      clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
+      ...{ isOnRoad, isFree, standing: [...standing, ...placed, ...byRoads], seed: 32 },
+    });
+  const ways = PATHS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
+    .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
+    .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
+  return [
+    ...placed,
+    ...byRoads,
+    ...byKerb,
+    ...furnishWays({
+      ...{ ways, clear, seed: 57 },
+      isFree: (x, z) => !isOnRoad(x, z) && isFree(x, z),
+      standing: [...standing, ...placed, ...byRoads, ...byKerb],
+    }),
+  ];
+}

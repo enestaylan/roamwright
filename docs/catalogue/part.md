@@ -328,6 +328,19 @@ buildTool(into, 'hammer', { at: belt.leftHung.at });
 
 **Gives back:** The joints of each part by its name. **Shown by:** [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A bench at the edge of a terrace, with its feet and yours on the ground
+
+`offBrink` of `geometry/ground/off-brink.js`. A bench, a stall or a pair of binoculars at the edge of a terrace, moved back until it stands on it whole, with room for the feet of whoever uses it.
+
+```js
+import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
+
+const terrace = [[0, 0], [10, 0], [10, 6], [0, 6]];
+console.log(offBrink(terrace, { x: 5, z: 5.5, yaw: 0 }, { before: 1.1, half: 0.9 })); // { x: 5, z: 4.7 }: it looks out over the edge at z 6
+```
+
+**Gives back:** `x`, `z`. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`. The parts of a bicycle: `spokedWheel`, a thin tyre with wires to its hub, `carrierBox`, in which a cook's dishes are carried, and `cycleFrame`, the tubes, fork, bars, saddle and cranks between two of them. Worker-safe.
@@ -668,6 +681,20 @@ building.doors[0].b; // null: it leads out of doors
 ```
 
 **Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+
+## A bus shelter or a sign behind the kerb of the nearest road, the nearest spot on a road, room for something near a place
+
+`besideWay` of `geometry/towns/way-places.js`. Places beside roads and paths, for what stands there one by one: the nearest spot of any way, a spot behind its kerb that looks at whoever passes, and the nearest free one round a place a map or a photograph gives only roughly. Rows that go on along a way are set out by `furnishWays` (furnished-ways.js). Worker-safe.
+
+```js
+import { besideWay, roomNear } from 'roamwright/geometry/towns/way-places.js';
+
+const ways = [{ line: [[0, 0], [80, 0]], width: 7 }],
+  stop = besideWay(ways, [30, 9], { back: 3 }), // 3 m behind the kerb, looking at the road
+  [x, z] = roomNear([50, 2], (px, pz) => Math.abs(pz) > 4); // the nearest place off the road
+```
+
+**Gives back:** As `buildFitting` takes it, looking at the way; null where there is none, or no kerb. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## A bust or a cast hand as true as a living one
 
@@ -1223,6 +1250,24 @@ hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg 
 hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
+
+## A coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them
+
+`cupHeld` of `geometry/props/paper-cup.js`. A paper cup for a hot drink as a counter hands it out: the cup, a sleeve of card about it, and a lid with a raised rim and a hole to drink through. Each is a part of its own and takes its own words; `cupHeld` says where and how thick a hand finds it, for any figure that is to carry one (rendering/people/held-in-hand.js).
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { cupHeld } from 'roamwright/geometry/props/paper-cup.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+buildThing(into, 'paperCup', { high: 0.14, sleeve: { color: 0x2f5a46 }, lid: { color: 0xeceae4 } }); // a tall one in a green sleeve
+buildThing(into, 'paperCup', { sleeve: null, lid: null }); // a plain one, open
+const cups = into.build();
+const { round, up } = cupHeld({ high: 0.14 }); // a hand closes to this half thickness, so far over the foot
+```
+
+**Gives back:** Half its thickness there, how far over its foot that is, and from there how far up and how far out the edge is that one drinks from, metres.
 
 ## A coffin or a tomb of stone, open or shut
 
@@ -3372,6 +3417,26 @@ const into = houses.site(houses.kitNew(), { seed: 2 });
 thatchSlope(into, { up: 2.6, wide: 12, deep: 4.5, rise: 0.8 }); // its low side to the front
 ```
 
+## A ledge, an eave or a base that goes round a corner
+
+`neighbourOf` of `geometry/premises/front-corners.js`. What runs along the walls of a house and stands out of them (a base, a band, an eave, a parapet's cap) goes round its corners in one: each wall's piece is cut off on the line where the two meet. Else their ends lie over each other in one plane at every corner, and flicker. Worker-safe.
+
+```js
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { layMitred, neighbourOf } from 'roamwright/geometry/premises/front-corners.js';
+
+const faces = new CityFaces(),
+  outline = [[0, 0], [0, 8], [12, 8], [12, 0]],
+  { fronts } = readBuilding({ name: 'House', outline, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [4, 0] }] } }] }),
+  [front] = fronts,
+  { at } = neighbourOf(front, fronts, 0, false);
+faces.place(wallFrame(front.from, front.to, 0).frame);
+layMitred(faces, { across: [0, front.length], up: [3, 3.2], deep: [0, 0.3], ends: [{ at, deep: [0, 0.3] }, null] });
+```
+
+**Gives back:** `at` as `cornerOf` gives it, null where it goes on in one line. Null: none meets it there.
+
 ## A leg or an arm that ends where I say, with its knee or elbow pointing where I say
 
 `limbTo` of `motion/bodies/limb-to-place.js`. A limb of two bones brought to a place in space, its knee or elbow to a side one chooses: the turns of its first bone and the bend of its joint. For poses that lie in no one plane, as a leg folded under one who sits on the ground. Worked out once for a body, and then kept.
@@ -3989,6 +4054,16 @@ import { paddedPanel } from 'roamwright/geometry/props/padded-panel.js';
 paddedPanel(new GeometryBuilder(), { wide: 1.2, high: 0.6, thick: 0.05, cloth: 0x6b4238 }); // the wall behind it
 ```
 
+## A page that turns, a cup that goes to the mouth, a book looked for on its shelf
+
+`setArm` of `motion/people/pastime-moves.js`. What goes on while people pass the time: a page turns, a hand goes to the mouth, to the back of a book on its shelf or along a broom, a head nods. Each by the figure's own clock, over the arms and the head as `poseHands` (pastimes.js) has set them. A world adds a row for what it adds to `HANDS` (pastime-places.js).
+
+```js
+import { DOING, setArm } from 'roamwright/motion/people/pastime-moves.js';
+
+DOING.wave = ({ right }, { turns }, { t }) => setArm(right, turns, 0.5 + 0.5 * Math.sin(t * 6));
+```
+
 ## A painted picture of food on a board, a sign or a menu
 
 `layFoodPicture` of `geometry/towns/food-pictures.js`. Pictures of food as a sign painter does them, flat on a board: each thing its shade, itself and the light on it, in coats a hair apart. For the boards of a cart, a shop's sign, a menu by a door. Worker-safe.
@@ -4313,8 +4388,6 @@ import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
 const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
-
-**Shown by:** [bilkent/life/hours.js](../../examples/bilkent/life/hours.js).
 
 ## A plait, a garland or a braided chain, and a band wound round a post or a tree
 
@@ -4772,6 +4845,8 @@ import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 const faces = new CityFaces();
 layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { at: [1] } }).build(faces);
 ```
+
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## A ramp of heaped earth down from a height, a landslide one can walk
 
@@ -5475,7 +5550,7 @@ const body = bindBody(fourArmed); // the bones a movement turns; hand it yours: 
 
 ## A skirt or a dress on somebody who sits
 
-`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind.
+`foldSkirt` of `motion/people/seated-skirt.js`. How the back of a skirt goes with whoever sits down or walks. Before, a skirt lies on the thighs and goes with them; behind, it hangs from the seat on a bone of its own. As the thighs come up that bone turns with them, so that the cloth lies flat under them, pressed on the seat, instead of standing out behind. Of one who walks the leg that is behind pushes it back.
 
 ```js
 import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
@@ -5834,6 +5909,26 @@ const into = new GeometryBuilder(),
 burners(into, { at: top.at, fits: top, across: 4 }); // where pots stand: its `rings`
 ```
 
+## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
+
+`roadLampLights` of `geometry/towns/road-lamps.js`. The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roadLampLights } from 'roamwright/geometry/towns/road-lamps.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
+buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
+buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
+const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
+```
+
+**Gives back:** One place for each head, metres.
+
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
 `steppedStreet` of `geometry/towns/stepped-street.js`. A street that climbs its hill in long low steps: paved treads, each held at its front by a row of dressed stones that feet have rounded. A tread is level along the street and leans across it as the hill does, so the doors on both sides stay at its height. Worker-safe.
@@ -5886,6 +5981,21 @@ import { pebbleBed } from 'roamwright/geometry/props/pebble-bed.js';
 
 pebbleBed(new GeometryBuilder(), { wide: 6, deep: 0.8 });
 ```
+
+## A student or another young person of today who is seen from near by
+
+`todaysPeople` of `geometry/people/young-today.js`. Somebody of today between eighteen and twenty-five who is seen from near by, told by what is their own: how tall they are, their face, hair and clothes. What the young share is laid under it: soft cheeks, clear skin, hair that grows low at the brow, fingers that bend.
+
+```js
+import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+import { todaysPeople, youngToday } from 'roamwright/geometry/people/young-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const words = youngToday({ seed: 31, fem: true, tall: 1.68, age: 21, hairStyle: 'wavy', wears: [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x5f7896), wear('jersey', 0x7d2f34)] });
+scene.add(createPerson(words, todaysPeople()).group);
+```
+
+**Gives back:** `kinds`, `kit`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js).
 
 ## A studio: a drafting table, a painter's easel, a photographer's backdrop and lights
 
@@ -5984,6 +6094,20 @@ import { soakingPit } from 'roamwright/geometry/towns/pit-parts.js';
 const houses = createHouseKit({ shapes: createUnitShapes() });
 soakingPit(houses.site(houses.kitNew(), { seed: 2 }), { row: 3, gap: 5, liquor: 0x4c2e1d });
 ```
+
+## A teacher before a class
+
+`beforeClass` of `motion/towns/before-class.js`. Where one stands who teaches: before the first row of a room's seats with the face to them, and up at the board on the wall they look at. Found from the seats themselves, whatever the room.
+
+```js
+import { beforeClass } from 'roamwright/motion/towns/before-class.js';
+
+const seats = [-1, 0, 1].flatMap(x => [3, 4, 5].map(z => ({ x, z, yaw: Math.PI }))), // three rows that look to -z
+  floor = [[[-3, 0], [3, 0], [3, 6], [-3, 6]]];
+beforeClass({ seats, solids: [], floor }); // [[0, 1.4, 0], [-0.4, 0.55, Math.PI, 'board'], ...]: `spots` for `createPosts`
+```
+
+**Gives back:** `[x, z, yaw]` where one speaks to the class, and where one writes, `[x, z, yaw, 'board']`; none where the seats look every way or there is no room before them.
 
 ## A tear in the sky, a wound between worlds, a rent that opens in the air
 
@@ -6257,6 +6381,28 @@ farWall(faces, { line: [[-80, -700], [90, -720]], height: 10 }, { heightAt: () =
 ```
 
 **Gives back:** Its place, the way along its front and the way out of it.
+
+## A traffic sign, a no-parking sign, a direction board, a notice with words, the sign of a car park, a street's name on a post
+
+`signFace` of `geometry/towns/road-signs.js`. The signs of a road of today: round, three-sided, eight-sided and square ones on a post, each with its face; boards that say which way to go, a plank to a place; panels with lines of words on posts; the board of a car park with its name; a stone with a name in it; the plate with a street's name. Kinds of `buildFitting` (street-fittings.js). A sign looks out of its frame, towards whoever is to read it, and says what its row says, in capitals and small letters. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { signFace } from 'roamwright/geometry/towns/road-signs.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...here, kind: 'roadSign', face: 'giveWay', x: 0 });
+buildFitting(faces, { ...here, kind: 'roadSign', face: ['hump', 'keepRight'], plate: 'SLOW', x: 2 }); // one over the other
+buildFitting(faces, { ...here, kind: 'roadSign', drawing: signFace('stop', { text: 'HALT' }), x: 3.5 }); // a face of the world's own
+buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library', arrow: 'left' }, { text: 'Garden Market', arrow: 'ahead', colour: 0x2c7a52 }] });
+buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
+buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
+buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', under: 'HILLSIDE' });
+```
+
+**Gives back:** For a `roadSign`'s `drawing`.
 
 ## A travois, a drag sledge of poles for a wounded or a sleeping person
 
@@ -7022,6 +7168,25 @@ assemble(into, { arm: { part: arm, bend: 0.6 }, hand: { part: hand, on: 'arm.wri
 
 **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js).
 
+## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+
+`roadArrow` of `geometry/ground/road-symbols.js`. What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
+
+```js
+import { roadArrow, roadHump, disabledBay, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+
+const areas = [
+  ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
+  ...roadArrow({ at: [3, 20], way: [0, -1], turn: 1 }), // to the right
+  ...roadHump({ from: [-3.5, 0], to: [3.5, 0] }), // rows of dashes from kerb to kerb
+  ...roadHump({ from: [-3.5, -30], to: [3.5, -30], form: 'stripes', deep: 4 }), // a table with stripes along the way one drives
+  ...disabledBay({ x: 10, z: 0, way: [0, 1] }),
+  ...hatchedCorner({ points: [[12.5, -2.5], [12.5, 2.5], [14, 2.5], [14, -2.5]] }),
+];
+```
+
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+
 ## An awning over a shop or a window
 
 `buildAwning` of `geometry/towns/city-awning.js`. The awnings over the shops and windows of a town of today: canvas over ribs and a front bar, sagging a little between them, on folding arms, on straight arms that let it drop steeply, or over the bows of a hood that is closed at its sides; plain, striped or edged, its front hanging in scallops or straight, let down more or less far. Worker-safe.
@@ -7559,6 +7724,23 @@ import { lashedCover } from 'roamwright/geometry/props/lashed-cover.js';
 lashedCover(new GeometryBuilder(), { wide: 2.7, deep: 3, high: 0.8 });
 ```
 
+## Cars and buses that stop for whoever is on the road, and people who wait until a car has gone
+
+`createRoadWatch` of `motion/towns/road-watch.js`. What is on the road before whoever drives there: people on foot, wherever they go over it, and vehicles that something else drives, a bus on its own round among cars. And for people on foot, whether a vehicle is where they are about to step.
+
+```js
+import { createRoadWatch } from 'roamwright/motion/towns/road-watch.js';
+
+const people = [{ ax: 9.4, ground: 0, az: 0.3, out: 1 }], // as `figures` of `createPlacePeople`
+  watch = createRoadWatch({ onFoot: () => people, vehicles: () => [{ x: 30, y: 0, z: 0, yaw: Math.PI / 2, length: 12, width: 2.5 }] });
+watch.look(); // once a frame
+const ahead = (metres, out) => Object.assign(out, { x: metres, z: 0 }); // the way it takes
+watch.room(ahead, { y: 0, half: 0.9, sight: 25 }); // 9 metres, to the one on foot
+watch.isDriven(29, 0.5); // true: nobody steps there now
+```
+
+**Gives back:** `look`, once a frame, sees where those on foot are. `room`: metres along a way, `placeAhead` telling where one is so far on, to the first person or vehicle on it, Infinity where it is free; `half` is half the breadth of what goes there and `self` itself among the vehicles; who `isSqueezed` has stood beside another long enough and goes past it. `isDriven`: whether a vehicle is at a place or will be within a second or so.
+
 ## Carved pieces for armies on a map, or pawns of a game of war
 
 `carvedPawn` of `geometry/props/map-pawns.js`. The carved pieces that stand for armies on a commander's map table: a foot regiment, a body of horse with a horse's head and neck, and a commander, each turned and carved on a moulded plinth.
@@ -7931,6 +8113,21 @@ groundAlbedo(10, 20, [0, 0, 0]); // the valley's ground as linear light
 
 **Gives back:** Writes the ground's colour at (x, z), in metres of the space the visitor is in, into `out` as linear red, green and blue, 0 to 1, and returns it.
 
+## Edges without stairs on whoever walks close by
+
+`createNearWalkers` of `rendering/people/near-walkers.js`. Who walks near the lens in a frame, and where they were drawn: temporal anti-aliasing carries their points back by their own steps (`carryWalkers`, rendering/picture/taa.js), or what is a dozen pixels further on in each frame would show the hard stairs of one frame alone at its hems and arms.
+
+```js
+import { createNearWalkers } from 'roamwright/rendering/people/near-walkers.js';
+
+const near = createNearWalkers();
+near.begin(); // each frame, before the crowd is laid
+near.note({ name: 'whoever comes by' }, { x: 2, y: 0, z: 3, scale: 1, distanceSquared: 13 }); // whoever walks and is drawn
+console.log(near.list.length); // 1
+```
+
+**Gives back:** `list`, `begin`, `note`.
+
 ## Edges, hair and rigging that do not crawl
 
 `createTemporalAA` of `rendering/picture/taa.js`. Temporal anti-aliasing: the lens is moved by a fraction of a pixel each frame (eight points of the Halton 2, 3 sequence), so that over a few frames every pixel sees its whole span, and the final pass keeps a running picture of what it saw: last frame's picture, carried to where each pixel's point now stands (by the scene's depth and the lens's own motion), takes a sixteenth of this frame. What last frame's picture holds that this frame's pixel and the eight round it do not (a person who walked on, smoke that drifted, a place first uncovered) is clipped back to the spread of that neighbourhood, so nothing leaves a trail. What moves by itself, as a beast that walks before a lens that stands, is found by its depth, which the running picture keeps beside its light: where a smooth surface lies otherwise than its own slope and the lens's motion tell, it has slid, by as many pixels as the difference is slopes. There the picture is most of all this frame, or it would be a smear of the sixteen before it. Grass blades, leaf edges, roof tiles, railings and glints that crawled and flickered as the lens moved settle. Only the scene is drawn with the lens moved: the names drawn after it, the sky's mask and anything worked out from the lens between frames see it where it stands. The running picture is light before tone mapping, exposed and squashed into 0 to 1 by its brightest channel (SQUASH), so a blinding lamp weighs no more than white and cannot flicker through the clip; the present pass (post-shaders.js) undoes that and tone-maps it.
@@ -7983,6 +8180,21 @@ await schedule.warmShaders(scene, { blocking: true });
 
 **Gives back:** As `createCompilationSchedule` calls it. Once the land is `warmed`, what is built while the world is drawn is compiled a program at a time, unless it is `blocking`; `paced` is a slice of a few milliseconds at a time, so a loading bar can be drawn between.
 
+## Everyday clothes of today for a person or a crowd
+
+`wear` of `geometry/people/looks-today.js`. How everyday people of a big city of today are dressed, as rows for the crowd (crowd-today.js), and how often each is met: by the city, the season and the quarter. A world adds rows of its own, changes the numbers, or takes a few by name.
+
+```js
+import { shoes, wear } from 'roamwright/geometry/people/looks-today.js';
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const wears = [shoes('sneaker', 0xd9d8d2), wear('jeans', 0x2f3d55), wear('crew tee', 0x7d2f34, { hem: 0.94 })]; // the innermost first
+scene.add(createPerson({ wears }, { kinds: todaysGarments() }).group);
+```
+
+**Gives back:** For a look's `wears`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js).
+
 ## Everything a land bakes once and then reads, in one square grid
 
 `createLandSheet` of `geometry/land/land-sheet.js`. A land's sheet: one square grid of points holding everything a land bakes once and then reads (heights, normals, the horizon's angles for low-sun shadows, and whatever channels the land names: colours, covers, water depth). The meshes (`terrainChunks`), what walks on the land and its map all read the same sheet, on the page and in workers.
@@ -7995,9 +8207,9 @@ bakeSheetRows(sheet, 0, 129, (land, k, x, z) => (land.heights[k] = 8 + 4 * Math.
 bakeSheetNormals(sheet);
 ```
 
-## Fallen leaves, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
+## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
-`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
+`strewPaving` of `geometry/ground/strewn-paving.js`. What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
 
 ```js
 import { strewPaving } from 'roamwright/geometry/ground/strewn-paving.js';
@@ -8006,6 +8218,7 @@ const { things, films } = strewPaving({
   groundAt: () => 0,
   leaves: [{ x: 4, z: 2, reach: 5, count: 200, colours: [0x7a3325, 0x9a5a2c] }], // under a tree
   kerbs: [{ line: [[-20, 9], [20, 9]], each: 6, reach: 0.5 }], // leaves blown against it, so many a metre
+  weeds: [{ line: [[-20, 9], [20, 9]], each: 0.3 }], // and what grows at its foot
   trodden: [{ points: [[-20, -9], [20, -9], [20, 9], [-20, 9]], gum: 0.5, ends: 0.05, papers: 0.004, stains: 0.03 }], // so many a square metre
 });
 ```
@@ -8308,7 +8521,7 @@ const reader = createPerson({ age: 60 });
 wearGlasses(reader, { frame: 0x141210 }); // or on a person of createPerson, fitted to their nose and ears
 ```
 
-**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+**Gives back:** The pair, resting with its bridge on the origin and looking along +z. **Ends:** `dispose()`. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## Glowing stones, crystals or panels in the walls of a vault, a mine or a buried keep
 
@@ -8392,6 +8605,19 @@ const pose = fingersAbout(handOf(), GRASPS.page, 0.4); // the hand at the edge o
 ```
 
 **Gives back:** The pose.
+
+## Hands that hold a cup, show a telephone, read a watch or tell something
+
+`rowsOf` of `motion/people/hand-places.js`. Where the hands of somebody who stands go for what they do with them: a cup held before them and at the mouth, a telephone looked at or shown, a wrist whose watch is read, the strap of a pack, and the gestures of one who speaks. Each is a place, the way the thumb's side of the hand points and the way its back looks, in metres on the figure as it is modelled, told for a hand at x > 0; `rowsOf` brings the arms of one body to them, once.
+
+```js
+import { rowsOf } from 'roamwright/motion/people/hand-places.js';
+
+const rows = rowsOf({ breadth: 0.17, eyes: [0, 1.6, 0.08] }, ['cup', 'sip']);
+rows.sip[1]; // the seven angles of the arm at x > 0 with the cup at the lips
+```
+
+**Gives back:** By name the row of the arm at x < 0 and that of the one at x > 0, in the order of `HABITS` (crowd-idle.js).
 
 ## Hands that open or close by themselves, a giant's or a statue's, many at one draw
 
@@ -8628,6 +8854,25 @@ cut.mesh.position.set(0, 2.6, 0); // the middle of the crystal
 
 **Gives back:** `mesh`, `dispose`. **Ends:** `dispose()`.
 
+## Lines along the edge of a road, a yellow kerb line, a pavement beside a road, a paved median or traffic island
+
+`dressKerbs` of `geometry/ground/kerb-side.js`. What follows a kerb: the lines painted along it, the pavement behind it, the paving of the islands it goes round. A kerb is one closed line round all roads and yards (`roadSurface`); here each stretch of it is told by the road it borders and the side it is on, so that a line and a pavement go round every corner and island as the kerb does. Worker-safe.
+
+```js
+import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
+import { roadSurface } from 'roamwright/geometry/ground/road-surface.js';
+
+const roads = [{ line: [[-60, 0], [60, 0]], width: 7 }, { line: [[0, 0], [0, 50]], width: 6 }],
+  { kerbs } = roadSurface({ roads }),
+  { marks, walks } = dressKerbs({
+    kerbs, roads, rise: -0.13,
+    lookOf: (road, side) => ({ paint: { width: 0.15 }, ...(side > 0 && { walk: { width: 1.8, surface: 'flags', colour: 0x9a948b } }) }),
+  });
+// for `layGround`: `walks` before the road's own areas, `marks` after them
+```
+
+**Gives back:** Areas for `layGround`: `walks` and `islands` before those of the roads, `marks` after them; `sides` are the stretches themselves, what lies behind the kerb to their right. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+
 ## Lines painted on a floor, a board or a page: a court's, a car park's, a drawing's
 
 `arcOf` of `geometry/props/painted-line.js`. Flat lines of an even breadth written into a builder: the lines of a playing court, a marker's words on a board, the plan on a drawing table, a border on a carpet. Corners are mitred, so a rectangle has whole ones.
@@ -8735,7 +8980,7 @@ const marks = roadMarks([
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Meat for many, cooked over an open fire
 
@@ -8919,6 +9164,24 @@ lit.dispose();
 
 **Gives back:** `link` has the programs of some things linked, with their shadows; `all` those of everything there is. Both promise when the card has done so. `levels` makes a function that prepares a new quality level with the same compiler. **Ends:** `dispose()`.
 
+## Nobody who walks or stands before the eye as a world opens
+
+`keptBefore` of `motion/towns/kept-free.js`. A place kept free of people for a while: before the eyes of whoever opens a world, and between them and what they look at. Ways on foot are bent round it (`createFootLayer`), nobody stays, comes out or keeps a post in it, and after its time it is ground like any other. A whole world makes one of its opening view and gives it to its people as `free`.
+
+```js
+import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+
+const free = keptBefore({ eye: [0, 1.7, 0], look: [0, 2, 9] }, { wide: 5 }), // about the eye, and to 5 m broad where it looks
+  people = createPlacePeople({ ways: [{ line: [[-20, 4], [20, 4]] }], doors: [{ x: -20, z: 4 }, { x: 20, z: 4 }], heightAt: () => 0, count: 12, free });
+free.begin(); // the visitor sees it: its time runs
+free.pass(1 / 60); // each frame
+people.update(1 / 60);
+console.log(free.isKept(), free.holds(0, 5)); // true true
+```
+
+**Gives back:** Null for an eye that looks over people's heads. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## One ghost, wraith or spirit that floats before somebody
 
 `cowledShade` of `geometry/props/cowled-shade.js`. A cowled shade that hangs in the air upright: a narrow pointed cowl, open and hollow in front, gaunt shoulders, a shroud swept back that ends in rags, thin wisps streaming from it and two sleeves that reach ahead. A ghost, a wraith or a soul that circles somebody, where `shadeKnot` of torn-shade.js runs over the ground. It faces +z, its hem over the origin. Worker-safe.
@@ -8991,7 +9254,7 @@ dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 
 
 ## One person who looks at whoever comes near, greets them, and looks about while nobody does
 
-`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. The eyes keep to what is looked at while the head nods or the movement bows it, and to somebody lower they go down more than the head does, so that a brow or the frame of a pair of glasses does not hide them. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
+`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. The eyes keep to what is looked at while the head nods or the movement bows it, and to somebody lower they go down more than the head does, so that a brow or the frame of a pair of glasses does not hide them. One who is in a talk minds whom they talk with: a visitor is looked up at and greeted, and the talk goes on, with a look at them now and then (people-talking.js tells whom they mind). Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
 
 ```js
 import { createAttention } from 'roamwright/motion/people/person-attention.js';
@@ -9149,7 +9412,7 @@ personsOf(student, 7, { cuts: null }); // four faces and ages, all with the hair
 wornBy({ ...student, hairStyle: 'bald' }, 7); // the look with its choices: under a headscarf no hair is told, only four faces and ages
 ```
 
-**Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it.
+**Gives back:** What each has over the look: `faceSeed` (person-of.js), `hairStyle`, `beard`, `stubble`, `has`, and as `person` how old the face is and how broad its neck, which is one for all of them: the same collar goes round it. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## People round a fire who talk with one another, without a crowd or a film
 
@@ -9164,6 +9427,26 @@ const sitter = { group: part(), head: part(), chest: part(), armL: part(), armR:
 settleToTalk(sitter, { phase: 1.2 });
 talkInTurn(sitter, 12.5, { phase: 1.2 }); // each frame, with the seconds of the scene
 ```
+
+## People who go round posts, walls, rails and benches
+
+`blocksOf` of `motion/towns/foot-blocks.js`. What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
+
+```js
+import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
+
+const blocks = blocksOf(
+  [
+    { points: [[0, 0], [0, 0.2], [6, 0.2], [6, 0]], y0: 0, y1: 1.1 }, // a wall of 6 m
+    ...layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 8, z1: 8 }, areas: [], flights: [{ from: [2, 5], to: [2, 2], y0: 0, y1: 0.9, width: 5, steps: 6, rail: { at: [0.5] } }] }).solids,
+  ],
+  { heightAt: () => 0 },
+); // `blocks` of `createPlacePeople`
+const heightAt = heightOnFloors(() => 0, [{ points: [[0, 5], [0, 8], [4, 8], [4, 5]], y0: -0.2, y1: 0.8, floor: true }]); // over a landing before a door: 0.8 at 2, 6
+```
+
+**Gives back:** One for a post, a row of them along what is longer, and along each side of what is broad. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## People who keep hours, and change places at once when the visitor turns the clock
 
@@ -9208,6 +9491,21 @@ settlePose(body, 'sit', 0.7 / settlesIn('sit'), now); // 0.7 s into it
 ```
 
 **Gives back:** Metres; less than 0 behind it, where one goes down on hands and knees first.
+
+## People who sit on uneven ground, on steps and at edges, and never on air
+
+`spotsOnGround` of `motion/towns/spots-on-ground.js`. Fits the places where people come to rest to the ground as it lies there: whoever sits on a lawn leans with its slope, whoever sits on a step, a wall or a bench has their feet on what is before it, and a place that would hold somebody up in the air, half over an edge or inside a wall is left out.
+
+```js
+import { rowAlong } from 'roamwright/motion/towns/place-spots.js';
+import { spotsOnGround } from 'roamwright/motion/towns/spots-on-ground.js';
+
+const heightAt = (x, z) => (z > 0 ? 0 : 0.45); // a wall to sit on, whose edge runs along x
+const stays = rowAlong({ line: [[0, 0], [9, 0]], y: 0.45, back: 0.3, rest: 'ground' });
+const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their feet are on the ground before it
+```
+
+**Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
 
 ## People with four arms, or six
 
@@ -9558,7 +9856,7 @@ const wears = [{ cut: 'jeans', colour: 0x2f3d55 }, { cut: 'buttoned shirt', colo
 const friend = createPerson({ wears }, { kinds: todaysGarments(), material: sewnClothes() });
 ```
 
-**Gives back:** Do not dispose of it. **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js).
+**Gives back:** Do not dispose of it. **Shown by:** [bilkent/graduate-company.js](../../examples/bilkent/graduate-company.js), [bilkent/graduate.js](../../examples/bilkent/graduate.js).
 
 ## Seats side by side on one beam, for a waiting room or a station
 
@@ -9890,6 +10188,20 @@ const hare = plushCostume({ name: 'hare', colour: 0xd9d2c4, ears: 'long', snout:
 
 **Gives back:** The character: a look as looks-today.js has them. **Shown by:** [times-square/crowd.js](../../examples/times-square/crowd.js).
 
+## Somebody who stands for a long time and does not look rooted to the ground
+
+`createSmallSteps` of `motion/people/small-steps.js`. The small steps of somebody who stands: now and then the foot that bears nothing is lifted a little, set down a hand's breadth from where it was and turned a little, as people do who have stood for a while. A foot moves only while the weight is on the other, and never while it is on the ground.
+
+```js
+import { createSmallSteps } from 'roamwright/motion/people/small-steps.js';
+
+const steps = createSmallSteps({ seed: 0.3 }),
+  feet = { ahead: 0.06, moved: steps.moved }; // what `plantBothFeet` and the movement `stand` take
+steps.update(12, -0.8); // each frame: the clock, and which leg bears them (standing-weight.js)
+```
+
+**Gives back:** `moved` is written by `update`, which is told the clock and where the weight is: -1 on the leg at -x to 1 on that at +x.
+
 ## Somebody who stands or paces about a camp
 
 `inCamp` of `geometry/towns/camp-primitives.js`. Low-level encampment geometry primitives: local camp transforms, open-ground clearance, footprint strips, look routing, pitched tent grids, wagon lines, and fortified earthen ramparts with stakes. Worker-safe (no Three.js imports).
@@ -10159,7 +10471,7 @@ layFlight({
 for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
 ```
 
-**Gives back:** `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids` its rails as `createSpaces().addSolids` takes them; `build` adds its faces. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Steps, paths and trees' beds that end at the kerb of a road and never lie on it
 
@@ -10176,7 +10488,7 @@ movedOffRoads([[0, 0, 0], [0, 1, 6]], isOnRoad); // the same steps, begun behind
 wholeBeside([12, 2.8], [0, 1], { isOn: isOnRoad, half: 0.6 }); // a tree's bed, moved on until it clears the kerb
 ```
 
-**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** `isLast` where a road begins or ends right beside it. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 
@@ -10857,6 +11169,23 @@ const createBatch = groundBatches(PieceBatch, { renderOrder: 3 }); // for terrai
 
 **Gives back:** Makes a material's batch, as `terrainChunks` takes it.
 
+## The hands of a person who stands about, drinks, reads a message or talks
+
+`createStandingHands` of `motion/people/standing-hands.js`. What the hands of somebody who stands do: one holds a coffee and now and then lifts it to drink, a telephone that is looked at or shown, or the strap of a pack; the other hangs, is put on the hip or in a pocket, tells what is being said, or comes up so that the watch on it is read; two that hold nothing are folded or clasped as well. One thing goes over into the next without a stop (arm-travels.js), a cup is kept level all the way to the lips, and the strokes of a hand that speaks fall on the words that are stressed (speech-cadence.js).
+
+```js
+import { createStandingHands } from 'roamwright/motion/people/standing-hands.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const friend = createPerson({ seed: 4, grip: true, leftGrip: true }),
+  hands = createStandingHands(friend.figure, { seed: 0.4, holds: { right: { name: 'cup' } } });
+// each frame, after `friend.update(seconds)`: whether they speak, and how loud
+hands.update(12.5, { voice: 1, mine: true });
+hands.now.sips; // how far the cup is at the lips, 0 to 1
+```
+
+**Gives back:** `now`: how far the cup is at the lips and whether it goes there, the bone of the hand they look at if they do, whether they show what is in it, and how far a hand is up that speaks. `update` is told whether it is their turn (`mine`), how far their voice is there, how many seconds are `left` of the turn, and how far they laugh.
+
 ## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
 
 `createRidingDeck` of `motion/ships/riding-deck.js`. The deck of something that rides, as one walks on it: a ship at her berth, a raft, a lift, the howdah of a beast. Whoever stands there goes up, down and over with it. Told where it is now and how high its floors are in its own frame, it says how high they are in the world.
@@ -10963,7 +11292,7 @@ const plan = {
 const grades = doorsOut(plan).map(door => placeBefore(door));
 ```
 
-**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
 
 ## The largest box in a room of any outline, and its bays
 

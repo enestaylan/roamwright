@@ -319,12 +319,12 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `growGrass` of `rendering/plants/grass-about.js`.
 
-| Option    | What it is                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `flowers` | What flowers where it is `damp`, `fair` and `dry`, by the names of `HERBS`; null for none; what the country has unless given. |
-| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                       |
-| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                           |
-| `seed`    | Other grass; the world's own unless given.                                                                                    |
+| Option    | What it is                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `flowers` | What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none; what the country has unless given. |
+| `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                                      |
+| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                                          |
+| `seed`    | Other grass; the world's own unless given.                                                                                                   |
 
 ### people
 
@@ -340,7 +340,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `seed`         | Decides what is left to chance; the world's own unless given.                                                                                                                                                                                                                                                          |
 | `crowds`       | More for `createCrowdSystem`: looks, skins, hair, materials ...                                                                                                                                                                                                                                                        |
 | `createCrowds` | Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes of the world's own. It is told all that `createCrowdSystem` is, and `workers`.                                                                                                                                                     |
-| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js).                                                                                                                                                 |
+| `movers`       | Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). Looks named in `without` nobody among them has by chance.                                                                                       |
 | `beasts`       | Gives the cats and dogs of the place, each with places of its own (`restingBeast`, motion/herds/crowd-beasts.js): asleep on a lawn, on a wall, or going from one to the next. A worker of the world's own that does `'herd poses'` (`herdWork`, rendering/animals/animal-herd-cast.js) makes them; else the page does. |
 | `bring`        | Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds are raised: who comes later is not drawn.                                                                                                                                                                                      |
 
