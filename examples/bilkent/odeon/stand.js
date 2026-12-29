@@ -14,7 +14,7 @@ import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-ma
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
 import { banks } from './ends.js';
-import { AT } from './figures.js';
+import { AT, FOYER, HOUSE, LEVELS } from './figures.js';
 import { planted } from './forecourt.js';
 
 const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
@@ -110,6 +110,10 @@ function standChairs(seats, { near, far }, group, frameMaterial) {
   };
 }
 
+// Whether an eye is in the hall under the stage: from there neither a chair nor a cloth is to be seen.
+const isInFoyer = ({ x, y, z }) =>
+  x > FOYER.back && x < HOUSE.glass.x && Math.abs(z) < FOYER.wall && y > LEVELS.foyer && y < LEVELS.foyer + FOYER.high;
+
 /**
  * @param {object} world What `createWorld` hands to `build`.
  * @param {object} o
@@ -160,9 +164,10 @@ export function standOdeon(world, { kit, after }) {
     update(seconds) {
       time.value += seconds;
       eye.copy(camera.position).sub(group.position);
-      const away = eye.length();
-      show(eye, away < NEAR.chairs * farther, NEAR.whole * farther);
-      if (sheets) sheets.visible = away < NEAR.cloth * farther;
+      const away = eye.length(),
+        isOut = !isInFoyer(eye);
+      show(eye, isOut && away < NEAR.chairs * farther, NEAR.whole * farther);
+      if (sheets) sheets.visible = isOut && away < NEAR.cloth * farther;
       if (!water) return;
       const isSeen = away < NEAR.water * farther;
       for (const mesh of [water.mesh, ...water.jets]) mesh.visible = isSeen;
