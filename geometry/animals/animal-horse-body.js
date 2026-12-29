@@ -27,10 +27,14 @@ import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // A horse: its body sculpted as one skin (horse-anatomy.js, creature-skin.js), and what is laid on it: its eyes and ears, its long hair, its tack.
 // The skeleton faces +z with hooves at y=0. Workers build these arrays before the renderer attaches them to the bones.
-const SEAT = 1.02; // the saddle's seat, in withers heights
 
-// How a horse's legs go, and its gaits (motion/animals/quadruped-gaits.js), held to those measured in horses (tools/beast-gaits.cjs): a walk of four beats, a trot
-// on the diagonals, a canter of three beats, a gallop of four with one flight. Weight comes sooner and stays longer on the forelegs, which carry more of it.
+/** How high the saddle's seat is, in withers heights. */
+const SEAT = 1.02;
+
+/**
+ * How a horse's legs go, and its gaits (motion/animals/quadruped-gaits.js), held to those measured in horses (tools/beast-gaits.cjs): a walk of four beats, a trot
+ * on the diagonals, a canter of three beats, a gallop of four with one flight. Weight comes sooner and stays longer on the forelegs, which carry more of it.
+ */
 const HABITS = {
   fore: { heel4: 0.85, fold4: 0.72, sink: 0.2, glide: 0.2, behind: -0.04, ease: 0.97 },
   // paired: the stifle and hock bend together, the cannon kept about parallel to the thigh, which swings at most thigh radians

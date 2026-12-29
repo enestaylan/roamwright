@@ -25,7 +25,9 @@ const _tint = [0, 0, 0],
 function shapeParts() {
   return { p: [], n: [], c: [], l: [] };
 }
-// Adds a geometry to parts, placed by the transform matrix, each vertex coloured by tint(x, y, z, out) in its own space; leaf 1 for foliage.
+/**
+ * Adds a geometry to parts, placed by the transform matrix, each vertex coloured by tint(x, y, z, out) in its own space; leaf 1 for foliage.
+ */
 function addShape(parts, geometry, transform, tint, leaf) {
   const sourceGeometry = geometry.index ? geometry.toNonIndexed() : geometry,
     positions = sourceGeometry.attributes.position.array,
@@ -43,8 +45,10 @@ function addShape(parts, geometry, transform, tint, leaf) {
     parts.l.push(leaf);
   }
 }
-// Appends the parts `from` to `into`, placed by the transform matrix (a Matrix4: turned, moved, scaled), their colours and leaf
-// flags kept: so plants grown apart (shrubs of a hedge, stems of a clump) are set together into one model.
+/**
+ * Appends the parts `from` to `into`, placed by the transform matrix (a Matrix4: turned, moved, scaled), their colours and leaf
+ * flags kept: so plants grown apart (shrubs of a hedge, stems of a clump) are set together into one model.
+ */
 function addParts(into, from, transform) {
   _n3.getNormalMatrix(transform);
   for (let i = 0; i < from.p.length; i += 3) {

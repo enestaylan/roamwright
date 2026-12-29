@@ -45,7 +45,10 @@ const onWall =
   roll = { recipe: { roll: { part: roundFood, wide: 0.09, high: 0.05, hollow: 0, stalk: false, blush: 1.2, color: BREAD } } },
   shaker = (place, color) => ({ part: vessel, on: `stand.places.${place}`, outline: SHAKER, wide: 0.036, high: 0.085, wear: 0, of: 'polished', closed: true, color }); // prettier-ignore
 
-/** @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, takesRoom?: Function, recipe: object }>} By name, as `buildThing` takes them. */
+/**
+ * The recipes of what lies about where many are cooked for, by name, as `buildThing` takes them.
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, takesRoom?: Function, recipe: object }>}
+ */
 export const COOKWARE = {
   ladleRail: {
     takesRoom: onWall(0.14, 0.05, 1.2),
