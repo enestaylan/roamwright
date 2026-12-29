@@ -82,11 +82,12 @@ export const plantWall = definePart(
               lift = habit.rise * (0.3 + 1.3 * chance()),
               [sin, cos] = [Math.sin(aside), Math.cos(aside)],
               edge = Math.max(0, wide / 2 - long * habit.half),
+              lowest = 0.01 + 0.05 * (((row * across + column) * GOLDEN + i * 0.37) % 1), // each at another height, or they would lie in one plane
               // out of the board and to its side, up at first and down at its end; within the wall's sides
               outline = ALONG[detail ? 1 : 0],
               spine = outline.map(([share]) => [
                 Math.min(edge, Math.max(-edge, x + sin * long * share)),
-                Math.max(0.01, y + long * (lift * Math.sin(share * 2.4) - habit.hang * share * share * 0.7)),
+                Math.max(lowest, y + long * (lift * Math.sin(share * 2.4) - habit.hang * share * share * 0.7)),
                 0.03 + (0.25 + 0.75 * cos) * long * share * 0.8,
               ]);
             leaves.push({
