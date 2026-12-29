@@ -27,6 +27,7 @@ export const views = [
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10 },
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16 },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10 },
+  { name: 'dormitories', eye: [-178, 1.7, 632], look: [-196, 6, 604], hour: 10 },
 ];
 
 /**

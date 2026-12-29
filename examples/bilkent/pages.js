@@ -201,6 +201,19 @@ const PLACES = [
       'In the 3D campus, take off from the grass and fly westwards: the main square lies straight ahead behind the first row of roofs.',
     ],
   },
+  {
+    ...{ slug: 'dormitories', view: 'dormitories', at: [-190, 604] },
+    name: 'Dormitories',
+    native: 'Yurtlar',
+    title: 'Bilkent dormitories (Yurtlar) in 3D, main campus',
+    description:
+      'The yellow row of 71 to 74, the crescent of 69 and 70, the long wings of 75 to 78 and the tall 81: walk among Bilkent’s dormitories in 3D.',
+    text: [
+      'The dormitories stand at the upper, southern end of the main campus, round a great open lawn. Each house goes by its number: 69 and 70 bend round a small court, 71 to 74 are the four tall yellow ones that climb the hill in a row, and 75 to 78 lie long and pale among trees.',
+      'The newest, 81 and 82, are of pale stone with narrow windows and a dark glazed front between them; cream sails shade the tables at their foot. Beside them lie the students’ own sports hall, a pool, and below on the slope a running track with its field.',
+      'In the 3D campus follow the green railings up over the lawn, or come by the road past the bus stop, and stop at one of the cafés where the students of the houses sit.',
+    ],
+  },
 ];
 
 /** All that `scripts/place-pages.mjs` needs for the pages of this world. */

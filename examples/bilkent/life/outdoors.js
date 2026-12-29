@@ -9,6 +9,7 @@ import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { onBench, onFlight, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { HOUSES } from '../data/houses.js';
 import { DORM_PART, WAYS_HERE, tableStays } from '../dorms/life.js';
+import { SPORTS_PART, standStays } from '../dorms/sports-ground.js';
 import { PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { LEVELS } from '../levels.js';
 import { PLAIN } from '../outskirts.js';
@@ -84,6 +85,7 @@ const PARTS = [
     rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
   },
   DORM_PART,
+  SPORTS_PART,
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
@@ -233,6 +235,7 @@ export function campusOutdoors(groundAt, shuttle) {
           ? [...rimStays(), ...bowlStays(), ...ringStays(crowded).map(stay => ({ ...stay, busy: 4 })), ...waitForBus(0, doors.length)]
           : []),
         ...(name === DORM_PART.name ? tableStays() : []),
+        ...(name === SPORTS_PART.name ? standStays() : []),
       ],
       blocks: [
         ...ROUNDED,

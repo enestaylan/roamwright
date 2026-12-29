@@ -73,6 +73,39 @@ const field = createOutlineField(LEVEL_HERE.map(({ points }) => points));
 /** @param {number} x @param {number} z @returns {boolean} Whether a place lies on one of them: nothing grows there. */
 export const isPlayedOn = (x, z) => field(x, z) >= -1;
 
+/** The ways over them, rows as `WAYS_HERE` has them: once round the track, and in from the path that comes to it. */
+export const WAYS_THERE = (() => {
+  const ring = drawnIn(5).flatMap(([x, z], i, all) => {
+      const [bx, bz] = all[(i + 1) % all.length],
+        many = Math.ceil(Math.hypot(bx - x, bz - z) / 8);
+      return Array.from({ length: many }, (_, k) => [x + ((bx - x) * k) / many, z + ((bz - z) * k) / many]);
+    }),
+    first = ring.reduce(
+      (best, [x, z], i) => (Math.hypot(x + 449, z - 512) < Math.hypot(ring[best][0] + 449, ring[best][1] - 512) ? i : best),
+      0,
+    ),
+    round = [...ring.slice(first), ...ring.slice(0, first + 1)],
+    written = points => points.map(point => point.map(v => v.toFixed(1)).join(',')).join(' ');
+  return [
+    { width: 6, line: written(round) },
+    { width: 2.4, line: written([[-446.6, 511], round[0]]) },
+  ];
+})();
+
+/** Who sits on the stand, a few by two and three. @type {import('roamwright/motion/towns/place-spots.js').Stay[]} */
+export const standStays = () =>
+  STAND.seats({ taken: 0.05, seed: 5 }).map(({ x, y, z, yaw, perch }) => ({
+    spots: [{ x, y, z, yaw, perch }],
+    ...{ rest: 'sit', at: { phone: 3, listen: 3, drink: 2, chat: 2, read: 1 }, minutes: [6, 25], busy: 3 },
+  }));
+
+/** Who is about there: rows as `PARTS` of `life/outdoors.js`. */
+export const SPORTS_PART = {
+  ...{ name: 'sports ground', within: [-540, 454, -411, 614], count: 26 },
+  lawns: [{ count: 5, area: '-512,500 -476,494 -470,560 -500,570' }], // on the field
+  rings: '-458,536 -524,540',
+};
+
 /** @returns {object[]} Their floors, lanes and lines, as areas of the ground. */
 export const groundsHere = () => [
   { ...RED, points: oval, y: FIELD_Y, edge: { width: 0.12, colour: 0xc9c5ba } },

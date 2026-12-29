@@ -6,6 +6,7 @@ import { seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
+import { WAYS_THERE } from './sports-ground.js';
 import { TABLES } from './tables.js';
 
 // Out in the morning, back at noon and from five on; the last ones after midnight.
@@ -36,6 +37,7 @@ const at = (name, ...places) => {
 
 /** Ways the map does not have: from each door to the next way of the map, and along the parked cars. */
 export const WAYS_HERE = [
+  ...WAYS_THERE,
   { width: 2.4, line: `-66.5,520 -66.4,534 -67.2,557 -68,580 -68.6,602 -71.1,622.8` },
   { width: 2, line: '-76,512.7 -66.5,520' },
   ...['71', '72', '73', '74'].map((number, i) => ({ width: 3, line: `${at(`${number}. Yurt`, [11.375, 4.6], [11.375, 9.4], [11.375, [18.2, 16.4, 14.6, 12.4][i]])}` })),
