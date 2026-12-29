@@ -18,13 +18,10 @@
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
-import { cutRooms } from './plan-rooms.js';
+import { cutRooms, SLAB } from './plan-rooms.js';
 import { readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
 import { readRoofLights } from './roof-lights.js';
-
-/** The thickness of a floor with the ceiling's slab under it, metres. */
-export const SLAB = 0.3;
 
 /** What a room has that says nothing of it. */
 export const ROOM_STYLE = Object.freeze({

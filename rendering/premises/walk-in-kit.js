@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { createRoomMirror } from '../materials/room-mirror.js';
 import { createIndoorKit } from '../rooms/indoor-kit.js';
 import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
+import { footShadeMaterial } from '../shadows/foot-shades.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 
@@ -28,6 +29,7 @@ export const FURNITURE_STUFFS = Object.freeze({
 });
 
 const CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+  NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
 /**
@@ -55,7 +57,7 @@ export function createWalkInKit({
   sunBounce = 1,
 }) {
   const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
-    glass = cityGlassUniforms(uniforms, mirrored),
+    glass = { ...cityGlassUniforms(uniforms, mirrored), uNight: { value: 0 } }, // its own: no street lamp need burn for a room to be lit
     own = Object.fromEntries(
       Object.entries(FURNITURE_STUFFS).map(([name, look]) => [
         name,
@@ -70,6 +72,7 @@ export function createWalkInKit({
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
+    footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
     light = Object.assign(createRoomLightRuntime({ id: 'premises', bounds: NOWHERE, uniforms: indoors.uniforms }), {
@@ -77,12 +80,14 @@ export function createWalkInKit({
       dayWindow,
       sunBounce,
     });
+  dry.uStreet.value = NO_STREET;
+  dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, clear, glass, uniforms },
-    inside: { ...indoors.materials, clear, flame },
+    inside: { ...indoors.materials, clear, flame, footShade },
     update: (dt, sky) => updateRoomLight(light, dt, sky),
     dispose() {
-      for (const material of [outside, painted, clear, flame, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
     },
   };
 }
