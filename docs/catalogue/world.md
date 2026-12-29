@@ -563,7 +563,7 @@ const spaces = createSpaces({ id: 'valley' });
 const takeAway = addHouses(spaces, [{ points: [[0, 0], [8, 0], [8, 6], [0, 6]], y0: 0, y1: 7 }]);
 ```
 
-**Gives back:** Takes them all away again. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Takes them all away again. **Shown by:** [bilkent/graduate-stands.js](../../examples/bilkent/graduate-stands.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## One look for everything that stands round the world
 

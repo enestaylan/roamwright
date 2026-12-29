@@ -16,6 +16,8 @@ import { HIP_AT } from './body-form.js';
 
 /** What is added to the breadth of a garment's hem where it is freshly ironed: no small creases, only the long folds a body makes. */
 export const IRONED = 128;
+/** What is added to the lowest place of a shirt's buttons where the strip of its buttonholes runs on up the one side of its opening. */
+export const LAPS = 128;
 /** What is sewn on a garment, as bits of a byte. */
 export const SEWN = Object.freeze({ buttoned: 1, ribbed: 2, zipped: 4, jeans: 8, lapped: 16, pockets: 32, striped: 64, quilted: 128 });
 
@@ -40,7 +42,7 @@ const whole = metres => Math.max(-FURTHEST, Math.min(FURTHEST, Math.round(metres
 export function linesOf(cut, fem, legs) {
   return (x, y, z) => {
     const arm = armShare(x, y, fem),
-      edge = Math.max(0, cut.keep(x, y, z));
+      edge = cut.edge ? cut.edge(x, y, z) : Math.max(0, cut.keep(x, y, z));
     if (arm > 0.5) {
       const s = downArm(x, y, fem);
       return { lines: [edge, (0.5 - arm) / ARMHOLE, z, s].map(whole), part: PART.sleeve };

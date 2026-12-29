@@ -7,7 +7,7 @@
  * @module
  */
 import { CREASED, KIND, PLAIN, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';
-import { IRONED, PART, SEWN } from '../../geometry/people/sewn-lines.js';
+import { IRONED, LAPS, PART, SEWN } from '../../geometry/people/sewn-lines.js';
 
 const CUFF = 62; // how deep a shirt's cuff is, millimetres
 const float = value => value.toFixed(4);
@@ -77,8 +77,8 @@ const COLOUR = /* glsl */ `
       vec2 long_ = vec2(0.0021, 0.0005);
       rumple = mix(texture2D(uCrumple, lies.zy * long_), texture2D(uCrumple, lies.xy * long_), ahead);
       fine = vec4(0.0);
-      bent *= part == ${float(PART.sleeve)} ? 0.3 : 0.1;
-      hung *= 0.6;
+      bent *= part == ${float(PART.sleeve)} ? 0.6 : 0.1;
+      hung *= 1.25;
     }
     float folds = bent * rumple.r + hung * rumple.g;
     // at the armhole a sleeve's numbers meet the trunk's, and mean nothing between the two: what is drawn by them ends short of it
@@ -93,7 +93,10 @@ const COLOUR = /* glsl */ `
       bool denim = stuff == ${KIND.denim}, knit = stuff == ${KIND.knit}, jeans = sewnHas(${float(SEWN.jeans)});
       // a hem is turned in and sewn down
       float hem = mod(vCut.z, ${float(IRONED)});
-      if (hem > 0.5 && !sewnHas(${float(SEWN.ribbed)})) {
+      // a shirt's strip of buttonholes, which runs on up the one side of its opening
+      bool lapped = part == ${float(PART.trunk)} && sewnHas(${float(SEWN.buttoned)}) && vCut.w >= ${float(LAPS)} && lies.z > 0.0 && along > mod(vCut.w, ${float(LAPS)}) * 10.0 + 37.0,
+        strip = lapped && !spans && edge < 60.0 && across < 17.0 && across > -90.0;
+      if (hem > 0.5 && !sewnHas(${float(SEWN.ribbed)}) && !strip && !(lapped && (edge < 0.0 || (across > 16.0 && across < 64.0)))) {
         float off = edge - hem;
         tall += 0.5 * smoothstep(1.2, -1.2, off);
         dark += 0.22 * ridge(off, 1.2);
@@ -113,7 +116,13 @@ const COLOUR = /* glsl */ `
       }
       if (part == ${float(PART.trunk)} && !spans) {
         float low = vCut.w * 10.0;
-        if (sewnHas(${float(SEWN.buttoned)}) && abs(across) < 60.0) {
+        if (strip) {
+          tall += 1.1 * smoothstep(0.0, 1.2, edge) - 1.1 * smoothstep(32.0, 33.5, edge);
+          dark += 0.12 * ridge(edge - 33.0, 1.0);
+          thread += stitched(edge - 4.5, along) + stitched(edge - 28.5, along);
+        }
+        if (vCut.w >= ${float(LAPS)}) dark += lapped && edge < 0.0 && across < 26.0 ? 0.6 * smoothstep(-4.5, 0.0, edge) : 0.0;
+        else if (sewnHas(${float(SEWN.buttoned)}) && abs(across) < 60.0) {
           tall += 0.5 * smoothstep(17.0, 15.5, abs(across));
           dark += 0.5 * ridge(across - 16.5, 0.8) + 0.12 * ridge(across + 16.5, 1.0);
           thread += stitched(abs(across) - 12.0, along);

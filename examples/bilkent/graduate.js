@@ -12,17 +12,17 @@ const BLACK = 0x1c1816;
 
 /** His glasses, in metres. */
 const GLASSES = {
-  lens: [0.0535, 0.0365],
+  lens: [0.0525, 0.0382],
   bridge: 0.0135,
-  square: 0.48,
+  square: 0.4,
   nasal: 0.12,
-  flat: 0.8,
-  taper: 0.17,
+  flat: 0.52,
+  taper: 0.12,
   raise: 0.03,
   rim: 0.0026,
   heavy: 1.1,
   high: 0.4,
-  bar: 0.0075,
+  bar: 0.0072,
   arm: 0.007,
   drop: 0.0008,
   frame: 0x0b0a0a,
@@ -32,13 +32,13 @@ const GLASSES = {
   mirror: 0.04,
 };
 
-/** The words `createPerson` makes him of. */
+/** The words `createPerson` makes him of. @type {object} */
 export const person = {
   seed: 7,
   age: 37,
   size: 1.965 / 1.8,
   build: 1.06,
-  skin: 0xd49b79,
+  skin: 0xdba587,
   hair: BLACK,
   eye: 0x37200f,
   measures: {
@@ -79,8 +79,8 @@ export const person = {
     muscle: 0.6,
   },
   wears: [
-    { cut: 'shoes', colour: 0x17181a, kind: 'sneaker' },
-    { cut: 'trousers', colour: 0x18181b, wide: 1.02, knee: 1.12, ankle: 1.14, heel: 0.094, folds: 0, stiff: 0.6, taut: 0.3 },
+    { cut: 'shoes', colour: 0x1c1d20, kind: 'runner' },
+    { cut: 'trousers', colour: 0x232326, wide: 1.1, knee: 1.1, ankle: 1.06, heel: 0.084, worn: 0, folds: 0, stiff: 0.6, taut: 0.3 },
     {
       cut: 'buttoned shirt',
       colour: 0xe9ebee,
@@ -89,23 +89,25 @@ export const person = {
       lined: 0.3,
       pocket: true,
       cuffs: true,
-      collar: { close: 0.006, belly: 0.0012 },
-      deep: 0.01,
+      collar: { close: 0.006, belly: 0.0012, sharp: 1, point: 0.068, spread: 0.3 },
+      deep: 0.016,
       ironed: true,
-      folds: 0.25,
+      folds: 0.5,
       stiff: 0.55,
       wide: 1.13,
       hips: 1.15,
-      flanks: 0.16,
-      lean: 0.2,
+      flanks: 0.03,
+      lean: 0.1,
       arms: 1.2,
       mouth: 1.24,
       sleeve: 0.575,
       button: 0xdcdcd2,
+      crisp: 0.9,
+      lap: 0.016,
       open: [
-        [1.47, 0.036],
-        [1.39, 0.002],
-        [1.38, -0.01],
+        [1.47, 0.037],
+        [1.335, 0.002],
+        [1.325, -0.01],
       ],
     },
   ],
@@ -138,6 +140,7 @@ export const person = {
   person: {
     eyeWhites: 0.78,
     earHollow: 0.6,
+    noseHollow: 1,
     weather: 0.12,
     oil: 0.6,
     warmth: 0.7,
@@ -172,43 +175,58 @@ export const person = {
     hair: {
       cut: 'combed',
       combed: 'left',
-      fade: { from: 98, to: -6, least: 1, sides: 9.5, bend: 1.7, behind: 46, topBehind: 4 },
+      fade: { from: 98, to: -6, least: 1, sides: 8, bend: 1.6, over: 6, behind: 46, topBehind: 4 },
       grey: 0,
       hairline: { square: 1, edge: 9, peak: -6, temples: -4 },
       beard: {
-        parts: { drop: 4, soft: 9, tuft: 26, burns: 0.95 },
-        long: 88,
+        parts: { drop: 20, soft: 9, tuft: 26, burns: 0.95 },
+        long: 98,
         full: 14,
         bend: 0.75,
-        lift: 0.75,
+        lift: 0.6,
         shape: {
           cheek: 10,
           begins: -40,
-          jaw: 82,
-          swell: 2.2,
+          jaw: 38,
+          swell: 1.95,
           narrow: 1,
-          round: 2.2,
+          round: 2.7,
           forward: 20,
           tuck: 0.6,
           deep: 78,
-          dense: 1.25,
-          wave: 0.9,
-          dry: 0.15,
-          soft: 0.4,
+          dense: 1.5,
+          wave: 1.7,
+          dry: 0.32,
+          soft: 0.1,
+          trimmed: 0.85,
+          close: 1.2,
           behind: [0.98, 30],
           strays: 70,
           gleam: 0,
           bands: 0.8,
         },
       },
-      moustache: { long: 66, wide: 1.5, sweep: -9, tips: 13, over: 9.5, full: 10, out: 9, parted: 0, gathers: 0.86, falls: 0.3, dense: 3 },
-      beardColour: 0x201f20,
-      moustacheColour: 0x1a191a,
+      moustache: {
+        long: 66,
+        wide: 1.4,
+        sweep: -14,
+        tips: 11,
+        over: 9.5,
+        covers: 14,
+        full: 7.5,
+        out: 6,
+        parted: 0,
+        gathers: 0.86,
+        falls: 0.3,
+        dense: 4.2,
+      },
+      beardColour: 0x2a2829,
+      moustacheColour: 0x2c2a2b,
       browColour: BLACK,
-      brow: 1.5,
-      browForm: { up: -0.8, arch: 0.8, tail: 0.5, apart: 4.5, long: 1, dense: 2, thins: 0.3 },
-      length: 1.25,
-      volume: 1.2,
+      brow: 1.9,
+      browForm: { up: -0.8, arch: 0.8, tail: 0.5, apart: 4.5, long: 1.05, dense: 2.8, thins: 0.2 },
+      length: 0.95,
+      volume: 1,
       quiff: 9,
       ribbon: 4,
       through: 1.9,
@@ -216,6 +234,9 @@ export const person = {
     },
   },
 };
+
+/** What his clothes are cut by. */
+export const people = { kinds: todaysGarments() };
 
 // What he does with his hands while he stands: both hang close and loose, now the one and now the other a little forward, and at times
 // the thumb of the right one is hooked where the pocket is.
@@ -230,11 +251,12 @@ const LEFT = [0.09, 0.05, 0.07, -0.14, 0, 0, 0],
 /**
  * Makes him, with what he wears.
  * @param {object} [words] More words for `createPerson`, laid over his own; `bare` leaves out what he wears on his head and hands.
+ * @param {object} [options] More options for `createPerson`: his `bodies`, where a worker has built them.
  * @returns {import('roamwright/rendering/people/person.js').Person} He stands on the origin and faces +z.
  */
-export function createGraduate({ bare = false, ...words } = {}) {
-  const him = createPerson({ ...person, ...words }, { kinds: todaysGarments(), material: sewnClothes() });
-  him.move('stand', { habits: AT_EASE });
+export function createGraduate({ bare = false, ...words } = {}, options = {}) {
+  const him = createPerson({ ...person, ...words }, { ...people, material: sewnClothes(), ...options });
+  him.move('stand', { habits: AT_EASE, feet: { ahead: 0.07, apart: 0.008, out: 0.2 } });
   if (!bare) wearGlasses(him, GLASSES);
   return him;
 }

@@ -396,7 +396,7 @@ const BEARDS = {
   short: { parts: {}, long: 13, full: 3.5, bend: 0.3, lift: 0.35 },
   goatee: { parts: { cheek: 0 }, long: 24, full: 6, bend: 0.4, lift: 0.6 },
   moustache: { parts: { cheek: 0, chin: 0 }, long: 17, full: 4, bend: 0.5, lift: 0.35 },
-  // combed to a form of their own (facial-hair.js, BeardShape): as broad as the jaw and rounded; drawn to a point; cut nearly straight; short at the cheeks and
+  // combed to a form of their own (beard-outline.js, BeardShape): as broad as the jaw and rounded; drawn to a point; cut nearly straight; short at the cheeks and
   // long on the chin alone
   broad: { parts: {}, long: 130, full: 12, bend: 0.75, lift: 0.75, shape: {} },
   pointed: {
@@ -417,7 +417,7 @@ const BEARDS = {
     shape: { cheek: 4, jaw: 8, narrow: 0.34, round: 1.3, forward: 18, deep: 32 },
   },
 };
-/** The moustaches by name, worn alone or over a beard (facial-hair.js, Moustache). */
+/** The moustaches by name, worn alone or over a beard (moustache.js, Moustache). */
 const MOUSTACHES = {
   natural: {},
   chevron: { long: 15, wide: 0.72, over: 8, out: 1.5, gathers: 0.15, parted: 0.25 },

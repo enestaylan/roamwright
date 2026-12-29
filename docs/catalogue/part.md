@@ -3207,21 +3207,18 @@ const { top } = turnedMass(site, { shape: [[9, 0], [8, 1], [5.4, 18], [7.4, 19],
 shards(site, { count: 40, wide: 26, inner: 9, high: 6, falls: 0.7 });
 ```
 
-## A long beard with an outline, or a moustache
+## A long beard with an outline of my own, or a moustache over it
 
-`beardOutline` of `geometry/people/facial-hair.js`. A beard that has a form of its own, and a moustache: what person-hair.js grows for a beard whose row in hair-cuts.js says its `shape`, and for a look with a `moustache`. A short beard is hair of one length and lies as it grows; a long one is combed, and is known by its outline. So here every lock knows where in that outline it ends, and is drawn there from its root in one sweep: down the cheek, over the jaw, forward from the chin and down. The locks lie in layers of all lengths, wind together a little, and dry out toward their ends.
+`beardOutline` of `geometry/people/beard-outline.js`. The outline of a long beard: where a lock ends that springs from a place of the jaw, by a few numbers. The hairs of one that is seen near by are laid to it (facial-hair.js), the closed body it is from afar is hung in it (far-beard.js), and a moustache lies on its face (moustache.js).
 
 ```js
-import { beardOutline } from 'roamwright/geometry/people/facial-hair.js';
+import { beardOutline } from 'roamwright/geometry/people/beard-outline.js';
 import { createHair } from 'roamwright/rendering/people/hair.js';
 
-createHair({ cut: 'short', beardCut: 'broad', moustacheCut: 'handlebar', beardLength: 0.8 }); // as broad as the jaw, its moustache turned up
-createHair({ cut: 'none', beardCut: 'pointed', moustacheCut: 'thin' }); // drawn to a point under a line of a moustache
-createHair({ cut: 'short', beardCut: 'none', moustacheCut: { long: 30, over: 12, full: 9, sweep: -8 } }); // a heavy moustache alone
-// a spade of one's own: short at the cheeks, long on the chin, cut nearly straight below
+// a spade: short at the cheeks, long on the chin, cut nearly straight below
 const shape = { cheek: 6, jaw: 40, narrow: 0.8, round: 4 };
-createHair({ beardCut: { parts: {}, long: 90, full: 10, bend: 0.75, lift: 0.7, shape } });
-beardOutline(90, shape).low; // how far under the eyes it ends (millimetres), for a chain or a collar worn below it
+createHair({ beardCut: { parts: {}, long: 90, full: 10, bend: 0.75, lift: 0.7, shape }, moustacheCut: 'handlebar' });
+beardOutline(90, shape).low; // how far under the eyes such a beard ends (millimetres), for a chain or a collar worn below it
 ```
 
 **Gives back:** `endOf` by the root and by how deep within the beard the lock lies (0 to 1); `frontAt` how far forward its front stands at a height, `halfAt` half its breadth there.
@@ -8112,6 +8109,21 @@ dressed({ colour: 0xb4502c, sleeve: 0.24, arms: 1.4, open: [[1.47, 0.05], [1.3, 
 ```
 
 **Shown by:** [bilkent/graduate.js](../../examples/bilkent/graduate.js), [bilkent/statue.js](../../examples/bilkent/statue.js).
+
+## One person who looks at whoever comes near, greets them, and looks about while nobody does
+
+`createAttention` of `motion/people/person-attention.js`. What one person who stands somewhere heeds, laid over a movement had alone (movement.js): they breathe and blink, look at one thing and then another, follow whoever passes, and give their attention to a visitor who comes near: the eyes go first, the head after them and the shoulders last, with a nod for whoever has just come and a smile while they stay. Only the bones of a figure are turned, so it goes with `createPerson` and with any figure of the same skeleton.
+
+```js
+import { createAttention } from 'roamwright/motion/people/person-attention.js';
+import { createPerson } from 'roamwright/rendering/people/person.js';
+
+const guide = createPerson({ seed: 4 }),
+  heeds = createAttention(guide.figure, { seed: 0.4, near: 4, sights: [{ x: 3, y: 5, z: 9 }] });
+// each frame, after the movement: guide.update(seconds); heeds.update(seconds, { visitor: camera.position, others: people.bodies });
+```
+
+**Gives back:** `update` is called after the movement has posed them: `visitor` is where the visitor's eyes are, `others` whoever moves about, their places at their feet and how fast they go. `minds`: whether a visitor has their attention. **Shown by:** [bilkent/graduate-stands.js](../../examples/bilkent/graduate-stands.js).
 
 ## One picture of many trees from every side, for woods far off
 

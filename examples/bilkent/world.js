@@ -21,6 +21,7 @@ import { closedBody } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 import { CREDITS, WATERS } from './data/map.js';
+import { standGraduate } from './graduate-stands.js';
 import { campusGround } from './ground.js';
 import { places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -78,14 +79,14 @@ function build(world) {
   const statue = createStatue({ ...founder, shape: world.workers.run('statue shape', { name: 'founder' }) });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...statue.solids], { room: 0.2 });
+  const graduate = standGraduate(world);
   lightStreets(kit.uniforms, { items: lamps, houses: [] });
   let stands = false;
-  Promise.all([trees.ready, statue.ready]).then(() => (stands = true));
+  Promise.all([trees.ready, statue.ready, graduate.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
-    premises.update(
-      seconds,
-      people?.movers.flatMap(({ bodies }) => bodies),
-    );
+    const others = people?.movers.flatMap(({ bodies }) => bodies);
+    premises.update(seconds, others);
+    graduate.update(seconds, others);
     trees.update();
     world.canvas.dataset.settled = String(stands);
   };
