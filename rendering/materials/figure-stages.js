@@ -20,7 +20,7 @@ import { personStrands } from './person-strands.js';
 import { skinPatternShader } from './skin-pattern.js';
 
 // a person's uniforms set as each head is drawn (figure-near-skins.js)
-const SET_BY_HEAD = ['uBroader', 'uPixel', 'uFaceMarks', 'uFacePaint', 'uIris'];
+const SET_BY_HEAD = ['uBroader', 'uPixel', 'uFaceMarks', 'uFacePaint', 'uIris', 'uSkull', 'uJaw'];
 
 /** Shader text after one of three.js's own includes, which stays. */
 const after = (fragment, include, text) => fragment.replace(`#include <${include}>`, `#include <${include}>\n${text}`);
