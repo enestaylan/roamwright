@@ -73,10 +73,10 @@ const FENCES = [
 const BOARDS = [
   { at: '122.4,-433.6', to: [116, -441], lines: ['UNICEF', 'TÜRKİYE'], colour: 0xf4f5f4, ink: 0x1f8fc9, wide: 1.5 },
   { at: '100.6,-398', to: [88, -398], lines: ['ÖĞRENCİ DEKANLIĞI', 'U BİNASI'], colour: 0xe9e6da, ink: 0x2b3f63, wide: 2.1 },
-  { at: '124.6,-461.8', to: [118, -457], lines: ['1. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
-  { at: '197.4,-450.4', to: [204, -447], lines: ['2. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
-  { at: '191.2,-495.8', to: [197, -495], lines: ['3. LOJMAN', '4. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
-  { at: '125.2,-497.6', to: [125, -489], lines: ['5. LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '124.6,-461.8', to: [118, -457], lines: ['1 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '197.4,-450.4', to: [204, -447], lines: ['2 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '191.2,-495.8', to: [197, -495], lines: ['3 LOJMAN', '4 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
+  { at: '125.2,-497.6', to: [125, -489], lines: ['5 LOJMAN'], colour: 0x3c4a42, ink: 0xf2efe4, wide: 0.9 },
 ];
 
 /** @returns {object[]} The paths to the doors, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
@@ -224,7 +224,7 @@ export function gardenTrees() {
   return trees;
 }
 
-/** @returns {{ names: string[], rows: number[][] }[]} Shrubs along the walls and the fences, as `standRows` of `createPlantBeds` takes them. */
+/** @param {(x: number, z: number) => number} groundAt The land, metres. @param {(x: number, z: number) => boolean} isOpen Whether something may grow there. @returns {{ names: string[], rows: number[][] }[]} Shrubs along the walls and the fences, as `standRows` of `createPlantBeds` takes them. */
 export function gardenShrubs(groundAt, isOpen) {
   const random = mulberry32(1307),
     low = [],

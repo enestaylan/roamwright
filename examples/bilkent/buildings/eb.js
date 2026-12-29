@@ -6,9 +6,9 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
+import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
-import { ENGINEERING } from '../notices.js';
+import { ENGINEERING, STUDIES } from '../notices.js';
 
 const TRAVERTINE = 0xe0d6be,
   OAK = 0x8a5c36,
@@ -41,13 +41,67 @@ const side = (numbers, uses = ['classroom', 'classroom']) => ({
     doors: [{ to: 'aisle', along: 0.2, sign: `EB-{floor}0${number}` }],
   })),
 });
-const CORRIDOR = [
+const LOCKERS = { thing: 'lockers', tiers: 3, ajar: 0.06, doors: [0x7a2a26, 0xb9b4a8, 0x8f8a7e] },
+  // between the doors of the lecture rooms
+  AISLE = [
+    board(ENGINEERING, [-50.89, 3.7, Math.PI / 2]),
+    board(ENGINEERING, [-48.51, 13, -Math.PI / 2]),
+    seats([-50.66, -3.8, Math.PI / 2], [-48.74, 4.6, -Math.PI / 2], [-50.66, 13.4, Math.PI / 2]),
+    picture([-48.43, -4.4, -Math.PI / 2], [-50.97, 15.4, Math.PI / 2]),
+    pots([-50.6, 19], [-48.8, 19]),
+    posters(
+      STUDIES,
+      [-50.97, -1.9, Math.PI / 2],
+      [-50.97, -0.7, Math.PI / 2],
+      [-48.43, -2.4, -Math.PI / 2],
+      [-48.43, 6.6, -Math.PI / 2],
+      [-48.43, 7.8, -Math.PI / 2],
+    ),
+    {
+      ...LOCKERS,
+      across: 6,
+      places: [
+        [-50.74, 6.7, Math.PI / 2],
+        [-48.66, 16.2, -Math.PI / 2],
+      ],
+    },
+    {
+      thing: 'extinguisher',
+      y: 0.45,
+      places: [
+        [-48.46, 1, -Math.PI / 2],
+        [-50.94, 9.2, Math.PI / 2],
+      ],
+    },
+    { thing: 'radiator', places: [[-49.7, 19.4, Math.PI]] },
+    { thing: 'wallClock', wide: 0.42, y: 2.5, places: [[-49.7, 19.46, Math.PI]] },
+    { thing: 'dayPack', color: 0x7a5a2c, places: [[-50.6, -2.7, 1.8]] },
+  ],
+  CORRIDOR = [
     board(ENGINEERING, [-58, -7.71, Math.PI], [-41.4, -7.71, Math.PI]),
     hose([-53.9, -7.71, Math.PI]),
     seats([-55.7, -7.94, Math.PI], [-44.6, -7.94, Math.PI]),
     picture([-38.8, -7.63, Math.PI], [-37.4, -7.63, Math.PI]),
     { thing: 'sortingBins', places: [[-35.6, -7.94, Math.PI]] },
     pots([-59.4, -9.8], [-33.7, -8.2]),
+    // over against them, what the last year's students have made
+    posters(STUDIES, [-43.5, -10.27, 0], [-42.3, -10.27, 0], [-41.1, -10.27, 0], [-39.9, -10.27, 0], [-52.6, -10.27, 0]),
+    { ...LOCKERS, across: 7, places: [[-36.7, -10.04, 0]] },
+    {
+      thing: 'extinguisher',
+      y: 0.45,
+      places: [
+        [-44.4, -10.22, 0],
+        [-61.8, -7.7, Math.PI],
+      ],
+    },
+    { thing: 'alarmBox', places: [[-44.4, -10.27, 0]] },
+    { thing: 'wallClock', wide: 0.42, y: 2.55, places: [[-49.7, -10.26, 0]] },
+    { thing: 'firstAidCase', places: [[-54.5, -7.67, Math.PI]] },
+    { thing: 'exitSign', y: 2.72, places: [[-46, -10.26, 0]] },
+    { thing: 'laptop', y: 0.46, places: [[-55.2, -7.98, Math.PI]] },
+    { thing: 'dayPack', color: 0x2d4a63, places: [[-56.6, -8.1, 1.2]] },
+    { thing: 'paperCup', places: [[-43.6, -8.05, 0.4]] },
   ],
   CLASSES = {
     cut: 'z',
@@ -63,19 +117,47 @@ const CORRIDOR = [
             name: 'aisle',
             ...way,
             sides: { corridor: 'open' },
-            things: [
-              board(ENGINEERING, [-50.89, 3.7, Math.PI / 2]),
-              board(ENGINEERING, [-48.51, 13, -Math.PI / 2]),
-              seats([-50.66, -3.8, Math.PI / 2], [-48.74, 4.6, -Math.PI / 2], [-50.66, 13.4, Math.PI / 2]),
-              picture([-48.43, -4.4, -Math.PI / 2], [-50.97, 15.4, Math.PI / 2]),
-              pots([-50.6, 19], [-48.8, 19]),
-            ],
+            things: AISLE,
           },
           side([2, 4, 6]),
         ],
       },
     ],
   };
+
+// Shown in the entrance: the lathe the first workshop had, showcases of what students built, their posters, screens hung with drawings.
+const SHOWN = [
+    { thing: 'turningLathe', places: [[-38.6, -17.4, Math.PI / 2]] },
+    { thing: 'queueRail', places: [[-39.8, -17.4, Math.PI / 2]] },
+    { thing: 'showcase', wide: 1.3, places: [[-52, -26.4, Math.PI / 2], [-52, -27.9, Math.PI / 2]] },
+    ...[0.32, 0.9, 1.45].flatMap((y, i) => [
+      { thing: ['wheeledRobot', 'circuitBoard', 'multicopter'][i], y, ...[{ wide: 0.3, deep: 0.36, mast: 0.2 }, { wide: 0.26 }, { wide: 0.36 }][i], places: [[-52, -26.2, 1.9]] }, // prettier-ignore
+      { thing: ['circuitBoard', 'wonCup', 'openBook'][i], y, places: [[-52, -28 + 0.15 * i, 1.4]] },
+    ]),
+    posters(STUDIES, [-65.6, -24.17, 0], [-67, -24.17, 0], [-63.4, -24.17, 0], [-52.7, -15.83, Math.PI], [-54, -15.83, Math.PI], [-60.2, -15.83, Math.PI]),
+    { thing: 'displayScreen', leaves: 4, places: [[-43.4, -17.4, Math.PI / 2]] },
+    posters(STUDIES, [-41.6, -10.33, Math.PI], [-40.4, -10.33, Math.PI], [-39.2, -10.33, Math.PI]),
+    { ...LOCKERS, across: 8, places: [[-33.26, -21.4, -Math.PI / 2]] },
+    { thing: 'drinksCabinet', wide: 0.8, places: [[-51.3, -11, Math.PI / 2], [-51.3, -11.9, Math.PI / 2]] },
+    { thing: 'coolingBox', y: 2.5, places: [[-33.16, -12.6, -Math.PI / 2]] },
+    { thing: 'extinguisher', y: 0.45, places: [[-49.8, -28.92, 0], [-61.2, -24.12, 0]] },
+    { thing: 'hoseCabinet', y: 0.1, places: [[-48, -10.41, Math.PI]] },
+    { thing: 'wallBanner', wide: 1.1, long: 2.4, cloth: 0x7a2a26, y: 4.4, places: [[-42.6, -28.9, 0]] },
+    { thing: 'dayPack', color: 0x3d5a46, places: [[-47.9, -25.2, 0.6]] },
+    { thing: 'laptop', y: 0.76, places: [[-48.7, -26.5, 0.2], [-45.4, -12.9, 2.9]] },
+    { thing: 'paperCup', y: 0.76, places: [[-48.2, -26.2, 0], [-49.3, -14.2, 0]] },
+  ], // prettier-ignore
+  BEFORE_HALL = [
+    posters(STUDIES, [-52.17, -48.9, Math.PI / 2], [-52.17, -39.2, Math.PI / 2], [-52.17, -37.9, Math.PI / 2], [-44.03, -55.6, -Math.PI / 2], [-44.03, -54.4, -Math.PI / 2]),
+    { thing: 'wallBanner', wide: 1.2, long: 2.6, cloth: 0x24507a, y: 4.2, places: [[-52.13, -55, Math.PI / 2]] },
+    { thing: 'displayScreen', leaves: 3, places: [[-47.4, -38.6, 0.2]] },
+    { thing: 'extinguisher', y: 0.45, places: [[-52.12, -59.8, Math.PI / 2]] },
+    { thing: 'exitSign', y: 2.6, places: [[-52.16, -58, Math.PI / 2]] },
+    { thing: 'wallClock', wide: 0.5, y: 2.7, places: [[-44.04, -46, -Math.PI / 2]] },
+    { thing: 'sortingBins', places: [[-44.36, -58.6, -Math.PI / 2]] },
+    { thing: 'drinksCabinet', wide: 0.8, places: [[-44.4, -40.6, -Math.PI / 2]] },
+    { thing: 'coffeeCounter', wide: 2, color: 0x4a3524, places: [[-46.4, -60, 0]] },
+  ]; // prettier-ignore
 
 /** Lecture rooms along a broad corridor, and a hall of rising rows at the end. */
 export default {
@@ -188,6 +270,7 @@ export default {
                   hose([-52.09, -34.4, Math.PI / 2]),
                   ...lounge(RED, [-48.8, -31.6]),
                   pots([-51.7, -60.6], [-44.5, -29.6], [-44.5, -60.6]),
+                  ...BEFORE_HALL,
                 ],
               },
               {
@@ -241,6 +324,7 @@ export default {
                   [-33.4, -15.6, -Math.PI / 2],
                 ],
               },
+              ...SHOWN,
               seats([-55, -24.0 + 0.14, 0]),
               { thing: 'wallClock', wide: 0.5, y: 2.6, places: [[-60.6, -23.74, 0]] },
               { thing: 'sortingBins', places: [[-52.9, -16.6, Math.PI]] },
@@ -283,7 +367,13 @@ export default {
               {
                 name: 'balcony',
                 ...way,
-                things: [board(ENGINEERING, [-52.09, -36, Math.PI / 2])],
+                things: [
+                  board(ENGINEERING, [-52.09, -36, Math.PI / 2]),
+                  posters(STUDIES, [-52.17, -40.6, Math.PI / 2], [-52.17, -39.4, Math.PI / 2], [-52.17, -38.2, Math.PI / 2], [-52.17, -47, Math.PI / 2]), // prettier-ignore
+                  { ...LOCKERS, across: 5, places: [[-51.94, -33.6, Math.PI / 2]] },
+                  { thing: 'extinguisher', y: 0.45, places: [[-52.12, -42.4, Math.PI / 2]] },
+                  { thing: 'drinksCabinet', wide: 0.8, places: [[-51.8, -48.6, Math.PI / 2]] },
+                ],
                 doors: [{ to: 'landing', wide: 2.4, high: 2.6, kind: 'open' }],
                 use: 'waitingRoom',
               },
@@ -303,6 +393,22 @@ export default {
                   board(ENGINEERING, [-36.6, -28.89, 0]),
                   standing(ENGINEERING, [-48.4, -20, Math.PI / 2]),
                   seats([-33.4, -14.6, -Math.PI / 2]),
+                  posters(STUDIES, [-52.17, -23.6, Math.PI / 2], [-52.17, -22.4, Math.PI / 2], [-52.17, -15.4, Math.PI / 2], [-52.17, -14.2, Math.PI / 2]), // prettier-ignore
+                  { thing: 'uprightMill', places: [[-38.6, -21.4, -0.5]] },
+                  {
+                    thing: 'glassCase',
+                    places: [
+                      [-41.6, -22.4, 0],
+                      [-43.4, -22.4, 0],
+                    ],
+                  },
+                  { thing: 'circuitBoard', y: 0.97, wide: 0.24, places: [[-41.6, -22.4, 0.3]] },
+                  { thing: 'multicopter', y: 0.97, wide: 0.42, places: [[-43.4, -22.4, 0.5]] },
+                  ...studyTables(RED, [-46.4, -26.6], [-42, -26.4], [-37.4, -17.4]),
+                  { thing: 'drinksCabinet', wide: 0.8, places: [[-51.8, -26.6, Math.PI / 2]] },
+                  { thing: 'radiator', places: [[-33.12, -25.4, -Math.PI / 2]] },
+                  { thing: 'wallClock', wide: 0.5, y: 2.6, places: [[-40.6, -10.34, Math.PI]] },
+                  { thing: 'sortingBins', places: [[-43.6, -10.7, Math.PI]] },
                   pots([-33.8, -28.2], [-51.4, -11], [-33.8, -11]),
                 ],
                 doors: [

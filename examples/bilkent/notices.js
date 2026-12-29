@@ -80,3 +80,17 @@ export const ENGINEERING = [
   'Bitirme projeleri\nson teslim 9 Mayıs\nposter: 90 x 120',
   'Found\na bag of resistors\nall of them brown',
 ];
+
+/** What the posters of the students' own works are called, for the halls of the engineers. */
+export const STUDIES = [
+  'A LEG THAT LEARNS TO WALK',
+  'GÜNEŞLE ÇALIŞAN BİR SULAMA AĞI',
+  'HOW MUCH CAN A PAPER BRIDGE BEAR',
+  'KÜÇÜK BİR RÜZGAR TÜNELİ',
+  'LISTENING TO BEARINGS BEFORE THEY FAIL',
+  'SHORTER QUEUES AT A CANTEEN',
+  'GÖRME ENGELLİLER İÇİN BASTON',
+  'A GLIDER THAT FINDS THE THERMALS',
+  'KAMPÜS SERVİSLERİ İÇİN BİR ZAMAN ÇİZELGESİ',
+  'HEAT FROM THE FLOOR OF A SERVER ROOM',
+];

@@ -42,40 +42,40 @@ export function wingsOf(outline, { most = 3, least = 0.07 } = {}) {
   const way = mainWay(outline),
     [cos, sin] = [Math.cos(way), Math.sin(way)],
     own = outline.map(([x, z]) => [x * cos + z * sin, z * cos - x * sin]),
-    [us, vs] = [0, 1].map(k => lined(own.map(point => point[k]))),
-    isIn = us.slice(1).map((u, i) => vs.slice(1).map((v, k) => insidePolygon(own, (us[i] + u) / 2, (vs[k] + v) / 2))),
-    size = (i, k) => (us[i + 1] - us[i]) * (vs[k + 1] - vs[k]),
+    [across, down] = [0, 1].map(k => lined(own.map(point => point[k]))),
+    isIn = across.slice(1).map((u, i) => down.slice(1).map((v, k) => insidePolygon(own, (across[i] + u) / 2, (down[k] + v) / 2))),
+    size = (i, k) => (across[i + 1] - across[i]) * (down[k + 1] - down[k]),
     covered = isIn.map(column => column.map(() => false)),
     whole = isIn.reduce((sum, column, i) => sum + column.reduce((part, is, k) => part + (is ? size(i, k) : 0), 0), 0),
     wings = [];
   // the largest that lies wholly within, counting what is new most
   const next = () => {
     let best = { worth: 0, fresh: 0 };
-    for (let i0 = 0; i0 < isIn.length; i0++)
-      for (let k0 = 0; k0 < vs.length - 1; k0++) {
-        let k1 = vs.length - 1;
-        for (let i1 = i0; i1 < isIn.length; i1++) {
-          let k = k0;
-          while (k < k1 && isIn[i1][k]) k++;
-          k1 = k;
-          if (k1 === k0) break;
+    for (let fromU = 0; fromU < isIn.length; fromU++)
+      for (let fromV = 0; fromV < down.length - 1; fromV++) {
+        let toV = down.length - 1;
+        for (let toU = fromU; toU < isIn.length; toU++) {
+          let k = fromV;
+          while (k < toV && isIn[toU][k]) k++;
+          toV = k;
+          if (toV === fromV) break;
           let [area, fresh] = [0, 0];
-          for (let i = i0; i <= i1; i++)
-            for (let j = k0; j < k1; j++) {
+          for (let i = fromU; i <= toU; i++)
+            for (let j = fromV; j < toV; j++) {
               area += size(i, j);
               if (!covered[i][j]) fresh += size(i, j);
             }
           const worth = fresh + area * 0.25;
-          if (fresh > whole * least && worth > best.worth) best = { worth, fresh, i0, i1: i1 + 1, k0, k1 };
+          if (fresh > whole * least && worth > best.worth) best = { worth, fresh, fromU, toU: toU + 1, fromV, toV };
         }
       }
     return best;
   };
   while (wings.length < most) {
-    const { fresh, i0, i1, k0, k1 } = next();
+    const { fresh, fromU, toU, fromV, toV } = next();
     if (!fresh) break;
-    for (let i = i0; i < i1; i++) covered[i].fill(true, k0, k1);
-    const corners = [[us[i0], vs[k0]], [us[i0], vs[k1]], [us[i1], vs[k1]], [us[i1], vs[k0]]]; // prettier-ignore
+    for (let i = fromU; i < toU; i++) covered[i].fill(true, fromV, toV);
+    const corners = [[across[fromU], down[fromV]], [across[fromU], down[toV]], [across[toU], down[toV]], [across[toU], down[fromV]]]; // prettier-ignore
     wings.push(corners.map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]));
   }
   return wings;

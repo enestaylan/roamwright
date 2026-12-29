@@ -103,6 +103,30 @@ export const standing = (texts, ...places) => ({
  */
 export const picture = (...places) => ({ thing: 'framedPicture', wide: 0.9, high: 1.2, y: 1.7, places });
 
+/**
+ * Hangs up posters of students' works, 90 by 120 cm on thin board, each 0.03 m off its wall.
+ *
+ * @param {string[]} titles What they are called; each poster picks one.
+ * @param {...number[]} places Each `[x, z, yaw]`, metres and radians.
+ * @returns {object} A row for a room's `things`.
+ */
+export const posters = (titles, ...places) => ({
+  ...{
+    thing: 'framedPicture',
+    shows: 'study',
+    titles,
+    wide: 0.9,
+    high: 1.2,
+    broad: 0.012,
+    thick: 0.02,
+    mount: 0,
+    frame: 0x9a9da0,
+    y: 1.62,
+  },
+  inks: [0x23262b, 0x7a2a26, 0x24507a, 0xb8842c, 0xd9dee2],
+  places,
+});
+
 /** What the houses have in common of which only the entrance hall is walked into: pale walls over a foot of stone, and a floor of granite. */
 export const PLAIN_HOUSE = {
   style: { ...DRESSED, wall: { surface: 'paint', colour: 0xeeece6, wear: 0.08, skirting: { colour: 0x8c8a84, surface: 'granite' } } },

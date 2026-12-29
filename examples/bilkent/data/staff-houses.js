@@ -3,6 +3,7 @@
  * Two halves of one house are two rows. Doors and paths are not on the map: put where the nearest way comes to the longest wall.
  * @module
  */
+/** Each house as a row of the map: `way` its number there, `storeys`, `door` and `path` from it to the road, and `line`, its outline. */
 export const STAFF_ROWS = [
   {
     name: '1. Lojman',

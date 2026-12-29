@@ -273,8 +273,8 @@ export const handBaskets = definePart(
           }
           plate(put(0, out * 0.84, 0), put(0, out * 0.9, high * 0.4), long * 0.88, wall, { ...open, across });
           plate(put(0, out * 0.985, high * 0.88), put(0, out, high), long, wall * 2, { ...open, across });
-          const bars = detail ? 0 : Math.round(long / 0.045);
-          for (let k = 0; k <= bars; k++)
+          const bars = Math.round(long / 0.045);
+          for (let k = 0; k <= bars && !detail; k++)
             plate(
               put((k / bars - 0.5) * long * 0.92, out * 0.9, high * 0.4),
               put((k / bars - 0.5) * long * 0.98, out * 0.985, high * 0.9),

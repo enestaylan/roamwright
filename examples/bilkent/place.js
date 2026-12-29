@@ -3,6 +3,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
 import { PLAIN } from './outskirts.js';
+import { STAFF_HOUSES } from './staff-quarter.js';
 
 /** Where one stands and what one looks at, `[x, metres over the ground there, z]`; the keys 1 to 9 lead there. The visit opens at the first. */
 export const views = [
@@ -13,6 +14,9 @@ export const views = [
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
+  { name: 'market', eye: [213, 1.7, -376], look: [195, 2.6, -385], hour: 11 },
+  { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
+  { name: 'unicef', eye: [108, 1.7, -441], look: [127, 1.4, -423], hour: 10 },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15 },
 ];
 
@@ -25,15 +29,23 @@ export const spots = { 'statue-man': { place: 'statue-man', x: -32.4, z: 25.3, y
 const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]),
   round = value => Math.round(value * 10) / 10;
 
+// what the map says of a house nobody walks into yet
+const TOLD = {
+  UNICEF: 'The low house under red tiles where UNICEF has its office on the campus.',
+  'Öğrenci Dekanlığı': 'U: the Dean of Students, clubs and advice, in the long house with the glazed hall at its end.',
+  '2. Lojman': 'One of the houses for the staff: brown windows, deep balconies, red hipped roofs among pines.',
+};
+
 // a house by its letters and its name: as its row says, once; what the file of one that is walked into tells of itself goes before it
-const buildings = [...HOUSES, ...PLAIN]
-  .filter(({ name }) => name)
+const buildings = [...HOUSES, ...STAFF_HOUSES, ...PLAIN]
+  .filter(({ name }, i, all) => name && all.findIndex(other => other.name === name) === i)
   .map(({ name, letter, line, file, points = readMapLine(line) }) => {
     const [x, z] = middleOf(points);
     return {
       ...{ name: letter && !name.includes(letter) ? `${letter} · ${name}` : name, x: round(x), z: round(z) },
       kind: 'landmark',
       reach: Math.round(Math.max(...points.map(([px, pz]) => Math.hypot(px - x, pz - z))) * 0.8),
+      ...(TOLD[name] && { desc: TOLD[name] }),
       ...BUILDINGS[file]?.place,
     };
   });

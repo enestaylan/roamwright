@@ -22,6 +22,8 @@ import { cleanOutline } from '../../math/plane/polygon-cut.js';
 
 const SHEET = Object.freeze({ surface: 'metal', colour: 0xd9d2b4, wear: 0.35 });
 
+const SLEEVE = { surface: 'concrete', colour: 0x9d9a92, wear: 0.6 };
+
 /**
  * @param {object} porch
  * @param {number[]} porch.from `[x, z]`, the left end of its front as seen from outside. @param {number[]} porch.to The right one.
@@ -61,6 +63,11 @@ export function layGablePorch(porch) {
       faces.place(frame, OPEN_SKY);
       paint(faces, { surface, colour, wear });
       for (const u of stands) faces.bar([u, 0, -half], [u, under + half, -half], half);
+      if (base > 0) {
+        paint(faces, SLEEVE);
+        for (const u of stands) faces.bar([u, -0.3, -half], [u, base, -half], half + 0.06);
+        paint(faces, { surface, colour, wear });
+      }
       // the frames, one behind another: a beam across and two that slope
       for (let i = 0; i < frames; i++) {
         const out = -half - ((deep - beam) * i) / Math.max(1, frames - 1);

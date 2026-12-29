@@ -12,25 +12,36 @@ const PALE = 0xd8dadb,
   SHEET = 0x59656e,
   YELLOW = 0xd99f1c,
   DARK = 0x2b2d30,
-  E = Math.PI / 2, // looks east, to the street
-  W = -E,
-  S = 0,
-  N = Math.PI;
+  EAST = Math.PI / 2, // looks east, to the street
+  WEST = -EAST,
+  SOUTH = 0,
+  NORTH = Math.PI;
 
-const gondola = (z, goods) => ({ thing: 'longShelves', wide: 6.6, places: [[-9.7, z, S]], shelves: { goods }, tickets }),
+const gondola = (z, goods) => ({ thing: 'longShelves', wide: 6.6, places: [[-9.7, z, SOUTH]], shelves: { goods }, tickets }),
   // what stands at the end of a row, towards the tills
-  end = (z, goods) => ({ thing: 'displayShelves', wide: 0.86, high: 1.55, deep: 0.34, shelves: 4, places: [[-6.32, z, E]], shelves: { goods }, tickets }), // prettier-ignore
-  aisle = (z, text) => ({ thing: 'aisleBoard', y: 3.5, drop: 0.55, wide: 1.5, places: [[-6.9, z, E]], board: { color: 0x3c6a4a }, words: { text, high: 0.14 } }), // prettier-ignore
+  end = (z, goods) => ({ thing: 'displayShelves', wide: 0.86, high: 1.55, deep: 0.34, places: [[-6.32, z, EAST]], shelves: { shelves: 4, goods }, tickets }), // prettier-ignore
+  aisle = (z, text) => ({ thing: 'aisleBoard', y: 3.5, drop: 0.55, wide: 1.5, places: [[-6.9, z, EAST]], board: { color: 0x3c6a4a }, words: { text, high: 0.14 } }), // prettier-ignore
   name = (text, x, z, yaw) => ({ thing: 'wallName', text, high: 0.26, color: 0x3c6a4a, y: 2.55, places: [[x, z, yaw]] });
 
 const HALL = [
   // the cold wall at the back
-  { thing: 'coolShelves', wide: 12, places: [[-14.78, -2, E]], goods: { goods: [G.milks, G.tubs, G.blocks, G.juices, G.tubs], tickets } },
-  { thing: 'coolDoors', wide: 6, doors: 8, places: [[-14.78, 7.4, E]], goods: { goods: [G.waters, G.sodas, G.sodas, G.juices], tickets } },
+  {
+    thing: 'coolShelves',
+    wide: 12,
+    places: [[-14.78, -2, EAST]],
+    goods: { goods: [G.milks, G.tubs, G.blocks, G.juices, G.tubs], tickets },
+  },
+  {
+    thing: 'coolDoors',
+    wide: 6,
+    doors: 8,
+    places: [[-14.78, 7.4, EAST]],
+    goods: { goods: [G.waters, G.sodas, G.sodas, G.juices], tickets },
+  },
   // cheese and meat, sold over the counter
-  { thing: 'freshCounter', wide: 2.7, places: [[-10.9, -7.8, S]] },
-  { thing: 'meatCounter', wide: 2.7, places: [[-8, -7.8, S]], cuts: { goods: G.cuts } },
-  { thing: 'plainCounter', wide: 2.2, deep: 0.5, places: [[-10.9, -9.02, S]] },
+  { thing: 'freshCounter', wide: 2.7, places: [[-10.9, -7.8, SOUTH]] },
+  { thing: 'meatCounter', wide: 2.7, places: [[-8, -7.8, SOUTH]], cuts: { goods: G.cuts } },
+  { thing: 'plainCounter', wide: 2.2, deep: 0.5, places: [[-10.9, -9.02, SOUTH]] },
   gondola(-5, [G.tins, G.tins, G.jars, G.flats, G.jars]),
   gondola(-2.6, [G.sacks, G.sacks, G.oils]),
   gondola(-0.2, [G.boxes, G.boxes, G.sweets]),
@@ -48,47 +59,47 @@ const HALL = [
   aisle(3.4, 'ATIŞTIRMALIK'),
   aisle(5.8, 'İÇECEK'),
   aisle(8.2, 'TEMİZLİK'),
-  name('ŞARKÜTERİ', -9.5, -9.32, S),
-  name('MANAV', -2.9, -9.32, S),
-  name('SÜT ÜRÜNLERİ', -15.29, -2, E),
-  name('FIRIN', -6.4, 16.12, N),
+  name('ŞARKÜTERİ', -9.5, -9.32, SOUTH),
+  name('MANAV', -2.9, -9.32, SOUTH),
+  name('SÜT ÜRÜNLERİ', -15.29, -2, EAST),
+  name('FIRIN', -6.4, 16.12, NORTH),
   // frozen things in the middle and along the south wall, bread beside them
-  { thing: 'coolChest', wide: 2.4, places: [[-11.7, 12, S], [-9.2, 12, S]], goods: { goods: [G.frozen, G.pizzas, G.frozen] } }, // prettier-ignore
-  { thing: 'coolDoors', wide: 4.8, doors: 6, places: [[-11.9, 15.58, N]], goods: { goods: [G.frozen, G.pizzas, G.ices], tickets } },
-  { thing: 'breadStand', wide: 2.4, places: [[-7.4, 15.72, N]], goods: { goods: [G.loaves] } },
-  { thing: 'breadStand', wide: 1.2, places: [[-5.4, 15.72, N]], goods: { goods: [G.rolls] } },
+  { thing: 'coolChest', wide: 2.4, places: [[-11.7, 12, SOUTH], [-9.2, 12, SOUTH]], goods: { goods: [G.frozen, G.pizzas, G.frozen] } }, // prettier-ignore
+  { thing: 'coolDoors', wide: 4.8, doors: 6, places: [[-11.9, 15.58, NORTH]], goods: { goods: [G.frozen, G.pizzas, G.ices], tickets } },
+  { thing: 'breadStand', wide: 2.4, places: [[-7.4, 15.72, NORTH]], goods: { goods: [G.loaves] } },
+  { thing: 'breadStand', wide: 1.2, places: [[-5.4, 15.72, NORTH]], goods: { goods: [G.rolls] } },
   // fruit where one comes in
-  { thing: 'fruitStand', wide: 4.4, rows: 3, places: [[-2.95, -8.15, S]], goods: { goods: [...G.greens, ...G.fruit] } },
-  { thing: 'fruitStand', wide: 2.6, rows: 2, places: [[-1.15, -4.7, W]], goods: { goods: G.fruit } },
+  { thing: 'fruitStand', wide: 4.4, rows: 3, places: [[-2.95, -8.15, SOUTH]], goods: { goods: [...G.greens, ...G.fruit] } },
+  { thing: 'fruitStand', wide: 2.6, rows: 2, places: [[-1.15, -4.7, WEST]], goods: { goods: G.fruit } },
   { thing: 'palletPile', places: [[-4.5, -4.9, 0.05]], wide: 1, deep: 0.7, goods: { goods: { ...G.waters, run: 12, layers: 2 } } },
   // the tills
   ...[4.1, 6.2, 8.3].map((z, i) => ({
-    ...{ thing: 'checkout', places: [[-3.4, z, S]], number: { text: String(i + 1) }, sign: { isOpen: i !== 0 } },
+    ...{ thing: 'checkout', places: [[-3.4, z, SOUTH]], number: { text: String(i + 1) }, sign: { isOpen: i !== 0 } },
     trim: 0x3c6a4a,
     goods: { goods: ['boxes', 'bottles', 'tins'] },
   })),
   // sweets one takes while one waits
-  { thing: 'displayShelves', wide: 0.9, high: 1.15, deep: 0.26, shelves: 5, places: [[-5.15, 5, W], [-5.15, 7.1, W]], shelves: { goods: [G.gums, G.sweets] } }, // prettier-ignore
-  { thing: 'watchedWay', wide: 1.8, places: [[-1.05, -0.9, E], [-1.05, 7, E]] }, // prettier-ignore
-  { thing: 'handBaskets', color: 0x3c6a4a, places: [[-0.8, 1.0, E], [-0.8, -2.75, E]] }, // prettier-ignore
+  { thing: 'displayShelves', wide: 0.9, high: 1.15, deep: 0.26, places: [[-5.15, 5, WEST], [-5.15, 7.1, WEST]], shelves: { shelves: 5, goods: [G.gums, G.sweets] } }, // prettier-ignore
+  { thing: 'watchedWay', wide: 1.8, places: [[-1.05, -0.9, EAST], [-1.05, 7, EAST]] }, // prettier-ignore
+  { thing: 'handBaskets', color: 0x3c6a4a, places: [[-0.8, 1.0, EAST], [-0.8, -2.75, EAST]] }, // prettier-ignore
   { thing: 'shoppingTrolley', grip: 0x3c6a4a, places: [[-5.3, -2.5, 0.5], [-7.6, 10.9, 1.4]] }, // prettier-ignore
   // papers, magazines and copybooks by the way out
-  { thing: 'displayShelves', wide: 2.4, high: 1.35, deep: 0.3, shelves: 3, places: [[-0.62, 11.2, W]], shelves: { goods: [G.news] } },
-  { thing: 'displayShelves', wide: 2.6, high: 1.5, deep: 0.3, shelves: 5, sides: 2, places: [[-2.9, 12.6, E]], shelves: { goods: [G.magazines, G.notebooks] }, tickets }, // prettier-ignore
-  { thing: 'coolChest', wide: 1.3, parts: 2, places: [[-0.85, 14.6, W]], goods: { goods: [G.ices] } },
+  { thing: 'displayShelves', wide: 2.4, high: 1.35, deep: 0.3, places: [[-0.62, 11.2, WEST]], shelves: { shelves: 3, goods: [G.news] } },
+  { thing: 'displayShelves', wide: 2.6, high: 1.5, deep: 0.3, sides: 2, places: [[-2.9, 12.6, EAST]], shelves: { shelves: 5, goods: [G.magazines, G.notebooks] }, tickets }, // prettier-ignore
+  { thing: 'coolChest', wide: 1.3, parts: 2, places: [[-0.85, 14.6, WEST]], goods: { goods: [G.ices] } },
   { thing: 'palletPile', places: [[-3.4, 15.3, 0.03]], goods: { goods: { ...G.papers, run: 8, layers: 3 } } },
-  { thing: 'noticeBoard', wide: 1.2, high: 0.9, y: 1.1, places: [[-1.2, 16.12, N]] },
-  { thing: 'doormat', wide: 1.6, deep: 1, cloth: 0x9a1f22, places: [[-0.95, -0.9, E]] },
+  { thing: 'noticeBoard', wide: 1.2, high: 0.9, y: 1.1, places: [[-1.2, 16.12, NORTH]] },
+  { thing: 'doormat', wide: 1.6, deep: 1, cloth: 0x9a1f22, places: [[-0.95, -0.9, EAST]] },
 ];
 
 const STORE = [
   { thing: 'palletPile', places: [[-9.6, -13.2, 0.04], [-9.6, -15, -0.06], [-11.2, -13.1, 0.08]], goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['biskuvi', 'cay', 'su'], layers: 4, run: 9 } } }, // prettier-ignore
   { thing: 'palletPile', places: [[-11.2, -15.1, 0]], goods: { goods: { ...G.waters, run: 14, layers: 3 } } },
-  { thing: 'steelShelves', wide: 2, places: [[-15.05, -11, E], [-15.05, -13.2, E], [-15.05, -15.4, E]] }, // prettier-ignore
-  { thing: 'steelShelves', wide: 2, places: [[-9.6, -9.75, N], [-7.4, -9.75, N]] }, // prettier-ignore
-  { thing: 'refrigerator', places: [[-5.9, -11.2, W], [-5.9, -12.2, W]] }, // prettier-ignore
+  { thing: 'steelShelves', wide: 2, places: [[-15.05, -11, EAST], [-15.05, -13.2, EAST], [-15.05, -15.4, EAST]] }, // prettier-ignore
+  { thing: 'steelShelves', wide: 2, places: [[-9.6, -9.75, NORTH], [-7.4, -9.75, NORTH]] }, // prettier-ignore
+  { thing: 'refrigerator', places: [[-5.9, -11.2, WEST], [-5.9, -12.2, WEST]] }, // prettier-ignore
   { thing: 'trolley', places: [[-7.3, -12.8, 0.3]] },
-  { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-8.4, -17.9, E]] },
+  { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-8.4, -17.9, EAST]] },
 ];
 
 /** The hall between its store and its café. */
@@ -140,9 +151,9 @@ export default {
                   {
                     ...{ name: 'staff', doors: [{ to: 'store', along: 0.8 }] },
                     things: [
-                      { thing: 'lockers', places: [[-4.2, -9.75, N]] },
+                      { thing: 'lockers', places: [[-4.2, -9.75, NORTH]] },
                       { thing: 'table', wide: 1.2, deep: 0.8, places: [[-1.8, -11.4, 0]] },
-                      { thing: 'chair', places: [[-1.8, -10.7, N], [-1.8, -12.1, 0]] }, // prettier-ignore
+                      { thing: 'chair', places: [[-1.8, -10.7, NORTH], [-1.8, -12.1, 0]] }, // prettier-ignore
                     ],
                   },
                 ],
@@ -218,19 +229,19 @@ export const around = {
   ],
   things: [
     ...seats.things,
-    { thing: 'wallName', text: 'METEKSAN', high: 0.36, out: 0.05, color: 0xe3e5e6, y: 3.08, places: [[4.17, 4.9, E]] },
-    { thing: 'wallName', text: 'MARKET', high: 0.24, out: 0.05, color: 0xe3e5e6, y: 3.12, places: [[4.17, 1.9, E]] },
-    { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, E], [0.02, 7, E]] }, // prettier-ignore
-    { thing: 'wallName', text: 'GİRİŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, -0.9, E]] },
-    { thing: 'wallName', text: 'ÇIKIŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, 7, E]] },
-    { thing: 'wallName', text: 'KAFE', high: 0.4, color: 0xe3e5e6, y: 3.5, places: [[0.22, 21.6, E]] },
-    { thing: 'doormat', wide: 1.8, deep: 1.5, cloth: 0x9a1f22, places: [[1, -0.9, E], [1, 7, E], [0.7, 21.6, E]] }, // prettier-ignore
+    { thing: 'wallName', text: 'METEKSAN', high: 0.36, out: 0.05, color: 0xe3e5e6, y: 3.08, places: [[4.17, 4.9, EAST]] },
+    { thing: 'wallName', text: 'MARKET', high: 0.24, out: 0.05, color: 0xe3e5e6, y: 3.12, places: [[4.17, 1.9, EAST]] },
+    { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, EAST], [0.02, 7, EAST]] }, // prettier-ignore
+    { thing: 'wallName', text: 'GİRİŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, -0.9, EAST]] },
+    { thing: 'wallName', text: 'ÇIKIŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, 7, EAST]] },
+    { thing: 'wallName', text: 'KAFE', high: 0.4, color: 0xe3e5e6, y: 3.5, places: [[0.22, 21.6, EAST]] },
+    { thing: 'doormat', wide: 1.8, deep: 1.5, cloth: 0x9a1f22, places: [[1, -0.9, EAST], [1, 7, EAST], [0.7, 21.6, EAST]] }, // prettier-ignore
     { thing: 'trolleyRow', count: 9, grip: 0x3c6a4a, places: [[0.62, 2.7, 0]] },
-    { thing: 'displayShelves', wide: 1.1, high: 1.2, deep: 0.3, shelves: 3, places: [[0.3, 4.9, E]], shelves: { goods: [G.news] } },
-    { thing: 'coolChest', wide: 1.3, parts: 2, places: [[0.72, 9.6, E]], goods: { goods: [G.ices] } },
-    { thing: 'bench', wide: 1.8, places: [[0.55, 12.2, E], [3.4, -1.9, N]] }, // prettier-ignore
-    { thing: 'wasteBin', places: [[0.4, 13.6, E], [3.7, 8.2, E], [0.35, -2.5, E]] }, // prettier-ignore
-    { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, -13.8, E]] },
+    { thing: 'displayShelves', wide: 1.1, high: 1.2, deep: 0.3, places: [[0.3, 4.9, EAST]], shelves: { shelves: 3, goods: [G.news] } },
+    { thing: 'coolChest', wide: 1.3, parts: 2, places: [[0.72, 9.6, EAST]], goods: { goods: [G.ices] } },
+    { thing: 'bench', wide: 1.8, places: [[0.55, 12.2, EAST], [3.4, -1.9, NORTH]] }, // prettier-ignore
+    { thing: 'wasteBin', places: [[0.4, 13.6, EAST], [3.7, 8.2, EAST], [0.35, -2.5, EAST]] }, // prettier-ignore
+    { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, -13.8, EAST]] },
     { thing: 'pottedPlant', high: 1.3, places: [[3.5, 17.4, 0], [3.7, 26.6, 0.8], [0.5, 25.6, 1.7]] }, // prettier-ignore
     { thing: 'palletPile', places: [[-4.2, -17.6, 0.05], [-3.6, -18.6, -0.1]], y: 0, goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   ],
@@ -261,3 +272,11 @@ export const known = [
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = ['floor at -31.2 m', 'where everything stands within', 'the size of the café and what is behind it'];
+/** What the map tells of it. */
+export const place = {
+  name: 'Meteksan Market',
+  x: 192,
+  z: -382,
+  h: 5,
+  desc: "The campus's own grocery, under a yellow steel gable: shelves, a counter for cheese and meat, fruit by the door, and a café at its south end.",
+};
