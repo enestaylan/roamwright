@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
-import { STOP_FORM, buildStop, stopPlaces } from '../geometry/towns/street-stop.js';
+import { STOP_FORM, buildStop, stopPlaces, stopLanding, stopSolids } from '../geometry/towns/street-stop.js';
 import { quarterRounds, roundStops } from '../motion/towns/street-rounds.js';
 import { streetLanes } from '../motion/towns/street-lanes.js';
 import { createSignals } from '../motion/towns/signal-phases.js';
@@ -75,4 +75,30 @@ test('a town has a stop wherever its trams and buses halt, with nothing else in 
   assert.equal(walkersWith(0).length, 0);
   assert.ok(waits.length > stops.length * 6);
   for (const { ax, az } of waits) assert.ok(stops.some(({ x, z }) => Math.hypot(ax - x, az - z) < 3.6));
+});
+
+test('a level shelter slab meets a sloping walk and the end screens leave room to wait', () => {
+  const frame = { x: 6, z: -1, ax: 0, az: 1, nx: -1, nz: 0 },
+    form = { long: 4.2, deep: 1.5, poster: false, frosted: [0.48, 0.46, 0.45], fascia: 0.36 },
+    pad = stopLanding(frame, form, (x, z) => x * 0.1 + z * 0.05, { ends: [0.2, 0.5] }),
+    walls = stopSolids({ ...frame, y: pad.y }, form);
+  assert.ok(Math.abs(pad.y - 0.425) < 1e-6);
+  assert.deepEqual(
+    pad.points.map(([x, z]) => [x, z].map(v => +v.toFixed(2))),
+    [
+      [7.25, -3.3],
+      [7.25, 1.6],
+      [4.75, 1.6],
+      [4.75, -3.3],
+    ],
+  );
+  assert.equal(walls.length, 5);
+  for (const [u] of stopPlaces(form).stands) assert.ok(Math.abs(Math.abs(u) - form.long / 2) > 0.38);
+  for (const { points, y0, y1 } of walls) {
+    assert.ok(y0 < pad.y && y1 > pad.y);
+    assert.ok(points.every(([x, z]) => x > 4.75 && x < 7.25 && z > -3.3 && z < 1.6));
+  }
+  assert.equal(stopSolids({ ...frame, y: 0 }, { long: 0 }).length, 1);
+  assert.equal(stopSolids({ ...frame, y: 0 }, { post: false, bench: false }).length, 3);
+  assert.ok(built(form).faces > built({ ...form, fascia: 0 }).faces);
 });

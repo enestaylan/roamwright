@@ -3,14 +3,15 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
+import { buildStop, stopLanding, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 import { campusRoute } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
 export const RING = campusRoute(road => road.ring);
 
 const TUNUS = '-64.4,-44.1',
-  STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 -2.3,-153.9`,
+  LIBRARY = '-2.3,-153.9',
+  STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 ${LIBRARY}`,
   HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },
   WALK = HALF + 1.55, // how far from the middle of the road one walks along the kerb
@@ -20,6 +21,7 @@ const TUNUS = '-64.4,-44.1',
 
 /** Bottle-green steel under white barrel roofs, with a bench of slats. */
 const GREEN = [0.012, 0.07, 0.04],
+  SHORT = { long: 4.2, frosted: [0.54, 0.52, 0.44], fascia: 0.36 },
   FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.72, 0.74, 0.72], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
@@ -47,22 +49,33 @@ function nearestOnRing([x, z]) {
 
 const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
   const s = nearestOnRing(point),
+    // At the library a strip of parallel parking separates the walk from the through lane.
+    parking = point.join() === LIBRARY ? 2.95 : 0,
     half = i ? 2.1 : 11.7,
     front = at(s + FORWARD, HALF + 0.4),
     strip = off => {
       const many = Math.ceil((2 * (half + PAD.over)) / EVERY);
       return Array.from({ length: many + 1 }, (_, n) => at(s - half - PAD.over + (2 * (half + PAD.over) * n) / many, off)).map(({ x, z }) => [x, z]);
     },
-    shelters = (i ? [0] : [-7.8, 0, 7.8]).map(along => {
-      const { x, z, ux, uz } = at(s + along, SHELTER);
-      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, long: i ? 4.2 : 7.4 } };
+    shelters = (i ? [0] : [-7.8, 0, 7.8]).map((along, index) => {
+      const { x, z, ux, uz } = at(s + along, SHELTER + parking);
+      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : { long: 7.4 }), post: index === 0 } };
     });
-  return { x: front.x, z: front.z, pad: strip(PAD.off), walk: strip(WALK), shelters };
+  return { x: front.x, z: front.z, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
 }); // prettier-ignore
 
 /** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters. */
 export const STOPS = stops;
 const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).join(' ');
+
+/**
+ * @param {(x:number,z:number)=>number} heightAt The paving beside the road.
+ * @returns {object[]} The concrete slabs under the green shelters, with a narrow joint between consecutive roofs.
+ */
+export const shelterPads = heightAt =>
+  STOPS.flatMap(({ shelters }) =>
+    shelters.map((frame, i) => stopLanding(frame, frame.form, heightAt, shelters.length > 1 ? { ends: [0.14, i ? 0.14 : 0.55] } : {})),
+  );
 
 /** The paving of the stops, as rows of paths. */
 export const PADS = STOPS.map(({ pad }) => ({ width: PAD.width, line: written(pad) }));
@@ -88,14 +101,11 @@ export function waitingAt({ shelters }) {
  */
 export function buildStops(faces, groundAt) {
   return STOPS.flatMap(({ shelters }) =>
-    shelters.map(({ form, ...frame }, i) => {
-      const { x, z, ax, az, nx, nz } = frame,
-        y = groundAt(x, z),
-        { long, deep } = { ...STOP_FORM, ...form },
-        corner = (u, v) => [x + ax * u + nx * v, z + az * u + nz * v];
-      faces.place({ ...frame, y });
-      buildStop(faces, { ...form, ...(i > 0 && { post: false }) });
-      return { points: [corner(-long / 2, -deep / 2 - 0.05), corner(long / 2, -deep / 2 - 0.05), corner(long / 2, -deep / 2 + 0.5), corner(-long / 2, -deep / 2 + 0.5)], y0: y - 0.5, y1: y + 2.3 };
+    shelters.flatMap(({ form, ...frame }) => {
+      const placed = { ...frame, y: groundAt(frame.x, frame.z) };
+      faces.place(placed);
+      buildStop(faces, form);
+      return stopSolids(placed, form);
     }),
-  ); // prettier-ignore
+  );
 }
