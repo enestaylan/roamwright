@@ -1,5 +1,5 @@
 /**
- * What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar. A world that has more for them
+ * What the workers of a world do: people's bodies, the tiles of the clouds and of what is built, the cover of the ground, the pictures of trees seen from afar, the light in rooms. A world that has more for them
  * to do writes a worker of its own round these, and names it to `createWorldWorkers`.
  *
  * ```js
@@ -19,6 +19,7 @@ import { plantPixels } from '../../geometry/plants/plant-pixels.js';
 import { growKind } from '../../geometry/plants/plant-trees.js';
 import { crowdJobs } from '../../geometry/people/crowd-jobs.js';
 import { paintNaturalCover } from '../../geometry/land/natural-cover.js';
+import { bakeInteriorLightBuffers } from '../../math/light/interior-bake.js';
 import { buildingTextureFills } from '../../math/textures/building-textures.js';
 import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
@@ -37,6 +38,7 @@ export const worldJobs = () => ({
   'cloud texture': ({ name, seed }) => fillPixels(cloudTextureFills({ seed })[name]),
   'building texture': ({ name, seed }) => fillPixels(buildingTextureFills({ seed })[name]),
   'natural cover': paintNaturalCover,
+  'room light': bakeInteriorLightBuffers,
   'tree picture': tree => bakeTreeImpostorRow(tree),
   'grown tree': grownTree,
   'plant texture': plantPixels,

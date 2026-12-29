@@ -28,9 +28,6 @@ export const WALK_AND_FLY_KEYS = Object.freeze([
   ['Click · Esc', 'take · free the mouse'],
 ]);
 
-/** And what the bird brings that they fly as (`rendering/animals/visitor-bird.js`): no line longer than those above, which the card is as wide as. */
-export const BIRD_KEYS = Object.freeze([['X · wheel', 'look about · nearer']]);
-
 /** The keys of a world's page, for whatever tells of them: the corner, the controls and the title. */
 export const PAGE_KEYS = Object.freeze({
   day: Object.freeze(['N', 'day or night']),

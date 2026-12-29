@@ -99,11 +99,11 @@ export function treePlaces(isOpen, seed) {
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   where the visitor goes about (`spaces`), who takes their pictures (`workers`), and the `seed` of it all.
+ *   who takes their pictures (`workers`), and the `seed` of it all.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: () => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, spaces, workers, seed }, isOpen) {
+export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
@@ -111,7 +111,7 @@ export function plantCampus({ worldGroup: parent, camera, land, spaces, workers,
   return standPlaceTrees(
     { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, treePlaces(isOpen, seed)) },
     {
-      ...{ parent, camera, seed, crowns: spaces.crowns },
+      ...{ parent, camera, seed },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
       material: putPlantsUnderLamps(
         leafCardCutout(

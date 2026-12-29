@@ -282,9 +282,10 @@ export const tubChair = definePart(
         [steps, -1],
       ]) {
         const at = corners.length,
-          face = section(i);
+          whole = section(i),
+          face = [...whole, [whole[5][0], legs, whole[5][2]]]; // down inside, too, to where the seat's round begins
         for (const [x, y, z] of face) corners.push([x, y, z, 0, 0, 1, 0.95]);
-        for (let k = 1; k < rows - 1; k++) triangles.push(...(sign > 0 ? [at, at + k + 1, at + k] : [at, at + k, at + k + 1]));
+        for (let k = 1; k < rows; k++) triangles.push(...(sign > 0 ? [at, at + k + 1, at + k] : [at, at + k, at + k + 1]));
       }
       writeShared(builder, corners, triangles, C(cloth));
       const seat = steps * 2,

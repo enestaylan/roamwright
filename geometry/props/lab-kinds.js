@@ -27,6 +27,7 @@ const TOP = 0x3a3d40, // what acids do not eat
 export const LABORATORY = {
   labBench: {
     title: 'Laboratory bench',
+    takesRoom: ({ wide, deep, high }) => ({ wide, deep, high: high + 0.7 }), // with the shelf along its back
     usual: { wide: 1.8, deep: 0.75, high: 0.87, color: 0xdfe2e0 },
     recipe: {
       cases,
@@ -55,6 +56,7 @@ export const LABORATORY = {
   },
   fumeCupboard: {
     title: 'Cabinet with its air drawn off',
+    takesRoom: ({ wide, deep }) => ({ wide, deep, high: 2.83 }),
     usual: { wide: 1.5, deep: 0.85, color: 0xdfe2e0 },
     recipe: {
       cases: { ...cases, rows: 0, across: 1, doors: 2, high: 0.88 },

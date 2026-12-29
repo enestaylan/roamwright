@@ -1,25 +1,20 @@
-// The bird of a world: where its sounds go, who sees it, and its keys.
+// The bird of a world: where its call goes and who sees it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { birdIn, flyerIn, flyerKeys } from '../rendering/world/world-flyer.js';
+import { birdIn, flyerIn } from '../rendering/world/world-flyer.js';
 
 test('a world gives its bird a place and its own sound, which may come later', () => {
   const heard = [],
     world = { sound: null, bird: null, visitor: null },
-    given = birdIn(world, about => about, { parent: 'group' })({ eyeHeight: 1.7 });
-  assert.deepEqual([given.eyeHeight, given.parent], [1.7, 'group']);
-  given.onStroke(0.5);
+    given = birdIn(world, about => about, { parent: 'group' })({ input: 'asked' });
+  assert.deepEqual([given.input, given.parent], ['asked', 'group']);
   given.onCall();
-  world.sound = { wing: strength => heard.push(['wing', strength]), yelp: strength => heard.push(['yelp', strength]) };
-  given.onStroke(0.5);
+  world.sound = { yelp: strength => heard.push(strength) };
   given.onCall();
-  assert.deepEqual(heard, [
-    ['wing', 0.5],
-    ['yelp', 1],
-  ]);
+  assert.deepEqual(heard, [1]);
 });
 
-test('people see the bird only while it is shown, and a world without one tells no keys of it', () => {
+test('people see the bird only while it is shown', () => {
   const player = { x: 1, y: 20, z: 3 };
   let isShown = false;
   const world = { bird: { isShown: () => isShown }, visitor: { player } };
@@ -27,6 +22,4 @@ test('people see the bird only while it is shown, and a world without one tells 
   isShown = true;
   assert.equal(flyerIn(world), player);
   assert.equal(flyerIn({ bird: null, visitor: null }), null);
-  assert.ok(flyerKeys(world).length > 0);
-  assert.deepEqual(flyerKeys({ bird: null }), []);
 });

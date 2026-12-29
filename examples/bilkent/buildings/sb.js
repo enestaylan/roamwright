@@ -11,7 +11,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { spacedCurve } from 'roamwright/math/plane/curve.js';
-import { DRESSED, board, hose, picture, pots, seats } from '../dress.js';
+import { board, dressedAs, hose, picture, pots, seats } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
@@ -26,13 +26,13 @@ const RENDER = 0xe3e3df,
 // The corridors: grey as high as a shoulder, and a ceiling that hangs lower than the rooms'.
 const way = {
     floor: { surface: 'tile', colour: 0xbdb9af, wear: 0.25 },
-    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.12, dado: { high: 1.15, surface: 'paint', colour: 0xa5aaa8 }, skirting: { colour: 0x8f8b80, surface: 'granite' } }, // prettier-ignore
+    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.2, dado: { high: 1.15, surface: 'paint', colour: 0xa5aaa8 }, skirting: { colour: 0x8f8b80, surface: 'granite' } }, // prettier-ignore
     ceiling: { high: 3 },
   },
   hallFloor = { floor: { surface: 'granite', colour: 0xb7b2a8, wear: 0.2 } };
 
 // The hall's walls are clad with pale stone as high as a hand reaches.
-const HALL_WALL = { surface: 'paint', colour: 0xf0ede4, wear: 0.05, dado: { high: 1.15, surface: 'stone', colour: TRAVERTINE } };
+const HALL_WALL = { surface: 'paint', colour: 0xf0ede4, wear: 0.16, dado: { high: 1.15, surface: 'stone', colour: TRAVERTINE } };
 
 // What hangs and stands along the corridors of every storey, where no door is.
 const DRESS = {
@@ -104,7 +104,7 @@ const UPPER = {
     things: [
       ...[seats([-5, 8.16, Math.PI]), pots([-0.8, 7.7], [-8.3, 7.7], [-0.7, -9.2])],
       ...studyTables(BLUE, [-2.2, -6.6], [-2.2, -3.2]),
-      ...[picture([-8.97, 4.4, Math.PI / 2]), board(SCIENCE, [-8.89, -1.9, Math.PI / 2])],
+      ...[picture([-8.97, 5.8, Math.PI / 2]), board(SCIENCE, [-8.89, -1.9, Math.PI / 2])],
     ],
   },
   beside: [['office{floor}Hall', 'office', 0.72]],
@@ -127,8 +127,8 @@ export default {
     ...[[-24.6, 47.6], [-42.8, 48.6], [-42.5, 38.7], [-46.4, 39], [-47, 0], [-40.6, 0]], // prettier-ignore
   ],
   style: {
-    ...DRESSED,
-    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.12, skirting: { colour: 0x8f8b80, surface: 'granite' } },
+    ...dressedAs(SCIENCE, ['oscilloscope', 'globe', 'microscope', 'circuitBoard', 'book', 'wonCup', 'powerSupply', 'beaker']),
+    wall: { surface: 'paint', colour: 0xe8e5dc, wear: 0.2, skirting: { colour: 0x8f8b80, surface: 'granite' } },
     floor: { surface: 'tile', colour: 0xc2beb4, wear: 0.2 },
     rail: { high: 1, colour: 0x3a3c3e, hand: 0x8d6a45 },
     door: { color: 0x8d6a45 },
@@ -149,6 +149,7 @@ export default {
     { near: [0, 0], storeys: [0], windows: null },
     ...[[-8, 18], [-16, 24], [-20, 30], [-23, 37]].map(near => ({ near, windows: { band: true, every: 1.5, sill: 0.95, head: 2.4, panes: [1, 1], bar: 0.06, frame: DARK } })), // prettier-ignore
   ],
+  lifts: [{ area: [-11.2, 2.4, -9, 4.6], door: '+x' }], // beside the way from the hall into the wing
   storeys: [
     {
       height: 4.7, // the first floor lies as high as SA's, for the bridge between them
@@ -174,7 +175,7 @@ export default {
               { thing: 'roundTable', wide: 0.8, high: 0.42, places: [[-2.4, -6.9], [-2.4, -3.9]] }, // prettier-ignore
               ...[[-2.4, -6.9], [-2.4, -3.9]].map(middle => seatedRound('tubChair', middle, 4, 1.05, { cloth: LINEN })), // prettier-ignore
               // what the house shows of its science: models behind glass, and pictures over them
-              { thing: 'showcase', wide: 1.1, places: [[-8.72, 4, Math.PI / 2], [-8.72, 5.6, Math.PI / 2]] }, // prettier-ignore
+              { thing: 'showcase', wide: 1.1, places: [[-8.72, 5.6, Math.PI / 2], [-8.72, 7, Math.PI / 2]] }, // prettier-ignore
               picture([-8.97, -1.2, Math.PI / 2], [-8.97, -2.5, Math.PI / 2]),
             ],
           },
