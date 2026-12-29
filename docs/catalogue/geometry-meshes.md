@@ -22,6 +22,31 @@ builder.box(0, 0.5, 0, 1, 1, 1, [0.2, 0.2, 0.22]);
 const stone = geometryOf(flatNormals(builder.parts()));
 ```
 
+## A mesh made smaller by keeping each point that is used twice only once
+
+`indexParts` of `geometry/meshes/index-parts.js` ([Matter and motion](matter.md)). Finds the vertices of a shape that are exactly alike and keeps each once.
+
+```js
+import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { indexParts } from 'roamwright/geometry/meshes/index-parts.js';
+
+const builder = new GeometryBuilder();
+builder.box(0, 0.5, 0, 1, 1, 1, [0.4, 0.4, 0.38]);
+const { position, index } = indexParts({ position: new Float32Array(builder.p), normal: new Float32Array(builder.n) });
+```
+
+**Gives back:** The attributes with each vertex once, and `index`.
+
+## A mesh of something that stands still, with its shadow, in one line
+
+`stillMesh` of `geometry/meshes/still-mesh.js` ([Matter and motion](matter.md)). Helper creating a mesh with shadow defaults, optional static-caster layer marking, and configurable `matrixAutoUpdate` (enabled by default so subsequent `position`/`rotation`/`scale` edits take effect without manual `updateMatrix()` calls).
+
+```js
+import { stillMesh } from 'roamwright/geometry/meshes/still-mesh.js';
+
+scene.add(stillMesh(geometry, material));
+```
+
 ## Glowing lines round a house or a thing
 
 `createOutlineRecorder` of `geometry/meshes/outline-segments.js` ([Matter and motion](matter.md)). Collects the edges of buildings and props that may be drawn as glowing lines round them.
@@ -62,6 +87,18 @@ const post = new BoxGeometry(0.2, 2, 0.2),
 
 **Gives back:** A new geometry sharing no source arrays.
 
+## Shadows that are drawn once for what never moves
+
+`markStill` of `geometry/meshes/still-mark.js` ([Matter and motion](matter.md)). The mark of a thing that stands still: a layer of its mesh, by which the cached shadows take it once and leave it out after.
+
+```js
+import * as THREE from 'three';
+import { markStill } from 'roamwright/geometry/meshes/still-mark.js';
+
+const house = new THREE.Mesh(geometry, material);
+markStill(house); // the shadows keep it until something is built or taken away
+```
+
 ## Whether anything built flickers because two faces lie in one plane
 
 `createPlaneFinder` of `geometry/meshes/one-plane.js` ([Matter and motion](matter.md)). Faces that lie over each other in one plane, or nearer to each other than the card's depth can tell from where they are seen: there each pixel is now of the one and now of the other, and the place flickers as one moves. Bodies go in as triangles, pairs of faces come out with their place and size. Worker-safe.
@@ -82,7 +119,6 @@ for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join('
 - `geometry/meshes/convex-cut.js`: Convex bodies cut by planes: how a stone parts along its joints and loses its corners.
 - `geometry/meshes/cut-mesh.js`: Cuts a mesh's triangles across, slab by slab, for a thing that breaks: each piece keeps every number of its corners (colour, place in a texture), and tells what box it fills and how wide the breaks at its two ends are.
 - `geometry/meshes/cut-shell.js`: A smooth shell that is cut along lines, as sheet metal is: a grid laid on a cube is carried by a function to the form of a thing, made finer where an outline runs and cut along it, so that every pane, lamp and gap has an edge as sharp as its outline while the light still runs over the whole as over one skin.
-- `geometry/meshes/index-parts.js`: Finds the vertices of a shape that are exactly alike and keeps each once.
 - `geometry/meshes/mesh-divide.js`: A net made finer where it is asked to be, and round as it was: some sides of its triangles halved, and the triangles divided to suit.
 - `geometry/meshes/mesh-even.js`: Evens the triangles of a mesh lying on a smooth surface, so that light runs over it without a facet or a streak: the edge two triangles share is turned where the other way across them makes better shaped ones, and each point is drawn along the surface to the middle of those round it.
 - `geometry/meshes/mesh-thin.js`: Thins a mesh to a number of triangles, keeping its shape: the edge whose loss moves the surface least goes first (the sum of squared distances to the planes each point stands for, Garland and Heckbert's measure), in passes under a rising limit rather than one at a time in order, so that a skin of tens of thousands of triangles is thinned in tens of milliseconds.
@@ -92,8 +128,6 @@ for (const { bodies, at, area, gap } of finder.find()) console.log(bodies.join('
 - `geometry/meshes/quad-parts.js`: The triangles of shapes built of four-cornered faces only.
 - `geometry/meshes/shade-index.js`: The mesh a detailed one casts its shade with: a coarser run of corners over the same points.
 - `geometry/meshes/smooth-normals.js`: Smooth vertex normals for a mesh re-laid every frame (a wave's front, a cloth): the same sums as Three.js's `computeVertexNormals` (each triangle's unnormalised face normal added to its three corners, then each normalised), written straight into the geometry's typed arrays, with no vector objects and no per-vertex calls, several times faster.
-- `geometry/meshes/still-mark.js`: The mark of a thing that stands still: a layer of its mesh, by which the cached shadows take it once and leave it out after.
-- `geometry/meshes/still-mesh.js`: Helper creating a mesh with shadow defaults, optional static-caster layer marking, and configurable `matrixAutoUpdate` (enabled by default so subsequent `position`/`rotation`/`scale` edits take effect without manual `updateMatrix()` calls).
 - `geometry/meshes/straight-cuts.js`: Cuts for a coarse shell (`cut-shell.js`): outlines of straight pieces as lines, each cut from corner to corner and no farther.
 - `geometry/meshes/triangle-tiles.js`: Splits a large indexed mesh into tiles of nearby triangles, so that a renderer's frustum test can leave out the tiles a view does not take in.
 - `geometry/meshes/vertex-cluster.js`: Makes a shape coarser for the distance by drawing its points together, no farther than would be seen.

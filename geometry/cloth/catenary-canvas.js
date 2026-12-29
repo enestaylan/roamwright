@@ -2,7 +2,14 @@
  * Procedural catenary-sagged canvas sheets and grounded contact-occlusion helpers for static geometry builders.
  * Pure typed-array math with zero Three.js dependency so Web Workers and Node tests can call it directly.
  *
+ * ```js
+ * const corners = [[-2, 2.6, -1.5], [2, 2.6, -1.5], [2, 2.1, 1.5], [-2, 2.1, 1.5]];
+ * catenaryCanvas(into, corners, { sag: 0.2, color: [0.62, 0.55, 0.42] });
+ * contactShadowPad(into, { width: 4, depth: 3 }); // the ground under it is darker
+ * ```
+ *
  * @level part
+ * @need a canvas roof or an awning that sags between four corners
  * @module
  */
 

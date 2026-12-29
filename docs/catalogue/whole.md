@@ -50,6 +50,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createCastCreatures` of `rendering/animals/cast-creatures.js`: [its smallest example](rendering-animals.md#a-creature-of-my-own-among-the-people-of-a-film).
 
+## A date palm with its fronds and fruit, near and far
+
+`growPalm` of `geometry/plants/plant-palm.js`: [its smallest example](geometry-plants.md#a-date-palm-with-its-fronds-and-fruit-near-and-far).
+
 ## A dragon of my own from a few numbers
 
 `drakeBuild` of `geometry/animals/drake-breeds.js`: [its smallest example](geometry-animals.md#a-dragon-of-my-own-from-a-few-numbers).
@@ -250,6 +254,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildTool` of `geometry/props/build-tool.js`: [its smallest example](geometry-props-a-f.md#a-tool-or-a-weapon-as-it-is-or-with-a-part-changed).
 
+## A town's garden plants gathered in one list and drawn together
+
+`createPlantList` of `geometry/plants/plant-garden.js`: [its smallest example](geometry-plants.md#a-towns-garden-plants-gathered-in-one-list-and-drawn-together).
+
 ## A town's houses built without holding a frame
 
 `cityHouseJobs` of `geometry/towns/city-house-jobs.js`: [its smallest example](geometry-towns-a-f.md#a-towns-houses-built-without-holding-a-frame).
@@ -257,6 +265,14 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A town's vehicles, my own among them, made without holding up the page
 
 `vehicleJobs` of `geometry/vehicles/vehicle-jobs.js`: [its smallest example](geometry-vehicles.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page).
+
+## A tree of a species of my own, grown from its numbers
+
+`growTree` of `geometry/plants/tree-grow.js`: [its smallest example](geometry-plants.md#a-tree-of-a-species-of-my-own-grown-from-its-numbers).
+
+## A tree the storm threw down, with its root plate torn up
+
+`toppledTree` of `geometry/plants/toppled-tree.js`: [its smallest example](geometry-plants.md#a-tree-the-storm-threw-down-with-its-root-plate-torn-up).
 
 ## A watch, scent, a shoe or a burger for an advertisement on a screen
 
@@ -302,6 +318,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createBroadleaf` of `geometry/plants/plant-broadleaf.js`: [its smallest example](geometry-plants.md#an-oak-for-woods-and-meadows-near-and-far).
 
+## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's
+
+`createTrees` of `geometry/plants/plant-trees.js`: [its smallest example](geometry-plants.md#an-oak-a-spruce-an-olive-a-cedar-an-acacia-or-a-burnt-tree-of-the-engines).
+
 ## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
 
 `buildRoundTower` of `geometry/towns/landmark-round-tower.js`: [its smallest example](geometry-towns-g-l.md#an-old-round-tower-among-the-houses-of-a-town-of-today-with-lit-windows-a-gallery-and-a-stair-to-its-door).
@@ -330,6 +350,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createFilmEffects` of `rendering/films/film-effects.js`: [its smallest example](rendering-films.md#dust-sparks-blood-and-smoke-in-a-film-with-nothing-else-set-up).
 
+## Ferns, bracken, moss and fungi under trees, each where it grows
+
+`SHADE_DRIFTS` of `geometry/plants/shade-kinds.js`: [its smallest example](geometry-plants.md#ferns-bracken-moss-and-fungi-under-trees-each-where-it-grows).
+
 ## Figures of my world's people for a cast or a crowd, from my own builder of bodies
 
 `createFigureMaker` of `rendering/people/figure-maker.js`: [its smallest example](rendering-people.md#figures-of-my-worlds-people-for-a-cast-or-a-crowd-from-my-own-builder-of-bodies).
@@ -338,9 +362,17 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createFlowerBeds` of `rendering/plants/flower-beds.js`: [its smallest example](rendering-plants.md#flowers-planted-in-beds-tubs-or-round-trees-drawn-in-one-call).
 
+## Great redwoods and silver birches of a cold mountain valley
+
+`montaneTree` of `geometry/plants/montane-woods.js`: [its smallest example](geometry-plants.md#great-redwoods-and-silver-birches-of-a-cold-mountain-valley).
+
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
 `perchesOnRoofs` of `geometry/towns/roof-perches.js`: [its smallest example](geometry-towns-m-r.md#gulls-pigeons-or-crows-that-stand-on-the-roofs-of-a-town).
+
+## How an oak or a cedar grows, in numbers, to make another tree from
+
+`CEDAR` of `geometry/plants/tree-species.js`: [its smallest example](geometry-plants.md#how-an-oak-or-a-cedar-grows-in-numbers-to-make-another-tree-from).
 
 ## How high a creature of my own stands in a film, how far it is seen and how fast it goes
 
@@ -406,6 +438,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `shopGood` of `geometry/props/shop-goods.js`: [its smallest example](geometry-props-s-z.md#something-for-sale-scent-a-watch-headphones-a-shoe-a-cup-an-ice-cream-glasses-a-handbag-a-ring-a-burger).
 
+## Standing crops on fields: young, ripe, cut or gone over
+
+`DEFAULT_CROP_STANDS` of `geometry/plants/farm-crops.js`: [its smallest example](geometry-plants.md#standing-crops-on-fields-young-ripe-cut-or-gone-over).
+
 ## Straps, blades or a pendant on a person's breast
 
 `chestStrap` of `geometry/people/chest-gear.js`: [its smallest example](geometry-people.md#straps-blades-or-a-pendant-on-a-persons-breast).
@@ -413,6 +449,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The bodies of a city's houses, for a shadow or a small model
 
 `prismsOf` of `geometry/towns/city-prisms.js`: [its smallest example](geometry-towns-a-f.md#the-bodies-of-a-citys-houses-for-a-shadow-or-a-small-model).
+
+## The bodies of one kind of person in a crowd, near and far, made on a worker
+
+`createCrowdLookBuilder` of `geometry/people/crowd-look.js`: [its smallest example](geometry-people.md#the-bodies-of-one-kind-of-person-in-a-crowd-near-and-far-made-on-a-worker).
 
 ## The bodies of who is on a screen are built on a worker
 
@@ -425,6 +465,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The clothes of a world's people hung when it is built, not when they are first seen
 
 `clothesAhead` of `geometry/people/clothes-ahead.js`: [its smallest example](geometry-people.md#the-clothes-of-a-worlds-people-hung-when-it-is-built-not-when-they-are-first-seen).
+
+## The clothes, skins and hair a crowd is made of, to add my own to
+
+`DEFAULT_CROWD_LOOKS` of `geometry/people/crowd-looks.js`: [its smallest example](geometry-people.md#the-clothes-skins-and-hair-a-crowd-is-made-of-to-add-my-own-to).
 
 ## The great buildings of a town from a list, with their guards, lamps, steps and gardens
 
@@ -449,6 +493,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The looks a crowd's people are picked from, by their kind
 
 `createCrowdDresser` of `geometry/people/crowd-dresser.js`: [its smallest example](geometry-people.md#the-looks-a-crowds-people-are-picked-from-by-their-kind).
+
+## The people of a town of today made on a worker, so that the page never stops for them
+
+`todayJobs` of `geometry/people/crowd-today-jobs.js`: [its smallest example](geometry-people.md#the-people-of-a-town-of-today-made-on-a-worker-so-that-the-page-never-stops-for-them).
 
 ## The pitched roofs and chimneys of a town that nobody flies through
 
@@ -477,3 +525,11 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Water that takes the light of the hour, the rain and the wind
 
 `lightInWater` of `rendering/water/water-light.js`: [its smallest example](rendering-water.md#water-that-takes-the-light-of-the-hour-the-rain-and-the-wind).
+
+## What tool or weapon somebody has with them, by their look
+
+`toolCarried` of `geometry/people/figure-gear.js`: [its smallest example](geometry-people.md#what-tool-or-weapon-somebody-has-with-them-by-their-look).
+
+## Wild flowers and weeds in drifts, as they grow in a meadow
+
+`createDrifts` of `geometry/plants/plant-herb.js`: [its smallest example](geometry-plants.md#wild-flowers-and-weeds-in-drifts-as-they-grow-in-a-meadow).

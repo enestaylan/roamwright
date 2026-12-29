@@ -3,7 +3,18 @@
  * ceiling, open wherever another cell touches it, holed by the doors set between cells that stand a partition apart, and with
  * a lintel over every open joint where one cell's ceiling stands higher than its neighbour's.
  *
+ * ```js
+ * const kit = createRoomKit(),
+ *   house = kit.startRoom('house', { x: 0, z: 0 });
+ * const cells = [
+ *   { id: 'hall', x0: -4, x1: 0, z0: -2, z1: 2, y: 0, top: 2.8 },
+ *   { id: 'store', x0: 0.4, x1: 3, z0: -2, z1: 2, y: 0, top: 2.4 },
+ * ];
+ * cellShell(house, kit, cells, [{ x: 0.2, z: 0, w: 1, h: 2 }]);
+ * ```
+ *
  * @level place
+ * @need several rooms in one building, laid out as a plan with doors between them
  * @module
  */
 import { C } from '../builder/primitives.js';

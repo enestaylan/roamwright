@@ -242,6 +242,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createFlameSources` of `rendering/light/flame-sources.js`: [its smallest example](rendering-light.md#a-candle-a-lantern-a-torch-or-a-hearth-that-gives-light).
 
+## A canvas roof or an awning that sags between four corners
+
+`catenaryCanvas` of `geometry/cloth/catenary-canvas.js`: [its smallest example](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js`: [its smallest example](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them).
@@ -337,6 +341,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A cliff with a town or a shore below it, seen from its lip
 
 `raiseLipCliff` of `geometry/land/lip-cliff.js`: [its smallest example](geometry-land.md#a-cliff-with-a-town-or-a-shore-below-it-seen-from-its-lip).
+
+## A clipped hedge along a path, a bush in flower or ivy up a wall
+
+`hedgeAlong` of `geometry/plants/plant-ways.js`: [its smallest example](geometry-plants.md#a-clipped-hedge-along-a-path-a-bush-in-flower-or-ivy-up-a-wall).
 
 ## A cloak to throw on and cast off
 
@@ -578,6 +586,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `litterBones` of `geometry/props/littered-bones.js`: [its smallest example](geometry-props-g-l.md#a-field-littered-with-bones-or-a-mound-of-bones-and-skulls-under-a-throne-or-a-gate).
 
+## A figure of my own packed small enough to stand in a crowd by the hundred, its clothes dyed for each
+
+`crowdArrays` of `geometry/people/crowd-weld.js`: [its smallest example](geometry-people.md#a-figure-of-my-own-packed-small-enough-to-stand-in-a-crowd-by-the-hundred-its-clothes-dyed-for-each).
+
 ## A figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock
 
 `stoneLine` of `geometry/props/laid-stones.js`: [its smallest example](geometry-props-g-l.md#a-figure-or-a-line-of-boulders-laid-out-on-the-ground-a-stone-serpent-an-alignment-the-edge-of-a-plot-a-rough-wall-against-the-wind-a-vein-of-quartz-over-rock).
@@ -693,6 +705,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A gallery with battlements or a railing round the head of a tower
 
 `galleryRing` of `geometry/towns/tower-head-parts.js`: [its smallest example](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower).
+
+## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
+
+`STAFF_LOOKS` of `geometry/people/looks-staff.js`: [its smallest example](geometry-people.md#a-gardener-a-guard-a-cook-a-sweeper-or-a-teacher-dressed-for-their-work).
 
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
@@ -1001,6 +1017,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A lighthouse, a round tower that swells and narrows, or splintered rock about its foot
 
 `turnedMass` of `geometry/towns/turned-parts.js`: [its smallest example](geometry-towns-s-z.md#a-lighthouse-a-round-tower-that-swells-and-narrows-or-splintered-rock-about-its-foot).
+
+## A line of banners over a street, or a banner on a lamp post
+
+`clothBuilder` of `geometry/cloth/hung-cloth.js`: [its smallest example](geometry-cloth.md#a-line-of-banners-over-a-street-or-a-banner-on-a-lamp-post).
 
 ## A loading bar that moves with the time a world really takes
 
@@ -1373,6 +1393,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A ramp of heaped earth down from a height, a landslide one can walk
 
 `slumpedRampRows` of `geometry/land/slumped-ramp.js`: [its smallest example](geometry-land.md#a-ramp-of-heaped-earth-down-from-a-height-a-landslide-one-can-walk).
+
+## A ramp or a gangway that can be walked up
+
+`addRampDeck` of `geometry/ground/ramp-deck.js`: [its smallest example](geometry-ground.md#a-ramp-or-a-gangway-that-can-be-walked-up).
 
 ## A renderer, a scene and a camera to begin a world with
 
@@ -2134,6 +2158,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `bookRow` of `geometry/props/book-parts.js`: [its smallest example](geometry-props-a-f.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers).
 
+## Boulders that lie in the slope they stand on, none tilted off the ground
+
+`settleStonesUnder` of `geometry/stones/stone-rest.js`: [its smallest example](geometry-stones.md#boulders-that-lie-in-the-slope-they-stand-on-none-tilted-off-the-ground).
+
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
 `layGoods` of `geometry/towns/cart-goods.js`: [its smallest example](geometry-towns-a-f.md#bread-fruit-nuts-cans-bottles-or-cut-flowers-set-out-on-a-shelf-in-a-street).
@@ -2185,6 +2213,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Chairs and tables that stand on their floor and do not float over it
 
 `footShades` of `rendering/shadows/foot-shades.js`: [its smallest example](rendering-shadows.md#chairs-and-tables-that-stand-on-their-floor-and-do-not-float-over-it).
+
+## Chips and tufts of grass at the foot of a boulder, so that it has always lain there
+
+`gatherAtStones` of `geometry/stones/stone-feet.js`: [its smallest example](geometry-stones.md#chips-and-tufts-of-grass-at-the-foot-of-a-boulder-so-that-it-has-always-lain-there).
 
 ## Clothes with nobody in them, or on a body of my own
 
@@ -2426,6 +2458,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createHeightProbe` of `rendering/land/height-probe.js`: [its smallest example](rendering-land.md#how-high-whatever-stands-at-a-place-reaches-read-off-the-graphics-card).
 
+## How large a tuft of grass is before it is scaled
+
+`TUFT_SHAPE` of `geometry/plants/plant-tuft.js`: [its smallest example](geometry-plants.md#how-large-a-tuft-of-grass-is-before-it-is-scaled).
+
+## How tall a grown person stands, and at what height the shoulders and hips are
+
+`FIGURE_HEIGHT` of `geometry/bodies/figure-bones.js`: [its smallest example](geometry-bodies.md#how-tall-a-grown-person-stands-and-at-what-height-the-shoulders-and-hips-are).
+
 ## Ivy up a wall, weeds by a path, reeds by the water, plants in tubs or in walled beds beside a house, a clipped hedge, weeds or flowers over a piece of ground
 
 `climber` of `geometry/towns/garden-parts.js`: [its smallest example](geometry-towns-g-l.md#ivy-up-a-wall-weeds-by-a-path-reeds-by-the-water-plants-in-tubs-or-in-walled-beds-beside-a-house-a-clipped-hedge-weeds-or-flowers-over-a-piece-of-ground).
@@ -2602,6 +2642,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `personsOf` of `geometry/people/persons-today.js`: [its smallest example](geometry-people.md#people-in-the-same-clothes-who-are-not-each-others-doubles).
 
+## People of one crowd who differ in hair, hood or pelt without a body for each
+
+`looksOf` of `geometry/people/crowd-either.js`: [its smallest example](geometry-people.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each).
+
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js`: [its smallest example](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film).
@@ -2613,6 +2657,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People who keep hours, and change places at once when the visitor turns the clock
 
 `createDailyClock` of `motion/crowds/daily-clock.js`: [its smallest example](motion-crowds.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock).
+
+## People who keep out of the tables and counters of a room without being told of each
+
+`readTops` of `geometry/rooms/board-tops.js`: [its smallest example](geometry-rooms.md#people-who-keep-out-of-the-tables-and-counters-of-a-room-without-being-told-of-each).
 
 ## People who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
 
@@ -2677,6 +2725,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Rivers in valleys of their own and lakes in basins, cut into a land
 
 `createLandWaters` of `geometry/land/land-waters.js`: [its smallest example](geometry-land.md#rivers-in-valleys-of-their-own-and-lakes-in-basins-cut-into-a-land).
+
+## Roots that run over the ground from the foot of a tree
+
+`growRootBranch` of `geometry/plants/plant-roots.js`: [its smallest example](geometry-plants.md#roots-that-run-over-the-ground-from-the-foot-of-a-tree).
 
 ## Roots, boughs or withies in a shape of my own; threads or webs slung between branches; vines, creepers or lianas hung between two trees
 
@@ -2905,6 +2957,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Strings of lights, lanterns, pennants or wires across a street, from house to house
 
 `buildGarland` of `geometry/towns/street-garlands.js`: [its smallest example](geometry-towns-s-z.md#strings-of-lights-lanterns-pennants-or-wires-across-a-street-from-house-to-house).
+
+## Students and teachers of a university, dressed as they are today
+
+`STUDENT_LOOKS` of `geometry/people/looks-students.js`: [its smallest example](geometry-people.md#students-and-teachers-of-a-university-dressed-as-they-are-today).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
@@ -3226,6 +3282,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drawnLine` of `geometry/shapes/drawn-line.js`: [its smallest example](geometry-shapes.md#the-shape-of-a-line-drawn-by-hand-in-sand-on-a-wall-or-on-a-page-with-what-the-point-pushed-up-beside-it).
 
+## The shape of a man's, a woman's, a child's or a heavy face, to vary for my own people
+
+`HEAD_PRESETS` of `geometry/people/head-presets.js`: [its smallest example](geometry-people.md#the-shape-of-a-mans-a-womans-a-childs-or-a-heavy-face-to-vary-for-my-own-people).
+
 ## The shortest way on foot through the lanes of a map, a line of their own for each who walks
 
 `footNet` of `motion/towns/foot-net.js`: [its smallest example](motion-towns.md#the-shortest-way-on-foot-through-the-lanes-of-a-map-a-line-of-their-own-for-each-who-walks).
@@ -3442,6 +3502,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `pressedFruit` of `geometry/props/pressed-fruit.js`: [its smallest example](geometry-props-m-r.md#what-is-left-beside-a-wine-press-or-thrown-out-of-a-kitchen).
 
+## What people wear in the streets of a city of today, by season and quarter
+
+`wardrobeOf` of `geometry/people/peoples-today.js`: [its smallest example](geometry-people.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter).
+
 ## Where a small boat lies at a pier, and how she leaves it and comes back
 
 `berthAt` of `motion/ships/pier-berths.js`: [its smallest example](motion-ships.md#where-a-small-boat-lies-at-a-pier-and-how-she-leaves-it-and-comes-back).
@@ -3453,6 +3517,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
 `scatteredPlaces` of `geometry/ground/scattered-places.js`: [its smallest example](geometry-ground.md#where-to-stand-many-things-by-chance-or-in-rows-with-the-way-between-them-kept-free).
+
+## Whether a loose stone can lie at a place on a slope, and how deep and how far tilted
+
+`seatStone` of `geometry/stones/stone-seat.js`: [its smallest example](geometry-stones.md#whether-a-loose-stone-can-lie-at-a-place-on-a-slope-and-how-deep-and-how-far-tilted).
 
 ## Which kind of body a creature's name stands for
 
