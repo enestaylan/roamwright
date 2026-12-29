@@ -899,7 +899,7 @@ buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' }
 const table = into.build();
 ```
 
-**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+**Gives back:** The joints of its parts, by which more can be set on it. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [camps-shelters.js](../../examples/camps-shelters.js).
 
 ## A tall lit sign with a name from top to foot that stands out from a house, as a theatre's, a diner's or a hotel's
 

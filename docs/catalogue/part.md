@@ -686,15 +686,16 @@ building.doors[0].b; // null: it leads out of doors
 
 ## A bust or a cast hand as true as a living one
 
-`lifeCast` of `geometry/people/life-casts.js`. Casts in plaster taken from life, for a school of art, a museum or a sculptor's yard: a head on its neck and block, with the face the people of the world have, and a hand that stands up from its wrist. `LIFE_CASTS` are the engine's plaster kinds made so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
+`lifeCast` of `geometry/people/life-casts.js`. Casts in plaster taken from life, for a school of art, a museum or a sculptor's yard: a head on its neck and block, with the face the people of the world have, and a hand that stands up from its wrist. `castsFromLife` makes the engine's plaster kinds so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
 
 ```js
-import { LIFE_CASTS, lifeCast } from 'roamwright/geometry/people/life-casts.js';
+import { castsFromLife, lifeCast } from 'roamwright/geometry/people/life-casts.js';
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 
 lifeCast(new GeometryBuilder(), { shows: 'head', of: 'woman' });
-for (const [name, row] of Object.entries(LIFE_CASTS)) defineKind('thing', name, row, { replace: true });
+for (const [name, row] of Object.entries(castsFromLife(THINGS))) defineKind('thing', name, row, { replace: true });
 ```
 
 **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).

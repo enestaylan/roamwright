@@ -31,7 +31,13 @@ const shapes = plainUnitShapes(),
   FINE = [13, 7, 3], // how finely a head is cut, near, across a room and far
   bell = value => Math.exp(-value * value);
 
-/** Plaster as dark as the dust on it makes it. */
+/**
+ * Plaster as dark as the dust on it makes it.
+ *
+ * @param {number[]} color Linear, as `C` gives it.
+ * @param {number} share How much of its light is left, 0 to 1.
+ * @returns {number[]}
+ */
 export const dusty = (color, share) => color.map(value => value * share);
 
 /**

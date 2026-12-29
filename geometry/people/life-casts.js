@@ -1,14 +1,15 @@
 /**
  * Casts in plaster taken from life, for a school of art, a museum or a sculptor's yard: a head on its neck and block, with the face the people of the world have, and a hand that stands up
- * from its wrist. `LIFE_CASTS` are the engine's plaster kinds made so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
+ * from its wrist. `castsFromLife` makes the engine's plaster kinds so: a world with people hands them to `defineKind`, and every room that has a cast has one from life.
  *
  * ```js
- * import { LIFE_CASTS, lifeCast } from 'roamwright/geometry/people/life-casts.js';
+ * import { castsFromLife, lifeCast } from 'roamwright/geometry/people/life-casts.js';
  * import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
+ * import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
  * import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
  *
  * lifeCast(new GeometryBuilder(), { shows: 'head', of: 'woman' });
- * for (const [name, row] of Object.entries(LIFE_CASTS)) defineKind('thing', name, row, { replace: true });
+ * for (const [name, row] of Object.entries(castsFromLife(THINGS))) defineKind('thing', name, row, { replace: true });
  * ```
  *
  * @level part
@@ -18,7 +19,6 @@
 import { Matrix4, Vector3 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C, TRS, plainUnitShapes } from '../builder/primitives.js';
-import { ATELIER } from '../props/atelier-kinds.js';
 import { standAt, within } from '../props/craft.js';
 import { castBlock, dusty } from '../props/plaster-parts.js';
 import { sidesFor, turned } from '../props/turned.js';
@@ -92,12 +92,16 @@ export const lifeCast = definePart(
   },
 );
 
-const { plasterHead, plasterHand, castOnPlinth } = ATELIER,
-  fromLife = row => ({ ...row, recipe: { ...row.recipe, cast: { ...row.recipe.cast, part: lifeCast } } });
-
-/** The engine's kinds of casts, taken from life. */
-export const LIFE_CASTS = Object.freeze({
-  plasterHead: fromLife(plasterHead),
-  plasterHand: fromLife(plasterHand),
-  castOnPlinth: fromLife(castOnPlinth),
-});
+/**
+ * The engine's kinds of casts, taken from life.
+ *
+ * @param {Record<string, { recipe: object }>} kinds The rows they are made of, as `THINGS` holds them.
+ * @returns {Record<string, object>} `plasterHead`, `plasterHand` and `castOnPlinth`, for `defineKind`.
+ */
+export const castsFromLife = kinds =>
+  Object.fromEntries(
+    ['plasterHead', 'plasterHand', 'castOnPlinth'].map(name => {
+      const { recipe, ...row } = kinds[name];
+      return [name, { ...row, recipe: { ...recipe, cast: { ...recipe.cast, part: lifeCast } } }];
+    }),
+  );

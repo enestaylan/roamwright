@@ -4,14 +4,15 @@
  *
  * @module
  */
-import { LIFE_CASTS } from 'roamwright/geometry/people/life-casts.js';
+import { castsFromLife } from 'roamwright/geometry/people/life-casts.js';
 import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
 import { DRESSINGS } from 'roamwright/geometry/premises/room-dressing.js';
+import { THINGS } from 'roamwright/geometry/props/thing-kinds.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { COMMON } from './notices.js';
 
 // what the studios draw after is cast from life
-for (const [name, row] of Object.entries(LIFE_CASTS)) defineKind('thing', name, row, { replace: true });
+for (const [name, row] of Object.entries(castsFromLife(THINGS))) defineKind('thing', name, row, { replace: true });
 
 const TODAY = DRESSINGS.today,
   ALONG = TODAY.findIndex(({ at }) => at === 'wall');
