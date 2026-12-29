@@ -83,6 +83,7 @@ export function classOf({ name = '', width, line, isLane }) {
 }
 
 const streets = ROUND_ROADS.filter(road => classOf(road)),
+  approaches = ROUND_ROADS.filter(road => road.hasCrossing || classOf(road)),
   gritty = Object.fromEntries(
     Object.entries(LOOKS).map(([name, { right, left }]) => [
       name,
@@ -123,7 +124,7 @@ export const kerbSides = heightAt =>
  * @param {number} x @param {number} z Metres. @param {number} [reach=6] Metres it may be away.
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
-export const roadAt = (x, z, reach = 6) => nearestOnWays(streets, [x, z], reach);
+export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = { dashes: '61,-385 -7,-300 -18,-300 118,250 107,250', stripes: '113,-292 111,-560 150,-458 -140,20 -128,20' };

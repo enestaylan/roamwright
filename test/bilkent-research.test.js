@@ -5,6 +5,12 @@ import * as THREE from 'three';
 import { BUILDINGS } from '../examples/bilkent/buildings.js';
 import science, { around as scienceCourt } from '../examples/bilkent/buildings/sa.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
+import { RESEARCH_PARKING } from '../examples/bilkent/data/map.js';
+import { crossings } from '../examples/bilkent/ground.js';
+import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { BAYS, BOOMS, takenAt } from '../examples/bilkent/roads.js';
+import { lineDistance } from '../geometry/ground/path-field.js';
+import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { RESEARCH } from '../examples/bilkent/data/research.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -138,5 +144,45 @@ test('the two roof levels support eight vents and the north walk is paved beneat
     const [[x, z]] = rib.piers.places;
     if (rib.y > 0) assert.ok(onDeck(x, z, rib.y));
     assert.ok(onDeck(x, z, rib.y + rib.under + rib.thick));
+  }
+});
+
+test('the west aisle and the drive around the garden connect to roads at both ends without crossing the entrance paving', () => {
+  const drives = ROUND_ROADS.filter(road => road.hasCrossing),
+    marked = crossings().filter(({ road }) => drives.includes(road)),
+    { isOnRoad } = roadSheet();
+  assert.equal(drives.length, 2);
+  assert.equal(marked.length, 3);
+  for (const drive of drives) {
+    for (const end of [drive.line[0], drive.line.at(-1)])
+      assert.ok(
+        ROUND_ROADS.some(other => other !== drive && lineDistance(other.line, ...end) < 0.1),
+        String(end),
+      );
+    assert.ok(marked.some(({ road }) => road === drive));
+    for (const plan of Object.values(RESEARCH)) {
+      for (const { points } of groundAround(plan, plan.around).grades)
+        for (const [x, z] of points)
+          assert.ok(lineDistance(drive.line, x, z) > drive.width / 2, `${plan.name} pavement on a lane at ${x},${z}`);
+    }
+  }
+  const boom = BOOMS.find(({ x, z }) => x < -185 && z > 170 && z < 180);
+  assert.ok(boom && !isOnRoad(boom.x, boom.z));
+  assert.ok(isOnRoad(boom.x + boom.ax * 2.5, boom.z + boom.az * 2.5));
+});
+
+test('each research car park is a quarter to half full, with cars aligned to the angled and parallel rows', () => {
+  const { isOnRoad } = roadSheet(),
+    cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: takenAt });
+  for (const parking of new Set(RESEARCH_PARKING.values())) {
+    const bays = BAYS.filter(bay => bay.parking === parking),
+      parked = cars.filter(car => bays.some(({ x, z }) => Math.hypot(x - car.x, z - car.z) < 0.5)),
+      ratio = parked.length / bays.length;
+    assert.ok(ratio >= 0.25 && ratio <= 0.5, `row ${parking.seed}: ${parked.length} of ${bays.length}`);
+    if (!parking.strip) continue;
+    if (parking.slant) assert.ok(bays.length >= 9 && bays.every(bay => bay.way[0] > 0.8 && bay.way[1] < -0.06));
+    else assert.ok(bays.every(({ yaw, way: [x, z] }) => Math.abs(Math.sin(yaw) * x + Math.cos(yaw) * z) < 0.001));
+    for (const { points } of solidsOfCars(parked))
+      for (const [x, z] of points) assert.ok(isOnRoad(x, z), `row ${parking.seed}: car off asphalt at ${x},${z}`);
   }
 });

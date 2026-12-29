@@ -3,7 +3,7 @@
  * @module
  */
 import { wholeBeside } from 'roamwright/geometry/ground/beside-roads.js';
-import { carPark } from 'roamwright/geometry/ground/car-park.js';
+import { carPark, occupiedBays } from 'roamwright/geometry/ground/car-park.js';
 import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
@@ -11,7 +11,7 @@ import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, PARKING, ROADS } from './data/map.js';
+import { BEDS, PARKING, RESEARCH_PARKING, ROADS } from './data/map.js';
 import { BAYS_FIT } from './data/worked.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { KERB, PAINT, kerbSides, paintedOnRoads } from './road-looks.js';
@@ -46,15 +46,26 @@ const KEPT = readMapLine(
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
 const layLots = isAnew =>
-  PARKING.map(readMapLine)
-    .filter(points => points.some(point => isNear(point)))
-    .map((points, i) => {
+  PARKING.map(line => ({ points: readMapLine(line), parking: RESEARCH_PARKING.get(line) }))
+    .filter(({ points }) => points.some(point => isNear(point)))
+    .map(({ points, parking }, i) => {
       const aisles = roads.filter(({ isLane, line }) => isLane && legsIn(line, points)),
         others = roads.filter(road => !aisles.includes(road) && isBy(points, road)),
         near = blocksBy(points),
         isFree = (x, z) =>
           !near.some(block => insidePolygon(block, x, z)) && !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2);
-      return carPark({ points, aisles, isFree, rise: -KERB, under: PAINT.under, arrows: 23, isKept, fits: isAnew ? null : fitting[i] });
+      const lot = carPark({
+        points,
+        aisles,
+        isFree,
+        rise: -KERB,
+        under: PAINT.under,
+        arrows: 23,
+        isKept,
+        fits: isAnew ? null : fitting[i],
+        slant: parking?.slant ?? 0,
+      });
+      return { ...lot, parking };
     });
 const lots = layLots(false);
 /** @returns {string} Which bays of each car park have room, worked out anew: for `worked.js`. */
@@ -66,11 +77,21 @@ export const workBays = () =>
 const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
   CAR = [2.2, 0.9]; // half as long and as wide as one, metres
 /** Where a car may stand: the bays of all car parks, but for those the round corner of one cuts off. */
-export const BAYS = lots
-  .flatMap(({ bays }) => bays)
-  .filter(({ x, z, way: [wx, wz] }) =>
-    [-CAR[0], CAR[0]].every(u => [-CAR[1], CAR[1]].every(v => isAsphalt(x + wx * u - wz * v, z + wz * u + wx * v))),
-  );
+export const BAYS = lots.flatMap(({ bays, parking }) =>
+  bays.filter(bay => {
+    // At the kerb the car can stand parallel to the aisle, across the painted dividers.
+    const { x, z, yaw } = bay,
+      wx = Math.sin(yaw),
+      wz = Math.cos(yaw);
+    if (parking) bay.parking = parking;
+    return [-CAR[0], CAR[0]].every(u => [-CAR[1], CAR[1]].every(v => isAsphalt(x + wx * u - wz * v, z + wz * u + wx * v)));
+  }),
+);
+for (const parking of new Set(RESEARCH_PARKING.values())) {
+  const rows = BAYS.filter(bay => bay.parking === parking),
+    occupied = occupiedBays(rows, parking);
+  for (const bay of rows) bay.taken = Number(occupied.has(bay));
+}
 
 // Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
 const NOSE = 2.62, // metres from the middle of a bay to where its line ends
@@ -78,8 +99,8 @@ const NOSE = 2.62, // metres from the middle of a bay to where its line ends
 // A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
 const BED = 0.6; // metres from its middle to its side
 const between = [];
-for (const { x, z, way } of BAYS) {
-  if (!isNear([x, z], 420)) continue;
+for (const { x, z, way, parking } of BAYS) {
+  if (parking?.strip || !isNear([x, z], 420)) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
@@ -118,7 +139,8 @@ export const BOOMS = PARKING.map(readMapLine)
   .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
   .map(gateOf)
   .filter(Boolean)
-  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
+  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }))
+  .concat({ x: -188.45, z: 175.9, ax: 0.999, az: -0.045, long: 4.8, open: 0, box: 0xd96035 });
 
 /**
  * The avenue's two carriageways, each driven one way from end to end: a car every so often, a bus among them.
@@ -157,12 +179,12 @@ export function avenue() {
 }
 
 /**
- * How likely a bay is taken: nearly all by the faculties, few at the campus's edge.
- * @param {{ x: number, z: number }} bay Metres. @param {number} bay.x East. @param {number} bay.z South. @param {boolean} [bay.isKept] Whether it is kept for the disabled: such a one stands empty more often.
+ * Fixed in the research car parks, otherwise more likely near the faculties.
+ * @param {{ x: number, z: number, taken?: number }} bay Metres. @param {number} [bay.taken] One for a car, zero for an empty bay in a row with a fixed count. @param {number} bay.x East. @param {number} bay.z South. @param {boolean} [bay.isKept] Whether it is kept for the disabled: such a one stands empty more often.
  * @returns {number} 0 to 1.
  */
-export const takenAt = ({ x, z, isKept: isHeld }) =>
-  isHeld ? 0.3 : 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH);
+export const takenAt = ({ x, z, taken, isKept: isHeld }) =>
+  taken ?? (isHeld ? 0.3 : 0.86 - 0.5 * Math.min(1, Math.hypot(x - HEART[0], z - HEART[1]) / REACH));
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.
