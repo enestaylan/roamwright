@@ -571,6 +571,19 @@ console.log(formatLongFrameMessage(2, 340, 'paintMap 280 ms'));
 watch.stop?.();
 ```
 
+## A page for each place of a world, for readers and for search engines
+
+`placePageHtml` of `runtime/pages/place-page.js`. The pages that tell of a world's places, one for each and one for all of them: plain pages that are there at once, with a picture taken from the world, a few true words, a small map, and a way into the world at that very spot. They are what a search engine finds of a world that is otherwise one drawn page.
+
+```js
+import { placePageHtml } from 'roamwright/runtime/pages/place-page.js';
+
+const mill = { slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill', title: 'The mill of Millbrook in 3D', description: 'A mill.', text: ['It grinds.'] };
+placePageHtml({ name: 'Millbrook in 3D', places: [mill], index: { name: 'Places' } }, mill, { address: 'https://example.com/town/', box: [0, -50, 90, 40] });
+```
+
+**Gives back:** The page.
+
 ## A page of its own for every place, scene and person of a world
 
 `createSitePages` of `runtime/wiki/site-pages.js`. Site page catalog, slugification, inter-page link graph, fast tab-title lookup, and path-to-land resolution for explorable worlds and their static-site generator.

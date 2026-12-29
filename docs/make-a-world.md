@@ -83,7 +83,7 @@ const world = await createWorld({ ...place, sky: { hour: 9.5, dayMinutes: 33 } }
 window.world = world; // to try things from the browser's console: world.sky.setHour(21)
 ```
 
-`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/title-pictures.mjs`.
+`title.js` is what stands on the page while the rest is made: its words, and a picture behind them, drawn from this list. Once the world stands, a picture of itself is better: `picture: { src: './title.webp', from: { eye, look, hour } }` in the list's place, taken by the engine's `scripts/world-pictures.mjs`.
 
 ```js
 /** Its title, which stands on the page before the rest is there. @module */
@@ -740,6 +740,26 @@ It makes `site/`: every page with all it loads, minified, the shaders too, and e
 - **Looking and measuring without your own hands:** with the world served, `npx roamwright tool` lists about eighty ready tools: stills, two builds compared, what a frame costs, films, how a page loads. `npx roamwright tool shot --help` tells the words of one, and `npx roamwright tool shot valley` runs it and saves `out/valley.jpg`. A world of `createWorld` answers those that look from where the visitor begins, hold the hour, keep the quality or time frames of the picture there; the others travel to an address or play films, and ask more of the page (`window.ROAMWRIGHT`, `roamwright/runtime/pages/page-contract.js`). They open the page in a headless Chrome, so `npm install --save-dev playwright` and `npx playwright install chromium-headless-shell` once. A world that wants other values, or serves elsewhere, says so in one file that `roamwright.yaml` names (`tools:`, `roamwright/tools/run-tool.cjs`). `roamwright/tools/README.md` lists the functions below them, and the tools that read your code (`code-audit.mjs`: what nobody uses, what grew long, what no test names): `node node_modules/roamwright/tools/code-audit.mjs long src` runs as it is.
 - **A real place:** [From map data to a world](map-data.md).
 - **A town of today,** with cars, trams and a river: `examples/modern-town/world.js`. **A harbour with herds and ships:** `examples/small-world.js`.
+
+## Let its places be found
+
+A world is one drawn page, and a search engine sees little in it. So let each place that people look for have a page of its own, there at once, with a picture, a few true words, a map and a way in at that very spot. Tell them in a `pages.js` beside the page, as `PAGES`:
+
+```js
+/** What the pages of the valley tell. @module */
+export const PAGES = {
+  name: 'The valley in 3D',
+  index: { name: 'Places', title: 'The places of the valley', description: 'All of them.', heading: 'The valley', text: ['A street.'], picture: 'aerial' },
+  places: [
+    {
+      ...{ slug: 'mill', view: 'mill', at: [40, -12], name: 'The Mill' }, // `view` is a named view of the world
+      ...{ title: 'The mill of the valley in 3D', description: 'A water mill at the bend of the stream.', text: ['It still grinds.'] },
+    },
+  ],
+};
+```
+
+`node scripts/world-pictures.mjs <world>` takes the pictures from the named views, and `writePlacePages` (`scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap.
 
 ## How much you write
 
