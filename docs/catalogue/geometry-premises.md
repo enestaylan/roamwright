@@ -337,13 +337,14 @@ const { edge, tip } = readLantern(roof.lantern, 'The hall');
 
 ## A storey parted into rooms by a few lines
 
-`cutRooms` of `geometry/premises/plan-rooms.js` ([Parts](part.md)). The rooms of a storey out of the cuts a plan tells: an outline cut by lines into parts, and those again. Worker-safe.
+`cutRooms` of `geometry/premises/plan-rooms.js` ([Parts](part.md)). The rooms of a storey out of the cuts a plan tells: an outline cut by lines or smaller outlines into parts, and those again. Worker-safe.
 
 ```js
 import { cutRooms } from 'roamwright/geometry/premises/plan-rooms.js';
 
 const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x', into: 3, part: { name: 'class' } }] }, [[0, 0], [0, 12], [18, 12], [18, 0]]);
 // hall, class1, class2, class3, each with the convex `parts` of its floor and the lines `round` it
+const landing = cutRooms({ inset: [[2, 0], [2, 4], [5, 4], [6, 3], [6, 0]], parts: [{ name: 'well', over: 'hall' }, { name: 'gallery', sides: { well: 'open' } }] }, [[0, 0], [0, 7], [9, 7], [9, 0]]);
 ```
 
 **Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms. **Shown by:** [bilkent/data/sports-rooms.js](../../examples/bilkent/data/sports-rooms.js).

@@ -267,6 +267,7 @@ const rooms = { cut: 'z', at: [6, 8.4], parts: [ // cut by lines z = 6 and z = 8
 ```
 
 - `cut: 'x'` cuts by lines of equal x, `cut: 'z'` of equal z. `at` holds the lines in the plan's own metres, so one line may be checked against the map. A slanting one: `{ line: [[x, z], [x, z]], parts: [left, right] }`, as one looks from the first point to the second.
+- For a bent partition, use `{ inset: [[2, 0], [2, 4], [5, 4], [6, 3], [6, 0]], parts: [inside, outside] }`. The first part takes the floor inside that outline, clipped to the current partition. The second takes what remains. Each must have some floor and can be cut again. For an upper gallery use `{ name: 'well', over: 'hall' }` inside and `{ name: 'gallery', sides: { well: 'open' } }` outside. A corner shop and a winding passage can share a floor this way too.
 - Cuts run to the outline, whatever its shape, and lie in the **middle** of the inner walls. An outer wall lies wholly within the outline.
   So what hangs on a wall stands that far from its line: half of 0.15 m on an inner wall, the **whole** of `front.thick` (0.35 m) on an outer one. What is told nearer, with its back inside the wall and `y` over 0.3, is set on the wall's face.
 - Rooms that no cut gives: `rooms: [{ name, outline: [[x, z], ...] }, ...]`, which together fill the storey.
