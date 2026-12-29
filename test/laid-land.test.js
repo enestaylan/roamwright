@@ -152,6 +152,19 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
 });
 
+test('a worker lets go of a land that no more tiles are asked of, and lays it again for the next', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let laid = 0;
+  const jobs = landJobs(() => (laid++, { size: 64 })),
+    { 'land tiles': build } = jobs,
+    first = build({ share: 0, of: 4 });
+  build({ share: 1, of: 4 });
+  assert.equal(laid, 1, 'one land for all shares asked one after another');
+  t.mock.timers.tick(5000);
+  assert.deepEqual(build({ share: 0, of: 4 }), first);
+  assert.equal(laid, 2);
+});
+
 test('grass is worn where feet have trodden it, and blades grow on grass alone', async () => {
   const lawn = [[-20, -20], [-20, 20], [20, 20], [20, -20]], // prettier-ignore
     cover = createNaturalCover({ country: 'lawn', ways: [{ line: [[-20, 0], [20, 0]], width: 2 }] }), // prettier-ignore

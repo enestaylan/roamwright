@@ -100,7 +100,7 @@ function build(world) {
     { lamps, solids } = buildThings(faces, land.groundAt),
     outskirts = new CityFaces(),
     { furnished } = standing,
-    trees = plantCampus(world, standing, orderTrees(world.workers));
+    trees = plantCampus(world, standing, () => orderTrees(world.workers));
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
@@ -167,20 +167,27 @@ function build(world) {
     ball = createGameBall(group, kit.inside.cloth);
   let stands = false,
     drawn = 0;
-  Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready, estates.ready]).then(() => (stands = true));
+  Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    // the estates lie a kilometre off: they come when all else stands, or first for whoever arrives there
+    const isByEstates = estates.isBy();
+    if (stands || isByEstates) estates.begin();
     estates.update();
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
     drawn++;
     life.update(world.camera, seconds, kit.glass.uDaylight.value[0] < DUSK);
     cars.update(seconds, clock, kit.uniforms.uNight.value > 0.5);
-    world.tellRaised({ 'Planting the trees': stands ? 1 : 0 });
+    const raised = estates.raised();
+    world.tellRaised({
+      'Planting the trees': stands ? 1 : 0,
+      'Raising the estates': { all: raised, inSight: isByEstates ? raised : 1 },
+    });
   };
 }
 

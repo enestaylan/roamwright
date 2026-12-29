@@ -1115,7 +1115,7 @@ await overFrames(paintHouses(houses));
 atOnce(paintHouses(houses)); // the same work, for a test or a build
 ```
 
-**Gives back:** What it returns. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** What it returns. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## One skinned body from two, or what of it goes with a bone
 
@@ -1837,6 +1837,22 @@ import { readDevice } from 'roamwright/runtime/device/device.js';
 
 const { handheld } = readDevice();
 ```
+
+## Which of thousands of convex parts, small and wide, lies uppermost at a place
+
+`createFiledParts` of `geometry/ground/filed-parts.js`. Convex parts laid one over another, found by place: which lies on top here, and which reach into a square. A small part is filed in small squares and a wide one in wide ones: a wood of a square kilometre, filed as finely as a bed of roses, would lie in sixteen thousand lists of its own, in every worker that lays the ground.
+
+```js
+import { createFiledParts } from 'roamwright/geometry/ground/filed-parts.js';
+
+const laid = createFiledParts();
+laid.file([[0, 0], [0, 90], [90, 90], [90, 0]], { name: 'lawn' });
+laid.file([[4, 4], [4, 8], [8, 8], [8, 4]], { name: 'bed' });
+laid.at(6, 6).name; // 'bed': the last one filed lies on top
+laid.over(0, 0, 16).length; // 2
+```
+
+**Gives back:** `file` takes a convex part, `[x, z]` corners in the turn in which `convexParts` gives them (x, then z), and what is to be known of it; `at` gives the uppermost at a place, of those that are meant; `over` all whose boxes reach into the square that begins there, in their order.
 
 ## White water on a reef or a bar seen from the shore
 

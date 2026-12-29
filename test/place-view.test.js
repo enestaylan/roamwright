@@ -175,6 +175,21 @@ test('a tree is whole near by, light farther out and a picture beyond, and is dr
   assert.ok(corners() > usual, `${corners()} corners, ${usual} as usual`);
 });
 
+test('trees for which nobody waits are asked for when the others stand, and drawn with them', async () => {
+  const parent = new THREE.Group(),
+    cone = new THREE.ConeGeometry(2, 8, 5).toNonIndexed();
+  cone.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cone.attributes.position.count * 3).fill(0.4), 3));
+  let stood = 0;
+  const later = async () => (assert.equal(stood, 1, 'asked too early'), [Float32Array.of(30, 0, 40, 1, 0, 60, 0, 40, 1, 0)]),
+    here = { heightAt: () => 0, trees: [{ x: 5, z: 5 }], tiles: [], later },
+    trees = standPlaceTrees(here, { parent, camera, kinds: [{ near: cone, far: cone }], material: new THREE.MeshBasicMaterial() });
+  stood = await trees.ready;
+  const before = parent.children.length;
+  assert.equal(await trees.farther, 2);
+  assert.ok(parent.children.length > before);
+  trees.update();
+});
+
 test('the ground, the country, the sea and the streets are drawn, the streets over the frames', async () => {
   look(-600, 40, 200, -600);
   const parent = new THREE.Group(),

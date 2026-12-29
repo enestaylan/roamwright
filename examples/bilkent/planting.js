@@ -177,7 +177,7 @@ export function treePlaces(isOpen, seed, clear = []) {
 }
 
 // Trees set elsewhere, `{ kind, x, z, size }`, in the five numbers of `treePlaces`.
-function rowsOf(trees = [], seed) {
+function rowsOf(trees, seed) {
   const random = mulberry32(seed * 13 + 3);
   return trees.flatMap(({ kind, x, z, size }) => [x, 0, z, size, formOf(kind, random())]);
 }
@@ -231,7 +231,7 @@ function plantLow({ worldGroup: group, land, seed, sky }, places) {
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {object} places What grows where (`standing.js`).
  * @param {Float32Array} places.trees @param {object[]} places.low As {@link treePlaces} and {@link lowPlaces} tell them.
- * @param {Promise<object[]>} [more] Trees that are set elsewhere, `{ kind, x, z, size }`.
+ * @param {() => Promise<object[]>} more Orders the trees that are set elsewhere, `{ kind, x, z, size }`, when the campus's own stand.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
 export function plantCampus(world, { trees: places, low }, more) {
@@ -251,7 +251,8 @@ export function plantCampus(world, { trees: places, low }, more) {
     trees = standPlaceTrees(
       {
         ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
-        treesOf: async () => (await leaves, Float32Array.from([...places, ...rowsOf(await more, seed)])),
+        treesOf: async () => (await leaves, places),
+        later: async () => [Float32Array.from(rowsOf(await more(), seed))],
       },
       {
         ...{ parent, camera, seed, workers },

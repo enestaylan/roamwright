@@ -196,6 +196,7 @@ export function layCountry({
 }
 
 const TILES = 'land tiles',
+  KEPT_MS = 1500, // that a worker keeps the land when no tiles are asked of it: a land of some kilometres weighs a hundred megabytes, in each of fourteen
   SHARES = 4; // jobs to a worker, so that one with easy tiles gets more of them
 
 // The tiles of one share, of those that are waited for or of those that come later.
@@ -206,19 +207,24 @@ function* indicesOf({ tiles, first }, { share, of, isLater }) {
 /**
  * The tiles of a land as work for a page's workers.
  *
- * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
+ * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked when the first tiles are wanted, and the land
+ *   let go of when no more are.
  * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
  */
 export function landJobs(options) {
-  let country = null;
+  let country = null,
+    leaving = 0;
   return {
     [TILES]({ share, of, isLater = false }) {
+      clearTimeout(leaving);
       country ??= layCountry(options());
       const built = [];
       for (const i of indicesOf(country, { share, of, isLater })) {
         const faces = country.buildTile(i);
         if (faces.faces) built.push(faces.parts());
       }
+      leaving = setTimeout(() => (country = null), KEPT_MS);
+      leaving.unref?.(); // no Node process waits for it
       return built;
     },
   };

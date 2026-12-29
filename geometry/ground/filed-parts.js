@@ -1,0 +1,102 @@
+/**
+ * Convex parts laid one over another, found by place: which lies on top here, and which reach into a square. A small part is filed in small squares and a wide one in wide ones: a wood of a
+ * square kilometre, filed as finely as a bed of roses, would lie in sixteen thousand lists of its own, in every worker that lays the ground.
+ *
+ * ```js
+ * const laid = createFiledParts();
+ * laid.file([[0, 0], [0, 90], [90, 90], [90, 0]], { name: 'lawn' });
+ * laid.file([[4, 4], [4, 8], [8, 8], [8, 4]], { name: 'bed' });
+ * laid.at(6, 6).name; // 'bed': the last one filed lies on top
+ * laid.over(0, 0, 16).length; // 2
+ * ```
+ *
+ * @level matter
+ * @need which of thousands of convex parts, small and wide, lies uppermost at a place
+ * @module
+ */
+const SIDES = [8, 64, 512], // metres a side of the squares, the finest first
+  SPAN = 4; // squares that a part goes over at most, each way, before wider ones take it
+
+const boxOf = points => {
+  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, z] of points) {
+    x0 = Math.min(x0, x);
+    z0 = Math.min(z0, z);
+    x1 = Math.max(x1, x);
+    z1 = Math.max(z1, z);
+  }
+  return { x0, z0, x1, z1 };
+};
+
+const inConvex = (part, x, z) => {
+  for (let i = 0, j = part.length - 1; i < part.length; j = i++)
+    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < 0) return false;
+  return true;
+};
+
+const keyOf = (i, j) => i * 8192 + j;
+
+/**
+ * @typedef {object} FiledPart Whatever was told of it, and these.
+ * @property {number[][]} part Its corners.
+ * @property {{ x0: number, z0: number, x1: number, z1: number }} box
+ * @property {number} order A later one lies over an earlier.
+ */
+
+/**
+ * @param {() => number} [nextOrder] The number of the next part filed; several files that share one are ordered together. Counts from 0 unless given.
+ * @returns {{ file: (part: number[][], row?: object) => void, at: (x: number, z: number, isMeant?: ((one: FiledPart) => boolean) | null) => FiledPart | null, over: (x: number, z: number, side: number) => FiledPart[] }}
+ *   `file` takes a convex part, `[x, z]` corners in the turn in which `convexParts` gives them (x, then z), and what is to be known of it; `at` gives the uppermost at a place, of those that are meant; `over` all whose boxes reach into the
+ *   square that begins there, in their order.
+ */
+export function createFiledParts(nextOrder) {
+  const levels = SIDES.map(side => ({ side, squares: new Map() })),
+    used = []; // the levels anything is filed in, for a place is asked of each
+  let count = 0;
+  const next = nextOrder ?? (() => count++);
+  return {
+    file(part, row) {
+      const box = boxOf(part),
+        piece = { ...row, part, box, order: next() },
+        wide = Math.max(box.x1 - box.x0, box.z1 - box.z0),
+        level = levels.find(({ side }) => wide <= side * SPAN) ?? levels.at(-1),
+        { side, squares } = level;
+      if (!used.includes(level)) used.push(level);
+      for (let i = Math.floor(box.x0 / side); i <= Math.floor(box.x1 / side); i++)
+        for (let j = Math.floor(box.z0 / side); j <= Math.floor(box.z1 / side); j++) {
+          const key = keyOf(i, j),
+            list = squares.get(key);
+          if (list) list.push(piece);
+          else squares.set(key, [piece]);
+        }
+    },
+    at(x, z, isMeant = null) {
+      let top = null;
+      for (let l = 0; l < used.length; l++) {
+        const { side, squares } = used[l],
+          list = squares.get(keyOf(Math.floor(x / side), Math.floor(z / side)));
+        if (!list) continue;
+        for (let i = list.length - 1; i >= 0; i--) {
+          const one = list[i],
+            { box, part } = one;
+          if (top && one.order < top.order) break;
+          if (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1) continue;
+          if ((!isMeant || isMeant(one)) && inConvex(part, x, z)) {
+            top = one;
+            break;
+          }
+        }
+      }
+      return top;
+    },
+    over(x, z, size) {
+      const found = new Set();
+      for (const { side, squares } of used)
+        for (let i = Math.floor(x / side); i <= Math.floor((x + size - 1e-6) / side); i++)
+          for (let j = Math.floor(z / side); j <= Math.floor((z + size - 1e-6) / side); j++)
+            for (const one of squares.get(keyOf(i, j)) ?? [])
+              if (one.box.x1 > x && one.box.x0 < x + size && one.box.z1 > z && one.box.z0 < z + size) found.add(one);
+      return [...found].sort((a, b) => a.order - b.order);
+    },
+  };
+}

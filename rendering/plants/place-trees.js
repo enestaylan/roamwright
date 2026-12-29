@@ -74,7 +74,8 @@ export const grownTreeKind = (workers, name, told) =>
 
 /**
  * Stand a place's trees: those that were measured, and the woods made up on its open ground.
- * @param {import('../../geometry/maps/map-place.js').MapPlace} place - The place.
+ * @param {import('../../geometry/maps/map-place.js').MapPlace & { later?: () => Promise<Float32Array[]> }} place - The place. `later` gives trees that are asked for when the others stand, as `treesOf` tells
+ *   them: a wood far off, for which nobody waits at the door.
  * @param {object} options
  * @param {THREE.Object3D} options.parent - Where the meshes are added.
  * @param {THREE.PerspectiveCamera} options.camera - The viewer.
@@ -86,18 +87,17 @@ export const grownTreeKind = (workers, name, told) =>
  * @param {object | null} [options.workers=null] Workers with `worldJobs` to take the trees' pictures. Without a pool the page takes them between frames.
  * @param {(far: THREE.BufferGeometry) => Promise<object>} [options.bakeRow] - Takes a tree's picture (`bakeTreeImpostorRow`), some 60 ms for
  *   each kind: a world whose workers can load Three.js has them do it.
- * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
+ * @returns {{ update: () => void, setReach: (times: number) => void, grown: Promise<void>, ready: Promise<number>, farther: Promise<number> }} `update`, for each frame; `setReach`, how many times as far they
  *   keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), never nearer than usual; `grown`, when the kinds are grown and
- *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many.
+ *   their pictures taken, after which no step is long; `ready`, when all trees stand, with how many; `farther`, the same of those that come `later`.
  */
 export function standPlaceTrees(
   place,
   { parent, camera, kinds, material, seed = 0, reach = {}, workers = null, bakeRow = workers?.pooled() ? picturesOn(workers) : onPage },
 ) {
   const { whole, light, seen, shade, leaves } = { ...PLACE_TREE_REACH, ...reach };
-  let lod = null,
-    near = whole,
-    cells = [];
+  const stands = []; // the cells of all that were stood at once, and what draws them by distance
+  let near = whole;
 
   // The trees of one tile as a mesh to each kind; what is past the country's edge has no ground to stand on.
   function binsOf(numbers, tile, grown) {
@@ -143,8 +143,7 @@ export function standPlaceTrees(
     }
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
     made.batch(stood, parent);
-    cells = stood;
-    lod = made;
+    stands.push({ cells: stood, lod: made });
     return stood.reduce((sum, { full }) => sum + full, 0);
   }
   const growing = grownKinds();
@@ -153,10 +152,17 @@ export function standPlaceTrees(
       asked = await Promise.all(place.tiles.map(({ index }) => place.treesOf(index)));
     return overFrames(stand(await growing, [measured, ...asked]));
   }
+  const ready = standAll();
+  async function standFarther() {
+    if (!place.later) return 0;
+    await ready;
+    return overFrames(stand(await growing, await place.later()));
+  }
   const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade };
   return {
     grown: growing.then(() => {}),
-    ready: standAll(),
+    ready,
+    farther: standFarther(),
     setReach(times) {
       const farther = Math.max(1, times);
       near = Math.max(whole, Math.min(leaves, whole * farther));
@@ -164,7 +170,7 @@ export function standPlaceTrees(
     },
     update() {
       const { x, y, z } = camera.position;
-      lod?.update(cells, x, z, seen, near, 1, y, 1, looks);
+      for (let i = 0; i < stands.length; i++) stands[i].lod.update(stands[i].cells, x, z, seen, near, 1, y, 1, looks);
     },
   };
 }
