@@ -36,3 +36,19 @@ export const LOWER_RAIL = {
   line: read('142.6,-843.6 180.6,-863.4 200.6,-880.8'),
   ...{ high: 0.9, post: 1.9, wall: { high: 0.42, thick: 0.3, stuff: ['render', 0xc9b3a6, 0.5] } },
 };
+
+const RED = 0xb02a2a;
+/** The signs of the quarter and of the slope, as the rows of `signs.js`. */
+export const QUARTER_SIGNS = [
+  // the island where the way to the upper car park leaves the second street
+  { at: [133.4, -831.4], from: [127, -829], kind: 'roadSign', face: ['eitherSide', 'chevrons'], up: 1.75 },
+  { at: [136.6, -833], from: [146, -838], kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1 },
+  { at: [124.4, -818], from: [120, -808], kind: 'roadSign', face: 'keepRight', up: 1.9 },
+  { at: [82.6, -703.4], from: [77, -708], kind: 'wayBoard', wide: 1.2, each: 0.17, foot: 0.35, rows: [{ text: 'Lojmanlar' }, { text: 'Müzik ve Bale Okulu' }] },
+  { at: [281.4, -446], from: [284, -436], kind: 'roadSign', face: 'children', up: 2.1 },
+  { at: [349.6, -459.6], from: [354, -454], kind: 'wayBoard', wide: 1.3, each: 0.26, foot: 1.75, rows: [{ text: 'ÇIKIŞ', arrow: 'right' }] },
+  {
+    ...{ at: [348.6, -461.4], from: [354, -454], kind: 'wordPanel', posts: 1, wide: 0.86, foot: 1, rim: RED, ink: RED },
+    lines: [{ text: 'SERA' }, { text: 'OTOPARKINA' }, { text: 'GİDER' }],
+  },
+]; // prettier-ignore

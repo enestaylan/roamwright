@@ -134,7 +134,10 @@ export const kerbSides = heightAt =>
 export const roadAt = (x, z, reach = 6) => nearestOnWays(streets, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
-export const HUMPS = { dashes: '61,-385 -7,-300 -18,-300 118,250 107,250', stripes: '113,-292 111,-560 150,-458 -140,20 -128,20' };
+export const HUMPS = {
+  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250',
+  stripes: '113,-292 111,-560 150,-458 -140,20 -128,20 90,-667 97,-727',
+};
 const humps = () =>
   Object.entries(HUMPS).flatMap(([form, places]) =>
     readMapLine(places).flatMap(([x, z]) => {
