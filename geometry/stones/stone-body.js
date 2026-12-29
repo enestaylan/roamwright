@@ -4,7 +4,12 @@
  * light follows the faces' sizes, so that a break stays flat and what is worn is round, and its sharp edges are chipped where they
  * were struck. Pure arithmetic, worker-safe.
  *
+ * ```js
+ * const { position, normal, color } = stoneBody(mulberry32(5), STONE_KINDS.broken);
+ * ```
+ *
  * @level matter
+ * @need a stone broken from a cliff, rolled by a river or lying in a field
  * @module
  */
 

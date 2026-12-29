@@ -53,6 +53,18 @@ openingWords('Inside the Mill', ['# History\n\nThe [[mill|Mill]] grinds the corn
 // 'The Mill grinds the corn of four farms. It burned down once; the wheel is new.'
 ```
 
+## A link that opens an article of my world's wiki
+
+`createWikiAddress` of `runtime/wiki/wiki-address.js` ([A page](page.md)). The address of what a wiki shows, for a page that has no router of its own: `#wiki/shop/corner-bakery` behind the page's address, so that a link leads to an article, the browser's back button to the one before, and no server has to know of it. With `base` the addresses are plain ones (`/town/wiki/shop/corner-bakery/`), for a site that has a file at each (scripts/wiki-pages.mjs writes them).
+
+```js
+import { createWikiAddress } from 'roamwright/runtime/wiki/wiki-address.js';
+
+const address = createWikiAddress({ onMove() {}, owns: () => true });
+```
+
+**Gives back:** `current` is the wiki's address that the page is at now.
+
 ## A page of its own for every place, scene and person of a world
 
 `createSitePages` of `runtime/wiki/site-pages.js` ([A page](page.md)). Site page catalog, slugification, inter-page link graph, fast tab-title lookup, and path-to-land resolution for explorable worlds and their static-site generator.
@@ -86,6 +98,18 @@ wikiPages({ catalog, site: 'Millbrook', base: '/town/' }).map(({ path }) => path
 ```
 
 **Gives back:** `path` has no slash at either end; `canonical` is the path of the page to be found, its own or that of the one it repeats; `html` is a whole document.
+
+## A wiki in another language
+
+`WIKI_WORDS` of `runtime/wiki/wiki-words.js` ([A page](page.md)). The words a wiki's page says of itself, in English. A world in another language, or with other names for things, gives its own.
+
+```js
+import { WIKI_WORDS } from 'roamwright/runtime/wiki/wiki-words.js';
+
+const words = { ...WIKI_WORDS, close: 'Schließen' };
+```
+
+**In `WIKI_WORDS`:** `title`, `close`, `kinds`, `lists`, `search`, `found`, `searched`, `nothing`, `empty`, `opening`, `failed`, `missing`, `unwritten`, `back`, `also`, `more`, `links`, `backlinks`, `sources`, `travel`, `onMap`.
 
 ## A wiki of a world, whose articles know their places
 
@@ -126,6 +150,17 @@ wiki.open(); // the first list; `wiki.open('wiki/person/ada-moss')` opens an art
 
 **Shown by:** [small-world.js](../../examples/small-world.js).
 
+## The look of a world's wiki, to write it into a page
+
+`WIKI_CSS` of `runtime/wiki/wiki-style.js` ([A page](page.md)). The look of a wiki's page: its frame, tabs, search, cards and articles, on the properties of runtime/pages/page-theme.js. It fits itself to the room it is given, not to the window: a tall phone, a phone on its side, a panel, a whole screen.
+
+```js
+import { WIKI_CSS } from 'roamwright/runtime/wiki/wiki-style.js';
+
+const style = document.createElement('style');
+style.textContent = WIKI_CSS;
+```
+
 ## What is written of a name, what links to it and which links are dead
 
 `createWikiCatalog` of `runtime/wiki/wiki-catalog.js` ([A page](page.md)). What a wiki knows, apart from how it is drawn: its articles by kind, the links between them both ways, their search and a check that names every dead link. It works without a document: in Node, in a worker, for the static pages, for a graph.
@@ -144,12 +179,6 @@ catalog.links(catalog.find('wiki/street/mill-lane')); // the bakery
 catalog.search('bakry'); // the bakery, by near spelling
 catalog.check(); // [], or a line for each dead link
 ```
-
-## Public, without an example yet
-
-- `runtime/wiki/wiki-address.js`: The address of what a wiki shows, for a page that has no router of its own: `#wiki/shop/corner-bakery` behind the page's address, so that a link leads to an article, the browser's back button to the one before, and no server has to know of it.
-- `runtime/wiki/wiki-style.js`: The look of a wiki's page: its frame, tabs, search, cards and articles, on the properties of runtime/pages/page-theme.js.
-- `runtime/wiki/wiki-words.js`: The words a wiki's page says of itself, in English.
 
 ## Inner parts that several share
 

@@ -3,7 +3,14 @@
  * own) and a member may keep another's besides, as those who sell and buy keep a market's. A world answers one question, what
  * share of those who keep the hours of a name has gone in by now, and a feast, a watch or a noon rest is one more name.
  *
+ * ```js
+ * const hours = createHoursAway(name => (name === 'market' ? 0.9 : 0)); // the share of each that is away now
+ * hours.begin(); // each frame
+ * const away = hours.awayOf('market');
+ * ```
+ *
  * @level place
+ * @need a market that empties in the evening and guards who stay all night
  * @module
  */
 

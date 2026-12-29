@@ -1,7 +1,16 @@
 /**
  * Lamps and windows seen from afar as points of light with a soft halo: a whole town at night in one draw.
  *
+ * ```js
+ * const lights = createLightPoints({
+ *   ...{ positions: new Float32Array([0, 4, -200, 12, 6, -210]), color: new THREE.Color(1, 0.6, 0.3), intensity: { value: 1 } },
+ *   ...{ pointScale: { value: 700 }, emitterDiameter: 0.2, haloDiameter: 2 },
+ * });
+ * scene.add(lights);
+ * ```
+ *
  * @level place
+ * @need the lights of a town far off at night
  * @module
  */
 

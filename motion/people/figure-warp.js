@@ -5,7 +5,13 @@
  * scene sets; at 0 the body is its own again. A look's `knobs` ({ count, colour }) also pushes knobs of bone out along the
  * warped arms, under the skin or the sleeve (colour: what covers the arm there).
  *
+ * ```js
+ * const victim = Object.assign(actor, { warp: 0, warpTo: 1 }); // how far it is to go, 0 to 1
+ * warpFigure(victim, dt, seconds); // each frame, after its pose
+ * ```
+ *
  * @level part
+ * @need a body twisted by magic, its arms swollen out of shape
  * @module
  */
 import * as THREE from 'three';

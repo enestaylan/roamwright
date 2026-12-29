@@ -5,7 +5,12 @@
  * stave, y back toward the archer. Plain arithmetic, for the pool's workers; the skeleton and the pose read its measures.
  * Lengths are figure units (a figure of full size stands 1.8 m).
  *
+ * ```js
+ * const grip = bowGrip(0.2, 0.018); // where it lies in the left hand, metres
+ * ```
+ *
  * @level part
+ * @need an archer's bow of my own size, its string drawn by the hand
  * @module
  */
 import * as THREE from 'three';

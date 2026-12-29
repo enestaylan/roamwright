@@ -2,7 +2,13 @@
  * How a beast of a crowd lies to the ground it stands on: tipped nose up or nose down along the slope from its hind feet to its fore
  * feet, where one drawn level would stand with its quarters in the hill and its forefeet in the air.
  *
+ * ```js
+ * const cow = { s: 1, dir: 0.4 };
+ * const tip = slopeUnder(cow, { x: 4, z: 2 }, { ground: (x, z) => z * 0.2 }, seconds); // radians, nose down above 0
+ * ```
+ *
  * @level part
+ * @need cattle and horses of a crowd that lie along the hill they stand on
  * @module
  */
 import { cycleDelta } from '../../math/numbers/periodic.js';

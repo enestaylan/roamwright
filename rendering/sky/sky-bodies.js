@@ -4,7 +4,12 @@
  * and haze. A sun adds its burning disc and halo to the sky behind it; a world covers it, lit on its side towards the first sun.
  * Drawn at the far plane after the sky, so anything nearer hides them.
  *
+ * ```js
+ * const sky = createSkyBodies({ parent: scene, bodies: [{ direction: [0, 1, 0], size: 0.05, color: [1, 1, 1.4], glow: 1 }, { direction: [1, 0.2, 0], size: 0.08, color: [0.6, 0.3, 0.5] }] });
+ * ```
+ *
  * @level part
+ * @need two suns, a ringed planet or a huge moon in the sky by day
  * @module
  */
 

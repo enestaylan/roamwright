@@ -4,7 +4,12 @@
  * point) and glows hot in its gash behind the front, cooling to dark (`heat`); `createGroundCracks` assembles a mesh with its two
  * uniform handles.
  *
+ * ```js
+ * const cracks = createGroundCracks({ parent: scene });
+ * ```
+ *
  * @level part
+ * @need the ground that splits open and glows
  * @module
  */
 

@@ -2,7 +2,13 @@
  * A thin glowing wall round the foot of a building, bright along its rim: what a glowing outline ({@link rendering/light/glow-lines! | rendering/light/glow-lines})
  * looks like when the light also stands in the air.
  *
+ * ```js
+ * const wall = glowShell([0, 1, 0, 4, 1, 0, 4, 1, 0, 4, 1, 3], () => 0, [0.2, 0.6, 1]); // two edges, a metre up
+ * scene.add(wall);
+ * ```
+ *
  * @level part
+ * @need a wall of light round the foot of a house or a ring
  * @module
  */
 

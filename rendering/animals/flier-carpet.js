@@ -2,7 +2,14 @@
  * Multi-LOD instanced carpet swarms (flowing tides of rats, ants, snakes, spiders or other small ground creatures) and
  * stepped stride casting for quadruped swarm creatures so sets raised live never hold a frame.
  *
+ * ```js
+ * const rat = new THREE.BoxGeometry(0.05, 0.05, 0.2);
+ * const rats = createCarpetSwarm({ parent: scene, count: 300, geometry: rat, material, camera });
+ * rats.flow(seconds, 0, 0, 0.4, groundAt); // where the swarm's head is, and which way it goes
+ * ```
+ *
  * @level place
+ * @need rats that pour over the ground like a carpet
  * @module
  */
 

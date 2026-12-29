@@ -2,7 +2,12 @@
  * Every pose a flock of a kind takes, worked out once and laid out in rows, twelve numbers to a bone (three rows of a matrix), for the graphics card to read and mix between two of
  * them (rendering/animals/bird-flock.js). A row is asked for by a number, and one between two rows is a mixture of both.
  *
+ * ```js
+ * const rows = birdRows(birdFrame(birdKind('raven'))); // twelve numbers to a bone, for a texture
+ * ```
+ *
  * @level place
+ * @need hundreds of birds that each flap, soar or sit on their own
  * @module
  */
 

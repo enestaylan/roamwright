@@ -20,6 +20,18 @@ catenaryCanvas(into, corners, { sag: 0.2, color: [0.62, 0.55, 0.42] });
 contactShadowPad(into, { width: 4, depth: 3 }); // the ground under it is darker
 ```
 
+## A flag, a curtain or a tent's cloth of my own that the wind moves
+
+`clothTag` of `geometry/cloth/cloth-tags.js` ([Matter and motion](matter.md)). What tells the wind how a piece of cloth moves: one number to a vertex, its tag, which says what the piece hangs from and how far off (motion/weather/cloth-wind.js moves it). A tag of 0 is a thing that does not move.
+
+```js
+import { CLOTH_HOLD, clothTag } from 'roamwright/geometry/cloth/cloth-tags.js';
+
+const tag = clothTag(CLOTH_HOLD.flown, 0.8); // a corner of a flag 0.8 m from its pole
+```
+
+**In `CLOTH_HOLD`:** `hung`, `flown`, `flownBack`, `stretched`, `sail`.
+
 ## A line of banners over a street, or a banner on a lamp post
 
 `clothBuilder` of `geometry/cloth/hung-cloth.js` ([Parts](part.md)). Cloth as cloth, for a builder that keeps tags: sheets with folds and a hem that swings, shirts and hose pegged on a line, flags on their poles and canvas stretched over a frame, each vertex tagged with how it is held (motion/weather/cloth-wind.js) so the cloth material moves it in the wind. Every sheet is drawn on both faces. Worker-safe; only a line of banners draws random numbers, from the stream it is given.
@@ -36,7 +48,15 @@ hangLampBanner({ iron: into, cloth }, { x: 4, y: 0, z: 3, h: 4.2 }, random);
 
 **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js).
 
-## Public, without an example yet
+## Festival banners on a line across the street, or hung from a lamp post
 
-- `geometry/cloth/banner-line.js`: Banners for a festival street: a line strung across a street between two walls or posts, sagging under the dyed cloths hung along it, and a banner hung from a short bracket on a lamp post.
-- `geometry/cloth/cloth-tags.js`: What tells the wind how a piece of cloth moves: one number to a vertex, its tag, which says what the piece hangs from and how far off (motion/weather/cloth-wind.js moves it).
+`bannersAlong` of `geometry/cloth/banner-line.js` ([Parts](part.md)). Banners for a festival street: a line strung across a street between two walls or posts, sagging under the dyed cloths hung along it, and a banner hung from a short bracket on a lamp post. Each gives the line's points and its banners as parts (a unit box's foot, size, turn and colour), so a world sends them to its own builder. Worker-safe: no Three.js.
+
+```js
+import { bannersAlong } from 'roamwright/geometry/cloth/banner-line.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { points, banners } = bannersAlong([0, 6, 0], [12, 6.5, 0], mulberry32(4));
+```
+
+**Gives back:** The line's points and its banners.

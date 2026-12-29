@@ -1,7 +1,12 @@
 /**
  * The numbers by which a figure's material knows hair and draws its strands.
  *
+ * ```js
+ * const tag = thinHair(0.4); // far hair that covers so much of the skin
+ * ```
+ *
  * @level matter
+ * @need hair on a beast or a hat of my own drawn with strands as a person's is
  * @module
  */
 

@@ -5,7 +5,13 @@
  * lightweight baked `'press'` silhouette regardless of camera distance, while outer/front ranks keep
  * close detail and cast shadows onto the surrounding ground. Worker-safe.
  *
+ * ```js
+ * const folk = Array.from({ length: 200 }, (_, i) => ({ ax: Math.cos(i) * i * 0.15, az: Math.sin(i) * i * 0.15 }));
+ * markCrowdPress(folk, { center: [0, 0], frontRadius: 8, deepRadius: 15 }); // who stands in front, and who deep within
+ * ```
+ *
  * @level place
+ * @need a dense crowd round a stage or in deep ranks that is cheap where nobody looks
  * @module
  */
 

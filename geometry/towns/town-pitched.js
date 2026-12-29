@@ -2,7 +2,12 @@
  * A pitched district's defaults and the far version of its houses, apart from the town's houses (town-houses.js) that read them.
  * Worker-safe.
  *
+ * ```js
+ * const { hip } = PITCHED_DEFAULTS; // how often a roof is hipped, unless a district says so
+ * ```
+ *
  * @level place
+ * @need houses with gabled roofs that keep their look far away
  * @module
  */
 

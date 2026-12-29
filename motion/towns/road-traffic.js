@@ -1,7 +1,14 @@
 /**
  * People, carts and riders on a road, met and passed as if they had been on their way all day.
  *
+ * ```js
+ * const traffic = createRoadTraffic();
+ * const road = traffic.road([[0, 0], [0, 300]], groundAt);
+ * const convoy = traffic.setOut(road, 1.2, { order: 0, count: 2, random: mulberry32(5) });
+ * ```
+ *
  * @level place
+ * @need convoys and travellers on a road as if they had been on their way all day
  * @module
  */
 

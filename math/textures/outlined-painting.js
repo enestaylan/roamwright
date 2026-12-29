@@ -2,7 +2,14 @@
  * A picture painted as outlined shapes: ellipses, limbs and polygons, each a flat colour with a dark line round it and smoothed
  * edges, laid one over another as a tile painter or a sign painter works. Worker-safe: numbers in, bytes out.
  *
+ * ```js
+ * const sheet = createOutlinedPainting({ width: 64, height: 64 });
+ * sheet.ellipse(32, 32, 12, 8, { colour: [180, 60, 40] });
+ * const { pixels } = sheet;
+ * ```
+ *
  * @level matter
+ * @need to paint simple figures with a dark outline into a texture, off the page
  * @module
  */
 import { clamp } from '../numbers/scalar.js';

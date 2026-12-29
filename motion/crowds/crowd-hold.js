@@ -3,7 +3,13 @@
  * Sets the right arm around a carried pole over any underlying pose, and records the posed
  * fist position and upright axis in world space each frame so standard meshes align cleanly.
  *
+ * ```js
+ * const lance = crowdHold(); // for `held` of whoever bears it
+ * const [gx, gy, gz] = [lance.fx, lance.fy, lance.fz]; // where the hand has it
+ * ```
+ *
  * @level part
+ * @need a flag or a lance that stays in the hand of somebody of a crowd
  * @module
  */
 

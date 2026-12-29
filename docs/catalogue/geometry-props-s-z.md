@@ -153,6 +153,18 @@ sunkPans(into, { at: opening.at, fits: opening, pans: 5 });
 trayRail(into, { at: front.at, fits: front });
 ```
 
+## A cushion, the arm of a sofa, anything stuffed that must have no sharp edge
+
+`softBox` of `geometry/props/soft-box.js` ([Parts](part.md)). A stuffed body with four corners: the seat, the arm or the back of a sofa, a pad, a pouffe. Its corners and its edges are round, its top is domed as filling domes it, and its sides belly out a little.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { softBox } from 'roamwright/geometry/props/soft-box.js';
+
+softBox(new GeometryBuilder(), [0, 0.2, 0], [0.7, 0.18, 0.65], { crown: 0.03 }, C(0xb08a58));
+```
+
 ## A doll, a puppet's body, or a toy animal of cloth and fur
 
 `clothDoll` of `geometry/props/toy-parts.js` ([Parts](part.md)). Toys and charms of cloth: a doll in a gown, hooded or with hair of yarn, and a beast sewn of rag and fur. A child's plaything, a witch's poppet, an offering at a shrine.
@@ -164,6 +176,27 @@ import { clothDoll, ragBeast } from 'roamwright/geometry/props/toy-parts.js';
 const into = new GeometryBuilder();
 const { crown } = clothDoll(into, { cloth: 0x4a4552, hair: 0x241b15 });
 ragBeast(into, { fur: 0x6d6459, ears: 0.05, tooth: 0xf3ecd8 });
+```
+
+## A fireplace in the middle of a room, a stove with a hood and a flue
+
+`hoodedStove` of `geometry/props/tiled-stove.js` ([Parts](part.md)). An open stove that stands free in the middle of a room: a body clad in slabs, a firebox with glass before it, a hood that draws in to a neck, and a flue as long as the room is high. Its fire burns behind the glass, or its logs lie there cold.
+
+```js
+import { hoodedStove } from 'roamwright/geometry/props/tiled-stove.js';
+
+hoodedStove(into, { wide: 1.1, flue: 2.6, lit: true });
+```
+
+## A garden table, a heater for a terrace
+
+`slatTable` of `geometry/props/terrace-parts.js` ([Parts](part.md)). What stands on the terrace of a café beside its parasols: a table with a top of slats that lets the rain through, a heater on a post, and one that glows under the roof.
+
+```js
+import { patioHeater, slatTable } from 'roamwright/geometry/props/terrace-parts.js';
+
+slatTable(into, { wide: 1.2, deep: 0.7 });
+patioHeater(into, { lit: true });
 ```
 
 ## A handle, a blade, or a tool's head
@@ -230,6 +263,18 @@ import { tassel } from 'roamwright/geometry/props/tassel-parts.js';
 tassel(new GeometryBuilder(), { long: 0.7, thick: 0.07, hair: 0x2b211b }); // a horse's tail, tied at its root
 ```
 
+## A jar, a bowl, a barrel or a table leg from its outline
+
+`hollow` of `geometry/props/turned.js` ([Matter and motion](matter.md)). What is made round: thrown on a wheel, turned on a lathe, blown, beaten, put together from staves. Each from a profile, the outline of its side from the foot to the rim; and the bent rod of a handle.
+
+```js
+import { hollow } from 'roamwright/geometry/props/turned.js';
+
+const wall = hollow([[0.1, 0, 0.8], [0.18, 0.15, 1], [0.12, 0.32, 1]], 0.01); // up the outside and down within
+```
+
+**Gives back:** The whole of it.
+
 ## A landing stage on piles, or a track of logs over a bog
 
 `buildTimberDeck` of `geometry/props/timber-deck.js` ([Parts](part.md)). Floors of timber on piles, and a track of logs over soft ground.
@@ -253,6 +298,17 @@ import { lookoutBasket, sternSweep } from 'roamwright/geometry/props/ship-lookou
 const into = new GeometryBuilder();
 lookoutBasket(into, { at: standing(0, 17, 0), wide: 2.6 }); // its floor seventeen metres up
 sternSweep(into, { from: [0, 3.4, 8], to: [0, -0.8, 13] }); // from the helmsman's hands to under the water
+```
+
+## A market stall that is shut for the night under a cloth
+
+`stallCover` of `geometry/props/stall-cover.js` ([Wholes](whole.md)). A market stall's night cover, by itself: a page lays it over stalls that its workers have built.
+
+```js
+import { stallCover } from 'roamwright/geometry/props/stall-cover.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+stallCover(kit, mulberry32(3));
 ```
 
 ## A mask, a bandage, a dressing or a padded cap that nobody wears yet; blood or wine soaked into a shirt; a skull broken in
@@ -293,6 +349,16 @@ import { silkNest } from 'roamwright/geometry/props/silk-nest-part.js';
 
 const { boughs } = bole(into, { high: 4, boughs: 7, top: 'whole' });
 for (const { at } of boughs) silkNest(into, { at, long: 0.7, odds: 0.5 }); // in every other fork
+```
+
+## A plank or a tile with softly lit edges and few corners
+
+`writeSheet` of `geometry/props/shared-corners.js` ([Matter and motion](matter.md)). Writes the faces of a shape into a builder with the corners they share kept once, so that light runs smoothly over an eased edge and a board of many faces holds fewer corners than a plain box.
+
+```js
+import { writeSheet } from 'roamwright/geometry/props/shared-corners.js';
+
+writeSheet(into, [[0, 1, 0], [1, 1, 0], [1, 1, 0.1], [0, 1, 0.1]], [0, 1, 0], [0.4, 0.3, 0.2]); // seen from both sides
 ```
 
 ## A pot, a jar or a cask of my own shape among a building's parts
@@ -437,6 +503,17 @@ airUnit(new GeometryBuilder(), {});
 wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
 ```
 
+## A sofa, an upholstered armchair, a seat with a high soft back
+
+`sofa` of `geometry/props/sofa-parts.js` ([Parts](part.md)). A sofa and an armchair of today: a stuffed body on short feet, a cushion to sit on and one to lean against for each who sits there, arms or none.
+
+```js
+import { sofa } from 'roamwright/geometry/props/sofa-parts.js';
+
+sofa(into, { seats: 2, cloth: 0xb08a58 });
+sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
+```
+
 ## A sprig of juniper, a branch in a jug, green on a grave
 
 `sprig` of `geometry/props/sprig-part.js` ([Parts](part.md)). A sprig broken off a bush: a twig that droops, with its needles or its leaves, to be stuck in a hat, laid on a grave or hung over a door.
@@ -525,6 +602,7 @@ const table = into.build();
 
 - `geometry/props/atelier-kinds.js`: The recipes of what schools of art, design and building have in their rooms besides tables and easels: the tools and pots of a drawing studio, a weaver's and a tailor's machines, those of a print shop, casts in plaster, and walls where work is pinned up.
 - `geometry/props/audience-kinds.js`: The recipes of what an audience and whoever speaks to it have: seats that fold, the desk before them, a floor that rises with both, a board to write on, and the bags they put down beside them.
+- `geometry/props/cafe-kinds.js`: The recipes of a coffee house of today, inside and on its terrace: counter and chilled case, cups, sofas, low tables, a stove with a hood; tables of slats, heaters.
 - `geometry/props/camp-kinds.js`: The recipes of what a camp is pitched from: tents, up and down, a tipi and a yurt, a hearth, meat drying, a cookfire with its pot, a log to sit on, a woodpile, each a row of parts.
 - `geometry/props/carried-kinds.js`: The recipes of what people have in their hands in a film: a waterskin, a phial, a grenade of clay, a whistle, a shell, a brick, a card, a child, and what stands and lies about where they are: a door's leaf, a heap of chain, a throne of bones, a coin.
 - `geometry/props/cloth-kinds.js`: The recipes of what hangs, flies and is tied: banners and flags on their poles, curtains and tapestries on their rods, washing and pennants on a line, canopies, nets, ropes, and what is wrapped in cloth.
@@ -550,7 +628,7 @@ const table = into.build();
 - `geometry/props/maker-kinds.js`: The recipes of what is built, soldered and cut where people learn to make things: boards of circuits, a place to solder at, small drawers, a lens on its arm, robots and a craft on rotors, a lathe, a mill and a grinder.
 - `geometry/props/market-kinds.js`: The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and baskets, boards over the aisles; a shop's front with its name, panels, an open ceiling.
 - `geometry/props/monument-kinds.js`: The recipes of what stands in squares to be looked at, without its figure: what a statue stands on, a pillar beside it.
-- `geometry/props/planter-kinds.js`: The recipes of what stands planted before a door or on a sill.
+- `geometry/props/planter-kinds.js`: The recipes of what stands planted before a door or on a sill, and what is kept clipped in a garden's own earth.
 - `geometry/props/premises-kinds.js`: What houses of today have where many people come: counters and a large kitchen with all that lies about in it, the doors that turn at their gates and the planters before them, tables to meet at, the instruments of a laboratory and a studio, what things are built and cut with, a washroom, low walls that part a hall, lifts, what a court or a lobby is made pleasant with, and what it is cleaned with, all by their names.
 - `geometry/props/remains-kinds.js`: The recipes of what is left of the dead: skulls and bones by themselves, strewn or heaped, a skeleton as it lies, a beast's carcass, a grave.
 - `geometry/props/restroom-kinds.js`: The recipes of a washroom: washbasins, closets, cubicles with one in each, and what hangs beside the basins.
@@ -870,6 +948,16 @@ import { spitRoast } from 'roamwright/geometry/props/spit-roast.js';
 spitRoast(into, { x: -2.8, z: -1.6, shapes: createUnitShapes() });
 ```
 
+## Planks, posts and boards that look sawn, with darker ends
+
+`timber` of `geometry/props/timber.js` ([Matter and motion](matter.md)). Sawn wood: a board or a post between two points, and a flat piece of any outline. Their edges are eased as a plane or long use leaves them, their cut ends are darker than their sides, and their tone runs a little unevenly from end to end. A forged iron strap and a dressed stone slab are made the same way.
+
+```js
+import { timber } from 'roamwright/geometry/props/timber.js';
+
+timber(into, [0, 0, 0], [0, 2.4, 0], { wide: 0.14, thick: 0.14 }, [0.36, 0.25, 0.15]);
+```
+
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
 
 `windDrift` of `geometry/props/wind-drift.js` ([Parts](part.md)). Sand or snow that the wind has laid against something or over it: a low mound with a long flank to the wind and a short one behind its crest, thinning to nothing at its edge, on the ground under it.
@@ -1024,7 +1112,7 @@ const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one
 
 **Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
-**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
+**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
 
 ## The skeleton of a great beast or a dragon, standing
 
@@ -1064,6 +1152,18 @@ rolledUmbrella(into, { at: places[0].at, lean: 0.12, cloth: 0x7a2430 });
 rolledUmbrella(into, { long: 0.62, handle: 'knob' }); // a lady's
 ```
 
+## What lies on the stalls of an old market: fruit, bread, fish, cloth, copper, pots
+
+`MARKET_GOODS` of `geometry/props/stall-kinds.js` ([Wholes](whole.md)). The recipes of what is sold on a market place of old, and what it is weighed and counted at: heaps in round baskets, bread, bolts of cloth, copper, goods laid out on a cloth on the ground, and the table of whoever takes the toll. `MARKET_GOODS` says by trade what lies on a stall's counter and what stands before it (`planMarket`, geometry/towns/market-rows.js).
+
+```js
+import { MARKET_GOODS } from 'roamwright/geometry/props/stall-kinds.js';
+
+const goods = Object.keys(MARKET_GOODS);
+```
+
+**In `MARKET_GOODS`:** `fruit`, `greens`, `bread`, `fish`, `spices`, `cloth`, `pots`, `copper`, `corn`.
+
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 
 `slatPanel` of `geometry/props/slat-parts.js` ([Parts](part.md)). Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
@@ -1074,14 +1174,6 @@ import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
 
 slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
 ```
-
-## Public, without an example yet
-
-- `geometry/props/shared-corners.js`: Writes the faces of a shape into a builder with the corners they share kept once, so that light runs smoothly over an eased edge and a board of many faces holds fewer corners than a plain box.
-- `geometry/props/stall-cover.js`: A market stall's night cover, by itself: a page lays it over stalls that its workers have built.
-- `geometry/props/stall-kinds.js`: The recipes of what is sold on a market place of old, and what it is weighed and counted at: heaps in round baskets, bread, bolts of cloth, copper, goods laid out on a cloth on the ground, and the table of whoever takes the toll.
-- `geometry/props/timber.js`: Sawn wood: a board or a post between two points, and a flat piece of any outline.
-- `geometry/props/turned.js`: What is made round: thrown on a wheel, turned on a lathe, blown, beaten, put together from staves.
 
 ## Inner parts that several share
 

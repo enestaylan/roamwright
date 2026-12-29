@@ -4,7 +4,12 @@
  * the hand toward the thumb, `b` down it from above the wrist; each finger lies in it straight, with room for its sides
  * (geometry/people/hand-form.js says where each point of a hand lies in it).
  *
+ * ```js
+ * const chart = handChart(1.2);
+ * ```
+ *
  * @level matter
+ * @need the lines of a palm and the nails of a hand seen close to
  * @module
  */
 import { createNoise } from '../numbers/noise.js';

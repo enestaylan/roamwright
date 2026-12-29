@@ -6,8 +6,7 @@
  *
  *   node scripts/catalogue.mjs           writes the pages
  *   node scripts/catalogue.mjs --check   refuses pages that are behind, a component half described, a module without its level, an export
- *                                        without its comment, and a new public module without its need
- *   node scripts/catalogue.mjs --start   writes the first pages of the folders, with every public module that has no need yet
+ *                                        without its comment, and a public module without its need
  *
  * Each module says its level in one line of its opening comment; a public one also says what it is needed for. The smallest call that runs
  * belongs in the same comment, or in an `@example`; one that gives a list of kinds shows the list in use in its place:
@@ -23,9 +22,6 @@
  * - an `index.js` names it, as the face of a folder does;
  * - a module of another folder, or one of the examples, imports it;
  * - it makes a list of kinds that an option takes by their names: a comment says `keyof typeof import('...').KINDS`.
- *
- * The public modules from before this rule stand in the folders' pages under "Public, without an example yet". Those pages are themselves the
- * list, which only shrinks: a module that has its need leaves it, and one that is not in it is refused.
  *
  * An export's comment is the doc comment above it, and says more than its type: the API reference leaves out what stands after `@type`. Where
  * one statement makes several names, the comment above speaks of each, or the name has a comment beside it ({@link silentExports}).
@@ -43,7 +39,6 @@ const PAGES = 'docs/catalogue';
 const MOST_EXAMPLES = 2; // named for one component
 const MOST_ON_A_PAGE = 100; // components of a folder, some 100 KB of text
 const LETTERS = ['a-f', 'g-l', 'm-r', 's-z']; // what the modules of one page of a larger folder begin with
-const OWED = 'Public, without an example yet'; // the heading of the list that only shrinks
 
 /** The six levels, each built from the one before it: the page's title, and what stands on it. */
 export const LEVELS = Object.freeze({
@@ -120,6 +115,16 @@ const boundNames = pattern =>
       : pattern.type === 'ArrayPattern'
         ? pattern.elements.filter(Boolean).flatMap(boundNames)
         : boundNames(pattern.left ?? pattern.argument);
+
+// Every name a module makes and gives; one it only passes on from another is that one's.
+const namesGiven = source =>
+  parsed(source).body.flatMap(({ type, declaration, specifiers, source: from }) =>
+    type !== 'ExportNamedDeclaration' || from
+      ? []
+      : declaration
+        ? (declaration.declarations ?? [declaration]).flatMap(({ id }) => boundNames(id))
+        : specifiers.map(({ exported }) => exported.name),
+  );
 
 // Whether a comment speaks of a name: by the name itself, or by a word of it, as "how far it hangs" does of HANG.
 function isNamedIn(name, text) {
@@ -216,15 +221,7 @@ export function readComponent(path, source) {
     level = tagText(head, 'level'),
     need = tagText(head, 'need')?.replace(/\s+/g, ' ') ?? null,
     wrong = [];
-  const exported = [
-    ...[...source.matchAll(/^export (?:async )?(?:function\*?|const|class) (\w+)/gm)].map(([, name]) => name),
-    ...[...source.matchAll(/^export \{([^}]*)\};$/gm)].flatMap(([, names]) =>
-      names
-        .split(',')
-        .map(name => name.trim())
-        .filter(Boolean),
-    ),
-  ];
+  const exported = namesGiven(source);
   const about = unlinked(head.split(/^(?:@\w|```)/m)[0].split(/\n\s*\n/)[0])
     .replace(/\s+/g, ' ')
     .trim();
@@ -238,6 +235,8 @@ export function readComponent(path, source) {
     );
   else if (!LEVELS[level]) wrong.push(`${path}: @level ${level || 'is empty'}: it is one of ${ORDER.join(', ')}`);
   if (need === null) return found;
+  // the need is the words of a link in the pages, which end at the first closing bracket
+  if (/[[\]]/.test(need)) wrong.push(`${path}: its need holds square brackets, which break the links that carry it: say it without`);
   const exampled = [...source.matchAll(/\/\*\*[\s\S]*?\*\//g)]
       .map(([comment]) => tagText(plain(comment).replaceAll('```js', ''), 'example'))
       .find(Boolean),
@@ -250,7 +249,9 @@ export function readComponent(path, source) {
     makes = (name, start) => new RegExp(`^(?:export )?${start.replace('NAME', name)}`, 'm').test(source),
     named = exported.filter(name => new RegExp(`\\b${name}\\b`).test(code)),
     kinds = named.map(name => [name, kindsOf(source, name)]).filter(([, words]) => words),
-    doesWork = exported.some(name => makes(name, '(?:(?:async )?function\\*?|class) NAME\\b') || makes(name, 'const NAME = .*=>')),
+    doesWork = exported.some(
+      name => makes(name, '(?:(?:async )?function\\*?|class) NAME\\b') || makes(name, 'const NAME = (?!Object\\.|/\\* @__PURE__).*=>'),
+    ),
     shown =
       named.find(name => new RegExp(`\\b${name}\\(`).test(code)) ??
       named.find(name => makes(name, 'const NAME = Object\\.freeze\\(')) ??
@@ -362,17 +363,17 @@ export function publicModules(components, faces, examples) {
 }
 
 // The one component each inner part is made for: who imports it, through other inner parts too. None where several do, or nobody.
-function madeFor(components, isOpen) {
+function madeFor(components, isListed) {
   const users = new Map(components.map(({ path }) => [path, []]));
   for (const component of components) for (const taken of component.takes) users.get(taken)?.push(component);
   const reached = (path, seen) => {
     if (seen.has(path)) return [];
     seen.add(path);
-    return users.get(path).flatMap(user => (isOpen(user) ? [user.path] : reached(user.path, seen)));
+    return users.get(path).flatMap(user => (isListed(user) ? [user.path] : reached(user.path, seen)));
   };
   return new Map(
     components
-      .filter(component => !isOpen(component))
+      .filter(component => !isListed(component))
       .map(({ path }) => [path, [...new Set(reached(path, new Set()))]])
       .filter(([, owners]) => owners.length === 1)
       .map(([path, [owner]]) => [path, owner]),
@@ -384,7 +385,7 @@ const firstSentence = text => text.match(/^[\s\S]*?[.!?](?=\s+[^a-z\s]|$)/)?.[0]
 const anchor = need =>
   need
     .toLowerCase()
-    .replace(/[^\w\- ]/g, '')
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
     .replaceAll(' ', '-');
 // the page's name in the API pages' list, with those that stand under it, then its heading
 const headed = (title, short = title, below = []) => [
@@ -413,15 +414,13 @@ function placed(components, listed, owners) {
  * @param {ReturnType<typeof readComponents>} components
  * @param {{ name: string, source: string }[]} examples The examples' code.
  * @param {Map<string, string>} from Where each name is imported from ({@link importPaths}).
- * @param {Set<string>} [isPublic] The public modules' paths ({@link publicModules}).
  * @returns {Record<string, string>} Each page's text by its file name.
  */
-export function cataloguePages(components, examples, from, isPublic = new Set()) {
+export function cataloguePages(components, examples, from) {
   const isListed = ({ need, shown }) => !!(need && shown),
-    isOpen = component => isListed(component) || isPublic.has(component.path),
     byNeed = (a, b) => a.need.localeCompare(b.need),
     listed = components.filter(isListed),
-    owners = madeFor(components, isOpen),
+    owners = madeFor(components, isListed),
     pageOf = placed(components, listed, owners),
     of = level => listed.filter(component => component.level === level).sort(byNeed),
     linkTo = component => `${pageOf(component).page}#${anchor(component.need)}`,
@@ -484,8 +483,7 @@ export function cataloguePages(components, examples, from, isPublic = new Set())
 
   for (const [page, { folder, letters, own }] of folders) {
     const title = `${folder}${letters ? `, ${letters}` : ''}`,
-      owed = own.filter(component => !isListed(component) && isOpen(component)),
-      shared = own.filter(component => !isOpen(component)),
+      shared = own.filter(component => !isListed(component)),
       lines = [
         ...headed(title),
         MADE,
@@ -509,8 +507,6 @@ export function cataloguePages(components, examples, from, isPublic = new Set())
       for (const [name, words] of component.kinds) lines.push(`**In \`${name}\`:** ${words.map(word => `\`${word}\``).join(', ')}.`);
       if (inner.length) lines.push('**Made of:**', inner.join('\n'));
     }
-    if (owed.length)
-      lines.push(`## ${OWED}`, owed.map(each => [line(each), ...within(each).map(part => `  ${part}`)].join('\n')).join('\n'));
     if (shared.length) lines.push('## Inner parts that several share', shared.map(line).join('\n'));
     pages[page] = lines.join('\n\n');
   }
@@ -518,21 +514,15 @@ export function cataloguePages(components, examples, from, isPublic = new Set())
 }
 
 /**
- * The public modules that owe a need and are not among those from before the rule.
+ * The public modules that do not say what they are for.
  *
  * @param {ReturnType<typeof readComponents>} components
  * @param {Set<string>} isPublic {@link publicModules}
- * @param {string[]} before The texts of the pages as they were written last.
  * @returns {string[]} A line for each, with what to add.
  */
-export function newlyOwed(components, isPublic, before) {
-  const kept = new Set(
-    before.flatMap(text =>
-      [...(text.split(`\n## ${OWED}\n`)[1]?.split('\n## ')[0] ?? '').matchAll(/^- `([^`]+)`/gm)].map(([, path]) => path),
-    ),
-  );
+export function withoutNeed(components, isPublic) {
   return components
-    .filter(({ path, need }) => need === null && isPublic.has(path) && !kept.has(path))
+    .filter(({ path, need }) => need === null && isPublic.has(path))
     .map(
       ({ path }) =>
         `${path}: a world can take it, and it does not say what for: add "@need <what somebody looks for, read after I need>" and its smallest example in a \`\`\`js block to its opening comment; or keep it inside its folder: out of index.js, and imported by no other folder`,
@@ -551,16 +541,13 @@ function main(root, mode) {
       .map(path => ({ path, source: readFileSync(join(root, path), 'utf8') })),
     isPublic = publicModules(components, faces, examples),
     pages = {
-      ...cataloguePages(components, examples, importPaths(root, components), isPublic),
+      ...cataloguePages(components, examples, importPaths(root, components)),
       'lists.md': worldListsPage(root, components) + '\n',
     },
     written = existsSync(join(root, PAGES)) ? readdirSync(join(root, PAGES)).filter(name => name.endsWith('.md')) : [],
     before = new Map(written.map(name => [name, readFileSync(join(root, PAGES, name), 'utf8')])),
     gone = written.filter(name => !(name in pages)),
-    failed = components.flatMap(({ wrong }) => wrong);
-  if (mode !== '--start') failed.push(...newlyOwed(components, isPublic, [...before.values()]));
-  else if ([...before.values()].some(text => text.includes(`\n## ${OWED}\n`)))
-    failed.push(`the list of what is "${OWED}" is there already: it only shrinks`);
+    failed = [...components.flatMap(({ wrong }) => wrong), ...withoutNeed(components, isPublic)];
   if (mode === '--check') {
     const behind = [...Object.keys(pages).filter(name => before.get(name) !== pages[name]), ...gone];
     failed.push(...behind.map(name => `${PAGES}/${name} is behind the code: run npm run catalogue (make docs does it too)`));
@@ -574,7 +561,7 @@ function main(root, mode) {
     return 1;
   }
   console.log(
-    `catalogue: ${components.filter(({ need }) => need).length} components; ${components.filter(({ path, need }) => !need && isPublic.has(path)).length} public modules from before the rule still owe a need; each module says its level, and each export what it is`,
+    `catalogue: ${components.filter(({ need }) => need).length} components; every public module says what it is for, each module its level, and each export what it is`,
   );
   return 0;
 }

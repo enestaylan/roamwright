@@ -3,7 +3,12 @@
  * by where the camera is; whoever asks what another camera would meet there (shot-sight-set.js) asks here instead. Those that
  * hide things tell it once, as they make them; it keeps nothing alive.
  *
+ * ```js
+ * const copies = standingCopies(new THREE.Mesh(geometry)); // null: nothing noted, so what is drawn is all
+ * ```
+ *
  * @level matter
+ * @need to know all that stands somewhere, though only a part of it is drawn now
  * @module
  */
 

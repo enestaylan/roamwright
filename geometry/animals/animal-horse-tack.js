@@ -3,7 +3,12 @@
  * girth round the barrel behind the elbows, the stirrups hanging from their leathers, the bridle on the head, the reins from the bit
  * back to the rider's hands; and a warhorse's plates.
  *
+ * ```js
+ * const { x, y, z } = ironsOf(horseBuild('horse')); // where its stirrups hang, in withers heights
+ * ```
+ *
  * @level part
+ * @need a saddle, a bridle, stirrups or a warhorse's armour on a horse of my own build
  * @module
  */
 

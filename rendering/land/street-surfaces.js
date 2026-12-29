@@ -1,6 +1,12 @@
 /**
  * What the streets of a small place are made of: cobbles in rows, stones as they were found, trodden earth, and earth with the ruts of carts in it, for ribbons laid over the ground (`layRoads`).
+ *
+ * ```js
+ * const { cobbles, earth } = createStreetSurfaces(); // each its material and its tone
+ * ```
+ *
  * @level matter
+ * @need cobbles, field stones or a rutted earth track for a village's roads
  * @module
  */
 

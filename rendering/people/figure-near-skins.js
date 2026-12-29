@@ -6,7 +6,14 @@
  * The nearer the eye the more of the hair's locks are drawn, the broader the fewer (person-strands.js, hairShown): a head seen
  * from across a room costs a tenth of one that fills the frame, with no second mesh to keep.
  *
+ * ```js
+ * const near = new THREE.SkinnedMesh(NO_SKIN, material);
+ * giveNearSkins(near, geometry); // as the camera comes near
+ * dropNearSkins(near); // and as it goes
+ * ```
+ *
  * @level part
+ * @need a person's fine skin and hair fetched only as the camera comes near
  * @module
  */
 import * as THREE from 'three';

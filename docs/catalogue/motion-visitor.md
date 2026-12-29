@@ -113,6 +113,19 @@ update(1 / 60);
 
 **Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
 
+## To know that the visitor has stopped, before heavy work is done
+
+`createViewerRest` of `motion/visitor/viewer-rest.js` ([Matter and motion](matter.md)). Whether a viewer has come to rest: stood within a small reach of one place for a while. What streams in by distance with a margin kept either way (so that it is not let go and asked for again at an edge) depends on the way the viewer came; once at rest, a stream can drop its margins and hold what is within reach of where the viewer stands, the same on every visit.
+
+```js
+import { createViewerRest } from 'roamwright/motion/visitor/viewer-rest.js';
+
+const isAtRest = createViewerRest({ ms: 1500 });
+const rests = isAtRest(eye.x, eye.y, eye.z, performance.now());
+```
+
+**Gives back:** `atRest(x, y, z, now)`: the viewer's place in metres and the clock in milliseconds; whether it has stood within `reach` of one place for `ms` or more.
+
 ## What lies ahead of a visitor, made ready before they are there
 
 `createForesight` of `motion/visitor/foresight.js` ([Parts](part.md)). Where a visitor will be in a moment, from where they are and how they go: what takes long to make ready is begun for there, and stands when they come.
@@ -128,7 +141,14 @@ if (soon.some(([x, , z]) => Math.hypot(x - door.x, z - door.z) < 12)) openRoom(d
 
 **Gives back:** `soon`: the places ahead, the nearest first, written anew by each `follow`; none for one who stands or was set down just now.
 
-## Public, without an example yet
+## Where the visitor will be in a second, to have the ground ready
 
-- `motion/visitor/ground-lookahead.js`: Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
-- `motion/visitor/viewer-rest.js`: Whether a viewer has come to rest: stood within a small reach of one place for a while.
+`createGroundLookahead` of `motion/visitor/ground-lookahead.js` ([Matter and motion](matter.md)). Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
+
+```js
+import { createGroundLookahead } from 'roamwright/motion/visitor/ground-lookahead.js';
+
+const ahead = createGroundLookahead({ seconds: 1, maxDistance: 30, smoothing: 4, jumpDistance: 20, maxGap: 0.5 });
+```
+
+**Gives back:** Gives the place for where one is now; the same point is returned every time.

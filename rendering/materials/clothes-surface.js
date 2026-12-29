@@ -3,7 +3,12 @@
  * pockets, zips and ribs that a garment's own lines say run there (geometry/people/sewn-lines.js), and the creases where a body bends. All of
  * it is one height in millimetres, whose slope turns the light, and fades out as it grows finer than a pixel.
  *
+ * ```js
+ * material.onBeforeCompile = shader => drawClothes(shader, { value: texture });
+ * ```
+ *
  * @level part
+ * @need clothes of today with their seams, pockets and zips, seen near by
  * @module
  */
 import { CREASED, KIND, PLAIN, TAG_STEPS } from '../../geometry/bodies/garment-tags.js';

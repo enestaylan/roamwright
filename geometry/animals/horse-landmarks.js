@@ -3,7 +3,12 @@
  * shoulder to the buttock as it is high, the chest nearly half its height deep, the elbow at the breastbone's level, the hock's point
  * under the buttock and above the knee, the head two fifths of its height long. In withers heights, hooves at y = 0, nose to +z.
  *
+ * ```js
+ * const { knee, hoof, shoulder } = horseLandmarks(horseBuild('horse')); // metres forward and up, of one a metre high
+ * ```
+ *
  * @level part
+ * @need where a horse's knee, eye, back or tail is, to put a rider or a rope there
  * @module
  */
 

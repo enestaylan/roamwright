@@ -6,7 +6,12 @@
  * its own. A figure's own material alone reads all this; a crowd's bodies, whose tags are whole steps, are too far to show a coat's hairs and carry
  * its smoothness, `COAT_FAR`, instead.
  *
+ * ```js
+ * const code = COAT_CODE.longest; // metres: no hair of a tag is longer
+ * ```
+ *
  * @level matter
+ * @need hair that lies along the body, wool that stands, or a tuft at the tail's end
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

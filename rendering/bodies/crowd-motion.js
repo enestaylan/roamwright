@@ -4,7 +4,13 @@
  * (`surfaceMaterial({ skin: true, hide: true, motion })`), and `shadow()` gives the depth material that moves its shadow alike
  * (`mesh.customDepthMaterial`). Its meshes are InstancedMeshes that carry the attributes each motion names.
  *
+ * ```js
+ * const crab = legsMotion({ legs: CRAB_LEGS, stride: 0.52 }); // for `createMovingCrowd` and its material
+ * const wings = wingsMotion;
+ * ```
+ *
  * @level matter
+ * @need legs that step, wings that beat or a snake that winds, moved by the shader alone
  * @module
  */
 

@@ -1,7 +1,12 @@
 /**
  * The kinds of shrub `geometry/plants/plant-shrub.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
  *
+ * ```js
+ * const kinds = Object.keys(SHRUBS);
+ * ```
+ *
  * @level whole
+ * @need which bushes there are, or a bush of my own
  * @module
  */
 const hues = (...list) => Object.freeze(list),
@@ -281,5 +286,25 @@ export const SHRUBS = Object.freeze({
     core: 0.94,
     sprays: 520,
     shorn: 1,
+  }),
+  // a young thuja as it stands beside a door: a loose flame, green to the ground, flat fans of scales pressed upright; its place gives it its colour
+  thuja: kind({
+    crown: [0.5, 2.1, 0.5],
+    build: 'dome',
+    lift: 0.01,
+    ragged: 0.3,
+    stems: 5,
+    girth: 0.014,
+    wood: hues(0x5a4636, 0x6d5642),
+    boughs: 64,
+    twig: 0.17,
+    leaf: [0.034, 0.008],
+    leaves: 8,
+    cluster: 0.036,
+    greens: hues(0xe2ead0, 0xf6f4d8, 0xd2dec4, 0xfff8d6),
+    tint: 1,
+    core: 0.72,
+    sprays: 420,
+    shorn: 0.35,
   }),
 });

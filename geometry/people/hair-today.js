@@ -1,7 +1,12 @@
 /**
  * Cuts of hair as people of today wear them, for a figure builder's `hairCuts` (figure-body.js) beside the kit's own (hair-cuts.js).
  *
+ * ```js
+ * const cuts = Object.keys(HAIR_TODAY);
+ * ```
+ *
  * @level part
+ * @need haircuts of today: short, cropped, a fringe, a bun, a bald head
  * @module
  */
 import { bell, lerp, sstep } from '../../math/numbers/scalar.js';

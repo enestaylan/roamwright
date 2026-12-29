@@ -3,7 +3,14 @@
  * knives: arcs under gravity and wind, emits flight glints, shudders on impact, and remains
  * lodged in moving actors, shields, or ground with zero playback allocations.
  *
+ * ```js
+ * const missiles = createProjectilePool({ scene, groundAt, resolvePos: (spec, out) => out.set(...spec) });
+ * missiles.launch('quarrel', [-3, 1.6, 0], [3, 1.6, 0], 0.4); // from, to, and how long it flies
+ * missiles.update(dt);
+ * ```
+ *
  * @level world
+ * @need arrows, quarrels and thrown knives that fly in a film and stick where they land
  * @module
  */
 

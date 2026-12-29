@@ -9,6 +9,8 @@
  * @module
  */
 import {
+  CASTS_AROUND,
+  CASTS_IN_VIEW,
   MODE_ALL_FAR,
   MODE_ALL_IMPOSTOR,
   MODE_MIXED,
@@ -69,6 +71,9 @@ function measureCell(lod, cell, at) {
   }
 }
 
+const WIDE = 48, // metres of a cell's radius past which each copy is asked by itself whether its shade falls into view
+  ONE = { x: 0, y: 0, z: 0, r: 0 };
+
 // Updates which instances of a shadow-batched cell the near sun's map may hold, and whether their shade may fall into view.
 function updateCellShadow(lod, cell, at, limit) {
   const range = lod.frustum.shadowRange,
@@ -102,15 +107,23 @@ function updateCellShadow(lod, cell, at, limit) {
   }
   ensureInstanceMetadata(cell, at);
   if (!at.shadowMask) at.shadowMask = new Uint8Array(at.total);
-  const { px, py, pz, shadowMask: mask, shadowAll: wasAll, shadowCount: prevCount } = at;
+  const { px, py, pz, shadowMask: mask, shadowAll: wasAll, shadowCount: prevCount } = at,
+    asksEach = seen && lod.frustum.active && lod.view.light && at.r > WIDE;
+  ONE.r = Math.max(1, at.pad >= 0 ? at.pad : lod.frustum.defaultPad);
   let count = 0,
     changed = false;
   for (let k = 0; k < limit; k++) {
-    const on = nearShade.outside(px[k], py[k], pz[k]) <= 0 ? 1 : 0,
-      was = wasAll ? (k < prevCount ? 1 : 0) : mask[k];
+    let on = nearShade.outside(px[k], py[k], pz[k]) <= 0 ? CASTS_IN_VIEW : 0;
+    if (on && asksEach) {
+      ONE.x = px[k];
+      ONE.y = py[k] + ONE.r / 2;
+      ONE.z = pz[k];
+      if (!shadeFallsIntoView(lod.frustum.frustum, lod.view.light, ONE, range)) on = CASTS_AROUND;
+    }
+    const was = wasAll ? (k < prevCount ? CASTS_IN_VIEW : 0) : mask[k];
     if (on !== was) changed = true;
     mask[k] = on;
-    count += on;
+    count += on ? 1 : 0;
   }
   if (changed || wasAll || count !== prevCount) {
     at.shadowAll = false;
@@ -225,7 +238,7 @@ function chooseWholeCell(lod, at, limit) {
     }
     return true;
   }
-  if ((!place.hasFar && !place.hasImp) || (edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
+  if ((!place.hasFar && !place.hasImp) || (!(lod.view.sharesNear && at.nearShare) && edges.near > 0 && cellDist3D + at.r < edges.nearMin)) {
     // Entire cell is strictly within `near`.
     choice.near = limit;
     if (wasNear !== limit || choice.was !== MODE_NONE) {
@@ -295,7 +308,8 @@ function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = fal
     px = at.px,
     py = at.py,
     pz = at.pz,
-    hNear = at.hNear,
+    { hNear } = at,
+    nearShare = view.sharesNear ? at.nearShare : null,
     hFar = at.hFar,
     hImp = at.hImp,
     tiers = at.tiers,
@@ -329,7 +343,8 @@ function chooseEachCopy(lod, at, limit, cullByFrustum = false, frustumOnly = fal
     } else {
       const d3Sq = cy === undefined ? d2Sq : d2Sq + (cy - py[k]) * (cy - py[k]);
       if (nearEdge > 0) {
-        const myNear = nearEdge * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
+        const share = nearShare ? nearShare[k] : 1,
+          myNear = share * nearEdge * (1 + jitter * (2 * hNear[k] - 1)) + (was === TIER_NEAR ? nearHyst : -nearHyst);
         if (myNear > 0 && d3Sq < myNear * myNear) tier = TIER_NEAR;
       }
       if (tier === TIER_HIDDEN && hasFar) {

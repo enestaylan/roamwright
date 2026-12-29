@@ -1,7 +1,13 @@
 /**
  * An open sap running into a roofed drift. The contact fields read these very triangles.
  *
+ * ```js
+ * const half = 1.3;
+ * const cut = buildPassage({ stations: [{ x: 0, z: 0, floor: 0, tilt: 0.08, half }, { x: 0, z: 10, floor: -1.2, tilt: 0.08, half }], sills: [] });
+ * ```
+ *
  * @level part
+ * @need a trench that goes down into a tunnel, to walk or crawl through
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
