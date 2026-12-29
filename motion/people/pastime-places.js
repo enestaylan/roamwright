@@ -145,9 +145,9 @@ export const HANDS = {
   },
   dine: {
     table: {
-      left: { place: [0.21, 0.775, 0.44], held: 'flat' },
+      left: { place: [0.21, 0.775, 0.48], held: 'flat' },
       ...{ right: { grasp: 'pen' }, pen: [0.05, 0.06, -0.03], also: 'fork' },
-      ...{ lean: 0.2, looksAt: [0.05, 0.77, 0.55], bites: true, thing: { kind: 'meal', place: [0, 0.746, 0.52], tilt: 0 } },
+      ...{ lean: 0.22, looksAt: [0.05, 0.77, 0.59], bites: true, thing: { kind: 'meal', place: [0, 0.746, 0.56], tilt: 0 } },
     },
   },
   play: {
