@@ -15,7 +15,7 @@ import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
 import { AT } from './figures.js';
 import { planted } from './forecourt.js';
 
-const UNDER_ROOF = [0.8, 0.72, 0.62], // what is left of the sky's light on the chairs under the skin, red, green, blue
+const UNDER_ROOF = [0.82, 0.71, 0.56], // what is left of the sky's light on the chairs under the skin, red, green, blue
   BESIDE = 420, // metres from it within which whoever begins there waits for it
   CLOTH = 380, // from which its hung cloths are drawn,
   CHAIRS = 420, // its chairs,

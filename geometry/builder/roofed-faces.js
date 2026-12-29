@@ -15,8 +15,11 @@
  * @module
  */
 
+import { SURFACE } from './city-surface.js';
+
 const CORNERS = 4, // to a face
-  SKY = 3; // where a corner's kind holds the share of the sky it sees
+  SKY = 3, // where a corner's kind holds the share of the sky it sees; first it says what it is of
+  MIRRORS = new Set([SURFACE.steel, SURFACE.metal]); // metal shows what lies past the roof's edge, and is left as it is
 
 /**
  * @template T
@@ -28,6 +31,7 @@ const CORNERS = 4, // to a face
 export function roofed(faces, share, lay) {
   const first = faces.faces,
     made = lay();
-  for (let corner = first * CORNERS; corner < faces.faces * CORNERS; corner++) faces.kind[corner * CORNERS + SKY] *= share;
+  for (let corner = first * CORNERS; corner < faces.faces * CORNERS; corner++)
+    if (!MIRRORS.has(faces.kind[corner * CORNERS])) faces.kind[corner * CORNERS + SKY] *= share;
   return made;
 }

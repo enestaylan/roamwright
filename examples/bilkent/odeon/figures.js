@@ -43,7 +43,7 @@ export const THEATRE = Object.freeze({
   stairWide: 1.3,
   stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
   rails: { rows: 7, high: 0.9, colour: 0x9a9d9e },
-  gallery: { deep: 4.2, high: 2.35, every: 2.9, pair: 0.72, pier: 0.52, thick: 0.95, foot: 19.5, colour: 0xc9b99c },
+  gallery: { deep: 4.2, high: 2.35, every: 2.9, pair: 0.72, pier: 0.52, thick: 0.95, foot: 19.5, colour: 0xc6c0b4 },
   open: [
     ...[-1, 1].flatMap(side => [
       span(side, 1.38, 1.95, [0, 3]), // the ways in to the floor
@@ -134,6 +134,14 @@ export const shelfAt = x => {
   return AT.y + LEVELS.plaza - 0.03 + (LEVELS.court - LEVELS.plaza) * share;
 };
 
+const place = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [x + AT.x, z + AT.z]); // prettier-ignore
+/** Where ways of the map come up to its forecourt, and how high it lies there: they end on it. */
+export const APPROACHES = [
+  { name: 'odeon north', y: AT.y + LEVELS.plaza - 0.03, points: place(20, COURT.north - 14, 46, COURT.north + 8) },
+  { name: 'odeon court', y: AT.y + LEVELS.court - 0.03, points: place(46, COURT.north - 14, COURT.east + 6, COURT.north + 8) },
+  { name: 'odeon south', y: AT.y + LEVELS.plaza - 0.03, points: place(20, COURT.south - 6, 46, COURT.south + 10) },
+];
+
 /** @param {number} x @param {number} z Of the campus. @returns {boolean} Whether it is the Odeon's ground. */
 export const isOdeon = (x, z) => insidePolygon(FOOTPRINT, x, z);
 
@@ -145,6 +153,9 @@ export const isOdeon = (x, z) => insidePolygon(FOOTPRINT, x, z);
  */
 export function landUnder(x, z) {
   const [px, pz] = [x - AT.x, z - AT.z];
+  // where the drives come in it lies right under the paving, or there would be a step
+  const isEnd = px > 14 && (pz < COURT.north + 5 || pz > COURT.south - 5);
+  if (isEnd && (px < 42 || px > 52)) return AT.y + (px < 42 ? LEVELS.plaza : LEVELS.court) - 0.06;
   if (px > 40) return AT.y + LEVELS.court - 0.5;
   if (px > 6) return AT.y + LEVELS.plaza - 0.5;
   // from the rows it falls before their ends, so that no bank comes through the walls there

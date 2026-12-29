@@ -10,9 +10,10 @@ import { HOUSE, STONE, THEATRE, LEVELS, bankAt } from './figures.js';
 import { rect, turned } from './mason.js';
 
 const SIDES = [1, -1],
-  BLOND = { surface: 'wood', colour: 0xcbb08a, wear: 0.4, seed: 14 },
-  RED_WOOD = { surface: 'wood', colour: 0x8a5a3c, wear: 0.4, seed: 22 },
-  LINING = { surface: 'wood', colour: 0xb8905c, wear: 0.2, seed: 31 },
+  BLOND = { surface: 'wood', colour: 0xd8b993, wear: 0.4, seed: 14 },
+  RED_WOOD = { surface: 'wood', colour: 0xa06f4d, wear: 0.4, seed: 22 },
+  LINING = { surface: 'wood', colour: 0xbca079, wear: 0.2, seed: 31 },
+  WHITE_STONE = { surface: 'render', colour: 0xd3d1cd, wear: 0.3 }, // the coffers over the loggias
   PALE = { surface: 'render', colour: 0xcdc0a8, wear: 0.35 },
   SHEET = { surface: 'metal', colour: 0xb2b5b6, wear: 0.5 },
   DARK = { surface: 'metal', colour: 0x24272a, wear: 0.4 },
@@ -68,8 +69,8 @@ export function buildStage(mason) {
     back: 3.8,
     inner: 0.5,
     tilt: 0.07,
-    wood: 0xd2a86c,
-    rim: 0xb99f6e,
+    wood: 0xe0c79e,
+    rim: 0xbda985,
   });
   mason.use(DARK);
   faces.turned([1.4, 13.05, 0], [[1.35, 0], [1.35, 0.9], [1.25, 1], [0.02, 1.02]], { sides: 22 }); // prettier-ignore
@@ -232,11 +233,11 @@ export function buildWings(mason) {
     box(11, 11.4, loggia.bay * mirror, 42 * mirror, 2.7, 4.4);
     for (let z = loggia.bay + 1; z < 42; z += 4.4) box(10.7, 11.45, z * mirror, (z + 0.8) * mirror, LEVELS.loggia, 2.7);
     // its roof on beams, in squares
-    box(loggia.x0 + 1.6, loggia.x1, near * mirror, far * mirror, loggia.top - 0.45, loggia.top, { stuff: { ...PALE, colour: 0xbfb49e } });
+    box(loggia.x0 + 1.6, loggia.x1, near * mirror, far * mirror, loggia.top - 0.45, loggia.top, { stuff: WHITE_STONE });
     box(loggia.x1 - 0.55, loggia.x1, near * mirror, far * mirror, loggia.low, loggia.top + 0.25);
     box(loggia.x0 + 1.6, loggia.x0 + 2.1, near * mirror, far * mirror, loggia.low + 1.2, loggia.top + 0.25);
-    for (let z = near + 2.2; z < far - 1; z += 2.35) box(loggia.x0 + 2.1, loggia.x1 - 0.55, (z - 0.2) * mirror, (z + 0.2) * mirror, loggia.low + 1.5, loggia.top - 0.45, { stuff: PALE, isFree: true, worn: 0 }); // prettier-ignore
-    for (const x of [loggia.x0 + 3.9, loggia.x0 + 5.7]) box(x - 0.17, x + 0.17, near * mirror, far * mirror, loggia.low + 1.55, loggia.top - 0.45, { stuff: PALE, isFree: true, worn: 0 }); // prettier-ignore
+    for (let z = near + 2.2; z < far - 1; z += 2.35) box(loggia.x0 + 2.1, loggia.x1 - 0.55, (z - 0.2) * mirror, (z + 0.2) * mirror, loggia.low + 1.5, loggia.top - 0.45, { stuff: WHITE_STONE, isFree: true, worn: 0 }); // prettier-ignore
+    for (const x of [loggia.x0 + 3.9, loggia.x0 + 5.7]) box(x - 0.17, x + 0.17, near * mirror, far * mirror, loggia.low + 1.55, loggia.top - 0.45, { stuff: WHITE_STONE, isFree: true, worn: 0 }); // prettier-ignore
     // the wall at its end leans in as it rises
     batter(mason, { x0: loggia.x0, x1: loggia.x1, z0: far, z1: far + 1.1, y0: BASE, y1: loggia.top + 0.25, lean: 1.5, mirror });
     // a parapet before the drop, with its cap; it falls beside the stairs
@@ -367,7 +368,7 @@ export function buildBooths(mason, { rows, top }) {
   );
   use({ ...STONE, colour: 0xb5ab98, wear: 0.6 });
   faces.turned([x, floor + 1.72, 0], [[3.35, 0], [3.33, 0.13], [2.9, 0.5], [1.9, 0.86], [0.02, 1.04]], { sides: 32, arc: [0, 0.5] }); // prettier-ignore
-  box(x, -(rows[16].outer), -3.2, 3.2, floor, rows[16].y + 0.35, { stuff: { ...STONE, colour: 0xbdb3a0 } }); // prettier-ignore
+  box(x, -(rows[16].outer), -4.1, 4.1, floor, rows[16].y + 0.35, { stuff: { ...STONE, colour: 0xbdb3a0 } }); // prettier-ignore
   // the room of the lights, let into the gallery
   const r = top.radius - 4.4;
   box(-(r + 4), -r, -1.9, 1.9, top.y - 0.4, top.y + 2.6, { stuff: PALE });

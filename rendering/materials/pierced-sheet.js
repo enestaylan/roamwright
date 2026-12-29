@@ -69,7 +69,7 @@ export function createPiercedSheet({
       )
       .replace(
         '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>\n        reflectedLight.indirectDiffuse *= ${glslVec3(sky)};`,
+        `#include <lights_fragment_end>\n        reflectedLight.indirectDiffuse *= ${glslVec3(sky)}; reflectedLight.indirectSpecular *= ${glslVec3(sky)};`,
       );
   };
   material.customProgramCacheKey = () => `pierced ${hole} ${pitch} ${dusty} ${sky}`;
