@@ -211,6 +211,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cave's mouth or a gate that has to be found, marked by light](part.md#a-caves-mouth-or-a-gate-that-has-to-be-found-marked-by-light): `createGateLight`
 - [a cave's or a gate's mouth that leads to another place, in something that moves or stands still](part.md#a-caves-or-a-gates-mouth-that-leads-to-another-place-in-something-that-moves-or-stands-still): `createGateInRock`
 - [a ceiling of tiles, boards or slats, level or sloping, with places for its lamps and roof lights](part.md#a-ceiling-of-tiles-boards-or-slats-level-or-sloping-with-places-for-its-lamps-and-roof-lights): `tileCeiling`
+- [a ceiling of wooden boards, a slatted ceiling, white beams under a sloping ceiling, a ring beam over columns](part.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns): `layBoards`
 - [a chain between two things that both move](part.md#a-chain-between-two-things-that-both-move): `createHangingChain`
 - [a chain from a wall to a wrist, over a well or under a lamp](part.md#a-chain-from-a-wall-to-a-wrist-over-a-well-or-under-a-lamp): `linkShape`
 - [a chain of light or of a spell, thrown over a land or round somebody](part.md#a-chain-of-light-or-of-a-spell-thrown-over-a-land-or-round-somebody): `createGhostChains`
@@ -234,6 +235,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cloth spread on the ground, a banner pinned to it](part.md#a-cloth-spread-on-the-ground-a-banner-pinned-to-it): `laidCloth`
 - [a coach body with panels, windows and a roof, to make a carriage or a caravan of my own](part.md#a-coach-body-with-panels-windows-and-a-roof-to-make-a-carriage-or-a-caravan-of-my-own): `coachBody`
 - [a coat on a peg, a jacket over the back of a chair](part.md#a-coat-on-a-peg-a-jacket-over-the-back-of-a-chair): `hungCoat`
+- [a coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling](part.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-caf-table-an-air-conditioner-in-a-ceiling): `barCounter`
 - [a coffin or a tomb of stone, open or shut](part.md#a-coffin-or-a-tomb-of-stone-open-or-shut): `stoneCoffin`
 - [a column of salt, ice or dripstone in a cave](part.md#a-column-of-salt-ice-or-dripstone-in-a-cave): `grownColumn`
 - [a comet's tail, a falling star's trail, or a haze about the moon](part.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon): `createSkyWisps`
@@ -253,6 +255,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a curved bench, seats round a council's floor](part.md#a-curved-bench-seats-round-a-councils-floor): `ringSeat`
 - [a curved or spiral stair with solid sides and stone treads, and how high its steps are for whoever climbs it](part.md#a-curved-or-spiral-stair-with-solid-sides-and-stone-treads-and-how-high-its-steps-are-for-whoever-climbs-it): `stepOfRoundStair`
 - [a curved sheet from a formula: a sail, a vault, a slide](part.md#a-curved-sheet-from-a-formula-a-sail-a-vault-a-slide): `sampleSurface`
+- [a cushion, the arm of a sofa, anything stuffed that must have no sharp edge](part.md#a-cushion-the-arm-of-a-sofa-anything-stuffed-that-must-have-no-sharp-edge): `softBox`
 - [a dais of steps for a throne, an altar or a statue; a throne of stone, whole or smashed; an armillary or a clockwork of nested rings; the marks of claws](part.md#a-dais-of-steps-for-a-throne-an-altar-or-a-statue-a-throne-of-stone-whole-or-smashed-an-armillary-or-a-clockwork-of-nested-rings-the-marks-of-claws): `steppedDais`
 - [a darkness, a haze or smoke that lies over a whole town, seen from a hill](part.md#a-darkness-a-haze-or-smoke-that-lies-over-a-whole-town-seen-from-a-hill): `createDarkDome`
 - [a dead beast that lies on the ground, neither sunk in it nor over it](part.md#a-dead-beast-that-lies-on-the-ground-neither-sunk-in-it-nor-over-it): `layOnSide`
@@ -289,7 +292,9 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a field littered with bones, or a mound of bones and skulls under a throne or a gate](part.md#a-field-littered-with-bones-or-a-mound-of-bones-and-skulls-under-a-throne-or-a-gate): `litterBones`
 - [a figure or a line of boulders laid out on the ground: a stone serpent, an alignment, the edge of a plot; a rough wall against the wind; a vein of quartz over rock](part.md#a-figure-or-a-line-of-boulders-laid-out-on-the-ground-a-stone-serpent-an-alignment-the-edge-of-a-plot-a-rough-wall-against-the-wind-a-vein-of-quartz-over-rock): `stoneLine`
 - [a figure, a mark or a stain painted on a tree, a post or a column](part.md#a-figure-a-mark-or-a-stain-painted-on-a-tree-a-post-or-a-column): `roundPaint`
+- [a filter coffee brewer, an orange press, a small quick oven](part.md#a-filter-coffee-brewer-an-orange-press-a-small-quick-oven): `filterBrewer`
 - [a fireplace in a hall, a kitchen or an inn, with its mantel and its hood](part.md#a-fireplace-in-a-hall-a-kitchen-or-an-inn-with-its-mantel-and-its-hood): `chimneyBreast`
+- [a fireplace in the middle of a room, a stove with a hood and a flue](part.md#a-fireplace-in-the-middle-of-a-room-a-stove-with-a-hood-and-a-flue): `hoodedStove`
 - [a first frame that does not wait for the card to build what draws it](part.md#a-first-frame-that-does-not-wait-for-the-card-to-build-what-draws-it): `createPipelineWarmup`
 - [a first frame that waits for no shader and no pipeline](part.md#a-first-frame-that-waits-for-no-shader-and-no-pipeline): `createSceneWarmup`
 - [a first guess at what a device can draw](part.md#a-first-guess-at-what-a-device-can-draw): `createDeviceQuality`
@@ -315,6 +320,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower](part.md#a-fume-cupboard-a-reagent-shelf-gas-taps-a-rack-of-test-tubes-an-emergency-shower): `serviceShelf`
 - [a further arm that goes as the first two do](part.md#a-further-arm-that-goes-as-the-first-two-do): `FollowingBone`
 - [a gallery with battlements or a railing round the head of a tower](part.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower): `galleryRing`
+- [a garden table, a heater for a terrace](part.md#a-garden-table-a-heater-for-a-terrace): `slatTable`
 - [a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door](part.md#a-gargoyle-or-a-stone-beast-on-a-pillar-a-statue-of-a-robed-figure-what-is-left-of-a-fallen-colossus-masks-carved-up-a-doorway-a-coiled-serpent-carved-on-a-wall-the-arms-and-horns-of-a-great-idol-beasts-carved-round-a-door): `grotesque`
 - [a garment of my own, told once and worn by anybody](part.md#a-garment-of-my-own-told-once-and-worn-by-anybody): `garmentOf`
 - [a gate, a portcullis, a drawbridge or a barrier of my own](part.md#a-gate-a-portcullis-a-drawbridge-or-a-barrier-of-my-own): `gateway`
@@ -491,6 +497,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a rock, a boulder or a cave of my own shape in the same layered stone as the cliffs](part.md#a-rock-a-boulder-or-a-cave-of-my-own-shape-in-the-same-layered-stone-as-the-cliffs): `createBeddedMesh`
 - [a rod: a haft, a pipe, a stem, round or flat, thick or thin along its length](part.md#a-rod-a-haft-a-pipe-a-stem-round-or-flat-thick-or-thin-along-its-length): `rod`
 - [a roof of boards over an open shed or a hall with no ceiling, its rafters seen from within](part.md#a-roof-of-boards-over-an-open-shed-or-a-hall-with-no-ceiling-its-rafters-seen-from-within): `beamRoof`
+- [a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step](part.md#a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step): `roundSlopes`
 - [a roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall](part.md#a-roof-over-a-door-or-an-entrance-a-flat-folded-arched-or-glass-canopy-on-posts-or-hung-from-the-wall): `entranceCanopy`
 - [a roof whose tiles are seen one by one, whole or with a hole in it](part.md#a-roof-whose-tiles-are-seen-one-by-one-whole-or-with-a-hole-in-it): `tiledSlope`
 - [a roof, a floor or a bridge that gives way under someone](part.md#a-roof-a-floor-or-a-bridge-that-gives-way-under-someone): `createBreakingFloor`
@@ -530,10 +537,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a skirt or a dress on somebody who sits](part.md#a-skirt-or-a-dress-on-somebody-who-sits): `foldSkirt`
 - [a skirting, a line along a painted wall, a frame round a doorway](part.md#a-skirting-a-line-along-a-painted-wall-a-frame-round-a-doorway): `trimWall`
 - [a skull of my own, of a person or a beast](part.md#a-skull-of-my-own-of-a-person-or-a-beast): `beastSkull`
+- [a skylight on a tent roof, a glass lantern over a hall](part.md#a-skylight-on-a-tent-roof-a-glass-lantern-over-a-hall): `readLantern`
 - [a slaughtered sheep, a goat or game hung up by its hind legs](part.md#a-slaughtered-sheep-a-goat-or-game-hung-up-by-its-hind-legs): `strungBeast`
 - [a sleeping gallery on a flat roof](part.md#a-sleeping-gallery-on-a-flat-roof): `galleryParts`
 - [a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin](part.md#a-smoke-detector-a-camera-an-air-vent-an-air-conditioner-a-cable-duct-or-a-waste-bin): `ceilingHead`
 - [a smooth face of rock before a land's own steep wall](part.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall): `rolledWall`
+- [a sofa, an upholstered armchair, a seat with a high soft back](part.md#a-sofa-an-upholstered-armchair-a-seat-with-a-high-soft-back): `sofa`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](part.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
 - [a spiders' lair, or someone wrapped in web](part.md#a-spiders-lair-or-someone-wrapped-in-web): `createSilkFall`
 - [a sprig of juniper, a branch in a jug, green on a grave](part.md#a-sprig-of-juniper-a-branch-in-a-jug-green-on-a-grave): `sprig`

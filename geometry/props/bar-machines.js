@@ -3,11 +3,11 @@
  * oranges in a glass front, and the quick oven sandwiches are warmed in.
  *
  * ```js
- * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ * import { filterBrewer, orangePress, snackOven } from 'roamwright/geometry/props/bar-machines.js';
  *
- * buildThing(into, 'filterBrewer', { urns: 2, y: 0.9 });
- * buildThing(into, 'orangePress', { y: 0.9 });
- * buildThing(into, 'snackOven', { y: 0.9 });
+ * filterBrewer(into, { urns: 2 });
+ * orangePress(into);
+ * snackOven(into);
  * ```
  *
  * @level part

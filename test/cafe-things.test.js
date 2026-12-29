@@ -63,6 +63,16 @@ test('a menu board says what it is told', () => {
   assert.ok(built('menuBoard', { panels: 1, says }).position.length > built('menuBoard', { panels: 1, says: [[]] }).position.length + 300);
 });
 
+test('shelves bear a name over each stretch, and only then stand higher', () => {
+  const tops = says => {
+    const { position } = built('displayShelves', { wide: 1.8, high: 2, bays: 0.9, goods: null, says });
+    return Math.max(...position.filter((_, i) => i % 3 === 1));
+  };
+  assert.ok(tops(null) < 2.05 && tops(['TEA', 'COFFEE']) > 2.15);
+  const count = says => built('displayShelves', { wide: 1.8, bays: 0.9, goods: null, says }).position.length;
+  assert.ok(count(['TEA', 'COFFEE']) > count(['TEA', null]) && count(['TEA', null]) > count(null));
+});
+
 test('a soft body has no sharp edge', () => {
   const into = new GeometryBuilder();
   softBox(into, [0, 0, 0], [0.7, 0.2, 0.6], { crown: 0.03 }, C(0x808080));

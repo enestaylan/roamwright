@@ -2,10 +2,10 @@
  * A sofa and an armchair of today: a stuffed body on short feet, a cushion to sit on and one to lean against for each who sits there, arms or none.
  *
  * ```js
- * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ * import { sofa } from 'roamwright/geometry/props/sofa-parts.js';
  *
- * buildThing(into, 'sofa', { seats: 2, cloth: 0xb08a58 });
- * buildThing(into, 'sofa', { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
+ * sofa(into, { seats: 2, cloth: 0xb08a58 });
+ * sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
  * ```
  *
  * @level part

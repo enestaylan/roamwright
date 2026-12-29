@@ -7,6 +7,7 @@
  * const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
  * shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
  * displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
+ * displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
  * ```
  *
  * @level part
@@ -18,9 +19,11 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
+import { paintedLine } from './painted-line.js';
 import { metalBench } from './sheet-metal.js';
 import { STOCK_FORMS } from './stock-forms.js';
 import { tellRow } from './stock-rows.js';
+import { strokesOf } from './stroke-letters.js';
 import { timber } from './timber.js';
 import { turned } from './turned.js';
 
@@ -196,6 +199,32 @@ export const shelfGoods = definePart(
   },
 );
 
+const NAMED = { high: 0.17, thick: 0.02, tall: 0.062 }; // metres of the board over a stretch of shelves, and of its letters
+
+// The boards over the stretches of shelves with what each holds, at the front edge, on both uprights.
+function nameBays(into, own, says, { wide, high, deep, sign, ink, uprights }) {
+  const broad = wide / uprights,
+    at = i => -wide / 2 + (i + 0.5) * broad,
+    front = deep * 0.88;
+  within(into, 'iron', own, builder => {
+    const { casing } = metalBench(builder, own, sign);
+    says.slice(0, uprights).forEach((text, i) => {
+      if (text) casing([at(i) - broad / 2 + 0.02, high, front - NAMED.thick], [at(i) + broad / 2 - 0.02, high + NAMED.high, front]);
+    });
+  });
+  if (own.detail > 1) return;
+  within(into, 'cloth', own, builder =>
+    says.slice(0, uprights).forEach((text, i) => {
+      if (!text) return;
+      const { strokes, wide: long } = strokesOf(text),
+        size = Math.min(NAMED.tall, (broad * 0.82) / Math.max(long, 0.1)),
+        [left, foot] = [at(i) - (long * size) / 2, high + (NAMED.high - size) / 2];
+      for (const points of strokes)
+        paintedLine(builder, points.map(([u, v]) => [left + u * size, foot + v * size]), { wide: size * 0.15, closed: points.closed, over: front + 0.003 }, C(ink)); // prettier-ignore
+    }),
+  );
+}
+
 /** Shelves of sheet metal one walks round, or against a wall. Joints: `boards`, every shelf, those of the back turned to it; `top`. */
 export const displayShelves = definePart(
   'displayShelves',
@@ -211,9 +240,12 @@ export const displayShelves = definePart(
     bays: [null, 0.3, 4, 'm'], // from one upright to the next, at most; null for those at its ends alone
     metal: [0xd8d9d6],
     edge: [0x7d8488], // the strip the prices are on
+    says: [null], // a name on a board over each stretch between two uprights, `['TEA', 'COFFEE']`; null for none
+    sign: [0x23262a], // the colour of those boards
+    ink: [0xf0ece0], // and of what is written on them
   },
   (into, own) => {
-    const { wide, high, deep, shelves, sides, goods, colors, tickets, bays, metal, edge, detail, seed } = own,
+    const { wide, high, deep, shelves, sides, goods, colors, tickets, bays, metal, edge, says, sign, ink, detail, seed } = own,
       uprights = bays ? Math.max(1, Math.round(wide / bays)) : 1,
       ways = sides === 2 ? [1, -1] : [1],
       foot = 0.12,
@@ -248,6 +280,7 @@ export const displayShelves = definePart(
           );
         }
     });
+    if (says) nameBays(into, own, says, { wide, high, deep, sign, ink, uprights });
     if (goods)
       boards.forEach((board, i) =>
         shelfGoods(into, {

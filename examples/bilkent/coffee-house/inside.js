@@ -35,12 +35,12 @@ const { oak, oakDark, cream, white, charcoal, sage, slate, black, boards } = TON
   STORE_SOUTH = [-0.61, 7.08],
   /** The toilets'. */
   [TOILETS_WEST, TOILETS_EAST, TOILETS_INNER_EAST, TOILETS_INNER_WEST] = [
-    wallSE.at(1.5, 0),
-    wallSE.at(6.2, 0),
-    wallSE.at(6.2, 1.95),
-    wallSE.at(1.5, 1.95),
+    wallSE.at(1.3, 0),
+    wallSE.at(6.35, 0),
+    wallSE.at(6.35, 1.95),
+    wallSE.at(1.3, 1.95),
   ],
-  dark = wallOf(STORE_EAST, STORE_WEST), // the wall with the store's door, seen from the counter
+  dark = wallOf(STORE_WEST, STORE_EAST), // the wall with the store's door, from the outer wall inwards
   long = wallOf(STORE_EAST, STORE_SOUTH), // the cream wall south of it
   toilets = wallOf(TOILETS_INNER_WEST, TOILETS_INNER_EAST),
   WALL = 0.35,
@@ -68,18 +68,37 @@ const sofa = (seats, places, more = {}) => ({ thing: 'sofa', seats, tufted: 2, c
   PURPLE = { seats: 1, each: 0.66, arms: 0, back: 0.5, cloth: 0x3f2a35, marks: [0xc9a35a, 0xb9b2ae, 0x8a5a78], tufted: 0 },
   OLIVE = { seats: 1, each: 0.68, arms: 0, back: 0.46, cloth: 0x2f4a33, wood: 0xa9814f, tufted: 0 };
 
-const MENUS = [
-  ['ESPRESSO BEVERAGES', ['Caffè Latte', '165'], ['Cappuccino', '165'], ['Caffè Americano', '140'], ['Caramel Macchiato', '190'], ['Flat White', '175'], ['Cortado', '160'], ['Espresso', '110']], // prettier-ignore
-  ['FILTER COFFEE & TEA', ['Chai Tea Latte', '180'], ['Fresh Filter Coffee', '125'], ['Vanilla Filter Coffee', '145'], ['Türk Kahvesi', '110'], ['Tea', '95'], 'COLD BREW', ['Cold Brew', '170'], ['Vanilla Cold Brew', '190']], // prettier-ignore
-  ['HOT CHOCOLATE & MOCHA', ['Signature Hot Chocolate', '185'], ['Caramel Hot Chocolate', '195'], ['Kids Hot Chocolate', '130'], ['Caffè Mocha', '190'], ['White Chocolate Mocha', '195']], // prettier-ignore
-  ['FRAPPUCCINO', ['Coffee', '185'], ['Caramel', '200'], ['Mocha', '200'], ['Java Chip', '210'], 'SIZE', ['Tall', ''], ['Grande', '+20'], ['Venti', '+40']], // prettier-ignore
-];
+// What can be read on the boards in the photographs, without the prices of that year.
+const FILTER = [
+    'FILTER COFFEE & TEA',
+    ['Chai Tea Latte'],
+    ['Tea'],
+    ['Fresh Filter Coffee'],
+    ['Vanilla Filter Coffee'],
+    ['Türk Kahvesi'],
+    'COLD BREW',
+  ],
+  MENUS = [
+    [
+      'FRAPPUCCINO',
+      ['Java Chip'],
+      ['Caramel'],
+      ['Coffee'],
+      ['Mocha'],
+      ['Espresso'],
+      ['Caramel Cream'],
+      ['Chocolate Cream'],
+      ['Vanilla Cream'],
+    ],
+    [...FILTER, 'HOT CHOCOLATE & MOCHA', ['Signature Hot Chocolate'], ['Kids Hot Chocolate'], ['Caffè Mocha'], ['White Chocolate Mocha']],
+    ['ESPRESSO BEVERAGES', ['Caffè Latte'], ['Cappuccino'], ['Caffè Americano'], ['Caramel Macchiato'], ['Flat White'], ['Espresso']],
+  ];
 const MENU = { thing: 'menuBoard', lit: true, face: 0xb8431c, ink: 0xfbeee0, head: 0xffe9b8, frame: black, high: 0.66, y: 2.02 };
 
 // The counter: along the north-west wall and round the bend of the house to the dark wall.
 const FRONT = 1.95, // metres from the outer face of the wall to the middle of the counter
   BACK = WALL + 0.31,
-  CASE_AT = 2.5, // where along the north-west wall the pastry case begins
+  CASE_AT = 2.2, // where along the north-west wall the pastry case begins
   counter = [
     {
       thing: 'chilledCase',
@@ -93,33 +112,33 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
     },
     {
       thing: 'barCounter',
-      wide: 0.98,
+      wide: 1.25,
       deep: 0.65,
       color: 0xb07c3e,
       top: 0x4a4744,
       of: 'polished',
-      places: [on(wallNW, CASE_AT + 2.02, FRONT)],
+      places: [on(wallNW, CASE_AT + 2.17, FRONT)],
     },
     {
       thing: 'barCounter',
-      wide: 1.12,
+      wide: 0.45,
       deep: 0.65,
       color: 0xb07c3e,
       top: 0x9b6438,
-      tongue: 0.5,
+      tongue: 0.4,
       side: -1,
-      places: [on(wallW, 1.32, FRONT)],
+      places: [on(wallW, 1.1, FRONT)],
     },
     // the back bar with its machines, dark stone on steel cupboards
     {
       thing: 'barCounter',
-      wide: 2.6,
+      wide: 2.9,
       deep: 0.6,
       high: 0.9,
       color: 0x3a3b3c,
       top: 0x2f2b28,
       of: 'stone',
-      places: [on(wallNW, CASE_AT + 1.6, BACK)],
+      places: [on(wallNW, CASE_AT + 1.75, BACK)],
     },
     { thing: 'barCounter', wide: 1.9, deep: 0.6, high: 0.9, color: 0x8a5230, top: 0x2f2b28, of: 'stone', places: [on(wallW, 1.32, BACK)] },
     { thing: 'espressoMachine', y: 0.9, places: [on(wallW, 1.15, BACK)] },
@@ -128,10 +147,10 @@ const FRONT = 1.95, // metres from the outer face of the wall to the middle of t
     { thing: 'snackOven', y: 0.9, places: [on(wallNW, CASE_AT + 2.08, BACK)] },
     { thing: 'cupStacks', stacks: 5, lids: 2, y: 1, places: [on(wallNW, CASE_AT + 2.1, FRONT - 0.16)] },
     { thing: 'cupStacks', stacks: 4, lids: 1, y: 0.92, places: [on(wallNW, CASE_AT + 0.95, BACK - 0.1), on(wallW, 1.9, BACK - 0.08)] },
-    { thing: 'mosaicPanel', wide: 3.05, high: 1.02, y: 0.94, places: [on(wallNW, CASE_AT + 1.77, WALL)] },
+    { thing: 'mosaicPanel', wide: 3.25, high: 1.02, y: 0.94, places: [on(wallNW, CASE_AT + 1.87, WALL)] },
     { thing: 'mosaicPanel', wide: 1.95, high: 1.02, y: 0.94, seed: 5, places: [on(wallW, 1.2, WALL)] },
-    { ...MENU, panels: 3, each: 0.78, pictures: 0, says: MENUS.slice(0, 3), places: [on(wallNW, CASE_AT + 1.35, WALL + LIFTED)] },
-    { ...MENU, panels: 2, each: 0.56, says: [MENUS[3], MENUS[1]], places: [on(wallW, 1.1, WALL + LIFTED)] },
+    { ...MENU, panels: 3, each: 0.78, pictures: 0, says: MENUS, places: [on(wallNW, CASE_AT + 1.35, WALL + LIFTED)] },
+    { ...MENU, panels: 2, each: 0.56, pictures: 1, places: [on(wallW, 1.1, WALL + LIFTED)] },
     { thing: 'spotRail', wide: 2.8, every: 0.7, y: 2.72, places: [on(wallNW, CASE_AT + 1.6, 1.42, Math.PI)] },
     { thing: 'spotRail', wide: 1.5, every: 0.7, y: 2.72, places: [on(wallW, 1.3, 1.42, Math.PI)] },
     { thing: 'hangingGlobe', wide: 0.17, y: 1.95, places: [on(wallW, 1.95, 2.1), on(wallW, 2.06, 1.95)] },
@@ -150,27 +169,7 @@ const GIFTS = [
     'boxes',
   ],
   shelves = [
-    { thing: 'displayShelves', wide: 1.7, high: 2.25, deep: 0.34, shelves: 5, bays: 0.85, goods: GIFTS, metal: 0x8f5a33, edge: 0x7d4b2a, colors: [0xf1ede4, 0xf1ede4, 0x9c2f26, 0x1f5a45, 0x23262a, 0xc6532c, 0xb9bcbc], places: [on(wallN, 5.0, WALL + 0.02)] }, // prettier-ignore
-    {
-      thing: 'wallName',
-      text: 'EVİNİZDE SİZİNLE',
-      high: 0.07,
-      out: 0,
-      of: 'cloth',
-      color: 0xf2eee2,
-      y: 2.3,
-      places: [on(wallN, 5.42, WALL + 0.35)],
-    },
-    {
-      thing: 'wallName',
-      text: 'HER ZAMAN YANINIZDA',
-      high: 0.06,
-      out: 0,
-      of: 'cloth',
-      color: 0xf2eee2,
-      y: 2.3,
-      places: [on(wallN, 4.56, WALL + 0.35)],
-    },
+    { thing: 'displayShelves', wide: 1.7, high: 2.25, deep: 0.34, shelves: 5, bays: 0.85, goods: GIFTS, metal: 0x8f5a33, edge: 0x7d4b2a, says: ['HER ZAMAN YANINIZDA', 'EVİNİZDE SİZİNLE'], sign: 0x26302b, ink: 0xf2eee2, colors: [0xf1ede4, 0xf1ede4, 0x9c2f26, 0x1f5a45, 0x23262a, 0xc6532c, 0xb9bcbc], places: [on(wallN, 5.0, WALL + 0.02)] }, // prettier-ignore
   ];
 
 const inRing = [
@@ -193,7 +192,7 @@ const seats = [
   ...table([5.9, -2.6], { chairs: 3, turn: 1.6 }),
   ...table([3.45, -5.05], { chairs: 2, turn: 0.9, wide: 0.7 }),
   // the wing
-  { thing: 'sofa', ...OLIVE, cloth: 0x3f4a2c, places: [[8.4, -0.7, 1.1], [7.3, 0.2, 2.4]] }, // prettier-ignore
+  { thing: 'sofa', ...OLIVE, cloth: 0x3f4a2c, places: [[8.95, 0, -1.06], [7.3, 0.2, 1.28]] }, // prettier-ignore
   { thing: 'rimmedTable', wide: 0.66, places: [[8.15, 0.45]] },
   sofa(2, [[9.75, 3.55, -2.75]], { cloth: 0x2b2624, tufted: 0 }),
   sofa(1, [[10.75, 1.75, -1.7]], { cloth: 0x2b2624, tufted: 0 }),
@@ -233,7 +232,7 @@ const onWalls = [
     y: 1.5,
     text: 'FİYATLARIMIZA\nKDV DAHİLDİR',
     paper: 0xf3efe2,
-    places: [on(wallN, 5.0, WALL + 0.36), on(dark, 1.8, 0.08)],
+    places: [on(wallN, 5.0, WALL + 0.36), on(dark, 1.4, 0.08)],
   },
 ];
 
@@ -243,7 +242,9 @@ const spot = (compass, far) => {
 };
 const lit = [
   // two spots in each field of boards, and those in the soffit
-  ...[12, 33, 57, 78, 147, 168, 192, 213, 237, 303, 327, 348].flatMap(compass => [spot(compass, 4.5), spot(compass, 6)]),
+  ...[12, 33, 57, 78, 303, 327, 348].flatMap(compass => [spot(compass, 4.5), spot(compass, 6)]),
+  ...[168, 192].map(compass => spot(compass, 4.5)),
+  spot(213, 3.6),
   ...[96, 104].flatMap(compass => [spot(compass, 7.2), spot(compass, 9.4)]),
   ...[22, 112, 202, 292].map(compass => spot(compass, 2.25)),
 ].map(([x, z, y]) => ({ thing: 'downlight', y, places: [[x, z]] }));
@@ -326,7 +327,7 @@ const hall = {
       leaves: 2,
       glazed: { wide: 5, high: 3.3, across: 5, up: [2.25, 1.05], frame: black, doors: [0.8] },
     },
-    { at: wallOf(WING_NORTH, NORTH_EAST).at(3, 0), name: 'veranda', wide: 0.95, high: 2.2, leaves: 1, glazed: { wide: 5, high: 3.3, across: 5, up: [2.25, 1.05], frame: black, doors: [0.12] } }, // prettier-ignore
+    { at: wallOf(WING_NORTH, NORTH_EAST).at(3, 0), name: 'veranda', wide: 0.95, high: 2.2, leaves: 1, glazed: { wide: 5, high: 3, across: 5, up: [2.25, 0.75], frame: black, doors: [0.12] } }, // prettier-ignore
     { at: wallNW.at(1.75, 0), wide: 0.9, high: 2.1, leaves: 1, barred: true, look: { color: 0xd8c7a0, peep: false } },
   ],
 };
@@ -344,20 +345,26 @@ const store = {
     floor: { surface: 'tile', colour: 0x9a9891 },
     ceiling: { high: 2.6 },
   },
-  doors: [{ to: 'hall', at: dark.at(0.62, 0), wide: 0.85, look: { ...OAK_DOOR, peep: [0.3, 0.3, 1.5] } }],
+  doors: [{ to: 'hall', at: dark.at(2.62, 0), wide: 1, look: { ...OAK_DOOR, peep: [0.3, 0.3, 1.5] } }],
   things: [
     { thing: 'steelShelves', places: [on(wallW, 3.6, WALL + 0.3), on(wallW, 4.7, WALL + 0.3)] },
     { thing: 'refrigerator', places: [on(wallOf(SOUTH_WEST, SOUTH), 1.2, WALL + 0.4)] },
   ],
 };
-const half = (from, to) => [wallSE.at(from, 0), wallSE.at(to, 0), wallSE.at(to, 1.95), wallSE.at(from, 1.95)],
-  room = (name, from, to) => ({
-    ...{ name, outline: half(from, to), ...TILED, doors: [{ to: 'lobby', look: OAK_DOOR }] },
-    things: [
-      { thing: 'closet', places: [on(wallSE, (from + to) / 2 - 0.35, WALL)] },
-      { thing: 'washbasin', places: [on(toilets, (from + to) / 2 - 1.5 + 0.2, 0.08 - 1.95 + 1.75, Math.PI)] },
-    ],
-  });
+const DEEP = 1.95, // metres of the toilets, from the outer face of the wall
+  half = (from, to) => [wallSE.at(from, 0), wallSE.at(to, 0), wallSE.at(to, DEEP), wallSE.at(from, DEEP)],
+  // one of the two, its door at `lobby` metres along the wall, its basin on the far partition at `far`
+  room = (name, far, lobby) => {
+    const side = Math.sign(lobby - far);
+    return {
+      ...{ name, outline: half(Math.min(far, lobby), Math.max(far, lobby)), ...TILED },
+      doors: [{ to: 'lobby', at: wallSE.at(lobby, 1.33), wide: 0.92, look: OAK_DOOR }],
+      things: [
+        { thing: 'closet', places: [on(wallSE, lobby - side * 0.55, WALL)] },
+        { thing: 'washbasin', places: [[...wallSE.at(far + side * 0.08, 0.68), wallSE.yaw + (side * Math.PI) / 2]] },
+      ],
+    };
+  };
 
 /** Where those behind the counter stand, and which way they look: at the till, at the case, and at the machine with their back to the house. */
 export const BEHIND = [
@@ -372,14 +379,14 @@ export const QUEUE = [wallNW.at(CASE_AT + 2.1, 2.72), wallNW.at(CASE_AT - 0.3, 2
 export const rooms = [
   hall,
   store,
-  room('men', 1.5, 3.15),
+  room('men', 1.3, 3.05),
   {
     name: 'lobby',
-    outline: half(3.15, 4.5),
+    outline: half(3.05, 4.6),
     ...TILED,
     wall: { colour: cream },
     floor: hall.floor,
     doors: [{ to: 'hall', wide: 0.95, high: 2.1, kind: 'open' }],
   },
-  room('women', 4.5, 6.2),
+  room('women', 6.35, 4.6),
 ];

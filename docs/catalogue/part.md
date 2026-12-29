@@ -863,6 +863,21 @@ const into = new GeometryBuilder(),
 boardCeiling(into, { wide: 12, deep: 9, slope: 0.18, gap: 0.02, openings: [[0, 0, 1.2, 3]] }); // rising to the back
 ```
 
+## A ceiling of wooden boards, a slatted ceiling, white beams under a sloping ceiling, a ring beam over columns
+
+`layBoards` of `geometry/premises/hung-ceiling.js`. What hangs under a floor or a roof: boards with open joints, their grain along the eaves of the slope over them or along a line, and beams, straight, bent or closed to a ring, that rise with it. A room tells them in its `ceiling`, a sloped roof under its eaves in `under`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layBeams, layBoards } from 'roamwright/geometry/premises/hung-ceiling.js';
+
+const faces = new CityFaces(),
+  at = () => 3.2, // how high the ceiling is over a place
+  room = [[-4, -3], [-4, 3], [4, 3], [4, -3]];
+layBoards(faces, [{ piece: room, at }], { wide: 0.28, colour: 0x8a4a2c });
+layBeams(faces, [{ line: [[-4, 0], [4, 0]], wide: 0.4, deep: 0.3 }], at);
+```
+
 ## A chain between two things that both move
 
 `createHangingChain` of `rendering/props/hanging-chain.js`. A chain of iron links hanging between points (`createHangingChain`): one instanced mesh of a link, drawn along every span between `begin()` and `finish()`, each link turned along the span's sagging curve and the alternate ones a quarter round, so the chain reads as links and not a rod. The caller writes a span's ends into `from` and `to` and calls `addSpan()`: nothing is made in a frame.
@@ -1196,6 +1211,18 @@ hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broa
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
+## A coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling
+
+`barCounter` of `geometry/props/cafe-parts.js`. What a coffee house is fitted with behind and round its counter: the counter itself, whose top may run out in a round tongue over a scroll; a chilled case with lit tiers behind straight or bowed glass; cups turned over in stacks; a low table with a rim round its inlay; an air cassette let into a ceiling.
+
+```js
+import { barCounter, chilledCase, cupStacks } from 'roamwright/geometry/props/cafe-parts.js';
+
+barCounter(into, { wide: 2.6, tongue: 0.7 });
+chilledCase(into, { wide: 1.6, bowed: true });
+cupStacks(into, { stacks: 5 });
+```
+
 ## A coffin or a tomb of stone, open or shut
 
 `stoneCoffin` of `geometry/props/tomb-parts.js`. What a burial chamber is furnished with: a coffin hollowed out of stone, open or with its lid on, or pushed aside.
@@ -1455,6 +1482,18 @@ import { sampleSurface } from 'roamwright/geometry/shapes/sampled-surface.js';
 const ground = new GeometryBuilder();
 sampleSurface(ground, 8, 8, (u, v) => [16 * u, 2 * Math.sin(u * Math.PI), 16 * v], [0.3, 0.5, 0.2]);
 const parts = ground.parts(); // 128 triangles
+```
+
+## A cushion, the arm of a sofa, anything stuffed that must have no sharp edge
+
+`softBox` of `geometry/props/soft-box.js`. A stuffed body with four corners: the seat, the arm or the back of a sofa, a pad, a pouffe. Its corners and its edges are round, its top is domed as filling domes it, and its sides belly out a little.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { softBox } from 'roamwright/geometry/props/soft-box.js';
+
+softBox(new GeometryBuilder(), [0, 0.2, 0], [0.7, 0.18, 0.65], { crown: 0.03 }, C(0xb08a58));
 ```
 
 ## A dais of steps for a throne, an altar or a statue; a throne of stone, whole or smashed; an armillary or a clockwork of nested rings; the marks of claws
@@ -1980,6 +2019,18 @@ roundPaint(into, {
 });
 ```
 
+## A filter coffee brewer, an orange press, a small quick oven
+
+`filterBrewer` of `geometry/props/bar-machines.js`. The machines that stand on the back bar of a coffee house beside its espresso machine: a brewer of filter coffee with its two urns, a press that squeezes oranges in a glass front, and the quick oven sandwiches are warmed in.
+
+```js
+import { filterBrewer, orangePress, snackOven } from 'roamwright/geometry/props/bar-machines.js';
+
+filterBrewer(into, { urns: 2 });
+orangePress(into);
+snackOven(into);
+```
+
 ## A fireplace in a hall, a kitchen or an inn, with its mantel and its hood
 
 `chimneyBreast` of `geometry/props/chimney-parts.js`. A fireplace against a wall: two piers with a mantel over them, a hood of stone drawing in to the flue, its back black with soot, and a pair of iron dogs to lay the logs on. The fire itself, the pot over it and what stands on the mantel are parts of their own, on its joints.
@@ -1992,6 +2043,16 @@ import { coals } from 'roamwright/geometry/props/fire-parts.js';
 const into = new GeometryBuilder();
 const { hearth, shelf } = chimneyBreast(into, { wide: 2.9, high: 1.5, hood: 1.9, stone: 0xa89c84 });
 coals(into, { at: hearth.at, wide: 0.7 });
+```
+
+## A fireplace in the middle of a room, a stove with a hood and a flue
+
+`hoodedStove` of `geometry/props/tiled-stove.js`. An open stove that stands free in the middle of a room: a body clad in slabs, a firebox with glass before it, a hood that draws in to a neck, and a flue as long as the room is high. Its fire burns behind the glass, or its logs lie there cold.
+
+```js
+import { hoodedStove } from 'roamwright/geometry/props/tiled-stove.js';
+
+hoodedStove(into, { wide: 1.1, flue: 2.6, lit: true });
 ```
 
 ## A first frame that does not wait for the card to build what draws it
@@ -2364,6 +2425,17 @@ const { top } = piercedDrum(into, { wide: 9, high: 14 });
 const { floor } = galleryRing(into, { at: top.at, fits: top, out: 0.8 });
 seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4 }] });
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
+```
+
+## A garden table, a heater for a terrace
+
+`slatTable` of `geometry/props/terrace-parts.js`. What stands on the terrace of a café beside its parasols: a table with a top of slats that lets the rain through, a heater on a post, and one that glows under the roof.
+
+```js
+import { patioHeater, slatTable } from 'roamwright/geometry/props/terrace-parts.js';
+
+slatTable(into, { wide: 1.2, deep: 0.7 });
+patioHeater(into, { lit: true });
 ```
 
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
@@ -4862,6 +4934,27 @@ post(into, { aside: 4, pair: true, row: 3, gap: 4, rowAlong: 'ahead', wide: 0.4,
 beamRoof(into, { up: 3.6, wide: 8, deep: 8, rise: 2.4, rafters: 5, ties: 3, boards: 7 });
 ```
 
+## A roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
+
+`roundSlopes` of `geometry/premises/sloped-roof.js`. A roof told slope by slope: each a level-edged or tilted piece of a plane, told by its corners with their heights. For what no rule of hips gives: a roof of unequal slopes round one point, one that ends in a step, two sheds back to back. The house's walls go up to its underside, a room may let its ceiling follow it (`ceiling: { follows: 'roof' }`), its slopes stop whoever flies and bear whoever lands. Worker-safe.
+
+```js
+import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
+
+const eaves = [[-5, -5], [-5, 5], [5, 5], [5, -5]], // counter-clockwise from above, as every outline
+  plan = {
+    name: 'Pavilion',
+    outline: [[-4, -4], [-4, 4], [4, 4], [4, -4]],
+    storeys: [{ height: 5, rooms: { name: 'hall', doors: [{ at: [0, 4] }], ceiling: { follows: 'roof' } } }],
+    roof: { kind: 'sloped', slopes: roundSlopes({ top: 5, low: 3, eaves }), surface: 'pantiles', colour: 0xb4694a },
+  };
+const { faces } = buildOutside(readBuilding(plan));
+```
+
+**Gives back:** Convex, each `[[x, y, z], ...]`. **Shown by:** [bilkent/coffee-house/shape.js](../../examples/bilkent/coffee-house/shape.js).
+
 ## A roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall
 
 `entranceCanopy` of `geometry/props/canopy-parts.js`. The roof over an entrance: a slab, a slope, folded concrete, a barrel or the quarter-round of an awning, of any stuff or of glass on ribs, held by posts, by rods from the wall or by nothing to be seen, with lamps in its underside and a face for the name of the house.
@@ -5432,6 +5525,26 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A skylight on a tent roof, a glass lantern over a hall
+
+`readLantern` of `geometry/premises/roof-lantern.js`. A lantern: a glazed tent over an opening in a sloped roof, on a curb. From below a lined shaft with the sky in it, from above a frame of bars with its panes. A sloped roof tells it as `lantern`; its opening is what its slopes leave free. Worker-safe.
+
+```js
+import { readLantern } from 'roamwright/geometry/premises/roof-lantern.js';
+import { roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
+
+const opening = roundOpening({ far: 1.5 });
+export const roof = {
+  kind: 'sloped',
+  slopes: roundSlopes({ top: 5, low: 3, eaves: [[-5, -5], [-5, 5], [5, 5], [5, -5]], opening }),
+  lantern: { outline: opening, foot: 4.4, curb: 0.5, rise: 0.6 },
+};
+// as the plan of a building reads it
+const { edge, tip } = readLantern(roof.lantern, 'The hall');
+```
+
+**Gives back:** With its `edge`, the height of its curb, its `tip` and `[x, z]` `middle`.
+
 ## A slaughtered sheep, a goat or game hung up by its hind legs
 
 `strungBeast` of `geometry/props/strung-beast.js`. A dead beast strung up by its hind legs: a sheep or a goat at a butcher's, a hare or a deer from the hunt, an offering on a pole. It hangs straight down from its joint, whatever way that looks.
@@ -5486,6 +5599,17 @@ wall(0.5, 3); // the height there with the rolled face over it
 ```
 
 **Gives back:** Its height with the wall's rolled face over it.
+
+## A sofa, an upholstered armchair, a seat with a high soft back
+
+`sofa` of `geometry/props/sofa-parts.js`. A sofa and an armchair of today: a stuffed body on short feet, a cushion to sit on and one to lean against for each who sits there, arms or none.
+
+```js
+import { sofa } from 'roamwright/geometry/props/sofa-parts.js';
+
+sofa(into, { seats: 2, cloth: 0xb08a58 });
+sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
+```
 
 ## A spider's web across a street, a gorge or a ruined tower, seen from below or from far off
 
@@ -9609,6 +9733,7 @@ import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shel
 const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
 shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
 displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
+displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
 ```
 
 ## Shields along a ship's side, or a beast's head carved on her stem

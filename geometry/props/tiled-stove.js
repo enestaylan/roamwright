@@ -3,9 +3,9 @@
  * long as the room is high. Its fire burns behind the glass, or its logs lie there cold.
  *
  * ```js
- * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ * import { hoodedStove } from 'roamwright/geometry/props/tiled-stove.js';
  *
- * buildThing(into, 'hoodedStove', { wide: 1.1, flue: 2.6, lit: true });
+ * hoodedStove(into, { wide: 1.1, flue: 2.6, lit: true });
  * ```
  *
  * @level part

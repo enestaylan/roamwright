@@ -3,11 +3,11 @@
  * lit tiers behind straight or bowed glass; cups turned over in stacks; a low table with a rim round its inlay; an air cassette let into a ceiling.
  *
  * ```js
- * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ * import { barCounter, chilledCase, cupStacks } from 'roamwright/geometry/props/cafe-parts.js';
  *
- * buildThing(into, 'barCounter', { wide: 2.6, tongue: 0.7 });
- * buildThing(into, 'chilledCase', { wide: 1.6, bowed: true });
- * buildThing(into, 'cupStacks', { stacks: 5, y: 1 });
+ * barCounter(into, { wide: 2.6, tongue: 0.7 });
+ * chilledCase(into, { wide: 1.6, bowed: true });
+ * cupStacks(into, { stacks: 5 });
  * ```
  *
  * @level part

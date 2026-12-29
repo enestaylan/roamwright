@@ -3,6 +3,7 @@
  * A sloped roof tells it as `lantern`; its opening is what its slopes leave free. Worker-safe.
  *
  * ```js
+ * import { readLantern } from 'roamwright/geometry/premises/roof-lantern.js';
  * import { roundOpening, roundSlopes } from 'roamwright/geometry/premises/sloped-roof.js';
  *
  * const opening = roundOpening({ far: 1.5 });
@@ -11,6 +12,8 @@
  *   slopes: roundSlopes({ top: 5, low: 3, eaves: [[-5, -5], [-5, 5], [5, 5], [5, -5]], opening }),
  *   lantern: { outline: opening, foot: 4.4, curb: 0.5, rise: 0.6 },
  * };
+ * // as the plan of a building reads it
+ * const { edge, tip } = readLantern(roof.lantern, 'The hall');
  * ```
  *
  * @level part

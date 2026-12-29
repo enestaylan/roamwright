@@ -3,10 +3,10 @@
  * the roof.
  *
  * ```js
- * import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+ * import { patioHeater, slatTable } from 'roamwright/geometry/props/terrace-parts.js';
  *
- * buildThing(into, 'slatTable', { wide: 1.2, deep: 0.7 });
- * buildThing(into, 'patioHeater', { lit: true });
+ * slatTable(into, { wide: 1.2, deep: 0.7 });
+ * patioHeater(into, { lit: true });
  * ```
  *
  * @level part
