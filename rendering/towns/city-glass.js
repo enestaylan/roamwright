@@ -27,7 +27,7 @@ const is = name => `kind == ${ROOM[name]}`;
 const declarations = /* glsl */ `
 uniform sampler2D uDetail, uSkyMap;
 uniform vec3 uDaylight, uFacing;
-uniform float uSkyLevel, uWet, uNight, uHour, uPlain;
+uniform float uSkyLevel, uWet, uNight, uRooms, uHour, uPlain;
 ${streetHeightFragment}
 uniform vec2 uAwake;
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
@@ -49,12 +49,16 @@ const shade = /* glsl */ `
   float turn = works ? fract(uHour * (0.16 + 0.1 * paneHash(vec2(cell.y, seed + 5.0))) + mix(c, paneHash(vec2(cell.y, seed + 3.0)), 0.55)) : fract(uHour * (0.3 + 0.55 * a) + c);
   float awake = ${is('shop')} || ${is('lobby')} ? 1.0 : step(turn, works ? uAwake.y : uAwake.x), lit = mix(works ? step(0.45, c) * 0.28 : step(0.86, c) * 0.4, awake, uNight);
   float shut = smoothstep(0.0, 0.3, uHour - 23.0 - 0.8 * paneHash(vec2(seed, 5.0))) * (1.0 - smoothstep(30.0, 31.0, uHour)) + 1.0 - smoothstep(6.0, 7.0, uHour); // a hall is dark from closing till morning
-  if (${is('shop')} || ${is('lobby')}) lit = ${is('shop')} ? mix(0.5, 1.0, uNight) : mix(0.22, 0.62, uNight);
+  if (${is('shop')} || ${is('lobby')}) lit = ${is('shop')} ? mix(0.5, 1.0, uNight) : mix(0.22, 1.0, uNight);
   if (${is('stair')}) lit = mix(0.15, 0.7, uNight);
+  if (${is('store')}) lit = max(lit, uNight * step(0.45, paneHash(vec2(seed, 3.0)))); // on the ground floor somebody closes up yet, or a lamp is left on
   if (${is('hall')}) lit = mix(0.12, 1.0, uNight) * mix(1.0, 0.14, shut); // full of light all evening, until it is shut
   bool side = tm == tt.x, flat_ = tm == tt.y, back = tm == tt.z;
-  vec3 warm = works ? mix(vec3(0.9, 0.97, 1.0), vec3(1.0, 0.84, 0.62), ${is('lobby')} ? 1.0 : step(0.5, paneHash(vec2(seed, cell.y)))) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.84, 0.62), e);
-  if (!works && !(${is('hall')}) && e > 0.93) warm = vec3(0.5, 0.65, 1.0); // somebody watches a screen
+  vec3 warm = works ? mix(vec3(0.9, 0.97, 1.0), vec3(1.0, 0.84, 0.62), ${is('lobby')} || ${is('store')} ? 1.0 : step(mix(0.5, 0.18, uNight), paneHash(vec2(seed, cell.y)))) : mix(vec3(1.0, 0.66, 0.36), vec3(1.0, 0.84, 0.62), e);
+  bool watches = (${is('home')}) && e > 0.94; // by nothing but the light of a screen
+  // no two rooms have the same lamps, which tells by night, when a window is nothing but its light
+  if (${is('home')} || ${is('office')} || ${is('curtain')}) warm *= mix(1.0, 0.22 + 1.15 * e * e + 0.25 * b, uNight);
+  if (watches) { warm = vec3(0.42, 0.5, 0.66); lit *= 0.7; }
   vec3 paper = works ? mix(vec3(0.62, 0.63, 0.62), vec3(0.5, 0.52, 0.55), b) : mix(mix(vec3(0.62, 0.55, 0.44), vec3(0.45, 0.52, 0.5), step(0.4, a)), vec3(0.6, 0.42, 0.34), step(0.8, a));
   if (${is('shop')}) paper = mix(vec3(0.42, 0.37, 0.3), vec3(0.2, 0.23, 0.25), step(0.55, a));
   if (${is('lobby')}) paper = mix(vec3(0.3, 0.27, 0.23), vec3(0.2, 0.2, 0.21), step(0.5, b));
@@ -96,7 +100,7 @@ const shade = /* glsl */ `
     else {
       colour = vec3(0.7);
       vec2 grid = abs(fract(vec2(m.x / 2.4, m.z / 1.8)) - 0.5); if (works || ${is('shop')}) glow = step(grid.x, 0.24) * step(grid.y, ${is('shop')} ? 0.05 : 0.07) * lit * 7.0;
-      else glow = (1.0 - smoothstep(0.14, 0.2, length(m.xz - vec2(ROOM.x * 0.5, 2.0)))) * lit * 5.0;
+      else if (!watches) glow = (1.0 - smoothstep(0.14, 0.2, length(m.xz - vec2(ROOM.x * 0.5, 2.0)))) * lit * 5.0;
     }
   } else if (uPlain > 0.5) {
     // a wall in its own colour
@@ -126,9 +130,9 @@ const shade = /* glsl */ `
   float depth = h.z * ROOM.z, sky = vSeen.y;
   vec3 day = uDaylight * (0.1 + 0.9 * sky) * (0.05 + 0.42 / (1.0 + depth * depth * 0.55)) * (flat_ && d.y > 0.0 ? 0.6 : 1.0);
   float hang = length((h - vec3(0.5, 0.95, 0.45)) * ROOM * vec3(0.5, 1.0, 0.5));
-  vec3 lamp = warm * lit * (${is('hall')} ? 2.6 / (1.0 + 0.1 * hang * hang) : ${is('lobby')} ? 0.9 / (1.0 + 0.35 * hang * hang) : works ? 0.5 : ${is('shop')} ? 0.75 : 1.5 / (1.0 + 0.6 * hang * hang)) * mix(1.0, 1.35, uNight);
+  vec3 lamp = warm * lit * (${is('hall')} ? 2.6 / (1.0 + 0.1 * hang * hang) : ${is('lobby')} ? mix(0.9, 1.7, uNight) / (1.0 + 0.35 * hang * hang) : works ? 0.5 : ${is('shop')} ? 0.75 : 1.5 / (1.0 + 0.6 * hang * hang)) * mix(1.0, uRooms, uNight);
   vec3 seen = colour * (day + lamp) * (0.75 + 0.25 * smoothstep(0.0, 0.12, min(min(h.x, 1.0 - h.x), min(h.y, 1.0 - h.y)))) + warm * glow * mix(0.6, 1.0, uNight);
-  if (${is('store')}) seen *= 0.35;
+  if (${is('store')}) seen *= mix(0.35, 0.8, uNight);
   // what hangs at the glass
   vec2 g = fract(p); vec3 cloth = vPaint.rgb; float hung = 0.0, thin = 0.0;
   if (${is('home')}) {
@@ -208,6 +212,7 @@ const paint = /* glsl */ `
     if (${is('curtain')}) { diffuseColor.rgb = mix(diffuseColor.rgb, paneSolid.rgb, paneSolid.a * 0.8); paneLight *= 1.0 - paneSolid.a; paneShare *= 1.0 - 0.45 * paneSolid.a; paneRough = mix(paneRough, 0.25, paneSolid.a); }
   }`;
 
+const LIT_ROOMS = 1.35; // times as bright as by day a lit room looks by night, unless a town says otherwise
 const EVENING = 20.5; // the hour a town's night begins at
 const ease = (from, to, value) => {
   const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
@@ -239,7 +244,7 @@ export function awakeAt(hour, out = [0, 0]) {
  * @param {import('three').Texture} sky The sky as an equirectangular picture, which the panes mirror.
  * @returns {object} `uDaylight`: the light that falls in at a window, linear; `uFacing`: the light of a house front mirrored in a pane;
  *   `uSkyMap`, and `uSkyLevel`, how bright it is; `uHour`: the time, hours, past midnight 24 and over; `uAwake`: the share of homes and of offices alight,
- *   0 to 1 ({@link awakeAt}); and all of `shared`.
+ *   0 to 1 ({@link awakeAt}); `uRooms`: how many times as bright as by day a room under its lamp looks by night; and all of `shared`.
  */
 export function cityGlassUniforms(shared, sky) {
   return {
@@ -250,6 +255,7 @@ export function cityGlassUniforms(shared, sky) {
     uFacing: { value: [0.16, 0.14, 0.12] },
     uHour: { value: EVENING },
     uAwake: { value: awakeAt(EVENING) },
+    uRooms: { value: LIT_ROOMS },
   };
 }
 
