@@ -13,6 +13,7 @@ const STONE = { surface: 'travertine', colour: 0xe7ecf6, wear: 0.15 },
   TIMBER = 0xa87442,
   PALE = 0xc6c7bf, // weathered metal of the roofs round the court
   BLACK = 0x34363a,
+  REVEAL = { of: 'stone', color: STONE.colour, trim: 0, jamb: 0.035 },
   GRANITE = { surface: 'granite', colour: BLACK, wear: 0.15 },
   PAVING = { surface: 'flags', colour: 0xa3a29c, wear: 0.08, stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' } },
   { RISE } = inside,
@@ -238,8 +239,8 @@ export default {
           lamps: null,
           ceiling: { ...CONCRETE, high: 3.72 },
           doors: [
-            { to: 'court', wide: 2.94, high: 3.5, kind: 'open', name: 'court' },
-            { to: 'portal', wide: 5, high: 3.7, kind: 'open' },
+            { to: 'court', wide: 3.36, high: 3.5, kind: 'open', name: 'court', look: REVEAL },
+            { to: 'portal', wide: 5, high: 3.7, kind: 'open', look: REVEAL },
             { to: 'west north stairs', wide: 1.4, leaves: 2 },
             { to: 'east north stairs', wide: 1.4, leaves: 2 },
             { to: 'west room', wide: 1.6, leaves: 2 },
@@ -263,7 +264,7 @@ export default {
           outline: PORTAL,
           floor: WALK_FLOOR,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.8 },
-          doors: [{ at: [0, -69.85], wide: 5, high: 3.7, kind: 'open', name: 'north' }, 'west office', 'east office'],
+          doors: [{ at: [0, -69.85], wide: 5, high: 3.7, kind: 'open', look: REVEAL, name: 'north' }, 'west office', 'east office'],
         },
         { name: 'west office', outline: mirrored(NORTH_FRONT), use: 'office' },
         { name: 'east office', outline: NORTH_FRONT, use: 'office' },
@@ -459,8 +460,8 @@ export const around = {
     { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xf1d389, y: RISE + 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
     { thing: 'starRoundel', wide: 1.58, points: 12, skip: 5, rings: 3, line: 0.045, of: 'stone', color: 0xe0d9c9, figure: 0xb6afa0, y: 3.15, places: both([[4.55, -73.49, Math.PI]]) }, // prettier-ignore
     { thing: 'planter', wide: 9.6, deep: 0.96, high: 0.2, color: 0xcec7b5, plant: { shape: 'box', wide: 9.42, deep: 0.82, high: 0.43, stem: 0, long: 0.06, shaggy: 0.15, leaf: 0x456334 }, places: both([[8.85, -74.02]]) }, // prettier-ignore
-    { thing: 'planter', wide: 1.94, high: 0.29, wall: 0.24, rim: 0.025, of: 'polished', color: BLACK,
-      plant: { shape: 'box', wide: 1.34, deep: 1.34, high: 0.16, stem: 0, long: 0.046, shaggy: 0.23, leaf: 0x576b37 },
+    { thing: 'planter', wide: 1.94, high: 0.29, wall: 0.24, rim: 0.025, of: 'polished', color: 0x50514a,
+      plant: { shape: 'box', wide: 1.34, deep: 1.34, high: 0.16, stem: 0, long: 0.046, shaggy: 0.23, leaf: 0x889748 },
       places: both([[5.65, -34], [5.65, -43.2]]) }, // prettier-ignore
     // low lamps along the ways and before the walls
     { thing: 'pathLamp', places: [...both([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
@@ -505,6 +506,9 @@ function* scattered([x0, z0, x1, z1], apart, seed) {
     for (let z = z0; z < z1; z += apart) if (random() < 0.8) yield [x + random() * apart, z + random() * apart];
 }
 
+/** The light yellow-green leaves and pale trunks of the court, seen against the black granite. */
+export const growth = { ash: { greens: [0x929c4a, 0x879543, 0x99a44e, 0x818c40, 0x949f46], wood: 0xb6aa8b } };
+
 /** What grows there: four young ashes in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
 export const trees = [
   { kind: 'ash', size: 0.57, places: [[-5.65, -34], [5.65, -43.2]] }, // prettier-ignore
@@ -535,8 +539,8 @@ export const views = [
   { name: 'entrance', eye: [-5, 1.7 + RISE, -20], look: [4, 1.7 + RISE, -27] },
   { name: 'washing wing', eye: put(...wing(1.2, 1.6), 1.7), look: put(...wing(11, 5), 1.3) },
   { name: "women's room", eye: [-5, 5.9, -20.5], look: [4, 5.5, -26] },
-  { name: 'from the steps', eye: [-2, 2.06, -30.7], look: [0, 2.4, -46] },
-  { name: 'passage', eye: [-1.5, 1.7, -54.3], look: [-0.55, 1.98, -48.3] },
+  { name: 'from the steps', eye: [-1.6, 2.06, -30.2], look: [0, 2.4, -46] },
+  { name: 'passage', eye: [-1.5, 1.44, -54.1], look: [-0.72, 1.69, -48.3] },
   { name: 'west room', eye: [-5.2, 1.7, -55], look: [-16, 1.6, -61.5] },
   { name: 'east room', eye: [5.2, 1.7, -55], look: [16, 1.6, -61.5] },
 ];

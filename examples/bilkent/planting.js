@@ -2,14 +2,14 @@
  * What grows on the campus: the woods of the map, the spruces and pines between the square and the road, the maples of the terrace and the promenade.
  * @module
  */
-import * as THREE from 'three';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { putPlantsUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
-import { leafCardCutout } from 'roamwright/rendering/materials/leaf-card-texture.js';
+import { foliageMaterial } from 'roamwright/rendering/materials/leaf-card-texture.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
+import { CANOPY } from './canopy.js';
 import { treesAround } from './country.js';
 import { BEDS, WOODS } from './data/map.js';
 import { LOT_TREES } from './roads.js';
@@ -113,14 +113,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
     {
       ...{ parent, camera, seed },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
-      material: putPlantsUnderLamps(
-        leafCardCutout(
-          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
-          { sky: 0.3, sun: 0.2, glow: 0.25 }, // held low, or needles against the sun go white
-          { bark: true, bias: -0.5 },
-        ),
-        land.uniforms,
-      ),
+      material: putPlantsUnderLamps(foliageMaterial(CANOPY), land.uniforms),
       reach: { whole: 60, light: 150 },
     },
   );
