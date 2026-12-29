@@ -101,10 +101,11 @@ export const ROUNDED = [
  * Builds all that stands.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
+ * @param {(x: number, z: number) => number} [bareAt=groundAt] The same without the rims of the paving, for what stands clear of them: far sooner told.
  * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
-export function buildThings(faces, groundAt) {
-  const lamps = avenueLamps(groundAt),
+export function buildThings(faces, groundAt, bareAt = groundAt) {
+  const lamps = avenueLamps(bareAt),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt));
