@@ -52,6 +52,9 @@ export const peopleOf = (name, plan, hour) =>
     ...{ clothes: CLOTHES, createCrowds: dressedPeople(DRESS) },
     movers: () => [
       ...standHousePeople(plan, INDOORS_HERE[name], { hour }),
+      ...(name === 'coffee-house'
+        ? [createPlacePeople({ ...guestsOutside(() => groundOf.LEVEL, { onMap: (x, z) => [x, z], FLOOR: 0 }), hour })]
+        : []),
       ...(STAFF_HERE[name] ? [createPosts({ posts: housePosts([{ plan, staff: STAFF_HERE[name] }]), heightAt: () => 0, hour })] : []),
     ],
   };
