@@ -44,8 +44,8 @@ export const CLOUD_LEVELS = Object.freeze({
   ultra: { size: 4096, steps: 72, most: 208, light: 8, first: 0.03, grow: 1.45, fine: 1, frames: 32 },
 });
 
-/** The weather of a temperate land: a shower every quarter of an hour or so, and at dawn a mist in which a house a hundred metres off is half lost. As a space's `weather`. */
-export const FAIR_WEATHER = Object.freeze({ spell: 'rain', every: [500, 1100], lasts: [90, 200], mist: { depth: 14, thick: 0.018 } });
+/** The weather of a temperate land: it rains a tenth of the time, nobody knows when: a shower every twenty minutes or so; and at dawn a mist in which a house a hundred metres off is half lost. As a space's `weather`. */
+export const FAIR_WEATHER = Object.freeze({ spell: 'rain', every: [500, 2100], lasts: [90, 200], mist: { depth: 14, thick: 0.018 } });
 
 const LEFT = 0.05; // what the haze leaves of a thing at the distance one sees
 
@@ -96,6 +96,8 @@ function createRain({ scene, camera, sky: { env, hemi }, wind, random }) {
  * @param {keyof typeof CLOUD_LEVELS} [options.clouds='high'] How finely the clouds are drawn; `setClouds` changes it.
  * @param {number} [options.sees=1650] How far one sees by a dry day, metres: there the haze leaves a twentieth of what stands. A place that lives by its
  *   view, over water or from a height, wants several thousand.
+ * @param {number} [options.fill=1] How strongly the sky and the ground light by day what the sun does not reach, times the usual: some two under a wide pale sky over open
+ *   ground, where shade is soft and blue; 1 among fronts and trees that hide most of it.
  * @param {object} [options.wind] As `createWind` takes it.
  * @param {object} [options.palette] Colours over `DEFAULT_SKY_PALETTE` (rendering/sky/day-cycle-defaults.js).
  * @param {object} [options.day] More for `createDayCycle`: `orbit`, `lighting`, `shadow`, `defaultRidges` ...
@@ -120,6 +122,7 @@ export function createWorldSky({
   weather = FAIR_WEATHER,
   clouds = 'high',
   sees,
+  fill = 1,
   wind: windOptions = {},
   palette = {},
   day = {},
@@ -129,6 +132,7 @@ export function createWorldSky({
 }) {
   if (!(hour >= 0 && hour <= 24)) throw new TypeError(`createWorldSky: hour is a number from 0 to 24 (it is ${hour})`);
   if (sees !== undefined && !(sees > 0)) throw new TypeError(`createWorldSky: sees is a distance in metres (it is ${sees})`);
+  if (!(fill > 0)) throw new TypeError(`createWorldSky: fill is a number over 0 (it is ${fill})`);
   if (!Object.hasOwn(CLOUD_LEVELS, clouds))
     throw new TypeError(`createWorldSky: there are no clouds "${clouds}", only: ${Object.keys(CLOUD_LEVELS).join(', ')}`);
   const random = mulberry32(seed + 9127),
@@ -223,6 +227,7 @@ export function createWorldSky({
     veil = { cloud: 0, snow: 0, day: 1 }, // the cloud a film calls for
     rain = weather ? createRain({ scene, camera, sky: cycle, wind, random }) : null;
   env.flow = dayMinutes > 0;
+  env.fill = fill;
 
   return {
     env,

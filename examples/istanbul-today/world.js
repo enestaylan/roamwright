@@ -29,6 +29,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
 import { createStreetTrees } from 'roamwright/rendering/towns/street-trees.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
+import { dressStreetLife } from 'roamwright/rendering/towns/street-life.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { standingHouse } from 'roamwright/geometry/towns/city-solids.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
@@ -39,11 +40,11 @@ import { CREDITS } from '../galata-ground/map.js';
 import { HEAD_TODAY, TOWER } from '../galata-ground/tower.js';
 import { FAR, FLOODLIT, lightsOf, shrinesOf } from './far.js';
 import { buildGarden, planting } from './garden.js';
-import { bringLife } from './life.js';
+import { bringLife, WHO } from './life.js';
 import { HEAD_WALLS, LEVELS, NEAR, QUAY_LINE } from './karakoy.js';
 import { hill, landOptions } from './land.js';
 import { SHRINES } from './outlines.js';
-import { places, views } from './place.js';
+import { NAMED, places, views } from './place.js';
 import { BRIDGE, LANDING, bridgeDecks, cookGlows, quayGarlands, roadwayAt } from './quay.js';
 import { soundsOfTown } from './sounds.js';
 import { garlandsOf } from './square.js';
@@ -96,6 +97,7 @@ const drawMap = given =>
 let quarter = null,
   plain = [], // its houses' plainest forms, once the workers have made them
   grown = null, // and its trees
+  dressed = null, // what the people wear, once a worker has painted it
   live = null, // who is about
   frame = () => {};
 
@@ -104,6 +106,7 @@ async function layLand(given) {
   const land = await createLaidLand({ ...given, ...landOptions(), uniforms, material: solid, bound: 1200, builders: given.workers });
   quarter = planTown({ ...hill, heightAt: land.groundAt });
   plain = orderPlainHouses(given.workers, quarter.houses);
+  dressed = dressStreetLife(given.workers, WHO);
   grown = orderStreetTrees(given.workers, { species: quarter.fittings.trees.map(({ species }) => species), seed: SEED });
   return land;
 }
@@ -111,7 +114,7 @@ async function layLand(given) {
 async function build(world) {
   const { worldGroup: group, renderer, scene, camera, workers, seed } = world,
     view = createCityQuarterView({
-      ...{ group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
+      ...{ camera, group, quarter, uniforms, glassUniforms, makeHouse: orderCityHouses(workers), plain: await plain },
       Batch: createPieceBatch({ renderer, camera }),
     }),
     air = createCityAir({ sky: world.sky, uniforms: glassUniforms, late: 0.42 }), // the quarter goes to bed late
@@ -173,6 +176,7 @@ async function build(world) {
     glassUniforms,
     water,
     pool: workers,
+    dressed,
     streets: hill.map.streets,
     houses: quarter.houses,
     fittings: quarter.fittings,
@@ -206,7 +210,7 @@ const world = await createWorld({
   workers: { script: new URL('./worker.js', import.meta.url) },
   context: { far: 9000 },
   tells: true,
-  // the picture is the whole page: names stand on the map alone
-  ...{ houses: false, trees: false, people: false, lamps: false, names: false },
+  names: { streets: hill.map.streets.filter(({ name }) => NAMED.test(name)), most: 9 },
+  ...{ houses: false, trees: false, people: false, lamps: false },
 });
 window.world = world;

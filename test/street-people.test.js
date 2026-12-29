@@ -189,3 +189,17 @@ test('people of several kinds keep their places in the list that moves them, eac
   assert.deepEqual(crowds, ['weavers', 'city']);
   figures.forEach((figure, i) => assert.deepEqual(figure, { ax: i, kind: i % 3 ? 'city' : 'weavers', isCrowds: true }));
 });
+
+test('the half of a crowd that a slower level shows has all who have a place there, and some who walk by', () => {
+  const figures = Array.from({ length: 200 }, (_, i) => ({ n: i })),
+    stays = i => i >= 150, // as they are planned: who walks, and then who stays
+    shown = [];
+  const addCrowd = list => {
+    shown.push(...list.slice(0, 100).map(({ n }) => n));
+    list.forEach((figure, k) => (list[k] = { n: figure.n, isCrowds: true }));
+  };
+  addPeoples(addCrowd, figures, () => 'city', {}, stays);
+  assert.equal(shown.filter(stays).length, 50);
+  assert.ok(Math.max(...shown.filter(n => !stays(n))) < 60, 'the others in their order');
+  figures.forEach((figure, i) => assert.deepEqual(figure, { n: i, isCrowds: true }));
+});

@@ -74,7 +74,7 @@ import { createWorldWorkers } from './world-workers.js';
 
 const LAST_STEPS = ['page', 'waiting', 'picture', 'first'], // of making a world, whatever its parts
   EYES = 1.7, // metres
-  FLIGHT = 12, // over the ground, where one begins on the wing
+  HOVER = 0.1, // over a walker's eyes, where one begins on the wing
   FIRST_FRAMES = 3; // drawn behind the title, so that all is on the card when it opens
 
 const STILL_AIR = { day: 1, rain: 0 };
@@ -111,7 +111,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   rows and a `count` of how many more. Twenty unless given, where there are roads.
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string }[]} [options.places=[]] What has a name, for the map and the search.
  * @param {{ x: number, z: number, up?: number, look?: number[], fly?: boolean }} [options.start] Where the visitor begins, looking at
- *   `look` (`[x, z]`): on foot, or with `fly` on the wing, `up` metres over the ground. At the first road's end, looking along it, unless given.
+ *   `look` (`[x, z]`): on the wing just over the ground, or `up` metres over it, and with `fly: false` on foot. At the first road's end, looking along it, unless given.
  * @param {object | false | Function} [options.sky] For `createWorldSky`: `hour`, `dayMinutes`, `weather` ... Without a sky `build` brings the light, and
  *   there is neither `picture` nor `quality`.
  * @param {object | false | Function} [options.picture] For `createWorldPicture`; without it the scene is drawn as it is.
@@ -142,7 +142,9 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {(world: object, tell: (text: string) => Promise<void>) => void | Promise<void>} [options.build] Adds what is the world's own, once the rest
  *   stands and before it is shown. `await tell('Raising the towers')` says on the bar what comes next, and resolves once that has been drawn.
  * @param {(seconds: number, world: object) => void} [options.onFrame] Once a frame, before it is drawn. A world that goes on raising houses there tells how much
- *   of them stands, `world.tellRaised({ 'Raising the houses': 0.4 })`: the title stays, and its bar goes on, till all is told as 1.
+ *   of them stands, `world.tellRaised({ 'Raising the houses': 0.4 })`: the title stays, and its bar goes on, till all is told as 1
+ *   or nothing more of it comes for twenty seconds. What need not all be there at first is told as `{ all: 0.4, inSight: 1 }`: the title waits for what
+ *   is in sight. The engine tells of the world's own people.
  * @param {Array<[string, string, (() => void)?]>} [options.keys=[]] Keys of the world's own, told with the others: the key, what it does in words, and, for a
  *   letter, the function that does it: `[['R', 'rain', () => letItRain()]]`.
  * @param {object} [options.words] Over `WORLD_WORDS` and `PAGE_WORDS`.
@@ -232,9 +234,19 @@ export async function createWorld(options = {}) {
   }
   const page = { mode: 'play', elapsed: 0, frame: 0 };
   /** How much stands of all that the world goes on raising by its frames, each by the words that tell it, from 0 to 1. */
+  const raised = {};
   world.tellRaised = parts => {
-    canvas.dataset.settled = String(progress.raised(parts)); // what a tool that draws stills waits for
+    Object.assign(raised, parts);
+    canvas.dataset.settled = String(progress.raised(raised)); // what a tool that draws stills waits for
   };
+  // whoever is near in the first view stands there before the title goes, whether the world tells of them or not
+  let isPeopled = false;
+  function tellPeople() {
+    const stands = isPeopled ? null : world.people?.raised?.();
+    if (!stands) return;
+    isPeopled = stands.all >= 1;
+    world.tellRaised({ [say.people]: stands });
+  }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
   const standing = make();
@@ -320,7 +332,7 @@ export async function createWorld(options = {}) {
     if (makes.trees) {
       await begin('trees');
       const lot = { groundAt: land.groundAt, size: land.size, openAt: isOpen, clearAt: isOpen };
-      world.trees = makes.trees({ ...shared, ...lot });
+      world.trees = makes.trees({ ...shared, ...lot, wind: () => world.sky?.wind }); // which blows once there is a sky
     }
     if (makes.sky) {
       await begin('sky');
@@ -447,7 +459,7 @@ export async function createWorld(options = {}) {
   }
   // ── Who is there, and the page ──
   function stand(groundAt) {
-    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? FLIGHT : EYES)), start.z);
+    camera.position.set(start.x, groundAt(start.x, start.z) + (start.up ?? (start.fly ? EYES + HOVER : EYES)), start.z);
     const [x, z] = start.look;
     camera.lookAt(x, groundAt(x, z) + EYES, z);
   }
@@ -567,6 +579,7 @@ export async function createWorld(options = {}) {
       isPaused: () => isBehind() || isOver,
       render(seconds) {
         drawPicture(seconds);
+        tellPeople();
         if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
         if (++drawn === FIRST_FRAMES && hasEntered) world.quality?.settle?.();
         if (hasCome || drawn < FIRST_FRAMES || progress.isRaising()) return;

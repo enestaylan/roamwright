@@ -18,7 +18,7 @@ const USUAL = Object.freeze({
   ...{ land: 1200, houses: 200, machines: 200, trees: 100, sky: 100, people: 100, page: 200, build: 1200, waiting: 2500 },
   ...{ picture: 400, first: 200, settling: 4000 },
 });
-const LONGEST_WAIT = 10000, // milliseconds a title waits for what a world raises after its first frame
+const LONGEST_WAIT = 20000, // milliseconds a title waits while nothing more of the first view comes to stand
   SLOWEST = 20, // how many times slower than thought a device is taken to be
   NEARLY = 0.96; // how much of what is left of a step the bar goes on through before the next is told
 
@@ -33,7 +33,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {() => number} [options.now] Milliseconds.
  * @returns {object} `show(bar)`: where it is told, as `createLoadingBar` makes one; `begin(step)`, a promise; `tell(text)`: other words for the step
  *   it is at; `clock(step)`: the time goes to that one from here; `everyOne(parts)`: waits for them all, by name; `raised(parts)`: how much stands of what the
- *   world goes on raising, by the words for each, true once all does; `isRaising()`: whether that is still waited for; `end()`: all stands, and the bar is full; `took`: the times.
+ *   world goes on raising, by the words for each, 0 to 1 or `{ all, inSight }`, true once all does; `isRaising()`: whether what is in sight is still waited for, as it is while more of it comes; `end()`: all stands, and the bar is full; `took`: the times.
  */
 export function createWorldProgress({ steps, words, id = 'world', storage = globalThis, now = () => performance.now() }) {
   const took = {},
@@ -44,8 +44,10 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
     timed = 'start',
     began = since, // when the first step was
     said = '',
-    raising = null, // what the world still raises by its frames: its words, and how much of it all stands
-    raisedFrom = null; // when that began to be waited for
+    raising = null, // what the world still raises by its frames for its first view: its words, and how much of that stands
+    raisedFrom = null, // when that began to be waited for,
+    raisedLast = null, // when more of it last came,
+    raisedMost = 0; // and how much was the most of it
 
   let usual = USUAL;
   try {
@@ -103,17 +105,20 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
       );
     },
     raised(parts) {
-      const rows = Object.entries(parts),
-        next = rows.find(([, share]) => share < 1);
-      raising = next ? { words: next[0], share: rows.reduce((sum, [, share]) => sum + share / rows.length, 0) } : null;
-      return !next;
+      const rows = Object.entries(parts).map(([said, part]) =>
+          typeof part === 'number' ? { said, all: part, inSight: part } : { said, ...part },
+        ),
+        next = rows.find(({ inSight }) => inSight < 1);
+      raising = next ? { words: next.said, share: rows.reduce((sum, { inSight }) => sum + inSight / rows.length, 0) } : null;
+      return rows.every(({ all }) => all >= 1);
     },
     isRaising() {
       if (!raising) return false;
       raisedFrom ??= now();
+      if (raisedLast === null || raising.share > raisedMost) [raisedLast, raisedMost] = [now(), raising.share];
       at = steps.length - 1;
-      tell(raising.words, raising.share);
-      return now() - raisedFrom < LONGEST_WAIT;
+      tell(raising.words, raisedMost); // (some may walk into the view who are still to come: the bar never goes back)
+      return now() - raisedLast < LONGEST_WAIT;
     },
     end() {
       took.settling = raisedFrom === null ? 0 : Math.round(now() - raisedFrom);

@@ -87,7 +87,7 @@ test('late at night most who walk have gone in, and by day nobody has', async ()
   let awayOf = null,
     isTurned = null;
   const people = standWorldPeople({
-    ...{ parent: new THREE.Group(), camera: null, renderer: null, spaces: null, groundAt: () => 0 },
+    ...{ parent: new THREE.Group(), camera: new THREE.PerspectiveCamera(), renderer: null, spaces: null, groundAt: () => 0 },
     roads: [{ line: [[-50, 0], [50, 0]] }], // prettier-ignore
     createCrowds: () => ({
       ...crowdsOf()(),

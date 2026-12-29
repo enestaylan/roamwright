@@ -11,6 +11,7 @@ import { createSkyOcclusion, createSkyOcclusionShader } from '../rendering/light
 test('the default grade leaves the picture as tone mapping made it', () => {
   const { GRADE, FINAL_FS, PRESENT_FS, look } = postShaders();
   assert.deepEqual(look, GRADE_LOOK);
+  assert.doesNotMatch(GRADE, /uOpen/);
   assert.match(GRADE, /\(3\.0 - 2\.0 \* sceneColor\), 0\.0\);/, 'no contrast');
   assert.match(GRADE, /mix\(vec3\(1\.0, 1\.0, 1\.0\), vec3\(1\.0, 1\.0, 1\.0\), smoothstep\(0\.0, 0\.75, l\)\)/, 'no split tone');
   assert.equal(look.saturation, 1);
@@ -21,7 +22,15 @@ test('the default grade leaves the picture as tone mapping made it', () => {
 test("the bloom and the grade are written from the caller's figures", () => {
   const { BLUR_FS, GRADE, bloom, look } = postShaders({
     bloom: { threshold: 0.9, knee: 0.3, kernels: [4, 6] },
-    grade: { contrast: 0.2, shadowTint: [0.9, 1, 1.1], lightTint: [1.1, 1, 0.9], vignetteFrom: 0.3, vignetteStretch: 2, saturation: 0.8 },
+    grade: {
+      open: 1.5,
+      contrast: 0.2,
+      shadowTint: [0.9, 1, 1.1],
+      lightTint: [1.1, 1, 0.9],
+      vignetteFrom: 0.3,
+      vignetteStretch: 2,
+      saturation: 0.8,
+    },
   });
   assert.match(BLUR_FS, /smoothstep\(0\.900, 1\.200, lum\)/);
   assert.match(BLUR_FS, /uniform float uK\[6\]/, 'as many taps as the widest kernel');
@@ -30,6 +39,7 @@ test("the bloom and the grade are written from the caller's figures", () => {
   assert.match(GRADE, /mix\(vec3\(0\.9, 1\.0, 1\.1\), vec3\(1\.1, 1\.0, 0\.9\)/);
   assert.match(GRADE, /smoothstep\(0\.3, 1\.0, dot\(q, q\) \* 2\.0\)/);
   assert.equal(look.saturation, 0.8);
+  assert.match(GRADE, /uniform float uOpen/);
 });
 
 test('only an unchanged unjittered camera reads history at the same texel', () => {
@@ -275,4 +285,21 @@ test('what moves by itself is found by the depth the running picture keeps, and 
   taa.steadyLens();
   taa.jitterLens(100, 100);
   assert.ok(taa.taaUniforms.uJitLast.value.equals(first), "the last frame's offset is kept");
+});
+
+test('the smaller levels of the bloom are blurred both ways at once, and the first across and then down', () => {
+  const passesOf = bloom => {
+    const pass = createBloomPass(postShaders({ bloom }), new THREE.WebGLRenderTarget(16, 16)),
+      drawn = [];
+    pass.setSize(640, 320);
+    pass.render({ setRenderTarget: target => drawn.push(target.width), render() {} });
+    assert.equal(pass.wide.width, pass.levels[1].size[0]);
+    pass.dispose();
+    return drawn;
+  };
+  assert.deepEqual(passesOf({}), [320, 320, 160, 80, 40, 20, 160]);
+  assert.deepEqual(passesOf({ startDivisor: 4, kernels: [3, 5, 7], factors: [1, 0.7, 0.4] }), [160, 160, 80, 40, 80]);
+  // from the whole picture on, and with a kernel wider than pays, across and down as before
+  assert.deepEqual(passesOf({ startDivisor: 1, kernels: [6, 10], factors: [1, 0.7] }), [640, 640, 320, 320, 320]);
+  assert.deepEqual(passesOf({ kernels: [3, 13], factors: [1, 0.7] }), [320, 320, 160, 160, 160]);
 });

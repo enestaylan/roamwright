@@ -337,3 +337,25 @@ test('a padded colour keeps four bytes to a vertex on the card and draws as thre
   batch.free();
   for (const buffer of owned) assert.equal(buffers.get(buffer).deleted, true);
 });
+
+test('a batch told what its pieces will be made of can be linked ahead, and fills the room it was given', () => {
+  const { renderer } = createMockGl(),
+    Batch = createPieceBatch({ renderer, camera: new THREE.PerspectiveCamera() }),
+    stone = new GB(),
+    batch = new Batch(new THREE.MeshBasicMaterial(), 0, 0, undefined, true),
+    view = batch.materialView(new THREE.MeshBasicMaterial());
+  stone.box(0, 0, 0, 2, 2, 2, [0.5, 0.5, 0.5]);
+  const piece = geometryOf(stone.parts(true, true));
+  batch.reserve(4000);
+  assert.ok(!batch.geometry.attributes.position);
+  batch.expect(piece);
+  for (const mesh of [batch, view]) assert.ok(mesh.geometry.attributes.position, 'the warm-up finds what it is drawn with');
+  assert.equal(batch.held.vertices, 4000);
+  assert.ok(!batch.needsPack(), 'the room of a batch that has had nothing yet is kept');
+  const { geometry } = batch,
+    id = batch.add(piece);
+  assert.equal(batch.pieces[id].vertexCount, piece.attributes.position.count);
+  assert.equal(batch.held.vertices, 4000);
+  batch.expect(piece);
+  assert.equal(batch.geometry, geometry, 'and no buffer is made anew');
+});

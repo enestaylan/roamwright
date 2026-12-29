@@ -246,6 +246,7 @@ test('every example has a card on the landing page or words of its own, and the 
     standsElsewhere = file => /<link rel="canonical" href="https:/.test(readFileSync(file, 'utf8')),
     here = [...cards.keys()].filter(file => !standsElsewhere(file));
   put(site, 'index.html', landing);
+  for (const [, picture] of landing.matchAll(/src="(docs\/[\w-]+\.\w+)"/g)) put(site, picture, readFileSync(picture)); // a world with an address of its own shows one too
   for (const [file, card] of cards) {
     assert.ok(card.name && card.text && card.alt, `${file}: a name, words and a picture with its own words`);
     put(site, file, readFileSync(file));
@@ -291,7 +292,7 @@ test('every example has a card on the landing page or words of its own, and the 
   const listed = describeSite(site, { address, today: '2004-05-06' });
   assert.equal(
     listed,
-    1 + here.length + (rest.length - 1) + 4,
+    1 + here.length + rest.filter(file => file !== 'examples/index.html' && !standsElsewhere(file)).length + 4,
     'the landing page, the examples, the reference, its guide, its module and its function once',
   );
   const read = file => readFileSync(path.join(site, file), 'utf8');
@@ -309,6 +310,13 @@ test('every example has a card on the landing page or words of its own, and the 
     !map.includes('/bilkent/') &&
       read('examples/bilkent/index.html').includes('<link rel="canonical" href="https://enestaylan.com/bilkent/">'),
   );
+  for (const file of here) {
+    const head = read(file).split('</head>')[0];
+    assert.ok(
+      /<title>[^<]+ · Roamwright<\/title>/.test(head) && !/three\.?js/i.test(head.replace(/<script[\s\S]*?<\/script>/g, '')),
+      `${file} names the engine alone`,
+    );
+  }
   assert.ok(read('docs/modules/old.html').includes('noindex'));
   assert.ok(read('docs/variables/runtime_mill.STONE.html').includes('noindex'), 'a symbol told in two words');
   assert.ok(read('docs/variables/runtime_mill.STONE.html').includes('<title>STONE · runtime · Roamwright API</title>'));
@@ -324,8 +332,8 @@ test('every example has a card on the landing page or words of its own, and the 
   put(site, 'docs/modules/runtime.html', shell('<h1>Module runtime</h1>', words.replace('Grinds', 'Mills')));
   for (const file of [
     'index.html',
-    ...cards.keys(),
-    ...rest,
+    ...here,
+    ...rest.filter(file => !standsElsewhere(file)),
     'docs/index.html',
     'docs/documents/Make_a_world.html',
     'docs/variables/runtime_mill.STONE.html',
