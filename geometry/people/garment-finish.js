@@ -82,14 +82,15 @@ function cloakBones(x, y, z, sx) {
  * The bones a point of what is cut on the closed form follows: the trunk's and the arms', and below the belt its skirts': before,
  * the thighs and the shins, the two sides passing into one another between the legs; behind, the bone that hangs from the seat.
  * `trails`: how much of that bone's turn they take: a scabbard on the same bone swings further than cloth does. `knees`: how much of the
- * shins' turn: a skirt that ends about the knee is not drawn back by the calf. `between`: how broadly the two sides pass into one another.
+ * shins' turn: a skirt that ends about the knee is not drawn back by the calf. `between`: how broadly the two sides pass into one another. `lies`: how firmly it lies on the seat
+ * behind, 0 to 1: a shirt that ends on the hips is drawn in under who sits, where a coat spreads over the bench.
  *
  * @param {number[]} base The point on the closed form the garment was cut on, [x, y, z].
  * @param {number[]} at The same point as the garment hangs.
  * @param {0 | 1} fem 0 for a man's body, 1 for a woman's.
  * @returns {number[][]} The bones and their shares.
  */
-function gownBones(base, at, fem, trails = 1, { knees = 1, between = BETWEEN } = {}) {
+function gownBones(base, at, fem, trails = 1, { knees = 1, between = BETWEEN, lies = 0 } = {}) {
   const [bx, by] = base;
   if (armShare(bx, by, fem) > 0 || by > WAISTED) return shares(bx, by, fem, false);
   const y = at[1],
@@ -98,12 +99,14 @@ function gownBones(base, at, fem, trails = 1, { knees = 1, between = BETWEEN } =
     // over a belly the front stays on the hips past the fold of a lap; behind it hangs from just under the seat's fullness
     free = lerp(sstep(0.95, 0.74, y), sstep(0.99, 0.85, y), behind),
     belt = free * behind * lerp(0.76, 1, sstep(0.02, 0.52, y)),
-    legs = free - belt,
-    trailing = belt * trails,
+    // a short one is drawn in under the seat with the thighs
+    drawn = belt * lies,
+    legs = free - belt + drawn,
+    trailing = (belt - drawn) * trails,
     left = sstep(between, -between, at[0] / round),
     shin = knees * sstep(0.58, 0.36, y);
   return strongest([
-    [ROOT, 1 - free + belt - trailing],
+    [ROOT, 1 - free + belt - drawn - trailing],
     [BELT, trailing],
     [LEG_L, legs * left * (1 - shin)],
     [LEG_R, legs * (1 - left) * (1 - shin)],

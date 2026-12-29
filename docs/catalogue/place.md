@@ -202,7 +202,7 @@ const things = [
 const mesh = cityMesh(buildFarShore({ things, seed: 7 }), createCityMaterial(cityUniforms()));
 ```
 
-**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** Its faces, for `cityMesh` with `createCityMaterial`. **Shown by:** [istanbul-today/far.js](../../examples/istanbul-today/far.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A ferry that crosses the river of a town of today
 
@@ -476,6 +476,21 @@ const shelters = [],
 
 **Gives back:** Sentries and walkers along the picket line. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js).
 
+## A planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything
+
+`plantBed` of `geometry/plants/planted-bed.js`. What grows in a planted bed of any outline: which plant stands where, in as many layers as its gardener set. A layer fills the bed or a belt of it by its distance from the edge, closed or in clumps, or follows the edge as a row; nothing is planted where something stands. It says only what stands where, as `createPlantBeds` takes it (its `standRows`, `rendering/plants/plant-beds.js`). Worker-safe.
+
+```js
+import { PLANTINGS, plantBed } from 'roamwright/geometry/plants/planted-bed.js';
+
+const outline = [[0, 0], [8, 0], [8, 5], [0, 5]],
+  beds = plantBed(outline, { layers: PLANTINGS.garden, heightAt: () => 0, keepOff: [{ x: 4, z: 2, radius: 0.6 }] });
+plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edge
+plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
+```
+
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+
 ## A port in a cleft of a cliff, or the sea cliff a whole town stands on
 
 `raiseCleftHarbour` of `geometry/towns/town-cliffs.js`. The rock a port stands in, built into the town's kit: the harbour that is a cleft cut through its cliff in place of a quay (geometry/towns/cleft-harbour.js), with the net slung over it, and the sea cliff along its front. The faces go into builders of their own (`kit.strata`, `kit.cliff`), to be drawn as the land's rock and not the town's stone; the hawsers and what hangs on them into `kit.rig`, drawn near and far alike.
@@ -721,6 +736,25 @@ shell(room, {
 ```
 
 **Gives back:** `shell`.
+
+## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
+
+`roundPieces` of `geometry/premises/round-loggia.js`. What stands round a corner of a house, or round a point in the open: rings of level ground one lower than the other, flights of steps bent along them, a balcony that rings over them, and a roof on thin columns. A quarter of a round in the corner of two wings, half a round before a door, a whole one as a bandstand. It gives words for the `around` of a plan (docs/walk-in-buildings.md), and each of its parts can be had alone. Worker-safe.
+
+```js
+import { bentSteps, roundLoggia, roundPieces } from 'roamwright/geometry/premises/round-loggia.js';
+
+const middle = { at: [0, 0], from: Math.PI, sweep: Math.PI }; // half a round on the side of -z
+export const around = roundLoggia(middle, {
+  rings: [{ inner: 0, outer: 3, y: 0 }, { inner: 4, outer: 7, y: -0.6 }],
+  steps: [{ outer: 4, inner: 3, y0: -0.6, y1: 0, steps: 4 }],
+  roof: { outer: 6.5, under: 4 },
+  columns: [{ radius: 6, many: 8, foot: -0.6 }],
+});
+export const only = { aprons: roundPieces(middle, { inner: 4, outer: 7 }), flights: [bentSteps(middle, { outer: 4, inner: 3, y0: -0.6, y1: 0 })] };
+```
+
+**Shown by:** [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
 
 ## A round room: a tower's chamber, a cave, a well house
 
@@ -2535,6 +2569,8 @@ buildEmbankment(faces, [0, 0], [60, 0], { level: -4, stairs: [20] }); // a river
 buildQuay(faces, [[0, 40], [70, 46], [110, 30]], { level: -1.5, railed: false, bollards: 9, tyres: 4.5, y: 1.5, open: [[30, 52]] });
 ```
 
+**Shown by:** [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
+
 ## The furniture of a room told in a plan
 
 `fitRoom` of `geometry/premises/room-fittings.js`. What stands in a room of a plan: its use (`furnishRoom`), things of its own, a hall's rising rows (`tieredHall`), built in the building's frame, with what of it stops a walker and what is walked on. Worker-safe.
@@ -2886,9 +2922,9 @@ lamps.update(seconds); // each frame
 
 **Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`.
 
-## The trees along the pavements of a town of today
+## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
-`createStreetTrees` of `rendering/towns/street-trees.js`. The trees in the pavements of a town of today: slender, pruned high over the walk, with mottled bark, grown by the kit's own rule (`geometry/plants/tree-grow.js`).
+`createStreetTrees` of `rendering/towns/street-trees.js`. The trees in the pavements and gardens of a town of today, of the kinds of `geometry/plants/street-tree-kinds.js`: planes pruned high over the walk with mottled bark, tall weedy ones with long feathered leaves, light locusts, small round ones, cypresses. No two are of one green, and the sun comes through their leaves.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';

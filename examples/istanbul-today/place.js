@@ -10,7 +10,7 @@ export const views = [
   { name: 'gallery', eye: [1.9, 42.6, 8.9], look: [-176, 10, 964], hour: 17.3, fly: true },
   { name: 'bridge', eye: [62, 8.4, 372], look: [20, 6, 440], hour: 17, fly: true },
   { name: 'quay', eye: [-60, 1.7, 412], look: [20, 6, 440], hour: 11 },
-  { name: 'market', eye: [-20, 1.7, 417], look: [-60, 1, 408], hour: 10 },
+  { name: 'market', eye: [-20.4, 1.7, 418.4], look: [-60, 1, 408], hour: 10 },
 ];
 
 /** What the map names and a tap or a long look tells of: the square and its streets, the bridge, the mosques across the water. */

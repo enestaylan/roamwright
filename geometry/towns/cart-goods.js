@@ -1,6 +1,6 @@
 /**
  * What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones
- * in it, fruit in a pyramid, cans, bottles. {@link layGoods} fills a shelf of any size with one of them. Worker-safe.
+ * in it, fruit in a pyramid, cans, bottles, flowers in buckets. {@link layGoods} fills a shelf of any size with one of them. Worker-safe.
  *
  * ```js
  * const faces = new CityFaces().place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
@@ -8,7 +8,7 @@
  * ```
  *
  * @level part
- * @need bread, fruit, nuts, cans or bottles set out on a shelf in a street
+ * @need bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
  * @module
  */
 
@@ -20,6 +20,8 @@ import { C } from '../builder/primitives.js';
 const TURN = Math.PI * 2,
   PAPER = 0xe9e2d0, // of the cones that nuts are sold in
   TIN = 0xc9ccce,
+  ZINC = 0x9aa0a2, // of buckets
+  STALKS = 0x3f6134, // sRGB, of cut flowers
   LABELS = [0xf1efe6, 0xc9302c, 0x2d6fae]; // of bottles, and their caps
 
 const ball = (radius, pieces = 4) =>
@@ -129,9 +131,37 @@ const LAY = {
       layRound(faces, [u, up + 0.222, out], [0, 1, 0], [[0.015, 0], [0.015, 0.02], [1e-3, 0.021]], sides); // prettier-ignore
     }
   },
+  flowers(faces, { size, up, colours, random, plain, ...shelf }) {
+    const [wide, tall] = [0.11 * size, 0.2 * size],
+      sides = plain ? 6 : 12,
+      bud = ball(0.026 * size, plain ? 2 : 4);
+    for (const [u, out] of places({ ...shelf, random }, [wide * 2.3, wide * 2.3])) {
+      const colour = C(pick(colours, random)), // one sort to a bucket
+        count = plain ? 7 : 17;
+      faces.use(SURFACE.metal, C(ZINC), 0.4);
+      layRound(faces, [u, up, out], [0, 1, 0], [[1e-3, 0], [wide * 0.72, 0], [wide, tall]], sides); // prettier-ignore
+      faces.use(SURFACE.grass, dim(C(STALKS), 0.8 + 0.4 * random()), 0.2);
+      layRound(faces, [u, up + tall * 0.8, out], [0, 1, 0], [[wide * 0.7, 0], [wide * 1.25, tall * 0.8], [wide * 0.6, tall * 1.15], [1e-3, tall * 1.25]], sides); // prettier-ignore
+      for (let i = 0; i < count; i++) {
+        // the heads stand over the leaves as seeds do in a sunflower, none on another
+        const far = Math.sqrt((i + 0.5) / count),
+          turn = i * 2.4 + u * 9,
+          high = tall * (1.75 + 0.32 * (1 - far * far) + 0.12 * random());
+        faces.use(SURFACE.paint, dim(colour, 0.8 + 0.35 * random()), 0.05);
+        layRound(
+          faces,
+          [u + Math.sin(turn) * far * wide * 1.2, up + high, out + Math.cos(turn) * far * wide * 1.2],
+          [0, 1, 0],
+          bud,
+          plain ? 4 : 6,
+        );
+      }
+    }
+  },
 };
 
 const COLOURS = {
+  flowers: [0xc8324a, 0xe9b32a, 0xeee6d8, 0xb8609a, 0xd8662a],
   rings: [0xb0692c, 0x9c5a25, 0xbd7a38],
   rolls: [0xcf9a57, 0xc48a48],
   cobs: [0xd9a62e, 0xcf9422],

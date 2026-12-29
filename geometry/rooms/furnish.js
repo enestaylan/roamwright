@@ -25,6 +25,7 @@ const BAND = 0.025, // metres of height looked at together
   STEPPED_OVER = 0.25, // metres: what is lower bars nobody
   KICKED_ASIDE = 0.44, // metres across: so is what is narrower,
   SLIM = 0.25, // or narrower than this, where it is closed to its foot
+  OWN_SHADE = 0.045, // metres past its sides that the box reaches in which a round thing shades: past the 0.035 a point is moved out before it is lit
   HIP_HIGH = 0.6, // and this high, as a cask is and a tall stool is not
   BRUSHED_BY = 0.62, // metres across: what is narrower is gone round close, as a chair is
   LEVEL = 0.98, // how straight up a top must face for a thing to stand on it
@@ -170,6 +171,9 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
     middle = new Vector3((low.x + high.x) / 2, 0, (low.z + high.z) / 2).applyMatrix4(at),
     broad = Math.max(wide, deep),
     closed = shut[0]?.[0] < STEPPED_OVER,
+    round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85,
+    // what shades itself does it by a box: a round thing lies wholly within its own, or its sides would go in and out of its shade
+    [shadeWide, shadeDeep] = [wide, deep].map(size => (round ? size / 2 + OWN_SHADE : size * 0.48)),
     stands = high.y > STEPPED_OVER && broad > (closed && high.y > HIP_HIGH ? SLIM : KICKED_ASIDE);
   if (broad > KICKED_ASIDE)
     for (const [from, to] of shut)
@@ -177,9 +181,9 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         x: middle.x,
         y: foot + (from + to) / 2,
         z: middle.z,
-        hx: wide * 0.48,
+        hx: shadeWide,
         hy: (to - from) / 2,
-        hz: deep * 0.48,
+        hz: shadeDeep,
         ry: turn,
       });
   if (
@@ -194,7 +198,6 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ..
         room.solid.push({ x: px, z: pz, hx: each.wide / 2, hz: each.deep / 2, rot: Math.atan2(ax, az), top: foot + each.high });
       }
     } else {
-      const round = reach < broad * 0.58 && Math.min(wide, deep) > broad * 0.85;
       const top = foot + high.y;
       if (round) room.solid.push({ x: middle.x, z: middle.z, r: broad / 2, top });
       else if (broad < BRUSHED_BY && !closed) room.solid.push({ x: middle.x, z: middle.z, r: (wide + deep) * 0.22, top });
