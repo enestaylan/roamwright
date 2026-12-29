@@ -1,7 +1,13 @@
 /**
  * The gullies and spurs that water cuts into a slope: they run straight down it wherever it turns, and join as they go.
  *
+ * ```js
+ * const height = cutByWater((x, z) => Math.max(0, 80 - Math.hypot(x, z) * 0.4), { apart: 40, seed: 2 });
+ * const top = height(60, 10);
+ * ```
+ *
  * @level matter
+ * @need mountains and hills with gullies and spurs, as rain cuts them
  * @module
  */
 

@@ -19,7 +19,16 @@
  * (`cell-lod-swap.js`), and telling the batches and the table of it (`cell-lod-shown.js`). This factory holds the level of
  * detail's state and puts the steps in order.
  *
+ * ```js
+ * const lod = createCellLod({ square: 60 });
+ * const [near, far] = [new THREE.IcosahedronGeometry(1, 3), new THREE.IcosahedronGeometry(1, 0)].map(shape => new THREE.InstancedMesh(shape, material, 8));
+ * const cells = [{ mesh: near, lo: far, cx: 0, cz: -30, r: 10 }]; // one of many squares of the field
+ * lod.batch(cells, scene);
+ * lod.update(cells, eye.x, eye.z, 400, 80, 1); // each frame: out to 400 m, in full within 80
+ * ```
+ *
  * @level part
+ * @need a forest or a field of rocks that is detailed near and light far away
  * @module
  */
 import { createNearShade } from './instance-pack.js';
@@ -197,6 +206,7 @@ export function createCellLod(options = {}) {
       impMax: 0,
       impLensBoost: 1,
       light: null,
+      sharesNear: true,
       changed: false,
     },
     place: {
@@ -264,6 +274,7 @@ export function createCellLod(options = {}) {
    *   is drawn: a compact level of detail then leaves out of it the cells whose shade falls nowhere in view.
    * @param {{ x: number, y: number, z: number } | null} [updateOptions.shadowMiddle] The middle of that map's box; the eye where it is
    *   not given.
+   * @param {boolean} [updateOptions.sharesNear=true] Whether a copy hands over at its cell's `nearShare` of the distance; false keeps every one near all the way.
    * @param {number} [updateOptions.frustumMargin] Degrees added to `camera.fov` for frustum culling (defaults to `options.frustumMargin`).
    * @param {number} [updateOptions.frustumPad] Default sphere padding radius in metres for frustum culling (defaults to `options.frustumPad`).
    */
@@ -287,6 +298,7 @@ export function createCellLod(options = {}) {
     view.rangeScale = rangeScale;
     view.changed = false;
     view.light = updateOptions?.lightDirection ?? null;
+    view.sharesNear = updateOptions?.sharesNear ?? true;
     lod.nearShade.aim(lod.frustum.shadowRange, { x: cx, y: cy ?? 0, z: cz }, view.light, updateOptions?.shadowMiddle);
     view.farToImp = updateOptions?.farDistance ?? distance * lod.farDistanceShare;
     view.impMax = updateOptions?.impostorDistance ?? distance * lod.impostorDistanceShare;

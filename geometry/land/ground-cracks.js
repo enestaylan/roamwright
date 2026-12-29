@@ -4,7 +4,12 @@
  * and its place across the crack (0 in the gash, 1 at a lip), so the material can draw the crack only as far as it has split and
  * glow in its gash. Worker-safe.
  *
+ * ```js
+ * const cracks = groundCrackArrays({ centre: { x: 4, z: 2 }, ground: groundAt, random: mulberry32(3), reach: [4, 9] });
+ * ```
+ *
  * @level part
+ * @need the ground cracked open round a blow, an impact or an earthquake
  * @module
  */
 

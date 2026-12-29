@@ -24,6 +24,9 @@ import { HOUSES_READ } from './life/staff.js';
 import { standingOn } from './standing.js';
 import { founder } from './statue.js';
 
+let told = null;
+const ground = () => (told ??= campusGround(plans)); // read once for its tiles and for what stands on it
+
 attachWorker({
   port: self,
   jobs: {
@@ -33,10 +36,9 @@ attachWorker({
       ...vehicleJobs(),
       ...streetTreeJobs({ bake: bakeTreeImpostorRow }),
       ...closedJobs(() => closedPlans(Object.keys(BUILDINGS))),
-      ...landJobs(
-        () => campusGround(plans),
-        land => ({ 'campus standing': () => standingOn({ surfaceAt: land().surfaceAt, groundAt: land().heightAt }) }),
-      ),
+      ...landJobs(ground, land => ({
+        'campus standing': () => standingOn({ surfaceAt: land().surfaceAt, groundAt: land().heightAt }, ground().roads),
+      })),
       ...statueJobs({ founder }),
       ...personJobs({ graduate, ...company }),
     },

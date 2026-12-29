@@ -1,7 +1,12 @@
 /**
  * The figures and the layout a {@link rendering/batches/piece-batch! | rendering/batches/piece-batch} packs its buffers by.
  *
+ * ```js
+ * const room = packRoom({ tended: false, fit: { room: 1.1 } }); // how much larger than what it holds
+ * ```
+ *
  * @level matter
+ * @need a batch's buffers made small again after much was taken out of it
  * @module
  */
 

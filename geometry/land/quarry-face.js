@@ -5,7 +5,13 @@
  * standing a little proud of or behind its neighbours; a seam is weathered back at the foot of every bed, the face leans back as
  * it rises, and its top rounds over and runs back into the rock to meet the ground behind it. Worker-safe.
  *
+ * ```js
+ * const face = Array.from({ length: 9 }, (_, i) => ({ x: i * 5, z: 0, nx: 0, nz: -1, y0: 0, top: 14, dust: [0.62, 0.57, 0.47] })); // where it stands and faces
+ * buildQuarryFace(into, face, { floor: 0, bed: 3.7, cap: 2, tones: [0xd9d1b9, 0xcfc6ab], capTone: 0xcdc5ae, seed: 3 });
+ * ```
+ *
  * @level part
+ * @need a quarry's wall, cut in beds and blocks
  * @module
  */
 

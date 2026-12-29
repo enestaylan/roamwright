@@ -11,6 +11,9 @@ import { HOUSES } from './data/houses.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
 import { PLAIN } from './outskirts.js';
+import { SLOPE_SHEDS } from './lojmans/slope.js';
+import { PLAY_CLEAR } from './lojmans/playground.js';
+import { quarterPlants } from './lojmans/wood.js';
 import { plantedPlaces } from './planting-places.js';
 import { ROUNDED } from './things.js';
 
@@ -18,12 +21,15 @@ import { ROUNDED } from './things.js';
 export const SEED = 11;
 
 /** Paving and roads that keep grass out and ring underfoot. */
-export const HARD = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain']);
+export const HARD = new Set(['asphalt', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain', 'paint', 'marking', 'metal']);
 const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
   TREE_NUMBERS = 5, // of each in the list of trees
   LOW_NUMBERS = 8; // of each in a bed's rows
+
+// outlines beside the map's houses in which nothing grows
+const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR];
 
 /** The outlines of every house, `[x, z]`. */
 export const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
@@ -35,11 +41,13 @@ export const isOutside = (x, z) => houseAt(x, z) < 0;
  * @param {object} land The ground as it is laid.
  * @param {(x: number, z: number) => string} land.surfaceAt What it is of.
  * @param {(x: number, z: number) => number} land.groundAt Its height, metres.
+ * @param {object[]} roads The roads of `campusGround`, between which the wood of the staff's quarter stands.
  * @returns {{ furnished: object[], trees: Float32Array, pits: object[], low: object[], solids: object[], blocks: { x: number, z: number, r: number }[] }} `furnished`: rows for `buildInSquares`, and `solids` what of
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `blocks`: all of it as `createPlacePeople` takes it.
  */
-export function standingOn({ surfaceAt, groundAt }) {
-  const isOpen = (x, z) => isOutside(x, z) && !HARD.has(surfaceAt(x, z)),
+export function standingOn({ surfaceAt, groundAt }, roads) {
+  const isSoft = (x, z) => !HARD.has(surfaceAt(x, z)),
+    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z),
     crossed = crossings(),
     furnished = furniture({ standing: ROUNDED, crossings: crossed, isFree: isOpen }),
     clear = [
@@ -47,7 +55,8 @@ export function standingOn({ surfaceAt, groundAt }) {
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
-    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear }),
+    more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
+    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>
       Array.from({ length: rows.length / numbers }, (_, i) => ({ x: rows[i * numbers], z: rows[i * numbers + 2], r }));

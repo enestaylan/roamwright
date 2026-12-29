@@ -1,7 +1,12 @@
 /**
  * Rooms behind windows that are only drawn: a shader sees a lit box behind the glass, so a street has rooms with no geometry in them.
  *
+ * ```js
+ * const glsl = mappedRoom({ dimensions: '3.2, 2.8, 4.0', shade: 'return vec3(0.6, 0.5, 0.35);' });
+ * ```
+ *
  * @level matter
+ * @need lit rooms behind a street's windows, with no furniture built
  * @module
  */
 

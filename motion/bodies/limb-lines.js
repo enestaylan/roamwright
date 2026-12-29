@@ -2,7 +2,13 @@
  * The lines and turns of limbs, for whoever puts a body together from its points: how a joint lies off the line of its limb, how
  * far it goes round it, which way a shin and its foot point. No Three.js; points are numbers in a row, x y z each.
  *
+ * ```js
+ * const line = [0, 0, 0];
+ * const angle = angleTo([1, 0, 0], [0, 1, 0], 0, [0, 0, 1]); // about the third
+ * ```
+ *
  * @level part
+ * @need how far a knee, an ankle or an elbow is bent, from the points of a body
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

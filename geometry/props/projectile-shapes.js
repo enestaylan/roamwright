@@ -3,7 +3,13 @@
  * and double-edged throwing knives. Local origin sits right behind the striking point with `+z`
  * pointing forward into the target and `-z` extending back along the shaft or grip.
  *
+ * ```js
+ * const arrow = buildArrowGeometry();
+ * const knife = buildKnifeGeometry();
+ * ```
+ *
  * @level whole
+ * @need an arrow, a crossbow bolt or a throwing knife
  * @module
  */
 

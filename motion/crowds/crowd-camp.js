@@ -3,7 +3,15 @@
  * tents, cookfires, and colliders, partitions a camp between main and detached divisions,
  * and compiles standing, sitting, fire-tending, and path-found walking routines.
  *
+ * ```js
+ * const camp = { x: 0, z: 0, r: 40, tents: [], fires: [{ x: 0, z: 0 }], seats: [] };
+ * const grid = sharedFields(createCampGrid(camp));
+ * const parts = shareCamp(camp, { fires: [], lines: [4, 25, -20, 20], walkers: 3, idle: 1 }, [], { hostWalkers: 6 });
+ * const folk = planCampWalkers(camp, grid, mulberry32(4), parts.host); // for a page's `addCrowd`
+ * ```
+ *
  * @level place
+ * @need soldiers in a camp who sit at the fires and walk between the tents
  * @module
  */
 

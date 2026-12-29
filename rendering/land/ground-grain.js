@@ -6,7 +6,13 @@
  *
  * The shader says how the texture is read: `grainAt(uv, dx, dy)` inside a branch and `grainOver(uv, dx, dy)` outside any.
  * {@link NEAR_GRAIN_GLSL} is for ground seen from a walker's height, {@link FAR_GRAIN_GLSL} for a plain that always lies far off.
+ *
+ * ```js
+ * const step = groundGrainGLSL({ half: 450 }); // for a land 900 metres wide
+ * ```
+ *
  * @level matter
+ * @need a wide ground whose texture does not repeat before the eye
  * @module
  */
 

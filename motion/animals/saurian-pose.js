@@ -4,7 +4,13 @@
  * arm in turn or with its jaws, seizes with one hand and hurls what it holds, fights to keep its feet, goes over on its side, and gets up.
  * No Three.js: only the bones' own turns are written.
  *
+ * ```js
+ * const beast = createSaurianFigure({ build: THEROPOD, manner: Object.values(SAURIAN_MANNERS)[0], prepared: atOnce(saurianSkins(THEROPOD, {})), material });
+ * saurianMoment(beast.rig, 0.25, true); // a quarter round a stride, for a still picture
+ * ```
+ *
  * @level part
+ * @need a dragon or a dinosaur to walk heavily, roar, bite and fall
  * @module
  */
 import { clamp, lerp, sstep, stepTowards, TAU } from '../../math/numbers/scalar.js';

@@ -1,7 +1,12 @@
 /**
  * What the triangles of a vehicle are gathered in, and what a face of one can be. Worker-safe.
  *
+ * ```js
+ * const mesh = new VehicleMesh();
+ * ```
+ *
  * @level matter
+ * @need what a car's paint, glass, lamps and tyres are told apart by
  * @module
  */
 

@@ -6,7 +6,15 @@
  * How much stone springs back and how rough it is are estimates; the rest is gravity.
  * No Three.js; metres, seconds and radians.
  *
+ * ```js
+ * const pieces = new BrokenFall(20);
+ * pieces.begin({ x: 0, z: 0, reach: 5, ground: groundAt });
+ * pieces.add({ at: [0, 1.2, 0], half: [0.05, 0.03, 0.04], turn: [0, 0, 0, 1] }); // a shard, let go
+ * const isMoving = pieces.step(dt); // each frame
+ * ```
+ *
  * @level part
+ * @need a jar, a wall or a cart that breaks into pieces that roll and come to rest
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

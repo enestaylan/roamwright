@@ -4,7 +4,16 @@
  * striped awnings and stalls/chests, house-courtyard palms and pools, level and sloped walkable decks, and instanced
  * grove placement matrices. Worker-safe.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { archOpening, facePut, waterJar, kitAt } = createHouseKit({ shapes: createUnitShapes() });
+ * const { fountain } = createTownWorks({ archOpening, facePut, waterJar, kitAt });
+ * fountain(town, mulberry32(4), 0, 60); // in the middle of a square
+ * ```
+ *
  * @level place
+ * @need a town's arcades, fountains, squares and covered market lanes
  * @module
  */
 

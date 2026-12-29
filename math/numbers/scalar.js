@@ -1,7 +1,13 @@
 /**
  * The small sums everything else is written with: limits, blends, soft steps, angles and masks.
  *
+ * ```js
+ * const share = sstep(10, 30, 18); // 0 up to 10, 1 from 30 on, smooth between
+ * const height = lerp(2, 8, clamp(share, 0, 1));
+ * ```
+ *
  * @level matter
+ * @need to hold a number between two others, blend two, or ease from one to the other
  * @module
  */
 

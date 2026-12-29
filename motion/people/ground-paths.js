@@ -1,7 +1,12 @@
 /**
  * The way a point of the body takes from the ground to its feet: a smooth line through places at given moments.
  *
+ * ```js
+ * const height = follow({ at: new Float64Array([0, 0.4, 1]), of: new Float64Array([0.1, 0.3, 0.9]) }, 0.5, 0.1, 0.9);
+ * ```
+ *
  * @level matter
+ * @need a smooth way through places at given moments, that never overshoots
  * @module
  */
 

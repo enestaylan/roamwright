@@ -2,7 +2,12 @@
  * Reusable orbit and showcase camera controller with ground clearance clamping, adaptive portrait
  * field of view, keyboard orbit/zoom bindings, and named viewpoint switching.
  *
+ * ```js
+ * const release = bindKeyboardOrbit({ canvas, camera, controls: { target: new THREE.Vector3(), update() {} } });
+ * ```
+ *
  * @level world
+ * @need a camera turned round one thing with the mouse, a finger or the arrow keys
  * @module
  */
 

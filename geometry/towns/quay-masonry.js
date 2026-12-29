@@ -2,7 +2,13 @@
  * Dressed stone quay heads and low waterfront parapets. Builders use port-local x along the quay and +z out to sea.
  * Walkable stone surfaces use the port frame to place them in the world.
  *
+ * ```js
+ * const { quayParapet } = createQuayMasonry();
+ * const deck = quayParapet(into, mulberry32(4), { world: (u, v) => [u, -v], yaw: 0 }, { at: [0, 1.6], length: 14, width: 1.2, base: 2, height: 0.7, stone: 0xab9c85 });
+ * ```
+ *
  * @level place
+ * @need a stone head that stands out from a quay, or a parapet along it
  * @module
  */
 

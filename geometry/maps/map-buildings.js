@@ -7,7 +7,16 @@
  * A maker is a function `(building, place) => made`: what it gives is its own affair (specs for the house kit, arrays, a job for
  * a worker). An old town's is `createOldHouses` (geometry/maps/map-old-houses.js); a world adds its own beside it under its own name.
  *
+ * ```js
+ * const heights = { values: new Float32Array(256).fill(4), columns: 16, rows: 16, x0: -300, z0: -300, spacing: 40 },
+ *   footprints = [{ outline: [[0, 0], [12, 0], [12, 9], [0, 9]], height: 8 }];
+ * const { data } = mendMapData({ heights, footprints, streets: [{ kind: 'main', line: [[-60, -6], [60, -6]] }] });
+ * const place = createMapGround({ data, noise: createNoise(2) });
+ * const [house] = planMapBuildings({ footprints: data.footprints, place }); // its front, its storeys and its blocks
+ * ```
+ *
  * @level place
+ * @need every building of a real town's map with its height, its front and the blocks it is made of
  * @module
  */
 

@@ -79,6 +79,21 @@ assemble(into, { foot: { part: knob, size: 0.2 }, knob: { part: knob, on: 'foot.
 
 **Gives back:** `(into, options) => joints`. Its parameters can be read from its `takes`. **Shown by:** [scenes-bench.js](../../examples/scenes-bench.js), [scenes-tailor.js](../../examples/scenes-tailor.js).
 
+## A part put in place with everything on it, turned as one
+
+`createBuilderFrame` of `geometry/builder/builder-frame.js` ([Matter and motion](matter.md)). Where a builder puts what is added to it: a stack of frames one inside another, the frame of a part, and the four faces of a box.
+
+```js
+import * as THREE from 'three';
+import { createBuilderFrame } from 'roamwright/geometry/builder/builder-frame.js';
+
+const frame = createBuilderFrame();
+frame.push(new THREE.Matrix4().makeTranslation(4, 0, 2)); // from here on all is told from there
+frame.pop();
+```
+
+**Gives back:** The frame in force, and what enters one and leaves it.
+
 ## A round bar that bends without a kink: a handrail round a turn, a pipe, a bent frame
 
 `roundLine` of `geometry/builder/city-tube.js` ([Matter and motion](matter.md)). Round bars that bend: a handrail that runs on round the turn of a stair, a pipe, the frame of a chair; boards with rounded edges, straight or along a bend; and the line one follows, its corners rounded. Worker-safe.
@@ -89,6 +104,22 @@ import { layTube, roundLine } from 'roamwright/geometry/builder/city-tube.js';
 
 const faces = new CityFaces().use(SURFACE.wood, [0.4, 0.2, 0.1]);
 layTube(faces, roundLine([[0, 0.9, 0], [3, 2.4, 0], [3, 2.4, 0.4], [6, 3.9, 0.4]], 0.15), 0.024);
+```
+
+## A rounded thing among a street's boxes: a sack, a scooter, a lamp's shade
+
+`loftFaces` of `geometry/builder/city-loft.js` ([Matter and motion](matter.md)). Rounded bodies of a town's faces: a skin drawn over rings along a line, for what is neither a box nor turned on a lathe: a scooter's tail, a sack, a seat, a boat's fender; and a ring of round section, for a tyre or a hoop. Shaded as one round surface. Worker-safe.
+
+```js
+import { hoop, loftFaces } from 'roamwright/geometry/builder/city-loft.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+faces.use(SURFACE.paint, C(0x9fc4c0), 0.2);
+loftFaces(faces, [{ at: [-0.5, 0.6], wide: 0.02, high: 0.04 }, { at: [-0.2, 0.6], wide: 0.16, high: 0.2 }, { at: [0.3, 0.5], wide: 0.1, high: 0.08 }]);
+hoop(faces, [0.7, 0.24, 0], { radius: 0.19, thick: 0.05 }); // a small wheel's tyre
 ```
 
 ## A thousand copies of one model in a single draw
@@ -205,6 +236,19 @@ bollard(quay, { ring: 12, ahead: 6 }); // twelve in a circle, 6 m from the middl
 
 **Gives back:** `(into, options) => joints`: a list where it was built more than once.
 
+## Tents, huts or beasts of a few triangles where they are far away
+
+`farFormArrays` of `geometry/builder/far-forms.js` ([Parts](part.md)). Far forms: the stand-in of a model a few triangles strong, drawn where the model is too far for its detail to read (a tent, a shelter, a yurt or a horse a few pixels across), so that a camp of a thousand of them costs a few thousand triangles beyond its near ground and not millions. A form is unit-sized (x and z from -0.5 to 0.5, y from 0 to 1) and fitted to its model's bounds and colour (`fitFarForm`, `farFormMatrix`). Pure arrays, no renderer.
+
+```js
+import { farFormArrays, farFormMatrix, fitFarForm } from 'roamwright/geometry/builder/far-forms.js';
+
+const fit = fitFarForm([{ position: [0, 0, 0, 3, 0, 0, 3, 2, 2, 0, 2, 2], vertices: 4 }]);
+const at = farFormMatrix(fit); // lays the form `farFormArrays('ridge')` over it
+```
+
+**Gives back:** Three numbers a vertex, three vertices a triangle, no index.
+
 ## The box, cylinder, cone and stone that everything is put together from
 
 `createUnitShapes` of `geometry/builder/primitives.js` ([Matter and motion](matter.md)). Unit meshes, transforms and colour helpers for assembling models with a geometry builder.
@@ -215,7 +259,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [camps-longhouse.js](../../examples/camps-longhouse.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## The faces of one building out of a kit that holds a whole street
 
@@ -261,6 +305,21 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
 
+## To hide one tree, crate or person of a thousand that are drawn together
+
+`createInstanceVisibility` of `geometry/builder/instance-visibility.js` ([Matter and motion](matter.md)). Shows and hides single copies of an instanced mesh, so that the hidden ones cost nothing.
+
+```js
+import * as THREE from 'three';
+import { createInstanceVisibility } from 'roamwright/geometry/builder/instance-visibility.js';
+
+const crates = new THREE.InstancedMesh(geometry, material, 40);
+const show = createInstanceVisibility(crates);
+show(12, false);
+```
+
+**Gives back:** Shows or hides the copy made as number `id`.
+
 ## To lay a thing along a line, one side of it turned as you want
 
 `aimedFrame` of `geometry/builder/aimed-frame.js` ([Matter and motion](matter.md)). A frame that points along something: a blade by the way it hangs, a crest by the way it stands.
@@ -287,10 +346,14 @@ for (let i = 0; i < 100; i++) placeBankedAt(matrices, i * 16, Object.assign(at, 
 
 **Shown by:** [scenes-flight.js](../../examples/scenes-flight.js).
 
-## Public, without an example yet
+## Uneven shades and rough edges on what I build, with no noise of my own
 
-- `geometry/builder/builder-frame.js`: Where a builder puts what is added to it: a stack of frames one inside another, the frame of a part, and the four faces of a box.
-- `geometry/builder/city-loft.js`: Rounded bodies of a town's faces: a skin drawn over rings along a line, for what is neither a box nor turned on a lathe: a scooter's tail, a sack, a seat, a boat's fender; and a ring of round section, for a tyre or a hoop.
-- `geometry/builder/defaults.js`: The noise a builder shades and roughens with where its world gives none of its own.
-- `geometry/builder/far-forms.js`: Far forms: the stand-in of a model a few triangles strong, drawn where the model is too far for its detail to read (a tent, a shelter, a yurt or a horse a few pixels across), so that a camp of a thousand of them costs a few thousand triangles beyond its near ground and not millions.
-- `geometry/builder/instance-visibility.js`: Shows and hides single copies of an instanced mesh, so that the hidden ones cost nothing.
+`defaultValueNoise` of `geometry/builder/defaults.js` ([Matter and motion](matter.md)). The noise a builder shades and roughens with where its world gives none of its own. One for all of them, made when it is first asked for (its table takes a moment). The shapes they stand in are `defaultUnitShapes` of `primitives.js`.
+
+```js
+import { defaultValueNoise } from 'roamwright/geometry/builder/defaults.js';
+
+const shade = 0.9 + 0.2 * defaultValueNoise()(2.4, 1.1, 0);
+```
+
+**Gives back:** Reads it at a place, 0 to 1.

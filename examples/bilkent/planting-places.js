@@ -14,7 +14,7 @@ import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
   BUSHES,
   BY_WALLS,
@@ -33,10 +33,12 @@ import {
   WOOD,
 } from './data/planting.js';
 import { PRECINCT } from './levels.js';
+import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
 import { classOf } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
+import { WALKS } from './walks.js';
 
 // each form of each kind is grown once and stands many times: those of a park by their own numbers, the rest by name
 const { forms: FORMS, pick: formOf } = treeForms(
@@ -44,7 +46,7 @@ const { forms: FORMS, pick: formOf } = treeForms(
       Object.entries(KINDS).map(([name, { park, forms }]) => [name, { forms: park ? PARK_TREES[park].forms : Array(forms).fill(null) }]),
     ),
   ),
-  FAR = 500, // metres from the middle past which no tree is set by itself
+  FAR = { x: 500, north: 960, south: 500 }, // metres from the middle past which no tree is set by itself
   SEEN = 640, // and within which the roads are planted
   GREEN = { x0: -290, x1: 330, z0: -450, z1: 480 }, // the campus's greens
   CLUMP = 27, // metres of a clump of one mixture
@@ -59,7 +61,7 @@ export { FORMS };
 
 const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
-  walks = PATHS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),
+  walks = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),
   outlines = HOUSES.map(({ line }) => readMapLine(line)),
   mainWalk = MAIN_WALK.map(part => ({ ...part, line: readMapLine(part.line), width: 7 })),
   // the walls of a house as a way round it, what grows there outside it
@@ -73,8 +75,8 @@ const isClearOf = field => (x, z, away) => field(x, z) < 0 && ROUND.every(([dx, 
 function* spread(points, apart, random) {
   const xs = points.map(point => point[0]),
     zs = points.map(point => point[1]);
-  for (let x = Math.max(-FAR, Math.min(...xs)); x < Math.min(FAR, Math.max(...xs)); x += apart)
-    for (let z = Math.max(-FAR, Math.min(...zs)); z < Math.min(FAR, Math.max(...zs)); z += apart) {
+  for (let x = Math.max(-FAR.x, Math.min(...xs)); x < Math.min(FAR.x, Math.max(...xs)); x += apart)
+    for (let z = Math.max(-FAR.north, Math.min(...zs)); z < Math.min(FAR.south, Math.max(...zs)); z += apart) {
       const [px, pz] = [x + random() * apart * 0.9, z + random() * apart * 0.9];
       if (insidePolygon(points, px, pz)) yield [px, pz];
     }
@@ -149,9 +151,10 @@ function pitPlaces(land, seed, clear) {
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed
  * @param {{ x: number, z: number, r: number }[]} [clear=[]] What none grows near: lamps, signs, doors, crossings.
  * @param {{ x: number, z: number, name: string, size: number, r: number }[]} [first=[]] Those that stand already, of a name in `KINDS`.
+ * @param {{ kind: string, x: number, z: number, size: number }[]} [more=[]] Trees that are set elsewhere.
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
-function treePlaces(isOpen, seed, clear = [], first = []) {
+function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   const random = mulberry32(seed * 7 + 3),
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
@@ -161,7 +164,11 @@ function treePlaces(isOpen, seed, clear = [], first = []) {
     standing = [...first, ...firstPlaces(isOpen, seed)],
     isOffWalls = isClearOf(createOutlineField(outlines)),
     // on open ground on every side, so that no trunk stands at the very edge of the paving
-    isFree = (x, z) => isOpen(x, z) && ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) && isOffWalls(x, z, CROWN),
+    isFree = (x, z) =>
+      isOpen(x, z) &&
+      !isOfQuarter(x, z) &&
+      ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
+      isOffWalls(x, z, CROWN),
     // the mixture of the clump a place lies in, whose border wanders
     ofClump = (x, z, clumps) => {
       const [i, j] = [Math.floor((x + 22 * vnoise(x / 19, z / 19, 3)) / CLUMP), Math.floor((z + 22 * vnoise(x / 19, z / 19, 7)) / CLUMP)];
@@ -178,7 +185,7 @@ function treePlaces(isOpen, seed, clear = [], first = []) {
     ],
     ...{ isFree, seed, clear: [...clear, ...LINES, ...standing] },
   });
-  for (const { x, z, kind, size } of along) set(kind, x, z, size);
+  for (const { x, z, kind, size } of [...along, ...more]) set(kind, x, z, size);
   // the woods and the greens fill what is left
   const stood = [...standing, ...along],
     stems = new PointBuckets(stood, 8),
@@ -223,7 +230,12 @@ function lowPlaces(isOpen, seed, clear = []) {
     ],
     isFree: (x, z, kind) => {
       const away = LOW[kind].room ?? 0.7;
-      return isOpen(x, z) && ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) && inHouse(x, z) < 0;
+      return (
+        isOpen(x, z) &&
+        !isOfQuarter(x, z) &&
+        ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) &&
+        inHouse(x, z) < 0
+      );
     },
     ...{ seed: seed + 1, clear: [...clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })), ...LINES, ...bushes] },
   });
@@ -233,15 +245,16 @@ function lowPlaces(isOpen, seed, clear = []) {
  * All of it, ready to be stood.
  *
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land The ground laid (`layCountry`).
- * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[] }} told Where something may grow, and what nothing grows near.
+ * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more: { trees: object[], low: object[] } }} told
+ *   Where something may grow, what nothing grows near, and `more` that is set elsewhere: rows of `{ kind, x, z, size }`, the low ones with their `turn`.
  * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, down: number }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
  */
-export function plantedPlaces(land, { isOpen, seed, clear }) {
+export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], low: [] } }) {
   const inPits = pitPlaces(land, seed, clear),
     beds = new Map(),
     random = mulberry32(seed + 77);
   const atFeet = inPits.map(({ x, z }) => ({ x, z, kind: 'ivy', size: 0.42 + 0.14 * random(), turn: 6 * random() }));
-  for (const { x, z, kind, size, turn } of [...atFeet, ...lowPlaces(isOpen, seed, clear)]) {
+  for (const { x, z, kind, size, turn } of [...atFeet, ...lowPlaces(isOpen, seed, clear), ...more.low]) {
     const { plant, size: own, tones } = LOW[kind],
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
     // a plant whose place gives it its colour is grown once, any other twice
@@ -249,7 +262,7 @@ export function plantedPlaces(land, { isOpen, seed, clear }) {
     beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn, ...shade);
   }
   return {
-    trees: treePlaces(isOpen, seed, clear, inPits),
+    trees: treePlaces(isOpen, seed, clear, inPits, more.trees),
     // level with the paving at its highest corner, its rim down to the lowest
     pits: inPits.map(({ x, z }) => {
       const corners = ROUND.map(([dx, dz]) => land.heightAt(x + dx * PIT, z + dz * PIT)),

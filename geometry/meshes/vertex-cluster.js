@@ -1,7 +1,13 @@
 /**
  * Makes a shape coarser for the distance by drawing its points together, no farther than would be seen.
  *
+ * ```js
+ * const ball = new THREE.SphereGeometry(4, 40, 30);
+ * const { parts, triangles } = clusterTriangleMesh({ position: ball.attributes.position.array, index: ball.index.array }, { errorAt: 0.3 }); // no point moves further
+ * ```
+ *
  * @level matter
+ * @need a far version of a building that loses only what nobody would see
  * @module
  */
 

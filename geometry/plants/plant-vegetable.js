@@ -2,7 +2,13 @@
  * What a kitchen garden grows, plant by plant, and a bed of any kind set out as people plant it. A kind is a row of numbers
  * (`VEGETABLES`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
  *
+ * ```js
+ * const cabbage = vegetableGeometry(VEGETABLES.cabbage);
+ * const bed = bedGeometry('onion', { detail: 1 });
+ * ```
+ *
  * @level whole
+ * @need a kitchen garden: cabbages, onions, gourds and beans in rows
  * @module
  */
 import * as THREE from 'three';

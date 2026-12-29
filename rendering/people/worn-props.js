@@ -1,7 +1,13 @@
 /**
  * Hats, packs and swords that are not part of a figure's skin and follow one of its bones.
  *
+ * ```js
+ * const hat = { bone: actor.head, obj: new THREE.Mesh(geometry) };
+ * placeWornProp(hat); // each frame, after the pose
+ * ```
+ *
  * @level part
+ * @need a hat, a pack or a sword that goes with the body that wears it
  * @module
  */
 

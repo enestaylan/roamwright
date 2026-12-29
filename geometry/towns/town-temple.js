@@ -4,7 +4,19 @@
  * world keeps its own houses and colours; the dais and the rise are stone blocks among the town's far parts (`K.town`, drawn
  * near and far as the houses' parts are), with a walkable deck on every step.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const halls = [];
+ * const { steppedHall } = createTownTemple({
+ *   ...{ placeHouse: (kit, random, u, v, spec) => halls.push({ u, v, ...spec }), pick: pickR }, // a town's own is `createTownHouses`'s
+ *   palette: { fired: [0xb08050, 0xa07048], domes: [0x5080a0, 0x40a090] },
+ * });
+ * const { door } = steppedHall(Object.assign(town, { town: { add: kind => [kind, 0] } }), mulberry32(4), { u: 0, v: 60 });
+ * ```
+ *
  * @level place
+ * @need a domed temple on broad steps, or a cluster of domes and spires
  * @module
  */
 

@@ -1,7 +1,13 @@
 /**
  * Animals cut in stone or cast in bronze: the living kits' bodies in one still pose, without coat or colour of their own.
  *
+ * ```js
+ * const statue = createBeastStatue({ look: { breed: 'hound' }, bearing: 'sit', height: 3, detail: 0 });
+ * scene.add(new THREE.Mesh(statue, new THREE.MeshStandardMaterial({ vertexColors: true })));
+ * ```
+ *
  * @level whole
+ * @need a stone lion or a bronze dog on a plinth
  * @module
  */
 

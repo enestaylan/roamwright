@@ -3,7 +3,14 @@
  * three times 14 bits of the box round all the poses and the way it faces in two times 11 (folded onto an octahedron). Half of what plain
  * positions and normals take, and finer than a fifth of a millimetre on a beast of three metres. Worker-safe.
  *
+ * ```js
+ * const pose = lift => ({ position: new Float32Array([0, lift, 0, 1, lift, 0, 0, lift, 1]), normal: new Int8Array([0, 127, 0, 0, 0, 127, 0, 0, 0, 127, 0, 0]) });
+ * const table = packPoseTable([pose(0), pose(0.2)]);
+ * const [x, y, z] = tablePoint(table, 1, 0); // the second pose's first point
+ * ```
+ *
  * @level matter
+ * @need a gait stored for the graphics card, so that a thousand can walk
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';

@@ -13,7 +13,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters or a glazed notice board, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
  * @module
  */
 
@@ -28,6 +28,7 @@ import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, 
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
 import { ROAD_LAMPS } from './road-lamps.js';
 import { ROAD_SIGNS } from './road-signs.js';
@@ -57,12 +58,13 @@ const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
  *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link PIT_HALF} unless told; `down` how far the rim goes below its foot, for level earth in paving that slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
- *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
+ *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
+ * @property {number} [colour] sRGB, of what can be told: the boards of a `bench`.
  */
 
 // Places things along one side of a street: `put(kind, s, inset)` sets one at s metres, its middle `inset` metres from the kerb.
@@ -350,14 +352,15 @@ function signPost(faces, { pick }) {
   if (pick > 0.6) plate(C(0xd8d6cc), 0.2, 1.72, 2.02, 0);
 }
 
-function bench(faces) {
+// `colour` is its boards'
+function bench(faces, { colour }) {
   faces.use(SURFACE.metal, IRON, 0.4);
   for (const u of [-0.75, 0.75]) {
     faces.slab([u - 0.03, u + 0.03], [0, 0.42], [-0.24, -0.18], SIDE.all);
     faces.slab([u - 0.03, u + 0.03], [0, 0.42], [0.16, 0.22], SIDE.all);
     faces.bar([u, 0.42, 0.2], [u, 0.82, 0.32], 0.025);
   }
-  faces.use(SURFACE.wood, WOOD, 0.6);
+  faces.use(SURFACE.wood, colour === undefined ? WOOD : C(colour), 0.6);
   for (let i = 0; i < 4; i++) faces.slab([-0.95, 0.95], [0.42, 0.46], [-0.25 + i * 0.12, -0.15 + i * 0.12], SIDE.all);
   for (let i = 0; i < 3; i++) faces.slab([-0.95, 0.95], [0.54 + i * 0.12, 0.62 + i * 0.12], [0.22 + i * 0.03, 0.25 + i * 0.03], SIDE.all);
 }
@@ -401,6 +404,7 @@ function pit(faces, { pick, half = PIT_HALF, down = 0 }) {
 
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...LANE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   ...ROAD_LAMPS,

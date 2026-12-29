@@ -1,7 +1,16 @@
 /**
  * Many cells of a place in one draw: their geometry side by side in one buffer, each cell still culled by itself.
  *
+ * ```js
+ * into.pb = []; // it notes where each part begins
+ * into.box(0, 0, 0, 4, 3, 4, [0.5, 0.5, 0.5]);
+ * into.box(80, 0, 0, 4, 3, 4, [0.5, 0.5, 0.5]);
+ * const walls = batchCells(createPieceBatch({ renderer, camera }), material, cutBuilderCells(into, 40, 0, true));
+ * scene.add(walls);
+ * ```
+ *
  * @level matter
+ * @need a whole town's stone drawn in one call, the houses out of sight left out
  * @module
  */
 

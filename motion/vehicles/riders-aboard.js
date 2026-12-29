@@ -4,7 +4,14 @@
  * together. It is ticked after the vehicle has been moved, which may be after the cast was posed: the figures are taken along by
  * what the seat has moved since, and no one is a frame behind the plank they stand on. Metres, seconds and radians.
  *
+ * ```js
+ * const coach = new THREE.Group();
+ * const riders = createRidersAboard();
+ * riders.board(actor, coach, [0, 2, 4]); // his place on it
+ * ```
+ *
  * @level whole
+ * @need a driver on the bench of a coach, and people who stand on a moving cart
  * @module
  */
 import * as THREE from 'three';
