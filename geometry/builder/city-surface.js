@@ -23,7 +23,7 @@ export const SURFACE = Object.freeze({
   flags: 7,
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3
   granite: 9,
-  marking: 10,
+  marking: 10, // seed 0 for dark asphalt, otherwise 1 plus the exposed asphalt’s linear brightness times 254
   felt: 11,
   slate: 12,
   wood: 13,

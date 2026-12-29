@@ -220,6 +220,7 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
         where = [leg, x, z].join();
       for (const d of [-2.4, 0, 2.4]) {
         assert.equal(at(d, stop).surface, 'marking', where);
+        assert.ok(at(d, stop).seed > 90 && at(d, stop).seed < 100, where);
         assert.equal(at(d, -1.78).surface, 'asphalt', where);
         if (gate) assert.ok(at(d, hump).crown, where);
       }
@@ -231,6 +232,7 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
           const bar = at(d, ahead);
           assert.equal(bar.surface, 'marking', where);
           assert.equal(bar.rise, -0.13);
+          assert.equal(bar.seed, at(d, stop).seed, where);
           if (i) assert.equal(at(d - 0.435, ahead).surface, 'asphalt', where);
         }
       }

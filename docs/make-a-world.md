@@ -254,6 +254,8 @@ On such ground stands **a true square of a town of today**: `roadMarks` (`geomet
 
 On asphalt, `wear` sets how far cracks and their tar repairs have spread. Try `{ surface: 'asphalt', wear: 0.15 }` for a fresh walk and `wear: 0.8` for an old road. Both still show the aggregate and differences between batches.
 
+On pale asphalt give the markings the road’s own sRGB colour as `roadColour`, for example `roadMarks([{ line: [[0, 0], [0, 20]], roadColour: 0xa4a5a3, wear: 0.2 }])`. Where paint wears through, the exposed grey matches the road’s brightness. The default is dark asphalt.
+
 For a transverse line, import `acrossRoad` with `roadMarks`. Given `const place = nearestOnLine([[0, 0], [0, 40]], 1, 18)` from `math/plane/along-line.js`, paint a stop bar before the crossing with `roadMarks([{ line: acrossRoad(place, 6, -3), width: 0.35 }])`. The ends are three metres either side of the road centre, on a parallel three metres back.
 
 Leave a crossing clear with `roadMarks([{ line: [[0, 0], [0, 40]], at: [-3, 0, 3], dash: [3, 5], gaps: [[15, 21]] }])`. The gaps are measured along the centre line. The stripes on both sides stop together even after a bend. Overlapping gaps join and the next dash starts where the road is clear.

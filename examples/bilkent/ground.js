@@ -149,7 +149,7 @@ export function campusGround(plans) {
         ...avenueWalks(avenue),
         ...avenueCorners(avenue, boulevard),
         ...streets.filter(outside),
-        ...avenuePaint(avenue, -KERB),
+        ...avenuePaint(avenue, boulevard),
       ],
     },
     roads: [...ROADS, ...PATHS.map(row => ({ ...row, isPath: true }))].map(({ name, width, line, isPath }) => ({

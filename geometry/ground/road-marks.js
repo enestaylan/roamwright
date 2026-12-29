@@ -20,6 +20,8 @@
  * @module
  */
 
+import { luminanceOf, SRGB2LIN } from '../../math/numbers/color.js';
+
 /** What a mark is where its row does not say: white paint, well trodden. */
 export const ROAD_MARK = Object.freeze({ surface: 'marking', colour: 0xe4e2da, wear: 0.35, width: 0.12 });
 
@@ -38,6 +40,7 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @property {{ high: number, deep: number, panel?: number, alternate?: number }} [hump] A raised strip between two points across the road. Metres high and deep,
  *   including round ends. With `alternate`, every second panel (about `panel` metres, default 0.5) has this colour.
  * @property {Partial<typeof PLATE> & { rise?: number, group?: string }} [plates] The studded plates beyond both its ends, which are felt underfoot, `inset` metres from the kerb; `rise` and `group` are the pavement's, on which they lie.
+ * @property {number} [roadColour] Asphalt beneath the paint, sRGB. Worn markings reveal its brightness. Omit for dark asphalt.
  * @property {number} [seed] Pattern of the surface. For `tactile`, zero gives studs and 1 to 8 gives that many ribs to a tile, along the line.
  * @property {boolean} [follows] Turn the pattern with the line. On by default for tactile strips.
  * @property {string} [surface] @property {number} [colour] sRGB. @property {number} [wear] @property {number} [y] The height they lie at, where the road under them has one of its own. @property {number} [rise] Or how much higher than the land, as the road has it.
@@ -52,6 +55,12 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  */
 export function acrossRoad({ x, z, aside: [ax, az] }, width, ahead = 0) {
   return [-width / 2, width / 2].map(d => [x + ax * d + az * ahead, z + az * d - ax * ahead]);
+}
+
+// One byte on a painted face holds the lightness of the exposed asphalt. Leave zero for the standard dark mix.
+function asphaltSeed(colour) {
+  const light = luminanceOf({ r: SRGB2LIN[(colour >> 16) & 255], g: SRGB2LIN[(colour >> 8) & 255], b: SRGB2LIN[colour & 255] });
+  return 1 + Math.round(254 * light);
 }
 
 // The point so many metres along a line, and the way it runs there.
@@ -192,8 +201,9 @@ function onOffset(line, own, distance) {
 export function roadMarks(rows) {
   return rows.flatMap(
     ({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], gaps = [], bars, plates, hump, rise, ...more }) => {
-      const { surface, colour, wear, y, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
+      const { surface, colour, wear, y, roadColour, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
         look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }), ...(rise !== undefined && { rise }) };
+      if (surface === 'marking' && roadColour !== undefined) look.seed = asphaltSeed(roadColour);
       if (hump) return speedHump(line, hump, look);
       if (bars) return crossing({ line, bars, plates }, look);
       const breaks = gaps.slice().sort((a, b) => a[0] - b[0]);
@@ -209,7 +219,7 @@ export function roadMarks(rows) {
               ...look,
               line: stretch(own, from, Math.min(to, from + paint)),
               width,
-              ...(seed !== undefined && { seed }),
+              ...(surface !== 'marking' && seed !== undefined && { seed }),
               ...(follows && { follows }),
             });
         }

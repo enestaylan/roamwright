@@ -281,7 +281,8 @@ const grounds = /* glsl */ `
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
     float gone = smoothstep(0.5, 0.72, mid.r * 0.36 + fine.g * 0.22 + broad.r * 0.3 + wear * 0.3 - 0.02);
-    body = mix(body, vec3(0.095, 0.092, 0.088) * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
+    vec3 asphalt = seed > 0.0 ? vec3((seed - 1.0) / 254.0) : vec3(0.095, 0.092, 0.088);
+    body = mix(body, asphalt * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
   } else if (${is('felt')}) {
     float c = q.x / 1.02, joint = cityJoint(min(fract(c), 1.0 - fract(c)) * 1.02, 0.012, pixel), pool = smoothstep(0.52, 0.66, broad.g);
     tone *= (0.72 + 0.5 * broad.r) * (0.88 + 0.24 * mid.r) * (0.92 + 0.16 * fine.g) * (1.0 + 0.24 * joint) * (1.0 - 0.13 * pool) * (0.94 + 0.12 * cityHash(vec2(floor(c), seed)));

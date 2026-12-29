@@ -194,3 +194,32 @@ test('a stop line lies before its crossing, across both lanes in either directio
     assert.ok(way * (right[1] - left[1]) > 0);
   }
 });
+
+test('worn paint exposes the brightness of the road under lines and crossing bars', () => {
+  const line = [[0, 0], [0, 9]], bars = { long: 3, wide: 0.5, gap: 0.5 }; // prettier-ignore
+  for (const [roadColour, expected] of [
+    [0, 1],
+    [0x808080, 56],
+    [0xffffff, 255],
+    [0xff0000, 55],
+  ]) {
+    const marks = roadMarks([
+      { line, roadColour, bars },
+      { line, roadColour },
+    ]);
+    assert.ok(marks.length > 1 && marks.every(mark => mark.seed === expected));
+  }
+  const ground = groundOf(
+    roadMarks([
+      { line, roadColour: 0x808080 },
+      { line, at: [4] },
+    ]),
+  );
+  const seeds = new Set();
+  for (const { faces } of ground.tiles()) {
+    for (let i = 0; i < faces.faces * 4; i++) {
+      if (faces.kind[4 * i] === SURFACE.marking) seeds.add(faces.kind[4 * i + 1]);
+    }
+  }
+  assert.deepEqual(seeds, new Set([0, 56]));
+});

@@ -11,9 +11,9 @@ const WALK = { surface: 'asphalt', colour: 0xada9a8, wear: 0.19 },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
-  WHITE = { colour: 0xdad9d4, width: 0.12, wear: 0.24 },
+  WHITE = { colour: 0xf5f4f1, width: 0.12, wear: 0.16 },
   BARS = { long: 3, wide: 0.46, gap: 0.41 },
-  CROSSING = { colour: 0xe9e6df, wear: 0.33 };
+  CROSSING = { colour: 0xfffefc, wear: 0.13 };
 
 // Both halves of each crossing face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin.
 const EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
@@ -54,12 +54,12 @@ export function avenueCrossings({ leg, line }) {
   }));
 }
 
-function crossingPaint(road, rise, crossings) {
+function crossingPaint(road, rise, crossings, roadColour) {
   const width = road.width - 0.72;
   return roadMarks(
     crossings.flatMap(place => [
-      { line: acrossRoad(place, width), rise, bars: BARS, ...CROSSING },
-      { line: acrossRoad(place, width, place.stop), rise, width: 0.38, ...CROSSING },
+      { line: acrossRoad(place, width), rise, bars: BARS, roadColour, ...CROSSING },
+      { line: acrossRoad(place, width, place.stop), rise, width: 0.38, roadColour, ...CROSSING },
       ...(place.hump
         ? [
             {
@@ -123,10 +123,10 @@ export function avenueWalks(roads) {
 
 /**
  * @param {object[]} roads The roads on the map, as laid.
- * @param {number} rise The level of the asphalt, metres from the land.
+ * @param {object} asphalt The level and colour of the asphalt.
  * @returns {object[]} Lane markings, stop lines and crossings on the two divided roads.
  */
-export function avenuePaint(roads, rise) {
+export function avenuePaint(roads, { rise, colour: roadColour }) {
   // Leave the median breaks and the slip road free of paint.
   const joins = new Set(roads.filter(({ leg }) => !leg || leg === 'slip').flatMap(({ line }) => [line[0].join(), line.at(-1).join()]));
   const lines = roads.flatMap(road => {
@@ -142,12 +142,12 @@ export function avenuePaint(roads, rise) {
         }),
       // At the booth the two lanes separate around the barrier cabinets.
       gaps = crossings.map(({ along, hump }) => (hump ? [along - 7, along + 7] : [along - 2.75, along + 2])),
-      stretch = { line, rise, ends: [6, 6] },
+      stretch = { line, rise, roadColour, ends: [6, 6] },
       stripes = roadMarks([
         { ...stretch, gaps: [...turns, ...gaps], dash: [3, 5], ...WHITE },
         { ...stretch, gaps: turns, at: [inset, -inset], ...PAINT },
       ]);
-    return [...stripes, ...crossingPaint(road, rise, crossings)].map(row => ({ ...row, group: 'road' }));
+    return [...stripes, ...crossingPaint(road, rise, crossings, roadColour)].map(row => ({ ...row, group: 'road' }));
   });
   const back = roads.find(road => road.leg === 'back');
   return [...lines, ...gateApproach(back, rise)];
