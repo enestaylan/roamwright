@@ -430,6 +430,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a notice board with its papers, in a corridor, at a gate, a harbour or a village green](part.md#a-notice-board-with-its-papers-in-a-corridor-at-a-gate-a-harbour-or-a-village-green): `noticeBoard`
 - [a pack on someone's back or on the ground by a fire](part.md#a-pack-on-someones-back-or-on-the-ground-by-a-fire): `marchPack`
 - [a padded wall, an acoustic panel, an upholstered headboard or door](part.md#a-padded-wall-an-acoustic-panel-an-upholstered-headboard-or-door): `paddedPanel`
+- [a page that turns, a cup that goes to the mouth, a book looked for on its shelf](part.md#a-page-that-turns-a-cup-that-goes-to-the-mouth-a-book-looked-for-on-its-shelf): `setArm`
 - [a painted picture of food on a board, a sign or a menu](part.md#a-painted-picture-of-food-on-a-board-a-sign-or-a-menu): `layFoodPicture`
 - [a painter at work out of doors: an easel, a painting half done](part.md#a-painter-at-work-out-of-doors-an-easel-a-painting-half-done): `easel`
 - [a palace's or a fort's gate barred from inside, whole or battered](part.md#a-palaces-or-a-forts-gate-barred-from-inside-whole-or-battered): `barredGate`

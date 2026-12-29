@@ -1,10 +1,10 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, one at the till of a shop, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const { looks } = todaysCrowd({ looks: STUDENT_LOOKS, characters: STAFF_LOOKS }); // or `characters` of `dressedPeople`
- * looks.at(-1)[0]; // 'barista'
+ * looks.at(-1)[0]; // 'teacher in a jacket'
  * ```
  *
  * @level part
@@ -53,6 +53,11 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ age: 0.14, beard: 'stubble' },
     wears: [shoes('sneaker', WHITE), wear('jeans', DENIM), wear('crew tee', INK)],
     has: [['cap', INK]],
+  }),
+  member('shopkeeper', {
+    ...{ fem: true, waist: 0.014, h: 0.94, age: 0.44, hairStyle: 'lob' },
+    wears: [shoes('flat', INK), wear('trousers', INK), wear('buttoned shirt', 0x8fa6bf)],
+    has: [['glasses', 0x4a3222]],
   }),
   member('teacher in a blazer', {
     ...{ age: 0.58, hairStyle: 'receding', grey: true, beard: 'short', belly: 0.012 },

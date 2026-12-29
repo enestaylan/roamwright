@@ -71,11 +71,12 @@ function restOn(drawn, { stays, ...ground }) {
 
 test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
   let count = 0;
-  for (const [name, rows] of Object.entries({
-    ...INDOORS_HERE,
-    ...Object.fromEntries(HOUSES_READ.map(house => [house.name, house.rows])),
-  })) {
-    const [plan] = [BUILDINGS[name].default].flat();
+  for (const { name, rows, plan } of [
+    ...Object.entries(INDOORS_HERE)
+      .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
+      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
+    ...HOUSES_READ,
+  ]) {
     const building = readBuilding(plan),
       place = placeOf(building),
       drawn = drawnSurfaces();

@@ -181,6 +181,13 @@ export const HOUSES_WITH_PEOPLE = [
       { look: 'cook', spots: [[15.75, 34.4], [15.75, 36.2]] },
     ].map(post => ({ ...post, yaw: Math.PI / 2, hours: OPEN })),
   }, // prettier-ignore
+  // the bookshop at its north end, a house of its own with its own floor
+  {
+    name: 'bookshop',
+    ...{ file: 'food-court', part: 1, most: 16, middle: [31, 9], reach: 12 },
+    rows: SOUTH_INDOORS['food-court'][1],
+    staff: [{ look: 'shopkeeper', spots: [[38.55, 13.6], [38.6, 13.2]], yaw: -Math.PI / 2, hours: [[8.2, 0], [8.4, 1], [20.9, 1], [21, 0]] }],
+  }, // prettier-ignore
   {
     name: 'marmara',
     ...{ most: 130, middle: [12, -24], reach: 40 },

@@ -21,6 +21,7 @@ const NORTH = Math.PI, // which way somebody looks
   QUEUES = [[8.4, 0], [8.6, 1], [20, 1], [20.6, 0]], // prettier-ignore
   /** A lesson that anyone finds going on, whenever they come by day. */
   DAYLONG = open(8, 18),
+  SHOP = open(8.2, 21),
   studio = (storey, room, share, hours = CLASS) => ({ storey, room, does: 'draw', seats: ['highStool'], share, hours });
 
 /**
@@ -212,10 +213,57 @@ export const SOUTH_INDOORS = {
       { does: 'pass', many: 26 },
     ],
     [
-      { room: 'books', does: 'look', many: 7, hours: open(9, 18.4), spots: [[25.6, 1.25, NORTH], [26.3, 1.3, NORTH], [32.8, 1.25, NORTH], [23.4, 7.2, WEST], [23.4, 12.1, WEST], [25.1, 12.6, NORTH], [32.7, 4.3, 0], [27.4, 6.4, NORTH], [30, 4.9, NORTH], [35.6, 16.5, 0]] }, // prettier-ignore
-      { room: 'books', does: 'make', many: 1, busy: 20, minutes: [90, 240], hours: open(8.8, 18.6), spots: [[38.55, 13.6, WEST]] },
-      { room: 'books', line: [[36.75, 13.6], [35.6, 12.2]], serves: 30, many: 2, hours: open(9, 18.2) }, // prettier-ignore
-      { does: 'pass', many: 4 },
+      // along the shelves, each a hand's reach from the backs of the books or the paper
+      {
+        room: 'books',
+        does: 'browse',
+        many: 3,
+        hours: SHOP,
+        spots: [
+          [25.4, 1.27, NORTH],
+          [28.2, 1.27, NORTH],
+          [33.4, 1.27, NORTH],
+          [23.27, 12, WEST],
+          [25, 4.5, 0],
+          [33, 4.5, 0],
+          [35.2, 6.32, NORTH],
+          [27.1, 12.52, NORTH],
+        ],
+      },
+      // over the new books that lie open on the tables
+      {
+        room: 'books',
+        does: 'leaf',
+        many: 1,
+        hours: SHOP,
+        spots: [
+          [29.7, 3.63, NORTH],
+          [29.9, 6.03, NORTH],
+          [30.1, 12.43, NORTH],
+          [30.3, 14.83, NORTH],
+        ],
+      },
+      {
+        room: 'books',
+        does: 'show',
+        many: 2,
+        hours: SHOP,
+        spots: [
+          [32.5, 9, NORTH],
+          [31.95, 8.62, 1.9],
+        ],
+      },
+      {
+        room: 'books',
+        line: [
+          [36.75, 13.6],
+          [35.6, 12.2],
+        ],
+        serves: 30,
+        many: 1,
+        hours: SHOP,
+      },
+      { does: 'pass', many: 2 },
     ],
   ],
   'sports-hall': [

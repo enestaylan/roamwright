@@ -43,9 +43,9 @@ function wholeOf({ outline }) {
   return { middle: [(x0 + x1) / 2, (z0 + z1) / 2], reach: Math.hypot(x1 - x0, z1 - z0) / 2 };
 }
 
-/** The houses of the campus with people in them and behind their counters, each with its plan: a file has one house, or this is its first. */
+/** The houses of the campus with people in them and behind their counters, each with its plan: the first house of the file of that name, or another `part` of another `file`. */
 export const HOUSES_READ = HOUSES_WITH_PEOPLE.map(house => {
-  const plan = [BUILDINGS[house.name].default].flat()[0];
+  const plan = [BUILDINGS[house.file ?? house.name].default].flat()[house.part ?? 0];
   return { ...wholeOf(plan), ...house, plan };
 });
 

@@ -64,6 +64,8 @@ export function queueSpots({ line, apart, most, layer }) {
   return spots;
 }
 
+const WITH = { point: 'leaf' }, // what one does only while a friend beside does that: at the page they hold
+  BEFORE = new Set([...STANDING, 'bend']); // on their feet before something, and with their eyes on it
 const ALIKE = 0.12; // how much less often one takes up what a friend beside them is at: a row of people all at their telephones looks set out
 
 /**
@@ -141,17 +143,21 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     if (works) workOn(figure, works, now, member.n * 2.399, dt);
     if (STANDING.has(rest)) {
       figure.role = works ? 'talk' : rest === 'look' ? 'wait' : rest;
-      figure.at = works ? '' : (member.carries ?? '');
       leadGaze(figure.gaze, 0, 0, 0, dt);
-      return;
+      if (works || rest !== 'look' || !Object.keys(at).length) {
+        figure.at = works ? '' : (member.carries ?? '');
+        return;
+      }
     }
-    figure.bag = member.setsDown && !table && rest !== 'sit' && rest !== 'lean';
+    figure.bag = member.setsDown && !table && !BEFORE.has(rest) && rest !== 'sit' && rest !== 'lean';
     const isDue = now >= member.until && now < party.until - 3;
     if (isDue || figure.at === undefined) {
       const { chat = 0, ...alone } = at,
-        weights = party.chats && !own ? { ...alone, chat: chat || 1 } : { ...alone };
+        weights = party.chats && !own && !BEFORE.has(rest) ? { ...alone, chat: chat || 1 } : { ...alone };
       for (const friend of party.members)
         if (friend !== member && friend.task !== 'chat' && weights[friend.task]) weights[friend.task] *= ALIKE;
+      for (const [task, needs] of Object.entries(WITH))
+        if (weights[task] && !party.members.some(friend => friend !== member && friend.task === needs)) delete weights[task];
       member.task = Object.keys(weights).length ? drawnOf(weights, random()) : 'rest';
       member.until = now + lerp(...manners.task, random());
     }
@@ -162,7 +168,7 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
       figure.at = member.task;
       figure.doing = 0.01;
     }
-    if (party.chats) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
+    if (party.chats && !BEFORE.has(rest)) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
   }
   function getUp(member, rest, dt) {
     const figure = figures[member.n];

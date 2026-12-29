@@ -47,6 +47,10 @@ export const INDOORS = Object.freeze({
   make: { at: {}, rest: 'make', minutes: [8, 40], isAlone: true },
   run: { at: {}, rest: 'run', minutes: [8, 25], isAlone: true, dressedFor: 'sport' },
   stretch: { at: {}, rest: 'stretch', minutes: [20, 50], isAlone: true, dressedFor: 'sport' },
+  // among books: along the shelves, over a table of them, and two at one page, of whom the one shows the other something in it
+  browse: { at: { browse: 5, leaf: 4 }, rest: 'look', minutes: [2, 7] },
+  leaf: { at: { leaf: 1 }, rest: 'bend', minutes: [1.5, 5] },
+  show: { at: { leaf: 1, point: 4 }, rest: 'look', minutes: [2, 6] },
   wait: { at: { phone: 5, chat: 3, read: 1, eat: 1 }, minutes: [2, 10] },
 });
 

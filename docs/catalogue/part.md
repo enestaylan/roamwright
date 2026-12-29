@@ -3989,6 +3989,16 @@ import { paddedPanel } from 'roamwright/geometry/props/padded-panel.js';
 paddedPanel(new GeometryBuilder(), { wide: 1.2, high: 0.6, thick: 0.05, cloth: 0x6b4238 }); // the wall behind it
 ```
 
+## A page that turns, a cup that goes to the mouth, a book looked for on its shelf
+
+`setArm` of `motion/people/pastime-moves.js`. What goes on while people pass the time: a page turns, a hand goes to the mouth, to the back of a book on its shelf or along a broom, a head nods. Each by the figure's own clock, over the arms and the head as `poseHands` (pastimes.js) has set them. A world adds a row for what it adds to `HANDS` (pastime-places.js).
+
+```js
+import { DOING, setArm } from 'roamwright/motion/people/pastime-moves.js';
+
+DOING.wave = ({ right }, { turns }, { t }) => setArm(right, turns, 0.5 + 0.5 * Math.sin(t * 6));
+```
+
 ## A painted picture of food on a board, a sign or a menu
 
 `layFoodPicture` of `geometry/towns/food-pictures.js`. Pictures of food as a sign painter does them, flat on a board: each thing its shade, itself and the light on it, in coats a hair apart. For the boards of a cart, a shop's sign, a menu by a door. Worker-safe.

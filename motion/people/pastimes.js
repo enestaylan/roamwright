@@ -18,13 +18,14 @@
  * @need people who read, write, eat, lie on the grass, sit cross-legged, lean at a wall
  * @module
  */
-import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { limbTo } from '../bodies/limb-to-place.js';
 import { keepPose, mixFrom } from '../bodies/kept-pose.js';
 import { unit } from '../../math/numbers/vectors.js';
 import { drawOf } from '../bodies/wander.js';
 import { reachTo, turn } from './arm-to-place.js';
 import { GRASPS, handAt, handAtPen, hungOn } from './pastime-grasps.js';
+import { DOING, setArm, turnHead, within } from './pastime-moves.js';
 import { HANDS, HELD } from './pastime-places.js';
 import { REST_WAYS, wayOf } from './rest-ways.js';
 
@@ -42,6 +43,9 @@ export const AT_REST = new Set(Object.keys(REST_WAYS).filter(name => name !== 'f
 /** What the hands of one who rests may be at, by name; `chat` besides, with whoever shares their talk. */
 export const PASTIMES = Object.freeze([
   'read',
+  'leaf',
+  'browse',
+  'point',
   'write',
   'type',
   'phone',
@@ -162,7 +166,7 @@ function rowsOf(body, rest, n, at, now) {
     const trunk = trunkOf(body, resting, way.lean ?? 0),
       breadth = Math.abs(body.right.upper.position.x) || 0.2,
       right = body.right.side,
-      isHeldUp = !!GRASPS[way.right.grasp]?.lies,
+      isHeldUp = !!GRASPS[way.right?.grasp]?.lies,
       lap = way.onLap && lapOf(body, resting, legsOf(body, rest, n, now), way.onLap, isHeldUp),
       steep = lap ? clamp(lap.steep, -0.12, 0.9) : 0,
       [cos, sin] = [Math.cos(steep), Math.sin(steep)],
@@ -198,8 +202,8 @@ function rowsOf(body, rest, n, at, now) {
                 : BEGIN.trunk,
       looks = way.looks ?? (way.looksAt ? trunk.point(way.looksAt) : thing ? thing.in.at : null);
     rows = {
-      rows: [way.left && arm(way.left, false, from), arm(way.right, true, from)],
-      turns: at === 'read' ? arm(...raised(way.right, thing, from)) : way.next ? arm({ ...way.left, trunk: way.next }, false, from) : null, // the hand that turns a page, or goes to another chord
+      rows: [way.left && arm(way.left, false, from), way.right && arm(way.right, true, from)],
+      turns: turnsOf(way, thing, arm, from),
       mouth: way.bites ? [way.left?.grasp === 'bread' ? arm(way.left, false, from, MOUTH.bread) : null, arm(toMouth(way), true, from, MOUTH[way.right.grasp])] : null, // prettier-ignore
       lean: way.lean ?? 0,
       head: looks ? lookingAt(looks) : null,
@@ -209,6 +213,12 @@ function rowsOf(body, rest, n, at, now) {
   }
   known.set(key, rows);
   return rows;
+}
+// The arm of the hand that turns a page, reaches for a shelf or goes to another chord.
+function turnsOf(way, thing, arm, from) {
+  if (way.reach) return arm(way.reach, true, from);
+  if (way.leaves) return arm(...raised(way.right, thing, from));
+  return way.next ? arm({ ...way.left, trunk: way.next }, false, from) : null;
 }
 // a hand on its way over the book with a page, or over what it lies on
 const TURNS = [-0.05, 0.05, 0.02];
@@ -241,15 +251,6 @@ function thingIn(trunk, { kind, trunk: within, place, tilt = 0, hand }, onLap) {
   // (what is held up off the lap goes with the chest, as the hands do)
   if (within || onLap?.held) return { in: lies, drawn: { kind, trunk: lies.at, tilt: raised } };
   return { in: lies, drawn: { kind, place: over, tilt: tilt + (onLap?.steep ?? 0) } };
-}
-
-function setArm({ side, upper, fore, hand }, row, share, sway = 0) {
-  const { rotation: a } = upper,
-    { rotation: b } = fore,
-    { rotation: c } = hand;
-  a.set(lerp(a.x, row[0] + sway, share), lerp(a.y, side * row[1], share), lerp(a.z, side * row[2], share));
-  b.set(lerp(b.x, row[3], share), lerp(b.y, side * row[5], share), lerp(b.z, 0, share));
-  c.set(lerp(c.x, row[4], share), lerp(c.y, side * row[6], share), lerp(c.z, 0, share));
 }
 
 // The legs of a way of resting, by the body's own lengths, their feet `perch` metres lower than where one sits.
@@ -339,120 +340,8 @@ function restIn(body, name, n, now) {
 }
 const LEVEL = Object.freeze({ perch: 0 });
 
-// ── What goes on while they do it: seconds, each by the figure's own clock ──
-const PAGE = { every: 34, takes: 1.6 },
-  BITE = { every: 7.5, up: 0.7, stay: 0.9 },
-  SIP = { every: 16, up: 0.9, stay: 1.1, back: -0.16 }, // and how far the head goes back, radians
-  GLANCES = { every: 13, stays: 3.2 }, // up from the page, to whoever speaks, out over the lawn
-  TUNE = { strums: 1.7, rests: 23, chord: 2.6 }, // strums a second, and how often one stops, and goes to another chord, seconds
-  TALK = { beats: 2.3, turns: 0.31 }, // how quickly a hand goes with what is said, and one looks over a room, radians a second
-  SWEEP = { turns: 0.42, wide: 0.34 }, // strokes there and back a second, and how far to a side, radians
-  JOTS = { every: 17, writes: 0.72 }; // the share of it one writes; then one thinks
-
-const within = (t, own, every) => {
-  const long = every * (0.75 + 0.5 * own);
-  return (t + own * 97) % long;
-};
-
-// How far a hand is on its way to the mouth, 0 to 1.
-function atMouth({ every, up, stay }, t, own) {
-  const since = within(t, own, every);
-  return sstep(0, up, since) * sstep(2 * up + stay, up + stay, since);
-}
-
-const turnHead = ({ rotation }, down, aside, share) =>
-  rotation.set(lerp(rotation.x, down, share), lerp(rotation.y, aside, share), lerp(rotation.z, 0, share));
-
-// `up`: how far they look up from it just now
-const DOING = {
-  read({ head, right }, { turns }, { t, own }, up) {
-    const turned = within(t, own + 0.31, PAGE.every),
-      over = Math.sin(Math.PI * clamp(turned / PAGE.takes, 0, 1));
-    if (over > 0) setArm(right, turns, over);
-    // the eyes go down the page
-    head.rotation.x += 0.05 * (turned / PAGE.every) * (1 - up);
-  },
-  write({ right }, _way, { t, own }, up) {
-    const at = within(t, own + 0.17, JOTS.every),
-      stops = JOTS.writes * JOTS.every * 0.8,
-      writes = sstep(0, 0.4, at) * sstep(stops, stops - 0.4, at) * (1 - up);
-    right.hand.rotation.x += writes * 0.09 * Math.sin(t * 14 + own * 30);
-    right.fore.rotation.y += writes * 0.06 * Math.sin(t * 1.4 + own * 9);
-  },
-  type({ left, right }, _way, { t, own }, up) {
-    const goes = (1 - up) * sstep(-0.5, 0.1, Math.sin(t * 0.8 + own * 40));
-    left.hand.rotation.x += goes * 0.07 * Math.sin(t * 17 + own * 13);
-    right.hand.rotation.x += goes * 0.07 * Math.sin(t * 19 + own * 29);
-  },
-  play({ head, left, right }, { turns }, { t, own }, up) {
-    const now = t + own * 97,
-      goes = sstep(0, 0.6, within(t, own, TUNE.rests) - 2.4),
-      chord = drawOf(Math.floor(now / TUNE.chord), own),
-      since = now % TUNE.chord,
-      was = drawOf(Math.floor(now / TUNE.chord) - 1, own),
-      along = lerp(was > 0.5 ? 1 : 0, chord > 0.5 ? 1 : 0, sstep(0, 0.3, since));
-    setArm(left, turns, along);
-    right.fore.rotation.x += goes * 0.1 * Math.sin(now * TUNE.strums * TAU);
-    right.hand.rotation.x += goes * 0.12 * Math.sin(now * TUNE.strums * TAU - 0.7);
-    head.rotation.x += 0.03 * goes * (1 - up) * Math.sin((now * TUNE.strums * TAU) / 2);
-  },
-  sweep({ chest, hips }, _way, { t, own }) {
-    // from one side to the other, quicker on the way there than back
-    const turned = t * SWEEP.turns * TAU + own * 40,
-      swings = Math.sin(turned + 0.5 * Math.sin(turned));
-    chest.rotation.y += SWEEP.wide * swings;
-    if (hips) hips.rotation.y += 0.25 * SWEEP.wide * swings;
-  },
-  serve({ chest, right }, _way, { t, own }) {
-    const turned = t * 1.9 + own * 60,
-      stirs = sstep(-0.3, 0.2, Math.sin(turned * 0.21));
-    right.upper.rotation.x += 0.09 * stirs * Math.sin(turned);
-    right.upper.rotation.z += 0.07 * stirs * Math.cos(turned);
-    chest.rotation.y += 0.16 * (1 - stirs);
-  },
-  teach({ chest, head, left, right }, _way, { t, own }) {
-    // one hand after the other goes with the words, and stops as one looks for the next
-    const now = t + own * 97,
-      says = sstep(-0.35, 0.15, Math.sin(now * 0.63) + 0.4 * Math.sin(now * 0.29)),
-      isRight = 0.5 + 0.5 * Math.sin(now * 0.37),
-      beat = Math.sin(now * TALK.beats) + 0.5 * Math.sin(now * TALK.beats * 1.7 + 1);
-    right.upper.rotation.x -= 0.16 * says * isRight * (0.6 + beat);
-    right.fore.rotation.x -= 0.14 * says * isRight * beat;
-    left.fore.rotation.x -= 0.13 * says * (1 - isRight) * (0.5 + beat);
-    const over = Math.sin(now * TALK.turns) + 0.35 * Math.sin(now * TALK.turns * 2.7);
-    chest.rotation.y += 0.16 * over;
-    head.rotation.y += 0.32 * over;
-    head.rotation.x += 0.03 * says * beat;
-  },
-  board({ right }, _way, { t, own }) {
-    // a line of signs from one side to the other, and back for the next
-    const line = within(t, own, 5.2) / 5.2;
-    right.upper.rotation.y += 0.28 * (0.5 - line);
-    right.fore.rotation.x += 0.05 * Math.sin(t * 9 + own * 20) - 0.06 * Math.sin(line * 3.1);
-    right.hand.rotation.x += 0.1 * Math.sin(t * 12 + own * 30);
-  },
-  drink({ head, right }, { mouth }, { t, own }) {
-    const sip = atMouth(SIP, t, own);
-    if (sip <= 0) return;
-    setArm(right, mouth[1], sip);
-    turnHead(head, SIP.back, 0, sip);
-  },
-  eat({ head, left, right }, { mouth }, { t, own }) {
-    const bite = atMouth(BITE, t, own);
-    if (bite <= 0) return;
-    if (mouth[0]) setArm(left, mouth[0], bite);
-    setArm(right, mouth[1], bite);
-    turnHead(head, 0.12, 0, bite);
-  },
-  listen({ head }, _way, { t, own, rest, shift }) {
-    const nods = Math.max(0, Math.sin(t * 2.2)) * sstep(0.86, 0.95, Math.sin(t * 0.23 + own * 31));
-    head.rotation.set(-0.02 + 0.03 * rest + 0.09 * nods, 0.12 * shift, 0.02 * shift);
-  },
-};
-
-DOING.dine = DOING.eat;
-DOING.rake = DOING.sweep;
-
+const GLANCES = { every: 13, stays: 3.2 }; // seconds: up from the page, to whoever speaks, out over the lawn
+const STARES = new Set(['doze', 'browse', 'point']); // who does not look up from it
 const handsOf = (body, rest, at, now) => rowsOf(body, rest, REST_WAYS[rest] ? wayOf(rest, now.own, now, true) : 0, at, now);
 
 /**
@@ -472,10 +361,10 @@ export function poseHands(body, rest, at, now) {
     { chest, head, left, right } = body,
     sway = 0.012 * breath,
     looksUp = within(t, own, GLANCES.every),
-    up = at === 'doze' ? 0 : sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
+    up = STARES.has(at) ? 0 : sstep(0, 0.5, looksUp) * sstep(GLANCES.stays, GLANCES.stays - 0.6, looksUp);
   chest.rotation.x += way.lean * share;
   if (way.rows[0]) setArm(left, way.rows[0], share, sway);
-  setArm(right, way.rows[1], share, sway);
+  if (way.rows[1]) setArm(right, way.rows[1], share, sway);
   if (way.head !== null) {
     const down = way.head + 0.03 * breath,
       aside = 0.7 * (drawOf(Math.floor((t + own * 97) / GLANCES.every), own) - 0.5);

@@ -67,7 +67,7 @@ export function spotOnGround(spot, rest, { heightAt, isFree = () => true }) {
     at = (u, v) => [x + cos * u + sin * v, z - sin * u + cos * v],
     hips = HIPS[rest] ?? ON_GROUND,
     clear = points => points.every(([u, v]) => isFree(...at(u, v)));
-  if (STANDING.has(rest) || rest === 'lean') {
+  if (STANDING.has(rest) || rest === 'lean' || rest === 'bend') {
     if (spot.y !== undefined) return spot;
     const isLevel = clear([[0, 0], [0.2, 0], [-0.2, 0]]) && planeUnder(heightAt, spot, [-0.15, 0.15], 0.15).off < STEPS; // prettier-ignore
     return isLevel ? spot : null;

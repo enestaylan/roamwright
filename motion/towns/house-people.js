@@ -39,7 +39,7 @@ export const HOUSE_SEEN = 45;
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
  * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
- * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, and the `storey` they are on (0).
+ * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, or `[x, z, yaw, what their hands are at there]`, and the `storey` they are on (0).
  */
 
 /**
@@ -94,7 +94,7 @@ export function housePosts(houses) {
     return staff.map(({ storey = 0, spots, yaw = 0, ...post }) => ({
       ...{ at: BEHIND_COUNTER, minutes: STAYS, ...post },
       y: y + rooms.find(room => room.storey === storey).y,
-      spots: spots.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, yaw + turn]),
+      spots: spots.map(([x, z, own = yaw, ...hands]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, own + turn, ...hands]),
     }));
   });
 }
