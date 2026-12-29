@@ -109,6 +109,7 @@ chest.updateMatrixWorld(true);
 - The turn begins under the skull and the jaw and ends at the seventh vertebra and the collarbones, so the muscle from behind the ear to the pit of the throat runs slantwise in a turned neck.
 - A thick neck is thick at its sides. Its depth hardly grows, and a starved body keeps the depth of its nape: both carry the same head on the same bones.
 - What is worn round it (a collar, a chain, a bandage) is laid on its own skin, and turns with it.
+- The head keeps light off it. The slopes at its foot look up, so without that they take the sky, the lamps and the sun as if nothing stood over them, and a face beside them looks darker than its own neck. `rendering/materials/under-head.js` takes the head for two balls, the skull and the jaw, and asks how far they stand in the way; it goes by the head's bone, so nobody has to say anything.
 - `test/neck.test.js` holds every build, age and sex to it, with strong, small-headed and large-headed ones among them: the outline from behind and from the side at every height against the head's own breadth and depth, no lump down the nape, and no swelling or wringing in a turn of 70 degrees, a nod, a look upward or a tilt.
 
 The scenes example shows two people whose heads are turned, from close by: its view "Hair & necks".

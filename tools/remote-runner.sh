@@ -532,9 +532,9 @@ ssh "$HOST" "
   printf '%s\n' \"$HAS\" >~/$WORK_DIR/tmp/run-\$\$/turn
   cd ~/$WORK/tools || { echo \"$NAME: slot folder ~/$WORK/tools missing (host $HOST, slot $SLOT)\" >&2; exit 1; }
   rm -rf ../out && mkdir -p ../out || exit 1
-  $(no_git_there "$WORK_DIR/build/bin")
+  $(no_git_there "$WORK_DIR/build.noindex/bin")
   _rw_tool() {
-  TMPDIR=\$HOME/$WORK_DIR/tmp/run-\$\$ PATH=\$HOME/$WORK_DIR/build/bin:/opt/homebrew/bin:\$PATH PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers \
+  TMPDIR=\$HOME/$WORK_DIR/tmp/run-\$\$ PATH=\$HOME/$WORK_DIR/build.noindex/bin:/opt/homebrew/bin:\$PATH PLAYWRIGHT_BROWSERS_PATH=\$HOME/$WORK_DIR/pw/browsers \
     env \
     \"${ENV_PREFIX}_PW=$PW_THERE\" \
     \"${ENV_PREFIX}_SHELL=$SHELL_THERE\" \
