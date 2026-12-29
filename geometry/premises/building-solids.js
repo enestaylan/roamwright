@@ -21,6 +21,7 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
+import { roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
 import { drumWalls } from '../props/revolving-parts.js';
@@ -209,6 +210,15 @@ export function buildingSolids(building) {
         ...more,
       });
   for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+  const isSloped = roof.kind === 'sloped',
+    lastTop = storeys.at(-1).y + storeys.at(-1).height,
+    // a wall under a slope ends with it
+    endOf = wall => {
+      const top = wall.y + wall.height;
+      if (!isSloped || top < lastTop - 0.01) return top;
+      const over = [0, 0.5, 1].map(share => roofHeight(roof, ...offset(wall, wall.length * share, 0))).filter(high => high !== null);
+      return over.length ? Math.min(top, Math.max(...over) - 0.1) : top;
+    };
   for (const wall of walls) {
     if (wall.kind === 'open') continue;
     if (wall.kind === 'arches') {
@@ -227,7 +237,7 @@ export function buildingSolids(building) {
         ),
       ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
       isLowest = wall.kind === 'outer' && (wall.y === base || (grounded && wall.y === storeys[wall.front.storeys[0]].y)),
-      [low, high] = [wall.y - (isLowest ? FOOTING : wall.kind === 'outer' ? SLAB : 0), wall.y + wall.height];
+      [low, high] = [wall.y - (isLowest ? FOOTING : wall.kind === 'outer' ? SLAB : 0), endOf(wall)];
     let left = -end;
     for (const { u0, u1, v0 = wall.y, v1 } of ways) {
       if (u0 > left) add({ points: strip(wall, left, u0, inner, outer), y0: low, y1: high });
@@ -264,6 +274,10 @@ export function buildingSolids(building) {
   for (const room of rooms) for (const each of columnsOf(room)) add({ points: each.points, y0: room.y, y1: room.y + room.height });
   // over the last storey, and over what of a storey the next one leaves free
   for (const storey of storeys) {
+    if (isSloped && storey.index === storeys.length - 1) {
+      slopeSolids(roof, add);
+      continue;
+    }
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
       isPitched = roof.kind === 'pitched' && !over;

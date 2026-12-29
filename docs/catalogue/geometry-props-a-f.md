@@ -222,6 +222,18 @@ hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broa
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
+## A coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling
+
+`barCounter` of `geometry/props/cafe-parts.js` ([Parts](part.md)). What a coffee house is fitted with behind and round its counter: the counter itself, whose top may run out in a round tongue over a scroll; a chilled case with lit tiers behind straight or bowed glass; cups turned over in stacks; a low table with a rim round its inlay; an air cassette let into a ceiling.
+
+```js
+import { barCounter, chilledCase, cupStacks } from 'roamwright/geometry/props/cafe-parts.js';
+
+barCounter(into, { wide: 2.6, tongue: 0.7 });
+chilledCase(into, { wide: 1.6, bowed: true });
+cupStacks(into, { stacks: 5 });
+```
+
 ## A column of salt, ice or dripstone in a cave
 
 `grownColumn` of `geometry/props/crystal-parts.js` ([Parts](part.md)). What grows out of water in a cave: a column of salt, ice or dripstone from the floor to the vault, many shafts grown into one and swollen where they meet the rock.
@@ -269,16 +281,17 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign.
+`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign; and the soft post that keeps cars off the kerb before it.
 
 ```js
-import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
 
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+bendingPost(into, {}); // on a road
 ```
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
@@ -318,6 +331,18 @@ import { fiddle, fiddleBow } from 'roamwright/geometry/props/fiddle-parts.js';
 const into = new GeometryBuilder();
 const { grip, bridge } = fiddle(into, { wood: 0x7c4a26 }); // its foot, where a chin rests, at the joint, its neck along +z
 fiddleBow(into, { at: grip.at }); // lying along its neck
+```
+
+## A filter coffee brewer, an orange press, a small quick oven
+
+`filterBrewer` of `geometry/props/bar-machines.js` ([Parts](part.md)). The machines that stand on the back bar of a coffee house beside its espresso machine: a brewer of filter coffee with its two urns, a press that squeezes oranges in a glass front, and the quick oven sandwiches are warmed in.
+
+```js
+import { filterBrewer, orangePress, snackOven } from 'roamwright/geometry/props/bar-machines.js';
+
+filterBrewer(into, { urns: 2 });
+orangePress(into);
+snackOven(into);
 ```
 
 ## A fireplace in a hall, a kitchen or an inn, with its mantel and its hood

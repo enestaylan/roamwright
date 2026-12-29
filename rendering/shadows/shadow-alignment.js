@@ -1,7 +1,13 @@
 /**
  * Keeps the sun's shadow map still under a moving viewer and a turning sun, so that the edges of shadows do not crawl.
  *
+ * ```js
+ * const snap = createShadowSnap();
+ * const middle = snap(new THREE.Vector3(), eye.x, eye.y, eye.z, new THREE.Vector3(0.3, 0.8, 0.5).normalize(), 0.05, 0.05); // the map's middle, on whole texels
+ * ```
+ *
  * @level world
+ * @need the edges of shadows not to crawl while I walk or the sun turns
  * @module
  */
 

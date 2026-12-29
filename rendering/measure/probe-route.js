@@ -2,7 +2,13 @@
  * A route flown round where the page stands, timing the gaps between frames: the self-measuring probe's `route` mode
  * (`perf-probe.js`).
  *
+ * ```js
+ * const player = { y: 0, pitch: 0 };
+ * const fly = () => flyProbeRoute({ camera, setFly() {}, placePlayer() {}, player, ground: groundAt }); // its lines, when it is over
+ * ```
+ *
  * @level page
+ * @need the frame rate along a flight round the place, told in a few lines
  * @module
  */
 

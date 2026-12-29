@@ -1,7 +1,12 @@
 /**
  * Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
  *
+ * ```js
+ * const ahead = createGroundLookahead({ seconds: 1, maxDistance: 30, smoothing: 4, jumpDistance: 20, maxGap: 0.5 });
+ * ```
+ *
  * @level matter
+ * @need where the visitor will be in a second, to have the ground ready
  * @module
  */
 

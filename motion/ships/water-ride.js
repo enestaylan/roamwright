@@ -4,7 +4,14 @@
  * A boat rises with the waves drawn under her at her place and time, rolling and pitching at the natural
  * periods her beam, length, draught and weight give her.
  *
+ * ```js
+ * const ride = createWaterRide({ gust: () => 0.4 });
+ * const hull = hullPeriods(hullDimensions({ L: 12, beam: 3, draught: 1.6 }));
+ * const { heave, roll } = ride(0, 0, seconds, 0, hull, 1); // on open water; near 0 in a harbour
+ * ```
+ *
  * @level part
+ * @need whatever floats on my water to rise with its waves and heel in its gusts
  * @module
  */
 import { solveHullMotion } from './vessel-motion.js';

@@ -3,7 +3,12 @@
  * laid out on a cloth on the ground, and the table of whoever takes the toll. `MARKET_GOODS` says by trade what lies on a stall's counter
  * and what stands before it (`planMarket`, geometry/towns/market-rows.js).
  *
+ * ```js
+ * const goods = Object.keys(MARKET_GOODS);
+ * ```
+ *
  * @level whole
+ * @need what lies on the stalls of an old market: fruit, bread, fish, cloth, copper, pots
  * @module
  */
 import { tableCloth } from './cloth-parts.js';

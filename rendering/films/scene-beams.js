@@ -3,7 +3,14 @@
  * counter-beams meeting mid-air between casters, impact splashes, defensive wards, bloom boost,
  * and optional short-shot delegation to physical projectiles.
  *
+ * ```js
+ * const beams = createEnergyBeams({ scene, groundAt, resolvePos: (spec, out) => out.set(...spec), colors: { cold: [0.3, 0.7, 1] }, styles: { cold: { speed: 75, arc: 0.02 } } });
+ * beams.start('cold', [-3.5, 2.2, 0], [3.5, 2.2, 0], 2); // for two seconds
+ * beams.update(dt);
+ * ```
+ *
  * @level world
+ * @need two mages in a film whose beams meet in the air
  * @module
  */
 

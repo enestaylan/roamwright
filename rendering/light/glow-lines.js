@@ -1,7 +1,13 @@
 /**
  * Glowing lines a fixed number of pixels wide: the outline of a building at night, a drawn sign, a ward.
  *
+ * ```js
+ * const sign = glowLines([0, 3, 0, 2, 3, 0, 2, 3, 0, 2, 4, 0], [2, 0.6, 0.3]); // two lines, from and to
+ * scene.add(sign);
+ * ```
+ *
  * @level part
+ * @need a neon sign, or the outline of a building in lights
  * @module
  */
 

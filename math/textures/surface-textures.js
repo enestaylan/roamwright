@@ -2,7 +2,13 @@
  * Tiles for the surfaces a world is built of, worked out in code: masonry, plaster, roof tiles, rock, planks, foliage, ground, roads,
  * brick and ice.
  *
+ * ```js
+ * const { ashlar, roofTiles } = createSurfaceTextures({ noise: createNoise(7), hash2: createHash(7) });
+ * const pixels = fillPixels({ size: 64, make: ashlar });
+ * ```
+ *
  * @level matter
+ * @need masonry, roof tiles, planks, brick and earth to cover walls and ground, made in code
  * @module
  */
 

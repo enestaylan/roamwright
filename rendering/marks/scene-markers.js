@@ -1,7 +1,14 @@
 /**
  * Marks a visitor can walk up to: a shaft of light with a ring on the ground and a title.
  *
+ * ```js
+ * const labelRange = { far: 80, opacity: metres => 1 - metres / 80 };
+ * const marks = createSceneMarkers({ camera, defaultParent: scene, labelRange, getViewport: () => ({ width: 1280, height: 720 }) });
+ * const arrow = projectWaypoint({ x: 40, y: 0, z: -80 }, camera, { width: 1280, height: 720 }); // where on the screen it points
+ * ```
+ *
  * @level world
+ * @need shafts of light that show where something is to be seen
  * @module
  */
 

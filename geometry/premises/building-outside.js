@@ -28,6 +28,9 @@ import { buildFront } from './front-faces.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { layRoofHouses } from './roof-houses.js';
+import { buildLanternOutside } from './roof-lantern.js';
+import { endUnder, seamsOf } from './roof-seams.js';
+import { buildSlopes, roofHeight } from './sloped-roof.js';
 import { buildRoofLightFrame, roofLightsOver, roundRoofLights } from './roof-lights.js';
 
 const FELT = 0x77736b,
@@ -147,20 +150,29 @@ export function buildOutside(building) {
     painted = new CityFaces(),
     panes = [],
     last = storeys.length - 1,
-    isSloping = roof.kind !== 'flat', // pitched, a barrel or with gables
+    hasPitches = roof.kind === 'pitched' || roof.kind === 'barrel' || roof.kind === 'gable',
+    isSloped = roof.kind === 'sloped',
+    // a wall ends at the underside of the slope over it
+    underRoof = (x, z) => {
+      const over = roofHeight(roof, x, z);
+      return over === null ? null : over - roof.thick;
+    },
+    seams = isSloped ? seamsOf(roof) : [],
     leans = leansOf(fronts),
     strips = []; // of the flat roof over walls that lean out: where it lies and how high
   for (const front of fronts) {
     const begins = faces.faces,
+      paneBegins = painted.faces,
       first = front.storeys[0],
       { frame } = wallFrame(front.from, front.to, 0),
       own = walls.filter(wall => wall.front === front),
-      isUnder = isSloping && !roof.parapet && front.storeys.includes(last); // no crown stands under an eave
+      isTop = front.storeys.includes(last),
+      isUnder = isTop && !roof.parapet && (hasPitches || isSloped);
     buildFront(faces, front, {
       fronts,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
-      pierTop: isUnder ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE : undefined, // prettier-ignore
+      pierTop: isUnder && hasPitches ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE : undefined, // prettier-ignore
     });
     const ways = leans.get(front);
     if (ways) {
@@ -203,6 +215,10 @@ export function buildOutside(building) {
       });
       panes.push({ cells: [...new Set(behind.map(wall => rooms[wall.a].cell))], isDoor, first: panes.length });
     }
+    if (isSloped && isTop) {
+      endUnder(faces, begins, underRoof, seams);
+      endUnder(painted, paneBegins, underRoof); // whole: each is one pane
+    }
   }
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const room of rooms) {
@@ -210,14 +226,21 @@ export function buildOutside(building) {
     use(faces, { surface: 'flags', ...room.floor });
     for (const piece of room.parts) lay(faces, piece, () => room.y + 0.01);
   }
+  if (isSloped) buildSlopes(faces, roof, convexParts(storeys[last].outline));
   use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
   for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);
   const lids = [];
+  if (roof.lantern) {
+    const under = storeys[last].rooms.find(({ parts }) => parts.some(part => insidePolygon(part, ...roof.lantern.middle))),
+      lid = { cell: under?.cell ?? -1, faces: new CityFaces() };
+    buildLanternOutside(faces, lid.faces, roof.lantern);
+    lids.push(lid);
+  }
   storeys.forEach((storey, i) => {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const pitches = i === last && isSloping ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    const pitches = i === last && hasPitches ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
     for (const piece of pitches) {
       if (roof.kind === 'pitched') pitch(faces, piece, { top, roof, within: storey.outline });
       else {
@@ -235,7 +258,7 @@ export function buildOutside(building) {
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
     for (const piece of pitches.reduce(
       (list, by) => list.flatMap(part => cutBy(part, by).outside),
-      roundRoofLights(openTop(storey, storeys[i + 1]), lights, 'rim'),
+      isSloped && i === last ? [] : roundRoofLights(openTop(storey, storeys[i + 1]), lights, 'rim'),
     ))
       lay(faces, piece, () => top + 0.01);
     for (const light of lights) {

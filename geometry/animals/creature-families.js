@@ -1,7 +1,12 @@
 /**
  * The bodies creatures are made on, by family, each loaded when one of it is first asked for: a page that shows a horse loads no fish.
  *
+ * ```js
+ * const { family, breed } = await creatureOf('horse');
+ * ```
+ *
  * @level whole
+ * @need any beast by its name, only its own family's code loaded
  * @module
  */
 import { kitOf } from './animal-options.js';

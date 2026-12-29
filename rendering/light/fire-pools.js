@@ -1,7 +1,14 @@
 /**
  * The light a fire throws on the ground round it, where the scene has no real light to spare for it.
  *
+ * ```js
+ * const pools = createFirePools({ parent: scene, flicker: () => 1 });
+ * pools.build();
+ * pools.lay([createFlameSources().sourceOf({ x: 2, y: 0.3, z: 3, size: 0.6 }, 'fire', 1.1)], groundAt); // each frame
+ * ```
+ *
  * @level place
+ * @need the glow on the ground round a camp fire where no real light is to spare
  * @module
  */
 

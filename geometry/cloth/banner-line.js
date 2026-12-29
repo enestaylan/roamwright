@@ -3,7 +3,12 @@
  * along it, and a banner hung from a short bracket on a lamp post. Each gives the line's points and its banners as parts (a
  * unit box's foot, size, turn and colour), so a world sends them to its own builder. Worker-safe: no Three.js.
  *
+ * ```js
+ * const { points, banners } = bannersAlong([0, 6, 0], [12, 6.5, 0], mulberry32(4));
+ * ```
+ *
  * @level part
+ * @need festival banners on a line across the street, or hung from a lamp post
  * @module
  */
 

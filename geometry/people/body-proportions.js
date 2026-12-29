@@ -10,7 +10,12 @@
  *
  * The lengths of arms and legs are not among them: every step, grip and seat is solved on one skeleton (geometry/bodies/figure-bones.js).
  *
+ * ```js
+ * const proportions = proportionsOf({ proportions: { shoulders: 1.15, heads: 7 } }); // held within what a body can be
+ * ```
+ *
  * @level part
+ * @need a person who is not of the common build: long legs, broad shoulders, a short neck, a child's head
  * @module
  */
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';

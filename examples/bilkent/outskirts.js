@@ -14,12 +14,13 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { isOfGround } from './dorms/sports-ground.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE } from './coffee-house/grounds.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
 import { STANDS_FOR } from './dorms/numbers.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
-export const MADE = new Set([...STANDS_FOR]);
+export const MADE = new Set([...STANDS_FOR, ...WAYS_HERE]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];

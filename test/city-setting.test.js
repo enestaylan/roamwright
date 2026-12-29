@@ -13,6 +13,11 @@ import { lightStreets } from '../rendering/towns/street-light-map.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createStreetTrees } from '../rendering/towns/street-trees.js';
 
+test('each city surface has its own byte on a face', () => {
+  const kinds = Object.values(SURFACE);
+  assert.equal(new Set(Uint8Array.from(kinds)).size, kinds.length);
+});
+
 const quarter = planQuarter({ seed: 7 }),
   bounds = quarterBounds(quarter.plan),
   uniforms = cityUniforms();

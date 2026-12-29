@@ -2,21 +2,20 @@
  * How the title page looks (`titleHtml` of `title-markup.js`), and the bar and the search on it: put into the page once, or written into its
  * stylesheet by a build.
  *
- * ```js
- * import { addPageStyle } from 'roamwright/runtime/pages/page-theme.js';
- * import { TITLE_CSS } from 'roamwright/runtime/loading/title-style.js';
- *
- * addPageStyle(document, 'tt-style', TITLE_CSS);
- * document.documentElement.style.setProperty('--tt-ground', 'linear-gradient(#27424a, #0d181c)');
- * ```
- *
  * The look is the page's (`page-theme.js`), and of its own it has these: `--tt-ground`, what it stands on (a colour, a gradient or a
  * picture); `--tt-halo`, the shadow of its letters, `--tt-halo-close` that of the smallest and `--tt-halo-name` that of the name; the ways'
  * `--tt-way`, `--tt-way-lit`, `--tt-way-edge`, `--tt-way-text`, `--tt-way-shadow` and `--tt-glow`; and `--tt-sheet`, under the credits and
  * the search.
  *
  * @module
+ *
+ * ```js
+ * const style = document.createElement('style');
+ * style.textContent = TITLE_CSS;
+ * ```
+ *
  * @level page
+ * @need the look of the title page, to write it into my own stylesheet
  */
 import { themed, themedShare } from '../pages/page-theme.js';
 import { LOADING_CSS } from './loading-page.js';

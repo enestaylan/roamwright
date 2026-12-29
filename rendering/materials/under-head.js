@@ -4,7 +4,13 @@
  * the lamps cast no shadow, and the sun's is asked for too far from the skin to find the head. So a head is taken for two balls, its skull
  * and its jaw, and the material asks how far either stands in the way.
  *
+ * ```js
+ * const uniforms = underHeadUniforms(); // for the flesh's shader
+ * standUnderHead(uniforms, actor.head.matrixWorld, camera); // as it is drawn
+ * ```
+ *
  * @level part
+ * @need a neck and a chest in the shade of the head over them
  * @module
  */
 import * as THREE from 'three';

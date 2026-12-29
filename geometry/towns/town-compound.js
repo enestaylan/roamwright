@@ -2,7 +2,17 @@
  * Circular self-contained town compounds: a perimeter wall and gate around inward-facing houses, an open hub and an optional
  * well pool. The lots join the ordinary town-house pipeline; the wall and well use the same town-frame builders and colliders.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const camp = { id: 'camp', u: 0, v: 60, r: 34, gate: 0 };
+ * const laid = layTown({ ...plan, town: { margin: 6, kept: [], squares: [], streets: [], camps: [camp], districts: [{ id: 'home', u0: -90, u1: 90, v0: 6, v1: 190, lanes: 8, alleys: 6, lane: 4 }] } }, mulberry32(4));
+ * const lots = compoundLots(laid, mulberry32(5)); // where its houses stand
+ * createTownCompounds().townCompounds(town, mulberry32(7), laid);
+ * ```
+ *
  * @level place
+ * @need a round compound with its own wall, gate and well, its houses facing inwards
  * @module
  */
 

@@ -19,6 +19,7 @@ import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
+import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PATHS, WOODS } from './data/map.js';
@@ -177,6 +178,7 @@ export function treePlaces(isOpen, seed, clear = []) {
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of coffeeGrounds.trees) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
 

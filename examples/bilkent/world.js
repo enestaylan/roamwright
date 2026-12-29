@@ -3,6 +3,12 @@
  * `buildings/`); all that is built of it is the engine's.
  * @module
  */
+import { Matrix4 } from 'three';
+import { plantOut } from 'roamwright/geometry/plants/house-green.js';
+import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+import { coffeeGrounds } from './coffee-house/grounds.js';
+import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -44,7 +50,7 @@ import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS } from './life/roads.js';
 import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
-import { SEED, isOutside, outlines, standingOn } from './standing.js';
+import { HARD, SEED, isOutside, outlines, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -100,6 +106,10 @@ function build(world) {
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
     trees = plantCampus(world, standing);
+  // hedges and low shrubs
+  const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
+  addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
+  garden.stand();
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   group.add(cityMesh(faces, kit.outside), Object.assign(cityMesh(sports, kit.outside), { name: 'sports ground' }));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
@@ -155,7 +165,7 @@ function build(world) {
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
-    parked = carsInBays(BAYS, { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+    parked = carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: takenAt }),
     { renderer, scene, camera, workers } = world,
     cars = createLineRoad({
       ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },
@@ -175,6 +185,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    garden.update(clock);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
     drawn++;
@@ -184,15 +195,22 @@ function build(world) {
   };
 }
 
+let laid = null;
+
 window.world = await createWorld({
   ...{ name: 'Bilkent University', seed: SEED, places, views, build },
   onFrame: (seconds, { people }) => frame(seconds, people),
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    const laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
+    laid = await createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers });
     standing = standingOn(laid);
     return laid;
+  },
+  sound(given) {
+    const house = soundsOfHouse(given.camera.position),
+      surfaceAt = (x, z) => (house.isWithin(x, z) || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
+    return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
   },
   map: drawMap,
   grass: { clearAt: isOutside },

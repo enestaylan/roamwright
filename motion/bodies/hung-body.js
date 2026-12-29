@@ -3,7 +3,16 @@
  * as it can turn, and what hangs from it falls in its turn, so a neck lolls over, a tail hangs straight and a wing droops from its
  * shoulder. For anything built on bones; the frame it is held in is set first.
  *
+ * ```js
+ * const [arm, hand] = [new THREE.Bone(), new THREE.Bone()];
+ * hand.position.z = 0.5;
+ * arm.add(hand);
+ * new THREE.Group().add(arm);
+ * hangBody([{ bone: arm, along: [0, 0, 1], limit: 1.2 }, { bone: hand, along: [0, 0, 1] }]); // from the held part outwards
+ * ```
+ *
  * @level part
+ * @need a limp body carried in somebody's arms, or hung by a rope
  * @module
  */
 import * as THREE from 'three';

@@ -1,7 +1,13 @@
 /**
  * Fades to black and back that keep to a scene's own clock, so that pausing the scene pauses the fade.
  *
+ * ```js
+ * const curtain = document.createElement('div');
+ * const fade = createSceneFade((frames, timing) => curtain.animate(frames, timing));
+ * ```
+ *
  * @level world
+ * @need a fade to black that stops when the film is paused
  * @module
  */
 

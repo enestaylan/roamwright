@@ -2,7 +2,15 @@
  * Traffic lights by the clock: at each junction that has them the streets that face each other go together, one pair after another, and
  * people cross a street while its own traffic waits. What they show is read off the time, so nothing has to be kept.
  *
+ * ```js
+ * const signals = createSignals(planStreets({ lines: [
+ *   { kind: 'avenue', points: [[-80, 0], [80, 0]] },
+ *   { kind: 'street', points: [[0, -60], [0, 60]] },
+ * ] }));
+ * ```
+ *
  * @level place
+ * @need traffic lights that change in turn, and when people may cross
  * @module
  */
 

@@ -1,7 +1,14 @@
 /**
  * The one sheet of noise that smoke, dust and flames are cut from.
  *
+ * ```js
+ * const smoke = particleNoise({ size: 64 });
+ * const pixel = [0, 0, 0, 0];
+ * smoke(0.5, 0.5, pixel);
+ * ```
+ *
  * @level matter
+ * @need the shapes of smoke, dust and flames without an image file
  * @module
  */
 

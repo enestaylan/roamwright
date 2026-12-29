@@ -26,8 +26,8 @@ const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
   ROUND = 20; // sides of a round pier
 
-const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, slab }) =>
-  faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, 17));
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, slab, seed = 17 }) =>
+  faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, seed));
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round
@@ -123,7 +123,7 @@ function brimOf(outline, free, thick) {
  * @param {object} deck
  * @param {number[][]} deck.outline `[[x, z], ...]`, metres.
  * @param {number} [deck.y=0] The height one walks at. @param {number} [deck.thick=0.3]
- * @param {{ high?: number, colour?: number, hand?: number }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top.
+ * @param {{ high?: number, colour?: number, hand?: number, upright?: boolean }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top, `upright` stands its bars on end.
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
  * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.

@@ -6,7 +6,12 @@
  * WORLD_PARTS.sky.call; // 'createWorldSky'
  * WORLD_PARTS.sky.options.includes('dayMinutes'); // true
  * ```
+ * ```js
+ * const parts = Object.keys(WORLD_PARTS);
+ * ```
+ *
  * @level world
+ * @need which parts a world is made of, to take one of them alone
  * @module
  */
 

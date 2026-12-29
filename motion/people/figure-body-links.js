@@ -1,7 +1,12 @@
 /**
  * Paired figure placement after both skeletons have been posed. Distances are in unscaled figure units.
  *
+ * ```js
+ * pointLimb(actor.armL, new THREE.Vector3(0, -1, 0), 0.5); // half of the way to hanging straight down
+ * ```
+ *
  * @level part
+ * @need somebody who carries another on the back or the shoulder, or drags him
  * @module
  */
 import { Quaternion, Vector3 } from 'three';

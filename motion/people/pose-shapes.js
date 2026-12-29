@@ -3,7 +3,12 @@
  * (test/pose-shapes.test.js measures them again), for what has to know a body's shape without posing it: a scene's forecast.
  * Metres at full size, for one who faces +Z.
  *
+ * ```js
+ * const { head, hips } = poseShapeAt({ x: 4, y: 0, z: 2, yaw: 0 }, 'sit');
+ * ```
+ *
  * @level part
+ * @need where the head and the hands of somebody are in a pose, without drawing him
  * @module
  */
 

@@ -147,6 +147,13 @@ _gate_look() {
   done
 }
 
+# turn_nap: between two looks at a line or at a run. Each look starts several processes, and thirty waiting at once took three cores:
+# who has waited half a minute looks every six seconds, a priority turn always every two.
+turn_nap() {
+  _turn_naps=$((${_turn_naps:-0} + 1))
+  if [ -n "${TURN_POLL:-}${TURN_PRIORITY:-}" ] || [ "$_turn_naps" -le 15 ]; then sleep "${TURN_POLL:-2}"; else sleep 6; fi
+}
+
 # Non-priority callers wait while a live gate holds <dir> without timing out, logging wait and resume notices to stderr.
 gate_wait() {
   [ -z "${TURN_PRIORITY:-}" ] || return 0
@@ -157,7 +164,7 @@ gate_wait() {
   _gw_began=$(date +%s)
   echo "$_gw_label: waiting for a running gate to finish" >&2
   while gate_held "$_gw_dir"; do
-    sleep "${TURN_POLL:-2}"
+    turn_nap
   done
   _gw_waited=$(($(date +%s) - _gw_began))
   echo "$_gw_label: waited ${_gw_waited} s for a running gate; resuming" >&2
@@ -292,7 +299,7 @@ turn_take() {
         _turn_gw_began=$(date +%s)
         echo "${TURN_LABEL:-turn}: waiting for a running gate to finish" >&2
       fi
-      sleep "${TURN_POLL:-2}"
+      turn_nap
       continue
     fi
     if [ -n "$_turn_gw_began" ]; then
@@ -329,7 +336,7 @@ turn_take() {
       rm -f "$_turn_mine"
       return 2
     }
-    sleep "${TURN_POLL:-2}"
+    turn_nap
   done
 }
 
@@ -509,7 +516,7 @@ turn_run_yielding() {
         _turn_rstopped=1
         break
       fi
-      sleep "${TURN_POLL:-2}"
+      turn_nap
     done
     _turn_rrc=0
     wait "$TURN_RUN_PID" 2>/dev/null || _turn_rrc=$?

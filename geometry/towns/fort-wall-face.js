@@ -5,7 +5,12 @@
  * wall shows it, in a projecting footing course, the coping and merlons, and a string course round each tower, all in the
  * town's grey builder. Worker-safe.
  *
+ * ```js
+ * const isBrick = isFaced({ facing: { core: 0x8c8474 } });
+ * ```
+ *
  * @level matter
+ * @need town walls with a stone core and a face of brick
  * @module
  */
 

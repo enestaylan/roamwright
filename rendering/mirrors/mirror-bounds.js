@@ -2,7 +2,15 @@
  * Zero-allocation world-space bounding-sphere helpers (`userData.mirrorBounds`) for dynamic
  * unculled `InstancedMesh` batches so planar reflection passes can cull them outside the water mask.
  *
+ * ```js
+ * const boats = new THREE.InstancedMesh(geometry, material, 40);
+ * initMirrorBounds(boats);
+ * resetMirrorBounds(boats); // each frame, and then for each that is placed:
+ * growMirrorBounds(boats, 12, 0, -30, 4, 6);
+ * ```
+ *
  * @level matter
+ * @need people or boats that are drawn in the water's mirror only where they stand
  * @module
  */
 

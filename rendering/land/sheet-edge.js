@@ -2,7 +2,13 @@
  * The ground past the edge of a land's sheet, as steps of the ground's shader. A map read past its edge repeats its last texel to the
  * horizon, as streaks; these blur it, let its tones wander aside, and give the ground over to the look the land has along its edge, to a
  * belt of dunes, or to its beach where the edge is a shore.
+ *
+ * ```js
+ * const step = outerCountryGLSL({ farmsTo: [26, 48], woodsTo: [90, 170], hasIce: false });
+ * ```
+ *
  * @level matter
+ * @need a land that goes on past the edge of its map, and does not end in streaks
  * @module
  */
 

@@ -5,7 +5,13 @@
  * What is left keeps to the colours daylight can have, from a fire's red over white to a clear sky's blue: under a low sun a red
  * horizon and a blue height would else add up to violet, which no daylight is.
  *
+ * ```js
+ * const returned = setReturnedLight(new THREE.Vector4(), new THREE.Color(0.5, 0.4, 0.25), 0.3); // sunlit sand
+ * const shade = layReturnedLight(new THREE.Color(0.3, 0.4, 0.7), returned);
+ * ```
+ *
  * @level matter
+ * @need shadows warmed by the light the ground throws back
  * @module
  */
 
