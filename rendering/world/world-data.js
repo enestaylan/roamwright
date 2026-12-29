@@ -74,6 +74,7 @@ export function worldData(options) {
     films: byNumber(options.films ?? false, 'films'),
     views: Array.isArray(options.views) ? { views: options.views } : (options.views ?? false),
     tells: options.tells ?? false,
+    bird: typeof options.bird === 'string' ? { kind: options.bird } : options.bird,
   };
   checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);
   checkWholeRows('createWorld', 'places', places, PLACE_FIELDS);

@@ -117,6 +117,62 @@ test('a use, a kind and a style of a world of its own', () => {
   assert.throws(() => furnishRoom(room, 'crypt', ROOM), /There is no use "crypt"/);
 });
 
+test('many tables as a day leaves them: out of line, some pushed together, some seats carried off', () => {
+  const words = { thing: 'footTable', rows: [6, 4], beside: 0.8, aisle: 1, seats: 'tubChair', sides: 2 },
+    laid = more => furnishRoom(startRoom('canteen', { x: 0, z: 0 }), [{ ...words, ...more }], { wide: 16, deep: 14 }).placed,
+    of = (placed, kind) => placed.filter(({ thing }) => thing === kind),
+    [tidy, used] = [laid({}), laid({ strewn: 1, joined: 0.6, fewer: 0.3 })],
+    ranks = placed => new Set(of(placed, 'footTable').map(({ z }) => z.toFixed(2))).size,
+    nearest = placed => {
+      const tables = of(placed, 'footTable');
+      return Math.min(...tables.flatMap((a, i) => tables.slice(i + 1).map(b => Math.hypot(a.x - b.x, a.z - b.z))));
+    };
+  assert.equal(of(used, 'footTable').length, of(tidy, 'footTable').length, 'no table is lost');
+  assert.equal(ranks(tidy), 4);
+  assert.ok(ranks(used) > 8, 'they stand in no line');
+  assert.ok(nearest(used) < 0.8 && nearest(tidy) > 1.2, 'two are pushed together');
+  const share = of(used, 'tubChair').length / of(tidy, 'tubChair').length;
+  assert.ok(share > 0.5 && share < 0.85, `${share} of the chairs are there`);
+  assert.deepEqual(
+    laid({ strewn: 1, joined: 0.6 }).map(({ x }) => x),
+    laid({ strewn: 1, joined: 0.6 }).map(({ x }) => x),
+    'and the same every time',
+  );
+});
+
+test('beside desks from wall to wall a way is kept to the rows behind', () => {
+  const laid = way =>
+      furnishRoom(startRoom('class', { x: 0, z: 0 }), [{ thing: 'footTable', rows: [9, 3], beside: 0.02, way }], { wide: 7, deep: 9 })
+        .placed,
+    right = placed => 3.5 - Math.max(...placed.map(({ x }) => x)) - 0.35;
+  assert.ok(right(laid(1.4)) >= 1.3, `${right(laid(1.4))} m are free`);
+  assert.ok(right(laid(0)) < 0.7);
+  assert.equal(new Set(laid(1.4).map(({ z }) => z.toFixed(2))).size, 3, 'as many rows as without it');
+});
+
+test('along a wall things come in turn, along the two longer walls of a passage, and none before a door', () => {
+  const list = [
+      {
+        ...{ against: 'long', every: 2 },
+        of: [
+          { thing: 'framedPicture', off: 0, up: 1.4 },
+          { thing: 'radiator', off: 0 },
+        ],
+      },
+    ],
+    laid = (size, more = {}) => furnishRoom(startRoom('passage', { x: 0, z: 0 }), list, { ...size, ...more }).placed,
+    walls = placed => new Set(placed.map(({ yaw }) => Math.round(yaw * 10)));
+  const down = laid({ wide: 2.6, deep: 14 }),
+    across = laid({ wide: 14, deep: 2.6 });
+  assert.equal(down.length, 14);
+  assert.equal(across.length, 14);
+  assert.deepEqual([...walls(down)].sort(), [-16, 16], 'they hang on the long walls');
+  assert.deepEqual([...walls(across)].sort(), [0, 31]);
+  assert.equal(down.filter(({ thing }) => thing === 'radiator').length, 6);
+  const beside = laid({ wide: 2.6, deep: 14 }, { doors: [[1.3, 0]] }).filter(({ x, z }) => x > 0 && Math.abs(z) < 0.7);
+  assert.equal(beside.length, 0, 'the door is free');
+});
+
 test('a table keeps what was left on it and chairs stand as people got up from them, no two rooms alike', () => {
   const left = { many: 3, of: [['mug'], ['book']] },
     use = [
@@ -138,4 +194,23 @@ test('a table keeps what was left on it and chairs stand as people got up from t
     ROOM,
   ).placed;
   assert.ok(turns(set).every(turn => Math.abs(turn) < 1e-9 || Math.abs(Math.abs(turn) - Math.PI / 2) < 1e-9));
+});
+
+test('what hangs on a wall keeps clear of its windows, or is left out', () => {
+  const picture = { thing: 'framedPicture', against: 'back', along: 0.5, off: 0, up: 1.2, told: { wide: 0.8, high: 0.6 } },
+    use = [picture, { ...picture, flat: true }, { thing: 'chest', against: 'back', along: 0.5 }],
+    window = { x: 0, z: -2.5, hx: 1, hz: 0.1, y0: 0.9, y1: 2.2 },
+    placedWith = openings => furnishRoom(startRoom('hung', { x: 0, z: 0 }), use, { wide: 6, deep: 5, openings }).placed;
+  const beside = placedWith([window]);
+  assert.deepEqual(beside.map(({ thing }) => thing), ['framedPicture', 'framedPicture', 'chest']); // prettier-ignore
+  for (const { x } of beside.slice(0, 2)) assert.ok(Math.abs(x) >= 1.4, `${x} is beside the window`);
+  assert.ok(Math.abs(beside[2].x) < 1.4, 'a chest stands under it');
+  assert.ok(Math.abs(placedWith([{ ...window, y0: 2, y1: 3 }])[0].x) < 0.1, 'a picture hangs under a high one');
+  assert.deepEqual(placedWith([{ ...window, hx: 3 }]).map(({ thing }) => thing), ['chest']); // prettier-ignore
+  const [board] = furnishRoom(startRoom('class', { x: 0, z: 0 }), [{ ...picture, anyway: true }], {
+    wide: 6,
+    deep: 5,
+    openings: [{ ...window, hx: 3 }],
+  }).placed;
+  assert.ok(Math.abs(board.x) < 0.1, 'what a room cannot do without hangs before them');
 });

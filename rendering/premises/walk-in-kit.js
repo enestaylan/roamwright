@@ -22,7 +22,7 @@ import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 /** How the stuffs of furniture and doors take the light, as `MeshStandardMaterial` has it. */
 export const FURNITURE_STUFFS = Object.freeze({
   wood: Object.freeze({ roughness: 0.62 }),
-  metal: Object.freeze({ roughness: 0.42, metalness: 0.45 }),
+  metal: Object.freeze({ roughness: 0.42, metalness: 0.2 }),
   cloth: Object.freeze({ roughness: 0.95 }),
   stone: Object.freeze({ roughness: 0.85 }),
   polished: Object.freeze({ roughness: 0.22, metalness: 0.05 }),

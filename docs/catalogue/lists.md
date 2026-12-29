@@ -385,6 +385,21 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `onKey`    | The page's own keys, heard first; `true` for one it has dealt with.              |
 | `root`     | Where the stick and the buttons are put; the page's body unless given.           |
 
+### bird
+
+`createVisitorBird` of `rendering/animals/visitor-bird.js`.
+
+| Option     | What it is                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `kind`     | What bird: a name of bird-breeds.js, a world's own, or a row like one. `eagle` is the golden eagle, `bonelli` Bonelli's.             |
+| `look`     | Its own colours over its kind's.                                                                                                     |
+| `size`     | How many times as large as its kind it is.                                                                                           |
+| `material` | A material for skinned figures that reads the corners' colours; `featherMaterial` if not given.                                      |
+| `eye`      | Changes to `FOLLOWING_EYE`, whose distances are else taken by the bird's span: how far behind, how high, how much its horizon leans. |
+| `flight`   | Changes to `STEERED_FLIGHT`.                                                                                                         |
+| `onStroke` | Told of each stroke of its wings, 0 to 1: how hard.                                                                                  |
+| `onCall`   | Told when it calls, which is seldom.                                                                                                 |
+
 ### views
 
 `createNamedViews` of `runtime/visitor/named-views.js`.

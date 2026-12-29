@@ -1,10 +1,11 @@
 /**
  * The colours of a bird, place by place, from the short list its kind gives (bird-kinds.js), each a colour as it looks in daylight (hex, sRGB):
  * - `base`, and where they differ `back`, `belly`, `throat`, `neck`, `head`, `rump`, `tail`, `wing` (the coverts), `flight` (the flight feathers), `under` (the wing's
- *   lining); `collar` a band about the root of the neck, `ruff` the loose feathers there;
+ *   lining); `nape` the back of the head and neck; `collar` a band about the root of the neck, `ruff` the loose feathers there;
  * - `edge`: how much paler each feather's rim is, 0 to 1, in the colour `fringe` if given; `speckle`: a spot at each tip;
  * - `tips` { colour, from, feathers, mirror }: the ends of so many outer primaries, with a pale spot near the end of the outer two; `trailing` the ends of the arm's
- *   feathers; `bars` two bands over the wing's coverts; `tailBand` the end of the tail;
+ *   feathers; `bars` two bands over the wing's coverts; `worn` their middle rows where the sun has bleached them, some more than others; `bases` the
+ *   flight feathers nearer the wing than their ends, which shows from below; `tailBand` the end of the tail, `barred` narrow bands over the rest of it;
  * - `gloss`, `shine`: what the sheen of the upper side adds, and how strongly;
  * - `horn`, `leg`, `iris`, `ring` (round the eye), `spot` (on the lower jaw), `cere`, `comb`.
  *
@@ -46,7 +47,8 @@ export const FEATHER_COLOURS = [
   'fringe',
   'speckle',
 ];
-const MORE = ['trailing', 'bars', 'tailBand', 'horn', 'leg', 'iris', 'ring', 'spot', 'cere', 'comb'];
+const TAIL_BARS = 9; // bands and the gaps between them, along a feather of the tail
+const MORE = ['nape', 'trailing', 'bars', 'bases', 'worn', 'barred', 'tailBand', 'horn', 'leg', 'iris', 'ring', 'spot', 'cere', 'comb'];
 /** Every word a plumage may be told. */
 export const PLUMAGE_WORDS = [...FEATHER_COLOURS, ...MORE, 'tips', 'edge', 'gloss', 'shine'];
 
@@ -101,6 +103,8 @@ export function plumageOf(kind, look = {}) {
     if (colours.throat) col = mixed(col, colours.throat, sstep(0.75, 1.15, at) * (1 - sstep(1.7, 2.1, at)));
     if (colours.neck) col = mixed(col, colours.neck, sstep(0.7, 1.1, at) * (1 - sstep(1.75, 2.12, at)));
     if (colours.head) col = mixed(col, colours.head, 1 - sstep(0.85, 1.2, at));
+    if (colours.nape)
+      col = mixed(col, colours.nape, sstep(-0.25, 0.4, up) * sstep(0.45, 0.8, at) * (1 - sstep(1.55, 2.1, at)) * (0.72 + 0.28 * own));
     if (colours.collar) col = mixed(col, colours.collar, sstep(1.45, 1.62, at) * (1 - sstep(1.98, 2.16, at)));
     return sheen(dim(col, 0.93 + 0.14 * own), up, own);
   }
@@ -114,6 +118,8 @@ export function plumageOf(kind, look = {}) {
   function covert(band, at, own, t, k) {
     let col = dim(wing, 0.92 + 0.16 * own);
     if (colours.bars && ((band === 2 && t > 0.66) || (band === 1 && t > 0.7 && at > 0.35))) col = colours.bars;
+    if (colours.worn && band < 2)
+      col = mixed(col, colours.worn, (band ? 0.85 : 0.5) * sstep(0.25, 0.9, own) * sstep(0.02, 0.2, at) * sstep(0.2, 0.7, t));
     if (k < 0) col = dim(col, 0.9);
     return sheen(t < 0.3 ? dim(col, 0.8) : t > 0.85 ? rim(col) : col, 0.8, own);
   }
@@ -121,6 +127,8 @@ export function plumageOf(kind, look = {}) {
   function quill(f, t, k, own) {
     let col = dim(flight, 0.94 + 0.12 * own);
     if (f.kind === 'tertial') col = mixed(col, wing, 0.7);
+    else if (colours.bases)
+      col = mixed(col, colours.bases, (1 - sstep(0.46, 0.7, t)) * (0.8 + 0.2 * own) * (f.kind === 'primary' ? 1 : 0.6));
     if (k < 0) col = dim(col, 0.92);
     if (k === 0) col = dim(col, 0.8); // the shaft
     if (tips && f.kind === 'primary') {
@@ -140,6 +148,7 @@ export function plumageOf(kind, look = {}) {
   /** A feather of the tail, `out` from -1 to 1 across it. */
   function rectrix(out, t, k, own) {
     let col = dim(colours.tail ?? flight, 0.94 + 0.12 * own);
+    if (colours.barred && (Math.floor((t + 0.02 * own) * TAIL_BARS) & 1) === 1) col = mixed(col, colours.barred, 0.7);
     if (k === 0) col = dim(col, 0.82);
     if (colours.tailBand && t > 0.78) col = colours.tailBand;
     else if (t > 0.94) col = rim(col, edge * 0.6);

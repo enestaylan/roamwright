@@ -347,6 +347,25 @@ shadows.begin(); // each frame, before anything is drawn
 
 **Gives back:** `moves` tells of a mesh that moves; `begin`, once a frame before anything is drawn, has the moving shadows drawn anew with the next picture; `cloud`, when the hour changes, tells whether the sun stands behind closed cloud: it then casts no shadow, and none is drawn or read. No program is built anew for it. **Ends:** `dispose()`.
 
+## A visitor who flies as a bird, seen from behind
+
+`createVisitorBird` of `rendering/animals/visitor-bird.js`. The bird a visitor is while they fly: `createPlayer` steers it as ever, and it is seen from behind and a little above, beating, gliding, leaning into its turns, stooping and landing on its feet (`motion/animals/steered-bird.js`), by an eye that keeps out of walls (`motion/visitor/following-eye.js`). On foot, in a room, and in a film that has taken the camera there is no bird, and the camera is left where it is. A key (V) or the wheel goes into the bird's own head and out again, which is kept for the next visit; holding X looks about while it flies on.
+
+```js
+import { createPlayer } from 'roamwright/motion/visitor/player.js';
+import { createVisitorBird } from 'roamwright/rendering/animals/visitor-bird.js';
+
+const { player, input, update, applyCamera } = createPlayer(spaces, { fly: 24, flyFast: 70 }),
+  bird = createVisitorBird({ parent: scene, spaces, player, input, name: 'town' });
+// each frame
+update(1 / 60);
+bird.update(1 / 60);
+applyCamera(camera); // of createPlayer: the visitor's own eyes
+bird.applyTo(camera);
+```
+
+**Gives back:** `press` takes a key and says whether it was the bird's; `inHead` puts the eye into its head, or behind it, and keeps that; `zoom` brings the eye nearer (under 1) or further, and says whether anybody flies; `hide` takes the bird out of the picture until the next `update`, as for a film; `rest` ends the flight without a landing; `settle` has it on the wing at once, where the visitor has been put. **Ends:** `dispose()`.
+
 ## A visitor who is handed to a film and set down again after it
 
 `createFilmVisitor` of `motion/films/film-visitor.js`. The visitor of a world that shows films: what the director asks of them (`runtime/films/scene-director.js`, its `visitor`). They let go of what they hold down as a film begins, are remembered where they stood, set down there again or beside the film's place after it, and have their own view back.
@@ -695,7 +714,7 @@ const far = createFarShadow({ scene, camera, direction, ground: () => 0, config:
 
 ## Sound: wind, sea, rain, birds, talk and steps
 
-`createWorldSound` of `runtime/sound/world-sound.js`. What a small world sounds like: wind that grows with height, the sea at its shore, rain, talk among the houses by day, songbirds in the open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
+`createWorldSound` of `runtime/sound/world-sound.js`. What a small world sounds like: wind that grows with height and with the speed one flies at, the sea at its shore, rain, talk among the houses by day, songbirds in the open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
 
 ```js
 import { groundAt } from 'roamwright/geometry/towns/city-footing.js';

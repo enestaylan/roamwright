@@ -1,0 +1,91 @@
+// What the buildings of the campus (examples/bilkent/buildings) say stands in their rooms is built and is seen: none of it is wholly inside a wall; and what
+// hangs has a wall behind it, not a door, a window, glass or nothing at all.
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import test from 'node:test';
+
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { stretchesOf } from '../geometry/premises/room-dressing.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+
+const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
+  ALLOWED = { 'a-h-ma.js': 7, 'b.js': 1, 'eb.js': 1, 'l.js': 1, 'marmara.js': 2, 'sb.js': 1 }; // how many a file still has; may only fall
+const HANGS = new Set([
+    'extinguisher',
+    'framedPicture',
+    'hoseCabinet',
+    'lightSwitch',
+    'menuBoard',
+    'noticeBoard',
+    'wallClock',
+    'wallName',
+    'wallScreen',
+    'wallSocket',
+  ]),
+  OVER = 0.04, // metres it may reach over the edge of a door or a window
+  BEFORE = 0.12; // metres from the wall that its back may be
+
+// Whether a corner of what is built lies in one of the floors.
+function isSeen({ fits }, floors) {
+  return fits.some(({ builders, matrix }) =>
+    Object.values(builders)
+      .filter(({ count }) => count)
+      .some(builder => {
+        const { array } = builder.build().applyMatrix4(matrix).attributes.position;
+        for (let i = 0; i < array.length; i += 3) if (floors.some(part => insidePolygon(part, array[i], array[i + 2]))) return true;
+        return false;
+      }),
+  );
+}
+
+// Every corner of what is built.
+const cornersOf = ({ fits }) =>
+  fits.flatMap(({ builders, matrix }) =>
+    Object.values(builders)
+      .filter(({ count }) => count)
+      .flatMap(builder => {
+        const { array } = builder.build().applyMatrix4(matrix).attributes.position;
+        return Array.from({ length: array.length / 3 }, (_, i) => [array[i * 3], array[i * 3 + 1], array[i * 3 + 2]]);
+      }),
+  );
+
+// Whether one of the room's walls stands right behind what is built, whole over all its breadth and height.
+function isHeld(corners, stretches) {
+  const spanOf = values => values.reduce(([low, high], value) => [Math.min(low, value), Math.max(high, value)], [Infinity, -Infinity]),
+    [low, high] = spanOf(corners.map(([, y]) => y));
+  return stretches.some(({ frame, offset, u0, u1, holes, isSolid }) => {
+    const [from, to] = spanOf(corners.map(([x, , z]) => (x - frame.x) * frame.ax + (z - frame.z) * frame.az)),
+      outs = spanOf(corners.map(([x, , z]) => (x - frame.x) * frame.nx + (z - frame.z) * frame.nz - offset)),
+      out = Math.min(...outs.map(Math.abs));
+    if (!isSolid || (out > BEFORE && outs[0] * outs[1] > 0) || to - from < outs[1] - outs[0] - 0.02) return false;
+    if (from < u0 - OVER || to > u1 + OVER) return false;
+    return !holes.some(hole => hole.u0 < to - OVER && hole.u1 > from + OVER && hole.v0 < high - OVER && hole.v1 > low + OVER);
+  });
+}
+
+for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
+  const { default: told } = await import(new URL(file, FOLDER));
+  for (const plan of [told].flat().filter(({ storeys }) => storeys))
+    test(`${plan.name} (${file}): nothing hangs inside a wall, nor where there is none`, () => {
+      const building = readBuilding(plan),
+        wrong = [];
+      for (const cell of building.cells.filter(({ isSky }) => !isSky)) {
+        const { floors } = buildCell(building, cell),
+          all = [...floors.values()].flat();
+        for (const room of cell.rooms) {
+          const stretches = stretchesOf(building, room);
+          for (const { places = [], ...thing } of room.told.things ?? [])
+            for (const place of places) {
+              const told = { style: room.told.style, dressing: null, things: [{ ...thing, places: [place] }] }, // by itself, without what every room is given
+                built = fitRoom(building, { ...room, told }, floors.get(room.id), { detail: 2 });
+              if (!isSeen(built, all)) wrong.push(`${room.name}: ${thing.thing} at ${place} is inside a wall`);
+              else if (HANGS.has(thing.thing) && !isHeld(cornersOf(built), stretches))
+                wrong.push(`${room.name}: ${thing.thing} at ${place} has no wall behind it`);
+            }
+        }
+      }
+      assert.ok(wrong.length <= (ALLOWED[file] ?? 0), wrong.join('\n'));
+    });
+}

@@ -1,5 +1,5 @@
 /**
- * What a small world sounds like: wind that grows with height, the sea at its shore, rain, talk among the houses by day, songbirds in the
+ * What a small world sounds like: wind that grows with height and with the speed one flies at, the sea at its shore, rain, talk among the houses by day, songbirds in the
  * open, crickets and an owl at night, and the visitor's own steps. It is `createSoundscape` with those rules in it.
  *
  * ```js
@@ -17,6 +17,7 @@ import { createSoundscape } from './soundscape.js';
 
 const HIGH = 120, // metres up, where only the wind is left
   TOWN = 70, // metres from a house within which its street is heard
+  RUSH = [6, 60], // metres a second through the air from which the wind of one's own way is heard, and at which it is loudest
   SHORE = [1.5, 14]; // metres the ground stands over the sea where the surf is heard fully, and no more
 
 /**
@@ -24,7 +25,7 @@ const HIGH = 120, // metres up, where only the wind is left
  * @param {{ position: { x: number, y: number, z: number }, matrixWorld: { elements: ArrayLike<number> } }} options.camera The ears.
  * @param {(x: number, z: number) => number} options.groundAt
  * @param {{ day: number, rain: number, gust?: number }} options.air The sky's state (`createWorldSky`): how much day it is and how much it rains.
- * @param {{ grounded: boolean, vx: number, vz: number } | null} [options.player=null] The visitor (`createWalkAndFly`), whose steps are heard.
+ * @param {{ grounded: boolean, vx: number, vy?: number, vz: number } | null} [options.player=null] The visitor (`createWalkAndFly`), whose steps are heard, and whose flight.
  * @param {{ x: number, z: number }[]} [options.homes=[]] Where people live.
  * @param {number | null} [options.seaLevel=null] Height of the sea, metres.
  * @param {(x: number, z: number) => string} [options.surfaceAt] What a foot falls on there, a name `footstep` knows; earth unless given.
@@ -51,6 +52,7 @@ export function createWorldSound({
       ground = groundAt(x, z),
       up = clamp((y - ground) / HIGH, 0, 1),
       gust = air.gust ?? 0,
+      rush = player && !player.grounded ? sstep(RUSH[0], RUSH[1], Math.hypot(player.vx, player.vy ?? 0, player.vz)) : 0,
       { random } = sound;
     let near = Infinity;
     for (const home of homes) near = Math.min(near, Math.hypot(home.x - x, home.z - z));
@@ -60,8 +62,8 @@ export function createWorldSound({
     about.dry = 1 - air.rain;
     const { low, town, day, dry } = about,
       shore = seaLevel === null ? 0 : low * sstep(SHORE[1], SHORE[0], ground - seaLevel);
-    sound.bedTo('wind', 0.03 + 0.07 * up + 0.04 * gust * gust, 1.2, now);
-    sound.bedFilterTo('wind', 260 + 420 * up + 180 * gust, 1.5, now);
+    sound.bedTo('wind', 0.03 + 0.07 * up + 0.04 * gust * gust + 0.13 * rush, rush > 0 ? 0.35 : 1.2, now);
+    sound.bedFilterTo('wind', 260 + 420 * up + 180 * gust + 700 * rush, rush > 0 ? 0.4 : 1.5, now);
     sound.bedTo('water', 0.22 * shore, 0.5, now);
     sound.bedTo('rain', 0.9 * air.rain * (0.45 + 0.55 * low), 0.8, now);
     sound.bedTo('crowd', 0.05 * town * day, 0.6, now);

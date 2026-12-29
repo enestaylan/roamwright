@@ -92,11 +92,11 @@ function places(isOpen, seed) {
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
- *   who takes their pictures (`workers`), and the `seed` of it all.
+ *   where the visitor goes about (`spaces`), who takes their pictures (`workers`), and the `seed` of it all.
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there.
  * @returns {{ update: () => void, ready: Promise<number> }}
  */
-export function plantCampus({ worldGroup: parent, camera, land, workers, seed }, isOpen) {
+export function plantCampus({ worldGroup: parent, camera, land, spaces, workers, seed }, isOpen) {
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
   leafCardTexture();
@@ -104,7 +104,7 @@ export function plantCampus({ worldGroup: parent, camera, land, workers, seed },
   return standPlaceTrees(
     { heightAt: land.groundAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places(isOpen, seed)) },
     {
-      ...{ parent, camera, seed },
+      ...{ parent, camera, seed, crowns: spaces.crowns },
       kinds: GROWN.map(({ tree, form, greens }) => grownTreeKind(workers, tree, { form, seed, ...(greens && { greens }) })),
       material: leafCardCutout(
         new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
