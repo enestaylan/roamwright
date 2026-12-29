@@ -82,7 +82,7 @@ export function createCityFerry({ group, uniforms, x, over = 70, river, water = 
   if (landings.faces) group.add(cityMesh(landings, afloat));
   mesh.name = 'Ferry';
   group.add(mesh);
-  water?.wakes.followWake(mesh, form.length, form.beam, velocity);
+  water?.wakes.followWake(mesh, form.length, form.beam, velocity, 1); // she goes by screws
   return {
     mesh,
     at,

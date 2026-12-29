@@ -40,8 +40,9 @@ export function soundsOfTown({ heightAt, life }) {
       ...SHRINES.filter(({ kind }) => kind === 'mosque').map(({ outline }) => middle(outline)),
       ...FAR.filter(({ kind }) => kind === 'domes').map(({ x, z }) => [x, z]),
     ].filter(([x, z]) => Math.hypot(x, z) < 1500),
+    // a ferry that goes so fast now, on her way out or back
     horned = isSuch => {
-      const under = life()?.ferries.filter(({ at }) => isSuch(at)) ?? [],
+      const under = life()?.ferries.filter(({ at }) => isSuch(Math.abs(at.pace))) ?? [],
         at = under.length && pick(under, Math.random).at;
       return at ? { x: at.x, y: 8, z: at.z } : null;
     },
@@ -53,8 +54,8 @@ export function soundsOfTown({ heightAt, life }) {
     };
   return createSoundPlaces([
     // a ferry as she casts off or comes in, and one far out on her way
-    { voice: 'shipHorn', at: () => horned(({ pace }) => pace > 0.15 && pace < 1), every: [9, 13], heard: 1300, strength: 1.2, with: random => ({ pitch: 112 + 12 * random(), blasts: pick([[1.9], [0.7, 0.7], [1.2, 0.4]], random) }) }, // prettier-ignore
-    { voice: 'shipHorn', at: () => horned(({ pace }) => pace > 3), every: [40, 90], heard: 1300, with: random => ({ pitch: 105 + 70 * random(), blasts: [1.1 + random()] }) }, // prettier-ignore
+    { voice: 'shipHorn', at: () => horned(pace => pace > 0.15 && pace < 1), every: [9, 13], heard: 1300, strength: 1.2, with: random => ({ pitch: 112 + 12 * random(), blasts: pick([[1.9], [0.7, 0.7], [1.2, 0.4]], random) }) }, // prettier-ignore
+    { voice: 'shipHorn', at: () => horned(pace => pace > 3), every: [40, 90], heard: 1300, with: random => ({ pitch: 105 + 70 * random(), blasts: [1.1 + random()] }) }, // prettier-ignore
     // gulls over the quay and round the tower, pigeons are silent
     { voice: 'gull', at: [[-60, 9, 425], [-20, 8, 420], [40, 10, 440], [90, 9, 452], [-140, 8, 430]], every: [1.6, 5], heard: 190, hours: [5.5, 20.5], strength: 1.5 }, // prettier-ignore
     { voice: 'gull', at: [[20, 62, 14], [-22, 58, -16], [8, 70, -30], [-30, 50, 30]], every: [5, 15], heard: 160, hours: [5.5, 21] }, // prettier-ignore

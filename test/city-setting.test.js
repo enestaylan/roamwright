@@ -119,6 +119,7 @@ test('a ferry floats on the river, inside its walls, wherever she is', () => {
     { mesh, update } = createCityFerry({ group: new THREE.Group(), uniforms, x: 0, river }),
     camera = new THREE.PerspectiveCamera();
   assert.equal(followed.length, 1);
+  assert.equal(followed[0][4], 1, 'her screws leave a white road');
   for (let seconds = 0; seconds < 600; seconds += 5) {
     update(0.1, seconds, camera);
     assert.ok(Math.abs(mesh.position.y - river.level) < 0.1);

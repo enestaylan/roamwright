@@ -105,7 +105,7 @@ ${lampSpillRead}${PLATES}`,
         reflectedLight.directDiffuse += diffuseColor.rgb * uLampColour * uNight * 0.09 * texture2D(uLampMap, (vStands.xz - uLampRect.xy) * uLampRect.zw).r * exp(-pow((vStands.y - 6.0) * 0.2, 2.0));
         if (uNight > 0.0) reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * uNight * lampSpillAt(vStands, 0.0, vec3(0.0));
         // under a crown the light has come through leaves and off the road, not from a blue sky
-        if (vCard.z > 0.5) { reflectedLight.indirectDiffuse *= vec3(2.3, 2.15, 1.15); reflectedLight.indirectSpecular *= 0.35; }
+        if (vCard.z > 0.5) { reflectedLight.indirectDiffuse *= vec3(1.8, 1.62, 1.1); reflectedLight.indirectSpecular *= 0.35; }
         #if NUM_DIR_LIGHTS > 0
           // the sun comes through a leaf, yellower than it left: on the side turned from it, and most where one looks up at it. \`directLight\` is the last
           // light met, the sun, already in the shadow of the leaves before it.
