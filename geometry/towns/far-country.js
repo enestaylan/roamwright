@@ -3,14 +3,15 @@
  * the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
  *
  * ```js
- * // the worker's script:
- * attachWorker({ jobs: { ...worldJobs(), ...farCountryJobs(() => ({
+ * const jobs = farCountryJobs(() => ({
  *   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
  *   reach: 12000,
  *   heightAt: (x, z) => Math.sin(x / 900) * 40,
  *   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
  *   houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },
- * })) } });
+ * }));
+ * // in the worker's script they stand among its jobs: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+ * jobs['far country']({ part: 'houses' }).copies; // one file with one house
  * ```
  *
  * @level place

@@ -280,12 +280,17 @@ await createWorld({
 `createFarCountry` of `rendering/towns/far-country.js`. The country round a place, seen and never walked: its hills, fields, woods, quarters, traffic and lamps out to the horizon and the mountains behind it, as the workers build them from what is told of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`, `createFarCrowns`, `createFarTrees` and `createLightPoints`, any of which a world may use alone.
 
 ```js
+import * as THREE from 'three';
+import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
 import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 
-const country = createFarCountry({ parent: world.worldGroup, workers: world.workers, uniforms: { uNight, uAwake }, renderer: world.renderer, camera: world.camera });
-world.levels.follow({ houses: true }, country.setLevel);
-// every frame:
-country.update(seconds);
+// these jobs belong in the script of the world's workers; here they are done where the page is
+const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
+  workers = { run: async (job, input) => jobs[job](input) },
+  uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
+  country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
+country.update(1 / 60); // every frame
 ```
 
 **Gives back:** `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).

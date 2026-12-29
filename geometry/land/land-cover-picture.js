@@ -44,6 +44,7 @@ export const LAND_COVERS = Object.freeze({
 export const OPEN_LAND = Object.freeze({ dry: 0xa3905f, sere: 0x978a5a, green: 0x7b7d49, bare: 0xa88d68, worn: 0xb59f78 });
 
 const ROAD = 0x77756f, // asphalt that has lain long in the sun
+  TRACK = 0xb9a580, // bare earth between two ruts
   TRODDEN = 0x6d6857, // what lies close round a house, in its shade
   rgb = hex => [hex >> 16, (hex >> 8) & 255, hex & 255],
   LIE = 2; // the land's height is asked at every second dot
@@ -83,7 +84,7 @@ export function landCoverPicture({
     finer = meets && { ...meets.hole, tone: rgb(meets.colour), over: meets.over ?? 220 },
     road = rgb(ROAD);
   names.forEach((name, i) => covers[name]?.forEach(points => drawArea(sheet, laid, points, i + 1)));
-  let track = rgb(0xb9a580);
+  let track = rgb(TRACK);
   for (const { lines, width, colour, glow = 0.75 } of roads) {
     if (colour !== undefined) track = rgb(colour);
     for (const line of lines) {

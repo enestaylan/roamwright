@@ -4,10 +4,13 @@
  * `createFarCrowns`, `createFarTrees` and `createLightPoints`, any of which a world may use alone.
  *
  * ```js
- * const country = createFarCountry({ parent: world.worldGroup, workers: world.workers, uniforms: { uNight, uAwake }, renderer: world.renderer, camera: world.camera });
- * world.levels.follow({ houses: true }, country.setLevel);
- * // every frame:
- * country.update(seconds);
+ * // these jobs belong in the script of the world's workers; here they are done where the page is
+ * const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
+ *   workers = { run: async (job, input) => jobs[job](input) },
+ *   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
+ *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+ * country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
+ * country.update(1 / 60); // every frame
  * ```
  *
  * @level world

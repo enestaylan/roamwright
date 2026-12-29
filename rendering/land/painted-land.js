@@ -3,9 +3,10 @@
  * night; and the hills of its horizon, each line of them paler than the one before it.
  *
  * ```js
- * const uniforms = { uNight: { value: 0 }, uShown: { value: 1 } },
- *   dots = new Uint8Array(4 * 64 * 64).fill(200);
- * worldGroup.add(paintedLand({ ...ringLand({ hole, reach: 9000, heightAt }), dots, size: 64, sheet: [900, Math.log(11), 0, 0], uniforms }).mesh);
+ * const land = ringLand({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 9000, heightAt: () => 0 }),
+ *   dots = new Uint8Array(4 * 64 * 64).fill(200), // red, green, blue and lamplight; `landCoverPicture` paints a real one
+ *   uniforms = { uNight: { value: 0 }, uShown: { value: 1 } };
+ * worldGroup.add(paintedLand({ ...land, dots, size: 64, sheet: [900, Math.log(11), 0, 0], uniforms }).mesh);
  * ```
  *
  * @level part
