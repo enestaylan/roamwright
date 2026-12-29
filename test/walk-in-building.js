@@ -33,10 +33,10 @@ const PLACES = {
   bay: [[6.4, 1.7, 12.6], [-1, 1, 6.5]],
   bridge: [[23, 2.2, -14], [12, 3.6, -2]],
   over: [[8, 5.3, 1.2], [15, 4.6, 8]],
-  lifts: [[8, 1.7, 9.4], [6.6, 1.5, 0]],
-  call: [[4.3, 1.6, 4.3], [4.15, 1.1, 2]],
+  lifts: [[8, 1.65, 9.4], [6.6, 1.5, 0]],
+  call: [[4.1, 1.65, 3.5], [3.3, 1.2, 1.4]],
   cabin: [[3, 1.65, 1.4], [3.4, 1.25, 3]],
-  goods: [[11.2, 1.7, 4.8], [11.2, 1.1, 0]],
+  goods: [[11.1, 1.65, 4.3], [11.2, 1, 1]],
   rides: [[7.2, 1.65, 1.1], [7.2, 1.5, 6]],
 }; // prettier-ignore
 
@@ -104,6 +104,7 @@ function steer(key, on) {
   if (key === 'ArrowRight') visitor.player.yaw -= on * 0.12;
 }
 
+const rider = { y: from ? PLACES[from][0][1] - 1.65 : 0 };
 let frames = 0,
   slowest = 0,
   ended = false;
@@ -119,8 +120,11 @@ function step(dt) {
   Object.assign(body, { x: player.x, y: player.y - 1.7, z: player.z, vx: player.vx, vz: player.vz });
   if (from) {
     const [eye, aim] = PLACES[from];
-    camera.position.set(...eye);
-    camera.lookAt(...aim);
+    // whoever looks stands in a house with lifts, and is borne up
+    const up = plan.lifts ? rider.y - (eye[1] - 1.65) : 0;
+    if (plan.lifts) Object.assign(body, { x: eye[0], y: rider.y, z: eye[2], vx: 0, vz: 0 });
+    camera.position.set(eye[0], eye[1] + up, eye[2]);
+    camera.lookAt(aim[0], aim[1] + up, aim[2]);
   } else {
     camera.position.set(player.x, player.y, player.z);
     camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
@@ -132,7 +136,8 @@ function step(dt) {
   building.update(dt, { camera, bodies: [body], visitor: body });
   twin?.update(dt, { camera, bodies: [body] });
   slowest = Math.max(slowest, performance.now() - before);
-  if (body.y !== player.y - 1.7) player.y = body.y + 1.7;
+  if (from) rider.y = body.y;
+  else if (body.y !== player.y - 1.7) player.y = body.y + 1.7;
   if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
 }
 function report() {
