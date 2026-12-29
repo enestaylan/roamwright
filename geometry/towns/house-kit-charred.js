@@ -161,7 +161,7 @@ export function createCharredForms({ U: shapes, kitPush, kitPop, black }) {
         const standing = height * (0.35 + 0.65 * rand()) * (rand() < 0.15 ? 0.25 : 1),
           u = (k + 0.5 - ns / 2) * sw,
           colour = dim(stone, 0.82 + rand() * 0.36),
-          pierWidth = sw + 0.02;
+          pierWidth = sw + 0.002; // a hair into the next, whose stone has another tone
         const blockFoot = standing * (0.5 + 0.2 * rand()),
           side = (k + face) % 2 ? 1 : -1,
           cut = 0.45 + 0.45 * rand(),
