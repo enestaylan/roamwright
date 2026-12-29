@@ -121,6 +121,16 @@ const boundNames = pattern =>
         ? pattern.elements.filter(Boolean).flatMap(boundNames)
         : boundNames(pattern.left ?? pattern.argument);
 
+// Every name a module makes and gives; one it only passes on from another is that one's.
+const namesGiven = source =>
+  parsed(source).body.flatMap(({ type, declaration, specifiers, source: from }) =>
+    type !== 'ExportNamedDeclaration' || from
+      ? []
+      : declaration
+        ? (declaration.declarations ?? [declaration]).flatMap(({ id }) => boundNames(id))
+        : specifiers.map(({ exported }) => exported.name),
+  );
+
 // Whether a comment speaks of a name: by the name itself, or by a word of it, as "how far it hangs" does of HANG.
 function isNamedIn(name, text) {
   const said = text.toLowerCase().match(/[a-z0-9]+/g) ?? [],
@@ -216,15 +226,7 @@ export function readComponent(path, source) {
     level = tagText(head, 'level'),
     need = tagText(head, 'need')?.replace(/\s+/g, ' ') ?? null,
     wrong = [];
-  const exported = [
-    ...[...source.matchAll(/^export (?:async )?(?:function\*?|const|class) (\w+)/gm)].map(([, name]) => name),
-    ...[...source.matchAll(/^export \{([^}]*)\};$/gm)].flatMap(([, names]) =>
-      names
-        .split(',')
-        .map(name => name.trim())
-        .filter(Boolean),
-    ),
-  ];
+  const exported = namesGiven(source);
   const about = unlinked(head.split(/^(?:@\w|```)/m)[0].split(/\n\s*\n/)[0])
     .replace(/\s+/g, ' ')
     .trim();
@@ -250,7 +252,9 @@ export function readComponent(path, source) {
     makes = (name, start) => new RegExp(`^(?:export )?${start.replace('NAME', name)}`, 'm').test(source),
     named = exported.filter(name => new RegExp(`\\b${name}\\b`).test(code)),
     kinds = named.map(name => [name, kindsOf(source, name)]).filter(([, words]) => words),
-    doesWork = exported.some(name => makes(name, '(?:(?:async )?function\\*?|class) NAME\\b') || makes(name, 'const NAME = .*=>')),
+    doesWork = exported.some(
+      name => makes(name, '(?:(?:async )?function\\*?|class) NAME\\b') || makes(name, 'const NAME = (?!Object\\.|/\\* @__PURE__).*=>'),
+    ),
     shown =
       named.find(name => new RegExp(`\\b${name}\\(`).test(code)) ??
       named.find(name => makes(name, 'const NAME = Object\\.freeze\\(')) ??

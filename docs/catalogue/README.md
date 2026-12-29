@@ -2260,7 +2260,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [the people of a town of today: they walk, shop, wait, cross, sit and talk](rendering-towns.md#the-people-of-a-town-of-today-they-walk-shop-wait-cross-sit-and-talk): `dressStreetLife`
 - [the people of one place in the cast, what they share told once, and a list of them for the page of who is who](runtime-films.md#the-people-of-one-place-in-the-cast-what-they-share-told-once-and-a-list-of-them-for-the-page-of-who-is-who): `personOf`
 - [the performance numbers of a whole world](rendering-world.md#the-performance-numbers-of-a-whole-world): `createWorldReadout`
-- [the picture's passes, fetched beside the page and not before it](rendering-picture.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it): `loadPostAddons`
+- [the picture's passes, fetched beside the page and not before it](rendering-picture.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it): `EffectComposer`
 - [the river of a town of today, with the town mirrored in it](rendering-towns.md#the-river-of-a-town-of-today-with-the-town-mirrored-in-it): `createCityRiver`
 - [the same person older, wounded or in other clothes, beside who they were](runtime-films.md#the-same-person-older-wounded-or-in-other-clothes-beside-who-they-were): `laterSelf`
 - [the sound and the dust of a film's people without placing any](motion-films.md#the-sound-and-the-dust-of-a-films-people-without-placing-any): `createSceneFoley`

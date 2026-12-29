@@ -170,7 +170,7 @@ fit.chooseQuality('ultra'); // the visitor's pick, kept for the next visit; null
 
 ## The picture's passes, fetched beside the page and not before it
 
-`loadPostAddons` of `rendering/picture/post-addons.js` ([A world](world.md)). The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
+`EffectComposer` of `rendering/picture/post-addons.js` ([A world](world.md)). The add-on of three.js that draws a picture's passes one after another, fetched while the visitor still chooses. A world whose add-on does not come is drawn without its glow, and not left standing.
 
 ```js
 import { EffectComposer, loadPostAddons, postAvailable } from 'roamwright/rendering/picture/post-addons.js';
@@ -178,8 +178,6 @@ import { EffectComposer, loadPostAddons, postAvailable } from 'roamwright/render
 await loadPostAddons(() => import('three/addons/postprocessing/EffectComposer.js'));
 const composer = postAvailable ? new EffectComposer(renderer) : null; // live names: read them once the promise is kept
 ```
-
-**Gives back:** Kept once it is there or has failed: it never throws.
 
 ## Public, without an example yet
 

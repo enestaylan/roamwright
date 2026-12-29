@@ -98,6 +98,12 @@ export const STUFF = Object.freeze({ brick: 1, slate: 2 });
   assert.equal(kindsOf('export const ROUND = 1;', 'ROUND'), null);
   const measure = list.replace(/export const[^\n]*/, 'export const STUFF = 2;');
   assert.equal(readComponent('geometry/stuff.js', measure).shown, 'STUFF', 'a module of measures alone');
+  const several = list.replace(
+    /export const[^\n]*/,
+    'export const WOOD = 1,\n  STUFF = 2;\nexport const NAMES = Object.keys({ WOOD }).map(name => name);',
+  );
+  assert.deepEqual(readComponent('geometry/stuff.js', several).exported, ['WOOD', 'STUFF', 'NAMES'], 'each name of one statement');
+  assert.equal(readComponent('geometry/stuff.js', several).shown, 'STUFF', 'a list worked out once is a measure too');
 });
 
 const inner = (path, about, takes = '') => readComponent(path, `/**\n * ${about}\n * @level matter\n * @module\n */\n${takes}`);

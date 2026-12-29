@@ -332,7 +332,7 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 ## The picture's passes, fetched beside the page and not before it
 
-`loadPostAddons` of `rendering/picture/post-addons.js`: [its smallest example](rendering-picture.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it).
+`EffectComposer` of `rendering/picture/post-addons.js`: [its smallest example](rendering-picture.md#the-pictures-passes-fetched-beside-the-page-and-not-before-it).
 
 ## The river of a town of today, with the town mirrored in it
 
